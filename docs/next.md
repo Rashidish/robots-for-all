@@ -49,7 +49,11 @@
   - One topic lesson each for the three gear topics (idler train, rack and pinion, ring gear), with cutout templates.
   - Tag every remaining lesson with `machines`.
   - Add the build tests to `docs/test-plan.md` (B61).
-- [ ] ⏸ **Owner review of the Machines content.**
+- [x] **Owner reviewed the Machines content and approved all of it** (2026-11-29).
+- [ ] **M-5: publish the approved Machines topics.**
+  - Set `status: published` and `reviewed_by: Rashid Ishmail` on all 18 topics in `content/machines/` (gear train, rack and pinion, ring gear, crank, cam, lever, linkage, pulley, wheel and axle, bushing, collar, thrust washer, bearing, spring, damper, flywheel, pin and key, threaded fastener).
+  - The three gear topic lessons (`p1-idler-01`, `p1-rack-01`, `p1-ringgear-01`) also count as reviewed: set `reviewed_by: Rashid Ishmail` and `status: in_review`. They stay unpublished until someone builds them from the printed lesson (`build_tested_by`, test plan A-checks), as for every lesson.
+  - In `docs/test-plan.md` B61, record the owner's content review (2026-11-29). The hands-on stand-in build tests stay open.
 
 ### Junior stories (spec `docs/specs/junior-stories.md` v0.2, approved 2026-11-28)
 
