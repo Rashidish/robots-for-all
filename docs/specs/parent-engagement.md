@@ -1,0 +1,149 @@
+# Spec: Parent engagement (weekly question, Try at home, parent badges)
+
+> **Version:** 0.1 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
+> Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
+
+## 1. Purpose
+
+Children learn more when someone at home asks about it. Most of our parents have no technical background and little data, so engagement must be short, cheap, in their language and need no skill. This spec adds:
+- a **weekly question** to parents about what their child did, with a link to a short **Try at home** activity;
+- **parent badges**, private to the parent;
+- four **channels** (WhatsApp, the in-app inbox, email, SMS), each switched on or off and capped **in the back office**.
+
+**Owner decisions (2026-11-30)**
+1. **Channels: WhatsApp, in-app messages, email and SMS.** Each is configured and managed in the back office: on or off, cost caps and limits.
+2. **Parent badges are private** to the parent (counted anonymously in reports).
+3. **Replies are buttons only:** *We did it*, *Not yet*, *Help*.
+
+**Taken as recommended (owner can change):** the question is picked automatically from the class's recent lessons, with one national question a week for family groups and parents not linked to a class.
+
+**Assumption challenged: WhatsApp for everything.** WhatsApp reaches almost every parent, but every message costs money and passes through Meta. So WhatsApp carries only the weekly nudge and a link; the activity, badges and records stay on our platform, as the owner's own WhatsApp guidance recommends. The in-app inbox and email cost nothing, and SMS is the fallback for phones without WhatsApp.
+
+## 2. Users and journeys
+
+- **A parent at enrolment** (M5) sees one new step: *"Would you like a short question each week about what your child is learning?"* They tick the channels they want (WhatsApp, SMS, email; the in-app inbox is always on) and the day that suits them. Nothing is sent without this opt-in.
+- **On Thursday** the parent receives: *"This week Lerato's class built a crank. Ask: what does a crank do? Can you find one at home? 👉 [link]"*. The child's **nickname** may appear only if the parent allowed it at opt-in; never surnames or results. The link opens a one-minute **Try at home** page (text, pictures, a voice reading) in the parent's language. Buttons: **We did it · Not yet · Help**.
+- **Tapping *We did it*** adds to the parent's progress towards *Curious parent*. **Help** opens a short "how to help without knowing coding" page and, if the parent wants, a note to the teacher's inbox (a button press, not a message).
+- **A parent of two children** gets one combined message a week, not two.
+- **A parent replies "STOP"** (or taps *Stop these messages*): that channel stops at once; the in-app inbox keeps the questions quietly.
+- **The owner** sets the monthly WhatsApp budget in the back office; when it is reached, messages move to the next channel the parent chose (email, then the in-app inbox), and nothing more is spent that month.
+
+## 3. Functional requirements
+
+### 3.1 Weekly question and Try at home
+| ID | Requirement |
+|---|---|
+| PE-1 | **Try at home:** lessons gain an optional `## Try at home` section (10 minutes, household items, safe, no reading needed with the picture version) and a `home_question` line (one sentence). Both translatable like the rest of the lesson. The back office can AI-draft them for review. |
+| PE-2 | **Choosing the question:** each week, per class, the question comes from the lesson the class most recently recorded (M5 records); if none that week, from the class's next lesson; family groups and unlinked parents get the **national question** for their child's grade band from `content/home/questions.json` (one per week, reviewed). |
+| PE-3 | **Try at home page** `/home/<lesson>/`: picture steps, a short voice reading (recorded by an adult volunteer or text-to-speech made at build time, never a child's voice), in the parent's language; under 60 KB; offline once opened. |
+| PE-4 | **Buttons only:** *We did it*, *Not yet*, *Help*. No free-text replies are stored; any typed WhatsApp or SMS reply gets an automatic "please use the buttons" answer and is not kept. |
+| PE-5 | **One message per parent per week** across all their children and channels (a parent with WhatsApp and email gets it on their first-choice channel only). Quiet hours (default 19:00–07:00) and the parent's chosen day. |
+| PE-6 | **Teachers** see the week's question for their class before it goes, can swap it for another lesson's or switch the week off (exam week), and see anonymous counts of *We did it* for their class. Schools can switch the whole programme off. |
+
+### 3.2 Channels (owner decision 1)
+| ID | Requirement |
+|---|---|
+| PE-7 | **In-app inbox** for every parent account: the weekly question, badge news and notices from Robots For All. One-way from the platform to the parent; buttons only. Not a chat: no messages between parents, teachers and children (CLAUDE.md §7). |
+| PE-8 | **WhatsApp** through the WhatsApp Business Platform (Cloud API), with message templates approved by Meta; the weekly question is sent as a template with the three buttons. |
+| PE-9 | **SMS** through a South African SMS provider: the question and a short link; replies 1, 2 or 3 for the buttons, STOP to stop. |
+| PE-10 | **Email:** the question, the link and the three buttons as links. |
+| PE-11 | **Parent's choice:** at opt-in and any time later, the parent picks channels in order of preference, the day, and whether the child's nickname may appear. Each channel has its own consent record (time, notice version), changeable in the parent's account. |
+| PE-12 | **Fallback:** if a channel is switched off, over its cap, or fails, the message goes to the parent's next chosen channel, then the in-app inbox. |
+
+### 3.3 Back office: Communications → Channels (owner decision 1)
+| ID | Requirement |
+|---|---|
+| PE-13 | Per channel: **on or off**; provider settings (keys only as secrets, never shown); **monthly budget cap** in rand and **message cap**; per-parent limit (default 1 a week, at most 2); quiet hours; the warning level (default 80% of the cap) that notifies the owner. |
+| PE-14 | **Cost and delivery dashboard:** messages sent, delivered, failed, by channel and day; spend against the cap; cost per parent reached; opt-outs. |
+| PE-15 | **Templates:** the wording of each message kind (weekly question, badge earned, notice), per language, reviewed like content; WhatsApp templates show their Meta approval status. |
+| PE-16 | **Notices to parents:** an owner or communications role can send a reviewed notice (for example a competition result day) to a chosen group (all parents, a province, a school's parents with the school's agreement), within the caps. |
+| PE-17 | Every change to channels, caps and templates, and every notice sent, is in the audit log. |
+
+### 3.4 Parent badges (owner decision 2)
+| ID | Requirement |
+|---|---|
+| PE-18 | **Badges for parents**, private to the parent's account (never on a child's page, leaderboards or public pages): *Curious parent* (4 weekly questions done), *Home builder* (built a robot together: the parent ticks it on the lesson's Try at home page), *Showcase supporter* (attended a school showcase or competition, ticked by the teacher or organiser), *Steady supporter* (a term of weekly questions). Badge files in `content/badges` with `audience: parent`. |
+| PE-19 | A **printable certificate** for each badge, through the certificate service, with the parent's name as they enter it. |
+
+### 3.5 Statistics
+| ID | Requirement |
+|---|---|
+| PE-20 | Into impact reporting (anonymous counts, minimum group size 10): parents opted in per channel, messages sent and delivered, *We did it* / *Not yet* / *Help* taps, Try at home pages opened (anonymous counter), parent badges earned, opt-outs, cost per parent reached; with the usual splits (province, quintile, grade band, gender of the parent, language, user type). |
+
+## 4. Non-functional requirements
+
+- **Low data:** messages under 300 characters; Try at home pages under 60 KB and zero-rated on our domain.
+- **Languages:** every template and page through i18n; English first; isiZulu first among the home languages when translation starts.
+- **Accessibility:** voice reading and pictures on every Try at home page; buttons large on a 360 px screen.
+- **Reliability:** sending is idempotent (a retried job never sends twice); failed sends retry once, then fall back (PE-12).
+
+## 5. Technical notes
+
+- **A new Worker, `apps/notify`** on `/notify/`: the **only holder** of WhatsApp, SMS and email provider keys (like `apps/helper` for AI keys). It sends, receives button replies (webhooks), applies caps and quiet hours, and writes delivery counts. One-time sign-in codes (M5 FR-1) move to it once built, so all providers sit in one place.
+- **Weekly job:** a scheduled Worker builds each parent's one message from M5 records and `content/home/questions.json`, then queues it per channel.
+- **In-app inbox:** a Supabase table of messages per parent account, with row-level security; read on the parent's pages, cached offline.
+- **Providers:** chosen in an ADR (ADR-0020 is impact statistics; this is **ADR-0021, Parent messaging providers**): WhatsApp Cloud API directly or a South African business solution provider; an SMS provider with South African routes; an email provider. Checklist: data stays as needed for sending only, POPIA operator agreement, cross-border transfer terms, cost, no tracking pixels in emails.
+- **Email:** plain, no open-tracking pixels or click tracking.
+- **No new client dependencies.**
+
+## 6. Security, privacy and child safety (threat notes)
+
+| Risk | Mitigation |
+|---|---|
+| Messaging between adults and children | One-way to parents only; children never receive messages; buttons only, no chat |
+| Personal data to Meta and SMS providers | Only the parent's number, the question and a link; no surname, results or photos; the nickname only if the parent allows it; operator agreements (ADR-0021) |
+| Runaway cost | Monthly caps per channel, per-parent limits, warnings at 80%, automatic fallback to free channels |
+| Spam or unwanted messages | Opt-in per channel with a consent record; STOP honoured at once; one message a week |
+| Fake button replies inflating badges | Replies tied to the parent's own message; one *We did it* per question |
+| Teacher misuse of notices | Notices only by owner or communications roles, reviewed and audited |
+| Phishing look-alikes | Messages always come from the verified Robots For All WhatsApp number and our domain; the privacy page says we never ask for passwords or payment by message |
+
+## 7. Acceptance criteria
+
+- [ ] A parent opts in to WhatsApp and email at enrolment; consent is recorded per channel; STOP on WhatsApp stops it and the in-app inbox keeps the question (unit, e2e with a fake provider).
+- [ ] One message per parent per week across two children and two channels; quiet hours respected (unit).
+- [ ] The question comes from the class's latest recorded lesson; family groups get the national question (unit).
+- [ ] *We did it* counts towards *Curious parent*; the badge shows only on the parent's page and prints a certificate (e2e).
+- [ ] Switching WhatsApp off in the back office, or reaching its cap, moves messages to the next channel (unit, e2e).
+- [ ] The cost dashboard matches sent messages; every change is audited (database test).
+- [ ] Try at home pages are under 60 KB and work offline once opened (e2e).
+- [ ] People checks: parents in a pilot school try the weekly question on WhatsApp, SMS and email; the Try at home pages tested with parents who read little; lawyer reviews the opt-in wording.
+
+## 8. Work plan
+
+One PR per step; ⏸ marks a stop for review.
+
+1. **PE-a: Try at home** (PE-1, PE-3): lesson section and `home_question`, the `/home/<lesson>/` page, `content/home/questions.json`, back-office AI drafts; Try at home added to existing lessons, `in_review`.
+2. **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox, opt-in step at enrolment and in the parent's account, consent records.
+3. **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12), ADR-0021: WhatsApp, SMS, email providers with fakes for tests; one-time codes move to it.
+4. **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6).
+5. **PE-e: back office Communications → Channels** (PE-13 to PE-17).
+6. **PE-f: parent badges and statistics** (PE-18 to PE-20).
+7. ⏸ **Owner review**, then a pilot with one school's parents.
+
+## 9. AI · Revenue · Risks · Owner actions
+
+**AI**
+- Drafts Try at home activities and weekly questions from lessons (reviewed).
+- Later, the helper answers a parent's *Help* tap in the app (parents are adults, so the M6 rules allow it).
+
+**Revenue**
+- A sponsor can fund a school's or province's WhatsApp messages ("parent engagement sponsored by …" on the Try at home page, never in the message).
+- The cost per parent reached is a strong funder number.
+
+**Risks**
+- **Meta classes the weekly question as marketing** (about four times the utility price). Mitigation: caps, the free channels, and wording the template as an update on the child's class.
+- **Parents ignore messages.** Mitigation: one message a week, useful and short, picked from what the child actually did.
+- **Provider lock-in.** Mitigation: `apps/notify` hides providers behind one interface.
+
+**Owner actions**
+- Register a WhatsApp Business account and a verified number for Robots For All (needs the registered entity).
+- Choose providers with the ADR, and set the first monthly caps.
+- Lawyer review of the opt-in wording (with the other consent wording).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-30 | First version from the owner's decisions: WhatsApp, in-app, email and SMS, each switched and capped in the back office; private parent badges; buttons-only replies; question from the class's recent lessons with a national fallback |
