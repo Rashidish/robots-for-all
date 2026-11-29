@@ -1,6 +1,8 @@
 // Back-office roles (docs/specs/back-office.md §3, ADR-0010). The database enforces every rule;
 // this file only decides what the pages show, so admins aren't offered buttons that would fail.
 
+import { WITHDRAW_TYPES, type WithdrawType } from '../../../../packages/settings/src/withdrawn';
+
 export const ROLES = [
   'super_admin',
   'owner',
@@ -66,11 +68,9 @@ export const canWithdraw = (mine: readonly Role[]): boolean =>
   (['owner', 'reviewer', 'competition_manager'] as const).some((r) => hasRole(mine, r));
 
 /** Competition managers may withdraw only worlds and seasons. */
-export const withdrawTypesFor = (
-  mine: readonly Role[]
-): ('lesson' | 'template' | 'world' | 'season' | 'language' | 'machine')[] =>
+export const withdrawTypesFor = (mine: readonly Role[]): WithdrawType[] =>
   hasRole(mine, 'owner') || hasRole(mine, 'reviewer')
-    ? ['lesson', 'template', 'world', 'season', 'language', 'machine']
+    ? [...WITHDRAW_TYPES]
     : hasRole(mine, 'competition_manager')
       ? ['world', 'season']
       : [];

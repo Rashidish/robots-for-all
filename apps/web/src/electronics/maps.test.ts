@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { mapProblems, mapSchema, type ElectronicsMap } from './maps';
+import {
+  mapHash,
+  mapProblems,
+  mapSchema,
+  mapTranslationProblems,
+  mapTranslationSchema,
+  type ElectronicsMap
+} from './maps';
 
 const families = ['brain', 'senses', 'muscles', 'nerves', 'power'] as const;
 const map = (over: Partial<ElectronicsMap> = {}): ElectronicsMap => ({
@@ -81,5 +88,36 @@ describe('electronics maps', () => {
     expect(mapProblems('car', m, svg([1, 2, 3, 4, 1]), topics)).toEqual([
       'maps/car: callout numbers used twice: 1'
     ]);
+  });
+
+  it('a translation carries only the words, one per part', () => {
+    const t = {
+      title: 'Imoto',
+      alt: 'Imoto encane yerobhothi ibukwa ngaphezulu.',
+      hotspots: ['a', 'b', 'c', 'd', 'e'].map((x) => `ingxenye ${x}`),
+      translated_from: '0123456789abcdef',
+      status: 'draft',
+      ai_generated: true,
+      reviewed_by: null
+    } as const;
+    expect(mapTranslationSchema.safeParse(t).success).toBe(true);
+    expect(mapTranslationSchema.safeParse({ ...t, x: 10 }).success).toBe(false);
+    expect(mapTranslationProblems(map(), { ...t, hotspots: [...t.hotspots] })).toEqual([]);
+    expect(mapTranslationProblems(map(), { ...t, hotspots: t.hotspots.slice(0, 4) })).toEqual([
+      'hotspots: the English map has 5 parts, this has 4'
+    ]);
+  });
+
+  it('the hash follows the words and the picture, not the status or positions', async () => {
+    const pic = svg([1, 2, 3, 4, 5]);
+    const base = await mapHash(map(), pic);
+    expect(base).toMatch(/^[0-9a-f]{16}$/);
+    expect(await mapHash(map({ status: 'published', reviewed_by: 'A Teacher' }), pic)).toBe(base);
+    const moved = map();
+    const first = moved.hotspots[0];
+    if (first) first.x = 99;
+    expect(await mapHash(moved, pic)).toBe(base);
+    expect(await mapHash(map({ title: 'Robot car' }), pic)).not.toBe(base);
+    expect(await mapHash(map(), pic + ' ')).not.toBe(base);
   });
 });

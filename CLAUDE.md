@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.55 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.57 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -259,7 +259,7 @@ lighthouse: npm run lighthouse          # performance/accessibility must be 90+
 lint:      npm run lint           # npm run format to auto-fix formatting
 build:     npm run build          # static site in apps/web/dist
 admin:     npm run build:admin    # back office (Cloudflare Worker) in apps/admin/dist
-translate: npm run translation-hash -- <lesson or topic id>   # translated_from for a lesson or Machines topic translation
+translate: npm run translation-hash -- <lesson, topic or map id>   # translated_from for a lesson, Machines or Electronics topic, or Electronics map translation
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model>   # the helper's safety test set, live
 ```
@@ -349,3 +349,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.53 | 2026-11-29 | Logged from the planning chat (#170): impact reporting spec v0.4, gender choices female or male only (§3) |
 | 0.54 | 2026-11-29 | Logged from the planning chat: §3 front office "Robot parts next" line (kit lists, class kits, recipes, Junior part cards; spec `docs/specs/robot-parts-next.md`) |
 | 0.55 | 2026-11-29 | Logged from the planning chat (#185): §3 front office "Teacher courses" line (SACE-endorsed teacher professional development, spec `docs/specs/teacher-pd.md`); §6 repo layout `content/courses` |
+| 0.56 | 2026-11-29 | Electronics topics and maps in the back office review flow and the withdrawn list (migration 0034); map translations; `translation-hash` takes an Electronics topic or map id |
+| 0.57 | 2026-11-29 | Logged from the planning chat: §3 front office "Teacher courses" line, four courses (one per phase plus AI and robotics; teacher PD spec v0.4) |

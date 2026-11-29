@@ -30,8 +30,8 @@ const electronics = 'boards' in data ? data : null;
 const boxFirst = electronics !== null && safetyFirst(electronics);
 const textLang = local.lang === pageLang() ? undefined : local.lang;
 const { Content } = await render(local.entry);
-const withdrawn = KINDS[kind].withdrawn;
-const withdrawnHere = withdrawn !== null && isOff(withdrawn, topic.id);
+const withdrawnHere = isOff(KINDS[kind].withdrawn, topic.id);
+
 const lessons = await getLessons();
 const titles = await localTitles(lessons, pageLang());
 const titleOf = new Map(

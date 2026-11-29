@@ -24,8 +24,7 @@ export const KINDS = {
   electronics: {
     route: '/electronics/',
     families: ELECTRONICS_FAMILIES as readonly string[],
-    // Withdrawal comes with the back office step (electronics spec E-4).
-    withdrawn: null,
+    withdrawn: 'electronics' as const,
     lessonParts: (l: CollectionEntry<'lessons'>) => l.data.electronics
   }
 } satisfies Record<TopicKind, unknown>;
@@ -106,11 +105,7 @@ async function load(kind: TopicKind): Promise<TopicEntry[]> {
     all
       // Withdrawn topics (content/site/withdrawn.json) leave production; lessons naming one simply
       // leave it out of their "Parts in this robot" strip.
-      .filter(
-        (t) =>
-          isVisible(t.data, showDrafts) &&
-          !(config.withdrawn !== null && hidden(config.withdrawn, t.id))
-      )
+      .filter((t) => isVisible(t.data, showDrafts) && !hidden(config.withdrawn, t.id))
       .sort(
         (a, b) =>
           family(a.data.family) - family(b.data.family) || a.data.title.localeCompare(b.data.title)

@@ -14,6 +14,7 @@ import {
 } from '../../../../packages/settings/src/withdrawn';
 import type { GitHub } from './github';
 import { WITHDRAWN_PATH } from './merge';
+import { ELECTRONICS, ELECTRONICS_MAP } from './electronics';
 import { MACHINE } from './machines';
 import { readItems, readLessons } from './review';
 
@@ -23,7 +24,9 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   world: 'World or course',
   season: 'Season',
   language: 'Language',
-  machine: 'Machines topic'
+  machine: 'Machines topic',
+  electronics: 'Electronics topic',
+  electronics_map: 'Electronics map'
 };
 
 export interface LiveItem {
@@ -39,14 +42,16 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
- * seasons and published Machines topics.
+ * seasons, published Machines and Electronics topics, and published Electronics maps.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
-  const [lessons, worlds, seasons, machines] = await Promise.all([
+  const [lessons, worlds, seasons, machines, electronics, maps] = await Promise.all([
     readLessons(gh),
     gh.listDir('content/worlds'),
     gh.listDir('content/seasons'),
-    readItems(gh, MACHINE)
+    readItems(gh, MACHINE),
+    readItems(gh, ELECTRONICS),
+    readItems(gh, ELECTRONICS_MAP)
   ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
@@ -64,6 +69,10 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
   }
   for (const t of machines.filter((x) => x.status === 'published'))
     out.push({ type: 'machine', id: t.id, label: `${t.title} (${t.id})` });
+  for (const t of electronics.filter((x) => x.status === 'published'))
+    out.push({ type: 'electronics', id: t.id, label: `${t.title} (${t.id})` });
+  for (const m of maps.filter((x) => x.status === 'published'))
+    out.push({ type: 'electronics_map', id: m.id, label: `${m.title} (${m.id})` });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }
