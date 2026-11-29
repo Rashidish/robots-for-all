@@ -910,7 +910,6 @@
   <p class="adults">
     <a href={`${base}cards/`}>{t('junior_cards_title')}</a>
     <a href={`${base}sheet/${mission.id}/`}>{t('junior_print_mission')}</a>
-    <a href={`${base}teacher/`}>{t('junior_for_teachers')}</a>
   </p>
 </div>
 

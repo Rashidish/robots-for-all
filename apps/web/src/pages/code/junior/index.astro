@@ -19,6 +19,7 @@ const missionsForPage = juniorMissions().map((m) => {
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',
+  'junior_for_teachers',
   'junior_loading',
   'junior_back_to_code',
   'junior_cards_about',
@@ -47,6 +48,9 @@ const labels = Object.fromEntries(
   </p>
   <h1>{m.junior_title()}</h1>
   <p>{m.junior_intro()}</p>
+  <p class="for-teachers">
+    <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
+  </p>
   <div
     id="junior"
     data-labels={JSON.stringify(labels)}
@@ -69,3 +73,12 @@ const labels = Object.fromEntries(
     );
   }
 </script>
+
+<style>
+  .for-teachers a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 700;
+  }
+</style>
