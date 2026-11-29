@@ -16,8 +16,8 @@
     type Tick,
     timeline
   } from '../../../../packages/sim/src/stories';
-  import type { Character, Scene } from '../junior/stories';
-  import { HAIR, HAIR_COLOUR, SKIN } from '../junior/stories';
+  import type { Character, Prop, Scene } from '../junior/story-looks';
+  import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
   import {
     BLOCK_ICON,
     CLEAR_ICON,

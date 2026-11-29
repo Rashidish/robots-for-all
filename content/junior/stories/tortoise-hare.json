@@ -1,0 +1,53 @@
+{
+  "id": "tortoise-hare",
+  "scenes": ["bush"],
+  "grades": [1, 2],
+  "term": 4,
+  "caps": ["C.1"],
+  "props": [],
+  "cast": [
+    {
+      "character": "hare",
+      "at": [0, 4]
+    },
+    {
+      "character": "tortoise",
+      "at": [0, 3]
+    }
+  ],
+  "strip": [
+    {
+      "who": 0,
+      "reach": [3, 4]
+    },
+    {
+      "who": 0,
+      "card": "shrink"
+    },
+    {
+      "who": 1,
+      "place": "waterhole"
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "east",
+        "times": 3
+      },
+      {
+        "card": "shrink"
+      }
+    ],
+    [
+      {
+        "card": "east",
+        "times": 5
+      },
+      {
+        "card": "east"
+      }
+    ]
+  ],
+  "best": 4
+}

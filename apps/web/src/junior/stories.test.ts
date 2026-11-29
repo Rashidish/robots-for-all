@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { shapeProblems, storyCharacters, storyContentProblems, storyScenes } from './stories';
+import {
+  retellStories,
+  shapeProblems,
+  storyCharacters,
+  storyContentProblems,
+  storyProps,
+  storyScenes
+} from './stories';
 
 describe('stories content', () => {
   it('has all six scenes and twelve characters, and they pass the checks', () => {
@@ -45,5 +52,21 @@ describe('stories content', () => {
       'content/junior/stories/scenes/moon.json: not one of bush, garden, city, neighbourhood, classroom, village',
       'content/junior/stories/scenes/moon.json: "shapes" must have 1–40 shapes'
     ]);
+  });
+});
+
+describe('Retell stories', () => {
+  it('has the eight stories of spec §4, in order', () => {
+    expect(retellStories().map((s) => s.id)).toEqual([
+      'rhino-water',
+      'busy-bee',
+      'my-morning',
+      'lost-ball',
+      'robot-tidies',
+      'say-no',
+      'mouse-seeds',
+      'tortoise-hare'
+    ]);
+    expect(storyProps().map((p) => p.id)).toEqual(['ball', 'bin', 'litter', 'seed']);
   });
 });

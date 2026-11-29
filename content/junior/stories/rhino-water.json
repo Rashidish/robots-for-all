@@ -1,0 +1,50 @@
+{
+  "id": "rhino-water",
+  "scenes": ["bush"],
+  "grades": [0, 1],
+  "term": 1,
+  "caps": ["C.1", "C.3"],
+  "props": [],
+  "cast": [
+    {
+      "character": "rhino",
+      "at": [1, 3]
+    },
+    {
+      "character": "bird",
+      "at": [1, 0]
+    }
+  ],
+  "strip": [
+    {
+      "who": 1,
+      "reach": [1, 2]
+    },
+    {
+      "who": 1,
+      "card": "speak"
+    },
+    {
+      "who": 0,
+      "place": "waterhole"
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "east",
+        "times": 5
+      }
+    ],
+    [
+      {
+        "card": "south",
+        "times": 2
+      },
+      {
+        "card": "speak"
+      }
+    ]
+  ],
+  "best": 3
+}
