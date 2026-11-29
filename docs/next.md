@@ -42,7 +42,7 @@
   - a printable observation checklist (nicknames only) and the Annexure B rubrics;
   - teacher observations recorded with M5 records, offline-first, with no automatic marks;
   - pairs mode on the big screen.
-- [ ] ⏸ **Owner review of Junior** (missions, lessons and teacher tools) before anything further on Junior.
+- [x] **Owner review of Junior** (missions, lessons and teacher tools): owner approved, 2026-11-29. Noted: the stories' Speak card has no voice choices yet; that is JS-4, as planned.
 
 ### Machines (spec `docs/specs/machines.md` v0.3, approved)
 
