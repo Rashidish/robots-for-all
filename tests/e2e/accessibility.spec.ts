@@ -26,6 +26,7 @@ const pages = [
   '/code/junior/',
   '/code/junior/cards/',
   '/code/junior/stories/',
+  '/zu/code/junior/stories/',
   '/code/junior/teacher/',
   '/code/junior/teacher/checklist/',
   '/code/junior/teacher/rubrics/',

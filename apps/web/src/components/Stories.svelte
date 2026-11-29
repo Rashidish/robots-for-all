@@ -45,6 +45,7 @@
   import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
   import {
     BLOCK_ICON,
+    BIG_ICON,
     CLEAR_ICON,
     NEW_ICON,
     SAVE_ICON,
@@ -132,6 +133,20 @@
   let raw: AudioBuffer | null = null;
   let previews: Partial<Record<Voice, Float32Array>> = {};
   let chosenVoice = $state<Voice | null>(null);
+
+  // Big screen (S-8): a projector layout, full screen where the browser allows it (as Junior).
+  let big = $state(false);
+  let root: HTMLDivElement | undefined = $state();
+  async function toggleBig() {
+    big = !big;
+    try {
+      if (big && root?.requestFullscreen && !document.fullscreenElement)
+        await root.requestFullscreen();
+      else if (!big && document.fullscreenElement) await document.exitFullscreen();
+    } catch {
+      // Full screen not allowed here: the big layout is enough.
+    }
+  }
 
   const voiceOkKey = (id: string) => `rfa-voices-ok-${id}`;
   // Sets (step 5, S-5): stories a teacher or parent set for this learner's classes, shown first.
@@ -582,7 +597,7 @@
   );
 </script>
 
-<div class="stories">
+<div class="stories" class:big bind:this={root}>
   <div class="modes" role="group" aria-label={t('stories_title_short')}>
     <button
       type="button"
@@ -1004,6 +1019,15 @@
     {/if}
     <button
       type="button"
+      class="tool"
+      aria-label={t('junior_big')}
+      aria-pressed={big}
+      onclick={toggleBig}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
+    </button>
+    <button
+      type="button"
       class="tool go"
       aria-label={t('stories_play')}
       disabled={running}
@@ -1052,6 +1076,51 @@
   .stories {
     display: grid;
     gap: var(--space-3);
+  }
+  /* Big screen: everything bigger; on a wide projector the stage sits beside the cards. */
+  .stories.big {
+    max-width: none;
+    overflow-y: auto;
+    max-height: 100vh;
+    background: #fffaf2;
+    padding: var(--space-4);
+  }
+  .stories.big .card {
+    width: 64px;
+    height: 64px;
+  }
+  .stories.big .card.big {
+    width: 76px;
+    height: 76px;
+  }
+  .stories.big .card svg {
+    width: 42px;
+    height: 42px;
+  }
+  .stories.big .strip li {
+    font-size: 1.25rem;
+  }
+  @media (min-width: 60rem) {
+    .stories.big {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+      column-gap: var(--space-5);
+    }
+    .stories.big > * {
+      grid-column: 2;
+    }
+    .stories.big > .stage {
+      grid-column: 1;
+      grid-row: 1 / span 12;
+      position: sticky;
+      top: 0;
+    }
+  }
+  /* Children who find movement hard: characters jump to their square instead of sliding. */
+  @media (prefers-reduced-motion: reduce) {
+    .actor {
+      transition: none;
+    }
   }
   .modes {
     display: grid;
@@ -1328,6 +1397,7 @@
   }
   .controls {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     justify-content: flex-end;
   }
