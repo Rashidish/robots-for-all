@@ -123,8 +123,11 @@ export async function readItems<T extends Item>(gh: GitHub, kind: ContentKind<T>
       : (await gh.listDir(kind.list.folder))
           .filter((f) => f.name.endsWith('.json'))
           .map((f) => f.name.replace(/\.json$/, ''));
+  const skip = new Set(kind.list.skip ?? []);
   const items = await Promise.all(
-    ids.map(async (id) => kind.summarise(id, (await gh.readFile(kind.path(id))).text))
+    ids
+      .filter((id) => !skip.has(id))
+      .map(async (id) => kind.summarise(id, (await gh.readFile(kind.path(id))).text))
   );
   return items.sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -133,7 +136,15 @@ export const readLessons = (gh: GitHub) => readItems(gh, LESSON);
 
 /** The open back-office pull request for each item of a kind, by id. */
 export function pullsFor(
-  type: 'lesson' | 'world' | 'language' | 'translation' | 'badge' | 'machine',
+  type:
+    | 'lesson'
+    | 'world'
+    | 'language'
+    | 'translation'
+    | 'badge'
+    | 'machine'
+    | 'electronics'
+    | 'electronics_map',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

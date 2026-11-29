@@ -1,6 +1,6 @@
 # Spec: Electronics — the parts that sense, think, move and power a robot
 
-> **Version:** 0.4 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
+> **Version:** 0.5 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
 > Depends on: Machines (`docs/specs/machines.md`, whose format and engine this reuses), lesson format (ADR-0004, CLAUDE.md §6), the on-screen micro:bit (ADR-0007), M5 records (progress), back-office content review (`docs/specs/back-office-more-content.md`), CAPS reference (`docs/specs/caps-reference.md`).
 > Brainstorm: the owner's humanoid robot electronic architecture diagram (compute and control, communication network, sensor network, power distribution).
 
@@ -177,7 +177,8 @@ One PR per step; ⏸ marks a stop for review.
    - Built: `apps/web/src/topics/` (schema, loader, translations, words), `TopicLibrary.astro`, `TopicPage.astro` and `PartsStrip.astro`, generic over `machines` and `electronics`; `/electronics/` in the main menu and the offline shell; the five topics (`in_review`, wordless pictures); `voltage` (build fails above 6 V; Power topics must give one) and `boards` (EL-8, with the "Computer or microcontroller?" box in the body); the safety box first on Power and battery topics (EL-2). Tagged `p2-mcu-01`, `p2-display-01`, `p2-button-01`, `p2-radio-01` and `p2-robot-01`. The 🔌 Nerves family shows once its topics arrive (E-5). Withdrawal of Electronics topics comes with the back office (E-4); the translations collection and checks already work. `caps` codes are checked for their form (`RS.4.1`) until the CAPS reference data exists.
 3. **E-3: Maps** (built 2026-11-29). Map format and checks; the three maps of §5 with wordless SVGs; tap-to-card and the numbered list.
    - Built: `content/electronics/maps/<id>/map.json` + `map.svg`, checked at build (`apps/web/src/electronics/maps.ts`): callouts in the picture match the list, all five families, topics exist, no words, under 30 KB. **Placeholders** (owner, 2026-11-29): a part whose topic isn't written yet has `topic: null` and `planned: <id>`; it shows its number and family, "card coming soon", and no link. The build fails once a planned topic exists (set `topic`), and a map with placeholders can't be published. The maps sit at the top of `/electronics/` (the first one open); a layer of links over the picture and the numbered list both open the same cards as lessons (`TopicCards.astro`, shared with the strip). Map words are English from `map.json` until map translations come with E-4.
-4. **E-4: Back office.** Topics and maps in the review flow, withdrawal, translations, the electrical-safety checklist item.
+4. **E-4: Back office** (built 2026-11-29). Topics and maps in the review flow, withdrawal, translations, the electrical-safety checklist item.
+   - Built: migration 0034 (content types `electronics` and `electronics_map`, their checklists with **electrical safety**, no build test, not your own); Content → Electronics in the back office (topics and maps, the map page warns about placeholders); `withdrawn.json` takes `electronics` and `electronics_map`, and the site leaves withdrawn ones out; the merge check accepts a status-only change to a topic or `map.json`. **Map translations**: `maps/<id>/map.<lang>.json` with the title, alt text and each part's words in order, `translated_from` from `npm run translation-hash -- <map id>` (words and picture; status and positions don't count); topic translations already worked (E-2). Translations are reviewed on GitHub for now, as Machines topic translations are.
 5. **E-5: Starting set.** The rest of the §2 topics, AI-drafted, `in_review`, wordless pictures; tag every Phase 2 and Phase 3 lesson with `electronics`.
 6. **E-6: Teacher view.** The Microcontroller basics column and "taught on paper" mark in M5 class progress (EL-10, EL-11, signed-in learners).
 7. ⏸ **Owner review** of the Electronics content.
@@ -205,6 +206,7 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: own tab on the Machines engine, five body families, three maps (robot body, two-wheel car, rhino collar with no motors), Microcontroller basics as a strong suggestion before coding; approved |
+| 0.5 | 2026-11-29 | E-4 built: back-office review and withdrawal of topics and maps (migration 0034), map translations. Buzzer and speaker card now covers speakers and talking (owner) |
 | 0.4 | 2026-11-29 | E-3 built: the three maps, with placeholders for parts whose topics come in E-5 (owner decision) |
 | 0.3 | 2026-11-29 | E-2 built: the shared topic engine, `/electronics/`, five topics, the combined strip |
 | 0.2 | 2026-11-29 | E-1 built: `p2-mcu-01` (in review), the "Do Microcontroller basics first" note with a device flag |

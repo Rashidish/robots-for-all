@@ -1,0 +1,131 @@
+---
+// Content → Electronics (electronics spec EL-15): every topic and map with its status, reviewer and
+// any change waiting to be merged. Each goes live once a reviewer approves it, after the
+// electrical-safety check.
+import Admin from '../../layouts/Admin.astro';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  ELECTRONICS,
+  ELECTRONICS_MAP,
+  type ElectronicsSummary,
+  type MapSummary
+} from '../../lib/electronics';
+import { pullsFor, readItems } from '../../lib/review';
+import { canSeeLessons } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const FAMILIES = ['brain', 'senses', 'muscles', 'nerves', 'power'];
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let topics: ElectronicsSummary[] = [];
+let maps: MapSummary[] = [];
+let topicPulls = new Map<string, Pull>();
+let mapPulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [all, allMaps, open] = await Promise.all([
+      readItems(gh, ELECTRONICS),
+      readItems(gh, ELECTRONICS_MAP),
+      gh.openAdminPulls()
+    ]);
+    topics = all.sort(
+      (a, b) =>
+        FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family) || a.title.localeCompare(b.title)
+    );
+    maps = allMaps;
+    topicPulls = pullsFor('electronics', open);
+    mapPulls = pullsFor('electronics_map', open);
+  } catch {
+    error = 'Could not read the Electronics topics from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Electronics">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    One topic per electronic part, grouped like a body (brain, senses, muscles, nerves, power), and
+    three maps of whole robots. Each goes live once a reviewer approves it here, after checking
+    electrical safety: battery only, 3–6 V, no coin or button cells, no mains. To add a topic, add a
+    folder in <code>content/electronics/</code> (see the Electronics spec §6) and send it for
+    review.
+  </p>
+
+  <h2>Maps</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Map</th>
+          <th scope="col">Parts</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {maps.map((m) => (
+          <tr>
+            <td>
+              <a href={`/electronics/maps/${m.id}/`}>{m.title}</a>
+              <br />
+              <small>
+                {m.id}
+                {m.aiGenerated && ' · AI-drafted'}
+              </small>
+            </td>
+            <td>
+              {m.parts}
+              {m.placeholders > 0 && ` (${m.placeholders} waiting for a topic)`}
+            </td>
+            <td>{STATUS_LABELS[m.status]}</td>
+            <td>{m.reviewedBy ?? '—'}</td>
+            <td>{mapPulls.has(m.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Topics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Topic</th>
+          <th scope="col">Family</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {topics.map((t) => (
+          <tr>
+            <td>
+              <a href={`/electronics/${t.id}/`}>{t.title}</a>
+              <br />
+              <small>
+                {t.id}
+                {t.aiGenerated && ' · AI-drafted'}
+              </small>
+            </td>
+            <td>{t.family}</td>
+            <td>{STATUS_LABELS[t.status]}</td>
+            <td>{t.reviewedBy ?? '—'}</td>
+            <td>{topicPulls.has(t.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

@@ -3,6 +3,11 @@
 // part opens its topic's card. A part whose topic isn't written yet is a placeholder: it names
 // the topic it will get (`planned`) and shows only its number and family (owner, 2026-11-29).
 import { z } from 'astro/zod';
+import {
+  mapWordsSource,
+  translationHash,
+  translationView
+} from '../../../../packages/settings/src/translation';
 import { diagramWords } from '../lessons/diagram-words';
 import { ELECTRONICS_FAMILIES } from './schema';
 
@@ -146,4 +151,108 @@ export function loadMaps(
   return out
     .filter((m) => visible(m.map.status))
     .sort((a, b) => rank(a.map.id) - rank(b.map.id) || a.map.id.localeCompare(b.map.id));
+}
+
+/**
+ * A map translation, content/electronics/maps/<id>/map.<lang>.json (EL-13): only the words, in the
+ * English map's order, plus its own review status. Positions, families and topics come from
+ * map.json.
+ */
+export const mapTranslationSchema = z
+  .object({
+    title: z.string().min(2).max(80),
+    alt: z.string().min(10).max(500),
+    /** Each part's words, in the order of map.json's hotspots. */
+    hotspots: z.array(z.string().min(2).max(160)),
+    /** `npm run translation-hash -- <map id>`. */
+    translated_from: z.string().regex(/^[0-9a-f]{16}$/, 'translated_from is 16 hex characters'),
+    status: z.enum(['draft', 'in_review', 'published']),
+    ai_generated: z.boolean(),
+    reviewed_by: z.string().min(2).nullable()
+  })
+  .strict()
+  .refine((t) => t.status !== 'published' || t.reviewed_by !== null, {
+    message: 'A published translation needs reviewed_by (a reviewer who reads the language)',
+    path: ['reviewed_by']
+  });
+
+export type MapTranslation = z.infer<typeof mapTranslationSchema>;
+
+/** The `translated_from` value for a map: its words and its picture. */
+export const mapHash = (map: ElectronicsMap, svg: string): Promise<string> =>
+  translationHash(mapWordsSource(map), [{ name: 'map.svg', text: svg }]);
+
+/** Problems with a map translation against its English map. */
+export function mapTranslationProblems(map: ElectronicsMap, t: MapTranslation): string[] {
+  return t.hotspots.length === map.hotspots.length
+    ? []
+    : [`hotspots: the English map has ${map.hotspots.length} parts, this has ${t.hotspots.length}`];
+}
+
+const translationFiles = import.meta.glob<unknown>(
+  '../../../../content/electronics/maps/*/map.*.json',
+  { eager: true, import: 'default' }
+);
+
+export interface MapWords {
+  title: string;
+  alt: string;
+  /** Each part's words, by callout number. */
+  parts: Map<number, string>;
+  /** The language the words are in. */
+  lang: string;
+  notice: 'english' | 'draft' | 'stale' | null;
+}
+
+/**
+ * A map's words for a page in `lang`: a translation when one may be shown (published and up to
+ * date; the drafts preview shows every one, with a notice), else the English words.
+ */
+export async function mapWords(
+  loaded: LoadedMap,
+  lang: string,
+  languages: ReadonlySet<string>,
+  showDrafts: boolean
+): Promise<MapWords> {
+  const { map, svg } = loaded;
+  const english: MapWords = {
+    title: map.title,
+    alt: map.alt,
+    parts: new Map(map.hotspots.map((h) => [h.n, h.alt])),
+    lang: 'en',
+    notice: lang === 'en' ? null : 'english'
+  };
+  const problems: string[] = [];
+  let found: MapTranslation | undefined;
+  for (const [path, raw] of Object.entries(translationFiles)) {
+    const [folder, file] = path.split('/').slice(-2);
+    const code = /^map\.([a-z]{2,3})\.json$/.exec(file ?? '')?.[1];
+    if (folder !== map.id) continue;
+    const where = `maps/${folder}/${file ?? ''}`;
+    if (!code || !languages.has(code)) {
+      problems.push(`${where}: not a language in content/i18n/languages.json`);
+      continue;
+    }
+    const parsed = mapTranslationSchema.safeParse(raw);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues)
+        problems.push(`${where}: ${issue.path.join('.')}: ${issue.message}`);
+      continue;
+    }
+    for (const p of mapTranslationProblems(map, parsed.data)) problems.push(`${where}: ${p}`);
+    if (code === lang) found = parsed.data;
+  }
+  if (problems.length > 0) throw new Error(`Map translation problems:\n- ${problems.join('\n- ')}`);
+  if (lang === 'en' || !found) return english;
+  const stale = found.translated_from !== (await mapHash(map, svg));
+  const view = translationView(found.status, stale, showDrafts);
+  if (view === 'english') return english;
+  const t = found;
+  return {
+    title: t.title,
+    alt: t.alt,
+    parts: new Map(map.hotspots.map((h, i) => [h.n, t.hotspots[i] ?? h.alt])),
+    lang,
+    notice: view === 'live' ? null : view
+  };
 }

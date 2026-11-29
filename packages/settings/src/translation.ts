@@ -110,3 +110,16 @@ export function translationView(
   if (!showDrafts) return 'english';
   return stale ? 'stale' : 'draft';
 }
+
+/**
+ * The words of an Electronics map (electronics spec EL-13) that a translation depends on: its
+ * title, alt text and each part's words, in order. Status lines and positions are not words, so
+ * reviewing or nudging a part leaves the hash alone; a changed picture is passed in separately.
+ */
+export function mapWordsSource(map: {
+  title: string;
+  alt: string;
+  hotspots: readonly { alt: string }[];
+}): string {
+  return JSON.stringify({ title: map.title, alt: map.alt, parts: map.hotspots.map((h) => h.alt) });
+}

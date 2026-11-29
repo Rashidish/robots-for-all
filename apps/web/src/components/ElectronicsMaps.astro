@@ -6,16 +6,21 @@
 // their number and family.
 import { getCollection } from 'astro:content';
 import { localHref, m, pageLang } from '../i18n';
-import { loadMaps } from '../electronics/maps';
+import list from '../../../../content/i18n/languages.json';
+import { loadMaps, mapWords } from '../electronics/maps';
 import { ELECTRONICS_FAMILIES, FAMILY_EMOJI } from '../electronics/schema';
 import { showDrafts } from '../lessons/load';
 import { cardKey, getTopics } from '../topics/load';
 import { localTopic } from '../topics/translations';
 import { familyName } from '../topics/words';
+import { hidden } from '../withdrawn';
 import TopicCards from './TopicCards.astro';
 
 const all = new Set((await getCollection('electronics')).map((t) => t.id));
-const maps = loadMaps(all, (status) => status === 'published' || showDrafts);
+// A withdrawn map (content/site/withdrawn.json) leaves production, like a withdrawn topic.
+const maps = loadMaps(all, (status) => status === 'published' || showDrafts).filter(
+  ({ map }) => !hidden('electronics_map', map.id)
+);
 const visible = new Map((await getTopics('electronics')).map((t) => [t.id, t]));
 const used = [
   ...new Set(maps.flatMap(({ map }) => map.hotspots.flatMap((h) => (h.topic ? [h.topic] : []))))
@@ -28,8 +33,13 @@ const cards = await Promise.all(
   }))
 );
 const titles = new Map(cards.map((c) => [c.id, c.local.data.title]));
-// Map words come from map.json in English until map translations arrive (EL-13, step E-4).
-const mapLang = pageLang() === 'en' ? undefined : 'en';
+// Each map's words in the page's language where a translation may be shown (EL-13), else English.
+const codes = new Set(list.languages.map((l) => l.code).filter((c) => c !== 'en'));
+const words = await Promise.all(maps.map((m) => mapWords(m, pageLang(), codes, showDrafts)));
+const langOf = (i: number) => {
+  const l = words[i]?.lang ?? 'en';
+  return l === pageLang() ? undefined : l;
+};
 const link = (topic: string | null) =>
   topic !== null && titles.has(topic) ? localHref(`/electronics/${topic}/`) : null;
 ---
@@ -40,10 +50,10 @@ const link = (topic: string | null) =>
     <p class="muted">{m.electronics_maps_hint()}</p>
     {maps.map(({ map, svg, viewBox }, i) => (
       <details class="map" open={i === 0} data-map={map.id}>
-        <summary lang={mapLang}>{map.title}</summary>
+        <summary lang={langOf(i)}>{words[i]?.title ?? map.title}</summary>
         {map.status !== 'published' && <p class="muted">{m.electronics_map_draft_notice()}</p>}
         <div class="picture">
-          <figure role="img" aria-label={map.alt} lang={mapLang}>
+          <figure role="img" aria-label={words[i]?.alt ?? map.alt} lang={langOf(i)}>
             <Fragment set:html={svg} />
           </figure>
           <svg class="spots" viewBox={viewBox} aria-hidden="true" focusable="false">
@@ -72,13 +82,13 @@ const link = (topic: string | null) =>
                     <a
                       href={link(h.topic)}
                       data-machine-card={cardKey('electronics', h.topic ?? '')}
-                      lang={mapLang}
+                      lang={langOf(i)}
                     >
-                      {h.alt}
+                      {words[i]?.parts.get(h.n) ?? h.alt}
                     </a>
                   ) : (
                     <>
-                      <span lang={mapLang}>{h.alt}</span>{' '}
+                      <span lang={langOf(i)}>{words[i]?.parts.get(h.n) ?? h.alt}</span>{' '}
                       <span class="muted">({m.electronics_map_soon()})</span>
                     </>
                   )}
