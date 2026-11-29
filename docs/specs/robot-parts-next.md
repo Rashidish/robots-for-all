@@ -1,6 +1,6 @@
 # Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
 
-> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
 > Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
 > Build after the Electronics section in `docs/next.md`.
 
@@ -26,7 +26,16 @@ Machines and Electronics explain each part. Three things are still missing:
 - **One file**, `content/parts/catalogue.json`: every buyable part once, with an id, its words through i18n (`part_<id>_name`), a **price range in rand** (`zar: [15, 25]`), the date it was checked, **how it is shared** (`per: learner | group | class`), and an optional Machines or Electronics topic id.
 - Stand-ins (cereal-box card, straws, bottle tops) are parts too, at **R0**.
 - The build fails on a lesson part that names an unknown catalogue id, and warns on prices older than 12 months.
-- Edited in the back office through the usual review flow (a change is a pull request).
+- Edited in the back office, **Shop → Price list** (§2.5), through the usual review flow (a change is a pull request).
+
+### 2.5 Back office: Shop → Price list (owner request, 2026-11-29)
+- **Who:** the **shop manager** role (back-office spec §3); owners and super admins too. A **reviewer** approves each change, as for content.
+- **The list:** every catalogue part with its price range, how it's shared, the date checked, its linked topic, and a **"due for a price check"** mark when the date is over 12 months old. Filters: due, family, topic, R0 stand-ins.
+- **Add a part:** name (English, plus translations later), price range in rand, how it's shared (learner, group, class), voltage for electrical parts, adult help yes or no, linked Machines or Electronics topic, the source checked (shop or supplier name, no prices copied from a supplier's page wholesale).
+- **Update prices:** edit one part, or **upload a price list** (CSV: part id, low, high, date checked); the screen shows every change side by side before saving, and rejects unknown ids, a low above a high, or a date in the future.
+- **Retire a part:** only when no lesson, topic or recipe uses it; otherwise the screen lists what still uses it.
+- **Saving** opens one pull request with the catalogue change; CI runs the build checks (§2.4: voltages, coin cells, LiPo); a reviewer approves; the site updates on merge. Every change is in the audit log.
+- **No supplier logins, no live prices, no money** in this screen: those come with the kit store.
 
 ### 2.2 In each lesson: "What you need"
 - A lesson's `parts` entries may name a catalogue id (`part: dc-motor`); free-text parts still work, with no price.
@@ -149,3 +158,4 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: kit lists with dated price ranges, class kits, 13 more topics, robot recipes, Junior part cards after Electronics; approved |
+| 0.2 | 2026-11-29 | Owner request: back-office Shop → Price list to add parts and update prices (one part or a CSV price list), reviewed like content (§2.5) |
