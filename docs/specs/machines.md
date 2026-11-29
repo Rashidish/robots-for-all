@@ -32,7 +32,7 @@ Lessons teach a robot; they don't stop to explain each part inside it. A learner
   - **Other families:** levers and linkages, cams and cranks, pulleys and belts, wheels, axles and bearings.
 
 **Out of scope (later)**
-- **Electronic parts** (LEDs, sensors, motors, the micro:bit). The same format could hold them later, as an "Electronics" family or a tab of its own.
+- **Electronic parts** (LEDs, sensors, motors, the micro:bit): a tab of their own on the same engine, spec `docs/specs/electronics.md`.
 - **Junior picture versions** of the simplest topics.
 - **Kit store links** on each topic: these come with the kit store.
 - **3D models and animations.** Pictures are SVG first; a small animation is allowed only if it fits the size budget (§5).

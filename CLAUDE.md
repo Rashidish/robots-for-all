@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.47 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.48 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -51,6 +51,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Project library filtered by phase, grade, subject, mechanism, cost and language
 - Printable cutout templates (A4, true scale, fold/cut lines)
 - **Machines** tab (Machine library): one topic per part or mechanism (gears, cranks, bushings…) with how it works, a cheap stand-in, the real part and its own lessons; every lesson links to the topics it uses (spec `docs/specs/machines.md`)
+- **Electronics** tab (Electronics library): the same format for electronic parts, in five families (brain, senses, muscles, nerves, power), with tap-to-explore maps; the lesson **Microcontroller basics** comes before any coding lesson (spec `docs/specs/electronics.md`)
 - Block coding editor plus micro:bit flashing from the browser
 - 2D robot and sensor simulator
 - Teacher, coach and parent portal: classes, progress, badges
@@ -138,6 +139,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/projects    Project data, parts lists, templates (SVG)
 /content/worlds      Robot worlds and courses for the simulator (JSON, checked)
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
+/content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)
@@ -159,6 +161,7 @@ phase: 1                 # 0 Junior (Grades R–2, ids j-…) | 1 Build | 2 Cont
 grades: [3, 4]           # Grade R is 0 (Junior only)
 mechanism: crank         # crank | gear | lever | linkage | ...
 machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); not words, so no translation
+electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Design a simple artefact based on design specifications
@@ -333,3 +336,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.45 | 2026-11-28 | Junior stories planned now (spec `docs/specs/junior-stories.md`, draft), replacing the "after launch" reminder |
 | 0.46 | 2026-11-28 | Junior lessons: phase 0, Grade R as 0, `junior_missions`, `caps`, Predict–Run–Try–Make (Junior spec step 8) |
 | 0.47 | 2026-11-29 | Junior teacher observations (seen / not yet, optional level, offline-first; migration 0031); Grade R (0) and the `R-2` band in accounts |
+| 0.48 | 2026-11-29 | Electronics approved (`docs/specs/electronics.md`): `content/electronics`, the Electronics tab, `electronics` in lesson front matter, Microcontroller basics before coding |
