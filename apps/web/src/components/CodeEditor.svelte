@@ -24,6 +24,7 @@
   import { modulesFor } from '../code/robot';
   import Simulator from './Simulator.svelte';
   import { delivers } from '../code/radio';
+  import { CHANNEL, joinTabs } from '../code/radio-tabs';
   import { featureOn } from '../site';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
@@ -214,6 +215,34 @@
   function relay(from: 1 | 2, data: Uint8Array) {
     const [a, b] = from === 1 ? [sim, sim2] : [sim2, sim];
     if (a && b && delivers(a.radioState(), b.radioState())) b.radioIn(data);
+    if (a) tabs?.send(a.radioState(), data);
+  }
+
+  // "Talk to my other tab" (SR-9): radio between two editor tabs on this device, off by
+  // default and remembered on this phone only. BroadcastChannel never leaves the device.
+  const TABS_KEY = 'rfa-radio-tabs';
+  let talkTabs = $state(false);
+  let tabs: ReturnType<typeof joinTabs> | null = null;
+  function setTalkTabs(on: boolean) {
+    talkTabs = on;
+    tabs?.close();
+    tabs = null;
+    if (on && typeof BroadcastChannel !== 'undefined') {
+      tabs = joinTabs(
+        new BroadcastChannel(CHANNEL) as unknown as Parameters<typeof joinTabs>[0],
+        newId(),
+        () =>
+          [sim, sim2].flatMap((b) =>
+            b ? [{ radio: b.radioState(), deliver: (d: Uint8Array) => b.radioIn(d) }] : []
+          )
+      );
+    }
+    try {
+      if (on) localStorage.setItem(TABS_KEY, '1');
+      else localStorage.removeItem(TABS_KEY);
+    } catch {
+      // Not remembered; it still works for this visit.
+    }
   }
 
   /** Like MakeCode: once running, the on-screen micro:bit restarts with each change. */
@@ -341,6 +370,11 @@
   });
 
   async function start(): Promise<() => void> {
+    try {
+      if (localStorage.getItem(TABS_KEY) === '1') setTalkTabs(true);
+    } catch {
+      // Storage blocked: the setting starts off.
+    }
     setUpBlockly();
     hasUsb = 'usb' in navigator;
     workspace = Blockly.inject(host, {
@@ -893,6 +927,14 @@
       <span>{t('code_program_name')}</span>
       <input type="text" bind:value={name} oninput={rename} maxlength="60" />
     </label>
+    <label class="talk-tabs">
+      <input
+        type="checkbox"
+        checked={talkTabs}
+        onchange={(e) => setTalkTabs(e.currentTarget.checked)}
+      />
+      {t('code_radio_tabs')}
+    </label>
     {#if two}
       <fieldset class="target">
         <legend>{t('code_which_microbit')}</legend>
@@ -1169,6 +1211,13 @@
     max-inline-size: 100vw;
     padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
     border-block-start: 1px solid #e1e1e1;
+  }
+  .talk-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-size: 0.9rem;
   }
   .name {
     display: flex;
