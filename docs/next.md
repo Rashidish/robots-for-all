@@ -19,6 +19,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-29: §3 front office "Teacher courses" line: four courses (one per phase plus AI and robotics; teacher PD spec v0.4).
 
 ## Queue
 
@@ -109,14 +110,14 @@
 - [ ] **IR-6: public impact page** `/impact/` from a reviewed snapshot (§7).
 - [ ] ⏸ **Owner review of the reports.**
 
-### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.3, approved in principle 2026-11-29)
+### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.4, approved in principle 2026-11-29)
 
 - [ ] **TPD-1: course format and player** (PD-1, PD-2, PD-4 to PD-6): `content/courses`, Teacher courses area, checks, feedback, offline.
 - [ ] **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
-- [ ] **TPD-3: Course 1 content**, *Teaching Coding and Robotics with CAPS (Grades R–9)* (§4.1): shared core plus Foundation, Intermediate and Senior pathways; pathway choice and 30-day follow-up (PD-11); one certificate per phase pathway, core done once (PD-7); `in_review`.
-- [ ] **TPD-4: Course 2 content**, *AI and robotics in the classroom, with CAPS* (§4.2, seven modules aligned with the four sources in §4.3), `in_review`.
+- [ ] **TPD-3: Courses 1–3 content**, *Teaching Coding and Robotics with CAPS*: one course per phase (Foundation ~10 h, Intermediate ~12 h, Senior ~14 h, §4.1); shared modules written once and skippable when already passed, 30-day follow-up (PD-11); one certificate per course; `in_review`.
+- [ ] **TPD-4: Course 4 content**, *AI and robotics in the classroom, with CAPS* (§4.2, seven modules aligned with the four sources in §4.3), `in_review`.
 - [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
-- [ ] ⏸ **Owner review** of both courses, then a teacher pilot; the owner applies to SACE in the next window.
+- [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
