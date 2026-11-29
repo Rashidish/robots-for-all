@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.4 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.5 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -126,7 +126,7 @@ POPIA treats every learner under 18 as a child: consent comes from a parent or g
   - a parent adding a child to a family group;
   - an adult starting as a personal learner, a teacher, coach or parent account (their own gender).
 - The form can't be saved without an answer.
-- **Choices: female or male**, nothing else (owner decision, 2026-11-29: no "prefer not to say" and no third option). Children's forms show them as "girl" and "boy"; adults' as "female" and "male" (same two values in the data).
+- **Choices: female or male**, nothing else (owner decision, 2026-11-29: no "prefer not to say" and no third option). The same two words, **Male** and **Female**, on every form, for children and adults alike.
 - **To confirm with the lawyer (§5.4):** whether a required gender question with only two options and no way to decline meets POPIA's minimum-data rule for children (CLAUDE.md §7), and the wording that explains why we ask. If the lawyer advises an opt-out, the planning chat brings it back to the owner.
 - **Existing accounts:** the next time a teacher, coach or parent signs in, one screen lists their learners without an answer, one tap each; adults are asked for their own once. Until then they count as "not yet answered".
 - **Changes:** the parent can change a child's answer; adults change their own; a teacher can correct a learner in their class.
@@ -253,3 +253,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.2 | 2026-11-29 | Owner decision: gender is a required question on every enrolment form, answered once ("prefer not to say" kept as an answer); existing accounts asked once at next sign-in; class counts only for signed-out, paper-only classes |
 | 0.3 | 2026-11-29 | Owner decision: "prefer not to say" removed; the lawyer confirms the required question before go-live |
 | 0.4 | 2026-11-29 | Owner decision: gender choices are female or male only |
+| 0.5 | 2026-11-29 | Owner decision: the same two labels, Male and Female, on every form |
