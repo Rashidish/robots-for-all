@@ -81,7 +81,21 @@ const MODE_BLOCKS: Record<Mode, readonly Block[]> = {
  * program; predict where a program ends; choose the program that works (or the shortest); shorten
  * a working program. Patterns come with step 6.
  */
-export const KINDS = ['build', 'complete', 'fix', 'predict', 'choose', 'shorten'] as const;
+export const KINDS = [
+  'build',
+  'complete',
+  'fix',
+  'predict',
+  'choose',
+  'shorten',
+  'pattern'
+] as const;
+/**
+ * Pattern tasks (FR-12 `pattern`, CAPS C.6–C.7, D.8–D.9): copy a row of picture cards, complete
+ * it (gaps are null), tap the one card that breaks it, or make your own repeating pattern.
+ */
+export const PATTERN_TASKS = ['copy', 'complete', 'error', 'make'] as const;
+export type PatternTask = (typeof PATTERN_TASKS)[number];
 export type Kind = (typeof KINDS)[number];
 /** CAPS Foundation Phase codes: C.1–C.7 coding, R.1–R.7 robotics, D.1–D.10 digital concepts. */
 export const CAPS_CODE = /^(C\.[1-7]|R\.[1-7]|D\.([1-9]|10))$/;
@@ -169,6 +183,9 @@ export interface Mission {
    */
   cards?: string[];
   max_cards?: number;
+  /** Pattern missions (no board): the task and the row of cards (null: a gap to fill). */
+  task?: PatternTask;
+  pattern?: (Block | null)[];
 }
 
 /** A card written as in mission files ("east", "x3 east") as program blocks. */
@@ -723,6 +740,101 @@ function featureProblems(
   return p;
 }
 
+/**
+ * The shortest repeat (2 or more cards, seen at least twice) that the known cards of a row fit,
+ * or null. Gaps (null) fit anything.
+ */
+export function patternPeriod(row: readonly (Block | null)[]): number | null {
+  for (let p = 2; p * 2 <= row.length; p++) {
+    const unit: (Block | null)[] = Array.from({ length: p }, () => null);
+    let fits = true;
+    row.forEach((b, i) => {
+      if (b === null || !fits) return;
+      const u = unit[i % p];
+      if (u === null || u === undefined) unit[i % p] = b;
+      else if (u !== b) fits = false;
+    });
+    if (fits && unit.every((u) => u !== null)) return p;
+  }
+  return null;
+}
+
+/** The completed row of a "complete" pattern, or null when the gaps can't be filled one way. */
+export function patternCompletion(row: readonly (Block | null)[]): Block[] | null {
+  const p = patternPeriod(row);
+  if (p === null) return null;
+  const unit = Array.from({ length: p }, (_, k) => row.find((b, i) => i % p === k && b !== null));
+  return row.map((b, i) => b ?? (unit[i % p] as Block));
+}
+
+/** "error": the one card that breaks the row's repeat (changing it makes a pattern), or null. */
+export function patternError(row: readonly Block[]): number | null {
+  if (patternPeriod(row) !== null) return null;
+  const fixes = row
+    .map((_, i) => i)
+    .filter((i) => patternPeriod(row.map((b, k) => (k === i ? null : b))) !== null);
+  return fixes.length === 1 ? (fixes[0] ?? null) : null;
+}
+
+/** "make": is the learner's row a repeating pattern (a unit of 2 or more, seen whole twice or more)? */
+export function isPattern(row: readonly Block[]): boolean {
+  const p = patternPeriod(row);
+  return row.length >= 4 && p !== null && row.length % p === 0;
+}
+
+/** Is the learner's answer right? A row of cards (copy, complete, make) or the tapped card (error). */
+export function checkPattern(m: Mission, answer: readonly Block[] | number): boolean {
+  const row = m.pattern ?? [];
+  switch (m.task) {
+    case 'copy':
+      return Array.isArray(answer) && answer.join() === row.join();
+    case 'complete': {
+      const want = patternCompletion(row);
+      return Array.isArray(answer) && want !== null && answer.join() === want.join();
+    }
+    case 'error':
+      return answer === patternError(row as Block[]);
+    case 'make':
+      return Array.isArray(answer) && isPattern(answer);
+    default:
+      return false;
+  }
+}
+
+/** Problems with a pattern mission (FR-12 `pattern`). */
+function patternProblems(m: Partial<Mission>, id: string): string[] {
+  const p: string[] = [];
+  if (!PATTERN_TASKS.includes(m.task as PatternTask))
+    return [`${id}: a pattern mission needs task: ${PATTERN_TASKS.join(', ')}`];
+  const row = m.pattern ?? [];
+  const blocks = m.blocks ?? [];
+  if (m.task === 'make') {
+    if (m.pattern !== undefined) p.push(`${id}: a "make" pattern starts empty (no "pattern")`);
+    if (m.best !== 4) p.push(`${id}: "best" is 4 for "make" (the shortest pattern: two of two)`);
+    return p;
+  }
+  if (!Array.isArray(m.pattern) || row.length < 4 || row.length > 12)
+    return [`${id}: "pattern" is a row of 4 to 12 cards`];
+  if (!row.every((b) => b === null || blocks.includes(b)))
+    p.push(`${id}: the pattern's cards must be in the palette`);
+  const gaps = row.filter((b) => b === null).length;
+  if (m.task === 'complete' ? gaps < 1 || gaps > 3 : gaps > 0)
+    p.push(
+      m.task === 'complete'
+        ? `${id}: a "complete" pattern has 1 to 3 gaps (null)`
+        : `${id}: only "complete" patterns have gaps`
+    );
+  if (p.length) return p;
+  if (m.task === 'copy' && patternPeriod(row) === null)
+    p.push(`${id}: the row to copy must be a repeating pattern`);
+  if (m.task === 'complete' && patternCompletion(row) === null)
+    p.push(`${id}: the gaps can't be filled one way from the pattern`);
+  if (m.task === 'error' && patternError(row as Block[]) === null)
+    p.push(`${id}: exactly one card must break the pattern`);
+  if (m.best !== row.length) p.push(`${id}: "best" is the row's length (${row.length})`);
+  return p;
+}
+
 /** Problems with a mission file (the build fails on any). */
 export function missionProblems(raw: unknown, id: string): string[] {
   const p: string[] = [];
@@ -750,6 +862,20 @@ export function missionProblems(raw: unknown, id: string): string[] {
   }
   if (!KINDS.includes(m.kind as Kind)) p.push(`${id}: kind must be ${KINDS.join(', ')}`);
   if (!MODES.includes(m.mode as Mode)) p.push(`${id}: mode must be ${MODES.join(', ')}`);
+  // Pattern missions have no board: a row of cards instead.
+  if (m.kind === 'pattern') {
+    if (m.grid || m.start || m.target)
+      p.push(`${id}: a pattern mission has no board (grid, start, target)`);
+    if (!['rhino-water', 'bee-flower', 'bus-school'].includes(m.theme as string))
+      p.push(`${id}: theme must be rhino-water, bee-flower or bus-school`);
+    if (
+      !Array.isArray(m.blocks) ||
+      m.blocks.length < 2 ||
+      !m.blocks.every((b) => BLOCKS.includes(b) && !isRepeat(b))
+    )
+      p.push(`${id}: blocks must be 2 or more picture cards (no repeat numbers)`);
+    return p.length ? p : patternProblems(m, id);
+  }
   const g = m.grid;
   if (
     !g ||

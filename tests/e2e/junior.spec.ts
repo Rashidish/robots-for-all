@@ -32,7 +32,7 @@ test.describe('Junior (Grades R–2)', () => {
     expect(overflow).toBe(false);
     await page.reload();
     await expect(
-      page.getByRole('button', { name: '8. Rhino to the water (2 stars)' })
+      page.getByRole('button', { name: '9. Rhino to the water (2 stars)' })
     ).toBeVisible();
   });
 
@@ -171,7 +171,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
     await expect(blocks.getByRole('button', { name: 'Go right, 0 left' })).toBeDisabled();
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: /^21\. / }).click();
+    await page.getByRole('button', { name: /^25\. / }).click();
     await expect(page.getByText('6 left', { exact: true })).toBeVisible();
     await tap(page, 'Forward');
     await expect(page.getByText('5 left', { exact: true })).toBeVisible();
@@ -288,5 +288,53 @@ test.describe('Junior Grade 2 board features (step 5)', () => {
     await expect(page.getByText('3 left', { exact: true })).toBeVisible();
     await play(page, ['On yellow, turn right', 'Forward', 'Five times', 'Forward', 'Two times']);
     await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 20_000 });
+  });
+});
+
+test.describe('Junior patterns (step 6)', () => {
+  const tap = (page: import('@playwright/test').Page, name: string) =>
+    page.getByRole('group', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
+
+  test('copy a pattern, with no board', async ({ page }) => {
+    await page.goto('/code/junior/#bee-copy-the-pattern');
+    await expect(page.locator('.board')).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'The pattern' }).getByRole('img')).toHaveCount(4);
+    for (const c of ['Go right', 'Go up', 'Go right']) await tap(page, c);
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible();
+    await tap(page, 'Go up');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText("Yes, that's right!")).toBeVisible();
+  });
+
+  test('finish a pattern by filling the gaps', async ({ page }) => {
+    await page.goto('/code/junior/#rhino-finish-the-pattern');
+    const row = page.getByRole('list', { name: 'Your program' });
+    await expect(row.getByRole('img', { name: 'Empty box' })).toHaveCount(2);
+    await tap(page, 'Go down');
+    await tap(page, 'Go right');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText("Yes, that's right!")).toBeVisible();
+  });
+
+  test('find the odd one: tap the card that breaks the pattern', async ({ page }) => {
+    await page.goto('/code/junior/#bus-find-the-odd-one');
+    const strip = page.getByRole('list', { name: 'The pattern' });
+    await strip.getByRole('button', { name: '6. Go down' }).click();
+    await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible();
+    await strip.getByRole('button', { name: '5. Go down' }).click();
+    await expect(page.getByText("Yes, that's right!")).toBeVisible();
+  });
+
+  test('make your own pattern: the same cards again and again', async ({ page }) => {
+    await page.goto('/code/junior/#bee-make-a-pattern');
+    for (const c of ['Beep', 'Light', 'Beep']) await tap(page, c);
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible();
+    await tap(page, 'Light');
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText("Yes, that's right!")).toBeVisible();
+    await page.goto('/code/junior/sheet/bee-copy-the-pattern/');
+    await expect(page.getByRole('img', { name: 'The pattern' })).toBeVisible();
   });
 });

@@ -1,6 +1,11 @@
 // Junior grid programs (spec docs/specs/junior.md FR-2 to FR-5).
 import { describe, expect, it } from 'vitest';
 import {
+  checkPattern,
+  isPattern,
+  patternCompletion,
+  patternError,
+  patternPeriod,
   capsProblems,
   cardsLeft,
   chooseAnswer,
@@ -402,5 +407,50 @@ describe('Grade 2 board features (FR-13)', () => {
   it('the real cart drives two squares for a jump', () => {
     const m: Mission = { ...g2, target: 'D1', logs: ['B1'], blocks: ['jump'], best: 1 };
     expect(robotSteps(m, ['jump'])).toEqual([{ drive: 150 }, { drive: 150 }]);
+  });
+});
+
+describe('patterns (FR-12 pattern)', () => {
+  it('finds the repeat, completes gaps, and finds the one odd card', () => {
+    expect(patternPeriod(['east', 'north', 'east', 'north'])).toBe(2);
+    expect(patternPeriod(['east', 'north', 'south', 'east'])).toBeNull();
+    expect(patternCompletion(['east', 'east', 'south', 'east', null, 'south'])).toEqual([
+      'east',
+      'east',
+      'south',
+      'east',
+      'east',
+      'south'
+    ]);
+    expect(patternError(['north', 'south', 'north', 'south', 'south', 'south'])).toBe(4);
+    expect(isPattern(['beep', 'light', 'beep', 'light'])).toBe(true);
+    expect(isPattern(['beep', 'light', 'beep'])).toBe(false);
+  });
+
+  it('pattern missions have no board and exactly one answer', () => {
+    const m: Mission = {
+      id: 'p',
+      grades: [1],
+      term: 2,
+      caps: ['C.6'],
+      kind: 'pattern',
+      task: 'copy',
+      mode: 'arrows',
+      pattern: ['east', 'north', 'east', 'north'],
+      blocks: ['east', 'north'],
+      best: 4,
+      theme: 'bee-flower'
+    } as unknown as Mission;
+    expect(missionProblems(m, 'p')).toEqual([]);
+    expect(checkPattern(m, ['east', 'north', 'east', 'north'])).toBe(true);
+    expect(missionProblems({ ...m, pattern: ['east', 'north', 'north', 'east'] }, 'p')).toEqual([
+      'p: the row to copy must be a repeating pattern'
+    ]);
+    expect(
+      missionProblems({ ...m, task: 'error', pattern: ['east', 'east', 'east', 'east'] }, 'p')
+    ).toEqual(['p: exactly one card must break the pattern']);
+    expect(missionProblems({ ...m, caps: ['C.7'], grades: [0] }, 'p')).toContain(
+      "p: C.7 isn't taught in Grade R (CAPS: N/A)"
+    );
   });
 });

@@ -1,0 +1,13 @@
+{
+  "id": "rhino-finish-the-pattern",
+  "grades": [1],
+  "term": 2,
+  "caps": ["C.6", "C.7"],
+  "kind": "pattern",
+  "task": "complete",
+  "mode": "arrows",
+  "pattern": ["east", "east", "south", "east", "east", null, "east", null, "south"],
+  "blocks": ["north", "east", "south", "west"],
+  "best": 9,
+  "theme": "rhino-water"
+}

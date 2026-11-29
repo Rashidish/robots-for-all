@@ -1,0 +1,13 @@
+{
+  "id": "bus-find-the-odd-one",
+  "grades": [1],
+  "term": 3,
+  "caps": ["C.4", "C.6"],
+  "kind": "pattern",
+  "task": "error",
+  "mode": "arrows",
+  "pattern": ["north", "south", "north", "south", "south", "south"],
+  "blocks": ["north", "east", "south", "west"],
+  "best": 6,
+  "theme": "bus-school"
+}

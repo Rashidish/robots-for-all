@@ -1,0 +1,13 @@
+{
+  "id": "bee-copy-the-pattern",
+  "grades": [0],
+  "term": 2,
+  "caps": ["C.6"],
+  "kind": "pattern",
+  "task": "copy",
+  "mode": "arrows",
+  "pattern": ["east", "north", "east", "north"],
+  "blocks": ["north", "east", "south", "west"],
+  "best": 4,
+  "theme": "bee-flower"
+}
