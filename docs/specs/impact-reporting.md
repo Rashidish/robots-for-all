@@ -1,0 +1,244 @@
+# Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
+
+> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
+
+## 1. Purpose
+
+Teachers, learners, clubs, schools, the education department, funders (businesses, foundations), investors and partners each need different proof that Robots For All works. Today the platform keeps the records needed to show this, but nothing turns them into reports.
+
+This spec adds **impact reporting** to the back office: a catalogue of measures, reports that can be configured for any audience, downloads, and a public impact page. The rule that can't be broken: **reports show counts, never individuals, and no trackers or analytics are used** (CLAUDE.md §2, §10).
+
+**Owner decisions (2026-11-29)**
+1. **All users are covered, not only schools.** The platform is open to everyone, so every report covers school classes, clubs, family groups, personal (adult) learners, teachers, coaches and parents, and can be split by user type.
+2. **Prints are a measure.** Count printed and downloaded lessons, answer sheets, templates and mission sheets **by lesson, grade, kind and language**.
+3. **Gender and age are collected**, optionally, in the smallest form that answers funders' questions (§5): an age band rather than a birth date, and gender with "prefer not to say".
+4. **All reporting is configurable in the back office**: which measures, splits, filters, periods, audiences and groups of schools or programmes go into each report.
+
+**Taken as recommended (2026-11-29; the owner can change them at any time):**
+- A **public impact page**.
+- **Downloaded reports for funders first**; funder logins later.
+- **Before-and-after checks** on one key lesson per phase.
+
+**Assumption challenged: "analytics on everything".** Page-view analytics would count visits, not learning, would break the no-trackers rule, and would put zero-rating at risk. The measures here come from what learners and teachers actually do (sheets recorded, lessons taught, checks done), plus anonymous print counts. That evidence is stronger for funders and safer for children.
+
+**Assumption challenged: "the system sees all the use".** It doesn't. Printed handbooks and offline phones are where the poorest schools will use the platform most. The two counters in §4.2 (prints, and "I taught this to N learners") are there so the reports don't undercount exactly the learners funders care about.
+
+## 2. Who wants what
+
+| Audience | Their question | Main measures |
+|---|---|---|
+| Learners | Am I getting better? | Lessons done, badges, "I can" ratings, phases reached (on their own page; not a back-office report) |
+| Teachers and coaches | Is my class or club covering the work? | CAPS codes covered by term, lessons taught, prints, who's behind (their own classes only, M5) |
+| Clubs | Are we growing? | Members, projects built, competition entries, lessons taught |
+| Parents and families | Is my child learning? | Lessons done, badges (their own family only, M5) |
+| Schools and principals | Is it worth the time? | CAPS coverage per grade and term, teachers active, cost to the school |
+| Education department | Does it support CAPS, fairly and in home languages? | Coverage by grade and term, by province, quintile and area; languages used; teacher confidence |
+| Funders (business, foundations, CSI) | Who did our money reach, and what changed? | Reach, fairness splits, gender and age, learning gains, cost per learner, stories |
+| Investors and partners | Will it grow, efficiently? | Growth, return rate, cost per active learner, kit demand, content growth |
+| Team (us) | Where do we improve? | All of the above, plus content quality, helper safety and data use per lesson |
+
+## 3. Measures (the catalogue)
+
+Each measure has an id, a definition, its source and the splits it allows. The catalogue lives in code with its words in i18n; reports choose from it (§6).
+
+**Reach**
+- `active_learners`: learners with a record (sheet, mission, observation) in the period.
+- `taught_learners`: learners reached through "I taught this to N", including paper-only classes.
+- `teachers_active`, `coaches_active`, `parents_active`.
+- `schools`, `clubs`, `family_groups`, `personal_learners`.
+- `provinces_reached`.
+
+**Prints and downloads (owner decision 2)**
+- `prints`: printed or downloaded handbooks, slides PDFs, answer sheets, templates and Junior mission sheets.
+- Split by lesson, phase, grade, kind, language, user type and period.
+- `answer_sheets_returned`: answer sheet codes recorded from paper.
+
+**Fairness**
+- Splits by school or club **quintile** (1–5), **area** (city, township, town, rural village, farm), **province**, **language**, **user type**, **gender** and **age band** (§5).
+
+**Learning**
+- `lessons_completed`, `phase_progression` (learners moving from Build to Control to Integrate).
+- `i_can_ratings` (self-ratings on assessment items), `teacher_observations` (Junior "seen / not yet").
+- `badges_awarded`.
+- `learning_gain`: before-and-after checks on one key lesson per phase (§4.3).
+- `caps_coverage`: the share of a grade's CAPS codes for a term covered by lessons taught.
+
+**Teachers**
+- `lessons_taught`.
+- `teacher_confidence`: a two-question check at the start and end of a term.
+
+**Cost and access**
+- `cost_per_active_learner`: platform running cost entered monthly in the back office, divided by active learners.
+- `free_lessons_share`: the share of lessons costing R0. `average_kit_cost`: from `cost_estimate_zar`.
+- `data_per_lesson`: the lesson's size from the build.
+- `offline_share`: records made offline, later synced.
+
+**Engagement**
+- `return_rate`: learners active in two or more weeks of a month.
+- `whatsapp_replies`, `competition_entries`.
+
+**Trust**
+- `content_reviewed` (published items with `reviewed_by`).
+- `helper_safety` (refusals, 👎 hides).
+- `privacy_requests` handled and their response time.
+- `safety_incidents` (entered by the team).
+
+**Stories** (later, §10): short case studies collected with consent, attached to reports by hand.
+
+## 4. New things to record
+
+### 4.1 Who (profiles; details in §5)
+- **Learners:** optional gender and age band (§5).
+- **Schools and clubs:** province, quintile (schools only) and area type, entered by the back office at verification or by the teacher or coach when setting up.
+- **Family groups and personal learners:** optional province, entered by the parent or adult.
+- **User type:** worked out from existing data, not entered: school class, club, family group, personal learner, teacher, coach, parent.
+
+### 4.2 Prints and "I taught this"
+- **Print counter:** every Print and Download button for handbooks, slides PDFs, answer sheets, templates and mission sheets, and the browser's own print (the `beforeprint` event), adds 1 to an **anonymous counter**.
+  - Each count carries the lesson id, the kind, the language, the lesson's grades, and the user type when someone is signed in.
+  - It carries **no account id, no cookie and no IP address**. Offline prints are queued on the device and sent when online.
+  - The counter is first-party (our own domain, through `/db/`). It can be switched off in site settings.
+- **"I taught this to __ learners":** on every lesson page, signed-in teachers and coaches can enter how many learners they taught the lesson to, with the date (default today). Signed-out teachers can do the same as an anonymous count, with grade and province optional.
+  - Feeds `taught_learners` and `lessons_taught`.
+  - The class's gender counts are optional (§5.3).
+
+### 4.3 Before-and-after checks
+- One key lesson per phase gets a 3–5 question check, at the start (Predict) and again at the end (Make). Machine-marked, on screen or on the answer sheet.
+- **First lesson:** `p2-mcu-01` Microcontroller basics. Then one Phase 1 lesson and one Junior mission set.
+- Stored as two scores on the learner's existing record. Reports show only the change, aggregated.
+
+### 4.4 Teacher confidence
+- A two-question check (how confident teaching robotics, how confident with CAPS Coding and Robotics, 1–5), offered at the start and end of each term. Optional, and never asked more than twice a term.
+
+## 5. Gender and age (owner decision 3)
+
+POPIA treats every learner under 18 as a child: consent comes from a parent or guardian (and the school where relevant), and we collect the minimum (CLAUDE.md §7). So:
+
+**5.1 Age: a band, never a birth date**
+- **School and club learners:** the grade already gives the age band, so nothing new is asked.
+- **Children in family groups, and learners not in a grade:** the parent chooses a band (5–6, 7–9, 10–12, 13–15, 16–17).
+- **Adults:** an optional band (18–24, 25–34, 35–49, 50+), chosen by the adult. The existing "18 or older" tick stays.
+
+**5.2 Gender: optional, with "prefer not to say"**
+- Choices: girl or woman, boy or man, another word, prefer not to say. Not recorded until someone chooses.
+- **Children:** entered by the teacher, coach or parent who creates or holds the account, and changeable by the parent.
+- **Adults:** chosen by themselves.
+- Never shown to other learners. Never on certificates, badges or `/verify/`. Never sent to the AI helper.
+
+**5.3 Class counts instead, where better**
+A teacher who would rather not record gender per learner can enter **class counts** (for example 14 girls, 12 boys, 2 not said) with "I taught this". Reports add per-learner and class counts together.
+
+**5.4 Consent and notices**
+- The enrolment notice and parent consent (M5) add one line saying that gender and age band are optional, used only for counts in reports, and never shown with a name.
+- The privacy page lists both, with their legal basis (consent; statistics in the public interest for counts).
+- People check: a lawyer reviews the wording (with the voice consent wording; it doesn't block the build).
+
+## 6. Configurable reports (owner decision 4)
+
+Back office → **Reports**:
+- **Report builder:**
+  - **Measures:** picked from the catalogue (§3).
+  - **Splits:** up to two at a time (for example grade × gender).
+  - **Filters:** user type, province, quintile, area, language, phase, lesson, grade, age band, gender.
+  - **Period:** a month, a term, a year, or custom dates.
+  - **Comparison:** the same period last year, or before and after.
+- **Scopes:** named groups of schools, clubs and programmes, so a funder sponsoring 20 schools gets a report on just those. Family groups and personal learners appear only as totals by province.
+- **Audience templates:** ready-made starting points (school, department, funder, investor, public, team), each editable and saved as a report.
+- **Output:** on screen, PDF (with the Robots For All look and a "how we count" page) and CSV, in any site language.
+- **Saved reports:** named, with an owner; can be re-run with a new period. Scheduling (monthly email to the team) comes later.
+- **Small groups hidden:** any cell under the **minimum group size** shows "fewer than 10". The back office can raise the minimum, never set it below 10. The builder also refuses split and filter combinations that would narrow below it (for example one school × gender × age band).
+- **Who can use it:** admins and a new **reports** role (least privilege: reads aggregates only, never raw records).
+
+## 7. Public impact page
+
+`/impact/` on the front office:
+- Totals and a few charts: learners reached, prints, provinces, quintiles, girls and boys, languages, lessons, learning gain.
+- It is built from a **snapshot**: in the back office, an admin publishes a chosen report as `content/site/impact.json` through the normal pull-request review, so the page stays static, fast, offline-capable and reviewed.
+- The same small-group rule applies. A "How we count" section explains the measures and what isn't counted.
+
+## 8. Technical architecture
+
+- **Raw data stays where it is** (M5 records, observations, sheet codes). New raw data: the profile fields in §5, school and club attributes, `taught` entries, check scores, confidence answers, and print events.
+- **Print events** go through an insert-only, rate-limited database function, allowed through the `/db/` proxy (ADR-0017). It takes only the fields in §4.2. Events are rolled into daily counts every night and then deleted (kept at most 2 days).
+- **Aggregates:** a nightly job (Supabase scheduled function) builds `stats_daily` tables by measure, date and the split keys. **Aggregates hold no account ids.** Reports read only aggregates, so the reports role never sees a person.
+- **Small-group suppression** runs when a report is built, not only when it's displayed, so CSV and PDF downloads are covered too.
+- **Running cost** and **incidents** are entered by hand in the back office (monthly).
+- **No new dependencies** expected. Charts are server-rendered SVG in the back office; the public page uses the same SVG built at build time.
+- **ADR:** ADR-0020 *Impact statistics: aggregates only*, recording the print counter, nightly aggregation, deletion of raw events, and minimum group size.
+
+## 9. Security, privacy and child safety (threat notes)
+
+| Risk | Mitigation |
+|---|---|
+| Re-identifying a child from small groups (one girl, Grade 5, one rural school) | Minimum group size 10, applied when the report is built; builder refuses narrow combinations; family and personal learners only as provincial totals |
+| Reports role misused to look at people | Reads aggregates only (row-level security); every report run logged in the audit log |
+| Print counter used to track people | No ids, cookies or IPs; raw events deleted within 2 days; can be switched off in site settings |
+| Fake counts inflating impact (spam on the counter or "I taught this") | Rate limits; anonymous "I taught" counts reported separately from signed-in ones; outliers flagged for the team |
+| Gender or age leaking with names | Never shown with names, on certificates or to the helper; fields not in any export of raw data |
+| Funders over-reading numbers | Each PDF has a "How we count" page with what isn't counted (paper use without "I taught", offline use not yet synced) |
+| Consent for new fields | Optional fields, parent or teacher consent line, lawyer review (people check) |
+
+## 10. Out of scope (later)
+
+- Funder logins to live dashboards.
+- Scheduled report emails.
+- Case-study collection (consent forms, photos are never collected).
+- Comparing with national results.
+- Mapping (province totals only for now, no maps of schools).
+
+## 11. Acceptance criteria
+
+- [ ] Every measure in §3 has a definition, source and allowed splits, and a unit test on its computation.
+- [ ] Prints are counted from buttons and browser print, offline-queued, with no ids stored (unit and e2e, including offline).
+- [ ] "I taught this to N" records counts for signed-in and signed-out teachers (e2e).
+- [ ] Gender and age band are optional, editable by the right adult, and absent from certificates, the helper and raw exports (unit, e2e).
+- [ ] The report builder makes, saves, re-runs and exports reports (PDF, CSV) in a chosen scope (e2e on the back office).
+- [ ] A cell under 10 shows "fewer than 10" on screen, in PDF and in CSV; the minimum can't be set below 10 (unit).
+- [ ] The reports role can't read raw records (database test on PGlite).
+- [ ] `/impact/` builds from a reviewed snapshot and works offline (e2e).
+- [ ] People checks (test plan): lawyer reviews consent wording; a funder and a principal read a sample report for clarity.
+
+## 12. Work plan
+
+One PR per step; ⏸ marks a stop for review.
+
+1. **IR-1: who.**
+   - Optional gender and age band on learner profiles, plus adults' own age band (§5).
+   - School and club attributes (province, quintile, area); province for family groups and personal learners; user type worked out from existing data.
+   - The consent and privacy wording; the migration.
+2. **IR-2: counting.**
+   - The print counter (§4.2), with an offline queue and a site setting to switch it off.
+   - "I taught this to N" with optional class gender counts; answer sheets returned.
+3. **IR-3: aggregates.** The nightly job, `stats_daily`, deletion of raw print events, the reports role, small-group suppression, ADR-0020.
+4. **IR-4: report builder.** The measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry.
+5. **IR-5: checks.**
+   - Before-and-after checks on `p2-mcu-01`, then one Phase 1 lesson and one Junior mission set.
+   - The teacher confidence check.
+6. **IR-6: public impact page** `/impact/` from a reviewed snapshot.
+7. ⏸ **Owner review** of the reports.
+
+## 13. AI · 14. Revenue · 15. Risks · 16. Owner actions
+
+**AI**
+- Later: the back office drafts a funder report's summary paragraph from the aggregates (never from raw data), reviewed before sending.
+
+**Revenue**
+- Strong, honest impact numbers are what CSI budgets, foundations and the education department fund.
+- School dashboards (CLAUDE.md §2.6, a paid add-on) can reuse the builder for a school's own scope; core reports stay free.
+
+**Risks**
+- **Undercounting paper use.** Mitigation: the print counter and "I taught this" (§4.2), and saying what isn't counted.
+- **Funders wanting individual stories or data.** Mitigation: stories only with consent; data only as counts.
+- **Small numbers early on.** The minimum group size hides a lot at first. Mitigation: report national totals until groups grow.
+
+**Owner actions**
+- Enter monthly running costs once IR-4 is built.
+- Choose the first scopes (sponsor programmes) and audience templates.
+- The lawyer review of the consent wording (with the voices wording).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-29 | First version from the owner's brainstorm: all users covered, prints by lesson and grade, optional gender and age band, reports configurable in the back office; public page, downloaded reports and before-and-after checks as recommended; approved |
