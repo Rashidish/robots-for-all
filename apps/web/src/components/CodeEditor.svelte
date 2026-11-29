@@ -23,6 +23,7 @@
   } from '../../../../packages/blocks/src/index';
   import { modulesFor } from '../code/robot';
   import Simulator from './Simulator.svelte';
+  import { delivers } from '../code/radio';
   import { featureOn } from '../site';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
@@ -54,6 +55,19 @@
   let mode = $state<'blocks' | 'python'>('blocks');
   let typed = $state('');
   let sim: Simulator | undefined = $state();
+
+  // Two micro:bits (sim-radio spec SR-1 to SR-7): each has its own program. The workspace shows
+  // the one being edited; the other is kept as its blocks (and typed Python, if any).
+  interface Slot {
+    workspace: unknown;
+    python?: string;
+  }
+  let two = $state(false);
+  let active = $state<1 | 2>(1);
+  let other: Slot | null = null;
+  let sim2: Simulator | undefined = $state();
+  /** Which micro:bit's program Download and Send use, when there are two. */
+  let target = $state<1 | 2>(1);
   let simTimer: ReturnType<typeof setTimeout> | undefined;
   let escapePressed = false;
   let extensions = $state<Extension[]>([]);
@@ -124,28 +138,109 @@
     return next ? toPython(next) : null;
   }
 
-  function simulatorFiles(): Record<string, string> | null {
-    const code = currentCode();
+  /** The MicroPython of the micro:bit not shown in the workspace. */
+  function slotCode(slot: Slot | null): string | null {
+    if (!slot) return null;
+    if (slot.python !== undefined) return slot.python;
+    try {
+      return toPython(parseProgram(fromBlockly(slot.workspace as Record<string, unknown>)));
+    } catch {
+      return null;
+    }
+  }
+
+  /** The program of micro:bit 1 or 2, whichever is shown. */
+  const codeFor = (n: 1 | 2): string | null => (n === active ? currentCode() : slotCode(other));
+
+  function filesOf(n: 1 | 2): Record<string, string> | null {
+    const code = codeFor(n);
     return code === null ? null : filesFor(code, modulesFor('screen'));
+  }
+
+  const snapshot = (): Slot | null =>
+    workspace
+      ? {
+          workspace: Blockly.serialization.workspaces.save(workspace),
+          ...(mode === 'python' ? { python: typed } : {})
+        }
+      : null;
+
+  /** Shows a micro:bit's program in the workspace (keeps the name and extensions). */
+  function show(slot: Slot) {
+    if (!workspace) return;
+    workspace.clear();
+    try {
+      Blockly.serialization.workspaces.load(slot.workspace as Record<string, unknown>, workspace);
+    } catch {
+      Blockly.serialization.workspaces.load(
+        toBlockly(NEW_PROGRAM) as unknown as Record<string, unknown>,
+        workspace
+      );
+    }
+    mode = slot.python === undefined ? 'blocks' : 'python';
+    typed = slot.python ?? '';
+    refresh();
+  }
+
+  function addSecond() {
+    two = true;
+    other = { workspace: toBlockly(NEW_PROGRAM) };
+    status = t('code_second_added');
+    save();
+  }
+
+  function switchTo(n: 1 | 2) {
+    if (!two || n === active || !other) return;
+    const current = snapshot();
+    if (!current) return;
+    show(other);
+    other = current;
+    active = n;
+    target = n;
+    save();
+  }
+
+  function removeSecond() {
+    if (!two || !window.confirm(t('code_second_remove_confirm'))) return;
+    if (active === 2) switchTo(1);
+    sim2?.stop();
+    two = false;
+    other = null;
+    target = 1;
+    save();
+  }
+
+  /** The relay (SR-3): a packet goes to the other micro:bit if both radios are on, same group. */
+  function relay(from: 1 | 2, data: Uint8Array) {
+    const [a, b] = from === 1 ? [sim, sim2] : [sim2, sim];
+    if (a && b && delivers(a.radioState(), b.radioState())) b.radioIn(data);
   }
 
   /** Like MakeCode: once running, the on-screen micro:bit restarts with each change. */
   function scheduleSimulator() {
     clearTimeout(simTimer);
-    simTimer = setTimeout(() => sim?.update(), 800);
+    simTimer = setTimeout(() => {
+      sim?.update();
+      sim2?.update();
+    }, 800);
   }
 
   function save() {
     if (!workspace) return;
     const id = store.current ?? newId();
     store.current = id;
+    const shown = snapshot();
+    // micro:bit 1's program is the program's own; micro:bit 2's is kept as "second".
+    const one = active === 1 ? shown : other;
+    const second = !two ? null : active === 2 ? shown : other;
     store.programs[id] = {
       id,
       name: name.trim() || t('code_default_name'),
       updated: Date.now(),
-      workspace: Blockly.serialization.workspaces.save(workspace),
-      ...(mode === 'python' ? { python: typed } : {}),
-      ...(extensions.length ? { extensions: [...extensions] } : {})
+      workspace: one?.workspace ?? Blockly.serialization.workspaces.save(workspace),
+      ...(one?.python !== undefined ? { python: one.python } : {}),
+      ...(extensions.length ? { extensions: [...extensions] } : {}),
+      ...(second ? { second } : {})
     };
     saveStore(storage(), store);
   }
@@ -157,6 +252,11 @@
 
   function load(saved: SavedProgram | undefined, fallback: Program = NEW_PROGRAM) {
     if (!workspace) return;
+    sim2?.stop();
+    active = 1;
+    target = 1;
+    two = Boolean(saved?.second);
+    other = saved?.second ? { ...saved.second } : null;
     workspace.clear();
     try {
       Blockly.serialization.workspaces.load(
@@ -171,7 +271,7 @@
     }
     name = saved?.name ?? t('code_default_name');
     // Extensions this program uses: saved ones, plus any whose blocks are in the program.
-    const used = JSON.stringify(saved?.workspace ?? toBlockly(fallback));
+    const used = JSON.stringify([saved?.workspace ?? toBlockly(fallback), saved?.second ?? null]);
     extensions = EXTENSIONS.filter(
       (x) =>
         (saved?.extensions ?? []).includes(x) ||
@@ -196,7 +296,8 @@
   function newProgram(
     from: Program = NEW_PROGRAM,
     programName = t('code_default_name'),
-    pythonText?: string
+    pythonText?: string,
+    second?: { program: Program; python?: string }
   ) {
     save();
     store.current = newId();
@@ -206,6 +307,14 @@
       mode = 'python';
       typed = pythonText;
       tab = 'python';
+    }
+    // A two-micro:bit file (SR-6, SR-8) opens with both micro:bits ready.
+    if (second) {
+      two = true;
+      other = {
+        workspace: toBlockly(second.program),
+        ...(second.python === undefined ? {} : { python: second.python })
+      };
     }
     save();
     closeDialog();
@@ -364,7 +473,7 @@
   }
 
   async function makeHex(): Promise<string | null> {
-    const code = currentCode();
+    const code = two ? codeFor(target) : currentCode();
     if (code === null) return null;
     // The .hex builder and firmware load only when a program is downloaded or sent, so the
     // editor itself starts faster on cheap phones.
@@ -377,7 +486,11 @@
     try {
       const hex = await makeHex();
       if (!hex) return;
-      downloadText(hex, `${fileName(name)}.hex`, 'application/octet-stream');
+      downloadText(
+        hex,
+        `${fileName(name)}${two ? `-microbit-${target}` : ''}.hex`,
+        'application/octet-stream'
+      );
       status = t('code_downloaded');
     } catch {
       status = t('code_failed');
@@ -541,11 +654,34 @@
   function exportFile() {
     const current = currentProgram();
     if (!current) return;
+    // micro:bit 1 is the file's program; micro:bit 2 goes in as its second program (SR-6).
+    const one =
+      active === 1
+        ? { program: current, python: mode === 'python' ? typed : undefined }
+        : slotProgram(other);
+    const second = !two
+      ? undefined
+      : active === 2
+        ? { program: current, python: mode === 'python' ? typed : undefined }
+        : slotProgram(other);
+    if (!one) return;
     downloadText(
-      toFile(name, current, mode === 'python' ? typed : undefined),
+      toFile(name, one.program, one.python, second ?? undefined),
       `${fileName(name)}${FILE_EXTENSION}`,
       'application/json'
     );
+  }
+
+  function slotProgram(slot: Slot | null): { program: Program; python?: string } | null {
+    if (!slot) return null;
+    try {
+      return {
+        program: parseProgram(fromBlockly(slot.workspace as Record<string, unknown>)),
+        ...(slot.python === undefined ? {} : { python: slot.python })
+      };
+    } catch {
+      return null;
+    }
   }
 
   /** A unique name: "Blink a heart", then "Blink a heart 2", "Blink a heart 3"... */
@@ -575,7 +711,12 @@
       const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const opened = fromFile(new TextDecoder().decode(bytes));
-      newProgram(opened.program, uniqueName(opened.name || t('code_default_name')), opened.python);
+      newProgram(
+        opened.program,
+        uniqueName(opened.name || t('code_default_name')),
+        opened.python,
+        opened.second
+      );
       status = '';
     } catch {
       status = t('code_import_failed');
@@ -591,7 +732,8 @@
       newProgram(
         opened.program,
         opened.name || file.name.replace(/\.rfa\.json$|\.json$/, ''),
-        opened.python
+        opened.python,
+        opened.second
       );
       status = '';
     } catch {
@@ -708,11 +850,60 @@
     <p class="running-what" aria-live="polite">
       {mode === 'python' ? t('code_runs_python') : t('code_runs_blocks')}
     </p>
-    <Simulator bind:this={sim} src={simulatorSrc} {labels} files={simulatorFiles} />
+    {#if two}
+      <div class="boards" role="group" aria-label={t('code_microbits')}>
+        {#each [1, 2] as const as n (n)}
+          <button
+            type="button"
+            class="board-tab"
+            aria-pressed={active === n}
+            onclick={() => switchTo(n)}
+          >
+            {t('code_microbit_n').replace('{n}', String(n))}
+          </button>
+        {/each}
+      </div>
+    {/if}
+    <Simulator
+      bind:this={sim}
+      src={simulatorSrc}
+      {labels}
+      files={() => filesOf(1)}
+      onradio={(d) => relay(1, d)}
+      onrun={() => sim2?.flash(true)}
+      onstop={() => sim2?.stop()}
+    />
+    {#if two}
+      <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
+      <Simulator
+        bind:this={sim2}
+        src={simulatorSrc}
+        {labels}
+        second
+        files={() => filesOf(2)}
+        onradio={(d) => relay(2, d)}
+        onrun={() => sim?.flash(true)}
+        onstop={() => sim?.stop()}
+      />
+      <button type="button" class="plain" onclick={removeSecond}>{t('code_second_remove')}</button>
+    {:else}
+      <button type="button" class="plain" onclick={addSecond}>{t('code_second_add')}</button>
+    {/if}
     <label class="name">
       <span>{t('code_program_name')}</span>
       <input type="text" bind:value={name} oninput={rename} maxlength="60" />
     </label>
+    {#if two}
+      <fieldset class="target">
+        <legend>{t('code_which_microbit')}</legend>
+        {#each [1, 2] as const as n (n)}
+          <label>
+            <input type="radio" name="target" value={n} bind:group={target} />
+            {t('code_microbit_n').replace('{n}', String(n))}
+          </label>
+        {/each}
+      </fieldset>
+    {/if}
     <div class="actions">
       <button type="button" class="primary" onclick={download}>{t('code_download_hex')}</button>
       {#if hasUsb && featureOn('send_to_microbit')}

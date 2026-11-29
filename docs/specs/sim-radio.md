@@ -1,6 +1,6 @@
 # Spec: Radio between two on-screen micro:bits
 
-> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: "make this to be addressed")
+> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: "make this to be addressed")
 > Depends on: M3 code editor (`docs/specs/M3-code.md`, radio blocks in §"MakeCode categories"), the on-screen micro:bit (ADR-0006: the micro:bit Foundation's MicroPython simulator, self-hosted in a same-origin iframe), program files (`packages/blocks/src/program.ts`), Electronics maps (`docs/specs/electronics.md` §5, the rhino tracker collar), CAPS Senior Phase (`docs/caps-senior-codes.md`).
 
 ## 1. Purpose
@@ -77,7 +77,11 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
 
 ## 9. Work plan
 
-1. **SR-a: two on-screen micro:bits and the relay** (SR-1 to SR-8, SR-10).
+1. *(built 2026-11-29)* **SR-a: two on-screen micro:bits and the relay** (SR-1 to SR-8, SR-10).
+   - No simulator change was needed: the pinned upstream (v0.2.3) already sends `radio_output` (each packet's bytes), reports `radio: { enabled, group }` in `ready` and `state_change`, and takes `radio_input`. Upstream's receiver doesn't check groups, so the editor's relay does (`apps/web/src/code/radio.ts`).
+   - **Add a second micro:bit** under the on-screen micro:bit; a **micro:bit 1 · micro:bit 2** switch swaps which program the workspace shows (the other is kept as its blocks or typed Python); micro:bit 2 has no Robot view; **Remove micro:bit 2** asks first. Run, Restart and Stop on either run both. "📶" and a screen-reader announcement on the micro:bit that receives.
+   - Saving: My programs and program files keep micro:bit 2's program as `second` (optional; one-program files open unchanged, and a two-program file opens with both). A lesson's starter program can be such a file (SR-8). **Download .hex** and **Send to micro:bit** use the micro:bit chosen under *Which micro:bit's program?* (SR-7); the file is named `…-microbit-2.hex`.
+   - Size: +1.5 KB on the editor (293.4 KB of 450 KB).
 2. **SR-b: two tabs on the same device** (SR-9).
 3. **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9; CAPS C.1–C.4, R.6, R.7, D.4, D.7; electronics `microcontroller` and `radio-bluetooth` once those topics exist), with a two-program starter, answer sheet and build test; `in_review`.
 
@@ -86,3 +90,4 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: two on-screen micro:bits with a radio relay, two tabs on one device, a Grade 7 radio lesson; approved |
+| 0.2 | 2026-11-29 | SR-a built: two on-screen micro:bits, the relay, saving both programs, choosing which to download or send |

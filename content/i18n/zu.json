@@ -1294,5 +1294,13 @@
   "stories_sets_save": "Gcina izindaba",
   "stories_sets_saved": "Kugciniwe. Abafundi bakho bazozibona uma bevula izindaba ze-Junior ngokulandelayo.",
   "stories_set_for_you": "Kubekelwe wena",
-  "stories_preview_voices": "Ukubuka okusalungiswa kuphela: ungaqopha lapha ngaphandle kokungena, ukuze uhlole amazwi. Kusayithi elibukhoma, kuqopha kuphela umuntu omdala ongenile, noma ingane umzali wayo akhethe amazwi."
+  "stories_preview_voices": "Ukubuka okusalungiswa kuphela: ungaqopha lapha ngaphandle kokungena, ukuze uhlole amazwi. Kusayithi elibukhoma, kuqopha kuphela umuntu omdala ongenile, noma ingane umzali wayo akhethe amazwi.",
+  "code_second_add": "Engeza i-micro:bit yesibili",
+  "code_second_remove": "Susa i-micro:bit 2",
+  "code_second_remove_confirm": "Susa i-micro:bit 2 nohlelo lwayo?",
+  "code_second_added": "I-micro:bit 2 yengeziwe. Shintsha phakathi kwazo ukuze unike ngayinye uhlelo lwayo.",
+  "code_microbits": "Ama-micro:bit",
+  "code_microbit_n": "i-micro:bit {n}",
+  "code_which_microbit": "Uhlelo lwayiphi i-micro:bit?",
+  "sim_radio_received": "Umlayezo womsakazo utholakele"
 }

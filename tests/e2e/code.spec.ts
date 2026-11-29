@@ -296,6 +296,111 @@ test.describe('MakeCode-style toolbox (M3 step 4b)', () => {
   });
 });
 
+// Two micro:bits talking by radio (sim-radio spec SR-a): micro:bit 1 sends 5 on button A;
+// micro:bit 2 shows the number it receives.
+const radioPair = (receiverGroup: number) =>
+  JSON.stringify({
+    format: 'robot-for-all-program',
+    version: 1,
+    name: `Radio pair ${receiverGroup}`,
+    program: {
+      version: 1,
+      handlers: [
+        { type: 'on_start', body: [{ type: 'x_radio_group', group: 1 }] },
+        {
+          type: 'on_button',
+          button: 'A',
+          body: [{ type: 'x_radio_send_number', value: { type: 'number', value: 5 } }]
+        }
+      ]
+    },
+    second: {
+      program: {
+        version: 1,
+        handlers: [
+          { type: 'on_start', body: [{ type: 'x_radio_group', group: receiverGroup }] },
+          {
+            type: 'x_on_radio_number',
+            body: [{ type: 'show_number', value: { type: 'x_received_number' } }]
+          }
+        ]
+      }
+    }
+  });
+
+test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
+  const board = (page: Page, n: 1 | 2) =>
+    page.frameLocator(
+      n === 1 ? 'iframe[title="On-screen micro:bit"]' : 'iframe[title="On-screen micro:bit 2"]'
+    );
+  const lit = (page: Page, n: 1 | 2) =>
+    board(page, n)
+      .locator('#LEDsOn > *')
+      .evaluateAll(
+        (leds) => leds.filter((led) => (led as SVGElement).style.display === 'inline').length
+      );
+  const openPair = async (page: Page, group: number) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'My programs' }).click();
+    await page.getByLabel('Open a file').setInputFiles({
+      name: 'radio.rfa.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(radioPair(group))
+    });
+    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
+  };
+
+  test('add and remove a second micro:bit; each keeps its own program', async ({ page }) => {
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Add a second micro:bit' }).click();
+    const one = page.getByRole('button', { name: 'micro:bit 1', exact: true });
+    const two = page.getByRole('button', { name: 'micro:bit 2', exact: true });
+    await expect(one).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('iframe[title="On-screen micro:bit 2"]')).toHaveCount(1);
+    await two.click();
+    await expect(two).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: "Which micro:bit's program?" })).toBeVisible();
+    page.once('dialog', (d) => void d.accept());
+    await page.getByRole('button', { name: 'Remove micro:bit 2' }).click();
+    await expect(page.locator('iframe[title="On-screen micro:bit 2"]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add a second micro:bit' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('button A on micro:bit 1 sends a number that micro:bit 2 shows', async ({ page }) => {
+    await openPair(page, 1);
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(0);
+    await board(page, 1).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect(page.getByText('📶')).toBeVisible();
+  });
+
+  test('the two-micro:bit project comes back after a reload, and Download asks which', async ({
+    page
+  }) => {
+    await openPair(page, 1);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
+    await page
+      .getByRole('group', { name: "Which micro:bit's program?" })
+      .getByLabel('micro:bit 2')
+      .check();
+    const hex = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download .hex' }).click();
+    expect((await hex).suggestedFilename()).toBe('Radio-pair-1-microbit-2.hex');
+  });
+
+  test('with different radio groups, nothing arrives', async ({ page }) => {
+    await openPair(page, 2);
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    await board(page, 1).locator('#ButtonA').click();
+    await page.waitForTimeout(3000);
+    expect(await lit(page, 2)).toBe(0);
+  });
+});
+
 test.describe('on-screen micro:bit (M3 step 4)', () => {
   const simulator = (page: Page) => page.frameLocator('iframe[title="On-screen micro:bit"]');
   const litLeds = (page: Page) =>

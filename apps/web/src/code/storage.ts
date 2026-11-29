@@ -13,6 +13,8 @@ export interface SavedProgram {
   python?: string;
   /** Extensions added to this program, e.g. "neopixel". */
   extensions?: string[];
+  /** micro:bit 2's program, when the project has two micro:bits (sim-radio spec SR-6). */
+  second?: { workspace: unknown; python?: string };
 }
 
 export interface ProgramStore {
