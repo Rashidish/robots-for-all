@@ -1,6 +1,7 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
 import { capsProblems } from '../../../../packages/sim/src/junior';
+import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 
 export const PRIMM_STEPS = ['Predict', 'Run', 'Investigate', 'Modify', 'Make'] as const;
@@ -27,6 +28,8 @@ export const lessonSchema = z
     mechanism: z.string().min(2),
     /** Machines topics this lesson uses ("Parts in this robot", machines spec FR-5). */
     machines: z.array(machineId).default([]),
+    /** Electronics topics this lesson uses (electronics spec EL-4): facts, not words. */
+    electronics: z.array(electronicsId).default([]),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),

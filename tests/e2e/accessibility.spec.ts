@@ -34,7 +34,10 @@ const pages = [
   '/lessons/j-robot-01/',
   '/lessons/j-robot-01/slides/',
   '/machines/',
-  '/machines/gear-train/'
+  '/machines/gear-train/',
+  '/electronics/',
+  '/electronics/microcontroller/',
+  '/electronics/battery-pack/'
 ];
 
 for (const path of pages) {

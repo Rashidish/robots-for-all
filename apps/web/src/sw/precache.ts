@@ -8,8 +8,10 @@ export const SHELL_PAGES = [
   '/about/',
   '/privacy/',
   '/lessons/',
-  // The Machine library is in the main menu, so it opens offline like Lessons (machines FR-9).
-  '/machines/'
+  // The Machine and Electronics libraries are in the main menu, so they open offline like Lessons
+  // (machines FR-9, electronics EL-12).
+  '/machines/',
+  '/electronics/'
 ] as const;
 
 /**

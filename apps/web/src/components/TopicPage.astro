@@ -1,0 +1,365 @@
+---
+// A topic page (machines spec FR-2, electronics EL-2): how it works, stand-ins and the real part,
+// a test to try, the topic's own lessons and every lesson that uses it ("Used in", worked out at
+// build). Electronics topics add the safety box at the top of Power and battery topics, the
+// voltage, and the microcontroller topic's board comparison (EL-8).
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../i18n';
+import { getLessons } from '../lessons/load';
+import { localTitles } from '../lessons/translations';
+import { safetyFirst } from '../electronics/schema';
+import { getTopics, KINDS, topicPicture, type TopicEntry, type TopicKind } from '../topics/load';
+import { gradeRange, lessonsUsing } from '../topics/schema';
+import { localTopic } from '../topics/translations';
+import { familyEmoji, familyName, libraryWords } from '../topics/words';
+import { isOff } from '../withdrawn';
+
+interface Props {
+  kind: TopicKind;
+  topic: TopicEntry;
+}
+
+const { kind, topic } = Astro.props;
+const route = KINDS[kind].route;
+const topics = await getTopics(kind);
+// The topic in this page's language when a translation may be shown (FR-10), else English.
+const local = await localTopic(kind, topic, pageLang());
+const { data } = local;
+const electronics = 'boards' in data ? data : null;
+const boxFirst = electronics !== null && safetyFirst(electronics);
+const textLang = local.lang === pageLang() ? undefined : local.lang;
+const { Content } = await render(local.entry);
+const withdrawn = KINDS[kind].withdrawn;
+const withdrawnHere = withdrawn !== null && isOff(withdrawn, topic.id);
+const lessons = await getLessons();
+const titles = await localTitles(lessons, pageLang());
+const titleOf = new Map(
+  await Promise.all(
+    topics.map(async (t) => [t.id, (await localTopic(kind, t, pageLang())).data.title] as const)
+  )
+);
+const topicLessons = data.lessons.filter((id) => titles[id]);
+const parts = KINDS[kind].lessonParts as (l: CollectionEntry<'lessons'>) => string[];
+const using = lessonsUsing(topic.id, lessons, parts)
+  .filter((l) => !data.lessons.includes(l.id))
+  .map((l) => ({ id: l.id, phase: l.data.phase }));
+const learnFirst = data.learn_first.filter((id) => titleOf.has(id));
+const related = data.related.filter((id) => titleOf.has(id));
+const svg = topicPicture(kind, topic.id) ?? '';
+const emoji = familyEmoji(kind, data.family);
+---
+
+<BaseLayout title={data.title}>
+  <p class="back">
+    <a href={localHref(route)}>← {libraryWords(kind).back}</a>
+  </p>
+
+  {withdrawnHere && (
+    <p class="draft" role="note">
+      {m.machine_withdrawn_notice()}
+    </p>
+  )}
+
+  {local.notice && (
+    <p class="draft" role="note">
+      {local.notice === 'english'
+        ? m.machine_in_english_notice()
+        : local.notice === 'stale'
+          ? m.machine_translation_stale_notice()
+          : m.lesson_translation_draft_notice()}
+    </p>
+  )}
+
+  {data.status !== 'published' && (
+    <p class="draft" role="note">
+      {m.machine_draft_notice()}
+    </p>
+  )}
+
+  <h1 lang={textLang}>{data.title}</h1>
+
+  <ul class="facts">
+    <li>
+      {emoji && <span aria-hidden="true">{emoji} </span>}
+      {familyName(kind, data.family)}
+    </li>
+    <li>{m.lesson_grades({ grades: gradeRange(data.grades) })}</li>
+  </ul>
+
+  {boxFirst && (
+    <section
+      class:list={['safety', { 'adult-help': data.safety.adult_help }]}
+      aria-labelledby="safety-title"
+    >
+      <h2 id="safety-title">⚠ {m.lesson_safety_title()}</h2>
+      {data.safety.adult_help && <p class="adult">{m.lesson_adult_help()}</p>}
+      {electronics?.voltage && (
+        <p class="voltage">{m.electronics_voltage({ voltage: electronics.voltage })}</p>
+      )}
+      <ul lang={textLang}>
+        {data.safety.notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <figure class="picture" role="img" aria-label={data.picture_alt} lang={textLang}>
+    <Fragment set:html={svg} />
+  </figure>
+
+  <p class="card-text" lang={textLang}>
+    {data.card}
+  </p>
+
+  {learnFirst.length > 0 && (
+    <p class="learn-first">
+      <strong>{m.machine_learn_first()}:</strong>{' '}
+      {learnFirst.map((id, i) => (
+        <>
+          {i > 0 && ', '}
+          <a href={localHref(`${route}${id}/`)}>{titleOf.get(id)}</a>
+        </>
+      ))}
+    </p>
+  )}
+
+  {!boxFirst && (
+    <section
+      class:list={['safety', { 'adult-help': data.safety.adult_help }]}
+      aria-labelledby="safety-title"
+    >
+      <h2 id="safety-title">⚠ {m.lesson_safety_title()}</h2>
+      {data.safety.adult_help && <p class="adult">{m.lesson_adult_help()}</p>}
+      {electronics?.voltage && (
+        <p class="voltage">{m.electronics_voltage({ voltage: electronics.voltage })}</p>
+      )}
+      <ul lang={textLang}>
+        {data.safety.notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="stand-ins" aria-labelledby="stand-ins-title">
+    <h2 id="stand-ins-title">{m.machine_stand_ins_title()}</h2>
+    <p>{m.machine_stand_ins_intro()}</p>
+    <ul lang={textLang}>
+      {data.stand_ins.map((s) => (
+        <li>
+          {s.item}
+          {s.note && <span class="muted"> ({s.note})</span>}
+        </li>
+      ))}
+    </ul>
+    <p>{m.machine_real_part({ part: data.real_part })}</p>
+  </section>
+
+  <div class="topic-body" lang={textLang}>
+    <Content />
+  </div>
+
+  {electronics && electronics.boards.length > 0 && (
+    <section class="boards" aria-labelledby="boards-title">
+      <h2 id="boards-title">{m.electronics_boards_title()}</h2>
+      <p class="muted">{m.electronics_boards_rough()}</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{m.electronics_board_name()}</th>
+              <th scope="col">{m.electronics_board_good_for()}</th>
+              <th scope="col">{m.electronics_board_wireless()}</th>
+              <th scope="col">{m.electronics_board_power()}</th>
+              <th scope="col">{m.electronics_board_price()}</th>
+              <th scope="col">{m.electronics_board_lessons()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {electronics.boards.map((b) => (
+              <tr>
+                <th scope="row">{b.name}</th>
+                <td lang={textLang}>{b.good_for}</td>
+                <td>{b.wireless.length > 0 ? b.wireless.join(', ') : '–'}</td>
+                <td>{b.power}</td>
+                <td>{m.electronics_board_rand({ amount: b.price_zar })}</td>
+                <td>
+                  {b.lessons.filter((id) => titles[id]).length === 0
+                    ? '–'
+                    : b.lessons
+                        .filter((id) => titles[id])
+                        .map((id, i) => (
+                          <>
+                            {i > 0 && ', '}
+                            <a href={localHref(`/lessons/${id}/`)}>{titles[id]}</a>
+                          </>
+                        ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {topicLessons.length > 0 && (
+    <section aria-labelledby="topic-lessons-title">
+      <h2 id="topic-lessons-title">{m.machine_lessons_title()}</h2>
+      <ol>
+        {topicLessons.map((id) => (
+          <li>
+            <a href={localHref(`/lessons/${id}/`)}>{titles[id]}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section aria-labelledby="used-in-title">
+    <h2 id="used-in-title">{m.machine_used_in_title()}</h2>
+    {using.length === 0 ? (
+      <p class="muted">{m.machine_used_in_none()}</p>
+    ) : (
+      <ul>
+        {using.map((l) => (
+          <li>
+            <a href={localHref(`/lessons/${l.id}/`)}>{titles[l.id]}</a>{' '}
+            <span class="muted">({m.lesson_phase({ phase: l.phase })})</span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {related.length > 0 && (
+    <section aria-labelledby="related-title">
+      <h2 id="related-title">{m.machine_related_title()}</h2>
+      <ul>
+        {related.map((id) => (
+          <li>
+            <a href={localHref(`${route}${id}/`)}>{titleOf.get(id)}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {data.syllabus_links.length > 0 && (
+    <section aria-labelledby="syllabus-title">
+      <h2 id="syllabus-title">{m.lesson_syllabus_title()}</h2>
+      <ul>
+        {data.syllabus_links.map((link) => (
+          <li>
+            {link.subject}: {link.topic}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .back {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .draft {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface);
+    font-weight: 600;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+  }
+
+  .picture {
+    margin: var(--space-4) 0;
+    max-width: 28rem;
+  }
+
+  .picture :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .card-text {
+    font-size: var(--text-lg);
+  }
+
+  .learn-first a {
+    display: inline-block;
+    min-height: 24px;
+  }
+
+  .safety {
+    margin: var(--space-6) 0;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .safety.adult-help {
+    border-color: var(--color-accent);
+  }
+
+  .safety h2,
+  .stand-ins h2 {
+    margin-top: 0;
+  }
+
+  .safety .adult {
+    font-weight: 700;
+  }
+
+  .stand-ins {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .voltage {
+    font-weight: 700;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  th,
+  td {
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  li a {
+    display: inline-block;
+    min-height: 24px;
+    padding-block: 2px;
+  }
+</style>

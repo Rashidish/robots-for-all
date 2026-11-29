@@ -1,0 +1,19 @@
+---
+// An Electronics topic page (electronics spec EL-2), on the shared topic page.
+import type { CollectionEntry } from 'astro:content';
+import TopicPage from '../../components/TopicPage.astro';
+import { getTopics } from '../../topics/load';
+
+export async function getStaticPaths() {
+  const topics = await getTopics('electronics');
+  return topics.map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+
+interface Props {
+  topic: CollectionEntry<'electronics'>;
+}
+
+const { topic } = Astro.props;
+---
+
+<TopicPage kind="electronics" topic={topic} />

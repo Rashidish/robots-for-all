@@ -1,6 +1,6 @@
 # Spec: Machines — how each part works, one library used everywhere
 
-> **Version:** 0.5 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
+> **Version:** 0.6 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
 > Depends on: lesson format (ADR-0004, CLAUDE.md §6), offline service worker (`apps/web/src/sw/`), back-office content review (`docs/specs/back-office-more-content.md`), lesson translations (§2.7 there). Brainstorm: build-plan board, "Mechanical parts: brainstorm" and "Three ways in, one set of Machines topic pages".
 
 ## 1. Purpose
@@ -79,6 +79,8 @@ Lessons teach a robot; they don't stop to explain each part inside it. A learner
 - **Offline:** as FR-9, with an e2e offline test.
 
 ## 6. Technical architecture
+
+**Shared engine (2026-11-29, electronics spec E-2):** the schema, loader, translations, library page, topic page and "Parts in this robot" strip live in `apps/web/src/topics/` and `components/Topic*.astro`, `PartsStrip.astro`, generic over a content kind (`machines`, `electronics`). `apps/web/src/machines/` keeps its names as thin wrappers; the Machines pages, words and tests are unchanged.
 
 **Content**: `content/machines/<id>/index.md`, Zod-validated like lessons:
 ```yaml
@@ -189,4 +191,5 @@ Owner, 2026-11-28: build now. One PR per step; ⏸ marks a stop for review.
 | 0.2 | 2026-11-28 | Approved; build now. Body is "How it works" and "Try it" (stand-ins from front matter); `picture.svg`; filters move to step 2; step 1 built |
 | 0.3 | 2026-11-28 | Step 2 built: "Parts in this robot" with cards, grade and part filters; lessons tagged where the example topics are used (the rest with step 4) |
 | 0.5 | 2026-11-28 | Step 4 built (in review): 15 more topics with pictures, three gear topic lessons with templates, lessons tagged |
+| 0.6 | 2026-11-29 | The engine is shared with Electronics (§6); Machines behaves as before. Topic grades show as a range ("4–6") |
 | 0.4 | 2026-11-28 | Step 3 built: topics reviewed and withdrawn in the back office (migration 0030), topic translations; FR-5: a withdrawn topic leaves the strips instead of failing the build |

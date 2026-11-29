@@ -24,6 +24,7 @@ test.describe('offline (M1 spec journeys B and C)', () => {
       ['/', 'From Cardboard to Innovation'],
       ['/lessons/', 'Lessons'],
       ['/machines/', 'Machine library'],
+      ['/electronics/', 'Electronics library'],
       ['/about/', 'About Robots For All'],
       // The footer links here on every page, so it works offline too (owner report, 2026-11-27).
       ['/privacy/', 'Privacy']
