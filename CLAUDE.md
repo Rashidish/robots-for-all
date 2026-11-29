@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.49 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.50 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -68,6 +68,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
+- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; optional gender and age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
 
 ---
 
@@ -338,4 +339,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.46 | 2026-11-28 | Junior lessons: phase 0, Grade R as 0, `junior_missions`, `caps`, Predict–Run–Try–Make (Junior spec step 8) |
 | 0.47 | 2026-11-29 | Junior teacher observations (seen / not yet, optional level, offline-first; migration 0031); Grade R (0) and the `R-2` band in accounts |
 | 0.48 | 2026-11-29 | Electronics approved (`docs/specs/electronics.md`): `content/electronics`, the Electronics tab, `electronics` in lesson front matter, Microcontroller basics before coding |
-| 0.49 | 2026-11-29 | Repo layout: `content/junior` and `content/junior/stories` (Junior stories step 1) |
+| 0.49 | 2026-11-29 | Impact reporting approved (`docs/specs/impact-reporting.md`): back-office reports, anonymous print counts, optional gender and age band, `/impact/` |
+| 0.50 | 2026-11-29 | Repo layout: `content/junior` and `content/junior/stories` (Junior stories step 1) |
