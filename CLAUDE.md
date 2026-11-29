@@ -56,6 +56,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Block coding editor plus micro:bit flashing from the browser
 - 2D robot and sensor simulator
 - Teacher, coach and parent portal: classes, progress, badges
+- **Teacher courses**: free, self-paced, SACE-endorsed professional development (first: Coding and Robotics with CAPS; AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
 - Challenges and virtual competitions (learner vs learner, club vs club, school vs school)
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
@@ -143,6 +144,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
+/content/courses     Teacher courses: course.json (SACE profile, standards mapping), modules/*.md, questions.json, sources.md
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)

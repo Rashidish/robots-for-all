@@ -19,6 +19,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-29: §3 front office: "Teacher courses" line (SACE-endorsed teacher professional development, spec `docs/specs/teacher-pd.md`); §6 repo layout: `content/courses`.
 
 ## Queue
 
@@ -108,6 +109,15 @@
 - [ ] **IR-5: checks** (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check.
 - [ ] **IR-6: public impact page** `/impact/` from a reviewed snapshot (§7).
 - [ ] ⏸ **Owner review of the reports.**
+
+### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.1, approved in principle 2026-11-29)
+
+- [ ] **TPD-1: course format and player** (PD-1, PD-2, PD-4 to PD-6): `content/courses`, Teacher courses area, checks, feedback, offline.
+- [ ] **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
+- [ ] **TPD-3: Course 1 content**, *Teaching Coding and Robotics with CAPS (Grades R–9)* (§4.1), `in_review`.
+- [ ] ⏸ **TPD-4: Course 2 content**, *AI and robotics in the classroom, with CAPS* (§4.2): waits until the planning chat has read all four research sources (§4.3) and updated the spec.
+- [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
+- [ ] ⏸ **Owner review** of both courses, then a teacher pilot; the owner applies to SACE in the next window.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
