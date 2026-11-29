@@ -1,0 +1,26 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Press A for a heart",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [{ "type": "show_icon", "icon": "ASLEEP" }]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          { "type": "show_icon", "icon": "HEART" },
+          {
+            "type": "x_play_tone",
+            "freq": { "type": "x_note", "note": "523" },
+            "ms": { "type": "number", "value": 300 }
+          }
+        ]
+      }
+    ]
+  }
+}

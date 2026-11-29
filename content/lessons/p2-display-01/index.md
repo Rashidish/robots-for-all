@@ -31,7 +31,7 @@ assessment:
   - I can explain why the heart keeps blinking without stopping
   - I can make the heart blink faster and slower by changing numbers
   - I can show my own picture blinking on the micro:bit
-prerequisites: []
+prerequisites: [p2-mcu-01]
 next: p2-button-01
 templates: []
 status: in_review

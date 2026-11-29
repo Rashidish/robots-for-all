@@ -723,6 +723,38 @@
       "I can change one number, test again and say whether it helped"
     ]
   },
+  "p2-mcu-01-9e32a3": {
+    "lesson": "p2-mcu-01",
+    "lang": "en",
+    "title": "Microcontroller basics: the brain of a robot",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can say what a microcontroller does",
+      "I can name an input and an output on the micro:bit",
+      "I can change what happens when I press a button"
+    ]
+  },
   "p2-motor-01-373a03": {
     "lesson": "p2-motor-01",
     "lang": "en",

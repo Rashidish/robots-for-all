@@ -5,7 +5,9 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DownloadLesson from '../../components/DownloadLesson.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
+import BasicsNote from '../../components/BasicsNote.astro';
 import MachinesStrip from '../../components/MachinesStrip.astro';
+import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
 import { getMachines } from '../../machines/load';
 import { localMachine } from '../../machines/translations';
 import PrintButton from '../../components/PrintButton.astro';
@@ -62,6 +64,10 @@ const parts = await Promise.all(
 const missionName = (id: string) =>
   (m as unknown as Record<string, () => string>)[missionKey(id)]?.() ?? id;
 const junior = data.phase === 0;
+// "Do Microcontroller basics first" (electronics spec EL-10), when that lesson is in this build.
+const basicsTitle = titles[BASICS_LESSON];
+const basicsNote = basicsTitle && needsBasics(lesson.data);
+const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
 ---
 
 <BaseLayout title={data.title}>
@@ -100,6 +106,8 @@ const junior = data.phase === 0;
     <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
     <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
   </ul>
+
+  {basicsNote && <BasicsNote mode="note" title={basicsTitle} />}
 
   <MachinesStrip topics={parts} />
 
@@ -233,6 +241,7 @@ const junior = data.phase === 0;
         <li>{item}</li>
       ))}
     </ul>
+    {basicsDone && <BasicsNote mode="done" title={basicsTitle} />}
   </section>
 
   <HelperPanel lesson={lesson.id} />

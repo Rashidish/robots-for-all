@@ -1,0 +1,70 @@
+---
+// "Do Microcontroller basics first" (electronics spec EL-10). Both parts are hidden in the HTML;
+// the script shows the note unless this device has finished p2-mcu-01, and shows the
+// "I've finished" button on p2-mcu-01 itself. Without JavaScript nothing shows; nothing blocks.
+import { localHref, m } from '../i18n';
+import { BASICS_LESSON } from '../lessons/basics';
+
+interface Props {
+  /** "note" on coding lessons, "done" on p2-mcu-01. */
+  mode: 'note' | 'done';
+  /** Microcontroller basics' title in this page's language. */
+  title: string;
+}
+const { mode, title } = Astro.props;
+---
+
+{mode === 'note' ? (
+  <p class="basics-note" role="note" data-basics-note hidden>
+    {m.lesson_basics_note()} <a href={localHref(`/lessons/${BASICS_LESSON}/`)}>{title}</a>
+  </p>
+) : (
+  <div class="basics-done" data-basics-done hidden>
+    <button type="button" class="button">
+      {m.lesson_basics_done_button()}
+    </button>
+    <p data-basics-saved tabindex="-1" role="status" hidden>
+      ✓ {m.lesson_basics_done_saved()}
+    </p>
+  </div>
+)}
+
+<script>
+  import { setupBasics } from '../lessons/basics';
+
+  let storage: Storage | null = null;
+  try {
+    storage = localStorage;
+  } catch {
+    // Storage blocked: the note shows, and the button does nothing.
+  }
+  setupBasics(document, storage);
+</script>
+
+<style>
+  .basics-note {
+    padding: var(--space-2) var(--space-4);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  .basics-note[hidden],
+  .basics-done[hidden],
+  .basics-done [hidden] {
+    display: none;
+  }
+
+  .basics-done button.button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media print {
+    .basics-note,
+    .basics-done {
+      display: none !important;
+    }
+  }
+</style>

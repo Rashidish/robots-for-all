@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.75 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.76 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -44,6 +44,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | j-build-01 Build a robot model (as above, Grade 1; also: the split-pin arm swings and the model carries a small toy) | | | | | n/a | |
 | j-online-01 Safe on screens and online (as above, Grade 2; also: a teacher checks the online-safety wording is calm and age-appropriate) | | | | | n/a | |
 | j-work-01 Robots at work (as above, Grade 2) | | | | | n/a | |
+| p2-mcu-01 Microcontroller basics (as above; **build test is a run-through with a class**: the input → process → output sort and the brain map on paper; a learner with no device can follow it) | | | | | n/a | |
 | p2-display-01 Blink a heart (A2 = run the starter on the on-screen and a real micro:bit; no template, so A5 n/a) | | | | | n/a | |
 | p2-button-01 Button-controlled faces (as above) | | | | | n/a | |
 | p2-light-01 Automatic night light (as above; also check the threshold works in a real classroom) | | | | | n/a | |
@@ -231,3 +232,4 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.73 | 2026-11-29 | B72 Junior stories on a projector and with a screen reader |
 | 0.74 | 2026-11-29 | B73 Two on-screen micro:bits and radio |
 | 0.75 | 2026-11-29 | B74 Rhino collar radio lesson |
+| 0.76 | 2026-11-29 | p2-mcu-01 Microcontroller basics (lesson check, run-through with a class) |
