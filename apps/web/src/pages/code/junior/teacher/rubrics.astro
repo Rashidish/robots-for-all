@@ -1,0 +1,93 @@
+---
+// Printable rubrics following CAPS Annexure B (spec FR-15): problem solving (coding), pair
+// programming and cooperative learning, each on a 4-level scale. The teacher turns what they
+// saw into a 1–7 reporting level; Junior never does.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../../components/PrintButton.astro';
+import { localHref, m } from '../../../../i18n';
+
+const words = m as unknown as Record<string, () => string>;
+const say = (key: string) => words[key]?.() ?? key;
+const LEVELS = ['one', 'two', 'three', 'four'] as const;
+const RUBRICS = [
+  { id: 'problem', criteria: ['plan', 'debug', 'better'] },
+  { id: 'pairs', criteria: ['roles', 'talk', 'share'] },
+  { id: 'group', criteria: ['part', 'listen', 'task'] }
+] as const;
+---
+
+<BaseLayout title={m.teacher_rubrics_title()}>
+  <p class="back">
+    <a href={localHref('/code/junior/teacher/')}>← {m.teacher_back()}</a>
+  </p>
+  <PrintButton label={m.junior_print()} />
+  <article class="sheet">
+    <h1>{m.teacher_rubrics_title()}</h1>
+    <p>{m.teacher_rubrics_about()}</p>
+    {RUBRICS.map((r) => (
+      <section class="rubric" aria-labelledby={`rubric-${r.id}`}>
+        <h2 id={`rubric-${r.id}`}>{say(`teacher_rubric_${r.id}`)}</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby={`rubric-${r.id}`}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" />
+                {LEVELS.map((l) => (
+                  <th scope="col">{say(`teacher_level_${l}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {r.criteria.map((c) => (
+                <tr>
+                  <th scope="row">{say(`teacher_rubric_${r.id}_${c}`)}</th>
+                  {LEVELS.map((l) => (
+                    <td>{say(`teacher_rubric_${r.id}_${c}_${l}`)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </article>
+</BaseLayout>
+
+<style>
+  .back {
+    font-size: var(--text-sm);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 32rem;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    border: 1px solid #555;
+    padding: var(--space-2);
+    text-align: left;
+    vertical-align: top;
+  }
+  .rubric {
+    break-inside: avoid;
+  }
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    .back {
+      display: none;
+    }
+    table {
+      min-width: 0;
+      font-size: 9pt;
+    }
+  }
+</style>

@@ -31,6 +31,9 @@ export const UNDO_ICON =
   'M8.5 5H21v14H8.5L2 12zM11.6 8.6l-1.4 1.4 2 2-2 2 1.4 1.4 2-2 2 2 1.4-1.4-2-2 2-2-1.4-1.4-2 2z';
 export const BIG_ICON =
   'M3 3h7v2.5H5.5V10H3zM14 3h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zM18.5 14H21v7h-7v-2.5h4.5z';
+/** Pairs mode: two children side by side. */
+export const PAIRS_ICON =
+  'M7.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM16.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM2 20c0-4.5 2.5-8 5.5-8s5.5 3.5 5.5 8zM11 20c.2-4.5 2.6-8 5.5-8s5.5 3.5 5.5 8z';
 export const PLAY_ICON = 'M7 4l13 8-13 8z';
 export const SPEAK_ICON = 'M3 9h4l5-4.5v15L7 15H3zM15.5 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13';
 export const STAR_ICON =

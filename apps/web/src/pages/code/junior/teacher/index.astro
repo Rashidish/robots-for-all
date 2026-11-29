@@ -1,0 +1,208 @@
+---
+// Junior for teachers (spec docs/specs/junior.md FR-15; owner, 2026-11-28: a page of its own, so the
+// Junior page stays small). A mission planner by grade, term and CAPS code, for the Annual Teaching
+// Plan, and the printables for observing learners: no marks are worked out from stars.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../../../i18n';
+import { juniorMissions, missionKey } from '../../../../junior/missions';
+import { gradesText } from '../../../../lessons/schema';
+
+const missions = juniorMissions().map((mission, i) => ({
+  ...mission,
+  n: i + 1,
+  name: (m as unknown as Record<string, () => string>)[missionKey(mission.id)]?.() ?? mission.id
+}));
+const grades = [...new Set(missions.flatMap((x) => x.grades))].sort((a, b) => a - b);
+const terms = [...new Set(missions.map((x) => x.term))].sort((a, b) => a - b);
+const codes = [...new Set(missions.flatMap((x) => x.caps))].sort((a, b) =>
+  a.localeCompare(b, 'en', { numeric: true })
+);
+const kindName = (x: (typeof missions)[number]) =>
+  x.kind === 'pattern'
+    ? m.teacher_kind_pattern()
+    : ((
+        {
+          build: m.teacher_kind_build,
+          complete: m.teacher_kind_complete,
+          fix: m.teacher_kind_fix,
+          predict: m.teacher_kind_predict,
+          choose: m.teacher_kind_choose,
+          shorten: m.teacher_kind_shorten
+        } as Record<string, () => string>
+      )[x.kind]?.() ?? x.kind);
+---
+
+<BaseLayout title={m.teacher_title()}>
+  <p class="back">
+    <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
+  </p>
+  <h1>{m.teacher_title()}</h1>
+  <p>{m.teacher_intro()}</p>
+
+  <section aria-labelledby="printables-title">
+    <h2 id="printables-title">{m.teacher_printables_title()}</h2>
+    <ul class="links">
+      <li>
+        <a href={localHref('/code/junior/teacher/checklist/')}>{m.teacher_checklist_title()}</a>
+      </li>
+      <li>
+        <a href={localHref('/code/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
+      </li>
+      <li>
+        <a href={localHref('/code/junior/cards/')}>{m.junior_cards_title()}</a>
+      </li>
+    </ul>
+    <p class="muted">{m.teacher_no_marks()}</p>
+  </section>
+
+  <section aria-labelledby="planner-title">
+    <h2 id="planner-title">{m.teacher_planner_title()}</h2>
+    <p>{m.teacher_planner_about()}</p>
+    <form class="filters" data-planner hidden aria-label={m.teacher_planner_title()}>
+      <label>
+        {m.lessons_filter_grade()}
+        <select name="grade">
+          <option value="">{m.lessons_filter_any()}</option>
+          {grades.map((g) => (
+            <option value={g}>{gradesText([g])}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {m.teacher_term()}
+        <select name="term">
+          <option value="">{m.lessons_filter_any()}</option>
+          {terms.map((t) => (
+            <option value={t}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {m.teacher_caps()}
+        <select name="code">
+          <option value="">{m.lessons_filter_any()}</option>
+          {codes.map((c) => (
+            <option value={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+    </form>
+    <p class="muted" data-planner-none role="status" hidden>
+      {m.teacher_planner_none()}
+    </p>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="planner-title">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{m.teacher_mission()}</th>
+            <th scope="col">{m.lessons_filter_grade()}</th>
+            <th scope="col">{m.teacher_term()}</th>
+            <th scope="col">{m.teacher_kind()}</th>
+            <th scope="col">{m.teacher_caps()}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {missions.map((x) => (
+            <tr
+              data-mission
+              data-grades={x.grades.join(' ')}
+              data-term={x.term}
+              data-codes={x.caps.join(' ')}
+            >
+              <td>
+                <a href={localHref(`/code/junior/#${x.id}`)}>
+                  {x.n}. {x.name}
+                </a>
+                <br />
+                <a class="muted" href={localHref(`/code/junior/sheet/${x.id}/`)}>
+                  {m.junior_print_mission()}
+                </a>
+              </td>
+              <td>{gradesText(x.grades)}</td>
+              <td>{x.term}</td>
+              <td>{kindName(x)}</td>
+              <td>{x.caps.join(', ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Filters (FR-15). Hidden without JavaScript, when every mission simply shows.
+  const form = document.querySelector<HTMLFormElement>('[data-planner]');
+  const none = document.querySelector<HTMLElement>('[data-planner-none]');
+  if (form) {
+    form.hidden = false;
+    const value = (name: string) => {
+      const el = form.elements.namedItem(name);
+      return el instanceof HTMLSelectElement ? el.value : '';
+    };
+    const apply = () => {
+      const grade = value('grade');
+      const term = value('term');
+      const code = value('code');
+      let shown = 0;
+      for (const row of document.querySelectorAll<HTMLElement>('[data-mission]')) {
+        const ok =
+          (!grade || (row.dataset['grades'] ?? '').split(' ').includes(grade)) &&
+          (!term || row.dataset['term'] === term) &&
+          (!code || (row.dataset['codes'] ?? '').split(' ').includes(code));
+        row.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (none) none.hidden = shown > 0;
+    };
+    form.addEventListener('change', apply);
+  }
+</script>
+
+<style>
+  .back {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .links {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+  .filters label {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .filters select {
+    min-height: 44px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    text-align: left;
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+  }
+  td a {
+    display: inline-block;
+    min-height: 24px;
+  }
+</style>

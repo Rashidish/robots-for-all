@@ -10,7 +10,7 @@
   - ticks the item here (`[x]`, date, PR number) in the same PR;
   - marks the step *(built)* in the spec's work plan;
   - if the build had to change the plan, adds a dated note under **Notes from the build**.
-- An item marked ⏸ is a stop **for its own section only** (Junior, Machines, stories, CAPS…). Claude Code finishes the items before it, then moves on to the next section's first unticked item. It comes back to the section when the planning chat ticks the stop after the owner approves. If every remaining section is at a stop, it waits.
+- An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
 
@@ -31,7 +31,7 @@
   - 12 missions across Grade R Terms 1–4, Grade 1 and Grade 2, each tagged with grades, term and CAPS codes.
 - [x] **J-5: Grade 2 board features** (FR-13): things to collect, goals in order, no-go squares, start or finish outside the grid, jump, the IF coloured tile. Add 4 missions. (2026-11-29, #157)
 - [x] **J-6: patterns** (FR-12 `pattern`): copy, complete, find the error, make your own. Add 4 missions. (2026-11-29, #158)
-- [ ] **J-7: teacher tools** (FR-15, FR-16):
+- [ ] **J-7: teacher tools** (FR-15, FR-16). Owner approved the plan (2026-11-29); built in two PRs: **J-7a** planner, printables and pairs mode (2026-11-29, #161); **J-7b** recorded observations, next.
   - a mission planner by grade, term and CAPS code;
   - a printable observation checklist (nicknames only) and the Annexure B rubrics;
   - teacher observations recorded with M5 records, offline-first, with no automatic marks;
@@ -49,11 +49,7 @@
   - One topic lesson each for the three gear topics (idler train, rack and pinion, ring gear), with cutout templates.
   - Tag every remaining lesson with `machines`.
   - Add the build tests to `docs/test-plan.md` (B61).
-- [x] **Owner reviewed the Machines content and approved all of it** (2026-11-29).
-- [ ] **M-5: publish the approved Machines topics.**
-  - Set `status: published` and `reviewed_by: Rashid Ishmail` on all 18 topics in `content/machines/` (gear train, rack and pinion, ring gear, crank, cam, lever, linkage, pulley, wheel and axle, bushing, collar, thrust washer, bearing, spring, damper, flywheel, pin and key, threaded fastener).
-  - The three gear topic lessons (`p1-idler-01`, `p1-rack-01`, `p1-ringgear-01`) also count as reviewed: set `reviewed_by: Rashid Ishmail` and `status: in_review`. They stay unpublished until someone builds them from the printed lesson (`build_tested_by`, test plan A-checks), as for every lesson.
-  - In `docs/test-plan.md` B61, record the owner's content review (2026-11-29). The hands-on stand-in build tests stay open.
+- [ ] ⏸ **Owner review of the Machines content.**
 
 ### Junior stories (spec `docs/specs/junior-stories.md` v0.2, approved 2026-11-28)
 

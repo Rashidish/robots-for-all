@@ -1,6 +1,6 @@
 # Spec: Junior — coding before reading (Grades R–2)
 
-> **Version:** 0.9 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27); editor decided (ADR-0019); CAPS alignment (§2A, FR-9 to FR-16) approved by the owner 2026-11-28
+> **Version:** 0.10 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27); editor decided (ADR-0019); CAPS alignment (§2A, FR-9 to FR-16) approved by the owner 2026-11-28
 > Depends on: M3 editor (ADR-0005), M4 robot world and robot calls (ADR-0007, ADR-0008), M5 sign-in, records and badges (ADR-0013, ADR-0014, `content/badges`). If approved, CLAUDE.md §1 "Who it's for" changes from Grade 3 to Grade R upward. Brainstorm: build-plan board, "Grades R–2: coding before reading".
 
 ## 1. Purpose
@@ -226,7 +226,11 @@ CAPS alignment approved by the owner (2026-11-28). Then:
    - The build works out the repeat (the shortest unit, seen at least twice) and checks there is exactly one answer: the row to copy repeats, the gaps can be filled one way, exactly one card breaks the pattern.
    - Mission sheets print the pattern row (gaps as empty boxes) above the boxes to draw in.
    - **4 missions** (26 in all): Copy the pattern (Grade R Term 2, C.6), Finish the pattern (Grade 1 Term 2, C.6–C.7), Find the odd one (Grade 1 Term 3, C.4, C.6), Make your own pattern (Grade 2 Term 3, C.7, D.9).
-7. **Teacher tools** (FR-15, FR-16): mission planner by CAPS code, observation checklist and Annexure B rubrics to print, observations recorded with M5; pairs mode. **Owner decision (2026-11-28): on a page of their own**, so the Junior page stays within its size budget (45 KB since step 8).
+7. **Teacher tools** (FR-15, FR-16), in two parts (owner approved the plan, 2026-11-29):
+   - *(7a built 2026-11-29)* **Junior for teachers** at `/code/junior/teacher/`, linked from Junior ("For teachers"): the **mission planner** (every mission with its grade, term, kind and CAPS codes; filters for grade, term and code; links to each mission and its sheet); a printable **observation checklist** (landscape A4: 15 nickname rows × the codes the missions practise, ticked by hand, with the codes explained); printable **rubrics** for problem solving, pair programming and cooperative learning on four levels, written in our words following Annexure B (to check against the CAPS text, test plan B67). No marks are worked out. **Pairs mode** (FR-16) is a button on Junior: it shows "One of you is the robot, one is the programmer" and adds "Now swap" after every run.
+   - *(7b next)* Observations recorded with the M5 records, offline-first, with no automatic marks.
+
+   The original step: mission planner by CAPS code, observation checklist and Annexure B rubrics to print, observations recorded with M5; pairs mode. **Owner decision (2026-11-28): on a page of their own**, so the Junior page stays within its size budget (45 KB since step 8).
 8. *(built 2026-11-28, drafts)* Six Grade R–2 lessons (two per grade) for R.1–R.5 and D.1–D.9, with CAPS codes. The lesson format above, built on PR #143's format work, with the lessons rewritten around robots and digital concepts (owner, 2026-11-28). Each lesson starts unplugged and opens one mission in its Try step:
 
    | Grade | Lesson | CAPS | Mission |
@@ -260,6 +264,7 @@ CAPS alignment approved by the owner (2026-11-28). Then:
 | 0.2 | 2026-11-27 | Approved: tab named Junior, own sign-in with the QR card, grid first, stories later (reminder), after M6 |
 | 0.3 | 2026-11-27 | Owner decisions: tap-to-add row with Blockly as fallback (ADR-0019), own page linked as a tab, ×N repeats the next block; step 1 built |
 | 0.4 | 2026-11-28 | Draft §2A CAPS alignment against the Foundation Phase CAPS (§2.12, §3, §4): direction arrows for Grades R–1, repeat under the arrow, mission kinds, board features, CAPS tags, teacher observation and rubrics (FR-9 to FR-16); work plan steps 3–8 |
+| 0.10 | 2026-11-29 | Step 7a built: Junior for teachers (mission planner, observation checklist, rubrics) and pairs mode; 7b (recorded observations) next |
 | 0.9 | 2026-11-29 | Step 6 built: pattern missions (copy, complete, find the odd one, make your own); 4 missions |
 | 0.8 | 2026-11-29 | Step 5 built: collect (in order), no-go squares, logs and Jump, enter and leave, IF tiles with rule cards; 4 Grade 2 missions |
 | 0.7 | 2026-11-28 | Step 8 built (drafts): Junior lesson format with CAPS codes checked per grade, six lessons on robots and digital concepts, #143's missions retagged; teacher tools get a page of their own (owner) |
