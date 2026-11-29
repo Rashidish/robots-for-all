@@ -1,0 +1,163 @@
+---
+// The maps at the top of the Electronics library (electronics spec EL-6, EL-7): a wordless picture
+// of a whole robot with numbered parts to tap, and the same parts as a numbered list by family,
+// for keyboards and screen readers. A part opens its topic's card (the same cards as lessons);
+// without JavaScript it goes to the topic page. Placeholders (topic not written yet) show only
+// their number and family.
+import { getCollection } from 'astro:content';
+import { localHref, m, pageLang } from '../i18n';
+import { loadMaps } from '../electronics/maps';
+import { ELECTRONICS_FAMILIES, FAMILY_EMOJI } from '../electronics/schema';
+import { showDrafts } from '../lessons/load';
+import { cardKey, getTopics } from '../topics/load';
+import { localTopic } from '../topics/translations';
+import { familyName } from '../topics/words';
+import TopicCards from './TopicCards.astro';
+
+const all = new Set((await getCollection('electronics')).map((t) => t.id));
+const maps = loadMaps(all, (status) => status === 'published' || showDrafts);
+const visible = new Map((await getTopics('electronics')).map((t) => [t.id, t]));
+const used = [
+  ...new Set(maps.flatMap(({ map }) => map.hotspots.flatMap((h) => (h.topic ? [h.topic] : []))))
+].flatMap((id) => visible.get(id) ?? []);
+const cards = await Promise.all(
+  used.map(async (t) => ({
+    kind: 'electronics' as const,
+    id: t.id,
+    local: await localTopic('electronics', t, pageLang())
+  }))
+);
+const titles = new Map(cards.map((c) => [c.id, c.local.data.title]));
+// Map words come from map.json in English until map translations arrive (EL-13, step E-4).
+const mapLang = pageLang() === 'en' ? undefined : 'en';
+const link = (topic: string | null) =>
+  topic !== null && titles.has(topic) ? localHref(`/electronics/${topic}/`) : null;
+---
+
+{maps.length > 0 && (
+  <section class="maps" aria-labelledby="maps-title">
+    <h2 id="maps-title">{m.electronics_maps_title()}</h2>
+    <p class="muted">{m.electronics_maps_hint()}</p>
+    {maps.map(({ map, svg, viewBox }, i) => (
+      <details class="map" open={i === 0} data-map={map.id}>
+        <summary lang={mapLang}>{map.title}</summary>
+        {map.status !== 'published' && <p class="muted">{m.electronics_map_draft_notice()}</p>}
+        <div class="picture">
+          <figure role="img" aria-label={map.alt} lang={mapLang}>
+            <Fragment set:html={svg} />
+          </figure>
+          <svg class="spots" viewBox={viewBox} aria-hidden="true" focusable="false">
+            {map.hotspots.map((h) =>
+              link(h.topic) ? (
+                <a
+                  href={link(h.topic)}
+                  data-machine-card={cardKey('electronics', h.topic ?? '')}
+                  tabindex="-1"
+                >
+                  <circle cx={h.x} cy={h.y} r={h.r} />
+                </a>
+              ) : null
+            )}
+          </svg>
+        </div>
+        <ol class="parts">
+          {ELECTRONICS_FAMILIES.flatMap((family) =>
+            map.hotspots
+              .filter((h) => h.family === family)
+              .map((h) => (
+                <li value={h.n}>
+                  <span aria-hidden="true">{FAMILY_EMOJI[family]} </span>
+                  <span class="family">{familyName('electronics', family)}:</span>{' '}
+                  {link(h.topic) ? (
+                    <a
+                      href={link(h.topic)}
+                      data-machine-card={cardKey('electronics', h.topic ?? '')}
+                      lang={mapLang}
+                    >
+                      {h.alt}
+                    </a>
+                  ) : (
+                    <>
+                      <span lang={mapLang}>{h.alt}</span>{' '}
+                      <span class="muted">({m.electronics_map_soon()})</span>
+                    </>
+                  )}
+                </li>
+              ))
+          )}
+        </ol>
+      </details>
+    ))}
+    <TopicCards topics={cards} />
+  </section>
+)}
+
+<style>
+  .maps {
+    margin-bottom: var(--space-6);
+  }
+
+  .map {
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  summary {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .picture {
+    position: relative;
+    max-width: 28rem;
+    margin: var(--space-2) 0;
+  }
+
+  .picture figure {
+    margin: 0;
+  }
+
+  .picture :global(figure svg),
+  .spots {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .spots {
+    position: absolute;
+    inset: 0;
+  }
+
+  .spots circle {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  .spots a:hover circle {
+    fill: rgb(0 0 0 / 10%);
+  }
+
+  .parts {
+    padding-inline-start: var(--space-6);
+  }
+
+  .parts li {
+    margin-bottom: var(--space-1);
+  }
+
+  .parts a {
+    display: inline-block;
+    min-height: 24px;
+  }
+
+  .family {
+    font-weight: 600;
+  }
+</style>

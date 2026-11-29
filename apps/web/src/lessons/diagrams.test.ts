@@ -4,30 +4,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { diagramWords } from './diagram-words';
 
 const lessons = join(import.meta.dirname, '../../../../content/lessons');
 // Machines topic pictures follow the same rule (machines spec FR-11).
 const machines = join(import.meta.dirname, '../../../../content/machines');
 // So do Electronics topic pictures (electronics spec EL-14); the maps are checked with E-3.
 const electronics = join(import.meta.dirname, '../../../../content/electronics');
-
-/** Markings allowed in a diagram: numbers, pins, board and part names, voltages, signs. */
-const ALLOWED = [
-  /^\d+$/, // callouts and counts
-  /^P\d{1,2}$/, // micro:bit pins
-  /^(GND|VCC|3V)$/,
-  /^[AB](-I[AB])?$/, // motor driver terminals A, B, A-IA …
-  /^(L9110S|SG90|micro:bit)$/, // names printed on the parts
-  /^\d+(\.\d+)? ?(V|mm|cm)$/, // 3 V, 50 mm
-  /^\d+ ?× ?AA$/, // battery packs
-  /^[+−×]$/
-];
-
-function diagramWords(svg: string): string[] {
-  return [...svg.matchAll(/<text\b[^>]*>([^<]*)</g)]
-    .map((m) => (m[1] ?? '').trim())
-    .filter((t) => t !== '' && !ALLOWED.some((re) => re.test(t)));
-}
 
 const files = [
   ...readdirSync(lessons).flatMap((lesson) => {

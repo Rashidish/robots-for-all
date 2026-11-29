@@ -1,0 +1,96 @@
+{
+  "id": "rhino-collar",
+  "title": "Rhino tracker collar",
+  "alt": "A rhino's neck with a tracker collar. A box on the collar holds a micro:bit, sensors, a light, a buzzer, a battery pack and an aerial that sends readings to the rangers. It has no motors.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 140,
+      "y": 180,
+      "r": 20,
+      "alt": "The micro:bit inside the collar box"
+    },
+    {
+      "n": 2,
+      "family": "senses",
+      "topic": null,
+      "planned": "temperature-sensor",
+      "x": 110,
+      "y": 230,
+      "r": 20,
+      "alt": "The temperature sensor"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": null,
+      "planned": "motion-sensor",
+      "x": 260,
+      "y": 200,
+      "r": 20,
+      "alt": "The motion sensor: is the rhino moving?"
+    },
+    {
+      "n": 4,
+      "family": "senses",
+      "topic": null,
+      "planned": "light-sensor",
+      "x": 250,
+      "y": 250,
+      "r": 20,
+      "alt": "The light sensor: is it day or night?"
+    },
+    {
+      "n": 5,
+      "family": "muscles",
+      "topic": "led",
+      "x": 170,
+      "y": 240,
+      "r": 20,
+      "alt": "A small light so rangers can find the collar"
+    },
+    {
+      "n": 6,
+      "family": "muscles",
+      "topic": "buzzer-speaker",
+      "x": 300,
+      "y": 230,
+      "r": 20,
+      "alt": "A buzzer for close-by checks"
+    },
+    {
+      "n": 7,
+      "family": "nerves",
+      "topic": null,
+      "planned": "radio-bluetooth",
+      "x": 230,
+      "y": 90,
+      "r": 20,
+      "alt": "The radio that sends readings to the rangers"
+    },
+    {
+      "n": 8,
+      "family": "power",
+      "topic": "battery-pack",
+      "x": 240,
+      "y": 140,
+      "r": 20,
+      "alt": "The battery pack in the box"
+    },
+    {
+      "n": 9,
+      "family": "power",
+      "topic": null,
+      "planned": "switch-fuse",
+      "x": 120,
+      "y": 130,
+      "r": 20,
+      "alt": "The switch"
+    }
+  ]
+}

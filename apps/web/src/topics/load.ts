@@ -30,6 +30,10 @@ export const KINDS = {
   }
 } satisfies Record<TopicKind, unknown>;
 
+/** A card's id on a page: Machines keep theirs ("crank"), Electronics ones say their kind. */
+export const cardKey = (kind: TopicKind, id: string): string =>
+  kind === 'machines' ? id : `${kind}-${id}`;
+
 // import.meta.glob needs a literal pattern: one per kind.
 const pictures: Record<TopicKind, Record<string, string>> = {
   machines: import.meta.glob<string>('../../../../content/machines/*/picture.svg', {

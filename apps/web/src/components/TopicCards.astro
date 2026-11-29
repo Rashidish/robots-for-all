@@ -1,0 +1,87 @@
+---
+// Topic cards (machines FR-6, electronics EL-5, EL-6): one <dialog> per topic, opened by any link
+// with data-machine-card on the page (the lesson strip, a map's hotspots and its list). The cards
+// are part of the page, so they work offline whenever the page does. Without JavaScript, or where
+// <dialog> isn't supported, each link simply goes to its topic page.
+import { localHref, m, pageLang } from '../i18n';
+import { cardKey, KINDS, topicPicture, type TopicKind } from '../topics/load';
+import type { LocalTopic } from '../topics/translations';
+
+interface Props {
+  topics: { kind: TopicKind; id: string; local: LocalTopic }[];
+}
+
+const { topics } = Astro.props;
+const lang = (t: { local: LocalTopic }) => (t.local.lang === pageLang() ? undefined : t.local.lang);
+const href = (t: { kind: TopicKind; id: string }) => localHref(`${KINDS[t.kind].route}${t.id}/`);
+---
+
+{topics.map((t) => (
+  <dialog
+    class="topic-card"
+    id={`machine-card-${cardKey(t.kind, t.id)}`}
+    aria-labelledby={`machine-card-${cardKey(t.kind, t.id)}-title`}
+  >
+    <h3 id={`machine-card-${cardKey(t.kind, t.id)}-title`} lang={lang(t)}>
+      {t.local.data.title}
+    </h3>
+    <figure class="picture" role="img" aria-label={t.local.data.picture_alt} lang={lang(t)}>
+      <Fragment set:html={topicPicture(t.kind, t.id) ?? ''} />
+    </figure>
+    <p lang={lang(t)}>{t.local.data.card}</p>
+    {t.local.notice === 'english' && <p class="muted">{m.machine_in_english_notice()}</p>}
+    <p>
+      <a href={href(t)}>{m.machine_card_more({ title: t.local.data.title })}</a>
+    </p>
+    <form method="dialog">
+      <button class="button" type="submit">
+        {m.machine_card_close()}
+      </button>
+    </form>
+  </dialog>
+))}
+
+<script>
+  // Open the card over the page instead of following the link. The browser's <dialog> keeps
+  // focus inside, closes on Escape and returns focus to the part that opened it.
+  for (const link of document.querySelectorAll<Element>('[data-machine-card]')) {
+    const dialog = document.getElementById(
+      `machine-card-${link.getAttribute('data-machine-card') ?? ''}`
+    );
+    if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== 'function') continue;
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      dialog.showModal();
+    });
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+
+  dialog h3 {
+    margin-top: 0;
+  }
+
+  .picture {
+    margin: 0 0 var(--space-3);
+  }
+
+  .picture :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

@@ -1,0 +1,127 @@
+{
+  "id": "robot-body",
+  "title": "Robot body",
+  "alt": "A robot shaped like a person. Its main computer and battery are in the chest, cameras are its eyes, motors turn every joint, and wires run through its body like nerves.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "brain",
+      "topic": null,
+      "planned": "single-board-computer",
+      "x": 260,
+      "y": 30,
+      "r": 20,
+      "alt": "The main computer in the chest"
+    },
+    {
+      "n": 2,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 80,
+      "y": 130,
+      "r": 20,
+      "alt": "Small microcontrollers in each arm and leg"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": null,
+      "planned": "camera",
+      "x": 100,
+      "y": 30,
+      "r": 20,
+      "alt": "Cameras: the robot's eyes"
+    },
+    {
+      "n": 4,
+      "family": "senses",
+      "topic": null,
+      "planned": "microphone",
+      "x": 230,
+      "y": 60,
+      "r": 20,
+      "alt": "Microphones: the robot's ears"
+    },
+    {
+      "n": 5,
+      "family": "senses",
+      "topic": null,
+      "planned": "touch-force-sensor",
+      "x": 80,
+      "y": 200,
+      "r": 20,
+      "alt": "Touch and force sensors in the hands and feet"
+    },
+    {
+      "n": 6,
+      "family": "senses",
+      "topic": null,
+      "planned": "motion-sensor",
+      "x": 300,
+      "y": 110,
+      "r": 20,
+      "alt": "A motion sensor for balance"
+    },
+    {
+      "n": 7,
+      "family": "senses",
+      "topic": null,
+      "planned": "encoder",
+      "x": 120,
+      "y": 250,
+      "r": 20,
+      "alt": "Encoders that measure how far each joint turned"
+    },
+    {
+      "n": 8,
+      "family": "muscles",
+      "topic": null,
+      "planned": "dc-motor",
+      "x": 290,
+      "y": 170,
+      "r": 20,
+      "alt": "Motors and motor drivers in every joint"
+    },
+    {
+      "n": 9,
+      "family": "muscles",
+      "topic": "buzzer-speaker",
+      "x": 300,
+      "y": 250,
+      "r": 20,
+      "alt": "A speaker to talk"
+    },
+    {
+      "n": 10,
+      "family": "nerves",
+      "topic": null,
+      "planned": "talking-parts",
+      "x": 240,
+      "y": 220,
+      "r": 20,
+      "alt": "The network that joins every joint, like nerves"
+    },
+    {
+      "n": 11,
+      "family": "power",
+      "topic": "battery-pack",
+      "x": 180,
+      "y": 150,
+      "r": 20,
+      "alt": "The battery pack in the chest"
+    },
+    {
+      "n": 12,
+      "family": "power",
+      "topic": null,
+      "planned": "regulator",
+      "x": 60,
+      "y": 280,
+      "r": 20,
+      "alt": "Regulators that share the power out"
+    }
+  ]
+}

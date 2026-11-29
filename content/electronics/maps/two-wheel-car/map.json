@@ -1,0 +1,115 @@
+{
+  "id": "two-wheel-car",
+  "title": "Two-wheel car",
+  "alt": "A small robot car seen from above: a micro:bit in the middle, a distance sensor at the front, two wheels with motors at the sides, a motor driver, a battery pack at the back and light sensors underneath, joined by wires.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 180,
+      "y": 110,
+      "r": 20,
+      "alt": "The micro:bit, the car's brain"
+    },
+    {
+      "n": 2,
+      "family": "senses",
+      "topic": null,
+      "planned": "distance-sensor",
+      "x": 180,
+      "y": 22,
+      "r": 20,
+      "alt": "The distance sensor at the front"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": null,
+      "planned": "light-sensor",
+      "x": 120,
+      "y": 272,
+      "r": 20,
+      "alt": "Light sensors underneath that follow a line"
+    },
+    {
+      "n": 4,
+      "family": "senses",
+      "topic": "button",
+      "x": 140,
+      "y": 95,
+      "r": 20,
+      "alt": "Buttons A and B on the micro:bit"
+    },
+    {
+      "n": 5,
+      "family": "muscles",
+      "topic": null,
+      "planned": "dc-motor",
+      "x": 75,
+      "y": 100,
+      "r": 20,
+      "alt": "The motors that turn the wheels"
+    },
+    {
+      "n": 6,
+      "family": "muscles",
+      "topic": null,
+      "planned": "motor-driver",
+      "x": 180,
+      "y": 165,
+      "r": 20,
+      "alt": "The motor driver between the micro:bit and the motors"
+    },
+    {
+      "n": 7,
+      "family": "muscles",
+      "topic": "led",
+      "x": 215,
+      "y": 95,
+      "r": 20,
+      "alt": "The LED lights on the micro:bit"
+    },
+    {
+      "n": 8,
+      "family": "muscles",
+      "topic": "buzzer-speaker",
+      "x": 300,
+      "y": 95,
+      "r": 20,
+      "alt": "The buzzer that beeps"
+    },
+    {
+      "n": 9,
+      "family": "nerves",
+      "topic": null,
+      "planned": "wires-connectors",
+      "x": 205,
+      "y": 187,
+      "r": 20,
+      "alt": "The wires that join the parts"
+    },
+    {
+      "n": 10,
+      "family": "power",
+      "topic": "battery-pack",
+      "x": 180,
+      "y": 215,
+      "r": 20,
+      "alt": "The battery pack at the back"
+    },
+    {
+      "n": 11,
+      "family": "power",
+      "topic": null,
+      "planned": "switch-fuse",
+      "x": 265,
+      "y": 225,
+      "r": 20,
+      "alt": "The on and off switch"
+    }
+  ]
+}
