@@ -13,6 +13,14 @@
 - An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
+- **CLAUDE.md versions:** only Claude Code bumps the version line and adds history rows (CLAUDE.md §9.11), so the two never collide. The planning chat lists its content changes below; Claude Code logs them in its next PR and removes them here.
+
+## CLAUDE.md changes to log
+
+*(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
+
+- 2026-11-29, #169: impact reporting spec v0.3: no "prefer not to say" on the gender question; the lawyer confirms before go-live (§3 back office line).
+- 2026-11-29, #169: §9.11: only Claude Code changes the version line and history; the planning chat lists changes here.
 
 ## Queue
 
