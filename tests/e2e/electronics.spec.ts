@@ -11,7 +11,7 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Electronics library');
     const families = page.getByRole('heading', { level: 2 });
     await expect(families).toContainText(['Brain', 'Senses', 'Muscles', 'Power']);
-    await page.getByRole('link', { name: 'Microcontroller' }).click();
+    await page.getByRole('link', { name: 'Microcontroller', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Microcontroller');
     // The board comparison (EL-8), with rough prices.
     const boards = page.getByRole('table');
@@ -54,5 +54,36 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(card).toBeVisible();
     await card.getByRole('link', { name: 'More about Battery pack' }).click();
     await expect(page).toHaveURL(/\/electronics\/battery-pack\/$/);
+  });
+
+  test('a map: tap a part in the picture or the list to open its card; placeholders wait (EL-6)', async ({
+    page
+  }) => {
+    await page.goto('/electronics/');
+    await expect(page.getByRole('heading', { name: 'Explore a robot' })).toBeVisible();
+    const car = page.locator('[data-map="two-wheel-car"]');
+    await car.getByText('Two-wheel car').click();
+    // Tapping the numbered part in the picture opens the card.
+    await car.locator('.spots a[data-machine-card="electronics-microcontroller"]').click();
+    const card = page.getByRole('dialog', { name: 'Microcontroller' });
+    await expect(card).toBeVisible();
+    await card.getByRole('button', { name: 'Close' }).click();
+    await expect(card).toBeHidden();
+    // The numbered list works with the keyboard.
+    const list = car.getByRole('list');
+    await list.getByRole('link', { name: 'The battery pack at the back' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Battery pack' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    // A part whose topic isn't written yet shows its number and family, and no link.
+    const motors = list
+      .getByRole('listitem')
+      .filter({ hasText: 'The motors that turn the wheels' });
+    await expect(motors).toContainText('Muscles');
+    await expect(motors).toContainText('card coming soon');
+    await expect(motors.getByRole('link')).toHaveCount(0);
+    // Every map shows the five families.
+    for (const family of ['Brain', 'Senses', 'Muscles', 'Nerves', 'Power'])
+      await expect(list).toContainText(family);
   });
 });

@@ -1,7 +1,10 @@
 ---
-// The Electronics library (electronics spec EL-1): every topic, by the five body families. The
-// three maps come at the top in step E-3.
+// The Electronics library (electronics spec EL-1): the three maps at the top, then every topic
+// by the five body families.
+import ElectronicsMaps from '../../components/ElectronicsMaps.astro';
 import TopicLibrary from '../../components/TopicLibrary.astro';
 ---
 
-<TopicLibrary kind="electronics" />
+<TopicLibrary kind="electronics">
+  <ElectronicsMaps />
+</TopicLibrary>
