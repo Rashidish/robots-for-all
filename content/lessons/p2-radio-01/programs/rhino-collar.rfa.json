@@ -1,0 +1,99 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Rhino collar and ranger",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 7
+          }
+        ]
+      },
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "x_radio_send_number",
+            "value": {
+              "type": "temperature"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 2000
+            }
+          },
+          {
+            "type": "clear"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 7
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "show_number",
+              "value": {
+                "type": "x_received_number"
+              }
+            },
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "gt",
+                "a": {
+                  "type": "x_received_number"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 30
+                }
+              },
+              "then": [
+                {
+                  "type": "x_play_tone",
+                  "freq": {
+                    "type": "x_note",
+                    "note": "523"
+                  },
+                  "ms": {
+                    "type": "number",
+                    "value": 500
+                  }
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

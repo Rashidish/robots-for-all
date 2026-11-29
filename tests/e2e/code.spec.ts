@@ -392,6 +392,18 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     expect((await hex).suggestedFilename()).toBe('Radio-pair-1-microbit-2.hex');
   });
 
+  test('the rhino collar lesson opens both micro:bits, and the reading arrives (SR-c)', async ({
+    page
+  }) => {
+    await page.goto('/lessons/p2-radio-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await expect(page.getByLabel('Program name')).toHaveValue('Rhino collar and ranger');
+    await expect(page.getByRole('button', { name: 'micro:bit 2', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    // The collar sends the temperature every 2 seconds; the ranger's micro:bit shows it.
+    await expect.poll(() => lit(page, 2), { timeout: 20_000 }).toBeGreaterThan(0);
+  });
+
   test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
     page,
     context
