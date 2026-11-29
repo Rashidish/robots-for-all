@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.9 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.10 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -142,6 +142,7 @@ Junior's grid mode teaches puzzle thinking: one robot, one goal, a best route. *
 | S-6 | **Voices:** as §5. The 5-second limit is enforced, the microphone is released as soon as recording stops, and only the filtered sound is stored. |
 | S-7 | **Data:** stories, scenes and characters are content files checked at build (CAPS codes, grades, term, strip). Recorded sounds stay in the browser's storage on that device only. |
 | S-8 | **Big screen**, offline, 360 px phone, WCAG 2.2 AA (every card and character has a spoken name), interface words through i18n. |
+| S-10 | **One voice at a time** (owner, 2026-11-30). The helper voice that gives directions and advice ("Not yet. Look at picture 3…", "Well done", voice and saving messages) never talks over a character. While ▶ is playing, or a character's recorded line, ready-made sound or voice preview is still sounding, helper messages wait in a short queue and play only after the last character sound has finished, followed by a short pause (about half a second). Only the newest message of each kind is kept, so the child doesn't hear a backlog. Tapping ▶ again, Stop, or leaving the story clears the queue. A helper message never cuts off a character; a character starting to speak stops a helper message that is still talking. The same rule applies on the Junior grid page. |
 | S-9 | **Size:** scenes and characters are simple SVG. The Stories section adds under 60 KB compressed, excluding sounds. |
 
 ## 8. Threat notes
@@ -192,6 +193,7 @@ Spec approved by the owner (2026-11-28). Then:
    - Owner approved the plan (2026-11-29). **Teachers and coaches** tick stories on each class in their account (*Junior stories set for them*), with the scene for a story that has a choice (My morning, Say no); **parents** do the same on their family group, which is a class with its guardians as staff. Stored in `class_story_sets` (migration 0033): class, story id, scene, who set it and when, nothing about a child.
    - A **learner signed in on the phone** gets the sets of all their classes (`my_story_sets`, with their own session), remembered for offline use; Retell shows them first with ★ and "Set for you", opens on the first one, in the scene set.
    - **Threat notes:** only the class's staff (or the family's guardians) can read or change a class's sets; a learner sees only their own classes' sets; story ids and scenes are checked by the database; nothing is stored on the child.
+6b. **One voice at a time** (S-10): the owner's review found the helper voice talking over characters. Queue helper messages until every character sound has finished, then a short pause; newest message per kind only; cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test: a run with a recorded line and a sound followed by "Not yet" never has both sounding at once (the test checks the audio and speech start and end times).
 6. *(built 2026-11-29)* **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
    - **Big screen** button on Stories (as on Junior): bigger cards and strip, full screen where the browser allows it, and on a wide projector the stage stays beside the cards. **Offline:** the page, stories, saved stories, sets and kept lines all work after the first visit (browser tests). **Size:** 48.8 KB of the 60 KB CI budget (S-9). **Accessibility:** every picture has a spoken name; axe checks the English and isiZulu Stories pages; the whole flow works with the keyboard alone; characters jump instead of sliding when the phone asks for reduced motion. Screen readers and a real projector: test plan B72.
 
@@ -210,3 +212,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.7 | 2026-11-29 | Step 4 built: voices (consent at enrolment and in the account, recording, six cartoon filters, deletion); owner: no adult natural-voice switch |
 | 0.8 | 2026-11-29 | Step 5 built: teachers and parents set stories (migration 0033); "Set for you" first on the learner's phone |
 | 0.9 | 2026-11-29 | Step 6 built: Big screen, reduced motion, keyboard and accessibility checks; size 48.8 KB of 60 KB |
+| 0.10 | 2026-11-30 | Owner review: voices much clearer; S-10 one voice at a time (helper messages wait until characters finish), step 6b |
