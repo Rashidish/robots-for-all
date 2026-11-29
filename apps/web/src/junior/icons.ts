@@ -100,3 +100,13 @@ export const BLOCK_COLOUR: Record<string, string> = {
 };
 export const colourOf = (b: Block | 'start'): string =>
   BLOCK_COLOUR[b.startsWith('x') ? 'repeat' : b] ?? '#333';
+
+/** Story cards (spec S-2) that Junior's blocks don't have; the moves, jump and wait are Junior's. */
+export const STORY_CARD_ICON: Partial<Record<string, string>> = {
+  grow: 'M3 16h5v5H3zM10 3h11v11H10z',
+  shrink: 'M3 10h11v11H3zM16 3h5v5h-5z',
+  show: 'M2 12c3-4.5 6.5-6.5 10-6.5s7 2 10 6.5c-3 4.5-6.5 6.5-10 6.5S5 16.5 2 12zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z',
+  hide: 'M2 9.5c3 4 6.5 6 10 6s7-2 10-6l1.5 1.4a14 14 0 0 1-3.3 3.4l1.9 2.9-1.7 1.1-2-3a11 11 0 0 1-3.4 1.2V20h-2v-3.4h-2V20h-2v-3.5a11 11 0 0 1-3.4-1.2l-2 3-1.7-1.1 1.9-2.9A14 14 0 0 1 .5 10.9z',
+  sound: 'M9 3h11v13.5a3 3 0 1 1-2-2.8V7h-7v11.5a3 3 0 1 1-2-2.8z',
+  speak: 'M3 4h18v12H10l-5 4v-4H3z'
+};

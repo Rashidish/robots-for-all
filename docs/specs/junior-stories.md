@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.3 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.4 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -169,7 +169,9 @@ Junior's grid mode teaches puzzle thinking: one robot, one goal, a best route. *
 
 Spec approved by the owner (2026-11-28). Then:
 
-1. **Scenes and characters:** the content format for stories, the 6 scenes and 12 characters as SVG, and the card row per character with ▶ (S-1, S-2, S-7).
+1. *(built 2026-11-29)* **Scenes and characters:** the content format for stories, the 6 scenes and 12 characters as SVG, and the card row per character with ▶ (S-1, S-2, S-7).
+   - Built on `/code/junior/stories/`, linked from Junior. Scenes (320 × 200, an 8 × 5 stage of squares) and characters (40 × 40) are SVG paths in `content/junior/stories/scenes/` and `characters/`, with no words; the build checks ids, voices, plain paths and colours (`skin` and `hair` only on people). People have 4 skin colours and 3 hair styles, chosen by the child.
+   - Cards: the four direction arrows, jump and wait (Junior's pictures), grow, shrink, hide, show, sound, speak, and ×2–×5 under the last card. Each character starts on its own square; ▶ plays every row together, one card per step, and the edge of the stage stops a character. Until step 4, Speak plays the character's ready-made sound with a speech bubble.
 2. **Retell and the eight stories:** picture strips, checking, stars (S-3).
 3. **Make your own:** saving on the device (S-4).
 4. **Voices:** recording, the six filters, storage and deletion rules, the adult switch, and the consent wording in §5 (S-6). The lawyer's review is a people check in the test plan; it doesn't block the build.
@@ -185,3 +187,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.1 | 2026-11-28 | First draft from the owner's brainstorm: Retell and Make your own, 8 stories, teacher and parent sets, city and neighbourhood scenes, six cartoon voices filtered on the device |
 | 0.2 | 2026-11-28 | Approved by the owner; CAPS codes per `docs/caps-foundation-codes.md` |
 | 0.3 | 2026-11-28 | Consent wording for voices (owner approved for building; lawyer review later in the test plan): optional tick at enrolment, changeable in the account |
+| 0.4 | 2026-11-29 | Step 1 built: Stories page, scenes and characters as checked content, card rows and ▶ |

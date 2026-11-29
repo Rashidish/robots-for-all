@@ -48,6 +48,9 @@ const labels = Object.fromEntries(
   </p>
   <h1>{m.junior_title()}</h1>
   <p>{m.junior_intro()}</p>
+  <p class="for-stories">
+    <a href={localHref('/code/junior/stories/')}>{m.stories_link()} →</a>
+  </p>
   <p class="for-teachers">
     <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
   </p>
@@ -75,6 +78,7 @@ const labels = Object.fromEntries(
 </script>
 
 <style>
+  .for-stories a,
   .for-teachers a {
     display: inline-flex;
     min-height: 44px;

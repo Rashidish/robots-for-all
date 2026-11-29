@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.48 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.49 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -138,6 +138,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/lessons     Lessons as Markdown + front matter (one folder per lesson)
 /content/projects    Project data, parts lists, templates (SVG)
 /content/worlds      Robot worlds and courses for the simulator (JSON, checked)
+/content/junior      Junior missions (JSON, checked); stories/: scenes and characters as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
@@ -337,3 +338,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.46 | 2026-11-28 | Junior lessons: phase 0, Grade R as 0, `junior_missions`, `caps`, Predict–Run–Try–Make (Junior spec step 8) |
 | 0.47 | 2026-11-29 | Junior teacher observations (seen / not yet, optional level, offline-first; migration 0031); Grade R (0) and the `R-2` band in accounts |
 | 0.48 | 2026-11-29 | Electronics approved (`docs/specs/electronics.md`): `content/electronics`, the Electronics tab, `electronics` in lesson front matter, Microcontroller basics before coding |
+| 0.49 | 2026-11-29 | Repo layout: `content/junior` and `content/junior/stories` (Junior stories step 1) |

@@ -1,0 +1,630 @@
+<script lang="ts">
+  // Junior stories (spec docs/specs/junior-stories.md S-1, S-2): a scene, up to four characters,
+  // a row of picture cards for each, and ▶ to play every row at the same time. No words for the
+  // child: every picture has a spoken name. Saving (step 3) and voices (step 4) come later; until
+  // then "speak" plays the character's ready-made sound with a speech bubble.
+  import {
+    type Actor,
+    type Card,
+    CARDS,
+    type CharacterId,
+    MAX_CAST,
+    MAX_ROW,
+    type SceneId,
+    STAGE,
+    startSquare,
+    type Tick,
+    timeline
+  } from '../../../../packages/sim/src/stories';
+  import type { Character, Scene } from '../junior/stories';
+  import { HAIR, HAIR_COLOUR, SKIN } from '../junior/stories';
+  import {
+    BLOCK_ICON,
+    CLEAR_ICON,
+    PLAY_ICON,
+    START_ICON,
+    STORY_CARD_ICON,
+    UNDO_ICON
+  } from '../junior/icons';
+
+  interface Props {
+    labels: Record<string, string>;
+    scenes: Scene[];
+    characters: Character[];
+    language: string;
+  }
+  let { labels, scenes, characters, language }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const STEP_MS = 700;
+  const REPEAT_WORD = ['', '', 'two', 'three', 'four', 'five'];
+
+  const byId = $derived(new Map(characters.map((c) => [c.id, c])));
+  let scene = $state<SceneId>('bush');
+  let cast = $state<Actor[]>([]);
+  let selected = $state(0);
+  let picking = $state(false);
+  let running = $state(false);
+  let tick = $state<Tick | null>(null);
+  let announce = $state('');
+
+  const sceneOf = $derived(scenes.find((s) => s.id === scene) ?? scenes[0]);
+  const actor = $derived(cast[selected]);
+  const name = (id: CharacterId) => t(`stories_character_${id}`);
+  const cardName = (c: Card) =>
+    ['north', 'east', 'south', 'west', 'jump', 'wait'].includes(c)
+      ? t(`junior_block_${c}`)
+      : t(`stories_card_${c}`);
+  const shown = $derived(
+    tick ?? cast.map((a) => ({ at: a.at, size: 0, visible: true, acting: null, card: null }))
+  );
+
+  function say(text: string) {
+    announce = text;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = language === 'zu' ? 'zu-ZA' : 'en-ZA';
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {
+      // No voice on this phone: the pictures are enough.
+    }
+  }
+
+  function fill(f: string, a: Actor) {
+    if (f === 'skin') return SKIN[a.skin ?? 0] ?? SKIN[0];
+    if (f === 'hair') return HAIR_COLOUR;
+    return f;
+  }
+
+  function chooseScene(id: SceneId) {
+    if (running) return;
+    scene = id;
+    say(t(`stories_scene_${id}`));
+  }
+
+  function addCharacter(id: CharacterId) {
+    if (cast.length >= MAX_CAST) return;
+    const c = byId.get(id);
+    cast = [
+      ...cast,
+      { character: id, at: startSquare(cast), row: [], ...(c?.looks ? { skin: 0, hair: 0 } : {}) }
+    ];
+    selected = cast.length - 1;
+    picking = false;
+    say(name(id));
+  }
+
+  function removeCharacter(i: number) {
+    const who = cast[i];
+    cast = cast.filter((_, k) => k !== i);
+    selected = Math.max(0, Math.min(selected, cast.length - 1));
+    if (who) say(`${name(who.character)}: ${t('stories_removed')}`);
+  }
+
+  function edit(change: (a: Actor) => Actor) {
+    cast = cast.map((a, k) => (k === selected ? change(a) : a));
+  }
+
+  function addCard(card: Card) {
+    if (!actor || actor.row.length >= MAX_ROW) return;
+    edit((a) => ({ ...a, row: [...a.row, { card }] }));
+    say(cardName(card));
+  }
+
+  /** A repeat number goes under the last card (as in Junior). */
+  function repeat(times: number) {
+    const last = actor?.row.at(-1);
+    if (!actor || !last) return;
+    edit((a) => ({ ...a, row: [...a.row.slice(0, -1), { card: last.card, times }] }));
+    say(`${cardName(last.card)}, ${t(`junior_block_${REPEAT_WORD[times]}`)}`);
+  }
+
+  const removeCard = (j: number) => edit((a) => ({ ...a, row: a.row.filter((_, k) => k !== j) }));
+
+  // Ready-made sounds (until step 4): one short tune per voice, made by the browser.
+  const VOICE_SOUND: Record<string, [number, number, 'sawtooth' | 'triangle' | 'square' | 'sine']> =
+    {
+      giant: [110, 90, 'sawtooth'],
+      mouse: [1800, 2400, 'triangle'],
+      robot: [440, 440, 'square'],
+      bee: [220, 260, 'sawtooth'],
+      boy: [300, 360, 'triangle'],
+      girl: [420, 520, 'triangle'],
+      ding: [880, 880, 'sine']
+    };
+  let audio: AudioContext | null = null;
+  function sound(kind: string) {
+    const [from, to, type] = VOICE_SOUND[kind] ?? [880, 880, 'sine'];
+    try {
+      audio ??= new AudioContext();
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(from, audio.currentTime);
+      o.frequency.linearRampToValueAtTime(to, audio.currentTime + 0.3);
+      g.gain.value = 0.12;
+      o.connect(g).connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + 0.35);
+    } catch {
+      // No sound on this phone.
+    }
+  }
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  async function play() {
+    if (running) return;
+    if (!cast.some((a) => a.row.length)) {
+      say(t('stories_empty'));
+      return;
+    }
+    running = true;
+    say(t('stories_playing'));
+    const ticks = timeline({ scene, cast });
+    for (const now of ticks) {
+      tick = now;
+      now.forEach((s, k) => {
+        const who = cast[k];
+        if (!who) return;
+        if (s.acting === 'speak') sound(byId.get(who.character)?.voice ?? 'ding');
+        if (s.acting === 'sound') sound('ding');
+      });
+      await wait(STEP_MS);
+    }
+    say(t('stories_the_end'));
+    await wait(STEP_MS);
+    tick = null;
+    running = false;
+  }
+
+  const SIZE = { [-1]: 0.7, 0: 1, 1: 1.4 } as Record<number, number>;
+  const place = (at: [number, number], size: number, jumping: boolean) =>
+    `transform: translate(${at[0] * STAGE.cell}px, ${at[1] * STAGE.cell - (jumping ? 14 : 0)}px)` +
+    ` translate(20px, 40px) scale(${SIZE[size] ?? 1}) translate(-20px, -40px)`;
+  const stageText = $derived(
+    `${t('stories_stage')}: ${t(`stories_scene_${scene}`)}. ${cast.map((a) => name(a.character)).join(', ')}`
+  );
+</script>
+
+<div class="stories">
+  <div class="scenes" role="group" aria-label={t('stories_scene')}>
+    {#each scenes as s (s.id)}
+      <button
+        type="button"
+        class="scene"
+        aria-pressed={scene === s.id}
+        aria-label={t(`stories_scene_${s.id}`)}
+        disabled={running}
+        onclick={() => chooseScene(s.id)}
+      >
+        <svg viewBox="0 0 320 200" aria-hidden="true">
+          {#each s.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+        </svg>
+      </button>
+    {/each}
+  </div>
+
+  <svg class="stage" viewBox="0 0 320 200" role="img" aria-label={stageText}>
+    {#if sceneOf}
+      {#each sceneOf.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+    {/if}
+    {#each cast as a, k (k)}
+      {@const s = shown[k]}
+      {@const c = byId.get(a.character)}
+      {#if s && c}
+        <g
+          class="actor"
+          class:gone={!s.visible}
+          class:chosen={!running && k === selected}
+          style={place(s.at, s.size, s.acting === 'jump')}
+        >
+          {#each c.shapes as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+          {#if c.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+          {#if s.acting === 'speak' || s.acting === 'sound'}
+            <path
+              class="bubble"
+              d={STORY_CARD_ICON[s.acting]}
+              transform="translate(26 -14) scale(0.75)"
+            />
+          {/if}
+        </g>
+      {/if}
+    {/each}
+  </svg>
+
+  <p class="label">{t('stories_cast')}</p>
+  <div class="cast" role="group" aria-label={t('stories_cast')}>
+    {#each cast as a, k (k)}
+      {@const c = byId.get(a.character)}
+      <button
+        type="button"
+        class="who"
+        aria-pressed={k === selected}
+        aria-label={name(a.character)}
+        disabled={running}
+        onclick={() => {
+          selected = k;
+          say(name(a.character));
+        }}
+      >
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+          {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+        </svg>
+      </button>
+    {/each}
+    {#if cast.length < MAX_CAST}
+      <button
+        type="button"
+        class="who add"
+        aria-expanded={picking}
+        aria-label={t('stories_add')}
+        disabled={running}
+        onclick={() => (picking = !picking)}
+      >
+        +
+      </button>
+    {/if}
+  </div>
+
+  {#if picking}
+    <div class="pick" role="group" aria-label={t('stories_add')}>
+      {#each characters as c (c.id)}
+        <button
+          type="button"
+          class="who"
+          aria-label={name(c.id)}
+          onclick={() => addCharacter(c.id)}
+        >
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            {#each c.shapes as p, i (i)}<path
+                d={p.d}
+                fill={p.fill === 'skin' ? SKIN[0] : p.fill === 'hair' ? HAIR_COLOUR : p.fill}
+              />{/each}
+            {#if c.looks}<path d={HAIR[0]} fill={HAIR_COLOUR} />{/if}
+          </svg>
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if actor}
+    {@const c = byId.get(actor.character)}
+    {#if c?.looks}
+      <div class="looks">
+        <div role="group" aria-label={t('stories_skin')}>
+          {#each SKIN as colour, i (colour)}
+            <button
+              type="button"
+              class="swatch"
+              style={`--c:${colour}`}
+              aria-pressed={(actor.skin ?? 0) === i}
+              aria-label={`${t('stories_skin')} ${i + 1}`}
+              disabled={running}
+              onclick={() => edit((a) => ({ ...a, skin: i }))}
+            ></button>
+          {/each}
+        </div>
+        <div role="group" aria-label={t('stories_hair')}>
+          {#each HAIR as d, i (d)}
+            <button
+              type="button"
+              class="swatch hair"
+              aria-pressed={(actor.hair ?? 0) === i}
+              aria-label={`${t('stories_hair')} ${i + 1}`}
+              disabled={running}
+              onclick={() => edit((a) => ({ ...a, hair: i }))}
+            >
+              <svg viewBox="10 0 20 20" aria-hidden="true"><path {d} fill={HAIR_COLOUR} /></svg>
+            </button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+
+    <p class="label">{t('stories_row').replace('{name}', name(actor.character))}</p>
+    <ol class="row" aria-label={t('stories_row').replace('{name}', name(actor.character))}>
+      <li>
+        <span class="card start" role="img" aria-label={t('junior_start')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
+        </span>
+      </li>
+      {#each actor.row as rc, j (j)}
+        <li>
+          <button
+            type="button"
+            class={`card ${rc.card}`}
+            class:lit={running && tick?.[selected]?.card === j}
+            aria-label={`${cardName(rc.card)}${rc.times ? `, ${t(`junior_block_${REPEAT_WORD[rc.times]}`)}` : ''}. ${t('junior_take_out')}`}
+            disabled={running}
+            onclick={() => removeCard(j)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={STORY_CARD_ICON[rc.card] ?? BLOCK_ICON[rc.card as keyof typeof BLOCK_ICON]}
+              />
+            </svg>
+            {#if rc.times}<span class="under" aria-hidden="true">{rc.times}</span>{/if}
+          </button>
+        </li>
+      {/each}
+    </ol>
+
+    <div class="palette" role="group" aria-label={t('junior_blocks')}>
+      {#each CARDS as card (card)}
+        <button
+          type="button"
+          class={`card big ${card}`}
+          aria-label={cardName(card)}
+          disabled={running}
+          onclick={() => addCard(card)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={STORY_CARD_ICON[card] ?? BLOCK_ICON[card as keyof typeof BLOCK_ICON]} />
+          </svg>
+        </button>
+      {/each}
+      {#each [2, 3, 4, 5] as n (n)}
+        <button
+          type="button"
+          class="card big repeat"
+          aria-label={t(`junior_block_${REPEAT_WORD[n]}`)}
+          disabled={running || !actor.row.length}
+          onclick={() => repeat(n)}
+        >
+          <span aria-hidden="true">×{n}</span>
+        </button>
+      {/each}
+    </div>
+  {:else}
+    <p class="muted">{t('stories_empty')}</p>
+  {/if}
+
+  <div class="controls">
+    {#if actor}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('stories_undo')}
+        disabled={running || !actor.row.length}
+        onclick={() => removeCard(actor.row.length - 1)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
+      </button>
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('stories_remove')}
+        disabled={running}
+        onclick={() => removeCharacter(selected)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+      </button>
+    {/if}
+    <button
+      type="button"
+      class="tool go"
+      aria-label={t('stories_play')}
+      disabled={running}
+      onclick={play}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
+    </button>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite">{announce}</p>
+</div>
+
+<style>
+  .stories {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .scenes {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  .scene {
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 8px;
+    background: none;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .scene[aria-pressed='true'] {
+    border-color: #8a4b08;
+  }
+  .scene svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+  .stage {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 2px solid #b48a5a;
+    overflow: hidden;
+  }
+  .actor {
+    transition:
+      transform 0.5s ease,
+      opacity 0.3s;
+  }
+  .actor.gone {
+    opacity: 0;
+  }
+  .actor.chosen {
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #8a4b08);
+  }
+  .bubble {
+    fill: #fff;
+    stroke: #333;
+    stroke-width: 1.2;
+  }
+  .label {
+    margin: 0;
+    font-weight: 700;
+  }
+  .cast,
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .who {
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+    border: 3px solid #d8c3a5;
+    border-radius: 12px;
+    background: #fffaf2;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .who[aria-pressed='true'] {
+    border-color: #8a4b08;
+  }
+  .who svg {
+    width: 100%;
+    height: 100%;
+  }
+  .looks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .looks > div {
+    display: flex;
+    gap: 6px;
+  }
+  .swatch {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid #d8c3a5;
+    background: var(--c, #fff);
+    cursor: pointer;
+    padding: 4px;
+  }
+  .swatch[aria-pressed='true'] {
+    border-color: #8a4b08;
+  }
+  .swatch.hair svg {
+    width: 100%;
+    height: 100%;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-height: 52px;
+  }
+  .card {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--card, #1c5fb8);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .card svg {
+    width: 30px;
+    height: 30px;
+    fill: #fff;
+    fill-rule: evenodd;
+  }
+  .card.big {
+    width: 56px;
+    height: 56px;
+  }
+  .card.start {
+    background: #2e7d32;
+  }
+  .card.jump,
+  .card.wait {
+    --card: #1c5fb8;
+  }
+  .card.grow,
+  .card.shrink,
+  .card.hide,
+  .card.show {
+    --card: #6a35b0;
+  }
+  .card.wait {
+    --card: #5d6b75;
+  }
+  .card.sound,
+  .card.speak {
+    --card: #ad1457;
+  }
+  .card.repeat {
+    --card: #b85c00;
+  }
+  .card.lit {
+    outline: 4px solid #f6c343;
+    outline-offset: 2px;
+  }
+  .card:disabled {
+    cursor: default;
+  }
+  .under {
+    position: absolute;
+    bottom: -10px;
+    right: -6px;
+    min-width: 22px;
+    border-radius: 11px;
+    background: #b85c00;
+    border: 2px solid #fff;
+    font-size: 0.9rem;
+    line-height: 18px;
+  }
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .controls {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+  .tool {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: #5d6b75;
+    cursor: pointer;
+  }
+  .tool svg {
+    width: 28px;
+    height: 28px;
+    fill: #fff;
+  }
+  .tool.go {
+    background: #2e7d32;
+    width: 64px;
+    height: 64px;
+  }
+  .tool:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+</style>
