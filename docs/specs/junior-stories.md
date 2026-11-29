@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.6 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.7 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -102,7 +102,7 @@ Junior's grid mode teaches puzzle thinking: one robot, one goal, a best route. *
 
 **Rules**
 - **Children always get a filter.** There's no natural-voice option for anyone under 18.
-- **Adults** (teachers and parents, signed in) can turn natural voice on or off for their own narration. They consent for themselves.
+- ~~**Adults** (teachers and parents, signed in) can turn natural voice on or off for their own narration. They consent for themselves.~~ **Owner decision (2026-11-29): no natural-voice switch.** Adults signed in on the phone can record too, but their lines are always turned into a cartoon voice, like children's.
 - Sounds are stored **on the device only**. They are never uploaded, never sent to AI and never used to identify anyone. They're deleted with the story, and when a learner signs out of a shared device.
 - **Consent:** part of the parent consent at account setup (M5), not a separate switch elsewhere. Wording below, **approved by the owner on 2026-11-28 for building**. A lawyer reviews it later (test plan), and it can change then.
 
@@ -114,7 +114,7 @@ Junior's grid mode teaches puzzle thinking: one robot, one goal, a best route. *
 | `enrol_consent_voices` | Enrolment consent, a tick box after `enrol_consent_class` (**optional**, not ticked by default) | Let my child record cartoon-voice lines for Junior stories, kept on the device only. |
 | `children_voices_consent` | The child's page in the parent's account (change later) | Let my child record cartoon-voice lines for Junior stories, kept on the device only. |
 | `stories_voices_off` | Shown to the child on the 🎤 card when it isn't allowed (with a picture) | Ask your grown-up to switch this on. You can use the ready-made sounds. |
-| `stories_adult_voice` | Adult's own setting, next to the switch | Record my own narration in my natural voice. When this is off, my voice is changed into a cartoon voice too. |
+| ~~`stories_adult_voice`~~ | *(not built: no adult switch, owner 2026-11-29)* | |
 
 **Rules for the wording**
 - Without the tick, the 🎤 card shows `stories_voices_off`, and the child uses ready-made sounds. Everything else in Stories works.
@@ -180,7 +180,13 @@ Spec approved by the owner (2026-11-28). Then:
    - **Save** keeps the scene and characters (with their looks, start squares and cards) in this phone's storage, on a shelf for the learner signed in on this tab, or the free-play shelf when no one is. Up to 10 per shelf; the 11th asks the child to take one away first.
    - **My stories** shows each saved story as its picture (the scene with its characters) and a number, never text. Tapping one opens it to play or change; Save then saves over it. **Start a new story** clears the stage. Each has a button to take it away, after a confirmation.
    - Nothing is sent anywhere; a saved story is checked when it is read back, and a broken one is left out.
-4. **Voices:** recording, the six filters, storage and deletion rules, the adult switch, and the consent wording in §5 (S-6). The lawyer's review is a people check in the test plan; it doesn't block the build.
+4. *(built 2026-11-29)* **Voices:** recording, the six filters, storage and deletion rules, ~~the adult switch,~~ and the consent wording in §5 (S-6).
+   - **Consent** (owner, 2026-11-29: consent is given at enrolment, and can be changed in the account): an optional tick, not ticked by default, on all three enrolment forms (class link, school confirmation, family), with `enrol_notice_voices` in the notice; *Junior stories voices* on each child in *Your children* switches it on or off. Stored as consent control `voices` (migration 0032, notice version `1.0`); only the child's parent or guardian can change it.
+   - **Who can record:** a learner signed in on the tab whose parent ticked it (the phone asks `my_voices` with the learner's session, and remembers the answer for offline use), or an adult signed in on the phone. Free play can't: the 🎤 shows `stories_voices_off` and ready-made sounds are used.
+   - **Recording:** 🎤 on the chosen character; the microphone is on for at most 5 s (a Stop button and a bar), then released. The natural recording is decoded in memory only. The child taps voice pictures (🦏 🐭 🤖 🐝 👦 👧) to hear each cartoon voice, made on the phone with Web Audio (speed, a ring modulation that roughens the voice, a smoothing filter), then ✓ keeps only that cartoon voice as a small WAV (16 kHz mono) in the phone's IndexedDB, or ✗ throws it away. A voice used by another character in the story can't be chosen. Speak plays the kept line; without one, the ready-made sound.
+   - **Deletion:** a learner's lines go when they sign out of the phone, when their session on the phone ends, and when their parent switches voices off (the next time the Stories page opens on a device they're signed in on); an adult's go when no adult is signed in. Taking a story away keeps its lines until then (they're not tied to a story).
+   - **The microphone is allowed for our own site on the Stories page only** (`_headers`: `microphone=(self)` for `/code/junior/stories/*` and its language versions); every other page keeps it off.
+   - **Threat notes (§8, as built):** natural voice never written to storage, never uploaded, no AI; microphone released straight after recording and limited to one page; recording needs the parent's tick (checked by the database for the learner's own session); lines are per owner on the device and deleted on sign-out or withdrawal; the consent can only be changed by the child's guardian. The lawyer's review is a people check in the test plan; it doesn't block the build.
 5. **Sets:** teacher and parent setting stories (S-5).
 6. **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
 
@@ -196,3 +202,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.4 | 2026-11-29 | Step 1 built: Stories page, scenes and characters as checked content, card rows and ▶ |
 | 0.5 | 2026-11-29 | Step 2 built: Retell with the eight stories, picture strips checked in order, stars, props and places |
 | 0.6 | 2026-11-29 | Step 3 built: Make your own saved on the phone, up to 10 per learner, named by their picture |
+| 0.7 | 2026-11-29 | Step 4 built: voices (consent at enrolment and in the account, recording, six cartoon filters, deletion); owner: no adult natural-voice switch |

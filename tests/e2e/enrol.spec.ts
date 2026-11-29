@@ -8,6 +8,7 @@ const TOKEN = '0123456789abcdef0123456789abcdef';
 test.describe('enrol your child (M5)', () => {
   test('a parent enrols a child through the class link', async ({ page }) => {
     const enrolled: Record<string, unknown>[] = [];
+    const voices: unknown[] = [];
     await page.route('**/db/**', async (route) => {
       const url = new URL(route.request().url());
       const reply = (body: unknown) =>
@@ -25,6 +26,9 @@ test.describe('enrol your child (M5)', () => {
         case '/db/rest/v1/rpc/enrol_child':
           enrolled.push(route.request().postDataJSON() as Record<string, unknown>);
           return reply('l1');
+        case '/db/rest/v1/rpc/set_voices_consent':
+          voices.push(route.request().postDataJSON());
+          return reply(null);
         default:
           return url.pathname.startsWith('/db/rest/v1/')
             ? reply(url.pathname.includes('/rpc/') ? null : [])
@@ -53,6 +57,13 @@ test.describe('enrol your child (M5)', () => {
     await expect(page.getByRole('alert')).toContainText('full name');
     expect(enrolled).toHaveLength(0);
 
+    // Recording lines for Junior stories is optional and not ticked by default (stories spec §5).
+    const voicesBox = page.getByLabel(/cartoon-voice lines for Junior stories/);
+    await expect(voicesBox).not.toBeChecked();
+    await expect(
+      page.getByText(/only the cartoon voice is saved, on that device only/)
+    ).toBeVisible();
+    await voicesBox.check();
     await page.getByLabel('Your child’s nickname in the app').fill('Thandi R');
     await submit.click();
     await expect(page.getByText('Enrolled:')).toBeVisible();
@@ -66,6 +77,7 @@ test.describe('enrol your child (M5)', () => {
         p_notice: '1.0'
       }
     ]);
+    expect(voices).toEqual([{ p_learner: 'l1', p_on: true, p_notice: '1.0' }]);
     // The class token leaves the address once used.
     expect(new URL(page.url()).hash).toBe('');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);

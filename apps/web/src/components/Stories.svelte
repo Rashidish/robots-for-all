@@ -30,7 +30,18 @@
     savedStories,
     saveStory
   } from '../junior/saved-stories';
-  import { currentLearner } from '../learner/sessions';
+  import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
+  import {
+    browserLines,
+    cartoon,
+    encodeWav,
+    type Line,
+    MAX_MS,
+    playLine,
+    record,
+    type Recording
+  } from '../junior/voices';
+  import { type Voice, VOICES } from '../../../../packages/sim/src/stories';
   import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
   import {
     BLOCK_ICON,
@@ -93,6 +104,163 @@
     }
   })();
   let shelf = $state<Saved[]>(savedStories(store, owner));
+
+  // Voices (step 4, spec §5): a signed-in learner whose parent ticked "voices", or a signed-in
+  // adult, can record a line for a character. Only the cartoon voice is kept, on this phone.
+  const lines = browserLines();
+  const VOICE_PICTURE: Record<Voice, string> = {
+    giant: '🦏',
+    mouse: '🐭',
+    robot: '🤖',
+    bee: '🐝',
+    boy: '👦',
+    girl: '👧'
+  };
+  const hasAdult = (() => {
+    try {
+      return !!localStorage.getItem('rfa-session');
+    } catch {
+      return false;
+    }
+  })();
+  /** Whose lines these are on this phone: the learner, an adult, or no one (free play). */
+  const lineOwner = owner !== FREE_PLAY ? owner : hasAdult ? 'adult' : null;
+  let voicesOk = $state(false);
+  let rec = $state<'idle' | 'recording' | 'choosing'>('idle');
+  let recording: Recording | null = null;
+  /** The natural recording: in memory only, never stored, gone once the child decides. */
+  let raw: AudioBuffer | null = null;
+  let previews: Partial<Record<Voice, Float32Array>> = {};
+  let chosenVoice = $state<Voice | null>(null);
+
+  const voiceOkKey = (id: string) => `rfa-voices-ok-${id}`;
+  $effect(() => {
+    void (async () => {
+      if (lineOwner === 'adult') {
+        voicesOk = true;
+      } else if (lineOwner) {
+        try {
+          voicesOk = localStorage.getItem(voiceOkKey(lineOwner)) === '1';
+        } catch {
+          voicesOk = false;
+        }
+        const session = (await liveSessions(browserStore(), Date.now() / 1000)).find(
+          (x) => x.learnerId === lineOwner
+        );
+        if (session && navigator.onLine) {
+          try {
+            const res = await fetch('/db/rest/v1/rpc/my_voices', {
+              method: 'POST',
+              headers: {
+                authorization: `Bearer ${session.token}`,
+                'content-type': 'application/json'
+              },
+              body: '{}'
+            });
+            if (res.ok) {
+              voicesOk = (await res.json()) === true;
+              localStorage.setItem(voiceOkKey(lineOwner), voicesOk ? '1' : '0');
+            }
+          } catch {
+            // Offline: the last answer stands.
+          }
+        }
+        // Switched off by the parent: this child's lines go from this phone.
+        if (!voicesOk) await forget(lineOwner);
+      }
+      // Lines of anyone no longer signed in on this phone (or an adult who signed out) go too.
+      const live = new Set(
+        (await liveSessions(browserStore(), Date.now() / 1000)).map((x) => x.learnerId)
+      );
+      for (const o of await lines.owners()) {
+        if (o === 'adult' ? !hasAdult : !live.has(o)) await lines.removeOwner(o);
+      }
+    })();
+  });
+
+  async function forget(who: string) {
+    await lines.removeOwner(who);
+    cast = cast.map((a) => {
+      const copy = { ...a };
+      delete copy.line;
+      return copy;
+    });
+  }
+
+  async function startRecording() {
+    if (running || rec !== 'idle') return;
+    if (!lineOwner || !voicesOk) {
+      say(t('stories_voices_off'));
+      return;
+    }
+    try {
+      recording = await record(MAX_MS);
+    } catch {
+      say(t('stories_no_mic'));
+      return;
+    }
+    rec = 'recording';
+    try {
+      raw = await recording.done;
+      previews = {};
+      chosenVoice = null;
+      rec = 'choosing';
+      say(t('stories_voice_choose'));
+    } catch {
+      rec = 'idle';
+      say(t('stories_no_mic'));
+    } finally {
+      recording = null;
+    }
+  }
+
+  const takenVoices = $derived(
+    new Set(cast.filter((a, k) => k !== selected && a.line).map((a) => a.line?.voice))
+  );
+
+  async function tryVoice(v: Voice) {
+    if (!raw || takenVoices.has(v)) {
+      if (takenVoices.has(v)) say(t('stories_voice_taken'));
+      return;
+    }
+    chosenVoice = v;
+    previews[v] ??= await cartoon(raw, v);
+    const samples = previews[v];
+    if (samples)
+      await playLine({ id: '', owner: '', voice: v, wav: encodeWav(samples), savedAt: 0 });
+  }
+
+  async function keepVoice() {
+    const v = chosenVoice;
+    const samples = v ? previews[v] : undefined;
+    if (!v || !samples || !lineOwner) return;
+    const old = actor?.line?.id;
+    const line: Line = {
+      id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      owner: lineOwner,
+      voice: v,
+      wav: encodeWav(samples),
+      savedAt: Date.now()
+    };
+    await lines.put(line);
+    if (old) await lines.remove(old);
+    edit((a) => ({ ...a, line: { id: line.id, voice: v } }));
+    dropRaw();
+    say(t('stories_voice_kept'));
+  }
+
+  function dropRaw() {
+    raw = null;
+    previews = {};
+    chosenVoice = null;
+    rec = 'idle';
+  }
+
+  async function speakLine(a: Actor) {
+    const line = a.line ? await lines.get(a.line.id) : undefined;
+    if (line) await playLine(line).catch(() => undefined);
+    else sound(byId.get(a.character)?.voice ?? 'ding');
+  }
   /** The saved story being changed, if one was opened. */
   let openId = $state<string | null>(null);
 
@@ -341,7 +509,7 @@
       now.forEach((s, k) => {
         const who = cast[k];
         if (!who) return;
-        if (s.acting === 'speak') sound(byId.get(who.character)?.voice ?? 'ding');
+        if (s.acting === 'speak') void speakLine(who);
         if (s.acting === 'sound') sound('ding');
       });
       await wait(STEP_MS);
@@ -582,6 +750,66 @@
 
   {#if actor}
     {@const c = byId.get(actor.character)}
+    <div class="voice">
+      {#if rec === 'idle'}
+        <button
+          type="button"
+          class="tool mic"
+          class:has={!!actor.line}
+          aria-label={actor.line
+            ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
+            : t('stories_record')}
+          disabled={running}
+          onclick={startRecording}
+        >
+          <span aria-hidden="true">🎤</span>
+        </button>
+        {#if !voicesOk}
+          <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
+        {/if}
+      {:else if rec === 'recording'}
+        <button
+          type="button"
+          class="tool stop"
+          aria-label={t('stories_recording')}
+          onclick={() => recording?.stop()}
+        >
+          <span aria-hidden="true">⏹</span>
+        </button>
+        <span class="bar" aria-hidden="true">
+          <span style={`animation-duration:${MAX_MS}ms`}></span>
+        </span>
+      {:else}
+        <div class="voices" role="group" aria-label={t('stories_voice_choose')}>
+          {#each VOICES as v (v)}
+            <button
+              type="button"
+              class="who"
+              aria-pressed={chosenVoice === v}
+              aria-label={t(`stories_voice_${v}`)}
+              disabled={takenVoices.has(v)}
+              onclick={() => tryVoice(v)}
+            >
+              <span aria-hidden="true">{VOICE_PICTURE[v]}</span>
+            </button>
+          {/each}
+        </div>
+        <div class="controls">
+          <button type="button" class="tool" aria-label={t('stories_discard')} onclick={dropRaw}>
+            <span aria-hidden="true">✗</span>
+          </button>
+          <button
+            type="button"
+            class="tool go"
+            aria-label={t('stories_keep')}
+            disabled={!chosenVoice}
+            onclick={keepVoice}
+          >
+            <span aria-hidden="true">✓</span>
+          </button>
+        </div>
+      {/if}
+    </div>
     {#if c?.looks}
       <div class="looks">
         <div role="group" aria-label={t('stories_skin')}>
@@ -1068,6 +1296,56 @@
     width: 28px;
     height: 28px;
     fill: #fff;
+  }
+  .voice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .voice .muted {
+    margin: 0;
+    flex: 1;
+  }
+  .tool.mic,
+  .tool.stop {
+    font-size: 1.6rem;
+    color: #fff;
+  }
+  .tool.mic {
+    background: #ad1457;
+  }
+  .tool.mic.has {
+    outline: 4px solid #f6c343;
+  }
+  .tool.stop {
+    background: #c62828;
+  }
+  .bar {
+    flex: 1;
+    height: 12px;
+    border-radius: 6px;
+    background: #f3e5d0;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: #c62828;
+    animation-name: fill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    width: 0;
+  }
+  @keyframes fill {
+    to {
+      width: 100%;
+    }
+  }
+  .voices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
   .tool.save {
     background: #1c5fb8;

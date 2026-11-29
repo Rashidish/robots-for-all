@@ -8,6 +8,7 @@
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
   import { browserOutbox, recordId, type SheetRecord, sendOutbox } from '../learner/outbox';
+  import { browserLines } from '../junior/voices';
   import {
     browserStore,
     clearCurrentLearner,
@@ -155,6 +156,10 @@
       return;
     }
     await store.remove(me.learnerId);
+    // Junior stories: this learner's recorded lines leave the phone with them (spec §5).
+    await browserLines()
+      .removeOwner(me.learnerId)
+      .catch(() => undefined);
     leave();
   };
 

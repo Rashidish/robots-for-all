@@ -56,6 +56,10 @@ export const RPC = new Set([
   'set_helper_consent',
   'my_children_helper',
   'set_helper_allowed',
+  // Junior stories voices: the parent's consent and the learner's check (migration 0032).
+  'set_voices_consent',
+  'my_children_voices',
+  'my_voices',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
   'class_helper_count'

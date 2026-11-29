@@ -111,6 +111,14 @@ describe('story checks', () => {
       'cast 2: skin must be 0–3'
     ]);
     expect(storyProblems(null)).toEqual(['not a story']);
+    const withLine = story();
+    const rhino = withLine.cast[0];
+    if (rhino) rhino.line = { id: 'abc123', voice: 'giant' };
+    expect(storyProblems(withLine)).toEqual([]);
+    if (rhino) rhino.line = { id: 'ABC', voice: 'lion' as never };
+    expect(storyProblems(withLine)).toEqual([
+      'cast 1: line must have an id and one of the six voices'
+    ]);
   });
 
   it('finds a free start square for each new character', () => {

@@ -5,7 +5,13 @@
   // The database checks every rule; nothing is recorded before consent.
   import { onMount } from 'svelte';
   import { type AccountClient, browserClient } from '../account/client';
-  import { AVATARS, childProblems, enrolTokenFromHash, NOTICE_VERSION } from '../account/enrol';
+  import {
+    AVATARS,
+    childProblems,
+    enrolTokenFromHash,
+    NOTICE_VERSION,
+    VOICES_NOTICE
+  } from '../account/enrol';
 
   interface Props {
     labels: Record<string, string>;
@@ -32,6 +38,8 @@
   let guardian = $state(false);
   let record = $state(false);
   let share = $state(false);
+  /** Optional, not ticked by default (junior-stories spec §5). */
+  let voices = $state(false);
   let enrolledAs = $state('');
 
   onMount(async () => {
@@ -90,6 +98,9 @@
     });
   };
 
+  const setVoices = (learner: string) =>
+    client?.rpc('set_voices_consent', { p_learner: learner, p_on: true, p_notice: VOICES_NOTICE });
+
   const enrol = (e: SubmitEvent) => {
     e.preventDefault();
     if (which === 'new') {
@@ -101,7 +112,7 @@
     }
     return run(async () => {
       if (which === 'new') {
-        await client?.rpc('enrol_child', {
+        const id = await client?.rpc<string>('enrol_child', {
           p_enrol_token: token,
           p_nickname: nickname.trim(),
           p_grade: grade,
@@ -109,6 +120,7 @@
           p_language: language,
           p_notice: NOTICE_VERSION
         });
+        if (voices && id) await setVoices(id);
         enrolledAs = nickname.trim();
       } else {
         await client?.rpc('link_child', {
@@ -116,6 +128,7 @@
           p_learner: which,
           p_notice: NOTICE_VERSION
         });
+        if (voices) await setVoices(which);
         enrolledAs = children.find((c) => c.id === which)?.nickname ?? '';
       }
       // The class token leaves the address once used.
@@ -156,6 +169,7 @@
         <ul>
           <li>{t('enrol_notice_kept')}</li>
           <li>{t('enrol_notice_not_kept')}</li>
+          <li>{t('enrol_notice_voices')}</li>
           <li>{t('enrol_notice_who')}</li>
           <li>{t('enrol_notice_why')}</li>
           <li>{t('enrol_notice_withdraw')}</li>
@@ -219,6 +233,10 @@
         <label class="check">
           <input type="checkbox" required bind:checked={share} />
           {t('enrol_consent_class')}
+        </label>
+        <label class="check">
+          <input type="checkbox" bind:checked={voices} />
+          {t('enrol_consent_voices')}
         </label>
       </fieldset>
       <p class="muted">{t('enrol_name_later')}</p>

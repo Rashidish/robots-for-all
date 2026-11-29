@@ -63,7 +63,7 @@
 - [x] **JS-1: scenes and characters.** Content format, 6 scenes (city, neighbourhood, village, bush, garden, classroom), 12 characters as SVG, a card row per character, ▶ (S-1, S-2, S-7). (2026-11-29, #167)
 - [x] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3). (2026-11-29, #171)
 - [x] **JS-3: Make your own**, saved on the device (S-4). (2026-11-29, #173)
-- [ ] **JS-4: voices.**
+- [x] **JS-4: voices.** (2026-11-29, #174; owner: no adult natural-voice switch, consent at enrolment and changeable in the account)
   - Recording up to 5 s with the microphone released straight after.
   - Six cartoon filters (Giant, Mouse, Robot, Bee, Boy, Girl), applied **before** storage.
   - No natural voice for children; adults can switch theirs on or off.
@@ -122,6 +122,7 @@
 - **2026-11-29, JS-1:** Stories have their own page, `/code/junior/stories/` (41 KB of a new 60 KB CI budget, S-9), linked from the top of Junior. Scenes and characters are JSON files of SVG paths in `content/junior/stories/`, checked at build. The saved-story format (`Story`: scene and cast, each with start square, looks and card row) is in `packages/sim/src/stories.ts`; JS-2 adds the Retell fields (strip, CAPS, grades, term) and the props. Until JS-4, "Speak" plays the character's ready-made sound with a speech bubble, and story characters start on set squares (no dragging).
 - **2026-11-29, JS-2:** Retell stories are `content/junior/stories/<id>.json` (with `order.json`); scenes name squares as `places` (waterhole, flowers, bus stop) and props are `stories/props/` (ball, bin, litter, seed; litter and seeds are picked up). The strip is checked in order, a picture counting at the same moment as the one before or later, so some stories need Wait cards (lost ball, robot tidies, say no). Each story's file holds a solution that the build plays in every scene and a `best` (2 stars at best, 1 otherwise). Story 3 uses the Girl (the child chooses her looks) and its bus stop is on the same square in the neighbourhood, city and village, so one telling fits all three; story 6 can be told in the city or the classroom.
 - **2026-11-29, JS-3:** saved stories live in the phone's local storage (`rfa-stories-saved`), one shelf per learner signed in on the tab (`currentLearner`) and one for free play. Signing out doesn't delete them; JS-4 deletes recorded sounds on sign-out, as the spec asks.
+- **2026-11-29, JS-4:** owner decisions: no natural-voice switch for adults (they get a cartoon voice too), and the voices consent is given at enrolment (all three forms) and changed in the parent's account. Recordings are kept per owner in IndexedDB (`rfa-story-voices`), not per story. The Stories page needs the microphone, so `_headers` allows `microphone=(self)` there only. Lawyer review of the wording: test plan B71.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
 ## Parked (planning chat; not for Claude Code yet)
