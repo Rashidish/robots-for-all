@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.4 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
+> **Version:** 0.5 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -22,7 +22,7 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 | Requirement | What we do |
 |---|---|
 | **Provider approval.** A provider is either Category A (accredited by a Quality Council, automatic approval) or Category B (not accredited; must meet SACE's criteria). | Apply as **Category B** with Provider Application Form A, once the entity is registered. |
-| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). **Four activities, one per course** (about 10, 12, 14 and 10 hours); ask SACE how points apply when a teacher who already passed shared modules in one course skips them in another. |
+| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). **Four activities, one per course** (about 10, 12, 14 and 10 hours); ask SACE whether a shared module completed in an earlier course (shown in the training record with its course and date) counts towards a later course's points. |
 | **Course profile:** provider, course name, purpose, outcomes, duration, admission criteria, target group (phase, grade, subject), content, teaching methods, how outcomes link to content and assessment, assessment methods, mode (face to face, mixed, **online**). | The course file (§6) holds every field; the back office prints the application profile from it (§7). |
 | **Alignment with the 10 Professional Teaching Standards** (required for all programmes from 2026). | Each module's outcomes map to the standards in a table in the course file; the reviewer checks it. |
 | **Monitoring and evaluation:** how feedback is collected from participants (content, method, pace). | A feedback form at the end of each module and the course (§5). |
@@ -65,7 +65,9 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 
 Durations follow the CAPS content of each phase: the Senior Phase adds radio, electronics and digital concepts, and the Foundation Phase has no written blocks or hardware. All four fit SACE's 2-hours-to-5-days activity form.
 
-A teacher takes only the course for the phase they teach. A teacher who teaches across phases takes a second course; the modules every course shares (marked **shared**) are written once and reused, and a teacher who has already passed a shared module in another course can skip it (the check questions for it count as done).
+A teacher takes only the course for the phase they teach. A teacher who teaches across phases takes a second course. The modules several courses share (marked **shared**) are written once and reused.
+
+**Training record (owner decision, 2026-11-29).** Every module a teacher passes is kept in their **training record**: module, the course it was passed in, and the date. When the teacher starts another course that contains the same module, it shows as **"Already completed in <course> on <date>"** and the teacher moves straight on to the next module. A **Repeat module** button lets them work through it again at any time (a teacher may have forgotten it); repeating never removes the earlier completion, and a new pass is added to the record. The teacher sees the whole record on their Teacher courses page, and it travels with each certificate as evidence of the hours behind it.
 
 **Course 1: Foundation Phase (Grades R–3), about 10 hours**
 
@@ -151,7 +153,8 @@ Each course's `sources.md` cites these, and the course text paraphrases them (no
 | PD-7 | **Certificate** from the certificate service, one per course: teacher's name as they enter it for the certificate, course, date, hours, and "SACE-endorsed, PD points N" once endorsed; checkable on `/verify/`. |
 | PD-8 | **SACE number:** optional, entered only by teachers who want points, with consent; validated for format; used only for the SACE report. |
 | PD-9 | **SACE report:** monthly export of completions with SACE numbers, in the format SACE asks for, downloaded by the provider admin and submitted through SACE's portal. |
-| PD-11 | **Shared modules and follow-up:** a shared module passed in one course counts as done in another (the teacher may still re-read it); every course asks for a 30-day follow-up reflection on the teacher's next visit (no messages needed). |
+| PD-11 | **Shared modules and follow-up:** a shared module already passed shows "Already completed in <course> on <date>" and the teacher moves to the next module; **Repeat module** is always offered; every course asks for a 30-day follow-up reflection on the teacher's next visit (no messages needed). |
+| PD-12 | **Training record:** every module passed is recorded with its course and date (one row per pass; repeats add rows, never replace them); the teacher can view and download it; the provider admin uses it as SACE evidence. |
 | PD-10 | **SACE reviewer account:** read-only access to courses, outcomes, standards mapping, feedback summaries and anonymised completion counts. |
 
 ## 6. Technical notes
@@ -176,7 +179,7 @@ Each course's `sources.md` cites these, and the course text paraphrases them (no
 
 ## 9. Acceptance criteria
 
-- [ ] A teacher completes a course offline and online; progress syncs; the certificate shows on `/verify/`; a teacher taking a second phase course can skip shared modules already passed and gets a separate certificate (e2e).
+- [ ] A teacher completes a course offline and online; progress syncs; the certificate shows on `/verify/`; in a second course a shared module already passed shows "Already completed in <course> on <date>" and moves the teacher on, Repeat module works and keeps both passes in the training record, and the second course gets its own certificate (e2e).
 - [ ] The final check needs 70%; feedback is required before the certificate (unit, e2e).
 - [ ] The SACE number is optional, format-checked, and appears only in the SACE export (unit, database test).
 - [ ] The SACE reviewer account sees courses and anonymised counts, nothing else (database test).
@@ -188,7 +191,7 @@ One PR per step; ⏸ marks a stop for review.
 
 1. **TPD-1: course format and player** (PD-1, PD-2, PD-4, PD-5, PD-6): `content/courses`, Teacher courses area, checks, feedback, offline.
 2. **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
-3. **TPD-3: Courses 1–3 content** (§4.1): the shared modules first, then the Foundation, Intermediate and Senior courses, `in_review`, with sources and the standards mapping; shared-module skipping and the 30-day follow-up in the player.
+3. **TPD-3: Courses 1–3 content** (§4.1): the shared modules first, then the Foundation, Intermediate and Senior courses, `in_review`, with sources and the standards mapping; the training record, "Already completed" with Repeat module, and the 30-day follow-up in the player.
 4. **TPD-4: Course 4 content** (§4.2), `in_review`.
 5. **TPD-5: back office** (§7): Courses review, Endorsement, Reports, SACE export, reviewer account.
 6. ⏸ **Owner review** of the four courses, then a pilot with teachers.
@@ -227,3 +230,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 | 0.2 | 2026-11-29 | Owner: Course 1 for Grades R–9 teachers through a shared core and Foundation, Intermediate and Senior pathways; design principles and Course 2 modules updated from all four sources (Malik & Shah 2025; Ameer, Ng & Kewalramani 2026 now read); 30-day follow-up |
 | 0.3 | 2026-11-29 | Owner: one certificate per Course 1 phase pathway (core done once); SACE application as three activities, one per phase |
 | 0.4 | 2026-11-29 | Owner: each phase is its own course with its own duration (Foundation ~10 h, Intermediate ~12 h, Senior ~14 h), so four courses with the AI course; shared modules written once and skippable when already passed |
+| 0.5 | 2026-11-29 | Owner: training record of every module passed (course and date); shared modules show "Already completed in <course> on <date>" and move the teacher on, with a Repeat module option (PD-11, PD-12) |
