@@ -1255,5 +1255,17 @@
   "stories_story_robot_tidies": "Irobhothi lihlanza ikilasi",
   "stories_story_say_no": "Yithi cha, tshela umuntu omdala",
   "stories_story_mouse_seeds": "Igundane libala imbewu",
-  "stories_story_tortoise_hare": "Ufudu noNogwaja"
+  "stories_story_tortoise_hare": "Ufudu noNogwaja",
+  "stories_save": "Gcina indaba yami",
+  "stories_saved": "Igciniwe kule foni.",
+  "stories_not_saved": "Le foni ayikwazi ukugcina izindaba. Usengayidlala.",
+  "stories_full": "Unezindaba ezi-{n}. Susa eyodwa ukuze ugcine entsha.",
+  "stories_new": "Qala indaba entsha",
+  "stories_opened": "Nansi indaba yakho.",
+  "stories_mine": "Izindaba zami",
+  "stories_mine_none": "Izindaba zakho ezigciniwe zizoba lapha.",
+  "stories_mine_one": "Indaba yami {n}",
+  "stories_remove_saved": "Susa indaba yami {n}",
+  "stories_remove_saved_confirm": "Susa le ndaba? Ngeke ibuye.",
+  "stories_removed_saved": "Indaba {n} isusiwe."
 }

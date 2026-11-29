@@ -1255,5 +1255,17 @@
   "stories_story_robot_tidies": "Robot tidies the classroom",
   "stories_story_say_no": "Say no, tell a grown-up",
   "stories_story_mouse_seeds": "Mouse counts seeds",
-  "stories_story_tortoise_hare": "Tortoise and Hare"
+  "stories_story_tortoise_hare": "Tortoise and Hare",
+  "stories_save": "Save my story",
+  "stories_saved": "Saved on this phone.",
+  "stories_not_saved": "This phone can't save stories. You can still play it.",
+  "stories_full": "You have {n} stories. Take one away to save a new one.",
+  "stories_new": "Start a new story",
+  "stories_opened": "Here is your story.",
+  "stories_mine": "My stories",
+  "stories_mine_none": "Your saved stories will be here.",
+  "stories_mine_one": "My story {n}",
+  "stories_remove_saved": "Take my story {n} away",
+  "stories_remove_saved_confirm": "Take this story away? It can't come back.",
+  "stories_removed_saved": "Story {n} taken away."
 }

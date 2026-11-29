@@ -34,6 +34,9 @@ export const BIG_ICON =
 /** Pairs mode: two children side by side. */
 export const PAIRS_ICON =
   'M7.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM16.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM2 20c0-4.5 2.5-8 5.5-8s5.5 3.5 5.5 8zM11 20c.2-4.5 2.6-8 5.5-8s5.5 3.5 5.5 8z';
+/** Junior stories: save on the phone, and a new empty story. */
+export const SAVE_ICON = 'M4 3h13l3 3v15H4zM7 3v6h9V3zM7 13h10v6H7z';
+export const NEW_ICON = 'M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z';
 export const PLAY_ICON = 'M7 4l13 8-13 8z';
 export const SPEAK_ICON = 'M3 9h4l5-4.5v15L7 15H3zM15.5 8.5a5 5 0 0 1 0 7M17.5 5.5a9 9 0 0 1 0 13';
 export const STAR_ICON =

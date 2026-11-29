@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.5 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.6 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -176,7 +176,10 @@ Spec approved by the owner (2026-11-28). Then:
    - The Stories page opens on **Retell a story** (eight stories, numbered, with stars earned) or **Make your own**. A story fixes its scene (story 3: neighbourhood, city or village; story 6: city or classroom) and its characters; the child gives each character cards.
    - The strip's 3–4 pictures show who and what: going to a place, a prop or another character, or a card (speak, jump, shrink). After ▶, pictures that happened in order turn green; the first one that didn't is outlined, and the child hears "Not yet. Look at picture 3 and try again." A picture may happen at the same moment as the one before, so a character who must wait uses Wait cards.
    - Two stars for the fewest cards (each story's `best`, checked at build by playing its solution in every scene), one star otherwise; kept on the phone.
-3. **Make your own:** saving on the device (S-4).
+3. *(built 2026-11-29)* **Make your own:** saving on the device (S-4).
+   - **Save** keeps the scene and characters (with their looks, start squares and cards) in this phone's storage, on a shelf for the learner signed in on this tab, or the free-play shelf when no one is. Up to 10 per shelf; the 11th asks the child to take one away first.
+   - **My stories** shows each saved story as its picture (the scene with its characters) and a number, never text. Tapping one opens it to play or change; Save then saves over it. **Start a new story** clears the stage. Each has a button to take it away, after a confirmation.
+   - Nothing is sent anywhere; a saved story is checked when it is read back, and a broken one is left out.
 4. **Voices:** recording, the six filters, storage and deletion rules, the adult switch, and the consent wording in §5 (S-6). The lawyer's review is a people check in the test plan; it doesn't block the build.
 5. **Sets:** teacher and parent setting stories (S-5).
 6. **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
@@ -192,3 +195,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.3 | 2026-11-28 | Consent wording for voices (owner approved for building; lawyer review later in the test plan): optional tick at enrolment, changeable in the account |
 | 0.4 | 2026-11-29 | Step 1 built: Stories page, scenes and characters as checked content, card rows and ▶ |
 | 0.5 | 2026-11-29 | Step 2 built: Retell with the eight stories, picture strips checked in order, stars, props and places |
+| 0.6 | 2026-11-29 | Step 3 built: Make your own saved on the phone, up to 10 per learner, named by their picture |
