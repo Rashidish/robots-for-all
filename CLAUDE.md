@@ -58,7 +58,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Teacher, coach and parent portal: classes, progress, badges
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
-- Challenges and virtual competitions (learner vs learner, club vs club, school vs school)
+- **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - Kit and supplies ordering
 - Parent engagement: weekly WhatsApp question, parent badges
