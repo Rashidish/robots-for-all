@@ -56,7 +56,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Block coding editor plus micro:bit flashing from the browser
 - 2D robot and sensor simulator
 - Teacher, coach and parent portal: classes, progress, badges
-- **Teacher courses**: free, self-paced, SACE-endorsed professional development (first: Coding and Robotics with CAPS; AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
+- **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
 - Challenges and virtual competitions (learner vs learner, club vs club, school vs school)
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
