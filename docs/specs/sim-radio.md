@@ -1,6 +1,6 @@
 # Spec: Radio between two on-screen micro:bits
 
-> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: "make this to be addressed")
+> **Version:** 0.4 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: "make this to be addressed")
 > Depends on: M3 code editor (`docs/specs/M3-code.md`, radio blocks in §"MakeCode categories"), the on-screen micro:bit (ADR-0006: the micro:bit Foundation's MicroPython simulator, self-hosted in a same-origin iframe), program files (`packages/blocks/src/program.ts`), Electronics maps (`docs/specs/electronics.md` §5, the rhino tracker collar), CAPS Senior Phase (`docs/caps-senior-codes.md`).
 
 ## 1. Purpose
@@ -82,7 +82,8 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
    - **Add a second micro:bit** under the on-screen micro:bit; a **micro:bit 1 · micro:bit 2** switch swaps which program the workspace shows (the other is kept as its blocks or typed Python); micro:bit 2 has no Robot view; **Remove micro:bit 2** asks first. Run, Restart and Stop on either run both. "📶" and a screen-reader announcement on the micro:bit that receives.
    - Saving: My programs and program files keep micro:bit 2's program as `second` (optional; one-program files open unchanged, and a two-program file opens with both). A lesson's starter program can be such a file (SR-8). **Download .hex** and **Send to micro:bit** use the micro:bit chosen under *Which micro:bit's program?* (SR-7); the file is named `…-microbit-2.hex`.
    - Size: +1.5 KB on the editor (293.4 KB of 450 KB).
-2. **SR-b: two tabs on the same device** (SR-9).
+2. *(built 2026-11-29)* **SR-b: two tabs on the same device** (SR-9).
+   - A **Talk to my other tab** tick box under the micro:bits, off by default and remembered on this phone only. When it's on, each packet a micro:bit sends also goes through `BroadcastChannel` (`rfa-radio`) with the sender's radio state, and reaches every micro:bit in the other tab whose radio is on in the same group (`apps/web/src/code/radio-tabs.ts`). Only pages of this site in the same browser on the same device receive it; nothing goes over the network.
 3. *(built 2026-11-29)* **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9; CAPS C.1–C.4, R.6, R.7, D.4, D.7; electronics `microcontroller` and `radio-bluetooth` once those topics exist), with a two-program starter, answer sheet and build test; `in_review`.
    - `content/lessons/p2-radio-01`, `in_review`, Grades 7–9, 60 minutes: the collar sends the temperature every 2 s on group 7; the ranger's micro:bit shows it and beeps above 30. Investigate includes the group-8 bug and signal strength; Make is the learner's own two-micro:bit tracker. Starter `programs/rhino-collar.rfa.json` holds both programs. `electronics` topics are left out until those topics exist (Electronics E-2); the lesson's Teacher notes point to the collar map. Build test and phone check: test plan B74.
 
@@ -92,4 +93,5 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: two on-screen micro:bits with a radio relay, two tabs on one device, a Grade 7 radio lesson; approved |
 | 0.2 | 2026-11-29 | SR-a built: two on-screen micro:bits, the relay, saving both programs, choosing which to download or send |
+| 0.3 | 2026-11-29 | SR-b built: two editor tabs on the same device talk by radio when "Talk to my other tab" is on |
 | 0.4 | 2026-11-29 | SR-c built: the Rhino collar radio lesson `p2-radio-01` (in review) |

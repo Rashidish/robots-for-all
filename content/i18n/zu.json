@@ -1302,5 +1302,6 @@
   "code_microbits": "Ama-micro:bit",
   "code_microbit_n": "i-micro:bit {n}",
   "code_which_microbit": "Uhlelo lwayiphi i-micro:bit?",
-  "sim_radio_received": "Umlayezo womsakazo utholakele"
+  "sim_radio_received": "Umlayezo womsakazo utholakele",
+  "code_radio_tabs": "Khuluma nethebhu yami enye (umsakazo phakathi kwamathebhu amabili omhleli kule divayisi kuphela)"
 }
