@@ -1302,5 +1302,6 @@
   "code_microbits": "micro:bits",
   "code_microbit_n": "micro:bit {n}",
   "code_which_microbit": "Which micro:bit's program?",
-  "sim_radio_received": "Radio message received"
+  "sim_radio_received": "Radio message received",
+  "code_radio_tabs": "Talk to my other tab (radio between two editor tabs on this device only)"
 }

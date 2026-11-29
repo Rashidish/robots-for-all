@@ -392,6 +392,45 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     expect((await hex).suggestedFilename()).toBe('Radio-pair-1-microbit-2.hex');
   });
 
+  test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
+    page,
+    context
+  }) => {
+    // Tab 1: the sender alone (micro:bit 2 removed); tab 2: the receiver alone.
+    const sender = JSON.parse(radioPair(1)) as Record<string, unknown>;
+    const receiver = {
+      ...sender,
+      name: 'Receiver',
+      program: (sender['second'] as { program: unknown }).program
+    };
+    delete sender['second'];
+    delete receiver['second'];
+    const open = async (p: Page, file: unknown, fileName: string) => {
+      await openEditor(p);
+      await p.getByRole('button', { name: 'My programs' }).click();
+      await p.getByLabel('Open a file').setInputFiles({
+        name: fileName,
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(file))
+      });
+      await p.getByLabel(/Talk to my other tab/).check();
+      await p.getByRole('button', { name: 'Run', exact: true }).click();
+    };
+    await open(page, sender, 'sender.rfa.json');
+    const other = await context.newPage();
+    await open(other, receiver, 'receiver.rfa.json');
+    await expect.poll(() => lit(other, 1), { timeout: 15_000 }).toBe(0);
+    // Like a learner switching tabs: press A in tab 1, then look at tab 2.
+    await page.bringToFront();
+    await board(page, 1).locator('#ButtonA').click();
+    await other.bringToFront();
+    await expect.poll(() => lit(other, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+    // Switched off: the tabs no longer talk.
+    await other.getByLabel(/Talk to my other tab/).uncheck();
+    await other.reload();
+    await expect(other.getByLabel(/Talk to my other tab/)).not.toBeChecked();
+  });
+
   test('with different radio groups, nothing arrives', async ({ page }) => {
     await openPair(page, 2);
     await page.getByRole('button', { name: 'Run', exact: true }).first().click();
