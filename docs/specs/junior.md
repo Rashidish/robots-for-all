@@ -1,6 +1,6 @@
 # Spec: Junior — coding before reading (Grades R–2)
 
-> **Version:** 0.7 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27); editor decided (ADR-0019); CAPS alignment (§2A, FR-9 to FR-16) approved by the owner 2026-11-28
+> **Version:** 0.8 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27); editor decided (ADR-0019); CAPS alignment (§2A, FR-9 to FR-16) approved by the owner 2026-11-28
 > Depends on: M3 editor (ADR-0005), M4 robot world and robot calls (ADR-0007, ADR-0008), M5 sign-in, records and badges (ADR-0013, ADR-0014, `content/badges`). If approved, CLAUDE.md §1 "Who it's for" changes from Grade 3 to Grade R upward. Brainstorm: build-plan board, "Grades R–2: coding before reading".
 
 ## 1. Purpose
@@ -211,7 +211,15 @@ CAPS alignment approved by the owner (2026-11-28). Then:
 
    - **Big screen** now scrolls when the missions don't fit (full screen shows only Junior).
    - The page is **39.8 KB** of its 40 KB budget. Steps 5–7 will need it raised or the page split (for example, the teacher tools on their own page).
-5. **Grade 2 board features** (FR-13): collect, ordered goals, no-go squares, enter and leave, jump, IF tile; 4 more missions.
+5. *(built 2026-11-29)* **Grade 2 board features** (FR-13), as optional mission fields:
+   - `collect`: squares with something to pick up (a little picture in the theme's colour); the goal counts only once everything is collected. `in_order: true` numbers them ("first the water, then home"): only the next one is picked up. A robot on the goal too early hears "Collect them all first." / "Collect them in order first."
+   - `no_go`: fire squares. Driving onto one ends the run ("Oops, fire! Try again.").
+   - `logs`: block walking like a rock. The **Jump** card (Grade 2, `turns`) moves two squares, over a log or an empty square, never over a rock or onto a log. On the real cart a jump drives two squares.
+   - `start.outside` (enter) and `leave` (finish by driving off the board from the target square, that way): the board gets a one-square margin to show the robot outside it.
+   - `tiles`: yellow IF tiles. A **rule card** ("On yellow, turn left" / "… turn right") anywhere in the program turns the robot each time it lands on a yellow tile; it takes no step and counts as one card.
+   - The build checks the squares are on the board and not on top of each other, Grade 2 features are only on `turns` missions, IF tiles come with a rule card, and the goal can be reached in `best` cards (the search follows what has been collected).
+   - The arrow cards get a third A4 page: Jump, the two rule cards and spare repeat numbers. Mission sheets draw the new squares too.
+   - **4 missions** (22 in all): Collect the pollen (Term 2), First the water, then home (ordered goals and fire, Term 3), Jump the log (enter and leave, Term 3), Yellow means turn (IF tiles, at most 3 cards, Term 4).
 6. **Patterns** (FR-12 `pattern`): copy, complete, find the error, make your own; 4 missions.
 7. **Teacher tools** (FR-15, FR-16): mission planner by CAPS code, observation checklist and Annexure B rubrics to print, observations recorded with M5; pairs mode. **Owner decision (2026-11-28): on a page of their own**, so the Junior page stays within its size budget (45 KB since step 8).
 8. *(built 2026-11-28, drafts)* Six Grade R–2 lessons (two per grade) for R.1–R.5 and D.1–D.9, with CAPS codes. The lesson format above, built on PR #143's format work, with the lessons rewritten around robots and digital concepts (owner, 2026-11-28). Each lesson starts unplugged and opens one mission in its Try step:
@@ -247,6 +255,7 @@ CAPS alignment approved by the owner (2026-11-28). Then:
 | 0.2 | 2026-11-27 | Approved: tab named Junior, own sign-in with the QR card, grid first, stories later (reminder), after M6 |
 | 0.3 | 2026-11-27 | Owner decisions: tap-to-add row with Blockly as fallback (ADR-0019), own page linked as a tab, ×N repeats the next block; step 1 built |
 | 0.4 | 2026-11-28 | Draft §2A CAPS alignment against the Foundation Phase CAPS (§2.12, §3, §4): direction arrows for Grades R–1, repeat under the arrow, mission kinds, board features, CAPS tags, teacher observation and rubrics (FR-9 to FR-16); work plan steps 3–8 |
+| 0.8 | 2026-11-29 | Step 5 built: collect (in order), no-go squares, logs and Jump, enter and leave, IF tiles with rule cards; 4 Grade 2 missions |
 | 0.7 | 2026-11-28 | Step 8 built (drafts): Junior lesson format with CAPS codes checked per grade, six lessons on robots and digital concepts, #143's missions retagged; teacher tools get a page of their own (owner) |
 | 0.6 | 2026-11-28 | Step 4 built: mission kinds (complete, fix, predict, choose, shorten) and card limits (Parsons cards, maximum); 12 more missions |
 | 0.5 | 2026-11-28 | CAPS alignment approved (all four decisions); step 3 built: direction arrows and Grade R slide, repeat number under the card, turn around, missions tagged with grades, term and CAPS codes |

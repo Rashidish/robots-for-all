@@ -318,3 +318,89 @@ describe('CAPS codes per grade (docs/caps-foundation-codes.md)', () => {
     ]);
   });
 });
+
+describe('Grade 2 board features (FR-13)', () => {
+  const g2: Mission = {
+    id: 'g',
+    grades: [2],
+    term: 3,
+    caps: ['C.1'],
+    kind: 'build',
+    mode: 'turns',
+    grid: { cols: 4, rows: 4 },
+    start: { cell: 'A1', heading: 'E' },
+    target: 'A4',
+    obstacles: [],
+    blocks: ['forward', 'left', 'right', 'x3'],
+    best: 5,
+    theme: 'rhino-water'
+  };
+
+  it('collect, in order: the goal counts only after everything, in the right order', () => {
+    const m: Mission = { ...g2, collect: ['D1', 'D4'], in_order: true };
+    expect(runJunior(m, ['right', 'x3', 'forward']).outcome).toBe('missed');
+    const way: Block[] = ['x3', 'forward', 'right', 'x3', 'forward', 'right', 'x3', 'forward'];
+    expect(runJunior(m, way)).toMatchObject({ outcome: 'reached', stars: 2 });
+    expect(runJunior(m, way).steps.at(-1)?.got).toBe(3);
+    expect(missionProblems(m, 'g')).toEqual([]);
+  });
+
+  it('no-go squares end the run; logs block walking but can be jumped', () => {
+    expect(runJunior({ ...g2, no_go: ['B1'] }, ['forward']).outcome).toBe('burnt');
+    const log: Mission = {
+      ...g2,
+      target: 'D1',
+      logs: ['B1'],
+      blocks: ['forward', 'jump', 'left', 'right'],
+      best: 2
+    };
+    expect(runJunior(log, ['forward']).outcome).toBe('bumped');
+    expect(runJunior(log, ['jump', 'forward'])).toMatchObject({ outcome: 'reached', stars: 2 });
+    expect(runJunior({ ...log, obstacles: ['C1'], logs: ['B1'] }, ['jump']).outcome).toBe('bumped');
+    expect(missionProblems(log, 'g')).toEqual([]);
+    expect(missionProblems({ ...log, mode: 'arrows', blocks: ['east'] }, 'g')).toContain(
+      'g: logs, jumps and IF tiles are for Grade 2 (mode "turns")'
+    );
+  });
+
+  it('enter from outside and leave from the goal', () => {
+    const m: Mission = {
+      ...g2,
+      start: { cell: 'A2', heading: 'E', outside: true },
+      target: 'D2',
+      leave: 'E',
+      best: 1
+    };
+    const run = runJunior(m, ['x5', 'forward']);
+    expect(run.outcome).toBe('reached');
+    expect(run.steps.at(-1)?.cell).toEqual({ col: 4, row: 1 });
+    expect(runJunior(m, ['x4', 'forward']).outcome).toBe('not-there');
+    expect(missionProblems({ ...m, blocks: ['forward', 'x5'] }, 'g')).toEqual([]);
+    expect(missionProblems({ ...m, leave: 'N' }, 'g')).toContain(
+      'g: leave must point off the board from the target square'
+    );
+  });
+
+  it('IF tiles: a rule card turns the robot on every yellow tile, and counts as one card', () => {
+    const m: Mission = {
+      ...g2,
+      start: { cell: 'A4', heading: 'N' },
+      target: 'D2',
+      tiles: ['A1', 'D1'],
+      blocks: ['forward', 'left', 'right', 'when_right', 'x2', 'x3', 'x5'],
+      best: 3
+    };
+    const run = runJunior(m, ['when_right', 'x5', 'forward', 'x2', 'forward']);
+    expect(run).toMatchObject({ outcome: 'reached', stars: 2 });
+    expect(run.steps.filter((s) => s.action === 'when_right')).toHaveLength(2);
+    expect(fewestBlocks(m)).toBe(3);
+    expect(missionProblems({ ...m, blocks: ['forward', 'right', 'x3'] }, 'g')).toContain(
+      'g: IF tiles need a rule card (when_left or when_right) in the blocks'
+    );
+  });
+
+  it('the real cart drives two squares for a jump', () => {
+    const m: Mission = { ...g2, target: 'D1', logs: ['B1'], blocks: ['jump'], best: 1 };
+    expect(robotSteps(m, ['jump'])).toEqual([{ drive: 150 }, { drive: 150 }]);
+  });
+});

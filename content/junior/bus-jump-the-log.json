@@ -1,0 +1,24 @@
+{
+  "id": "bus-jump-the-log",
+  "grades": [2],
+  "term": 3,
+  "caps": ["C.1", "C.2"],
+  "kind": "build",
+  "mode": "turns",
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "start": {
+    "cell": "A2",
+    "heading": "E",
+    "outside": true
+  },
+  "target": "D2",
+  "leave": "E",
+  "obstacles": ["B1", "B3"],
+  "logs": ["B2"],
+  "blocks": ["forward", "jump", "left", "right", "x2"],
+  "best": 3,
+  "theme": "bus-school"
+}

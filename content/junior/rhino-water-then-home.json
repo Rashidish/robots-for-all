@@ -1,0 +1,24 @@
+{
+  "id": "rhino-water-then-home",
+  "grades": [2],
+  "term": 3,
+  "caps": ["C.1", "C.3"],
+  "kind": "build",
+  "mode": "turns",
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "start": {
+    "cell": "A1",
+    "heading": "E"
+  },
+  "target": "A4",
+  "obstacles": [],
+  "collect": ["D1", "D4"],
+  "in_order": true,
+  "no_go": ["B2", "C3"],
+  "blocks": ["forward", "left", "right", "x3"],
+  "best": 5,
+  "theme": "rhino-water"
+}

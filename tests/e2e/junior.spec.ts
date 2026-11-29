@@ -86,7 +86,7 @@ test.describe('Junior printables and projector (step 2)', () => {
     await page.getByRole('link', { name: 'Arrow cards' }).click();
     await expect(page).toHaveURL(/\/code\/junior\/cards\/$/);
     await expect(page.getByRole('heading', { name: 'Arrow cards' })).toBeVisible();
-    expect(await pdfPages(page)).toBe(2);
+    expect(await pdfPages(page)).toBe(3);
     for (const id of ['bee-to-flower', 'rhino-to-water', 'bus-to-school']) {
       await page.goto(`/code/junior/sheet/${id}/`);
       await expect(page.getByRole('img').first()).toBeVisible();
@@ -171,7 +171,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
     await expect(blocks.getByRole('button', { name: 'Go right, 0 left' })).toBeDisabled();
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: /^18\. / }).click();
+    await page.getByRole('button', { name: /^21\. / }).click();
     await expect(page.getByText('6 left', { exact: true })).toBeVisible();
     await tap(page, 'Forward');
     await expect(page.getByText('5 left', { exact: true })).toBeVisible();
@@ -238,5 +238,55 @@ test.describe('Junior lessons (step 8)', () => {
     await page.goto('/lessons/j-work-01/');
     await expect(page.locator('.facts')).toContainText('Grade 2');
     await expect(page.getByRole('link', { name: 'Rolling cardboard cart' })).toBeVisible();
+  });
+});
+
+test.describe('Junior Grade 2 board features (step 5)', () => {
+  const tap = (page: import('@playwright/test').Page, name: string) =>
+    page.getByRole('group', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
+  const play = async (page: import('@playwright/test').Page, cards: string[]) => {
+    const clear = page.getByRole('button', { name: 'Clear' });
+    if (await clear.isEnabled()) await clear.click();
+    for (const c of cards) await tap(page, c);
+    await page.getByRole('button', { name: 'Play' }).click();
+  };
+
+  test('goals in order, with fire to keep away from', async ({ page }) => {
+    await page.goto('/code/junior/#rhino-water-then-home');
+    await expect(page.getByRole('heading', { name: 'First the water, then home' })).toBeVisible();
+    // Straight home first: the water hasn't been collected yet.
+    await play(page, ['Turn right', 'Forward', 'Three times']);
+    await expect(page.getByText('Collect them in order first.')).toBeVisible({ timeout: 15_000 });
+    // Through the fire.
+    await play(page, ['Forward', 'Turn right', 'Forward']);
+    await expect(page.getByText('Oops, fire! Try again.')).toBeVisible({ timeout: 15_000 });
+    await play(page, [
+      'Forward',
+      'Three times',
+      'Turn right',
+      'Forward',
+      'Three times',
+      'Turn right',
+      'Forward',
+      'Three times'
+    ]);
+    await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 20_000 });
+  });
+
+  test('jump the log, coming in from outside and leaving from the goal', async ({ page }) => {
+    await page.goto('/code/junior/#bus-jump-the-log');
+    await expect(page.getByRole('img', { name: /The robot is outside the board/ })).toBeVisible();
+    // Walking into the log bumps.
+    await play(page, ['Forward', 'Two times']);
+    await expect(page.getByText('Oops, a rock! Try again.')).toBeVisible({ timeout: 15_000 });
+    await play(page, ['Forward', 'Jump', 'Forward', 'Two times']);
+    await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('the IF tile: one rule turns the bus on every yellow square', async ({ page }) => {
+    await page.goto('/code/junior/#bus-yellow-means-turn');
+    await expect(page.getByText('3 left', { exact: true })).toBeVisible();
+    await play(page, ['On yellow, turn right', 'Forward', 'Five times', 'Forward', 'Two times']);
+    await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 20_000 });
   });
 });

@@ -1,0 +1,23 @@
+{
+  "id": "bus-yellow-means-turn",
+  "grades": [2],
+  "term": 4,
+  "caps": ["C.2", "C.5"],
+  "kind": "build",
+  "mode": "turns",
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "start": {
+    "cell": "A4",
+    "heading": "N"
+  },
+  "target": "D2",
+  "obstacles": [],
+  "tiles": ["A1", "D1"],
+  "blocks": ["forward", "left", "right", "when_right", "x2", "x3", "x5"],
+  "max_cards": 3,
+  "best": 3,
+  "theme": "bus-school"
+}

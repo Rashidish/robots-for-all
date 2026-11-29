@@ -17,6 +17,7 @@
     parseCell,
     type Run,
     runJunior,
+    startState,
     cardBlocks,
     cardsLeft,
     chooseAnswer,
@@ -29,6 +30,9 @@
     colourOf,
     PLAY_ICON,
     ROCK_ICON,
+    COLLECT_ICON,
+    FIRE_ICON,
+    LOG_ICON,
     SPEAK_ICON,
     START_ICON,
     STAR_ICON,
@@ -76,6 +80,8 @@
   let running = $state(false);
   let lit = $state<number | null>(null);
   let robot = $state({ col: 0, row: 0, heading: 'E' as Mission['start']['heading'] });
+  /** Things collected so far in this run (FR-13), by their place in `collect`. */
+  let got = $state(0);
   let flash = $state<'light' | 'bump' | null>(null);
   let result = $state<Run | null>(null);
   let stars = $state<Record<string, number>>({});
@@ -98,8 +104,9 @@
   const base = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/code/junior/`;
 
   const place = () => {
-    const c = parseCell(mission.start.cell) ?? { col: 0, row: 0 };
-    robot = { ...c, heading: mission.start.heading };
+    const s = startState(mission);
+    robot = { ...s.cell, heading: s.heading };
+    got = 0;
     lit = null;
     flash = null;
   };
@@ -119,6 +126,8 @@
   const taskText = (m: Mission) =>
     [
       t(`junior_task_${m.kind}`),
+      m.collect ? t(m.in_order ? 'junior_task_collect_order' : 'junior_task_collect') : '',
+      m.leave ? t('junior_task_leave') : '',
       m.cards ? t('junior_task_pack') : '',
       m.max_cards !== undefined ? t('junior_task_max').replace('{n}', String(m.max_cards)) : ''
     ]
@@ -368,12 +377,13 @@
     for (const step of r.steps) {
       lit = step.block;
       robot = { ...step.cell, heading: step.heading };
+      got = step.got ?? got;
       flash = step.blocked ? 'bump' : step.action === 'light' ? 'light' : null;
       if (step.action === 'beep') beep();
       await wait(STEP_MS);
     }
     lit = null;
-    flash = r.outcome === 'bumped' || r.outcome === 'off' ? 'bump' : null;
+    flash = r.outcome === 'bumped' || r.outcome === 'off' || r.outcome === 'burnt' ? 'bump' : null;
     running = false;
     // Predict and choose are right or not (FR-12); shorten needs fewer cards than it started with.
     if (mission.kind === 'predict' || mission.kind === 'choose') {
@@ -404,7 +414,11 @@
           ? t('junior_bumped')
           : r.outcome === 'off'
             ? t('junior_off')
-            : t('junior_not_there');
+            : r.outcome === 'burnt'
+              ? t('junior_nogo')
+              : r.outcome === 'missed'
+                ? t(mission.in_order ? 'junior_missed_order' : 'junior_missed')
+                : t('junior_not_there');
     finish(r, message);
   }
   function finish(r: Run, message: string) {
@@ -435,6 +449,13 @@
   const showGoal = $derived(mission.kind !== 'predict' || result !== null);
 
   const SIZE = 64;
+  // Room around the board when the robot starts or finishes outside it (FR-13 enter and leave).
+  const pad = $derived(mission.start.outside || mission.leave ? SIZE : 0);
+  const onBoard = (c: { col: number; row: number }) =>
+    c.col >= 0 && c.row >= 0 && c.col < mission.grid.cols && c.row < mission.grid.rows;
+  const where = $derived(
+    onBoard(robot) ? `${t('junior_robot_at')} ${cellName(robot)}` : t('junior_outside')
+  );
   const target = $derived(parseCell(mission.target) ?? { col: 0, row: 0 });
   const theme = $derived(THEME[mission.theme]);
   const angle = { N: 0, E: 90, S: 180, W: 270 } as const;
@@ -467,9 +488,9 @@
     <svg
       class="board"
       class:bump={flash === 'bump'}
-      viewBox={`0 0 ${mission.grid.cols * SIZE} ${mission.grid.rows * SIZE}`}
+      viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
       role="img"
-      aria-label={`${missionName(mission)}. ${t('junior_robot_at')} ${cellName(robot)}, ${t('junior_goal_at')} ${mission.target}.`}
+      aria-label={`${missionName(mission)}. ${where}, ${t('junior_goal_at')} ${mission.target}.`}
     >
       {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
         {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
@@ -482,6 +503,54 @@
             rx="8"
           />
         {/each}
+      {/each}
+      {#each mission.tiles ?? [] as o (o)}
+        {@const p = parseCell(o)}
+        {#if p}
+          <rect
+            class="tile"
+            x={p.col * SIZE + 2}
+            y={p.row * SIZE + 2}
+            width={SIZE - 4}
+            height={SIZE - 4}
+            rx="8"
+          />
+        {/if}
+      {/each}
+      {#each mission.no_go ?? [] as o (o)}
+        {@const p = parseCell(o)}
+        {#if p}
+          <rect
+            class="fire"
+            x={p.col * SIZE + 2}
+            y={p.row * SIZE + 2}
+            width={SIZE - 4}
+            height={SIZE - 4}
+            rx="8"
+          />
+          <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+            <path d={FIRE_ICON} fill="#c43c00" />
+          </g>
+        {/if}
+      {/each}
+      {#each mission.logs ?? [] as o (o)}
+        {@const p = parseCell(o)}
+        {#if p}
+          <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+            <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
+          </g>
+        {/if}
+      {/each}
+      {#each mission.collect ?? [] as o, k (o)}
+        {@const p = parseCell(o)}
+        {#if p && !(got & (1 << k))}
+          <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
+            <path d={COLLECT_ICON} fill={theme.targetColour} />
+          </g>
+          {#if mission.in_order}
+            <text class="order" x={p.col * SIZE + 52} y={p.row * SIZE + 20}>{k + 1}</text>
+          {/if}
+        {/if}
       {/each}
       {#each mission.obstacles as o (o)}
         {@const p = parseCell(o)}
@@ -896,6 +965,21 @@
   .label {
     margin: 0;
     font-size: 0.9rem;
+  }
+  .tile {
+    fill: #ffd54f;
+    stroke: #7a5c00;
+    stroke-width: 2;
+  }
+  .fire {
+    fill: #ffd9c2;
+  }
+  .order {
+    font:
+      800 16px system-ui,
+      sans-serif;
+    fill: #222;
+    text-anchor: middle;
   }
   .boardwrap {
     position: relative;
