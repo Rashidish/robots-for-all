@@ -65,6 +65,23 @@ const kindName = (x: (typeof missions)[number]) =>
     <p class="muted">{m.teacher_no_marks()}</p>
   </section>
 
+  <section id="pairs" aria-labelledby="pairs-title">
+    <h2 id="pairs-title">{m.teacher_pairs_title()}</h2>
+    <p>{m.teacher_pairs_about()}</p>
+    <ol>
+      <li>{m.teacher_pairs_step_one()}</li>
+      <li>{m.teacher_pairs_step_two()}</li>
+      <li>{m.teacher_pairs_step_three()}</li>
+      <li>{m.teacher_pairs_step_four()}</li>
+      <li>{m.teacher_pairs_step_five()}</li>
+      <li>{m.teacher_pairs_step_six()}</li>
+    </ol>
+    <p>
+      {m.teacher_pairs_tips()}{' '}
+      <a href={localHref('/code/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
+    </p>
+  </section>
+
   {record && (
     <section aria-labelledby="obs-title">
       <h2 id="obs-title">{m.teacher_obs_title()}</h2>

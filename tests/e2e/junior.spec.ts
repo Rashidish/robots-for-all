@@ -356,6 +356,10 @@ test.describe('Junior for teachers (step 7a)', () => {
     await page.getByLabel('CAPS codes').selectOption('C.6');
     await expect(rows.filter({ visible: true })).toHaveCount(1);
     await expect(rows.filter({ visible: true })).toContainText('Copy the pattern');
+    await expect(
+      page.getByRole('heading', { name: 'Pairs mode: how to run it', level: 2 })
+    ).toBeVisible();
+    await expect(page.locator('#pairs li')).toHaveCount(6);
     await page.getByLabel('Term').selectOption('4');
     await expect(page.getByText('No missions match.')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
@@ -385,6 +389,10 @@ test.describe('Junior for teachers (step 7a)', () => {
     await pairs.click();
     await expect(pairs).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('One of you is the robot, one is the programmer.')).toBeVisible();
+    // The teacher's guide to pairs mode is one tap away.
+    await expect(
+      page.getByRole('link', { name: 'How pairs mode works (for teachers)' })
+    ).toHaveAttribute('href', '/code/junior/teacher/#pairs');
     await page
       .getByRole('group', { name: 'Blocks' })
       .getByRole('button', { name: 'Go down' })
