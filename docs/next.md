@@ -74,6 +74,12 @@
 - [ ] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9).
 - [ ] ⏸ **Owner review of stories.**
 
+### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
+
+- [ ] **SR-a: two on-screen micro:bits and the radio relay** (SR-1 to SR-8, SR-10): Add a second micro:bit, micro:bit 1 / 2 switch, relay by group, "📶" on receive, two-program project files, flash either program, offline.
+- [ ] **SR-b: two tabs on the same device** (SR-9, `BroadcastChannel`, nothing over the network).
+- [ ] **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9), two-program starter, answer sheet, `in_review`; build test and low-end phone check in `docs/test-plan.md`.
+
 ### Electronics (spec `docs/specs/electronics.md` v0.1, approved 2026-11-29)
 
 - [ ] **E-1: Microcontroller basics** (`p2-mcu-01`, spec §7, EL-9, EL-10): lesson, starter program, answer sheet, CAPS RS.4.1; `p2-display-01` lists it as a prerequisite; the "Do Microcontroller basics first" note (device flag for signed-out learners); build test in `docs/test-plan.md`.
@@ -100,7 +106,7 @@
 - [ ] **CR-b:** `caps` on lessons, projects, topics, missions and stories, with build checks and the update report (CR-3, CR-6).
 - [ ] **CR-c:** back-office code picker and AI-suggested codes, plus a batch run to tag existing lessons (CR-5).
 - [ ] **CR-d:** teachers' reference page and CAPS filter (CR-4). ⏸ Owner review.
-- [ ] **CR-e: Senior Phase gap check** (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example radio between two micro:bits on screen, sound level, logo touch, PIR, moisture, relay, NeoPixel), and queue small fixes as notes for the planning chat. No new features in this item.
+- [ ] **CR-e: Senior Phase gap check** (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example sound level, logo touch, PIR, moisture, relay, NeoPixel; radio is covered by the On-screen radio section), and queue small fixes as notes for the planning chat. No new features in this item.
 - [x] **Gazetted Grades 7–9 CAPS** uploaded by the owner and turned into `docs/caps-senior-codes.md` (2026-11-29).
 - [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 CAPS; the planning chat updates the list; then update the data.
 
