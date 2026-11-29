@@ -134,4 +134,50 @@ test.describe('Junior stories (step 1)', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
+
+  test('Make your own: saved on the phone, reopened offline, changed and taken away (step 3)', async ({
+    page,
+    context
+  }) => {
+    await page.goto('/code/junior/stories/');
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.reload();
+    await page.getByRole('button', { name: 'Make your own' }).click();
+    await expect(page.getByText('Your saved stories will be here.')).toBeVisible();
+    await page.getByRole('button', { name: 'Garden with flowers' }).click();
+    await page.getByRole('button', { name: 'Add a character' }).click();
+    await page.getByRole('button', { name: 'Bee' }).click();
+    const cards = page.getByRole('group', { name: 'Blocks' });
+    await cards.getByRole('button', { name: 'Go down', exact: true }).click();
+    await cards.getByRole('button', { name: 'Jump', exact: true }).click();
+    await page.getByRole('button', { name: 'Save my story' }).click();
+    await expect(page.getByRole('status')).toHaveText('Saved on this phone.');
+    const shelf = page.getByRole('list', { name: 'My stories' });
+    await expect(shelf.getByRole('button', { name: 'My story 1', exact: true })).toBeVisible();
+
+    // A new story, then back to the saved one with no connection.
+    await page.getByRole('button', { name: 'Start a new story' }).click();
+    await expect(page.getByText('Add a character, then give it cards.')).toBeVisible();
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Make your own' }).click();
+    await shelf.getByRole('button', { name: 'My story 1', exact: true }).click();
+    const row = page.getByRole('list', { name: "Bee's cards" });
+    await expect(row.getByRole('button')).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Garden with flowers' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    // Changing it saves over the same story.
+    await cards.getByRole('button', { name: 'Speak', exact: true }).click();
+    await page.getByRole('button', { name: 'Save my story' }).click();
+    await expect(shelf.getByRole('listitem')).toHaveCount(1);
+    await context.setOffline(false);
+
+    page.once('dialog', (d) => void d.accept());
+    await page.getByRole('button', { name: 'Take my story 1 away' }).click();
+    await expect(page.getByText('Your saved stories will be here.')).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

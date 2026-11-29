@@ -22,10 +22,21 @@
     timeline
   } from '../../../../packages/sim/src/stories';
   import type { Character, Prop, Scene } from '../junior/story-looks';
+  import {
+    FREE_PLAY,
+    MAX_SAVED,
+    removeStory,
+    type Saved,
+    savedStories,
+    saveStory
+  } from '../junior/saved-stories';
+  import { currentLearner } from '../learner/sessions';
   import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
   import {
     BLOCK_ICON,
     CLEAR_ICON,
+    NEW_ICON,
+    SAVE_ICON,
     PLAY_ICON,
     START_ICON,
     STORY_CARD_ICON,
@@ -64,6 +75,67 @@
   let met = $state<number | null>(null);
   let gone = $state(new Set<number>());
   let made: { scene: SceneId; cast: Actor[] } = { scene: 'bush', cast: [] };
+
+  // Make your own, saved on this phone (S-4): each signed-in learner has their own 10; free play
+  // (no one signed in) has its own too. A story is named by its picture.
+  const store = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  const owner = (() => {
+    try {
+      return currentLearner(window.sessionStorage, Date.now()) ?? FREE_PLAY;
+    } catch {
+      return FREE_PLAY;
+    }
+  })();
+  let shelf = $state<Saved[]>(savedStories(store, owner));
+  /** The saved story being changed, if one was opened. */
+  let openId = $state<string | null>(null);
+
+  function save() {
+    if (running) return;
+    if (cast.length === 0) {
+      say(t('stories_empty'));
+      return;
+    }
+    const r = saveStory(store, owner, { scene, cast }, Date.now(), openId ?? undefined);
+    if (r === 'full') say(t('stories_full').replace('{n}', String(MAX_SAVED)));
+    else if (r === 'blocked') say(t('stories_not_saved'));
+    else {
+      openId = r.id;
+      shelf = savedStories(store, owner);
+      say(t('stories_saved'));
+    }
+  }
+
+  function open(saved: Saved) {
+    if (running) return;
+    scene = saved.story.scene;
+    cast = saved.story.cast.map((a) => ({ ...a, at: [a.at[0], a.at[1]], row: [...a.row] }));
+    selected = 0;
+    openId = saved.id;
+    say(t('stories_opened'));
+  }
+
+  function newStory() {
+    if (running) return;
+    cast = [];
+    openId = null;
+    picking = false;
+    say(t('stories_new'));
+  }
+
+  function remove(saved: Saved, n: number) {
+    if (running || !confirm(t('stories_remove_saved_confirm'))) return;
+    removeStory(store, owner, saved.id);
+    shelf = savedStories(store, owner);
+    if (openId === saved.id) openId = null;
+    say(t('stories_removed_saved').replace('{n}', String(n)));
+  }
   const story = $derived(mode === 'retell' ? stories[storyIndex] : undefined);
   const propById = $derived(new Map(props.map((p) => [p.id, p])));
   const storyName = (s: RetellStory) => t(`stories_story_${s.id.replace(/-/g, '_')}`);
@@ -600,7 +672,41 @@
     <p class="muted">{t('stories_empty')}</p>
   {/if}
 
+  {#snippet thumb(st: { scene: SceneId; cast: Actor[] })}
+    {@const sc = scenes.find((x) => x.id === st.scene)}
+    <svg viewBox="0 0 320 200" aria-hidden="true">
+      {#each sc?.shapes ?? [] as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+      {#each st.cast as a, k (k)}
+        {@const c = byId.get(a.character)}
+        <g transform={`translate(${a.at[0] * STAGE.cell} ${a.at[1] * STAGE.cell})`}>
+          {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+          {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+        </g>
+      {/each}
+    </svg>
+  {/snippet}
+
   <div class="controls">
+    {#if !story}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('stories_new')}
+        disabled={running}
+        onclick={newStory}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={NEW_ICON} /></svg>
+      </button>
+      <button
+        type="button"
+        class="tool save"
+        aria-label={t('stories_save')}
+        disabled={running}
+        onclick={save}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SAVE_ICON} /></svg>
+      </button>
+    {/if}
     {#if actor}
       <button
         type="button"
@@ -633,6 +739,39 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
     </button>
   </div>
+  {#if !story}
+    <p class="label">{t('stories_mine')}</p>
+    {#if shelf.length === 0}
+      <p class="muted">{t('stories_mine_none')}</p>
+    {:else}
+      <ul class="shelf" aria-label={t('stories_mine')}>
+        {#each shelf as saved, i (saved.id)}
+          <li>
+            <button
+              type="button"
+              class="thumb"
+              aria-pressed={openId === saved.id}
+              aria-label={t('stories_mine_one').replace('{n}', String(i + 1))}
+              disabled={running}
+              onclick={() => open(saved)}
+            >
+              {@render thumb(saved.story)}
+              <span class="num" aria-hidden="true">{i + 1}</span>
+            </button>
+            <button
+              type="button"
+              class="drop"
+              aria-label={t('stories_remove_saved').replace('{n}', String(i + 1))}
+              disabled={running}
+              onclick={() => remove(saved, i + 1)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  {/if}
   <p class="visually-hidden" role="status" aria-live="polite">{announce}</p>
 </div>
 
@@ -928,6 +1067,66 @@
   .tool svg {
     width: 28px;
     height: 28px;
+    fill: #fff;
+  }
+  .tool.save {
+    background: #1c5fb8;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shelf li {
+    position: relative;
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 3px solid #d8c3a5;
+    border-radius: 12px;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .thumb[aria-pressed='true'] {
+    border-color: #8a4b08;
+  }
+  .thumb svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .thumb .num {
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #fffaf2;
+    font-weight: 700;
+  }
+  .drop {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #5d6b75;
+    cursor: pointer;
+  }
+  .drop svg {
+    width: 22px;
+    height: 22px;
     fill: #fff;
   }
   .tool.go {
