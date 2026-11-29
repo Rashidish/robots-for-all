@@ -129,3 +129,32 @@ a {
     padding: 0;
   }
 }
+
+/* The back link at the top of a page, and "← Back to …" on a page opened from another page
+   (src/back.ts): a clear button to tap, the same on every page (owner, 2026-11-29). */
+.back-added {
+  margin: 0 0 var(--space-2);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back a:hover {
+  background: var(--color-surface);
+}
+
+@media print {
+  .back-added {
+    display: none;
+  }
+}

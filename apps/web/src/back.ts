@@ -3,8 +3,8 @@
 // to that page, not only to its usual parent. The site sends no referrer (privacy), so when a
 // link on our site is followed this tab notes where it came from and where it goes
 // (sessionStorage: a path and a heading, nothing personal), and the next page checks the note.
-// Pages without a back link are left alone; with no note (a bookmark, a typed address, a new tab)
-// the usual back link stays.
+// Pages without a back link get one; with no note (a bookmark, a typed address, a new tab) the
+// usual back link stays.
 
 export interface Visit {
   path: string;
@@ -62,15 +62,23 @@ export function cameFrom(s: Store, current: Visit, how: NavType): Visit | null {
 }
 
 /**
- * Turns the page's back link into "← Back to <page>" when the reader came from somewhere other
- * than where the link already goes. Following it goes back in the browser's history, so the
- * earlier page opens where the reader left it (offline too).
+ * Shows "← Back to <page>" at the top of any page opened from another page on our site (owner,
+ * 2026-11-29: on every page, not only where the usual link went elsewhere). The page's own back
+ * link becomes it; a page without one gets one. Following it goes back in the browser's history,
+ * so the earlier page opens where the reader left it (offline too).
  */
 export function setupBack(doc: Document, from: Visit | null, label: string, hasHistory: boolean) {
   if (!from) return;
-  const link = doc.querySelector<HTMLAnchorElement>('.back a');
-  if (!link) return;
-  if (new URL(link.href, doc.baseURI).pathname === from.path) return;
+  let link = doc.querySelector<HTMLAnchorElement>('.back a');
+  if (!link) {
+    const main = doc.getElementById('main');
+    if (!main) return;
+    const p = doc.createElement('p');
+    p.className = 'back back-added';
+    link = doc.createElement('a');
+    p.append(link);
+    main.prepend(p);
+  }
   link.textContent = `← ${label.replace('{page}', from.title)}`;
   link.href = from.path;
   link.removeAttribute('lang');
