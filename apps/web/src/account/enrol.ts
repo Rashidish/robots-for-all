@@ -3,6 +3,8 @@
 
 /** The version of the notice parents read; recorded with each consent (spec §7.2). */
 export const NOTICE_VERSION = '1.0';
+/** The voices notice (junior-stories spec §5): `enrol_notice_voices` and the voices tick. */
+export const VOICES_NOTICE = '1.0';
 
 /** Pictures a child can choose to show next to their nickname. */
 export const AVATARS = [

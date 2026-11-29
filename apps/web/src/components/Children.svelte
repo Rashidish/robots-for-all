@@ -17,7 +17,7 @@
   import { AccountError } from '../account/client';
   import { saveFile } from '../account/download';
   import { learnAs } from '../learner/learn-as';
-  import { AVATARS, NOTICE_VERSION } from '../account/enrol';
+  import { AVATARS, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
   import { lessonTitle, type ProgressRecord, progressGrid } from '../account/progress';
   import type { SheetSummary } from '../lessons/answers';
 
@@ -81,6 +81,8 @@
   let nameConsent = $state<Record<string, boolean>>({});
   // Consent control (e), the AI helper (M6 FR-6): off by default; on only with this notice.
   const HELPER_NOTICE = '1.1';
+  // Junior stories voices (junior-stories spec §5): ticked at enrolment, changed here.
+  let voicesOn = $state<Record<string, boolean>>({});
   let helperOn = $state<Record<string, boolean>>({});
   let helperConsent = $state<Record<string, boolean>>({});
 
@@ -96,6 +98,11 @@
       children.map((c) => client.rpc<boolean | null>('has_certificate_name', { p_learner: c.id }))
     );
     hasName = Object.fromEntries(children.map((c, i) => [c.id, flags[i] === true]));
+    const voiceRows =
+      (await client
+        .rpc<{ learner_id: string; voices_on: boolean }[] | null>('my_children_voices')
+        .catch(() => null)) ?? [];
+    voicesOn = Object.fromEntries(voiceRows.map((r) => [r.learner_id, r.voices_on]));
     if (helper) {
       const rows =
         (await client
@@ -115,6 +122,17 @@
       helperOn[child.id] = on;
       helperConsent[child.id] = false;
       message = on ? t('children_helper_turned_on') : t('children_helper_turned_off');
+    });
+
+  const setVoices = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_voices_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? VOICES_NOTICE : null
+      });
+      voicesOn[child.id] = on;
+      message = on ? t('children_voices_turned_on') : t('children_voices_turned_off');
     });
 
   const saveName = (e: SubmitEvent, child: Child) => {
@@ -337,6 +355,24 @@
               {t('children_name_remove')}
             </button>
           {/if}
+        </details>
+        <details class="helper-control">
+          <summary>
+            {t('children_voices_title')}:
+            <strong>
+              {voicesOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+            </strong>
+          </summary>
+          <p class="muted">{t('enrol_notice_voices')}</p>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={voicesOn[child.id] ?? false}
+              disabled={busy}
+              onchange={(e) => setVoices(child, e.currentTarget.checked)}
+            />
+            {t('children_voices_consent')}
+          </label>
         </details>
         {#if helper}
           <details class="helper-control">

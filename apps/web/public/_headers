@@ -21,6 +21,16 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-T0FgI68exbsB63wO17aNhklkM8DeXs5ck81H6uODSoM=' 'sha256-vvjIrx5VHZOl8g16hyeT78QMN4qaCvDoERwT8RAeguo=' 'sha256-2zQ+Nc1Xb1pH6DFnGGGzqesb4+faJVAzaURqXNIUbNI=' 'sha256-wZscWfTKK4+5F6tjmZAMS1HrYQjdzRGUdQL3iJDKWAc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
+# Junior stories (junior-stories spec §5): the microphone is allowed for this site on the
+# Stories page only, so a child can record a 5-second line (filtered on the phone, never
+# uploaded). Same as the code editor otherwise. Comes after /code/* so it replaces that policy.
+/code/junior/stories/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/code/junior/stories/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+
 # On-screen micro:bit (ADR-0006): the micro:bit Foundation's MicroPython simulator, built from
 # source and served here. It runs MicroPython compiled to WebAssembly, which needs
 # 'wasm-unsafe-eval' (WebAssembly only; JavaScript eval stays blocked). It is shown inside the

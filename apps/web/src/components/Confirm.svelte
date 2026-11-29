@@ -5,7 +5,7 @@
   // certificates only if they tick that (consent b). Nothing is recorded before they confirm.
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient, browserClient } from '../account/client';
-  import { AVATARS, childProblems, NOTICE_VERSION } from '../account/enrol';
+  import { AVATARS, childProblems, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
 
   interface Props {
     labels: Record<string, string>;
@@ -33,6 +33,8 @@
   let record = $state(false);
   let share = $state(false);
   let keepName = $state(false);
+  /** Optional, not ticked by default (junior-stories spec §5). */
+  let voices = $state(false);
   let enrolledAs = $state('');
 
   async function open() {
@@ -111,12 +113,18 @@
       }
     }
     return run(async () => {
-      await client?.cert('confirm', {
+      const done = await client?.cert<{ learner: string }>('confirm', {
         token,
         notice: NOTICE_VERSION,
         keep_name: keepName,
         ...(which === 'new' ? { nickname: nickname.trim(), avatar, language } : { existing: which })
       });
+      if (voices && done?.learner)
+        await client?.rpc('set_voices_consent', {
+          p_learner: done.learner,
+          p_on: true,
+          p_notice: VOICES_NOTICE
+        });
       enrolledAs =
         which === 'new' ? nickname.trim() : (children.find((c) => c.id === which)?.nickname ?? '');
       history.replaceState(null, '', location.pathname);
@@ -169,6 +177,7 @@
         <ul>
           <li>{t('enrol_notice_kept')}</li>
           <li>{t('enrol_notice_not_kept')}</li>
+          <li>{t('enrol_notice_voices')}</li>
           <li>{t('enrol_notice_who')}</li>
           <li>{t('enrol_notice_why')}</li>
           <li>{t('enrol_notice_withdraw')}</li>
@@ -226,6 +235,10 @@
         <label class="check">
           <input type="checkbox" required bind:checked={share} />
           {t('enrol_consent_class')}
+        </label>
+        <label class="check">
+          <input type="checkbox" bind:checked={voices} />
+          {t('enrol_consent_voices')}
         </label>
         <label class="check">
           <input type="checkbox" bind:checked={keepName} />

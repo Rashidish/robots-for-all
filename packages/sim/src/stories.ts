@@ -60,6 +60,8 @@ export interface Actor {
   hair?: number;
   at: [number, number];
   row: RowCard[];
+  /** A recorded line (step 4): its id on this phone and the cartoon voice it was kept in. */
+  line?: { id: string; voice: Voice };
 }
 
 export interface Story {
@@ -168,6 +170,14 @@ export function storyProblems(value: unknown): string[] {
       if (v !== undefined && (!Number.isInteger(v) || v < 0 || v >= max)) {
         problems.push(`${where}: ${key} must be 0–${max - 1}`);
       }
+    }
+    if (
+      a?.line !== undefined &&
+      (typeof a.line?.id !== 'string' ||
+        !/^[a-z0-9]{1,40}$/.test(a.line.id) ||
+        !VOICES.includes(a.line.voice))
+    ) {
+      problems.push(`${where}: line must have an id and one of the six voices`);
     }
     if (!Array.isArray(a?.row)) {
       problems.push(`${where}: row missing`);

@@ -8,7 +8,7 @@
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import { spacedCode, whatsappShare } from '../account/classes';
-  import { AVATARS, childProblems, NOTICE_VERSION } from '../account/enrol';
+  import { AVATARS, childProblems, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
 
   interface Props {
     client: AccountClient;
@@ -35,6 +35,8 @@
   let language = $state(languages[0]?.code ?? 'en');
   let guardian = $state(false);
   let record = $state(false);
+  /** Optional, not ticked by default (junior-stories spec §5). */
+  let voices = $state(false);
 
   const outside = $derived(mine.filter((c) => !members.some((m) => m.id === c.id)));
 
@@ -97,16 +99,23 @@
       return;
     }
     return run(async () => {
-      await client.rpc('enrol_into_family', {
+      const id = await client.rpc<string>('enrol_into_family', {
         p_nickname: nickname.trim(),
         p_grade: grade,
         p_avatar: avatar,
         p_language: language,
         p_notice: NOTICE_VERSION
       });
+      if (voices && id)
+        await client.rpc('set_voices_consent', {
+          p_learner: id,
+          p_on: true,
+          p_notice: VOICES_NOTICE
+        });
       nickname = '';
       guardian = false;
       record = false;
+      voices = false;
       message = t('family_child_added');
     });
   };
@@ -171,7 +180,11 @@
       <details>
         <summary>{t('family_add_new')}</summary>
         <form onsubmit={addNew}>
-          <p class="muted">{t('enrol_notice_kept')} {t('enrol_notice_not_kept')}</p>
+          <p class="muted">
+            {t('enrol_notice_kept')}
+            {t('enrol_notice_not_kept')}
+            {t('enrol_notice_voices')}
+          </p>
           <label for="fam-nickname">{t('enrol_nickname')}</label>
           <input id="fam-nickname" required minlength="2" maxlength="20" bind:value={nickname} />
           <p class="muted">{t('enrol_nickname_hint')}</p>
@@ -202,6 +215,10 @@
           <label class="check">
             <input type="checkbox" required bind:checked={record} />
             {t('enrol_consent_record')}
+          </label>
+          <label class="check">
+            <input type="checkbox" bind:checked={voices} />
+            {t('enrol_consent_voices')}
           </label>
           <button class="button" type="submit" disabled={busy || !guardian || !record}>
             {t('family_add_child')}
