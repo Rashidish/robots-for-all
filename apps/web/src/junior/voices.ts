@@ -6,6 +6,8 @@
 import type { Voice } from '../../../../packages/sim/src/stories';
 
 export const MAX_MS = 5000;
+/** The shortest recording, so a quick tap on Stop still leaves something to hear. */
+export const MIN_MS = 400;
 /** Stored lines are mono at this rate: small, and enough for a voice. */
 export const RATE = 16000;
 
@@ -103,6 +105,7 @@ export async function record(maxMs = MAX_MS): Promise<Recording> {
   rec.ondataavailable = (e) => chunks.push(e.data);
   const stopped = new Promise<void>((resolve) => (rec.onstop = () => resolve()));
   rec.start();
+  const started = Date.now();
   const timer = setTimeout(() => rec.state !== 'inactive' && rec.stop(), maxMs);
   const done = stopped.then(async () => {
     clearTimeout(timer);
@@ -117,8 +120,10 @@ export async function record(maxMs = MAX_MS): Promise<Recording> {
     }
   });
   return {
+    // A tap on Stop straight away still keeps a moment of sound, so there is something to hear.
     stop: () => {
-      if (rec.state !== 'inactive') rec.stop();
+      const wait = Math.max(0, MIN_MS - (Date.now() - started));
+      setTimeout(() => rec.state !== 'inactive' && rec.stop(), wait);
     },
     done
   };

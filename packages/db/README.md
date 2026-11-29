@@ -37,6 +37,7 @@ file-name order. Every permission is enforced here, in the database, with row-le
 | `0030_machine_reviews.sql` | Machines topics reviewed like badges: content type `machine` (reviews and withdrawals), its checklist (`explains_right`, `safety`, `stand_ins`, `picture_no_words`, `age_language`, `caps`, `ai_read`), no build test |
 | `0031_junior_observations.sql` | Junior teacher observations (junior spec step 7b): Grade R (grade 0) for learners and pending enrolments, the `R-2` class band; `junior_observations` (CAPS code, seen or not yet, optional level 1–7, date; no free text), read by the class's staff and the learner's guardians; `record_observation` for class staff only, idempotent by id |
 | `0032_story_voices.sql` | Junior stories voices (stories spec §5): consent control `voices`; `set_voices_consent` (the child's guardian only), `my_children_voices` (Your children), `my_voices` (a learner's own session: may I record?). Recordings never reach the database |
+| `0033_story_sets.sql` | Junior stories sets (stories spec S-5): `class_story_sets` (class, story id, scene, who and when; nothing about a child), readable by the class's staff; `set_class_stories` (staff or family guardians replace a class's sets), `my_story_sets` (a learner's own session) |
 
 ## Tests
 
