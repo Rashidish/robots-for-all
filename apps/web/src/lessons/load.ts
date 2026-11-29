@@ -9,6 +9,7 @@ import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { juniorMissions, juniorProblems } from '../junior/missions';
+import { storyContentProblems } from '../junior/stories';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -56,7 +57,8 @@ export async function getLessons(): Promise<LessonEntry[]> {
     ...worldProblems(),
     ...seasonProblems(),
     ...languageProblems(),
-    ...juniorProblems()
+    ...juniorProblems(),
+    ...storyContentProblems()
   );
   const worlds = worldIds();
   const missions = new Set(juniorMissions().map((j) => j.id));

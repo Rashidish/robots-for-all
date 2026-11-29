@@ -25,6 +25,7 @@ const pages = [
   '/zu/lessons/p1-cam-01/',
   '/code/junior/',
   '/code/junior/cards/',
+  '/code/junior/stories/',
   '/code/junior/teacher/',
   '/code/junior/teacher/checklist/',
   '/code/junior/teacher/rubrics/',

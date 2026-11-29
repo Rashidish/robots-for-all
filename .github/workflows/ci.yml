@@ -91,6 +91,7 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist lessons/p1-crank-01 lesson 250
           node scripts/measure-build.mjs apps/web/dist code code-editor 450
           node scripts/measure-build.mjs apps/web/dist code/junior junior 45
+          node scripts/measure-build.mjs apps/web/dist code/junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium

@@ -1,0 +1,73 @@
+---
+// Junior stories (spec docs/specs/junior-stories.md): characters act out a story on a scene. Its
+// own page, so Junior's missions page stays within its size budget (S-9: under 60 KB here).
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../../../../i18n';
+import { storyCharacters, storyScenes } from '../../../../junior/stories';
+
+const BLOCKS = [
+  'junior_block_north',
+  'junior_block_east',
+  'junior_block_south',
+  'junior_block_west',
+  'junior_block_jump',
+  'junior_block_wait',
+  'junior_block_two',
+  'junior_block_three',
+  'junior_block_four',
+  'junior_block_five',
+  'junior_start',
+  'junior_take_out',
+  'junior_blocks'
+];
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(
+      ([key]) =>
+        (key.startsWith('stories_') && !['stories_title', 'stories_intro'].includes(key)) ||
+        BLOCKS.includes(key)
+    )
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.stories_title()}>
+  <p class="back">
+    <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
+  </p>
+  <h1>{m.stories_title()}</h1>
+  <p>{m.stories_intro()}</p>
+  <div
+    id="stories"
+    data-labels={JSON.stringify(labels)}
+    data-scenes={JSON.stringify(storyScenes())}
+    data-characters={JSON.stringify(storyCharacters())}
+    data-language={pageLang()}
+  >
+    <p>{m.junior_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  import type { Character, Scene } from '../../../../junior/stories';
+  const target = document.getElementById('stories');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const scenes = JSON.parse(target.dataset['scenes'] ?? '[]') as Scene[];
+    const characters = JSON.parse(target.dataset['characters'] ?? '[]') as Character[];
+    const language = target.dataset['language'] ?? 'en';
+    void import('../../../../junior/stories-start').then(({ start }) =>
+      start(target, labels, scenes, characters, language)
+    );
+  }
+</script>
+
+<style>
+  .back {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+</style>
