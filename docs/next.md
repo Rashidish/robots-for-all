@@ -19,6 +19,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-30: §3 front office "Challenges and virtual competitions" line: community and official competitions, simulator and real-robot events, leaderboard visibility, statistics (spec `docs/specs/competitions.md`).
 
 ## Queue
 
@@ -117,6 +118,16 @@
 - [ ] **TPD-4: Course 4 content**, *AI and robotics in the classroom, with CAPS* (§4.2, seven modules aligned with the four sources in §4.3), `in_review`.
 - [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
 - [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
+
+### Competitions (spec `docs/specs/competitions.md` v0.1, approved in principle 2026-11-30)
+
+- [ ] **CPT-1: competitions and community organisers** (CP-1 to CP-3): data model, set-up screens, invitations, leaderboard visibility, brackets.
+- [ ] **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches in the background.
+- [ ] **CPT-3: leaderboards and official competitions** (§3): visibility, public pages, nickname hiding, team-name checks, back-office set-up.
+- [ ] **CPT-4: real-robot events** (CP-7 to CP-10): offline judge app, two-judge rule, printable mats and judge sheets, safety pack.
+- [ ] **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
+- [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
+- [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 

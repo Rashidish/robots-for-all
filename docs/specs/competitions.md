@@ -1,0 +1,184 @@
+# Spec: Competitions (simulator and real-robot events)
+
+> **Version:** 0.1 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors wait for the funding model
+> Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (project docs `submissions-spec`, `assessment-framework-spec`: AI scoring with people confirming top places).
+
+## 1. Purpose
+
+Competitions give learners a reason to practise, give teachers and clubs a goal for the term, and give funders visible moments. The product map has them as *learner vs learner, club vs club, school vs school*. This spec covers who runs a competition, what kinds there are, how leaderboards are shown, and the statistics every competition produces.
+
+**Owner decisions (2026-11-30)**
+1. **Real-robot events too**, not only simulator challenges.
+2. **Two kinds of organiser:**
+   - **Community competitions** set up by a school, club, teacher, class or other group: the organiser **chooses who can see the leaderboard**.
+   - **Official competitions** run by Robots For All: the leaderboard is **public, for everyone to see**.
+3. **Every competition collects statistics, as much as possible**, including how many times its pages and leaderboard were **viewed by the public**, for impact reporting.
+
+**Taken as recommended (owner can change):** brackets by grade band, plus a no-fee-school bracket in official events; nicknames on leaderboards, never full names. **Prizes and sponsors** wait for the funding model.
+
+**Assumption challenged: "as much data as possible".** We collect everything about the *competition* (every entry, run, score, round, judge decision and view count) and break it down by every split impact reporting allows. We don't collect anything about *people* beyond what M5 already holds (no IP addresses, cookies, device fingerprints, locations or photos of children). That keeps the promise "we prove impact without tracking children" and keeps us inside POPIA, while still giving funders very rich numbers.
+
+## 2. Kinds of competition and formats
+
+**Organisers**
+
+| Organiser | Who | Can run |
+|---|---|---|
+| **Robots For All (official)** | Back-office competition manager | Any format; national, provincial or open; brackets; public leaderboards |
+| **School** | A teacher with the school's organiser right (given by the school's verified lead teacher) | Any format inside the school, or between invited schools |
+| **Club** | The club's coach | Inside the club, or against invited clubs |
+| **Teacher or class** | Any teacher | Between their own classes, or invited classes |
+| **Other groups** | Verified organisations (libraries, NGOs, districts) | Like a school |
+
+**Formats**
+
+| Format | How it runs | Scored by |
+|---|---|---|
+| **Simulator challenge** | A course or world from `content/worlds`; entries are programs; runs any time in a window | Automatic: the server replays each program (time, points, penalties) |
+| **Season skills run** | The current season's three courses (one per grade band) | Automatic replay |
+| **Surprise maze day** | A secret maze number revealed at a set time; short entry window | Automatic replay |
+| **Real-robot timed run** | Learners' real robots on a printed course (A4 tiles or floor tape) at a venue; a judge times each run | A judge on a phone (§4.3) |
+| **Real-robot showcase** | Teams present a built robot (Phase 1–3 projects) | Judges with a published rubric (completion, function, design, presentation) |
+| **Build challenge (remote)** | Teams submit photos, a short video and code (submissions spec) | AI first, then people confirm top places (assessment spec) |
+
+**Who enters:** individual learners, teams (2–4 learners), classes, clubs, schools (a school's score from its best teams), and a **teachers' category** for teachers and coaches.
+
+**Brackets:**
+- **Grade bands:** R–3, 4–6, 7–9, plus adults and teachers.
+- **Official events also have a no-fee-school bracket** (quintile 1–3) next to the open bracket, so township and rural schools compete fairly and can still enter the open bracket.
+
+## 3. Leaderboards
+
+| Visibility (community competitions choose one) | Who sees the leaderboard |
+|---|---|
+| **Entrants only** | The teams and their teachers or coaches |
+| **Our school or club** | Everyone signed in at the organiser's school or club |
+| **Invited groups** | All schools, clubs or classes invited |
+| **All Robots For All users** | Anyone signed in |
+| **Public** | Anyone, signed in or not |
+
+- **Official competitions are always public.**
+- **What a leaderboard shows:** place, team name or learner nickname, school or club name, bracket, score or time, and province. **Never** full names, surnames, photos, ages or anything a stranger could use to find a child.
+- **A parent can hide their child's nickname** on public leaderboards; the entry then shows as "Learner from <school>".
+- **Team names are checked** by a word filter and can be renamed by the organiser or a moderator.
+- **Results states:** live (provisional) → confirmed (after judging and checks) → published, with a "provisional" label until confirmed.
+
+## 4. Functional requirements
+
+### 4.1 Setting up
+| ID | Requirement |
+|---|---|
+| CP-1 | Organisers (§2) create a competition: name, format, course or rubric, brackets, entry window, team size, who may enter (open, invited groups, own school or club), leaderboard visibility (§3), and a public description. Official competitions are created in the back office. |
+| CP-2 | Invitations to other schools, clubs or classes by a link or code; the invited organiser accepts for their group. |
+| CP-3 | Community competitions need no approval, but their public pages and team names are moderated (§7). |
+
+### 4.2 Simulator entries
+| ID | Requirement |
+|---|---|
+| CP-4 | Learners enter from the editor ("Enter this program"); entries can be made offline and are sent when online, as long as they were saved inside the entry window. |
+| CP-5 | The **server replays** every entry in the simulator engine to score it, so a score can't be faked on the device; the best entry per learner or team counts; the number of attempts is limited per competition. |
+| CP-6 | Surprise maze days keep the maze number secret until the start time. |
+
+### 4.3 Real-robot events
+| ID | Requirement |
+|---|---|
+| CP-7 | **Judge app** (a page in the back office or the teacher area): the judge picks the team, starts and stops a timer or scores the rubric, adds penalties, and saves. Works offline at the venue and syncs later. |
+| CP-8 | **Two judges** for top places in official events; their scores are averaged, and a big difference flags the entry for a head judge. |
+| CP-9 | Printable **course mats and judge sheets** (A4, true scale) for each real-robot format, so a school can run an event with paper and phones only. |
+| CP-10 | Safety rules printed on every real-robot event pack: battery robots only (3–6 V), no mains, adult in charge of the venue. |
+
+### 4.4 Results, certificates and appeals
+| ID | Requirement |
+|---|---|
+| CP-11 | Organisers confirm results; official results also need the competition manager, and AI-scored entries follow the assessment spec (a person confirms the top 3 per category and entries near a cut-off). |
+| CP-12 | **Certificates and badges** through the certificate service: participation for every entrant; placings for top places; team certificates list nicknames. |
+| CP-13 | **Appeals:** one tap for a teacher or coach within 3 days; a person decides; the outcome is recorded. |
+
+### 4.5 Statistics (owner decision 3)
+Every competition records, from the moment it opens:
+
+| Group | Measures |
+|---|---|
+| **Participation** | Entrants, teams, learners, teachers, classes, clubs, schools, organisations; first-time entrants; returning entrants from earlier competitions |
+| **Who** | By grade band, grade, gender, age band, province, quintile, area (city, township, town, rural), user type, language |
+| **Activity** | Entries and attempts per entrant; time from window opening to first entry; offline entries; simulator vs real-robot runs; programs' size (blocks used) |
+| **Results** | Score and time distributions per bracket; completion rate (finished the course); improvement between rounds and seasons; no-fee bracket vs open bracket results |
+| **Judging** | Judges, scores per judge, flagged differences, appeals and their outcomes, time to confirm results |
+| **Views (public)** | Views of the competition page, the leaderboard and results, by signed-in vs public visitors and by day, counted with the anonymous counter from impact reporting (no ids, cookies or IP addresses) |
+| **Outcomes** | Certificates and badges issued; learners who started new lessons after competing |
+| **Cost and sponsor** | Event costs entered by the organiser (optional); sponsor reach (learners, schools and views in a sponsored competition) |
+
+- All measures flow into **impact reporting** (new competition measures in its catalogue, the same splits and the **minimum group size of 10** in reports).
+- **Organisers** see their own competition's statistics; **official** competitions' statistics are available to the back office and can be published in the public impact page.
+
+## 5. Non-functional requirements
+
+- **Low data:** leaderboards are small pages (under 30 KB), cached offline; results update without reloading the whole page.
+- **Phones:** everything at 360 px, including the judge app.
+- **Fairness:** server replay, entry windows on the server clock, limited attempts, one account per learner.
+- **No new dependencies.**
+
+## 6. Technical notes
+
+- **Operational data** in Supabase (back-office spec §6.1): competitions, brackets, invitations, entries, runs, judge scores, appeals, results, with row-level security by organiser and visibility.
+- **Server replay** of simulator entries in a Worker using `packages/sim` (the same engine as the editor), so scores match what learners saw.
+- **M5 event batches in the background** (CLAUDE.md §4) are built here: entries and judge scores sync in batches when a connection returns.
+- **View counting:** the anonymous counter from impact reporting (§4.2 there) gains page kinds `competition`, `leaderboard`, `results`.
+- **Statistics:** nightly aggregates into `stats_daily` (impact reporting §8).
+
+## 7. Security, privacy and child safety (threat notes)
+
+| Risk | Mitigation |
+|---|---|
+| Children identifiable on public leaderboards | Nicknames and school or club only; parents can hide a nickname; no photos, ages or full names |
+| Offensive team names or descriptions | Word filter, organiser and moderator rename, report button |
+| Cheating (edited scores, outside help) | Server replay, server clock windows, limited attempts, two judges for top places, appeals, teacher attestation for real-robot runs |
+| Adults contacting children through competitions | No messaging between entrants; invitations go between organisers only |
+| Photos or video of children at events | The platform never asks for them; remote build challenges follow the submissions spec (face checks and blurring) |
+| Data beyond the minimum | Statistics come from competition activity and existing M5 fields; views are counted without ids, cookies or IP addresses |
+| Unsafe real robots | Event packs with battery-only, low-voltage rules and an adult in charge |
+
+## 8. Acceptance criteria
+
+- [ ] A teacher sets up a class competition with "Entrants only" visibility; another class can't see it; switching to "Public" shows it to a signed-out visitor (e2e).
+- [ ] An official competition's leaderboard is public and shows nicknames and schools only; a parent-hidden nickname shows as "Learner from <school>" (e2e).
+- [ ] A simulator entry made offline inside the window counts; one made after the window doesn't; the server's replay score matches the editor (unit, e2e).
+- [ ] The judge app scores a real-robot run offline and syncs; two judges' differing scores flag the entry (e2e).
+- [ ] Certificates are issued for participation and placings; an appeal is recorded and decided (e2e).
+- [ ] Every measure in §4.5 appears in impact reporting with the minimum group size; leaderboard views are counted without ids (unit, database test).
+- [ ] People checks: a real-robot event run at a pilot school with printed mats and phones; judges' sheets checked for clarity.
+
+## 9. Work plan
+
+One PR per step; ⏸ marks a stop for review.
+
+1. **CPT-1: competitions and community organisers** (CP-1 to CP-3): data model, set-up screens, invitations, leaderboard visibility, brackets.
+2. **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches.
+3. **CPT-3: leaderboards and official competitions** (§3): visibility rules, public pages, nickname hiding, team-name checks, back-office set-up for official events.
+4. **CPT-4: real-robot events** (CP-7 to CP-10): judge app (offline), two-judge rule, printable mats and judge sheets, safety pack.
+5. **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
+6. **CPT-6: statistics** (§4.5): measures in impact reporting, view counting, organiser statistics page.
+7. ⏸ **Owner review**, then a pilot event.
+8. **Later:** remote build challenges (needs the submissions spec built); prizes and sponsored competitions (after the funding model).
+
+## 10. AI · Revenue · Risks
+
+**AI**
+- Scores remote build challenges against the rubric (assessment spec), with people confirming top places.
+- Can suggest fair brackets from past results.
+
+**Revenue** *(waits for the funding model)*
+- Sponsored seasons and official competitions (a funder's name on the competition page, never on learner pages).
+- Event packs for schools that can pay.
+- Statistics and public views are the sponsor's evidence.
+
+**Risks**
+- **Unfair comparisons between rich and poor schools.** Mitigation: grade-band brackets and the no-fee bracket.
+- **Organisers abandon community competitions.** Mitigation: templates for each format and automatic scoring for simulator ones.
+- **Volunteer judges are scarce.** Mitigation: simulator formats need none; real-robot packs make judging simple.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-30 | First version from the owner's decisions: real-robot events too; community competitions choose leaderboard visibility, official ones are public; full statistics including public views; prizes and sponsors wait for the funding model |
