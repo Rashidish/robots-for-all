@@ -9,6 +9,9 @@ import { buildWithdrawn, isWithdrawn } from '../../packages/settings/src/withdra
 // Languages this build serves (more content spec §2.5): English at /, others at /<code>/,
 // built from the English pages with each language's words (missing words fall back to English).
 const showDrafts = process.env['SHOW_DRAFTS'] !== 'false';
+// Junior stories voices on the Access-protected previews only (owner, 2026-11-29): reviewers can
+// record without signing in, to test the voices. Never set for production or the test build.
+const previewVoices = process.env['PREVIEW_VOICES'] === 'true' && showDrafts;
 const languages = liveLanguages(
   languageList as LanguageList,
   (code) => isWithdrawn(buildWithdrawn(withdrawnList), 'language', code),
@@ -39,7 +42,10 @@ export default defineConfig({
   },
   vite: {
     // Production (SHOW_DRAFTS=false) leaves out drafts and withdrawn items; other builds show them.
-    define: { __RFA_SHOW_DRAFTS__: JSON.stringify(showDrafts) },
+    define: {
+      __RFA_SHOW_DRAFTS__: JSON.stringify(showDrafts),
+      __RFA_PREVIEW_VOICES__: JSON.stringify(previewVoices)
+    },
     build: {
       assetsInlineLimit: 0,
       rollupOptions: {

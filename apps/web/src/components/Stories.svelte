@@ -124,8 +124,13 @@
       return false;
     }
   })();
+  /**
+   * On the Access-protected previews only, reviewers can record without signing in, as a grown-up
+   * (owner, 2026-11-29). The live site never does this.
+   */
+  const previewVoices = __RFA_PREVIEW_VOICES__ && owner === FREE_PLAY && !hasAdult;
   /** Whose lines these are on this phone: the learner, an adult, or no one (free play). */
-  const lineOwner = owner !== FREE_PLAY ? owner : hasAdult ? 'adult' : null;
+  const lineOwner = owner !== FREE_PLAY ? owner : hasAdult || previewVoices ? 'adult' : null;
   let voicesOk = $state(false);
   let rec = $state<'idle' | 'recording' | 'choosing'>('idle');
   let recording: Recording | null = null;
@@ -226,7 +231,7 @@
         (await liveSessions(browserStore(), Date.now() / 1000)).map((x) => x.learnerId)
       );
       for (const o of await lines.owners()) {
-        if (o === 'adult' ? !hasAdult : !live.has(o)) await lines.removeOwner(o);
+        if (o === 'adult' ? !(hasAdult || previewVoices) : !live.has(o)) await lines.removeOwner(o);
       }
     })();
   });
@@ -285,8 +290,11 @@
 
   async function keepVoice() {
     const v = chosenVoice;
-    const samples = v ? previews[v] : undefined;
-    if (!v || !samples || !lineOwner) return;
+    if (!v || !raw || !lineOwner) return;
+    // The voice may still be rendering if Keep is tapped quickly.
+    previews[v] ??= await cartoon(raw, v);
+    const samples = previews[v];
+    if (!samples) return;
     const old = actor?.line?.id;
     const line: Line = {
       id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
@@ -824,6 +832,9 @@
         >
           <span aria-hidden="true">🎤</span>
         </button>
+        {#if previewVoices}
+          <p class="muted">{t('stories_preview_voices')}</p>
+        {/if}
         {#if !voicesOk}
           <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
         {/if}

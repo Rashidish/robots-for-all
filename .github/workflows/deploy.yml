@@ -55,6 +55,8 @@ jobs:
         run: npm run build
         env:
           SHOW_DRAFTS: ${{ github.event_name == 'push' && 'false' || 'true' }}
+          # PR previews are behind Cloudflare Access: reviewers can test voices without signing in.
+          PREVIEW_VOICES: ${{ github.event_name == 'push' && 'false' || 'true' }}
       - name: Create the Pages project on first run
         if: env.HAS_TOKEN == 'true'
         run: |
@@ -84,6 +86,7 @@ jobs:
         run: npm run build
         env:
           SHOW_DRAFTS: 'true'
+          PREVIEW_VOICES: 'true'
       - name: Publish the drafts preview
         if: env.HAS_TOKEN == 'true' && github.event_name == 'push'
         run: >
