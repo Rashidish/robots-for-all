@@ -61,7 +61,7 @@
 
 - [x] **Owner approved the stories spec** (2026-11-28). If you already have stories work, push it first as a **draft PR** (don't merge it), describe it in the PR, and adapt JS-1 to reuse it.
 - [x] **JS-1: scenes and characters.** Content format, 6 scenes (city, neighbourhood, village, bush, garden, classroom), 12 characters as SVG, a card row per character, ▶ (S-1, S-2, S-7). (2026-11-29, #167)
-- [x] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3). (2026-11-29, #PR)
+- [x] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3). (2026-11-29, #171)
 - [ ] **JS-3: Make your own**, saved on the device (S-4).
 - [ ] **JS-4: voices.**
   - Recording up to 5 s with the microphone released straight after.
