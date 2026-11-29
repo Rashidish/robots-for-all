@@ -1293,5 +1293,6 @@
   "stories_sets_about": "Tick the stories you want your learners to retell. They show first, with a star, under \"Set for you\" on Junior stories. Only the story numbers are kept, on this class, never anything about a child.",
   "stories_sets_save": "Save the stories",
   "stories_sets_saved": "Saved. Your learners see them next time they open Junior stories.",
-  "stories_set_for_you": "Set for you"
+  "stories_set_for_you": "Set for you",
+  "stories_preview_voices": "Drafts preview only: you can record here without signing in, to test the voices. On the live site, only a signed-in grown-up, or a child whose parent ticked voices, can record."
 }
