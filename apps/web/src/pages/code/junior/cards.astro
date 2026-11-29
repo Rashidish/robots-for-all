@@ -9,7 +9,7 @@ import type { Block } from '../../../../../../packages/sim/src/junior';
 import { BLOCK_ICON, START_ICON } from '../../../junior/icons';
 
 type Card = Block | 'start';
-// Two pages of twelve (3 × 4). Page 1: direction arrows, the way CAPS writes moves for Grades R–1
+// Three pages of twelve (3 × 4). Page 1: direction arrows, the way CAPS writes moves for Grades R–1
 // (the robot turns itself to face the arrow). Page 2: forward and turns for Grade 2, and repeat
 // numbers to lay under a card (spec FR-10, FR-11).
 const pages: Card[][] = [
@@ -40,6 +40,21 @@ const pages: Card[][] = [
     'x3',
     'x4',
     'x5'
+  ],
+  // Page 3: Grade 2 board features (FR-13): jump over a log, and the IF rule cards.
+  [
+    'jump',
+    'jump',
+    'jump',
+    'jump',
+    'when_left',
+    'when_left',
+    'when_right',
+    'when_right',
+    'x2',
+    'x2',
+    'x3',
+    'x3'
   ]
 ];
 // Colour classes (our CSP allows no inline styles); the same colours as BLOCK_COLOUR in icons.ts.
@@ -50,7 +65,9 @@ const kind = (c: Card) =>
       ? 'k-repeat'
       : c === 'left' || c === 'right' || c === 'around'
         ? 'k-turn'
-        : 'k-move';
+        : c === 'when_left' || c === 'when_right'
+          ? 'k-rule'
+          : 'k-move';
 const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof typeof BLOCK_ICON]);
 ---
 
@@ -107,6 +124,9 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
   }
   .k-repeat {
     --c: #b85c00;
+  }
+  .k-rule {
+    --c: #7a5c00;
   }
   .card svg,
   .times {

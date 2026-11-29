@@ -1,0 +1,22 @@
+{
+  "id": "bee-collect-the-pollen",
+  "grades": [2],
+  "term": 2,
+  "caps": ["C.1", "C.2"],
+  "kind": "build",
+  "mode": "turns",
+  "grid": {
+    "cols": 4,
+    "rows": 4
+  },
+  "start": {
+    "cell": "A4",
+    "heading": "N"
+  },
+  "target": "D1",
+  "obstacles": ["B3"],
+  "collect": ["A2", "C2"],
+  "blocks": ["forward", "left", "right", "x2", "x3"],
+  "best": 5,
+  "theme": "bee-flower"
+}

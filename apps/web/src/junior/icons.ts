@@ -3,6 +3,12 @@
 import type { Block } from '../../../../packages/sim/src/junior';
 
 export const BLOCK_ICON: Record<Exclude<Block, 'x2' | 'x3' | 'x4' | 'x5'>, string> = {
+  // Grade 2 (FR-13): a hop over a bump; rule cards show the yellow tile and the turn.
+  jump: 'M2.5 18.5h6v3h-6zM15.5 18.5h6v3h-6zM5 15.5C5.5 8 9 4 12 4s6.5 4 7 11.5l2.5-2.5 1.5 1.5-5 5-5-5 1.5-1.5 2.5 2.5C16.5 9 14 6.5 12 6.5S7.5 9 7.5 15.5z',
+  when_left:
+    'M13 12h9v9h-9zM10.5 3L4 8.5l6.5 5.5v-3.6c2.6 0 4 .8 4.5 1.6h3c-.6-3.4-3.6-5.3-7.5-5.5z',
+  when_right:
+    'M2 12h9v9H2zM13.5 3L20 8.5 13.5 14v-3.6c-2.6 0-4 .8-4.5 1.6H6c.6-3.4 3.6-5.3 7.5-5.5z',
   // Like classroom floor robots: forward is "up", because turns turn the robot itself.
   forward: 'M12 2.5l7.5 8.5h-5v10.5h-5V11h-5z',
   back: 'M12 21.5l-7.5-8.5h5V2.5h5V13h5z',
@@ -30,6 +36,13 @@ export const SPEAK_ICON = 'M3 9h4l5-4.5v15L7 15H3zM15.5 8.5a5 5 0 0 1 0 7M17.5 5
 export const STAR_ICON =
   'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
 export const ROCK_ICON = 'M4 17l2.5-7 5-3.5 5 2 3.5 5.5L18 18.5H6z';
+/** Board features (FR-13): a thing to collect, fire (a no-go square) and a log to jump. */
+export const COLLECT_ICON =
+  'M12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM12 2.5l1.5 3h-3zM12 21.5l-1.5-3h3zM2.5 12l3-1.5v3zM21.5 12l-3 1.5v-3z';
+export const FIRE_ICON =
+  'M12 2.5c1 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.5 1.2-4 2.3-5 .2 1.8 1 3 2.2 3.5-.6-3.5.2-6.8 1-9.5z';
+export const LOG_ICON =
+  'M3 9h16a2.5 3 0 0 1 0 6H3a2.5 3 0 0 1 0-6zM19 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3z';
 
 /** What the robot is and where it is going, per mission theme. */
 export const THEME: Record<
@@ -76,7 +89,11 @@ export const BLOCK_COLOUR: Record<string, string> = {
   wait: '#5d6b75',
   beep: '#ad1457',
   light: '#ad1457',
-  stop: '#c62828'
+  stop: '#c62828',
+  jump: '#1c5fb8',
+  // Rule cards: dark gold, so white pictures keep their contrast.
+  when_left: '#7a5c00',
+  when_right: '#7a5c00'
 };
 export const colourOf = (b: Block | 'start'): string =>
   BLOCK_COLOUR[b.startsWith('x') ? 'repeat' : b] ?? '#333';

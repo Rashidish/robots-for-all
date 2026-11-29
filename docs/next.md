@@ -29,7 +29,7 @@
   - Mission kinds: `complete` (fill the gaps), `fix` (debug a given program), `predict` (tap the square where it ends), `choose` (2–3 programs), `shorten`.
   - Exact card sets (Parsons) or a maximum number of cards; the palette shows how many are left.
   - 12 missions across Grade R Terms 1–4, Grade 1 and Grade 2, each tagged with grades, term and CAPS codes.
-- [ ] **J-5: Grade 2 board features** (FR-13): things to collect, goals in order, no-go squares, start or finish outside the grid, jump, the IF coloured tile. Add 4 missions.
+- [x] **J-5: Grade 2 board features** (FR-13): things to collect, goals in order, no-go squares, start or finish outside the grid, jump, the IF coloured tile. Add 4 missions. (2026-11-29, #157)
 - [ ] **J-6: patterns** (FR-12 `pattern`): copy, complete, find the error, make your own. Add 4 missions.
 - [ ] **J-7: teacher tools** (FR-15, FR-16):
   - a mission planner by grade, term and CAPS code;
@@ -90,6 +90,7 @@
 - **2026-11-28, J-4:** the Junior page is at 39.8 KB of its 40 KB budget.
 - **2026-11-28, owner decision:** teacher tools (J-7) go on a page of their own, so the Junior page stays within 40 KB. J-5 and J-6 add to the Junior page itself: watch the budget there.
 - **2026-11-28, owner decision:** the Junior page's budget goes from 40 KB to 45 KB (CI and spec NFR). J-8a's three missions took it to 40.2 KB, after leaving out planning facts and server-only words.
+- **2026-11-28, live check on `main`:** the Deploy job's "On-screen micro:bit works on the live site" step fails after every merge because Cloudflare Web Analytics injects its beacon script, which our CSP blocks and the tests count as a third-party request. Fix: switch Web Analytics off (Parked: owner setup). Owner, 2026-11-28: skip for now; merges carry on.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
 ## Parked (planning chat; not for Claude Code yet)

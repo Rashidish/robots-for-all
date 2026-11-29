@@ -1,8 +1,8 @@
 ---
 // A Junior mission's board as a static picture (spec FR-6): the arrow cards and the picture mission
 // sheet print it. Same pictures as the screen (src/junior/icons.ts); no words.
-import { parseCell, type Mission } from '../../../../packages/sim/src/junior';
-import { ROCK_ICON, THEME } from '../junior/icons';
+import { parseCell, startState, type Mission } from '../../../../packages/sim/src/junior';
+import { COLLECT_ICON, FIRE_ICON, LOG_ICON, ROCK_ICON, THEME } from '../junior/icons';
 
 interface Props {
   mission: Mission;
@@ -11,7 +11,14 @@ interface Props {
 const { mission, label } = Astro.props;
 const SIZE = 64;
 const theme = THEME[mission.theme];
-const start = parseCell(mission.start.cell) ?? { col: 0, row: 0 };
+const start = startState(mission).cell;
+// Room around the board when the robot starts or finishes outside it (FR-13).
+const pad = mission.start.outside || mission.leave ? SIZE : 0;
+const at = (list: string[] | undefined) =>
+  (list ?? []).flatMap((name, k) => {
+    const p = parseCell(name);
+    return p ? [{ ...p, k }] : [];
+  });
 const target = parseCell(mission.target) ?? { col: 0, row: 0 };
 const angle = { N: 0, E: 90, S: 180, W: 270 }[mission.start.heading];
 const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, i) => ({
@@ -22,7 +29,7 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
 
 <svg
   class="junior-board"
-  viewBox={`0 0 ${mission.grid.cols * SIZE} ${mission.grid.rows * SIZE}`}
+  viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
   role="img"
   aria-label={label}
 >
@@ -36,6 +43,46 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
       fill={c.col === target.col && c.row === target.row ? '#d6ebf7' : '#e4efd6'}
       stroke="#9aa58c"
     />
+  ))}
+  {at(mission.tiles).map((p) => (
+    <rect
+      x={p.col * SIZE + 2}
+      y={p.row * SIZE + 2}
+      width={SIZE - 4}
+      height={SIZE - 4}
+      rx="8"
+      fill="#ffd54f"
+      stroke="#7a5c00"
+      stroke-width="2"
+    />
+  ))}
+  {at(mission.no_go).map((p) => (
+    <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+      <path d={FIRE_ICON} fill="#c43c00" />
+    </g>
+  ))}
+  {at(mission.logs).map((p) => (
+    <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+      <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
+    </g>
+  ))}
+  {at(mission.collect).map((p) => (
+    <>
+      <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
+        <path d={COLLECT_ICON} fill={theme.targetColour} />
+      </g>
+      {mission.in_order && (
+        <text
+          x={p.col * SIZE + 52}
+          y={p.row * SIZE + 20}
+          font-size="16"
+          font-weight="800"
+          text-anchor="middle"
+        >
+          {p.k + 1}
+        </text>
+      )}
+    </>
   ))}
   {mission.obstacles.flatMap((o) => {
     const p = parseCell(o);

@@ -17,7 +17,13 @@ export const ACTIONS = [
   'left',
   'right',
   'around',
+  // Grade 2 (FR-13): jump two squares forward, over a log.
+  'jump',
   ...ARROWS,
+  // Grade 2 Term 4 (FR-13): rule cards, not steps. Whenever the robot lands on a yellow tile,
+  // it turns left or right.
+  'when_left',
+  'when_right',
   'wait',
   'beep',
   'light',
@@ -31,7 +37,18 @@ export const BLOCKS: readonly Block[] = [...ACTIONS, ...REPEATS];
 /** At most 20 cards per program at launch (FR-2); a repeat number is part of its card. */
 export const MAX_BLOCKS = 20;
 /** Cards that move or turn the robot, and so can carry a repeat number. */
-export const MOVES: readonly Action[] = ['forward', 'back', 'left', 'right', 'around', ...ARROWS];
+export const MOVES: readonly Action[] = [
+  'forward',
+  'back',
+  'left',
+  'right',
+  'around',
+  'jump',
+  ...ARROWS
+];
+/** Rule cards (FR-13 IF tile): they set what happens on a yellow tile, and take no step. */
+export const RULES: readonly Action[] = ['when_left', 'when_right'];
+const isRule = (b: Block): boolean => RULES.includes(b as Action);
 
 export const MODES = ['arrows', 'arrows-slide', 'turns'] as const;
 export type Mode = (typeof MODES)[number];
@@ -46,6 +63,9 @@ const MODE_BLOCKS: Record<Mode, readonly Block[]> = {
     'left',
     'right',
     'around',
+    'jump',
+    'when_left',
+    'when_right',
     'x2',
     'x3',
     'x4',
@@ -114,7 +134,8 @@ export interface Mission {
   /** How moves are written (FR-10). */
   mode: Mode;
   grid: { cols: number; rows: number };
-  start: { cell: string; heading: Heading };
+  /** `outside`: the robot starts just off the board, facing this cell (FR-13 enter). */
+  start: { cell: string; heading: Heading; outside?: boolean };
   target: string;
   obstacles: string[];
   /** The cards offered in the palette. */
@@ -128,6 +149,18 @@ export interface Mission {
    * a gap to fill with one card; the given cards stay.
    */
   given?: (Block | null)[];
+  /**
+   * Board features (FR-13, Grade 2). `collect`: things to pick up before the goal counts
+   * (`in_order`: in this order, "first the bone, then home"). `no_go`: squares that end the run
+   * (fire). `logs`: block walking; a jump goes over one. `tiles`: yellow IF tiles, where a rule
+   * card turns the robot. `leave`: the goal is to leave the board from the target square this way.
+   */
+  collect?: string[];
+  in_order?: boolean;
+  no_go?: string[];
+  logs?: string[];
+  tiles?: string[];
+  leave?: Heading;
   /** "choose": 2–3 programs; exactly one reaches the goal with the fewest cards. */
   options?: Block[][];
   /**
@@ -218,12 +251,13 @@ export function expand(program: readonly Block[]): { action: Action; block: numb
       i++;
       continue;
     }
+    if (isRule(b)) continue; // a rule takes no step
     out.push({ action: b as Action, block: i });
   }
   return out;
 }
 
-export type Outcome = 'reached' | 'bumped' | 'off' | 'not-there';
+export type Outcome = 'reached' | 'bumped' | 'off' | 'not-there' | 'burnt' | 'missed';
 export interface Step {
   /** The block lit up while this step runs. */
   block: number;
@@ -232,6 +266,8 @@ export interface Step {
   heading: Heading;
   /** The robot tried to move into a rock or off the board and stayed put. */
   blocked?: 'rock' | 'edge';
+  /** Things collected so far (bits, by their place in `collect`). */
+  got?: number;
 }
 export interface Run {
   steps: Step[];
@@ -240,105 +276,202 @@ export interface Run {
   stars: 0 | 1 | 2;
 }
 
-/** Runs a program on a mission: one step per action; a bump ends the run. */
-export function runJunior(mission: Mission, program: readonly Block[]): Run {
-  const start = parseCell(mission.start.cell);
-  const target = parseCell(mission.target);
-  if (!start || !target) throw new Error(`mission ${mission.id}: bad start or target`);
-  const rocks = new Set(mission.obstacles);
-  let cell = start;
-  let heading = mission.start.heading;
+/** Where the robot is part-way through a program (for the build's search). */
+export interface State {
+  cell: Cell;
+  heading: Heading;
+  /** Things collected (bits, by their place in `collect`). */
+  got: number;
+}
+
+/** The robot's starting state: off the board, facing in, when `start.outside` (FR-13 enter). */
+export function startState(m: Mission): State {
+  const c = parseCell(m.start.cell) ?? { col: 0, row: 0 };
+  if (!m.start.outside) return { cell: c, heading: m.start.heading, got: 0 };
+  const [dx, dy] = STEP[m.start.heading];
+  return { cell: { col: c.col - dx, row: c.row - dy }, heading: m.start.heading, got: 0 };
+}
+
+const onBoard = (m: Mission, c: Cell) =>
+  c.col >= 0 && c.row >= 0 && c.col < m.grid.cols && c.row < m.grid.rows;
+const same = (a: Cell, b: Cell) => a.col === b.col && a.row === b.row;
+
+/**
+ * Runs a program from a state: one step per action. A bump, the edge or a no-go square ends the
+ * run. The goal counts once everything is collected (in order, if asked) and the robot is on the
+ * target square, or has left the board from it (`leave`).
+ */
+export function simulate(
+  m: Mission,
+  program: readonly Block[],
+  from: State = startState(m)
+): Run & { end: State; left: boolean } {
+  const target = parseCell(m.target);
+  if (!target) throw new Error(`mission ${m.id}: bad target`);
+  const rocks = new Set(m.obstacles);
+  const logs = new Set(m.logs ?? []);
+  const fire = new Set(m.no_go ?? []);
+  const tiles = new Set(m.tiles ?? []);
+  const collect = m.collect ?? [];
+  const all = (1 << collect.length) - 1;
+  const ruleAt = program.findIndex(isRule);
+  const rule = ruleAt >= 0 ? program[ruleAt] : undefined;
+  let { cell, heading, got } = from;
+  let left = false;
   const steps: Step[] = [];
-  let outcome: Outcome = 'not-there';
-  const blocked = (next: Cell): 'edge' | 'rock' | null =>
-    next.col < 0 || next.row < 0 || next.col >= mission.grid.cols || next.row >= mission.grid.rows
+  const end = (outcome: Outcome): Run & { end: State; left: boolean } => ({
+    steps,
+    outcome,
+    stars: 0,
+    end: { cell, heading, got },
+    left
+  });
+  // Landing on a square: collect what's there (the next one, when in order), check for fire, and
+  // turn on a yellow tile if a rule says so.
+  const land = (block: number, action: Action): Outcome | null => {
+    const name = cellName(cell);
+    const k = collect.indexOf(name);
+    if (k >= 0 && !(got & (1 << k))) {
+      const next = collect.findIndex((_, i) => !(got & (1 << i)));
+      if (!m.in_order || k === next) got |= 1 << k;
+    }
+    steps.push({ block, action, cell, heading, got });
+    if (fire.has(name)) return 'burnt';
+    if (rule && tiles.has(name)) {
+      const i = HEADINGS.indexOf(heading);
+      heading = HEADINGS[(i + (rule === 'when_right' ? 1 : 3)) % 4] as Heading;
+      steps.push({ block: ruleAt, action: rule as Action, cell, heading, got });
+    }
+    return null;
+  };
+  const blocked = (next: Cell, jump = false): 'edge' | 'rock' | null =>
+    !onBoard(m, next)
       ? 'edge'
-      : rocks.has(cellName(next))
+      : rocks.has(cellName(next)) || (!jump && logs.has(cellName(next)))
         ? 'rock'
         : null;
   for (const { action, block } of expand(program)) {
     if (action === 'stop') {
-      steps.push({ block, action, cell, heading });
+      steps.push({ block, action, cell, heading, got });
       break;
     }
     if (action === 'left' || action === 'right' || action === 'around') {
       const i = HEADINGS.indexOf(heading);
       const by = action === 'right' ? 1 : action === 'left' ? 3 : 2;
       heading = HEADINGS[(i + by) % 4] as Heading;
-    } else if (action === 'forward' || action === 'back' || isArrow(action)) {
-      const arrow = isArrow(action);
+      steps.push({ block, action, cell, heading, got });
+      continue;
+    }
+    if (action === 'forward' || action === 'back' || action === 'jump' || isArrow(action)) {
       if (isArrow(action)) heading = ARROW_HEADING[action];
       const [dx, dy] = STEP[heading];
       const sign = action === 'back' ? -1 : 1;
-      const slide = arrow && mission.mode === 'arrows-slide';
-      let moved = false;
-      for (;;) {
-        const next = { col: cell.col + dx * sign, row: cell.row + dy * sign };
-        const hit = blocked(next);
-        if (hit && slide) break; // Grade R: an arrow moves until something stops it.
+      const by = action === 'jump' ? 2 : 1;
+      const slide = isArrow(action) && m.mode === 'arrows-slide';
+      // Leaving the board from the target square, the way the mission says (FR-13 leave).
+      const next = { col: cell.col + dx * sign * by, row: cell.row + dy * sign * by };
+      if (
+        m.leave &&
+        by === 1 &&
+        sign === 1 &&
+        heading === m.leave &&
+        same(cell, target) &&
+        !onBoard(m, next)
+      ) {
+        cell = next;
+        left = true;
+        steps.push({ block, action, cell, heading, got });
+        break;
+      }
+      if (action === 'jump') {
+        const mid = { col: cell.col + dx, row: cell.row + dy };
+        // Over a log (or an empty square), never over a rock; and never landing on a log.
+        const hit = rocks.has(cellName(mid)) ? 'rock' : blocked(next);
         if (hit) {
-          steps.push({ block, action, cell, heading, blocked: hit });
-          outcome = hit === 'edge' ? 'off' : 'bumped';
-          return { steps, outcome, stars: 0 };
+          steps.push({ block, action, cell, heading, got, blocked: hit });
+          return end(hit === 'edge' ? 'off' : 'bumped');
         }
         cell = next;
-        moved = true;
-        if (!slide) break;
-        steps.push({ block, action, cell, heading });
-      }
-      if (slide) {
-        // Facing the arrow even when it couldn't move: show the turn.
-        if (!moved) steps.push({ block, action, cell, heading });
+        const out = land(block, action);
+        if (out) return end(out);
         continue;
       }
+      let moved = false;
+      for (;;) {
+        const step = { col: cell.col + dx * sign, row: cell.row + dy * sign };
+        // Coming in from outside the board: the first square is always open.
+        const hit = !onBoard(m, cell) && onBoard(m, step) ? null : blocked(step);
+        if (hit && slide) break; // Grade R: an arrow moves until something stops it.
+        if (hit) {
+          steps.push({ block, action, cell, heading, got, blocked: hit });
+          return end(hit === 'edge' ? 'off' : 'bumped');
+        }
+        cell = step;
+        moved = true;
+        const out = land(block, action);
+        if (out) return end(out);
+        if (!slide) break;
+      }
+      // Facing the arrow even when it couldn't move: show the turn.
+      if (slide && !moved) steps.push({ block, action, cell, heading, got });
+      continue;
     }
-    steps.push({ block, action, cell, heading });
+    steps.push({ block, action, cell, heading, got });
   }
-  if (cell.col === target.col && cell.row === target.row) outcome = 'reached';
+  const there = m.leave ? left : same(cell, target);
+  const outcome: Outcome = there ? (got === all ? 'reached' : 'missed') : 'not-there';
+  return { ...end(outcome), outcome };
+}
+
+/** Runs a program on a mission: one step per action; a bump ends the run. */
+export function runJunior(mission: Mission, program: readonly Block[]): Run {
+  const { steps, outcome } = simulate(mission, program);
   const stars = outcome === 'reached' ? (cardCount(program) <= mission.best ? 2 : 1) : 0;
   return { steps, outcome, stars };
 }
 
 /**
- * The fewest cards that reach the target with the mission's cards, or null if it can't be reached
- * (search over squares and headings; a card with its repeat number counts as one card).
+ * The fewest cards that reach the goal with the mission's cards, or null if it can't be reached
+ * (search over squares, headings and things collected; a card with its repeat number counts as
+ * one card, and a rule card counts once).
  */
 export function fewestBlocks(mission: Mission): number | null {
-  const start = parseCell(mission.start.cell);
-  const target = parseCell(mission.target);
-  if (!start || !target) return null;
-  const moves = mission.blocks.filter((b): b is Action => MOVES.includes(b as Action));
+  const moves = mission.blocks.filter(
+    (b): b is Action => MOVES.includes(b as Action) && !isRule(b)
+  );
   const repeats = [1, ...mission.blocks.map(repeatCount).filter((n) => n > 0)];
-  const key = (c: Cell, h: Heading) => `${cellName(c)}${h}`;
-  const seen = new Map<string, number>([[key(start, mission.start.heading), 0]]);
-  // Every card costs 1, so a simple sorted frontier is enough for boards this small.
-  const frontier: { cell: Cell; heading: Heading; cost: number }[] = [
-    { cell: start, heading: mission.start.heading, cost: 0 }
-  ];
-  while (frontier.length) {
-    frontier.sort((a, b) => a.cost - b.cost);
-    const s = frontier.shift();
-    if (!s) break;
-    if (s.cell.col === target.col && s.cell.row === target.row) return s.cost;
-    for (const move of moves) {
-      for (const n of repeats) {
-        const program: Block[] = n > 1 ? [`x${n}` as Repeat, move] : [move];
-        const run = runJunior(
-          { ...mission, start: { cell: cellName(s.cell), heading: s.heading } },
-          program
-        );
-        if (run.outcome === 'bumped' || run.outcome === 'off') continue;
-        const last = run.steps.at(-1);
-        if (!last) continue;
-        const cost = s.cost + 1;
-        const k = key(last.cell, last.heading);
-        if ((seen.get(k) ?? Infinity) <= cost) continue;
-        seen.set(k, cost);
-        frontier.push({ cell: last.cell, heading: last.heading, cost });
+  const rules: Block[][] = [[], ...mission.blocks.filter(isRule).map((r) => [r])];
+  let best: number | null = null;
+  for (const rule of rules) {
+    const first = startState(mission);
+    const key = (s: State) => `${s.cell.col},${s.cell.row}${s.heading}${s.got}`;
+    const seen = new Map<string, number>([[key(first), rule.length]]);
+    // Every card costs 1, so a simple sorted frontier is enough for boards this small.
+    const frontier: (State & { cost: number })[] = [{ ...first, cost: rule.length }];
+    while (frontier.length) {
+      frontier.sort((a, b) => a.cost - b.cost);
+      const s = frontier.shift();
+      if (!s || (best !== null && s.cost >= best)) break;
+      for (const move of moves) {
+        for (const n of repeats) {
+          const card: Block[] = n > 1 ? [`x${n}` as Repeat, move] : [move];
+          const run = simulate(mission, [...rule, ...card], s);
+          if (run.outcome === 'bumped' || run.outcome === 'off' || run.outcome === 'burnt')
+            continue;
+          const cost = s.cost + 1;
+          if (run.outcome === 'reached') {
+            if (best === null || cost < best) best = cost;
+            continue;
+          }
+          const k = key(run.end);
+          if ((seen.get(k) ?? Infinity) <= cost) continue;
+          seen.set(k, cost);
+          frontier.push({ ...run.end, cost });
+        }
       }
     }
   }
-  return null;
+  return best;
 }
 
 const reaches = (m: Mission, program: readonly Block[]) =>
@@ -533,6 +666,63 @@ function kindProblems(m: Mission, id: string): string[] {
   return p;
 }
 
+/** Problems with the board features (FR-13): squares on the board, not on top of each other. */
+function featureProblems(
+  m: Partial<Mission>,
+  id: string,
+  inGrid: (name: unknown) => boolean
+): string[] {
+  const p: string[] = [];
+  const lists: [string, unknown][] = [
+    ['collect', m.collect],
+    ['no_go', m.no_go],
+    ['logs', m.logs],
+    ['tiles', m.tiles]
+  ];
+  const taken = new Map<string, string>();
+  for (const o of Array.isArray(m.obstacles) ? m.obstacles : []) taken.set(o, 'obstacles');
+  for (const [name, list] of lists) {
+    if (list === undefined) continue;
+    if (!Array.isArray(list) || list.length === 0 || !list.every(inGrid)) {
+      p.push(`${id}: ${name} must list squares on the board`);
+      continue;
+    }
+    for (const c of list as string[]) {
+      const other = taken.get(c);
+      if (other) p.push(`${id}: ${c} is in both ${other} and ${name}`);
+      taken.set(c, name);
+    }
+  }
+  for (const c of [m.target, m.start?.cell]) {
+    const on = c ? taken.get(c) : undefined;
+    if (c && on && on !== 'tiles' && on !== 'collect' && on !== 'obstacles')
+      p.push(`${id}: no ${on} on the start or the target`);
+  }
+  if (m.in_order !== undefined && !(m.collect && m.collect.length > 1))
+    p.push(`${id}: in_order needs at least two things in collect`);
+  const turnsOnly = m.mode === 'turns';
+  if ((m.logs || m.tiles || m.blocks?.includes('jump')) && !turnsOnly)
+    p.push(`${id}: logs, jumps and IF tiles are for Grade 2 (mode "turns")`);
+  const rules = (m.blocks ?? []).filter(isRule);
+  if (m.tiles && rules.length === 0)
+    p.push(`${id}: IF tiles need a rule card (when_left or when_right) in the blocks`);
+  if (rules.length && !m.tiles) p.push(`${id}: rule cards need yellow tiles to act on`);
+  const t = typeof m.target === 'string' ? parseCell(m.target) : null;
+  if (m.leave !== undefined) {
+    const [dx, dy] = STEP[m.leave] ?? [0, 0];
+    const out = t && m.grid && !inGrid(cellName({ col: t.col + dx, row: t.row + dy }));
+    if (!HEADINGS.includes(m.leave) || !out)
+      p.push(`${id}: leave must point off the board from the target square`);
+  }
+  if (m.start?.outside) {
+    const c = parseCell(m.start.cell);
+    const [dx, dy] = STEP[m.start.heading] ?? [0, 0];
+    if (!c || inGrid(cellName({ col: c.col - dx, row: c.row - dy })))
+      p.push(`${id}: a start outside must be on the edge, facing into the board`);
+  }
+  return p;
+}
+
 /** Problems with a mission file (the build fails on any). */
 export function missionProblems(raw: unknown, id: string): string[] {
   const p: string[] = [];
@@ -588,6 +778,7 @@ export function missionProblems(raw: unknown, id: string): string[] {
   ) {
     p.push(`${id}: no rock on the start or the target`);
   }
+  p.push(...featureProblems(m, id, inGrid));
   if (
     !Array.isArray(m.blocks) ||
     m.blocks.length === 0 ||
@@ -642,7 +833,9 @@ export function robotSteps(mission: Mission, program: readonly Block[]): RobotSt
     if (turn === 2) out.push({ turn: 90 }, { turn: 90 });
     heading = step.heading;
     const moved = Math.abs(step.cell.col - cell.col) + Math.abs(step.cell.row - cell.row);
-    if (moved > 0) out.push({ drive: step.action === 'back' ? -SQUARE_MM : SQUARE_MM });
+    // A jump drives two squares; everything else one at a time.
+    for (let k = 0; k < moved; k++)
+      out.push({ drive: step.action === 'back' ? -SQUARE_MM : SQUARE_MM });
     cell = step.cell;
   }
   return out;
