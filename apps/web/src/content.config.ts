@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { lessonSchema, translationSchema } from './lessons/schema';
+import { electronicsSchema, electronicsTranslationSchema } from './electronics/schema';
 import { machineSchema, machineTranslationSchema } from './machines/schema';
 
 const lessons = defineCollection({
@@ -53,4 +54,35 @@ const machineTranslations = defineCollection({
   schema: machineTranslationSchema
 });
 
-export const collections = { lessons, translations, machines, machineTranslations };
+// Electronics topics (electronics spec §6): content/electronics/<id>/index.md, on the same engine.
+// The maps live in content/electronics/maps/ and are not topics.
+const electronics = defineCollection({
+  loader: glob({
+    base: '../../content/electronics',
+    pattern: ['*/index.md', '!maps/**'],
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry
+  }),
+  schema: electronicsSchema
+});
+
+// Electronics topic translations, e.g. content/electronics/led/index.zu.md (EL-13).
+const electronicsTranslations = defineCollection({
+  loader: glob({
+    base: '../../content/electronics',
+    pattern: ['*/index.*.md', '!maps/**'],
+    generateId: ({ entry }) => {
+      const [topic = entry, file = ''] = entry.split('/');
+      return `${topic}.${file.replace(/^index\./, '').replace(/\.md$/, '')}`;
+    }
+  }),
+  schema: electronicsTranslationSchema
+});
+
+export const collections = {
+  lessons,
+  translations,
+  machines,
+  machineTranslations,
+  electronics,
+  electronicsTranslations
+};

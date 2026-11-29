@@ -4,6 +4,7 @@ title: Button-controlled faces
 phase: 2
 grades: [5, 6]
 mechanism: buttons
+electronics: [microcontroller, button, led]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.1-R.3 Components of a robot - sensors (input), controller and output (Grade 5; to confirm)

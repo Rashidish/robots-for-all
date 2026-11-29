@@ -1,5 +1,5 @@
-// Prints the translated_from value for an English lesson (more content spec §2.7) or Machines
-// topic (machines spec FR-10):
+// Prints the translated_from value for an English lesson (more content spec §2.7), Machines
+// topic (machines spec FR-10) or Electronics topic (electronics spec EL-13):
 //   npm run translation-hash -- p1-crank-01
 //   npm run translation-hash -- bushing
 // Put it in the translation's front matter after checking the translation against that text.
@@ -18,15 +18,22 @@ if (/^p[1-3]-[a-z]+-\d{2}$/.test(id)) {
   const names = existsSync(folder) ? readdirSync(folder).filter((n) => n.endsWith('.ts')) : [];
   const sheets = names.map((name) => ({ name, text: readFileSync(join(folder, name), 'utf8') }));
   console.log(`translated_from: ${await translationHash(file, sheets)}`);
-} else if (/^[a-z]+(-[a-z]+)*$/.test(id) && existsSync(join(root, 'content/machines', id))) {
+} else if (
+  /^[a-z]+(-[a-z]+)*$/.test(id) &&
+  (existsSync(join(root, 'content/machines', id)) ||
+    existsSync(join(root, 'content/electronics', id)))
+) {
   // A topic: its index.md and its picture (new callouts make translations "need updating").
-  const file = read('content/machines', id, 'index.md');
-  const svg = join(root, 'content/machines', id, 'picture.svg');
+  const kind = existsSync(join(root, 'content/machines', id))
+    ? 'content/machines'
+    : 'content/electronics';
+  const file = read(kind, id, 'index.md');
+  const svg = join(root, kind, id, 'picture.svg');
   const picture = existsSync(svg) ? [{ name: 'picture.svg', text: readFileSync(svg, 'utf8') }] : [];
   console.log(`translated_from: ${await translationHash(file, picture)}`);
 } else {
   console.error(
-    'Usage: npm run translation-hash -- <lesson id or Machines topic id>, e.g. p1-crank-01 or bushing'
+    'Usage: npm run translation-hash -- <lesson or topic id>, e.g. p1-crank-01, bushing or led'
   );
   process.exit(1);
 }

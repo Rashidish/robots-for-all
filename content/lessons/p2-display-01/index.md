@@ -4,6 +4,7 @@ title: Blink a heart
 phase: 2
 grades: [5, 6]
 mechanism: display
+electronics: [microcontroller, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Design a simple artefact - blinking LED and LEDs that blink in a continuous (forever) loop (Grade 6 Term 1; to confirm)

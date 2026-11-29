@@ -6,10 +6,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DownloadLesson from '../../components/DownloadLesson.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
-import MachinesStrip from '../../components/MachinesStrip.astro';
+import PartsStrip from '../../components/PartsStrip.astro';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
-import { getMachines } from '../../machines/load';
-import { localMachine } from '../../machines/translations';
+import { getTopics, type TopicKind } from '../../topics/load';
+import { localTopic } from '../../topics/translations';
 import PrintButton from '../../components/PrintButton.astro';
 import { findTemplate, templateFile, templatePage } from '../../templates/load';
 import { starterLink } from '../../lessons/programs';
@@ -53,13 +53,20 @@ const starter = data.starter_program
   ? starterLink(lesson.id, data.starter_program, world, local.programName)
   : undefined;
 const withdrawnHere = isOff('lesson', lesson.id);
-// "Parts in this robot" (machines spec FR-6): the lesson's topics that are visible in this build.
-const topicById = new Map((await getMachines()).map((t) => [t.id, t]));
-const parts = await Promise.all(
-  lesson.data.machines
-    .flatMap((id) => topicById.get(id) ?? [])
-    .map(async (t) => ({ id: t.id, local: await localMachine(t, pageLang()) }))
-);
+// "Parts in this robot" (machines FR-6, electronics EL-5): mechanical parts first, then electronic
+// ones, each only when its topic is visible in this build.
+const partsOf = async (kind: TopicKind, ids: readonly string[]) => {
+  const byId = new Map((await getTopics(kind)).map((t) => [t.id, t]));
+  return Promise.all(
+    ids
+      .flatMap((id) => byId.get(id) ?? [])
+      .map(async (t) => ({ kind, id: t.id, local: await localTopic(kind, t, pageLang()) }))
+  );
+};
+const parts = [
+  ...(await partsOf('machines', lesson.data.machines)),
+  ...(await partsOf('electronics', lesson.data.electronics))
+];
 // Junior lessons open their missions and print the picture mission sheets (spec junior.md FR-6).
 const missionName = (id: string) =>
   (m as unknown as Record<string, () => string>)[missionKey(id)]?.() ?? id;
@@ -109,7 +116,7 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
 
   {basicsNote && <BasicsNote mode="note" title={basicsTitle} />}
 
-  <MachinesStrip topics={parts} />
+  <PartsStrip topics={parts} />
 
   <p>
     <a class="button" href={localHref(`/lessons/${lesson.id}/slides/`)} data-offline>

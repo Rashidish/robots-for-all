@@ -4,6 +4,7 @@ title: 'Microcontroller basics: the brain of a robot'
 phase: 2
 grades: [4, 5, 6]
 mechanism: microcontroller
+electronics: [microcontroller, button, led, buzzer-speaker, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: RS.4.1 Microcontrollers - input, process and output; a block programming interface; LED and buzzer output (Grade 4 Term 1; 2021 draft, to confirm)

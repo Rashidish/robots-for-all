@@ -83,7 +83,7 @@
 ### Electronics (spec `docs/specs/electronics.md` v0.1, approved 2026-11-29)
 
 - [x] **E-1: Microcontroller basics** (`p2-mcu-01`, spec §7, EL-9, EL-10): lesson, starter program, answer sheet, CAPS RS.4.1; `p2-display-01` lists it as a prerequisite; the "Do Microcontroller basics first" note (device flag for signed-out learners); build test in `docs/test-plan.md`. (2026-11-29, #188)
-- [ ] **E-2: shared engine and the Electronics tab** (EL-1 to EL-5, EL-8): generalise the Machines engine over content kinds (Machines tests unchanged); `/electronics/` with the five families; `electronics` lesson field (ignored by `translated_from`) and the combined strip; topics `microcontroller` (board comparison), `button`, `led`, `buzzer-speaker`, `battery-pack`.
+- [x] **E-2: shared engine and the Electronics tab** (EL-1 to EL-5, EL-8): generalise the Machines engine over content kinds (Machines tests unchanged); `/electronics/` with the five families; `electronics` lesson field (ignored by `translated_from`) and the combined strip; topics `microcontroller` (board comparison), `button`, `led`, `buzzer-speaker`, `battery-pack`.
 - [ ] **E-3: maps** (EL-6, EL-7, spec §5): robot body, two-wheel car, rhino tracker collar (no motors); wordless SVGs, tap-to-card, numbered list.
 - [ ] **E-4: back office** (EL-13, EL-15): review flow, withdrawal, translations, electrical-safety checklist item.
 - [ ] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons.

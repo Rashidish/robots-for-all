@@ -1,6 +1,6 @@
 # Spec: Electronics — the parts that sense, think, move and power a robot
 
-> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
+> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
 > Depends on: Machines (`docs/specs/machines.md`, whose format and engine this reuses), lesson format (ADR-0004, CLAUDE.md §6), the on-screen micro:bit (ADR-0007), M5 records (progress), back-office content review (`docs/specs/back-office-more-content.md`), CAPS reference (`docs/specs/caps-reference.md`).
 > Brainstorm: the owner's humanoid robot electronic architecture diagram (compute and control, communication network, sensor network, power distribution).
 
@@ -173,7 +173,8 @@ One PR per step; ⏸ marks a stop for review.
 
 1. **E-1: Microcontroller basics** (built 2026-11-29). `p2-mcu-01` with its starter program, answer sheet and CAPS link; `p2-display-01` lists it as a prerequisite; the "Do Microcontroller basics first" note (EL-10) for signed-out learners (device flag). Lesson marked `in_review`; build test in the test plan.
    - Built: the note is hidden in the HTML and shown by a small script unless this device has the flag `rfa-mcu-basics-done`, set by **I've finished Microcontroller basics** on `p2-mcu-01`; without JavaScript no note shows. The lesson's `electronics` list waits for the field (E-2), and its Investigate step uses picture cards on paper until the two-wheel car map exists (E-3 adds "find each on the map"). CAPS RS.4.1 is in `syllabus_links` (the `caps` field checks Foundation Phase codes only).
-2. **E-2: Shared engine and the Electronics tab.** Generalise the Machines engine over content kinds; `/electronics/`; five families; the `electronics` lesson field and strip; topics `microcontroller` (with the board comparison), `button`, `led`, `buzzer-speaker`, `battery-pack`; tag `p2-mcu-01` and the Phase 2 lessons that use them. Machines pages unchanged (their tests still pass).
+2. **E-2: Shared engine and the Electronics tab** (built 2026-11-29). Generalise the Machines engine over content kinds; `/electronics/`; five families; the `electronics` lesson field and strip; topics `microcontroller` (with the board comparison), `button`, `led`, `buzzer-speaker`, `battery-pack`; tag `p2-mcu-01` and the Phase 2 lessons that use them. Machines pages unchanged (their tests still pass).
+   - Built: `apps/web/src/topics/` (schema, loader, translations, words), `TopicLibrary.astro`, `TopicPage.astro` and `PartsStrip.astro`, generic over `machines` and `electronics`; `/electronics/` in the main menu and the offline shell; the five topics (`in_review`, wordless pictures); `voltage` (build fails above 6 V; Power topics must give one) and `boards` (EL-8, with the "Computer or microcontroller?" box in the body); the safety box first on Power and battery topics (EL-2). Tagged `p2-mcu-01`, `p2-display-01`, `p2-button-01`, `p2-radio-01` and `p2-robot-01`. The 🔌 Nerves family shows once its topics arrive (E-5). Withdrawal of Electronics topics comes with the back office (E-4); the translations collection and checks already work. `caps` codes are checked for their form (`RS.4.1`) until the CAPS reference data exists.
 3. **E-3: Maps.** Map format and checks; the three maps of §5 with wordless SVGs; tap-to-card and the numbered list.
 4. **E-4: Back office.** Topics and maps in the review flow, withdrawal, translations, the electrical-safety checklist item.
 5. **E-5: Starting set.** The rest of the §2 topics, AI-drafted, `in_review`, wordless pictures; tag every Phase 2 and Phase 3 lesson with `electronics`.
@@ -203,4 +204,5 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: own tab on the Machines engine, five body families, three maps (robot body, two-wheel car, rhino collar with no motors), Microcontroller basics as a strong suggestion before coding; approved |
+| 0.3 | 2026-11-29 | E-2 built: the shared topic engine, `/electronics/`, five topics, the combined strip |
 | 0.2 | 2026-11-29 | E-1 built: `p2-mcu-01` (in review), the "Do Microcontroller basics first" note with a device flag |
