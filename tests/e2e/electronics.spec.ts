@@ -101,13 +101,30 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
       .getByRole('link', { name: 'Go and stop' })
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Go and stop/);
-    const back = page.locator('.back a');
+    const back = page.locator('.back a').first();
     await expect(back).toHaveText('← Back to DC motor');
     await back.click();
     await expect(page).toHaveURL(/\/electronics\/dc-motor\/$/);
-    // Opened straight from the list, the lesson keeps its usual link.
+    // Opened from the lessons list, it says so too.
     await page.goto('/lessons/');
     await page.getByRole('link', { name: 'Go and stop' }).first().click();
-    await expect(page.locator('.back a')).toHaveText('← All lessons');
+    await expect(page.locator('.back a').first()).toHaveText('← Back to Lessons');
+    // A page with no back link of its own gets one: the lessons list opened from the menu.
+    await page.goto('/electronics/dc-motor/');
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Lessons' })
+      .click();
+    await expect(page.locator('.back a').first()).toHaveText('← Back to DC motor');
+    await page.locator('.back a').first().click();
+    await expect(page).toHaveURL(/\/electronics\/dc-motor\/$/);
+    // The same button at the bottom of the page does the same.
+    await page.getByRole('link', { name: 'Go and stop' }).first().click();
+    await expect(page.locator('.back-bottom a')).toHaveText('← Back to DC motor');
+    await page.locator('.back-bottom a').click();
+    await expect(page).toHaveURL(/\/electronics\/dc-motor\/$/);
+    // Typed straight in, a page keeps its usual link.
+    await page.goto('/lessons/p2-motor-01/');
+    await expect(page.locator('.back a').first()).toHaveText('← All lessons');
   });
 });
