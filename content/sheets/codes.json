@@ -822,6 +822,39 @@
       "I can change the speeds and say what changed"
     ]
   },
+  "p2-radio-01-1366e4": {
+    "lesson": "p2-radio-01",
+    "lang": "en",
+    "title": "Rhino collar: send a reading by radio",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why both micro:bits need the same radio group",
+      "I can send the temperature from one micro:bit and show it on the other",
+      "I can find and fix a bug where the message doesn't arrive",
+      "I can change the program so the ranger hears a beep only when it's too hot"
+    ]
+  },
   "p2-robot-01-371afb": {
     "lesson": "p2-robot-01",
     "lang": "en",

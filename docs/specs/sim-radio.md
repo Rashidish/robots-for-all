@@ -83,7 +83,8 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
    - Saving: My programs and program files keep micro:bit 2's program as `second` (optional; one-program files open unchanged, and a two-program file opens with both). A lesson's starter program can be such a file (SR-8). **Download .hex** and **Send to micro:bit** use the micro:bit chosen under *Which micro:bit's program?* (SR-7); the file is named `…-microbit-2.hex`.
    - Size: +1.5 KB on the editor (293.4 KB of 450 KB).
 2. **SR-b: two tabs on the same device** (SR-9).
-3. **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9; CAPS C.1–C.4, R.6, R.7, D.4, D.7; electronics `microcontroller` and `radio-bluetooth` once those topics exist), with a two-program starter, answer sheet and build test; `in_review`.
+3. *(built 2026-11-29)* **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9; CAPS C.1–C.4, R.6, R.7, D.4, D.7; electronics `microcontroller` and `radio-bluetooth` once those topics exist), with a two-program starter, answer sheet and build test; `in_review`.
+   - `content/lessons/p2-radio-01`, `in_review`, Grades 7–9, 60 minutes: the collar sends the temperature every 2 s on group 7; the ranger's micro:bit shows it and beeps above 30. Investigate includes the group-8 bug and signal strength; Make is the learner's own two-micro:bit tracker. Starter `programs/rhino-collar.rfa.json` holds both programs. `electronics` topics are left out until those topics exist (Electronics E-2); the lesson's Teacher notes point to the collar map. Build test and phone check: test plan B74.
 
 ## Version history
 
@@ -91,3 +92,4 @@ The gazetted Senior Phase CAPS puts **radio between two micro:bits in Grade 7** 
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: two on-screen micro:bits with a radio relay, two tabs on one device, a Grade 7 radio lesson; approved |
 | 0.2 | 2026-11-29 | SR-a built: two on-screen micro:bits, the relay, saving both programs, choosing which to download or send |
+| 0.4 | 2026-11-29 | SR-c built: the Rhino collar radio lesson `p2-radio-01` (in review) |
