@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.1 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.2 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -37,14 +37,14 @@ Children learn more when someone at home asks about it. Most of our parents have
 | PE-1 | **Try at home:** lessons gain an optional `## Try at home` section (10 minutes, household items, safe, no reading needed with the picture version) and a `home_question` line (one sentence). Both translatable like the rest of the lesson. The back office can AI-draft them for review. |
 | PE-2 | **Choosing the question:** each week, per class, the question comes from the lesson the class most recently recorded (M5 records); if none that week, from the class's next lesson; family groups and unlinked parents get the **national question** for their child's grade band from `content/home/questions.json` (one per week, reviewed). |
 | PE-3 | **Try at home page** `/home/<lesson>/`: picture steps, a short voice reading (recorded by an adult volunteer or text-to-speech made at build time, never a child's voice), in the parent's language; under 60 KB; offline once opened. |
-| PE-4 | **Buttons only:** *We did it*, *Not yet*, *Help*. No free-text replies are stored; any typed WhatsApp or SMS reply gets an automatic "please use the buttons" answer and is not kept. |
+| PE-4 | **Buttons only, on every channel including the in-app inbox (owner, 2026-11-30):** *We did it*, *Not yet*, *Help*. No free-text replies are stored; any typed WhatsApp or SMS reply gets an automatic "please use the buttons" answer and is not kept. |
 | PE-5 | **One message per parent per week** across all their children and channels (a parent with WhatsApp and email gets it on their first-choice channel only). Quiet hours (default 19:00–07:00) and the parent's chosen day. |
 | PE-6 | **Teachers** see the week's question for their class before it goes, can swap it for another lesson's or switch the week off (exam week), and see anonymous counts of *We did it* for their class. Schools can switch the whole programme off. |
 
 ### 3.2 Channels (owner decision 1)
 | ID | Requirement |
 |---|---|
-| PE-7 | **In-app inbox** for every parent account: the weekly question, badge news and notices from Robots For All. One-way from the platform to the parent; buttons only. Not a chat: no messages between parents, teachers and children (CLAUDE.md §7). |
+| PE-7 | **In-app inbox** for every parent account: the weekly question, badge news and notices from Robots For All. Each weekly question in the inbox shows the same three reply buttons as the other channels, **We did it**, **Not yet** and **Help**, and they count exactly as WhatsApp, SMS or email replies do (one reply per question; it can be changed until the next question). **Help** opens the guide *How to help your child without knowing coding* (offline once opened) and offers to tell the teacher with one tap. One-way from the platform to the parent; no typing. Not a chat: no messages between parents, teachers and children (CLAUDE.md §7). |
 | PE-8 | **WhatsApp** through the WhatsApp Business Platform (Cloud API), with message templates approved by Meta; the weekly question is sent as a template with the three buttons. |
 | PE-9 | **SMS** through a South African SMS provider: the question and a short link; replies 1, 2 or 3 for the buttons, STOP to stop. |
 | PE-10 | **Email:** the question, the link and the three buttons as links. |
@@ -104,6 +104,7 @@ Children learn more when someone at home asks about it. Most of our parents have
 - [ ] A parent opts in to WhatsApp and email at enrolment; consent is recorded per channel; STOP on WhatsApp stops it and the in-app inbox keeps the question (unit, e2e with a fake provider).
 - [ ] One message per parent per week across two children and two channels; quiet hours respected (unit).
 - [ ] The question comes from the class's latest recorded lesson; family groups get the national question (unit).
+- [ ] The in-app inbox shows *We did it*, *Not yet* and *Help* on the weekly question; *Help* opens the guide; an in-app reply counts the same as a WhatsApp reply (e2e).
 - [ ] *We did it* counts towards *Curious parent*; the badge shows only on the parent's page and prints a certificate (e2e).
 - [ ] Switching WhatsApp off in the back office, or reaching its cap, moves messages to the next channel (unit, e2e).
 - [ ] The cost dashboard matches sent messages; every change is audited (database test).
@@ -147,3 +148,4 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-30 | First version from the owner's decisions: WhatsApp, in-app, email and SMS, each switched and capped in the back office; private parent badges; buttons-only replies; question from the class's recent lessons with a national fallback |
+| 0.2 | 2026-11-30 | Owner: the in-app inbox has the same three reply buttons; Help opens the how-to-help guide (PE-4, PE-7) |

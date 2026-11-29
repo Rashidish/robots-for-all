@@ -131,10 +131,10 @@
 - [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
 
-### Parent engagement (spec `docs/specs/parent-engagement.md` v0.1, approved 2026-11-30)
+### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)
 
 - [ ] **PE-a: Try at home** (PE-1, PE-3): `## Try at home` and `home_question` in lessons, `/home/<lesson>/` pages, `content/home/questions.json`, back-office AI drafts; added to existing lessons, `in_review`.
-- [ ] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox, opt-in step at enrolment and in the parent's account, consent per channel.
+- [ ] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox with the *We did it* / *Not yet* / *Help* buttons and the how-to-help guide, opt-in step at enrolment and in the parent's account, consent per channel.
 - [ ] **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12), ADR-0021: WhatsApp, SMS and email providers (fakes in tests); one-time sign-in codes move to it.
 - [ ] **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6).
 - [ ] **PE-e: back office Communications → Channels** (PE-13 to PE-17): on/off, caps, quiet hours, templates, notices, cost dashboard, audit.
