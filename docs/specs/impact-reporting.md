@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -126,19 +126,20 @@ POPIA treats every learner under 18 as a child: consent comes from a parent or g
   - a parent adding a child to a family group;
   - an adult starting as a personal learner, a teacher, coach or parent account (their own gender).
 - The form can't be saved without an answer.
-- **Choices:** girl or woman, boy or man, another word, prefer not to say. "Prefer not to say" is an answer, so the question is always answered and reports count it as its own group. It stays because a compulsory question with no way to decline would collect more than POPIA's minimum from children (CLAUDE.md §7); the lawyer's review (§5.4) can confirm or change this.
+- **Choices:** girl or woman, boy or man, another word. There is **no "prefer not to say"** (owner decision, 2026-11-29), so every user is counted as one of the three.
+- **To confirm with the lawyer (§5.4):** whether a required gender question with no way to decline meets POPIA's minimum-data rule for children (CLAUDE.md §7), and the wording that explains why we ask. If the lawyer advises an opt-out, the planning chat brings it back to the owner.
 - **Existing accounts:** the next time a teacher, coach or parent signs in, one screen lists their learners without an answer, one tap each; adults are asked for their own once. Until then they count as "not yet answered".
 - **Changes:** the parent can change a child's answer; adults change their own; a teacher can correct a learner in their class.
 - **Never guessed** from names or nicknames, and never imported from school systems (those bring surnames and ID numbers).
 - Never shown to other learners. Never on certificates, badges or `/verify/`. Never sent to the AI helper.
 
 **5.3 Class counts, only for classes with no enrolled learners**
-Signed-out teachers using paper only (no learner accounts) can enter **class counts** (for example 14 girls, 12 boys, 2 not said) with "I taught this". Reports add these to the enrolment answers.
+Signed-out teachers using paper only (no learner accounts) can enter **class counts** (for example 14 girls, 12 boys) with "I taught this". Reports add these to the enrolment answers.
 
 **5.4 Consent and notices**
-- The enrolment notice and parent consent (M5) add one line saying that gender is asked for everyone (with "prefer not to say") and the age band where the grade doesn't give it, used only for counts in reports, and never shown with a name.
+- The enrolment notice and parent consent (M5) add one line saying that gender is asked for everyone and the age band where the grade doesn't give it, used only for counts in reports, and never shown with a name.
 - The privacy page lists both, why we ask (to show who the platform reaches, so it can be funded and kept free) and the legal basis (consent; statistics in the public interest for counts).
-- People check: a lawyer reviews the wording (with the voice consent wording; it doesn't block the build).
+- People check: a lawyer reviews the wording and the required gender question with no opt-out (with the voice consent wording; it doesn't block the build, but must be done before go-live).
 
 ## 6. Configurable reports (owner decision 4)
 
@@ -181,7 +182,7 @@ Back office → **Reports**:
 | Reports role misused to look at people | Reads aggregates only (row-level security); every report run logged in the audit log |
 | Print counter used to track people | No ids, cookies or IPs; raw events deleted within 2 days; can be switched off in site settings |
 | Fake counts inflating impact (spam on the counter or "I taught this") | Rate limits; anonymous "I taught" counts reported separately from signed-in ones; outliers flagged for the team |
-| A required question putting families off, or collecting more than needed | "Prefer not to say" always available; the reason given on the form; lawyer review |
+| A required question putting families off, or collecting more than needed | The reason given on the form ("so we can show who we reach and keep it free"); lawyer review before go-live; the owner decides again if the lawyer advises an opt-out |
 | Gender or age leaking with names | Never shown with names, on certificates or to the helper; fields not in any export of raw data |
 | Funders over-reading numbers | Each PDF has a "How we count" page with what isn't counted (paper use without "I taught", offline use not yet synced) |
 | Consent for new fields | Optional fields, parent or teacher consent line, lawyer review (people check) |
@@ -199,7 +200,7 @@ Back office → **Reports**:
 - [ ] Every measure in §3 has a definition, source and allowed splits, and a unit test on its computation.
 - [ ] Prints are counted from buttons and browser print, offline-queued, with no ids stored (unit and e2e, including offline).
 - [ ] "I taught this to N" records counts for signed-in and signed-out teachers (e2e).
-- [ ] Every enrolment form requires a gender answer (including "prefer not to say"); existing accounts are asked once at the adult's next sign-in; answers are editable by the right adult and absent from certificates, the helper and raw exports (unit, e2e).
+- [ ] Every enrolment form requires a gender answer (girl or woman, boy or man, another word; no opt-out); existing accounts are asked once at the adult's next sign-in; answers are editable by the right adult and absent from certificates, the helper and raw exports (unit, e2e).
 - [ ] The report builder makes, saves, re-runs and exports reports (PDF, CSV) in a chosen scope (e2e on the back office).
 - [ ] A cell under 10 shows "fewer than 10" on screen, in PDF and in CSV; the minimum can't be set below 10 (unit).
 - [ ] The reports role can't read raw records (database test on PGlite).
@@ -250,3 +251,4 @@ One PR per step; ⏸ marks a stop for review.
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: all users covered, prints by lesson and grade, optional gender and age band, reports configurable in the back office; public page, downloaded reports and before-and-after checks as recommended; approved |
 | 0.2 | 2026-11-29 | Owner decision: gender is a required question on every enrolment form, answered once ("prefer not to say" kept as an answer); existing accounts asked once at next sign-in; class counts only for signed-out, paper-only classes |
+| 0.3 | 2026-11-29 | Owner decision: "prefer not to say" removed; the lawyer confirms the required question before go-live |

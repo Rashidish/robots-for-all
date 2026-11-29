@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.50 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.51 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -68,7 +68,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
-- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender asked once at enrolment for everyone (with "prefer not to say") and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
+- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
 
 ---
 
@@ -340,3 +340,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.48 | 2026-11-29 | Electronics approved (`docs/specs/electronics.md`): `content/electronics`, the Electronics tab, `electronics` in lesson front matter, Microcontroller basics before coding |
 | 0.49 | 2026-11-29 | Impact reporting approved (`docs/specs/impact-reporting.md`): back-office reports, anonymous print counts, optional gender and age band, `/impact/` |
 | 0.50 | 2026-11-29 | Owner decision: gender required on every enrolment form (impact reporting spec v0.2) |
+| 0.51 | 2026-11-29 | Owner decision: no "prefer not to say" on the gender question (impact reporting spec v0.3) |
