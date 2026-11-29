@@ -1090,6 +1090,7 @@
   "electronics_maps_title": "Explore a robot",
   "electronics_maps_hint": "Tap a numbered part to see what it does. The same parts are listed under each picture.",
   "electronics_map_soon": "card coming soon",
+  "electronics_map_close": "Close this map",
   "electronics_map_draft_notice": "Draft: this map has not been reviewed yet.",
   "lessons_filter_machine": "Part",
   "junior_block_north": "Go up",

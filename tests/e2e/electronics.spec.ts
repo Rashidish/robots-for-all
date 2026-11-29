@@ -63,7 +63,7 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await page.goto('/electronics/');
     await expect(page.getByRole('heading', { name: 'Explore a robot' })).toBeVisible();
     const car = page.locator('[data-map="two-wheel-car"]');
-    await car.getByText('Two-wheel car').click();
+    await car.locator('summary').click();
     // Tapping the numbered part in the picture opens the card.
     await car.locator('.spots a[data-machine-card="electronics-microcontroller"]').click();
     const card = page.getByRole('dialog', { name: 'Microcontroller' });
@@ -81,6 +81,11 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(page.getByRole('dialog', { name: 'DC motor' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(list).not.toContainText('card coming soon');
+    // A map closes again from the button at its bottom (owner, 2026-11-29).
+    await car.getByRole('button', { name: /Close this map/ }).click();
+    await expect(car).not.toHaveAttribute('open');
+    await expect(car.locator('summary')).toBeFocused();
+    await car.locator('summary').click();
     // Every map shows the five families.
     for (const family of ['Brain', 'Senses', 'Muscles', 'Nerves', 'Power'])
       await expect(list).toContainText(family);
