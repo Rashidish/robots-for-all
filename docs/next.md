@@ -10,7 +10,7 @@
   - ticks the item here (`[x]`, date, PR number) in the same PR;
   - marks the step *(built)* in the spec's work plan;
   - if the build had to change the plan, adds a dated note under **Notes from the build**.
-- An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
+- An item marked ⏸ is a stop **for its own section only** (Junior, Machines, stories, CAPS…). Claude Code finishes the items before it, then moves on to the next section's first unticked item. It comes back to the section when the planning chat ticks the stop after the owner approves. If every remaining section is at a stop, it waits.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
 
