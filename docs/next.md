@@ -31,7 +31,7 @@
   - 12 missions across Grade R Terms 1–4, Grade 1 and Grade 2, each tagged with grades, term and CAPS codes.
 - [x] **J-5: Grade 2 board features** (FR-13): things to collect, goals in order, no-go squares, start or finish outside the grid, jump, the IF coloured tile. Add 4 missions. (2026-11-29, #157)
 - [x] **J-6: patterns** (FR-12 `pattern`): copy, complete, find the error, make your own. Add 4 missions. (2026-11-29, #158)
-- [ ] **J-7: teacher tools** (FR-15, FR-16). Owner approved the plan (2026-11-29); built in two PRs: **J-7a** planner, printables and pairs mode (2026-11-29, #PR); **J-7b** recorded observations, next.
+- [ ] **J-7: teacher tools** (FR-15, FR-16). Owner approved the plan (2026-11-29); built in two PRs: **J-7a** planner, printables and pairs mode (2026-11-29, #161); **J-7b** recorded observations, next.
   - a mission planner by grade, term and CAPS code;
   - a printable observation checklist (nicknames only) and the Annexure B rubrics;
   - teacher observations recorded with M5 records, offline-first, with no automatic marks;
