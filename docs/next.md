@@ -63,7 +63,7 @@
 - [x] **JS-1: scenes and characters.** Content format, 6 scenes (city, neighbourhood, village, bush, garden, classroom), 12 characters as SVG, a card row per character, ▶ (S-1, S-2, S-7). (2026-11-29, #167)
 - [x] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3). (2026-11-29, #171)
 - [x] **JS-3: Make your own**, saved on the device (S-4). (2026-11-29, #173)
-- [x] **JS-4: voices.** (2026-11-29, #PR; owner: no adult natural-voice switch, consent at enrolment and changeable in the account)
+- [x] **JS-4: voices.** (2026-11-29, #174; owner: no adult natural-voice switch, consent at enrolment and changeable in the account)
   - Recording up to 5 s with the microphone released straight after.
   - Six cartoon filters (Giant, Mouse, Robot, Bee, Boy, Girl), applied **before** storage.
   - No natural voice for children; adults can switch theirs on or off.
