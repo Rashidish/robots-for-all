@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -12,7 +12,7 @@ This spec adds **impact reporting** to the back office: a catalogue of measures,
 **Owner decisions (2026-11-29)**
 1. **All users are covered, not only schools.** The platform is open to everyone, so every report covers school classes, clubs, family groups, personal (adult) learners, teachers, coaches and parents, and can be split by user type.
 2. **Prints are a measure.** Count printed and downloaded lessons, answer sheets, templates and mission sheets **by lesson, grade, kind and language**.
-3. **Gender and age are collected**, optionally, in the smallest form that answers funders' questions (§5): an age band rather than a birth date, and gender with "prefer not to say".
+3. **Gender and age are collected** in the smallest form that answers funders' questions (§5): an age band rather than a birth date. **Gender is a required question on enrolment for everyone** (owner decision, 2026-11-29), asked once, so nobody enters it again and every report has it.
 4. **All reporting is configurable in the back office**: which measures, splits, filters, periods, audiences and groups of schools or programmes go into each report.
 
 **Taken as recommended (2026-11-29; the owner can change them at any time):**
@@ -89,7 +89,7 @@ Each measure has an id, a definition, its source and the splits it allows. The c
 ## 4. New things to record
 
 ### 4.1 Who (profiles; details in §5)
-- **Learners:** optional gender and age band (§5).
+- **Learners and adults:** gender, required at enrolment; age band (§5).
 - **Schools and clubs:** province, quintile (schools only) and area type, entered by the back office at verification or by the teacher or coach when setting up.
 - **Family groups and personal learners:** optional province, entered by the parent or adult.
 - **User type:** worked out from existing data, not entered: school class, club, family group, personal learner, teacher, coach, parent.
@@ -101,7 +101,7 @@ Each measure has an id, a definition, its source and the splits it allows. The c
   - The counter is first-party (our own domain, through `/db/`). It can be switched off in site settings.
 - **"I taught this to __ learners":** on every lesson page, signed-in teachers and coaches can enter how many learners they taught the lesson to, with the date (default today). Signed-out teachers can do the same as an anonymous count, with grade and province optional.
   - Feeds `taught_learners` and `lessons_taught`.
-  - The class's gender counts are optional (§5.3).
+  - Signed-out teachers can add the class's gender counts (§5.3).
 
 ### 4.3 Before-and-after checks
 - One key lesson per phase gets a 3–5 question check, at the start (Predict) and again at the end (Make). Machine-marked, on screen or on the answer sheet.
@@ -120,19 +120,26 @@ POPIA treats every learner under 18 as a child: consent comes from a parent or g
 - **Children in family groups, and learners not in a grade:** the parent chooses a band (5–6, 7–9, 10–12, 13–15, 16–17).
 - **Adults:** an optional band (18–24, 25–34, 35–49, 50+), chosen by the adult. The existing "18 or older" tick stays.
 
-**5.2 Gender: optional, with "prefer not to say"**
-- Choices: girl or woman, boy or man, another word, prefer not to say. Not recorded until someone chooses.
-- **Children:** entered by the teacher, coach or parent who creates or holds the account, and changeable by the parent.
-- **Adults:** chosen by themselves.
+**5.2 Gender: required at enrolment, for everyone (owner decision, 2026-11-29)**
+- **One question on the existing enrolment forms**, answered once, so there's no separate admin step and every report covers every user:
+  - a teacher or coach adding a learner to a class or club (one by one, or as a list: one tap per row);
+  - a parent adding a child to a family group;
+  - an adult starting as a personal learner, a teacher, coach or parent account (their own gender).
+- The form can't be saved without an answer.
+- **Choices:** girl or woman, boy or man, another word. There is **no "prefer not to say"** (owner decision, 2026-11-29), so every user is counted as one of the three.
+- **To confirm with the lawyer (§5.4):** whether a required gender question with no way to decline meets POPIA's minimum-data rule for children (CLAUDE.md §7), and the wording that explains why we ask. If the lawyer advises an opt-out, the planning chat brings it back to the owner.
+- **Existing accounts:** the next time a teacher, coach or parent signs in, one screen lists their learners without an answer, one tap each; adults are asked for their own once. Until then they count as "not yet answered".
+- **Changes:** the parent can change a child's answer; adults change their own; a teacher can correct a learner in their class.
+- **Never guessed** from names or nicknames, and never imported from school systems (those bring surnames and ID numbers).
 - Never shown to other learners. Never on certificates, badges or `/verify/`. Never sent to the AI helper.
 
-**5.3 Class counts instead, where better**
-A teacher who would rather not record gender per learner can enter **class counts** (for example 14 girls, 12 boys, 2 not said) with "I taught this". Reports add per-learner and class counts together.
+**5.3 Class counts, only for classes with no enrolled learners**
+Signed-out teachers using paper only (no learner accounts) can enter **class counts** (for example 14 girls, 12 boys) with "I taught this". Reports add these to the enrolment answers.
 
 **5.4 Consent and notices**
-- The enrolment notice and parent consent (M5) add one line saying that gender and age band are optional, used only for counts in reports, and never shown with a name.
-- The privacy page lists both, with their legal basis (consent; statistics in the public interest for counts).
-- People check: a lawyer reviews the wording (with the voice consent wording; it doesn't block the build).
+- The enrolment notice and parent consent (M5) add one line saying that gender is asked for everyone and the age band where the grade doesn't give it, used only for counts in reports, and never shown with a name.
+- The privacy page lists both, why we ask (to show who the platform reaches, so it can be funded and kept free) and the legal basis (consent; statistics in the public interest for counts).
+- People check: a lawyer reviews the wording and the required gender question with no opt-out (with the voice consent wording; it doesn't block the build, but must be done before go-live).
 
 ## 6. Configurable reports (owner decision 4)
 
@@ -175,6 +182,7 @@ Back office → **Reports**:
 | Reports role misused to look at people | Reads aggregates only (row-level security); every report run logged in the audit log |
 | Print counter used to track people | No ids, cookies or IPs; raw events deleted within 2 days; can be switched off in site settings |
 | Fake counts inflating impact (spam on the counter or "I taught this") | Rate limits; anonymous "I taught" counts reported separately from signed-in ones; outliers flagged for the team |
+| A required question putting families off, or collecting more than needed | The reason given on the form ("so we can show who we reach and keep it free"); lawyer review before go-live; the owner decides again if the lawyer advises an opt-out |
 | Gender or age leaking with names | Never shown with names, on certificates or to the helper; fields not in any export of raw data |
 | Funders over-reading numbers | Each PDF has a "How we count" page with what isn't counted (paper use without "I taught", offline use not yet synced) |
 | Consent for new fields | Optional fields, parent or teacher consent line, lawyer review (people check) |
@@ -192,7 +200,7 @@ Back office → **Reports**:
 - [ ] Every measure in §3 has a definition, source and allowed splits, and a unit test on its computation.
 - [ ] Prints are counted from buttons and browser print, offline-queued, with no ids stored (unit and e2e, including offline).
 - [ ] "I taught this to N" records counts for signed-in and signed-out teachers (e2e).
-- [ ] Gender and age band are optional, editable by the right adult, and absent from certificates, the helper and raw exports (unit, e2e).
+- [ ] Every enrolment form requires a gender answer (girl or woman, boy or man, another word; no opt-out); existing accounts are asked once at the adult's next sign-in; answers are editable by the right adult and absent from certificates, the helper and raw exports (unit, e2e).
 - [ ] The report builder makes, saves, re-runs and exports reports (PDF, CSV) in a chosen scope (e2e on the back office).
 - [ ] A cell under 10 shows "fewer than 10" on screen, in PDF and in CSV; the minimum can't be set below 10 (unit).
 - [ ] The reports role can't read raw records (database test on PGlite).
@@ -204,12 +212,12 @@ Back office → **Reports**:
 One PR per step; ⏸ marks a stop for review.
 
 1. **IR-1: who.**
-   - Optional gender and age band on learner profiles, plus adults' own age band (§5).
+   - Gender required on every enrolment form (class, club, family group, personal learner, teacher, coach and parent accounts), with the once-only prompt for existing accounts; age band where the grade doesn't give it (§5).
    - School and club attributes (province, quintile, area); province for family groups and personal learners; user type worked out from existing data.
    - The consent and privacy wording; the migration.
 2. **IR-2: counting.**
    - The print counter (§4.2), with an offline queue and a site setting to switch it off.
-   - "I taught this to N" with optional class gender counts; answer sheets returned.
+   - "I taught this to N", with class gender counts for signed-out teachers; answer sheets returned.
 3. **IR-3: aggregates.** The nightly job, `stats_daily`, deletion of raw print events, the reports role, small-group suppression, ADR-0020.
 4. **IR-4: report builder.** The measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry.
 5. **IR-5: checks.**
@@ -242,3 +250,5 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: all users covered, prints by lesson and grade, optional gender and age band, reports configurable in the back office; public page, downloaded reports and before-and-after checks as recommended; approved |
+| 0.2 | 2026-11-29 | Owner decision: gender is a required question on every enrolment form, answered once ("prefer not to say" kept as an answer); existing accounts asked once at next sign-in; class counts only for signed-out, paper-only classes |
+| 0.3 | 2026-11-29 | Owner decision: "prefer not to say" removed; the lawyer confirms the required question before go-live |
