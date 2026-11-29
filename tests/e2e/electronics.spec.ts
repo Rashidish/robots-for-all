@@ -90,4 +90,24 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     for (const family of ['Brain', 'Senses', 'Muscles', 'Nerves', 'Power'])
       await expect(list).toContainText(family);
   });
+
+  test('a page opened from another offers the way back to it (owner, 2026-11-29)', async ({
+    page
+  }) => {
+    await page.goto('/electronics/dc-motor/');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page
+      .getByRole('region', { name: 'Lessons on this topic' })
+      .getByRole('link', { name: 'Go and stop' })
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Go and stop/);
+    const back = page.locator('.back a');
+    await expect(back).toHaveText('← Back to DC motor');
+    await back.click();
+    await expect(page).toHaveURL(/\/electronics\/dc-motor\/$/);
+    // Opened straight from the list, the lesson keeps its usual link.
+    await page.goto('/lessons/');
+    await page.getByRole('link', { name: 'Go and stop' }).first().click();
+    await expect(page.locator('.back a')).toHaveText('← All lessons');
+  });
 });

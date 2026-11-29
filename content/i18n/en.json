@@ -1069,6 +1069,7 @@
   "machines_filter_label": "Filter topics",
   "machines_filter_none": "No topics for this grade yet.",
   "nav_electronics": "Electronics",
+  "nav_back_to": "Back to {page}",
   "electronics_title": "Electronics library",
   "electronics_intro": "The parts that sense, think, move and power a robot, grouped like a body: brain, senses, muscles, nerves and power. Each topic shows a free or cheap stand-in, the real part, a quick test and short lessons.",
   "electronics_back": "Electronics library",
