@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.54 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.55 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -348,3 +348,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.52 | 2026-11-29 | Logged from the planning chat (#169): impact reporting spec v0.3 (gender required, no "prefer not to say"; the lawyer confirms before go-live, §3) and §9.11 (only Claude Code changes the version line and history). Repo layout: `content/junior/stories` holds the Retell stories and props too (Junior stories step 2) |
 | 0.53 | 2026-11-29 | Logged from the planning chat (#170): impact reporting spec v0.4, gender choices female or male only (§3) |
 | 0.54 | 2026-11-29 | Logged from the planning chat: §3 front office "Robot parts next" line (kit lists, class kits, recipes, Junior part cards; spec `docs/specs/robot-parts-next.md`) |
+| 0.55 | 2026-11-29 | Logged from the planning chat (#185): §3 front office "Teacher courses" line (SACE-endorsed teacher professional development, spec `docs/specs/teacher-pd.md`); §6 repo layout `content/courses` |

@@ -409,3 +409,29 @@ test('the badges page shows each badge with its picture and how to earn it', asy
   expect(data.badges.map((b) => b.id)).toContain('lever-master');
   expect(data.lessons.length).toBeGreaterThan(0);
 });
+
+test('coding lessons say "Do Microcontroller basics first" until it is finished on this device (EL-10)', async ({
+  page
+}) => {
+  await page.goto('/lessons/p2-display-01/');
+  const note = page.getByRole('note').filter({ hasText: 'Do Microcontroller basics first' });
+  await expect(note).toBeVisible();
+  // The note never blocks: the starter program still opens.
+  await expect(
+    page.getByRole('link', { name: 'Open the starter program in the code editor' })
+  ).toBeVisible();
+  await note.getByRole('link', { name: /Microcontroller basics/ }).click();
+  await expect(page).toHaveURL(/\/lessons\/p2-mcu-01\/$/);
+  await expect(
+    page.getByRole('note').filter({ hasText: 'Do Microcontroller basics first' })
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: "I've finished Microcontroller basics" }).click();
+  await expect(page.getByRole('status')).toContainText('Saved on this device');
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: "I've finished Microcontroller basics" })
+  ).toBeHidden();
+  await page.goto('/lessons/p2-display-01/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Blink a heart' })).toBeVisible();
+  await expect(page.getByText('Do Microcontroller basics first')).toBeHidden();
+});
