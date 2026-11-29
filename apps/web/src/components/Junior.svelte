@@ -21,6 +21,7 @@
     cardBlocks,
     cardsLeft,
     chooseAnswer,
+    checkPattern,
     parsonsLeft,
     predictAnswer
   } from '../../../../packages/sim/src/junior';
@@ -64,16 +65,23 @@
   let fills = $state<(Block[] | null)[]>([]);
   /** The gap filled last (a repeat number goes under its card). */
   let lastGap = $state<number | null>(null);
-  const editable = $derived(mission.kind !== 'predict' && mission.kind !== 'choose');
+  // "Complete" missions and "complete the pattern" both fill the gaps in a given row (FR-12).
+  const rowGiven = (m: Mission) =>
+    m.kind === 'pattern' ? (m.task === 'complete' ? m.pattern : undefined) : m.given;
+  const filling = (m: Mission) =>
+    m.kind === 'complete' || (m.kind === 'pattern' && m.task === 'complete');
+  const editable = $derived(
+    mission.kind !== 'predict' &&
+      mission.kind !== 'choose' &&
+      !(mission.kind === 'pattern' && mission.task === 'error')
+  );
   const program = $derived.by((): Block[] => {
-    if (mission.kind !== 'complete') return mission.kind === 'predict' ? given() : free;
+    if (!filling(mission)) return mission.kind === 'predict' ? given() : free;
     let g = 0;
-    return (mission.given ?? []).flatMap((b) => (b === null ? (fills[g++] ?? []) : [b]));
+    return (rowGiven(mission) ?? []).flatMap((b) => (b === null ? (fills[g++] ?? []) : [b]));
   });
   const given = () => (mission.given ?? []).filter((b): b is Block => b !== null);
-  const gapsLeft = $derived(
-    mission.kind === 'complete' ? fills.filter((f) => f === null).length : 0
-  );
+  const gapsLeft = $derived(filling(mission) ? fills.filter((f) => f === null).length : 0);
   /** Predict: the square the learner tapped. Choose: the way they picked. */
   let guess = $state<{ col: number; row: number } | null>(null);
   let picked = $state<number | null>(null);
@@ -104,7 +112,11 @@
   const base = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/code/junior/`;
 
   const place = () => {
-    const s = startState(mission);
+    // Pattern missions have no board, and so no robot.
+    const s =
+      mission.kind === 'pattern'
+        ? { cell: { col: 0, row: 0 }, heading: 'E' as const }
+        : startState(mission);
     robot = { ...s.cell, heading: s.heading };
     got = 0;
     lit = null;
@@ -115,7 +127,7 @@
     index = i;
     const m = missions[i] as Mission;
     free = m.kind === 'fix' || m.kind === 'shorten' ? [...((m.given ?? []) as Block[])] : [];
-    fills = (m.given ?? []).filter((b) => b === null).map(() => null);
+    fills = (rowGiven(m) ?? []).filter((b) => b === null).map(() => null);
     lastGap = null;
     guess = null;
     picked = null;
@@ -125,7 +137,7 @@
   };
   const taskText = (m: Mission) =>
     [
-      t(`junior_task_${m.kind}`),
+      t(m.kind === 'pattern' ? `junior_task_pattern_${m.task ?? 'copy'}` : `junior_task_${m.kind}`),
       m.collect ? t(m.in_order ? 'junior_task_collect_order' : 'junior_task_collect') : '',
       m.leave ? t('junior_task_leave') : '',
       m.cards ? t('junior_task_pack') : '',
@@ -185,10 +197,10 @@
     return out;
   }
   const cards = $derived.by((): Card[] => {
-    if (mission.kind !== 'complete') return toCards(program);
+    if (!filling(mission)) return toCards(program);
     // Given cards stay; each gap is an empty box until it is filled.
     const out: Card[] = [];
-    const gv = mission.given ?? [];
+    const gv = rowGiven(mission) ?? [];
     let at = 0;
     let g = 0;
     for (let i = 0; i < gv.length; i++) {
@@ -275,7 +287,7 @@
     if (running || !editable) return;
     result = null;
     place();
-    if (mission.kind === 'complete') {
+    if (filling(mission)) {
       fillGap(b);
       return;
     }
@@ -372,6 +384,15 @@
     }
     place();
     result = null;
+    // Patterns are checked, not run: is the row right (copy, complete) or a pattern (make)?
+    if (mission.kind === 'pattern') {
+      const right = checkPattern(mission, prog);
+      finish(
+        { steps: [], outcome: right ? 'reached' : 'not-there', stars: right ? 2 : 0 },
+        right ? t('junior_right') : t('junior_wrong')
+      );
+      return;
+    }
     const r = runJunior(mission, prog);
     running = true;
     for (const step of r.steps) {
@@ -446,6 +467,16 @@
     picked = i;
     void run(mission.options?.[i] ?? []);
   }
+  // "Find the odd one": tap the card that breaks the pattern.
+  function tapOdd(i: number) {
+    if (running) return;
+    picked = i;
+    const right = checkPattern(mission, i);
+    finish(
+      { steps: [], outcome: right ? 'reached' : 'not-there', stars: right ? 2 : 0 },
+      right ? t('junior_right') : t('junior_wrong')
+    );
+  }
   const showGoal = $derived(mission.kind !== 'predict' || result !== null);
 
   const SIZE = 64;
@@ -484,146 +515,187 @@
   <h2 class="title">{missionName(mission)}</h2>
   <p class="task">{taskText(mission)}</p>
 
-  <div class="boardwrap">
-    <svg
-      class="board"
-      class:bump={flash === 'bump'}
-      viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
-      role="img"
-      aria-label={`${missionName(mission)}. ${where}, ${t('junior_goal_at')} ${mission.target}.`}
-    >
-      {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
-        {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
-          <rect
-            class="cell"
-            x={c * SIZE + 2}
-            y={r * SIZE + 2}
-            width={SIZE - 4}
-            height={SIZE - 4}
-            rx="8"
-          />
+  {#if mission.kind === 'pattern'}
+    {#if mission.task === 'copy' || mission.task === 'error'}
+      <!-- The pattern to copy, or to find the odd card in (FR-12 pattern). -->
+      <ol class="strip" aria-label={t('junior_pattern')}>
+        {#each mission.pattern ?? [] as b, i (i)}
+          <li>
+            {#if mission.task === 'error'}
+              <button
+                type="button"
+                class="block"
+                class:picked={picked === i}
+                style={`--c:${colourOf(b ?? 'start')}`}
+                aria-label={`${i + 1}. ${b ? blockName(b) : ''}`}
+                disabled={running}
+                onclick={() => tapOdd(i)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+                </svg>
+              </button>
+            {:else}
+              <span
+                class="block"
+                style={`--c:${colourOf(b ?? 'start')}`}
+                role="img"
+                aria-label={b ? blockName(b) : ''}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} />
+                </svg>
+              </span>
+            {/if}
+          </li>
         {/each}
-      {/each}
-      {#each mission.tiles ?? [] as o (o)}
-        {@const p = parseCell(o)}
-        {#if p}
-          <rect
-            class="tile"
-            x={p.col * SIZE + 2}
-            y={p.row * SIZE + 2}
-            width={SIZE - 4}
-            height={SIZE - 4}
-            rx="8"
-          />
-        {/if}
-      {/each}
-      {#each mission.no_go ?? [] as o (o)}
-        {@const p = parseCell(o)}
-        {#if p}
-          <rect
-            class="fire"
-            x={p.col * SIZE + 2}
-            y={p.row * SIZE + 2}
-            width={SIZE - 4}
-            height={SIZE - 4}
-            rx="8"
-          />
-          <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-            <path d={FIRE_ICON} fill="#c43c00" />
-          </g>
-        {/if}
-      {/each}
-      {#each mission.logs ?? [] as o (o)}
-        {@const p = parseCell(o)}
-        {#if p}
-          <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-            <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
-          </g>
-        {/if}
-      {/each}
-      {#each mission.collect ?? [] as o, k (o)}
-        {@const p = parseCell(o)}
-        {#if p && !(got & (1 << k))}
-          <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
-            <path d={COLLECT_ICON} fill={theme.targetColour} />
-          </g>
-          {#if mission.in_order}
-            <text class="order" x={p.col * SIZE + 52} y={p.row * SIZE + 20}>{k + 1}</text>
-          {/if}
-        {/if}
-      {/each}
-      {#each mission.obstacles as o (o)}
-        {@const p = parseCell(o)}
-        {#if p}
-          <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-            <path d={ROCK_ICON} fill="#7d6e5e" />
-          </g>
-        {/if}
-      {/each}
-      {#if showGoal}
-        <rect
-          class="goal"
-          x={target.col * SIZE + 2}
-          y={target.row * SIZE + 2}
-          width={SIZE - 4}
-          height={SIZE - 4}
-          rx="8"
-        />
-        <g transform={`translate(${target.col * SIZE + 8} ${target.row * SIZE + 8}) scale(2)`}>
-          <path d={theme.target} fill={theme.targetColour} />
-        </g>
-      {/if}
-      {#if guess}
-        <rect
-          class="guess"
-          x={guess.col * SIZE + 6}
-          y={guess.row * SIZE + 6}
-          width={SIZE - 12}
-          height={SIZE - 12}
-          rx="6"
-        />
-      {/if}
-      <g class="robot" style={`transform: translate(${robot.col * SIZE}px, ${robot.row * SIZE}px)`}>
-        <g transform={`rotate(${angle[robot.heading]} 32 32)`}>
-          <path d="M32 1l7 9H25z" fill="#222" />
-        </g>
-        <circle cx="32" cy="32" r="22" fill="#fff" stroke={theme.robotColour} stroke-width="4" />
-        <g transform="translate(16 16) scale(1.333)">
-          <path
-            d={theme.robot}
-            fill={theme.robotColour}
-            stroke={theme.robotColour}
-            stroke-width="0.6"
-          />
-        </g>
-        {#if flash === 'light'}
-          <circle cx="32" cy="32" r="28" fill="none" stroke="#f9a825" stroke-width="6" />
-        {/if}
-      </g>
-    </svg>
-    {#if mission.kind === 'predict'}
-      <!-- Tap a square: see-through buttons over the board's squares (FR-12 predict). -->
-      <div
-        class="squares"
-        style={`--cols:${mission.grid.cols};--rows:${mission.grid.rows}`}
-        role="group"
-        aria-label={t('junior_task_predict')}
+      </ol>
+    {/if}
+  {:else}
+    <div class="boardwrap">
+      <svg
+        class="board"
+        class:bump={flash === 'bump'}
+        viewBox={`${-pad} ${-pad} ${mission.grid.cols * SIZE + 2 * pad} ${mission.grid.rows * SIZE + 2 * pad}`}
+        role="img"
+        aria-label={`${missionName(mission)}. ${where}, ${t('junior_goal_at')} ${mission.target}.`}
       >
         {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
           {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
-            <button
-              type="button"
-              class="square"
-              class:chosen={guess?.col === c && guess?.row === r}
-              aria-label={t('junior_square').replace('{cell}', cellName({ col: c, row: r }))}
-              disabled={running || result !== null}
-              onclick={() => predict(c, r)}
-            ></button>
+            <rect
+              class="cell"
+              x={c * SIZE + 2}
+              y={r * SIZE + 2}
+              width={SIZE - 4}
+              height={SIZE - 4}
+              rx="8"
+            />
           {/each}
         {/each}
-      </div>
-    {/if}
-  </div>
+        {#each mission.tiles ?? [] as o (o)}
+          {@const p = parseCell(o)}
+          {#if p}
+            <rect
+              class="tile"
+              x={p.col * SIZE + 2}
+              y={p.row * SIZE + 2}
+              width={SIZE - 4}
+              height={SIZE - 4}
+              rx="8"
+            />
+          {/if}
+        {/each}
+        {#each mission.no_go ?? [] as o (o)}
+          {@const p = parseCell(o)}
+          {#if p}
+            <rect
+              class="fire"
+              x={p.col * SIZE + 2}
+              y={p.row * SIZE + 2}
+              width={SIZE - 4}
+              height={SIZE - 4}
+              rx="8"
+            />
+            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+              <path d={FIRE_ICON} fill="#c43c00" />
+            </g>
+          {/if}
+        {/each}
+        {#each mission.logs ?? [] as o (o)}
+          {@const p = parseCell(o)}
+          {#if p}
+            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+              <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
+            </g>
+          {/if}
+        {/each}
+        {#each mission.collect ?? [] as o, k (o)}
+          {@const p = parseCell(o)}
+          {#if p && !(got & (1 << k))}
+            <g transform={`translate(${p.col * SIZE + 14} ${p.row * SIZE + 14}) scale(1.5)`}>
+              <path d={COLLECT_ICON} fill={theme.targetColour} />
+            </g>
+            {#if mission.in_order}
+              <text class="order" x={p.col * SIZE + 52} y={p.row * SIZE + 20}>{k + 1}</text>
+            {/if}
+          {/if}
+        {/each}
+        {#each mission.obstacles as o (o)}
+          {@const p = parseCell(o)}
+          {#if p}
+            <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
+              <path d={ROCK_ICON} fill="#7d6e5e" />
+            </g>
+          {/if}
+        {/each}
+        {#if showGoal}
+          <rect
+            class="goal"
+            x={target.col * SIZE + 2}
+            y={target.row * SIZE + 2}
+            width={SIZE - 4}
+            height={SIZE - 4}
+            rx="8"
+          />
+          <g transform={`translate(${target.col * SIZE + 8} ${target.row * SIZE + 8}) scale(2)`}>
+            <path d={theme.target} fill={theme.targetColour} />
+          </g>
+        {/if}
+        {#if guess}
+          <rect
+            class="guess"
+            x={guess.col * SIZE + 6}
+            y={guess.row * SIZE + 6}
+            width={SIZE - 12}
+            height={SIZE - 12}
+            rx="6"
+          />
+        {/if}
+        <g
+          class="robot"
+          style={`transform: translate(${robot.col * SIZE}px, ${robot.row * SIZE}px)`}
+        >
+          <g transform={`rotate(${angle[robot.heading]} 32 32)`}>
+            <path d="M32 1l7 9H25z" fill="#222" />
+          </g>
+          <circle cx="32" cy="32" r="22" fill="#fff" stroke={theme.robotColour} stroke-width="4" />
+          <g transform="translate(16 16) scale(1.333)">
+            <path
+              d={theme.robot}
+              fill={theme.robotColour}
+              stroke={theme.robotColour}
+              stroke-width="0.6"
+            />
+          </g>
+          {#if flash === 'light'}
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#f9a825" stroke-width="6" />
+          {/if}
+        </g>
+      </svg>
+      {#if mission.kind === 'predict'}
+        <!-- Tap a square: see-through buttons over the board's squares (FR-12 predict). -->
+        <div
+          class="squares"
+          style={`--cols:${mission.grid.cols};--rows:${mission.grid.rows}`}
+          role="group"
+          aria-label={t('junior_task_predict')}
+        >
+          {#each Array.from({ length: mission.grid.rows }, (_, r) => r) as r (r)}
+            {#each Array.from({ length: mission.grid.cols }, (_, c) => c) as c (c)}
+              <button
+                type="button"
+                class="square"
+                class:chosen={guess?.col === c && guess?.row === r}
+                aria-label={t('junior_square').replace('{cell}', cellName({ col: c, row: r }))}
+                disabled={running || result !== null}
+                onclick={() => predict(c, r)}
+              ></button>
+            {/each}
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/if}
 
   {#if mission.kind === 'choose'}
     <div class="options" role="group" aria-label={t('junior_task_choose')}>
@@ -658,7 +730,7 @@
     </div>
   {/if}
 
-  {#if mission.kind !== 'choose'}
+  {#if mission.kind !== 'choose' && editable}
     <p class="label">{t('junior_program')}</p>
     <ol class="row" aria-label={t('junior_program')}>
       <li>
@@ -965,6 +1037,19 @@
   .label {
     margin: 0;
     font-size: 0.9rem;
+  }
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .block.picked {
+    outline: 4px solid #1c5fb8;
+    outline-offset: 2px;
   }
   .tile {
     fill: #ffd54f;

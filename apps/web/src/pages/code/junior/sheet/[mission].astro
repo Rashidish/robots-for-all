@@ -8,7 +8,7 @@ import PrintButton from '../../../../components/PrintButton.astro';
 import { localHref, m } from '../../../../i18n';
 import { juniorMissions, missionKey } from '../../../../junior/missions';
 import type { Mission } from '../../../../../../../packages/sim/src/junior';
-import { STAR_ICON } from '../../../../junior/icons';
+import { BLOCK_ICON, colourOf, STAR_ICON } from '../../../../junior/icons';
 
 export function getStaticPaths() {
   return juniorMissions().map((mission) => ({
@@ -38,9 +38,27 @@ const FACES = [
   <PrintButton label={m.junior_print()} />
   <article class="junior-sheet">
     <h1>{name}</h1>
-    <div class="board">
-      <JuniorBoard mission={mission} label={name} />
-    </div>
+    {mission.kind === 'pattern' ? (
+      mission.pattern && (
+        // The pattern row (gaps as empty boxes); a "make" sheet has only the boxes below.
+        <div class="pattern" role="img" aria-label={m.junior_pattern()}>
+          {mission.pattern.map((b) =>
+            b === null ? (
+              <span class="box" />
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="5" fill={colourOf(b)} />
+                <path d={BLOCK_ICON[b as keyof typeof BLOCK_ICON]} fill="#fff" />
+              </svg>
+            )
+          )}
+        </div>
+      )
+    ) : (
+      <div class="board">
+        <JuniorBoard mission={mission} label={name} />
+      </div>
+    )}
     <div class="boxes" role="img" aria-label={m.junior_sheet_boxes()}>
       {Array.from({ length: boxes }, () => (
         <span class="box" />
@@ -75,6 +93,16 @@ const FACES = [
 </BaseLayout>
 
 <style>
+  .pattern {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3mm;
+    justify-content: center;
+  }
+  .pattern svg {
+    width: 16mm;
+    height: 16mm;
+  }
   .junior-sheet {
     display: grid;
     gap: var(--space-4);

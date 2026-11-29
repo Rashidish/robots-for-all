@@ -1,0 +1,12 @@
+{
+  "id": "bee-make-a-pattern",
+  "grades": [2],
+  "term": 3,
+  "caps": ["C.7", "D.9"],
+  "kind": "pattern",
+  "task": "make",
+  "mode": "turns",
+  "blocks": ["forward", "left", "right", "beep", "light"],
+  "best": 4,
+  "theme": "bee-flower"
+}
