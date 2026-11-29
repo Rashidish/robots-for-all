@@ -96,11 +96,35 @@ const link = (topic: string | null) =>
               ))
           )}
         </ol>
+        <p class="map-close">
+          <button type="button" class="button" data-map-close hidden>
+            {m.electronics_map_close()}
+            <span class="visually-hidden" lang={langOf(i)}>
+              : {words[i]?.title ?? map.title}
+            </span>
+          </button>
+        </p>
       </details>
     ))}
     <TopicCards topics={cards} />
   </section>
 )}
+
+<script>
+  // "Close this map" at the bottom of an open map (owner, 2026-11-29): folds it away and takes
+  // the reader back to its title. Without JavaScript the title still opens and closes it.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-map-close]')) {
+    const details = button.closest('details');
+    const summary = details?.querySelector('summary');
+    if (!details || !summary) continue;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      details.open = false;
+      summary.focus();
+      summary.scrollIntoView({ block: 'nearest' });
+    });
+  }
+</script>
 
 <style>
   .maps {
@@ -119,7 +143,42 @@ const link = (topic: string | null) =>
     min-height: var(--tap);
     display: flex;
     align-items: center;
+    gap: var(--space-2);
     font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* An arrow that shows the map can be opened (▸) and closed again (▾). */
+  summary::before {
+    content: '▸';
+    display: inline-block;
+    width: 1em;
+    transition: transform 0.15s;
+  }
+
+  details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary::before {
+      transition: none;
+    }
+  }
+
+  .map-close [hidden] {
+    display: none;
+  }
+
+  .map-close .button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
   }
 
