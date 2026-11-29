@@ -47,6 +47,9 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(strip.getByRole('link')).toHaveText([
       /Wheel and axle/,
       /Microcontroller/,
+      /Light sensor/,
+      /DC motor/,
+      /Motor driver/,
       /Battery pack/
     ]);
     await strip.getByRole('link', { name: /Battery pack/ }).click();
@@ -56,9 +59,7 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(page).toHaveURL(/\/electronics\/battery-pack\/$/);
   });
 
-  test('a map: tap a part in the picture or the list to open its card; placeholders wait (EL-6)', async ({
-    page
-  }) => {
+  test('a map: tap a part in the picture or the list to open its card (EL-6)', async ({ page }) => {
     await page.goto('/electronics/');
     await expect(page.getByRole('heading', { name: 'Explore a robot' })).toBeVisible();
     const car = page.locator('[data-map="two-wheel-car"]');
@@ -75,13 +76,11 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog', { name: 'Battery pack' })).toBeVisible();
     await page.keyboard.press('Escape');
-    // A part whose topic isn't written yet shows its number and family, and no link.
-    const motors = list
-      .getByRole('listitem')
-      .filter({ hasText: 'The motors that turn the wheels' });
-    await expect(motors).toContainText('Muscles');
-    await expect(motors).toContainText('card coming soon');
-    await expect(motors.getByRole('link')).toHaveCount(0);
+    // Every part now has its topic (E-5): the motors open the DC motor card.
+    await list.getByRole('link', { name: 'The motors that turn the wheels' }).click();
+    await expect(page.getByRole('dialog', { name: 'DC motor' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(list).not.toContainText('card coming soon');
     // Every map shows the five families.
     for (const family of ['Brain', 'Senses', 'Muscles', 'Nerves', 'Power'])
       await expect(list).toContainText(family);

@@ -4,6 +4,7 @@ title: Line maze
 phase: 3
 grades: [6, 7]
 mechanism: sensor-control
+electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Algorithms and coding - nested if ... else decisions inside a loop (Grade 7; to confirm)

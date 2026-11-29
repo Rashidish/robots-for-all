@@ -4,6 +4,7 @@ title: Bump maze
 phase: 2
 grades: [6, 7]
 mechanism: sensor-control
+electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Algorithms and coding - a loop with an if ... else decision that solves a problem step by step (to confirm)

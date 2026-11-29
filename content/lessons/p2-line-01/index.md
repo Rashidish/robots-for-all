@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: sensor-control
 machines: [wheel-and-axle]
+electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.6 Mimic the operations of a robot - sensors give inputs that decide the outputs (to confirm)

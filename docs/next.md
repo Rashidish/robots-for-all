@@ -86,7 +86,7 @@
 - [x] **E-2: shared engine and the Electronics tab** (EL-1 to EL-5, EL-8): generalise the Machines engine over content kinds (Machines tests unchanged); `/electronics/` with the five families; `electronics` lesson field (ignored by `translated_from`) and the combined strip; topics `microcontroller` (board comparison), `button`, `led`, `buzzer-speaker`, `battery-pack`. (2026-11-29, #190)
 - [x] **E-3: maps** (EL-6, EL-7, spec §5): robot body, two-wheel car, rhino tracker collar (no motors); wordless SVGs, tap-to-card, numbered list. (2026-11-29, #192)
 - [x] **E-4: back office** (EL-13, EL-15): review flow, withdrawal, translations, electrical-safety checklist item. (2026-11-29, #194)
-- [ ] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons.
+- [x] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons. (2026-11-29, #195)
 - [ ] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
 - [ ] ⏸ **Owner review of Electronics.**
 

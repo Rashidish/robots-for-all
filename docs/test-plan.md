@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.79 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.80 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -130,6 +130,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B75 | **Electronics topics** (electronics spec E-2; `microcontroller`, `button`, `led`, `buzzer-speaker`, `battery-pack`, in review): a teacher reviews each topic and picture; **electrical safety** (battery only, 3–6 V, no coin or button cells, no mains); check the board prices against two South African shops; the Electronics tab and a topic card on a low-end phone at 360 px, online and offline. | |
 | B76 | **Electronics maps** (electronics spec E-3; robot body, two-wheel car, rhino collar, in review): a teacher checks each picture matches its list and that every number points at the right part; Grade 4–6 learners find the micro:bit, a sense and a muscle on the car without help; on a low-end phone at 360 px, are the numbers big enough to tap? With a screen reader, does the numbered list make sense on its own? | |
 | B77 | **Electronics in the back office** (electronics spec E-4): on staging, a content editor sends an Electronics topic and a map for review; a different reviewer ticks the checklist (electrical safety included) and approves; the change merges and the item goes live; a reviewer withdraws the map and restores it. Does the map page's placeholder warning make sense? | |
+| B78 | **Electronics starting set** (electronics spec E-5; 21 more topics, in review): a teacher with electronics knowledge reviews each topic and picture; **electrical safety** on every one (battery only, 3–6 V, no coin or button cells, no mains; mains-powered things say an adult plugs them in); `battery-safety` reviewed with LiPo rules (Senior Phase, adult present, protection board, right charger); check that each Phase 2 and 3 lesson lists the right parts. | |
 | B66 | **Junior patterns with children**: can Grade R–2 children copy a pattern, fill its gaps, find the odd card and make their own, from the spoken task alone? Do the pattern mission sheets print clearly in black and white? | |
 | B65 | **Junior Grade 2 board features with children**: do Grade 2 children understand collecting (and in order), fire squares, jumping a log, starting outside and driving off the board, and the yellow-tile rule card, without reading? Do the third page of arrow cards (Jump, rule cards) print and cut cleanly? | |
 | B64 | **Junior lessons in a classroom**: a Foundation Phase teacher reads the six lessons for wording (read aloud to Grade R), timing (about 30 minutes; 2–5 minutes per activity), the unplugged parts, and whether each lesson's CAPS codes are really covered | |
@@ -235,6 +236,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.73 | 2026-11-29 | B72 Junior stories on a projector and with a screen reader |
 | 0.74 | 2026-11-29 | B73 Two on-screen micro:bits and radio |
 | 0.75 | 2026-11-29 | B74 Rhino collar radio lesson |
+| 0.80 | 2026-11-29 | B78 Electronics starting set |
 | 0.79 | 2026-11-29 | B77 Electronics in the back office |
 | 0.78 | 2026-11-29 | B76 Electronics maps |
 | 0.77 | 2026-11-29 | B75 Electronics topics (first five) |

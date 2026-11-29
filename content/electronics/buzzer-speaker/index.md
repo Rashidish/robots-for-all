@@ -11,7 +11,7 @@ stand_ins:
 real_part: a piezo buzzer or small speaker
 lessons: []
 learn_first: [microcontroller]
-related: [led]
+related: [led, speaker]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: RS.4.1 Buzzer output (2021 draft, to confirm)

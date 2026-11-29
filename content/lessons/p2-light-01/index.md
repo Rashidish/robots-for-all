@@ -4,6 +4,7 @@ title: Automatic night light
 phase: 2
 grades: [6]
 mechanism: light-sensor
+electronics: [microcontroller, light-sensor, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Use the light sensor on the microcontroller to control an LED - analogue input and IF-THEN-ELSE (Grade 6 Term 1; to confirm)
