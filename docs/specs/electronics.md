@@ -39,7 +39,7 @@ Machines explains the mechanical parts inside a robot. Nothing yet explains the 
 |---|---|---|
 | 🧠 **Brain** | Compute and control | `microcontroller`, `single-board-computer` |
 | 👀 **Senses** | Sensor network | `button`, `light-sensor`, `temperature-sensor`, `distance-sensor` (ultrasonic), `motion-sensor` (accelerometer, compass, IMU), `encoder`, `touch-force-sensor`, `camera`, `microphone` |
-| 💪 **Muscles** | Motor controllers and actuators | `dc-motor`, `motor-driver`, `servo`, `stepper`, `buzzer-speaker`, `led` |
+| 💪 **Muscles** | Motor controllers and actuators | `dc-motor`, `motor-driver`, `servo`, `stepper`, `buzzer-speaker`, `speaker`, `led` |
 | 🔌 **Nerves** | Communication network | `wires-connectors`, `talking-parts` (I2C, UART, CAN and EtherCAT explained simply as "how parts talk"), `radio-bluetooth`, `wifi-iot` |
 | 🔋 **Power** | Power distribution | `battery-pack`, `voltage-current` (water pipes as the comparison), `switch-fuse`, `regulator`, `battery-safety` |
 
@@ -180,7 +180,7 @@ One PR per step; ⏸ marks a stop for review.
 4. **E-4: Back office** (built 2026-11-29). Topics and maps in the review flow, withdrawal, translations, the electrical-safety checklist item.
    - Built: migration 0034 (content types `electronics` and `electronics_map`, their checklists with **electrical safety**, no build test, not your own); Content → Electronics in the back office (topics and maps, the map page warns about placeholders); `withdrawn.json` takes `electronics` and `electronics_map`, and the site leaves withdrawn ones out; the merge check accepts a status-only change to a topic or `map.json`. **Map translations**: `maps/<id>/map.<lang>.json` with the title, alt text and each part's words in order, `translated_from` from `npm run translation-hash -- <map id>` (words and picture; status and positions don't count); topic translations already worked (E-2). Translations are reviewed on GitHub for now, as Machines topic translations are.
 5. **E-5: Starting set** (built 2026-11-29). The rest of the §2 topics, AI-drafted, `in_review`, wordless pictures; tag every Phase 2 and Phase 3 lesson with `electronics`.
-   - Built (2026-11-29): the 21 topics left in the §2 table (the table lists 26 in all; "28" above and "23" in the queue were counts from an earlier list), `in_review`, AI-drafted, wordless pictures. LiPo appears only in `battery-safety` (Grades 7–9, adult present). Every map part now links to its topic, so the maps have no placeholders. Tagged every Phase 2 and 3 lesson with the parts it uses.
+   - Built (2026-11-29): the 21 topics left in the §2 table (the table lists 26 in all; "28" above and "23" in the queue were counts from an earlier list), `in_review`, AI-drafted, wordless pictures. LiPo appears only in `battery-safety` (Grades 7–9, adult present). Every map part now links to its topic, so the maps have no placeholders. **Speaker** became its own topic (owner, 2026-11-29: the robot body's speaker shouldn't open the buzzer card), so there are 27 topics in all. Tagged every Phase 2 and 3 lesson with the parts it uses.
 6. **E-6: Teacher view.** The Microcontroller basics column and "taught on paper" mark in M5 class progress (EL-10, EL-11, signed-in learners).
 7. ⏸ **Owner review** of the Electronics content.
 
@@ -207,7 +207,7 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: own tab on the Machines engine, five body families, three maps (robot body, two-wheel car, rhino collar with no motors), Microcontroller basics as a strong suggestion before coding; approved |
-| 0.6 | 2026-11-29 | E-5 built: 21 more topics (26 in all), map parts linked, Phase 2 and 3 lessons tagged |
+| 0.6 | 2026-11-29 | E-5 built: 22 more topics (27 in all, with Speaker on its own), map parts linked, Phase 2 and 3 lessons tagged |
 | 0.5 | 2026-11-29 | E-4 built: back-office review and withdrawal of topics and maps (migration 0034), map translations. Buzzer and speaker card now covers speakers and talking (owner) |
 | 0.4 | 2026-11-29 | E-3 built: the three maps, with placeholders for parts whose topics come in E-5 (owner decision) |
 | 0.3 | 2026-11-29 | E-2 built: the shared topic engine, `/electronics/`, five topics, the combined strip |
