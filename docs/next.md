@@ -78,10 +78,10 @@
 - [ ] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
 - [ ] ⏸ **Owner review of Electronics.**
 
-### Impact reporting (spec `docs/specs/impact-reporting.md` v0.1, approved 2026-11-29)
+### Impact reporting (spec `docs/specs/impact-reporting.md` v0.2, approved 2026-11-29)
 
-- [ ] **IR-1: who** (spec §5, §4.1): optional gender and age band (no birth dates), school and club province, quintile and area, province for families and personal learners, user type worked out; consent and privacy wording; migration. Add a people check: the lawyer reviews this wording with the voices wording.
-- [ ] **IR-2: counting** (§4.2): anonymous print counter (buttons and browser print, offline queue, no ids, a site setting to switch it off); "I taught this to N learners" with optional class gender counts; answer sheets returned.
+- [ ] **IR-1: who** (spec §5, §4.1): gender required on every enrolment form ("prefer not to say" is an answer), existing accounts asked once at the adult's next sign-in; age band where the grade doesn't give it (no birth dates), school and club province, quintile and area, province for families and personal learners, user type worked out; consent and privacy wording; migration. Add a people check: the lawyer reviews this wording with the voices wording.
+- [ ] **IR-2: counting** (§4.2): anonymous print counter (buttons and browser print, offline queue, no ids, a site setting to switch it off); "I taught this to N learners" with class gender counts for signed-out teachers; answer sheets returned.
 - [ ] **IR-3: aggregates** (§8): nightly `stats_daily`, raw print events deleted within 2 days, reports role (aggregates only), minimum group size 10, ADR-0020.
 - [ ] **IR-4: report builder** (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry.
 - [ ] **IR-5: checks** (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check.
