@@ -1,6 +1,6 @@
 # CAPS Intermediate and Senior Phase topics: Coding and Robotics (Grades 4–9)
 
-> **Version:** 0.1 · **Date:** 2026-11-28 · **Status: DRAFT SOURCE.** Built from the DBE's **2021 draft** CAPS documents (Grades 4–6 and 7–9, published for comment on 19 March 2021), section 2.4.1 (weighting) and section 3 (topics and annual teaching plans). **Replace with the gazetted versions before go-live** (owner action; owner decision 2026-11-28).
+> **Version:** 0.2 · **Date:** 2026-11-29 · **Status: DRAFT SOURCE (Grades 4–6 only).** Built from the DBE's **2021 draft** CAPS documents (Grades 4–6 and 7–9, published for comment on 19 March 2021), section 2.4.1 (weighting) and section 3 (topics and annual teaching plans). **Replace the Grades 4–6 part with the gazetted version before go-live** (Grades 7–9: done, see `docs/caps-senior-codes.md`) (owner action; owner decision 2026-11-28).
 > Short summaries in our own words, for tagging lessons and projects (spec `docs/specs/caps-reference.md`). Check the CAPS document itself for full wording.
 
 ## How the codes work
@@ -93,77 +93,11 @@ When the gazetted CAPS arrives, keep the codes where the topics match, and recor
 
 ## Senior Phase (Grades 7–9)
 
-### AC: Algorithms and Coding (block to line-based, hybrid)
-
-| Code | Topics |
-|---|---|
-| AC.7.1 | Block versus line-based coding; flowcharts; an augmented reality project |
-| AC.7.2 | Flowcharts with decisions; line versus block |
-| AC.7.3 | Flowcharts; data types (string, integer, float, Boolean) |
-| AC.7.4 | Machine learning methods; machine learning APIs |
-| AC.8.1 | Binary numbers; variables; the shell (maths, order of operations, input/output); syntax errors |
-| AC.8.2 | Logic gate symbols (AND, OR, NOT) and truth tables; maths functions; the IDE |
-| AC.8.3 | Combining two logic gates; Boolean and relational operators; IF and ELIF |
-| AC.8.4 | String operations; lists; a graphics library; for loops |
-| AC.9.1 | Logic gates and truth tables (three gates); while and for loops |
-| AC.9.2 | Modular programming: defining and calling functions; list functions and indexing; machine learning project |
-| AC.9.3 | Event-driven programming (keyboard control); game design; planning a game project |
-| AC.9.4 | Finishing the game project |
-
-### RS: Robotic Skills (CAD and robotics)
-
-| Code | Topics |
-|---|---|
-| RS.7.1 | CAD: 2D drawing, extrude, dimensions; robotics: potentiometers |
-| RS.7.2 | CAD: front, side, top and bottom views; **pulleys**; robotics: ultrasonic distance sensor |
-| RS.7.3 | CAD: left and right views; **wheels and axles**; cutting tool; robotics: DC motors, ultrasonic sensors |
-| RS.7.4 | CAD: revolve tool; **chassis structures**; robotics project |
-| RS.8.1 | CAD: **gears**; relate tools; robotics: servos; hybrid (block and line) programming |
-| RS.8.2 | CAD: parallel, perpendicular and concentric relations; robotics: potentiometers and servos |
-| RS.8.3 | CAD: two-part assembly; robotics: joystick module and servos |
-| RS.8.4 | CAD: three-part assembly; robotics project |
-| RS.9.1 | CAD: four-part assembly, display methods, **pulleys**; robotics: servos and joysticks |
-| RS.9.2 | CAD: exporting for 3D printing; robotics: Bluetooth module |
-| RS.9.3 | CAD: setting up for 3D printing; robotics: Bluetooth module |
-| RS.9.4 | CAD: 3D printing continued; robotics project |
-
-### IE: Internet and e-Communication
-
-| Code | Topics |
-|---|---|
-| IE.7.1 | Augmented reality and its uses; introduction to cyber security; hacking; strong passwords; social media types |
-| IE.7.2 | Virtual reality: uses, hardware, compared with augmented reality |
-| IE.7.3 | Artificial intelligence: uses, advantages and disadvantages |
-| IE.7.4 | Basic machine learning; AI and the Internet of Things |
-| IE.8.1 | Cyber security and hacking; usernames and passwords |
-| IE.8.2 | Software threats: viruses and malware (Trojans, worms) and protection |
-| IE.8.3 | Email and internet threats: phishing, pharming, spoofing |
-| IE.8.4 | Biometric authentication; layers of security |
-| IE.9.1 | (Topics in this term not clear in the draft; check the gazetted CAPS) |
-| IE.9.2 | Social media: advantages and disadvantages, cyberbullying, fake news; social, ethical and legal issues |
-| IE.9.3 | Streaming: what it is, kinds of service, uses |
-| IE.9.4 | Big data; analysing data with AI |
-
-### AS: Application Skills
-
-| Code | Topics |
-|---|---|
-| AS.7.1 | HTML: head, body, paragraphs, line breaks, title; spreadsheets: data types |
-| AS.7.2 | HTML: headings, bold, italic, RGB colours; spreadsheets: order of operations, error indicators |
-| AS.7.3 | HTML: lists, background and foreground images; spreadsheets: worksheets (add, delete, rename, move) |
-| AS.7.4 | HTML: a website on technology health and safety; spreadsheets: cell formatting |
-| AS.8.1 | HTML: links to pages, email, documents, anchors; spreadsheets: sort and filter |
-| AS.8.2 | HTML: style sheets, rules, classes and IDs; spreadsheets: COUNTIF, SUMIF |
-| AS.8.3 | HTML: classes and tags, styling text; spreadsheets: conditional formatting (greater, less, between) |
-| AS.8.4 | HTML: a website on manufacturing health and safety, video, paragraph styles; spreadsheets: charts |
-| AS.9.1 | HTML: tables, sizes, column widths; spreadsheets: absolute references |
-| AS.9.2 | HTML: table alignment, colours, spacing, padding; spreadsheets: IF, AND, OR |
-| AS.9.3 | HTML: planning a website about robots, navigation bar; spreadsheets: conditional formatting (equal, text, duplicates) |
-| AS.9.4 | HTML: finishing the website; spreadsheets: scatter and line graphs, gridlines, legends |
+**Superseded (2026-11-29):** the gazetted 2024 Senior Phase CAPS replaces the 2021 draft. Use **`docs/caps-senior-codes.md`** (codes C.1–C.7, R.1–R.7, D.1–D.10). The draft codes `AC.7.*`–`AS.9.*` are retired; the gazetted Senior Phase has no Python, CAD, HTML or spreadsheet strand.
 
 ## Notes for tagging
 
-- Our Phase 1 cardboard lessons map mainly to **RS** structures and mechanisms: RS.4.3–4 (fasteners), RS.5.3–4 (pulleys), RS.6.3–4 (gears, linkages), RS.7.3 (wheels and axles). The Machines topics link the same way.
+- Our Phase 1 cardboard lessons map mainly to **RS** structures and mechanisms: RS.4.3–4 (fasteners), RS.5.3–4 (pulleys), RS.6.3–4 (gears, linkages). Grades 7–9: R.3, R.5–R.7 (see `docs/caps-senior-codes.md`). The Machines topics link the same way.
 - Phase 2 micro:bit lessons map to **RS.4.1–RS.6.2** (LEDs, buzzer, buttons, sensors, DC motors) and **AC** (variables, if, repeat, operators).
 - The draft's Grade 4–6 annual teaching plans name a block-based platform and a microcontroller, but no product. Our Blockly editor and micro:bit fit both.
 
@@ -172,3 +106,4 @@ When the gazetted CAPS arrives, keep the codes where the topics match, and recor
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-28 | First list from the 2021 draft CAPS (Grades 4–6 and 7–9); strand.grade.term codes; to be replaced by the gazetted versions before go-live |
+| 0.2 | 2026-11-29 | Senior Phase removed: replaced by the gazetted list in `docs/caps-senior-codes.md`; this file now covers Grades 4–6 (draft) only |

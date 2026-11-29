@@ -1,7 +1,7 @@
 # Spec: CAPS reference and AI-suggested CAPS links
 
-> **Version:** 0.2 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
-> Depends on: lesson format (ADR-0004), back office review flow (`docs/specs/back-office.md`, `docs/specs/back-office-content-review.md`), Junior missions (`docs/specs/junior.md` FR-9), Machines topics. Seed list: `docs/caps-foundation-codes.md`.
+> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
+> Depends on: lesson format (ADR-0004), back office review flow (`docs/specs/back-office.md`, `docs/specs/back-office-content-review.md`), Junior missions (`docs/specs/junior.md` FR-9), Machines topics. Seed lists: `docs/caps-foundation-codes.md` (R–3), `docs/caps-senior-codes.md` (7–9, gazetted), `docs/caps-intermediate-senior-codes.md` (4–6, 2021 draft).
 
 ## 1. Purpose
 
@@ -13,6 +13,7 @@ Every lesson, project, Machines topic, Junior mission and story should point to 
 1. Build a CAPS reference for **all grades, R–9**, used whenever lessons or projects are created, and updated when CAPS changes.
 2. **AI suggests the CAPS links** for new content, as during development: it reads the content and picks matching codes. Following CLAUDE.md §8, a person confirms them before publishing.
 3. Build now from the **2021 draft** CAPS for Grades 4–9 (`docs/caps-intermediate-senior-codes.md`). The owner uploads the gazetted versions **before go-live**, and the reference is updated then.
+4. **Senior Phase gazetted (2026-11-29):** the owner uploaded the 2024 gazetted Senior Phase CAPS. It uses the **same codes as the Foundation Phase (C.1–C.7, R.1–R.7, D.1–D.10)** at higher levels, so `senior.json` comes from `docs/caps-senior-codes.md` and is not a draft. Only the Intermediate Phase (4–6) is still waiting for its gazetted version.
 
 ## 2. The reference (data)
 
@@ -37,8 +38,9 @@ One file per phase in `content/caps/`, checked at build:
 ```
 
 - `foundation.json` (R–3) comes from `docs/caps-foundation-codes.md`, which then becomes a page generated from the data.
-- `intermediate.json` (4–6) and `senior.json` (7–9) come from `docs/caps-intermediate-senior-codes.md`, built from the 2021 drafts. They are marked `"status": "draft"` until the gazetted PDFs arrive (owner action, before go-live).
-- The drafts don't number their topics, so these phases use our codes **`<strand>.<grade>.<term>`**, e.g. `RS.6.3`. The strands are AC, RS, IE, AS, plus PAT.
+- `senior.json` (7–9) comes from `docs/caps-senior-codes.md` (gazetted 2024, `"status": "gazetted"`): codes C.1–C.7, R.1–R.7, D.1–D.10, each with a summary **per grade** (`by_grade`), the **terms** each code is taught in per grade (`terms`), and the hardware and micro:bit blocks per grade as notes for editors.
+- `intermediate.json` (4–6) comes from the Intermediate half of `docs/caps-intermediate-senior-codes.md`, built from the 2021 draft, marked `"status": "draft"` until the gazetted PDF arrives (owner action, before go-live). The draft doesn't number its topics, so it keeps our codes **`<strand>.<grade>.<term>`**, e.g. `RS.6.3` (strands AC, RS, IE, AS, plus PAT). The gazetted Intermediate CAPS very likely uses C/R/D like the other phases; if so, every Grade 4–6 tag is re-mapped then.
+- **A code means something different in each phase** (C.2 in Grade R is arrows; in Grade 9 it is block code with conditions), so the checker always reads a code with the item's grades. An item spanning two phases (e.g. Grades 6–7) must use codes valid in both, or list them per phase.
 - **Go-live check:** the production build fails while any phase is still `"status": "draft"` (it warns in previews). That way the gazetted update can't be forgotten.
 - Each entry has: the code, its content area, a short summary in our own words, and the grades it applies to (CAPS's N/A cells are left out).
 
@@ -89,8 +91,8 @@ One file per phase in `content/caps/`, checked at build:
 
 Spec approved by the owner (2026-11-28).
 
-1. **CR-1, CR-2:** the reference format, `foundation.json` from `docs/caps-foundation-codes.md`, and `intermediate.json` and `senior.json` from `docs/caps-intermediate-senior-codes.md` (draft status, go-live check); the shared checker; Junior switches to it.
-2. **Gazetted update** *(before go-live)*: the owner uploads the gazetted Grades 4–6 and 7–9 PDFs; the planning chat updates the lists; Claude Code updates the data and fixes the lessons the build reports.
+1. **CR-1, CR-2:** the reference format, `foundation.json` from `docs/caps-foundation-codes.md`, `senior.json` from `docs/caps-senior-codes.md` (gazetted), and `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (draft status, go-live check); the shared checker; Junior switches to it.
+2. **Gazetted update** *(before go-live)*: Grades 7–9 done (2026-11-29). The owner uploads the gazetted Grades 4–6 PDF; the planning chat updates the list; Claude Code updates the data and fixes the lessons the build reports.
 3. **CR-3, CR-6:** the `caps` field on all content kinds, the build checks and the update report.
 4. **CR-5:** the back-office picker, AI suggestions and the batch run (tag the existing lessons).
 5. **CR-4:** the teachers' reference page and the CAPS filter. ⏸ Owner review.
@@ -101,3 +103,4 @@ Spec approved by the owner (2026-11-28).
 |---|---|---|
 | 0.1 | 2026-11-28 | First draft: one CAPS reference for Grades R–9 as data, checked everywhere; AI suggests links from the list, a person confirms |
 | 0.2 | 2026-11-28 | Approved; Grades 4–9 from the 2021 drafts with strand.grade.term codes; production build blocked until the gazetted versions replace the drafts |
+| 0.3 | 2026-11-29 | Senior Phase gazetted (2024): same C/R/D codes as the Foundation Phase, per-grade summaries and terms; `senior.json` from `docs/caps-senior-codes.md`; only Grades 4–6 remain draft |

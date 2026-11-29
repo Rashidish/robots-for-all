@@ -94,13 +94,15 @@
 - [ ] **IR-6: public impact page** `/impact/` from a reviewed snapshot (§7).
 - [ ] ⏸ **Owner review of the reports.**
 
-### CAPS reference (spec `docs/specs/caps-reference.md` v0.2, approved 2026-11-28)
+### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
-- [ ] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `intermediate.json` and `senior.json` from `docs/caps-intermediate-senior-codes.md` (status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2).
+- [ ] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2).
 - [ ] **CR-b:** `caps` on lessons, projects, topics, missions and stories, with build checks and the update report (CR-3, CR-6).
 - [ ] **CR-c:** back-office code picker and AI-suggested codes, plus a batch run to tag existing lessons (CR-5).
 - [ ] **CR-d:** teachers' reference page and CAPS filter (CR-4). ⏸ Owner review.
-- [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 and 7–9 CAPS; the planning chat updates the lists; then update the data.
+- [ ] **CR-e: Senior Phase gap check** (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example radio between two micro:bits on screen, sound level, logo touch, PIR, moisture, relay, NeoPixel), and queue small fixes as notes for the planning chat. No new features in this item.
+- [x] **Gazetted Grades 7–9 CAPS** uploaded by the owner and turned into `docs/caps-senior-codes.md` (2026-11-29).
+- [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 CAPS; the planning chat updates the list; then update the data.
 
 ## Done
 
