@@ -71,7 +71,7 @@
   - The consent wording in spec §5: an optional tick at enrolment and in the parent's account; without it, ready-made sounds only (S-6).
   - Add a people check to `docs/test-plan.md`: a lawyer reviews the voice consent wording (it doesn't block the build).
 - [x] **JS-5: sets.** Teachers and parents set stories (S-5). (2026-11-29, #177; owner approved the plan)
-- [x] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9). (2026-11-29, #PR)
+- [x] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9). (2026-11-29, #179)
 - [ ] ⏸ **Owner review of stories.**
 
 ### Electronics (spec `docs/specs/electronics.md` v0.1, approved 2026-11-29)
