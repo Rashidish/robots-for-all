@@ -1,6 +1,6 @@
 # Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
 
-> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> **Version:** 0.3 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
 > Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
 > Build after the Electronics section in `docs/next.md`.
 
@@ -52,6 +52,18 @@ Machines and Electronics explain each part. Three things are still missing:
 ### 2.4 Safety in lists
 - Electrical parts in the catalogue are battery-only, 3–6 V; the build fails on a catalogue part with a higher voltage, a coin or button cell, or a LiPo battery outside the Senior Phase (`electronics.md` §8).
 - Tools that need an adult (craft knife, glue gun, skewers) are marked, and the class kit repeats the adult-help note.
+
+### 2.6 Where to buy: links to online shops (owner decision, 2026-11-30)
+
+The kit store itself is a later spec. For now, every list can **link out to online shops**:
+
+- **Shops list:** `content/parts/stores.json` names each shop once: name, web address, kind (`robots-for-all` for our own shop, `partner` for agreed partners such as a kit supplier, `general` for other shops), and the date it was checked. Edited in **Shop → Price list** (§2.5) and reviewed like content.
+- **The Robots For All shop** is listed first when it exists, at **`robotsforall.co.za`**. Today that domain redirects to `robotsforall.org.za` (`docs/deploy.md` §4); pointing it at a shop is an **owner action** that changes the redirect, and the shop is a separate site, run by the entity that sells kits. The learning site stays on `robotsforall.org.za` with no shop code, payments or trackers on it.
+- **Buy links per part:** each catalogue part may list links to the same part at one or more shops (shop, address, date checked). The build fails on a link to a shop not in the shops list.
+- **On screen:** "What you need" and the class kit show **Where to buy** next to each part and for the whole list. Tapping it shows the shops for that part, each marked **"Leaves Robots For All · uses data · prices may differ"**. Parts with an R0 stand-in say so first.
+- **Adults only:** Where to buy shows to teachers, coaches, parents and adult learners, and on printed teacher pages, never in a child's learner view.
+- **No tracking:** links are plain web addresses. No referral or affiliate codes, cookies or click counts with ids; the anonymous counter (impact reporting §4.2) may count **how often** Where to buy is opened per part, with no ids. Affiliate deals, if any, are an owner decision for the funding model.
+- **Checking links:** a monthly back-office check lists links that no longer open, for the shop manager to fix or remove.
 
 ## 3. More topics
 
@@ -159,3 +171,4 @@ One PR per step; ⏸ marks a stop for review.
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: kit lists with dated price ranges, class kits, 13 more topics, robot recipes, Junior part cards after Electronics; approved |
 | 0.2 | 2026-11-29 | Owner request: back-office Shop → Price list to add parts and update prices (one part or a CSV price list), reviewed like content (§2.5) |
+| 0.3 | 2026-11-30 | Owner: Where to buy: kit lists link to online shops (our own shop at robotsforall.co.za when it exists, partners, others); shops list, adults only, no tracking (§2.6) |
