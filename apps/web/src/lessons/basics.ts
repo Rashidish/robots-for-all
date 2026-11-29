@@ -49,3 +49,28 @@ export function setupBasics(root: ParentNode, storage: Storage | null): void {
     });
   }
 }
+
+/**
+ * For a learner signed in on this tab (electronics spec EL-10): asks the database whether their
+ * teacher marked Microcontroller basics taught on paper, or they recorded its sheet. When it says
+ * yes, the device remembers it too. Offline or signed out, it changes nothing.
+ */
+export async function learnerBasicsDone(deps: {
+  learnerId: string | null;
+  token: (learnerId: string) => Promise<string | null>;
+  fetch: typeof fetch;
+}): Promise<boolean> {
+  if (!deps.learnerId) return false;
+  try {
+    const token = await deps.token(deps.learnerId);
+    if (!token) return false;
+    const res = await deps.fetch('/db/rest/v1/rpc/my_basics_done', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: '{}'
+    });
+    return res.ok && (await res.json()) === true;
+  } catch {
+    return false;
+  }
+}

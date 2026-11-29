@@ -151,6 +151,104 @@ test.describe('progress (M5)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('a teacher marks Microcontroller basics taught on paper (electronics EL-11)', async ({
+    page
+  }) => {
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+    let marks: { learner_id: string }[] = [];
+    const calls: unknown[] = [];
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      switch (url.pathname) {
+        case '/db/rest/v1/organisation_staff':
+          return route.fulfill(
+            json([
+              {
+                role: 'teacher',
+                organisations: {
+                  id: 'o1',
+                  name: 'Sizwe Primary',
+                  kind: 'school',
+                  verified_at: '2026-11-25'
+                }
+              }
+            ])
+          );
+        case '/db/rest/v1/classes':
+          return route.fulfill(
+            json([
+              {
+                id: 'c1',
+                organisation_id: 'o1',
+                name: 'Grade 5B',
+                grade_band: '5-6',
+                language: 'en',
+                class_code: 'BCDFGH',
+                enrol_token: 'f'.repeat(32)
+              }
+            ])
+          );
+        case '/db/rest/v1/class_learners':
+          return route.fulfill(
+            json(
+              url.searchParams.get('class_id')
+                ? [
+                    { learner_id: 'l1', learners: { nickname: 'Thandi R' } },
+                    { learner_id: 'l2', learners: { nickname: 'Rocket' } },
+                    { learner_id: 'l3', learners: { nickname: 'Sipho' } }
+                  ]
+                : [{ class_id: 'c1' }]
+            )
+          );
+        case '/db/rest/v1/sheet_records':
+          // Sipho finished Microcontroller basics on the answer sheet.
+          return route.fulfill(
+            json([record({ id: 'r3', learner_id: 'l3', lesson_id: 'p2-mcu-01', sheet_code: 'x' })])
+          );
+        case '/db/rest/v1/taught_on_paper':
+          return route.fulfill(json(marks));
+        case '/db/rest/v1/rpc/mark_taught_on_paper': {
+          const body = route.request().postDataJSON() as { p_learners: string[] | null };
+          calls.push(body);
+          const add = body.p_learners ?? ['l1', 'l2'];
+          marks = [...marks, ...add.map((l) => ({ learner_id: l }))];
+          return route.fulfill(json(add.length));
+        }
+        case '/db/rest/v1/rpc/unmark_taught_on_paper': {
+          const body = route.request().postDataJSON() as { p_learner: string };
+          calls.push(body);
+          marks = marks.filter((m) => m.learner_id !== body.p_learner);
+          return route.fulfill(json(null));
+        }
+        default:
+          return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+      }
+    });
+
+    await page.goto('/account/');
+    await page.locator('summary', { hasText: 'Grade 5B' }).click();
+    await page.locator('summary', { hasText: /^Progress$/ }).click();
+    const basics = page.getByRole('region', { name: 'Microcontroller basics' });
+    await expect(basics.getByText('Sipho: done (answer sheet)')).toBeVisible();
+    const mark = basics.getByRole('button', { name: 'Mark chosen learners as taught on paper' });
+    await expect(mark).toBeDisabled();
+    await basics.getByLabel(/Thandi R: not yet/).check();
+    await mark.click();
+    await expect(basics.getByText('Thandi R: taught on paper')).toBeVisible();
+    await basics.getByRole('button', { name: 'Take back Thandi R' }).click();
+    await expect(basics.getByLabel(/Thandi R: not yet/)).toBeVisible();
+    page.once('dialog', (d) => void d.accept());
+    await basics.getByRole('button', { name: 'Mark the whole class as taught on paper' }).click();
+    await expect(basics.getByText('Rocket: taught on paper')).toBeVisible();
+    expect(calls).toEqual([
+      { p_class: 'c1', p_learners: ['l1'], p_lesson: 'p2-mcu-01' },
+      { p_class: 'c1', p_learner: 'l1', p_lesson: 'p2-mcu-01' },
+      { p_class: 'c1', p_learners: null, p_lesson: 'p2-mcu-01' }
+    ]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
   test('a parent sees their child’s lessons and what is “Not yet”', async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
     await page.route('**/db/**', async (route) => {

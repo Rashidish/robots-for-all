@@ -87,7 +87,7 @@
 - [x] **E-3: maps** (EL-6, EL-7, spec §5): robot body, two-wheel car, rhino tracker collar (no motors); wordless SVGs, tap-to-card, numbered list. (2026-11-29, #192)
 - [x] **E-4: back office** (EL-13, EL-15): review flow, withdrawal, translations, electrical-safety checklist item. (2026-11-29, #194)
 - [x] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons. (2026-11-29, #195)
-- [ ] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
+- [x] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
 - [ ] ⏸ **Owner review of Electronics.**
 
 ### Robot parts, next steps (spec `docs/specs/robot-parts-next.md` v0.2, approved 2026-11-29; after Electronics)
