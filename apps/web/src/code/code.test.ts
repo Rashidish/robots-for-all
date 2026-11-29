@@ -9,6 +9,18 @@ describe('program files', () => {
     expect(fromFile(file)).toEqual({ name: 'Blink', program: SAMPLES.blinkHeart });
   });
 
+  it('keep a second micro:bit’s program; files with one program open unchanged (sim-radio SR-6)', () => {
+    const second = { program: SAMPLES.blinkHeart, python: 'from microbit import *\n' };
+    const file = toFile('Radio pair', SAMPLES.blinkHeart, undefined, second);
+    expect(fromFile(file)).toEqual({ name: 'Radio pair', program: SAMPLES.blinkHeart, second });
+    expect(fromFile(toFile('One', SAMPLES.blinkHeart)).second).toBeUndefined();
+    const bad = JSON.parse(file) as Record<string, unknown>;
+    bad['second'] = { program: { version: 1, handlers: [{ type: 'hack' }] } };
+    expect(() => fromFile(JSON.stringify(bad))).toThrow();
+    bad['second'] = 'nope';
+    expect(() => fromFile(JSON.stringify(bad))).toThrow('bad second program');
+  });
+
   it('refuse other files, invalid programs and very large files', () => {
     expect(() => fromFile('{"hello": 1}')).toThrow();
     expect(() => fromFile('not json')).toThrow();

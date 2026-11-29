@@ -14,6 +14,7 @@
   import { featureOn } from '../site';
   import { hidden } from '../withdrawn';
   import { worldReview } from '../../../../packages/sim/src/world';
+  import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -31,7 +32,6 @@
   );
   // Seasons (FR-20): each with its badge, served from our own site.
   // Site settings can switch the Robot tab and the seasons off (back-office spec §6.7).
-  const robotOn = featureOn('robot_world');
   const seasons = !featureOn('seasons')
     ? []
     : loadSeasons(
@@ -50,8 +50,17 @@
     labels: Record<string, string>;
     /** The program to run, as MicroPython files; null if the blocks can't be used yet. */
     files: () => Record<string, string> | null;
+    /** micro:bit 2 (sim-radio spec SR-1): no Robot view, and its own name. */
+    second?: boolean;
+    /** Each radio packet this micro:bit sends, for the editor to pass on (SR-3). */
+    onradio?: (data: Uint8Array) => void;
+    /** Run and Stop run both micro:bits together (SR-4): the editor starts or stops the other. */
+    onrun?: () => void;
+    onstop?: () => void;
   }
-  let { src, labels, files }: Props = $props();
+  let { src, labels, files, second = false, onradio, onrun, onstop }: Props = $props();
+  // micro:bit 2 has no Robot view.
+  const robotOn = featureOn('robot_world') && !second;
 
   /**
    * The on-screen micro:bit (with its 600 KB WebAssembly) starts loading only when it comes near
@@ -125,6 +134,21 @@
   let pixels = $state<string[]>([]);
   let serial = $state('');
   let announce = $state('');
+
+  // Radio (sim-radio spec SR-3, SR-5): this micro:bit's radio, and a short "📶" when a packet
+  // arrives, so the learner sees it even when this micro:bit is off screen.
+  let radio = $state<RadioState>(RADIO_OFF);
+  let received = $state(false);
+  let receivedTimer: ReturnType<typeof setTimeout> | undefined;
+  export const radioState = (): RadioState => radio;
+  /** A packet from the other micro:bit. */
+  export function radioIn(data: Uint8Array): void {
+    post({ kind: 'radio_input', data });
+    received = true;
+    announce = t('sim_radio_received');
+    clearTimeout(receivedTimer);
+    receivedTimer = setTimeout(() => (received = false), 1200);
+  }
 
   /** Which pins last got an analog (PWM) value; their numbers are percentages. */
   let analog = $state<Record<number, boolean>>({});
@@ -265,6 +289,7 @@
 
   export function stop(): void {
     post({ kind: 'stop' });
+    radio = RADIO_OFF;
     running = false;
     robotWorld?.stop();
   }
@@ -297,6 +322,10 @@
   function onMessage(event: MessageEvent) {
     if (event.source !== frame?.contentWindow || event.origin !== window.location.origin) return;
     const data = event.data as Record<string, unknown>;
+    const nextRadio = radioFrom(data);
+    if (nextRadio) radio = nextRadio;
+    const packet = packetFrom(data);
+    if (packet) onradio?.(packet);
     switch (data['kind']) {
       case 'ready': {
         const state = data['state'] as Record<string, Sensor>;
@@ -395,16 +424,46 @@
     bind:this={frame}
     use:nearScreen
     src={frameSrc}
-    title={t('sim_title')}
+    title={second ? `${t('sim_title')} 2` : t('sim_title')}
     allow="autoplay"
     class:behind={view === 'robot'}
   ></iframe>
+  {#if received}
+    <p class="received" aria-hidden="true">📶</p>
+  {/if}
   <div class="controls">
     {#if running}
-      <button type="button" class="plain" onclick={stop}>{t('sim_stop')}</button>
-      <button type="button" class="plain" onclick={() => flash(true)}>{t('sim_restart')}</button>
+      <button
+        type="button"
+        class="plain"
+        onclick={() => {
+          stop();
+          onstop?.();
+        }}
+      >
+        {t('sim_stop')}
+      </button>
+      <button
+        type="button"
+        class="plain"
+        onclick={() => {
+          flash(true);
+          onrun?.();
+        }}
+      >
+        {t('sim_restart')}
+      </button>
     {:else}
-      <button type="button" class="secondary" onclick={() => flash(true)}>{t('code_run')}</button>
+      <button
+        type="button"
+        class="secondary"
+        onclick={() => {
+          flash(true);
+          onrun?.();
+        }}
+      >
+        {t('code_run')}
+      </button>
     {/if}
   </div>
 
@@ -548,6 +607,12 @@
     max-block-size: 15rem;
     border: none;
     background: #fdfdff;
+  }
+  .received {
+    margin: -0.25rem 0 0;
+    text-align: center;
+    font-size: 1.5rem;
+    line-height: 1;
   }
   .controls {
     display: flex;

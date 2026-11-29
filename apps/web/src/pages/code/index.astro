@@ -11,7 +11,8 @@ const labels = Object.fromEntries(
     .filter(([key]) =>
       /^(code|block|category|sim|gesture|colour|math|game|world|mission|season)_|^needs_/.test(key)
     )
-    .map(([key, message]) => [key, (message as () => string)()])
+    // Words with a number in them keep "{n}", filled in by the editor.
+    .map(([key, message]) => [key, (message as (i: { n: string }) => string)({ n: '{n}' })])
 );
 ---
 

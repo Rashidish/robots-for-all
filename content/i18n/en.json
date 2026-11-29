@@ -1294,5 +1294,13 @@
   "stories_sets_save": "Save the stories",
   "stories_sets_saved": "Saved. Your learners see them next time they open Junior stories.",
   "stories_set_for_you": "Set for you",
-  "stories_preview_voices": "Drafts preview only: you can record here without signing in, to test the voices. On the live site, only a signed-in grown-up, or a child whose parent ticked voices, can record."
+  "stories_preview_voices": "Drafts preview only: you can record here without signing in, to test the voices. On the live site, only a signed-in grown-up, or a child whose parent ticked voices, can record.",
+  "code_second_add": "Add a second micro:bit",
+  "code_second_remove": "Remove micro:bit 2",
+  "code_second_remove_confirm": "Remove micro:bit 2 and its program?",
+  "code_second_added": "micro:bit 2 added. Switch between them to give each its own program.",
+  "code_microbits": "micro:bits",
+  "code_microbit_n": "micro:bit {n}",
+  "code_which_microbit": "Which micro:bit's program?",
+  "sim_radio_received": "Radio message received"
 }

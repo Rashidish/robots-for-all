@@ -19,7 +19,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-11-29: §3 front office: "Robot parts next" line (kit lists, class kits, recipes, Junior part cards; spec `docs/specs/robot-parts-next.md`).
 
 ## Queue
 
@@ -77,7 +76,7 @@
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
 
-- [ ] **SR-a: two on-screen micro:bits and the radio relay** (SR-1 to SR-8, SR-10): Add a second micro:bit, micro:bit 1 / 2 switch, relay by group, "📶" on receive, two-program project files, flash either program, offline.
+- [x] **SR-a: two on-screen micro:bits and the radio relay** (SR-1 to SR-8, SR-10): Add a second micro:bit, micro:bit 1 / 2 switch, relay by group, "📶" on receive, two-program project files, flash either program, offline. (2026-11-29, #183)
 - [ ] **SR-b: two tabs on the same device** (SR-9, `BroadcastChannel`, nothing over the network).
 - [ ] **SR-c: radio lesson** `p2-radio-01` *Rhino collar: send a reading by radio* (Grades 7–9), two-program starter, answer sheet, `in_review`; build test and low-end phone check in `docs/test-plan.md`.
 
