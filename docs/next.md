@@ -19,6 +19,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-29: §3 front office: "Robot parts next" line (kit lists, class kits, recipes, Junior part cards; spec `docs/specs/robot-parts-next.md`).
 
 ## Queue
 
@@ -89,6 +90,15 @@
 - [ ] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons.
 - [ ] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
 - [ ] ⏸ **Owner review of Electronics.**
+
+### Robot parts, next steps (spec `docs/specs/robot-parts-next.md` v0.1, approved 2026-11-29; after Electronics)
+
+- [ ] **RP-1: parts catalogue and "What you need"** (§2.1, §2.2, §2.4): `content/parts/catalogue.json` with dated rand ranges and how each part is shared; build checks (unknown ids, over 6 V, coin cells, LiPo below Grade 7, prices over 12 months old warn); the lesson section with both totals; parts ids on existing lessons; back-office editing.
+- [ ] **RP-2: class kit** (§2.3): learners and group size → one printed shopping list.
+- [ ] **RP-3: more topics** (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
+- [ ] **RP-4: robot recipes** (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
+- [ ] ⏸ **Owner review** of prices, new topics and recipes.
+- [ ] **RP-5: Junior part cards** (§5): 8 wordless cards with sounds on the Junior page.
 
 ### Impact reporting (spec `docs/specs/impact-reporting.md` v0.5, approved 2026-11-29)
 

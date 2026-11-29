@@ -1,0 +1,151 @@
+# Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
+
+> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
+> Build after the Electronics section in `docs/next.md`.
+
+## 1. Purpose
+
+Machines and Electronics explain each part. Three things are still missing:
+1. **What it costs and what to buy.** Cost is what stops most teachers, and every lesson already lists its parts but gives no total and no class view.
+2. **How parts combine.** A learner sees a crank and a motor separately, but never the "recipe" that makes them a walking rhino.
+3. **Parts for the youngest.** Grades R–2 have CAPS R.3 (a robot is made of parts) but no part pictures pitched at them.
+
+**Owner decisions (2026-11-29), all as recommended**
+1. **Kit lists** use **price ranges in one dated file**, not live shop prices.
+2. **Class kits** are included: one shopping list for a whole class, with shared tools counted per group.
+3. **Junior part cards** come **after the Electronics section** is built.
+4. **Robot recipes** are part of this work, not left for Phase 3.
+5. **Order:** kit lists → more topics → recipes → Junior part cards.
+
+**Assumption challenged: live prices from shops.** They need shop partners, change weekly and go stale offline. A dated range ("R15–R25, checked 2026-11") is honest enough for planning, costs nothing to keep, and works offline. Live prices can come with the kit store.
+
+## 2. Kit lists
+
+### 2.1 The parts catalogue
+- **One file**, `content/parts/catalogue.json`: every buyable part once, with an id, its words through i18n (`part_<id>_name`), a **price range in rand** (`zar: [15, 25]`), the date it was checked, **how it is shared** (`per: learner | group | class`), and an optional Machines or Electronics topic id.
+- Stand-ins (cereal-box card, straws, bottle tops) are parts too, at **R0**.
+- The build fails on a lesson part that names an unknown catalogue id, and warns on prices older than 12 months.
+- Edited in the back office through the usual review flow (a change is a pull request).
+
+### 2.2 In each lesson: "What you need"
+- A lesson's `parts` entries may name a catalogue id (`part: dc-motor`); free-text parts still work, with no price.
+- The lesson shows **"What you need"**: each part with its stand-in, then two totals: **"R0–R10 with stand-ins · R150–R220 with real parts"**.
+- Machines and Electronics parts the lesson uses (`machines`, `electronics`) appear here too when they map to a catalogue part, so nothing is listed twice.
+- It prints with the handbook and works offline.
+
+### 2.3 Class kit
+- On any lesson, or on a set of lessons (a term plan), a teacher taps **Make a class kit**, enters the number of learners and the group size (default 4).
+- The kit counts each part by how it's shared: per learner × learners, per group × groups, per class × 1. It shows totals with stand-ins and with real parts, and prints as one shopping list (A4, 360 px on screen).
+- Works without an account; a signed-in teacher can use their class size.
+- Feeds impact reporting later as an anonymous count ("class kits made"), if the owner wants it as a measure.
+
+### 2.4 Safety in lists
+- Electrical parts in the catalogue are battery-only, 3–6 V; the build fails on a catalogue part with a higher voltage, a coin or button cell, or a LiPo battery outside the Senior Phase (`electronics.md` §8).
+- Tools that need an adult (craft knife, glue gun, skewers) are marked, and the class kit repeats the adult-help note.
+
+## 3. More topics
+
+Add a topic only when a lesson uses it or CAPS names it.
+
+| Library | New topics (id) | Why |
+|---|---|---|
+| Electronics, 👀 senses | `pir-sensor`, `moisture-sensor`, `temp-humidity-sensor`, `ir-proximity-sensor` | Senior Phase CAPS Table 2-9 |
+| Electronics, 💪 muscles | `relay` (battery loads only, never mains), `neopixel`, `water-pump` | Table 2-9 |
+| Electronics, 🔌 nerves | `breakout-board` | Table 2-9 (Grades 8–9) |
+| Machines, gears | `worm-gear` (big slowdown, won't turn backwards), `ratchet` (one-way motion) | Common in robot builds; needed by recipes |
+| Machines, linkages | `universal-joint`, `scissor-lift` | Recipes and Phase 3 projects |
+| Machines, cams and cranks | `geneva-wheel` (stop-start motion) | Recipes |
+
+Each topic is AI-drafted, has a picture with no words and a stand-in, is tagged with CAPS codes for its grades, and is marked `in_review`. Each is linked to a catalogue part.
+
+## 4. Robot recipes
+
+### 4.1 What a recipe is
+A recipe shows how parts combine into a working robot: **rhino walker = crank + linkage + DC motor + battery pack + switch**.
+
+- One file per recipe, `content/recipes/<id>/recipe.json` plus `picture.svg` (no words, numbered callouts):
+  - `parts`: Machines and Electronics topic ids, each with its callout number and its job in this robot ("turns the motor's spin into a step");
+  - `lessons`: the lessons that build it; `phase`, `grades`, `caps`;
+  - `status`, `ai_generated`, `reviewed_by`.
+- Words through i18n, translatable like topics.
+
+### 4.2 Where recipes appear
+- A **Recipes** section at the top of both the Machines and Electronics libraries ("Robots and how they're made").
+- **Recipe pages** at `/recipes/<id>/`: the picture; each numbered part opening its card (the same dialog as "Parts in this robot"); the lessons that build it; and the kit list for the whole robot (§2).
+- **On each topic page:** "Used in these robots".
+- **Electronics maps:** the two-wheel car and rhino collar maps link to their recipes.
+- **Phase 3 (Integrate):** projects start from a recipe and ask the learner to change one part ("swap the crank for a cam: what happens?"), which is the design step in CAPS R.5.
+
+### 4.3 Starting recipes
+Five, from robots our lessons already build:
+- the waving rhino (crank, bushing, collar);
+- the two-wheel car (micro:bit, motor driver, two DC motors, battery pack, wheels and axles);
+- the line follower (the car plus two light sensors);
+- the rhino tracker collar (micro:bit, temperature sensor, radio, battery pack, with no motors);
+- the gear-train crane (gear train, idler, crank, pulley).
+
+## 5. Junior part cards (after Electronics)
+
+- **Eight cards** for Grades R–2: wheel, lever, gear, spring, battery, light, motor, button.
+- Each card has a big picture with no words, made by simplifying the topic picture; a "find it at home" picture (a door handle is a lever); and a tap that plays a ready-made sound.
+- Shown on the Junior page as **"Robot parts"**, and in Junior lessons on CAPS R.3 (from Grade 1; R.3 is N/A in Grade R, so Grade R uses them for talk only, untagged).
+- No reading needed. Sounds are ready-made, never recorded.
+
+## 6. Non-functional requirements
+
+- **Size:** a lesson's "What you need" adds under 6 KB; recipe pages under 60 KB compressed excluding pictures; the class kit is one small island under 8 KB of JavaScript.
+- **360 px**, WCAG 2.2 AA, offline, i18n, as for Machines.
+- **No new dependencies.**
+
+## 7. Security, privacy and child safety
+
+- **No new personal data.** A class kit uses a number the teacher types (or their class size); nothing is stored about learners.
+- **Electrical safety** is checked in the catalogue (§2.4) and in recipes: a recipe's electrical parts must all be battery, low-voltage parts.
+- **AI-drafted** topics, recipes and catalogue entries are published only after review.
+- **Threat notes:** content-only, plus a calculator in the browser. The risks are wrong prices (dated ranges, review) and unsafe parts (build checks).
+
+## 8. Acceptance criteria
+
+- [ ] A lesson with catalogue parts shows "What you need" with both totals; it prints and works offline (e2e).
+- [ ] A class kit for 30 learners in groups of 4 counts learner, group and class parts correctly (unit) and prints (e2e).
+- [ ] The build fails on an unknown part id, a part over 6 V, a coin cell, or a LiPo part below Grade 7 (unit).
+- [ ] Recipe pages show numbered parts that open their cards, the building lessons and the kit; topic pages show "Used in these robots" (e2e).
+- [ ] Junior part cards show and play their sounds at 360 px, without reading (e2e).
+- [ ] People checks (test plan): prices checked in a South African shop or online store; recipes reviewed; Junior cards tried with Grade R–2 learners.
+
+## 9. Work plan
+
+One PR per step; ⏸ marks a stop for review.
+
+1. **RP-1: catalogue and "What you need"** (§2.1, §2.2, §2.4): `content/parts/catalogue.json`, the build checks, the lesson section; parts ids added to existing lessons; back-office editing.
+2. **RP-2: class kit** (§2.3).
+3. **RP-3: more topics** (§3): 8 Electronics topics and 5 Machines topics, `in_review`, each with a catalogue part.
+4. **RP-4: recipes** (§4): format, pages, the Recipes section, "Used in these robots", map links, the 5 starting recipes (`in_review`).
+5. ⏸ **Owner review** of prices, new topics and recipes.
+6. **RP-5: Junior part cards** (§5).
+
+## 10. AI · 11. Revenue · 12. Risks · 13. Owner actions
+
+**AI**
+- Drafts topics, recipes and catalogue entries (reviewed).
+- The M6 helper can answer "what can I use instead of a DC motor?" from the catalogue stand-ins.
+
+**Revenue**
+- The catalogue and class kits are the kit store's shopping basket later; a school buying a term's class kit is the natural first sale.
+- Core lists stay free.
+
+**Risks**
+- **Prices go stale.** Mitigation: dated ranges, a build warning at 12 months, the owner's yearly price check.
+- **Too many topics.** Mitigation: the "a lesson or CAPS needs it" rule.
+- **Recipes drift from the lessons.** Mitigation: recipes link lessons, and the build checks both exist.
+
+**Owner actions**
+- A yearly price check (people check in the test plan).
+- Review the new topics and recipes at the stop.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-29 | First version: kit lists with dated price ranges, class kits, 13 more topics, robot recipes, Junior part cards after Electronics; approved |
