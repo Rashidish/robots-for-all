@@ -63,6 +63,9 @@ export const RPC = new Set([
   // Junior stories sets (migration 0033).
   'set_class_stories',
   'my_story_sets',
+  'mark_taught_on_paper',
+  'unmark_taught_on_paper',
+  'my_basics_done',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
   'class_helper_count'
@@ -85,7 +88,8 @@ export const TABLES = new Set([
   'staff_invitations',
   'family_invitations',
   'junior_observations',
-  'class_story_sets'
+  'class_story_sets',
+  'taught_on_paper'
 ]);
 
 /** Tables a session may write directly: only a learner's own sheet records (ADR-0014). */

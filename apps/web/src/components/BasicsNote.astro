@@ -30,7 +30,7 @@ const { mode, title } = Astro.props;
 )}
 
 <script>
-  import { setupBasics } from '../lessons/basics';
+  import { markBasicsDone, setupBasics } from '../lessons/basics';
 
   let storage: Storage | null = null;
   try {
@@ -39,6 +39,33 @@ const { mode, title } = Astro.props;
     // Storage blocked: the note shows, and the button does nothing.
   }
   setupBasics(document, storage);
+
+  // A learner signed in on this tab: their teacher's "taught on paper" mark or their recorded
+  // sheet also counts (EL-10). Loaded only when the note is showing and someone is signed in.
+  const note = document.querySelector<HTMLElement>('[data-basics-note]');
+  if (note && !note.hidden) {
+    void (async () => {
+      const { currentLearner, browserStore } = await import('../learner/sessions');
+      const { learnerBasicsDone } = await import('../lessons/basics');
+      const id = (() => {
+        try {
+          return currentLearner(sessionStorage, Date.now());
+        } catch {
+          return null;
+        }
+      })();
+      const done = await learnerBasicsDone({
+        learnerId: id,
+        token: async (learner) =>
+          (await browserStore().all()).find((s) => s.learnerId === learner)?.token ?? null,
+        fetch: (...a) => fetch(...a)
+      });
+      if (done) {
+        markBasicsDone(storage);
+        note.hidden = true;
+      }
+    })();
+  }
 </script>
 
 <style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { basicsDone, BASICS_FLAG, markBasicsDone, needsBasics } from './basics';
+import { basicsDone, BASICS_FLAG, learnerBasicsDone, markBasicsDone, needsBasics } from './basics';
 
 const store = () => {
   const map = new Map<string, string>();
@@ -42,5 +42,26 @@ describe('Microcontroller basics note', () => {
     expect(markBasicsDone(blocked)).toBe(false);
     expect(basicsDone(null)).toBe(false);
     expect(markBasicsDone(null)).toBe(false);
+  });
+
+  it('asks the database for a signed-in learner, and never throws', async () => {
+    const calls: string[] = [];
+    const reply = (body: unknown, ok = true) =>
+      (async (url: string, init?: RequestInit) => {
+        calls.push(`${url} ${String((init?.headers as Record<string, string>)['authorization'])}`);
+        return { ok, json: async () => body } as Response;
+      }) as typeof fetch;
+    const token = async () => 'tok';
+    expect(await learnerBasicsDone({ learnerId: 'l1', token, fetch: reply(true) })).toBe(true);
+    expect(calls).toEqual(['/db/rest/v1/rpc/my_basics_done Bearer tok']);
+    expect(await learnerBasicsDone({ learnerId: 'l1', token, fetch: reply(false) })).toBe(false);
+    expect(await learnerBasicsDone({ learnerId: 'l1', token, fetch: reply(true, false) })).toBe(
+      false
+    );
+    expect(await learnerBasicsDone({ learnerId: null, token, fetch: reply(true) })).toBe(false);
+    const offline = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await learnerBasicsDone({ learnerId: 'l1', token, fetch: offline })).toBe(false);
   });
 });

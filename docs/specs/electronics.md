@@ -1,6 +1,6 @@
 # Spec: Electronics — the parts that sense, think, move and power a robot
 
-> **Version:** 0.6 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
+> **Version:** 0.7 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build now)
 > Depends on: Machines (`docs/specs/machines.md`, whose format and engine this reuses), lesson format (ADR-0004, CLAUDE.md §6), the on-screen micro:bit (ADR-0007), M5 records (progress), back-office content review (`docs/specs/back-office-more-content.md`), CAPS reference (`docs/specs/caps-reference.md`).
 > Brainstorm: the owner's humanoid robot electronic architecture diagram (compute and control, communication network, sensor network, power distribution).
 
@@ -181,7 +181,8 @@ One PR per step; ⏸ marks a stop for review.
    - Built: migration 0034 (content types `electronics` and `electronics_map`, their checklists with **electrical safety**, no build test, not your own); Content → Electronics in the back office (topics and maps, the map page warns about placeholders); `withdrawn.json` takes `electronics` and `electronics_map`, and the site leaves withdrawn ones out; the merge check accepts a status-only change to a topic or `map.json`. **Map translations**: `maps/<id>/map.<lang>.json` with the title, alt text and each part's words in order, `translated_from` from `npm run translation-hash -- <map id>` (words and picture; status and positions don't count); topic translations already worked (E-2). Translations are reviewed on GitHub for now, as Machines topic translations are.
 5. **E-5: Starting set** (built 2026-11-29). The rest of the §2 topics, AI-drafted, `in_review`, wordless pictures; tag every Phase 2 and Phase 3 lesson with `electronics`.
    - Built (2026-11-29): the 21 topics left in the §2 table (the table lists 26 in all; "28" above and "23" in the queue were counts from an earlier list), `in_review`, AI-drafted, wordless pictures. LiPo appears only in `battery-safety` (Grades 7–9, adult present). Every map part now links to its topic, so the maps have no placeholders. **Speaker** became its own topic (owner, 2026-11-29: the robot body's speaker shouldn't open the buzzer card), so there are 27 topics in all. Tagged every Phase 2 and 3 lesson with the parts it uses.
-6. **E-6: Teacher view.** The Microcontroller basics column and "taught on paper" mark in M5 class progress (EL-10, EL-11, signed-in learners).
+6. **E-6: Teacher view** (built 2026-11-29). The Microcontroller basics column and "taught on paper" mark in M5 class progress (EL-10, EL-11, signed-in learners).
+   - Built: migration 0035, `taught_on_paper` (class, learner, lesson; only `p2-mcu-01`), read by the learner, their guardians and the class's teachers with the learner's record consent. `mark_taught_on_paper` (chosen learners, or the whole class as it is now: learners who join later aren't marked), `unmark_taught_on_paper`, and `my_basics_done` for the signed-in learner (a mark, or a recorded sheet with every "I can" a Yes and built and working, not revoked). The class's Progress shows a **Microcontroller basics** list: done on the answer sheet ✓, taught on paper 📄 (with Take back), or not yet (tick to choose). On lesson pages, a learner signed in on that tab loses the note when the database says it's done, and the device remembers it. No new personal data and no free text.
 7. ⏸ **Owner review** of the Electronics content.
 
 ## 11. AI · 12. Revenue · 13. Risks · 14. Owner actions
@@ -207,6 +208,7 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version from the owner's brainstorm: own tab on the Machines engine, five body families, three maps (robot body, two-wheel car, rhino collar with no motors), Microcontroller basics as a strong suggestion before coding; approved |
+| 0.7 | 2026-11-29 | E-6 built: "taught on paper" (migration 0035), the Microcontroller basics list in class Progress, the note for signed-in learners |
 | 0.6 | 2026-11-29 | E-5 built: 22 more topics (27 in all, with Speaker on its own), map parts linked, Phase 2 and 3 lessons tagged |
 | 0.5 | 2026-11-29 | E-4 built: back-office review and withdrawal of topics and maps (migration 0034), map translations. Buzzer and speaker card now covers speakers and talking (owner) |
 | 0.4 | 2026-11-29 | E-3 built: the three maps, with placeholders for parts whose topics come in E-5 (owner decision) |
