@@ -13,20 +13,20 @@ export const RATE = 16000;
 
 /**
  * Each cartoon voice: speed (which also moves the pitch), a ring modulation that roughens the
- * voice (it hides who is speaking), and a low-pass filter that smooths it. Turned down a step
- * after the owner's test (2026-11-29), when the words were hard to make out. Boy and Girl are
+ * voice (it hides who is speaking), and a low-pass filter that smooths it. Turned down two
+ * steps after the owner's tests (2026-11-29), when the words were hard to make out. Boy and Girl are
  * cartoon voices: pitched and roughened enough that they don't sound like the child.
  */
 export const FILTERS: Record<
   Voice,
   { rate: number; ring: number; depth: number; lowpass: number }
 > = {
-  giant: { rate: 0.78, ring: 30, depth: 0.2, lowpass: 3200 },
-  mouse: { rate: 1.55, ring: 0, depth: 0, lowpass: 8000 },
-  robot: { rate: 1, ring: 60, depth: 0.55, lowpass: 6500 },
-  bee: { rate: 1.2, ring: 20, depth: 0.35, lowpass: 6000 },
-  boy: { rate: 0.88, ring: 35, depth: 0.25, lowpass: 4200 },
-  girl: { rate: 1.28, ring: 35, depth: 0.25, lowpass: 4800 }
+  giant: { rate: 0.85, ring: 30, depth: 0.1, lowpass: 4200 },
+  mouse: { rate: 1.42, ring: 0, depth: 0, lowpass: 8000 },
+  robot: { rate: 1, ring: 50, depth: 0.35, lowpass: 7000 },
+  bee: { rate: 1.15, ring: 18, depth: 0.2, lowpass: 7000 },
+  boy: { rate: 0.92, ring: 30, depth: 0.15, lowpass: 5500 },
+  girl: { rate: 1.2, ring: 30, depth: 0.15, lowpass: 6000 }
 };
 
 /** A WAV file (16-bit mono) from samples between -1 and 1. */
