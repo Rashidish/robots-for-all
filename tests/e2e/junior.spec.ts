@@ -394,4 +394,77 @@ test.describe('Junior for teachers (step 7a)', () => {
       timeout: 15_000
     });
   });
+
+  test('a teacher records seen or not yet, kept on the phone while offline (step 7b)', async ({
+    page
+  }) => {
+    const session = JSON.stringify({
+      accessToken: 'a1',
+      refreshToken: 'r1',
+      expiresAt: 4102444800,
+      userId: 'u1'
+    });
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), session);
+    const json = (body: unknown) => ({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+    const recorded: Record<string, unknown>[] = [];
+    let offline = false;
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      switch (url.pathname) {
+        case '/db/rest/v1/classes':
+          return route.fulfill(json([{ id: 'c1', name: 'Grade R Bees' }]));
+        case '/db/rest/v1/class_learners':
+          return route.fulfill(
+            json([
+              { learner_id: 'l1', learners: { nickname: 'Thandi' } },
+              { learner_id: 'l2', learners: { nickname: 'Rocket' } }
+            ])
+          );
+        case '/db/rest/v1/junior_observations':
+          return route.fulfill(
+            json(
+              recorded.map((r) => ({
+                learner_id: r['p_learner'],
+                seen: r['p_seen'],
+                level: r['p_level'],
+                observed_on: r['p_on']
+              }))
+            )
+          );
+        case '/db/rest/v1/rpc/record_observation':
+          if (offline) return route.abort('internetdisconnected');
+          recorded.push(route.request().postDataJSON() as Record<string, unknown>);
+          return route.fulfill(json(null));
+        default:
+          return route.fulfill(json([]));
+      }
+    });
+    await page.goto('/code/junior/teacher/');
+    const form = page.locator('#observations');
+    await form.getByLabel('Class').selectOption({ label: 'Grade R Bees' });
+    await form.getByLabel('CAPS code').selectOption('C.1');
+    const thandi = page.getByRole('group', { name: 'Thandi' });
+    await thandi.getByLabel('Seen').check();
+    await thandi.getByLabel('Level (optional)').selectOption('5');
+    await page.getByRole('group', { name: 'Rocket' }).getByLabel('Not yet').check();
+    // Offline: saved on the phone, sent when the connection returns.
+    offline = true;
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('status')).toContainText('2 saved on this phone');
+    expect(recorded).toHaveLength(0);
+    offline = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(page.getByRole('status')).toHaveText('Saved.');
+    expect(recorded.map((r) => [r['p_learner'], r['p_code'], r['p_seen'], r['p_level']])).toEqual([
+      ['l2', 'C.1', false, null],
+      ['l1', 'C.1', true, 5]
+    ]);
+    await expect(thandi).toContainText('Last time: Seen (5)');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
 });

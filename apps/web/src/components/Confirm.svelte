@@ -161,7 +161,7 @@
       <strong>{where.organisation_name}</strong>
       {t('confirm_asked')}
       <strong>{where.class_name}</strong> ({t('enrol_grade')}
-      {where.grade}).
+      {where.grade === 0 ? 'R' : where.grade}).
     </p>
     <form onsubmit={confirm}>
       <section aria-labelledby="notice-title" class="notice">

@@ -124,6 +124,7 @@ test.describe('your account (M5)', () => {
     await expect(page.getByText(/Waiting for verification/)).toBeVisible();
     await page.getByLabel(/Class name/).fill('Grade 4B Robotics');
     await page.getByRole('button', { name: 'Make the class' }).click();
+    await expect.poll(() => created.length).toBe(1);
     expect(created[0]).toMatchObject({
       p_org: 'o1',
       p_name: 'Grade 4B Robotics',

@@ -1,7 +1,7 @@
 // Schools, clubs and classes on the account page (M5 step 3c). The database checks every rule
 // (migration 0010); these helpers only shape the forms and links.
 
-export const GRADE_BANDS = ['3-4', '5-6', '7-9', '10-12', 'mixed'] as const;
+export const GRADE_BANDS = ['R-2', '3-4', '5-6', '7-9', '10-12', 'mixed'] as const;
 export type GradeBand = (typeof GRADE_BANDS)[number];
 
 export const PROVINCES = [

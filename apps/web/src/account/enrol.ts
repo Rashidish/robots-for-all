@@ -25,6 +25,6 @@ export function childProblems(c: { nickname: string; grade: number }): string[] 
   if (n.length < 2 || n.length > 20) out.push('enrol_nickname_length');
   // A nickname, not a full name: two or more words each starting with a capital look like one.
   if (/^\p{Lu}\p{Ll}+(\s+\p{Lu}\p{Ll}+)+$/u.test(n)) out.push('enrol_nickname_not_full_name');
-  if (!Number.isInteger(c.grade) || c.grade < 1 || c.grade > 12) out.push('enrol_grade_needed');
+  if (!Number.isInteger(c.grade) || c.grade < 0 || c.grade > 12) out.push('enrol_grade_needed');
   return out;
 }
