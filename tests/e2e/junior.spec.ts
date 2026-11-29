@@ -342,7 +342,12 @@ test.describe('Junior patterns (step 6)', () => {
 test.describe('Junior for teachers (step 7a)', () => {
   test('the mission planner filters by grade, term and CAPS code', async ({ page }) => {
     await page.goto('/code/junior/');
-    await page.getByRole('link', { name: 'For teachers' }).click();
+    // Seen early: under the intro, above the missions.
+    const link = page.getByRole('link', { name: 'For teachers' });
+    const linkTop = (await link.boundingBox())?.y ?? Infinity;
+    const boardTop = (await page.locator('#junior').boundingBox())?.y ?? 0;
+    expect(linkTop).toBeLessThan(boardTop);
+    await link.click();
     await expect(page).toHaveURL(/\/code\/junior\/teacher\/$/);
     await expect(
       page.getByRole('heading', { name: 'Junior: for teachers', level: 1 })
