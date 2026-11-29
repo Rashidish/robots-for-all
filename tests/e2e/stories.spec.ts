@@ -180,4 +180,40 @@ test.describe('Junior stories (step 1)', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
+
+  test('Big screen: bigger cards, and the stage beside them on a projector (step 6)', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/code/junior/stories/');
+    const card = page.getByRole('group', { name: 'Blocks' }).getByRole('button').first();
+    const before = (await card.boundingBox())?.width ?? 0;
+    const big = page.getByRole('button', { name: 'Big screen' });
+    await big.click();
+    await expect(big).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await card.boundingBox())?.width ?? 0).toBeGreaterThan(before);
+    const stage = await page.getByRole('img', { name: /^The story/ }).boundingBox();
+    const palette = await page.getByRole('group', { name: 'Blocks' }).boundingBox();
+    expect((stage?.x ?? 0) + (stage?.width ?? 0)).toBeLessThanOrEqual(palette?.x ?? 0);
+    await big.click();
+    await expect(big).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('works with the keyboard alone (step 6)', async ({ page }) => {
+    await page.goto('/code/junior/stories/');
+    await page.getByRole('button', { name: /^5\. Robot tidies/ }).focus();
+    await page.keyboard.press('Enter');
+    await page
+      .getByRole('group', { name: 'Blocks' })
+      .getByRole('button', { name: 'Go right', exact: true })
+      .focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('list', { name: "Robot's cards" }).getByRole('button')).toHaveCount(
+      2
+    );
+    await page.getByRole('button', { name: 'Play the story' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status')).toHaveText(/^Not yet\./, { timeout: 15_000 });
+  });
 });

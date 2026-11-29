@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.8 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.9 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -191,7 +191,8 @@ Spec approved by the owner (2026-11-28). Then:
    - Owner approved the plan (2026-11-29). **Teachers and coaches** tick stories on each class in their account (*Junior stories set for them*), with the scene for a story that has a choice (My morning, Say no); **parents** do the same on their family group, which is a class with its guardians as staff. Stored in `class_story_sets` (migration 0033): class, story id, scene, who set it and when, nothing about a child.
    - A **learner signed in on the phone** gets the sets of all their classes (`my_story_sets`, with their own session), remembered for offline use; Retell shows them first with ★ and "Set for you", opens on the first one, in the scene set.
    - **Threat notes:** only the class's staff (or the family's guardians) can read or change a class's sets; a learner sees only their own classes' sets; story ids and scenes are checked by the database; nothing is stored on the child.
-6. **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
+6. *(built 2026-11-29)* **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
+   - **Big screen** button on Stories (as on Junior): bigger cards and strip, full screen where the browser allows it, and on a wide projector the stage stays beside the cards. **Offline:** the page, stories, saved stories, sets and kept lines all work after the first visit (browser tests). **Size:** 48.8 KB of the 60 KB CI budget (S-9). **Accessibility:** every picture has a spoken name; axe checks the English and isiZulu Stories pages; the whole flow works with the keyboard alone; characters jump instead of sliding when the phone asks for reduced motion. Screen readers and a real projector: test plan B72.
 
 **If Claude Code already has stories work** (the owner mentioned some on 2026-11-28), it pushes it as a draft PR first, and the plan adapts to it.
 
@@ -207,3 +208,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.6 | 2026-11-29 | Step 3 built: Make your own saved on the phone, up to 10 per learner, named by their picture |
 | 0.7 | 2026-11-29 | Step 4 built: voices (consent at enrolment and in the account, recording, six cartoon filters, deletion); owner: no adult natural-voice switch |
 | 0.8 | 2026-11-29 | Step 5 built: teachers and parents set stories (migration 0033); "Set for you" first on the learner's phone |
+| 0.9 | 2026-11-29 | Step 6 built: Big screen, reduced motion, keyboard and accessibility checks; size 48.8 KB of 60 KB |
