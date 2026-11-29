@@ -39,7 +39,8 @@
     STAR_ICON,
     THEME,
     UNDO_ICON,
-    BIG_ICON
+    BIG_ICON,
+    PAIRS_ICON
   } from '../junior/icons';
 
   interface Props {
@@ -97,6 +98,8 @@
   let announce = $state('');
   // Projector layout (FR-8): a big board and blocks, full screen where the browser allows it.
   let big = $state(false);
+  // Pairs mode (FR-16): one child is the robot, one the programmer; swap after each run.
+  let pairs = $state(false);
   let root: HTMLDivElement | undefined = $state();
   async function toggleBig() {
     big = !big;
@@ -444,7 +447,7 @@
   }
   function finish(r: Run, message: string) {
     result = r;
-    say(message);
+    say(pairs ? `${message} ${t('junior_pairs_swap')}` : message);
     if (r.stars > (stars[mission.id] ?? 0)) {
       stars = { ...stars, [mission.id]: r.stars };
       try {
@@ -514,6 +517,9 @@
 
   <h2 class="title">{missionName(mission)}</h2>
   <p class="task">{taskText(mission)}</p>
+  {#if pairs}
+    <p class="pairs" role="note">{t('junior_pairs_on')}</p>
+  {/if}
 
   {#if mission.kind === 'pattern'}
     {#if mission.task === 'copy' || mission.task === 'error'}
@@ -861,6 +867,15 @@
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
     </button>
+    <button
+      type="button"
+      class="tool"
+      aria-label={t('junior_pairs')}
+      aria-pressed={pairs}
+      onclick={() => (pairs = !pairs)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PAIRS_ICON} /></svg>
+    </button>
     {#if editable}
       <button
         type="button"
@@ -892,6 +907,7 @@
   <p class="adults">
     <a href={`${base}cards/`}>{t('junior_cards_title')}</a>
     <a href={`${base}sheet/${mission.id}/`}>{t('junior_print_mission')}</a>
+    <a href={`${base}teacher/`}>{t('junior_for_teachers')}</a>
   </p>
 </div>
 
@@ -1098,6 +1114,14 @@
     stroke: #1c5fb8;
     stroke-width: 5;
     stroke-dasharray: 8 5;
+  }
+  .pairs {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 12px;
+    background: #e8f0fb;
+    text-align: center;
+    font-weight: 700;
   }
   .task {
     margin: 0;

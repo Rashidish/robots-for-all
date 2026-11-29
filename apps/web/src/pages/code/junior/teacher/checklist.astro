@@ -1,0 +1,135 @@
+---
+// A printable class observation checklist (spec FR-15): nicknames only, a column per CAPS code the
+// Junior missions practise, "seen" ticked by hand. Landscape A4. No marks: the teacher judges.
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../../components/PrintButton.astro';
+import { localHref, m } from '../../../../i18n';
+
+const CODES = [
+  ['C.1', m.teacher_code_c_one()],
+  ['C.2', m.teacher_code_c_two()],
+  ['C.3', m.teacher_code_c_three()],
+  ['C.4', m.teacher_code_c_four()],
+  ['C.5', m.teacher_code_c_five()],
+  ['C.6', m.teacher_code_c_six()],
+  ['C.7', m.teacher_code_c_seven()],
+  ['R.6', m.teacher_code_r_six()],
+  ['R.7', m.teacher_code_r_seven()]
+] as const;
+const ROWS = 15;
+---
+
+<BaseLayout title={m.teacher_checklist_title()}>
+  <p class="back">
+    <a href={localHref('/code/junior/teacher/')}>← {m.teacher_back()}</a>
+  </p>
+  <PrintButton label={m.junior_print()} />
+  <article class="sheet">
+    <h1>{m.teacher_checklist_title()}</h1>
+    <p class="about">{m.teacher_checklist_about()}</p>
+    <p class="fields">
+      <span>{m.teacher_checklist_class()}: ____________________</span>
+      <span>{m.teacher_term()}: ____</span>
+      <span>{m.teacher_checklist_date()}: ______________</span>
+      <span class="key">{m.teacher_checklist_key()}</span>
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" class="name">
+            {m.teacher_checklist_nickname()}
+          </th>
+          {CODES.map(([code]) => (
+            <th scope="col">{code}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from({ length: ROWS }, () => (
+          <tr>
+            <td class="name" />
+            {CODES.map(() => (
+              <td />
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h2>{m.teacher_codes_title()}</h2>
+    <ul class="codes">
+      {CODES.map(([, about]) => (
+        <li>{about}</li>
+      ))}
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .back {
+    font-size: var(--text-sm);
+  }
+  .sheet h1 {
+    margin-bottom: var(--space-1);
+  }
+  .about {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+  }
+  .key {
+    font-weight: 700;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+  }
+  th,
+  td {
+    border: 1px solid #555;
+    height: 2.1em;
+    text-align: center;
+    font-size: var(--text-sm);
+  }
+  th.name,
+  td.name {
+    width: 30%;
+  }
+  .codes {
+    columns: 2;
+    font-size: 0.8rem;
+    padding-left: 1.2em;
+  }
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    .back {
+      display: none;
+    }
+    .sheet h2 {
+      margin: 2mm 0 0;
+      font-size: 11pt;
+    }
+    th,
+    td {
+      height: 6mm;
+      padding: 0;
+    }
+    .about,
+    .fields {
+      margin: 1mm 0;
+      font-size: 9pt;
+    }
+    .codes {
+      margin: 1mm 0;
+      font-size: 8pt;
+    }
+  }
+</style>
