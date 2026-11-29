@@ -18,8 +18,7 @@
     {
       "n": 2,
       "family": "senses",
-      "topic": null,
-      "planned": "distance-sensor",
+      "topic": "distance-sensor",
       "x": 180,
       "y": 22,
       "r": 20,
@@ -28,8 +27,7 @@
     {
       "n": 3,
       "family": "senses",
-      "topic": null,
-      "planned": "light-sensor",
+      "topic": "light-sensor",
       "x": 120,
       "y": 272,
       "r": 20,
@@ -47,8 +45,7 @@
     {
       "n": 5,
       "family": "muscles",
-      "topic": null,
-      "planned": "dc-motor",
+      "topic": "dc-motor",
       "x": 75,
       "y": 100,
       "r": 20,
@@ -57,8 +54,7 @@
     {
       "n": 6,
       "family": "muscles",
-      "topic": null,
-      "planned": "motor-driver",
+      "topic": "motor-driver",
       "x": 180,
       "y": 165,
       "r": 20,
@@ -85,8 +81,7 @@
     {
       "n": 9,
       "family": "nerves",
-      "topic": null,
-      "planned": "wires-connectors",
+      "topic": "wires-connectors",
       "x": 205,
       "y": 187,
       "r": 20,
@@ -104,8 +99,7 @@
     {
       "n": 11,
       "family": "power",
-      "topic": null,
-      "planned": "switch-fuse",
+      "topic": "switch-fuse",
       "x": 265,
       "y": 225,
       "r": 20,

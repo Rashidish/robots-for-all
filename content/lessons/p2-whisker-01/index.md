@@ -4,6 +4,7 @@ title: Whisker bumper
 phase: 2
 grades: [5, 6]
 mechanism: sensor-control
+electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Natural Sciences and Technology (CAPS, Intermediate Phase)
     topic: Energy and change - electric circuits; switches, open and closed circuits (Grade 6; to confirm)

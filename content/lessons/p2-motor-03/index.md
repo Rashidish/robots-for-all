@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: motor-control
 machines: [wheel-and-axle]
+electronics: [microcontroller, dc-motor, motor-driver, touch-force-sensor, battery-pack, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.6 Mimic the operations of a robot - two actuators working together to steer (to confirm)

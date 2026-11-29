@@ -9,8 +9,7 @@
     {
       "n": 1,
       "family": "brain",
-      "topic": null,
-      "planned": "single-board-computer",
+      "topic": "single-board-computer",
       "x": 260,
       "y": 30,
       "r": 20,
@@ -28,8 +27,7 @@
     {
       "n": 3,
       "family": "senses",
-      "topic": null,
-      "planned": "camera",
+      "topic": "camera",
       "x": 100,
       "y": 30,
       "r": 20,
@@ -38,8 +36,7 @@
     {
       "n": 4,
       "family": "senses",
-      "topic": null,
-      "planned": "microphone",
+      "topic": "microphone",
       "x": 230,
       "y": 60,
       "r": 20,
@@ -48,8 +45,7 @@
     {
       "n": 5,
       "family": "senses",
-      "topic": null,
-      "planned": "touch-force-sensor",
+      "topic": "touch-force-sensor",
       "x": 80,
       "y": 200,
       "r": 20,
@@ -58,8 +54,7 @@
     {
       "n": 6,
       "family": "senses",
-      "topic": null,
-      "planned": "motion-sensor",
+      "topic": "motion-sensor",
       "x": 300,
       "y": 110,
       "r": 20,
@@ -68,8 +63,7 @@
     {
       "n": 7,
       "family": "senses",
-      "topic": null,
-      "planned": "encoder",
+      "topic": "encoder",
       "x": 120,
       "y": 250,
       "r": 20,
@@ -78,8 +72,7 @@
     {
       "n": 8,
       "family": "muscles",
-      "topic": null,
-      "planned": "dc-motor",
+      "topic": "dc-motor",
       "x": 290,
       "y": 170,
       "r": 20,
@@ -97,8 +90,7 @@
     {
       "n": 10,
       "family": "nerves",
-      "topic": null,
-      "planned": "talking-parts",
+      "topic": "talking-parts",
       "x": 240,
       "y": 220,
       "r": 20,
@@ -116,8 +108,7 @@
     {
       "n": 12,
       "family": "power",
-      "topic": null,
-      "planned": "regulator",
+      "topic": "regulator",
       "x": 60,
       "y": 280,
       "r": 20,

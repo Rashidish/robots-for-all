@@ -18,8 +18,7 @@
     {
       "n": 2,
       "family": "senses",
-      "topic": null,
-      "planned": "temperature-sensor",
+      "topic": "temperature-sensor",
       "x": 110,
       "y": 230,
       "r": 20,
@@ -28,8 +27,7 @@
     {
       "n": 3,
       "family": "senses",
-      "topic": null,
-      "planned": "motion-sensor",
+      "topic": "motion-sensor",
       "x": 260,
       "y": 200,
       "r": 20,
@@ -38,8 +36,7 @@
     {
       "n": 4,
       "family": "senses",
-      "topic": null,
-      "planned": "light-sensor",
+      "topic": "light-sensor",
       "x": 250,
       "y": 250,
       "r": 20,
@@ -66,8 +63,7 @@
     {
       "n": 7,
       "family": "nerves",
-      "topic": null,
-      "planned": "radio-bluetooth",
+      "topic": "radio-bluetooth",
       "x": 230,
       "y": 90,
       "r": 20,
@@ -85,8 +81,7 @@
     {
       "n": 9,
       "family": "power",
-      "topic": null,
-      "planned": "switch-fuse",
+      "topic": "switch-fuse",
       "x": 120,
       "y": 130,
       "r": 20,

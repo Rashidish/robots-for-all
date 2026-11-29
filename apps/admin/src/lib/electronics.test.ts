@@ -62,7 +62,11 @@ describe('Content → Electronics', () => {
   it('reads a map: its parts and placeholders', () => {
     const m = summariseMap('two-wheel-car', map);
     expect(m).toMatchObject({ title: 'Two-wheel car', parts: 11, buildTestedBy: 'n/a' });
-    expect(m.placeholders).toBeGreaterThan(0);
+    expect(m.placeholders).toBe(0);
+    const waiting = JSON.parse(map) as { hotspots: { topic: string | null; planned?: string }[] };
+    const first = waiting.hotspots[0];
+    if (first) Object.assign(first, { topic: null, planned: 'microcontroller' });
+    expect(summariseMap('two-wheel-car', JSON.stringify(waiting)).placeholders).toBe(1);
     expect(ELECTRONICS_MAP.checklist.map((c) => c.key)).toEqual([
       'parts_right',
       'all_families',

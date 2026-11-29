@@ -4,6 +4,7 @@ title: Go and stop
 phase: 2
 grades: [6]
 mechanism: motor-control
+electronics: [microcontroller, dc-motor, motor-driver, battery-pack, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.1-R.3 Components of a robot - controller and actuators (motors); digital output signals (on/off) (to confirm)

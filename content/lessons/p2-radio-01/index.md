@@ -4,7 +4,7 @@ title: 'Rhino collar: send a reading by radio'
 phase: 2
 grades: [7, 8, 9]
 mechanism: radio
-electronics: [microcontroller, buzzer-speaker, battery-pack]
+electronics: [microcontroller, temperature-sensor, buzzer-speaker, radio-bluetooth, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Grade 7 robotics, Table 2-8 - radio between two micro:bits (set group; send and receive numbers)

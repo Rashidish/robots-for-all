@@ -4,6 +4,7 @@ title: Forward, stop, reverse
 phase: 2
 grades: [6, 7]
 mechanism: motor-control
+electronics: [microcontroller, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5-R.6 Design an artefact and mimic the operations of a robot - controlling an actuator (to confirm)
