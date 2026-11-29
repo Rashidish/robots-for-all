@@ -51,6 +51,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Project library filtered by phase, grade, subject, mechanism, cost and language
 - Printable cutout templates (A4, true scale, fold/cut lines)
 - **Machines** tab (Machine library): one topic per part or mechanism (gears, cranks, bushings…) with how it works, a cheap stand-in, the real part and its own lessons; every lesson links to the topics it uses (spec `docs/specs/machines.md`)
+- **Robot parts next** (spec `docs/specs/robot-parts-next.md`): "What you need" kit lists with dated rand ranges and class kits from `content/parts/catalogue.json`; robot recipes (`content/recipes`) showing how parts combine; Junior part cards
 - **Electronics** tab (Electronics library): the same format for electronic parts, in five families (brain, senses, muscles, nerves, power), with tap-to-explore maps; the lesson **Microcontroller basics** comes before any coding lesson (spec `docs/specs/electronics.md`)
 - Block coding editor plus micro:bit flashing from the browser
 - 2D robot and sensor simulator
