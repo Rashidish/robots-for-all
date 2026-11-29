@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.1 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; first two courses chosen); two research sources still to read (§4.3)
+> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; first two courses chosen; Course 1 covers Grades R–9 through phase pathways)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -12,7 +12,7 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 **Owner decisions (2026-11-29)**
 1. **Build our own courses** rather than link to outside courses (an outside site isn't zero-rated, and its courses don't follow CAPS or earn SACE points through us).
 2. **The owner registers a legal entity** to apply to SACE as the provider. It must not be United Siyafunda NPC.
-3. **Course 1:** *Teaching Coding and Robotics with CAPS (Grades R–9)*.
+3. **Course 1:** *Teaching Coding and Robotics with CAPS (Grades R–9)*, with a shared core and a pathway for each phase, so it fits Foundation, Intermediate and Senior Phase teachers alike (owner, 2026-11-29).
 4. **Course 2:** *AI and robotics in the classroom, with CAPS*, aligned with the research the owner supplied (§4.3).
 
 **Assumption challenged: free courses still need a business.** Endorsement makes us report points, accept SACE's checks and keep records. That is ongoing work. It's worth it: PD points are the strongest reason a busy teacher finishes a course, and every trained teacher brings a class to the platform. Later, schools or districts may fund facilitated versions (§11); the self-paced course stays free.
@@ -22,7 +22,7 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 | Requirement | What we do |
 |---|---|
 | **Provider approval.** A provider is either Category A (accredited by a Quality Council, automatic approval) or Category B (not accredited; must meet SACE's criteria). | Apply as **Category B** with Provider Application Form A, once the entity is registered. |
-| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). |
+| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). Course 1's three pathways: ask SACE whether one application covering all three is enough, or one per pathway. |
 | **Course profile:** provider, course name, purpose, outcomes, duration, admission criteria, target group (phase, grade, subject), content, teaching methods, how outcomes link to content and assessment, assessment methods, mode (face to face, mixed, **online**). | The course file (§6) holds every field; the back office prints the application profile from it (§7). |
 | **Alignment with the 10 Professional Teaching Standards** (required for all programmes from 2026). | Each module's outcomes map to the standards in a table in the course file; the reviewer checks it. |
 | **Monitoring and evaluation:** how feedback is collected from participants (content, method, pace). | A feedback form at the end of each module and the course (§5). |
@@ -44,19 +44,36 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 
 ## 4. The two courses
 
+### 4.0 Design principles (from the research in §4.3)
+- **Scaffolded, not self-guided.** Every module gives a worked example, then a guided try, then the teacher's own try. A review found scaffolded robotics training raised teachers' confidence significantly more than self-guided training (Ameer, Ng & Kewalramani, 2026).
+- **Practice in a real class.** Each course ends with a lesson taught to the teacher's own class and a reflection, because teachers need structured chances to practise AI and robotics teaching, not only read about it (same review).
+- **Sustained, not one-off.** South African professional development for this subject is often short and disconnected from schools, and teachers in remote schools feel isolated (Tshidi & Dewa, 2024). So each course has a **30-day follow-up** (a second short reflection after more teaching) and, later, a moderated teacher circle (§10).
+- **Built for schools with no computer lab.** Nearly 16,000 schools reportedly have no dedicated computer lab (Tshidi & Dewa, 2024). Every activity works unplugged, with cardboard, or on one phone for a class.
+- **Pedagogy first, then tools.** Training covers how to teach with a tool, not only how the tool works (Tshidi & Dewa, 2024).
+- **Linked to the curriculum.** Every module names the CAPS codes it serves, as reviews recommend aligning AI and robotics resources with curriculum guidelines (Ameer et al., 2026).
+
 ### 4.1 Course 1: Teaching Coding and Robotics with CAPS (Grades R–9)
-About 12 hours; self-paced, online and offline; for any teacher of Grades R–9.
+About 12 hours (6 core + 6 in one pathway); self-paced, online and offline. **For teachers of any grade from R to 9**: everyone takes the core, then **one phase pathway** for the grades they teach. Teachers who teach across phases may take a second pathway (the certificate lists each pathway completed).
+
+**Core (all teachers, about 6 hours)**
 
 | Module | What teachers learn and do |
 |---|---|
-| 1. The CAPS subject | The three content areas (coding, robotics, digital concepts), the codes C.1–C.7, R.1–R.7, D.1–D.10, how levels rise from Grade R to Grade 9, time per area, and the term plans. |
-| 2. Unplugged first | Teaching algorithms, patterns and debugging with no devices: arrow cards, floor grids, the Junior missions. |
-| 3. Cardboard robotics with no budget | Mechanisms with free materials (the Machines library), safety (knives, glue guns, batteries), a class kit list. |
-| 4. Block coding and the micro:bit | The editor and the on-screen micro:bit; PRIMM (Predict, Run, Investigate, Modify, Make); radio and sensors for Grades 7–9; when there's one phone for a class. |
-| 5. Assessing Coding and Robotics | Answer sheets, "I can" items, rubrics for builds, CAPS assessment, recording without paperwork overload. |
-| 6. Inclusive, multilingual teaching | Reading-free activities, home languages, pairs and groups, learners with disabilities. |
-| Practice task | Teach one Robots For All lesson to a class; upload a short reflection (text, no learner photos or names). |
-| Final check | 15 questions; 70% to pass; retries allowed. |
+| C1. The CAPS subject from Grade R to 9 | The three content areas, the codes C.1–C.7, R.1–R.7, D.1–D.10, how the same codes rise in level from Grade R to Grade 9, time per area, and how to read a term plan. |
+| C2. Computational thinking, unplugged | Algorithms, decomposition, patterns and debugging with no devices: arrow cards, floor grids, sorting games. |
+| C3. Teaching with no lab | One phone for a class, projector mode, printed handbooks and answer sheets, offline use, group roles, safe storage of kits. |
+| C4. Assessing Coding and Robotics | "I can" items, answer sheets, rubrics for builds and code, CAPS assessment, keeping records light. |
+| C5. Inclusive, multilingual teaching | Reading-free activities, home languages, pairs and groups, learners with disabilities. |
+
+**Then one pathway (about 6 hours each)**
+
+| Pathway | Modules | Practice task |
+|---|---|---|
+| **Foundation Phase (Grades R–3)** | F1. Picture coding and the Junior missions (arrows, turns, repeats) · F2. Floor robots and story missions; robots and their parts (R.1–R.3) for young learners · F3. Observing and recording learning without written work | Teach one Junior mission set; reflect |
+| **Intermediate Phase (Grades 4–6)** | I1. Cardboard mechanisms with free materials (the Machines library), safety · I2. Block coding with PRIMM and the on-screen micro:bit; Microcontroller basics · I3. The virtual robot: the 2D simulator, courses and debugging | Teach one Phase 1 or Phase 2 lesson; reflect |
+| **Senior Phase (Grades 7–9)** | S1. The micro:bit in depth: sensors, radio between two micro:bits, the Grade 7–9 blocks (CAPS Table 2-8) · S2. Electronics with crocodile clips, breakout boards and motor drivers, battery safety (CAPS Table 2-9) · S3. Design thinking projects (R.5), digital concepts (networks, IoT, digital citizenship: D.1–D.6) | Teach one Grade 7–9 lesson (for example the radio rhino collar); reflect |
+
+**Every pathway ends with:** the final check (15 questions: 8 core, 7 pathway; 70% to pass), the feedback form, and the 30-day follow-up reflection.
 
 ### 4.2 Course 2: AI and robotics in the classroom, with CAPS
 About 10 hours; for teachers of Grades 4–9 (Grades R–3 teachers welcome).
@@ -65,23 +82,24 @@ About 10 hours; for teachers of Grades 4–9 (Grades R–3 teachers welcome).
 |---|---|
 | 1. What AI is, and isn't | How a robot "decides" (sensors, rules, learning from data); simple, honest language for learners; CAPS R.1 (Grade 7: a simple idea of AI making decisions). |
 | 2. AI and robots in the world | Types of AI robots and assistants (CAPS R.2, Grade 9), their effects on jobs and society, ethics, privacy and bias (CAPS R.4, Grade 8). |
-| 3. What learners need now | Which skills matter more when AI can do many tasks (judging AI output, asking good questions, design thinking, ethics, collaboration), and how that changes our lessons. |
-| 4. AI as the teacher's helper | Using AI to plan, explain and troubleshoot (our helper and others), checking its answers, never putting learner names or personal data into AI (POPIA), and AI's limits in low-resource classrooms. |
-| 5. Integrity and assessment with AI | Spotting AI-written work, designing tasks AI can't simply do (builds, live demos, reflections), class rules for AI use. |
-| 6. Teaching AI with robots | Classroom activities: a rule-based robot vs one that "learns"; sorting data; the micro:bit making a decision from a sensor; an ethics debate. |
-| Practice task | Plan and teach one AI activity; reflect on what learners understood and what worried them. |
+| 3. What learners need now | Which skills matter more as AI grows (judging AI output, asking good questions, design thinking, ethics, collaboration), and how that changes our lessons (OECD, 2025). |
+| 4. AI as the teacher's helper | Using AI to plan, explain, give feedback on code and troubleshoot; checking its answers because they can be wrong, biased or generic; never putting learner names or personal data into AI (POPIA); what to do when there's no internet. |
+| 5. Teachers and AI: who does what | Human–AI partnership: the teacher stays in charge and present; AI as a blended-learning tool or assistant, not a replacement; honest discussion of worries about jobs and change (Malik & Shah, 2025). |
+| 6. Integrity and assessment with AI | Spotting AI-written work, redesigning tasks to reward thinking (builds, live demos, reflections), class rules for AI use, avoiding over-reliance that weakens learners' computational thinking (Tshidi & Dewa, 2024). |
+| 7. Teaching AI with robots | Classroom activities: a rule-based robot vs one that "learns"; sorting data; the micro:bit deciding from a sensor; spotting bias in AI output; an ethics debate. |
+| Practice task | Plan and teach one AI activity; reflect on what learners understood and what worried them; 30-day follow-up. |
 | Final check | 15 questions; 70% to pass. |
 
 ### 4.3 Research the courses are aligned with (owner's sources)
 
-| Source | What it tells the courses | Status |
-|---|---|---|
-| OECD (2025), *What should teachers teach and students learn in a future of powerful AI?* (Education Spotlights no. 20) | Curricula must rethink which competencies gain or lose importance as AI capabilities grow, and how content order and learning experiences change. Shapes Course 2 module 3. | Summary read |
-| Tshidi, M. & Dewa, A. (2024), *The promise and peril of Coding & Robotics education in South Africa: a scoping review of teacher preparation and GenAI's potential for delivering equity*, Journal of Education 96, 140–164 | Teacher preparation and infrastructure are the main barriers; GenAI can complement scarce resources and support teachers. Shapes Course 1 (preparation) and Course 2 module 4 (AI as helper, with limits). | Abstract read |
-| *Education Sciences* (MDPI) 2026, 16(7), 1008 | — | **To read** (needs the owner's approval to open) |
-| *Frontiers in Education* (2025), doi 10.3389/feduc.2025.1541543 | — | **To read** (needs the owner's approval to open) |
+| Source | What it tells the courses |
+|---|---|
+| OECD (2025), *What should teachers teach and students learn in a future of powerful AI?* (Education Spotlights no. 20) | Curricula must rethink which competencies gain or lose importance as AI grows, and how learning experiences change. → Course 2 module 3. *(Read from the OECD summary; the PDF couldn't be opened.)* |
+| Tshidi, M. & Dewa, A. (2024), *The promise and peril of Coding & Robotics education in South Africa: a scoping review of teacher preparation and GenAI's potential for delivering equity*, Journal of Education 96, 140–164 | Teachers lack subject expertise; PD is short, unsustained and isolating; many schools have no lab. GenAI can personalise teacher learning, generate exercises and give feedback, but can widen gaps, be wrong or biased, and weaken thinking if over-used. Recommends pedagogy-focused AI training, sustained learning communities, redesigned assessment and ethical guidelines. → §4.0, Course 1 core C3, Course 2 modules 4 and 6. |
+| Ameer, B., Ng, A. & Kewalramani, S. (2026), *Preservice teachers' perceptions of AI and robotics-based practices in contemporary STEM teaching: a scoping review*, Education Sciences 16(7), 1008 | Teachers are positive but have little experience; AI use is basic; scaffolded robotics training beats self-guided; align resources with curriculum; give structured practice; teach human–AI partnership and how to spot biased AI output. → §4.0, Course 2 modules 5 and 7. |
+| Malik, M. A. & Shah, R. (2025), *AI teachers (AI-based robots as teachers): history, potential, concerns and recommendations*, Frontiers in Education 10 | Many teachers are wary of AI teaching robots (job security, change); infrastructure and expertise are hurdles in developing countries; use AI mainly for blended learning or as a co-teacher, and keep a human teacher present. → Course 2 module 5. |
 
-Before the course content is written (TPD-3), the planning chat reads all four in full, updates this table, and adjusts the modules. Each course's sources list cites them.
+Each course's `sources.md` cites these, and the course text paraphrases them (no long quotes).
 
 ## 5. Functional requirements
 
@@ -96,6 +114,7 @@ Before the course content is written (TPD-3), the planning chat reads all four i
 | PD-7 | **Certificate** from the certificate service: teacher's name as they enter it for the certificate, course, date, hours, and "SACE-endorsed, PD points N" once endorsed; checkable on `/verify/`. |
 | PD-8 | **SACE number:** optional, entered only by teachers who want points, with consent; validated for format; used only for the SACE report. |
 | PD-9 | **SACE report:** monthly export of completions with SACE numbers, in the format SACE asks for, downloaded by the provider admin and submitted through SACE's portal. |
+| PD-11 | **Pathways and follow-up:** Course 1 asks for the teacher's phase pathway (more than one allowed); every course sends a 30-day follow-up reflection prompt (on the next visit, no messages needed). |
 | PD-10 | **SACE reviewer account:** read-only access to courses, outcomes, standards mapping, feedback summaries and anonymised completion counts. |
 
 ## 6. Technical notes
@@ -132,8 +151,8 @@ One PR per step; ⏸ marks a stop for review.
 
 1. **TPD-1: course format and player** (PD-1, PD-2, PD-4, PD-5, PD-6): `content/courses`, Teacher courses area, checks, feedback, offline.
 2. **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
-3. **TPD-3: Course 1 content** (§4.1), `in_review`, with sources and the standards mapping.
-4. **TPD-4: Course 2 content** (§4.2) after the planning chat has read all four sources (§4.3), `in_review`.
+3. **TPD-3: Course 1 content** (§4.1): the core and the three phase pathways, `in_review`, with sources and the standards mapping; pathway choice and the 30-day follow-up in the player.
+4. **TPD-4: Course 2 content** (§4.2), `in_review`.
 5. **TPD-5: back office** (§7): Courses review, Endorsement, Reports, SACE export, reviewer account.
 6. ⏸ **Owner review** of both courses, then a pilot with teachers.
 7. **SACE application** (owner, §12): Provider Form A and one activity form per course, in the next window.
@@ -160,12 +179,12 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 
 1. **Register the legal entity** that will be the SACE provider (not United Siyafunda NPC).
 2. **Confirm with SACE** (provider@sace.org.za): the current forms, the 2027 windows, any fee, and the report format.
-3. **Approve the two sources** for reading (§4.3), so the planning chat can finish the Course 2 alignment.
-4. **Find a pilot group** of teachers for Course 1.
-5. **Apply** in the window after the pilot.
+3. **Find a pilot group** of teachers for Course 1.
+4. **Apply** in the window after the pilot.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: our own SACE-endorsed courses; Course 1 (Coding and Robotics with CAPS) and Course 2 (AI and robotics with CAPS); SACE requirements; platform, back office, reporting; two research sources still to read |
+| 0.2 | 2026-11-29 | Owner: Course 1 for Grades R–9 teachers through a shared core and Foundation, Intermediate and Senior pathways; design principles and Course 2 modules updated from all four sources (Malik & Shah 2025; Ameer, Ng & Kewalramani 2026 now read); 30-day follow-up |
