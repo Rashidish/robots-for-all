@@ -14,7 +14,9 @@ describe('enrolment by a parent', () => {
     expect(childProblems({ nickname: 'Thandi Mkhize', grade: 4 })).toEqual([
       'enrol_nickname_not_full_name'
     ]);
-    expect(childProblems({ nickname: 'x', grade: 0 })).toEqual([
+    // Grade R is 0 (Junior, migration 0031).
+    expect(childProblems({ nickname: 'Bee', grade: 0 })).toEqual([]);
+    expect(childProblems({ nickname: 'x', grade: 13 })).toEqual([
       'enrol_nickname_length',
       'enrol_grade_needed'
     ]);

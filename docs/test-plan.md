@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.68 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.69 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -119,6 +119,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B62 | **Review and withdraw a Machines topic in the back office** (after migration `0030_machine_reviews.sql` is applied): an editor sends a topic for review; a reviewer opens it from Content → Machines, reads it on the drafts preview, ticks the seven items and approves; after Merge now it shows on the live Machine library and in its lessons' "Parts in this robot"; the same person can't approve a topic they sent; Withdraw takes it off the library and the lessons' strips, Restore brings it back; on a phone at 360 px | |
 | B61 | **Machines topics review and build tests** (machines spec): a reviewer reads each topic page and its card on a phone (is it right, safe and clear for its grades?), checks the picture matches its numbered callouts, and builds each stand-in from the topic, doing its "Try it": straw bushing vs bare hole; rack and pinion and ring gear from the lesson templates (they mesh without slipping); marble bearing between two lids; straw thrust washer; Prestik collar; rubber-band spring with bottle caps; syringe damper (no needle); coin flywheel on a card disc; bottle-lid pulleys with a rubber band; lever on a pencil; four-bar card linkage; card cam; matchstick key and split-pin pivot | |
 | B67 | **Junior for teachers**: a Foundation Phase teacher plans a term with the mission planner (grade, term, CAPS code); prints the observation checklist (one landscape A4) and the rubrics, and checks the rubric wording against CAPS Annexure B; tries pairs mode with two children on a projector | |
+| B68 | **Junior observations recorded**: a Foundation Phase teacher with a Grade R class records Seen / Not yet (and a few levels) for one CAPS code on a low-end phone with data switched off, then switches data on and sees them sent; checks a parent sees only their own child's observations and another teacher sees none; checks the form reads well with a screen reader | |
 | B66 | **Junior patterns with children**: can Grade R–2 children copy a pattern, fill its gaps, find the odd card and make their own, from the spoken task alone? Do the pattern mission sheets print clearly in black and white? | |
 | B65 | **Junior Grade 2 board features with children**: do Grade 2 children understand collecting (and in order), fire squares, jumping a log, starting outside and driving off the board, and the yellow-tile rule card, without reading? Do the third page of arrow cards (Jump, rule cards) print and cut cleanly? | |
 | B64 | **Junior lessons in a classroom**: a Foundation Phase teacher reads the six lessons for wording (read aloud to Grade R), timing (about 30 minutes; 2–5 minutes per activity), the unplugged parts, and whether each lesson's CAPS codes are really covered | |
@@ -217,3 +218,4 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.66 | 2026-11-29 | B65 Junior Grade 2 board features with children |
 | 0.67 | 2026-11-29 | B66 Junior patterns with children |
 | 0.68 | 2026-11-29 | B67 Junior for teachers |
+| 0.69 | 2026-11-29 | B68 Junior observations recorded |

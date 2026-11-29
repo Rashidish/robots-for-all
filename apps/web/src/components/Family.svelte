@@ -177,8 +177,8 @@
           <p class="muted">{t('enrol_nickname_hint')}</p>
           <label for="fam-grade">{t('enrol_grade')}</label>
           <select id="fam-grade" bind:value={grade}>
-            {#each Array.from({ length: 12 }, (_, i) => i + 1) as g (g)}<option value={g}>
-                {g}
+            {#each Array.from({ length: 13 }, (_, i) => i) as g (g)}<option value={g}>
+                {g === 0 ? 'R' : g}
               </option>{/each}
           </select>
           <fieldset>

@@ -56,6 +56,8 @@ export const RPC = new Set([
   'set_helper_consent',
   'my_children_helper',
   'set_helper_allowed',
+  // Junior teacher observations (junior spec FR-15, migration 0031).
+  'record_observation',
   'class_helper_count'
 ]);
 
@@ -74,7 +76,8 @@ export const TABLES = new Set([
   'sheet_records',
   'badge_awards',
   'staff_invitations',
-  'family_invitations'
+  'family_invitations',
+  'junior_observations'
 ]);
 
 /** Tables a session may write directly: only a learner's own sheet records (ADR-0014). */

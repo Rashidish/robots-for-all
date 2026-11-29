@@ -307,7 +307,7 @@ async function enrol(
       !name ||
       typeof grade !== 'number' ||
       !Number.isInteger(grade) ||
-      grade < 1 ||
+      grade < 0 ||
       grade > 12 ||
       !EMAIL.test(email)
     ) {

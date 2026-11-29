@@ -6,6 +6,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { localHref, m } from '../../../../i18n';
 import { juniorMissions, missionKey } from '../../../../junior/missions';
 import { gradesText } from '../../../../lessons/schema';
+import { featureOn } from '../../../../site';
 
 const missions = juniorMissions().map((mission, i) => ({
   ...mission,
@@ -16,6 +17,15 @@ const grades = [...new Set(missions.flatMap((x) => x.grades))].sort((a, b) => a 
 const terms = [...new Set(missions.map((x) => x.term))].sort((a, b) => a - b);
 const codes = [...new Set(missions.flatMap((x) => x.caps))].sort((a, b) =>
   a.localeCompare(b, 'en', { numeric: true })
+);
+// Recording observations needs an account (step 7b): off until the owner switches accounts on.
+const record = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// Placeholders kept as {n}, {what} and {date} for the recorder to fill in.
+const holes = { n: '{n}', what: '{what}', date: '{date}' };
+const obsLabels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^teacher_(obs|checklist)_/.test(key))
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
 const kindName = (x: (typeof missions)[number]) =>
   x.kind === 'pattern'
@@ -54,6 +64,20 @@ const kindName = (x: (typeof missions)[number]) =>
     </ul>
     <p class="muted">{m.teacher_no_marks()}</p>
   </section>
+
+  {record && (
+    <section aria-labelledby="obs-title">
+      <h2 id="obs-title">{m.teacher_obs_title()}</h2>
+      <p>{m.teacher_obs_about()}</p>
+      <div
+        id="observations"
+        data-labels={JSON.stringify(obsLabels)}
+        data-codes={JSON.stringify(codes)}
+      >
+        <p>{m.teacher_obs_loading()}</p>
+      </div>
+    </section>
+  )}
 
   <section aria-labelledby="planner-title">
     <h2 id="planner-title">{m.teacher_planner_title()}</h2>
@@ -131,6 +155,13 @@ const kindName = (x: (typeof missions)[number]) =>
 </BaseLayout>
 
 <script>
+  const obs = document.getElementById('observations');
+  if (obs) {
+    const labels = JSON.parse(obs.dataset['labels'] ?? '{}') as Record<string, string>;
+    const codes = JSON.parse(obs.dataset['codes'] ?? '[]') as string[];
+    void import('../../../../junior/observe-start').then(({ start }) => start(obs, labels, codes));
+  }
+
   // Filters (FR-15). Hidden without JavaScript, when every mission simply shows.
   const form = document.querySelector<HTMLFormElement>('[data-planner]');
   const none = document.querySelector<HTMLElement>('[data-planner-none]');

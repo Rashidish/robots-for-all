@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.46 (draft) · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail
+> **Version:** 0.47 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -332,3 +332,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.44 | 2026-11-28 | Machines topics in the back office review flow and the withdrawn list; topic translations; `translation-hash` takes a topic id |
 | 0.45 | 2026-11-28 | Junior stories planned now (spec `docs/specs/junior-stories.md`, draft), replacing the "after launch" reminder |
 | 0.46 | 2026-11-28 | Junior lessons: phase 0, Grade R as 0, `junior_missions`, `caps`, Predict–Run–Try–Make (Junior spec step 8) |
+| 0.47 | 2026-11-29 | Junior teacher observations (seen / not yet, optional level, offline-first; migration 0031); Grade R (0) and the `R-2` band in accounts |

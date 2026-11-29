@@ -447,8 +447,8 @@
                     />
                     <label for={`en-grade-${c.id}-${i}`}>{t('account_enrol_grade')}</label>
                     <select id={`en-grade-${c.id}-${i}`} bind:value={row.grade}>
-                      {#each Array.from({ length: 12 }, (_, g) => g + 1) as g (g)}
-                        <option value={g}>{g}</option>
+                      {#each Array.from({ length: 13 }, (_, g) => g) as g (g)}
+                        <option value={g}>{g === 0 ? 'R' : g}</option>
                       {/each}
                     </select>
                     <label for={`en-email-${c.id}-${i}`}>{t('account_enrol_email')}</label>
@@ -481,7 +481,7 @@
                   {#each pending.filter((p) => p.class_id === c.id) as p (p.id)}
                     <li>
                       {t('account_enrol_grade')}
-                      {p.grade} · {t('account_enrol_asked')}
+                      {p.grade === 0 ? 'R' : p.grade} · {t('account_enrol_asked')}
                       {day(p.requested_at)} ·
                       {t('account_enrol_until')}
                       {day(p.expires_at)}

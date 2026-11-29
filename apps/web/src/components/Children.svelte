@@ -228,7 +228,7 @@
         <h3 id={`child-${child.id}`}>
           <span aria-hidden="true">{emoji(child.avatar)}</span>
           {child.nickname}
-          <small>· {t('enrol_grade')} {child.grade}</small>
+          <small>· {t('enrol_grade')} {child.grade === 0 ? 'R' : child.grade}</small>
         </h3>
         {#if child.classes.length === 0}
           <p class="muted">{t('children_no_class')}</p>
