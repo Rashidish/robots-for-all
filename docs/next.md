@@ -19,6 +19,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-30: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`.
 - 2026-11-30: §3 front office "Challenges and virtual competitions" line: community and official competitions, simulator and real-robot events, leaderboard visibility, statistics (spec `docs/specs/competitions.md`).
 
 ## Queue
@@ -129,6 +130,16 @@
 - [ ] **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
 - [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
+
+### Parent engagement (spec `docs/specs/parent-engagement.md` v0.1, approved 2026-11-30)
+
+- [ ] **PE-a: Try at home** (PE-1, PE-3): `## Try at home` and `home_question` in lessons, `/home/<lesson>/` pages, `content/home/questions.json`, back-office AI drafts; added to existing lessons, `in_review`.
+- [ ] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox, opt-in step at enrolment and in the parent's account, consent per channel.
+- [ ] **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12), ADR-0021: WhatsApp, SMS and email providers (fakes in tests); one-time sign-in codes move to it.
+- [ ] **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6).
+- [ ] **PE-e: back office Communications → Channels** (PE-13 to PE-17): on/off, caps, quiet hours, templates, notices, cost dashboard, audit.
+- [ ] **PE-f: parent badges and statistics** (PE-18 to PE-20).
+- [ ] ⏸ **Owner review**, then a pilot with one school's parents.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 

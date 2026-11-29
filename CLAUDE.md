@@ -61,7 +61,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - Kit and supplies ordering
-- Parent engagement: weekly WhatsApp question, parent badges
+- **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, private parent badges, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
 - Newsletter: events, competitions, results, rankings
 
 **Back office (admin only)**
@@ -130,6 +130,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/admin          Back office (admin only)
 /apps/cert           Certificate service: the only holder of the name key (Cloudflare Worker on /cert/, ADR-0015)
 /apps/signin         Learner sign-in service: the only holder of Supabase's JWT secret (Worker on /signin/, ADR-0013)
+/apps/notify         Parent messaging: the only holder of WhatsApp, SMS and email provider keys (Worker on /notify/, ADR-0021)
 /apps/helper         AI helper: the only holder of AI provider keys (Worker on /helper/, ADR-0018); prompts, safety test set
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
@@ -145,6 +146,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/courses     Teacher courses: course.json (SACE profile, standards mapping), modules/*.md, questions.json, sources.md
+/content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)
