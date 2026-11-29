@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.52 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.53 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -68,7 +68,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
-- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
+- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender (female or male) required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
 
 ---
 
@@ -343,3 +343,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.50 | 2026-11-29 | Owner decision: gender required on every enrolment form (impact reporting spec v0.2) |
 | 0.51 | 2026-11-29 | Repo layout: `content/junior` and `content/junior/stories` (Junior stories step 1) |
 | 0.52 | 2026-11-29 | Logged from the planning chat (#169): impact reporting spec v0.3 (gender required, no "prefer not to say"; the lawyer confirms before go-live, §3) and §9.11 (only Claude Code changes the version line and history). Repo layout: `content/junior/stories` holds the Retell stories and props too (Junior stories step 2) |
+| 0.53 | 2026-11-29 | Logged from the planning chat (#170): impact reporting spec v0.4, gender choices female or male only (§3) |
