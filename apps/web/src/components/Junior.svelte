@@ -518,7 +518,10 @@
   <h2 class="title">{missionName(mission)}</h2>
   <p class="task">{taskText(mission)}</p>
   {#if pairs}
-    <p class="pairs" role="note">{t('junior_pairs_on')}</p>
+    <p class="pairs" role="note">
+      {t('junior_pairs_on')}
+      <a href={`${base}teacher/#pairs`}>{t('junior_pairs_how')}</a>
+    </p>
   {/if}
 
   {#if mission.kind === 'pattern'}
@@ -1114,6 +1117,11 @@
     stroke: #1c5fb8;
     stroke-width: 5;
     stroke-dasharray: 8 5;
+  }
+  .pairs a {
+    display: block;
+    font-weight: 400;
+    font-size: var(--text-sm);
   }
   .pairs {
     margin: 0;

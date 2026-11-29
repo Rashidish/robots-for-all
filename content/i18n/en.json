@@ -1176,5 +1176,15 @@
   "teacher_obs_nothing": "Choose seen or not yet for at least one learner.",
   "teacher_obs_waiting": "{n} saved on this phone, to send when there is a connection.",
   "teacher_obs_refused": "{n} could not be saved (the learner may have left the class).",
-  "teacher_obs_offline": "No connection. Try again when you are online."
+  "teacher_obs_offline": "No connection. Try again when you are online.",
+  "teacher_pairs_title": "Pairs mode: how to run it",
+  "teacher_pairs_about": "Two children share one phone, tablet or the big screen. One is the programmer, who taps the cards. The other is the robot, who acts out the program before anyone presses Play. Then they swap. It follows CAPS pair programming (R.6 act out a robot's instructions): children talk about the plan, check it with their bodies, and both get a turn.",
+  "teacher_pairs_step_one": "Put the children in pairs, one device per pair. With one device for the class, use Big screen and call up a new pair each time.",
+  "teacher_pairs_step_two": "Open a mission on Junior and tap Pairs (the two-children button). A note on the screen reminds the pair who does what.",
+  "teacher_pairs_step_three": "The programmer taps the cards. The robot says each step aloud and walks it, on a floor grid of chalk or tape, or with a finger on the board.",
+  "teacher_pairs_step_four": "If the robot bumps, goes the wrong way or stops early, the pair fixes the cards together before Play.",
+  "teacher_pairs_step_five": "Press Play together and watch the robot on the screen.",
+  "teacher_pairs_step_six": "When the screen says \"Now swap\", the robot becomes the programmer. Swap after every Play, right or wrong.",
+  "teacher_pairs_tips": "Tips: in Grade R, be the programmer yourself first and let a child be the robot. Ask \"What will happen?\" before Play. Watch for talk, swapping and sharing with the pair programming rubric. Pairs mode only shows the reminders: nothing about who did what is saved.",
+  "junior_pairs_how": "How pairs mode works (for teachers)"
 }
