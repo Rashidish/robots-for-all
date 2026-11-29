@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.5 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.6 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -34,7 +34,7 @@ This spec adds **impact reporting** to the back office: a catalogue of measures,
 | Parents and families | Is my child learning? | Lessons done, badges (their own family only, M5) |
 | Schools and principals | Is it worth the time? | CAPS coverage per grade and term, teachers active, cost to the school |
 | Education department | Does it support CAPS, fairly and in home languages? | Coverage by grade and term, by province, quintile and area; languages used; teacher confidence |
-| Funders (business, foundations, CSI) | Who did our money reach, and what changed? | Reach, fairness splits, gender and age, learning gains, cost per learner, stories |
+| Funders (business, foundations, CSI) | Who did our money reach, and what changed? | Reach, teachers trained and certified, fairness splits, gender and age, learning gains, cost per learner, stories |
 | Investors and partners | Will it grow, efficiently? | Growth, return rate, cost per active learner, kit demand, content growth |
 | Team (us) | Where do we improve? | All of the above, plus content quality, helper safety and data use per lesson |
 
@@ -67,6 +67,16 @@ Each measure has an id, a definition, its source and the splits it allows. The c
 **Teachers**
 - `lessons_taught`.
 - `teacher_confidence`: a two-question check at the start and end of a term.
+
+**Teacher training** (owner request, 2026-11-29; from the teacher courses, `docs/specs/teacher-pd.md`)
+- `teachers_enrolled` and `teachers_completed`, per course (Foundation, Intermediate, Senior, AI and robotics).
+- `course_completion_rate`, `final_check_pass_rate`, `average_hours` per course.
+- `modules_passed` (from the training record; repeats counted separately as `modules_repeated`).
+- `certificates_issued` and `pd_points_reported` (teachers whose points went to SACE, and the total points).
+- `followup_done`: teachers who completed the 30-day follow-up reflection.
+- `course_feedback`: average ratings for content, method, pace and usefulness.
+- `trained_teacher_reach`: learners in classes whose teacher completed a course (from M5 classes), the link funders ask for between training and learners.
+- Splits: course, phase taught, province, quintile, area, gender, user type (school teacher, coach, other) and period. Same minimum group size of 10.
 
 **Cost and access**
 - `cost_per_active_learner`: platform running cost entered monthly in the back office, divided by active learners.
@@ -254,3 +264,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.3 | 2026-11-29 | Owner decision: "prefer not to say" removed; the lawyer confirms the required question before go-live |
 | 0.4 | 2026-11-29 | Owner decision: gender choices are female or male only |
 | 0.5 | 2026-11-29 | Owner decision: the same two labels, Male and Female, on every form |
+| 0.6 | 2026-11-29 | Owner: teacher training measures (enrolments, completions, pass rates, modules, certificates, SACE points, follow-up, feedback, learners reached through trained teachers) |
