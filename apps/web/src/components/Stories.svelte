@@ -1,8 +1,9 @@
 <script lang="ts">
-  // Junior stories (spec docs/specs/junior-stories.md S-1, S-2): a scene, up to four characters,
-  // a row of picture cards for each, and ▶ to play every row at the same time. No words for the
-  // child: every picture has a spoken name. Saving (step 3) and voices (step 4) come later; until
-  // then "speak" plays the character's ready-made sound with a speech bubble.
+  // Junior stories (spec docs/specs/junior-stories.md S-1 to S-3): a scene, up to four characters,
+  // a row of picture cards for each, and ▶ to play every row at the same time. Retell: a given
+  // story with a picture strip, checked in order, with stars. Make your own: free play. No words
+  // for the child: every picture has a spoken name. Saving (step 3) and voices (step 4) come later;
+  // until then "speak" plays the character's ready-made sound with a speech bubble.
   import {
     type Actor,
     type Card,
@@ -13,6 +14,10 @@
     type SceneId,
     STAGE,
     startSquare,
+    propsGone,
+    retell,
+    type RetellStory,
+    type StripStep,
     type Tick,
     timeline
   } from '../../../../packages/sim/src/stories';
@@ -31,9 +36,11 @@
     labels: Record<string, string>;
     scenes: Scene[];
     characters: Character[];
+    stories: RetellStory[];
+    props: Prop[];
     language: string;
   }
-  let { labels, scenes, characters, language }: Props = $props();
+  let { labels, scenes, characters, stories, props, language }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const STEP_MS = 700;
   const REPEAT_WORD = ['', '', 'two', 'three', 'four', 'five'];
@@ -46,6 +53,90 @@
   let running = $state(false);
   let tick = $state<Tick | null>(null);
   let announce = $state('');
+
+  // Retell (S-3) or Make your own. Make your own keeps its scene and characters while the child
+  // retells a story, until they go back.
+  const STARS_KEY = 'rfa-stories-stars';
+  let mode = $state<'retell' | 'make'>('retell');
+  let storyIndex = $state(0);
+  let stars = $state<Record<string, number>>({});
+  /** After ▶ in Retell: how many strip pictures happened in order. */
+  let met = $state<number | null>(null);
+  let gone = $state(new Set<number>());
+  let made: { scene: SceneId; cast: Actor[] } = { scene: 'bush', cast: [] };
+  const story = $derived(mode === 'retell' ? stories[storyIndex] : undefined);
+  const propById = $derived(new Map(props.map((p) => [p.id, p])));
+  const storyName = (s: RetellStory) => t(`stories_story_${s.id.replace(/-/g, '_')}`);
+
+  function chooseStory(i: number) {
+    const s = stories[i];
+    if (!s || running) return;
+    storyIndex = i;
+    scene = s.scenes[0] ?? 'bush';
+    cast = s.cast.map((a) => ({ ...a, at: [a.at[0], a.at[1]], row: [] }));
+    selected = 0;
+    met = null;
+    gone = new Set();
+  }
+
+  function chooseMode(m: 'retell' | 'make') {
+    if (running || m === mode) return;
+    if (m === 'make') {
+      mode = 'make';
+      scene = made.scene;
+      cast = made.cast;
+      selected = 0;
+    } else {
+      made = { scene, cast };
+      mode = 'retell';
+      chooseStory(storyIndex);
+    }
+    met = null;
+    say(t(m === 'make' ? 'stories_make' : 'stories_retell'));
+  }
+
+  $effect.pre(() => {
+    if (mode === 'retell' && cast.length === 0 && stories.length) chooseStory(0);
+  });
+
+  $effect(() => {
+    try {
+      stars = JSON.parse(localStorage.getItem(STARS_KEY) ?? '{}') as Record<string, number>;
+    } catch {
+      stars = {};
+    }
+  });
+
+  function saveStars(id: string, n: number) {
+    stars = { ...stars, [id]: Math.max(stars[id] ?? 0, n) };
+    try {
+      localStorage.setItem(STARS_KEY, JSON.stringify(stars));
+    } catch {
+      // No storage: the stars last for this visit.
+    }
+  }
+
+  /** What a strip picture shows, for its spoken name. */
+  function stepText(step: StripStep, s: RetellStory) {
+    const who = s.cast[step.who];
+    const whoName = who ? name(who.character) : '';
+    if (step.card) return `${whoName}: ${cardName(step.card)}`;
+    if (step.place) return `${whoName}: ${t(`stories_place_${step.place.replace(/-/g, '_')}`)}`;
+    const prop = s.props.find(
+      (p) => step.reach && p.at[0] === step.reach[0] && p.at[1] === step.reach[1]
+    );
+    const target = s.cast.findIndex(
+      (a, k) =>
+        k !== step.who &&
+        step.reach &&
+        Math.abs(a.at[0] - step.reach[0]) + Math.abs(a.at[1] - step.reach[1]) <= 1
+    );
+    if (prop)
+      return `${whoName}: ${t('stories_go_to').replace('{what}', t(`stories_prop_${prop.prop}`))}`;
+    const other = s.cast[target];
+    if (other) return `${whoName}: ${t('stories_go_to').replace('{what}', name(other.character))}`;
+    return `${whoName}: ${t('stories_go_there')}`;
+  }
 
   const sceneOf = $derived(scenes.find((s) => s.id === scene) ?? scenes[0]);
   const actor = $derived(cast[selected]);
@@ -160,10 +251,21 @@
       return;
     }
     running = true;
+    met = null;
     say(t('stories_playing'));
-    const ticks = timeline({ scene, cast });
-    for (const now of ticks) {
+    const result = story
+      ? retell(
+          story,
+          scene,
+          cast.map((a) => a.row),
+          sceneOf?.places ?? {}
+        )
+      : null;
+    const ticks = result?.ticks ?? timeline({ scene, cast });
+    const goneBy = story ? propsGone(story, ticks) : [];
+    for (const [i, now] of ticks.entries()) {
       tick = now;
+      gone = goneBy[i] ?? new Set();
       now.forEach((s, k) => {
         const who = cast[k];
         if (!who) return;
@@ -172,9 +274,20 @@
       });
       await wait(STEP_MS);
     }
-    say(t('stories_the_end'));
-    await wait(STEP_MS);
+    if (story && result) {
+      met = result.met;
+      if (result.done) {
+        saveStars(story.id, result.stars);
+        say(t(result.stars === 2 ? 'stories_best' : 'stories_well_done'));
+      } else {
+        say(t('stories_try_again').replace('{n}', String(result.met + 1)));
+      }
+    } else {
+      say(t('stories_the_end'));
+    }
+    await wait(STEP_MS * 2);
     tick = null;
+    gone = new Set();
     running = false;
   }
 
@@ -188,26 +301,132 @@
 </script>
 
 <div class="stories">
-  <div class="scenes" role="group" aria-label={t('stories_scene')}>
-    {#each scenes as s (s.id)}
-      <button
-        type="button"
-        class="scene"
-        aria-pressed={scene === s.id}
-        aria-label={t(`stories_scene_${s.id}`)}
-        disabled={running}
-        onclick={() => chooseScene(s.id)}
-      >
-        <svg viewBox="0 0 320 200" aria-hidden="true">
-          {#each s.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
-        </svg>
-      </button>
-    {/each}
+  <div class="modes" role="group" aria-label={t('stories_title_short')}>
+    <button
+      type="button"
+      aria-pressed={mode === 'retell'}
+      disabled={running}
+      onclick={() => chooseMode('retell')}
+    >
+      {t('stories_retell')}
+    </button>
+    <button
+      type="button"
+      aria-pressed={mode === 'make'}
+      disabled={running}
+      onclick={() => chooseMode('make')}
+    >
+      {t('stories_make')}
+    </button>
   </div>
+
+  {#if story}
+    <div class="picker" role="group" aria-label={t('stories_choose')}>
+      {#each stories as s, i (s.id)}
+        {@const first = byId.get(s.cast[0]?.character ?? 'rhino')}
+        <button
+          type="button"
+          class="who story"
+          aria-pressed={i === storyIndex}
+          aria-label={`${i + 1}. ${storyName(s)}${stars[s.id] ? `, ${t('stories_stars').replace('{n}', String(stars[s.id]))}` : ''}`}
+          disabled={running}
+          onclick={() => {
+            chooseStory(i);
+            say(storyName(s));
+          }}
+        >
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            {#each first?.shapes ?? [] as p, k (k)}<path
+                d={p.d}
+                fill={p.fill === 'skin'
+                  ? SKIN[s.cast[0]?.skin ?? 0]
+                  : p.fill === 'hair'
+                    ? HAIR_COLOUR
+                    : p.fill}
+              />{/each}
+            {#if first?.looks}<path d={HAIR[s.cast[0]?.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+          </svg>
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          {#if stars[s.id]}<span class="got" aria-hidden="true">
+              {'★'.repeat(stars[s.id] ?? 0)}
+            </span>{/if}
+        </button>
+      {/each}
+    </div>
+
+    <p class="label">{t('stories_strip')}</p>
+    <ol class="strip" aria-label={t('stories_strip')}>
+      {#each story.strip as step, i (i)}
+        {@const who = story.cast[step.who]}
+        {@const c = who ? byId.get(who.character) : undefined}
+        {@const prop = story.props.find(
+          (p) => step.reach && p.at[0] === step.reach[0] && p.at[1] === step.reach[1]
+        )}
+        {@const pic = prop ? propById.get(prop.prop) : undefined}
+        <li
+          class:done={met !== null && i < met}
+          class:next={met !== null && i === met}
+          aria-label={`${i + 1}. ${stepText(step, story)}`}
+        >
+          <span class="num" aria-hidden="true">{i + 1}</span>
+          <svg viewBox="0 0 80 40" aria-hidden="true">
+            {#each c?.shapes ?? [] as p, k (k)}<path
+                d={p.d}
+                fill={who ? fill(p.fill, { ...who, row: [] }) : p.fill}
+              />{/each}
+            {#if c?.looks && who}<path d={HAIR[who.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+            <g transform="translate(40 0)">
+              {#if step.card}
+                <rect x="6" y="6" width="28" height="28" rx="6" class={`strip-card ${step.card}`} />
+                <path
+                  d={STORY_CARD_ICON[step.card] ?? BLOCK_ICON[step.card as keyof typeof BLOCK_ICON]}
+                  transform="translate(8 8) scale(1)"
+                  class="strip-icon"
+                />
+              {:else if pic}
+                {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+              {:else}
+                <path d={START_ICON} transform="translate(8 8)" class="strip-flag" />
+              {/if}
+            </g>
+          </svg>
+        </li>
+      {/each}
+    </ol>
+  {/if}
+
+  {#if !story || story.scenes.length > 1}
+    <div class="scenes" role="group" aria-label={t('stories_scene')}>
+      {#each scenes.filter((x) => !story || story.scenes.includes(x.id)) as s (s.id)}
+        <button
+          type="button"
+          class="scene"
+          aria-pressed={scene === s.id}
+          aria-label={t(`stories_scene_${s.id}`)}
+          disabled={running}
+          onclick={() => chooseScene(s.id)}
+        >
+          <svg viewBox="0 0 320 200" aria-hidden="true">
+            {#each s.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+          </svg>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   <svg class="stage" viewBox="0 0 320 200" role="img" aria-label={stageText}>
     {#if sceneOf}
       {#each sceneOf.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
+    {/if}
+    {#if story}
+      {#each story.props as q, i (i)}
+        {@const pic = propById.get(q.prop)}
+        {#if pic && !gone.has(i)}
+          <g transform={`translate(${q.at[0] * STAGE.cell} ${q.at[1] * STAGE.cell})`}>
+            {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+          </g>
+        {/if}
+      {/each}
     {/if}
     {#each cast as a, k (k)}
       {@const s = shown[k]}
@@ -254,7 +473,7 @@
         </svg>
       </button>
     {/each}
-    {#if cast.length < MAX_CAST}
+    {#if !story && cast.length < MAX_CAST}
       <button
         type="button"
         class="who add"
@@ -369,7 +588,7 @@
         <button
           type="button"
           class="card big repeat"
-          aria-label={t(`junior_block_${REPEAT_WORD[n]}`)}
+          aria-label={`×${n} ${t(`junior_block_${REPEAT_WORD[n]}`)}`}
           disabled={running || !actor.row.length}
           onclick={() => repeat(n)}
         >
@@ -392,15 +611,17 @@
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
       </button>
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('stories_remove')}
-        disabled={running}
-        onclick={() => removeCharacter(selected)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
-      </button>
+      {#if !story}
+        <button
+          type="button"
+          class="tool"
+          aria-label={t('stories_remove')}
+          disabled={running}
+          onclick={() => removeCharacter(selected)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+        </button>
+      {/if}
     {/if}
     <button
       type="button"
@@ -419,6 +640,97 @@
   .stories {
     display: grid;
     gap: var(--space-3);
+  }
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+  .modes button {
+    min-height: 48px;
+    border: 3px solid #d8c3a5;
+    border-radius: 12px;
+    background: #fffaf2;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modes button[aria-pressed='true'] {
+    border-color: #8a4b08;
+    background: #fde9cf;
+  }
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+  }
+  .who.story {
+    position: relative;
+    width: auto;
+    height: 64px;
+  }
+  .who.story svg {
+    height: 44px;
+  }
+  .who .num,
+  .strip .num {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .who .got {
+    position: absolute;
+    bottom: 0;
+    right: 4px;
+    color: #b85c00;
+    font-size: 0.8rem;
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .strip li {
+    position: relative;
+    padding: 4px;
+    border: 3px solid #d8c3a5;
+    border-radius: 12px;
+    background: #fffaf2;
+  }
+  .strip li.done {
+    border-color: #2e7d32;
+  }
+  .strip li.next {
+    border-color: #c62828;
+    border-style: dashed;
+  }
+  .strip svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .strip-card {
+    fill: #6a35b0;
+  }
+  .strip-card.speak,
+  .strip-card.sound {
+    fill: #ad1457;
+  }
+  .strip-card.jump {
+    fill: #1c5fb8;
+  }
+  .strip-icon,
+  .strip-flag {
+    fill: #fff;
+    fill-rule: evenodd;
+  }
+  .strip-flag {
+    fill: #2e7d32;
   }
   .scenes {
     display: grid;

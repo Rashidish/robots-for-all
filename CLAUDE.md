@@ -139,7 +139,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/lessons     Lessons as Markdown + front matter (one folder per lesson)
 /content/projects    Project data, parts lists, templates (SVG)
 /content/worlds      Robot worlds and courses for the simulator (JSON, checked)
-/content/junior      Junior missions (JSON, checked); stories/: scenes and characters as SVG paths without words
+/content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)

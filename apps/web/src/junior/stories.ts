@@ -44,7 +44,11 @@ const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/;
 const COLOUR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 
 /** What is wrong with a scene or character file; empty when it is fine. */
-export function shapeProblems(value: unknown, id: string, kind: 'scenes' | 'characters'): string[] {
+export function shapeProblems(
+  value: unknown,
+  id: string,
+  kind: 'scenes' | 'characters' | 'props'
+): string[] {
   const where = `content/junior/stories/${kind}/${id}.json`;
   const v = value as Partial<Character> | null;
   const problems: string[] = [];
