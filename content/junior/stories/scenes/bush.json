@@ -1,5 +1,8 @@
 {
   "id": "bush",
+  "places": {
+    "waterhole": [6, 3]
+  },
   "shapes": [
     {
       "d": "M0 0h320v200H0z",

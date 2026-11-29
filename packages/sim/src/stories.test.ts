@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { startSquare, type Story, storyProblems, timeline, unroll } from './stories';
+import {
+  propsGone,
+  retell,
+  retellProblems,
+  type RetellStory,
+  type RowCard,
+  startSquare,
+  type Story,
+  storyProblems,
+  stripMet,
+  timeline,
+  unroll
+} from './stories';
 
 const story = (over: Partial<Story> = {}): Story => ({
   scene: 'bush',
@@ -104,5 +116,116 @@ describe('story checks', () => {
   it('finds a free start square for each new character', () => {
     expect(startSquare([])).toEqual([1, 3]);
     expect(startSquare([{ at: [1, 3] }])).toEqual([1, 2]);
+  });
+});
+
+describe('Retell', () => {
+  const story: RetellStory = {
+    id: 'robot-tidies',
+    scenes: ['classroom'],
+    grades: [0, 1, 2],
+    term: 3,
+    caps: ['R.1'],
+    props: [
+      { prop: 'litter', at: [3, 4] },
+      { prop: 'bin', at: [7, 4] }
+    ],
+    cast: [
+      { character: 'robot', at: [2, 4] },
+      { character: 'girl', at: [0, 3] }
+    ],
+    strip: [
+      { who: 0, reach: [3, 4] },
+      { who: 0, reach: [7, 4] },
+      { who: 1, card: 'speak' }
+    ],
+    solution: [[{ card: 'east', times: 5 }], [{ card: 'wait', times: 5 }, { card: 'speak' }]],
+    best: 3
+  };
+  const run = (rows: RowCard[][]) => retell(story, 'classroom', rows, {});
+
+  it('passes with the fewest cards for two stars, more cards for one', () => {
+    expect(run(story.solution)).toMatchObject({ met: 3, done: true, stars: 2 });
+    expect(
+      run([
+        [{ card: 'east' }, { card: 'east', times: 4 }],
+        [{ card: 'wait', times: 5 }, { card: 'speak' }]
+      ])
+    ).toMatchObject({ done: true, stars: 1 });
+  });
+
+  it('says how far it got when the order is wrong', () => {
+    // The girl cheers before the robot has reached the bin.
+    expect(run([[{ card: 'east', times: 5 }], [{ card: 'speak' }]])).toMatchObject({
+      met: 2,
+      done: false,
+      stars: 0
+    });
+    expect(run([[], []])).toMatchObject({ met: 0, done: false });
+  });
+
+  it('a step can happen at the same moment as the one before', () => {
+    const ticks = timeline({
+      scene: 'city',
+      cast: [
+        { character: 'boy', at: [0, 0], row: [{ card: 'speak' }] },
+        { character: 'girl', at: [1, 0], row: [{ card: 'speak' }] }
+      ]
+    });
+    expect(
+      stripMet(
+        ticks,
+        [
+          { who: 0, card: 'speak' },
+          { who: 1, card: 'speak' },
+          { who: 1, place: 'bus-stop' }
+        ],
+        { 'bus-stop': [1, 0] }
+      )
+    ).toBe(3);
+  });
+
+  it('picks up litter and seeds when a character reaches them, but not the bin', () => {
+    const { ticks } = run(story.solution);
+    const gone = propsGone(story, ticks);
+    expect([...(gone[0] ?? [])]).toEqual([]);
+    expect([...(gone[1] ?? [])]).toEqual([0]);
+    expect([...(gone.at(-1) ?? [])]).toEqual([0]);
+  });
+
+  it('checks a story file: the strip, places, props and that the solution tells it', () => {
+    const caps = () => [];
+    expect(retellProblems(story, 'robot-tidies', { classroom: {} }, caps)).toEqual([]);
+    expect(
+      retellProblems(
+        {
+          ...story,
+          props: [{ prop: 'cake', at: [9, 9] }],
+          strip: [{ who: 3, place: 'moon' }, { who: 0 }],
+          best: 9
+        },
+        'robot-tidies',
+        { classroom: {} },
+        caps
+      )
+    ).toEqual([
+      'robot-tidies: prop 1 must be one of ball, bin, litter, seed',
+      'robot-tidies: prop 1 must be a square on the 8 × 5 stage',
+      'robot-tidies: the strip has 3–4 pictures',
+      'robot-tidies: strip picture 1: "who" must be a cast number from 0',
+      'robot-tidies: strip picture 1: scene "classroom" has no place "moon"',
+      'robot-tidies: strip picture 2: give one of reach, place or card'
+    ]);
+    expect(retellProblems({ ...story, best: 2 }, 'robot-tidies', { classroom: {} }, caps)).toEqual([
+      'robot-tidies: "best" is 2 but the solution uses 3 cards'
+    ]);
+    expect(
+      retellProblems(
+        { ...story, solution: [[{ card: 'east' }], []], best: 1 },
+        'robot-tidies',
+        { classroom: {} },
+        caps
+      )
+    ).toEqual([`robot-tidies: the solution doesn't tell the story in "classroom" (1 of 3)`]);
   });
 });

@@ -1,0 +1,57 @@
+{
+  "id": "busy-bee",
+  "scenes": ["garden"],
+  "grades": [1, 2],
+  "term": 2,
+  "caps": ["C.1", "C.2"],
+  "props": [],
+  "cast": [
+    {
+      "character": "bee",
+      "at": [1, 1]
+    }
+  ],
+  "strip": [
+    {
+      "who": 0,
+      "place": "flower-a"
+    },
+    {
+      "who": 0,
+      "place": "flower-b"
+    },
+    {
+      "who": 0,
+      "place": "flower-c"
+    },
+    {
+      "who": 0,
+      "reach": [1, 1]
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "south",
+        "times": 2
+      },
+      {
+        "card": "east",
+        "times": 2
+      },
+      {
+        "card": "east",
+        "times": 3
+      },
+      {
+        "card": "north",
+        "times": 2
+      },
+      {
+        "card": "west",
+        "times": 5
+      }
+    ]
+  ],
+  "best": 5
+}

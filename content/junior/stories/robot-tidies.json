@@ -1,0 +1,61 @@
+{
+  "id": "robot-tidies",
+  "scenes": ["classroom"],
+  "grades": [0, 1, 2],
+  "term": 3,
+  "caps": ["R.1", "R.2"],
+  "props": [
+    {
+      "prop": "litter",
+      "at": [3, 4]
+    },
+    {
+      "prop": "bin",
+      "at": [7, 4]
+    }
+  ],
+  "cast": [
+    {
+      "character": "robot",
+      "at": [2, 4]
+    },
+    {
+      "character": "girl",
+      "at": [0, 3],
+      "skin": 3,
+      "hair": 2
+    }
+  ],
+  "strip": [
+    {
+      "who": 0,
+      "reach": [3, 4]
+    },
+    {
+      "who": 0,
+      "reach": [7, 4]
+    },
+    {
+      "who": 1,
+      "card": "speak"
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "east",
+        "times": 5
+      }
+    ],
+    [
+      {
+        "card": "wait",
+        "times": 5
+      },
+      {
+        "card": "speak"
+      }
+    ]
+  ],
+  "best": 3
+}

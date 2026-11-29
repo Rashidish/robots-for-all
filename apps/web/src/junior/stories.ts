@@ -1,39 +1,20 @@
 // Junior stories content (spec docs/specs/junior-stories.md S-7): scenes and characters are JSON
 // files of SVG shapes with no words, checked when the site is built.
+import { capsProblems } from '../../../../packages/sim/src/junior';
 import {
   CHARACTERS,
-  type CharacterId,
+  PROPS,
+  type RetellStory,
+  retellProblems,
   SCENES,
-  type SceneId,
+  STAGE,
   type Voice,
   VOICES
 } from '../../../../packages/sim/src/stories';
+import storyOrder from '../../../../content/junior/stories/order.json';
 
-export interface Shape {
-  d: string;
-  /** A colour, or "skin" / "hair" on a person, filled with the child's choice. */
-  fill: string;
-}
-export interface Scene {
-  id: SceneId;
-  shapes: Shape[];
-}
-export interface Character {
-  id: CharacterId;
-  voice: Voice;
-  /** People: the child chooses the skin colour and hair. */
-  looks?: boolean;
-  shapes: Shape[];
-}
-
-/** Skin colours and hair styles the child chooses from (spec §3); hair is drawn over the head. */
-export const SKIN = ['#f1c7a0', '#c68a5e', '#8d5a3b', '#5a3825'];
-export const HAIR_COLOUR = '#2b1d14';
-export const HAIR = [
-  'M14 8.5C14 4.5 16.5 2.5 20 2.5s6 2 6 6c-1.5-2-3.5-2.5-6-2.5s-4.5.5-6 2.5z',
-  'M14 8.5C14 4.5 16.5 2.5 20 2.5s6 2 6 6c-1.5-2-3.5-2.5-6-2.5s-4.5.5-6 2.5zM12.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM27.5 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6z',
-  'M13.5 9C13.5 4.5 16.5 2.5 20 2.5s6.5 2 6.5 6.5V17H24V9.5C22.5 7.7 20.5 7 20 7s-2.5.7-4 2.5V17h-2.5z'
-];
+export * from './story-looks';
+import type { Character, Prop, Scene } from './story-looks';
 
 const scenes = import.meta.glob<unknown>('../../../../content/junior/stories/scenes/*.json', {
   eager: true,
@@ -43,6 +24,15 @@ const characters = import.meta.glob<unknown>(
   '../../../../content/junior/stories/characters/*.json',
   { eager: true, import: 'default' }
 );
+
+const props = import.meta.glob<unknown>('../../../../content/junior/stories/props/*.json', {
+  eager: true,
+  import: 'default'
+});
+const retellFiles = import.meta.glob<unknown>('../../../../content/junior/stories/*.json', {
+  eager: true,
+  import: 'default'
+});
 
 const fileId = (path: string) =>
   path
@@ -54,16 +44,36 @@ const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/;
 const COLOUR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 
 /** What is wrong with a scene or character file; empty when it is fine. */
-export function shapeProblems(value: unknown, id: string, kind: 'scenes' | 'characters'): string[] {
+export function shapeProblems(
+  value: unknown,
+  id: string,
+  kind: 'scenes' | 'characters' | 'props'
+): string[] {
   const where = `content/junior/stories/${kind}/${id}.json`;
   const v = value as Partial<Character> | null;
   const problems: string[] = [];
   if (!v || typeof v !== 'object') return [`${where}: not an object`];
   if (v.id !== id) problems.push(`${where}: "id" must be "${id}"`);
-  const known: readonly string[] = kind === 'scenes' ? SCENES : CHARACTERS;
+  const known: readonly string[] =
+    kind === 'scenes' ? SCENES : kind === 'props' ? PROPS : CHARACTERS;
   if (!known.includes(id)) problems.push(`${where}: not one of ${known.join(', ')}`);
   if (kind === 'characters' && !VOICES.includes(v.voice as Voice)) {
     problems.push(`${where}: "voice" must be one of ${VOICES.join(', ')}`);
+  }
+  if (kind === 'scenes') {
+    const places = (value as Scene).places ?? {};
+    for (const [name, at] of Object.entries(places)) {
+      const [c, r] = Array.isArray(at) ? at : [];
+      const ok =
+        /^[a-z]+(-[a-z]+)*$/.test(name) &&
+        Number.isInteger(c) &&
+        Number.isInteger(r) &&
+        (c as number) >= 0 &&
+        (c as number) < STAGE.cols &&
+        (r as number) >= 0 &&
+        (r as number) < STAGE.rows;
+      if (!ok) problems.push(`${where}: place "${name}" must be a square on the stage`);
+    }
   }
   if (!Array.isArray(v.shapes) || v.shapes.length === 0 || v.shapes.length > 40) {
     return [...problems, `${where}: "shapes" must have 1–40 shapes`];
@@ -86,20 +96,43 @@ const all = <T>(files: Record<string, unknown>) =>
   new Map(Object.entries(files).map(([path, v]) => [fileId(path), v as T]));
 const sceneFiles = all<Scene>(scenes);
 const characterFiles = all<Character>(characters);
+const propFiles = all<Prop>(props);
+const stories = new Map([...all<unknown>(retellFiles)].filter(([id]) => id !== 'order'));
 
 export function storyContentProblems(): string[] {
   const problems: string[] = [];
   for (const [kind, files, ids] of [
     ['scenes', sceneFiles, SCENES],
-    ['characters', characterFiles, CHARACTERS]
+    ['characters', characterFiles, CHARACTERS],
+    ['props', propFiles, PROPS]
   ] as const) {
     for (const [id, v] of files) problems.push(...shapeProblems(v, id, kind));
     for (const id of ids) {
       if (!files.has(id)) problems.push(`content/junior/stories/${kind}/${id}.json: missing`);
     }
   }
+  const places = Object.fromEntries([...sceneFiles].map(([id, s]) => [id, s.places ?? {}]));
+  for (const [id, story] of stories) {
+    for (const p of retellProblems(story, id, places, capsProblems)) {
+      problems.push(`content/junior/stories/${p}`);
+    }
+    if (!storyOrder.stories.includes(id)) {
+      problems.push(`content/junior/stories/order.json: add "${id}"`);
+    }
+  }
+  for (const id of storyOrder.stories) {
+    if (!stories.has(id)) problems.push(`content/junior/stories/order.json: "${id}" has no file`);
+  }
   return problems;
 }
+
+/** The Retell stories in order (spec §4). */
+export const retellStories = (): RetellStory[] =>
+  storyOrder.stories.flatMap((id) => (stories.has(id) ? [stories.get(id) as RetellStory] : []));
+export const storyProps = (): Prop[] =>
+  PROPS.flatMap((id) => (propFiles.has(id) ? [propFiles.get(id) as Prop] : []));
+/** The words key for a story's name: "rhino-water" → "stories_story_rhino_water". */
+export const storyKey = (id: string): string => `stories_story_${id.replace(/-/g, '_')}`;
 
 /** Scenes and characters in the spec's order. */
 export const storyScenes = (): Scene[] =>

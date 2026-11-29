@@ -1,0 +1,45 @@
+{
+  "id": "my-morning",
+  "scenes": ["neighbourhood", "city", "village"],
+  "grades": [0, 1, 2],
+  "term": 1,
+  "caps": ["C.1"],
+  "props": [],
+  "cast": [
+    {
+      "character": "girl",
+      "at": [1, 3],
+      "skin": 0,
+      "hair": 0
+    }
+  ],
+  "strip": [
+    {
+      "who": 0,
+      "card": "jump"
+    },
+    {
+      "who": 0,
+      "place": "bus-stop"
+    },
+    {
+      "who": 0,
+      "card": "speak"
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "jump"
+      },
+      {
+        "card": "east",
+        "times": 4
+      },
+      {
+        "card": "speak"
+      }
+    ]
+  ],
+  "best": 3
+}

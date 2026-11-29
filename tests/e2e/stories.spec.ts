@@ -19,6 +19,8 @@ test.describe('Junior stories (step 1)', () => {
     await context.setOffline(true);
     await page.reload();
 
+    // Make your own: any scene and characters.
+    await page.getByRole('button', { name: 'Make your own' }).click();
     // Scenes: six pictures, one chosen.
     const scenes = page.getByRole('group', { name: 'Scene' }).getByRole('button');
     await expect(scenes).toHaveCount(6);
@@ -35,7 +37,7 @@ test.describe('Junior stories (step 1)', () => {
     ).toHaveCount(12);
     await page.getByRole('button', { name: 'Robot' }).click();
     await cards(page).getByRole('button', { name: 'Go right', exact: true }).click();
-    await cards(page).getByRole('button', { name: 'Three times', exact: true }).click();
+    await cards(page).getByRole('button', { name: '×3 Three times', exact: true }).click();
     await cards(page).getByRole('button', { name: 'Speak', exact: true }).click();
     const robotRow = page.getByRole('list', { name: "Robot's cards" });
     await expect(robotRow.getByRole('button')).toHaveCount(2);
@@ -74,6 +76,61 @@ test.describe('Junior stories (step 1)', () => {
     await page.getByRole('button', { name: 'Take this character away' }).click();
     await expect(page.getByRole('button', { name: 'Add a character' })).toBeVisible();
 
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('Retell: the strip is checked in order, with stars for the fewest cards (step 2)', async ({
+    page
+  }) => {
+    await page.goto('/code/junior/stories/');
+    await expect(page.getByRole('button', { name: 'Retell a story' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(
+      page.getByRole('group', { name: 'Choose a story' }).getByRole('button')
+    ).toHaveCount(8);
+    await page.getByRole('button', { name: /^5\. Robot tidies the classroom$/ }).click();
+    const strip = page.getByRole('list', { name: 'What happens' });
+    await expect(strip.getByRole('listitem')).toHaveCount(3);
+    await expect(strip.getByRole('listitem').nth(1)).toHaveAccessibleName(
+      '2. Robot: goes to the bin'
+    );
+    // Only the story's own scene; no adding or taking away characters.
+    await expect(page.getByRole('group', { name: 'Scene' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add a character' })).toHaveCount(0);
+
+    // The girl cheers too early: not yet, picture 3.
+    const cards = page.getByRole('group', { name: 'Blocks' });
+    const tap = (name: string) => cards.getByRole('button', { name, exact: true }).click();
+    await tap('Go right');
+    await tap('×5 Five times');
+    const characters = page.getByRole('group', { name: 'Characters' });
+    await characters.getByRole('button', { name: 'Girl' }).click();
+    await tap('Speak');
+    await page.getByRole('button', { name: 'Play the story' }).click();
+    await expect(page.getByRole('status')).toHaveText('Not yet. Look at picture 3 and try again.', {
+      timeout: 15_000
+    });
+
+    // She waits five, then cheers: told with the fewest cards.
+    await page.getByRole('button', { name: 'Take away the last card' }).click();
+    await tap('Wait');
+    await tap('×5 Five times');
+    await tap('Speak');
+    await page.getByRole('button', { name: 'Play the story' }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      'Well done! You told the story with the fewest cards.',
+      { timeout: 15_000 }
+    );
+    await expect(
+      page.getByRole('button', { name: /^5\. Robot tidies the classroom, 2 stars$/ })
+    ).toBeVisible();
+
+    // My morning can be told in three scenes.
+    await page.getByRole('button', { name: /^3\. My morning/ }).click();
+    await expect(page.getByRole('group', { name: 'Scene' }).getByRole('button')).toHaveCount(3);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });

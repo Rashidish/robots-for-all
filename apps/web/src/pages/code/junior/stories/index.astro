@@ -3,7 +3,12 @@
 // own page, so Junior's missions page stays within its size budget (S-9: under 60 KB here).
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../../i18n';
-import { storyCharacters, storyScenes } from '../../../../junior/stories';
+import {
+  retellStories,
+  storyCharacters,
+  storyProps,
+  storyScenes
+} from '../../../../junior/stories';
 
 const BLOCKS = [
   'junior_block_north',
@@ -29,7 +34,11 @@ const labels = Object.fromEntries(
     )
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ name: '{name}' })
+      (message as (i: Record<string, string>) => string)({
+        name: '{name}',
+        n: '{n}',
+        what: '{what}'
+      })
     ])
 );
 ---
@@ -45,6 +54,8 @@ const labels = Object.fromEntries(
     data-labels={JSON.stringify(labels)}
     data-scenes={JSON.stringify(storyScenes())}
     data-characters={JSON.stringify(storyCharacters())}
+    data-stories={JSON.stringify(retellStories())}
+    data-props={JSON.stringify(storyProps())}
     data-language={pageLang()}
   >
     <p>{m.junior_loading()}</p>
@@ -52,15 +63,18 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
-  import type { Character, Scene } from '../../../../junior/stories';
+  import type { Character, Prop, Scene } from '../../../../junior/story-looks';
+  import type { RetellStory } from '../../../../../../../packages/sim/src/stories';
   const target = document.getElementById('stories');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const scenes = JSON.parse(target.dataset['scenes'] ?? '[]') as Scene[];
     const characters = JSON.parse(target.dataset['characters'] ?? '[]') as Character[];
+    const stories = JSON.parse(target.dataset['stories'] ?? '[]') as RetellStory[];
+    const props = JSON.parse(target.dataset['props'] ?? '[]') as Prop[];
     const language = target.dataset['language'] ?? 'en';
     void import('../../../../junior/stories-start').then(({ start }) =>
-      start(target, labels, scenes, characters, language)
+      start(target, labels, scenes, characters, stories, props, language)
     );
   }
 </script>

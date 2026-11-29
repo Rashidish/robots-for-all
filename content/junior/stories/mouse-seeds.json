@@ -1,0 +1,62 @@
+{
+  "id": "mouse-seeds",
+  "scenes": ["garden"],
+  "grades": [1, 2],
+  "term": 3,
+  "caps": ["C.1", "C.6"],
+  "props": [
+    {
+      "prop": "seed",
+      "at": [2, 4]
+    },
+    {
+      "prop": "seed",
+      "at": [3, 4]
+    },
+    {
+      "prop": "seed",
+      "at": [4, 4]
+    },
+    {
+      "prop": "seed",
+      "at": [5, 4]
+    },
+    {
+      "prop": "seed",
+      "at": [6, 4]
+    }
+  ],
+  "cast": [
+    {
+      "character": "mouse",
+      "at": [1, 4]
+    }
+  ],
+  "strip": [
+    {
+      "who": 0,
+      "reach": [2, 4]
+    },
+    {
+      "who": 0,
+      "reach": [6, 4]
+    },
+    {
+      "who": 0,
+      "reach": [1, 4]
+    }
+  ],
+  "solution": [
+    [
+      {
+        "card": "east",
+        "times": 5
+      },
+      {
+        "card": "west",
+        "times": 5
+      }
+    ]
+  ],
+  "best": 2
+}

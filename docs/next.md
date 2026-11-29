@@ -19,9 +19,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-11-29, #169: impact reporting spec v0.3: no "prefer not to say" on the gender question; the lawyer confirms before go-live (§3 back office line).
-- 2026-11-29: impact reporting spec v0.4: gender choices are female or male only (§3 back office line).
-- 2026-11-29, #169: §9.11: only Claude Code changes the version line and history; the planning chat lists changes here.
 
 ## Queue
 
@@ -64,7 +61,7 @@
 
 - [x] **Owner approved the stories spec** (2026-11-28). If you already have stories work, push it first as a **draft PR** (don't merge it), describe it in the PR, and adapt JS-1 to reuse it.
 - [x] **JS-1: scenes and characters.** Content format, 6 scenes (city, neighbourhood, village, bush, garden, classroom), 12 characters as SVG, a card row per character, ▶ (S-1, S-2, S-7). (2026-11-29, #167)
-- [ ] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3).
+- [x] **JS-2: Retell and the eight stories.** Picture strips, checking, stars (S-3). (2026-11-29, #171)
 - [ ] **JS-3: Make your own**, saved on the device (S-4).
 - [ ] **JS-4: voices.**
   - Recording up to 5 s with the microphone released straight after.
@@ -121,6 +118,7 @@
 - **2026-11-28, owner decision:** the Junior page's budget goes from 40 KB to 45 KB (CI and spec NFR). J-8a's three missions took it to 40.2 KB, after leaving out planning facts and server-only words.
 - **2026-11-28, live check on `main`:** the Deploy job's "On-screen micro:bit works on the live site" step fails after every merge because Cloudflare Web Analytics injects its beacon script, which our CSP blocks and the tests count as a third-party request. Fix: switch Web Analytics off (Parked: owner setup). Owner, 2026-11-28: skip for now; merges carry on.
 - **2026-11-29, JS-1:** Stories have their own page, `/code/junior/stories/` (41 KB of a new 60 KB CI budget, S-9), linked from the top of Junior. Scenes and characters are JSON files of SVG paths in `content/junior/stories/`, checked at build. The saved-story format (`Story`: scene and cast, each with start square, looks and card row) is in `packages/sim/src/stories.ts`; JS-2 adds the Retell fields (strip, CAPS, grades, term) and the props. Until JS-4, "Speak" plays the character's ready-made sound with a speech bubble, and story characters start on set squares (no dragging).
+- **2026-11-29, JS-2:** Retell stories are `content/junior/stories/<id>.json` (with `order.json`); scenes name squares as `places` (waterhole, flowers, bus stop) and props are `stories/props/` (ball, bin, litter, seed; litter and seeds are picked up). The strip is checked in order, a picture counting at the same moment as the one before or later, so some stories need Wait cards (lost ball, robot tidies, say no). Each story's file holds a solution that the build plays in every scene and a `best` (2 stars at best, 1 otherwise). Story 3 uses the Girl (the child chooses her looks) and its bus stop is on the same square in the neighbourhood, city and village, so one telling fits all three; story 6 can be told in the city or the classroom.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
 ## Parked (planning chat; not for Claude Code yet)
