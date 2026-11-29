@@ -1,6 +1,12 @@
 // Junior stories pictures for the page (no content files here, so the page's code stays small):
 // the shapes' types and the skin colours and hair styles the child chooses from (spec §3).
-import type { CharacterId, Places, PropId, SceneId, Voice } from '../../../../packages/sim/src/stories';
+import type {
+  CharacterId,
+  Places,
+  PropId,
+  SceneId,
+  Voice
+} from '../../../../packages/sim/src/stories';
 
 export interface Shape {
   d: string;
