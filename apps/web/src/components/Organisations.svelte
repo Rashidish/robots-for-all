@@ -6,6 +6,7 @@
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
   import ClassSignIn from './ClassSignIn.svelte';
+  import StorySets from './StorySets.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -429,6 +430,7 @@
             {/if}
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
+            <StorySets {client} {labels} classId={c.id} />
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>
               <p class="muted">{t('account_enrol_about')}</p>

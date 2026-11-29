@@ -1288,5 +1288,10 @@
   "stories_voice_taken": "Another character has that voice.",
   "stories_keep": "Keep this voice",
   "stories_discard": "Don't keep it",
-  "stories_voice_kept": "Kept. Tap Speak in the cards to use it."
+  "stories_voice_kept": "Kept. Tap Speak in the cards to use it.",
+  "stories_sets_title": "Junior stories set for them",
+  "stories_sets_about": "Tick the stories you want your learners to retell. They show first, with a star, under \"Set for you\" on Junior stories. Only the story numbers are kept, on this class, never anything about a child.",
+  "stories_sets_save": "Save the stories",
+  "stories_sets_saved": "Saved. Your learners see them next time they open Junior stories.",
+  "stories_set_for_you": "Set for you"
 }

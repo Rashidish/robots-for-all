@@ -1288,5 +1288,10 @@
   "stories_voice_taken": "Omunye umlingiswa unalelo zwi.",
   "stories_keep": "Gcina leli zwi",
   "stories_discard": "Ungaligcini",
-  "stories_voice_kept": "Kugciniwe. Thinta u-Khuluma emakhadini ukuze ulisebenzise."
+  "stories_voice_kept": "Kugciniwe. Thinta u-Khuluma emakhadini ukuze ulisebenzise.",
+  "stories_sets_title": "Izindaba ze-Junior ezibekelwe bona",
+  "stories_sets_about": "Khetha izindaba ofuna abafundi bakho baziphinde bazixoxe. Zivela kuqala, nenkanyezi, ngaphansi kokuthi \"Kubekelwe wena\" ezindabeni ze-Junior. Kugcinwa izinombolo zezindaba kuphela, kuleli kilasi, akukho lutho ngengane.",
+  "stories_sets_save": "Gcina izindaba",
+  "stories_sets_saved": "Kugciniwe. Abafundi bakho bazozibona uma bevula izindaba ze-Junior ngokulandelayo.",
+  "stories_set_for_you": "Kubekelwe wena"
 }

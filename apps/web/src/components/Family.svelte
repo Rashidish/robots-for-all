@@ -6,6 +6,7 @@
   // the parent taps "Learn as" in Your children. No verification, links, cards or check marks:
   // the database enforces all of it (migration 0024).
   import { onMount } from 'svelte';
+  import StorySets from './StorySets.svelte';
   import type { AccountClient } from '../account/client';
   import { spacedCode, whatsappShare } from '../account/classes';
   import { AVATARS, childProblems, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
@@ -175,6 +176,8 @@
         {/each}
       </ul>
     {/if}
+
+    {#if classId}<StorySets {client} {labels} {classId} />{/if}
 
     {#if members.length < 8}
       <details>

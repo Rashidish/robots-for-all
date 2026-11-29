@@ -70,7 +70,7 @@
   - Deletion on sign-out of a shared device.
   - The consent wording in spec §5: an optional tick at enrolment and in the parent's account; without it, ready-made sounds only (S-6).
   - Add a people check to `docs/test-plan.md`: a lawyer reviews the voice consent wording (it doesn't block the build).
-- [ ] **JS-5: sets.** Teachers and parents set stories (S-5).
+- [x] **JS-5: sets.** Teachers and parents set stories (S-5). (2026-11-29, #177; owner approved the plan)
 - [ ] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9).
 - [ ] ⏸ **Owner review of stories.**
 
@@ -129,6 +129,7 @@
 - **2026-11-29, JS-2:** Retell stories are `content/junior/stories/<id>.json` (with `order.json`); scenes name squares as `places` (waterhole, flowers, bus stop) and props are `stories/props/` (ball, bin, litter, seed; litter and seeds are picked up). The strip is checked in order, a picture counting at the same moment as the one before or later, so some stories need Wait cards (lost ball, robot tidies, say no). Each story's file holds a solution that the build plays in every scene and a `best` (2 stars at best, 1 otherwise). Story 3 uses the Girl (the child chooses her looks) and its bus stop is on the same square in the neighbourhood, city and village, so one telling fits all three; story 6 can be told in the city or the classroom.
 - **2026-11-29, JS-3:** saved stories live in the phone's local storage (`rfa-stories-saved`), one shelf per learner signed in on the tab (`currentLearner`) and one for free play. Signing out doesn't delete them; JS-4 deletes recorded sounds on sign-out, as the spec asks.
 - **2026-11-29, JS-4:** owner decisions: no natural-voice switch for adults (they get a cartoon voice too), and the voices consent is given at enrolment (all three forms) and changed in the parent's account. Recordings are kept per owner in IndexedDB (`rfa-story-voices`), not per story. The Stories page needs the microphone, so `_headers` allows `microphone=(self)` there only. Lawyer review of the wording: test plan B71.
+- **2026-11-29, JS-5:** sets are stored per class (`class_story_sets`, migration 0033); a parent's sets go on their family group, which is a class. A learner's phone asks `my_story_sets` with their own session and remembers the answer offline. Also fixed in this PR (JS-4): a very quick tap on Stop now still records 0.4 s, so the phone no longer says it can't record.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
 ## Parked (planning chat; not for Claude Code yet)

@@ -134,6 +134,20 @@
   let chosenVoice = $state<Voice | null>(null);
 
   const voiceOkKey = (id: string) => `rfa-voices-ok-${id}`;
+  // Sets (step 5, S-5): stories a teacher or parent set for this learner's classes, shown first.
+  const setsKey = (id: string) => `rfa-story-sets-${id}`;
+  let sets = $state<Record<string, string | null>>({});
+  /** Opens on the first set story, unless the child has already started on one. */
+  function openFirstSet() {
+    const first = stories.findIndex((x) => x.id in sets);
+    if (first >= 0 && mode === 'retell' && !running && !cast.some((a) => a.row.length)) {
+      chooseStory(first);
+    }
+  }
+  const order = $derived([
+    ...stories.map((_, i) => i).filter((i) => (stories[i]?.id ?? '') in sets),
+    ...stories.map((_, i) => i).filter((i) => !((stories[i]?.id ?? '') in sets))
+  ]);
   $effect(() => {
     void (async () => {
       if (lineOwner === 'adult') {
@@ -147,7 +161,31 @@
         const session = (await liveSessions(browserStore(), Date.now() / 1000)).find(
           (x) => x.learnerId === lineOwner
         );
+        try {
+          sets = JSON.parse(localStorage.getItem(setsKey(lineOwner)) ?? '{}') as typeof sets;
+        } catch {
+          sets = {};
+        }
+        openFirstSet();
         if (session && navigator.onLine) {
+          try {
+            const res = await fetch('/db/rest/v1/rpc/my_story_sets', {
+              method: 'POST',
+              headers: {
+                authorization: `Bearer ${session.token}`,
+                'content-type': 'application/json'
+              },
+              body: '{}'
+            });
+            if (res.ok) {
+              const rows = (await res.json()) as { story_id: string; scene: string | null }[];
+              sets = Object.fromEntries(rows.map((r) => [r.story_id, r.scene]));
+              localStorage.setItem(setsKey(lineOwner), JSON.stringify(sets));
+              openFirstSet();
+            }
+          } catch {
+            // Offline: the last sets stand.
+          }
           try {
             const res = await fetch('/db/rest/v1/rpc/my_voices', {
               method: 'POST',
@@ -312,7 +350,11 @@
     const s = stories[i];
     if (!s || running) return;
     storyIndex = i;
-    scene = s.scenes[0] ?? 'bush';
+    const setScene = sets[s.id];
+    scene =
+      setScene && s.scenes.includes(setScene as SceneId)
+        ? (setScene as SceneId)
+        : (s.scenes[0] ?? 'bush');
     cast = s.cast.map((a) => ({ ...a, at: [a.at[0], a.at[1]], row: [] }));
     selected = 0;
     met = null;
@@ -562,13 +604,16 @@
 
   {#if story}
     <div class="picker" role="group" aria-label={t('stories_choose')}>
-      {#each stories as s, i (s.id)}
+      {#each order as i (stories[i]?.id)}
+        {@const s = stories[i] as RetellStory}
         {@const first = byId.get(s.cast[0]?.character ?? 'rhino')}
+        {@const isSet = s.id in sets}
         <button
           type="button"
           class="who story"
           aria-pressed={i === storyIndex}
-          aria-label={`${i + 1}. ${storyName(s)}${stars[s.id] ? `, ${t('stories_stars').replace('{n}', String(stars[s.id]))}` : ''}`}
+          class:set={isSet}
+          aria-label={`${isSet ? `${t('stories_set_for_you')}: ` : ''}${i + 1}. ${storyName(s)}${stars[s.id] ? `, ${t('stories_stars').replace('{n}', String(stars[s.id]))}` : ''}`}
           disabled={running}
           onclick={() => {
             chooseStory(i);
@@ -586,7 +631,7 @@
               />{/each}
             {#if first?.looks}<path d={HAIR[s.cast[0]?.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
           </svg>
-          <span class="num" aria-hidden="true">{i + 1}</span>
+          <span class="num" aria-hidden="true">{i + 1}{isSet ? ' ★' : ''}</span>
           {#if stars[s.id]}<span class="got" aria-hidden="true">
               {'★'.repeat(stars[s.id] ?? 0)}
             </span>{/if}
@@ -1030,6 +1075,10 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: var(--space-2);
+  }
+  .who.story.set {
+    border-color: #b85c00;
+    background: #fde9cf;
   }
   .who.story {
     position: relative;

@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.7 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.8 · **Date:** 2026-11-28 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -187,7 +187,10 @@ Spec approved by the owner (2026-11-28). Then:
    - **Deletion:** a learner's lines go when they sign out of the phone, when their session on the phone ends, and when their parent switches voices off (the next time the Stories page opens on a device they're signed in on); an adult's go when no adult is signed in. Taking a story away keeps its lines until then (they're not tied to a story).
    - **The microphone is allowed for our own site on the Stories page only** (`_headers`: `microphone=(self)` for `/code/junior/stories/*` and its language versions); every other page keeps it off.
    - **Threat notes (§8, as built):** natural voice never written to storage, never uploaded, no AI; microphone released straight after recording and limited to one page; recording needs the parent's tick (checked by the database for the learner's own session); lines are per owner on the device and deleted on sign-out or withdrawal; the consent can only be changed by the child's guardian. The lawyer's review is a people check in the test plan; it doesn't block the build.
-5. **Sets:** teacher and parent setting stories (S-5).
+5. *(built 2026-11-29)* **Sets:** teacher and parent setting stories (S-5).
+   - Owner approved the plan (2026-11-29). **Teachers and coaches** tick stories on each class in their account (*Junior stories set for them*), with the scene for a story that has a choice (My morning, Say no); **parents** do the same on their family group, which is a class with its guardians as staff. Stored in `class_story_sets` (migration 0033): class, story id, scene, who set it and when, nothing about a child.
+   - A **learner signed in on the phone** gets the sets of all their classes (`my_story_sets`, with their own session), remembered for offline use; Retell shows them first with ★ and "Set for you", opens on the first one, in the scene set.
+   - **Threat notes:** only the class's staff (or the family's guardians) can read or change a class's sets; a learner sees only their own classes' sets; story ids and scenes are checked by the database; nothing is stored on the child.
 6. **Big screen, offline, size and accessibility** pass (S-8, S-9). ⏸ Owner review.
 
 **If Claude Code already has stories work** (the owner mentioned some on 2026-11-28), it pushes it as a draft PR first, and the plan adapts to it.
@@ -203,3 +206,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.5 | 2026-11-29 | Step 2 built: Retell with the eight stories, picture strips checked in order, stars, props and places |
 | 0.6 | 2026-11-29 | Step 3 built: Make your own saved on the phone, up to 10 per learner, named by their picture |
 | 0.7 | 2026-11-29 | Step 4 built: voices (consent at enrolment and in the account, recording, six cartoon filters, deletion); owner: no adult natural-voice switch |
+| 0.8 | 2026-11-29 | Step 5 built: teachers and parents set stories (migration 0033); "Set for you" first on the learner's phone |

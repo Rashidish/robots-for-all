@@ -12,7 +12,12 @@ const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const helper = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(account|children|signin|progress|badge|family|enrol|personal)_/.test(key))
+    .filter(
+      ([key]) =>
+        /^(account|children|signin|progress|badge|family|enrol|personal|stories_sets|stories_story|stories_scene)_/.test(
+          key
+        ) || key === 'stories_scene'
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---
