@@ -88,3 +88,26 @@ export function setupBack(doc: Document, from: Visit | null, label: string, hasH
     history.back();
   });
 }
+
+/**
+ * The same back button again at the bottom of the page (owner, 2026-11-29), so a reader who
+ * scrolled to the end doesn't have to scroll up. It does exactly what the top one does.
+ */
+export function addBottomBack(doc: Document): void {
+  const top = doc.querySelector<HTMLAnchorElement>('.back a');
+  const main = doc.getElementById('main');
+  if (!top || !main || main.querySelector('.back-bottom')) return;
+  const p = doc.createElement('p');
+  p.className = 'back back-added back-bottom';
+  const a = doc.createElement('a');
+  a.href = top.href;
+  a.textContent = top.textContent;
+  const lang = top.getAttribute('lang');
+  if (lang) a.setAttribute('lang', lang);
+  a.addEventListener('click', (event) => {
+    event.preventDefault();
+    top.click();
+  });
+  p.append(a);
+  main.append(p);
+}

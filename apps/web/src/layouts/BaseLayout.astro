@@ -57,7 +57,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
 
 <script>
   // Back to the page this one was opened from (owner, 2026-11-29; src/back.ts).
-  import { cameFrom, type NavType, noteLink, setupBack } from '../back';
+  import { addBottomBack, cameFrom, type NavType, noteLink, setupBack } from '../back';
 
   const here = {
     path: location.pathname,
@@ -75,6 +75,10 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       PerformanceNavigationTiming | undefined;
     const from = cameFrom(store, here, (nav?.type ?? 'navigate') as NavType);
     setupBack(document, from, document.body.dataset['backLabel'] ?? '{page}', history.length > 1);
+  }
+  // The back button again at the bottom of the page.
+  addBottomBack(document);
+  if (store) {
     // A link on our site that really navigates (not one a card or dialog took over) is noted.
     const tab = store;
     document.addEventListener('click', (event) => {

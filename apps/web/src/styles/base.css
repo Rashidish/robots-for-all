@@ -136,6 +136,10 @@ a {
   margin: 0 0 var(--space-2);
 }
 
+.back-bottom {
+  margin: var(--space-6) 0 var(--space-2);
+}
+
 .back a {
   display: inline-flex;
   align-items: center;
