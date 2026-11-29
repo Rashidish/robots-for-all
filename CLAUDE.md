@@ -68,7 +68,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
-- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender asked once at enrolment for everyone (with "prefer not to say") and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
+- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
 
 ---
 
@@ -241,7 +241,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 8. **Update docs** (spec, ADR, this file) in the same PR when behaviour or decisions change.
 9. **Ask, don't guess,** when a requirement is unclear or touches money, children's data or safety.
 10. **Deferred people checks:** anything only a person or real device can check (lesson review, build tests, printing, screen readers) goes into `docs/test-plan.md`, to be run when the full application is done. Automated tests still gate every merge.
-11. **The build queue:** `docs/next.md` is the ordered list of what to build next. The owner plans with Claude on claude.ai (the planning chat writes specs and the queue, never code); Claude Code builds. When asked to "do the next item", pull `main`, take the first unticked item, and tick it (date, PR) in the same PR. Stop at ⏸.
+11. **The build queue:** `docs/next.md` is the ordered list of what to build next. The owner plans with Claude on claude.ai (the planning chat writes specs and the queue, never code); Claude Code builds. When asked to "do the next item", pull `main`, take the first unticked item, and tick it (date, PR) in the same PR. Stop at ⏸. **Version line and history:** only Claude Code changes this file's version line and adds its history rows. The planning chat edits the content only and lists the change under *CLAUDE.md changes to log* in `docs/next.md`; Claude Code logs each one as a history row in its next PR and deletes the line there.
 
 ### Commands
 Node 24 (see `.nvmrc`; minimum 22.17). Run from the repo root:

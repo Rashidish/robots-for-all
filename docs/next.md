@@ -13,6 +13,14 @@
 - An item marked ⏸ is a stop. Claude Code finishes everything before it, then waits for the owner. The planning chat removes the ⏸ when the owner approves.
 - Anything only a person can check goes into `docs/test-plan.md`, as CLAUDE.md §9.10 says.
 - If an item is unclear or touches money, children's data or safety, stop and ask the owner (CLAUDE.md §9.9).
+- **CLAUDE.md versions:** only Claude Code bumps the version line and adds history rows (CLAUDE.md §9.11), so the two never collide. The planning chat lists its content changes below; Claude Code logs them in its next PR and removes them here.
+
+## CLAUDE.md changes to log
+
+*(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
+
+- 2026-11-29, #169: impact reporting spec v0.3: no "prefer not to say" on the gender question; the lawyer confirms before go-live (§3 back office line).
+- 2026-11-29, #169: §9.11: only Claude Code changes the version line and history; the planning chat lists changes here.
 
 ## Queue
 
@@ -78,9 +86,9 @@
 - [ ] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress.
 - [ ] ⏸ **Owner review of Electronics.**
 
-### Impact reporting (spec `docs/specs/impact-reporting.md` v0.2, approved 2026-11-29)
+### Impact reporting (spec `docs/specs/impact-reporting.md` v0.3, approved 2026-11-29)
 
-- [ ] **IR-1: who** (spec §5, §4.1): gender required on every enrolment form ("prefer not to say" is an answer), existing accounts asked once at the adult's next sign-in; age band where the grade doesn't give it (no birth dates), school and club province, quintile and area, province for families and personal learners, user type worked out; consent and privacy wording; migration. Add a people check: the lawyer reviews this wording with the voices wording.
+- [ ] **IR-1: who** (spec §5, §4.1): gender required on every enrolment form (girl or woman, boy or man, another word; no opt-out), existing accounts asked once at the adult's next sign-in; age band where the grade doesn't give it (no birth dates), school and club province, quintile and area, province for families and personal learners, user type worked out; consent and privacy wording; migration. Add a people check: before go-live, the lawyer reviews this wording and the required gender question with no opt-out, with the voices wording.
 - [ ] **IR-2: counting** (§4.2): anonymous print counter (buttons and browser print, offline queue, no ids, a site setting to switch it off); "I taught this to N learners" with class gender counts for signed-out teachers; answer sheets returned.
 - [ ] **IR-3: aggregates** (§8): nightly `stats_daily`, raw print events deleted within 2 days, reports role (aggregates only), minimum group size 10, ADR-0020.
 - [ ] **IR-4: report builder** (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry.
