@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.2 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; first two courses chosen; Course 1 covers Grades R–9 through phase pathways)
+> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; first two courses chosen; Course 1 covers Grades R–9 through phase pathways)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -22,7 +22,7 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 | Requirement | What we do |
 |---|---|
 | **Provider approval.** A provider is either Category A (accredited by a Quality Council, automatic approval) or Category B (not accredited; must meet SACE's criteria). | Apply as **Category B** with Provider Application Form A, once the entity is registered. |
-| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). Course 1's three pathways: ask SACE whether one application covering all three is enough, or one per pathway. |
+| **Activity endorsement**, one application per course. Forms differ for **2 hours to 5 days** and for **6 days and longer**. Each application is evaluated by three evaluators. | Each course is sized at **10–15 hours** (the 2-hours-to-5-days form). Course 1 is submitted as **three activities, one per phase** (core + pathway, about 12 hours each), so each phase certificate carries its own PD points; ask SACE to confirm this is acceptable and how points apply when a teacher repeats the shared core. |
 | **Course profile:** provider, course name, purpose, outcomes, duration, admission criteria, target group (phase, grade, subject), content, teaching methods, how outcomes link to content and assessment, assessment methods, mode (face to face, mixed, **online**). | The course file (§6) holds every field; the back office prints the application profile from it (§7). |
 | **Alignment with the 10 Professional Teaching Standards** (required for all programmes from 2026). | Each module's outcomes map to the standards in a table in the course file; the reviewer checks it. |
 | **Monitoring and evaluation:** how feedback is collected from participants (content, method, pace). | A feedback form at the end of each module and the course (§5). |
@@ -53,7 +53,9 @@ Robots For All will offer its **own free, self-paced, online courses for teacher
 - **Linked to the curriculum.** Every module names the CAPS codes it serves, as reviews recommend aligning AI and robotics resources with curriculum guidelines (Ameer et al., 2026).
 
 ### 4.1 Course 1: Teaching Coding and Robotics with CAPS (Grades R–9)
-About 12 hours (6 core + 6 in one pathway); self-paced, online and offline. **For teachers of any grade from R to 9**: everyone takes the core, then **one phase pathway** for the grades they teach. Teachers who teach across phases may take a second pathway (the certificate lists each pathway completed).
+About 12 hours (6 core + 6 in one pathway); self-paced, online and offline. **For teachers of any grade from R to 9**: everyone takes the core, then **one phase pathway** for the grades they teach. Teachers who teach across phases may take a second or third pathway; the core is done once and counts for every pathway.
+
+**One certificate per phase (owner decision, 2026-11-29).** Not all teachers teach all grades, so each pathway completed earns **its own certificate**: *Teaching Coding and Robotics with CAPS: Foundation Phase (Grades R–3)*, *…: Intermediate Phase (Grades 4–6)*, *…: Senior Phase (Grades 7–9)*. Each shows the core plus that pathway (about 12 hours), the date, and its SACE PD points once endorsed. A teacher who later adds a phase gets a new certificate for it without repeating the core.
 
 **Core (all teachers, about 6 hours)**
 
@@ -111,7 +113,7 @@ Each course's `sources.md` cites these, and the course text paraphrases them (no
 | PD-4 | **Final check:** questions from a bank, 70% to pass, retries allowed, marked on the device and recorded when online. |
 | PD-5 | **Feedback form** after each module and at the end (content, method, pace, usefulness; 1–5 plus one optional comment). Anonymous in reports. |
 | PD-6 | **Hours recorded:** time on modules estimated from progress (not tracked by the second), for the course's notional hours. |
-| PD-7 | **Certificate** from the certificate service: teacher's name as they enter it for the certificate, course, date, hours, and "SACE-endorsed, PD points N" once endorsed; checkable on `/verify/`. |
+| PD-7 | **Certificate** from the certificate service (Course 1: **one per phase pathway completed**, §4.1): teacher's name as they enter it for the certificate, course, date, hours, and "SACE-endorsed, PD points N" once endorsed; checkable on `/verify/`. |
 | PD-8 | **SACE number:** optional, entered only by teachers who want points, with consent; validated for format; used only for the SACE report. |
 | PD-9 | **SACE report:** monthly export of completions with SACE numbers, in the format SACE asks for, downloaded by the provider admin and submitted through SACE's portal. |
 | PD-11 | **Pathways and follow-up:** Course 1 asks for the teacher's phase pathway (more than one allowed); every course sends a 30-day follow-up reflection prompt (on the next visit, no messages needed). |
@@ -139,7 +141,7 @@ Each course's `sources.md` cites these, and the course text paraphrases them (no
 
 ## 9. Acceptance criteria
 
-- [ ] A teacher completes a course offline and online; progress syncs; the certificate shows on `/verify/` (e2e).
+- [ ] A teacher completes a course offline and online; progress syncs; the certificate shows on `/verify/`; a teacher completing two Course 1 pathways gets two phase certificates and does the core once (e2e).
 - [ ] The final check needs 70%; feedback is required before the certificate (unit, e2e).
 - [ ] The SACE number is optional, format-checked, and appears only in the SACE export (unit, database test).
 - [ ] The SACE reviewer account sees courses and anonymised counts, nothing else (database test).
@@ -188,3 +190,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 |---|---|---|
 | 0.1 | 2026-11-29 | First version: our own SACE-endorsed courses; Course 1 (Coding and Robotics with CAPS) and Course 2 (AI and robotics with CAPS); SACE requirements; platform, back office, reporting; two research sources still to read |
 | 0.2 | 2026-11-29 | Owner: Course 1 for Grades R–9 teachers through a shared core and Foundation, Intermediate and Senior pathways; design principles and Course 2 modules updated from all four sources (Malik & Shah 2025; Ameer, Ng & Kewalramani 2026 now read); 30-day follow-up |
+| 0.3 | 2026-11-29 | Owner: one certificate per Course 1 phase pathway (core done once); SACE application as three activities, one per phase |
