@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.58 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.59 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -146,6 +146,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/courses     Teacher courses: course.json (SACE profile, standards mapping), modules/*.md, questions.json, sources.md
+/content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id
 /content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
@@ -176,7 +177,7 @@ syllabus_links:          # CAPS topic references
 duration_minutes: 45
 cost_estimate_zar: 15
 parts:                   # substitute = a free or cheaper thing that works instead
-  - { item: cardboard A4, qty: 2, substitute: cereal-box card }
+  - { item: cardboard A4, qty: 2, part: cardboard-thick, substitute: cereal-box card } # part: a catalogue id, for prices (a fact)
   - { item: straw, qty: 3 }
 outcomes: [...]          # 2–4 things learners will know or do
 concepts: [crank, axle]  # vocabulary
@@ -355,3 +356,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.56 | 2026-11-29 | Electronics topics and maps in the back office review flow and the withdrawn list (migration 0034); map translations; `translation-hash` takes an Electronics topic or map id |
 | 0.57 | 2026-11-29 | Logged from the planning chat: §3 front office "Teacher courses" line, four courses (one per phase plus AI and robotics; teacher PD spec v0.4) |
 | 0.58 | 2026-11-30 | Owner decision (2026-11-29): every lesson, Machines and Electronics topic and Electronics map has `history`, one brief fact from history (at most 25 words), shown in a "From history" box; reviewers tick "history fact checked" (migration 0036) |
+| 0.59 | 2026-11-30 | `content/parts/catalogue.json` (robot-parts-next RP-1): the parts catalogue; lesson `parts` entries name a catalogue `part`; "You will need" shows prices and both totals |

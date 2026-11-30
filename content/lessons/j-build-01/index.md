@@ -9,11 +9,11 @@ caps: [R.3, R.5, R.6, C.3]
 duration_minutes: 45
 cost_estimate_zar: 6
 parts:
-  - { item: small cardboard box, qty: 1, substitute: a toilet-roll tube or a milk carton }
-  - { item: pipe cleaners, qty: 4, substitute: drinking straws }
-  - { item: split pins (paper fasteners), qty: 2, substitute: string through two holes }
-  - { item: ice-cream sticks, qty: 4, substitute: strips of card }
-  - { item: glue stick and tape, qty: 1 }
+  - { item: small cardboard box, qty: 1, part: cardboard-box, substitute: a toilet-roll tube or a milk carton }
+  - { item: pipe cleaners, qty: 4, part: pipe-cleaner, substitute: drinking straws }
+  - { item: split pins (paper fasteners), qty: 2, part: split-pin, substitute: string through two holes }
+  - { item: ice-cream sticks, qty: 4, part: ice-cream-stick, substitute: strips of card }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
   - { item: arrow cards (printed), qty: 1, substitute: arrows drawn on paper }
 outcomes:
   - Build a simple robot model to a short design brief

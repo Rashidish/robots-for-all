@@ -10,7 +10,7 @@ duration_minutes: 30
 cost_estimate_zar: 0
 parts:
   - { item: phone or tablet with the Junior page, qty: 1, substitute: a projector and one phone }
-  - { item: a torch with a button, qty: 1, substitute: a light switch in the classroom }
+  - { item: a torch with a button, qty: 1, part: torch, substitute: a light switch in the classroom }
 outcomes:
   - Point out computing devices around them, such as phones, tablets and computers
   - Show that pressing or tapping (an input) makes something happen (an output)

@@ -43,6 +43,11 @@ export const lessonSchema = z
         z.object({
           item: z.string().min(2),
           qty: z.number().int().positive(),
+          /** The catalogue part this is (content/parts/catalogue.json), for prices: a fact. */
+          part: z
+            .string()
+            .regex(/^[a-z]+(-[a-z]+)*$/)
+            .optional(),
           /** A free or cheaper thing that works instead, e.g. "cereal-box card". */
           substitute: z.string().min(2).optional()
         })

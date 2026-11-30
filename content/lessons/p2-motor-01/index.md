@@ -17,13 +17,13 @@ duration_minutes: 60
 cost_estimate_zar: 45
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
-  - { item: BBC micro:bit with USB cable or 2 × AA battery pack, qty: 1, substitute: the on-screen micro:bit (no motor needed) }
-  - { item: L9110S motor driver board, qty: 1 }
-  - { item: small 3 V DC hobby motor from the scribble robot, qty: 1 }
-  - { item: battery holder for 2 AA batteries, for the motor, qty: 1 }
-  - { item: AA batteries, qty: 2, substitute: rechargeable AA batteries }
-  - { item: crocodile clip leads, qty: 3 }
-  - { item: jumper wires (female ends for the driver pins), qty: 5 }
+  - { item: BBC micro:bit with USB cable or 2 × AA battery pack, qty: 1, part: microbit, substitute: the on-screen micro:bit (no motor needed) }
+  - { item: L9110S motor driver board, qty: 1, part: motor-driver }
+  - { item: small 3 V DC hobby motor from the scribble robot, qty: 1, part: hobby-motor }
+  - { item: battery holder for 2 AA batteries, for the motor, qty: 1, part: battery-holder-two-aa }
+  - { item: AA batteries, qty: 2, part: aa-battery, substitute: rechargeable AA batteries }
+  - { item: crocodile clip leads, qty: 3, part: crocodile-lead }
+  - { item: jumper wires (female ends for the driver pins), qty: 5, part: jumper-wire }
 outcomes:
   - Explain why a motor needs a motor driver and its own batteries instead of the micro:bit's pins
   - Use the micro:bit's buttons to switch a motor on and off

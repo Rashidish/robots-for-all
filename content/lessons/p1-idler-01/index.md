@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 45
 cost_estimate_zar: 6
 parts:
-  - { item: thick cardboard (A4), qty: 1, substitute: two layers of cereal-box card glued together }
-  - { item: cardboard base about 20 × 10 cm, qty: 1, substitute: a shoe-box lid }
-  - { item: wooden skewer, qty: 2 }
-  - { item: drinking straw, qty: 1 }
-  - { item: glue stick and tape, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
+  - { item: thick cardboard (A4), qty: 1, part: cardboard-thick, substitute: two layers of cereal-box card glued together }
+  - { item: cardboard base about 20 × 10 cm, qty: 1, part: cardboard-thick, substitute: a shoe-box lid }
+  - { item: wooden skewer, qty: 2, part: wooden-skewer }
+  - { item: drinking straw, qty: 1, part: drinking-straw }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
 outcomes:
   - Explain that an idler gear makes the last gear turn the same way as the first
   - Show that the size of an idler does not change the speed of the last gear

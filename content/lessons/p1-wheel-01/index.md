@@ -18,11 +18,11 @@ syllabus_links:
 duration_minutes: 50
 cost_estimate_zar: 5
 parts:
-  - { item: thin cardboard (A4), qty: 2, substitute: cereal box }
-  - { item: drinking straw, qty: 2, substitute: rolled-up paper tube, taped }
-  - { item: wooden skewer, qty: 2 }
-  - { item: Prestik, qty: 1, substitute: small balls of clay or chewed-up paper }
-  - { item: sticky tape, qty: 1 }
+  - { item: thin cardboard (A4), qty: 2, part: cardboard-thin, substitute: cereal box }
+  - { item: drinking straw, qty: 2, part: drinking-straw, substitute: rolled-up paper tube, taped }
+  - { item: wooden skewer, qty: 2, part: wooden-skewer }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small balls of clay or chewed-up paper }
+  - { item: sticky tape, qty: 1, part: sticky-tape }
 outcomes:
   - Explain how a wheel and axle helps things move with less effort
   - Build a cart with wheels that turn freely on axles

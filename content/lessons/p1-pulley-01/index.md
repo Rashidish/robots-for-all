@@ -16,13 +16,13 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 10
 parts:
-  - { item: strong cardboard box about 20 cm tall, qty: 1, substitute: a cereal box stuffed with newspaper }
-  - { item: thin cardboard (A4), qty: 2, substitute: cereal box }
-  - { item: wooden skewer, qty: 3 }
+  - { item: strong cardboard box about 20 cm tall, qty: 1, part: cardboard-box, substitute: a cereal box stuffed with newspaper }
+  - { item: thin cardboard (A4), qty: 2, part: cardboard-thin, substitute: cereal box }
+  - { item: wooden skewer, qty: 3, part: wooden-skewer }
   - { item: rubber band (thin, about 6 cm), qty: 2 }
-  - { item: string, qty: 1, substitute: thread or wool, about 60 cm }
+  - { item: string, qty: 1, part: string, substitute: thread or wool, about 60 cm }
   - { item: small load (eraser, bottle cap with Prestik), qty: 1 }
-  - { item: glue stick and tape, qty: 1 }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
 outcomes:
   - Explain how a belt passes turning motion from one pulley to another
   - Measure how a big pulley driving a small pulley changes speed

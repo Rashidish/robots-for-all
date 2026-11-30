@@ -33,7 +33,7 @@ templates:
       - name: Isondo 2
       - name: Isondo 3
       - name: Isondo 4
-translated_from: ca0a84476e2d1209
+translated_from: e1c12f8e8231487c
 status: draft
 ai_generated: true
 reviewed_by: null

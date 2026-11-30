@@ -16,11 +16,11 @@ syllabus_links:
 duration_minutes: 40
 cost_estimate_zar: 2
 parts:
-  - { item: thin cardboard (A4), qty: 1, substitute: cereal box or file folder }
-  - { item: paper fastener (split pin), qty: 1, substitute: short piece of drinking straw with a knot of string through it }
-  - { item: rubber band, qty: 1, substitute: hair tie }
-  - { item: glue stick, qty: 1 }
-  - { item: coloured pencils or crayons, qty: 1 }
+  - { item: thin cardboard (A4), qty: 1, part: cardboard-thin, substitute: cereal box or file folder }
+  - { item: paper fastener (split pin), qty: 1, part: split-pin, substitute: short piece of drinking straw with a knot of string through it }
+  - { item: rubber band, qty: 1, part: rubber-band, substitute: hair tie }
+  - { item: glue stick, qty: 1, part: glue-stick }
+  - { item: coloured pencils or crayons, qty: 1, part: crayons }
 outcomes:
   - Name the three parts of a lever - pivot, effort and load
   - Build a working lever that opens and closes a crocodile's mouth

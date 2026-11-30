@@ -18,11 +18,11 @@ cost_estimate_zar: 5
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
   - { item: the whisker robot from Whisker bumper, qty: 1, substitute: the on-screen robot in the Robot view }
-  - { item: cardboard boxes for the course walls, qty: 4, substitute: cereal boxes }
-  - { item: masking tape or Prestik, qty: 1 }
-  - { item: scissors, qty: 1 }
+  - { item: cardboard boxes for the course walls, qty: 4, part: cardboard-box, substitute: cereal boxes }
+  - { item: masking tape or Prestik, qty: 1, part: masking-tape }
+  - { item: scissors, qty: 1, part: scissors }
   - { item: a dark koki or paint for the tunnel roof, qty: 1 }
-  - { item: straw for the gate hinge, qty: 1, substitute: a pencil or a skewer with the point cut off }
+  - { item: straw for the gate hinge, qty: 1, part: drinking-straw, substitute: a pencil or a skewer with the point cut off }
 outcomes:
   - Program a robot that finds its way out of a maze using only touch
   - Explain why a simple bump-and-turn robot can go round in circles, and how hugging a wall helps

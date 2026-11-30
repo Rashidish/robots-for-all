@@ -18,11 +18,11 @@ duration_minutes: 90
 cost_estimate_zar: 50
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
-  - { item: BBC micro:bit with its 2 × AA battery pack, qty: 1, substitute: the on-screen micro:bit (no motor needed) }
+  - { item: BBC micro:bit with its 2 × AA battery pack, qty: 1, part: microbit, substitute: the on-screen micro:bit (no motor needed) }
   - { item: the motor, motor driver and wiring from Go and stop, qty: 1 }
-  - { item: AA batteries, qty: 4, substitute: rechargeable AA batteries }
+  - { item: AA batteries, qty: 4, part: aa-battery, substitute: rechargeable AA batteries }
   - { item: the rolling cardboard cart from Phase 1, qty: 1 }
-  - { item: tape and Prestik, qty: 1 }
+  - { item: tape and Prestik, qty: 1, part: prestik }
   - { item: shoebox or large book to make a dark tunnel, qty: 1 }
 outcomes:
   - Explain how a robot senses, decides and acts in a loop

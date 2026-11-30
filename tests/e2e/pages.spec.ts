@@ -11,6 +11,14 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page).toHaveURL(/\/lessons\/$/);
   });
 
+  test('"You will need" prices catalogue parts and gives both totals (robot parts §2.2)', async ({
+    page
+  }) => {
+    await page.goto('/lessons/p1-crank-01/');
+    const parts = page.getByRole('region', { name: 'You will need' });
+    await expect(parts).toContainText(/R\d+(–R\d+)? with stand-ins · R\d+(–R\d+)? with real parts/);
+  });
+
   test('every lesson has a brief fact from history (owner, 2026-11-29)', async ({ page }) => {
     await page.goto('/lessons/p1-crank-01/');
     await expect(page.getByRole('complementary', { name: 'From history' })).toContainText('1912');

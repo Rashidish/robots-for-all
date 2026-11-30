@@ -18,7 +18,7 @@ cost_estimate_zar: 10
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
   - { item: the line-following robot from Follow the line, qty: 1, substitute: the on-screen robot in the Robot view }
-  - { item: black insulation tape (19 mm), qty: 1, substitute: a thick black koki line on white paper }
+  - { item: black insulation tape (19 mm), qty: 1, part: insulation-tape, substitute: a thick black koki line on white paper }
   - { item: a light floor or large sheets of white paper, qty: 1, substitute: the printed line maze (Print course in the Robot view) }
   - { item: a box or a sheet of coloured paper for the finish, qty: 1 }
 outcomes:

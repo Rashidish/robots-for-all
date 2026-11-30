@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 50
 cost_estimate_zar: 6
 parts:
-  - { item: thick cardboard (A4), qty: 1, substitute: two layers of cereal-box card glued together }
-  - { item: wooden skewer, qty: 1 }
-  - { item: drinking straw, qty: 1 }
-  - { item: glue stick and tape, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
-  - { item: ruler, qty: 1 }
+  - { item: thick cardboard (A4), qty: 1, part: cardboard-thick, substitute: two layers of cereal-box card glued together }
+  - { item: wooden skewer, qty: 1, part: wooden-skewer }
+  - { item: drinking straw, qty: 1, part: drinking-straw }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
+  - { item: ruler, qty: 1, part: ruler }
 outcomes:
   - Explain that a rack and pinion turns round motion into straight motion
   - Measure how far the rack moves for one turn of the pinion

@@ -10,7 +10,7 @@ duration_minutes: 30
 cost_estimate_zar: 3
 parts:
   - { item: pictures of robots at work (vacuum robot, farm robot, delivery robot, robot arm), qty: 6, substitute: pictures drawn on the board }
-  - { item: paper and crayons, qty: 1 }
+  - { item: paper and crayons, qty: 1, part: crayons }
 outcomes:
   - Name robots that do particular jobs and say what each one does
   - Say that a robot is made of parts, such as parts that move and parts that sense

@@ -13,8 +13,8 @@ duration_minutes: 45
 cost_estimate_zar: 0
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
-  - { item: BBC micro:bit and USB cable (optional), qty: 1, substitute: the on-screen micro:bit in the code editor }
-  - { item: paper and a pencil, qty: 1 }
+  - { item: BBC micro:bit and USB cable (optional), qty: 1, part: microbit, substitute: the on-screen micro:bit in the code editor }
+  - { item: paper and a pencil, qty: 1, part: paper }
 outcomes:
   - Say what a microcontroller is (a tiny computer on one chip that does one job over and over)
   - Sort the parts of a robot into input, process and output

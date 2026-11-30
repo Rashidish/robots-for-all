@@ -19,11 +19,11 @@ cost_estimate_zar: 50
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
   - { item: the two-motor robot from Two motors - turning, qty: 1, substitute: the on-screen robot in the Robot view }
-  - { item: IR line sensor board (TCRT5000 type), qty: 2 }
-  - { item: jumper wires with female ends, qty: 6 }
-  - { item: black insulation tape (19 mm), qty: 1, substitute: a thick black koki line on white paper }
+  - { item: IR line sensor board (TCRT5000 type), qty: 2, part: line-sensor }
+  - { item: jumper wires with female ends, qty: 6, part: jumper-wire }
+  - { item: black insulation tape (19 mm), qty: 1, part: insulation-tape, substitute: a thick black koki line on white paper }
   - { item: a light floor or large sheets of white paper, qty: 1, substitute: the printed line course (Print course in the Robot view) }
-  - { item: cardboard strip, tape and Prestik to hold the sensors, qty: 1 }
+  - { item: cardboard strip, tape and Prestik to hold the sensors, qty: 1, part: cardboard-thin }
 outcomes:
   - Explain how a line sensor tells a dark line from a light floor
   - Use two sensors to keep a robot on a line

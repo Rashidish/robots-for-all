@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 90
 cost_estimate_zar: 8
 parts:
-  - { item: thin cardboard (A4), qty: 3, substitute: cereal box }
+  - { item: thin cardboard (A4), qty: 3, part: cardboard-thin, substitute: cereal box }
   - { item: identical coins (e.g. 10c), qty: 10, substitute: bottle caps or washers of the same size }
-  - { item: paper fastener (split pin), qty: 2, substitute: short pieces of straw with a knot of string through them }
-  - { item: string, qty: 1, substitute: wool or thread, about 50 cm }
-  - { item: paper clips, qty: 2 }
-  - { item: glue stick and tape, qty: 1 }
+  - { item: paper fastener (split pin), qty: 2, part: split-pin, substitute: short pieces of straw with a knot of string through them }
+  - { item: string, qty: 1, part: string, substitute: wool or thread, about 50 cm }
+  - { item: paper clips, qty: 2, part: paper-clip }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
 outcomes:
   - Name and draw the three types of lever by where the pivot, effort and load are
   - Use a lever bench to find the balancing rule (coins × distance is the same on both sides)
