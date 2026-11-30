@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-11-30: §3 front office: a line for the **submission kit** (one way to hand in work: code, photos, notes, answer-sheet codes; Collect mode; spec `docs/specs/submissions.md`) and **formal assessment** for schools (programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as optional first moderator; spec `docs/specs/assessment.md`); §6 repo layout `apps/files` (the only holder of the evidence store binding, `/files/`), `packages/assess`, `packages/submit`, `content/assessment-packs`; §7: full names also on the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
+
 - 2026-11-30: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`.
 - 2026-11-30: §3 front office "Challenges and virtual competitions" line: community and official competitions, simulator and real-robot events, leaderboard visibility, statistics (spec `docs/specs/competitions.md`).
 
@@ -141,6 +143,27 @@
 - [ ] **PE-e: back office Communications → Channels** (PE-13 to PE-17): on/off, caps, quiet hours, templates, notices, cost dashboard, audit.
 - [ ] **PE-f: parent badges and statistics** (PE-18 to PE-20).
 - [ ] ⏸ **Owner review**, then a pilot with one school's parents.
+
+### Submissions and assessment (specs `docs/specs/submissions.md` v0.4 and `docs/specs/assessment.md` v0.7, approved 2026-11-30; queued together)
+
+Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner ID that never signs in, Staff IDs); full names only on the printed record sheet and SA-SAMS capture sheet, drawn by the certificate service; photos first, video later; gender never in assessment.
+
+- [ ] **SUB-1: core submission kit** (submissions S1): `evidence:` in lesson front matter (Zod, translations of shot names); Submit from the editor with version history and the simulator run check; guided photos (150 KB, EXIF removed, on-device face check and blur; detector under 1 MB compressed, loaded only with the camera, else stop and propose an alternative); notes prompts (off for Junior); answer-sheet code; per-learner outbox (ADR-0014); `apps/files` Worker on `/files/` with R2 (new ADR: storage on our domain, signed links, costs); 50 MB quota; teacher's class view and feedback buttons (FR-S14); counts to impact reporting (FR-S15); submit screen under 60 KB. Add the photo wording to the lawyer review in `docs/test-plan.md`.
+- [ ] **ASM-1: Learner IDs and Staff IDs** (assessment §4.6, §5.12): IDs with check character on every learner profile and staff account (migration and new profiles), printable class list with QR (nickname only); Principal and DH organisation roles.
+- [ ] **SUB-2: Collect mode** (submissions S2): pick a learner or scan the Learner ID QR, photograph, attach the program, "built and working", next; team crediting; offline.
+- [ ] **ASM-2: policy packs** (§2, §4.3): `content/assessment-packs/` format and build checks; Gr 4–6 from CAPS Table 4-9 (60:40 pending); Gr 7–9 from the gazetted Senior Phase Section 4 (ask the owner for the pages if the table isn't in the repo; pending); Foundation Phase linking Junior observations; rubric library (Annexure B, observation checklist, project rubric); back-office review flow for packs.
+- [ ] **ASM-3: formal enrolment and opt-ins** (§5.11): compliance statement page from `docs/school-compliance-statement.md` (i18n), opt-ins A/B/C and the admission-number choice, district link and district view (test district), opt-in record, withdrawal.
+- [ ] **ASM-4: programme and tasks** (§5.2, §5.3): programme, SMT approval, plan publishing (with a parent notice), tasks, learner briefs with the evidence checklist, allocation, alternate assessment.
+- [ ] **SUB-3: assignment context** (submissions S3): evidence requirements from the brief, camera-only default, locking and hashing on authentication, late flags against the server clock, second-opportunity reopening.
+- [ ] **ASM-5: markbook** (§5.4, §5.5): offline markbook with evidence side by side, authentication, `packages/assess` calculation engine (every band boundary tested), non-submission and eligibility.
+- [ ] **ASM-6: records and people-only moderation** (§5.6, §5.7, §5.9, §5.10): record sheet and SA-SAMS capture sheet drawn by the certificate service (full names printed only; prints logged; name-leak test extended to both), admission numbers under the name key, teacher file with evidence appendix, pre- and post-moderation by people, sign-off (recent sign-in + typed name + Staff ID), irregularity log, retention (dormancy deletion skips formal records). Update M5 FR-22 references if wording changes.
+- [ ] ⏸ **Volunteer DH review:** a test school runs a term end to end without AI (owner arranges the DH; add the people check to `docs/test-plan.md`).
+- [ ] **ASM-7: reports** (§5.8): subject entries, parent and learner view, counts to impact reporting (never individual marks, never by gender below 10), cluster and district moderation packs (Learner IDs only).
+- [ ] **SUB-4: AI checks** (submissions S4, assessment §6.4): code, photos and notes checked through the helper service under random IDs; informal "AI checked"; appeals; remote build challenges for competitions (unblocks competitions' "later" item).
+- [ ] **ASM-8: AI first moderation** (§6.2, §6.3, §6.5): tasks and marking, calibration gate, agreement tracking, caps.
+- [ ] **ASM-9: script scans** (opt-in C).
+- [ ] **SUB-6: video** (submissions §3.3): capture with sound off by default, on-device face check, teacher-only viewing, never public or to AI, back-office switches (on for testing), monitoring, test-clip labels.
+- [ ] ⏸ **Owner review**, then the pilot phase (assessment P1–P2) once the platform is complete. Submissions S5 (contributor share) waits for the project library spec; the video launch check comes before public launch.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
