@@ -4,6 +4,7 @@ title: 'Ring gear: rolling inside'
 phase: 1
 grades: [6, 7, 8]
 mechanism: gear
+history: "The Sturmey-Archer three-speed bicycle hub of 1902 hid a ring gear and planet gears inside the back wheel."
 machines: [ring-gear, bushing]
 syllabus_links:
   - subject: Technology (CAPS, Senior Phase)

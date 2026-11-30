@@ -4,6 +4,7 @@ title: Cam
 family: cams-cranks
 grades: [4, 5, 6, 7]
 card: "A cam is an egg-shaped wheel on a turning axle. As it turns, its bump pushes a rod called the follower up and lets it fall again, once every turn."
+history: "In 1206 the engineer Al-Jazari drew cam-driven machines, such as water pumps and musical robots, in his famous book."
 picture_alt: "An egg-shaped cam (1) on an axle (2) at the bottom. A rod, the follower (3), rests on top of the cam and slides up and down between two guides (4). A curved arrow shows the cam turning; straight arrows show the follower going up and down."
 stand_ins:
   - { item: "an egg-shaped piece of thick card", note: "printed from the cam template" }

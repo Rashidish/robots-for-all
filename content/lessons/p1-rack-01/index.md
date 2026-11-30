@@ -4,6 +4,7 @@ title: Rack and pinion slider
 phase: 1
 grades: [5, 6, 7]
 mechanism: gear
+history: "The Snowdon Mountain Railway in Wales, opened in 1896, uses a rack and pinion so trains can climb steep slopes."
 machines: [rack-and-pinion, bushing]
 syllabus_links:
   - subject: Natural Sciences and Technology

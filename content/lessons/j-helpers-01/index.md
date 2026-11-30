@@ -4,6 +4,7 @@ title: Robots that help us
 phase: 0
 grades: [1]
 mechanism: robots
+history: "In 1961 the first factory robot, Unimate, started work lifting hot metal parts in a car factory."
 caps: [R.1, R.2, R.3, R.4, D.4, R.7]
 duration_minutes: 30
 cost_estimate_zar: 3

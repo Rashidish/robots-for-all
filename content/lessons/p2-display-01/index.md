@@ -4,6 +4,7 @@ title: Blink a heart
 phase: 2
 grades: [5, 6]
 mechanism: display
+history: "Nick Holonyak made the first red LED in 1962. Today the micro:bit shows pictures with 25 of them."
 electronics: [microcontroller, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

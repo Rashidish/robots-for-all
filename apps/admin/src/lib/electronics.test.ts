@@ -73,6 +73,7 @@ describe('Content → Electronics', () => {
       'electrical_safety',
       'picture_no_words',
       'list_alone',
+      'history',
       'ai_read'
     ]);
   });

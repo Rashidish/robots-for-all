@@ -4,6 +4,7 @@ title: Temperature sensor
 family: senses
 grades: [4, 5, 6, 7, 8, 9]
 card: "A temperature sensor measures how warm something is. The micro:bit has one inside its processor, so it can report the temperature in degrees Celsius."
+history: "Galileo made an early air thermometer around 1593, and Daniel Fahrenheit made the first mercury thermometer in 1714."
 picture_alt: "A micro:bit (1) with its processor chip marked (2), next to a thermometer (3) for comparing readings."
 stand_ins:
   - { item: "a kitchen or medical thermometer", note: "to check the micro:bit's readings" }

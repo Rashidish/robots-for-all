@@ -4,6 +4,7 @@ title: Automatic night light
 phase: 2
 grades: [6]
 mechanism: light-sensor
+history: "In 1873 Willoughby Smith found that selenium lets electricity through more easily in light: the start of light sensors."
 electronics: [microcontroller, light-sensor, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

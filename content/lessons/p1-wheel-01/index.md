@@ -4,6 +4,7 @@ title: Rolling cardboard cart
 phase: 1
 grades: [3, 4]
 mechanism: wheel and axle
+history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, is about 5,000 years old."
 machines: [wheel-and-axle, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

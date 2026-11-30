@@ -4,6 +4,7 @@ title: Follow the line
 phase: 2
 grades: [6, 7]
 mechanism: sensor-control
+history: "In the 1950s the first driverless carts followed a wire in a warehouse floor, like a robot following a line."
 machines: [wheel-and-axle]
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:

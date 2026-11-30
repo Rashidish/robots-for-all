@@ -4,6 +4,7 @@ title: Pulleys and belts
 family: pulleys
 grades: [5, 6, 7]
 card: "A pulley is a wheel with a groove. A belt round two pulleys passes the turning from one to the other. A small pulley turning a big one turns it slower but stronger."
+history: "Archimedes is said to have pulled a loaded ship onto the shore by himself using pulleys, around 250 BC."
 picture_alt: "A big pulley (1) on the left and a small pulley (3) on the right, joined by a belt (2) round both. Curved arrows show both turning the same way."
 stand_ins:
   - { item: "bottle lids or cotton reels as pulleys" }

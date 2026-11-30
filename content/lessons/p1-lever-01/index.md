@@ -4,6 +4,7 @@ title: Snapping crocodile
 phase: 1
 grades: [3, 4]
 mechanism: lever
+history: "The shaduf, a lever for lifting water, was used in Egypt over 4,000 years ago and is still used today."
 machines: [lever, spring, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

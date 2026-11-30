@@ -4,6 +4,7 @@ title: Crank-powered waving rhino
 phase: 1
 grades: [3, 4]
 mechanism: crank
+history: "Cars were started by turning a hand crank until the electric starter arrived in 1912."
 machines: [crank, bushing, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

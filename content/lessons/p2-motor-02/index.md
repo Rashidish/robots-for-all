@@ -4,6 +4,7 @@ title: Forward, stop, reverse
 phase: 2
 grades: [6, 7]
 mechanism: motor-control
+history: "Electric trams from the 1880s needed motors that could run forwards and backwards, just like your robot."
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

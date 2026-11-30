@@ -4,6 +4,7 @@ title: Voltage and current
 family: power
 grades: [6, 7, 8, 9]
 card: "Voltage is how hard electricity is pushed; current is how much flows. Think of water in a pipe: voltage is the pressure, current is how much water comes out."
+history: "The ampere, the unit of current, is named after André-Marie Ampère, who studied electric currents in the 1820s."
 picture_alt: "A water tank on a stand (1) pushing water down a pipe (2) through a small water wheel (3), next to a battery (4) pushing current through a lamp."
 stand_ins:
   - { item: "a bottle of water with a hole, held high and then low", note: "higher means more push" }

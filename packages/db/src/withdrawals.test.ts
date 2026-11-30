@@ -13,7 +13,8 @@ const SIX = {
   age_language: true,
   caps: true,
   parts_cost: true,
-  ai_read: true
+  ai_read: true,
+  history: true
 };
 
 let t: TestDb;

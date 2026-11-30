@@ -4,6 +4,7 @@ title: Servo
 family: muscles
 grades: [4, 5, 6, 7, 8, 9]
 card: "A servo is a motor that turns to an exact angle and holds it, like 0, 90 or 180 degrees. Robots use servos to move arms, heads and grippers to a set position."
+history: "Servos became common in radio-controlled model planes in the 1960s, moving rudders to an exact angle."
 picture_alt: "A small blue servo (1) with a white arm on top (2) that can point to different angles, and three wires (3)."
 stand_ins:
   - { item: "a cardboard pointer turned by hand to marked angles", note: "to act out a servo" }

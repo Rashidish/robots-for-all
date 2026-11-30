@@ -4,6 +4,7 @@ title: One-motor scribble robot
 phase: 1
 grades: [5, 6, 7]
 mechanism: motor
+history: "In 1959 the artist Jean Tinguely built drawing machines that made scribbled art by themselves."
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.3 Components of a robot - actuators (motors) and power source

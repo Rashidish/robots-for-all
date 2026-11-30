@@ -2,6 +2,7 @@
   "id": "rhino-collar",
   "title": "Rhino tracker collar",
   "alt": "A rhino's neck with a tracker collar. A box on the collar holds a micro:bit, sensors, a light, a buzzer, a battery pack and an aerial that sends readings to the rangers. It has no motors.",
+  "history": "Scientists began tracking wild animals with radio collars in the 1960s, starting with grizzly bears in the USA.",
   "status": "in_review",
   "ai_generated": true,
   "reviewed_by": null,

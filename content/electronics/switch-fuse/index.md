@@ -4,6 +4,7 @@ title: Switch and fuse
 family: power
 grades: [5, 6, 7, 8, 9]
 card: "A switch opens or closes the circuit so you can turn a robot on and off. A fuse is a safety part that breaks the circuit if too much current flows."
+history: "Thomas Edison patented a fuse in 1890 to stop wires overheating in the first electric lighting systems."
 picture_alt: "A battery pack (1) with an on-off switch in its wire (2), and a small fuse (3) in the circuit before the robot."
 stand_ins:
   - { item: "taking a battery out of its holder", note: "the simplest switch" }

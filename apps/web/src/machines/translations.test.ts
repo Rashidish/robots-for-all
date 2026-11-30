@@ -7,7 +7,8 @@ const english = {
     { item: 'a short piece of drinking straw', note: 'about 2 cm' },
     { item: 'a pen tube' }
   ],
-  safety: { adult_help: true, notes: ['An adult cuts the straw', 'Make holes into Prestik'] }
+  safety: { adult_help: true, notes: ['An adult cuts the straw', 'Make holes into Prestik'] },
+  history: 'Ancient wheelwrights greased wooden axles with animal fat.'
 };
 const body = '## How it works\n\n1. x\n\n## Try it\n\n1. y\n';
 const t = {
@@ -16,6 +17,7 @@ const t = {
   picture_alt: 'I-ekseli (1) emshubhwini (2)',
   stand_ins: [{ item: 'utshani', note: 'cishe u-2 cm' }, { item: 'ishubhu lepeni' }],
   real_part: 'ibhushi lethusi',
+  history: 'Abenzi bamasondo basendulo babegcoba ama-ekseli ngamafutha.',
   safety_notes: ['Umuntu omdala usika', 'Bhoboza ePrestik'],
   translated_from: '59ae4df06d73245d',
   status: 'draft',

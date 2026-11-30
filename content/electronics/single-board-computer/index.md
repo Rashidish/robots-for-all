@@ -4,6 +4,7 @@ title: Single-board computer
 family: brain
 grades: [7, 8, 9]
 card: "A single-board computer, like a Raspberry Pi, is a whole small computer on one board. It runs an operating system and many programs at once, so big robots use it for cameras and thinking."
+history: "The first Raspberry Pi went on sale in 2012 for about 35 US dollars, made to help children learn to program."
 picture_alt: "A small computer board (1) with a big chip in the middle (2), USB and network sockets along one edge (3) and a row of pins along the top (4)."
 stand_ins:
   - { item: "a phone, which is also a small computer" }

@@ -4,6 +4,7 @@ title: Bouncing animal box
 phase: 1
 grades: [4, 5]
 mechanism: cam
+history: "Music boxes from the 1700s use a turning drum with pins, working like cams, to play a tune."
 machines: [cam, crank, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

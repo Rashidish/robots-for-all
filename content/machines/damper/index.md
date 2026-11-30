@@ -4,6 +4,7 @@ title: Damper
 family: springs-dampers
 grades: [6, 7, 8]
 card: "A damper slows movement down. A piston pushes air or water through a tiny hole, so a lid or door closes gently instead of slamming."
+history: "Shock absorbers spread on cars in the early 1900s to stop them bouncing on bumpy roads."
 picture_alt: "A cylinder (1) with a piston (2) inside it, pushed by a rod (4). At the far end there is a small hole (3), with dots showing air squeezing out slowly. An arrow shows the rod pushing in."
 stand_ins:
   - { item: "a plastic syringe without a needle", note: "from a pharmacy" }

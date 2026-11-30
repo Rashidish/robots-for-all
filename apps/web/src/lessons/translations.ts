@@ -113,6 +113,10 @@ export function getTranslations(lessons: readonly LessonEntry[]): Promise<Checke
           problems.push(`${where}: ${p}`);
         for (const p of sheetProblems(english, entry.data.templates))
           problems.push(`${where}: ${p}`);
+        if (Boolean(entry.data.history) !== Boolean(english.data.history))
+          problems.push(
+            `${where}: history: give it when, and only when, the English lesson has one`
+          );
         if (entry.data.program_name && !english.data.starter_program)
           problems.push(`${where}: program_name, but the English lesson has no starter_program`);
       }
@@ -187,7 +191,8 @@ export async function localLesson(
         ...(p.substitute ? { substitute: w.parts[i]?.substitute ?? p.substitute } : {})
       })),
       safety: { ...lesson.data.safety, notes: w.safety_notes },
-      assessment: w.assessment
+      assessment: w.assessment,
+      ...(w.history ? { history: w.history } : {})
     },
     entry: t.entry,
     body: t.entry.body ?? '',

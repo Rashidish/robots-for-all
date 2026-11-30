@@ -3,6 +3,7 @@ import { z } from 'astro/zod';
 import { capsProblems } from '../../../../packages/sim/src/junior';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
+import { historyField } from '../topics/schema';
 
 export const PRIMM_STEPS = ['Predict', 'Run', 'Investigate', 'Modify', 'Make'] as const;
 /** Junior lessons (Grades R–2, spec docs/specs/junior.md): PRIMM simplified to four steps. */
@@ -26,6 +27,8 @@ export const lessonSchema = z
     /** Grade R is 0 (shown as "R"). */
     grades: z.array(z.number().int().min(0).max(12)).min(1),
     mechanism: z.string().min(2),
+    /** One brief historical fact, shown in a "From history" box (required; owner 2026-11-29). */
+    history: historyField(),
     /** Machines topics this lesson uses ("Parts in this robot", machines spec FR-5). */
     machines: z.array(machineId).default([]),
     /** Electronics topics this lesson uses (electronics spec EL-4): facts, not words. */
@@ -148,6 +151,7 @@ export const translationSchema = z
       .default([]),
     safety_notes: z.array(z.string().min(3)).default([]),
     assessment: z.array(z.string().min(3)).default([]),
+    history: historyField(),
     /**
      * The lesson's template sheets in this language (translate-templates spec §2.1): by sheet
      * name, its title and each part's name and notes, in the same order as the sheet.

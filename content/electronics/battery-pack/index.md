@@ -4,6 +4,7 @@ title: Battery pack
 family: power
 grades: [4, 5, 6, 7, 8, 9]
 card: A battery pack holds AA batteries in a row so they add up. Two AA batteries give 3 volts, enough for a micro:bit. It is the robot's food.
+history: "Alessandro Volta built the first battery, the voltaic pile, in 1800. The volt is named after him."
 picture_alt: "A black battery holder (1) with two AA batteries lying in it, one facing each way, marked plus and minus (2). A red wire and a black wire lead to a small white plug (3)."
 stand_ins:
   - { item: the USB cable from a phone charger, note: an adult plugs the charger into the wall }

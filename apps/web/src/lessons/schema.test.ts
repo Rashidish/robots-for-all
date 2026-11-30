@@ -7,6 +7,7 @@ const valid = {
   phase: 1,
   grades: [3, 4],
   mechanism: 'crank',
+  history: 'Cars were started by turning a hand crank until 1912.',
   syllabus_links: [{ subject: 'Natural Sciences and Technology', topic: 'Mechanical systems' }],
   duration_minutes: 45,
   cost_estimate_zar: 15,
@@ -117,6 +118,7 @@ describe('Junior lessons (Grades R–2, spec junior.md §9 step 3)', () => {
     phase: 0,
     grades: [0],
     mechanism: 'directions',
+    history: "The word 'robot' was first used in a play in 1920.",
     templates: [],
     junior_missions: ['bee-first-steps'],
     caps: ['R.1', 'D.1']

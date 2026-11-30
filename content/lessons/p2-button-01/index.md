@@ -4,6 +4,7 @@ title: Button-controlled faces
 phase: 2
 grades: [5, 6]
 mechanism: buttons
+history: "Douglas Engelbart made the first computer mouse in 1964: a wooden box with one button."
 electronics: [microcontroller, button, led]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

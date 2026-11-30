@@ -1,5 +1,6 @@
 ---
 title: Ibhushi
+history: "Abenzi bamasondo basendulo babegcoba ama-ekseli okhuni ngamafutha ezilwane ukuze kuncipe ukuhuzuka: umsebenzi owenziwa yi-bushing namuhla."
 card: Ibhushi iyishubhu elibushelelezi i-ekseli ezungeza ngaphakathi kwalo. Livimbela i-ekseli ukuthi ingahuzuki ohlakeni, ngakho iyajika kalula futhi imbobo ayikhuli.
 picture_alt: "I-ekseli yothi lokosa (1) idlula engcezwini emfushane yotshani (2) esembotsheni yohlaka lwekhadibhodi (3). Isondo (4) lisekugcineni kwe-ekseli. Umcibisholo ukhombisa i-ekseli ijika."
 stand_ins:
@@ -9,7 +10,7 @@ real_part: ibhushi lethusi noma lepulasitiki
 safety_notes:
   - Umuntu omdala usika izingcezu zotshani ngesikelo futhi asike isihloko esibukhali sothi lokosa
   - Bhoboza izimbobo ngokufaka ipensela elicijile ekhadini uliyise ebholeni le-Prestik, ungaqondisi neze esandleni sakho
-translated_from: a81aad461cc9ff77
+translated_from: ef4b746b8cabd4b4
 status: draft
 ai_generated: true
 reviewed_by: null

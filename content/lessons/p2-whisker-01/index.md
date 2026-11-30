@@ -4,6 +4,7 @@ title: Whisker bumper
 phase: 2
 grades: [5, 6]
 mechanism: sensor-control
+history: "Robot vacuum cleaners sold from 2002 used a bumper switch, like a whisker, to feel walls and turn away."
 electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Natural Sciences and Technology (CAPS, Intermediate Phase)

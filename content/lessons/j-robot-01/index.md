@@ -4,6 +4,7 @@ title: What is a robot?
 phase: 0
 grades: [0]
 mechanism: robots
+history: "The word 'robot' comes from a Czech word for hard work. It was first used in a play in 1920."
 caps: [R.1, R.2, R.6, D.1, C.3]
 duration_minutes: 30
 cost_estimate_zar: 3

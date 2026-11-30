@@ -4,6 +4,7 @@ title: Rack and pinion
 family: gears
 grades: [5, 6, 7]
 card: "A pinion is a small gear; a rack is a straight bar with teeth. Turning the pinion slides the rack along in a straight line, so round motion becomes straight motion."
+history: "The Snowdon Mountain Railway in Wales, opened in 1896, uses a rack and pinion so trains can climb steep slopes."
 picture_alt: "A small round gear, the pinion (1), meshes with the teeth along the top of a long straight bar, the rack (2). A curved arrow shows the pinion turning and a straight arrow shows the rack sliding sideways."
 stand_ins:
   - { item: "a card pinion and rack", note: "printed from the rack and pinion template" }

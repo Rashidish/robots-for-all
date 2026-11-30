@@ -4,6 +4,7 @@ title: Robot arm with three lever types
 phase: 1
 grades: [5, 6]
 mechanism: lever
+history: "Around 250 BC Archimedes explained the lever and said: 'Give me a place to stand and I will move the Earth.'"
 machines: [lever, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

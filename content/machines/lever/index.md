@@ -4,6 +4,7 @@ title: Lever
 family: levers
 grades: [3, 4, 5, 6, 7]
 card: "A lever is a stiff bar that turns on a pivot called the fulcrum. Pushing far from the fulcrum lifts a heavy load near it with a small push."
+history: "Around 250 BC Archimedes explained the lever and said: 'Give me a place to stand and I will move the Earth.'"
 picture_alt: "A long plank rests on a triangle, the fulcrum (2). An arrow pushes down on the left end, the effort (1). A box on the right end, the load (3), has an arrow showing it lifting up."
 stand_ins:
   - { item: "a ruler on a pencil" }

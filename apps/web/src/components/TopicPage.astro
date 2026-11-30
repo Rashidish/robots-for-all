@@ -14,6 +14,7 @@ import { gradeRange, lessonsUsing } from '../topics/schema';
 import { localTopic } from '../topics/translations';
 import { familyEmoji, familyName, libraryWords } from '../topics/words';
 import { isOff } from '../withdrawn';
+import HistoryFact from './HistoryFact.astro';
 
 interface Props {
   kind: TopicKind;
@@ -112,6 +113,8 @@ const emoji = familyEmoji(kind, data.family);
   <p class="card-text" lang={textLang}>
     {data.card}
   </p>
+
+  <HistoryFact fact={data.history} lang={textLang} />
 
   {learnFirst.length > 0 && (
     <p class="learn-first">

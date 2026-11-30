@@ -4,6 +4,7 @@ title: Radio and Bluetooth
 family: nerves
 grades: [5, 6, 7, 8, 9]
 card: "Radio sends messages through the air with no wires. Two micro:bits on the same radio group can talk; Bluetooth links a micro:bit to a phone."
+history: "Guglielmo Marconi sent radio signals across the Atlantic in 1901. Bluetooth, named after a Viking king, arrived in 1999."
 picture_alt: "Two micro:bits (1 and 2) with radio waves between them (3), and a phone nearby linked by Bluetooth."
 stand_ins:
   - { item: "two people with walkie-talkies on the same channel" }

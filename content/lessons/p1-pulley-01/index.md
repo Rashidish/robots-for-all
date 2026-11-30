@@ -4,6 +4,7 @@ title: Rubber-band pulley lift
 phase: 1
 grades: [5, 6, 7]
 mechanism: pulley
+history: "Archimedes is said to have pulled a loaded ship onto the shore by himself using pulleys, around 250 BC."
 machines: [pulley, wheel-and-axle]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

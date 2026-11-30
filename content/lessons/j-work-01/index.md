@@ -4,6 +4,7 @@ title: Robots at work
 phase: 0
 grades: [2]
 mechanism: robots
+history: "Robots have worked on Mars since 1997, when the small rover Sojourner drove there."
 caps: [R.1, R.2, R.4, D.6, R.7, C.5]
 duration_minutes: 30
 cost_estimate_zar: 0

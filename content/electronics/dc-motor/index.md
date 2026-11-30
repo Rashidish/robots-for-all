@@ -4,6 +4,7 @@ title: DC motor
 family: muscles
 grades: [5, 6, 7, 8, 9]
 card: "A DC motor spins when electricity flows through it. Swap the two wires and it spins the other way. Robots use DC motors with gears to turn their wheels."
+history: "Michael Faraday showed electricity making motion in 1821, and Thomas Davenport patented an electric motor in 1837."
 picture_alt: "A yellow gear motor (1) with a shaft (2) going into a wheel, and two wires (3) going to a motor driver."
 stand_ins:
   - { item: "a toy motor from an old toy car", note: "with a 2 × AA battery pack" }

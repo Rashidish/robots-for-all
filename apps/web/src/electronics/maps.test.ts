@@ -13,6 +13,7 @@ const map = (over: Partial<ElectronicsMap> = {}): ElectronicsMap => ({
   id: 'car',
   title: 'Car',
   alt: 'A small robot car seen from above.',
+  history: 'In 1948 William Grey Walter built small robots that moved towards light.',
   status: 'in_review',
   ai_generated: true,
   reviewed_by: null,
@@ -94,6 +95,7 @@ describe('electronics maps', () => {
     const t = {
       title: 'Imoto',
       alt: 'Imoto encane yerobhothi ibukwa ngaphezulu.',
+      history: 'Ngo-1948 uWilliam Grey Walter wakha amarobhothi amancane.',
       hotspots: ['a', 'b', 'c', 'd', 'e'].map((x) => `ingxenye ${x}`),
       translated_from: '0123456789abcdef',
       status: 'draft',

@@ -1,5 +1,6 @@
 ---
 title: Isibambi esinwebekayo
+history: "UChristoph Scheiner wasungula i-pantograph, ixhumanisi elikopisha imidwebo ibe mikhulu noma mincane, cishe ngo-1603."
 outcomes:
   - Chaza ukuthi isixhumanisi senziwe ngezinti ezixhunyiwe ukuze zinyakaze ndawonye
   - Akha isixhumanisi esinjengesikele esifinyelela phambili sibambe into elula
@@ -33,7 +34,7 @@ templates:
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
       - name: Uzipho 2
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
-translated_from: 5e928f67fbe3154e
+translated_from: 0a9d5a1e1cbb14ee
 status: draft
 ai_generated: true
 reviewed_by: null

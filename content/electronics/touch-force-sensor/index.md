@@ -4,6 +4,7 @@ title: Touch and force sensor
 family: senses
 grades: [4, 5, 6, 7, 8, 9]
 card: "A touch sensor knows when something touches it, like a whisker on a robot's front. A force sensor also measures how hard it is pressed, like a robot hand gripping an egg."
+history: "Robot vacuum cleaners sold from 2002 used a bumper switch, like a whisker, to feel walls and turn away."
 picture_alt: "A robot's front (1) with a wire whisker (2) that bends when it touches a wall and closes a switch (3)."
 stand_ins:
   - { item: "a paper-clip whisker that touches a strip of foil when it bends", note: "used in the whisker lesson" }

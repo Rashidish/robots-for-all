@@ -11,6 +11,11 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page).toHaveURL(/\/lessons\/$/);
   });
 
+  test('every lesson has a brief fact from history (owner, 2026-11-29)', async ({ page }) => {
+    await page.goto('/lessons/p1-crank-01/');
+    await expect(page.getByRole('complementary', { name: 'From history' })).toContainText('1912');
+  });
+
   test('a learner can open the sample lesson from the list', async ({ page }) => {
     await page.goto('/lessons/');
     await page.getByRole('link', { name: 'Crank-powered waving rhino' }).click();

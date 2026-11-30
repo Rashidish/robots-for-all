@@ -5,6 +5,18 @@ import { z } from 'astro/zod';
 /** The most words a card may have: it opens inside a lesson on a small phone (machines FR-3). */
 export const CARD_MAX_WORDS = 40;
 
+/** The most words a "From history" fact may have: one brief fact (owner, 2026-11-29). */
+export const HISTORY_MAX_WORDS = 25;
+
+/** One brief historical fact, with a year where there is one (required; owner, 2026-11-29). */
+export const historyField = () =>
+  z
+    .string()
+    .min(10)
+    .refine((t) => wordCount(t) <= HISTORY_MAX_WORDS, {
+      message: `a history fact has at most ${HISTORY_MAX_WORDS} words`
+    });
+
 /** The body's `##` sections, in order (machines FR-2). Stand-ins come from the front matter. */
 export const TOPIC_SECTIONS = ['How it works', 'Try it'] as const;
 
@@ -49,6 +61,8 @@ export function topicFields<F extends readonly [string, ...string[]]>(
     /** Free or cheap things that work instead of the real part. */
     stand_ins: standIns().min(1),
     real_part: z.string().min(2),
+    /** One brief historical fact, shown in a "From history" box (required). */
+    history: historyField(),
     /** Topic lessons, in order: ordinary lessons that teach this topic. */
     lessons: z.array(lessonId).default([]),
     /** Topics worth doing first: suggestions only, never a block (machines FR-8). */
@@ -147,6 +161,7 @@ export const topicTranslationFields = {
   picture_alt: z.string().min(5).max(300),
   stand_ins: standIns().default([]),
   real_part: z.string().min(2),
+  history: historyField(),
   safety_notes: z.array(z.string().min(3)).default([]),
   /** Which English text this translates: `npm run translation-hash -- <topic id>`. */
   translated_from: z.string().regex(/^[0-9a-f]{16}$/, 'translated_from is 16 hex characters'),
@@ -163,9 +178,17 @@ export const publishedNeedsReviewer = {
 
 /** Problems with a topic translation: its words must line up with the English topic. */
 export function translationProblems(
-  english: { stand_ins: { note?: string | undefined }[]; safety: { notes: string[] } },
+  english: {
+    stand_ins: { note?: string | undefined }[];
+    safety: { notes: string[] };
+    history?: string | undefined;
+  },
   englishBody: string,
-  t: { stand_ins: { note?: string | undefined }[]; safety_notes: string[] },
+  t: {
+    stand_ins: { note?: string | undefined }[];
+    safety_notes: string[];
+    history?: string | undefined;
+  },
   body: string
 ): string[] {
   const problems: string[] = [];
@@ -182,6 +205,8 @@ export function translationProblems(
     problems.push(
       `safety_notes: the English topic has ${english.safety.notes.length}, this has ${t.safety_notes.length}`
     );
+  if (Boolean(english.history) !== Boolean(t.history))
+    problems.push('history: give it when, and only when, the English topic has one');
   const count = (b: string) => [...b.matchAll(/^##\s+/gm)].length;
   if (count(body) !== count(englishBody))
     problems.push(

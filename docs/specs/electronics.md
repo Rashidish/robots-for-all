@@ -101,6 +101,8 @@ The collar shows that a robot system doesn't need motors: it senses, decides and
 
 ## 6. Technical architecture
 
+**From history (owner, 2026-11-29):** every topic (and, in Electronics, every map) has `history`, one brief fact from history with a year where there is one, at most 25 words. It shows in a "From history" box on the topic page and its card (under each map). The build fails without it; translations carry it too; reviewers tick "history fact checked" (migration 0036). Lessons have the same field (CLAUDE.md §6).
+
 **Shared engine.** Machines' schema, loader, pages, strip and back-office code become generic over a **content kind** (`machines` or `electronics`), each with its own families, folder, route and withdrawn key. No copy of the code: one engine, two kinds.
 
 **Topic front matter** as Machines §6, with:

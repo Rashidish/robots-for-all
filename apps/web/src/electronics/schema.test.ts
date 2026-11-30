@@ -8,6 +8,7 @@ const valid = {
   family: 'power',
   grades: [4, 5, 6],
   card: 'Two AA batteries in a holder give the micro:bit 3 volts.',
+  history: 'Alessandro Volta built the first battery in 1800.',
   picture_alt: 'A holder with two AA batteries and a plug on a short wire.',
   stand_ins: [{ item: 'the USB cable from a phone charger' }],
   real_part: '2 × AA battery holder with a JST plug',
@@ -94,5 +95,14 @@ describe('electronics topics', () => {
     expect(gradeRange([6, 4, 5])).toBe('4–6');
     expect(gradeRange([4, 6])).toBe('4, 6');
     expect(gradeRange([7])).toBe('7');
+  });
+
+  it('every topic has one brief history fact (owner, 2026-11-29)', () => {
+    const noFact: Record<string, unknown> = { ...valid };
+    delete noFact['history'];
+    expect(problems(noFact).length).toBe(1);
+    expect(
+      problems({ ...valid, history: Array.from({ length: 26 }, () => 'word').join(' ') })
+    ).toEqual(['a history fact has at most 25 words']);
   });
 });

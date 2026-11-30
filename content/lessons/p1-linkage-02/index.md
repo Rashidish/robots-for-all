@@ -4,6 +4,7 @@ title: Waving robot (four-bar linkage)
 phase: 1
 grades: [5, 6]
 mechanism: linkage
+history: "In 1784 James Watt invented a linkage that moved a steam engine's rod in a nearly straight line."
 machines: [linkage, crank, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

@@ -4,6 +4,7 @@ title: Light sensor
 family: senses
 grades: [4, 5, 6, 7, 8, 9]
 card: "A light sensor measures how bright it is. The micro:bit's own LEDs can sense light, and a line-following robot shines light at the floor and measures what bounces back."
+history: "In 1873 Willoughby Smith found that selenium lets electricity through more easily in light: the start of light sensors."
 picture_alt: "A small board with a light sensor on it (1) facing up at a sun (2). Below, a second sensor shines light at a black line on the floor (3) and catches what bounces back."
 stand_ins:
   - { item: "the micro:bit's LED display, which can measure light", note: "no extra part" }

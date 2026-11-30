@@ -4,6 +4,7 @@ title: 'Two motors: turning'
 phase: 2
 grades: [6, 7]
 mechanism: motor-control
+history: "Tracked vehicles have steered by turning their two sides at different speeds since the early 1900s, like a two-wheel robot."
 machines: [wheel-and-axle]
 electronics: [microcontroller, dc-motor, motor-driver, touch-force-sensor, battery-pack, wires-connectors]
 syllabus_links:

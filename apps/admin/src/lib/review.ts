@@ -56,6 +56,11 @@ export const CHECKLIST: { key: string; label: string }[] = [
     label:
       'Templates: printed at 100 % and measured (the 50 mm square is 50 mm); fold and cut lines right'
   },
+  {
+    key: 'history',
+    label:
+      'History fact checked: true, brief (at most 25 words) and right for the age, with the year'
+  },
   { key: 'ai_read', label: 'I read every section (required for AI-drafted lessons)' }
 ];
 

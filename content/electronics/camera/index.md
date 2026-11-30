@@ -4,6 +4,7 @@ title: Camera
 family: senses
 grades: [7, 8, 9]
 card: "A camera is a robot's eye. It takes many pictures each second, and a computer looks for shapes, colours or faces in them. Cameras need a single-board computer, not a small microcontroller."
+history: "Steven Sasson made the first digital camera at Kodak in 1975. It took 23 seconds to save one black-and-white picture."
 picture_alt: "A small camera board (1) with a round lens (2) and a flat ribbon cable (3) going to a computer board."
 stand_ins:
   - { item: "a phone camera, to see what a robot camera sees" }

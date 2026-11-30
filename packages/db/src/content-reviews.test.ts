@@ -16,7 +16,8 @@ const ALL_TICKS = {
   caps: true,
   parts_cost: true,
   ai_read: true,
-  templates: true
+  templates: true,
+  history: true
 };
 
 let t: TestDb;

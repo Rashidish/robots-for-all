@@ -4,6 +4,7 @@ title: Crank
 family: cams-cranks
 grades: [3, 4, 5]
 card: A crank is a handle or pin fixed off-centre on a turning wheel. As the wheel goes round, the pin pushes a rod that moves something up and down or back and forth.
+history: "In 1206 Al-Jazari described a crank and rod in a water pump, centuries before cars used crankshafts."
 picture_alt: "A round crank disc with a handle (1) and an axle in the centre (2). A push rod (3) joins a pin near the edge of the disc to a slider (4) that moves up and down between two guides. An arrow shows the disc turning."
 stand_ins:
   - { item: a disc of thick card from a cereal box, note: pin it off-centre with a split pin }

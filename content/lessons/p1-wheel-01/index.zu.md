@@ -1,5 +1,6 @@
 ---
 title: Inqola yekhadibhodi egingqikayo
+history: "Isondo nesondo lokhuni elidala kunawo wonke elaziwayo, elatholakala exhaphozini eSlovenia, lineminyaka ecishe ibe ngu-5 000."
 outcomes:
   - Chaza ukuthi isondo ne-ekseli kusiza kanjani izinto ukuthi zihambe kalula
   - Akha inqola enamasondo azungeza kalula kuma-ekseli
@@ -32,7 +33,7 @@ templates:
       - name: Isondo 2
       - name: Isondo 3
       - name: Isondo 4
-translated_from: e2dd6aeeb27e6331
+translated_from: ca0a84476e2d1209
 status: draft
 ai_generated: true
 reviewed_by: null

@@ -4,6 +4,7 @@ title: Linkage
 family: linkages
 grades: [4, 5, 6, 7, 8]
 card: "A linkage is a set of stiff bars joined by pivots. Moving one bar makes the others move in a planned way, like a grabber reaching out or a robot arm waving."
+history: "In 1784 James Watt invented a linkage that moved a steam engine's rod in a nearly straight line."
 picture_alt: "A fixed base bar (1) along the bottom. An input bar (2) stands on the left, a top bar (3) joins it to an output bar (4) on the right, with a round pivot at every joint. Arrows show the left bar turning and the right bar swinging."
 stand_ins:
   - { item: "strips of cereal-box card", note: "joined with split pins" }
