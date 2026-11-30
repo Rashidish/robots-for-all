@@ -76,7 +76,7 @@
   - Add a people check to `docs/test-plan.md`: a lawyer reviews the voice consent wording (it doesn't block the build).
 - [x] **JS-5: sets.** Teachers and parents set stories (S-5). (2026-11-29, #177; owner approved the plan)
 - [x] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9). (2026-11-29, #179)
-- [x] **JS-6b: one voice at a time** (spec S-10, owner review 2026-11-30: voices are much better, but the helper voice talks over the characters). Helper messages (directions, "Not yet", "Well done", voice and saving messages) wait until every character line, sound and voice preview has finished, then a short pause; only the newest message of each kind; queue cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test that the two never sound at once.
+- [x] **JS-6b: one voice at a time** (spec S-10, owner review 2026-11-30: voices are much better, but the helper voice talks over the characters). Helper messages (directions, "Not yet", "Well done", voice and saving messages) wait until every character line, sound and voice preview has finished, then a short pause; only the newest message of each kind; queue cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test that the two never sound at once. (2026-11-30, #209)
 - [ ] ⏸ **Owner review of stories** (after JS-6b: check the timing on the drafts preview; everything else approved 2026-11-30).
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
