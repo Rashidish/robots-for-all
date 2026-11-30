@@ -124,7 +124,8 @@ export function lessonsUsing(
   id: string,
   lessons: readonly { id: string; text: string }[]
 ): string[] {
-  const re = new RegExp(`\\bpart:\\s*${id.replace(/-/g, '\\-')}\\s*[,}]`);
+  const safe = id.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&');
+  const re = new RegExp(`\\bpart:\\s*${safe}\\s*[,}]`);
   return lessons.filter((l) => re.test(l.text)).map((l) => l.id);
 }
 
