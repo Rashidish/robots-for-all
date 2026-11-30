@@ -33,7 +33,7 @@ templates:
       - name: Idiski ye-crank
       - name: Induku yokusunduza
       - name: Isibambo
-translated_from: aa62a2b833861e9e
+translated_from: 770195f173f9c1d8
 status: draft
 ai_generated: true
 reviewed_by: null

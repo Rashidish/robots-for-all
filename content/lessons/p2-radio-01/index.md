@@ -15,8 +15,8 @@ duration_minutes: 60
 cost_estimate_zar: 0
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
-  - { item: BBC micro:bit and USB cable (optional), qty: 2, substitute: the two on-screen micro:bits in the code editor }
-  - { item: 2 × AA battery pack for a micro:bit (optional), qty: 1, substitute: a second USB cable }
+  - { item: BBC micro:bit and USB cable (optional), qty: 2, part: microbit, substitute: the two on-screen micro:bits in the code editor }
+  - { item: 2 × AA battery pack for a micro:bit (optional), qty: 1, part: battery-holder-two-aa, substitute: a second USB cable }
 outcomes:
   - Explain how two micro:bits send numbers to each other by radio, and why they need the same group
   - Send a reading (the temperature) from one micro:bit and show it on another

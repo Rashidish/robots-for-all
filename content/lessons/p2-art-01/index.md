@@ -19,14 +19,14 @@ cost_estimate_zar: 65
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
   - { item: the two-motor robot from Two motors - turning, qty: 1, substitute: the on-screen robot in the Robot view }
-  - { item: SG90 micro servo with its arm, qty: 1, substitute: draw on screen only, or lift the pen by hand when the robot stops }
-  - { item: 3 × AA battery holder with a switch, for the servo, qty: 1 }
-  - { item: AA batteries, qty: 3 }
-  - { item: jumper wires with female ends, qty: 3 }
-  - { item: a koki (felt-tip pen), qty: 1 }
-  - { item: thin cardboard for the pen lifter, qty: 1, substitute: cereal-box card }
-  - { item: large sheet of paper for the floor, qty: 1, substitute: newspaper or the back of a poster }
-  - { item: glue stick, tape and Prestik, qty: 1 }
+  - { item: SG90 micro servo with its arm, qty: 1, part: micro-servo, substitute: draw on screen only, or lift the pen by hand when the robot stops }
+  - { item: 3 × AA battery holder with a switch, for the servo, qty: 1, part: battery-holder-three-aa }
+  - { item: AA batteries, qty: 3, part: aa-battery }
+  - { item: jumper wires with female ends, qty: 3, part: jumper-wire }
+  - { item: a koki (felt-tip pen), qty: 1, part: koki }
+  - { item: thin cardboard for the pen lifter, qty: 1, part: cardboard-thin, substitute: cereal-box card }
+  - { item: large sheet of paper for the floor, qty: 1, part: paper-large, substitute: newspaper or the back of a poster }
+  - { item: glue stick, tape and Prestik, qty: 1, part: glue-stick }
 outcomes:
   - Use a repeat loop to draw a shape with equal sides and equal turns
   - Explain how a servo moves to a position, and use it to lift and lower a pen

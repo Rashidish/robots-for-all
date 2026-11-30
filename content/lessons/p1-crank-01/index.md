@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 5
 parts:
-  - { item: thin cardboard (A4), qty: 2, substitute: cereal box }
-  - { item: paper fastener (split pin), qty: 3, substitute: short pieces of straw with a knot of string through them }
-  - { item: wooden skewer, qty: 1 }
-  - { item: drinking straw, qty: 1 }
-  - { item: glue stick, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
+  - { item: thin cardboard (A4), qty: 2, part: cardboard-thin, substitute: cereal box }
+  - { item: paper fastener (split pin), qty: 3, part: split-pin, substitute: short pieces of straw with a knot of string through them }
+  - { item: wooden skewer, qty: 1, part: wooden-skewer }
+  - { item: drinking straw, qty: 1, part: drinking-straw }
+  - { item: glue stick, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
 outcomes:
   - Explain that a crank turns round-and-round motion into up-and-down motion
   - Build a crank that makes a cardboard rhino nod its head

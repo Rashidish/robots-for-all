@@ -1,0 +1,337 @@
+{
+  "parts": [
+    {
+      "id": "cardboard-thin",
+      "zar": [0, 5],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "cardboard-thick",
+      "zar": [0, 10],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "cardboard-box",
+      "zar": [0, 20],
+      "per": "group",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "paper",
+      "zar": [0, 1],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "paper-large",
+      "zar": [0, 5],
+      "per": "group",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "drinking-straw",
+      "zar": [0.5, 1],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "wooden-skewer",
+      "zar": [0.5, 1],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "adult_help": true
+    },
+    {
+      "id": "split-pin",
+      "zar": [1, 2],
+      "per": "learner",
+      "kind": "part",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "machine": "pin-and-key"
+    },
+    {
+      "id": "paper-clip",
+      "zar": [0.2, 0.5],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "rubber-band",
+      "zar": [0.2, 0.5],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "string",
+      "zar": [1, 3],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "ice-cream-stick",
+      "zar": [0.5, 1],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "pipe-cleaner",
+      "zar": [1, 2],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "kitchen-foil",
+      "zar": [10, 25],
+      "per": "class",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "paper-cup",
+      "zar": [1, 2],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "glue-stick",
+      "zar": [15, 30],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "sticky-tape",
+      "zar": [15, 35],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "masking-tape",
+      "zar": [20, 40],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "prestik",
+      "zar": [25, 45],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "insulation-tape",
+      "zar": [15, 30],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "koki",
+      "zar": [10, 25],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "crayons",
+      "zar": [20, 50],
+      "per": "group",
+      "kind": "consumable",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "scissors",
+      "zar": [20, 50],
+      "per": "group",
+      "kind": "tool",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "adult_help": true
+    },
+    {
+      "id": "ruler",
+      "zar": [10, 25],
+      "per": "group",
+      "kind": "tool",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "protractor",
+      "zar": [10, 25],
+      "per": "group",
+      "kind": "tool",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "torch",
+      "zar": [30, 80],
+      "per": "class",
+      "kind": "tool",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V (2 × AA)",
+      "battery": "aa"
+    },
+    {
+      "id": "microbit",
+      "zar": [300, 450],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "electronic": "microcontroller"
+    },
+    {
+      "id": "usb-cable",
+      "zar": [30, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "aa-battery",
+      "zar": [8, 15],
+      "per": "learner",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "1.5 V",
+      "battery": "aa"
+    },
+    {
+      "id": "battery-holder-two-aa",
+      "zar": [15, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V (2 × AA)",
+      "battery": "aa",
+      "electronic": "battery-pack"
+    },
+    {
+      "id": "battery-holder-three-aa",
+      "zar": [20, 45],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "4.5 V (3 × AA)",
+      "battery": "aa"
+    },
+    {
+      "id": "hobby-motor",
+      "zar": [15, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "electronic": "dc-motor"
+    },
+    {
+      "id": "gear-motor",
+      "zar": [40, 80],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V"
+    },
+    {
+      "id": "motor-driver",
+      "zar": [30, 70],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "electronic": "motor-driver"
+    },
+    {
+      "id": "micro-servo",
+      "zar": [35, 80],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "electronic": "servo"
+    },
+    {
+      "id": "line-sensor",
+      "zar": [25, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V"
+    },
+    {
+      "id": "jumper-wire",
+      "zar": [2, 5],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "crocodile-lead",
+      "zar": [4, 9],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    },
+    {
+      "id": "edge-breakout",
+      "zar": [80, 180],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-11-30",
+      "source": "AI estimate: check in two shops"
+    }
+  ]
+}

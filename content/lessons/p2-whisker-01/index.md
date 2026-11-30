@@ -18,11 +18,11 @@ cost_estimate_zar: 5
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
   - { item: the two-motor robot from Two motors - turning, qty: 1, substitute: the on-screen robot in the Robot view }
-  - { item: metal paper clips, qty: 2 }
-  - { item: kitchen foil, qty: 1, substitute: foil from a chips packet, shiny side out }
-  - { item: jumper wires with crocodile clips or female ends, qty: 3 }
-  - { item: thin cardboard for the bumper front, qty: 1, substitute: cereal-box card }
-  - { item: glue stick and tape, qty: 1 }
+  - { item: metal paper clips, qty: 2, part: paper-clip }
+  - { item: kitchen foil, qty: 1, part: kitchen-foil, substitute: foil from a chips packet, shiny side out }
+  - { item: jumper wires with crocodile clips or female ends, qty: 3, part: jumper-wire }
+  - { item: thin cardboard for the bumper front, qty: 1, part: cardboard-thin, substitute: cereal-box card }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
 outcomes:
   - Build a touch switch from a paper clip and foil, and explain open and closed circuits
   - Use a switch as a digital input (pressed or not pressed)

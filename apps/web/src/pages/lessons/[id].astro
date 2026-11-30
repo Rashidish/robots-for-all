@@ -8,6 +8,8 @@ import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
+import { getCatalogue } from '../../parts/load';
+import { randRange, totals, type NeedLine } from '../../parts/catalogue';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
 import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
@@ -72,6 +74,39 @@ const parts = [
 const missionName = (id: string) =>
   (m as unknown as Record<string, () => string>)[missionKey(id)]?.() ?? id;
 const junior = data.phase === 0;
+// "What you need" (robot-parts-next spec §2.2): each part with its stand-in and, when it names a
+// catalogue part, its price; then the totals with stand-ins and with real parts. Machines and
+// Electronics topics the lesson uses that map to a catalogue part are added once, if not listed.
+const catalogue = await getCatalogue();
+const partName = (id: string) =>
+  (m as unknown as Record<string, () => string>)[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const needs: NeedLine[] = data.parts.map((p) => ({
+  item: p.item,
+  qty: p.qty,
+  substitute: p.substitute,
+  part: p.part ? catalogue.get(p.part) : undefined
+}));
+const listed = new Set(needs.flatMap((n) => (n.part ? [n.part.id] : [])));
+const listedTopics = new Set(
+  needs.flatMap((n) => [n.part?.machine, n.part?.electronic].filter((x): x is string => !!x))
+);
+for (const [field, ids] of [
+  ['machine', lesson.data.machines],
+  ['electronic', lesson.data.electronics]
+] as const)
+  for (const topic of ids) {
+    if (listedTopics.has(topic)) continue;
+    const part = [...catalogue.values()].find((x) => x[field] === topic && !listed.has(x.id));
+    if (!part) continue;
+    listed.add(part.id);
+    listedTopics.add(topic);
+    needs.push({ item: partName(part.id), qty: 1, part });
+  }
+const sums = totals(needs);
+const lineCost = (n: NeedLine) =>
+  n.part
+    ? randRange([n.part.zar[0] * n.qty, n.part.zar[1] * n.qty].map(Math.round) as [number, number])
+    : null;
 // "Do Microcontroller basics first" (electronics spec EL-10), when that lesson is in this build.
 const basicsTitle = titles[BASICS_LESSON];
 const basicsNote = basicsTitle && needsBasics(lesson.data);
@@ -202,15 +237,27 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
   <section class="parts" aria-labelledby="parts-title">
     <h2 id="parts-title">{m.lesson_parts_title()}</h2>
     <ul lang={textLang}>
-      {data.parts.map((part) => (
+      {needs.map((n) => (
         <li>
-          {part.qty} × {part.item}
-          {part.substitute && (
-            <span class="muted"> ({m.lesson_substitute({ substitute: part.substitute })})</span>
+          {n.qty} × {n.item}
+          {n.substitute && (
+            <span class="muted"> ({m.lesson_substitute({ substitute: n.substitute })})</span>
           )}
+          {lineCost(n) && <span class="price"> · {lineCost(n)}</span>}
         </li>
       ))}
     </ul>
+    {sums.real[1] > 0 && (
+      <p class="totals">
+        <strong>
+          {m.lesson_parts_totals({
+            stand_ins: randRange(sums.standIns),
+            real: randRange(sums.real)
+          })}
+        </strong>
+        {sums.unpriced > 0 && <span class="muted"> {m.lesson_parts_unpriced()}</span>}
+      </p>
+    )}
   </section>
 
   {sheets.length > 0 && (

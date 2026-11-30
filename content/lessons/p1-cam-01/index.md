@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 5
 parts:
-  - { item: small empty box (tea or toothpaste box), qty: 1, substitute: a box folded from cereal-box card }
-  - { item: thin cardboard (A4), qty: 1, substitute: cereal box }
-  - { item: wooden skewer, qty: 2 }
-  - { item: drinking straw, qty: 1 }
-  - { item: glue stick or tape, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
+  - { item: small empty box (tea or toothpaste box), qty: 1, part: cardboard-box, substitute: a box folded from cereal-box card }
+  - { item: thin cardboard (A4), qty: 1, part: cardboard-thin, substitute: cereal box }
+  - { item: wooden skewer, qty: 2, part: wooden-skewer }
+  - { item: drinking straw, qty: 1, part: drinking-straw }
+  - { item: glue stick or tape, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
 outcomes:
   - Explain that a cam turns round-and-round motion into up-and-down motion
   - Build a cam toy that makes an animal bounce

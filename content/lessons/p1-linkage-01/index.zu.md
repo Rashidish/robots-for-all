@@ -34,7 +34,7 @@ templates:
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
       - name: Uzipho 2
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
-translated_from: 0a9d5a1e1cbb14ee
+translated_from: 6b3c2f4707271617
 status: draft
 ai_generated: true
 reviewed_by: null

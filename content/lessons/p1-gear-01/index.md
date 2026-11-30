@@ -16,12 +16,12 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 8
 parts:
-  - { item: thick cardboard (A4), qty: 2, substitute: two layers of cereal-box card glued together }
-  - { item: cardboard base about 25 × 15 cm, qty: 1, substitute: a shoe-box lid }
-  - { item: wooden skewer, qty: 2 }
-  - { item: drinking straw, qty: 1 }
-  - { item: glue stick and tape, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
+  - { item: thick cardboard (A4), qty: 2, part: cardboard-thick, substitute: two layers of cereal-box card glued together }
+  - { item: cardboard base about 25 × 15 cm, qty: 1, part: cardboard-thick, substitute: a shoe-box lid }
+  - { item: wooden skewer, qty: 2, part: wooden-skewer }
+  - { item: drinking straw, qty: 1, part: drinking-straw }
+  - { item: glue stick and tape, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
 outcomes:
   - Explain that meshing gears turn in opposite directions
   - Count teeth and turns to find a gear ratio

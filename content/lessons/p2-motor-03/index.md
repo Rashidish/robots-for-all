@@ -18,14 +18,14 @@ duration_minutes: 90
 cost_estimate_zar: 110
 parts:
   - { item: phone, tablet or computer with the Robots For All code editor, qty: 1 }
-  - { item: BBC micro:bit with its 2 × AA battery pack, qty: 1, substitute: the on-screen micro:bit and Robot view (no motors needed) }
-  - { item: micro:bit edge-connector breakout board, qty: 1, substitute: a motor driver board that the micro:bit plugs into (follow its own wiring diagram) }
-  - { item: L9110S two-motor driver module from Go and stop, qty: 1 }
-  - { item: small DC motor (type 130) with a wheel, qty: 2 }
-  - { item: AA batteries in a 2 × AA holder for the motors, qty: 2, substitute: rechargeable AA batteries }
-  - { item: jumper wires (female ends for the driver pins), qty: 6 }
+  - { item: BBC micro:bit with its 2 × AA battery pack, qty: 1, part: microbit, substitute: the on-screen micro:bit and Robot view (no motors needed) }
+  - { item: micro:bit edge-connector breakout board, qty: 1, part: edge-breakout, substitute: a motor driver board that the micro:bit plugs into (follow its own wiring diagram) }
+  - { item: L9110S two-motor driver module from Go and stop, qty: 1, part: motor-driver }
+  - { item: small DC motor (type 130) with a wheel, qty: 2, part: hobby-motor }
+  - { item: AA batteries in a 2 × AA holder for the motors, qty: 2, part: battery-holder-two-aa, substitute: rechargeable AA batteries }
+  - { item: jumper wires (female ends for the driver pins), qty: 6, part: jumper-wire }
   - { item: the rolling cardboard cart from Phase 1, qty: 1 }
-  - { item: tape and Prestik, qty: 1 }
+  - { item: tape and Prestik, qty: 1, part: prestik }
 outcomes:
   - Explain how a robot with two motors steers by running them at different speeds
   - Make a robot drive straight, spin on the spot and curve

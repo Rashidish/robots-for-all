@@ -11,7 +11,7 @@ cost_estimate_zar: 3
 parts:
   - { item: pictures of machines and robots (from magazines or drawn), qty: 8, substitute: real objects such as a toy car, a cellphone and a spoon }
   - { item: arrow cards (printed), qty: 1, substitute: arrows drawn on paper }
-  - { item: masking tape, qty: 1, substitute: chalk on the floor or ground }
+  - { item: masking tape, qty: 1, part: masking-tape, substitute: chalk on the floor or ground }
 outcomes:
   - Say in simple words what a robot is and what it does
   - Sort pictures into robots and things that are not robots

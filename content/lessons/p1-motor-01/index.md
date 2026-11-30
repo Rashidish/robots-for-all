@@ -15,14 +15,14 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 50
 parts:
-  - { item: small 3 V DC hobby motor (type 130), qty: 1, substitute: a motor from a broken battery toy }
-  - { item: battery holder for 2 AA batteries with a switch and wires, qty: 1, substitute: a holder without a switch, joining one wire by hand }
-  - { item: AA batteries, qty: 2, substitute: rechargeable AA batteries }
-  - { item: paper or plastic cup, qty: 1 }
-  - { item: washable marker pens, qty: 3 }
-  - { item: thin cardboard (A4), qty: 1, substitute: cereal box }
-  - { item: tape and Prestik, qty: 1 }
-  - { item: large sheet of paper (A3 or newspaper), qty: 1 }
+  - { item: small 3 V DC hobby motor (type 130), qty: 1, part: hobby-motor, substitute: a motor from a broken battery toy }
+  - { item: battery holder for 2 AA batteries with a switch and wires, qty: 1, part: battery-holder-two-aa, substitute: a holder without a switch, joining one wire by hand }
+  - { item: AA batteries, qty: 2, part: aa-battery, substitute: rechargeable AA batteries }
+  - { item: paper or plastic cup, qty: 1, part: paper-cup }
+  - { item: washable marker pens, qty: 3, part: koki }
+  - { item: thin cardboard (A4), qty: 1, part: cardboard-thin, substitute: cereal box }
+  - { item: tape and Prestik, qty: 1, part: prestik }
+  - { item: large sheet of paper (A3 or newspaper), qty: 1, part: paper-large }
 outcomes:
   - Build a complete circuit with a battery, a switch and a motor
   - Explain how an off-centre weight on a spinning motor makes a robot vibrate and move

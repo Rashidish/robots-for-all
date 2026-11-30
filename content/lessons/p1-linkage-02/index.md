@@ -16,11 +16,11 @@ syllabus_links:
 duration_minutes: 60
 cost_estimate_zar: 6
 parts:
-  - { item: thin cardboard (A4), qty: 2, substitute: cereal box }
-  - { item: paper fastener (split pin), qty: 4, substitute: short pieces of straw with a knot of string through them }
-  - { item: glue stick, qty: 1 }
-  - { item: Prestik, qty: 1, substitute: small ball of clay }
-  - { item: protractor, qty: 1, substitute: the paper protractor in the teacher notes }
+  - { item: thin cardboard (A4), qty: 2, part: cardboard-thin, substitute: cereal box }
+  - { item: paper fastener (split pin), qty: 4, part: split-pin, substitute: short pieces of straw with a knot of string through them }
+  - { item: glue stick, qty: 1, part: glue-stick }
+  - { item: Prestik, qty: 1, part: prestik, substitute: small ball of clay }
+  - { item: protractor, qty: 1, part: protractor, substitute: the paper protractor in the teacher notes }
 outcomes:
   - Name the four links of a four-bar linkage and say which one does not move
   - Build a robot whose arm waves when a crank is turned
