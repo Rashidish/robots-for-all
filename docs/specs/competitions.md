@@ -1,7 +1,7 @@
 # Spec: Competitions (simulator and real-robot events)
 
 > **Version:** 0.1 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors wait for the funding model
-> Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (project docs `submissions-spec`, `assessment-framework-spec`: AI scoring with people confirming top places).
+> Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
 

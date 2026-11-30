@@ -1,0 +1,422 @@
+# Spec: Assessment framework (DBE / CAPS aligned)
+
+> **Version:** 0.7 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
+> Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
+> v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
+
+---
+
+## 1. Purpose
+
+Schools that use Robots For All must be able to run their whole **Coding and Robotics programme of assessment** on the platform, in line with DBE policy: planning, allocating tasks, marking, record keeping, moderation and reporting. The records must stand up to a Departmental Head (DH), the School Management Team (SMT), a district subject adviser or a provincial moderator.
+
+Clubs, coaches, parents and homeschool families use the same tools in a lighter **informal** mode, where AI is the moderator and a person decides appeals.
+
+**Online or paper:** both, always. Learners write tests and exams on paper or hand in practical work through the submission kit (code, photos, notes); a one-phone classroom uses Collect mode. Teachers keep marks in an offline markbook; the record sheet, teacher file and SA-SAMS capture sheet are printable PDFs.
+
+---
+
+## 2. Policy sources and how they rank
+
+### 2.1 Sources
+| Document | Status | How we use it |
+|---|---|---|
+| **National Protocol for Assessment Grades R–12** (Gazette 34600, 12 Sep 2011; amended Gazette 36042, 28 Dec 2012) | **Current national policy** | Main source for §3 and §5 |
+| **CAPS Coding and Robotics, Foundation Phase** (gazetted) | Current | Grade R–3 pack: observation-based; Junior's "seen / not yet" observations are the Grade R–2 record |
+| **CAPS Coding and Robotics, Intermediate Phase, Final Oct 2025**, Section 4 (Table 4-9, Annexure B rubrics) | Final text; gazetted copy still to be uploaded by the owner | Grade 4–6 pack |
+| **CAPS Coding and Robotics, Senior Phase** (gazetted; codes in `docs/caps-senior-codes.md`) | Current | Grade 7–9 pack: task numbers and weighting **read from its Section 4 when the pack is written** (step ASM-2) |
+| **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
+| National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
+| Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
+
+### 2.2 Order of precedence (built into the policy pack)
+**Current DBE circular → subject CAPS (Section 4) → National Protocol for Assessment → provincial overlay (procedure only, never weightings).**
+
+### 2.3 Intermediate Phase minimum (CAPS Table 4-9)
+8 formal SBA tasks a year, 2 per term (tests, a mid-year examination, practical tasks, a project), plus the end-of-year examination. The term layout is stored as pack data and checked against the printed table when the pack is written.
+
+### 2.4 ⚠ Weighting conflict (must be confirmed before formal mode goes live)
+| Source | Gr 4–6 SBA : exam | Gr 7–9 |
+|---|---|---|
+| National Protocol 2011, para 6(2) | 75 : 25 | 40 : 60 |
+| Generic CAPS requirement (provincial instructions) | 60 : 40 | 40 : 60 |
+| **Circular S33 of 2022** | **80 : 20** | **60 : 40** |
+| **Coding and Robotics CAPS, Intermediate Phase, Table 4-9** | **60 : 40** | — |
+| **Coding and Robotics CAPS, Senior Phase, Section 4** | — | read at ASM-2 |
+
+The packs are **built** with the subject CAPS figures marked **"pending confirmation"**. The weighting is pack data, so nothing is blocked. It is confirmed with the pilot district at **P1** (§13) and the compliance statement says it is pending.
+
+---
+
+## 3. What the policy requires: compliance matrix
+
+Paragraph numbers refer to the National Protocol for Assessment 2011 (NPA) unless marked otherwise.
+
+| # | Requirement | Source | Platform feature |
+|---|---|---|---|
+| R1 | Informal assessment need not be recorded; formal tasks **must** be recorded and feed progression or promotion | NPA 4(2), (6), (7) | Informal and formal never mix (§4.1) |
+| R2 | Learners know the criteria, what is assessed and the expected length **before** the task; feedback **after** | NPA 4(1), (3) | Learner brief with the **evidence checklist**, published before the task opens; feedback required before release |
+| R3 | Forms of assessment suit age and development and cover a variety of skills | NPA 4(5), 17(8) | Variety check in the planner; AI task review if opted in |
+| R4 | Programme to the **SMT before the year starts**; school assessment plan to **learners and parents in week 1 of Term 1** | NPA 4(8) | Approval and publish workflow (§5.2) |
+| R5 | A mark per task and a consolidated mark; evidence **evaluated, checked and authenticated by the teacher** | NPA 8(1) | Authentication **locks the submission** (§5.4) |
+| R6 | The **teacher file** is complete, kept for every subject, may be electronic | NPA 8(2)–(3), 22 | Digital teacher file (§5.6) |
+| R7 | Teacher file contents: teaching plan, assessment plan, tasks and memos, resources, record sheet, intervention notes | NPA 22 | The teacher file builds itself |
+| R8 | Missed SBA with a valid reason: another opportunity, or left out and re-weighted; evidence of the reason kept | NPA 8(5)–(7) | Non-submission workflow; the kit reopens for that learner |
+| R9 | Valid reasons: illness with a certificate; death of an immediate family member; a court appearance; anything else the Head accepts | NPA 8(6) | Fixed reason types; **no certificates stored** (the school keeps them) |
+| R10 | Fewer than the minimum tasks: marks adjusted after a DBE investigation | NPA 8(8) | Term sign-off blocked when the programme is short |
+| R11 | Exam absence through illness: mark from SBA; absent without a valid reason: may not write the final exam | NPA 12(2)–(3) | Exam-status codes; eligibility review by the SMT |
+| R12 | Record against each task; report the term total; promotion on the composite of all four terms | NPA 17(1) | Calculation engine (§5.5) |
+| R13 | Gr 4–9: national codes, descriptions and percentages | NPA 17(3)–(4), 19, 20 | Every result shows code, description and % |
+| R14 | Recording and reporting in the school's Language of Learning and Teaching (LoLT) | NPA 16(4) | i18n for reports, record sheets and the statement |
+| R15 | **Record sheet minimum:** subject, grade and class, **learners' names**, dates, task names, results, support comments | NPA 24(2)–(3) | Record sheet with Learner ID **and full name, printed by the certificate service** (§4.6) |
+| R16 | Report cards once a term; strengths and needs; parents have access | NPA 25 | We produce the subject entry; SA-SAMS produces the report card |
+| R17 | Schedules 4 times a year; end-of-year schedule kept 5 years | NPA 26 | Out of scope; we feed SA-SAMS |
+| R18 | The learner profile is confidential and stays at the school | NPA 27–28 | **Never stored** |
+| R19 | Alternate assessment for learners with barriers to learning | NPA 29 | Alternate-assessment settings and alternative evidence types (§5.3) |
+| R20 | Moderation from Grade 4 at school, cluster or district, and province levels | NPA 6(4); provincial circulars | People are final moderators at every level; AI first moderation only with district agreement |
+| R21 | Coding and Robotics Gr 4–6: 8 formal tasks plus the exam; Annexure B rubrics | CAPS IP Table 4-9 | Policy pack and rubric library |
+| R22 | Gr 4–6 keep controlled tests, including mid-year | Circular S33/2022 | Task types in the pack |
+
+### 3.1 National scale (NPA Tables 1–3)
+| Code | Description | % |
+|---|---|---|
+| 7 | Outstanding achievement | 80–100 |
+| 6 | Meritorious achievement | 70–79 |
+| 5 | Substantial achievement | 60–69 |
+| 4 | Adequate achievement | 50–59 |
+| 3 | Moderate achievement | 40–49 |
+| 2 | Elementary achievement | 30–39 |
+| 1 | Not achieved | 0–29 |
+
+---
+
+## 4. Design decisions
+
+### 4.1 Formal and informal never mix
+Badges, answer sheets, Junior observations, challenge scores, competition places and live-session activity are informal and never become a formal mark automatically. A teacher may base a formal task on a lesson activity only by creating a formal task with its own memo or rubric and learner brief.
+
+### 4.2 SA-SAMS stays the official record
+We cover the teacher's legal responsibilities (programme, tasks, record sheet, teacher file, moderation evidence, subject marks) and feed SA-SAMS, which produces report cards and schedules.
+
+### 4.3 Rules are data, not code
+A versioned **policy pack** per phase, grade and year (`content/assessment-packs/`) holds every rule with its source and status (confirmed / pending), checked at build like other content and changed through the back-office review flow.
+
+### 4.4 Paper first, offline first
+Every formal task prints, every rubric works on paper, the markbook works offline on one phone, and evidence can always be handed in on paper as well as through the submission kit.
+
+### 4.5 Who moderates (owner decisions, 2026-11-23)
+
+| | Informal mode | Formal mode |
+|---|---|---|
+| **Marks or scores** | AI, or the learner, teacher or coach | **The teacher** (NPA 8(1)(e)) |
+| **First moderator** | **AI** | **AI if the school opted in with district agreement**; otherwise the DH |
+| **Final moderator** | **AI**; a person decides appeals, safety flags and **top competition places** | **A person at every level**: DH, subject adviser, provincial moderator |
+| **Who can change a mark** | AI within its rules; appeals go to a person | **Only people.** AI recommends, never sets, changes or approves a formal mark |
+| **Sign-off** | Automatic, except confirmation of top places | A person, recorded against their **Staff ID** (§4.6) |
+
+**Hard rules**
+- **H-1** In formal mode AI output is advisory; a formal mark changes only when a person accepts the change and records a reason.
+- **H-2** The human final moderator sees the AI's findings **and** the raw evidence, and can always moderate without AI.
+- **H-3** Every AI finding is logged with the model, prompt version, policy pack version and time.
+- **H-4** AI never sees names, nicknames, Learner IDs or other identifiers; evidence goes under a random ID per run.
+- **H-5** If AI is unavailable, offline or over its cap, moderation carries on with people only.
+- **H-6** Exports label items "AI first moderation – human moderated" (formal) or "AI moderated" (informal).
+- **H-7** Formal AI moderation runs only for a school with a valid opt-in record (principal + district); the server checks.
+- **H-8** Paper-script scans are accepted only from a school that opted in to scans; the server checks.
+
+### 4.6 Identity and names: reuse M5 *(owner decision, 2026-11-30)*
+
+**One sign-in, one name key.** Assessment uses the accounts M5 built: learners sign in with class code → nickname → picture PIN (or a QR sign-in card); staff sign in with a one-time code; the learner's **certificate name** (first name and surname, entered or confirmed by the parent) is encrypted with the **one vaulted name key** held only by the certificate service (`apps/cert`). The separate school key, school recovery sheet and learner sign-in cards of v0.6 are **dropped**.
+
+**Learner ID (added to every learner profile)**
+- **Format:** `RFA-7K3M-9Q2X-H`: 8 random Crockford Base32 characters plus a check character (no I, L, O, U). Random, not sequential; encodes nothing about the child.
+- **One per learner, for life**, across schools, clubs and home learning; existing profiles get one by migration.
+- **It identifies, it never signs in.** It is printed on answer sheets and scripts (box or QR sticker), on the record sheet and SA-SAMS capture sheet next to the name, and on moderation packs (ID only). Collect mode can scan its QR (submissions §4.2).
+- **Moving schools:** informal progress and badges move with the profile once the parent approves (M5 linking); **formal records stay with the old school**.
+- **Check character** on every ID typed in.
+
+**Staff ID** (`RFS-…`, same format) on every staff account. Every mark, authentication, moderation decision and sign-off is recorded against one. **Signing** a moderation report or term sign-off needs a sign-in within the last 12 hours and the person typing their name; no separate PIN.
+
+**Where names appear (extends M5 FR-22, owner decision 2026-11-30)**
+- Unchanged: certificates, badges where the design needs it, and the teacher's console (first name + surname initial, Show names).
+- **New: the formal record sheet and the SA-SAMS capture sheet** show the **full certificate name**, **printed only**: the certificate service decrypts the names in memory and draws the PDF for the class's own teachers, the school's DH and principal. Never kept in the browser (no-store, no local storage), never in the back office, logs, moderation packs, district or provincial views, or anything sent to AI. Every print is logged (who, which class, when, how many; never the names).
+- **Admission numbers** (optional, the principal's choice): encrypted with the same name key, entered by school staff, printed only on the SA-SAMS capture sheet.
+- **Informal mode** shows nicknames only.
+
+**Never stored:** SA ID numbers, LURITS numbers, passport or birth-certificate numbers, dates of birth, medical certificates, diagnoses, learner-profile data.
+
+### 4.7 One way to hand in work
+Assignments and lessons use the **submission kit** (`docs/specs/submissions.md`): code from the editor, photos of the completed project, notes and answer-sheet codes. Formal tasks add stricter rules: camera-only by default, evidence locked at authentication, late flags and second-opportunity reopening. Formal evidence is shared publicly only after marks are released and the teacher allows it.
+
+---
+
+## 5. Functional requirements (front office, teacher area)
+
+### 5.1 Roles
+Organisation roles added to M5 (row-level security, audit log):
+
+| Role | Rights |
+|---|---|
+| Learner | Sees the school assessment plan, task briefs, released marks and feedback; hands in work through the kit; can appeal an informal AI result |
+| Parent / guardian | Sees the assessment plan and their child's released results; appeals informal results; approves profile links and public sharing |
+| Teacher | Programme, tasks (with evidence requirements), allocation, Collect mode, marking, authentication, record sheet, teacher file, subject marks; prints Learner IDs; responds to AI flags; scans scripts if opted in |
+| **DH / subject head** *(new role)* | School-level final moderator: pre- and post-moderation sign-off, term sign-off |
+| **Principal** *(new role)* | Enrols the school for formal mode and records the opt-ins (§5.11); decides on admission numbers; approves programmes; signs off terms; decides on non-submission, eligibility and irregularities with the SMT |
+| District official, provincial moderator | Scoped, expiring links (§5.7): district agreement (§5.11) and moderation at their level, **Learner IDs only** |
+| Coach / club leader, homeschool parent | Informal mode, or the planner without the DBE workflow |
+| Back-office reviewer | Informal appeals, safety flags, competition confirmations, contributor shares, AI quality sampling |
+
+### 5.2 Programme of assessment (R3, R4, R10, R21)
+- **FR-P1** The pack fills in each grade's programme (slots, task types, weightings, each with its source and status).
+- **FR-P2** The teacher fills the slots, with variety and minimum-task checks.
+- **FR-P3** Submitted to the SMT before the year; approved programmes combine into the school assessment plan.
+- **FR-P4** Published to learners and parents by **week 1 of Term 1**, with a reminder to the SMT; parents also get a buttons-only notice through parent engagement's channels.
+- **FR-P5** Changes after approval need SMT acknowledgement.
+
+### 5.3 Tasks and allocation (R2, R19, R21, R22)
+- **FR-T1** A task has: type, grade, term, CAPS content area and codes, topic, marks, duration, **learner brief**, memo and/or rubric, a printable version, resources, LoLT.
+- **FR-T2** Rubric builder seeded with CAPS Annexure B, a Foundation Phase observation checklist (from Junior's observations) and a robotics project rubric.
+- **FR-T3** Pre-moderation: AI task review first if opted in, then **DH approval**; approved tasks are locked and versioned.
+- **FR-T4** A task cannot open before its learner brief is published.
+- **FR-T5** Allocate to a class, a common task across classes, groups or pairs (individual part by default), or individuals.
+- **FR-T6** Alternate assessment per learner (grade-level, modified or alternate attainment); only the type is stored. Alternative evidence can be set per learner (e.g. photos instead of written notes).
+- **FR-T7** **Evidence requirements** per task (submissions §3), shown in the learner brief as the evidence checklist.
+
+### 5.4 Marking, authentication and non-submission (R5, R8, R9, R11)
+- **FR-M1** Offline markbook per question or rubric criterion: total, %, code, weighting; each entry records the Staff ID and time; the learner's submission shown **side by side** (code with "runs ✔" and history, photos, notes, answer-sheet record).
+- **FR-M2** Teacher authentication of each learner's evidence **locks the submission** and stores its hash. Unauthenticated evidence doesn't count.
+- **FR-M3** Non-submission: valid reason (type) → second opportunity (the kit reopens for that learner with a new due date) or left out and re-weighted; no valid reason → as the pack defines, with an exam eligibility flag; exam illness → mark from SBA.
+- **FR-M4** Feedback is required before release.
+- **FR-M5** A change after sign-off needs a reason and DH approval; both values are kept.
+- **FR-M6** Script scanning (opt-in C only): guided capture, about 150 KB a page, queued offline; stored in the `/files/` store, linked by Learner ID; the name area covered on the device before upload.
+- **FR-M7** **Collect mode** for one-phone classrooms (submissions §4.2), with on-time/late against the due date.
+
+### 5.5 Calculation engine (R12, R13)
+- **FR-C1** Term and year marks per the pack; re-weighting; rounding.
+- **FR-C2** Every result shows %, code and description.
+- **FR-C3** One TypeScript engine (`packages/assess`) on phone and server; unit tests cover every pack and every band boundary.
+
+### 5.6 Record sheet and digital teacher file (R6, R7, R15)
+- **FR-F1** Record sheet per subject, grade and class with every NPA 24(3) field: **Learner ID and full name** (printed by the certificate service, §4.6), dates, tasks, results, support comments. On screen the markbook shows nicknames or first name + initial (Show names), never the full name.
+- **FR-F2** Teacher file: teaching plan, assessment plan, formal tasks with memos and evidence requirements, resources, record sheet, intervention notes, pre- and post-moderation reports (AI and human), and the school's current opt-in record.
+- **FR-F3** PDF export, available offline except the named record sheet (which needs the certificate service); optional **evidence appendix** (photo thumbnails and code listings per Learner ID) for moderation on paper.
+
+### 5.7 Moderation workflow (formal) (R20)
+- **FR-Q1** Pre-moderation: AI task review (if opted in) → the teacher fixes or responds → **DH approves**.
+- **FR-Q2** Post-moderation at school: AI first moderation (if opted in) → the teacher responds → **DH final moderation** of the flagged scripts plus a person-chosen sample including unflagged ones → accept / adjust / re-mark → **DH sign-off**. Without the opt-in the DH moderates a sample in the usual way.
+- **FR-Q3** Cluster, district and province: the moderation pack carries the **locked submissions**, the AI report (if any) and the school's moderation, **by Learner ID only**; each level moderates in its own layer.
+- **FR-Q4** Moderation reports with developmental feedback, signed (typed name, recent sign-in, Staff ID).
+- **FR-Q5** Scoped, expiring moderator links and a printable pack.
+
+### 5.8 Reporting (R14, R16)
+- **FR-R1** Subject entry per term: %, code, description and comment (AI may draft comment starters from marks only).
+- **FR-R2** DH sign-off locks the term.
+- **FR-R3** **SA-SAMS capture sheet**: Learner ID, full name and, where stored, admission number, **printed by the certificate service** (§4.6); CSV once the import format is confirmed at P1 (the CSV holds names only if the owner approves that at P1).
+- **FR-R4** Parent and learner view in the LoLT; messages only carry a link.
+- **FR-R5** Counts into impact reporting (tasks set, marked and moderated, on-time rates, codes by grade), counts only and minimum group size 10; never individual marks.
+
+### 5.9 Irregularities
+- **FR-I1** A structured log for the SMT and the irregularity committee only; the mark is held. AI may **flag** a possible irregularity (near-identical code, reused photos) but never records one.
+
+### 5.10 Audit and retention
+- **FR-X1** Append-only audit log: AI runs, human decisions on AI findings, opt-in changes, Learner ID issue and links, submissions and locks, prints of named sheets; a Staff ID on every human action.
+- **FR-X2** Formal records and evidence kept at least **5 years**, then archived to the school (a download) and deleted from our servers; scans end sooner on opt-out. The M5 dormancy deletion **skips** formal records still under retention and deletes only the informal parts.
+
+### 5.11 School enrolment for formal mode and opt-ins
+Builds on M5's verified organisations (back office People → Organisations).
+
+1. **The principal starts:** an M5 staff account in a **verified school** (EMIS number), with the new Principal role.
+2. **The compliance statement** (`docs/school-compliance-statement.md`, in the LoLT where available) is shown; scroll to the end; version recorded.
+3. **Choices:**
+
+| Opt-in | Default | Conditions |
+|---|---|---|
+| **A. Formal assessment on the platform** | Off | Principal accepts the statement and the data-processing agreement |
+| **B. AI first moderation (formal)** | Off | A is on **and district agreement is confirmed** |
+| **C. Scanned paper scripts** | Off | B is on; principal confirms parents are told through the school assessment plan |
+
+   Plus whether to **store admission numbers** (default off).
+4. **District agreement (for B):** a signed email link to a district official (30 days), with the statement and the school's choices, **Agree / Decline**; reminders at 7 and 21 days; a district view for many schools. Until agreed, B and C stay off.
+5. **The opt-in record** (statement version, choices, Staff IDs, dates) appears in Settings, the teacher file and the audit log.
+6. **Parent notice:** the school assessment plan says whether AI first moderation and scans are used.
+
+**Withdrawal:** the principal or district can withdraw at any time, from the next task; signed-off marks are never touched; scans for open tasks deleted within 30 days. A material statement change needs re-acceptance; opt-ins re-confirmed each year with the programme.
+
+**Requirements:** FR-E1 enrolment on a verified school · FR-E2 versioned statement · FR-E3 opt-ins enforced by the server · FR-E4 district link, district view, withdrawal · FR-E5 opt-in record · FR-E6 parent notice · FR-E7 re-acceptance and annual check.
+
+### 5.12 Learner IDs and Staff IDs
+- **FR-L1** Every learner profile and staff account gets an ID (migration for existing ones; created with each new profile). IDs are made on the server; uniqueness enforced by the database.
+- **FR-L2** Printable class list of Learner IDs with QR codes (nickname only, no names), for answer sheets, scripts and Collect mode. Reprint any time.
+- **FR-L3** Check character on every typed ID.
+- **FR-L4** Names and optional admission numbers only through the certificate service (§4.6).
+
+---
+
+## 6. AI moderation
+
+### 6.1 What the AI can see (both modes)
+| Evidence | Informal | Formal (opt-in B only) |
+|---|---|---|
+| Task, learner brief, memo, rubric, mark allocation | ✅ | ✅ |
+| Teacher's marks per question or criterion (random ID per run) | n/a | ✅ |
+| Submitted code (program, history, run result), typed answers, notes | ✅ | ✅ |
+| Photos (after the on-device face check), reduced resolution | ✅ | ✅ |
+| Video | ❌ (submissions §3.3) | ❌ |
+| Answer-sheet records | ✅ | n/a |
+| Scans of paper scripts (name area covered) | n/a | ✅ opt-in C only |
+| Names, nicknames, Learner IDs, admission numbers, faces | ❌ never | ❌ never |
+
+All calls go through the **helper service** (ADR-0018), to providers that pass its checklist; no provider that keeps children's work.
+
+### 6.2 Formal: AI first moderation of tasks
+Before the DH sees a task, the AI checks CAPS alignment (codes), brief–rubric–memo consistency, mark totals, cognitive demand and variety, language level in the LoLT, alternate-assessment versions, a printable version, no unavailable equipment, and evidence requirements that match the rubric. Findings: **blocking / advisory / OK**, each with a suggested fix. **The DH decides.**
+
+### 6.3 Formal: AI first moderation of marking
+On every learner's work for the task: arithmetic and recording (rules); memo and rubric consistency against code, photos, notes and opted-in scans; consistency across the class; statistical checks; authenticity signals (near-identical code, reused photos) as **flags** only. Output: a report and a suggested sample (all flagged plus a stratified random set including unflagged). The teacher responds, then **the DH moderates**. AI suggestions live only in the `ai_moderation` layer.
+
+### 6.4 Informal mode: AI as the moderator
+- **Lesson submissions and answer-sheet records:** AI checks against the lesson → "AI checked" → progress and badges.
+- **Remote build challenges:** AI scores against the published rubric with feedback and a confidence level. **A person confirms** (defaults, owner 2026-11-23, changeable per competition): top **3** per category, entries within **5%** of a cut-off, all low-confidence results, within **3 working days**. Rankings stay provisional until confirmed ("AI moderated, top places confirmed by a person").
+- **Appeals:** one tap; a person decides. **Quality sampling:** a monthly random sample reviewed by a person.
+
+### 6.5 Reliability
+- **Calibration gate:** AI first moderation goes live for a task type only after it matches human moderators on at least 90% of items in a set already moderated by people (digital, photo-based and scanned evidence calibrated separately). Sets come from **volunteer DHs and teachers** during the build; districts are involved only at the pilot.
+- **Agreement tracking:** the DH records agree/disagree per finding; falling agreement switches the task type back to advisory-only or off.
+- Versioned prompts and rubrics, reviewed like lessons; bias checks across schools, LoLT, alternate-assessment learners, handwriting and photo quality.
+
+### 6.6 Cost controls
+Rule checks first (free); AI only for judgements, batched per task, smallest suitable model, cached per task and memo version; photos at reduced resolution; daily and term caps per school, after which the AI step waits (H-5). Who pays above the free cap is decided by the funding model (on hold).
+
+---
+
+## 7. Boundary between the platform and the school (SA-SAMS)
+
+| Item | Robots For All | School / SA-SAMS |
+|---|---|---|
+| Programme, school assessment plan | ✅ produces | approves (SMT) |
+| Tasks, memos, rubrics, submissions, moderation evidence and reports | ✅ | — |
+| Record sheet, teacher file, opt-in record | ✅ | keeps a copy |
+| Learner ID | ✅ issues | may record it |
+| Subject term and year marks, codes, comments | ✅ produces | captures |
+| Report cards, schedules, RP/NRP | — | ✅ |
+| Learner profile; date of birth, ID or LURITS numbers | ❌ never stored | ✅ |
+| Gender | Collected at enrolment for impact counts only (impact reporting spec); **never on assessment records** | ✅ |
+| Admission number | Optional, encrypted with the name key | ✅ owns it |
+
+---
+
+## 8. Privacy, child safety and security (POPIA)
+
+- **Identifiers our servers read:** the Learner ID and nickname. Names and admission numbers only through the certificate service (§4.6).
+- **Gender** (impact reporting) is **never** joined to marks, shown on assessment screens or sheets, put in moderation packs, or sent to AI. Impact reports may count results by gender only as aggregates with the minimum group size of 10.
+- **Submissions:** submissions spec §7 (face check, no EXIF, name checks, formal evidence visible to the teacher, DH and scoped moderators only).
+- **AI processing:** random ID per run; names stripped; photos only after the face check; scans with name areas covered; calls only through the helper service; providers that don't keep or train on the data.
+- **Legal basis:** formal mode: the school is the responsible party; the principal's opt-ins and the data-processing agreement authorise processing; the district agrees to AI first moderation; parents are told through the school assessment plan. Informal mode: the parent's consent at enrolment, which mentions AI checking, appeals and Learner IDs (wording to the lawyer review).
+- **Automated decisions (POPIA s71):** formal: a person always decides. Informal: results can be appealed to a person; top places, near-boundary and low-confidence results are confirmed by a person.
+- **Access:** row-level security; scoped, expiring moderator and district links; MFA for back-office roles; every action recorded against a Staff ID.
+- **Labelling:** "Produced by Robots For All for capture into SA-SAMS", plus the AI moderation status. No claim of DBE endorsement.
+
+---
+
+## 9. Technical architecture
+
+- **Tables:** `policy_pack` (also as content), `formal_enrolment`, `compliance_statement`, `optin_record`, `district_confirmation`, `learner_code` (Learner ID per profile), `staff_code`, `admission_number_ciphertext` (name key), `programme`, `school_assessment_plan`, `task`, `learner_brief`, `evidence_requirement`, `rubric`, `allocation`, `alt_assessment`, `submission` and `submission_item` (submissions spec), `script_scan`, `mark` (append-only, people only), `nonsubmission`, `moderation_layer_mark`, `ai_moderation_run`, `ai_finding`, `competition_confirmation`, `appeal`, `signoff`, `irregularity`, `subject_report`, plus the existing audit log.
+- **Database rules:** the AI role cannot write `mark` or read names or Learner IDs; opt-in checks (H-7, H-8); competition results can't be published while confirmations are missing; a locked `submission` cannot be updated or deleted except by the retention job.
+- **Certificate service** gains two documents: the record sheet and the SA-SAMS capture sheet (same rules as certificates: decrypt in memory, stream, no-store, logged by count; the name-leak test extended to both).
+- **Moderation service:** a queue → rule checks → batched AI calls through the helper service.
+- **Packages:** `packages/assess` (packs, calculation engine), `packages/moderation`, `packages/submit` (submissions spec). Learner and Staff ID generation in `packages/db` (server) with the check-character check shared.
+- **Content:** `content/assessment-packs/<phase>/<year>.json` (checked), the compliance statement as an i18n page from `docs/school-compliance-statement.md`.
+
+## 10. AI opportunities and limits
+Allowed: first moderation of tasks and marking (opt-in), informal checking of lessons and challenges, irregularity flags, comment starters from marks, drafting tasks for the teacher to edit. **Not allowed:** setting or changing a formal mark, deciding eligibility or promotion, recording an irregularity, signing off, publishing competition places or contributor shares without a person.
+
+## 11. Cost, accessibility and scale
+- **Core, always free (CLAUDE.md non-negotiable 6):** programme, tasks, markbook, record sheet, teacher file, Learner IDs, the submission kit and Collect mode, rule-based and people-only moderation, informal AI checks within the free cap, appeals.
+- **Funding-model candidates** (decided by the funding model, on hold): AI first moderation above a free cap, scan processing, storage above the per-learner quota, district dashboards and moderation workspace, bulk SA-SAMS tools.
+- Collect mode lets one phone serve a class; paper works everywhere; one district screen serves many schools.
+
+## 12. Risks
+| Risk | Mitigation |
+|---|---|
+| Weighting conflict (§2.4) | Pack data marked pending; confirmed at P1; disclosed in the statement |
+| District doesn't respond | People-only moderation is fully compliant; reminders; district batch view |
+| Principal opts in without understanding | Plain-language statement, scroll to end, version recorded, annual re-confirmation, parent notice |
+| Someone pretends to be a principal or district official | Verified organisations, Principal role granted by the school admin, signed expiring links, audit by Staff ID |
+| Full names leak from the record sheet | Printed only by the certificate service; never stored in the browser; name-leak test covers both sheets; prints logged |
+| Robots For All holds the name key | Vaulted Cloudflare secret, two offline copies, yearly rotation (M5); stated plainly in the compliance statement |
+| Photos show children | On-device face check and blur; no video until S6, then never public or to AI |
+| Copied code or reused photos | History, fingerprints, near-duplicate checks → flags for a person |
+| Data cost of uploads | 150 KB photos, data estimate, zero-rated domain |
+| People accept AI findings without checking | Agree/disagree required; unflagged scripts in the sample; agreement monitoring |
+| AI wrong or biased | Calibration gates, low-confidence to people, bias checks |
+| Scale of the work | Queued with the kit in small steps; formal parts tested on test schools and volunteer DHs until the pilot |
+
+## 13. Roadmap
+
+**Build phase** (no district involvement until the platform is complete; owner decision 2026-11-23). Queued **together** with the submission kit (owner 2026-11-30); exact order and wording in `docs/next.md`:
+
+| Step | Scope |
+|---|---|
+| **ASM-1** | Learner IDs and Staff IDs (migration, printing, check character); Principal and DH roles |
+| **ASM-2** | Policy pack format and checks; Gr 4–6 pack (Table 4-9, 60:40 pending); Gr 7–9 pack from the gazetted Senior Phase Section 4 (pending); Foundation Phase pack linking Junior observations; rubric library |
+| **ASM-3** | Formal enrolment: compliance statement, opt-ins A/B/C, admission-number choice, district link and view (test district), opt-in record |
+| **ASM-4** | Programme, SMT approval, plan publishing; tasks, briefs, evidence requirements, allocation, alternate assessment |
+| **ASM-5** | Offline markbook with side-by-side evidence, authentication, calculation engine, non-submission and eligibility |
+| **ASM-6** | Record sheet and SA-SAMS capture sheet through the certificate service; teacher file with evidence appendix; people-only moderation; sign-off; irregularity log; retention |
+| ⏸ | Volunteer DH review: a term run end to end without AI |
+| **ASM-7** | Subject reports, parent and learner view, counts to impact reporting; cluster and district moderation packs |
+| **ASM-8** | AI first moderation (tasks and marking) through the helper service; calibration gate; agreement tracking |
+| **ASM-9** | Script scans (opt-in C) |
+
+**Pilot phase** (once the platform is complete):
+
+| Step | Scope |
+|---|---|
+| **P1** | Approach a pilot district: the district reviews the compliance statement first; confirm the weighting, the SA-SAMS import format, moderation sample sizes and acceptance of AI first moderation; update packs and statement to v1.0 |
+| **P2** | Pilot schools enrol live; a real district confirms; one term run end to end into SA-SAMS; a cluster moderation runs |
+
+## 14. Acceptance criteria
+- Gr 5 programme: 8 formal tasks from the pack, each with source and status; changing the pack's weighting changes calculations with no code release.
+- Every learner profile and staff account has exactly one ID; the check character rejects typos; no personal data encoded; a Learner ID never signs anyone in.
+- The record sheet and SA-SAMS capture sheet show full names only in the certificate service's PDF, only for the class's teachers, DH and principal; the name-leak test passes with both sheets; the database, logs, browser storage and AI payloads contain no names.
+- Formal mode stays locked until a verified school's principal accepts the statement; B needs an active district confirmation; C needs B; the server rejects AI runs and scans without them; withdrawal works as specified; the school assessment plan shows the matching notice.
+- A programme can't be published before SMT approval; a task can't open before its brief.
+- A learner hands in code and 2 photos offline for a formal task; the checklist was visible first; on time or late shows; the teacher marks side by side; authentication locks it; a second opportunity reopens the kit for that learner only.
+- Collect mode: 30 learners' builds collected on one phone offline; team members each credited.
+- Unauthenticated evidence doesn't count; left-out tasks re-weight; absence without a valid reason sets the eligibility flag.
+- The AI role cannot write `mark`; a formal mark changes only through a person with a reason and Staff ID; with AI off the formal workflow completes.
+- Competitions: with the defaults, top 3, within 5% and low-confidence entries need a person before publishing; overdue confirmations alert.
+- Codes are correct at every band boundary.
+- Gender never appears on any assessment screen, sheet, pack or AI payload.
+
+## 15. Tests
+- Unit: calculations, re-weighting, codes, eligibility, rule checks, opt-in logic, competition rules, ID generation and check character, evidence requirements, locking, late flags, photo fingerprints.
+- AI evaluation: calibration per task type; bias checks; regression on prompt or model change.
+- End-to-end: verified school → principal → statement and opt-ins → programme → plan → task with evidence → learner submits / Collect mode → mark side by side → authenticate and lock → DH moderation → sign-off → record sheet PDF → SA-SAMS sheet; second opportunity; withdrawal; competition confirmation.
+- Security: row-level security (AI role can't read IDs or names; locked submissions immutable), expired district links, payload checks for names, IDs and faces, the name-leak test.
+- People checks (`docs/test-plan.md`): a Grade 4 learner hands in a build unaided; a teacher collects a class on one phone; a volunteer principal explains back what they opted into; a volunteer DH runs a term and rates the AI report; the lawyer reviews the compliance statement and consent wording.
+
+## 16. Decisions
+
+**Settled 2026-11-23:** district agreement as an opt-in at enrolment after the statement; a person confirms top competition places (top 3, 5%, 3 working days); scans as opt-in C; admission numbers optional and encrypted; free vs paid set by the funding model; pilot district approached once the platform is complete; one way to hand in work.
+
+**Settled 2026-11-30 (owner):**
+1. **Identity reuses M5:** one sign-in, one vaulted name key; a printed Learner ID and Staff IDs; the school key is dropped.
+2. **Full names on the record sheet and SA-SAMS capture sheet, printed only** by the certificate service.
+3. **Photos first, video later** (submissions S6).
+4. **Kit and formal assessment queued together.**
+
+**Parked until P1:** the weighting confirmation, the SA-SAMS import format (and whether its CSV may carry names), district moderation sample sizes.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-23 | First draft from the Coding and Robotics CAPS |
+| 0.2 | 2026-11-23 | Rebuilt on the National Protocol for Assessment: source ranking, weighting conflict, compliance matrix, SA-SAMS boundary |
+| 0.3 | 2026-11-23 | AI moderator in informal mode; AI first and person final moderator in formal mode; rules H-1 to H-6 |
+| 0.4 | 2026-11-23 | Opt-ins at enrolment with district agreement and compliance statement; H-7, H-8; people confirm top competition places; scans as opt-in C |
+| 0.5 | 2026-11-23 | Learner ID and Staff ID; learner cards; school key; competition defaults; free vs paid moved to the funding model; build and pilot phases |
+| 0.6 | 2026-11-23 | Plain-text name fallback dropped; admission numbers optional and encrypted; one submission kit for assignments and lessons |
+| 0.7 | 2026-11-30 | Brought into the repo and fitted to M5, M6, Junior, impact reporting and the gazetted Senior Phase. Owner: identity reuses M5 (school key and learner sign-in cards dropped; Learner ID identifies, never signs in); full names on the record sheet and SA-SAMS sheet printed only by the certificate service; video later; queued together with the kit. Gender kept out of assessment. Signing uses a recent sign-in and typed name instead of a PIN. Steps renumbered ASM-1 to ASM-9 |

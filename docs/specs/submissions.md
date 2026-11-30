@@ -1,0 +1,231 @@
+# Spec: Submission kit (one way to hand in work)
+
+> **Version:** 0.4 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
+> Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
+> v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
+
+---
+
+## 1. Purpose and decision
+
+**Owner decision (2026-11-23):** assignments and lessons are handed in with **the same functionality as a contributor**: upload code where applicable, and photos of the completed project where applicable.
+
+This spec defines the **shared submission kit**. A later community-library spec adds the public gallery, likes and remixing on top of it.
+
+**Why one kit:** learners learn one way to hand in work; we build, test, secure and moderate **one** upload pipeline instead of four; good work moves from "done in class" to "shared with the community" in one tap.
+
+**Paper always works.** Every context that uses the kit also accepts paper: an answer sheet recorded by its sheet code (M5 step 5b), a written script, or the teacher ticking "built and working" in Collect mode.
+
+---
+
+## 2. Where the kit is used
+
+| Context | Who submits | Who sees it | Moderation | Result |
+|---|---|---|---|---|
+| **Lesson** (informal) | Learner, team, or a teacher or coach for them | Learner, the class's teachers and coaches, parent | AI checks (S4); appeals to a person | Progress, "I can" checks, badges |
+| **Assignment** (formal task) | Learner, or the teacher for them | Teacher, DH, scoped moderators (Learner ID only) | Teacher marks; AI first moderator if the school opted in; **a person is the final moderator** | Formal mark (assessment spec) |
+| **Remote build challenge** | Learner or team | Judges; the public gallery only after a person reviews it | AI scores; a person confirms the top 3, entries within 5% of a cut-off, and low-confidence results | Scores, places, badges |
+| **Contributor share** (later) | Learner (parent approval if under 18), teacher, coach, adult maker | **The public**, after moderation | Child-safety screen + **review by a person before anything is public** | Project in the open library |
+
+The **context** decides the rules. **The screens and evidence types are the same everywhere.**
+
+---
+
+## 3. Evidence types
+
+Each lesson, task, challenge or library category declares which evidence it needs (**required / optional / off**) and how much. The declaration is shown to the learner **before** they start; for formal tasks it is part of the learner brief (NPA 4(1)). Lessons declare it in front matter (`evidence:`, §9).
+
+### 3.1 Code
+- **From the editor (the main route):** a **Submit** button in the M3 code editor attaches the current program with:
+  - the program file (`.rfa.json`, blocks and Python);
+  - the **version history** with timestamps (the process as well as the result), kept on the device by the editor from this step on;
+  - an **automatic run check** in the M4 simulator: "runs" or "does not run", plus a run log where the task or lesson defines a test (a world and a goal).
+- **File upload (fallback):** `.py`, `.rfa.json` or micro:bit `.hex`, whichever the context allows. Maximum 200 KB. Never executed on the server; only in the sandboxed simulator in the browser.
+- **Name check before submitting:** the app suggests removing names or identifiers found in code comments.
+
+### 3.2 Photos of the completed project
+- **1–5 photos**, number set by the context, with **guided shots** from the lesson (for example "whole robot", "close-up of the mechanism", "wiring").
+- Compressed on the device to about **150 KB each** (long edge 1280 px, WebP or JPEG); data estimate shown before upload.
+- **Safe by default:**
+  - location and all other EXIF data removed on the device;
+  - the camera screen reminds learners: "Photograph the robot, not people";
+  - **an on-device face check** with a small open-source detector, loaded only when the camera opens and cached. A photo with a face is blurred on the device before it is kept. Budget: the detector and its runtime under **1 MB compressed**, measured in the PR; if no detector fits, the step stops and proposes an alternative (the owner decides);
+  - a photo is never sent to AI or shown outside the class until it has passed the face check.
+- **Camera or gallery:** both allowed for lessons and challenges. **Formal tasks default to the in-app camera**; the teacher can allow the gallery.
+
+### 3.3 Short video (step S6, later)
+
+**Owner decision (2026-11-30): photos first, video later.** The design below is kept, and is built as its own step (S6) once photos are live. Until S6 is built there is no video anywhere. When S6 ships, the owner's 2026-11-23 decision applies: the master switch is **on for testing before launch**, and the launch setting is decided at the launch check.
+
+- **What it is:** up to **15 seconds** of the project working, for builds where movement is the evidence. 480p, about 800 kbps (about 1–1.5 MB); 360p fallback on low-end phones; auto-stop at 15 s, longer clips rejected.
+- **Sound:** off by default on every clip; the learner can turn it on, with the reminder "Sound is on. Don't say names."; a teacher can lock sound off per task; the back office can force it off.
+- **Wi-Fi only by default**, with a data estimate and a per-clip "use mobile data".
+- **Safety, changed in v0.4:** server-side frame-by-frame blurring doesn't fit our Cloudflare setup, so:
+  - an on-device face check on sampled frames (about 2 per second); a clip with a face can't be uploaded until it's re-recorded (a teacher can override for a formal task);
+  - **video is seen only by the learner, the class's teachers and (formal) the DH and scoped moderators.** It is **never public and never sent to AI** until a safe server-side blur exists (a later decision for the owner, with its own cost estimate);
+  - AI checks use the photos instead.
+- **Back-office switches** (no code release): platform master switch, per context, optional per region or school group, and "force sound off" at each level. When switched off, the record button disappears at the next settings sync; clips waiting to upload stay on the device for 30 days ("video paused by Robots For All"); uploaded formal clips are never deleted, but **"Hide existing videos"** hides them from everyone except the allowed roles; a context that required video treats it as optional ("Add an extra photo instead"). Every change is audited (who, level, reason, time). A monitoring panel shows storage, data, safety flags and cost per week.
+- **Test clips** recorded before launch are labelled "test" and purged before launch unless the owner keeps a consented calibration set.
+
+### 3.4 Build notes / reflection
+- Structured prompts from the lesson or task: *What did you make? How did you test it? What did you improve?*
+- Up to 500 characters per prompt; the phone's own voice typing is allowed; names checked before submitting.
+- **Junior (Grades R–2):** no typing. Notes are off; the teacher's "seen / not yet" observation (Junior spec) is the record.
+
+### 3.5 Answer-sheet record
+The no-device route: a printed answer sheet recorded by its sheet code (M5 step 5b, `/me/`), linked to the submission.
+
+### 3.6 Contributor extras (contributor shares only, later)
+- Parts list (from `content/parts/catalogue.json`), template files (SVG), safety notes, difficulty, phase and grade.
+- **Licences:** **CC BY-SA 4.0** for designs, templates, photos and instructions; **MIT** for code, shown in plain language at sharing time.
+- **Public credit:** **nickname + school or club**; the contributor may hide the school or club. **Never a full name for under-18s.** Adults may use their real name if they choose.
+
+---
+
+## 4. User journeys
+
+### 4.1 Learner hands in a lesson or assignment
+1. Signs in the M5 way (class code → nickname → picture PIN, or a QR sign-in card).
+2. Opens the lesson or task and sees the **evidence checklist** (e.g. *Code ✔ required · Photos 2–3 · Notes required*).
+3. Taps **Submit** in the code editor; takes the guided photos; answers the notes prompts.
+4. Reviews the summary (thumbnails, "runs ✔", data estimate) and taps **Hand in**. It works offline: the submission waits in that learner's outbox on the phone and is sent with their session when online.
+5. Sees the status: *Handed in, on time* or *late*, then *Feedback ready* or *Marked*.
+
+### 4.2 Teacher collects for the class (one-phone classroom)
+1. Opens **Collect** for a lesson or task.
+2. Picks a learner from the class list (nicknames, or first name + initial with Show names), or scans the QR on the learner's printed **Learner ID** (§9; it identifies, it never signs anyone in).
+3. Photographs the build; optionally attaches the program from this phone's editor; ticks "built and working".
+4. Taps **Next learner**. **Team builds:** pick or scan each member; each member is credited.
+5. Everything queues offline in the teacher's outbox and uploads later.
+
+### 4.3 Sharing with the community (contributor, later)
+1. On any **informal** submission the learner taps **Share to the project library**, adds the contributor extras and sees the licence in plain language. Adults can start a share directly.
+2. **Under 18:** a parent or guardian approves each project (in the parent's account, or a buttons-only parent message).
+3. Child-safety screen (AI), then **review by a person**: approved, changes requested or declined.
+4. Published under CC BY-SA 4.0 / MIT, credited to the nickname + school or club. The contributor or parent can **withdraw** it at any time.
+
+**Formal assignment evidence cannot be shared publicly** until marks are released **and** the teacher allows sharing for that task.
+
+---
+
+## 5. Lifecycle and rules
+
+`draft (on device)` → `queued` → `handed in` (server timestamp; on time or late) → `in review` → one of:
+- *lesson / challenge / contributor:* `feedback given` or `changes requested` (the learner can submit again);
+- *assignment:* `marked` → `authenticated` (**evidence locks**, with a stored SHA-256 hash of every item) → `released`.
+
+- **Resubmitting:** allowed until the due date; every version is kept. After the due date, assignments reopen only through the **second-opportunity** workflow (assessment spec FR-M3).
+- **Locked evidence** can't be edited or deleted except by the retention job. "Hide existing videos" hides but never deletes locked formal evidence.
+- **Late flag:** recorded against the server clock; the teacher decides what it means unless the policy pack sets a rule.
+
+---
+
+## 6. Moderation and AI (by context)
+
+| | Child-safety screen | Assessment or quality moderation | Before public |
+|---|---|---|---|
+| Lesson | AI on photos (after the face check) and text | AI checks (informal) | Never public unless shared |
+| Assignment | AI (after the face check) | Teacher marks → AI first moderator (school opt-in B) → **person final** | Not public |
+| Remote build challenge | AI | AI scores → **person confirms** top 3, within 5% of a cut-off, low confidence | Gallery only after a person reviews it |
+| Contributor share | AI | Quality and safety review **by a person** | **Always reviewed by a person first** |
+
+- All AI calls go through the **helper service** (ADR-0018) and only to providers that pass its checklist (children's work is never sent to a provider that keeps it).
+- The AI sees evidence only under a **random ID for each run**, never a name, nickname or Learner ID. Code comments, notes and file names are name-checked first; photos only after the face check, at reduced resolution.
+- What the AI checks: **code** (does it run, does it meet the brief, could it be copied); **photos** (does the build match the task, can the mechanism be seen); **notes** (is the reflection relevant).
+- Rule-based checks are free and run first: the simulator run check, duplicate photos (image fingerprints), near-identical code.
+
+---
+
+## 7. Privacy and child safety (POPIA)
+
+- **Photograph the build, not people:** on-device face check and blur, no EXIF, the camera reminder. No video until S6, and then never public or to AI (§3.3).
+- **No names in evidence:** name checks on code and notes; public credit by nickname.
+- **Who can see what:** the context table in §2, enforced with row-level security; files served only through our storage Worker after the same check.
+- **Consent:** school and club use is covered by the parent's consent at enrolment (M5 consent controls) and, for formal mode, the school's data-processing agreement and opt-ins; **public sharing by an under-18 needs a parent's approval for each project**. The enrolment notice mentions that photos of builds may be handed in (wording added to the lawyer review in `docs/test-plan.md`).
+- **Retention:** formal evidence follows the assessment retention (at least 5 years, then archived to the school and deleted from our servers); informal evidence is deleted with the account, on request, or by the M5 dormancy rules; public projects stay until withdrawn.
+- **Storage** is on our own domain (zero-rating): Cloudflare **R2** behind a small Worker on `/files/`, the only holder of the bucket binding; signed, expiring upload and download links; files never cached publicly.
+
+---
+
+## 8. Functional requirements
+
+- **FR-S1** One submission component used by all contexts.
+- **FR-S2** Evidence declaration per lesson, task, challenge or category (types, required/optional/off, counts), shown before work starts.
+- **FR-S3** Code from the editor with version history and a simulator run check; file-upload fallback.
+- **FR-S4** Guided photo capture: about 150 KB each, EXIF removed, on-device face check and blur, data estimate; camera-only option for formal tasks.
+- **FR-S5** *(step S6)* 15-second video with sound off by default, the safety rules of §3.3 and the back-office switches; teacher-only viewing; never public or to AI.
+- **FR-S6** Structured notes with a character limit and name checks; off for Junior.
+- **FR-S7** Answer-sheet code as an evidence type.
+- **FR-S8** Teacher Collect mode: pick or scan → capture → next; team crediting; offline.
+- **FR-S9** Lifecycle with on-time/late flags, resubmission versions, locking and hashing on authentication, second-opportunity reopening.
+- **FR-S10** *(later)* Share to the project library: extras, CC BY-SA 4.0 / MIT, nickname + school or club credit, parent approval for under-18s, review by a person, withdraw at any time; formal evidence only after release and with teacher permission.
+- **FR-S11** Moderation routing by context (§6).
+- **FR-S12** Per-learner storage quota of **50 MB**: usage shown to the learner, parent and teacher; warning at 80%; at 100% new uploads are blocked except formal assignments, which go through and are flagged to the back office. Thumbnails; de-duplication by hash.
+- **FR-S13** All text through i18n; usable at 360 px; WCAG 2.2 AA; every photo gets a short description ("What does the photo show?"), prefilled from the guided shot name.
+- **FR-S14** *(new)* Teachers see a class's submissions in the class's progress view (who handed in, on time or late, thumbnails), and can give feedback with buttons plus an optional short comment.
+- **FR-S15** *(new)* Submission counts flow into impact reporting as counts only (handed in, on time, by phase and grade), with the minimum group size of 10.
+
+---
+
+## 9. Technical architecture
+
+- **Tables** (Supabase, migrations in `packages/db`):
+  - `submission`: id, context, context_ref, learner_ids[], submitted_by (learner or staff account), status, version, due_at, late, evidence_hash, locked_at;
+  - `submission_item`: type (code / photo / video / notes / answer_sheet / file), object_key, bytes, duration_s, has_audio, sha256, face_check, captured_at, source (camera / gallery / editor / upload / collect), hidden_at, is_test;
+  - `evidence_requirement` (formal tasks; lessons keep theirs in front matter), including `video_sound_locked_off`;
+  - `submission_feedback`;
+  - `learner_quota`: used_bytes, limit_bytes = 50 MB;
+  - video switches as **site settings** (`content/site`, the existing settings checks) plus per-scope rows for region and school group;
+  - later: `share_request`, `library_project`.
+- **Lesson front matter:** `evidence:` (optional), e.g. `{ code: required, photos: { min: 1, max: 3, shots: [whole, mechanism] }, notes: optional }`; translated shot names in lesson translations; Zod-checked.
+- **Learner ID:** the printed ID from the assessment spec §4.6 (`RFA-XXXX-XXXX-C`), added to every learner profile; the Collect QR carries only it.
+- **Files:** a new Worker on **`/files/`** (`apps/files`), the only holder of the R2 binding: issues signed upload links after checking the caller's session and the context, checks type, size and quota, stores, serves thumbnails, and runs the retention job. A new ADR records R2 on our own domain, the Worker and the costs.
+- **Package** `/packages/submit`: capture, compression, EXIF removal, the face check (detector loaded only when the camera opens), name checks, the outbox (reusing ADR-0014's per-learner outbox), the submit screen.
+- **Performance:** the submit screen under **60 KB** compressed before the camera opens; the face detector loads only for photos and is cached for offline use.
+
+---
+
+## 10. Roadmap
+
+Queued together with the assessment steps (owner, 2026-11-30); the exact order is in `docs/next.md`.
+
+| Step | Scope |
+|---|---|
+| **S1** | Core kit: evidence in lesson front matter, Submit from the editor (version history, run check), photos (face check, EXIF, 150 KB), notes, answer-sheet code; outbox; `/files/` Worker and R2 (ADR); quota; lesson context; teacher's class view and feedback (FR-S14); counts to impact reporting |
+| **S2** | Teacher Collect mode; team crediting; the Learner ID QR |
+| **S3** | Assignment context: evidence requirements in the learner brief, camera-only, locking and hashing, late flags, second-opportunity reopening |
+| **S4** | AI checks (code, photos, notes) through the helper service; informal "AI checked"; appeals; the remote build challenge context for competitions |
+| **S5** | *(later, with the project library spec)* Contributor share and the open library |
+| **S6** | Video (§3.3): capture, on-device face check, teacher-only viewing, switches (on for testing), monitoring; **launch check** before public launch: the owner decides the master switch setting and test clips are purged |
+
+## 11. Acceptance criteria
+
+- The same submit screen works for a lesson, an assignment and a remote build challenge.
+- A learner hands in code from the editor offline; it shows "runs ✔" and the version history and uploads when online.
+- Photos arrive at ≤ 200 KB each with no EXIF data; a test photo with a face arrives blurred; a photo that hasn't passed the face check is never sent to AI.
+- Before S6 there is no video option anywhere. After S6: recording stops at 15 s; a clip is ≤ 2 MB; every clip starts with sound off; a clip with a face can't be uploaded without re-recording or a teacher override; no video is ever public or sent to AI; the switches behave as §3.3 says, and every change is audited.
+- A teacher collects 30 learners' builds on one phone offline in Collect mode; team members are each credited.
+- An authenticated assignment can't be edited; its hash matches; resubmitting after the due date needs the second-opportunity workflow.
+- Quota: the warning shows at 40 MB; uploads are blocked at 50 MB, except formal assignments, which go through and are flagged.
+- Formal evidence can't be shared publicly before marks are released and the teacher allows it.
+- No AI request contains a name, nickname or Learner ID (automated payload check).
+- A file can be fetched only by someone allowed to see it (row-level security and the Worker check), never from a public URL.
+
+## 12. Decisions
+
+**Settled 2026-11-23:** CC BY-SA 4.0 + MIT; 15-second video with back-office switches; 50 MB quota; nickname + school or club credit; video master switch on for pre-launch testing; video sound off by default with a learner toggle.
+
+**Settled 2026-11-30 (owner):**
+1. **Identity the M5 way**, with a printed Learner ID (assessment spec §4.6).
+2. **Photos first, video later:** video becomes step S6; until a safe server-side blur exists, video is teacher-only and never public or sent to AI.
+3. **Kit and formal assessment queued together.**
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-23 | First draft: one submission kit (code upload, photos of completed projects, notes, answer-sheet code) shared by lessons, assignments, challenges and contributor shares |
+| 0.2 | 2026-11-23 | CC BY-SA 4.0 + MIT licences; 50 MB quota; nickname + school or club credit; 15-second video in the first release with back-office switches, safety pipeline and monitoring |
+| 0.3 | 2026-11-23 | Owner decisions: video master switch on for pre-launch testing; sound off by default with a learner toggle; approved for build |
+| 0.4 | 2026-11-30 | Brought into the repo and fitted to what was built: M5 sign-in and outboxes, printed Learner ID, R2 storage behind `/files/`, helper service for AI, Junior without notes, teacher class view and impact counts. Owner: photos first, video later (S6; teacher-only, never public or to AI until a safe server blur exists); queued together with assessment |
