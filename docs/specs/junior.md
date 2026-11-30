@@ -126,7 +126,7 @@ Source: the DBE's *Curriculum and Assessment Policy Statement, Coding and Roboti
 
 ## 5. Non-functional requirements
 
-- Adds **under 45 KB** compressed (icons as inline SVG, no new dependency). Raised from 40 KB by the owner (2026-11-28) when step 8's missions took the page to 40.2 KB; CI checks it.
+- Adds **under 46 KB** compressed (icons as inline SVG, no new dependency). Raised from 40 KB by the owner (2026-11-28) when step 8's missions took the page to 40.2 KB, and to 46 KB by the owner (2026-11-30) for the one-voice-at-a-time rule (junior-stories S-10), which took the page to 45.4 KB after no other savings were found; CI checks it.
 - Works on a 360 px phone, offline after the first visit.
 - WCAG 2.2 AA:
   - the light-up highlight and the icons pass contrast;
@@ -152,7 +152,7 @@ Source: the DBE's *Curriculum and Assessment Policy Statement, Coding and Roboti
 - [ ] A program with repeat moves the robot exactly the planned squares and turns (unit test).
 - [ ] The same program runs on the real cart through a robot profile (test plan, real device).
 - [ ] Arrow cards and the picture answer sheet print on A4 (e2e page count; people check in test plan).
-- [ ] Junior adds < 45 KB compressed (40 KB until step 8); works offline (e2e).
+- [ ] Junior adds < 46 KB compressed (40 KB until step 8, 45 KB until 2026-11-30); works offline (e2e).
 - [ ] Every mission has grades, term, CAPS codes and kind; the build rejects an unknown code (unit test).
 - [ ] A Grade R "slide" mission and a Grade 1 arrows mission run exactly as CAPS describes; arrows convert to the same robot calls as turns (unit tests).
 - [ ] One mission of each kind (complete, fix, predict, choose, shorten, pattern) can be solved on a 360 px phone without reading (e2e).

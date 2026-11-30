@@ -5,6 +5,7 @@
   // No dragging and no reading: every block has a picture, a colour and a spoken name. The program
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
   import { onMount } from 'svelte';
+  import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
   import {
     type Action,
     type Block,
@@ -159,17 +160,23 @@
     choose(fromHash >= 0 ? fromHash : 0);
   });
 
-  function say(text: string) {
+  // One voice at a time (junior-stories S-10): directions wait while the robot runs and beeps.
+  const voice = oneVoice(
+    browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+    browserClock,
+    browserLog
+  );
+  $effect(() => {
+    const leave = () => voice.clear();
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  });
+  function say(text: string, kind = 'other') {
     announce = text;
-    if (!speak || !('speechSynthesis' in window)) return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = language === 'zu' ? 'zu-ZA' : 'en-ZA';
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    } catch {
-      // No voice on this phone: the picture is enough.
-    }
+    if (speak) voice.helper(text, kind);
   }
 
   // The row as cards: a repeat number belongs to the move card after it (stored just before it).
@@ -364,6 +371,8 @@
 
   let audio: AudioContext | null = null;
   function beep() {
+    const end = voice.character();
+    setTimeout(end, 300);
     try {
       audio ??= new AudioContext();
       const o = audio.createOscillator();
@@ -398,6 +407,8 @@
     }
     const r = runJunior(mission, prog);
     running = true;
+    voice.clear();
+    voice.setPlaying(true);
     for (const step of r.steps) {
       lit = step.block;
       robot = { ...step.cell, heading: step.heading };
@@ -407,6 +418,7 @@
       await wait(STEP_MS);
     }
     lit = null;
+    voice.setPlaying(false);
     flash = r.outcome === 'bumped' || r.outcome === 'off' || r.outcome === 'burnt' ? 'bump' : null;
     running = false;
     // Predict and choose are right or not (FR-12); shorten needs fewer cards than it started with.
@@ -447,7 +459,7 @@
   }
   function finish(r: Run, message: string) {
     result = r;
-    say(pairs ? `${message} ${t('junior_pairs_swap')}` : message);
+    say(pairs ? `${message} ${t('junior_pairs_swap')}` : message, 'result');
     if (r.stars > (stars[mission.id] ?? 0)) {
       stars = { ...stars, [mission.id]: r.stars };
       try {

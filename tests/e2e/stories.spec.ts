@@ -135,6 +135,59 @@ test.describe('Junior stories (step 1)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('one voice at a time: "Not yet" waits until the character has finished (S-10)', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
+    });
+    await page.goto('/code/junior/stories/');
+    await page.getByRole('button', { name: /^5\. Robot tidies the classroom$/ }).click();
+    const cards = page.getByRole('group', { name: 'Blocks' });
+    const tap = (name: string) => cards.getByRole('button', { name, exact: true }).click();
+    await tap('Go right');
+    await tap('×5 Five times');
+    await page
+      .getByRole('group', { name: 'Characters' })
+      .getByRole('button', { name: 'Girl' })
+      .click();
+    // The girl speaks on the very first step, then the story ends: "Not yet" comes right after.
+    await tap('Speak');
+    await page.evaluate(() => {
+      (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog.length = 0;
+    });
+    await page.getByRole('button', { name: 'Play the story' }).click();
+    await expect(page.getByRole('status')).toHaveText(/^Not yet\./, { timeout: 15_000 });
+    type E = { who: 'helper' | 'character'; at: 'start' | 'end'; t: number };
+    const log = () =>
+      page.evaluate(() => (window as unknown as { rfaVoiceLog: E[] }).rfaVoiceLog.slice());
+    // Wait until the "Not yet" message has started talking.
+    await expect
+      .poll(
+        async () => (await log()).filter((e) => e.who === 'helper' && e.at === 'start').length,
+        {
+          timeout: 15_000
+        }
+      )
+      .toBeGreaterThan(1);
+    const events = await log();
+    let helper = 0;
+    let character = 0;
+    for (const e of events) {
+      if (e.who === 'helper') helper += e.at === 'start' ? 1 : -1;
+      else character += e.at === 'start' ? 1 : -1;
+      expect(helper > 0 && character > 0, 'a helper and a character sounded at once').toBe(false);
+    }
+    // The last helper message ("Not yet") started at least the pause after the last character.
+    const lastCharacterEnd = Math.max(
+      ...events.filter((e) => e.who === 'character' && e.at === 'end').map((e) => e.t)
+    );
+    const lastHelperStart = Math.max(
+      ...events.filter((e) => e.who === 'helper' && e.at === 'start').map((e) => e.t)
+    );
+    expect(lastHelperStart - lastCharacterEnd).toBeGreaterThanOrEqual(450);
+  });
+
   test('Make your own: saved on the phone, reopened offline, changed and taken away (step 3)', async ({
     page,
     context

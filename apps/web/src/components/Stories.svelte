@@ -43,6 +43,7 @@
   } from '../junior/voices';
   import { type Voice, VOICES } from '../../../../packages/sim/src/stories';
   import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
+  import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
   import {
     BLOCK_ICON,
     BIG_ICON,
@@ -284,8 +285,12 @@
     chosenVoice = v;
     previews[v] ??= await cartoon(raw, v);
     const samples = previews[v];
-    if (samples)
-      await playLine({ id: '', owner: '', voice: v, wav: encodeWav(samples), savedAt: 0 });
+    if (samples) {
+      const end = voice.character();
+      await playLine({ id: '', owner: '', voice: v, wav: encodeWav(samples), savedAt: 0 })
+        .catch(() => undefined)
+        .finally(end);
+    }
   }
 
   async function keepVoice() {
@@ -319,8 +324,12 @@
 
   async function speakLine(a: Actor) {
     const line = a.line ? await lines.get(a.line.id) : undefined;
-    if (line) await playLine(line).catch(() => undefined);
-    else sound(byId.get(a.character)?.voice ?? 'ding');
+    if (line) {
+      const end = voice.character();
+      await playLine(line)
+        .catch(() => undefined)
+        .finally(end);
+    } else sound(byId.get(a.character)?.voice ?? 'ding');
   }
   /** The saved story being changed, if one was opened. */
   let openId = $state<string | null>(null);
@@ -454,17 +463,25 @@
     tick ?? cast.map((a) => ({ at: a.at, size: 0, visible: true, acting: null, card: null }))
   );
 
-  function say(text: string) {
+  // One voice at a time (S-10): helper messages wait for the story and every character sound.
+  const voice = oneVoice(
+    browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+    browserClock,
+    browserLog
+  );
+  // Leaving the story drops any waiting helper message.
+  $effect(() => {
+    const leave = () => voice.clear();
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  });
+  /** A helper message: shown at once for screen readers, spoken when no character is sounding. */
+  function say(text: string, kind = 'other') {
     announce = text;
-    if (!('speechSynthesis' in window)) return;
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = language === 'zu' ? 'zu-ZA' : 'en-ZA';
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    } catch {
-      // No voice on this phone: the pictures are enough.
-    }
+    voice.helper(text, kind);
   }
 
   function fill(f: string, a: Actor) {
@@ -532,6 +549,8 @@
   let audio: AudioContext | null = null;
   function sound(kind: string) {
     const [from, to, type] = VOICE_SOUND[kind] ?? [880, 880, 'sine'];
+    const end = voice.character();
+    setTimeout(end, 400);
     try {
       audio ??= new AudioContext();
       const o = audio.createOscillator();
@@ -557,7 +576,9 @@
     }
     running = true;
     met = null;
+    voice.clear();
     say(t('stories_playing'));
+    voice.setPlaying(true);
     const result = story
       ? retell(
           story,
@@ -579,16 +600,17 @@
       });
       await wait(STEP_MS);
     }
+    voice.setPlaying(false);
     if (story && result) {
       met = result.met;
       if (result.done) {
         saveStars(story.id, result.stars);
-        say(t(result.stars === 2 ? 'stories_best' : 'stories_well_done'));
+        say(t(result.stars === 2 ? 'stories_best' : 'stories_well_done'), 'result');
       } else {
-        say(t('stories_try_again').replace('{n}', String(result.met + 1)));
+        say(t('stories_try_again').replace('{n}', String(result.met + 1)), 'result');
       }
     } else {
-      say(t('stories_the_end'));
+      say(t('stories_the_end'), 'result');
     }
     await wait(STEP_MS * 2);
     tick = null;
