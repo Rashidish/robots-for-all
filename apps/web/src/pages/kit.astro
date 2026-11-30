@@ -1,0 +1,91 @@
+---
+// Class kit (robot-parts-next spec §2.3): one shopping list for a class doing one lesson or a set
+// of lessons. The lessons' parts and the catalogue facts are built into the page, so it works
+// offline; the island does the counting (parts/kit.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { getLessons } from '../lessons/load';
+import { localLesson } from '../lessons/translations';
+import { phaseLabel } from '../lessons/labels';
+import { getCatalogue } from '../parts/load';
+import { lessonNeeds } from '../parts/needs';
+import { featureOn } from '../site';
+
+const catalogue = await getCatalogue();
+const words = m as unknown as Record<string, () => string>;
+const partName = (id: string) => words[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const lessons = await getLessons();
+const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), lessons)));
+const kitLessons = lessons.map((lesson, i) => {
+  const data = local[i]?.data ?? lesson.data;
+  return {
+    id: lesson.id,
+    title: data.title,
+    group: phaseLabel(lesson.data.phase),
+    needs: lessonNeeds(
+      { parts: data.parts, machines: lesson.data.machines, electronics: lesson.data.electronics },
+      catalogue,
+      partName
+    ).map((n) => ({
+      part: n.part?.id,
+      item: n.item,
+      qty: n.qty,
+      ...(n.substitute ? { substitute: n.substitute } : {})
+    }))
+  };
+});
+const used = new Set(kitLessons.flatMap((l) => l.needs.flatMap((n) => (n.part ? [n.part] : []))));
+const parts = [...catalogue.values()]
+  .filter((p) => used.has(p.id))
+  .map((p) => ({
+    id: p.id,
+    name: partName(p.id),
+    zar: p.zar,
+    per: p.per,
+    kind: p.kind,
+    ...(p.adult_help ? { adult_help: true } : {})
+  }));
+// Placeholders kept as {n}, {learners}… for the island to fill in.
+const holes = Object.fromEntries(
+  ['n', 'name', 'learners', 'groups', 'lessons', 'parts', 'substitute', 'stand_ins', 'real'].map(
+    (v) => [v, `{${v}}`]
+  )
+);
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) =>
+      /^kit_|^lesson_substitute$|^lesson_parts_totals$|^lesson_parts_unpriced$/.test(key)
+    )
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+const data = {
+  labels,
+  lessons: kitLessons,
+  parts,
+  accounts: featureOn('accounts') || __RFA_SHOW_DRAFTS__
+};
+---
+
+<BaseLayout title={m.kit_title()}>
+  <h1>{m.kit_title()}</h1>
+  <p class="no-print">{m.kit_intro()}</p>
+  <div id="kit" data-kit={JSON.stringify(data)}>
+    <p class="muted">{m.kit_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('kit');
+  if (target) {
+    const data = JSON.parse(target.dataset['kit'] ?? '{}') as Record<string, unknown>;
+    void import('../parts/kit-start').then(({ start }) => start(target, data));
+  }
+</script>
+
+<style>
+  @media print {
+    .no-print {
+      display: none;
+    }
+  }
+</style>

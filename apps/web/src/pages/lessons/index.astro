@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import LessonCard from '../../components/LessonCard.astro';
 import LessonFilters from '../../components/LessonFilters.astro';
-import { m, pageLang } from '../../i18n';
+import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
 import { getMachines } from '../../machines/load';
@@ -16,6 +16,9 @@ const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), le
 <BaseLayout title={m.lessons_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
+  <p>
+    <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
+  </p>
   {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
   {lessons.length === 0 ? (
     <p class="muted">{m.lessons_empty()}</p>
