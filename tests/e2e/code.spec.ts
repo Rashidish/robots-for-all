@@ -673,9 +673,13 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
     await page.waitForTimeout(500);
     expect(await litLeds(page)).toBe(0);
-    await page.getByRole('button', { name: 'shake', exact: true }).click();
-    // HAPPY lights 7 LEDs.
-    await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBe(7);
+    // On a slow machine the program may still be starting when Shake is first pressed, and a
+    // shake it hasn't started listening for is lost. So shake again each second until the face
+    // shows (HAPPY lights 7 LEDs): the handler shows the same face however often it runs.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'shake', exact: true }).click();
+      expect(await litLeds(page)).toBe(7);
+    }).toPass({ timeout: 20_000, intervals: [1_000] });
   });
 
   test('Game blocks run on screen (game.py is added for them)', async ({ page }) => {
