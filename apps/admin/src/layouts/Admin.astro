@@ -8,7 +8,8 @@ import {
   canSeeLessons,
   canConfirmDeletions,
   canVerifyOrganisations,
-  canWithdraw
+  canWithdraw,
+  canManageShop
 } from '../lib/roles';
 
 interface Props {
@@ -27,6 +28,7 @@ const nav = [
   { href: '/languages/', label: 'Languages', show: canSeeLanguages(roles) },
   { href: '/withdrawn/', label: 'Withdrawn', show: canWithdraw(roles) },
   { href: '/seasons/', label: 'Seasons', show: canEditSeasons(roles) },
+  { href: '/shop/', label: 'Shop', show: canManageShop(roles) },
   { href: '/site/', label: 'Site', show: canManagePeople(roles) },
   { href: '/helper/', label: 'AI helper', show: canManagePeople(roles) },
   { href: '/people/', label: 'People', show: canManagePeople(roles) },

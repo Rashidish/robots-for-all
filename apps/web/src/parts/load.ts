@@ -2,7 +2,7 @@
 // catalogue, or a lesson naming an unknown part, fails the build; old prices warn.
 import { getCollection } from 'astro:content';
 import raw from '../../../../content/parts/catalogue.json';
-import { catalogueProblems, type Part } from './catalogue';
+import { catalogueProblems, type Part } from '../../../../packages/settings/src/parts';
 
 let loaded: Promise<Map<string, Part>> | undefined;
 
