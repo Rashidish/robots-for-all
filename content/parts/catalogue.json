@@ -233,7 +233,7 @@
     {
       "id": "aa-battery",
       "zar": [8, 15],
-      "per": "learner",
+      "per": "group",
       "kind": "electronics",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
