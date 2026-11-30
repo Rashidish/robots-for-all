@@ -4,6 +4,7 @@ title: Motor driver
 family: muscles
 grades: [6, 7, 8, 9]
 card: "A motor driver is a switch box between the micro:bit and the motors. The micro:bit sends small signals, and the driver passes the battery's bigger current to the motors, forwards or backwards."
+history: "Transistors, invented at Bell Labs in 1947, let a tiny signal switch a big current: the heart of every motor driver."
 picture_alt: "A small motor driver board (1) with a chip marked L9110S (2), pins for the micro:bit's signals on one side (3) and screw terminals for two motors on the other (4)."
 stand_ins:
   - { item: "none: a motor needs a driver to be controlled by a micro:bit", note: "a switch and a battery pack can turn it on by hand" }

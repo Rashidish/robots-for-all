@@ -4,6 +4,7 @@ title: Extending grabber
 phase: 1
 grades: [4, 5]
 mechanism: linkage
+history: "Christoph Scheiner invented the pantograph, a linkage that copies drawings bigger or smaller, around 1603."
 machines: [linkage, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

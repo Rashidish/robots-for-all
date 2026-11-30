@@ -4,6 +4,7 @@ title: LED (light)
 family: muscles
 grades: [4, 5, 6, 7, 8, 9]
 card: An LED is a small light that turns electricity into light without getting hot. It only works one way round, and a robot uses it to show what it is doing.
+history: "Nick Holonyak made the first red LED in 1962. Blue LEDs came in the 1990s and won a Nobel Prize in 2014."
 picture_alt: "A red LED: a round-topped plastic dome (1) with two metal legs. The longer leg is marked plus (2) and the shorter leg is marked minus (3). Short lines show light coming out of the top."
 stand_ins:
   - { item: the 25 LEDs on the micro:bit, note: already on the board }

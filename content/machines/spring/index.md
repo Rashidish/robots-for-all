@@ -4,6 +4,7 @@ title: Spring
 family: springs-dampers
 grades: [4, 5, 6, 7]
 card: "A spring stores energy when you squash or stretch it, and pushes or pulls back when you let go. It can snap a jaw shut or bring a part back home."
+history: "From the 1400s coiled springs drove clocks, so clocks no longer needed hanging weights and could be carried."
 picture_alt: "A coiled spring (1) stands on a base, with a block, the load (2), on top. An arrow pushes the load down; another arrow shows the spring pushing back up."
 stand_ins:
   - { item: "a rubber band" }

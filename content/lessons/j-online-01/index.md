@@ -4,6 +4,7 @@ title: Safe on screens and online
 phase: 0
 grades: [2]
 mechanism: digital
+history: "Tim Berners-Lee invented the World Wide Web in 1989 to help scientists share information."
 caps: [D.2, D.3, D.4, D.5, C.1]
 duration_minutes: 30
 cost_estimate_zar: 0

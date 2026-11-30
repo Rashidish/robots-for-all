@@ -4,6 +4,7 @@ title: Wi-Fi and the Internet of Things
 family: nerves
 grades: [7, 8, 9]
 card: "Wi-Fi joins a device to the internet, so readings can reach a phone anywhere. Devices that sense and share this way are called the Internet of Things."
+history: "In 1982 a drinks machine at Carnegie Mellon University was put on the network to report if drinks were cold: an early IoT device."
 picture_alt: "A small board with Wi-Fi (1) sending a reading to a router (2), which passes it over the internet to a phone (3)."
 stand_ins:
   - { item: "a phone sending a message over Wi-Fi" }

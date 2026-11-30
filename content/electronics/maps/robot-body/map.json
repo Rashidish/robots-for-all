@@ -2,6 +2,7 @@
   "id": "robot-body",
   "title": "Robot body",
   "alt": "A robot shaped like a person. Its main computer and battery are in the chest, cameras are its eyes, motors turn every joint, and wires run through its body like nerves.",
+  "history": "Honda's robot ASIMO, shown in 2000, was one of the first robots to walk smoothly on two legs like a person.",
   "status": "in_review",
   "ai_generated": true,
   "reviewed_by": null,

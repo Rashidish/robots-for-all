@@ -1,5 +1,6 @@
 ---
 title: Ubhejane olunqekuzisa ikhanda nge-crank
+history: "Izimoto zaziqaliswa ngokuphendula isondo lesandla kwaze kwafika isiqalisi sikagesi ngo-1912."
 outcomes:
   - Chaza ukuthi i-crank iguqula ukunyakaza okuzungezayo kube ukunyakaza okuya phezulu naphansi
   - Akha i-crank eyenza ubhejane lwekhadibhodi lunqekuzise ikhanda
@@ -32,7 +33,7 @@ templates:
       - name: Idiski ye-crank
       - name: Induku yokusunduza
       - name: Isibambo
-translated_from: d3a66fe607fb612f
+translated_from: aa62a2b833861e9e
 status: draft
 ai_generated: true
 reviewed_by: null

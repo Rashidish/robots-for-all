@@ -4,6 +4,7 @@ title: Tap it and it moves
 phase: 0
 grades: [0]
 mechanism: digital
+history: "E. A. Johnson made one of the first touchscreens in England in 1965."
 caps: [D.2, D.3, D.7, R.7, C.1]
 duration_minutes: 30
 cost_estimate_zar: 0

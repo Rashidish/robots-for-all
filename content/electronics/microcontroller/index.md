@@ -4,6 +4,7 @@ title: Microcontroller
 family: brain
 grades: [4, 5, 6, 7, 8, 9]
 card: A microcontroller is a tiny computer on one chip. It checks its inputs, decides what to do and switches its outputs, over and over, very fast. It is the brain of most small robots.
+history: "In 1971 Intel made the 4004, the first computer processor on one chip. Microcontrollers, with memory on the same chip, followed soon after."
 picture_alt: "A small green circuit board. In the middle is a black square chip with legs (1). A row of metal pins runs along the bottom edge (2), and a USB socket is at the top (3)."
 stand_ins:
   - { item: the on-screen micro:bit in the code editor, note: free and works on any phone }

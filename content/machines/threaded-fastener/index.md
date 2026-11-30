@@ -4,6 +4,7 @@ title: Threaded fastener
 family: fasteners
 grades: [5, 6, 7, 8]
 card: "A bolt and nut clamp parts together. The thread is a ramp wrapped round the bolt: turning the nut pulls the parts tight, and you can undo it again."
+history: "Archimedes' screw lifted water over 2,000 years ago. Matching nuts and bolts only became standard in the 1800s."
 picture_alt: "A bolt goes through two plates (4) held together. The bolt head (1) is on the left, a nut (3) on the right, and the thread (2) sticks out past the nut. A curved arrow shows the nut being turned."
 stand_ins:
   - { item: "a bottle and its screw lid", note: "the same thread idea" }

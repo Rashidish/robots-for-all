@@ -4,6 +4,7 @@ title: Speaker
 family: muscles
 grades: [4, 5, 6, 7, 8, 9]
 card: "A speaker turns electricity into sound with a paper cone that shakes the air. It can play music and voices, so it is how a robot talks."
+history: "Chester Rice and Edward Kellogg invented the moving-coil loudspeaker in 1925. Most speakers still work the same way."
 picture_alt: "A speaker seen from the side: a magnet at the back (1), a paper cone at the front (2), sound waves coming out (3) and two wires (4)."
 stand_ins:
   - { item: "the speaker on a phone, playing a recorded voice", note: "with the on-screen micro:bit" }

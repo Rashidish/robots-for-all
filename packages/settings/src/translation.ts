@@ -119,7 +119,13 @@ export function translationView(
 export function mapWordsSource(map: {
   title: string;
   alt: string;
+  history?: string | undefined;
   hotspots: readonly { alt: string }[];
 }): string {
-  return JSON.stringify({ title: map.title, alt: map.alt, parts: map.hotspots.map((h) => h.alt) });
+  return JSON.stringify({
+    title: map.title,
+    alt: map.alt,
+    parts: map.hotspots.map((h) => h.alt),
+    ...(map.history ? { history: map.history } : {})
+  });
 }

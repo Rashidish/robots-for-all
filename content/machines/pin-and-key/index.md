@@ -4,6 +4,7 @@ title: Pin and key
 family: fasteners
 grades: [4, 5, 6, 7]
 card: "A pin joins two parts so they can turn on each other, like a split pin in card. A key locks a wheel to its axle so they turn together."
+history: "Wooden pins held ships and furniture together for thousands of years, long before metal screws were cheap."
 picture_alt: "On the left, two strips (2) joined by a pin (1) so they can swing. On the right, an axle seen end on with a small square key (3) fitting into a slot in a wheel hub (4)."
 stand_ins:
   - { item: "a split pin or a short straw with a knot of string", note: "as a pivot pin" }

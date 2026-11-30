@@ -1,0 +1,43 @@
+---
+// "From history" (owner, 2026-11-29): one brief historical fact on every lesson, topic and map.
+import { m } from '../i18n';
+
+interface Props {
+  fact: string | undefined;
+  /** The fact's language when it isn't the page's (an English fact on an isiZulu page). */
+  lang?: string | undefined;
+}
+const { fact, lang } = Astro.props;
+---
+
+{fact && (
+  <aside class="history" aria-label={m.history_title()}>
+    <p>
+      <strong>
+        <span aria-hidden="true">📜 </span>
+        {m.history_title()}:
+      </strong>{' '}
+      <span lang={lang}>{fact}</span>
+    </p>
+  </aside>
+)}
+
+<style>
+  .history {
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+  }
+
+  .history p {
+    margin: 0;
+  }
+
+  @media print {
+    .history {
+      break-inside: avoid;
+    }
+  }
+</style>

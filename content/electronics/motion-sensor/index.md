@@ -4,6 +4,7 @@ title: Motion sensor
 family: senses
 grades: [5, 6, 7, 8, 9]
 card: "A motion sensor feels which way the board is tilted, if it is shaken, and which way is north. The micro:bit has an accelerometer and a compass built in."
+history: "In 1993 tiny accelerometer chips began setting off car airbags in a crash. Similar chips now sit inside the micro:bit."
 picture_alt: "A micro:bit (1) tilted to one side with an arrow showing the tilt (2), and a compass needle pointing north beside it (3)."
 stand_ins:
   - { item: "a cup of water: the water stays level when you tilt the cup" }

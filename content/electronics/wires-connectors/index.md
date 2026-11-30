@@ -4,6 +4,7 @@ title: Wires and connectors
 family: nerves
 grades: [4, 5, 6, 7, 8, 9]
 card: "Wires carry electricity and signals between parts, like nerves in a body. Connectors and crocodile clips join them without solder, so you can change a robot easily."
+history: "In 1866 a telegraph cable across the Atlantic Ocean joined Europe and America, carrying messages in minutes instead of weeks."
 picture_alt: "A crocodile clip lead (1) clipped to a micro:bit pin (2), and jumper wires with plugs (3) going to a breadboard."
 stand_ins:
   - { item: "kitchen foil strips taped to card", note: "for short, low-voltage links" }

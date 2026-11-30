@@ -4,6 +4,7 @@ title: Encoder
 family: senses
 grades: [7, 8, 9]
 card: "An encoder counts how far a wheel or joint has turned. A disc with slots spins past a light; each slot is one count, so the robot knows how far it has moved."
+history: "Ball computer mice from the 1980s used two slotted encoder wheels to count how far the ball rolled."
 picture_alt: "A wheel (1) with a slotted disc on its axle (2), and a sensor that shines light through the slots (3)."
 stand_ins:
   - { item: "a bicycle wheel with a peg in the spokes: count the clicks" }

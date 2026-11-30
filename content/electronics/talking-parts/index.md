@@ -4,6 +4,7 @@ title: How parts talk
 family: nerves
 grades: [7, 8, 9]
 card: "Parts in a robot talk by sending ones and zeros down wires, like Morse code. Different \"languages\" (I2C, UART, CAN, EtherCAT) suit different jobs, from one sensor to a whole robot body."
+history: "Morse code, first sent along a telegraph line in 1844, used short and long pulses: parts still talk in pulses today."
 picture_alt: "A microcontroller (1) joined by two wires (2) to three sensors in a row (3), with pulses of ones and zeros drawn along the wires."
 stand_ins:
   - { item: "a game of \"telephone\" where each person passes on a coded message" }

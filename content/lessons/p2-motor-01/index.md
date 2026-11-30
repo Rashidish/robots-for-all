@@ -4,6 +4,7 @@ title: Go and stop
 phase: 2
 grades: [6]
 mechanism: motor-control
+history: "Michael Faraday showed electricity making motion in 1821, and Thomas Davenport patented an electric motor in 1837."
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

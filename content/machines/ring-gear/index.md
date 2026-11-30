@@ -4,6 +4,7 @@ title: Ring gear
 family: gears
 grades: [6, 7, 8]
 card: "A ring gear has its teeth on the inside. A small gear meshing inside it turns the same way as the ring, not the opposite way like two outside gears."
+history: "The Sturmey-Archer three-speed bicycle hub of 1902 hid a ring gear and planet gears inside the back wheel."
 picture_alt: "A large ring with teeth all round its inside edge, the ring gear (1). A small gear (2) sits inside it near the bottom, its teeth meshing with the ring. Curved arrows show both turning the same way."
 stand_ins:
   - { item: "a card ring gear and small gear", note: "printed from the ring gear template" }

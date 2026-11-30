@@ -4,6 +4,7 @@ title: Bearing
 family: wheels-bearings
 grades: [6, 7, 8]
 card: "A ball bearing has little balls rolling between two rings. The axle turns in the inner ring with hardly any friction, because rolling is easier than rubbing."
+history: "Philip Vaughan patented the ball bearing in 1794. Bicycles in the 1870s made ball bearings common."
 picture_alt: "A ball bearing seen end on: an outer ring (1), a circle of small balls (2), an inner ring (3) and an axle (4) in the middle. A curved arrow shows the inner ring turning."
 stand_ins:
   - { item: "marbles between two jar lids", note: "a lazy Susan" }

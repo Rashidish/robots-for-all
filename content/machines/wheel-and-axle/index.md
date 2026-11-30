@@ -4,6 +4,7 @@ title: Wheel and axle
 family: wheels-bearings
 grades: [3, 4, 5, 6]
 card: "A wheel and axle turn together, or the wheel spins on the axle. Big wheels roll over bumps easily; a smooth, straight axle makes a cart roll far."
+history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, is about 5,000 years old."
 picture_alt: "Seen from the front: a cart body (3) with an axle (2) through it and a wheel at each end (1). A curved arrow shows the axle turning."
 stand_ins:
   - { item: "bottle lids or card discs as wheels" }

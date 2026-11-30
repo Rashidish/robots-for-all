@@ -4,6 +4,7 @@ title: Voltage regulator
 family: power
 grades: [7, 8, 9]
 card: "A regulator takes a battery's changing voltage and gives out a steady one, like 3.3 V for a microcontroller, even as the batteries run down."
+history: "Clarence Zener described the Zener effect in 1934. Zener diodes became a simple way to keep a voltage steady."
 picture_alt: "A battery pack (1) giving between 4 and 6 volts into a small regulator (2), which gives a steady 3.3 volts out to a board (3)."
 stand_ins:
   - { item: "the micro:bit's own regulator, already on the board", note: "no extra part needed" }

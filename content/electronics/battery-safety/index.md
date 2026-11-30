@@ -4,6 +4,7 @@ title: Battery safety
 family: power
 grades: [7, 8, 9]
 card: "Batteries store a lot of energy. Use AA packs, never coin cells, and never short or open a battery. LiPo batteries are for Senior Phase only, with an adult."
+history: "Lithium-ion batteries, now in every phone, won the 2019 Nobel Prize in Chemistry for Goodenough, Whittingham and Yoshino."
 picture_alt: "A safe AA battery pack (1) with a tick, a coin cell (2) with a cross, and a flat LiPo battery (3) with an adult's hand next to it."
 stand_ins:
   - { item: "none: battery rules are the same for everyone" }

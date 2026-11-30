@@ -4,6 +4,7 @@ title: Pen art
 phase: 2
 grades: [4, 5, 6]
 mechanism: servo
+history: "In 1973 Harold Cohen's computer program AARON began making drawings with a robot pen."
 machines: [collar, wheel-and-axle]
 electronics: [microcontroller, servo, motor-driver, battery-pack, switch-fuse, wires-connectors]
 syllabus_links:

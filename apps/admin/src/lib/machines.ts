@@ -54,6 +54,11 @@ export const MACHINE_CHECKLIST: { key: string; label: string }[] = [
   },
   { key: 'age_language', label: 'Right for the grades; plain words' },
   { key: 'caps', label: 'CAPS links look right ("to confirm" ones confirmed or removed)' },
+  {
+    key: 'history',
+    label:
+      'History fact checked: true, brief (at most 25 words) and right for the age, with the year'
+  },
   { key: 'ai_read', label: 'I read every section (required for AI-drafted topics)' }
 ];
 

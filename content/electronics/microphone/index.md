@@ -4,6 +4,7 @@ title: Microphone
 family: senses
 grades: [5, 6, 7, 8, 9]
 card: "A microphone is a robot's ear. Sound shakes a tiny plate inside it, and the shaking turns into electricity. The micro:bit V2 has one and can measure how loud it is."
+history: "In 1876 Alexander Graham Bell's telephone used one of the first microphones to turn a voice into electricity."
 picture_alt: "A micro:bit (1) with the small microphone hole marked (2), and sound waves coming from someone clapping (3)."
 stand_ins:
   - { item: "the microphone on a phone, with a sound meter app" }

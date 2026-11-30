@@ -34,6 +34,11 @@ export const ELECTRONICS_CHECKLIST: { key: string; label: string }[] = [
     key: 'prices',
     label: 'Prices and boards (where there are any) are rough, dated 2026, and checked in two shops'
   },
+  {
+    key: 'history',
+    label:
+      'History fact checked: true, brief (at most 25 words) and right for the age, with the year'
+  },
   { key: 'ai_read', label: 'I read every section (required for AI-drafted topics)' }
 ];
 
@@ -52,6 +57,11 @@ export const MAP_CHECKLIST: { key: string; label: string }[] = [
   {
     key: 'list_alone',
     label: 'The numbered list makes sense on its own (keyboard and screen reader)'
+  },
+  {
+    key: 'history',
+    label:
+      'History fact checked: true, brief (at most 25 words) and right for the age, with the year'
   },
   { key: 'ai_read', label: 'I read every part (required for AI-drafted maps)' }
 ];

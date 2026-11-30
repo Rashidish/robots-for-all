@@ -9,6 +9,7 @@ import {
   translationView
 } from '../../../../packages/settings/src/translation';
 import { diagramWords } from '../lessons/diagram-words';
+import { historyField } from '../topics/schema';
 import { ELECTRONICS_FAMILIES } from './schema';
 
 /** The three maps, in the order the library shows them (§5). */
@@ -25,6 +26,8 @@ export const mapSchema = z
     title: z.string().min(3).max(60),
     /** What the whole picture shows, for screen readers. */
     alt: z.string().min(10).max(400),
+    /** One brief historical fact (required; owner 2026-11-29). */
+    history: historyField(),
     status: z.enum(['draft', 'in_review', 'published']),
     ai_generated: z.boolean(),
     reviewed_by: z.string().min(2).nullable(),
@@ -164,6 +167,7 @@ export const mapTranslationSchema = z
     alt: z.string().min(10).max(500),
     /** Each part's words, in the order of map.json's hotspots. */
     hotspots: z.array(z.string().min(2).max(160)),
+    history: historyField(),
     /** `npm run translation-hash -- <map id>`. */
     translated_from: z.string().regex(/^[0-9a-f]{16}$/, 'translated_from is 16 hex characters'),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -184,9 +188,15 @@ export const mapHash = (map: ElectronicsMap, svg: string): Promise<string> =>
 
 /** Problems with a map translation against its English map. */
 export function mapTranslationProblems(map: ElectronicsMap, t: MapTranslation): string[] {
-  return t.hotspots.length === map.hotspots.length
-    ? []
-    : [`hotspots: the English map has ${map.hotspots.length} parts, this has ${t.hotspots.length}`];
+  const out =
+    t.hotspots.length === map.hotspots.length
+      ? []
+      : [
+          `hotspots: the English map has ${map.hotspots.length} parts, this has ${t.hotspots.length}`
+        ];
+  if (Boolean(map.history) !== Boolean(t.history))
+    out.push('history: give it when, and only when, the English map has one');
+  return out;
 }
 
 const translationFiles = import.meta.glob<unknown>(
@@ -199,6 +209,7 @@ export interface MapWords {
   alt: string;
   /** Each part's words, by callout number. */
   parts: Map<number, string>;
+  history?: string | undefined;
   /** The language the words are in. */
   lang: string;
   notice: 'english' | 'draft' | 'stale' | null;
@@ -219,6 +230,7 @@ export async function mapWords(
     title: map.title,
     alt: map.alt,
     parts: new Map(map.hotspots.map((h) => [h.n, h.alt])),
+    history: map.history,
     lang: 'en',
     notice: lang === 'en' ? null : 'english'
   };
@@ -252,6 +264,7 @@ export async function mapWords(
     title: t.title,
     alt: t.alt,
     parts: new Map(map.hotspots.map((h, i) => [h.n, t.hotspots[i] ?? h.alt])),
+    history: t.history ?? map.history,
     lang,
     notice: view === 'live' ? null : view
   };

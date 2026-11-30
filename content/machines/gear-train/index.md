@@ -4,6 +4,7 @@ title: Gear train
 family: gears
 grades: [4, 5, 6, 7]
 card: Gears are wheels with teeth. When two gears mesh, they turn in opposite directions. A gear in the middle, called an idler, makes the last gear turn the same way as the first.
+history: "The Antikythera mechanism, made in Greece over 2,000 years ago, used at least 30 bronze gears to predict the sky."
 picture_alt: "Three meshing gears in a row: a big driver gear (1), a middle idler gear (2) and a small follower gear (3). Arrows show the driver and follower turning clockwise and the idler turning anticlockwise."
 stand_ins:
   - { item: card gears cut from a cereal box, note: printed from the gear template }

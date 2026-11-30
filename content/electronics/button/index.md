@@ -4,6 +4,7 @@ title: Button
 family: senses
 grades: [4, 5, 6, 7, 8, 9]
 card: A button is the simplest sense. Pressing it joins two metal parts inside, so a tiny current flows and the microcontroller knows it was pressed.
+history: "Push-button electric doorbells spread in the 1880s. The same simple switch now lets us give a computer an input."
 picture_alt: "A small push button: a red cap on top (1), a black body with a spring inside (2) and two metal legs underneath (3). An arrow shows a finger pressing down."
 stand_ins:
   - { item: buttons A and B on the micro:bit, note: already on the board }

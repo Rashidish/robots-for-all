@@ -15,7 +15,8 @@ const TICKS = {
   picture_no_words: true,
   age_language: true,
   caps: true,
-  ai_read: true
+  ai_read: true,
+  history: true
 };
 let t: TestDb;
 

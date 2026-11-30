@@ -2,6 +2,7 @@
   "id": "two-wheel-car",
   "title": "Two-wheel car",
   "alt": "A small robot car seen from above: a micro:bit in the middle, a distance sensor at the front, two wheels with motors at the sides, a motor driver, a battery pack at the back and light sensors underneath, joined by wires.",
+  "history": "In 1948 William Grey Walter built small robot 'tortoises' on wheels that moved towards light and steered round things.",
   "status": "in_review",
   "ai_generated": true,
   "reviewed_by": null,

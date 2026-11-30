@@ -4,6 +4,7 @@ title: 'Microcontroller basics: the brain of a robot'
 phase: 2
 grades: [4, 5, 6]
 mechanism: microcontroller
+history: "In 1971 Intel made the 4004, the first computer processor on one chip. Microcontrollers followed soon after."
 electronics: [microcontroller, button, led, buzzer-speaker, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

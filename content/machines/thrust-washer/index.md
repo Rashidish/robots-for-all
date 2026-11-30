@@ -4,6 +4,7 @@ title: Thrust washer
 family: wheels-bearings
 grades: [5, 6, 7]
 card: "A thrust washer is a thin smooth ring between a turning wheel and the frame. When the wheel is pushed sideways, it rubs on the washer instead of the frame."
+history: "As steamships grew in the 1800s, thrust bearings and washers took the huge push of the propeller shaft."
 picture_alt: "Seen from the side: an axle (4) goes through a frame (1). A thin washer (2) sits on the axle between the frame and a wheel (3). An arrow shows the wheel being pushed sideways towards the frame."
 stand_ins:
   - { item: "a short slice of drinking straw" }

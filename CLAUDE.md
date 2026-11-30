@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.57 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.58 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -167,6 +167,7 @@ title: Crank-powered waving rhino
 phase: 1                 # 0 Junior (Grades R–2, ids j-…) | 1 Build | 2 Control | 3 Integrate
 grades: [3, 4]           # Grade R is 0 (Junior only)
 mechanism: crank         # crank | gear | lever | linkage | ...
+history: "Cars were started with a hand crank until 1912." # one brief fact from history, at most 25 words (required)
 machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); not words, so no translation
 electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
 syllabus_links:          # CAPS topic references
@@ -196,7 +197,7 @@ ai_generated: true
 reviewed_by: null        # required to publish
 build_tested_by: null    # required to publish: who built it from the printed lesson
 ```
-A translation, `index.<lang>.md`, holds only the translated words (`title`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
+A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
 
 The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes`. Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
 Languages are worked out from the files present, never typed by hand.
@@ -353,3 +354,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.55 | 2026-11-29 | Logged from the planning chat (#185): §3 front office "Teacher courses" line (SACE-endorsed teacher professional development, spec `docs/specs/teacher-pd.md`); §6 repo layout `content/courses` |
 | 0.56 | 2026-11-29 | Electronics topics and maps in the back office review flow and the withdrawn list (migration 0034); map translations; `translation-hash` takes an Electronics topic or map id |
 | 0.57 | 2026-11-29 | Logged from the planning chat: §3 front office "Teacher courses" line, four courses (one per phase plus AI and robotics; teacher PD spec v0.4) |
+| 0.58 | 2026-11-30 | Owner decision (2026-11-29): every lesson, Machines and Electronics topic and Electronics map has `history`, one brief fact from history (at most 25 words), shown in a "From history" box; reviewers tick "history fact checked" (migration 0036) |

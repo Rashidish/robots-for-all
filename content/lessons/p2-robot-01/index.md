@@ -4,6 +4,7 @@ title: Robot that reacts
 phase: 2
 grades: [6, 7]
 mechanism: sensor-control
+history: "In 1948 William Grey Walter built robot 'tortoises' that moved towards light: among the first robots to react to their world."
 machines: [wheel-and-axle]
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:

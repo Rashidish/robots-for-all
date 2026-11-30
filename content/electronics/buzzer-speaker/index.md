@@ -4,6 +4,7 @@ title: Buzzer and speaker
 family: muscles
 grades: [4, 5, 6, 7, 8, 9]
 card: A buzzer or a speaker makes sound by shaking very fast. The faster it shakes, the higher the note. Robots beep a warning, play a tune, or talk through a speaker.
+history: "In 1880 Pierre and Jacques Curie found crystals that bend with electricity. Piezo buzzers still use that effect."
 picture_alt: "A round black buzzer (1) with a small hole in the middle where the sound comes out (2), and two wires, one red and one black (3). Curved lines show sound."
 stand_ins:
   - { item: the buzzer on the micro:bit V2, note: "or the phone's speaker with the on-screen micro:bit" }

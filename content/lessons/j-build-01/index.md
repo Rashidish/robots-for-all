@@ -4,6 +4,7 @@ title: Build a robot model
 phase: 0
 grades: [1]
 mechanism: robots
+history: "The word 'robot' was first used in 1920, in a play by the Czech writer Karel Čapek."
 caps: [R.3, R.5, R.6, C.3]
 duration_minutes: 45
 cost_estimate_zar: 6

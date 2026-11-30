@@ -4,6 +4,7 @@ title: 'Idler gears: same way round'
 phase: 1
 grades: [5, 6, 7]
 mechanism: gear
+history: "Cathedral clocks from the 1300s used trains of iron gears to turn their hands and ring their bells."
 machines: [gear-train, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

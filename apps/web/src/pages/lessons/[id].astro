@@ -7,6 +7,7 @@ import DownloadLesson from '../../components/DownloadLesson.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
+import HistoryFact from '../../components/HistoryFact.astro';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
 import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
@@ -182,6 +183,8 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
       </p>
     )}
   </section>
+
+  <HistoryFact fact={data.history} lang={textLang} />
 
   {prerequisites.length > 0 && (
     <section aria-labelledby="prereq-title">

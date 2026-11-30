@@ -163,6 +163,7 @@ export async function localTopic<E extends TopicEntry>(
       ...(s.note ? { note: w.stand_ins[i]?.note ?? s.note } : {})
     })),
     real_part: w.real_part,
+    ...(w.history ? { history: w.history } : {}),
     safety: { ...topic.data.safety, notes: w.safety_notes },
     ...('boards' in topic.data
       ? {

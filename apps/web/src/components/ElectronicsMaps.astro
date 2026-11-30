@@ -15,6 +15,7 @@ import { localTopic } from '../topics/translations';
 import { familyName } from '../topics/words';
 import { hidden } from '../withdrawn';
 import TopicCards from './TopicCards.astro';
+import HistoryFact from './HistoryFact.astro';
 
 const all = new Set((await getCollection('electronics')).map((t) => t.id));
 // A withdrawn map (content/site/withdrawn.json) leaves production, like a withdrawn topic.
@@ -96,6 +97,7 @@ const link = (topic: string | null) =>
               ))
           )}
         </ol>
+        <HistoryFact fact={words[i]?.history} lang={langOf(i)} />
         <p class="map-close">
           <button type="button" class="button" data-map-close hidden>
             {m.electronics_map_close()}

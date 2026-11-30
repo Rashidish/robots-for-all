@@ -16,7 +16,8 @@ const TOPIC_TICKS = {
   age_language: true,
   caps: true,
   prices: true,
-  ai_read: true
+  ai_read: true,
+  history: true
 };
 const MAP_TICKS = {
   parts_right: true,
@@ -24,7 +25,8 @@ const MAP_TICKS = {
   electrical_safety: true,
   picture_no_words: true,
   list_alone: true,
-  ai_read: true
+  ai_read: true,
+  history: true
 };
 let t: TestDb;
 

@@ -4,6 +4,7 @@ title: Stepper motor
 family: muscles
 grades: [7, 8, 9]
 card: "A stepper motor turns in small exact steps instead of spinning freely. Count the steps and you know exactly where it is, so 3D printers and plotters use steppers."
+history: "Stepper motors moved the heads of early computer disk drives and printers in the 1970s, in exact small steps."
 picture_alt: "A round stepper motor (1) with a shaft (2) and a plug with several wires (3) to its driver board."
 stand_ins:
   - { item: "a clock's second hand, which also moves in steps" }

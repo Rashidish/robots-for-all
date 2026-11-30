@@ -4,6 +4,7 @@ title: Distance sensor
 family: senses
 grades: [6, 7, 8, 9]
 card: "An ultrasonic distance sensor sends out a sound too high for us to hear and times its echo. A short time means something is close, so a robot can stop before it bumps into it."
+history: "Bats find their way by echoes. People first measured distance with sound echoes, called sonar, during the First World War."
 picture_alt: "A distance sensor with two round \"eyes\" (1): one sends a sound out (2) and the other hears the echo bouncing back from a wall (3)."
 stand_ins:
   - { item: "clapping in a big hall and listening for the echo", note: "the same idea with your ears" }

@@ -4,6 +4,7 @@ title: Flywheel
 family: springs-dampers
 grades: [6, 7, 8]
 card: "A flywheel is a heavy wheel that keeps spinning once it is started. It stores turning energy and smooths out jerky pushes, like a potter's wheel."
+history: "Potter's wheels from about 3500 BC used a heavy wheel that kept spinning: one of the first flywheels."
 picture_alt: "A wheel with a thick heavy rim (1) and four spokes, on an axle (2). A curved arrow shows it spinning."
 stand_ins:
   - { item: "a card disc with coins taped round the edge" }

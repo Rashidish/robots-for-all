@@ -4,6 +4,7 @@ title: Collar
 family: wheels-bearings
 grades: [4, 5, 6]
 card: "A collar is a small ring fixed tight on an axle. It stops the axle sliding out of its holes, or keeps a wheel in the right place."
+history: "In 1800s factories one steam engine drove many machines through long shafts and belts, with collars holding parts in place."
 picture_alt: "Seen from the side: an axle (1) passes through a frame (3). A collar (2) with a small screw is fixed on the axle beside the frame, and another one on the other side. Arrows show the axle being pushed both ways."
 stand_ins:
   - { item: "a blob of Prestik pressed round the axle" }

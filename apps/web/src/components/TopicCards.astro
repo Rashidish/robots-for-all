@@ -6,6 +6,7 @@
 import { localHref, m, pageLang } from '../i18n';
 import { cardKey, KINDS, topicPicture, type TopicKind } from '../topics/load';
 import type { LocalTopic } from '../topics/translations';
+import HistoryFact from './HistoryFact.astro';
 
 interface Props {
   topics: { kind: TopicKind; id: string; local: LocalTopic }[];
@@ -29,6 +30,7 @@ const href = (t: { kind: TopicKind; id: string }) => localHref(`${KINDS[t.kind].
       <Fragment set:html={topicPicture(t.kind, t.id) ?? ''} />
     </figure>
     <p lang={lang(t)}>{t.local.data.card}</p>
+    <HistoryFact fact={t.local.data.history} lang={lang(t)} />
     {t.local.notice === 'english' && <p class="muted">{m.machine_in_english_notice()}</p>}
     <p>
       <a href={href(t)}>{m.machine_card_more({ title: t.local.data.title })}</a>

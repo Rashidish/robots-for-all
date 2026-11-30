@@ -19,6 +19,10 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await expect(boards.getByRole('rowheader', { name: 'ESP32' })).toBeVisible();
     await expect(page.getByText('Prices are rough (2026)')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Computer or microcontroller?' })).toBeVisible();
+    // One brief fact from history on every topic (owner, 2026-11-29).
+    await expect(page.getByRole('complementary', { name: 'From history' }).first()).toContainText(
+      '4004'
+    );
     // "Used in" is worked out from the lessons' electronics lists.
     await expect(
       page.getByRole('region', { name: 'Used in' }).getByRole('link', { name: 'Blink a heart' })

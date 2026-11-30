@@ -80,6 +80,8 @@ Lessons teach a robot; they don't stop to explain each part inside it. A learner
 
 ## 6. Technical architecture
 
+**From history (owner, 2026-11-29):** every topic (and, in Electronics, every map) has `history`, one brief fact from history with a year where there is one, at most 25 words. It shows in a "From history" box on the topic page and its card (under each map). The build fails without it; translations carry it too; reviewers tick "history fact checked" (migration 0036). Lessons have the same field (CLAUDE.md §6).
+
 **Shared engine (2026-11-29, electronics spec E-2):** the schema, loader, translations, library page, topic page and "Parts in this robot" strip live in `apps/web/src/topics/` and `components/Topic*.astro`, `PartsStrip.astro`, generic over a content kind (`machines`, `electronics`). `apps/web/src/machines/` keeps its names as thin wrappers; the Machines pages, words and tests are unchanged.
 
 **Content**: `content/machines/<id>/index.md`, Zod-validated like lessons:
