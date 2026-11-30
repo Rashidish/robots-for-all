@@ -1,6 +1,6 @@
 # Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
 
-> **Version:** 0.4 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> **Version:** 0.5 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
 > Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
 > Build after the Electronics section in `docs/next.md`.
 
@@ -140,7 +140,7 @@ Five, from robots our lessons already build:
 One PR per step; ⏸ marks a stop for review.
 
 1. **RP-1: catalogue and "What you need"** (§2.1, §2.2, §2.4): `content/parts/catalogue.json`, the build checks, the lesson section; parts ids added to existing lessons; back-office editing.
-   - Part 1 built (2026-11-30): `content/parts/catalogue.json` (39 parts, AI-estimated rand ranges dated 2026-11-30, marked "check in two shops"), checks at build (unknown ids, over 6 V, coin or button cells, LiPo below Grade 7 fail; prices over 12 months warn), 127 lesson parts in 31 lessons named by catalogue id, and "You will need" with each part's price and the two totals (a stand-in counts as R0). Topics add a part only through one obvious link per topic. Part 2: the back office's Shop → Price list (§2.5).
+   - Part 1 built (2026-11-30): `content/parts/catalogue.json` (39 parts, AI-estimated rand ranges dated 2026-11-30, marked "check in two shops"), checks at build (unknown ids, over 6 V, coin or button cells, LiPo below Grade 7 fail; prices over 12 months warn), 127 lesson parts in 31 lessons named by catalogue id, and "You will need" with each part's price and the two totals (a stand-in counts as R0). Topics add a part only through one obvious link per topic. Part 2 built (2026-11-30): the back office's **Shop → Price list** (§2.5) at `/shop/` for shop managers, owners and super admins: the list with "due for a check" and filters, one-part price changes, a CSV price list shown side by side before saving, add a part (English name into `en.json`), retire a part (refused while a lesson names it; recipes join the check with RP-4). Each save runs the build's catalogue checks, opens one pull request and is written to the audit log. The catalogue checks moved to `packages/settings/src/parts.ts` so the site and the back office share them.
 2. **RP-2: class kit** (§2.3).
 3. **RP-3: more topics** (§3): 8 Electronics topics and 5 Machines topics, `in_review`, each with a catalogue part.
 4. **RP-4: recipes** (§4): format, pages, the Recipes section, "Used in these robots", map links, the 5 starting recipes (`in_review`).
@@ -174,3 +174,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.2 | 2026-11-29 | Owner request: back-office Shop → Price list to add parts and update prices (one part or a CSV price list), reviewed like content (§2.5) |
 | 0.3 | 2026-11-30 | Owner: Where to buy: kit lists link to online shops (our own shop at robotsforall.co.za when it exists, partners, others); shops list, adults only, no tracking (§2.6) |
 | 0.4 | 2026-11-30 | RP-1 part 1 built: the catalogue, its checks and "You will need" with both totals |
+| 0.5 | 2026-11-30 | RP-1 part 2 built: Shop → Price list in the back office |

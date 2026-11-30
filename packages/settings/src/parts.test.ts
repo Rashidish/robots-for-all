@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catalogueProblems, randRange, totals, volts } from './catalogue';
+import { catalogueProblems, randRange, totals, volts } from './parts';
 
 const part = (over: Record<string, unknown> = {}) => ({
   id: 'hobby-motor',
@@ -20,7 +20,9 @@ const check = (parts: unknown[], today = '2026-11-30') =>
 describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
   it('accepts a good part, and the real catalogue', () => {
     expect(check([part()])).toEqual({ problems: [], warnings: [] });
-    const real = JSON.parse(readFileSync('content/parts/catalogue.json', 'utf8')) as {
+    const real = JSON.parse(
+      readFileSync(new URL('../../../content/parts/catalogue.json', import.meta.url), 'utf8')
+    ) as {
       parts: unknown[];
     };
     const ids = new Set(['microcontroller', 'wires-connectors', 'battery-pack', 'switch-fuse']);

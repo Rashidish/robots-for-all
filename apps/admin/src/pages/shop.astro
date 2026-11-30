@@ -1,0 +1,476 @@
+---
+// Shop → Price list (robot-parts-next spec §2.5): every catalogue part with its price range, how
+// it is shared, the date checked and its topic, with "due for a price check" after 12 months.
+// Shop managers change one price, upload a price list (CSV), add or retire parts. Each save is
+// checked like the public build and opened as one pull request, which a reviewer merges after CI;
+// the audit log records it. No supplier logins, live prices or money here.
+import Admin from '../layouts/Admin.astro';
+import { GitHubError } from '../lib/github';
+import { githubFromEnv } from '../lib/github-env';
+import {
+  CATALOGUE_PATH,
+  type Catalogue,
+  catalogueText,
+  checkCatalogue,
+  dueForCheck,
+  ENGLISH_WORDS_PATH,
+  lessonsUsing,
+  nameKey,
+  parsePriceList,
+  type PriceChange,
+  withNewPart,
+  withoutPart,
+  withPrices,
+  wordsWith
+} from '../lib/parts';
+import { canManageShop } from '../lib/roles';
+import type { Part } from '../../../../packages/settings/src/parts';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+const today = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
+const gh = githubFromEnv();
+let cat: Catalogue | null = null;
+let catSha = '';
+let words: Record<string, string> = {};
+let wordsText = '';
+let wordsSha = '';
+let topics = { machines: new Set<string>(), electronics: new Set<string>() };
+let notice = null as { text: string; url: string } | null;
+let error = '';
+let preview: { csv: string; changes: PriceChange[] } | null = null;
+
+async function readAll() {
+  if (!gh) return;
+  const [c, w, machines, electronics] = await Promise.all([
+    gh.readFile(CATALOGUE_PATH),
+    gh.readFile(ENGLISH_WORDS_PATH),
+    gh.listDirs('content/machines'),
+    gh.listDirs('content/electronics')
+  ]);
+  cat = JSON.parse(c.text) as Catalogue;
+  catSha = c.sha;
+  wordsText = w.text;
+  wordsSha = w.sha;
+  words = JSON.parse(w.text) as Record<string, string>;
+  topics = {
+    machines: new Set(machines),
+    electronics: new Set(electronics.filter((d) => d !== 'maps'))
+  };
+}
+
+try {
+  await readAll();
+} catch {
+  error = 'Could not read the parts catalogue from GitHub. Try again in a minute.';
+}
+
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+
+/** Checks the new catalogue like the build, then opens one pull request with it. */
+async function save(
+  next: Catalogue,
+  title: string,
+  action: string,
+  detail: unknown,
+  newWords?: string
+): Promise<void> {
+  if (!gh || !cat) return;
+  const { problems } = checkCatalogue(next, today, topics);
+  if (problems.length > 0) {
+    error = problems.join('; ');
+    return;
+  }
+  const url = await gh.proposeChanges({
+    branch: `admin/shop-${stamp()}`,
+    files: [
+      { path: CATALOGUE_PATH, text: catalogueText(next), sha: catSha },
+      ...(newWords !== undefined
+        ? [{ path: ENGLISH_WORDS_PATH, text: newWords, sha: wordsSha }]
+        : [])
+    ],
+    message: `${title} (back office)`,
+    title,
+    body:
+      `Changed in Shop → Price list by ${user?.email ?? 'a shop manager'}.\n\n` +
+      'A reviewer checks the prices and electrical safety, then merges after CI passes.'
+  });
+  await supabase.rpc('log_action', {
+    p_action: `shop.${action}`,
+    p_target: CATALOGUE_PATH,
+    p_before: null,
+    p_after: { detail, pull_request: url }
+  });
+  notice = { text: `Sent for review: ${title}.`, url };
+}
+
+if (gh && cat && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const current: Catalogue = cat;
+  const known = new Set(current.parts.map((p) => p.id));
+  try {
+    switch (field('action')) {
+      case 'price': {
+        const csv = `${field('id')},${field('low')},${field('high')},${field('checked')}`;
+        const { rows, problems } = parsePriceList(csv, known, today);
+        if (problems.length) error = problems.join('; ').replace(/^line 1: /, '');
+        else {
+          const { next, changes } = withPrices(current, rows);
+          if (changes.length === 0) error = 'Nothing changed.';
+          else await save(next, `Price: ${field('id')}`, 'price', changes);
+        }
+        break;
+      }
+      case 'preview':
+      case 'prices': {
+        const csv = field('csv');
+        const { rows, problems } = parsePriceList(csv, known, today);
+        if (problems.length) error = problems.join('; ');
+        else {
+          const { next, changes } = withPrices(current, rows);
+          if (changes.length === 0) error = 'Nothing changed.';
+          else if (field('action') === 'preview') preview = { csv, changes };
+          else
+            await save(
+              next,
+              `Price list: ${changes.length} part${changes.length === 1 ? '' : 's'}`,
+              'prices',
+              changes
+            );
+        }
+        break;
+      }
+      case 'add': {
+        const id = field('id');
+        const topic = field('topic');
+        const [kindOfTopic, topicId] = topic.split(':');
+        const part = {
+          id,
+          zar: [Number(field('low')), Number(field('high'))] as [number, number],
+          checked: field('checked') || today,
+          per: field('per') as Part['per'],
+          kind: field('kind') as Part['kind'],
+          source: field('source'),
+          adult_help: form.get('adult_help') === 'on',
+          ...(field('voltage') ? { voltage: field('voltage') } : {}),
+          ...(field('battery')
+            ? { battery: field('battery') as NonNullable<Part['battery']> }
+            : {}),
+          ...(kindOfTopic === 'machine' && topicId ? { machine: topicId } : {}),
+          ...(kindOfTopic === 'electronic' && topicId ? { electronic: topicId } : {})
+        } as Part;
+        const { next, problems } = withNewPart(current, part, field('name'));
+        if (problems.length) error = problems.join('; ');
+        else
+          await save(
+            next,
+            `New part: ${field('name')}`,
+            'add',
+            part,
+            wordsWith(wordsText, id, field('name'))
+          );
+        break;
+      }
+      case 'retire': {
+        const id = field('id');
+        const lessonIds = await gh.listDirs('content/lessons');
+        const lessons = await Promise.all(
+          lessonIds.map(async (l) => ({
+            id: l,
+            text: (await gh.readFile(`content/lessons/${l}/index.md`)).text
+          }))
+        );
+        const { next, problems } = withoutPart(current, id, lessonsUsing(id, lessons));
+        if (problems.length) error = problems.join('; ');
+        else
+          await save(next, `Retire part: ${id}`, 'retire', { id }, wordsWith(wordsText, id, null));
+        break;
+      }
+      default:
+        error = 'Unknown action.';
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? 'Someone changed the catalogue in the meantime. Reload the page and try again.'
+        : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const filter = {
+  due: Astro.url.searchParams.get('due') === '1',
+  free: Astro.url.searchParams.get('free') === '1',
+  kind: Astro.url.searchParams.get('kind') ?? '',
+  topic: Astro.url.searchParams.get('topic') ?? ''
+};
+const parts = ((cat as Catalogue | null)?.parts ?? []).filter(
+  (p) =>
+    (!filter.due || dueForCheck(p, today)) &&
+    (!filter.free || p.zar[0] === 0) &&
+    (!filter.kind || p.kind === filter.kind) &&
+    (!filter.topic || p.machine === filter.topic || p.electronic === filter.topic)
+);
+const name = (id: string) => words[nameKey(id)] ?? id;
+const rand = ([lo, hi]: [number, number]) => (lo === hi ? `R${lo}` : `R${lo}–R${hi}`);
+const KINDS = ['material', 'consumable', 'tool', 'part', 'electronics'];
+---
+
+<Admin title="Shop → Price list">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} <a href={notice.url}>Open the pull request</a>. A reviewer merges it after the
+      checks pass; prices change on the site then.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Every part in the catalogue, priced for one part as a lesson counts it. Prices are rough rand
+    ranges with the date they were checked; after 12 months a price is{' '}
+    <strong>due for a check</strong>. Electrical parts are battery-only, 3–6 V: the checks refuse
+    anything higher, coin or button cells, and LiPo below Grade 7.
+  </p>
+
+  <form method="get" class="filters" aria-label="Filter parts">
+    <label class="check">
+      <input type="checkbox" name="due" value="1" checked={filter.due} /> Due for a price check
+    </label>
+    <label class="check">
+      <input type="checkbox" name="free" value="1" checked={filter.free} /> R0 stand-ins
+    </label>
+    <label>
+      Kind
+      <select name="kind">
+        <option value="">Any</option>
+        {KINDS.map((k) => (
+          <option value={k} selected={filter.kind === k}>
+            {k}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Topic
+      <input name="topic" value={filter.topic} placeholder="e.g. dc-motor" />
+    </label>
+    <button type="submit">Show</button>
+  </form>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Part</th>
+          <th scope="col">Price</th>
+          <th scope="col">Shared</th>
+          <th scope="col">Checked</th>
+          <th scope="col">Topic</th>
+          <th scope="col">Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        {parts.map((p) => (
+          <tr>
+            <td>
+              {name(p.id)}
+              <br />
+              <small>
+                {p.id} · {p.kind}
+                {p.voltage && ` · ${p.voltage}`}
+                {p.adult_help && ' · adult help'}
+              </small>
+            </td>
+            <td>{rand(p.zar)}</td>
+            <td>per {p.per}</td>
+            <td>
+              {p.checked}
+              {dueForCheck(p, today) && <strong class="due"> · due for a check</strong>}
+              <br />
+              <small>{p.source}</small>
+            </td>
+            <td>{p.machine ?? p.electronic ?? '—'}</td>
+            <td>
+              <details>
+                <summary>Change price</summary>
+                <form method="post">
+                  <input type="hidden" name="action" value="price" />
+                  <input type="hidden" name="id" value={p.id} />
+                  <label>
+                    Low (R)
+                    <input name="low" inputmode="decimal" value={p.zar[0]} required />
+                  </label>
+                  <label>
+                    High (R)
+                    <input name="high" inputmode="decimal" value={p.zar[1]} required />
+                  </label>
+                  <label>
+                    Checked
+                    <input name="checked" type="date" value={today} max={today} required />
+                  </label>
+                  <button type="submit">Save price</button>
+                </form>
+              </details>
+              <form method="post">
+                <input type="hidden" name="action" value="retire" />
+                <input type="hidden" name="id" value={p.id} />
+                <button type="submit" class="link">
+                  Retire
+                </button>
+              </form>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <section aria-labelledby="upload">
+    <h2 id="upload">Upload a price list</h2>
+    <p>
+      One line per part: <code>part id, low, high, date checked</code> (a header line is fine), for
+      example <code>hobby-motor, 18, 35, {today}</code>. You see every change before saving.
+    </p>
+    {preview ? (
+      <form method="post">
+        <input type="hidden" name="action" value="prices" />
+        <input type="hidden" name="csv" value={preview.csv} />
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Part</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.changes.map((c) => (
+                <tr>
+                  <td>{name(c.id)}</td>
+                  <td>
+                    {rand(c.before.zar)} ({c.before.checked})
+                  </td>
+                  <td>
+                    {rand(c.after.zar)} ({c.after.checked})
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <button type="submit">
+          Save {preview.changes.length} change{preview.changes.length === 1 ? '' : 's'}
+        </button>
+      </form>
+    ) : (
+      <form method="post">
+        <input type="hidden" name="action" value="preview" />
+        <label for="csv">Price list</label>
+        <textarea id="csv" name="csv" rows="6" required></textarea>
+        <button type="submit">Show the changes</button>
+      </form>
+    )}
+  </section>
+
+  <section aria-labelledby="add">
+    <h2 id="add">Add a part</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="add" />
+      <label>
+        Name (English; translations come later)
+        <input name="name" required />
+      </label>
+      <label>
+        Id (lower-case words joined by "-", e.g. piezo-buzzer)
+        <input name="id" required />
+      </label>
+      <label>
+        Low price (R)
+        <input name="low" inputmode="decimal" required />
+      </label>
+      <label>
+        High price (R)
+        <input name="high" inputmode="decimal" required />
+      </label>
+      <label>
+        Shared
+        <select name="per">
+          <option value="learner">per learner</option>
+          <option value="group">per group</option>
+          <option value="class">per class</option>
+        </select>
+      </label>
+      <label>
+        Kind
+        <select name="kind">
+          {KINDS.map((k) => (
+            <option value={k}>{k}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Voltage (electrical parts, e.g. 3 V (2 × AA))
+        <input name="voltage" />
+      </label>
+      <label>
+        Battery
+        <select name="battery">
+          <option value="">None</option>
+          <option value="aa">AA</option>
+          <option value="aaa">AAA</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="adult_help" /> Needs an adult (sharp or hot)
+      </label>
+      <label>
+        Topic (machine:&lt;id&gt; or electronic:&lt;id&gt;, optional)
+        <input name="topic" />
+      </label>
+      <label>
+        Where the price came from (shop or supplier names)
+        <input name="source" required />
+      </label>
+      <label>
+        Date checked
+        <input name="checked" type="date" value={today} max={today} />
+      </label>
+      <button type="submit">Send for review</button>
+    </form>
+  </section>
+</Admin>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .due {
+    color: #8a4b14;
+  }
+
+  details form,
+  section form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 28rem;
+  }
+
+  button.link {
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
