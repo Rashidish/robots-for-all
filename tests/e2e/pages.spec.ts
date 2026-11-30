@@ -249,6 +249,8 @@ test.describe('pages on a 360 px phone', () => {
       const img = page.locator('.lesson-body img').first();
       await expect(img).toBeVisible();
       expect((await img.getAttribute('alt'))?.length ?? 0).toBeGreaterThan(20);
+      // Diagrams load lazily, so bring the first one near the screen before checking it loaded.
+      await img.scrollIntoViewIfNeeded();
       await expect
         .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
         .toBeGreaterThan(0);
