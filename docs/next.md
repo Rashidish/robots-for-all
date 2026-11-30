@@ -77,7 +77,8 @@
 - [x] **JS-5: sets.** Teachers and parents set stories (S-5). (2026-11-29, #177; owner approved the plan)
 - [x] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9). (2026-11-29, #179)
 - [x] **JS-6b: one voice at a time** (spec S-10, owner review 2026-11-30: voices are much better, but the helper voice talks over the characters). Helper messages (directions, "Not yet", "Well done", voice and saving messages) wait until every character line, sound and voice preview has finished, then a short pause; only the newest message of each kind; queue cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test that the two never sound at once. (2026-11-30, #209)
-- [ ] ⏸ **Owner review of stories** (after JS-6b: check the timing on the drafts preview; everything else approved 2026-11-30).
+- [ ] **JS-6c: one voice at a time on real phones** (spec S-10 (a)–(f); owner retest 2026-11-30 after #209: the helper still talks over characters at ▶, at the end and when tapping cards or characters). Likely causes seen in the code: `speakLine` reserves the character only after the line loads from IndexedDB; `play()` ends "playing" at the last step while lines are still sounding; "Playing" is spoken at ▶; the helper's end is guessed from the message length; `speechSynthesis.cancel()` is slow on Android. Fix all six points; browser tests with a slow line load and a slow fake speech engine; add a low-end Android people check to `docs/test-plan.md`. Same rules on the Junior grid page.
+- [ ] ⏸ **Owner review of stories** (after JS-6c: check the timing on https://drafts.robot-for-all.pages.dev/code/junior/stories/; everything else approved 2026-11-30).
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
 
@@ -93,7 +94,7 @@
 - [x] **E-4: back office** (EL-13, EL-15): review flow, withdrawal, translations, electrical-safety checklist item. (2026-11-29, #194)
 - [x] **E-5: starting set** (spec §2): the remaining 23 topics, `in_review`; tag Phase 2 and 3 lessons. (2026-11-29, #195)
 - [x] **E-6: teacher view** (EL-11): Microcontroller basics column and "taught on paper" in M5 class progress. (2026-11-29, #197)
-- [ ] ⏸ **Owner review of Electronics.**
+- [x] ⏸ **Owner review of Electronics.** Approved by the owner on the drafts preview (2026-11-30).
 
 ### Robot parts, next steps (spec `docs/specs/robot-parts-next.md` v0.3, approved 2026-11-29; after Electronics)
 
