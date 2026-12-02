@@ -105,7 +105,7 @@
 - [x] **RP-1: parts catalogue and "What you need"** (done 2026-11-30, #211, #212) (§2.1, §2.2, §2.4): `content/parts/catalogue.json` with dated rand ranges and how each part is shared; build checks (unknown ids, over 6 V, coin cells, LiPo below Grade 7, prices over 12 months old warn); the lesson section with both totals; parts ids on existing lessons; back-office **Shop → Price list** (§2.5: add parts, edit prices one by one or from a CSV price list, "due for a price check", retire unused parts; shop manager role, reviewed, audit log).
 - [x] **RP-2: class kit** (done 2026-11-30, #213) (§2.3): learners and group size → one printed shopping list.
 - [x] **RP-2b: Where to buy** (done 2026-12-02, #215) (§2.6): `content/parts/stores.json`, buy links per part, Where to buy on lists and class kits (adults only, plain links, anonymous open counts), monthly link check in the back office.
-- [ ] **RP-3: more topics** (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
+- [x] **RP-3: more topics** (done 2026-12-02, #219) (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
 - [ ] **RP-4: robot recipes** (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
 - [ ] ⏸ **Owner review** of prices, new topics and recipes.
 - [ ] **RP-5: Junior part cards** (§5): 8 wordless cards with sounds on the Junior page.

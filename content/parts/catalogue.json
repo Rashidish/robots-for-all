@@ -14,7 +14,8 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "machine": "geneva-wheel"
     },
     {
       "id": "cardboard-box",
@@ -194,6 +195,7 @@
       "kind": "material",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
+      "machine": "scissor-lift",
       "buy": [
         {
           "store": "makro",
@@ -893,6 +895,7 @@
       "kind": "electronics",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
+      "electronic": "breakout-board",
       "buy": [
         {
           "store": "communica",
@@ -912,6 +915,275 @@
         {
           "store": "pishop",
           "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "pir-sensor",
+      "zar": [35, 80],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "electronic": "pir-sensor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "moisture-sensor",
+      "zar": [20, 50],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "electronic": "moisture-sensor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "temp-humidity-sensor",
+      "zar": [30, 70],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V",
+      "electronic": "temp-humidity-sensor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "ir-proximity-sensor",
+      "zar": [15, 40],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "electronic": "ir-proximity-sensor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "relay-module",
+      "zar": [25, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "adult_help": true,
+      "electronic": "relay",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "neopixel-strip",
+      "zar": [40, 120],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–5 V",
+      "electronic": "neopixel",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "water-pump",
+      "zar": [30, 70],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3–6 V",
+      "adult_help": true,
+      "electronic": "water-pump",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "worm-gear-set",
+      "zar": [25, 60],
+      "per": "group",
+      "kind": "part",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "machine": "worm-gear",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "cable-tie",
+      "zar": [0.2, 0.5],
+      "per": "learner",
+      "kind": "material",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "machine": "ratchet",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "builders",
+          "url": "https://www.builders.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "id": "universal-joint",
+      "zar": [30, 80],
+      "per": "group",
+      "kind": "part",
+      "checked": "2026-12-02",
+      "source": "AI estimate: check in two shops",
+      "machine": "universal-joint",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
           "checked": "2026-12-02"
         }
       ]

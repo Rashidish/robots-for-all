@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { storesProblems } from './stores';
 import { catalogueProblems, randRange, totals, volts } from './parts';
@@ -29,12 +29,19 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
     const shops: unknown = JSON.parse(
       readFileSync(new URL('../../../content/parts/stores.json', import.meta.url), 'utf8')
     );
-    const ids = new Set(['microcontroller', 'wires-connectors', 'battery-pack', 'switch-fuse']);
-    const electronics = new Set([...ids, 'dc-motor', 'motor-driver', 'servo', 'light-sensor']);
+    // The topics that exist, read from their folders (the build does the same).
+    const topics = (kind: string) =>
+      new Set(
+        readdirSync(new URL(`../../../content/${kind}/`, import.meta.url), {
+          withFileTypes: true
+        })
+          .filter((d) => d.isDirectory() && d.name !== 'maps')
+          .map((d) => d.name)
+      );
     expect(
       catalogueProblems(real, '2026-12-02', {
-        machines: new Set(['pin-and-key']),
-        electronics,
+        machines: topics('machines'),
+        electronics: topics('electronics'),
         stores: new Map(storesProblems(shops, '2026-12-02').stores.map((s) => [s.id, s]))
       }).problems
     ).toEqual([]);

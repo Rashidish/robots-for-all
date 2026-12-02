@@ -65,11 +65,7 @@ export const electronicsSchema = topicRules(
       })
       .optional(),
     /** The microcontroller topic's board comparison (EL-8). */
-    boards: z.array(board).default([]),
-    /** CAPS codes (docs/caps-intermediate-senior-codes.md), e.g. RS.4.1. */
-    caps: z
-      .array(z.string().regex(/^(AC|RS|IE|AS|PAT)\.\d\.\d$/, 'CAPS codes look like RS.4.1'))
-      .default([])
+    boards: z.array(board).default([])
   })
 ).refine((t) => t.family !== 'power' || t.voltage !== undefined, {
   message: 'Power topics give their voltage (shown in the safety box)',

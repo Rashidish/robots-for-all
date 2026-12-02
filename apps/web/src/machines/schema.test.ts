@@ -57,6 +57,13 @@ describe('Machines topic front matter', () => {
       machineSchema.safeParse({ ...valid, safety: { adult_help: false, notes: [] } }).success
     ).toBe(false);
   });
+
+  it('carries CAPS codes that fit its grades', () => {
+    expect(machineSchema.parse(valid).caps).toEqual([]);
+    expect(machineSchema.safeParse({ ...valid, caps: ['RS.6.3'] }).success).toBe(true);
+    expect(machineSchema.safeParse({ ...valid, caps: ['R.5'] }).success).toBe(false);
+    expect(machineSchema.safeParse({ ...valid, grades: [6, 7], caps: ['R.5'] }).success).toBe(true);
+  });
 });
 
 describe('Machines topic body', () => {
