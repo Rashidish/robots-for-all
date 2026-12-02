@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors wait for the funding model
+> **Version:** 0.3 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -14,7 +14,7 @@ Competitions give learners a reason to practise, give teachers and clubs a goal 
    - **Official competitions** run by Robots For All: the leaderboard is **public, for everyone to see**.
 3. **Every competition collects statistics, as much as possible**, including how many times its pages and leaderboard were **viewed by the public**, for impact reporting.
 
-**Taken as recommended (owner can change):** brackets by grade band, plus a no-fee-school bracket in official events; nicknames on leaderboards, never full names. **Prizes and sponsors** wait for the funding model.
+**Taken as recommended (owner can change):** brackets by grade band, plus a no-fee-school bracket in official events; nicknames on leaderboards, never full names. **Prizes and sponsors** are built now behind switches (§4.6), with money values as back-office settings.
 
 **Assumption challenged: "as much data as possible".** We collect everything about the *competition* (every entry, run, score, round, judge decision and view count) and break it down by every split impact reporting allows. We don't collect anything about *people* beyond what M5 already holds (no IP addresses, cookies, device fingerprints, locations or photos of children). That keeps the promise "we prove impact without tracking children" and keeps us inside POPIA, while still giving funders very rich numbers.
 
@@ -145,6 +145,14 @@ Every competition records, from the moment it opens:
 - All measures flow into **impact reporting** (new competition measures in its catalogue, the same splits and the **minimum group size of 10** in reports).
 - **Organisers** see their own competition's statistics; **official** competitions' statistics are available to the back office and can be published in the public impact page.
 
+### 4.6 Sponsors and prizes (owner, 2026-12-02: don't wait for the funding model)
+| ID | Requirement |
+|---|---|
+| CP-32 | **Sponsors** (switch, off by default): an official competition or season can name a sponsor: name, logo (SVG or small PNG, from our domain), a one-line message and a link, shown on the competition page, results page, certificates' footer (optional) and the newsletter slot; never on learner screens inside lessons or the editor, never targeted with personal data. |
+| CP-33 | **Prizes** (switch, off by default): the organiser lists prizes per place or award (what, value band, who provides it); prizes are delivered **through the school or club**, never to a child's address; the platform records "prize handed over" confirmed by the school or club. |
+| CP-34 | **Sponsor report:** for each sponsored competition, a report from impact reporting (entrants, schools, provinces, no-fee bracket, views, certificates) with the minimum group size of 10, exportable as PDF. |
+| CP-35 | Sponsor and prize settings and every change are in the back office with an audit log; the sponsor list is checked against a short rule list (no alcohol, gambling, tobacco, weapons, political parties, or products aimed at children's data). |
+
 ## 5. Non-functional requirements
 
 - **Low data:** leaderboards are small pages (under 30 KB), cached offline; results update without reloading the whole page.
@@ -201,7 +209,8 @@ One PR per step; ⏸ marks a stop for review.
 5d. **CPT-4e: micro:bit timing gate** (CP-29 to CP-31): timing program, judge app link over WebUSB, setup page, lesson.
 6. **CPT-6: statistics** (§4.5): measures in impact reporting, view counting, organiser statistics page.
 7. ⏸ **Owner review**, then a pilot event.
-8. **Later:** remote build challenges (needs the submissions spec built); prizes and sponsored competitions (after the funding model).
+8. **CPT-7: sponsors and prizes** (CP-32 to CP-35), switches off by default.
+9. **Later:** remote build challenges (needs the submissions spec built).
 
 ## 10. AI · Revenue · Risks
 
@@ -209,7 +218,7 @@ One PR per step; ⏸ marks a stop for review.
 - Scores remote build challenges against the rubric (assessment spec), with people confirming top places.
 - Can suggest fair brackets from past results.
 
-**Revenue** *(waits for the funding model)*
+**Revenue** *(built behind switches; amounts are settings)*
 - Sponsored seasons and official competitions (a funder's name on the competition page, never on learner pages).
 - Event packs for schools that can pay.
 - Statistics and public views are the sponsor's evidence.
@@ -225,3 +234,4 @@ One PR per step; ⏸ marks a stop for review.
 |---|---|---|
 | 0.1 | 2026-11-30 | First version from the owner's decisions: real-robot events too; community competitions choose leaderboard visibility, official ones are public; full statistics including public views; prizes and sponsors wait for the funding model |
 | 0.2 | 2026-12-02 | Owner: on par with VEX, FIRST and RoboCupJunior event tools, on phones only: event day (check-in, inspection, schedules, on deck, big screen, no-internet venues), match play (round-robin, knockout), judging and awards (sessions, notes, deliberation, awards, volunteer training), micro:bit timing gate; steps CPT-4b to CPT-4e |
+| 0.3 | 2026-12-02 | Owner: nothing waits for the funding model. Sponsors and prizes (§4.6, CP-32 to CP-35) built behind switches; prizes delivered through schools or clubs; sponsor reports; step CPT-7 |
