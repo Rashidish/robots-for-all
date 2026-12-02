@@ -4,6 +4,7 @@ import { hidden, isOff } from '../../withdrawn';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DownloadLesson from '../../components/DownloadLesson.astro';
+import JuniorParts from '../../components/JuniorParts.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
@@ -174,6 +175,9 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
       </p>
     </section>
   )}
+
+  {/* Robot parts cards in Junior lessons on CAPS R.3 (robot-parts-next spec §5). */}
+  {junior && data.caps.includes('R.3') && <JuniorParts />}
 
   <DownloadLesson />
 

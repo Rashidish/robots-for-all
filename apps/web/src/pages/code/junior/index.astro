@@ -5,10 +5,13 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { juniorMissions } from '../../../junior/missions';
+import { getPartCards } from '../../../junior/part-cards';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
 // page within its size budget.
+// Robot parts (robot-parts-next §5) have their own page, so missions don't download the cards.
+const partCards = await getPartCards();
 const missionsForPage = juniorMissions().map((m) => {
   const page: Partial<typeof m> = { ...m };
   delete page.grades;
@@ -33,7 +36,11 @@ const labels = Object.fromEntries(
   Object.entries(m)
     // Only the words the Junior component uses: the page heading, the cards and the sheets are
     // rendered on the server, so their words needn't be sent again.
-    .filter(([key]) => key.startsWith('junior_') && !SERVER_ONLY.has(key))
+    // The part cards' words are on the server too.
+    .filter(
+      ([key]) =>
+        key.startsWith('junior_') && !SERVER_ONLY.has(key) && !key.startsWith('junior_part')
+    )
     // Words with a number or a square in them keep "{n}" and "{cell}", filled in on the page.
     .map(([key, message]) => [
       key,
@@ -62,6 +69,14 @@ const labels = Object.fromEntries(
   >
     <p>{m.junior_loading()}</p>
   </div>
+  {partCards && (
+    <p class="for-parts">
+      <a href={localHref('/code/junior/parts/')}>
+        <span aria-hidden="true">⚙️</span>
+        {m.junior_parts_title()}
+      </a>
+    </p>
+  )}
 </BaseLayout>
 
 <script>
@@ -78,8 +93,14 @@ const labels = Object.fromEntries(
 </script>
 
 <style>
+  .for-parts span {
+    font-size: 2.5rem;
+  }
+
+  .for-parts a,
   .for-stories a,
   .for-teachers a {
+    gap: var(--space-2);
     display: inline-flex;
     min-height: 44px;
     align-items: center;

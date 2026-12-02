@@ -481,3 +481,52 @@ test.describe('Junior for teachers (step 7a)', () => {
     expect(overflow).toBe(false);
   });
 });
+
+test.describe('Junior part cards (robot-parts-next §5)', () => {
+  test('eight wordless cards play a sound, then say the part and where to find one', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
+    });
+    await page.goto('/code/junior/');
+    // Junior links to the cards' own page with a big picture link.
+    await page.getByRole('link', { name: 'Robot parts' }).click();
+    await expect(page).toHaveURL(/\/code\/junior\/parts\/$/);
+    const parts = page.getByRole('region', { name: 'Robot parts' });
+    const cards = parts.getByRole('button');
+    await expect(cards).toHaveCount(8);
+    // No words on the cards themselves: only pictures, with spoken names for screen readers.
+    await expect(cards.first()).toHaveText('');
+    const lever = parts.getByRole('button', { name: 'Lever. A door handle is a lever.' });
+    await lever.click();
+    await expect(lever).toHaveAttribute('aria-pressed', 'true');
+    // The sound plays first (a character turn), then the name is spoken (the helper).
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (window as unknown as { rfaVoiceLog: { who: string; at: string }[] }).rfaVoiceLog.map(
+            (e) => `${e.who} ${e.at}`
+          )
+        )
+      )
+      .toEqual(expect.arrayContaining(['character start', 'character end', 'helper start']));
+    const log = await page.evaluate(
+      () => (window as unknown as { rfaVoiceLog: { who: string; at: string }[] }).rfaVoiceLog
+    );
+    const firstHelper = log.findIndex((e) => e.who === 'helper');
+    const characterEnd = log.findIndex((e) => e.who === 'character' && e.at === 'end');
+    expect(characterEnd).toBeLessThan(firstHelper);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('show in Junior lessons on CAPS R.3, and not in others', async ({ page }) => {
+    await page.goto('/lessons/j-build-01/');
+    await expect(page.getByRole('region', { name: 'Robot parts' }).getByRole('button')).toHaveCount(
+      8
+    );
+    await page.goto('/lessons/j-online-01/');
+    await expect(page.getByRole('region', { name: 'Robot parts' })).toHaveCount(0);
+  });
+});

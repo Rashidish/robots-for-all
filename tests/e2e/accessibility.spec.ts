@@ -24,6 +24,7 @@ const pages = [
   '/zu/lessons/p1-crank-01/',
   '/zu/lessons/p1-cam-01/',
   '/code/junior/',
+  '/code/junior/parts/',
   '/code/junior/cards/',
   '/code/junior/stories/',
   '/zu/code/junior/stories/',

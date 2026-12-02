@@ -1,0 +1,126 @@
+---
+// "Robot parts" (robot-parts-next spec §5): eight wordless cards for Grades R–2, on the Junior page
+// and in Junior lessons on CAPS R.3. Each card shows the part and where to find one at home; a tap
+// plays its ready-made sound, then says its name and the home sentence (one voice at a time,
+// junior-stories S-10). No reading needed; nothing is recorded.
+import { m, pageLang } from '../i18n';
+import { getPartCards } from '../junior/part-cards';
+import { partCardKey } from '../junior/parts';
+
+interface Props {
+  /** h1 on the Robot parts page, h2 inside a lesson. */
+  heading?: 'h1' | 'h2';
+}
+const { heading: Heading = 'h2' } = Astro.props;
+const cards = await getPartCards();
+const word = (key: string) =>
+  (m as unknown as Record<string, (() => string) | undefined>)[key]?.() ?? key;
+---
+
+{cards && (
+  <section class="junior-parts" aria-labelledby="robot-parts-title" data-lang={pageLang()}>
+    <Heading id="robot-parts-title">{m.junior_parts_title()}</Heading>
+    <p class="muted">{m.junior_parts_hint()}</p>
+    {cards.status !== 'published' && <p class="muted">{m.junior_parts_draft()}</p>}
+    <ul>
+      {cards.cards.map((c) => (
+        <li>
+          <button
+            type="button"
+            data-part={c.id}
+            data-sound={c.sound}
+            aria-label={`${word(partCardKey(c.id, 'name'))}. ${word(partCardKey(c.id, 'home'))}`}
+          >
+            <svg viewBox="0 0 64 64" aria-hidden="true" class="part">
+              {c.picture.map((s) => (
+                <path d={s.d} fill={s.fill} />
+              ))}
+            </svg>
+            <svg viewBox="0 0 64 64" aria-hidden="true" class="home">
+              {c.home.map((s) => (
+                <path d={s.d} fill={s.fill} />
+              ))}
+            </svg>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  import { start } from '../junior/parts-start';
+  start();
+</script>
+
+<style>
+  .junior-parts {
+    margin: var(--space-5, 1.5rem) 0;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: end;
+    gap: 4px;
+    width: 100%;
+    min-height: var(--tap, 44px);
+    padding: 6px;
+    border: 3px solid #d8c3a5;
+    border-radius: 14px;
+    background: #fffaf2;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: #2e7d32;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-focus, #1c5fb8);
+    outline-offset: 2px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .home {
+    padding: 2px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: inset 0 0 0 2px #eadbc4;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button[aria-pressed='true'] .part {
+      animation: wiggle 0.4s ease-in-out;
+    }
+  }
+
+  @keyframes wiggle {
+    25% {
+      transform: rotate(-6deg);
+    }
+    75% {
+      transform: rotate(6deg);
+    }
+  }
+</style>
