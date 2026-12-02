@@ -1,0 +1,465 @@
+---
+// Shop → Shops and Where to buy links (robot-parts-next spec §2.6). The shops list
+// (content/parts/stores.json) and each part's buy links in the catalogue. A shop shows on the live
+// site only once a person marks it checked (their reviewer name goes in reviewed_by); AI-drafted
+// shops show on the drafts preview only. Links are plain addresses on the shop's own site: the
+// checks refuse other sites and referral, affiliate or tracking codes. Each save is checked like
+// the public build, opened as one pull request (merged after CI) and written to the audit log.
+// "Check every link" opens each address once and lists the ones that no longer open.
+import Admin from '../../layouts/Admin.astro';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  CATALOGUE_PATH,
+  type Catalogue,
+  catalogueText,
+  checkCatalogue,
+  checkLinks,
+  type LinkResult,
+  nameKey,
+  STORES_PATH,
+  type StoreList,
+  storesText,
+  withBuyLink,
+  withoutStore,
+  withStore,
+  withStoreChecked
+} from '../../lib/parts';
+import { canManageShop } from '../../lib/roles';
+import {
+  STORE_ID,
+  STORE_KINDS,
+  storeOrder,
+  storesProblems,
+  type Store
+} from '../../../../../packages/settings/src/stores';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+const today = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
+const gh = githubFromEnv();
+let cat = null as Catalogue | null;
+let catSha = '';
+let list = null as StoreList | null;
+let listSha = '';
+let words: Record<string, string> = {};
+let topics = { machines: new Set<string>(), electronics: new Set<string>() };
+let notice = null as { text: string; url: string } | null;
+let error = '';
+let linkResults = null as { url: string; result: LinkResult; parts: string[] }[] | null;
+
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_name ?? null;
+
+try {
+  if (gh) {
+    const [c, st, w, machines, electronics] = await Promise.all([
+      gh.readFile(CATALOGUE_PATH),
+      gh.readFile(STORES_PATH),
+      gh.readFile('content/i18n/en.json'),
+      gh.listDirs('content/machines'),
+      gh.listDirs('content/electronics')
+    ]);
+    cat = JSON.parse(c.text) as Catalogue;
+    catSha = c.sha;
+    list = JSON.parse(st.text) as StoreList;
+    listSha = st.sha;
+    words = JSON.parse(w.text) as Record<string, string>;
+    topics = {
+      machines: new Set(machines),
+      electronics: new Set(electronics.filter((d) => d !== 'maps'))
+    };
+  }
+} catch {
+  error = 'Could not read the shops list from GitHub. Try again in a minute.';
+}
+
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+
+/** Checks both files like the build, then opens one pull request with what changed. */
+async function save(
+  next: { cat?: Catalogue; list?: StoreList },
+  title: string,
+  action: string,
+  detail: unknown
+): Promise<void> {
+  if (!gh || !cat || !list) return;
+  const newList = next.list ?? list;
+  const newCat = next.cat ?? cat;
+  const problems = [
+    ...storesProblems(newList, today).problems,
+    ...checkCatalogue(newCat, today, topics, newList.stores).problems
+  ];
+  if (problems.length) {
+    error = problems.join('; ');
+    return;
+  }
+  const url = await gh.proposeChanges({
+    branch: `admin/shop-${stamp()}`,
+    files: [
+      ...(next.list ? [{ path: STORES_PATH, text: storesText(next.list), sha: listSha }] : []),
+      ...(next.cat ? [{ path: CATALOGUE_PATH, text: catalogueText(next.cat), sha: catSha }] : [])
+    ],
+    message: `${title} (back office)`,
+    title,
+    body:
+      `Changed in Shop → Shops by ${user?.email ?? 'a shop manager'}.\n\n` +
+      'A reviewer checks the shop and links are real, on the shop’s own site and free of tracking codes, then merges after CI passes.'
+  });
+  await supabase.rpc('log_action', {
+    p_action: `shop.${action}`,
+    p_target: next.list ? STORES_PATH : CATALOGUE_PATH,
+    p_before: null,
+    p_after: { detail, pull_request: url }
+  });
+  notice = { text: `Sent for review: ${title}.`, url };
+}
+
+if (gh && cat && list && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const known = new Set(list.stores.map((s) => s.id));
+  try {
+    switch (field('action')) {
+      case 'add-store': {
+        const id = field('id');
+        if (!STORE_ID.test(id)) error = 'Shop ids are lower-case words joined by "-".';
+        else if (known.has(id)) error = `A shop "${id}" is already listed.`;
+        else {
+          const store: Store = {
+            id,
+            name: field('name'),
+            url: field('url'),
+            kind: field('kind') as Store['kind'],
+            checked: today,
+            ai_generated: false,
+            reviewed_by: null
+          };
+          await save(
+            { list: withStore(list, store) },
+            `New shop: ${store.name}`,
+            'store_add',
+            store
+          );
+        }
+        break;
+      }
+      case 'check-store': {
+        if (!reviewerName) error = 'Set your reviewer name in Profile first.';
+        else
+          await save(
+            { list: withStoreChecked(list, field('id'), reviewerName, today) },
+            `Shop checked: ${field('id')}`,
+            'store_checked',
+            { id: field('id') }
+          );
+        break;
+      }
+      case 'remove-store': {
+        const { next, problems } = withoutStore(list, field('id'), cat);
+        if (problems.length) error = problems.join('; ');
+        else
+          await save({ list: next }, `Remove shop: ${field('id')}`, 'store_remove', {
+            id: field('id')
+          });
+        break;
+      }
+      case 'set-link':
+      case 'remove-link': {
+        const url = field('action') === 'set-link' ? field('url') : null;
+        await save(
+          { cat: withBuyLink(cat, field('part'), field('store'), url, today) },
+          `${url ? 'Buy link' : 'Remove buy link'}: ${field('part')} at ${field('store')}`,
+          url ? 'link_set' : 'link_remove',
+          { part: field('part'), store: field('store'), url }
+        );
+        break;
+      }
+      case 'check-links': {
+        const parts = new Map<string, string[]>();
+        for (const p of cat.parts)
+          for (const l of p.buy ?? []) parts.set(l.url, [...(parts.get(l.url) ?? []), p.id]);
+        const results = await checkLinks([...parts.keys()], async (url) => {
+          const res = await fetch(url, {
+            redirect: 'follow',
+            headers: { 'user-agent': 'RobotsForAll-link-check (once a month)' },
+            signal: AbortSignal.timeout(8000)
+          });
+          return res.status;
+        });
+        linkResults = [...results]
+          .map(([url, result]) => ({ url, result, parts: parts.get(url) ?? [] }))
+          .sort((a, b) => a.result.localeCompare(b.result));
+        const count = (r: LinkResult) => linkResults?.filter((x) => x.result === r).length ?? 0;
+        await supabase.rpc('log_action', {
+          p_action: 'shop.links_checked',
+          p_target: CATALOGUE_PATH,
+          p_before: null,
+          p_after: { ok: count('ok'), broken: count('broken'), unsure: count('unsure') }
+        });
+        break;
+      }
+      default:
+        error = 'Unknown action.';
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? 'Someone changed the list in the meantime. Reload the page and try again.'
+        : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const stores = [...((list as StoreList | null)?.stores ?? [])].sort(storeOrder);
+const parts = (cat as Catalogue | null)?.parts ?? [];
+const name = (id: string) => words[nameKey(id)] ?? id;
+const storeName = (id: string) => stores.find((s) => s.id === id)?.name ?? id;
+---
+
+<Admin title="Shop → Shops and Where to buy">
+  <p>
+    <a href="/shop/">← Price list</a>
+  </p>
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} <a href={notice.url}>Open the pull request</a>. A reviewer merges it after the
+      checks pass; the site changes then.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Lessons and class kits show <strong>Where to buy</strong> to adults: plain links to online
+    shops, each marked “Leaves Robots For All · uses data · prices may differ”. A shop shows on the
+    live site only after a person marks it <strong>checked</strong>; until then it shows on the
+    drafts preview only. Links must be on the shop’s own site, with no referral, affiliate or
+    tracking codes.
+  </p>
+
+  <section aria-labelledby="links">
+    <h2 id="links">Check every link</h2>
+    <p>
+      Once a month, open every Where to buy link and list the ones that no longer open. Nothing is
+      changed; fix or remove the broken ones below.
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="check-links" />
+      <button type="submit">Check every link now</button>
+    </form>
+    {linkResults && (
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Result</th>
+              <th scope="col">Link</th>
+              <th scope="col">Parts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linkResults.map((r) => (
+              <tr>
+                <td>
+                  {r.result === 'ok'
+                    ? 'Opens'
+                    : r.result === 'broken'
+                      ? 'Broken: fix or remove'
+                      : 'Shop refused the check: open it yourself'}
+                </td>
+                <td>
+                  <a href={r.url} rel="external noopener">
+                    {r.url}
+                  </a>
+                </td>
+                <td>{r.parts.map(name).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+
+  <section aria-labelledby="shops">
+    <h2 id="shops">Shops</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Shop</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Checked</th>
+            <th scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stores.map((s) => (
+            <tr>
+              <td>
+                <a href={s.url} rel="external noopener">
+                  {s.name}
+                </a>
+                <br />
+                <small>
+                  {s.id}
+                  {s.ai_generated && ' · AI-drafted'}
+                </small>
+              </td>
+              <td>{s.kind}</td>
+              <td>
+                {s.reviewed_by ? (
+                  `${s.checked} by ${s.reviewed_by}`
+                ) : (
+                  <strong>Not checked: drafts preview only</strong>
+                )}
+              </td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="action" value="check-store" />
+                  <input type="hidden" name="id" value={s.id} />
+                  <button type="submit">Mark checked</button>
+                </form>
+                <form method="post">
+                  <input type="hidden" name="action" value="remove-store" />
+                  <input type="hidden" name="id" value={s.id} />
+                  <button type="submit" class="link">
+                    Remove
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <details>
+      <summary>Add a shop</summary>
+      <form method="post" class="stack">
+        <input type="hidden" name="action" value="add-store" />
+        <label>
+          Name
+          <input name="name" required />
+        </label>
+        <label>
+          Id (lower-case words joined by "-")
+          <input name="id" required />
+        </label>
+        <label>
+          Web address (https://)
+          <input name="url" type="url" required />
+        </label>
+        <label>
+          Kind
+          <select name="kind">
+            {STORE_KINDS.map((k) => (
+              <option value={k} selected={k === 'general'}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit">Send for review</button>
+      </form>
+    </details>
+  </section>
+
+  <section aria-labelledby="buy">
+    <h2 id="buy">Where to buy, part by part</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">Links</th>
+          </tr>
+        </thead>
+        <tbody>
+          {parts.map((p) => (
+            <tr>
+              <td>
+                {name(p.id)}
+                <br />
+                <small>{p.id}</small>
+              </td>
+              <td>
+                <ul>
+                  {(p.buy ?? []).map((l) => (
+                    <li>
+                      {storeName(l.store)}:{' '}
+                      <a href={l.url} rel="external noopener">
+                        {l.url}
+                      </a>{' '}
+                      <small>({l.checked})</small>
+                      <form method="post" class="inline">
+                        <input type="hidden" name="action" value="remove-link" />
+                        <input type="hidden" name="part" value={p.id} />
+                        <input type="hidden" name="store" value={l.store} />
+                        <button type="submit" class="link">
+                          Remove
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+                <details>
+                  <summary>Add or change a link</summary>
+                  <form method="post" class="stack">
+                    <input type="hidden" name="action" value="set-link" />
+                    <input type="hidden" name="part" value={p.id} />
+                    <label>
+                      Shop
+                      <select name="store">
+                        {stores.map((s) => (
+                          <option value={s.id}>{s.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Address of this part on the shop’s site
+                      <input name="url" type="url" required />
+                    </label>
+                    <button type="submit">Send for review</button>
+                  </form>
+                </details>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Admin>
+
+<style>
+  .stack {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 28rem;
+  }
+
+  form.inline {
+    display: inline;
+  }
+
+  button.link {
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  td ul {
+    padding-left: 1rem;
+    margin: 0 0 0.25rem;
+  }
+</style>

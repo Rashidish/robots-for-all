@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { storesProblems } from './stores';
 import { catalogueProblems, randRange, totals, volts } from './parts';
 
 const part = (over: Record<string, unknown> = {}) => ({
@@ -25,11 +26,17 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
     ) as {
       parts: unknown[];
     };
+    const shops: unknown = JSON.parse(
+      readFileSync(new URL('../../../content/parts/stores.json', import.meta.url), 'utf8')
+    );
     const ids = new Set(['microcontroller', 'wires-connectors', 'battery-pack', 'switch-fuse']);
     const electronics = new Set([...ids, 'dc-motor', 'motor-driver', 'servo', 'light-sensor']);
     expect(
-      catalogueProblems(real, '2026-11-30', { machines: new Set(['pin-and-key']), electronics })
-        .problems
+      catalogueProblems(real, '2026-12-02', {
+        machines: new Set(['pin-and-key']),
+        electronics,
+        stores: new Map(storesProblems(shops, '2026-12-02').stores.map((s) => [s.id, s]))
+      }).problems
     ).toEqual([]);
   });
 

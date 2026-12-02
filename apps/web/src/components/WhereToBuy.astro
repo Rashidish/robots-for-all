@@ -1,0 +1,59 @@
+---
+// "Where to buy" for one part (robot-parts-next spec §2.6): plain links to shops, each marked as
+// leaving the site; a free stand-in is named first. Adults only (shown by parts/buy-show.ts).
+import { m } from '../i18n';
+
+interface Props {
+  links: { name: string; url: string; draft: boolean }[];
+  /** The lesson's free or cheaper stand-in, named first. */
+  standIn?: string | undefined;
+}
+const { links, standIn } = Astro.props;
+---
+
+{links.length > 0 && (
+  <details class="buy" data-buy hidden>
+    <summary>{m.buy_title()}</summary>
+    {standIn && <p>{m.buy_free_first({ substitute: standIn })}</p>}
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a href={l.url} rel="external noopener">
+            {l.name}
+          </a>
+          {l.draft && <span class="draft"> ({m.buy_unchecked()})</span>}
+          <br />
+          <small>{m.buy_leaves()}</small>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+<script>
+  import { showWhereToBuy } from '../parts/buy-show';
+  showWhereToBuy();
+</script>
+
+<style>
+  .buy {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .buy summary {
+    cursor: pointer;
+    color: var(--link, inherit);
+    text-decoration: underline;
+    min-height: 1.5rem;
+  }
+
+  .buy ul {
+    padding-left: 1.1rem;
+    margin: 0.25rem 0;
+  }
+
+  .buy small,
+  .draft {
+    color: var(--muted, #5c5c5c);
+  }
+</style>

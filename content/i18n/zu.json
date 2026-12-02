@@ -1404,5 +1404,10 @@
   "kit_adult": "Umuntu omdala kufanele aphathe: {parts}.",
   "kit_rule": "Izinto zokwakha ziyahlanganiswa ezifundweni. Iglue, itheyipu, amathuluzi nezinto zikagesi zihlala ithemu lonke, ngakho uhlu lubala okuningi okudingwa yisifundo esisodwa.",
   "kit_print": "Phrinta uhlu lokuthenga",
-  "kit_loading": "Ilayisha ikhithi yekilasi…"
+  "kit_loading": "Ilayisha ikhithi yekilasi…",
+  "buy_title": "Lapho ongathenga khona",
+  "buy_all_title": "Lapho ongathenga khona konke okukulolu hlu",
+  "buy_leaves": "Uphuma ku-Robots For All · kusebenzisa idatha · amanani angahluka",
+  "buy_free_first": "Okunye kwamahhala kuyasebenza: {substitute}",
+  "buy_unchecked": "isitolo asikahlolwa"
 }

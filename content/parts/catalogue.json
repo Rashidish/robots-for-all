@@ -46,7 +46,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "wooden-skewer",
@@ -55,7 +72,24 @@
       "kind": "material",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "adult_help": true
+      "adult_help": true,
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "split-pin",
@@ -64,7 +98,19 @@
       "kind": "part",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "machine": "pin-and-key"
+      "machine": "pin-and-key",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "paper-clip",
@@ -72,7 +118,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "rubber-band",
@@ -80,7 +143,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "string",
@@ -88,7 +168,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "ice-cream-stick",
@@ -96,7 +193,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "pipe-cleaner",
@@ -104,7 +218,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "kitchen-foil",
@@ -112,7 +243,24 @@
       "per": "class",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "paper-cup",
@@ -120,7 +268,24 @@
       "per": "learner",
       "kind": "material",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "glue-stick",
@@ -128,7 +293,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "sticky-tape",
@@ -136,7 +318,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "masking-tape",
@@ -144,7 +343,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "prestik",
@@ -152,7 +368,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "insulation-tape",
@@ -160,7 +393,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "koki",
@@ -168,7 +418,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "crayons",
@@ -176,7 +443,24 @@
       "per": "group",
       "kind": "consumable",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "scissors",
@@ -185,7 +469,24 @@
       "kind": "tool",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "adult_help": true
+      "adult_help": true,
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "ruler",
@@ -193,7 +494,24 @@
       "per": "group",
       "kind": "tool",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "protractor",
@@ -201,7 +519,24 @@
       "per": "group",
       "kind": "tool",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "torch",
@@ -211,7 +546,19 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "3 V (2 × AA)",
-      "battery": "aa"
+      "battery": "aa",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "builders",
+          "url": "https://www.builders.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "microbit",
@@ -220,7 +567,29 @@
       "kind": "electronics",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "electronic": "microcontroller"
+      "electronic": "microcontroller",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "usb-cable",
@@ -228,7 +597,29 @@
       "per": "group",
       "kind": "electronics",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "aa-battery",
@@ -238,7 +629,24 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "1.5 V",
-      "battery": "aa"
+      "battery": "aa",
+      "buy": [
+        {
+          "store": "makro",
+          "url": "https://www.makro.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pna",
+          "url": "https://www.pna.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "takealot",
+          "url": "https://www.takealot.com/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "battery-holder-two-aa",
@@ -249,7 +657,24 @@
       "source": "AI estimate: check in two shops",
       "voltage": "3 V (2 × AA)",
       "battery": "aa",
-      "electronic": "battery-pack"
+      "electronic": "battery-pack",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "battery-holder-three-aa",
@@ -259,7 +684,24 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "4.5 V (3 × AA)",
-      "battery": "aa"
+      "battery": "aa",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "hobby-motor",
@@ -269,7 +711,24 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "3–6 V",
-      "electronic": "dc-motor"
+      "electronic": "dc-motor",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "gear-motor",
@@ -278,7 +737,24 @@
       "kind": "electronics",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "voltage": "3–6 V"
+      "voltage": "3–6 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "motor-driver",
@@ -288,7 +764,24 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "3–6 V",
-      "electronic": "motor-driver"
+      "electronic": "motor-driver",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "micro-servo",
@@ -298,7 +791,24 @@
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
       "voltage": "3–6 V",
-      "electronic": "servo"
+      "electronic": "servo",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "line-sensor",
@@ -307,7 +817,24 @@
       "kind": "electronics",
       "checked": "2026-11-30",
       "source": "AI estimate: check in two shops",
-      "voltage": "3–6 V"
+      "voltage": "3–6 V",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "jumper-wire",
@@ -315,7 +842,24 @@
       "per": "group",
       "kind": "electronics",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "crocodile-lead",
@@ -323,7 +867,24 @@
       "per": "group",
       "kind": "electronics",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     },
     {
       "id": "edge-breakout",
@@ -331,7 +892,29 @@
       "per": "group",
       "kind": "electronics",
       "checked": "2026-11-30",
-      "source": "AI estimate: check in two shops"
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-02"
+        },
+        {
+          "store": "pishop",
+          "url": "https://www.pishop.co.za/",
+          "checked": "2026-12-02"
+        }
+      ]
     }
   ]
 }

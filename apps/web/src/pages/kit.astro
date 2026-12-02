@@ -7,7 +7,7 @@ import { m, pageLang } from '../i18n';
 import { getLessons } from '../lessons/load';
 import { localLesson } from '../lessons/translations';
 import { phaseLabel } from '../lessons/labels';
-import { getCatalogue } from '../parts/load';
+import { getCatalogue, whereToBuy } from '../parts/load';
 import { lessonNeeds } from '../parts/needs';
 import { featureOn } from '../site';
 
@@ -43,7 +43,8 @@ const parts = [...catalogue.values()]
     zar: p.zar,
     per: p.per,
     kind: p.kind,
-    ...(p.adult_help ? { adult_help: true } : {})
+    ...(p.adult_help ? { adult_help: true } : {}),
+    buy: whereToBuy(p)
   }));
 // Placeholders kept as {n}, {learners}… for the island to fill in.
 const holes = Object.fromEntries(
@@ -54,7 +55,7 @@ const holes = Object.fromEntries(
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) =>
-      /^kit_|^lesson_substitute$|^lesson_parts_totals$|^lesson_parts_unpriced$/.test(key)
+      /^kit_|^buy_|^lesson_substitute$|^lesson_parts_totals$|^lesson_parts_unpriced$/.test(key)
     )
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );

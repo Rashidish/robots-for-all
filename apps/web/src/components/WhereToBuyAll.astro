@@ -1,0 +1,51 @@
+---
+// "Where to buy everything on this list" (spec §2.6): each shop once, with the parts it has.
+import { m } from '../i18n';
+
+interface Props {
+  parts: { name: string; links: { name: string; url: string; draft: boolean }[] }[];
+}
+const { parts } = Astro.props;
+const shops = new Map<string, { url: string; draft: boolean; parts: string[] }>();
+for (const p of parts)
+  for (const l of p.links) {
+    const shop = shops.get(l.name) ?? { url: l.url, draft: l.draft, parts: [] };
+    shop.parts.push(p.name);
+    shops.set(l.name, shop);
+  }
+---
+
+{shops.size > 0 && (
+  <details class="buy buy-all" data-buy hidden>
+    <summary>{m.buy_all_title()}</summary>
+    <p>
+      <small>{m.buy_leaves()}</small>
+    </p>
+    <ul>
+      {[...shops].map(([name, s]) => (
+        <li>
+          <a href={new URL(s.url).origin + '/'} rel="external noopener">
+            {name}
+          </a>
+          {s.draft && <span class="draft"> ({m.buy_unchecked()})</span>}: {s.parts.join(', ')}
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+<style>
+  .buy summary {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .buy ul {
+    padding-left: 1.1rem;
+  }
+
+  .draft,
+  small {
+    color: var(--muted, #5c5c5c);
+  }
+</style>

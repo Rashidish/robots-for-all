@@ -8,7 +8,9 @@ import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
-import { getCatalogue } from '../../parts/load';
+import { getCatalogue, whereToBuy } from '../../parts/load';
+import WhereToBuy from '../../components/WhereToBuy.astro';
+import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
 import { lessonNeeds } from '../../parts/needs';
 import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
@@ -228,6 +230,7 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
             <span class="muted"> ({m.lesson_substitute({ substitute: n.substitute })})</span>
           )}
           {lineCost(n) && <span class="price"> · {lineCost(n)}</span>}
+          <WhereToBuy links={whereToBuy(n.part)} standIn={n.substitute} />
         </li>
       ))}
     </ul>
@@ -242,6 +245,7 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
         {sums.unpriced > 0 && <span class="muted"> {m.lesson_parts_unpriced()}</span>}
       </p>
     )}
+    <WhereToBuyAll parts={needs.map((n) => ({ name: n.item, links: whereToBuy(n.part) }))} />
     <p class="kit-link">
       <a href={localHref(`/kit/?lessons=${lesson.id}`)}>{m.kit_make()}</a>
     </p>

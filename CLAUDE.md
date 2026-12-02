@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.59 (draft) · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.61 (draft) · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -146,7 +146,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/courses     Teacher courses: course.json (SACE profile, standards mapping), modules/*.md, questions.json, sources.md
-/content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id
+/content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
 /content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
@@ -357,3 +357,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.57 | 2026-11-29 | Logged from the planning chat: §3 front office "Teacher courses" line, four courses (one per phase plus AI and robotics; teacher PD spec v0.4) |
 | 0.58 | 2026-11-30 | Owner decision (2026-11-29): every lesson, Machines and Electronics topic and Electronics map has `history`, one brief fact from history (at most 25 words), shown in a "From history" box; reviewers tick "history fact checked" (migration 0036) |
 | 0.59 | 2026-11-30 | `content/parts/catalogue.json` (robot-parts-next RP-1): the parts catalogue; lesson `parts` entries name a catalogue `part`; "You will need" shows prices and both totals |
+| 0.60 | 2026-12-02 | Logged from the planning chat: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`; §3 "Competitions" line (community and official competitions, simulator and real-robot events, leaderboard visibility, statistics; spec `docs/specs/competitions.md`) |
+| 0.61 | 2026-12-02 | `content/parts/stores.json` (robot-parts-next RP-2b): the shops Where to buy links to; catalogue parts carry `buy` links |
