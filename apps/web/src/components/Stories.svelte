@@ -18,6 +18,8 @@
     retell,
     type RetellStory,
     type StripStep,
+    stripFlags,
+    stripMetBy,
     type Tick,
     timeline
   } from '../../../../packages/sim/src/stories';
@@ -86,6 +88,8 @@
   let stars = $state<Record<string, number>>({});
   /** After ▶ in Retell: how many strip pictures happened in order. */
   let met = $state<number | null>(null);
+  /** While ▶ plays a Retell story: strip pictures met so far, so flags turn green as they're reached. */
+  let live = $state<number | null>(null);
   let gone = $state(new Set<number>());
   let made: { scene: SceneId; cast: Actor[] } = { scene: 'bush', cast: [] };
 
@@ -609,8 +613,10 @@
       : null;
     const ticks = result?.ticks ?? timeline({ scene, cast });
     const goneBy = story ? propsGone(story, ticks) : [];
+    const metBy = story ? stripMetBy(ticks, story.strip, sceneOf?.places ?? {}) : [];
     for (const [i, now] of ticks.entries()) {
       tick = now;
+      live = metBy[i] ?? null;
       gone = goneBy[i] ?? new Set();
       now.forEach((s, k) => {
         const who = cast[k];
@@ -622,6 +628,7 @@
     }
     await Promise.all(sounding);
     voice.setPlaying(false);
+    live = null;
     if (story && result) {
       met = result.met;
       if (result.done) {
@@ -643,9 +650,26 @@
   const place = (at: [number, number], size: number, jumping: boolean) =>
     `transform: translate(${at[0] * STAGE.cell}px, ${at[1] * STAGE.cell - (jumping ? 14 : 0)}px)` +
     ` translate(20px, 40px) scale(${SIZE[size] ?? 1}) translate(-20px, -40px)`;
+  // Numbered flags on the stage where the strip says to go (S-11); Retell only. A flag is green
+  // once its picture has happened in order: while playing, and after the run.
+  const flags = $derived(story ? stripFlags(story.strip, sceneOf?.places ?? {}) : []);
+  const reached = (n: number) => n <= (live ?? met ?? 0);
+  const flagText = (f: (typeof flags)[number]) => {
+    const who = story?.cast[f.who];
+    const label = t('stories_flag')
+      .replace('{n}', String(f.n))
+      .replace('{who}', who ? name(who.character) : '');
+    return reached(f.n) ? `${label} ${t('stories_flag_reached')}` : label;
+  };
   const stageText = $derived(
-    `${t('stories_stage')}: ${t(`stories_scene_${scene}`)}. ${cast.map((a) => name(a.character)).join(', ')}`
+    `${t('stories_stage')}: ${t(`stories_scene_${scene}`)}. ${cast.map((a) => name(a.character)).join(', ')}` +
+      flags.map((f) => `. ${flagText(f).replace(/\.$/, '')}`).join('')
   );
+  /** Where a place sits on the stage, as a viewBox: the strip shows the place's own picture. */
+  const placeView = (place: string) => {
+    const [c, r] = sceneOf?.places?.[place] ?? [0, 0];
+    return `${c * STAGE.cell - 4} ${r * STAGE.cell - 4} ${STAGE.cell + 8} ${STAGE.cell + 8}`;
+  };
 </script>
 
 <div class="stories" class:big bind:this={root}>
@@ -736,8 +760,17 @@
                 />
               {:else if pic}
                 {#each pic.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+              {:else if step.place && sceneOf}
+                <svg x="0" y="0" width="40" height="40" viewBox={placeView(step.place)}>
+                  {#each sceneOf.shapes as p, k (k)}<path d={p.d} fill={p.fill} />{/each}
+                </svg>
               {:else}
-                <path d={START_ICON} transform="translate(8 8)" class="strip-flag" />
+                <path
+                  d={START_ICON}
+                  transform="translate(8 8)"
+                  class="strip-flag"
+                  class:reached={reached(i + 1)}
+                />
               {/if}
             </g>
           </svg>
@@ -769,6 +802,20 @@
     {#if sceneOf}
       {#each sceneOf.shapes as p, i (i)}<path d={p.d} fill={p.fill} />{/each}
     {/if}
+    {#each flags as f, i (f.n)}
+      {@const twin = flags.slice(0, i).filter((g) => g.at[0] === f.at[0] && g.at[1] === f.at[1])}
+      <g
+        class="flag"
+        class:reached={reached(f.n)}
+        data-flag={f.n}
+        transform={`translate(${f.at[0] * STAGE.cell + twin.length * 18} ${f.at[1] * STAGE.cell})`}
+      >
+        <path class="pole" d="M4 2h3v36H4z" />
+        <path class="cloth" d="M7 2h28l-6 8 6 8H7z" />
+        <circle cx="17" cy="10" r="7" class="badge" />
+        <text x="17" y="14" text-anchor="middle" class="flag-num">{f.n}</text>
+      </g>
+    {/each}
     {#if story}
       {#each story.props as q, i (i)}
         {@const pic = propById.get(q.prop)}
@@ -1269,7 +1316,41 @@
     fill-rule: evenodd;
   }
   .strip-flag {
+    fill: #c62828;
+  }
+  .strip-flag.reached {
     fill: #2e7d32;
+  }
+  .flag .pole {
+    fill: #5d4037;
+  }
+  .flag .cloth {
+    fill: #c62828;
+    stroke: #fff;
+    stroke-width: 1;
+  }
+  .flag.reached .cloth {
+    fill: #2e7d32;
+  }
+  .flag .badge {
+    fill: #fff;
+  }
+  .flag-num {
+    font:
+      700 11px system-ui,
+      sans-serif;
+    fill: #1a1a1a;
+  }
+  @media print {
+    /* The printed sheet (S-11): the strip and the stage with its numbered flags, nothing to tap. */
+    .stories :global(button),
+    .stories .modes,
+    .stories .scenes {
+      display: none;
+    }
+    .stories .stage {
+      max-width: 16cm;
+    }
   }
   .scenes {
     display: grid;

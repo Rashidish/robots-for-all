@@ -7,6 +7,10 @@
   "props": [
     {
       "prop": "seed",
+      "at": [1, 4]
+    },
+    {
+      "prop": "seed",
       "at": [2, 4]
     },
     {
@@ -20,16 +24,12 @@
     {
       "prop": "seed",
       "at": [5, 4]
-    },
-    {
-      "prop": "seed",
-      "at": [6, 4]
     }
   ],
   "cast": [
     {
       "character": "mouse",
-      "at": [1, 4]
+      "at": [0, 4]
     }
   ],
   "strip": [
@@ -39,7 +39,7 @@
     },
     {
       "who": 0,
-      "reach": [6, 4]
+      "reach": [5, 4]
     },
     {
       "who": 0,
@@ -54,7 +54,7 @@
       },
       {
         "card": "west",
-        "times": 5
+        "times": 4
       }
     ]
   ],

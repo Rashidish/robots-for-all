@@ -266,6 +266,28 @@ export function stripMet(ticks: readonly Tick[], strip: readonly StripStep[], pl
   return met;
 }
 
+/** How many strip pictures had been met by each tick, so the stage's flags turn green as it plays. */
+export const stripMetBy = (ticks: readonly Tick[], strip: readonly StripStep[], places: Places) =>
+  ticks.map((_, i) => stripMet(ticks.slice(0, i + 1), strip, places));
+
+/** A numbered flag on the stage (spec S-11): where a strip picture says a character must go. */
+export interface Flag {
+  /** The strip picture's number, from 1. */
+  n: number;
+  who: number;
+  at: [number, number];
+  place?: string;
+}
+
+/** The flags for a strip in a scene: one for each `reach` or `place` picture. */
+export function stripFlags(strip: readonly StripStep[], places: Places): Flag[] {
+  return strip.flatMap((step, i) => {
+    const at = step.reach ?? (step.place ? places[step.place] : undefined);
+    if (!at) return [];
+    return [{ n: i + 1, who: step.who, at, ...(step.place ? { place: step.place } : {}) }];
+  });
+}
+
 /** Cards in the rows (a repeat number is part of its card). */
 export const cardCount = (rows: readonly (readonly RowCard[])[]) =>
   rows.reduce((n, r) => n + r.length, 0);
@@ -362,6 +384,16 @@ export function retellProblems(
       }
     }
   });
+  // A flag never covers a start square, so every flag shows before ▶ (S-11).
+  if (p.length === 0) {
+    for (const scene of s.scenes) {
+      for (const f of stripFlags(strip, places[scene] ?? {})) {
+        if (cast.some((a) => same(a.at, f.at))) {
+          p.push(`${id}: strip picture ${f.n}: its flag in "${scene}" is on a start square`);
+        }
+      }
+    }
+  }
   // The given solution must tell the story in every scene, with exactly "best" cards: a story
   // that can't be told, or a wrong "best", fails the build (as Junior's missions do).
   const solution = Array.isArray(s.solution) ? s.solution : [];

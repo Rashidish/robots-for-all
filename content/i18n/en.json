@@ -1277,6 +1277,8 @@
   "stories_strip": "What happens",
   "stories_go_to": "goes to {what}",
   "stories_go_there": "goes there",
+  "stories_flag": "Flag {n}: {who} goes here.",
+  "stories_flag_reached": "Reached.",
   "stories_place_waterhole": "goes to the waterhole",
   "stories_place_flower_a": "goes to the first flower",
   "stories_place_flower_b": "goes to the second flower",
