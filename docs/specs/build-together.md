@@ -1,0 +1,154 @@
+# Spec: Build together (live co-editing and voice)
+
+> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
+
+---
+
+## 1. Purpose
+
+Learners build and code robots in teams, but a team often isn't sitting at one phone. **Build together** lets members of a class, team or family group **see the same block program live on their own phones, take turns editing it, run it together in the simulator, and talk about it**, so that teamwork, pair programming and helping each other work at a distance too.
+
+Educational value: collaboration and communication are part of CAPS Coding and Robotics; pair programming (driver and navigator) is a proven way to learn to code; explaining a program to someone else deepens understanding.
+
+## 2. Owner decisions (2026-12-02)
+
+*(4, later the same day: children's voice is built now, behind an on/off switch that needs a recorded lawyer confirmation to turn on; BT-18.)*
+
+1. **Existing circles only.** A room can only be opened inside a circle that already exists: the same class, team (class or competition team), club group or family group. No public rooms, no searching for people, no strangers.
+2. **Children's voice: the teacher switches it on.** Children talk only in class or team rooms where a teacher has turned voice on, with a parent's consent on file; the teacher (or the parent, in a family room) can listen in; one-tap report; nothing recorded.
+4. **Children's voice is built now, behind a platform switch** that starts off and can only be turned on after confirming that a lawyer has approved it (BT-18).
+3. **Driver and navigator for everyone.** One member edits (the driver) and everyone else watches every change live. **Any member can request control**; the driver passes it with one tap. There is no everyone-edits mode, at any age.
+
+## 3. User journeys
+
+### 3.1 Two learners in the same class build together
+1. Thandi opens her program and taps **Build together**. She picks people from her class or team list (nicknames), or shows a room QR code to someone next to her who is in the same class.
+2. Sipho gets a notice on his phone, taps **Join**, and sees Thandi's blocks move as she works. Thandi is the driver.
+3. Sipho taps a block to **point** at it: it glows on both screens. He taps 💬 "Look here", then **Ask for control**. Thandi taps **Pass the controls**; now Sipho edits.
+4. Either taps ▶ **Run together**: the simulator plays the same run on both phones. Whoever has the micro:bit taps Flash.
+5. They tap **Hand in as a team**: the submission credits both (submissions spec, team crediting).
+6. When the last person leaves, the room closes. Each member keeps a copy of the program on their own phone.
+
+### 3.2 A family builds together
+A parent and child in the same family group open a room at home or across two homes. Voice between a parent and their own child is allowed (§6.2).
+
+### 3.3 Teachers plan together
+Two teachers (or coaches) in the same organisation open a room on a lesson's starter program, talk by voice, and save the result to their own copies.
+
+### 3.4 A class team talks (after step BT-C)
+The teacher turns **voice** on for a team room. The children see a 🎙 button (push to talk) and a 🔴 "Your teacher can listen" sign. The teacher can drop in to listen or talk. Anyone can tap **Report**, which ends the voice for everyone and tells the teacher.
+
+## 4. Requirements
+
+### 4.1 Rooms
+- **BT-1** A room belongs to one circle: a class, a team, a club group or a family group. Only members of that circle can be invited or join; the server checks membership on every join. Mixed circles are not possible.
+- **BT-2** Invitations: pick from the circle's list (nicknames, or first name + initial for staff with Show names), or scan a room QR code that works only for members of the same circle and expires after 10 minutes.
+- **BT-3** Up to **4 members** in a room (5 with a teacher or coach); a teacher or coach in the circle can join any of its rooms.
+- **BT-4** A room lasts while anyone is in it, and at most 2 hours; the program is never stored in the room after it closes. Every member keeps their own copy on the phone (offline, like any program).
+- **BT-5** The teacher can see a class's open rooms (who, how long), join any of them, and switch Build together off for the class. A parent can switch it off for their child.
+
+### 4.2 Editing: driver and navigator
+- **BT-6** One driver at a time. The driver's block changes appear on every member's screen within about a second (Blockly change events relayed by the room).
+- **BT-7** **Ask for control:** any member can ask; the driver sees the request with **Pass the controls** and **Not now**. If the driver doesn't answer within 30 seconds or leaves, control passes to the asker. A teacher can take control at any time.
+- **BT-8** **Point:** any member can tap a block to make it glow on every screen for 3 seconds, with their colour and picture.
+- **BT-9** **Picture messages** (no typing, no free text): 👍, "Your turn", "Look here", "Help", "Try it", "Well done". Shown as a picture and spoken by the screen reader; words through i18n.
+- **BT-10** **Run together:** ▶ in the simulator plays the same run on every phone (same world, same seed). Flashing a micro:bit stays on the phone that has it.
+- **BT-11** **Undo** belongs to the driver; every change is kept in the program's version history (submissions §3.1), so the team can step back.
+- **BT-12** If the connection drops, the member sees "Reconnecting…"; the driver can keep working offline and the room catches up when they return. A member who rejoins gets the current program.
+
+### 4.3 Voice
+- **BT-13** **Push to talk** only, low bit rate (about 16 kbps), Wi-Fi by default with a data estimate and "use mobile data" per session.
+- **BT-14** Who may talk:
+
+| Who | Voice | Conditions |
+|---|---|---|
+| Adults with adults (teachers, coaches, staff in one organisation) | ✅ from step BT-B | — |
+| Parent with their own child (family group) | ✅ from step BT-B | Parent starts or joins the room |
+| Children in a class or team room | ✅ from step BT-C | Teacher switched voice on for the room; parent consent on file; the teacher can listen in; 🔴 sign shown |
+| Children with children from another class, school or club | ❌ never | — |
+| An adult alone with a child who isn't their own | ❌ never | Same rule as live sessions: no private one-to-one between adults and learners |
+
+- **BT-15** Nothing is recorded, stored, transcribed or sent to AI. Live audio passes through the media relay only.
+- **BT-16** **Report:** one tap ends voice for the room, tells the teacher (or parent), and logs who, when and which room, never audio.
+- **BT-17** Voice time limit per room (default 30 minutes, set by the teacher) and a daily cap per child (back office).
+- **BT-18** **Children's voice switch** (owner, 2026-12-02): voice for children is built with everything else, behind a back-office on/off switch that starts **off**.
+  - Turning it **on** opens a confirmation that cannot be skipped: a tick box *"A lawyer has confirmed that children's live voice in Build together, and the parent consent wording, meet POPIA"*, plus the lawyer's name and firm, the date of their confirmation and an optional reference. The switch stays off until all are filled in.
+  - Only a platform admin (with MFA) can turn it on; the confirmation, who switched it and when go to the audit log and show next to the switch.
+  - Turning it **off** needs no confirmation and works at once: every children's voice session ends at the next sync (within seconds for open rooms).
+  - The server enforces it: while the switch is off, the rooms service refuses voice for any room with a child in it, whatever the teacher's room setting.
+  - If the consent wording changes later, the switch turns itself off and asks for a new confirmation.
+
+### 4.4 Everything else
+- **BT-19** Works at 360 px; keyboard and screen reader friendly (changes announced politely, e.g. "Sipho added Move forward"); WCAG 2.2 AA.
+- **BT-20** All words through i18n.
+- **BT-21** Impact reporting counts rooms, members, minutes and voice minutes by circle type, counts only, minimum group size 10.
+- **BT-22** Back office: Build together switch per platform and per organisation; voice switches (adults, family, children) and caps; a monitoring panel (rooms open, minutes, reports, costs).
+
+## 5. Technical architecture
+
+- **Rooms service:** a new Worker **`apps/rooms`** on `/rooms/` with a **Durable Object per room** (WebSocket, hibernation), the only holder of the rooms binding and the media relay keys. It checks the learner or staff session and circle membership (through Supabase with a least-privilege role) on every join.
+- **Edits:** Blockly change events (JSON) relayed in order through the room; the driver's phone is the source of truth; a joining member gets a full snapshot. No CRDT library is needed with one driver.
+- **Voice:** WebRTC through Cloudflare's media relay (SFU/TURN), set up by the rooms service; no peer-to-peer IP sharing between children's phones. A new ADR records the relay, its costs and whether its hostnames can be zero-rated (they may not be; data warnings in BT-13).
+- **Data:** no new tables for programs. New tables: `room_log` (room id, circle, members, start, end, voice minutes, reports; no content), `voice_consent` (parent's consent per child), switches in site settings.
+- **Size:** the Build together code loads only when a room opens; under 30 KB compressed before voice; the voice code loads only when voice is used.
+- **Offline:** the editor works offline as today; rooms need a connection.
+
+## 6. Privacy, child safety and threat notes (POPIA)
+
+- **Who can reach a child:** only members of the child's own circle; the server checks every join; room QR codes expire and only work within the circle.
+- **Grooming and bullying:** no strangers, no free text, no private adult-child voice, teacher listen-in with a visible sign, one-tap report, time limits, teacher and parent off switches.
+- **Voices:** CLAUDE.md §4 says children's *recorded* voices are filtered on the phone and never uploaded. Live voice is not recorded, but a child's voice does leave the phone through the relay. This is a new kind of processing: it needs parent consent (BT-14), and the children's voice switch can't be turned on until a lawyer's confirmation is recorded (BT-18).
+- **No content kept:** no audio, no messages, no program copies in the room after it closes; logs hold counts and times only.
+- **IP addresses:** voice goes through the relay, so children's phones never see each other's addresses.
+- **AI:** none in rooms. The helper is not in the room.
+- **Threats:** someone joining a room they shouldn't (membership check on every join, expiring QR); a member recording another's voice with another app (can't be prevented; covered by class rules and the consent wording); data cost (push to talk, Wi-Fi default); a teacher misusing listen-in (the 🔴 sign and the audit log).
+
+## 7. Cost, accessibility and scale
+
+- Editing costs almost nothing (small WebSocket messages; Durable Objects bill by use).
+- Voice is the cost: relay traffic per minute. Caps (BT-17) and the monitoring panel keep it bounded; who pays above a free cap is for the funding model (on hold).
+- Free at the core: co-editing, pointing and picture messages are free for everyone. Voice above a cap may become a funding-model candidate.
+- Accessibility: picture messages and pointing work for children who can't read yet and for deaf learners; screen readers announce changes.
+
+## 8. AI opportunities
+
+None in rooms for now. Later, with the owner's approval: the helper could explain "what changed since you joined" from the program diff (no names, no audio).
+
+## 9. Risks
+
+| Risk | Mitigation |
+|---|---|
+| A child meets an unsafe adult | Circles only; no private adult-child voice; teacher listen-in; report; audit log |
+| Bullying between children | Picture messages only; push to talk; report ends voice; teacher sees rooms |
+| Data cost | Push to talk, low bit rate, Wi-Fi default, data estimate |
+| Relay cost | Caps, monitoring, voice switches |
+| Clashing edits | One driver at a time |
+| Legal exposure for live children's voice | Parent consent; switch off until a lawyer's confirmation is recorded; switch turns off if the consent wording changes |
+
+## 10. Roadmap
+
+| Step | Scope |
+|---|---|
+| **BT-A** | Rooms service and ADR; rooms inside circles; driver and navigator with Ask for control; pointing; picture messages; Run together; reconnecting; teacher and parent views and off switches; back-office switch and monitoring; impact counts |
+| **BT-B** | Voice for adults and for a parent with their own child: push to talk, relay, data warnings, caps, report |
+| **BT-C** | Voice for children in class and team rooms: teacher switch per room, parent consent, listen-in with 🔴 sign, report, time limits, **behind the children's voice switch (BT-18), off until a lawyer's confirmation is recorded** |
+| Owner action | The lawyer reviews children's live voice and the consent wording; the owner records the confirmation and turns the switch on |
+
+## 11. Acceptance criteria
+
+- A learner can only invite or be joined by members of the same class, team, club group or family group; the server rejects anyone else, including with a copied QR code.
+- With two phones in a room, the driver's block change shows on the other within about a second; only the driver can edit; Ask for control passes control when accepted or after 30 seconds without an answer.
+- Pointing makes the block glow on both phones; picture messages show and are read by a screen reader.
+- Run together shows the same run on both phones.
+- After the room closes, no program, message or audio is kept by the server; `room_log` holds counts and times only.
+- Children's voice switch: it can't be turned on without the lawyer confirmation fields; turning it on is audited; turning it off ends children's voice at once; with it off the server refuses children's voice even if a teacher turned voice on for the room; changing the consent wording turns it off.
+- Voice (after BT-B and BT-C): no child can talk unless the teacher turned voice on for that room and a parent's consent is on file; the 🔴 sign shows when the teacher can listen; Report ends voice and alerts the teacher; no audio is stored or sent to AI.
+- Teacher and parent off switches work at once.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-02 | First version. Owner: circles only; children's voice switched on by the teacher, after the lawyer review; driver and navigator for everyone, any member can ask for control |
+| 0.2 | 2026-12-02 | Owner: children's voice (BT-C) built now, behind a back-office switch that starts off and needs a recorded lawyer confirmation to turn on (BT-18); the lawyer stop in the roadmap becomes an owner action |

@@ -19,12 +19,18 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-02: §3 front office: a **Build together** line (live co-editing of block programs inside a class, team or family circle, driver and navigator, picture messages, voice for adults and families, and for children only when the teacher switches it on; spec `docs/specs/build-together.md`); §6 repo layout `apps/rooms` (rooms service on `/rooms/`, the only holder of the rooms binding and media relay keys); §7: live voice in Build together rooms follows `docs/specs/build-together.md` §6 (never recorded; children only with teacher switch and parent consent).
+
 - 2026-11-30: §3 front office: a line for the **submission kit** (one way to hand in work: code, photos, notes, answer-sheet codes; Collect mode; spec `docs/specs/submissions.md`) and **formal assessment** for schools (programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as optional first moderator; spec `docs/specs/assessment.md`); §6 repo layout `apps/files` (the only holder of the evidence store binding, `/files/`), `packages/assess`, `packages/submit`, `content/assessment-packs`; §7: full names also on the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
 
 - 2026-11-30: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`.
 - 2026-11-30: §3 front office "Challenges and virtual competitions" line: community and official competitions, simulator and real-robot events, leaderboard visibility, statistics (spec `docs/specs/competitions.md`).
 
 ## Queue
+
+### Fix first
+
+- [ ] **SEC-1: clear the new npm audit findings** (2026-12-02: CI's `npm audit --audit-level=high` now fails on every branch: cross-spawn 7.0.0–7.0.6 critical, GHSA-ghv9-86vm-4v8m; ws 8.0.0–8.22.2 high, GHSA-37g9-w4hg-h9qr, through miniflare, wrangler, @cloudflare/vite-plugin and @astrojs/cloudflare). Update to fixed versions (overrides where a parent hasn't caught up), keep the lockfile committed, record any breaking change in the PR, and keep every check green. CLAUDE.md §7: high and critical findings are fixed before merging.
 
 ### Junior (spec `docs/specs/junior.md` v0.5, CAPS alignment approved 2026-11-28)
 
@@ -78,7 +84,8 @@
 - [x] **JS-6: big screen, offline, size and accessibility pass** (S-8, S-9). (2026-11-29, #179)
 - [x] **JS-6b: one voice at a time** (spec S-10, owner review 2026-11-30: voices are much better, but the helper voice talks over the characters). Helper messages (directions, "Not yet", "Well done", voice and saving messages) wait until every character line, sound and voice preview has finished, then a short pause; only the newest message of each kind; queue cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test that the two never sound at once. (2026-11-30, #209)
 - [ ] **JS-6c: one voice at a time on real phones** (spec S-10 (a)–(f); owner retest 2026-11-30 after #209: the helper still talks over characters at ▶, at the end and when tapping cards or characters). Likely causes seen in the code: `speakLine` reserves the character only after the line loads from IndexedDB; `play()` ends "playing" at the last step while lines are still sounding; "Playing" is spoken at ▶; the helper's end is guessed from the message length; `speechSynthesis.cancel()` is slow on Android. Fix all six points; browser tests with a slow line load and a slow fake speech engine; add a low-end Android people check to `docs/test-plan.md`. Same rules on the Junior grid page.
-- [ ] ⏸ **Owner review of stories** (after JS-6c: check the timing on https://drafts.robot-for-all.pages.dev/code/junior/stories/; everything else approved 2026-11-30).
+- [ ] **JS-6d: show where to go** (spec S-11; owner 2026-12-02: in story 1 the strip shows the bird and the rhino going to a flag, but the stage shows no flag). Numbered flags on the stage for every `reach` and `place` picture in Retell (same number as the strip picture), the place's own picture in the strip for `place`, green when reached, the same flags on the printed sheet, screen-reader labels, and a build check that every target is on the stage, not a start square, and reached by the solution.
+- [ ] ⏸ **Owner review of stories** (after JS-6c and JS-6d: check the timing on https://drafts.robot-for-all.pages.dev/code/junior/stories/; everything else approved 2026-11-30).
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
 
@@ -125,13 +132,17 @@
 - [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
 - [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
 
-### Competitions (spec `docs/specs/competitions.md` v0.1, approved in principle 2026-11-30)
+### Competitions (spec `docs/specs/competitions.md` v0.2, approved in principle 2026-11-30)
 
 - [ ] **CPT-1: competitions and community organisers** (CP-1 to CP-3): data model, set-up screens, invitations, leaderboard visibility, brackets.
 - [ ] **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches in the background.
 - [ ] **CPT-3: leaderboards and official competitions** (§3): visibility, public pages, nickname hiding, team-name checks, back-office set-up.
 - [ ] **CPT-4: real-robot events** (CP-7 to CP-10): offline judge app, two-judge rule, printable mats and judge sheets, safety pack.
 - [ ] **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
+- [ ] **CPT-4b: event day** (spec §4.3a, CP-14 to CP-19): check-in, robot inspection, run schedule per table, on deck, big-screen display page (timer, leaderboard, schedule, award slides), venues without internet.
+- [ ] **CPT-4c: match play** (§4.3b, CP-20 to CP-23): round-robin and knockout brackets with byes and seeding, referee scoring, live brackets, printable bracket sheets, sumo and soccer rules packs.
+- [ ] **CPT-4d: judging and awards** (§4.3c, CP-24 to CP-28): judging sessions, private notes and team feedback, deliberation view, awards beyond placings with certificates, volunteer roles with 10-minute training before screens open.
+- [ ] **CPT-4e: micro:bit timing gate** (§4.3d, CP-29 to CP-31): start and finish gates by radio to 1/100 s, a receiver micro:bit into the judge app over WebUSB, setup page in Electronics, stopwatch override, the "Build a race timer" lesson (`in_review`).
 - [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
 
@@ -165,6 +176,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **ASM-9: script scans** (opt-in C).
 - [ ] **SUB-6: video** (submissions §3.3): capture with sound off by default, on-device face check, teacher-only viewing, never public or to AI, back-office switches (on for testing), monitoring, test-clip labels.
 - [ ] ⏸ **Owner review**, then the pilot phase (assessment P1–P2) once the platform is complete. Submissions S5 (contributor share) waits for the project library spec; the video launch check comes before public launch.
+
+### Build together (spec `docs/specs/build-together.md` v0.2, approved in principle 2026-12-02)
+
+- [ ] **BT-A: rooms and co-editing** (§4.1, §4.2): `apps/rooms` Worker on `/rooms/` with a Durable Object per room (new ADR); rooms only inside a class, team, club group or family group (membership checked on every join; room QR codes expire in 10 minutes); driver and navigator with Ask for control (30 s); pointing; picture messages; Run together; reconnecting; teacher view and off switches, parent off switch; back-office switch and monitoring; impact counts.
+- [ ] **BT-B: voice for adults and families** (§4.3): push to talk through Cloudflare's media relay (ADR covers cost and zero-rating), data warnings, caps, report; adults in one organisation, and a parent with their own child.
+- [ ] **BT-C: voice for children** (§4.3, BT-18): class and team rooms only, teacher switches voice on per room, parent consent on file, listen-in with the 🔴 sign, report, time limits; all behind the **children's voice switch** in the back office, which starts off and can only be turned on by a platform admin who records the lawyer's confirmation (tick box, lawyer's name and firm, date, optional reference; audited); off works at once and the server refuses children's voice while it is off; changing the consent wording turns it off. Add the lawyer review to `docs/test-plan.md` as an owner action.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 

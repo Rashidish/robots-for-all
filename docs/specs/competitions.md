@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.1 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors wait for the funding model
+> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors wait for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -87,6 +87,40 @@ Competitions give learners a reason to practise, give teachers and clubs a goal 
 | CP-9 | Printable **course mats and judge sheets** (A4, true scale) for each real-robot format, so a school can run an event with paper and phones only. |
 | CP-10 | Safety rules printed on every real-robot event pack: battery robots only (3–6 V), no mains, adult in charge of the venue. |
 
+### 4.3a Event day (owner, 2026-12-02: on par with VEX Tournament Manager, FIRST and RoboCupJunior tools, on phones only)
+| ID | Requirement |
+|---|---|
+| CP-14 | **Check-in:** the organiser's phone checks teams in (scan the team's printed QR or pick from the list); late or absent teams are marked; walk-in teams can be added if the competition allows. |
+| CP-15 | **Robot inspection** at check-in: a checklist per format (size limit, battery only 3–6 V, no mains, no coin cells, safe edges, team's own work); pass, fix and re-inspect, or fail with a reason; a robot must pass before its first run. |
+| CP-16 | **Run schedule:** the app builds a schedule of runs or matches per table or arena (cycle time set by the organiser), with breaks; the organiser can drag to change it; printable. |
+| CP-17 | **On deck:** each table shows "now", "next" and "on deck" teams on any phone; teams are called by nickname or team name. |
+| CP-18 | **Big screen:** any laptop, TV or projector opens a display page (no install): timer, current run, live leaderboard, schedule, and award slides; large type, works from a phone's screen mirroring too. |
+| CP-19 | **No internet at the venue:** one phone's hotspot is enough (scores are a few KB); without any connection every judge phone keeps working offline and the leaderboard catches up when phones reconnect; the printed judge sheets are the fallback. |
+
+### 4.3b Match play
+| ID | Requirement |
+|---|---|
+| CP-20 | **Head-to-head formats** for games such as robot sumo, soccer or tug-of-war: round-robin groups, then knockout (single elimination, optional third-place match), or knockout only; byes handled automatically; seeding from groups or earlier rounds. |
+| CP-21 | A referee scores each match on a phone (win, draw, loss, points, penalties, a disqualification with reason); ties broken by rules set per competition. |
+| CP-22 | Brackets show on the big screen and on the leaderboard page, updating live; printable bracket sheets for paper-only events. |
+| CP-23 | Match-play rules packs (sumo ring and soccer field printed on A4 tiles or floor tape, safe pushing rules, battery-only), with the same safety rules as CP-10. |
+
+### 4.3c Judging and awards
+| ID | Requirement |
+|---|---|
+| CP-24 | **Judging sessions:** a schedule of interview slots per judging panel (team, time, room or table), shown with the run schedule so teams aren't in two places at once. |
+| CP-25 | **Judge notes and rubric** on the phone per team; notes are private to the panel and never shown to teams; strengths and one next step written as feedback that teams receive after results. |
+| CP-26 | **Deliberation view:** for the head judge, all panels' rubric scores side by side, sortable per award, with flags for big differences between judges (CP-8). |
+| CP-27 | **Awards beyond placings:** the organiser picks from a list (e.g. Teamwork, Best cardboard design, Best code, Rising star, Problem solver, Judges' award) or adds their own; each award has rubric criteria; certificates through the certificate service. |
+| CP-28 | **Volunteer roles and training:** judge, referee, inspector, scorekeeper; a 10-minute on-phone training per role (how to use the app, the rubric, fairness and child-safety rules) that must be finished before the role's screens open. Volunteers are adults with accounts; organisers assign roles. |
+
+### 4.3d micro:bit timing gate
+| ID | Requirement |
+|---|---|
+| CP-29 | **Timing gate:** two micro:bits, one at the start line and one at the finish, each with a light sensor (the micro:bit's own LEDs as a light sensor, or a cheap light-dependent resistor) or a contact switch; the start gate sends a radio message when the robot crosses; the finish gate measures the time and sends it to a third micro:bit plugged into the judge's phone or laptop (WebUSB/serial), which records it in the judge app for that run. Target accuracy 1/100 s. |
+| CP-30 | A ready-made timing program (`.rfa.json`) and a wiring and setup page in the Electronics library; a calibration step before the event; the judge can always override with the stopwatch. |
+| CP-31 | The timing gate doubles as a lesson: "Build a race timer" (Phase 2, radio), linked from the sim-radio work. |
+
 ### 4.4 Results, certificates and appeals
 | ID | Requirement |
 |---|---|
@@ -146,6 +180,10 @@ Every competition records, from the moment it opens:
 - [ ] The judge app scores a real-robot run offline and syncs; two judges' differing scores flag the entry (e2e).
 - [ ] Certificates are issued for participation and placings; an appeal is recorded and decided (e2e).
 - [ ] Every measure in §4.5 appears in impact reporting with the minimum group size; leaderboard views are counted without ids (unit, database test).
+- [ ] Event day: a test event checks in 10 teams, fails and re-inspects one robot, runs a schedule on 2 tables with on-deck screens and a big-screen leaderboard, with phones offline for part of it (e2e).
+- [ ] Match play: 6 teams in 2 round-robin groups then a 4-team knockout produce the right bracket, byes and winner (unit, e2e).
+- [ ] Judging: a volunteer can't open judge screens before training; panel notes never reach teams; awards issue certificates (e2e).
+- [ ] Timing gate: a simulated gate pair sends times that land on the right run in the judge app; the judge can override (unit); real accuracy checked on devices (people check).
 - [ ] People checks: a real-robot event run at a pilot school with printed mats and phones; judges' sheets checked for clarity.
 
 ## 9. Work plan
@@ -157,6 +195,10 @@ One PR per step; ⏸ marks a stop for review.
 3. **CPT-3: leaderboards and official competitions** (§3): visibility rules, public pages, nickname hiding, team-name checks, back-office set-up for official events.
 4. **CPT-4: real-robot events** (CP-7 to CP-10): judge app (offline), two-judge rule, printable mats and judge sheets, safety pack.
 5. **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
+5a. **CPT-4b: event day** (CP-14 to CP-19): check-in, inspection, run schedule, on deck, big-screen display, venue without internet.
+5b. **CPT-4c: match play** (CP-20 to CP-23): round-robin and knockout brackets, referee scoring, live brackets, rules packs.
+5c. **CPT-4d: judging and awards** (CP-24 to CP-28): judging sessions, notes and feedback, deliberation view, awards, volunteer roles and training.
+5d. **CPT-4e: micro:bit timing gate** (CP-29 to CP-31): timing program, judge app link over WebUSB, setup page, lesson.
 6. **CPT-6: statistics** (§4.5): measures in impact reporting, view counting, organiser statistics page.
 7. ⏸ **Owner review**, then a pilot event.
 8. **Later:** remote build challenges (needs the submissions spec built); prizes and sponsored competitions (after the funding model).
@@ -182,3 +224,4 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-30 | First version from the owner's decisions: real-robot events too; community competitions choose leaderboard visibility, official ones are public; full statistics including public views; prizes and sponsors wait for the funding model |
+| 0.2 | 2026-12-02 | Owner: on par with VEX, FIRST and RoboCupJunior event tools, on phones only: event day (check-in, inspection, schedules, on deck, big screen, no-internet venues), match play (round-robin, knockout), judging and awards (sessions, notes, deliberation, awards, volunteer training), micro:bit timing gate; steps CPT-4b to CPT-4e |
