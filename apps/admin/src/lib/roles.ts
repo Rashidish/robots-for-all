@@ -17,7 +17,9 @@ export const ROLES = [
   'shop_manager',
   'communications',
   'support',
-  'data_protection_officer'
+  'data_protection_officer',
+  // Impact reporting IR-3 (ADR-0020): reads aggregates only, never a person.
+  'reports'
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -35,7 +37,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   shop_manager: 'Shop manager',
   communications: 'Communications',
   support: 'Support',
-  data_protection_officer: 'Data protection officer'
+  data_protection_officer: 'Data protection officer',
+  reports: 'Reports (impact numbers only)'
 };
 
 export const isRole = (v: unknown): v is Role =>

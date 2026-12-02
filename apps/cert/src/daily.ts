@@ -28,6 +28,8 @@ export interface DailyReport {
   badges: number;
   rekeyed: number;
   unreadable: number;
+  /** Rows of impact statistics written (IR-3, ADR-0020): counts only, no one in them. */
+  stats: number;
 }
 
 interface ReminderRow {
@@ -60,7 +62,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     emailSetUp: mailer !== null,
     badges: 0,
     rekeyed: 0,
-    unreadable: 0
+    unreadable: 0,
+    stats: 0
   };
 
   if (mailer) {
@@ -164,5 +167,7 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     report.badges += (await checkLearner(r.learner_id, env, deps, mailer)).length;
   }
   Object.assign(report, await rekeyNames(env, deps, keys));
+  // Impact statistics last, so they include today's changes; raw print events go with this run.
+  report.stats = await count(env, deps, 'build_stats');
   return report;
 }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -154,7 +154,19 @@ describe('roles in the pages (the database enforces them too)', () => {
       'utf8'
     );
     const enumBody = /create type public\.admin_role as enum \(([^)]*)\)/.exec(sql)?.[1] ?? '';
-    expect([...enumBody.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])).toEqual([...ROLES]);
+    // Roles added later: "alter type public.admin_role add value" in any migration.
+    const dir = join(import.meta.dirname, '../../../../packages/db/migrations');
+    const added = readdirSync(dir)
+      .sort()
+      .flatMap((f) => [
+        ...readFileSync(join(dir, f), 'utf8').matchAll(
+          /alter type public\.admin_role add value if not exists '([a-z_]+)'/g
+        )
+      ])
+      .map((m) => m[1]);
+    expect([...[...enumBody.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]), ...added]).toEqual([
+      ...ROLES
+    ]);
     for (const r of ROLES) expect(ROLE_LABELS[r]).toBeTruthy();
     expect(isRole('owner')).toBe(true);
     expect(isRole('admin')).toBe(false);
