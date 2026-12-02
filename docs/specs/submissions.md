@@ -180,7 +180,7 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
   - later: `share_request`, `library_project`.
 - **Lesson front matter:** `evidence:` (optional), e.g. `{ code: required, photos: { min: 1, max: 3, shots: [whole, mechanism] }, notes: optional }`; translated shot names in lesson translations; Zod-checked.
 - **Learner ID:** the printed ID from the assessment spec §4.6 (`RFA-XXXX-XXXX-C`), added to every learner profile; the Collect QR carries only it.
-- **Files:** a new Worker on **`/files/`** (`apps/files`), the only holder of the R2 binding: issues signed upload links after checking the caller's session and the context, checks type, size and quota, stores, serves thumbnails, and runs the retention job. A new ADR records R2 on our own domain, the Worker and the costs.
+- **Files:** a new Worker on **`/files/`** (`apps/files`), the only holder of the R2 binding: issues signed upload links after checking the caller's session and the context, checks type, size and quota, stores, serves thumbnails, and runs the retention job. **ADR-0023** records R2 on our own domain, the Worker and the costs.
 - **Package** `/packages/submit`: capture, compression, EXIF removal, the face check (detector loaded only when the camera opens), name checks, the outbox (reusing ADR-0014's per-learner outbox), the submit screen.
 - **Performance:** the submit screen under **60 KB** compressed before the camera opens; the face detector loads only for photos and is cached for offline use.
 
@@ -192,7 +192,7 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 
 | Step | Scope |
 |---|---|
-| **S1** | Core kit: evidence in lesson front matter, Submit from the editor (version history, run check), photos (face check, EXIF, 150 KB), notes, answer-sheet code; outbox; `/files/` Worker and R2 (ADR); quota; lesson context; teacher's class view and feedback (FR-S14); counts to impact reporting |
+| **S1** | Core kit: evidence in lesson front matter, Submit from the editor (version history, run check), photos (face check, EXIF, 150 KB), notes, answer-sheet code; outbox; `/files/` Worker and R2 (ADR-0023); quota; lesson context; teacher's class view and feedback (FR-S14); counts to impact reporting |
 | **S2** | Teacher Collect mode; team crediting; the Learner ID QR |
 | **S3** | Assignment context: evidence requirements in the learner brief, camera-only, locking and hashing, late flags, second-opportunity reopening |
 | **S4** | AI checks (code, photos, notes) through the helper service; informal "AI checked"; appeals; the remote build challenge context for competitions |

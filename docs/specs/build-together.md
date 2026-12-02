@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.3 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -87,9 +87,9 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 
 ## 5. Technical architecture
 
-- **Rooms service:** a new Worker **`apps/rooms`** on `/rooms/` with a **Durable Object per room** (WebSocket, hibernation), the only holder of the rooms binding and the media relay keys. It checks the learner or staff session and circle membership (through Supabase with a least-privilege role) on every join.
+- **Rooms service:** a new Worker **`apps/rooms`** on `/rooms/` with a **Durable Object per room** (WebSocket, hibernation), the only holder of the rooms binding and the key that signs media-server tokens (ADR-0024). It checks the learner or staff session and circle membership (through Supabase with a least-privilege role) on every join.
 - **Edits:** Blockly change events (JSON) relayed in order through the room; the driver's phone is the source of truth; a joining member gets a full snapshot. No CRDT library is needed with one driver.
-- **Voice:** WebRTC through Cloudflare's media relay (SFU/TURN), set up by the rooms service; no peer-to-peer IP sharing between children's phones. A new ADR records the relay, its costs and whether its hostnames can be zero-rated (they may not be; data warnings in BT-13).
+- **Voice:** WebRTC through the **same self-hosted media server as live sessions** (ADR-0022, `docs/specs/live-sessions.md` step LS-1), on our own domain so it can be zero-rated; the rooms service issues short-lived tokens with permissions (talk, listen). No peer-to-peer IP sharing between children's phones. One media server, one set of safeguards and costs for both features.
 - **Data:** no new tables for programs. New tables: `room_log` (room id, circle, members, start, end, voice minutes, reports; no content), `voice_consent` (parent's consent per child), switches in site settings.
 - **Size:** the Build together code loads only when a room opens; under 30 KB compressed before voice; the voice code loads only when voice is used.
 - **Offline:** the editor works offline as today; rooms need a connection.
@@ -131,7 +131,7 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | Step | Scope |
 |---|---|
 | **BT-A** | Rooms service and ADR; rooms inside circles; driver and navigator with Ask for control; pointing; picture messages; Run together; reconnecting; teacher and parent views and off switches; back-office switch and monitoring; impact counts |
-| **BT-B** | Voice for adults and for a parent with their own child: push to talk, relay, data warnings, caps, report |
+| **BT-B** | Voice for adults and for a parent with their own child: push to talk through the live sessions media server (needs LS-1 and LS-2), data warnings, caps, report |
 | **BT-C** | Voice for children in class and team rooms: teacher switch per room, parent consent, listen-in with 🔴 sign, report, time limits, **behind the children's voice switch (BT-18), off until a lawyer's confirmation is recorded** |
 | Owner action | The lawyer reviews children's live voice and the consent wording; the owner records the confirmation and turns the switch on |
 
@@ -152,3 +152,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 |---|---|---|
 | 0.1 | 2026-12-02 | First version. Owner: circles only; children's voice switched on by the teacher, after the lawyer review; driver and navigator for everyone, any member can ask for control |
 | 0.2 | 2026-12-02 | Owner: children's voice (BT-C) built now, behind a back-office switch that starts off and needs a recorded lawyer confirmation to turn on (BT-18); the lawyer stop in the roadmap becomes an owner action |
+| 0.3 | 2026-12-02 | Queue audit: voice uses the live sessions media server (ADR-0022) instead of a separate relay, so BT-B follows LS-1 and LS-2; rooms service ADR numbered ADR-0024 |

@@ -157,7 +157,7 @@
 
 Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner ID that never signs in, Staff IDs); full names only on the printed record sheet and SA-SAMS capture sheet, drawn by the certificate service; photos first, video later; gender never in assessment.
 
-- [ ] **SUB-1: core submission kit** (submissions S1): `evidence:` in lesson front matter (Zod, translations of shot names); Submit from the editor with version history and the simulator run check; guided photos (150 KB, EXIF removed, on-device face check and blur; detector under 1 MB compressed, loaded only with the camera, else stop and propose an alternative); notes prompts (off for Junior); answer-sheet code; per-learner outbox (ADR-0014); `apps/files` Worker on `/files/` with R2 (new ADR: storage on our domain, signed links, costs); 50 MB quota; teacher's class view and feedback buttons (FR-S14); counts to impact reporting (FR-S15); submit screen under 60 KB. Add the photo wording to the lawyer review in `docs/test-plan.md`.
+- [ ] **SUB-1: core submission kit** (submissions S1): `evidence:` in lesson front matter (Zod, translations of shot names); Submit from the editor with version history and the simulator run check; guided photos (150 KB, EXIF removed, on-device face check and blur; detector under 1 MB compressed, loaded only with the camera, else stop and propose an alternative); notes prompts (off for Junior); answer-sheet code; per-learner outbox (ADR-0014); `apps/files` Worker on `/files/` with R2 (ADR-0023: storage on our domain, signed links, costs); 50 MB quota; teacher's class view and feedback buttons (FR-S14); counts to impact reporting (FR-S15); submit screen under 60 KB. Add the photo wording to the lawyer review in `docs/test-plan.md`.
 - [ ] **ASM-1: Learner IDs and Staff IDs** (assessment §4.6, §5.12): IDs with check character on every learner profile and staff account (migration and new profiles), printable class list with QR (nickname only); Principal and DH organisation roles.
 - [ ] **SUB-2: Collect mode** (submissions S2): pick a learner or scan the Learner ID QR, photograph, attach the program, "built and working", next; team crediting; offline.
 - [ ] **ASM-2: policy packs** (§2, §4.3): `content/assessment-packs/` format and build checks; Gr 4–6 from CAPS Table 4-9 (60:40 pending); Gr 7–9 from the gazetted Senior Phase Section 4 (ask the owner for the pages if the table isn't in the repo; pending); Foundation Phase linking Junior observations; rubric library (Annexure B, observation checklist, project rubric); back-office review flow for packs.
@@ -174,10 +174,21 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **SUB-6: video** (submissions §3.3): capture with sound off by default, on-device face check, teacher-only viewing, never public or to AI, back-office switches (on for testing), monitoring, test-clip labels.
 - [ ] ⏸ **Owner review**, then the pilot phase (assessment P1–P2) once the platform is complete. Submissions S5 (contributor share) waits for the project library spec; the video launch check comes before public launch.
 
-### Build together (spec `docs/specs/build-together.md` v0.2, approved in principle 2026-12-02)
+### Live help sessions (spec `docs/specs/live-sessions.md` v0.7, approved 2026-11-27; Later milestone)
 
-- [ ] **BT-A: rooms and co-editing** (§4.1, §4.2): `apps/rooms` Worker on `/rooms/` with a Durable Object per room (new ADR); rooms only inside a class, team, club group or family group (membership checked on every join; room QR codes expire in 10 minutes); driver and navigator with Ask for control (30 s); pointing; picture messages; Run together; reconnecting; teacher view and off switches, parent off switch; back-office switch and monitoring; impact counts.
-- [ ] **BT-B: voice for adults and families** (§4.3): push to talk through Cloudflare's media relay (ADR covers cost and zero-rating), data warnings, caps, report; adults in one organisation, and a parent with their own child.
+- [ ] ⏸ **LS-1: spike and ADR-0022** (spec §10.1): self-host LiveKit (or the best alternative) on a test server on our domain; one coach with 2 cameras and 3 quality levels from a laptop and a tablet; a learner choosing views; measure data per mode and coach upload; build both toggles early and run tests A–D (§4a). Stop for the owner to approve the media server and its hosting cost. The same server will carry Build together voice.
+- [ ] **LS-2: session service** (§10.2): schedule, roles, tokens with permissions, waiting room, attendance, logs, observers.
+- [ ] **LS-3: learner view** (§10.3): main and extra views, swap, Data saver, Audio + code only, hand raise, Q&A, flags.
+- [ ] **LS-4: coach studio** (§10.4): sources bar, USB camera picker, layout control, moderation, co-host; laptop and tablet layouts.
+- [ ] **LS-5: phone as camera** (§10.5): QR flow, `/live/cam/`, expiry, reconnect.
+- [ ] **LS-6: live code sharing** (§10.6): program changes over the data channel, read-only editor, Copy to my programs, micro:bit state.
+- [ ] **LS-7: safeguarding and back office** (§10.7): coach verification, reports queue, retention jobs, WhatsApp reminder opt-in.
+- [ ] ⏸ **LS-8: pilot** with two coaches at two schools or clubs; test-plan rows completed.
+
+### Build together (spec `docs/specs/build-together.md` v0.3, approved in principle 2026-12-02)
+
+- [ ] **BT-A: rooms and co-editing** (§4.1, §4.2): `apps/rooms` Worker on `/rooms/` with a Durable Object per room (ADR-0024); rooms only inside a class, team, club group or family group (membership checked on every join; room QR codes expire in 10 minutes); driver and navigator with Ask for control (30 s); pointing; picture messages; Run together; reconnecting; teacher view and off switches, parent off switch; back-office switch and monitoring; impact counts.
+- [ ] **BT-B: voice for adults and families** (§4.3; needs LS-1 and LS-2): push to talk through the live sessions media server (ADR-0022) with tokens from the rooms service, data warnings, caps, report; adults in one organisation, and a parent with their own child.
 - [ ] **BT-C: voice for children** (§4.3, BT-18): class and team rooms only, teacher switches voice on per room, parent consent on file, listen-in with the 🔴 sign, report, time limits; all behind the **children's voice switch** in the back office, which starts off and can only be turned on by a platform admin who records the lawyer's confirmation (tick box, lawyer's name and firm, date, optional reference; audited); off works at once and the server refuses children's voice while it is off; changing the consent wording turns it off. Add the lawyer review to `docs/test-plan.md` as an owner action.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
@@ -212,8 +223,21 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **2026-11-29, JS-5:** sets are stored per class (`class_story_sets`, migration 0033); a parent's sets go on their family group, which is a class. A learner's phone asks `my_story_sets` with their own session and remembers the answer offline. Also fixed in this PR (JS-4): a very quick tap on Stop now still records 0.4 s, so the phone no longer says it can't record.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
+## Owner actions (not for Claude Code)
+
+*(Things only the owner can do. The planning chat keeps this list current.)*
+
+- **Reviews on the drafts preview** (https://drafts.robot-for-all.pages.dev): Junior stories after JS-6c and JS-6d; then each ⏸ in the queue as it comes.
+- **Documents:** the Senior Phase CAPS Section 4 pages (Grades 7–9 assessment table) for ASM-2; the gazetted Intermediate Phase CAPS before go-live.
+- **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
+- **Lawyer:** voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
+- **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
+- **Providers:** choose WhatsApp, SMS and email providers and caps.
+- **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
+- **Funding model:** the four open questions (parked).
+
 ## Parked (planning chat; not for Claude Code yet)
 
 - Funding model: project doc `funding-model_v0.1`; owner's four questions open.
 - Extension folder format: after the front office is complete (CLAUDE.md §4).
-- Owner setup in Cloudflare and GitHub: `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects.
+- Not yet specified (planning chat writes these specs before anything is queued): newsletter; project library (with the contributor share, submissions S5); Python pathway; digital electronics lab (circuits, breadboard); kit store (after the funding model).
