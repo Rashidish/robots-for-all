@@ -6,6 +6,7 @@
     "seasons": true,
     "send_to_microbit": true,
     "accounts": false,
-    "ai_helper": false
+    "ai_helper": false,
+    "counting": true
   }
 }

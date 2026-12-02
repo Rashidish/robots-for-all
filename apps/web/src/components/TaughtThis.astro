@@ -1,0 +1,114 @@
+---
+// "I taught this to N learners" (impact reporting IR-2, §4.2, §5.3): for teachers and coaches, at
+// the end of every lesson page. Signed in, it is their own record; signed out, an anonymous count,
+// with the grade, province and the class's girls and boys if they like. Hidden until the script
+// runs (it needs the network or the queue on this device), and for a learner signed in here.
+import { m } from '../i18n';
+import { featureOn } from '../site';
+import { PROVINCES } from '../account/classes';
+
+interface Props {
+  lesson: string;
+  grades: readonly number[];
+}
+const { lesson, grades } = Astro.props;
+const words = {
+  thanks: m.taught_thanks(),
+  queued: m.taught_queued(),
+  error: m.taught_error(),
+  tooMany: m.taught_too_many(),
+  onlyStaff: m.taught_only_staff()
+};
+const grade = (g: number) => (g === 0 ? 'R' : String(g));
+---
+
+{featureOn('counting') && (
+  <details class="taught" data-taught={lesson} data-words={JSON.stringify(words)} hidden>
+    <summary>{m.taught_title()}</summary>
+    <p>{m.taught_intro()}</p>
+    <form>
+      <label for="taught-learners">{m.taught_learners()}</label>
+      <input id="taught-learners" name="learners" type="number" min="1" max="500" required />
+      <label for="taught-on">{m.taught_date()}</label>
+      <input id="taught-on" name="on" type="date" />
+      <div class="signed-out">
+        <label for="taught-grade">{m.taught_grade()}</label>
+        <select id="taught-grade" name="grade">
+          <option value="">{m.taught_not_given()}</option>
+          {Array.from({ length: 13 }, (_, g) => (
+            <option value={g} selected={grades.length === 1 && grades[0] === g}>
+              {grade(g)}
+            </option>
+          ))}
+        </select>
+        <label for="taught-province">{m.taught_province()}</label>
+        <select id="taught-province" name="province">
+          <option value="">{m.taught_not_given()}</option>
+          {PROVINCES.map((p) => (
+            <option value={p}>{p}</option>
+          ))}
+        </select>
+        <fieldset>
+          <legend>{m.taught_class_counts()}</legend>
+          <label for="taught-girls">{m.taught_girls()}</label>
+          <input id="taught-girls" name="girls" type="number" min="0" max="500" />
+          <label for="taught-boys">{m.taught_boys()}</label>
+          <input id="taught-boys" name="boys" type="number" min="0" max="500" />
+        </fieldset>
+      </div>
+      <button class="button" type="submit">
+        {m.taught_send()}
+      </button>
+      <p class="taught-message" role="status" />
+    </form>
+  </details>
+)}
+
+<script>
+  if (document.querySelector('[data-taught]')) void import('../impact/taught-start');
+</script>
+
+<style>
+  .taught {
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border, #ccc);
+    border-radius: 8px;
+  }
+  .taught summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .taught form {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 24rem;
+  }
+  .taught input,
+  .taught select {
+    min-height: 44px;
+    font: inherit;
+  }
+  .taught fieldset {
+    display: grid;
+    gap: var(--space-2);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .taught button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: start;
+  }
+  @media print {
+    .taught {
+      display: none !important;
+    }
+  }
+</style>

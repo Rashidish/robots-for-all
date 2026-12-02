@@ -35,7 +35,10 @@ const FACES = [
   <p class="back">
     <a href={localHref(`/code/junior/#${mission.id}`)}>← {m.junior_title()}</a>
   </p>
-  <PrintButton label={m.junior_print()} />
+  <PrintButton
+    label={m.junior_print()}
+    count={{ item: mission.id, kind: 'mission_sheet', grades: mission.grades }}
+  />
   <article class="junior-sheet">
     <h1>{name}</h1>
     {mission.kind === 'pattern' ? (

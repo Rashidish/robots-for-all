@@ -2,6 +2,7 @@
 // Template page (M2 spec FR-7): view, print at true size, or draw by hand from the measurements.
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import PrintButton from '../../../../components/PrintButton.astro';
+import { featureOn } from '../../../../site';
 import { localHref, m, pageLang } from '../../../../i18n';
 import { localLesson } from '../../../../lessons/translations';
 import { hidden } from '../../../../withdrawn';
@@ -55,9 +56,19 @@ const lessonTitle = local.data.title;
     </p>
     <h1 lang={textLang}>{title}</h1>
     <p>{m.template_print_hint()}</p>
-    <PrintButton label={m.template_print()} />
+    <PrintButton
+      label={m.template_print()}
+      count={{ item: lesson.id, kind: 'template', grades: lesson.data.grades, language: sheetLang }}
+    />
     <p>
-      <a href={file} download>
+      <a
+        href={file}
+        download
+        data-count-kind={featureOn('counting') ? 'template' : undefined}
+        data-count-item={lesson.id}
+        data-count-grades={lesson.data.grades.join(',')}
+        data-count-language={sheetLang}
+      >
         {m.template_download()}
       </a>
     </p>

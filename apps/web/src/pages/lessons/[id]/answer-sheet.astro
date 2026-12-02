@@ -38,7 +38,10 @@ let number = 0;
   <p class="back">
     <a href={localHref(`/lessons/${lesson.id}/`)}>← {data.title}</a>
   </p>
-  <PrintButton label={m.sheet_print()} />
+  <PrintButton
+    label={m.sheet_print()}
+    count={{ item: lesson.id, kind: 'answer_sheet', grades: data.grades, language: local.lang }}
+  />
 
   <article class:list={['answer-sheet', { dense }]} data-sheet-code={code}>
     <h1>{m.sheet_title({ title: data.title })}</h1>

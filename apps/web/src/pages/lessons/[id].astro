@@ -18,6 +18,7 @@ import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
 import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
 import PrintButton from '../../components/PrintButton.astro';
+import TaughtThis from '../../components/TaughtThis.astro';
 import { findTemplate, templateFile, templatePage } from '../../templates/load';
 import { starterLink } from '../../lessons/programs';
 import { localHref, m, pageLang } from '../../i18n';
@@ -337,7 +338,12 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     </p>
   )}
 
-  <PrintButton label={m.lesson_print()} />
+  <TaughtThis lesson={lesson.id} grades={data.grades} />
+
+  <PrintButton
+    label={m.lesson_print()}
+    count={{ item: lesson.id, kind: 'handbook', grades: data.grades, language: local.lang }}
+  />
 </BaseLayout>
 
 <style>

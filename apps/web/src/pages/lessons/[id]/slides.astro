@@ -2,6 +2,7 @@
 // Slides view of a lesson (M2 spec FR-4): for a projector or a phone shared with a group.
 // One slide per screen; swipe or scroll sideways without JavaScript; arrow keys and buttons with it.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintCount from '../../../components/PrintCount.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { getLessons, type LessonEntry } from '../../../lessons/load';
 import { stepsFor } from '../../../lessons/schema';
@@ -43,6 +44,7 @@ const total = 3 + steps.length + 1;
 ---
 
 <BaseLayout title={`${data.title}: ${m.lesson_slides_link()}`}>
+  <PrintCount item={lesson.id} kind="slides" grades={data.grades} language={local.lang} />
   <p class="back">
     <a href={localHref(`/lessons/${lesson.id}/`)}>← {m.slides_back()}</a>
   </p>
