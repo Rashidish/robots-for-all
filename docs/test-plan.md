@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.83 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail
+> **Version:** 0.84 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -142,6 +142,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B87 | **One voice at a time on a low-end Android phone** (junior-stories S-10 a–f, step 6c; owner retest 2026-11-30): on the drafts preview, play story 1 and story 5 with the volume up. Check that ▶ is silent, that the helper never talks over a character at the start, during the story or at the end, and that tapping cards or characters while one is speaking only speaks the last tap's message afterwards. In Make your own, record a line, keep a voice and play it straight after a helper message. On the Junior grid page, run a mission with beeps. | |
 | B88 | **Flags on the stage** (junior-stories S-11, step 6d; owner review 2026-12-02): on the drafts preview, on a phone, check each of the eight Retell stories: every "go there" picture in the strip has a flag on the stage with the same number, easy to see, not hidden by a character or the scene; the waterhole, flower and bus-stop pictures in the strip look like the place on the stage; flags turn green as they are reached; print a story from the browser and check the strip and flags are on the page; a screen reader reads "Flag 1: Bird goes here". Also check the two changed stories still make sense: Busy bee ends on the square above where it started, and the mouse starts at its hole and goes back next to it | |
 | B89 | **Junior part cards** (robot-parts-next RP-5, §5): a reviewer checks the eight cards on the drafts preview (`/code/junior/parts/`): each picture looks like the part, each "find it at home" picture is something South African homes have, the sounds are pleasant and short, and the isiZulu names and sentences are right; then publish them (`status: published`, `reviewed_by`). Then try them with Grade R–2 learners: can they name each part and find one at home without reading? | |
+| B90 | **Who we reach: the gender question and its wording** (impact reporting IR-1, §5.4; before go-live): a lawyer reviews the required gender question (Male or Female only, no opt-out) on every form (enrol through a class link, a school's list, a family child, the once-only prompt for existing accounts) against POPIA's minimum-data rule for children, and the wording: `who_gender_why`, `enrol_notice_counts`, `who_prompt_intro`, `who_place_why`, `privacy_counts_body`, together with the voices wording (B71). The privacy page as a whole still describes the site before accounts ("no accounts"); it needs rewriting for M5 accounts before go-live. On a cheap phone, a parent who signs in answers the one question for themselves and each child in one go; a teacher sees their class learners in the list too. A reader of isiZulu checks the `who_` words. | |
 | B66 | **Junior patterns with children**: can Grade R–2 children copy a pattern, fill its gaps, find the odd card and make their own, from the spoken task alone? Do the pattern mission sheets print clearly in black and white? | |
 | B65 | **Junior Grade 2 board features with children**: do Grade 2 children understand collecting (and in order), fire squares, jumping a log, starting outside and driving off the board, and the yellow-tile rule card, without reading? Do the third page of arrow cards (Jump, rule cards) print and cut cleanly? | |
 | B64 | **Junior lessons in a classroom**: a Foundation Phase teacher reads the six lessons for wording (read aloud to Grade R), timing (about 30 minutes; 2–5 minutes per activity), the unplugged parts, and whether each lesson's CAPS codes are really covered | |
@@ -251,6 +252,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.81 | 2026-11-29 | B79 Microcontroller basics in class progress |
 | 0.82 | 2026-11-30 | B80 From history facts |
 | 0.83 | 2026-11-30 | B81 Parts prices |
+| 0.84 | 2026-12-02 | B90 Who we reach: the gender question and its wording (lawyer), privacy page |
 | 0.79 | 2026-11-29 | B77 Electronics in the back office |
 | 0.78 | 2026-11-29 | B76 Electronics maps |
 | 0.77 | 2026-11-29 | B75 Electronics topics (first five) |

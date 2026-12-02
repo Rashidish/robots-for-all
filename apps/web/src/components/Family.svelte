@@ -7,6 +7,9 @@
   // the database enforces all of it (migration 0024).
   import { onMount } from 'svelte';
   import StorySets from './StorySets.svelte';
+  import GenderField from './GenderField.svelte';
+  import AgeBandField from './AgeBandField.svelte';
+  import type { Gender } from '../account/who';
   import type { AccountClient } from '../account/client';
   import { spacedCode, whatsappShare } from '../account/classes';
   import { AVATARS, childProblems, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
@@ -32,6 +35,8 @@
 
   let nickname = $state('');
   let grade = $state(4);
+  let gender = $state<Gender | null>(null);
+  let ageBand = $state('');
   let avatar = $state('robot');
   let language = $state(languages[0]?.code ?? 'en');
   let guardian = $state(false);
@@ -94,7 +99,8 @@
 
   const addNew = (e: SubmitEvent) => {
     e.preventDefault();
-    const problems = childProblems({ nickname, grade });
+    const problems = childProblems({ nickname, grade, gender });
+    if (!ageBand) problems.push('who_age_missing');
     if (problems.length) {
       error = problems.map(t).join(' ');
       return;
@@ -105,7 +111,9 @@
         p_grade: grade,
         p_avatar: avatar,
         p_language: language,
-        p_notice: NOTICE_VERSION
+        p_notice: NOTICE_VERSION,
+        p_gender: gender,
+        p_age_band: ageBand
       });
       if (voices && id)
         await client.rpc('set_voices_consent', {
@@ -114,6 +122,8 @@
           p_notice: VOICES_NOTICE
         });
       nickname = '';
+      gender = null;
+      ageBand = '';
       guardian = false;
       record = false;
       voices = false;
@@ -197,6 +207,8 @@
                 {g === 0 ? 'R' : g}
               </option>{/each}
           </select>
+          <AgeBandField {t} bind:value={ageBand} id="fam-age" />
+          <GenderField {t} bind:value={gender} name="fam-gender" />
           <fieldset>
             <legend>{t('enrol_avatar')}</legend>
             {#each AVATARS as a (a.id)}

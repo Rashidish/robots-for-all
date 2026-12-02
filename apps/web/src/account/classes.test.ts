@@ -4,6 +4,7 @@ import {
   inviteFromHash,
   inviteLink,
   organisationProblems,
+  placeArgs,
   registerArgs,
   spacedCode,
   whatsappShare
@@ -15,7 +16,9 @@ const school = {
   province: 'KwaZulu-Natal',
   emis: '500123456',
   registered: true,
-  registerNo: ''
+  registerNo: '',
+  quintile: '',
+  area: ''
 };
 
 describe('schools, clubs and classes', () => {
@@ -36,6 +39,21 @@ describe('schools, clubs and classes', () => {
     expect(
       registerArgs({ ...school, kind: 'club', emis: '999999', registered: false, registerNo: 'x' })
     ).toMatchObject({ p_emis: null, p_register_no: null, p_registered: false });
+  });
+
+  it('sends a quintile only for a school, and blanks as nothing', () => {
+    expect(placeArgs('o1', { ...school, quintile: '3', area: 'rural' })).toEqual({
+      p_org: 'o1',
+      p_province: 'KwaZulu-Natal',
+      p_quintile: 3,
+      p_area: 'rural'
+    });
+    expect(placeArgs('o1', { ...school, kind: 'club', quintile: '3', province: '' })).toEqual({
+      p_org: 'o1',
+      p_province: null,
+      p_quintile: null,
+      p_area: null
+    });
   });
 
   it('builds the enrolment link, the spaced class code and a WhatsApp share', () => {

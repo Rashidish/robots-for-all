@@ -17,6 +17,9 @@
   import { AccountError } from '../account/client';
   import { saveFile } from '../account/download';
   import { learnAs } from '../learner/learn-as';
+  import GenderField from './GenderField.svelte';
+  import AgeBandField from './AgeBandField.svelte';
+  import { type Gender, isGender } from '../account/who';
   import { AVATARS, NOTICE_VERSION, VOICES_NOTICE } from '../account/enrol';
   import { lessonTitle, type ProgressRecord, progressGrid } from '../account/progress';
   import type { SheetSummary } from '../lessons/answers';
@@ -169,6 +172,36 @@
       error = t('account_error');
     });
   });
+
+  // The parent can see and change their child's answers (impact reporting §5.2), never shown elsewhere.
+  let who = $state<Record<string, { gender: Gender | null; age_band: string }>>({});
+  async function loadWho(child: Child) {
+    if (who[child.id]) return;
+    const [row] = await client.rpc<{ gender: string | null; age_band: string | null }[]>(
+      'learner_who',
+      { p_learner: child.id }
+    );
+    who[child.id] = {
+      gender: isGender(row?.gender) ? row.gender : null,
+      age_band: row?.age_band ?? ''
+    };
+  }
+  const saveWho = (e: SubmitEvent, child: Child) => {
+    e.preventDefault();
+    const w = who[child.id];
+    if (!w?.gender) {
+      error = t('who_gender_missing');
+      return;
+    }
+    return run(async () => {
+      await client.rpc('set_learner_who', {
+        p_learner: child.id,
+        p_gender: w.gender,
+        p_age_band: w.age_band || null
+      });
+      message = t('who_saved');
+    });
+  };
 
   async function run(work: () => Promise<void>) {
     if (!navigator.onLine) {
@@ -354,6 +387,27 @@
             >
               {t('children_name_remove')}
             </button>
+          {/if}
+        </details>
+        <details
+          class="who"
+          ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && void loadWho(child)}
+        >
+          <summary>{t('who_child_title')}</summary>
+          {#if who[child.id]}
+            {@const w = who[child.id]}
+            {#if w}
+              <form onsubmit={(e) => saveWho(e, child)}>
+                <GenderField {t} bind:value={w.gender} name={`who-child-${child.id}`} />
+                <AgeBandField
+                  {t}
+                  bind:value={w.age_band}
+                  id={`who-child-age-${child.id}`}
+                  required={false}
+                />
+                <button class="button" type="submit" disabled={busy}>{t('who_save')}</button>
+              </form>
+            {/if}
           {/if}
         </details>
         <details class="helper-control">

@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.6 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.7 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -225,7 +225,7 @@ One PR per step; ⏸ marks a stop for review.
    - Gender required on every enrolment form (class, club, family group, personal learner, teacher, coach and parent accounts), with the once-only prompt for existing accounts; age band where the grade doesn't give it (§5).
    - School and club attributes (province, quintile, area); province for family groups and personal learners; user type worked out from existing data.
    - The consent and privacy wording; the migration.
-2. **IR-2: counting.**
+   - *Built (2026-12-02, migration 0037):* `gender` (male, female) on learners, pending enrolments and adults; `age_band` on learners (5–6 … 16–17) and adults (18–24 … 50+); `province` on adults; `quintile` (schools only) and `area` (urban, township, rural, farm) on organisations, set by the organisation's admin, a coach verifier or support with `set_organisation_place`. The forms: enrol through a class link, a school's list (one tap per row, sent with the name to the certificate service and kept on the pending row), a family child (with a required age band) and a personal learner. Adults answer for themselves in the once-only prompt on the account page (which also lists every learner they may answer for: their children and their class learners), then change it under "About you"; a parent changes a child's answers under the child. The family's province is the parent's own province (`adults.province`); a personal learner's is the adult's. User type is worked out in two views, `learner_kinds` and `adult_kinds` (readable by the server only, for IR-3). Gender can't be read back with a learner's row (column grants); `learner_who` serves only the child's parent or teacher. The notice version is 1.1 (`enrol_notice_counts`); the privacy page has a "Counting who we reach" section. People check B90 (lawyer).
    - The print counter (§4.2), with an offline queue and a site setting to switch it off.
    - "I taught this to N", with class gender counts for signed-out teachers; answer sheets returned.
 3. **IR-3: aggregates.** The nightly job, `stats_daily`, deletion of raw print events, the reports role, small-group suppression, ADR-0020.
@@ -265,3 +265,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.4 | 2026-11-29 | Owner decision: gender choices are female or male only |
 | 0.5 | 2026-11-29 | Owner decision: the same two labels, Male and Female, on every form |
 | 0.6 | 2026-11-29 | Owner: teacher training measures (enrolments, completions, pass rates, modules, certificates, SACE points, follow-up, feedback, learners reached through trained teachers) |
+| 0.7 | 2026-12-02 | IR-1 built: build note under §12 step 1 (family province from the parent's own; user type from views) |

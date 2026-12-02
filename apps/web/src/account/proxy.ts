@@ -58,6 +58,13 @@ export const RPC = new Set([
   'set_helper_allowed',
   // Junior stories voices: the parent's consent and the learner's check (migration 0032).
   'set_voices_consent',
+  // Impact reporting IR-1: gender and age band, places (migration 0037).
+  'my_who',
+  'set_my_who',
+  'learners_to_answer',
+  'learner_who',
+  'set_learner_who',
+  'set_organisation_place',
   'my_children_voices',
   'my_voices',
   // Junior stories sets (migration 0033).

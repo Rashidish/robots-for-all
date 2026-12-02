@@ -81,17 +81,19 @@ test.describe('school enrolment (M5)', () => {
     await page.locator('summary', { hasText: 'Enrol learners for their parents' }).click();
     await page.getByLabel('Child’s first name and surname').fill('Thandiwe Radebe');
     await page.getByLabel('Parent’s email address').fill('mom@example.org');
+    await page.getByLabel('Female', { exact: true }).first().check();
     await page.getByRole('button', { name: 'Add another learner' }).click();
     await page.getByLabel('Child’s first name and surname').nth(1).fill('Sipho Mokoena');
     await page.getByLabel('Grade', { exact: true }).nth(1).selectOption('5');
     await page.getByLabel('Parent’s email address').nth(1).fill('dad@example.org');
+    await page.getByLabel('Male', { exact: true }).nth(1).check();
     await page.getByRole('button', { name: 'Send to the parents' }).click();
     await expect(page.getByRole('status')).toContainText('Emails sent to parents: 2');
     expect(sent).toEqual({
       class: 'c1',
       learners: [
-        { name: 'Thandiwe Radebe', grade: 4, email: 'mom@example.org' },
-        { name: 'Sipho Mokoena', grade: 5, email: 'dad@example.org' }
+        { name: 'Thandiwe Radebe', grade: 4, email: 'mom@example.org', gender: 'female' },
+        { name: 'Sipho Mokoena', grade: 5, email: 'dad@example.org', gender: 'male' }
       ]
     });
     // Sent rows are forgotten; nothing went to /db/ or into storage.
@@ -143,6 +145,7 @@ test.describe('school enrolment (M5)', () => {
     await page.locator('summary', { hasText: 'Enrol learners for their parents' }).click();
     await page.getByLabel('Child’s first name and surname').fill('Thandiwe Radebe');
     await page.getByLabel('Parent’s email address').fill('mom@example.org');
+    await page.getByLabel('Female', { exact: true }).check();
     await page.getByRole('button', { name: 'Send to the parents' }).click();
     await expect(page.getByRole('alert')).toContainText('not set up yet');
   });
@@ -183,7 +186,7 @@ test.describe('school enrolment (M5)', () => {
     await expect(page.getByText('Enrolled:')).toBeVisible();
     expect(confirmed).toEqual({
       token: TOKEN,
-      notice: '1.0',
+      notice: '1.1',
       keep_name: true,
       nickname: 'Thandi R',
       avatar: 'robot',

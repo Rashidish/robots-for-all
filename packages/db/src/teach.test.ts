@@ -67,11 +67,11 @@ async function schoolWithClass(admin = TEACHER, emis = '500123456') {
 
 async function enrol(token: string, nickname = 'Rocket', parent = PARENT) {
   const { id } = await one(
-    t.as<{ id: string }>(parent, `select public.enrol_child($1, $2, 4, 'robot', 'zu', $3) as id`, [
-      token,
-      nickname,
-      NOTICE
-    ])
+    t.as<{ id: string }>(
+      parent,
+      `select public.enrol_child($1, $2, 4, 'robot', 'zu', $3, 'female') as id`,
+      [token, nickname, NOTICE]
+    )
   );
   return id;
 }
@@ -196,7 +196,7 @@ describe('enrolment by a school, confirmed by a parent (spec FR-5a)', () => {
     one(
       t.service<{ id: string }>(
         `select public.create_pending_enrolment($1, $2, 4, $3, 1, $4, 1,
-           encode(sha256(convert_to($5, 'UTF8')), 'hex')) as id`,
+           encode(sha256(convert_to($5, 'UTF8')), 'hex'), 'female') as id`,
         [cls, TEACHER, NAME, Buffer.from('ciphertext-of-a-phone'), token]
       )
     );
@@ -272,7 +272,7 @@ describe('enrolment by a school, confirmed by a parent (spec FR-5a)', () => {
     const { cls } = await schoolWithClass();
     await expect(
       t.service(
-        `select public.create_pending_enrolment($1, $2, 4, $3, 1, $3, 1, repeat('a', 64))`,
+        `select public.create_pending_enrolment($1, $2, 4, $3, 1, $3, 1, repeat('a', 64), 'female')`,
         [cls, OTHER_TEACHER, NAME]
       )
     ).rejects.toThrow(/teacher or coach/);

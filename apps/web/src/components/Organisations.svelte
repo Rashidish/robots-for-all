@@ -5,6 +5,8 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
+  import GenderField from './GenderField.svelte';
+  import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
   import StorySets from './StorySets.svelte';
   import {
@@ -13,6 +15,7 @@
     inviteLink,
     type OrganisationForm,
     organisationProblems,
+    placeArgs,
     PROVINCES,
     registerArgs,
     spacedCode,
@@ -35,6 +38,9 @@
       name: string;
       kind: 'school' | 'club' | 'family';
       verified_at: string | null;
+      province: string | null;
+      quintile: number | null;
+      area: string | null;
     } | null;
   }
   interface ClassRow {
@@ -55,6 +61,8 @@
     role: Org['role'];
     /** The "make a class" form for this organisation. */
     form: { name: string; band: string; language: string };
+    /** Where it is (impact reporting §4.1): province, quintile (schools) and area; '' = not given. */
+    place: { province: string; quintile: string; area: string };
   }
   let orgs = $state<OrgView[]>([]);
   let classes = $state<ClassRow[]>([]);
@@ -115,7 +123,9 @@
     province: '',
     emis: '',
     registered: true,
-    registerNo: ''
+    registerNo: '',
+    quintile: '',
+    area: ''
   });
 
   const count = (rows: { class_id: string }[]) =>
@@ -138,10 +148,12 @@
     name: string;
     grade: number;
     email: string;
+    // Required on every row (impact reporting §5.2).
+    gender: Gender | null;
   }
   let pending = $state<PendingRow[]>([]);
   let enrolRows = $state<Record<string, EnrolRow[]>>({});
-  const blankRow = (): EnrolRow => ({ name: '', grade: 4, email: '' });
+  const blankRow = (): EnrolRow => ({ name: '', grade: 4, email: '', gender: null });
   const rowsFor = (id: string) => enrolRows[id] ?? [blankRow()];
   const addRow = (id: string) => (enrolRows[id] = [...rowsFor(id), blankRow()]);
   const removeRow = (id: string, i: number) =>
@@ -157,7 +169,12 @@
       try {
         r = await client.cert('enrol', {
           class: c.id,
-          learners: rows.map((x) => ({ name: x.name, grade: Number(x.grade), email: x.email }))
+          learners: rows.map((x) => ({
+            name: x.name,
+            grade: Number(x.grade),
+            email: x.email,
+            gender: x.gender
+          }))
         });
       } catch (err) {
         if (err instanceof AccountError && err.status === 503) {
@@ -184,7 +201,10 @@
 
   async function load() {
     const [o, c, l, w] = await Promise.all([
-      client.select<Org>('organisation_staff', 'role,organisations(id,name,kind,verified_at)'),
+      client.select<Org>(
+        'organisation_staff',
+        'role,organisations(id,name,kind,verified_at,province,quintile,area)'
+      ),
       client.select<ClassRow>(
         'classes',
         'id,organisation_id,name,grade_band,language,class_code,enrol_token',
@@ -204,6 +224,11 @@
               kind: x.organisations.kind as 'school' | 'club',
               verified: x.organisations.verified_at !== null,
               role: x.role,
+              place: {
+                province: x.organisations.province ?? '',
+                quintile: x.organisations.quintile ? String(x.organisations.quintile) : '',
+                area: x.organisations.area ?? ''
+              },
               form: before.get(x.organisations.id) ?? {
                 name: '',
                 band: '3-4',
@@ -231,6 +256,17 @@
     }
   });
 
+  const savePlace = (e: SubmitEvent, org: OrgView) => {
+    e.preventDefault();
+    return run(async () => {
+      await client.rpc(
+        'set_organisation_place',
+        placeArgs(org.id, { kind: org.kind, ...org.place })
+      );
+      message = t('who_saved');
+    });
+  };
+
   async function run(work: () => Promise<void>) {
     busy = true;
     error = '';
@@ -254,9 +290,13 @@
       return;
     }
     return run(async () => {
-      await client.rpc('register_organisation', registerArgs(form));
+      const id = await client.rpc<string>('register_organisation', registerArgs(form));
+      if (id && (form.province || form.quintile || form.area)) {
+        await client.rpc('set_organisation_place', placeArgs(id, form));
+      }
       message = t('account_org_registered_ok');
-      form = { ...form, name: '', emis: '', registerNo: '' };
+      form = { ...form, name: '', emis: '', registerNo: '', quintile: '', area: '' };
+      await load();
     });
   };
 
@@ -365,6 +405,32 @@
           {t(`account_role_${org.role}`)} ·
           {org.verified ? t('account_org_verified') : t('account_org_waiting')}
         </p>
+        {#if org.role === 'admin'}
+          <details class="place">
+            <summary>{t('who_place_title')}</summary>
+            <p class="muted">{t('who_place_why')}</p>
+            <form onsubmit={(e) => savePlace(e, org)}>
+              <label for={`pl-province-${org.id}`}>{t('account_org_province')}</label>
+              <select id={`pl-province-${org.id}`} bind:value={org.place.province}>
+                <option value="">—</option>
+                {#each PROVINCES as p (p)}<option value={p}>{p}</option>{/each}
+              </select>
+              {#if org.kind === 'school'}
+                <label for={`pl-quintile-${org.id}`}>{t('who_quintile')}</label>
+                <select id={`pl-quintile-${org.id}`} bind:value={org.place.quintile}>
+                  <option value="">—</option>
+                  {#each [1, 2, 3, 4, 5] as q (q)}<option value={String(q)}>{q}</option>{/each}
+                </select>
+              {/if}
+              <label for={`pl-area-${org.id}`}>{t('who_area')}</label>
+              <select id={`pl-area-${org.id}`} bind:value={org.place.area}>
+                <option value="">—</option>
+                {#each AREAS as a (a)}<option value={a}>{t(`who_area_${a}`)}</option>{/each}
+              </select>
+              <button class="button" type="submit" disabled={busy}>{t('who_save')}</button>
+            </form>
+          </details>
+        {/if}
         {#each classes.filter((c) => c.organisation_id === org.id) as c (c.id)}
           <details
             class="class"
@@ -434,6 +500,7 @@
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>
               <p class="muted">{t('account_enrol_about')}</p>
+              <p class="muted">{t('who_gender_why')}</p>
               <form onsubmit={(e) => sendEnrolment(e, c)}>
                 {#each rowsFor(c.id) as row, i (i)}
                   <fieldset>
@@ -460,6 +527,12 @@
                       autocomplete="off"
                       required
                       bind:value={row.email}
+                    />
+                    <GenderField
+                      {t}
+                      bind:value={row.gender}
+                      name={`en-gender-${c.id}-${i}`}
+                      why={false}
                     />
                     {#if rowsFor(c.id).length > 1}
                       <button type="button" class="plain" onclick={() => removeRow(c.id, i)}>
@@ -620,6 +693,18 @@
         <select id="org-province" bind:value={form.province}>
           <option value="">—</option>
           {#each PROVINCES as p (p)}<option value={p}>{p}</option>{/each}
+        </select>
+        {#if form.kind === 'school'}
+          <label for="org-quintile">{t('who_quintile')}</label>
+          <select id="org-quintile" bind:value={form.quintile}>
+            <option value="">—</option>
+            {#each [1, 2, 3, 4, 5] as q (q)}<option value={String(q)}>{q}</option>{/each}
+          </select>
+        {/if}
+        <label for="org-area">{t('who_area')}</label>
+        <select id="org-area" bind:value={form.area}>
+          <option value="">—</option>
+          {#each AREAS as a (a)}<option value={a}>{t(`who_area_${a}`)}</option>{/each}
         </select>
         {#if form.kind === 'school'}
           <label for="org-emis">{t('account_org_emis')}</label>

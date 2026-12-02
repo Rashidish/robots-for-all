@@ -57,7 +57,7 @@ beforeEach(async () => {
   ({ id: kid } = await one(
     t.as<{ id: string }>(
       PARENT,
-      `select public.enrol_child($1, 'Thandi R', 4, 'robot', 'en', '1.0') as id`,
+      `select public.enrol_child($1, 'Thandi R', 4, 'robot', 'en', '1.0', 'female') as id`,
       [enrol_token]
     )
   ));

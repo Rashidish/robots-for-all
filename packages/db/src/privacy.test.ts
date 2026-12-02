@@ -23,7 +23,7 @@ const enrol = async (parent: string, nickname: string) =>
     await one(
       t.as<{ id: string }>(
         parent,
-        `select public.enrol_child($1, $2, 4, 'robot', 'en', '1.0') as id`,
+        `select public.enrol_child($1, $2, 4, 'robot', 'en', '1.0', 'female') as id`,
         [token, nickname]
       )
     )
