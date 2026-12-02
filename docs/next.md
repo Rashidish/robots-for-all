@@ -112,7 +112,7 @@
 - [x] **RP-3: more topics** (done 2026-12-02, #219) (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
 - [x] **RP-4: robot recipes** (done 2026-12-02, #221) (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
 - [ ] ⏸ **Owner review** of prices, new topics and recipes.
-- [ ] **RP-5: Junior part cards** (§5): 8 wordless cards with sounds on the Junior page.
+- [x] **RP-5: Junior part cards** (done 2026-12-02, #PR) (§5): 8 wordless cards with sounds on the Junior page.
 
 ### Impact reporting (spec `docs/specs/impact-reporting.md` v0.6, approved 2026-11-29)
 

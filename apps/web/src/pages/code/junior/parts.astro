@@ -1,0 +1,14 @@
+---
+// Robot parts for Grades R–2 (robot-parts-next spec §5): the eight part cards on their own page,
+// linked from Junior, so the mission page stays small. Works offline after a visit.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import JuniorParts from '../../../components/JuniorParts.astro';
+import { localHref, m } from '../../../i18n';
+---
+
+<BaseLayout title={m.junior_parts_title()}>
+  <p class="back">
+    <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
+  </p>
+  <JuniorParts heading="h1" />
+</BaseLayout>
