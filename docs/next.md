@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-02: §3 front office: "Project library" line also covers the **community project library** (share, remix, reviewed before public; spec `docs/specs/project-library.md`); "Kit and supplies ordering" points to `docs/specs/kit-store.md` (adult-only store behind a switch, hosted checkout, sponsor a kit); "Newsletter" points to `docs/specs/newsletter.md` (in the app for everyone with a child edition for learners; email and WhatsApp for adults who opt in; no tracking); new lines for the **Python pathway** (`docs/specs/python-pathway.md`, enrichment beyond CAPS, MicroPython only) and the **digital electronics lab** (`docs/specs/electronics-lab.md`, on-screen breadboard, 6 V cap); §6 repo layout `apps/shop` (the only holder of payment provider keys, `/shop/`) and `packages/circuit`.
+
 - 2026-12-02: §3 front office: a **Build together** line (live co-editing of block programs inside a class, team or family circle, driver and navigator, picture messages, voice for adults and families, and for children only when the teacher switches it on; spec `docs/specs/build-together.md`); §6 repo layout `apps/rooms` (rooms service on `/rooms/`, the only holder of the rooms binding and media relay keys); §7: live voice in Build together rooms follows `docs/specs/build-together.md` §6 (never recorded; children only with teacher switch and parent consent).
 
 - 2026-11-30: §3 front office: a line for the **submission kit** (one way to hand in work: code, photos, notes, answer-sheet codes; Collect mode; spec `docs/specs/submissions.md`) and **formal assessment** for schools (programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as optional first moderator; spec `docs/specs/assessment.md`); §6 repo layout `apps/files` (the only holder of the evidence store binding, `/files/`), `packages/assess`, `packages/submit`, `content/assessment-packs`; §7: full names also on the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
@@ -129,7 +131,7 @@
 - [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
 - [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
 
-### Competitions (spec `docs/specs/competitions.md` v0.2, approved in principle 2026-11-30)
+### Competitions (spec `docs/specs/competitions.md` v0.3, approved in principle 2026-11-30)
 
 - [ ] **CPT-1: competitions and community organisers** (CP-1 to CP-3): data model, set-up screens, invitations, leaderboard visibility, brackets.
 - [ ] **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches in the background.
@@ -140,6 +142,7 @@
 - [ ] **CPT-4c: match play** (§4.3b, CP-20 to CP-23): round-robin and knockout brackets with byes and seeding, referee scoring, live brackets, printable bracket sheets, sumo and soccer rules packs.
 - [ ] **CPT-4d: judging and awards** (§4.3c, CP-24 to CP-28): judging sessions, private notes and team feedback, deliberation view, awards beyond placings with certificates, volunteer roles with 10-minute training before screens open.
 - [ ] **CPT-4e: micro:bit timing gate** (§4.3d, CP-29 to CP-31): start and finish gates by radio to 1/100 s, a receiver micro:bit into the judge app over WebUSB, setup page in Electronics, stopwatch override, the "Build a race timer" lesson (`in_review`).
+- [ ] **CPT-7: sponsors and prizes** (§4.6, CP-32 to CP-35): sponsor name, logo, line and link on competition and results pages (switch off), prizes delivered through schools or clubs with hand-over confirmation, sponsor report PDF, sponsor rules list, audit log.
 - [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
 
@@ -191,6 +194,43 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **BT-B: voice for adults and families** (§4.3; needs LS-1 and LS-2): push to talk through the live sessions media server (ADR-0022) with tokens from the rooms service, data warnings, caps, report; adults in one organisation, and a parent with their own child.
 - [ ] **BT-C: voice for children** (§4.3, BT-18): class and team rooms only, teacher switches voice on per room, parent consent on file, listen-in with the 🔴 sign, report, time limits; all behind the **children's voice switch** in the back office, which starts off and can only be turned on by a platform admin who records the lawyer's confirmation (tick box, lawyer's name and firm, date, optional reference; audited); off works at once and the server refuses children's voice while it is off; changing the consent wording turns it off. Add the lawyer review to `docs/test-plan.md` as an owner action.
 
+### Newsletter (spec `docs/specs/newsletter.md` v0.2, approved 2026-12-02)
+
+- [ ] **NL-a: in-app News and subscriptions** (NL-0 to NL-3): News page and new-issue dot for everyone signed in, child edition for learners (no sponsor or shop), mute; email and WhatsApp for adults only, double opt-in, sections, language and channel, one-tap unsubscribe and suppression, `/newsletter/`, account settings.
+- [ ] **NL-b: issue editor and sending** (NL-4, NL-7, NL-8; needs PE-c): blocks, preview at 360 px and in email, test send, two-person approval, scheduled sending through `apps/notify` with caps.
+- [ ] **NL-c: draft from this month** (NL-5, NL-6, NL-11): facts plus AI wording (labelled until approved), results and rankings from confirmed public results only, sponsor slot (switch off).
+- [ ] **NL-d: archive and statistics** (NL-9, NL-10): `/newsletter/<yyyy-mm>/`, offline, anonymous views, counts into impact reporting.
+
+### Community project library (spec `docs/specs/project-library.md` v0.1, approved 2026-12-02; needs SUB-1)
+
+- [ ] **PL-a: share and review** (PL-1 to PL-3, PL-9; submissions S5): share flow, parent approval for under-18s, review queue with AI pre-screen, publish, withdraw, report and hide.
+- [ ] **PL-b: project pages and search** (PL-4, PL-5): edge-cached project pages under 100 KB before photos, `/projects/` with the filter bar shared with `/lessons/`, "parts I have", offline and print.
+- [ ] **PL-c: reactions, remix, featured** (PL-6 to PL-8): ⭐ 💡 🔁 counts only, no comments or messages, remix with credit and links both ways, featured shelf and badge.
+- [ ] **PL-d: project to lesson, translations, statistics** (PL-10 to PL-12), kit link (switch off).
+
+### Python pathway (spec `docs/specs/python-pathway.md` v0.1, approved 2026-12-02)
+
+- [ ] **PY-a: format and editor modes** (PY-1 to PY-3): `track: python`, `stage`, Python starter programs, per-stage editor modes, code keyboard bar, autocomplete; no Pyodide.
+- [ ] **PY-b: errors and checks** (PY-4, PY-5): syntax check before running, friendly messages for 20 common errors (i18n), lesson checks in the simulator.
+- [ ] **PY-c: lessons and certificate** (PY-6 to PY-10): 16 lessons (`in_review`), stage badges, *Python with micro:bit* certificate, class progress, helper rule (no full solutions in stages 3–4).
+
+### Digital electronics lab (spec `docs/specs/electronics-lab.md` v0.1, approved 2026-12-02)
+
+- [ ] **EL-a: `packages/circuit`**: model, DC solver (modified nodal analysis, simple diode model), safe part list capped at 6 V, tests against worked examples.
+- [ ] **EL-b: breadboard view** (EL-1, EL-2, EL-5, EL-8): lab page and embedded lab, tap-to-place and tap-to-wire, feedback and safe failures with one-tap undo.
+- [ ] **EL-c: diagram view, meter, micro:bit** (EL-3, EL-6, EL-7).
+- [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
+- [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12).
+
+### Kit store (spec `docs/specs/kit-store.md` v0.1; money values are settings, nothing waits for the funding model)
+
+- [ ] **KS-a: kits, store pages, quotes, switch** (KS-1, KS-2, KS-9, KS-10): kits from catalogue parts, adult-only store pages and cart, quote PDFs, store switch off by default.
+- [ ] **KS-b: payments** (KS-3, KS-4): `apps/shop` on `/shop/` with a hosted checkout and signed webhooks (ADR-0025), My orders, invoices, EFT and purchase orders.
+- [ ] ⏸ **Owner chooses the stock model:** a fulfilment partner (recommended: no warehouse) or own stock; KS-c follows that choice.
+- [ ] **KS-c: fulfilment** (KS-5, KS-7): partner hand-off (CSV by email), tracking, refunds and returns.
+- [ ] **KS-d: sponsor a kit** (KS-6, KS-8): school requests, sponsors, delivery confirmations, statistics.
+- [ ] ⏸ **Owner review and lawyer check** of the checkout wording before the store switch goes on.
+
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
 - [ ] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2).
@@ -232,12 +272,11 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
 - **Lawyer:** voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
-- **Providers:** choose WhatsApp, SMS and email providers and caps.
+- **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store.
+- **Kit store:** choose the stock model (fulfilment partner or own stock) and, for a partner, name one.
 - **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
-- **Funding model:** the four open questions (parked).
 
 ## Parked (planning chat; not for Claude Code yet)
 
-- Funding model: project doc `funding-model_v0.1`; owner's four questions open.
 - Extension folder format: after the front office is complete (CLAUDE.md §4).
-- Not yet specified (planning chat writes these specs before anything is queued): newsletter; project library (with the contributor share, submissions S5); Python pathway; digital electronics lab (circuits, breadboard); kit store (after the funding model).
+- **Funding model (last, blocks nothing):** project doc `funding-model_v0.1`; the owner's four open questions. Every money value in the specs (kit margins, sponsor slots, prizes, AI above a free cap) is a back-office setting, so no build step waits for it.

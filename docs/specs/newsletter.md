@@ -1,0 +1,94 @@
+# Spec: Newsletter (events, competitions, results, rankings)
+
+> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
+
+---
+
+## 1. Purpose
+
+A short regular newsletter tells teachers, coaches, parents, schools, funders and partners what is happening: new lessons and seasons, upcoming competitions and events, results and rankings, teacher courses, and impact highlights. It keeps people coming back, recruits schools and volunteers, and gives sponsors and funders visible proof.
+
+## 2. Recommended defaults (owner can change)
+
+1. **In the app for everyone** (owner, 2026-12-02): every signed-in user sees the newsletter in the app (a **News** page and a small "New issue" dot), learners included. Learners see a **child edition**: new lessons and seasons, challenges and competitions, results with nicknames, a "build this" idea; never a sponsor slot, a shop link or a request to sign up for anything. Anyone can mute the dot; the News page stays.
+2. **WhatsApp and email for adults who opt in.** Under POPIA s69 electronic direct marketing needs consent, so adults opt in (double opt-in by email; WhatsApp opt-in with a confirming reply button). Children never get newsletter email or WhatsApp.
+3. **Monthly**, plus up to 2 special issues a term. Sent through `apps/notify` with the back-office channel switches and caps; a web archive on our own domain.
+4. **Editions by audience:** one issue with sections that each subscriber can switch on or off: *Teachers and coaches*, *Parents and families*, *Schools and organisations*, *Partners and funders*.
+5. **No tracking:** no open pixels, no tracked links. We count sends, bounces, unsubscribes and archive page views (anonymous counter) only.
+6. **AI drafts, a person publishes:** the back office can draft an issue from the month's facts; nothing is sent without review (CLAUDE.md §8).
+
+## 3. User journeys
+
+- **In the app:** a learner sees the dot on **News**, opens this month's child edition and taps "Try this challenge". A parent or teacher sees the adult edition in the app without subscribing.
+- **Subscribe (adults):** a teacher ticks "Send me the newsletter" at enrolment or on `/newsletter/` (email and sections); a confirmation email arrives; one tap confirms. Signed-in adults manage it in their account.
+- **Read:** the email is short (headline, 4–6 items with one line each, a link to the full issue on the site). The web archive page works offline once opened and is under 60 KB.
+- **Unsubscribe:** one link in every email and WhatsApp message; one tap, no sign-in; also in account settings.
+- **Publish (back office):** Communications → Newsletter → New issue. Pick a template; "Draft from this month" fills sections from facts (new published lessons, upcoming competitions, confirmed results, impact snapshot numbers, new courses); the editor edits, previews at 360 px and in email, sends a test to themselves, then schedules. A second person approves before sending (two-person rule for anything sent to many people).
+
+## 4. Requirements
+
+| ID | Requirement |
+|---|---|
+| NL-0 | **In-app newsletter for everyone:** News page and new-issue dot for every signed-in user; child edition for learner accounts (no sponsor slot, no shop links, no sign-up requests), adult edition for adults; mute the dot in settings; works offline once opened. |
+| NL-1 | Email and WhatsApp subscriptions for adults only (teachers, coaches, parents, staff, partners, public adults who give an email and confirm they are 18 or older); double opt-in; consent recorded with date, wording version and channel. |
+| NL-2 | Sections per subscriber; language choice from the site's languages; channel choice (email, WhatsApp with link). |
+| NL-3 | One-tap unsubscribe in every message (List-Unsubscribe header for email); unsubscribes take effect at once; suppression list kept so we never re-add someone. |
+| NL-4 | Issue editor in the back office: an adult edition and a child edition per issue (the child edition can only use child-safe blocks); blocks (headline, text, item list, competition results, upcoming events, impact numbers, a picture without children's faces, button link); all text through i18n per issue language; preview at 360 px; plain-text version generated. |
+| NL-5 | **Draft from this month:** pulls facts from the site (published lessons, seasons, competitions open and confirmed results, public impact snapshot, course launches); AI may write the wording (through the helper service); the issue is marked "AI drafted" until a person edits and approves. |
+| NL-6 | **Results and rankings:** only from **confirmed, public** competition results (official competitions, or community ones whose organiser chose Public); nicknames, team names and school or club names only, as on the leaderboard; a parent-hidden nickname shows as "Learner from <school>". |
+| NL-7 | **Two-person rule:** the writer can't approve their own issue; an approver sends or schedules. |
+| NL-8 | Sending through `apps/notify` with per-channel caps and the Communications switches; sending in batches; bounces handled (3 hard bounces → unsubscribed). |
+| NL-9 | Web archive `/newsletter/<yyyy-mm>/` on our domain, public, cached offline when opened; anonymous view counts. |
+| NL-10 | Statistics into impact reporting: subscribers by audience and province, sends, bounces, unsubscribes, archive views (counts only, minimum group size 10). |
+| NL-11 | Sponsor slot (switch, off by default): one line and logo in an issue for a sponsored competition or season; never in sections aimed at children's activities, never targeted by personal data. |
+
+## 5. Technical notes
+
+- Tables: `newsletter_subscriber` (account or email, sections, language, channel, consent fields, status), `newsletter_issue` (blocks JSON per language, status, writer, approver, schedule), `newsletter_send` (counts per issue and channel).
+- Email through the provider behind `apps/notify` (the only holder of the keys); a dedicated sending subdomain with SPF, DKIM and DMARC set by the owner.
+- Archive pages built by the site from published issues (static, small).
+
+## 6. Privacy and safety (POPIA)
+
+- Direct marketing consent (s69): opt-in only, recorded; unsubscribe always free and easy.
+- No children's data, no photos with faces, no full names; results exactly as public leaderboards show them.
+- No tracking pixels or link tracking.
+- Threats: someone subscribing another person's email (double opt-in); a leaked subscriber list (stored in Supabase with row-level security, export only by owners, audit log); a wrong or harmful issue (two-person rule, AI-drafted label, test send).
+
+## 7. Cost, accessibility, scale, revenue
+
+- Email cost per 1 000 sends is small; WhatsApp costs per message (marketing rate), so WhatsApp is opt-in and capped.
+- Accessible HTML email (real text, alt text, readable contrast), plain-text version, web archive.
+- Revenue: sponsor slot (NL-11), switched on by the owner.
+
+## 8. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Landing in spam | Double opt-in, authenticated sending domain, plain content, low frequency |
+| Cost of WhatsApp | Opt-in, link only, caps |
+| A child's details in results | Only confirmed public results, same rules as leaderboards |
+
+## 9. Work plan
+
+1. **NL-a:** in-app News page and dot with adult and child editions (NL-0); subscriptions, double opt-in, sections, unsubscribe and suppression, account settings, `/newsletter/` page.
+2. **NL-b:** back-office issue editor, preview, test send, two-person approval, scheduled sending through `apps/notify` (needs PE-c).
+3. **NL-c:** Draft from this month (facts and AI wording), results and rankings blocks, sponsor slot (switch off).
+4. **NL-d:** web archive, statistics into impact reporting.
+
+## 10. Acceptance criteria
+
+- Every signed-in user sees the issue in the app; a learner sees only the child edition, with no sponsor slot or shop link.
+- An email or WhatsApp subscriber is only added after confirming; a child account can't subscribe to email or WhatsApp.
+- An issue can't be sent by the person who wrote it; an AI-drafted issue shows the label until edited and approved.
+- Results in an issue match the public leaderboard exactly; a hidden nickname shows as "Learner from <school>".
+- One tap unsubscribes; the address is never re-added.
+- Emails contain no tracking pixel or tracked link (automated check).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-02 | First draft with recommended defaults |
+| 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |

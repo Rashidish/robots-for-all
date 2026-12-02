@@ -1,0 +1,91 @@
+# Spec: Kit store (kits and supplies ordering)
+
+> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
+> The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
+
+---
+
+## 1. Purpose
+
+Schools, clubs and families need the parts to build the robots in our lessons. Today the platform shows "You will need" lists, class kits and links to other shops. The kit store lets adults **order a Robots For All kit** (a robot's parts in one box, or a class kit), lets **sponsors buy kits for schools**, and lets schools pay by **quote and purchase order**, without the platform holding card details.
+
+## 2. Recommended defaults (owner can change)
+
+1. **We don't hold stock at first.** Orders go to a **fulfilment partner** (a supplier who packs and ships kits); the platform takes the order, payment and tracking. Partner and margin are back-office settings.
+2. **Payment through a hosted checkout** (a South African payment provider's hosted page, e.g. PayFast, Yoco or Ozow: the owner chooses; recorded in an ADR). Card details never touch our servers. Also **EFT against a quote** and **school purchase orders**.
+3. **Adults only.** Children never see prices to pay, carts or checkout; learner screens show "Ask an adult" and the class kit list.
+4. **Sponsor a kit:** anyone (a company, a parent, an alumnus) can buy kits for a no-fee school from a list of schools that asked for kits; the school confirms delivery; the sponsor gets a thank-you and the school's impact numbers later (counts only).
+5. **Prices from the catalogue** (dated rand ranges stay for "You will need"; the store shows the store price, VAT and delivery).
+6. **Free at the core stays true:** every lesson still shows free substitutes and the open parts list; buying a kit is never required.
+7. **Switch:** the whole store is behind a back-office switch, off until the owner sets the partner, payment provider and prices.
+
+## 3. User journeys
+
+- **Teacher buys a class kit:** opens a lesson's class kit list → **Get this as a kit** → chooses the number of groups → sees price, VAT, delivery and delivery time → pays by card (hosted page) or asks for a **quote** (PDF for the school's finance office) → tracks the order in **My orders**.
+- **School pays by purchase order:** the school's lead teacher uploads or types the PO number on a quote; the order is released when the owner marks payment received (or on PO for trusted schools, a setting).
+- **Sponsor:** `/sponsor/` → choose "Kits for a school" → pick a province or a named school from the request list → pay → the school is told and confirms delivery → the sponsor gets an email with the delivery confirmation.
+- **Family:** buys a single robot kit for home from a lesson or recipe page.
+- **Back office:** Shop → Kits (kit contents from catalogue parts, price, partner SKU, stock status from the partner), Orders (status, partner hand-off, refunds), Sponsorships (requests, matches, confirmations), Settings (switch, partner, provider, margin, delivery fees, VAT number).
+
+## 4. Requirements
+
+| ID | Requirement |
+|---|---|
+| KS-1 | Kits defined from catalogue parts (robot kits from recipes, class kits from lessons, refill packs); each with price, VAT, weight band, partner SKU, status (available, sold out, coming soon). |
+| KS-2 | Cart and checkout for signed-in adults; delivery address collected only for the order and kept only as long as the law requires (tax and returns), then deleted; no address on child accounts ever. |
+| KS-3 | Payment through a hosted checkout (no card data on our servers); payment confirmations by signed webhook to a small Worker `apps/shop` (the only holder of the provider keys). |
+| KS-4 | Quotes as PDFs with a reference; EFT and purchase-order payment; owner marks paid; tax invoices issued as PDFs (company details from settings). |
+| KS-5 | Order hand-off to the fulfilment partner (email with a CSV first; an API later if the partner has one); tracking number and status shown in My orders. |
+| KS-6 | Sponsor a kit: schools (verified organisations, no-fee quintile shown) request kits with a short reason; sponsors choose and pay; the school confirms delivery; sponsors can stay anonymous on the site. |
+| KS-7 | Refunds and returns flow (owner approves); consumer rights text (Consumer Protection Act and ECTA cooling-off for online sales) on the checkout page, checked by the lawyer. |
+| KS-8 | No tracking, no ads, no remarketing; anonymous counts of store page views; sales and sponsorship counts into impact reporting (kits delivered by province and school type, learners reached by sponsored kits). |
+| KS-9 | Store switch, partner, provider, margin and fees are back-office settings with an audit log; the store is hidden when the switch is off. |
+| KS-10 | Learner screens never show checkout; lessons always show free substitutes. |
+
+## 5. Technical notes
+
+- Tables: `kit`, `kit_part`, `order`, `order_line`, `payment` (provider reference and status only), `quote`, `sponsorship_request`, `sponsorship`, `shop_settings`.
+- `apps/shop` Worker on `/shop/`: creates hosted-checkout sessions, receives signed webhooks, writes payment status; ADR-0025 records the provider choice and its PCI scope (hosted page: lowest scope).
+- Invoices and quotes as PDFs drawn by a Worker (no names of children anywhere).
+
+## 6. Privacy, security and threats (POPIA)
+
+- Personal data: buyer's name, email, phone, delivery address and VAT number (if a business), kept for the legal minimum; sponsor's details; never children's data.
+- Threats: fake payment confirmations (signed webhooks, verify with the provider's API before release); card fraud (hosted checkout and the provider's fraud checks); price tampering (prices from the server only); leaked addresses (row-level security, owners only, audit log, deletion schedule).
+
+## 7. Cost, scale, revenue
+
+- Payment provider fees per transaction; partner fees per kit; set in settings and shown in the back office's margin view.
+- Revenue: margin on kits, sponsor-a-kit, refill packs; all optional to the learner.
+- Scale: the partner model means no warehouse; a second partner per region can be added later.
+
+## 8. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Kits look like the platform isn't free | Free substitutes everywhere, "Ask an adult" for children, store hidden from learner screens |
+| Partner fails to deliver | Tracking, delivery time shown, owner alerts after X days, refunds |
+| Price changes | Prices dated and set in the back office; quotes valid for 30 days |
+
+## 9. Work plan
+
+1. **KS-a:** kits from catalogue parts, store pages for adults, cart, quotes (PDF), store switch and settings (off).
+2. **KS-b:** `apps/shop` with the hosted checkout and signed webhooks (ADR-0025), My orders, invoices, EFT and PO flow.
+3. **KS-c:** partner hand-off (CSV by email), tracking, refunds and returns.
+4. **KS-d:** sponsor a kit (requests, matching, confirmations), statistics into impact reporting.
+5. ⏸ **Owner review and lawyer check** of the checkout wording before the switch goes on.
+
+## 10. Acceptance criteria
+
+- With the switch off, no store page, button or link is visible anywhere.
+- A learner account never sees checkout; an adult can buy a class kit and see it in My orders.
+- No card number ever reaches our servers (the payment page is the provider's); a forged webhook is rejected.
+- A sponsored kit for a no-fee school is confirmed by the school and counted in impact reporting.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-02 | First draft with recommended defaults; the funding model is not a blocker (money values are settings) |
+| 0.1 | 2026-12-02 | Owner skipped the stock-model choice: KS-c waits for it; the rest approved to build (status line updated; no other change) |

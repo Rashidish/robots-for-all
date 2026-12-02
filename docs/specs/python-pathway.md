@@ -1,0 +1,86 @@
+# Spec: Python pathway (from blocks to typed code)
+
+> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
+> Depends on: M3 code editor (Python view, "Edit as Python", MicroPython generator; `docs/specs/M3-code.md`), the on-screen micro:bit running real MicroPython (ADR-0006), M4 simulator and robot profiles (ADR-0008), lessons format, badges and certificates, the AI helper, CLAUDE.md §2 and §5.
+
+---
+
+## 1. Purpose
+
+Learners who are comfortable with blocks need a clear path to **typed code**, the language used in high school, university and industry. Python is the best first text language: readable, free, and already what our blocks generate (MicroPython for the micro:bit).
+
+**Curriculum note:** the gazetted CAPS Coding and Robotics for Grades R–9 is **block-based; it has no Python strand** (`docs/caps-senior-codes.md`). So the Python pathway is **enrichment**: for Grade 7–9 learners who are ready, clubs, Grades 10–12 learners, homeschoolers and adult beginners. It never replaces the CAPS lessons, and CAPS lessons never require it.
+
+## 2. Recommended defaults (owner can change)
+
+1. **MicroPython first, no new runtime.** The whole pathway runs on the on-screen micro:bit and robot simulator we already have (real MicroPython in the browser) and on real micro:bits. **Pyodide is not loaded** (about 6–10 MB, too heavy for cheap phones and data); a later "Python on its own" track can add it if learners need desktop Python.
+2. **Four stages,** each a short course of PRIMM lessons:
+   1. **Read:** blocks with the Python view side by side; predict what a line does; change numbers in Python and see the robot change.
+   2. **Edit:** start from a working program and change it in Python ("Edit as Python"), with the blocks kept as a reference.
+   3. **Write:** write small programs from an empty file, with hints and starter lines.
+   4. **Build:** projects (line follower, radio messenger, race timer, rhino tracker collar) written in Python only.
+3. **Phone-friendly typing:** a code keyboard bar above the phone keyboard (`:` `(` `)` `=` `"` `#` Tab, indent and un-indent, common words like `while True:`, `if`, `sleep(`), autocomplete for the `microbit` module and our robot calls, and readable errors.
+4. **Friendly errors:** Python error messages are explained in plain words with the line highlighted ("You opened a bracket on line 4 and didn't close it"), translated through i18n; the AI helper can explain further for adults and, with parent consent, for children.
+5. **Certificate:** a *Python with micro:bit* certificate after stage 4 (through the certificate service).
+
+## 3. User journey
+
+A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? Try the Python pathway". In stage 1 they open a lesson with blocks and Python side by side, predict what `display.scroll("Hi")` will do, run it, and change the text in Python. In stage 2 they get a working line follower, turn on Edit as Python and change the speed and the turn rule. In stage 3 they write a dice program from an empty file using the code keyboard. In stage 4 they write the rhino tracker collar in Python, flash it to a real micro:bit and earn the certificate.
+
+## 4. Requirements
+
+| ID | Requirement |
+|---|---|
+| PY-1 | Lesson format: `track: python` and `stage: 1–4` in front matter; Python lessons follow PRIMM; starter programs can be Python-only (`.rfa.json` with `mode: python`). |
+| PY-2 | Editor: side-by-side blocks and Python (read-only) for stage 1; Edit as Python with the blocks kept visible as a picture of the starting program for stage 2; Python-only mode for stages 3–4. |
+| PY-3 | **Code keyboard bar** on phones; indent and un-indent; autocomplete for `microbit` and robot calls; line numbers; pinch to zoom; works at 360 px. |
+| PY-4 | **Checks before running:** syntax check in the browser before sending to the simulator or flashing; friendly error messages for the 20 most common beginner errors (indentation, missing colon, unclosed bracket, misspelt name, wrong case, `=` vs `==`, missing `while True:` loop...), translated. |
+| PY-5 | **Tests in lessons:** a lesson can define checks the program must pass in the simulator (e.g. "the robot reaches the flag", "the display shows a number 1–6"), shown as ticks. |
+| PY-6 | Robot calls the same as blocks (ADR-0008 robot profiles), so a Python program runs on the on-screen robot and a real one. |
+| PY-7 | Progress, badges per stage and the certificate after stage 4; teachers see the track in class progress. |
+| PY-8 | Content: 16 lessons (4 per stage), `in_review`, AI-drafted allowed with the normal review and build test. |
+| PY-9 | Offline: lessons, editor, simulator and checks work offline after first load; no new download beyond the code keyboard (under 15 KB). |
+| PY-10 | The AI helper explains an error or a line when asked (adults; children with parent consent), never writes the whole program for a learner in stages 3–4 (prompt rule). |
+
+## 5. Technical notes
+
+- No new dependencies: the editor's text mode and the on-screen MicroPython are already there (M3). The code keyboard, error explainer and lesson checks are small modules in `apps/web` and `packages/sim`.
+- Friendly errors: a table mapping MicroPython error types and patterns to explanation keys in `content/i18n`.
+
+## 6. Accessibility, safety, cost
+
+- Screen readers read code line by line; high-contrast code colours; font size control.
+- No new data collected; no new cost (no server runtime).
+
+## 7. AI opportunities
+
+- Explain this error / this line (helper), with the no-full-solutions rule for stages 3–4.
+- Draft Python lessons and checks in the back office (reviewed like all lessons).
+
+## 8. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Typing code on a phone is slow | Code keyboard bar, autocomplete, short programs, printable code cards |
+| Learners copy answers from AI | Helper won't write full solutions in stages 3–4; checks reward working code, not copied text |
+| Expectation of desktop Python | Clear naming (*Python with micro:bit*); Pyodide track later if demand is real |
+
+## 9. Work plan
+
+1. **PY-a:** lesson format (`track`, `stage`, Python starter programs), editor modes per stage, code keyboard bar, autocomplete.
+2. **PY-b:** syntax check before running, friendly error messages (20 errors, i18n), lesson checks in the simulator.
+3. **PY-c:** 16 lessons (`in_review`), badges per stage, certificate, class progress, helper rule.
+
+## 10. Acceptance criteria
+
+- A stage 3 learner writes and runs a program on a 360 px phone using the code keyboard; a missing colon shows the friendly message on the right line.
+- The same Python program drives the on-screen robot and a real micro:bit robot.
+- No Pyodide or other new runtime is downloaded.
+- The helper explains an error but refuses to write a full stage 4 solution.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-02 | First draft with recommended defaults |
+| 0.1 | 2026-12-02 | Owner approved: MicroPython only (status line updated; no other change) |
