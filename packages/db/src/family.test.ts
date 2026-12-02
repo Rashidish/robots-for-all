@@ -22,7 +22,7 @@ const child = async (nickname: string, who = MOM) =>
     await one(
       t.as<{ id: string }>(
         who,
-        `select public.enrol_into_family($1, 4, 'robot', 'zu', '1.0') as id`,
+        `select public.enrol_into_family($1, 4, 'robot', 'zu', '1.0', 'female', '7-9') as id`,
         [nickname]
       )
     )
@@ -59,7 +59,7 @@ describe('family groups (migration 0024)', () => {
       ])
     );
     await expect(
-      t.as(STRANGER, `select public.enrol_child($1, 'Other', 4, 'robot', 'en', '1.0')`, [
+      t.as(STRANGER, `select public.enrol_child($1, 'Other', 4, 'robot', 'en', '1.0', 'female')`, [
         enrol_token
       ])
     ).rejects.toThrow(/closed or wrong/);
@@ -96,7 +96,7 @@ describe('family groups (migration 0024)', () => {
       t.as(MOM, `select public.create_staff_invitation($1, 'teacher')`, [org])
     ).rejects.toThrow(/no staff/);
     await expect(
-      t.service(`select public.create_pending_enrolment($1, $2, 4, $3, 1, $4, 1, $5)`, [
+      t.service(`select public.create_pending_enrolment($1, $2, 4, $3, 1, $4, 1, $5, 'female')`, [
         cls,
         MOM,
         Buffer.from([1]),

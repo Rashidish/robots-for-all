@@ -3,6 +3,8 @@
   // emailed code, reads what is kept and why, gives consent, and enrols their child by
   // nickname, or adds a child they already enrolled elsewhere (one profile per child, FR-5b).
   // The database checks every rule; nothing is recorded before consent.
+  import GenderField from './GenderField.svelte';
+  import type { Gender } from '../account/who';
   import { onMount } from 'svelte';
   import { type AccountClient, browserClient } from '../account/client';
   import {
@@ -33,6 +35,7 @@
   let which = $state('new');
   let nickname = $state('');
   let grade = $state(4);
+  let gender = $state<Gender | null>(null);
   let avatar = $state('robot');
   let language = $state(languages[0]?.code ?? 'en');
   let guardian = $state(false);
@@ -104,7 +107,7 @@
   const enrol = (e: SubmitEvent) => {
     e.preventDefault();
     if (which === 'new') {
-      const problems = childProblems({ nickname, grade });
+      const problems = childProblems({ nickname, grade, gender });
       if (problems.length) {
         error = problems.map(t).join(' ');
         return;
@@ -118,7 +121,8 @@
           p_grade: grade,
           p_avatar: avatar,
           p_language: language,
-          p_notice: NOTICE_VERSION
+          p_notice: NOTICE_VERSION,
+          p_gender: gender
         });
         if (voices && id) await setVoices(id);
         enrolledAs = nickname.trim();
@@ -170,6 +174,7 @@
           <li>{t('enrol_notice_kept')}</li>
           <li>{t('enrol_notice_not_kept')}</li>
           <li>{t('enrol_notice_voices')}</li>
+          <li>{t('enrol_notice_counts')}</li>
           <li>{t('enrol_notice_who')}</li>
           <li>{t('enrol_notice_why')}</li>
           <li>{t('enrol_notice_withdraw')}</li>
@@ -202,6 +207,7 @@
               {g === 0 ? 'R' : g}
             </option>{/each}
         </select>
+        <GenderField {t} bind:value={gender} />
         <fieldset>
           <legend>{t('enrol_avatar')}</legend>
           <div class="avatars">

@@ -21,4 +21,14 @@ describe('enrolment by a parent', () => {
       'enrol_grade_needed'
     ]);
   });
+
+  it('asks for gender, female or male, when the form has it', () => {
+    expect(childProblems({ nickname: 'Bee', grade: 2, gender: 'female' })).toEqual([]);
+    expect(childProblems({ nickname: 'Bee', grade: 2, gender: '' })).toEqual([
+      'who_gender_missing'
+    ]);
+    expect(childProblems({ nickname: 'Bee', grade: 2, gender: 'other' })).toEqual([
+      'who_gender_missing'
+    ]);
+  });
 });

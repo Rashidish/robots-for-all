@@ -42,7 +42,7 @@ test.describe('your account (M5)', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByText('You’re signed in.')).toBeVisible();
     await page.getByLabel(/Your name as others see it/).fill('Mrs Dlamini');
-    await page.getByRole('button', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Saved.');
 
     // Still signed in after a reload (this device remembers the session).

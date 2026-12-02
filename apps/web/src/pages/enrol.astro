@@ -9,7 +9,7 @@ import { siteLanguages } from '../site-languages';
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('account_') || key.startsWith('enrol_'))
+    .filter(([key]) => /^(account|enrol|who)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---

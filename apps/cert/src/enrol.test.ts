@@ -100,8 +100,8 @@ const post = (path: string, body: unknown, who = TEACHER, withMailer: Mailer | n
   );
 
 const learners = [
-  { name: 'Thandiwe Radebe', grade: 4, email: 'Mom@Example.org ' },
-  { name: 'Sipho Mokoena', grade: 4, email: 'dad@example.org' }
+  { name: 'Thandiwe Radebe', grade: 4, email: 'Mom@Example.org ', gender: 'female' },
+  { name: 'Sipho Mokoena', grade: 4, email: 'dad@example.org', gender: 'male' }
 ];
 
 beforeEach(() => {
@@ -125,6 +125,7 @@ describe('a school enrols learners for their parents to confirm', () => {
     // The database keeps only the hash of the link's secret.
     const token = /#([0-9a-f]{64})/.exec(mail[0]?.text ?? '')?.[1] ?? '';
     expect(pending[0]?.['p_token_hash']).toBe(await tokenHash(token));
+    expect(pending.map((p) => p['p_gender'])).toEqual(['female', 'male']);
     expect(JSON.stringify(pending)).not.toContain(token);
     // Kept for the reminders, but locked.
     const kept = calls.filter((c) => c.fn === 'store_pending_token');
@@ -137,12 +138,20 @@ describe('a school enrols learners for their parents to confirm', () => {
     expect(none.status).toBe(503);
     const bad = await post('/cert/enrol', {
       class: CLASS,
-      learners: [learners[0], { name: 'Sipho 2', grade: 4, email: 'not-an-email' }]
+      learners: [learners[0], { name: 'Sipho 2', grade: 4, email: 'not-an-email', gender: 'male' }]
     });
     expect(bad.status).toBe(422);
     const body = await bad.text();
     expect(JSON.parse(body)).toEqual({ message: 'rows', rows: [1] });
     expect(body).not.toContain('Sipho');
+    // Gender is required on every row: female or male, nothing else (impact reporting §5.2).
+    for (const gender of [undefined, 'other']) {
+      const missing = await post('/cert/enrol', {
+        class: CLASS,
+        learners: [{ ...learners[0], gender }]
+      });
+      expect(missing.status).toBe(422);
+    }
     const tooMany = await post('/cert/enrol', {
       class: CLASS,
       learners: Array.from({ length: MAX_ENROL + 1 }, () => learners[0])

@@ -49,6 +49,7 @@ test.describe('enrol your child (M5)', () => {
     // A full name is refused; a first name with an initial is fine.
     await page.getByLabel('Your child’s nickname in the app').fill('Thandiwe Radebe');
     await page.getByLabel('Grade').selectOption('5');
+    await page.getByLabel('Female', { exact: true }).check();
     await page.getByLabel('Rocket').check();
     await page.getByLabel(/parent or legal guardian/).check();
     await page.getByLabel(/lesson records and badges/).check();
@@ -74,7 +75,8 @@ test.describe('enrol your child (M5)', () => {
         p_grade: 5,
         p_avatar: 'rocket',
         p_language: 'en',
-        p_notice: '1.0'
+        p_notice: '1.1',
+        p_gender: 'female'
       }
     ]);
     expect(voices).toEqual([{ p_learner: 'l1', p_on: true, p_notice: '1.0' }]);

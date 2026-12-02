@@ -85,7 +85,7 @@ test.describe('certificate names (M5)', () => {
     await page.getByLabel(/Print this name on my child’s certificates/).check();
     await save.click();
     await expect(page.getByRole('status')).toContainText('stored locked');
-    expect(sent).toEqual({ learner: 'l1', name: 'Thandiwe Radebe', notice: '1.0' });
+    expect(sent).toEqual({ learner: 'l1', name: 'Thandiwe Radebe', notice: '1.1' });
     // The box is emptied, the name is never read back, and nothing kept it.
     await expect(page.getByLabel('Replace it with')).toHaveValue('');
     await expect(page.getByText('Name on certificates: added')).toBeVisible();

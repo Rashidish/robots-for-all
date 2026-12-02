@@ -34,7 +34,7 @@ describe('the daily job (migration 0016)', () => {
   it('reminds a waiting enrolment twice, on days 5 and 10', async () => {
     const { id } = await one(
       t.service<{ id: string }>(
-        `select public.create_pending_enrolment($1, $2, 4, $3, 1, $4, 1, $5) as id`,
+        `select public.create_pending_enrolment($1, $2, 4, $3, 1, $4, 1, $5, 'female') as id`,
         [cls, TEACHER, Buffer.from([1]), Buffer.from([2]), 'c'.repeat(64)]
       )
     );

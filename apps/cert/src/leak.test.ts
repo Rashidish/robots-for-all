@@ -275,7 +275,7 @@ describe('the certificate name never leaks (ADR-0015)', () => {
     expect(wrong.status).toBe(422);
     const enrolled = await post('/cert/enrol', TEACHER, {
       class: CLASS,
-      learners: [{ name: FIRST, grade: 4, email: EMAIL }]
+      learners: [{ name: FIRST, grade: 4, email: EMAIL, gender: 'female' }]
     });
     expect(enrolled.status).toBe(200);
     const token = /#([0-9a-f]{64})/.exec(mail[0]?.text ?? '')?.[1] ?? '';

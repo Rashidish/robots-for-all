@@ -296,14 +296,17 @@ async function enrol(
     return fail(400, 'learners');
   }
   // Check every row before anything is stored; say which rows are wrong, never echo them.
-  const rows: { name: string; grade: number; email: string }[] = [];
+  const rows: { name: string; grade: number; email: string; gender: 'female' | 'male' }[] = [];
   const wrong: number[] = [];
   list.forEach((item: unknown, i) => {
     const r = (item ?? {}) as Record<string, unknown>;
     const name = cleanName(r['name']);
     const grade = r['grade'];
     const email = typeof r['email'] === 'string' ? r['email'].trim().toLowerCase() : '';
+    // Required on every enrolment (impact reporting §5.2): female or male, nothing else.
+    const gender = r['gender'];
     if (
+      (gender !== 'female' && gender !== 'male') ||
       !name ||
       typeof grade !== 'number' ||
       !Number.isInteger(grade) ||
@@ -313,7 +316,7 @@ async function enrol(
     ) {
       wrong.push(i);
     } else {
-      rows.push({ name, grade, email });
+      rows.push({ name, grade, email, gender });
     }
   });
   if (wrong.length) return reply(422, { message: 'rows', rows: wrong });
@@ -345,7 +348,8 @@ async function enrol(
       p_name_key: version,
       p_contact: toBytea(await encryptName(key, `contact:${hash}`, row.email)),
       p_contact_key: version,
-      p_token_hash: hash
+      p_token_hash: hash,
+      p_gender: row.gender
     });
     // The link's secret, locked, so the daily job's reminders can carry the same link.
     if (made.ok) {

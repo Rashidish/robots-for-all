@@ -95,13 +95,17 @@ test.describe('family group (M5)', () => {
     await family.getByRole('button', { name: 'Add to the family group' }).click();
     await family.locator('summary', { hasText: 'Add a child' }).click();
     await family.getByLabel('Your child’s nickname in the app').fill('Sipho M');
+    await family.getByLabel('Age', { exact: true }).selectOption('10-12');
+    await family.getByLabel('Male', { exact: true }).check();
     await family.getByLabel(/parent or legal guardian/).check();
     await family.getByLabel(/lesson records and badges/).check();
     await family.getByRole('button', { name: 'Add my child' }).click();
     await expect(family.getByRole('status')).toContainText('Added to your family group');
     expect(calls.find((c) => c.fn === 'enrol_into_family')?.body).toMatchObject({
       p_nickname: 'Sipho M',
-      p_notice: '1.0'
+      p_gender: 'male',
+      p_age_band: '10-12',
+      p_notice: '1.1'
     });
 
     // The second parent: a one-time link, then confirm the person who opened it.
@@ -234,7 +238,7 @@ test.describe('family group (M5)', () => {
         p_nickname: 'Sam',
         p_avatar: 'star',
         p_language: 'en',
-        p_notice: '1.0',
+        p_notice: '1.1',
         p_adult: true
       });
     await expect(page.getByRole('region', { name: 'Your children' })).toHaveCount(0);

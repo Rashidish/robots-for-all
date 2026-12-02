@@ -23,6 +23,23 @@ export interface OrganisationForm {
   emis: string;
   registered: boolean;
   registerNo: string;
+  /** Impact reporting §4.1: schools only, 1–5 ('' = not given). */
+  quintile: string;
+  /** urban, township, rural or farm ('' = not given). */
+  area: string;
+}
+
+/** Arguments for set_organisation_place (impact reporting §4.1): province, quintile, area. */
+export function placeArgs(
+  org: string,
+  f: Pick<OrganisationForm, 'kind' | 'province' | 'quintile' | 'area'>
+): Record<string, unknown> {
+  return {
+    p_org: org,
+    p_province: f.province || null,
+    p_quintile: f.kind === 'school' && f.quintile ? Number(f.quintile) : null,
+    p_area: f.area || null
+  };
 }
 
 /** Problems with the register form (keys of interface words), before asking the database. */
