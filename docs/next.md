@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-03: §7 "User-generated content is moderated before it's public": add "(community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b)".
+
 - 2026-12-02: §3 front office: "Project library" line also covers the **community project library** (share, remix, reviewed before public; spec `docs/specs/project-library.md`); "Kit and supplies ordering" points to `docs/specs/kit-store.md` (adult-only store behind a switch, hosted checkout, sponsor a kit); "Newsletter" points to `docs/specs/newsletter.md` (in the app for everyone with a child edition for learners; email and WhatsApp for adults who opt in; no tracking); new lines for the **Python pathway** (`docs/specs/python-pathway.md`, enrichment beyond CAPS, MicroPython only) and the **digital electronics lab** (`docs/specs/electronics-lab.md`, on-screen breadboard, 6 V cap); §6 repo layout `apps/shop` (the only holder of payment provider keys, `/shop/`) and `packages/circuit`.
 
 - 2026-12-02: §3 front office: a **Build together** line (live co-editing of block programs inside a class, team or family circle, driver and navigator, picture messages, voice for adults and families, and for children only when the teacher switches it on; spec `docs/specs/build-together.md`); §6 repo layout `apps/rooms` (rooms service on `/rooms/`, the only holder of the rooms binding and media relay keys); §7: live voice in Build together rooms follows `docs/specs/build-together.md` §6 (never recorded; children only with teacher switch and parent consent).
@@ -201,9 +203,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **NL-c: draft from this month** (NL-5, NL-6, NL-11): facts plus AI wording (labelled until approved), results and rankings from confirmed public results only, sponsor slot (switch off).
 - [ ] **NL-d: archive and statistics** (NL-9, NL-10): `/newsletter/<yyyy-mm>/`, offline, anonymous views, counts into impact reporting.
 
-### Community project library (spec `docs/specs/project-library.md` v0.4, approved 2026-12-02; needs SUB-1)
+### Community project library (spec `docs/specs/project-library.md` v0.5, approved 2026-12-02; needs SUB-1)
 
-- [ ] **PL-a: share and review** (PL-1 to PL-3, PL-9; submissions S5): share flow, parent approval for under-18s, review queue with AI pre-screen, publish, withdraw, report and hide.
+- [ ] **PL-a: share and AI judge review** (PL-1 to PL-3, PL-9, PL-18 to PL-22; submissions S5): share flow, parent approval for under-18s, the AI judge (gate checks, checklist through the helper service, publish / changes requested / decline, stricter under-13 rules, reports hide at once and re-judge, one appeal, calibration gate on a 300-share test set before auto-publish can be switched on, kill switch, monthly accuracy sample, decision log), publish, withdraw. No human reviewer.
 - [ ] **PL-b: project pages and search** (PL-4, PL-5): edge-cached project pages under 100 KB before photos, `/projects/` with the filter bar shared with `/lessons/`, "parts I have", offline and print.
 - [ ] **PL-c: reactions, remix, featured** (PL-6 to PL-8): WhatsApp-style reactions (§4a: press and hold or 🙂, one emoji per person per project from 👍 ❤️ 💡 🤩 🛠️, change or remove, counts without names), no comments or messages, remix with credit and links both ways, featured shelf and badge.
 - [ ] **PL-e: rewards** (§4a, PL-13 to PL-17): maker levels at 3, 7, 11, 16 and 21 published projects (Tinkerer, Builder, Maker, Engineer, Inventor) with bonus points; reaction points (👍 1, ❤️ 2, 💡 3, 🤩 4, 🛠️ 5) plus 8 for each published remix (automatic; weights as settings) with fairness rules and swapping-ring flags; maker points and titles (Spark, Trailblazer, Pioneer, Visionary, Legend; thresholds as settings); portal cards; top makers boards per grade band and no-fee schools per season; certificates and notices; statistics into impact reporting.
@@ -271,7 +273,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Reviews on the drafts preview** (https://drafts.robot-for-all.pages.dev): Junior stories after JS-6c and JS-6d; then each ⏸ in the queue as it comes.
 - **Documents:** the Senior Phase CAPS Section 4 pages (Grades 7–9 assessment table) for ASM-2; the gazetted Intermediate Phase CAPS before go-live.
 - **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
-- **Lawyer:** voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
+- **Lawyer:** automated publishing of children's projects by the AI judge (project library §4b); voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
 - **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store.
 - **Kit store:** choose the stock model (fulfilment partner or own stock) and, for a partner, name one.
