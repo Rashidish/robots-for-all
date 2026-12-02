@@ -37,7 +37,8 @@ const pages = [
   '/machines/gear-train/',
   '/electronics/',
   '/electronics/microcontroller/',
-  '/electronics/battery-pack/'
+  '/electronics/battery-pack/',
+  '/recipes/two-wheel-car/'
 ];
 
 for (const path of pages) {

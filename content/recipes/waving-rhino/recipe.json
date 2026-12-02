@@ -1,0 +1,28 @@
+{
+  "id": "waving-rhino",
+  "phase": 1,
+  "grades": [3, 4],
+  "caps": ["RS.4.3"],
+  "parts": [
+    {
+      "kind": "machines",
+      "topic": "crank",
+      "n": 1
+    },
+    {
+      "kind": "machines",
+      "topic": "bushing",
+      "n": 2
+    },
+    {
+      "kind": "machines",
+      "topic": "collar",
+      "n": 3
+    }
+  ],
+  "lessons": ["p1-crank-01"],
+  "maps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

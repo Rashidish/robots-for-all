@@ -14,6 +14,8 @@ import { gradeRange, lessonsUsing } from '../topics/schema';
 import { localTopic } from '../topics/translations';
 import { familyEmoji, familyName, libraryWords } from '../topics/words';
 import { isOff } from '../withdrawn';
+import { getRecipes, recipeName } from '../recipes/load';
+import { recipesUsing } from '../recipes/schema';
 import HistoryFact from './HistoryFact.astro';
 
 interface Props {
@@ -49,6 +51,8 @@ const learnFirst = data.learn_first.filter((id) => titleOf.has(id));
 const related = data.related.filter((id) => titleOf.has(id));
 const svg = topicPicture(kind, topic.id) ?? '';
 const emoji = familyEmoji(kind, data.family);
+// "Used in these robots" (robot-parts-next spec §4.2): the recipes this part is in.
+const robots = recipesUsing(kind, topic.id, await getRecipes());
 ---
 
 <BaseLayout title={data.title}>
@@ -236,6 +240,19 @@ const emoji = familyEmoji(kind, data.family);
       </ul>
     )}
   </section>
+
+  {robots.length > 0 && (
+    <section aria-labelledby="robots-title">
+      <h2 id="robots-title">{m.recipe_used_in_title()}</h2>
+      <ul>
+        {robots.map((r) => (
+          <li>
+            <a href={localHref(`/recipes/${r.id}/`)}>{recipeName(r.id)}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {related.length > 0 && (
     <section aria-labelledby="related-title">

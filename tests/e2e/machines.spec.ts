@@ -36,7 +36,9 @@ test.describe('Machines', () => {
       'Try it',
       'Used in'
     ]) {
-      await expect(page.getByRole('heading', { level: 2, name: section })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 2, name: section, exact: true })
+      ).toBeVisible();
     }
     // Worked out from the lessons that list this topic in `machines`.
     await page.getByRole('link', { name: 'Spinning gear train' }).click();

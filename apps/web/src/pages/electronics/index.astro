@@ -1,10 +1,13 @@
 ---
-// The Electronics library (electronics spec EL-1): the three maps at the top, then every topic
+// The Electronics library (electronics spec EL-1): the recipes (robot-parts-next §4.2) and the
+// three maps at the top, then every topic
 // by the five body families.
 import ElectronicsMaps from '../../components/ElectronicsMaps.astro';
+import RecipeList from '../../components/RecipeList.astro';
 import TopicLibrary from '../../components/TopicLibrary.astro';
 ---
 
 <TopicLibrary kind="electronics">
+  <RecipeList />
   <ElectronicsMaps />
 </TopicLibrary>
