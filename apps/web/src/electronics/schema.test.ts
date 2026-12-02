@@ -60,9 +60,21 @@ describe('electronics topics', () => {
 
   it('only knows the five families, and CAPS codes', () => {
     expect(problems({ ...valid, family: 'gears' }).length).toBe(1);
-    expect(problems({ ...valid, caps: ['RS.4.1', 'R.5'] })).toEqual([
-      'CAPS codes look like RS.4.1'
+    expect(problems({ ...valid, caps: ['RS.4.1', 'RS4'] })).toEqual([
+      'CAPS codes look like RS.4.1 (Grades 4–6) or R.3 (7–9)'
     ]);
+  });
+
+  it('reads CAPS codes with the grades', () => {
+    expect(problems({ ...valid, grades: [6, 7], caps: ['RS.6.1', 'R.3', 'D.7'] })).toEqual([]);
+    expect(problems({ ...valid, caps: ['R.3'] })).toEqual([
+      'R.3 is a Senior Phase code (Grades 7–9): the topic has none of them'
+    ]);
+    expect(problems({ ...valid, caps: ['RS.6.1'] })).toEqual([]);
+    expect(problems({ ...valid, grades: [4], caps: ['RS.6.1'] })).toEqual([
+      'RS.6.1 is a Grade 6 code: add Grade 6 or remove it'
+    ]);
+    expect(problems({ ...valid, grades: [7], caps: ['R.8', 'D.11', 'AC.7.1'] }).length).toBe(3);
   });
 
   it('checks the board comparison', () => {

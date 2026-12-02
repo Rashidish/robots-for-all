@@ -25,6 +25,29 @@ export const topicIdSchema = (what: string) =>
     .string()
     .regex(/^[a-z]+(-[a-z]+)*$/, `${what} ids are lower-case words joined by "-", like gear-train`);
 
+/**
+ * A CAPS Coding and Robotics code: the 2021 draft's `<strand>.<grade>.<term>` for Grades 4–6
+ * (docs/caps-intermediate-senior-codes.md), or the gazetted C.1–C.7, R.1–R.7, D.1–D.10 for
+ * Grades 7–9 (docs/caps-senior-codes.md).
+ */
+export const CAPS_CODE = /^((AC|RS|IE|AS|PAT)\.[4-6]\.[1-4]|C\.[1-7]|R\.[1-7]|D\.([1-9]|10))$/;
+
+/** Problems with a topic's CAPS codes read with its grades: each code must fit one of them. */
+export function capsGradeProblems(caps: readonly string[], grades: readonly number[]): string[] {
+  const problems: string[] = [];
+  for (const code of caps) {
+    if (!CAPS_CODE.test(code)) continue; // the code's form is checked on its own
+    const draft = /^[A-Z]+\.(\d)\.\d$/.exec(code);
+    if (draft) {
+      if (!grades.includes(Number(draft[1])))
+        problems.push(`${code} is a Grade ${draft[1]} code: add Grade ${draft[1]} or remove it`);
+    } else if (!grades.some((g) => g >= 7 && g <= 9)) {
+      problems.push(`${code} is a Senior Phase code (Grades 7–9): the topic has none of them`);
+    }
+  }
+  return problems;
+}
+
 const lessonId = z.string().regex(/^p[1-3]-[a-z]+-\d{2}$/, 'lesson ids look like p1-crank-01');
 
 export function wordCount(text: string): number {
@@ -71,6 +94,10 @@ export function topicFields<F extends readonly [string, ...string[]]>(
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),
+    /** CAPS codes for its grades: RS.6.3 (Grades 4–6, 2021 draft) or R.3, D.7 (Grades 7–9). */
+    caps: z
+      .array(z.string().regex(CAPS_CODE, 'CAPS codes look like RS.4.1 (Grades 4–6) or R.3 (7–9)'))
+      .default([]),
     safety: z.object({
       adult_help: z.boolean(),
       notes: z.array(z.string().min(5)).min(1)
@@ -89,9 +116,15 @@ export function topicRules<
     reviewed_by: string | null;
     learn_first: string[];
     related: string[];
+    caps: string[];
+    grades: number[];
   }
 >(schema: z.ZodType<T>) {
   return schema
+    .superRefine((t, ctx) => {
+      for (const message of capsGradeProblems(t.caps, t.grades))
+        ctx.addIssue({ code: 'custom', message, path: ['caps'] });
+    })
     .refine((t) => t.status !== 'published' || t.reviewed_by !== null, {
       message: 'A published topic needs reviewed_by (a person must review it first)',
       path: ['reviewed_by']
