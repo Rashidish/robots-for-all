@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-02: §3 front office: a **Build together** line (live co-editing of block programs inside a class, team or family circle, driver and navigator, picture messages, voice for adults and families, and for children only when the teacher switches it on; spec `docs/specs/build-together.md`); §6 repo layout `apps/rooms` (rooms service on `/rooms/`, the only holder of the rooms binding and media relay keys); §7: live voice in Build together rooms follows `docs/specs/build-together.md` §6 (never recorded; children only with teacher switch and parent consent).
+
 - 2026-11-30: §3 front office: a line for the **submission kit** (one way to hand in work: code, photos, notes, answer-sheet codes; Collect mode; spec `docs/specs/submissions.md`) and **formal assessment** for schools (programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as optional first moderator; spec `docs/specs/assessment.md`); §6 repo layout `apps/files` (the only holder of the evidence store binding, `/files/`), `packages/assess`, `packages/submit`, `content/assessment-packs`; §7: full names also on the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
 
 - 2026-11-30: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`.
@@ -170,6 +172,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **ASM-9: script scans** (opt-in C).
 - [ ] **SUB-6: video** (submissions §3.3): capture with sound off by default, on-device face check, teacher-only viewing, never public or to AI, back-office switches (on for testing), monitoring, test-clip labels.
 - [ ] ⏸ **Owner review**, then the pilot phase (assessment P1–P2) once the platform is complete. Submissions S5 (contributor share) waits for the project library spec; the video launch check comes before public launch.
+
+### Build together (spec `docs/specs/build-together.md` v0.1, approved in principle 2026-12-02)
+
+- [ ] **BT-A: rooms and co-editing** (§4.1, §4.2): `apps/rooms` Worker on `/rooms/` with a Durable Object per room (new ADR); rooms only inside a class, team, club group or family group (membership checked on every join; room QR codes expire in 10 minutes); driver and navigator with Ask for control (30 s); pointing; picture messages; Run together; reconnecting; teacher view and off switches, parent off switch; back-office switch and monitoring; impact counts.
+- [ ] **BT-B: voice for adults and families** (§4.3): push to talk through Cloudflare's media relay (ADR covers cost and zero-rating), data warnings, caps, report; adults in one organisation, and a parent with their own child.
+- [ ] ⏸ **Lawyer review** of children's live voice and the parent consent wording (add to `docs/test-plan.md`); the owner turns on the children's voice switch.
+- [ ] **BT-C: voice for children** (§4.3): class and team rooms only, teacher switches voice on per room, parent consent on file, listen-in with the 🔴 sign, report, time limits.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
