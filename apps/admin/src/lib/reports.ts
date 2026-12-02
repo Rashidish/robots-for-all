@@ -1,0 +1,413 @@
+// Reports (impact reporting IR-4, spec §3, §6; ADR-0020): the measure catalogue, audience
+// templates, periods, and turning cells into tables and CSV. The database does the counting and
+// hides small groups (stats_cells, migrations 0039 and 0040); this file only shapes the page.
+
+export const SPLITS = [
+  'item',
+  'kind',
+  'language',
+  'grade',
+  'province',
+  'quintile',
+  'area',
+  'gender',
+  'age_band',
+  'user_type'
+] as const;
+export type Split = (typeof SPLITS)[number];
+
+export const SPLIT_LABELS: Record<Split, string> = {
+  item: 'Lesson, mission or badge',
+  kind: 'Kind',
+  language: 'Language',
+  grade: 'Grade',
+  province: 'Province',
+  quintile: 'Quintile',
+  area: 'Area',
+  gender: 'Gender',
+  age_band: 'Age band',
+  user_type: 'User type'
+};
+
+/** Filters the builder offers: the splits plus phase (from the lesson id). */
+export const FILTERS = ['phase', ...SPLITS.filter((s) => s !== 'item'), 'item'] as const;
+export type Filter = (typeof FILTERS)[number];
+
+/** How a measure adds up over a period. */
+export type Counting = 'sum' | 'month' | 'snapshot';
+
+export interface Measure {
+  id: string;
+  label: string;
+  definition: string;
+  splits: readonly Split[];
+  counting: Counting;
+}
+
+const LEARNER_SPLITS = [
+  'language',
+  'grade',
+  'province',
+  'quintile',
+  'area',
+  'gender',
+  'age_band',
+  'user_type'
+] as const satisfies readonly Split[];
+
+export const MEASURES: readonly Measure[] = [
+  {
+    id: 'learners_enrolled',
+    label: 'Learners enrolled',
+    definition: 'Learners with an account on the last day of the period.',
+    splits: LEARNER_SPLITS,
+    counting: 'snapshot'
+  },
+  {
+    id: 'active_learners',
+    label: 'Active learners',
+    definition:
+      'Learners with a record (answer sheet, Junior observation or badge) in the month, each counted once.',
+    splits: LEARNER_SPLITS,
+    counting: 'month'
+  },
+  {
+    id: 'taught_learners',
+    label: 'Learners taught (I taught this)',
+    definition:
+      'Learners teachers said they taught, including paper-only classes; girls and boys only where a signed-out teacher gave them.',
+    splits: ['item', 'grade', 'province', 'gender', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'lessons_taught',
+    label: 'Lessons taught',
+    definition: 'Times a teacher or coach said they taught a lesson.',
+    splits: ['item', 'grade', 'province', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'prints',
+    label: 'Prints and downloads',
+    definition:
+      'Handbooks, slides, answer sheets, templates and Junior mission sheets printed or downloaded. Anonymous: no account is linked.',
+    splits: ['item', 'kind', 'language', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'answer_sheets_returned',
+    label: 'Answer sheets returned',
+    definition: 'Answer sheets recorded in the app (from paper or on screen).',
+    splits: ['item', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'badges_awarded',
+    label: 'Badges awarded',
+    definition: 'Badges awarded and not taken back.',
+    splits: ['item', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'teacher_observations',
+    label: 'Junior skills seen',
+    definition: 'Junior teacher observations marked "seen".',
+    splits: ['item', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'adults_active',
+    label: 'Teachers, coaches and parents active',
+    definition:
+      'Adults who signed in during the month, by kind (an adult can be more than one kind).',
+    splits: ['kind', 'province', 'gender', 'age_band'],
+    counting: 'month'
+  },
+  {
+    id: 'organisations',
+    label: 'Schools, clubs and family groups',
+    definition: 'Organisations with at least one enrolled learner on the last day of the period.',
+    splits: ['kind', 'province', 'quintile', 'area'],
+    counting: 'snapshot'
+  }
+];
+
+/** Catalogue measures whose data comes with later features (§3): shown as not yet available. */
+export const NOT_YET = [
+  'Learning gain (before-and-after checks, IR-5)',
+  'Teacher confidence (IR-5)',
+  'Teacher training: enrolments, completions, pass rates, certificates, SACE points (teacher courses)',
+  'CAPS coverage, phase progression and I can ratings',
+  'WhatsApp replies and competition entries'
+];
+
+export const measureById = (id: string): Measure | undefined => MEASURES.find((m) => m.id === id);
+
+export const AUDIENCES = ['school', 'department', 'funder', 'investor', 'public', 'team'] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
+/** Ready-made starting points (§6), each editable and saved as a report. */
+export const TEMPLATES: Record<Audience, { label: string; measures: string[]; splits: Split[] }> = {
+  school: {
+    label: 'School or club',
+    measures: ['active_learners', 'lessons_taught', 'answer_sheets_returned', 'badges_awarded'],
+    splits: ['grade']
+  },
+  department: {
+    label: 'Education department',
+    measures: ['learners_enrolled', 'active_learners', 'organisations', 'taught_learners'],
+    splits: ['province', 'quintile']
+  },
+  funder: {
+    label: 'Funder',
+    measures: ['learners_enrolled', 'active_learners', 'taught_learners', 'prints'],
+    splits: ['gender', 'quintile']
+  },
+  investor: {
+    label: 'Investor',
+    measures: ['learners_enrolled', 'active_learners', 'adults_active', 'organisations'],
+    splits: []
+  },
+  public: {
+    label: 'Public (impact page)',
+    measures: ['learners_enrolled', 'prints', 'organisations', 'taught_learners'],
+    splits: ['province']
+  },
+  team: {
+    label: 'Team',
+    measures: MEASURES.map((m) => m.id),
+    splits: ['user_type']
+  }
+};
+
+export type PeriodKind = 'month' | 'term' | 'year' | 'custom';
+
+export interface ReportSpec {
+  measures: string[];
+  splits: Split[];
+  filters: Partial<Record<Filter, string>>;
+  scope: string | null;
+  period: PeriodKind;
+  /** month: YYYY-MM; term: YYYY-T1…T4; year: YYYY; custom: from and to. */
+  value: string;
+  from?: string;
+  to?: string;
+  compare: 'none' | 'last_year';
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+/**
+ * The dates a period covers, or null when it doesn't parse. Terms are the calendar quarters
+ * (South African school terms fall roughly in each).
+ */
+export function periodDates(spec: Pick<ReportSpec, 'period' | 'value' | 'from' | 'to'>): {
+  from: string;
+  to: string;
+} | null {
+  const v = spec.value;
+  if (spec.period === 'month') {
+    const m = /^(\d{4})-(\d{2})$/.exec(v);
+    if (!m) return null;
+    const [y, mo] = [Number(m[1]), Number(m[2])];
+    if (mo < 1 || mo > 12) return null;
+    return { from: `${m[1]}-${m[2]}-01`, to: `${m[1]}-${m[2]}-${pad(lastDay(y, mo))}` };
+  }
+  if (spec.period === 'term') {
+    const m = /^(\d{4})-T([1-4])$/.exec(v);
+    if (!m) return null;
+    const q = Number(m[2]);
+    const end = q * 3;
+    return {
+      from: `${m[1]}-${pad(end - 2)}-01`,
+      to: `${m[1]}-${pad(end)}-${pad(lastDay(Number(m[1]), end))}`
+    };
+  }
+  if (spec.period === 'year') {
+    if (!/^\d{4}$/.test(v)) return null;
+    return { from: `${v}-01-01`, to: `${v}-12-31` };
+  }
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  if (!spec.from || !spec.to || !iso.test(spec.from) || !iso.test(spec.to) || spec.to < spec.from)
+    return null;
+  return { from: spec.from, to: spec.to };
+}
+
+/** The same dates a year earlier (for "compare with last year"). */
+export function yearBefore(p: { from: string; to: string }): { from: string; to: string } {
+  const back = (d: string) => {
+    const [y, m, day] = d.split('-').map(Number) as [number, number, number];
+    return `${y - 1}-${pad(m)}-${pad(Math.min(day, lastDay(y - 1, m)))}`;
+  };
+  return { from: back(p.from), to: back(p.to) };
+}
+
+/** Whole months in a period (people are counted per month), at most 12. */
+export function monthsIn(p: { from: string; to: string }): { from: string; to: string }[] {
+  const out: { from: string; to: string }[] = [];
+  let [y, m] = p.from.split('-').map(Number) as [number, number];
+  while (out.length < 12) {
+    const from = `${y}-${pad(m)}-01`;
+    if (from > p.to) break;
+    out.push({ from, to: `${y}-${pad(m)}-${pad(lastDay(y, m))}` });
+    m += 1;
+    if (m > 12) [y, m] = [y + 1, 1];
+  }
+  return out;
+}
+
+/** The builder's form as a report spec; problems listed, nothing thrown. */
+export function specFromForm(form: URLSearchParams | FormData): {
+  spec: ReportSpec;
+  problems: string[];
+} {
+  const get = (k: string) => String(form.get(k) ?? '').trim();
+  const problems: string[] = [];
+  const measures = form
+    .getAll('measure')
+    .map(String)
+    .filter((id) => measureById(id));
+  if (measures.length === 0) problems.push('Choose at least one measure.');
+  const splits = [get('split1'), get('split2')].filter((s): s is Split =>
+    (SPLITS as readonly string[]).includes(s)
+  );
+  if (splits.length === 2 && splits[0] === splits[1]) splits.pop();
+  const filters: ReportSpec['filters'] = {};
+  for (const f of FILTERS) {
+    const v = get(`f_${f}`);
+    if (v) filters[f] = v;
+  }
+  const period = (['month', 'term', 'year', 'custom'] as const).find((p) => p === get('period'));
+  const spec: ReportSpec = {
+    measures,
+    splits,
+    filters,
+    scope: get('scope') || null,
+    period: period ?? 'month',
+    value: get('value'),
+    compare: get('compare') === 'last_year' ? 'last_year' : 'none'
+  };
+  if (period === 'custom') {
+    spec.from = get('from');
+    spec.to = get('to');
+  }
+  if (!periodDates(spec))
+    problems.push(
+      'Choose a period: a month (2026-11), a term (2026-T4), a year (2026) or two dates.'
+    );
+  return { spec, problems };
+}
+
+/** The spec as a query string, so a report can be re-run, shared with the team or exported. */
+export function specToQuery(spec: ReportSpec): string {
+  const q = new URLSearchParams();
+  for (const m of spec.measures) q.append('measure', m);
+  spec.splits.forEach((s, i) => q.set(`split${i + 1}`, s));
+  for (const [k, v] of Object.entries(spec.filters)) if (v) q.set(`f_${k}`, v);
+  if (spec.scope) q.set('scope', spec.scope);
+  q.set('period', spec.period);
+  q.set('value', spec.value);
+  if (spec.from) q.set('from', spec.from);
+  if (spec.to) q.set('to', spec.to);
+  if (spec.compare !== 'none') q.set('compare', spec.compare);
+  return q.toString();
+}
+
+export interface Cell {
+  cell: Record<string, unknown>;
+  value: number | null;
+  suppressed: boolean;
+}
+
+export interface ResultTable {
+  measure: Measure;
+  /** The splits that apply to this measure (others are left out). */
+  splits: Split[];
+  period: string;
+  rows: Cell[];
+  error?: string;
+}
+
+/** The splits of a spec that a measure allows. */
+export const splitsFor = (m: Measure, splits: readonly Split[]): Split[] =>
+  splits.filter((s) => m.splits.includes(s));
+
+/** A value as shown on screen, in the PDF and in CSV: small groups say so. */
+export const shownValue = (c: Cell, min: number): string =>
+  c.suppressed || c.value === null ? `fewer than ${min}` : c.value.toLocaleString('en-ZA');
+
+/** A split's value as shown ("not given" for an empty one; Grade 0 is R). */
+export function shownSplit(split: Split, v: unknown): string {
+  if (v === null || v === undefined || v === '') return 'not given';
+  if (split === 'grade') return Number(v) === 0 ? 'R' : String(v);
+  return String(v);
+}
+
+const csvField = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+
+/** One CSV for the whole report: measure, period, the split columns, value. */
+export function toCsv(tables: readonly ResultTable[], min: number): string {
+  const all = SPLITS.filter((s) => tables.some((t) => t.splits.includes(s)));
+  const lines = [['measure', 'period', ...all, 'value'].join(',')];
+  for (const t of tables)
+    for (const r of t.rows)
+      lines.push(
+        [
+          t.measure.id,
+          t.period,
+          ...all.map((s) => (t.splits.includes(s) ? shownSplit(s, r.cell[s]) : '')),
+          // Plain digits for spreadsheets; small groups say so in words.
+          r.suppressed || r.value === null ? `fewer than ${min}` : String(r.value)
+        ]
+          .map(csvField)
+          .join(',')
+      );
+  return `${lines.join('\r\n')}\r\n`;
+}
+
+/** What running a report needs from the database client (stats_cells, migration 0040). */
+export interface CellsClient {
+  rpc(
+    fn: 'stats_cells',
+    args: Record<string, unknown>
+  ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+}
+
+/**
+ * Runs every measure of a report (and the year before, when compared). Monthly measures run once
+ * per month in the period, so people are never added up across months.
+ */
+export async function runReport(client: CellsClient, spec: ReportSpec): Promise<ResultTable[]> {
+  const period = periodDates(spec);
+  if (!period) return [];
+  const periods = spec.compare === 'last_year' ? [yearBefore(period), period] : [period];
+  const filters = Object.fromEntries(Object.entries(spec.filters).filter(([, v]) => v));
+  const out: ResultTable[] = [];
+  for (const id of spec.measures) {
+    const measure = measureById(id);
+    if (!measure) continue;
+    const splits = splitsFor(measure, spec.splits);
+    for (const p of periods) {
+      const parts = measure.counting === 'month' ? monthsIn(p) : [p];
+      for (const part of parts) {
+        const { data, error } = await client.rpc('stats_cells', {
+          p_measure: id,
+          p_from: part.from,
+          p_to: part.to,
+          p_splits: splits,
+          p_filters: filters,
+          p_scope: spec.scope
+        });
+        const label =
+          measure.counting === 'month' ? part.from.slice(0, 7) : `${part.from} to ${part.to}`;
+        out.push(
+          error
+            ? { measure, splits, period: label, rows: [], error: error.message }
+            : { measure, splits, period: label, rows: (data ?? []) as Cell[] }
+        );
+      }
+    }
+  }
+  return out;
+}

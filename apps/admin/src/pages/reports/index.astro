@@ -1,0 +1,427 @@
+---
+// Reports (impact reporting IR-4, spec §6; ADR-0020): build a report from the measure catalogue,
+// with up to two splits, filters, a scope and a period; save it, re-run it, download CSV or open
+// the printable view (save as PDF from the browser). The database counts and hides any cell
+// under the minimum group size (stats_cells); this page never sees a person.
+import Admin from '../../layouts/Admin.astro';
+import {
+  AUDIENCES,
+  FILTERS,
+  MEASURES,
+  NOT_YET,
+  runReport,
+  shownSplit,
+  shownValue,
+  SPLIT_LABELS,
+  SPLITS,
+  specFromForm,
+  specToQuery,
+  TEMPLATES,
+  type Audience,
+  type CellsClient,
+  type ReportSpec,
+  type ResultTable
+} from '../../lib/reports';
+import { canRunReports, hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunReports(roles)) return Astro.redirect('/', 303);
+const isOwner = hasRole(roles, 'owner');
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  let e: { message: string } | null = null;
+  if (action === 'save') {
+    const { spec, problems } = specFromForm(new URLSearchParams(field('query')));
+    if (problems.length > 0) error = problems.join(' ');
+    else
+      ({ error: e } = await supabase.rpc('save_report', {
+        p_id: field('id') || null,
+        p_name: field('name'),
+        p_audience: field('audience'),
+        p_spec: spec
+      }));
+    if (!e && !error) notice = 'Report saved.';
+  } else if (action === 'delete') {
+    ({ error: e } = await supabase.rpc('delete_report', { p_id: field('id') }));
+    if (!e) notice = 'Report deleted.';
+  } else if (action === 'scope') {
+    ({ error: e } = await supabase.rpc('save_report_scope', {
+      p_id: field('id') || null,
+      p_name: field('name'),
+      p_orgs: form.getAll('org').map(String)
+    }));
+    if (!e) notice = 'Scope saved.';
+  } else if (action === 'min' && isOwner) {
+    ({ error: e } = await supabase.rpc('set_report_min_group', { p_min: Number(field('min')) }));
+    if (!e) notice = 'Minimum group size saved.';
+  } else if (action === 'cost' && isOwner) {
+    ({ error: e } = await supabase.rpc('set_running_cost', {
+      p_month: `${field('month')}-01`,
+      p_cost: Number(field('cost')),
+      p_incidents: Number(field('incidents') || '0'),
+      p_note: field('note')
+    }));
+    if (!e) notice = 'Running cost saved.';
+  }
+  if (e) error = e.message;
+  if (error) Astro.response.status = 400;
+}
+
+const [minRes, scopesRes, savedRes, orgsRes] = await Promise.all([
+  supabase.rpc('report_min_group'),
+  supabase.rpc('report_scope_list'),
+  supabase.rpc('saved_report_list'),
+  supabase.rpc('report_organisations')
+]);
+const min = Number(minRes.data ?? 10);
+const scopes = (scopesRes.data ?? []) as { id: string; name: string; organisation_ids: string[] }[];
+const saved = (savedRes.data ?? []) as {
+  id: string;
+  name: string;
+  audience: Audience;
+  spec: ReportSpec;
+  updated_at: string;
+}[];
+const orgs = (orgsRes.data ?? []) as {
+  id: string;
+  kind: string;
+  name: string;
+  province: string | null;
+}[];
+
+// The builder: from a template, from the address (a saved or shared report), or empty.
+const params = Astro.url.searchParams;
+const template = AUDIENCES.find((a) => a === params.get('template'));
+const thisMonth = new Date().toISOString().slice(0, 7);
+let spec: ReportSpec | null = null;
+let problems: string[] = [];
+if (template) {
+  const t = TEMPLATES[template];
+  ({ spec } = specFromForm(
+    new URLSearchParams([
+      ...t.measures.map((m) => ['measure', m]),
+      ...t.splits.map((s, i) => [`split${i + 1}`, s]),
+      ['period', 'month'],
+      ['value', thisMonth]
+    ])
+  ));
+} else if (params.has('measure')) {
+  ({ spec, problems } = specFromForm(params));
+}
+const run = spec && problems.length === 0 && !template;
+const tables: ResultTable[] =
+  run && spec ? await runReport(supabase as unknown as CellsClient, spec) : [];
+const query = spec ? specToQuery(spec) : '';
+const chosen = new Set(spec?.measures ?? []);
+const costs =
+  run && spec
+    ? (((await supabase.rpc('running_cost_list', { p_from: '2000-01-01', p_to: '2100-12-31' }))
+        .data ?? []) as {
+        month: string;
+        cost_zar: number;
+        safety_incidents: number;
+        note: string | null;
+      }[])
+    : [];
+---
+
+<Admin title="Reports">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    Counts only: no report shows a person. Any group under {min} shows as "fewer than {min}", here,
+    in the printable view and in CSV.
+  </p>
+
+  <section aria-labelledby="start-title">
+    <h2 id="start-title">Start from a template</h2>
+    <ul class="filters">
+      {AUDIENCES.map((a) => (
+        <li>
+          <a href={`/reports/?template=${a}`}>{TEMPLATES[a].label}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="build-title">
+    <h2 id="build-title">Build a report</h2>
+    {problems.map((p) => (
+      <p class="error">{p}</p>
+    ))}
+    <form method="get" action="/reports/">
+      <fieldset>
+        <legend>Measures</legend>
+        {MEASURES.map((m) => (
+          <label class="check">
+            <input type="checkbox" name="measure" value={m.id} checked={chosen.has(m.id)} />
+            {m.label}
+          </label>
+        ))}
+        <p>Not yet available: {NOT_YET.join('; ')}.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Splits (up to two)</legend>
+        {['split1', 'split2'].map((name, i) => (
+          <label>
+            {i === 0 ? 'First split' : 'Second split'}
+            <select name={name}>
+              <option value="">None</option>
+              {SPLITS.map((s) => (
+                <option value={s} selected={spec?.splits[i] === s}>
+                  {SPLIT_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Filters (optional)</legend>
+        {FILTERS.map((f) => (
+          <label>
+            {f === 'phase' ? 'Phase (0 Junior, 1–3)' : SPLIT_LABELS[f]}
+            <input name={`f_${f}`} value={spec?.filters[f] ?? ''} />
+          </label>
+        ))}
+        <label>
+          Scope
+          <select name="scope">
+            <option value="">Everyone</option>
+            {scopes.map((s) => (
+              <option value={s.id} selected={spec?.scope === s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Period</legend>
+        <label>
+          Kind
+          <select name="period">
+            {(['month', 'term', 'year', 'custom'] as const).map((p) => (
+              <option value={p} selected={(spec?.period ?? 'month') === p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Month (2026-11), term (2026-T4) or year (2026)
+          <input name="value" value={spec?.value ?? thisMonth} />
+        </label>
+        <label>
+          From (custom) <input type="date" name="from" value={spec?.from ?? ''} />
+        </label>
+        <label>
+          To (custom) <input type="date" name="to" value={spec?.to ?? ''} />
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            name="compare"
+            value="last_year"
+            checked={spec?.compare === 'last_year'}
+          />
+          Compare with the same period last year
+        </label>
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Run the report</button>
+      </div>
+    </form>
+  </section>
+
+  {run && (
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Result</h2>
+      <p>
+        <a href={`/reports/csv?${query}`}>Download CSV</a> ·{' '}
+        <a href={`/reports/print?${query}`}>Printable view (save as PDF)</a>
+      </p>
+      {tables.map((t) => (
+        <div class="table-wrap">
+          <table>
+            <caption>
+              {t.measure.label}, {t.period}
+            </caption>
+            <thead>
+              <tr>
+                {t.splits.map((s) => (
+                  <th scope="col">{SPLIT_LABELS[s]}</th>
+                ))}
+                <th scope="col">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.error ? (
+                <tr>
+                  <td colspan={t.splits.length + 1}>{t.error}</td>
+                </tr>
+              ) : t.rows.length === 0 ? (
+                <tr>
+                  <td colspan={t.splits.length + 1}>No data yet.</td>
+                </tr>
+              ) : (
+                t.rows.map((r) => (
+                  <tr>
+                    {t.splits.map((s) => (
+                      <td>{shownSplit(s, r.cell[s])}</td>
+                    ))}
+                    <td>{shownValue(r, min)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      {costs.length > 0 && (
+        <div class="table-wrap">
+          <table>
+            <caption>Running cost and safety incidents (entered by the team)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Cost (R)</th>
+                <th scope="col">Incidents</th>
+              </tr>
+            </thead>
+            <tbody>
+              {costs.map((c) => (
+                <tr>
+                  <td>{c.month.slice(0, 7)}</td>
+                  <td>{Number(c.cost_zar).toFixed(2)}</td>
+                  <td>{c.safety_incidents}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="save" />
+        <input type="hidden" name="query" value={query} />
+        <label>
+          Save as <input name="name" required minlength="2" maxlength="80" />
+        </label>
+        <label>
+          Audience
+          <select name="audience">
+            {AUDIENCES.map((a) => (
+              <option value={a}>{TEMPLATES[a].label}</option>
+            ))}
+          </select>
+        </label>
+        <div class="actions">
+          <button type="submit">Save the report</button>
+        </div>
+      </form>
+    </section>
+  )}
+
+  <section aria-labelledby="saved-title">
+    <h2 id="saved-title">Saved reports</h2>
+    {saved.length === 0 ? (
+      <p>None yet.</p>
+    ) : (
+      <ul>
+        {saved.map((r) => (
+          <li>
+            <a href={`/reports/?${specToQuery(r.spec)}`}>{r.name}</a> ({TEMPLATES[r.audience].label}
+            ) — change the period above and run it again.
+            <form method="post" class="inline">
+              <input type="hidden" name="action" value="delete" />
+              <input type="hidden" name="id" value={r.id} />
+              <button type="submit" class="quiet">
+                Delete
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <section aria-labelledby="scopes-title">
+    <h2 id="scopes-title">Scopes</h2>
+    <p>
+      Named groups of schools and clubs, for example the schools a funder sponsors. Family groups
+      and personal learners are only ever in totals by province.
+    </p>
+    <ul>
+      {scopes.map((s) => (
+        <li>
+          {s.name}: {s.organisation_ids.length} schools or clubs
+        </li>
+      ))}
+    </ul>
+    <form method="post">
+      <input type="hidden" name="action" value="scope" />
+      <label>
+        New scope name <input name="name" required minlength="2" maxlength="80" />
+      </label>
+      <fieldset>
+        <legend>Schools and clubs</legend>
+        {orgs.map((o) => (
+          <label class="check">
+            <input type="checkbox" name="org" value={o.id} /> {o.name} ({o.kind}
+            {o.province ? `, ${o.province}` : ''})
+          </label>
+        ))}
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Save the scope</button>
+      </div>
+    </form>
+  </section>
+
+  {isOwner && (
+    <section aria-labelledby="owner-title">
+      <h2 id="owner-title">Owner settings</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="min" />
+        <label>
+          Minimum group size (10 or more){' '}
+          <input type="number" name="min" min="10" value={min} required />
+        </label>
+        <div class="actions">
+          <button type="submit">Save</button>
+        </div>
+      </form>
+      <form method="post">
+        <input type="hidden" name="action" value="cost" />
+        <label>
+          Month <input type="month" name="month" required />
+        </label>
+        <label>
+          Running cost (R) <input type="number" name="cost" min="0" step="0.01" required />
+        </label>
+        <label>
+          Safety incidents <input type="number" name="incidents" min="0" value="0" />
+        </label>
+        <label>
+          Note <input name="note" maxlength="300" />
+        </label>
+        <div class="actions">
+          <button type="submit">Save the month</button>
+        </div>
+      </form>
+    </section>
+  )}
+</Admin>

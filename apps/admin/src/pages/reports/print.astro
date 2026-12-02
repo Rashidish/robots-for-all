@@ -1,0 +1,103 @@
+---
+// Reports → printable view (impact reporting §6): the report with the Robots For All look and a
+// "How we count" page, for the browser's Print → Save as PDF (no PDF library, no scripts).
+import Admin from '../../layouts/Admin.astro';
+import {
+  type CellsClient,
+  measureById,
+  runReport,
+  shownSplit,
+  shownValue,
+  SPLIT_LABELS,
+  specFromForm
+} from '../../lib/reports';
+import { canRunReports } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunReports(roles)) return Astro.redirect('/', 303);
+const { spec, problems } = specFromForm(Astro.url.searchParams);
+const { data } = await supabase.rpc('report_min_group');
+const min = Number(data ?? 10);
+const tables =
+  problems.length === 0 ? await runReport(supabase as unknown as CellsClient, spec) : [];
+const used = spec.measures.map(measureById).filter((m) => m !== undefined);
+---
+
+<Admin title="Robots For All impact report">
+  <article class="report">
+    <h1>Robots For All: impact report</h1>
+    <p>Robotics education for everyone. Made {new Date().toISOString().slice(0, 10)}.</p>
+    {problems.map((p) => (
+      <p class="error">{p}</p>
+    ))}
+    {tables.map((t) => (
+      <table>
+        <caption>
+          {t.measure.label}, {t.period}
+        </caption>
+        <thead>
+          <tr>
+            {t.splits.map((s) => (
+              <th scope="col">{SPLIT_LABELS[s]}</th>
+            ))}
+            <th scope="col">Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map((r) => (
+            <tr>
+              {t.splits.map((s) => (
+                <td>{shownSplit(s, r.cell[s])}</td>
+              ))}
+              <td>{shownValue(r, min)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+    <section class="how">
+      <h2>How we count</h2>
+      <ul>
+        {used.map((m) => (
+          <li>
+            <strong>{m.label}:</strong> {m.definition}
+          </li>
+        ))}
+        <li>
+          Every number is a count. No report holds a name, an account or anything that points to one
+          person.
+        </li>
+        <li>
+          Any group under {min} shows as "fewer than {min}"; when only one group would be hidden,
+          the next smallest is hidden too.
+        </li>
+        <li>People are counted once per month; a longer period shows each month.</li>
+        <li>Prints are counted anonymously, with no account, cookie or address.</li>
+        <li>
+          Not counted: lessons used on paper that no teacher told us about, and use on phones not
+          yet back online.
+        </li>
+        <li>
+          Gender is female or male, as answered at enrolment; an age band is the one given, or
+          worked out from the grade.
+        </li>
+      </ul>
+    </section>
+  </article>
+</Admin>
+
+<style>
+  @media print {
+    :global(header),
+    :global(nav),
+    :global(.skip) {
+      display: none !important;
+    }
+    .how {
+      break-before: page;
+    }
+  }
+  table {
+    margin-block: 1rem;
+  }
+</style>
