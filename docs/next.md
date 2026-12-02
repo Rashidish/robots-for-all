@@ -201,11 +201,11 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **NL-c: draft from this month** (NL-5, NL-6, NL-11): facts plus AI wording (labelled until approved), results and rankings from confirmed public results only, sponsor slot (switch off).
 - [ ] **NL-d: archive and statistics** (NL-9, NL-10): `/newsletter/<yyyy-mm>/`, offline, anonymous views, counts into impact reporting.
 
-### Community project library (spec `docs/specs/project-library.md` v0.2, approved 2026-12-02; needs SUB-1)
+### Community project library (spec `docs/specs/project-library.md` v0.3, approved 2026-12-02; needs SUB-1)
 
 - [ ] **PL-a: share and review** (PL-1 to PL-3, PL-9; submissions S5): share flow, parent approval for under-18s, review queue with AI pre-screen, publish, withdraw, report and hide.
 - [ ] **PL-b: project pages and search** (PL-4, PL-5): edge-cached project pages under 100 KB before photos, `/projects/` with the filter bar shared with `/lessons/`, "parts I have", offline and print.
-- [ ] **PL-c: reactions, remix, featured** (PL-6 to PL-8): ⭐ 💡 🔁 counts only, no comments or messages, remix with credit and links both ways, featured shelf and badge.
+- [ ] **PL-c: reactions, remix, featured** (PL-6 to PL-8): five reaction symbols (§4a), counts only, no comments or messages, remix with credit and links both ways, featured shelf and badge.
 - [ ] **PL-e: rewards** (§4a, PL-13 to PL-17): maker levels at 3, 7, 11, 16 and 21 published projects (Tinkerer, Builder, Maker, Engineer, Inventor) with bonus points; reaction points (Remixed 8 automatic, I built this 5, Great idea 1) with fairness rules and swapping-ring flags; maker points and titles (Spark, Trailblazer, Pioneer, Visionary, Legend; thresholds as settings); portal cards; top makers boards per grade band and no-fee schools per season; certificates and notices; statistics into impact reporting.
 - [ ] **PL-d: project to lesson, translations, statistics** (PL-10 to PL-12), kit link (switch off).
 
