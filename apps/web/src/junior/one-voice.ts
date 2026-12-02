@@ -1,17 +1,28 @@
-// One voice at a time (junior-stories spec S-10, owner review 2026-11-30): the helper voice that
-// gives directions and advice never talks over a character. While a story plays, or a character's
-// recorded line, ready-made sound or voice preview is still sounding, helper messages wait; they
-// play only after the last character sound has finished, plus a short pause. Only the newest
-// message of each kind is kept. A character starting to speak stops a helper message that is still
-// talking. The same desk serves the Junior grid page (the robot's beep is its "character").
+// One voice at a time (junior-stories spec S-10, owner review and retest 2026-11-30): the helper
+// voice that gives directions and advice never talks over a character. While a story plays, or a
+// character's recorded line, ready-made sound or voice preview is still sounding, helper messages
+// wait; they play only after the last character sound has finished, plus a short pause. Only the
+// newest waiting message is spoken (S-10 f). A character's turn is reserved before anything loads
+// (b); it stops a helper message that is still talking and waits for the phone's speech engine to
+// go silent before its sound starts (e). The helper counts as talking until the speech engine
+// reports silence, not a time guessed from the message's length (d). The same desk serves the
+// Junior grid page (the robot's beep is its "character").
 
 /** The pause after the last character sound before a waiting helper message plays. */
 export const PAUSE_MS = 500;
+/** After cancelling the helper, a character waits at most this long for the speech engine (e). */
+export const SILENCE_WAIT_MS = 300;
+/** How often the speech engine is asked whether it is still speaking (d). */
+export const POLL_MS = 100;
+/** A helper message counts as finished after this long, whatever the speech engine says (d). */
+export const MAX_TALK_MS = 10_000;
 
 export interface Speaker {
-  /** Speaks; calls `done` when finished (or failed). */
+  /** Speaks; calls `done` when the speech engine is silent again (or failed). */
   speak(text: string, done: () => void): void;
   cancel(): void;
+  /** True when the speech engine has nothing to say (no engine: always true). */
+  silent(): boolean;
 }
 
 export interface Clock {
@@ -20,8 +31,11 @@ export interface Clock {
   clearTimeout(id: unknown): void;
 }
 
-/** Who is sounding, for tests that check two never sound at once. */
-export type VoiceEvent = { who: 'helper' | 'character'; at: 'start' | 'end'; t: number };
+/**
+ * Who is sounding, for tests that check two never sound at once. A character "starts" when its
+ * turn is reserved; "sound" is when its sound really begins, after the speech engine is silent.
+ */
+export type VoiceEvent = { who: 'helper' | 'character'; at: 'start' | 'sound' | 'end'; t: number };
 
 export function oneVoice(speaker: Speaker, clock: Clock, log?: (e: VoiceEvent) => void) {
   let characters = 0;
@@ -71,10 +85,11 @@ export function oneVoice(speaker: Speaker, clock: Clock, log?: (e: VoiceEvent) =
   return {
     /**
      * A helper message. When all is quiet it speaks now (replacing an earlier helper message, so
-     * quick taps stay snappy); otherwise it waits, and replaces any waiting message of its kind.
+     * quick taps stay snappy); otherwise it waits, replacing any message already waiting: only
+     * the newest is spoken when all is quiet (S-10 f). `kind` is kept for the callers' sake.
      */
     helper(text: string, kind = 'other'): void {
-      queue.delete(kind);
+      queue.clear();
       if (quiet() && clock.now() >= lastCharacterEnd + PAUSE_MS) {
         talk(text);
         return;
@@ -82,7 +97,10 @@ export function oneVoice(speaker: Speaker, clock: Clock, log?: (e: VoiceEvent) =
       queue.set(kind, text);
       kick();
     },
-    /** A character starts sounding; call the returned function when it ends. */
+    /**
+     * A character's turn, reserved now, before its line loads (S-10 b): helper messages wait from
+     * this moment. Call the returned function when its sound has ended.
+     */
     character(): () => void {
       characters++;
       stopTalking();
@@ -98,6 +116,22 @@ export function oneVoice(speaker: Speaker, clock: Clock, log?: (e: VoiceEvent) =
         note('character', 'end');
         kick();
       };
+    },
+    /**
+     * Resolves when the speech engine is silent, or after SILENCE_WAIT_MS: a character calls this
+     * after reserving its turn and before its sound starts (S-10 e).
+     */
+    ready(): Promise<void> {
+      const start = clock.now();
+      return new Promise((resolve) => {
+        const check = () => {
+          if (speaker.silent() || clock.now() - start >= SILENCE_WAIT_MS) {
+            note('character', 'sound');
+            resolve();
+          } else clock.setTimeout(check, 25);
+        };
+        check();
+      });
     },
     /** A story or program is playing: helper messages wait until it ends. */
     setPlaying(on: boolean): void {
@@ -119,13 +153,31 @@ export function oneVoice(speaker: Speaker, clock: Clock, log?: (e: VoiceEvent) =
 
 export type OneVoice = ReturnType<typeof oneVoice>;
 
+/** The part of the browser's speech engine the speaker uses (a fake in tests). */
+export interface SpeechEngine {
+  readonly speaking: boolean;
+  readonly pending: boolean;
+  speak(u: SpeechSynthesisUtterance): void;
+  cancel(): void;
+}
+
 /**
- * The browser's speech, with a safety end: some phones never say an utterance has finished, so
- * it counts as finished after a time that fits its length.
+ * The browser's speech. A message is finished when the engine reports silence, checked every
+ * POLL_MS, at most MAX_TALK_MS (S-10 d): some phones say an utterance ended while still talking,
+ * or never say so at all.
  */
-export function browserSpeaker(lang: string): Speaker {
+export function browserSpeaker(
+  lang: string,
+  engine: () => SpeechEngine | undefined = () =>
+    'speechSynthesis' in globalThis ? globalThis.speechSynthesis : undefined,
+  clock: Clock = browserClock,
+  utterance: (text: string) => SpeechSynthesisUtterance = (text) =>
+    new SpeechSynthesisUtterance(text)
+): Speaker {
   return {
     speak(text, done) {
+      const synth = engine();
+      if (!synth) return done();
       let finished = false;
       const end = () => {
         if (!finished) {
@@ -133,24 +185,43 @@ export function browserSpeaker(lang: string): Speaker {
           done();
         }
       };
-      setTimeout(end, Math.max(1500, text.length * 90));
-      if (!('speechSynthesis' in window)) return end();
+      const start = clock.now();
+      // The engine may not have started yet on the first check: wait for one poll first.
+      const check = () => {
+        if (finished) return;
+        const quiet = !synth.speaking && !synth.pending;
+        if ((quiet && clock.now() - start >= POLL_MS) || clock.now() - start >= MAX_TALK_MS)
+          return end();
+        clock.setTimeout(check, POLL_MS);
+      };
       try {
-        const u = new SpeechSynthesisUtterance(text);
+        const u = utterance(text);
         u.lang = lang;
-        u.onend = end;
+        // An error ends it at once; "end" only once the engine is really silent.
         u.onerror = end;
-        speechSynthesis.cancel();
-        speechSynthesis.speak(u);
+        u.onend = () => {
+          if (!synth.speaking && !synth.pending) end();
+        };
+        synth.cancel();
+        synth.speak(u);
       } catch {
-        end();
+        return end();
       }
+      clock.setTimeout(check, POLL_MS);
     },
     cancel() {
       try {
-        speechSynthesis.cancel();
+        engine()?.cancel();
       } catch {
         // No voice on this phone.
+      }
+    },
+    silent() {
+      try {
+        const synth = engine();
+        return !synth || (!synth.speaking && !synth.pending);
+      } catch {
+        return true;
       }
     }
   };
