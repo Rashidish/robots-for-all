@@ -44,10 +44,17 @@ export function queuePrint(store: Store | null, e: PrintEvent): void {
   writeQueue(store, [...readQueue(store), e]);
 }
 
-/** "learner" or "adult" when someone is signed in on this device; nothing else. */
-export function whoHint(store: Store | null): 'learner' | 'adult' | null {
+/**
+ * "learner" or "adult" when someone is signed in on this device; nothing else. The learner using
+ * the phone now is kept in the tab's session storage (learner/sessions.ts), an adult's session in
+ * local storage.
+ */
+export function whoHint(
+  store: Store | null,
+  session: Pick<Storage, 'getItem'> | null = null
+): 'learner' | 'adult' | null {
   try {
-    if (store?.getItem('rfa-learner-now')) return 'learner';
+    if (session?.getItem('rfa-learner-now')) return 'learner';
     if (store?.getItem('rfa-session')) return 'adult';
   } catch {
     // Blocked storage: no hint.
@@ -59,9 +66,13 @@ export function whoHint(store: Store | null): 'learner' | 'adult' | null {
  * Sends the queue in batches, signed out (no Authorization header: the /db/ proxy adds only the
  * public key). Sent events leave the queue; on any failure the rest wait for the next try.
  */
-export async function sendQueue(store: Store | null, post: typeof fetch): Promise<number> {
+export async function sendQueue(
+  store: Store | null,
+  post: typeof fetch,
+  session: Pick<Storage, 'getItem'> | null = null
+): Promise<number> {
   let sent = 0;
-  const who = whoHint(store);
+  const who = whoHint(store, session);
   for (;;) {
     const q = readQueue(store);
     const batch = q.slice(0, BATCH);
