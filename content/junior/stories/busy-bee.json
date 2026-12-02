@@ -26,7 +26,7 @@
     },
     {
       "who": 0,
-      "reach": [1, 1]
+      "reach": [1, 0]
     }
   ],
   "solution": [
@@ -45,7 +45,7 @@
       },
       {
         "card": "north",
-        "times": 2
+        "times": 3
       },
       {
         "card": "west",

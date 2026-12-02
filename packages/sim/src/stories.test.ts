@@ -8,7 +8,9 @@ import {
   startSquare,
   type Story,
   storyProblems,
+  stripFlags,
   stripMet,
+  stripMetBy,
   timeline,
   unroll
 } from './stories';
@@ -199,6 +201,47 @@ describe('Retell', () => {
     expect([...(gone[0] ?? [])]).toEqual([]);
     expect([...(gone[1] ?? [])]).toEqual([0]);
     expect([...(gone.at(-1) ?? [])]).toEqual([0]);
+  });
+
+  it('puts a numbered flag where each reach or place picture says to go (S-11)', () => {
+    expect(
+      stripFlags(
+        [
+          { who: 0, reach: [3, 4] },
+          { who: 1, card: 'speak' },
+          { who: 1, place: 'bus-stop' }
+        ],
+        { 'bus-stop': [5, 3] }
+      )
+    ).toEqual([
+      { n: 1, who: 0, at: [3, 4] },
+      { n: 3, who: 1, at: [5, 3], place: 'bus-stop' }
+    ]);
+  });
+
+  it('counts the strip pictures met by each tick, so flags turn green while it plays', () => {
+    const { ticks } = run(story.solution);
+    const by = stripMetBy(ticks, story.strip, {});
+    expect(by[0]).toBe(0);
+    expect(by[1]).toBe(1);
+    expect(by.at(-1)).toBe(3);
+    expect(by).toEqual([...by].sort((a, b) => a - b));
+  });
+
+  it('refuses a flag on a start square, where a character would hide it', () => {
+    expect(
+      retellProblems(
+        {
+          ...story,
+          strip: [...story.strip.slice(0, 2), { who: 0, reach: [0, 3] }],
+          solution: [[{ card: 'east', times: 5 }], []],
+          best: 1
+        },
+        'robot-tidies',
+        { classroom: {} },
+        () => []
+      )
+    ).toEqual(['robot-tidies: strip picture 3: its flag in "classroom" is on a start square']);
   });
 
   it('checks a story file: the strip, places, props and that the solution tells it', () => {

@@ -135,6 +135,44 @@ test.describe('Junior stories (step 1)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('Retell shows numbered flags on the stage where the strip says to go (S-11)', async ({
+    page
+  }) => {
+    await page.goto('/code/junior/stories/');
+    // Story 1: the bird flies to the rhino (picture 1), sings, and the rhino goes to the waterhole (3).
+    await page.getByRole('button', { name: /^1\. / }).click();
+    const stage = page.locator('svg.stage');
+    const flags = stage.locator('[data-flag]');
+    await expect(flags).toHaveCount(2);
+    await expect(stage.locator('[data-flag="1"]')).toBeVisible();
+    await expect(stage.locator('[data-flag="3"]')).toBeVisible();
+    await expect(stage.locator('[data-flag].reached')).toHaveCount(0);
+    await expect(stage).toHaveAttribute('aria-label', /Flag 1: Bird goes here\./);
+    await expect(stage).toHaveAttribute('aria-label', /Flag 3: Rhino goes here/);
+    // The waterhole picture is the place's own picture, cut from the scene.
+    const strip = page.getByRole('list', { name: 'What happens' });
+    await expect(strip.getByRole('listitem').nth(2).locator('svg svg')).toHaveCount(1);
+
+    const cards = page.getByRole('group', { name: 'Blocks' });
+    const tap = (name: string) => cards.getByRole('button', { name, exact: true }).click();
+    const characters = page.getByRole('group', { name: 'Characters' });
+    await characters.getByRole('button', { name: 'Rhino' }).click();
+    await tap('Go right');
+    await tap('×5 Five times');
+    await characters.getByRole('button', { name: 'Bird' }).click();
+    await tap('Go down');
+    await tap('×2 Two times');
+    await tap('Speak');
+    await page.getByRole('button', { name: 'Play the story' }).click();
+    await expect(page.getByRole('status')).toHaveText(/Well done/, { timeout: 15_000 });
+    await expect(stage.locator('[data-flag].reached')).toHaveCount(2);
+    await expect(stage).toHaveAttribute('aria-label', /Flag 1: Bird goes here\. Reached\./);
+
+    // Make your own has no flags.
+    await page.getByRole('button', { name: 'Make your own' }).click();
+    await expect(flags).toHaveCount(0);
+  });
+
   test('one voice at a time: "Not yet" waits until the character has finished (S-10)', async ({
     page
   }) => {

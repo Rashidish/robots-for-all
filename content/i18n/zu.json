@@ -1277,6 +1277,8 @@
   "stories_strip": "Okwenzekayo",
   "stories_go_to": "uya ku-{what}",
   "stories_go_there": "uya lapho",
+  "stories_flag": "Ifulegi {n}: {who} uya lapha.",
+  "stories_flag_reached": "Ufikile.",
   "stories_place_waterhole": "uya echibini",
   "stories_place_flower_a": "uya embalini yokuqala",
   "stories_place_flower_b": "uya embalini yesibili",
