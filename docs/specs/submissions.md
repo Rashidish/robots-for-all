@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.4 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.5 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -102,7 +102,7 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
 ### 4.3 Sharing with the community (contributor, later)
 1. On any **informal** submission the learner taps **Share to the project library**, adds the contributor extras and sees the licence in plain language. Adults can start a share directly.
 2. **Under 18:** a parent or guardian approves each project (in the parent's account, or a buttons-only parent message).
-3. Child-safety screen (AI), then **review by a person**: approved, changes requested or declined.
+3. **The AI judge** reviews it automatically (owner, 2026-12-03; `docs/specs/project-library.md` §4b): published, changes requested or declined.
 4. Published under CC BY-SA 4.0 / MIT, credited to the nickname + school or club. The contributor or parent can **withdraw** it at any time.
 
 **Formal assignment evidence cannot be shared publicly** until marks are released **and** the teacher allows sharing for that task.
@@ -229,3 +229,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.2 | 2026-11-23 | CC BY-SA 4.0 + MIT licences; 50 MB quota; nickname + school or club credit; 15-second video in the first release with back-office switches, safety pipeline and monitoring |
 | 0.3 | 2026-11-23 | Owner decisions: video master switch on for pre-launch testing; sound off by default with a learner toggle; approved for build |
 | 0.4 | 2026-11-30 | Brought into the repo and fitted to what was built: M5 sign-in and outboxes, printed Learner ID, R2 storage behind `/files/`, helper service for AI, Junior without notes, teacher class view and impact counts. Owner: photos first, video later (S6; teacher-only, never public or to AI until a safe server blur exists); queued together with assessment |
+| 0.5 | 2026-12-03 | Owner: contributor shares are reviewed fully automatically by the AI judge (project library spec §4b), not by a person |

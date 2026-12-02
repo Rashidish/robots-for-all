@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.4 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.5 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -13,12 +13,12 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 
 ## 2. Recommended defaults (owner can change)
 
-1. **Everything is reviewed by a person before it is public**, and an under-18's project also needs a parent's approval (submissions spec, CLAUDE.md §7).
+1. **Every project is reviewed before it is public, fully automatically by the AI judge** (owner, 2026-12-03; §4b), and an under-18's project also needs a parent's approval. No person sits in the publishing path.
 2. **Licences:** CC BY-SA 4.0 for designs, templates, photos and instructions; MIT for code (settled 2026-11-23).
 3. **Credit:** nickname + school or club (the contributor can hide the school or club); never a full name for under-18s; adults may use their real name.
 4. **No comments, no messaging, no follower counts.** Reactions work like WhatsApp reactions (§4a): one emoji per person per project from 👍 ❤️ 💡 🤩 🛠️, changeable, shown as counts without names. This removes the main grooming and bullying routes and the need to moderate text.
 5. **Remix:** "Make my own version" copies the program and parts list into the learner's own space and credits the original; a published remix links back to it.
-6. **Featured shelf** picked by reviewers each month (good builds from no-fee schools are featured on purpose).
+6. **Featured shelf** chosen automatically each month from the AI judge's quality score and reactions, with places kept for no-fee schools.
 
 ## 3. User journeys
 
@@ -35,14 +35,14 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 |---|---|
 | PL-1 | Share flow reusing the submission kit's evidence (photos after the face check, program, notes); extras: title, description, steps (up to 12, each a photo and short text), parts from the catalogue, templates (SVG or PDF from our template tools, max 2 MB), difficulty, phase, grades, Machines and Electronics topics, safety notes. |
 | PL-2 | Under 18: parent approval per project (account or buttons-only message); adults confirm the licence themselves. |
-| PL-3 | Review queue in the back office (Content → Community projects): safety (battery-only, no mains, no coin cells, sharp tools need adult help), faces and personal details, copyright (not someone else's design), quality; approve, request changes (reason from a list plus optional note) or decline; AI pre-screen flags issues first but never approves. |
+| PL-3 | **AI judge review** (§4b): every share is checked automatically and published, sent back with changes requested, or declined; the back office shows every decision with its reasons and scores (Content → Community projects) but nobody has to act on it. |
 | PL-4 | Public project page on our domain, under 100 KB before photos; photos lazy-loaded at about 150 KB each; works offline once opened; printable how-to. |
 | PL-5 | One search and filter for lessons and community projects (`/lessons/` and `/projects/` share the filter bar); "parts I have" filter using the catalogue. |
 | PL-6 | WhatsApp-style reactions (§4a): press and hold or tap 🙂, a row of 👍 ❤️ 💡 🤩 🛠️, **one reaction per person per project** (change or remove it like WhatsApp), a bubble with the emoji and counts, counted without showing who; no comments, no messages. |
 | PL-7 | Remix: copies the program and parts into the user's projects with an automatic credit line; published remixes link to the original and the original shows its remixes. |
-| PL-8 | Featured shelf set by reviewers; a featured badge for the contributor (badge rules in `content/badges`). |
+| PL-8 | Featured shelf chosen automatically (quality score + reactions, places kept for no-fee schools); a featured badge for the contributor (badge rules in `content/badges`). |
 | PL-9 | Withdraw at any time by the contributor or parent; a moderator can hide a project at once (report button for any signed-in adult). |
-| PL-10 | Projects can be turned into official lessons: a reviewer can start a lesson draft from a project (AI may help draft PRIMM steps; the normal review and build test apply) with the contributor credited. |
+| PL-10 | Projects can be turned into official lessons: the back office can start a lesson draft from a project (AI may help draft PRIMM steps; the normal review and build test apply) with the contributor credited. |
 | PL-11 | Statistics into impact reporting: projects shared, published, remixed and built (⭐), by phase, grade band, province and school type (counts only, minimum group size 10). |
 | PL-12 | All words through i18n; titles and descriptions can be translated through the back office translation flow. |
 
@@ -51,7 +51,7 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 Owner's idea: reward sharing with badges in 5 levels, points from reactions with different values, and 5 titles from the total points, all shown on the community portal and counted as data.
 
 ### Maker levels (badges): every 3 to 5 published projects
-Only **published** projects count (reviewed by a person), so badges can't be earned with low-effort or rejected shares. Remixes count as projects.
+Only **published** projects count (passed the AI judge), so badges can't be earned with low-effort or rejected shares. Remixes count as projects.
 
 | Level | Badge | Published projects | Badge bonus points |
 |---|---|---|---|
@@ -114,6 +114,44 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 | PL-16 | Top makers boards per grade band and no-fee schools, per season; parent hide; lifetime levels and titles never reset. |
 | PL-17 | Statistics into impact reporting as above. |
 
+## 4b. Fully automated review: the AI judge (owner, 2026-12-03)
+
+The owner's decision: **no human reviewer.** Every share is reviewed by the **AI judge**, the same judging service that scores remote build challenges in competitions (assessment spec §6.4), calling AI through the helper service (ADR-0018) under a random id per run, never a name, nickname or Learner ID.
+
+### How a share is judged
+1. **Gate checks (rules, free, instant):** parent approval present for under-18s; the on-device face check passed on every photo; no EXIF; text and code pass the name check; parts are all from the catalogue's safe list (no coin cells, no mains parts, nothing over 6 V); files are the allowed types and sizes. Any failure → **changes requested** with the reason, before any AI call.
+2. **AI judge (one batched call):** looks at the photos (reduced resolution), the program, the notes, the steps and the parts list and answers a fixed checklist, each with a confidence:
+   - **Child safety:** any person, face, body part, school uniform or badge, name, address, phone number, location clue (street sign, house number) in photos or text.
+   - **Physical safety:** mains, coin or button cells, bare lithium packs, heat or flame, sharp tools without an adult-help note.
+   - **Copyright:** branded characters, logos, commercial kit instructions, copied text.
+   - **Appropriateness:** anything rude, scary, violent or unkind.
+   - **Quality:** does the project show a working build; do the steps make sense; does the program match the description (also checked by running it in the simulator); a quality score 1–5.
+3. **Decision rules (no person in the path):**
+   - **Published** only when every safety, copyright and appropriateness item is a clear *pass* above the confidence threshold (default 0.9) **and** the quality score is 2 or more.
+   - **Changes requested** when an item can be fixed (a face in a photo, a missing adult-help note, unclear steps, low quality, low confidence): the maker gets the reason in plain words and a picture hint, fixes it and shares again.
+   - **Declined** for things that can't be fixed (unsafe design, someone else's work, inappropriate content), with the reason; repeated declines (3 in 30 days) pause sharing for that account for 14 days.
+   - **Stricter for under-13s:** a photo containing any person at all (not only faces) is never published; the school name is hidden by default.
+4. **Decision time:** within minutes; if AI is unavailable or over its cap, the share waits (never published unjudged) and is judged when the service returns.
+
+### After publishing (still automatic)
+- **Report button** (signed-in adults, and children's parents): a report **hides the project at once** and sends it back to the AI judge with the report reason; it comes back only if it passes again with the stricter under-13 rules applied to everyone. Three reports on one project → it stays hidden and the maker is asked to share a new version.
+- **Reaction rings** are found and their points removed automatically (§4a).
+- **Appeal:** the maker (or parent) can ask for a second look once per decision; the AI judge re-checks with a second, independent prompt; the stricter result stands.
+
+### Keeping the AI judge honest
+- **Calibration gate:** auto-publishing can't be switched on until the AI judge matches the expected answer on a test set of at least 300 example shares (real-looking, made by us, including faces, coin cells, logos and good builds): **100% catch rate on faces, names and unsafe parts**, and at least 90% agreement on quality. The test set reruns on every prompt or model change; a failure switches auto-publish off.
+- **Kill switch:** the back office can turn auto-publishing off at once; shares then wait in "judging paused".
+- **Accuracy sample (doesn't block anything):** each month the back office shows a random sample of 20 published and 20 declined shares, so the owner can see how the judge is doing; this never holds a project back.
+- **Everything logged:** each decision with its checklist answers, confidences, model, prompt version and time (no personal data), visible in the back office.
+
+| ID | Requirement |
+|---|---|
+| PL-18 | Gate checks before any AI call (parent approval, face check, EXIF, names, safe parts, file rules). |
+| PL-19 | AI judge through the helper service with the fixed checklist, confidences, simulator run check and quality score; random id per run. |
+| PL-20 | Decision rules: publish, changes requested, decline; thresholds as settings; stricter under-13 rules; share pause after repeated declines. |
+| PL-21 | Reports hide at once and re-judge; three reports keep it hidden; one appeal per decision with a second independent check. |
+| PL-22 | Calibration gate (300-share test set, 100% on faces, names and unsafe parts), kill switch, monthly accuracy sample, decision log. |
+
 ## 5. Technical notes
 
 - Tables: `library_project` (owner, credit fields, licence, status, featured, withdrawn_at), `library_step`, `library_reaction` (counts per kind; a hashed account id per reaction only to stop doubles), `share_request` (from the submissions spec).
@@ -125,13 +163,13 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 - Faces blurred on the device; EXIF removed; names checked in text and code; no full names for children; parent approval per project.
 - No comments or messages: there is no channel for strangers to reach children.
 - Report button and moderator hide; withdrawal works at once.
-- Copyright: contributors confirm it's their own work; reviewers check obvious copies (e.g. a branded character) and decline.
+- Copyright: contributors confirm it's their own work; the AI judge declines obvious copies (a branded character, a logo, a commercial kit's instructions).
 - Threats: an adult posting a project to attract children (adult projects reviewed like any other; no contact routes exist); a child's school named publicly (they or a parent can hide it; default for under-13s: school hidden).
 
 ## 7. Cost, scale and revenue
 
 - Storage per project is small (photos at 150 KB); edge caching keeps serving cheap.
-- Review is the cost: the AI pre-screen and clear checklists keep it fast; volunteer reviewers can be added as a back-office role.
+- Review cost is AI calls: rule checks first (free), then one batched AI judge call per share with photos at reduced resolution; well under a rand per project.
 - Revenue (switch, off): a project can show a "Get the parts as a kit" link to the kit store (kit store spec) when every part is in a kit.
 
 ## 8. Risks
@@ -139,12 +177,13 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 | Risk | Mitigation |
 |---|---|
 | Unsafe builds copied by others | Safety review, battery-only rule, safety notes shown first |
-| Review backlog | AI pre-screen, checklists, volunteer reviewers, a target of 5 working days |
+| Review backlog | None: the AI judge decides within minutes |
+| The AI judge publishes something it shouldn't | Strict pass rules (§4b), calibration gate before auto-publish, instant hide on a report, kill switch, monthly accuracy sample |
 | Low-quality flood | Featured shelf and "most built" sorting; changes requested with simple reasons |
 
 ## 9. Work plan
 
-1. **PL-a:** share flow (submissions S5), parent approval, review queue with AI pre-screen, publish and withdraw.
+1. **PL-a:** share flow (submissions S5), parent approval, the AI judge (§4b: gate checks, checklist, decision rules, reports, appeals, calibration gate, kill switch, decision log), publish and withdraw.
 2. **PL-b:** public project pages, `/projects/` with the shared filter bar, offline and print.
 3. **PL-c:** reactions, remix, featured shelf and badge, report and hide.
 4. **PL-e: rewards** (§4a, PL-13 to PL-17): maker levels and badges, reaction points and fairness rules, maker points and titles, portal cards, top makers boards, certificates and notices, statistics.
@@ -152,7 +191,7 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 
 ## 10. Acceptance criteria
 
-- An under-18's project isn't public until a parent approves and a reviewer publishes it; it shows a nickname and (unless hidden) the school.
+- An under-18's project isn't public until a parent approves and the AI judge passes it; a project with a face, a name or a coin cell is never published; it shows a nickname and (unless hidden) the school.
 - A project page has no comment box or messaging; reactions show counts only.
 - A remix credits and links the original; withdrawing removes the project from public view at once.
 - A maker's 3rd published project gives the Tinkerer badge and 50 points; a published remix of their project adds 8 points; a 🤩 adds 4, and changing it to 👍 leaves 1; self-reactions add nothing; 2 500 points gives the Legend title.
@@ -167,3 +206,4 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 | 0.2 | 2026-12-02 | Owner: rewards (§4a): 5 maker levels every 3–5 published projects (Tinkerer, Builder, Maker, Engineer, Inventor), reaction points (Remixed 8, I built this 5, Great idea 1), maker points and 5 titles (Spark, Trailblazer, Pioneer, Visionary, Legend), top makers boards per grade band, data into impact reporting; step PL-e |
 | 0.3 | 2026-12-02 | Owner: five reaction symbols with weights: 🔁 Remixed 8, ⭐ I built this 5, 🧠 I learned something 3, 🎨 Great design 2, 💡 Great idea 1 (weights as settings) |
 | 0.4 | 2026-12-02 | Owner: reactions work like WhatsApp: one emoji per person per project from 👍 1, ❤️ 2, 💡 3, 🤩 4, 🛠️ 5, changeable or removable, counts shown without names; a published remix gives 8 points automatically and isn't a reaction (replaces v0.3's five symbols) |
+| 0.5 | 2026-12-03 | Owner: review is fully automated by the AI judge (§4b, PL-18 to PL-22): gate checks, a fixed safety, copyright, appropriateness and quality checklist, strict publish rules, stricter under-13 rules, reports hide at once, calibration gate, kill switch; featured shelf automatic; no human reviewer |
