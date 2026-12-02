@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -46,6 +46,63 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 | PL-11 | Statistics into impact reporting: projects shared, published, remixed and built (⭐), by phase, grade band, province and school type (counts only, minimum group size 10). |
 | PL-12 | All words through i18n; titles and descriptions can be translated through the back office translation flow. |
 
+## 4a. Rewards: maker levels, points and titles (owner, 2026-12-02)
+
+Owner's idea: reward sharing with badges in 5 levels, points from reactions with different values, and 5 titles from the total points, all shown on the community portal and counted as data.
+
+### Maker levels (badges): every 3 to 5 published projects
+Only **published** projects count (reviewed by a person), so badges can't be earned with low-effort or rejected shares. Remixes count as projects.
+
+| Level | Badge | Published projects | Badge bonus points |
+|---|---|---|---|
+| 1 | **Tinkerer** | 3 | 50 |
+| 2 | **Builder** | 7 (+4) | 100 |
+| 3 | **Maker** | 11 (+4) | 150 |
+| 4 | **Engineer** | 16 (+5) | 250 |
+| 5 | **Inventor** (top level) | 21 (+5) | 400 |
+
+Badges are pictures without words (`content/badges`), shown on the maker's portal card and project pages. A teams' project counts for every member.
+
+### Reaction points
+| Reaction | Points to the maker | Why |
+|---|---|---|
+| 🔁 **Remixed** | 8 | Counted automatically when someone **publishes** a remix of the project (can't be faked by a tap) |
+| ⭐ **I built this** | 5 | Someone built it for real |
+| 💡 **Great idea** | 1 | Easy to give, so it's worth least |
+
+Fairness rules: no points for reacting to your own or your team's projects; one reaction of each kind per account per project; accounts younger than 7 days don't give points; each account gives points for at most 20 reactions a day; a reviewer can remove reactions that look like swapping rings (the same few accounts always reacting to each other), and the system flags such patterns for review.
+
+### Maker points and titles
+**Maker points = badge bonus points + reaction points.** The total and the title show on the maker's portal card (nickname, school or club unless hidden, badge, title, points).
+
+| Title | Maker points |
+|---|---|
+| **Spark** | 0–99 |
+| **Trailblazer** | 100–399 |
+| **Pioneer** | 400–999 |
+| **Visionary** | 1 000–2 499 |
+| **Legend** (top title) | 2 500+ |
+
+Titles are earned by reaching the points, so every maker can climb; nobody loses a title because someone else did well. The thresholds are back-office settings.
+
+**Top makers board:** the portal also shows the **10 makers with the most points this season** in each grade band (R–3, 4–6, 7–9, 10–12, adults), plus a no-fee-school board, so young learners and township schools aren't compared with adults or well-resourced schools. Boards reset each season; badges, titles and lifetime points never reset.
+
+### Safety and wellbeing
+- Nicknames only; a parent can hide their child from the boards (their card shows on their own projects only).
+- No points for anything except published projects and reactions on them; no streaks, no daily-login points, no "you are falling behind" messages.
+- Reaching a badge or title gives a certificate (certificate service) and a notice to the child (and to the parent, through parent engagement).
+
+### Data
+Into impact reporting (counts only, minimum group size 10): makers per badge level and title, time to each level, published projects per maker, reactions by kind, remixes, and the same split by grade band, gender, province and school type (quintile), including the share of Legends and Inventors from no-fee schools.
+
+| ID | Requirement |
+|---|---|
+| PL-13 | Maker levels from published projects (3, 7, 11, 16, 21), badges and bonus points; team projects count for every member. |
+| PL-14 | Reaction points (Remixed 8 automatic on a published remix, I built this 5, Great idea 1) with the fairness rules and swapping-ring flags. |
+| PL-15 | Maker points, titles (Spark, Trailblazer, Pioneer, Visionary, Legend) with thresholds as settings; portal card; certificates and notices on new levels and titles. |
+| PL-16 | Top makers boards per grade band and no-fee schools, per season; parent hide; lifetime levels and titles never reset. |
+| PL-17 | Statistics into impact reporting as above. |
+
 ## 5. Technical notes
 
 - Tables: `library_project` (owner, credit fields, licence, status, featured, withdrawn_at), `library_step`, `library_reaction` (counts per kind; a hashed account id per reaction only to stop doubles), `share_request` (from the submissions spec).
@@ -79,13 +136,15 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 1. **PL-a:** share flow (submissions S5), parent approval, review queue with AI pre-screen, publish and withdraw.
 2. **PL-b:** public project pages, `/projects/` with the shared filter bar, offline and print.
 3. **PL-c:** reactions, remix, featured shelf and badge, report and hide.
-4. **PL-d:** project → lesson draft, translations, statistics into impact reporting, kit link (switch off).
+4. **PL-e: rewards** (§4a, PL-13 to PL-17): maker levels and badges, reaction points and fairness rules, maker points and titles, portal cards, top makers boards, certificates and notices, statistics.
+5. **PL-d:** project → lesson draft, translations, statistics into impact reporting, kit link (switch off).
 
 ## 10. Acceptance criteria
 
 - An under-18's project isn't public until a parent approves and a reviewer publishes it; it shows a nickname and (unless hidden) the school.
 - A project page has no comment box or messaging; reactions show counts only.
 - A remix credits and links the original; withdrawing removes the project from public view at once.
+- A maker's 3rd published project gives the Tinkerer badge and 50 points; a published remix of their project adds 8 points; self-reactions add nothing; 2 500 points gives the Legend title.
 - Search returns lessons and community projects together, filtered by "parts I have".
 
 ## Version history
@@ -94,3 +153,4 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 |---|---|---|
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.1 | 2026-12-02 | Owner approved: reactions only, no comments (status line updated; no other change) |
+| 0.2 | 2026-12-02 | Owner: rewards (§4a): 5 maker levels every 3–5 published projects (Tinkerer, Builder, Maker, Engineer, Inventor), reaction points (Remixed 8, I built this 5, Great idea 1), maker points and 5 titles (Spark, Trailblazer, Pioneer, Visionary, Legend), top makers boards per grade band, data into impact reporting; step PL-e |
