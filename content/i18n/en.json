@@ -1404,5 +1404,10 @@
   "kit_adult": "An adult must handle: {parts}.",
   "kit_rule": "Materials add up across lessons. Glue, tape, tools and electronics last the term, so the list counts the most any one lesson needs.",
   "kit_print": "Print the shopping list",
-  "kit_loading": "Loading the class kit…"
+  "kit_loading": "Loading the class kit…",
+  "buy_title": "Where to buy",
+  "buy_all_title": "Where to buy everything on this list",
+  "buy_leaves": "Leaves Robots For All · uses data · prices may differ",
+  "buy_free_first": "A free stand-in works: {substitute}",
+  "buy_unchecked": "shop not yet checked"
 }

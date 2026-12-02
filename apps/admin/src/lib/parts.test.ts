@@ -12,8 +12,15 @@ import {
   withNewPart,
   withoutPart,
   withPrices,
-  wordsWith
+  wordsWith,
+  checkLinks,
+  type StoreList,
+  withBuyLink,
+  withoutStore,
+  withStore,
+  withStoreChecked
 } from './parts';
+import type { Store } from '../../../../packages/settings/src/stores';
 import { canManageShop } from './roles';
 
 const root = join(import.meta.dirname, '../../../../');
@@ -21,7 +28,7 @@ const cat = JSON.parse(
   readFileSync(join(root, 'content/parts/catalogue.json'), 'utf8')
 ) as Catalogue;
 const ids = new Set(cat.parts.map((p) => p.id));
-const TODAY = '2026-11-30';
+const TODAY = '2026-12-02';
 
 describe('Shop → Price list', () => {
   it('reads a price list, header and all, and rejects what the spec rejects', () => {
@@ -112,5 +119,67 @@ describe('Shop → Price list', () => {
     expect(canManageShop(['shop_manager'])).toBe(true);
     expect(canManageShop(['owner'])).toBe(true);
     expect(canManageShop(['reviewer'])).toBe(false);
+  });
+});
+
+describe('Shop → Shops and buy links (spec §2.6)', () => {
+  const list = JSON.parse(
+    readFileSync(join(root, 'content/parts/stores.json'), 'utf8')
+  ) as StoreList;
+  const topics = {
+    machines: new Set(cat.parts.flatMap((p) => (p.machine ? [p.machine] : []))),
+    electronics: new Set(cat.parts.flatMap((p) => (p.electronic ? [p.electronic] : [])))
+  };
+
+  it('adds a link, replaces it, removes it, and the catalogue still passes', () => {
+    const one = withBuyLink(cat, 'glue-stick', 'pna', 'https://www.pna.co.za/glue', TODAY);
+    const glue = one.parts.find((p) => p.id === 'glue-stick');
+    expect(glue?.buy?.filter((l) => l.store === 'pna')).toEqual([
+      { store: 'pna', url: 'https://www.pna.co.za/glue', checked: TODAY }
+    ]);
+    expect(checkCatalogue(one, TODAY, topics, list.stores).problems).toEqual([]);
+    const bad = withBuyLink(cat, 'glue-stick', 'pna', 'https://elsewhere.example/glue', TODAY);
+    expect(checkCatalogue(bad, TODAY, topics, list.stores).problems.join()).toMatch(/not on PNA/);
+    let none = cat;
+    for (const l of cat.parts.find((p) => p.id === 'torch')?.buy ?? [])
+      none = withBuyLink(none, 'torch', l.store, null, TODAY);
+    expect(none.parts.find((p) => p.id === 'torch')).not.toHaveProperty('buy');
+  });
+
+  it('adds and checks a shop; refuses to remove one that parts still link to', () => {
+    const shop: Store = {
+      id: 'robots-for-all-shop',
+      name: 'Robots For All shop',
+      url: 'https://www.robotsforall.co.za/',
+      kind: 'robots-for-all',
+      checked: TODAY,
+      ai_generated: false,
+      reviewed_by: null
+    };
+    const added = withStore(list, shop);
+    expect(added.stores.at(-1)).toEqual(shop);
+    expect(withStoreChecked(added, shop.id, 'R Ishmail', TODAY).stores.at(-1)?.reviewed_by).toBe(
+      'R Ishmail'
+    );
+    expect(withoutStore(added, shop.id, cat).problems).toEqual([]);
+    expect(withoutStore(list, 'pna', cat).problems[0]).toMatch(/still linked from: .*glue-stick/);
+  });
+
+  it('checks each address once and sorts answers into ok, broken and unsure', async () => {
+    const seen: string[] = [];
+    const answers: Record<string, number> = { a: 200, b: 404, c: 403, d: 301 };
+    const results = await checkLinks(['a', 'b', 'c', 'd', 'e', 'a'], async (url) => {
+      seen.push(url);
+      if (url === 'e') throw new Error('no answer');
+      return answers[url] ?? 500;
+    });
+    expect(seen.sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(Object.fromEntries(results)).toEqual({
+      a: 'ok',
+      b: 'broken',
+      c: 'unsure',
+      d: 'ok',
+      e: 'broken'
+    });
   });
 });

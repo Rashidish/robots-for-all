@@ -1,0 +1,76 @@
+{
+  "stores": [
+    {
+      "id": "communica",
+      "name": "Communica",
+      "url": "https://www.communica.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "micro-robotics",
+      "name": "Micro Robotics",
+      "url": "https://www.robotics.org.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "diyelectronics",
+      "name": "DIYElectronics",
+      "url": "https://www.diyelectronics.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "pishop",
+      "name": "PiShop",
+      "url": "https://www.pishop.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "pna",
+      "name": "PNA",
+      "url": "https://www.pna.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "makro",
+      "name": "Makro",
+      "url": "https://www.makro.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "takealot",
+      "name": "Takealot",
+      "url": "https://www.takealot.com/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "id": "builders",
+      "name": "Builders",
+      "url": "https://www.builders.co.za/",
+      "kind": "general",
+      "checked": "2026-12-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    }
+  ]
+}

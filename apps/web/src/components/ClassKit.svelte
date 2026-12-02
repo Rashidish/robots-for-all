@@ -4,6 +4,7 @@
   // without an account; a signed-in teacher can take a class's size from their classes. Nothing
   // is sent anywhere: the lessons chosen live in the address so the list can be shared.
   import { browserClient } from '../account/client';
+  import { currentLearner } from '../learner/sessions';
   import { classKit, lessonsFromQuery, type KitNeed, type KitPart } from '../parts/kit';
 
   interface KitLesson {
@@ -15,7 +16,10 @@
   interface Props {
     labels: Record<string, string>;
     lessons: KitLesson[];
-    parts: (KitPart & { name: string })[];
+    parts: (KitPart & {
+      name: string;
+      buy: { name: string; url: string; draft: boolean }[];
+    })[];
     /** Accounts are on: offer the signed-in teacher's class sizes. */
     accounts: boolean;
   }
@@ -31,6 +35,16 @@
   const known = new Set(lessons.map((l) => l.id));
   const groups = [...new Set(lessons.map((l) => l.group))];
 
+  // Where to buy is for adults (spec §2.6): hidden while a child is using this phone.
+  const adult = (() => {
+    try {
+      return currentLearner(sessionStorage, Date.now()) === null;
+    } catch {
+      return true;
+    }
+  })();
+  const buyOf = (id: string) => (adult ? (catalogue.get(id)?.buy ?? []) : []);
+
   let chosen = $state<string[]>(lessonsFromQuery(location.search, known));
   let learners = $state(30);
   let groupSize = $state(4);
@@ -44,6 +58,20 @@
       groupSize
     )
   );
+  // Each shop once, with the parts on this list it has (spec §2.6).
+  const shops = $derived.by(() => {
+    const byShop: { name: string; url: string; draft: boolean; parts: string[] }[] = [];
+    for (const line of kit.lines)
+      for (const l of buyOf(line.part.id)) {
+        let shop = byShop.find((x) => x.name === l.name);
+        if (!shop) {
+          shop = { name: l.name, url: `${new URL(l.url).origin}/`, draft: l.draft, parts: [] };
+          byShop.push(shop);
+        }
+        shop.parts.push(name(line.part.id));
+      }
+    return byShop;
+  });
   const rand = ([lo, hi]: [number, number]) => (lo === hi ? `R${lo}` : `R${lo}–R${hi}`);
   const per = (p: KitPart) =>
     t(
@@ -152,6 +180,23 @@
             <span class="muted"> · {t('lesson_substitute', { substitute: line.substitute })}</span>
           {/if}
           <span class="price"> · {rand(line.cost)}</span>
+          {#if buyOf(line.part.id).length}
+            <details class="buy no-print">
+              <summary>{t('buy_title')}</summary>
+              {#if line.substitute}
+                <p>{t('buy_free_first', { substitute: line.substitute })}</p>
+              {/if}
+              <ul>
+                {#each buyOf(line.part.id) as l (l.url)}
+                  <li>
+                    <a href={l.url} rel="external noopener">{l.name}</a>
+                    {#if l.draft}<span class="muted"> ({t('buy_unchecked')})</span>{/if}
+                    <br /><small class="muted">{t('buy_leaves')}</small>
+                  </li>
+                {/each}
+              </ul>
+            </details>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -161,6 +206,22 @@
           {t('lesson_parts_totals', { stand_ins: rand(kit.standIns), real: rand(kit.real) })}
         </strong>
       </p>
+    {/if}
+    {#if shops.length}
+      <details class="buy">
+        <summary>{t('buy_all_title')}</summary>
+        <p><small class="muted">{t('buy_leaves')}</small></p>
+        <ul>
+          {#each shops as shop (shop.name)}
+            <li>
+              <a href={shop.url} rel="external noopener">{shop.name}</a>
+              {#if shop.draft}<span class="muted"> ({t('buy_unchecked')})</span>{/if}: {shop.parts.join(
+                ', '
+              )}
+            </li>
+          {/each}
+        </ul>
+      </details>
     {/if}
     {#if kit.adultHelp.length}
       <p class="adult" role="note">
@@ -259,6 +320,15 @@
 
   .print-only {
     display: none;
+  }
+
+  .buy summary {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .buy ul {
+    padding-left: 1.1rem;
   }
 
   @media print {

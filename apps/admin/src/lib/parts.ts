@@ -9,6 +9,7 @@ import {
   PART_ID,
   PRICE_MAX_AGE_DAYS
 } from '../../../../packages/settings/src/parts';
+import type { Store } from '../../../../packages/settings/src/stores';
 
 export const CATALOGUE_PATH = 'content/parts/catalogue.json';
 export const ENGLISH_WORDS_PATH = 'content/i18n/en.json';
@@ -141,9 +142,113 @@ export function wordsWith(englishWords: string, id: string, name: string | null)
 
 export const catalogueText = (cat: Catalogue): string => prettyJson(cat);
 
-/** The same checks as the public build; topics are the ids that exist now. */
+/** The same checks as the public build; topics are the ids that exist now, shops the shops list. */
 export const checkCatalogue = (
   cat: Catalogue,
   today: string,
-  topics: { machines: ReadonlySet<string>; electronics: ReadonlySet<string> }
-) => catalogueProblems(cat, today, topics);
+  topics: { machines: ReadonlySet<string>; electronics: ReadonlySet<string> },
+  stores: readonly Store[] = []
+) => catalogueProblems(cat, today, { ...topics, stores: new Map(stores.map((s) => [s.id, s])) });
+
+// ---- Where to buy (spec §2.6): the shops list and each part's buy links. ----
+
+export const STORES_PATH = 'content/parts/stores.json';
+
+export interface StoreList {
+  stores: Store[];
+}
+
+export const storesText = (list: StoreList): string => prettyJson(list);
+
+/** The shops list with a shop added, or replaced when the id exists (a changed shop is unchecked). */
+export function withStore(list: StoreList, store: Store): StoreList {
+  const i = list.stores.findIndex((s) => s.id === store.id);
+  const stores = [...list.stores];
+  if (i < 0) stores.push(store);
+  else stores[i] = store;
+  return { stores };
+}
+
+/** A person checked the shop is real and suitable: it shows on the live site from the next build. */
+export function withStoreChecked(
+  list: StoreList,
+  id: string,
+  reviewer: string,
+  today: string
+): StoreList {
+  return {
+    stores: list.stores.map((s) =>
+      s.id === id ? { ...s, reviewed_by: reviewer, checked: today } : s
+    )
+  };
+}
+
+/** The shops list without a shop: refused while a part still links to it. */
+export function withoutStore(
+  list: StoreList,
+  id: string,
+  cat: Catalogue
+): { next: StoreList; problems: string[] } {
+  const users = cat.parts.filter((p) => p.buy?.some((l) => l.store === id)).map((p) => p.id);
+  if (users.length)
+    return {
+      next: list,
+      problems: [`still linked from: ${users.join(', ')}. Remove those links first.`]
+    };
+  return { next: { stores: list.stores.filter((s) => s.id !== id) }, problems: [] };
+}
+
+/** The catalogue with one part's link at one shop set (added or replaced), or removed (url null). */
+export function withBuyLink(
+  cat: Catalogue,
+  partId: string,
+  store: string,
+  url: string | null,
+  today: string
+): Catalogue {
+  return {
+    parts: cat.parts.map((p) => {
+      if (p.id !== partId) return p;
+      const others = (p.buy ?? []).filter((l) => l.store !== store);
+      const buy = url ? [...others, { store, url: url.trim(), checked: today }] : others;
+      const next: Part = { ...p, buy };
+      if (!buy.length) delete next.buy;
+      return next;
+    })
+  };
+}
+
+export type LinkResult = 'ok' | 'broken' | 'unsure';
+
+/**
+ * Opens every buy link once (spec §2.6: "a monthly back-office check"). Broken: the page is gone
+ * (404, 410) or the site doesn't answer. Unsure: the shop refused an automatic check (e.g. 403),
+ * so a person opens it. Several links to one address are checked once.
+ */
+export async function checkLinks(
+  urls: readonly string[],
+  open: (url: string) => Promise<number>,
+  together = 6
+): Promise<Map<string, LinkResult>> {
+  const results = new Map<string, LinkResult>();
+  const queue = [...new Set(urls)];
+  const worker = async () => {
+    for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
+      let result: LinkResult;
+      try {
+        const status = await open(url);
+        result =
+          status >= 200 && status < 400
+            ? 'ok'
+            : status === 404 || status === 410
+              ? 'broken'
+              : 'unsure';
+      } catch {
+        result = 'broken';
+      }
+      results.set(url, result);
+    }
+  };
+  await Promise.all(Array.from({ length: together }, worker));
+  return results;
+}

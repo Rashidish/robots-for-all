@@ -3,6 +3,7 @@
 // and battery. Lessons name parts by id ("What you need", §2.2). Pure checks: the public build and
 // (later) the back office's Shop → Price list use the same ones.
 import { z } from 'astro/zod';
+import { buyLinkProblem, buyLinkSchema, type Store } from './stores';
 
 export const PART_ID = /^[a-z]+(-[a-z]+)*$/;
 /** Prices older than this are flagged "due for a price check" (§2.1). */
@@ -28,7 +29,9 @@ export const partSchema = z
     min_grade: z.number().int().min(0).max(12).optional(),
     adult_help: z.boolean().default(false),
     machine: z.string().regex(PART_ID).optional(),
-    electronic: z.string().regex(PART_ID).optional()
+    electronic: z.string().regex(PART_ID).optional(),
+    /** Where to buy (§2.6): the same part at one or more shops in content/parts/stores.json. */
+    buy: z.array(buyLinkSchema).optional()
   })
   .strict();
 
@@ -45,7 +48,12 @@ export function volts(voltage: string): number[] {
 export function catalogueProblems(
   raw: unknown,
   today: string,
-  known: { machines: ReadonlySet<string>; electronics: ReadonlySet<string> }
+  known: {
+    machines: ReadonlySet<string>;
+    electronics: ReadonlySet<string>;
+    /** The shops list, for buy links (§2.6). */
+    stores?: ReadonlyMap<string, Store>;
+  }
 ): { problems: string[]; warnings: string[] } {
   const problems: string[] = [];
   const warnings: string[] = [];
@@ -77,6 +85,13 @@ export function catalogueProblems(
       problems.push(`${at}: Machines topic "${p.machine}" not found`);
     if (p.electronic && !known.electronics.has(p.electronic))
       problems.push(`${at}: Electronics topic "${p.electronic}" not found`);
+    for (const link of p.buy ?? []) {
+      const problem = buyLinkProblem(link, known.stores ?? new Map());
+      if (problem) problems.push(`${at}: buy: ${problem}`);
+      if (link.checked > today) problems.push(`${at}: buy: ${link.url} checked in the future`);
+    }
+    if (new Set((p.buy ?? []).map((l) => l.store)).size !== (p.buy ?? []).length)
+      problems.push(`${at}: buy: one link per shop`);
     if (p.checked > today) problems.push(`${at}: checked on a date in the future`);
     else if (daysBetween(p.checked, today) > PRICE_MAX_AGE_DAYS)
       warnings.push(`${at}: price checked ${p.checked}, over 12 months ago: due for a price check`);

@@ -3,6 +3,33 @@
 import { getCollection } from 'astro:content';
 import raw from '../../../../content/parts/catalogue.json';
 import { catalogueProblems, type Part } from '../../../../packages/settings/src/parts';
+import rawStores from '../../../../content/parts/stores.json';
+import {
+  storesProblems,
+  visibleStores,
+  type Store
+} from '../../../../packages/settings/src/stores';
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** The shops list (spec §2.6), checked; a broken list fails the build. */
+export function getStores(): Store[] {
+  const { stores, problems } = storesProblems(rawStores, today());
+  if (problems.length) throw new Error(`Shops list problems:\n- ${problems.join('\n- ')}`);
+  return stores;
+}
+
+/** Where to buy one part: links to the shops a visitor may see, our own shop first. */
+export function whereToBuy(
+  part: Part | undefined
+): { name: string; url: string; draft: boolean }[] {
+  if (!part?.buy) return [];
+  const shown = visibleStores(getStores(), __RFA_SHOW_DRAFTS__);
+  return shown.flatMap((s) => {
+    const link = part.buy?.find((l) => l.store === s.id);
+    return link ? [{ name: s.name, url: link.url, draft: s.reviewed_by === null }] : [];
+  });
+}
 
 let loaded: Promise<Map<string, Part>> | undefined;
 
@@ -13,8 +40,8 @@ export function getCatalogue(): Promise<Map<string, Part>> {
       getCollection('electronics'),
       getCollection('lessons')
     ]);
-    const today = new Date().toISOString().slice(0, 10);
-    const { problems, warnings } = catalogueProblems(raw, today, {
+    const { problems, warnings } = catalogueProblems(raw, today(), {
+      stores: new Map(getStores().map((s) => [s.id, s])),
       machines: new Set(machines.map((t) => t.id)),
       electronics: new Set(electronics.map((t) => t.id))
     });
