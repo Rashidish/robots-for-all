@@ -65,6 +65,9 @@ export const RPC = new Set([
   'learner_who',
   'set_learner_who',
   'set_organisation_place',
+  // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
+  'count_prints',
+  'record_taught',
   'my_children_voices',
   'my_voices',
   // Junior stories sets (migration 0033).

@@ -1,0 +1,89 @@
+// The anonymous print counter (impact reporting IR-2, spec §4.2, §9). Printing or downloading a
+// handbook, slides, answer sheet, template or Junior mission sheet adds one event to a queue on this
+// device; the queue is sent to /db/ (our own domain) when online, always signed out: no session,
+// no cookie, no account id. The only hint of who printed is "learner" or "adult" when someone is
+// signed in on this device. Nothing here is shown to anyone.
+
+export type PrintKind = 'handbook' | 'slides' | 'answer_sheet' | 'template' | 'mission_sheet';
+
+export interface PrintEvent {
+  item: string;
+  kind: PrintKind;
+  language: string;
+  grades: number[];
+  /** The day it was printed (YYYY-MM-DD), so a queued print counts on its own day. */
+  day: string;
+}
+
+export const QUEUE_KEY = 'rfa-print-queue';
+/** Kept on the device at most; older ones are dropped (a phone offline for weeks). */
+export const QUEUE_MAX = 100;
+export const BATCH = 20;
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+export function readQueue(store: Store | null): PrintEvent[] {
+  try {
+    const v = JSON.parse(store?.getItem(QUEUE_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? (v as PrintEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(store: Store | null, q: PrintEvent[]): void {
+  try {
+    if (q.length === 0) store?.removeItem(QUEUE_KEY);
+    else store?.setItem(QUEUE_KEY, JSON.stringify(q.slice(-QUEUE_MAX)));
+  } catch {
+    // Storage full or blocked: this print just isn't counted.
+  }
+}
+
+export function queuePrint(store: Store | null, e: PrintEvent): void {
+  writeQueue(store, [...readQueue(store), e]);
+}
+
+/** "learner" or "adult" when someone is signed in on this device; nothing else. */
+export function whoHint(store: Store | null): 'learner' | 'adult' | null {
+  try {
+    if (store?.getItem('rfa-learner-now')) return 'learner';
+    if (store?.getItem('rfa-session')) return 'adult';
+  } catch {
+    // Blocked storage: no hint.
+  }
+  return null;
+}
+
+/**
+ * Sends the queue in batches, signed out (no Authorization header: the /db/ proxy adds only the
+ * public key). Sent events leave the queue; on any failure the rest wait for the next try.
+ */
+export async function sendQueue(store: Store | null, post: typeof fetch): Promise<number> {
+  let sent = 0;
+  const who = whoHint(store);
+  for (;;) {
+    const q = readQueue(store);
+    const batch = q.slice(0, BATCH);
+    if (batch.length === 0) return sent;
+    let ok: boolean;
+    try {
+      const r = await post('/db/rest/v1/rpc/count_prints', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'omit',
+        body: JSON.stringify({ p_events: batch, p_who: who })
+      });
+      ok = r.ok;
+    } catch {
+      ok = false;
+    }
+    if (!ok) return sent;
+    writeQueue(store, readQueue(store).slice(batch.length));
+    sent += batch.length;
+  }
+}
+
+/** Today's date on this device, YYYY-MM-DD. */
+export const today = (d = new Date()): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -17,7 +17,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   send_to_microbit: 'Send to micro:bit button',
   accounts: 'Accounts: sign-in, classes and progress (M5)',
   ai_helper:
-    'AI helper panel on the home page and lesson pages (M6; also switch it on in AI → Helper settings)'
+    'AI helper panel on the home page and lesson pages (M6; also switch it on in AI → Helper settings)',
+  counting: 'Impact counters: anonymous print counts and “I taught this” on lesson pages'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */

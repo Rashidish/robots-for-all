@@ -11,7 +11,9 @@ export const FEATURES = [
   // M5: sign-in, classes and progress (off until the owner opens them; the drafts preview shows them).
   'accounts',
   // M6: the AI helper panel (off until the owner opens it; its own kill switch is in the database).
-  'ai_helper'
+  'ai_helper',
+  // Impact reporting IR-2: the anonymous print counter and "I taught this" (spec §4.2, §9).
+  'counting'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

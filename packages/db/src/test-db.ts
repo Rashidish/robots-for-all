@@ -61,4 +61,14 @@ export class TestDb {
       await this.db.query(`select set_config('request.jwt.claims', '', false)`);
     }
   }
+
+  /** As someone signed out: Supabase's "anon" role with no claims. */
+  async anon<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
+    await this.db.exec('set role anon');
+    try {
+      return (await this.db.query<T>(sql, params)).rows;
+    } finally {
+      await this.db.exec('reset role');
+    }
+  }
 }

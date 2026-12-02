@@ -1,0 +1,34 @@
+---
+// Marks a page whose prints are counted (impact reporting IR-2, §4.2): the browser's own print and
+// the Print button both fire beforeprint. Nothing renders when the site switch "counting" is off.
+import { featureOn } from '../site';
+import { pageLang } from '../i18n';
+import type { PrintKind } from '../impact/prints';
+
+export interface Props {
+  item: string;
+  kind: PrintKind;
+  grades?: readonly number[];
+  /** The language of what is printed, when it isn't the page's. */
+  language?: string | undefined;
+}
+const { item, kind, grades = [], language } = Astro.props;
+const on = featureOn('counting');
+---
+
+{on && (
+  <span
+    hidden
+    data-count-print
+    data-count-item={item}
+    data-count-kind={kind}
+    data-count-grades={grades.join(',')}
+    data-count-language={language ?? pageLang()}
+  />
+)}
+
+<script>
+  // A tiny check here; the counter itself loads only on pages that are counted.
+  if (document.querySelector('[data-count-print], a[data-count-kind]'))
+    void import('../impact/prints-start');
+</script>
