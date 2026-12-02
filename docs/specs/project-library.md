@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.3 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -16,7 +16,7 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 1. **Everything is reviewed by a person before it is public**, and an under-18's project also needs a parent's approval (submissions spec, CLAUDE.md §7).
 2. **Licences:** CC BY-SA 4.0 for designs, templates, photos and instructions; MIT for code (settled 2026-11-23).
 3. **Credit:** nickname + school or club (the contributor can hide the school or club); never a full name for under-18s; adults may use their real name.
-4. **No comments, no messaging, no follower counts.** Reactions are a few picture buttons (⭐ "I built this", 💡 "Great idea", 🔁 "I remixed it") counted anonymously. This removes the main grooming and bullying routes and the need to moderate text.
+4. **No comments, no messaging, no follower counts.** Reactions are five picture symbols (§4a: 🔁 Remixed, ⭐ I built this, 🧠 I learned something, 🎨 Great design, 💡 Great idea) counted anonymously. This removes the main grooming and bullying routes and the need to moderate text.
 5. **Remix:** "Make my own version" copies the program and parts list into the learner's own space and credits the original; a published remix links back to it.
 6. **Featured shelf** picked by reviewers each month (good builds from no-fee schools are featured on purpose).
 
@@ -38,7 +38,7 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 | PL-3 | Review queue in the back office (Content → Community projects): safety (battery-only, no mains, no coin cells, sharp tools need adult help), faces and personal details, copyright (not someone else's design), quality; approve, request changes (reason from a list plus optional note) or decline; AI pre-screen flags issues first but never approves. |
 | PL-4 | Public project page on our domain, under 100 KB before photos; photos lazy-loaded at about 150 KB each; works offline once opened; printable how-to. |
 | PL-5 | One search and filter for lessons and community projects (`/lessons/` and `/projects/` share the filter bar); "parts I have" filter using the catalogue. |
-| PL-6 | Reactions (⭐, 💡, 🔁) one per account per project, counted without showing who; no comments, no messages. |
+| PL-6 | Reactions (the five symbols of §4a; 🔁 automatic on a published remix) one of each per account per project, counted without showing who; no comments, no messages. |
 | PL-7 | Remix: copies the program and parts into the user's projects with an automatic credit line; published remixes link to the original and the original shows its remixes. |
 | PL-8 | Featured shelf set by reviewers; a featured badge for the contributor (badge rules in `content/badges`). |
 | PL-9 | Withdraw at any time by the contributor or parent; a moderator can hide a project at once (report button for any signed-in adult). |
@@ -63,12 +63,16 @@ Only **published** projects count (reviewed by a person), so badges can't be ear
 
 Badges are pictures without words (`content/badges`), shown on the maker's portal card and project pages. A teams' project counts for every member.
 
-### Reaction points
-| Reaction | Points to the maker | Why |
-|---|---|---|
-| 🔁 **Remixed** | 8 | Counted automatically when someone **publishes** a remix of the project (can't be faked by a tap) |
-| ⭐ **I built this** | 5 | Someone built it for real |
-| 💡 **Great idea** | 1 | Easy to give, so it's worth least |
+### Reaction points (5 symbols, each with a weight)
+| Symbol | Name | Points to the maker | How it's given |
+|---|---|---|---|
+| 🔁 | **Remixed** | 8 | Automatically when someone **publishes** a remix of the project (can't be tapped, so it can't be faked) |
+| ⭐ | **I built this** | 5 | Tapped by someone who built it for real |
+| 🧠 | **I learned something** | 3 | Tapped when the project taught them how something works |
+| 🎨 | **Great design** | 2 | Tapped for a clever or good-looking build |
+| 💡 | **Great idea** | 1 | Tapped for the idea; the easiest to give, so it's worth least |
+
+The weights are back-office settings. The four tap symbols are pictures with a short label (i18n), so children who can't read yet can use them.
 
 Fairness rules: no points for reacting to your own or your team's projects; one reaction of each kind per account per project; accounts younger than 7 days don't give points; each account gives points for at most 20 reactions a day; a reviewer can remove reactions that look like swapping rings (the same few accounts always reacting to each other), and the system flags such patterns for review.
 
@@ -98,7 +102,7 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 | ID | Requirement |
 |---|---|
 | PL-13 | Maker levels from published projects (3, 7, 11, 16, 21), badges and bonus points; team projects count for every member. |
-| PL-14 | Reaction points (Remixed 8 automatic on a published remix, I built this 5, Great idea 1) with the fairness rules and swapping-ring flags. |
+| PL-14 | Reaction points (🔁 Remixed 8 automatic on a published remix, ⭐ I built this 5, 🧠 I learned something 3, 🎨 Great design 2, 💡 Great idea 1; weights as settings) with the fairness rules and swapping-ring flags. |
 | PL-15 | Maker points, titles (Spark, Trailblazer, Pioneer, Visionary, Legend) with thresholds as settings; portal card; certificates and notices on new levels and titles. |
 | PL-16 | Top makers boards per grade band and no-fee schools, per season; parent hide; lifetime levels and titles never reset. |
 | PL-17 | Statistics into impact reporting as above. |
@@ -154,3 +158,4 @@ Into impact reporting (counts only, minimum group size 10): makers per badge lev
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.1 | 2026-12-02 | Owner approved: reactions only, no comments (status line updated; no other change) |
 | 0.2 | 2026-12-02 | Owner: rewards (§4a): 5 maker levels every 3–5 published projects (Tinkerer, Builder, Maker, Engineer, Inventor), reaction points (Remixed 8, I built this 5, Great idea 1), maker points and 5 titles (Spark, Trailblazer, Pioneer, Visionary, Legend), top makers boards per grade band, data into impact reporting; step PL-e |
+| 0.3 | 2026-12-02 | Owner: five reaction symbols with weights: 🔁 Remixed 8, ⭐ I built this 5, 🧠 I learned something 3, 🎨 Great design 2, 💡 Great idea 1 (weights as settings) |
