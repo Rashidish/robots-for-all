@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children waits for the lawyer review (§10)
+> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -13,8 +13,11 @@ Educational value: collaboration and communication are part of CAPS Coding and R
 
 ## 2. Owner decisions (2026-12-02)
 
+*(4, later the same day: children's voice is built now, behind an on/off switch that needs a recorded lawyer confirmation to turn on; BT-18.)*
+
 1. **Existing circles only.** A room can only be opened inside a circle that already exists: the same class, team (class or competition team), club group or family group. No public rooms, no searching for people, no strangers.
-2. **Children's voice: the teacher switches it on.** Children talk only in class or team rooms where a teacher has turned voice on, with a parent's consent on file; the teacher (or the parent, in a family room) can listen in; one-tap report; nothing recorded. Built last, after the lawyer review.
+2. **Children's voice: the teacher switches it on.** Children talk only in class or team rooms where a teacher has turned voice on, with a parent's consent on file; the teacher (or the parent, in a family room) can listen in; one-tap report; nothing recorded.
+4. **Children's voice is built now, behind a platform switch** that starts off and can only be turned on after confirming that a lawyer has approved it (BT-18).
 3. **Driver and navigator for everyone.** One member edits (the driver) and everyone else watches every change live. **Any member can request control**; the driver passes it with one tap. There is no everyone-edits mode, at any age.
 
 ## 3. User journeys
@@ -69,7 +72,12 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 - **BT-15** Nothing is recorded, stored, transcribed or sent to AI. Live audio passes through the media relay only.
 - **BT-16** **Report:** one tap ends voice for the room, tells the teacher (or parent), and logs who, when and which room, never audio.
 - **BT-17** Voice time limit per room (default 30 minutes, set by the teacher) and a daily cap per child (back office).
-- **BT-18** Voice for children is off everywhere until the owner turns on the back-office switch after the lawyer review.
+- **BT-18** **Children's voice switch** (owner, 2026-12-02): voice for children is built with everything else, behind a back-office on/off switch that starts **off**.
+  - Turning it **on** opens a confirmation that cannot be skipped: a tick box *"A lawyer has confirmed that children's live voice in Build together, and the parent consent wording, meet POPIA"*, plus the lawyer's name and firm, the date of their confirmation and an optional reference. The switch stays off until all are filled in.
+  - Only a platform admin (with MFA) can turn it on; the confirmation, who switched it and when go to the audit log and show next to the switch.
+  - Turning it **off** needs no confirmation and works at once: every children's voice session ends at the next sync (within seconds for open rooms).
+  - The server enforces it: while the switch is off, the rooms service refuses voice for any room with a child in it, whatever the teacher's room setting.
+  - If the consent wording changes later, the switch turns itself off and asks for a new confirmation.
 
 ### 4.4 Everything else
 - **BT-19** Works at 360 px; keyboard and screen reader friendly (changes announced politely, e.g. "Sipho added Move forward"); WCAG 2.2 AA.
@@ -90,7 +98,7 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 
 - **Who can reach a child:** only members of the child's own circle; the server checks every join; room QR codes expire and only work within the circle.
 - **Grooming and bullying:** no strangers, no free text, no private adult-child voice, teacher listen-in with a visible sign, one-tap report, time limits, teacher and parent off switches.
-- **Voices:** CLAUDE.md §4 says children's *recorded* voices are filtered on the phone and never uploaded. Live voice is not recorded, but a child's voice does leave the phone through the relay. This is a new kind of processing: it needs parent consent (BT-14) and the **lawyer review** before step BT-C.
+- **Voices:** CLAUDE.md §4 says children's *recorded* voices are filtered on the phone and never uploaded. Live voice is not recorded, but a child's voice does leave the phone through the relay. This is a new kind of processing: it needs parent consent (BT-14), and the children's voice switch can't be turned on until a lawyer's confirmation is recorded (BT-18).
 - **No content kept:** no audio, no messages, no program copies in the room after it closes; logs hold counts and times only.
 - **IP addresses:** voice goes through the relay, so children's phones never see each other's addresses.
 - **AI:** none in rooms. The helper is not in the room.
@@ -116,7 +124,7 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | Data cost | Push to talk, low bit rate, Wi-Fi default, data estimate |
 | Relay cost | Caps, monitoring, voice switches |
 | Clashing edits | One driver at a time |
-| Legal exposure for live children's voice | Lawyer review and parent consent before BT-C |
+| Legal exposure for live children's voice | Parent consent; switch off until a lawyer's confirmation is recorded; switch turns off if the consent wording changes |
 
 ## 10. Roadmap
 
@@ -124,8 +132,8 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 |---|---|
 | **BT-A** | Rooms service and ADR; rooms inside circles; driver and navigator with Ask for control; pointing; picture messages; Run together; reconnecting; teacher and parent views and off switches; back-office switch and monitoring; impact counts |
 | **BT-B** | Voice for adults and for a parent with their own child: push to talk, relay, data warnings, caps, report |
-| ⏸ | **Lawyer review** of children's live voice and the consent wording; the owner turns on the switch |
-| **BT-C** | Voice for children in class and team rooms: teacher switch per room, parent consent, listen-in with 🔴 sign, report, time limits |
+| **BT-C** | Voice for children in class and team rooms: teacher switch per room, parent consent, listen-in with 🔴 sign, report, time limits, **behind the children's voice switch (BT-18), off until a lawyer's confirmation is recorded** |
+| Owner action | The lawyer reviews children's live voice and the consent wording; the owner records the confirmation and turns the switch on |
 
 ## 11. Acceptance criteria
 
@@ -134,6 +142,7 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 - Pointing makes the block glow on both phones; picture messages show and are read by a screen reader.
 - Run together shows the same run on both phones.
 - After the room closes, no program, message or audio is kept by the server; `room_log` holds counts and times only.
+- Children's voice switch: it can't be turned on without the lawyer confirmation fields; turning it on is audited; turning it off ends children's voice at once; with it off the server refuses children's voice even if a teacher turned voice on for the room; changing the consent wording turns it off.
 - Voice (after BT-B and BT-C): no child can talk unless the teacher turned voice on for that room and a parent's consent is on file; the 🔴 sign shows when the teacher can listen; Report ends voice and alerts the teacher; no audio is stored or sent to AI.
 - Teacher and parent off switches work at once.
 
@@ -142,3 +151,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-02 | First version. Owner: circles only; children's voice switched on by the teacher, after the lawyer review; driver and navigator for everyone, any member can ask for control |
+| 0.2 | 2026-12-02 | Owner: children's voice (BT-C) built now, behind a back-office switch that starts off and needs a recorded lawyer confirmation to turn on (BT-18); the lawyer stop in the roadmap becomes an owner action |
