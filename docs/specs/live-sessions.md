@@ -1,7 +1,7 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.6 · **Date:** 2026-11-27 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
-> Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0019 (video stack). Keep the version line current; log changes at the bottom.
+> **Version:** 0.7 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
 
@@ -205,7 +205,7 @@ The results set the platform defaults and the numbers in §5.
  Learner phone: main view (+ optional extra) · read-only editor · Q&A · audio
 ```
 
-- **Media server (proposed, ADR-0019): LiveKit, self-hosted** (Apache-2.0).
+- **Media server (proposed, ADR-0022): LiveKit, self-hosted** (Apache-2.0).
   - **Why it fits:** it is a selective forwarding unit (SFU): it forwards streams without re-encoding, so it is cheap to run.
   - **What it already supports for options 1 and 2:**
     - each camera as a separate track;
@@ -329,7 +329,7 @@ The results set the platform defaults and the numbers in §5.
 
 One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 
-1. **Spike + ADR-0019** ⏸:
+1. **Spike + ADR-0022** ⏸:
    - self-host LiveKit (or the best alternative) on a test server;
    - one coach publishing 2 cameras with 3 quality levels, from a laptop and a tablet;
    - one learner choosing views;
@@ -395,3 +395,4 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.3 | 2026-11-22 | Owner: recording off for now; co-host optional, no routine log review; logs stored encrypted and opened only on request, with access logged; proposed observers and Q&A flags |
 | 0.2 | 2026-11-22 | Owner: learner view choice and adaptive streaming can each be toggled on/off (admin default + per-session), for cost control and testing; §4a toggles and tests A–D; FR-18, FR-19 usage record |
 | 0.1 | 2026-11-22 | First draft. Owner: coach shows block code + overhead/desk camera (toggle), switch to or add device camera, 2+ views; learners choose views + adaptive streaming (both); extra cameras by phone QR or USB webcam |
+| 0.7 | 2026-12-02 | Queued in `docs/next.md` (LS-1 to LS-8). Video-stack ADR renumbered to **ADR-0022** (ADR-0019 is Junior's tap-to-add row). The media server chosen here is also used for Build together voice (`docs/specs/build-together.md` §5) |
