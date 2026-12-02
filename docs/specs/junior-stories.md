@@ -1,6 +1,6 @@
 # Spec: Junior stories: characters, scenes and voices
 
-> **Version:** 0.15 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
+> **Version:** 0.16 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28: "Go with all")
 > Depends on: Junior (`docs/specs/junior.md`: picture cards, tap-to-add row, sign-in with QR card, big screen, CAPS tags), M5 classes, families and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`). Brainstorm: build-plan board, "Junior stories: character voices".
 
 ## 1. Purpose
@@ -223,3 +223,4 @@ Spec approved by the owner (2026-11-28). Then:
 | 0.13 | 2026-12-02 | Owner review: the stage didn't show where the strip's flag is; S-11 numbered flags on the stage, place pictures in the strip; step 6d |
 | 0.14 | 2026-12-02 | Step 6c built: one voice at a time on real phones (S-10 a–f) |
 | 0.15 | 2026-12-02 | Step 6d built: numbered flags on the stage, place pictures in the strip, flags on the printed page (the browser's print). Two stories ended on their own start square, where a flag would be hidden: Busy bee now ends on the square above its start (Go up ×3), and the mouse starts one square further left, at its hole, and goes back next to it; neither needs more cards |
+| 0.16 | 2026-12-02 | Owner review: ▶ and its row (undo, big screen; new and save in Make your own) move up under the characters, so the stage stays in view after ▶ on a phone; the microphone moves below the ×5 card |

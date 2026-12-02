@@ -906,71 +906,72 @@
     </div>
   {/if}
 
+  <!-- ▶ and its row sit under the characters, so the stage stays in view while it plays. -->
+  <div class="controls">
+    {#if !story}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('stories_new')}
+        disabled={running}
+        onclick={newStory}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={NEW_ICON} /></svg>
+      </button>
+      <button
+        type="button"
+        class="tool save"
+        aria-label={t('stories_save')}
+        disabled={running}
+        onclick={save}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SAVE_ICON} /></svg>
+      </button>
+    {/if}
+    {#if actor}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('stories_undo')}
+        disabled={running || !actor.row.length}
+        onclick={() => removeCard(actor.row.length - 1)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
+      </button>
+      {#if !story}
+        <button
+          type="button"
+          class="tool"
+          aria-label={t('stories_remove')}
+          disabled={running}
+          onclick={() => removeCharacter(selected)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
+        </button>
+      {/if}
+    {/if}
+    <button
+      type="button"
+      class="tool"
+      aria-label={t('junior_big')}
+      aria-pressed={big}
+      onclick={toggleBig}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
+    </button>
+    <button
+      type="button"
+      class="tool go"
+      aria-label={t('stories_play')}
+      disabled={running}
+      onclick={play}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
+    </button>
+  </div>
+
   {#if actor}
     {@const c = byId.get(actor.character)}
-    <div class="voice">
-      {#if rec === 'idle'}
-        <button
-          type="button"
-          class="tool mic"
-          class:has={!!actor.line}
-          aria-label={actor.line
-            ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
-            : t('stories_record')}
-          disabled={running}
-          onclick={startRecording}
-        >
-          <span aria-hidden="true">🎤</span>
-        </button>
-        {#if previewVoices}
-          <p class="muted">{t('stories_preview_voices')}</p>
-        {/if}
-        {#if !voicesOk}
-          <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
-        {/if}
-      {:else if rec === 'recording'}
-        <button
-          type="button"
-          class="tool stop"
-          aria-label={t('stories_recording')}
-          onclick={() => recording?.stop()}
-        >
-          <span aria-hidden="true">⏹</span>
-        </button>
-        <span class="bar" aria-hidden="true">
-          <span style={`animation-duration:${MAX_MS}ms`}></span>
-        </span>
-      {:else}
-        <div class="voices" role="group" aria-label={t('stories_voice_choose')}>
-          {#each VOICES as v (v)}
-            <button
-              type="button"
-              class="who"
-              aria-pressed={chosenVoice === v}
-              aria-label={t(`stories_voice_${v}`)}
-              disabled={takenVoices.has(v)}
-              onclick={() => tryVoice(v)}
-            >
-              <span aria-hidden="true">{VOICE_PICTURE[v]}</span>
-            </button>
-          {/each}
-        </div>
-        <div class="controls">
-          <button type="button" class="tool" aria-label={t('stories_discard')} onclick={dropRaw}>
-            <span aria-hidden="true">✗</span>
-          </button>
-          <button
-            type="button"
-            class="tool go"
-            aria-label={t('stories_keep')}
-            disabled={!chosenVoice}
-            onclick={keepVoice}
-          >
-            <span aria-hidden="true">✓</span>
-          </button>
-        </div>
-      {/if}
-    </div>
     {#if c?.looks}
       <div class="looks">
         <div role="group" aria-label={t('stories_skin')}>
@@ -1057,6 +1058,69 @@
         </button>
       {/each}
     </div>
+    <div class="voice">
+      {#if rec === 'idle'}
+        <button
+          type="button"
+          class="tool mic"
+          class:has={!!actor.line}
+          aria-label={actor.line
+            ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
+            : t('stories_record')}
+          disabled={running}
+          onclick={startRecording}
+        >
+          <span aria-hidden="true">🎤</span>
+        </button>
+        {#if previewVoices}
+          <p class="muted">{t('stories_preview_voices')}</p>
+        {/if}
+        {#if !voicesOk}
+          <p class="muted"><span aria-hidden="true">🎤🔒</span> {t('stories_voices_off')}</p>
+        {/if}
+      {:else if rec === 'recording'}
+        <button
+          type="button"
+          class="tool stop"
+          aria-label={t('stories_recording')}
+          onclick={() => recording?.stop()}
+        >
+          <span aria-hidden="true">⏹</span>
+        </button>
+        <span class="bar" aria-hidden="true">
+          <span style={`animation-duration:${MAX_MS}ms`}></span>
+        </span>
+      {:else}
+        <div class="voices" role="group" aria-label={t('stories_voice_choose')}>
+          {#each VOICES as v (v)}
+            <button
+              type="button"
+              class="who"
+              aria-pressed={chosenVoice === v}
+              aria-label={t(`stories_voice_${v}`)}
+              disabled={takenVoices.has(v)}
+              onclick={() => tryVoice(v)}
+            >
+              <span aria-hidden="true">{VOICE_PICTURE[v]}</span>
+            </button>
+          {/each}
+        </div>
+        <div class="controls">
+          <button type="button" class="tool" aria-label={t('stories_discard')} onclick={dropRaw}>
+            <span aria-hidden="true">✗</span>
+          </button>
+          <button
+            type="button"
+            class="tool go"
+            aria-label={t('stories_keep')}
+            disabled={!chosenVoice}
+            onclick={keepVoice}
+          >
+            <span aria-hidden="true">✓</span>
+          </button>
+        </div>
+      {/if}
+    </div>
   {:else}
     <p class="muted">{t('stories_empty')}</p>
   {/if}
@@ -1075,68 +1139,6 @@
     </svg>
   {/snippet}
 
-  <div class="controls">
-    {#if !story}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('stories_new')}
-        disabled={running}
-        onclick={newStory}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={NEW_ICON} /></svg>
-      </button>
-      <button
-        type="button"
-        class="tool save"
-        aria-label={t('stories_save')}
-        disabled={running}
-        onclick={save}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SAVE_ICON} /></svg>
-      </button>
-    {/if}
-    {#if actor}
-      <button
-        type="button"
-        class="tool"
-        aria-label={t('stories_undo')}
-        disabled={running || !actor.row.length}
-        onclick={() => removeCard(actor.row.length - 1)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={UNDO_ICON} /></svg>
-      </button>
-      {#if !story}
-        <button
-          type="button"
-          class="tool"
-          aria-label={t('stories_remove')}
-          disabled={running}
-          onclick={() => removeCharacter(selected)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
-        </button>
-      {/if}
-    {/if}
-    <button
-      type="button"
-      class="tool"
-      aria-label={t('junior_big')}
-      aria-pressed={big}
-      onclick={toggleBig}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={BIG_ICON} /></svg>
-    </button>
-    <button
-      type="button"
-      class="tool go"
-      aria-label={t('stories_play')}
-      disabled={running}
-      onclick={play}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
-    </button>
-  </div>
   {#if !story}
     <p class="label">{t('stories_mine')}</p>
     {#if shelf.length === 0}
