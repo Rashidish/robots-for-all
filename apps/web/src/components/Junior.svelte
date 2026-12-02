@@ -370,9 +370,10 @@
   };
 
   let audio: AudioContext | null = null;
-  function beep() {
+  /** The robot's beep: waits for the helper to be silent (S-10 e); resolves when it ends. */
+  async function beep(): Promise<void> {
     const end = voice.character();
-    setTimeout(end, 300);
+    await voice.ready();
     try {
       audio ??= new AudioContext();
       const o = audio.createOscillator();
@@ -385,6 +386,8 @@
     } catch {
       // No sound on this phone.
     }
+    await new Promise((r) => setTimeout(r, 300));
+    end();
   }
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -409,15 +412,18 @@
     running = true;
     voice.clear();
     voice.setPlaying(true);
+    // The run ends when the last beep has (S-10 c).
+    const beeps: Promise<void>[] = [];
     for (const step of r.steps) {
       lit = step.block;
       robot = { ...step.cell, heading: step.heading };
       got = step.got ?? got;
       flash = step.blocked ? 'bump' : step.action === 'light' ? 'light' : null;
-      if (step.action === 'beep') beep();
+      if (step.action === 'beep') beeps.push(beep());
       await wait(STEP_MS);
     }
     lit = null;
+    await Promise.all(beeps);
     voice.setPlaying(false);
     flash = r.outcome === 'bumped' || r.outcome === 'off' || r.outcome === 'burnt' ? 'bump' : null;
     running = false;

@@ -161,7 +161,7 @@ test.describe('Junior stories (step 1)', () => {
     type E = { who: 'helper' | 'character'; at: 'start' | 'end'; t: number };
     const log = () =>
       page.evaluate(() => (window as unknown as { rfaVoiceLog: E[] }).rfaVoiceLog.slice());
-    // Wait until the "Not yet" message has started talking.
+    // Wait until the "Not yet" message has started talking: the only one, since ▶ never speaks.
     await expect
       .poll(
         async () => (await log()).filter((e) => e.who === 'helper' && e.at === 'start').length,
@@ -169,7 +169,7 @@ test.describe('Junior stories (step 1)', () => {
           timeout: 15_000
         }
       )
-      .toBeGreaterThan(1);
+      .toBeGreaterThan(0);
     const events = await log();
     let helper = 0;
     let character = 0;

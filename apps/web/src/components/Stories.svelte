@@ -287,9 +287,14 @@
     const samples = previews[v];
     if (samples) {
       const end = voice.character();
-      await playLine({ id: '', owner: '', voice: v, wav: encodeWav(samples), savedAt: 0 })
-        .catch(() => undefined)
-        .finally(end);
+      try {
+        await voice.ready();
+        await playLine({ id: '', owner: '', voice: v, wav: encodeWav(samples), savedAt: 0 });
+      } catch {
+        // No sound on this phone.
+      } finally {
+        end();
+      }
     }
   }
 
@@ -322,14 +327,23 @@
     rec = 'idle';
   }
 
-  async function speakLine(a: Actor) {
-    const line = a.line ? await lines.get(a.line.id) : undefined;
-    if (line) {
-      const end = voice.character();
-      await playLine(line)
-        .catch(() => undefined)
-        .finally(end);
-    } else sound(byId.get(a.character)?.voice ?? 'ding');
+  /**
+   * A character speaks: its turn is reserved before its line is read from the phone (S-10 b), so
+   * no helper message can start while the line loads. Resolves when the sound has ended.
+   */
+  async function speakLine(a: Actor): Promise<void> {
+    const end = voice.character();
+    try {
+      const line = a.line ? await lines.get(a.line.id) : undefined;
+      if (line) {
+        await voice.ready();
+        await playLine(line);
+      } else await sound(byId.get(a.character)?.voice ?? 'ding');
+    } catch {
+      // No sound on this phone.
+    } finally {
+      end();
+    }
   }
   /** The saved story being changed, if one was opened. */
   let openId = $state<string | null>(null);
@@ -547,10 +561,11 @@
       ding: [880, 880, 'sine']
     };
   let audio: AudioContext | null = null;
-  function sound(kind: string) {
+  /** A ready-made sound: waits for the helper to be silent (S-10 e); resolves when it ends. */
+  async function sound(kind: string): Promise<void> {
     const [from, to, type] = VOICE_SOUND[kind] ?? [880, 880, 'sine'];
     const end = voice.character();
-    setTimeout(end, 400);
+    await voice.ready();
     try {
       audio ??= new AudioContext();
       const o = audio.createOscillator();
@@ -565,6 +580,8 @@
     } catch {
       // No sound on this phone.
     }
+    await wait(400);
+    end();
   }
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -577,8 +594,11 @@
     running = true;
     met = null;
     voice.clear();
-    say(t('stories_playing'));
+    // ▶ never speaks (S-10 a): "Playing" is shown and announced to screen readers only.
+    announce = t('stories_playing');
     voice.setPlaying(true);
+    // Every character sound started while playing: the story ends when the last one has (S-10 c).
+    const sounding: Promise<void>[] = [];
     const result = story
       ? retell(
           story,
@@ -595,11 +615,12 @@
       now.forEach((s, k) => {
         const who = cast[k];
         if (!who) return;
-        if (s.acting === 'speak') void speakLine(who);
-        if (s.acting === 'sound') sound('ding');
+        if (s.acting === 'speak') sounding.push(speakLine(who));
+        if (s.acting === 'sound') sounding.push(sound('ding'));
       });
       await wait(STEP_MS);
     }
+    await Promise.all(sounding);
     voice.setPlaying(false);
     if (story && result) {
       met = result.met;
