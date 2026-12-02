@@ -11,6 +11,8 @@ const lessons = join(import.meta.dirname, '../../../../content/lessons');
 const machines = join(import.meta.dirname, '../../../../content/machines');
 // So do Electronics topic pictures (electronics spec EL-14); the maps are checked with E-3.
 const electronics = join(import.meta.dirname, '../../../../content/electronics');
+// And robot recipe pictures (robot-parts-next spec §4.1).
+const recipes = join(import.meta.dirname, '../../../../content/recipes');
 
 const files = [
   ...readdirSync(lessons).flatMap((lesson) => {
@@ -25,7 +27,8 @@ const files = [
   ...readdirSync(machines).map((topic) => join(machines, topic, 'picture.svg')),
   ...readdirSync(electronics)
     .filter((topic) => topic !== 'maps')
-    .map((topic) => join(electronics, topic, 'picture.svg'))
+    .map((topic) => join(electronics, topic, 'picture.svg')),
+  ...readdirSync(recipes).map((recipe) => join(recipes, recipe, 'picture.svg'))
 ];
 
 describe('lesson diagrams carry no words, only callouts and printed markings', () => {

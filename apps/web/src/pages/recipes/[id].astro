@@ -1,0 +1,238 @@
+---
+// A recipe page (robot-parts-next spec §4.2): the robot's picture with its numbered parts, each
+// opening its topic card (the same cards as "Parts in this robot"); the lessons that build it;
+// "What you need" for the whole robot (§2), and one part to change (the CAPS R.5 design step).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicCards from '../../components/TopicCards.astro';
+import WhereToBuy from '../../components/WhereToBuy.astro';
+import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
+import { localHref, m, pageLang } from '../../i18n';
+import { getLessons } from '../../lessons/load';
+import { localTitles } from '../../lessons/translations';
+import { getCatalogue, whereToBuy } from '../../parts/load';
+import {
+  getRecipes,
+  recipeAbout,
+  recipeAlt,
+  recipeJob,
+  recipeName,
+  recipePicture,
+  recipeSwap
+} from '../../recipes/load';
+import type { Recipe } from '../../recipes/schema';
+import { cardKey, getTopics, KINDS } from '../../topics/load';
+import { gradeRange } from '../../topics/schema';
+import { localTopic } from '../../topics/translations';
+import { familyEmoji } from '../../topics/words';
+import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
+
+export async function getStaticPaths() {
+  const recipes = await getRecipes();
+  return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe } }));
+}
+
+interface Props {
+  recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+const name = recipeName(recipe.id);
+
+// Each part, with its topic card when the topic is in this build (a withdrawn or draft topic in a
+// production build shows as plain text).
+const visible = {
+  machines: new Map((await getTopics('machines')).map((t) => [t.id, t])),
+  electronics: new Map((await getTopics('electronics')).map((t) => [t.id, t]))
+};
+const parts = await Promise.all(
+  [...recipe.parts]
+    .sort((a, b) => a.n - b.n)
+    .map(async (p) => {
+      const entry = visible[p.kind].get(p.topic);
+      const local = entry ? await localTopic(p.kind, entry, pageLang()) : undefined;
+      return { ...p, local };
+    })
+);
+const cards = parts.flatMap((p) =>
+  p.local ? [{ kind: p.kind, id: p.topic, local: p.local }] : []
+);
+const lang = (p: (typeof parts)[number]) =>
+  p.local && p.local.lang !== pageLang() ? p.local.lang : undefined;
+
+// The lessons that build it, in this build only.
+const lessons = await getLessons();
+const titles = await localTitles(lessons, pageLang());
+const builds = recipe.lessons.filter((id) => titles[id]);
+
+// "What you need" for the whole robot (§2): each part's catalogue part, as many as the robot needs.
+const catalogue = await getCatalogue();
+const partName = (id: string) =>
+  (m as unknown as Record<string, () => string>)[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const field = (kind: 'machines' | 'electronics') =>
+  kind === 'machines' ? ('machine' as const) : ('electronic' as const);
+const needs: NeedLine[] = parts.flatMap((p) => {
+  const part = [...catalogue.values()].find((x) => x[field(p.kind)] === p.topic);
+  if (part) return [{ item: partName(part.id), qty: p.qty, part }];
+  return p.local ? [{ item: p.local.data.title, qty: p.qty }] : [];
+});
+const sums = totals(needs);
+const lineCost = (n: NeedLine) =>
+  n.part
+    ? randRange([n.part.zar[0] * n.qty, n.part.zar[1] * n.qty].map(Math.round) as [number, number])
+    : null;
+---
+
+<BaseLayout title={name}>
+  <p class="back">
+    <a href={localHref('/machines/#recipes-title')}>← {m.recipes_back()}</a>
+  </p>
+
+  {recipe.status !== 'published' && (
+    <p class="draft" role="note">
+      {m.recipe_draft_notice()}
+    </p>
+  )}
+
+  <h1>{name}</h1>
+  <p class="meta">
+    {m.lesson_phase({ phase: recipe.phase })} ·{' '}
+    {m.lesson_grades({ grades: gradeRange(recipe.grades) })}
+  </p>
+  <p>{recipeAbout(recipe.id)}</p>
+
+  <figure class="picture" role="img" aria-label={recipeAlt(recipe.id)}>
+    <Fragment set:html={recipePicture(recipe.id)} />
+  </figure>
+
+  <section aria-labelledby="recipe-parts-title">
+    <h2 id="recipe-parts-title">{m.recipe_parts_title()}</h2>
+    <p class="muted">{m.lesson_machines_hint()}</p>
+    <ol class="recipe-parts">
+      {parts.map((p) => (
+        <li value={p.n}>
+          {p.local ? (
+            <a
+              href={localHref(`${KINDS[p.kind].route}${p.topic}/`)}
+              data-machine-card={cardKey(p.kind, p.topic)}
+              lang={lang(p)}
+            >
+              {familyEmoji(p.kind, p.local.data.family) && (
+                <span aria-hidden="true">{familyEmoji(p.kind, p.local.data.family)}&nbsp;</span>
+              )}
+              {p.local.data.title}
+            </a>
+          ) : (
+            <strong>{p.topic}</strong>
+          )}
+          {p.qty > 1 && <span class="muted"> × {p.qty}</span>}
+          <br />
+          <span class="job">{recipeJob(recipe.id, p.topic)}</span>
+        </li>
+      ))}
+    </ol>
+    <TopicCards topics={cards} />
+  </section>
+
+  {builds.length > 0 && (
+    <section aria-labelledby="recipe-lessons-title">
+      <h2 id="recipe-lessons-title">{m.recipe_lessons_title()}</h2>
+      <ol>
+        {builds.map((id) => (
+          <li>
+            <a href={localHref(`/lessons/${id}/`)}>{titles[id]}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="parts" aria-labelledby="parts-title">
+    <h2 id="parts-title">{m.recipe_kit_title()}</h2>
+    <ul>
+      {needs.map((n) => (
+        <li>
+          {n.qty} × {n.item}
+          {lineCost(n) && <span class="price"> · {lineCost(n)}</span>}
+          <WhereToBuy links={whereToBuy(n.part)} />
+        </li>
+      ))}
+    </ul>
+    {sums.real[1] > 0 && (
+      <p class="totals">
+        <strong>{m.recipe_kit_total({ real: randRange(sums.real) })}</strong>
+        {sums.unpriced > 0 && <span class="muted"> {m.lesson_parts_unpriced()}</span>}
+      </p>
+    )}
+    <p class="muted">{m.recipe_kit_note()}</p>
+    <WhereToBuyAll parts={needs.map((n) => ({ name: n.item, links: whereToBuy(n.part) }))} />
+    {builds.length > 0 && (
+      <p class="kit-link">
+        <a href={localHref(`/kit/?lessons=${builds.join(',')}`)}>{m.kit_make()}</a>
+      </p>
+    )}
+  </section>
+
+  <section class="swap" aria-labelledby="recipe-swap-title">
+    <h2 id="recipe-swap-title">{m.recipe_swap_title()}</h2>
+    <p>{recipeSwap(recipe.id)}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .back {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .draft {
+    padding: var(--space-3) var(--space-4);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface);
+    font-weight: 600;
+  }
+
+  .meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .picture {
+    margin: var(--space-3) 0;
+    max-width: 32rem;
+  }
+
+  .picture :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .recipe-parts {
+    padding-inline-start: 1.6rem;
+  }
+
+  .recipe-parts li {
+    margin-bottom: var(--space-3);
+  }
+
+  .recipe-parts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+
+  .swap {
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 6px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+  }
+
+  @media print {
+    .back,
+    .kit-link {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+{
+  "id": "gear-crane",
+  "phase": 1,
+  "grades": [5, 6, 7],
+  "caps": ["RS.5.3", "RS.6.3", "R.5"],
+  "parts": [
+    {
+      "kind": "machines",
+      "topic": "gear-train",
+      "n": 1
+    },
+    {
+      "kind": "machines",
+      "topic": "crank",
+      "n": 2
+    },
+    {
+      "kind": "machines",
+      "topic": "pulley",
+      "n": 3
+    },
+    {
+      "kind": "machines",
+      "topic": "bushing",
+      "n": 4
+    }
+  ],
+  "lessons": ["p1-gear-01", "p1-idler-01", "p1-pulley-01"],
+  "maps": [],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

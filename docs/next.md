@@ -106,7 +106,7 @@
 - [x] **RP-2: class kit** (done 2026-11-30, #213) (§2.3): learners and group size → one printed shopping list.
 - [x] **RP-2b: Where to buy** (done 2026-12-02, #215) (§2.6): `content/parts/stores.json`, buy links per part, Where to buy on lists and class kits (adults only, plain links, anonymous open counts), monthly link check in the back office.
 - [x] **RP-3: more topics** (done 2026-12-02, #219) (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
-- [ ] **RP-4: robot recipes** (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
+- [x] **RP-4: robot recipes** (done 2026-12-02, #PR) (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
 - [ ] ⏸ **Owner review** of prices, new topics and recipes.
 - [ ] **RP-5: Junior part cards** (§5): 8 wordless cards with sounds on the Junior page.
 

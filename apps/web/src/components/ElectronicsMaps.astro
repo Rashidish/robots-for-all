@@ -16,6 +16,7 @@ import { familyName } from '../topics/words';
 import { hidden } from '../withdrawn';
 import TopicCards from './TopicCards.astro';
 import HistoryFact from './HistoryFact.astro';
+import { getRecipes, recipeName } from '../recipes/load';
 
 const all = new Set((await getCollection('electronics')).map((t) => t.id));
 // A withdrawn map (content/site/withdrawn.json) leaves production, like a withdrawn topic.
@@ -41,6 +42,9 @@ const langOf = (i: number) => {
   const l = words[i]?.lang ?? 'en';
   return l === pageLang() ? undefined : l;
 };
+// The recipes for the robot each map shows (robot-parts-next spec §4.2).
+const recipes = await getRecipes();
+const recipesFor = (id: string) => recipes.filter((r) => r.maps.includes(id));
 const link = (topic: string | null) =>
   topic !== null && titles.has(topic) ? localHref(`/electronics/${topic}/`) : null;
 ---
@@ -98,6 +102,13 @@ const link = (topic: string | null) =>
           )}
         </ol>
         <HistoryFact fact={words[i]?.history} lang={langOf(i)} />
+        {recipesFor(map.id).map((r) => (
+          <p class="map-recipe">
+            <a href={localHref(`/recipes/${r.id}/`)}>
+              {m.recipe_map_link({ name: recipeName(r.id) })}
+            </a>
+          </p>
+        ))}
         <p class="map-close">
           <button type="button" class="button" data-map-close hidden>
             {m.electronics_map_close()}

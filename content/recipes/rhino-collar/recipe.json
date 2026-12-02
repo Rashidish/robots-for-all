@@ -1,0 +1,34 @@
+{
+  "id": "rhino-collar",
+  "phase": 2,
+  "grades": [7, 8, 9],
+  "caps": ["R.3", "D.7"],
+  "parts": [
+    {
+      "kind": "electronics",
+      "topic": "microcontroller",
+      "n": 1,
+      "qty": 2
+    },
+    {
+      "kind": "electronics",
+      "topic": "temperature-sensor",
+      "n": 2
+    },
+    {
+      "kind": "electronics",
+      "topic": "radio-bluetooth",
+      "n": 3
+    },
+    {
+      "kind": "electronics",
+      "topic": "battery-pack",
+      "n": 4
+    }
+  ],
+  "lessons": ["p2-radio-01"],
+  "maps": ["rhino-collar"],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

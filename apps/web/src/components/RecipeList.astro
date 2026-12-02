@@ -1,0 +1,67 @@
+---
+// "Robots and how they're made" (robot-parts-next spec §4.2): the recipes, at the top of the
+// Machines and Electronics libraries. Each card opens the recipe page.
+import { localHref, m } from '../i18n';
+import { gradeRange } from '../topics/schema';
+import { getRecipes, recipeAbout, recipeName } from '../recipes/load';
+
+const recipes = await getRecipes();
+---
+
+{recipes.length > 0 && (
+  <section class="recipes" aria-labelledby="recipes-title">
+    <h2 id="recipes-title">{m.recipes_title()}</h2>
+    <p class="muted">{m.recipes_intro()}</p>
+    <ul>
+      {recipes.map((r) => (
+        <li data-recipe={r.id}>
+          <a href={localHref(`/recipes/${r.id}/`)}>{recipeName(r.id)}</a>
+          <p>{recipeAbout(r.id)}</p>
+          <p class="meta">
+            {m.lesson_phase({ phase: r.phase })} ·{' '}
+            {m.lesson_grades({ grades: gradeRange(r.grades) })}
+            {r.status !== 'published' && <> · {m.recipe_draft_notice()}</>}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .recipes {
+    margin-bottom: var(--space-6, 2rem);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-inline-start: 6px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  li a {
+    display: inline-block;
+    min-height: var(--tap);
+    padding-top: var(--space-1);
+    font-weight: 700;
+  }
+
+  li p {
+    margin: 0 0 var(--space-1);
+  }
+
+  .meta {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+</style>
