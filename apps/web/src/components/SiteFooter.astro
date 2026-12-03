@@ -7,6 +7,8 @@ import { localHref, m } from '../i18n';
   <p class="muted">{m.footer_licence()}</p>
   <p>
     <a href={localHref('/privacy/')}>{m.nav_privacy()}</a>
+    <span aria-hidden="true">&nbsp;·&nbsp;</span>
+    <a href={localHref('/impact/')}>{m.nav_impact()}</a>
   </p>
 </footer>
 

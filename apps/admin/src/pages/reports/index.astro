@@ -17,16 +17,21 @@ import {
   specFromForm,
   specToQuery,
   TEMPLATES,
+  toSnapshot,
   type Audience,
   type CellsClient,
   type ReportSpec,
   type ResultTable
 } from '../../lib/reports';
+import { githubFromEnv } from '../../lib/github-env';
+import { publishImpact } from '../../lib/impact';
 import { canRunReports, hasRole } from '../../lib/roles';
 
-const { supabase, roles } = Astro.locals;
+const { supabase, roles, user } = Astro.locals;
 if (!canRunReports(roles)) return Astro.redirect('/', 303);
 const isOwner = hasRole(roles, 'owner');
+// Only owners publish to the public impact page, and only as a pull request (spec §7).
+const gh = isOwner ? githubFromEnv() : null;
 
 let notice = '';
 let error = '';
@@ -67,6 +72,25 @@ if (Astro.request.method === 'POST') {
       p_note: field('note')
     }));
     if (!e) notice = 'Running cost saved.';
+  } else if (action === 'publish' && gh) {
+    const { spec: p, problems: bad } = specFromForm(new URLSearchParams(field('query')));
+    const minNow = Number((await supabase.rpc('report_min_group')).data ?? 10);
+    const result = bad.length
+      ? { snapshot: null, problems: bad }
+      : toSnapshot(
+          p,
+          await runReport(supabase as unknown as CellsClient, p),
+          minNow,
+          new Date().toISOString().slice(0, 10)
+        );
+    if (result.snapshot) {
+      try {
+        const url = await publishImpact(gh, result.snapshot, user?.email ?? 'an owner');
+        notice = `Pull request opened for the impact page: ${url}. Once it is reviewed and merged, the figures are public.`;
+      } catch (x) {
+        error = `GitHub refused: ${x instanceof Error ? x.message : String(x)}`;
+      }
+    } else error = result.problems.join(' ');
   }
   if (e) error = e.message;
   if (error) Astro.response.status = 400;
@@ -118,6 +142,8 @@ const tables: ResultTable[] =
   run && spec ? await runReport(supabase as unknown as CellsClient, spec) : [];
 const query = spec ? specToQuery(spec) : '';
 const chosen = new Set(spec?.measures ?? []);
+const publishable =
+  gh && run && spec ? toSnapshot(spec, tables, min, new Date().toISOString().slice(0, 10)) : null;
 const costs =
   run && spec
     ? (((await supabase.rpc('running_cost_list', { p_from: '2000-01-01', p_to: '2100-12-31' }))
@@ -312,6 +338,24 @@ const costs =
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {publishable && (
+        <div class="publish">
+          <h3>Public impact page</h3>
+          {publishable.snapshot ? (
+            <form method="post">
+              <input type="hidden" name="action" value="publish" />
+              <input type="hidden" name="query" value={query} />
+              <p>
+                Opens a pull request that puts these figures on /impact/. A person reviews it before
+                it is public.
+              </p>
+              <button type="submit">Publish to the impact page</button>
+            </form>
+          ) : (
+            <p>This report can't go on the public page yet: {publishable.problems.join(' ')}</p>
+          )}
         </div>
       )}
       <form method="post">

@@ -1,0 +1,239 @@
+---
+// The public impact page (impact reporting spec §7, IR-6): built from content/site/impact.json,
+// a snapshot an owner published from the back office and a person reviewed as a pull request.
+// Static, offline (in the app shell), no charts library: bars are plain SVG built here.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { bars, loadImpact, totalShown, type Words } from '../impact/snapshot';
+import type { PublicMeasure, PublicSplit } from '../../../../packages/settings/src/impact';
+
+const snapshot = loadImpact();
+const min = snapshot?.min_group ?? 10;
+const lang = pageLang();
+const format = (n: number) => n.toLocaleString(lang === 'en' ? 'en-ZA' : lang);
+const day = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-ZA' : lang, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+
+const words: Words = {
+  notGiven: m.impact_not_given(),
+  fewer: m.impact_fewer({ n: String(min) }),
+  quintile: (n) => m.impact_quintile({ n }),
+  grade: (g) => (g === '0' ? m.impact_grade_r() : m.impact_grade({ grade: g })),
+  values: {
+    'gender:female': m.who_female(),
+    'gender:male': m.who_male(),
+    'area:urban': m.who_area_urban(),
+    'area:township': m.who_area_township(),
+    'area:rural': m.who_area_rural(),
+    'area:farm': m.who_area_farm(),
+    'age_band:5-6': m.who_age_five(),
+    'age_band:7-9': m.who_age_seven(),
+    'age_band:10-12': m.who_age_ten(),
+    'age_band:13-15': m.who_age_thirteen(),
+    'age_band:16-17': m.who_age_sixteen(),
+    'age_band:18-24': m.who_age_eighteen(),
+    'age_band:25-34': m.who_age_twentyfive(),
+    'age_band:35-49': m.who_age_thirtyfive(),
+    'age_band:50+': m.who_age_fifty(),
+    'kind:school': m.impact_kind_school(),
+    'kind:club': m.impact_kind_club(),
+    'kind:family': m.impact_kind_family(),
+    'kind:teacher': m.impact_kind_teacher(),
+    'kind:coach': m.impact_kind_coach(),
+    'kind:parent': m.impact_kind_parent(),
+    'kind:better': m.impact_kind_better(),
+    'kind:same': m.impact_kind_same(),
+    'kind:worse': m.impact_kind_worse(),
+    'kind:handbook': m.impact_kind_handbook(),
+    'kind:slides': m.impact_kind_slides(),
+    'kind:answer_sheet': m.impact_kind_answer_sheet(),
+    'kind:template': m.impact_kind_template(),
+    'kind:mission_sheet': m.impact_kind_mission_sheet()
+  }
+};
+
+const MEASURE: Record<PublicMeasure, () => string> = {
+  learners_enrolled: m.impact_measure_learners_enrolled,
+  active_learners: m.impact_measure_active_learners,
+  taught_learners: m.impact_measure_taught_learners,
+  lessons_taught: m.impact_measure_lessons_taught,
+  prints: m.impact_measure_prints,
+  answer_sheets_returned: m.impact_measure_answer_sheets_returned,
+  badges_awarded: m.impact_measure_badges_awarded,
+  teacher_observations: m.impact_measure_teacher_observations,
+  learning_gain: m.impact_measure_learning_gain,
+  adults_active: m.impact_measure_adults_active,
+  organisations: m.impact_measure_organisations
+};
+const ABOUT: Record<PublicMeasure, () => string> = {
+  learners_enrolled: m.impact_about_learners_enrolled,
+  active_learners: m.impact_about_active_learners,
+  taught_learners: m.impact_about_taught_learners,
+  lessons_taught: m.impact_about_lessons_taught,
+  prints: m.impact_about_prints,
+  answer_sheets_returned: m.impact_about_answer_sheets_returned,
+  badges_awarded: m.impact_about_badges_awarded,
+  teacher_observations: m.impact_about_teacher_observations,
+  learning_gain: m.impact_about_learning_gain,
+  adults_active: m.impact_about_adults_active,
+  organisations: m.impact_about_organisations
+};
+const BY: Record<PublicSplit, () => string> = {
+  province: m.impact_by_province,
+  quintile: m.impact_by_quintile,
+  area: m.impact_by_area,
+  gender: m.impact_by_gender,
+  age_band: m.impact_by_age_band,
+  grade: m.impact_by_grade,
+  language: m.impact_by_language,
+  kind: m.impact_by_kind
+};
+
+const tables = snapshot?.tables ?? [];
+const totals = tables.filter((t) => t.split === null);
+const charts = tables.filter((t) => t.split !== null);
+const shownMeasures = [...new Set(tables.map((t) => t.measure))];
+const period = (t: { from: string; to: string }) =>
+  m.impact_period({ from: day(t.from), to: day(t.to) });
+---
+
+<BaseLayout title={m.impact_title()}>
+  <h1>{m.impact_title()}</h1>
+  <p>{m.impact_intro()}</p>
+
+  {snapshot ? (
+    <>
+      <p class="muted" data-impact-period>
+        {period(snapshot)} · {m.impact_taken({ date: day(snapshot.taken) })}
+      </p>
+      {totals.length > 0 && (
+        <ul class="totals" role="list">
+          {totals.map((t) => (
+            <li>
+              <span class="number">{totalShown(t, words, format)}</span>
+              <span>{MEASURE[t.measure]()}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {charts.map((t) => (
+        <section class="chart">
+          <h2>
+            {MEASURE[t.measure]()}, {t.split && BY[t.split]()}
+          </h2>
+          <p class="muted">{period(t)}</p>
+          <table>
+            <tbody>
+              {bars(t, words, format).map((b) => (
+                <tr>
+                  <th scope="row">{b.label}</th>
+                  <td>
+                    <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                      <rect width="100" height="8" class="track" />
+                      <rect width={b.percent} height="8" class="bar" />
+                    </svg>
+                    <span>{b.shown}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </>
+  ) : (
+    <p data-impact-coming>{m.impact_coming()}</p>
+  )}
+
+  <h2>{m.impact_how_title()}</h2>
+  <p>{m.impact_how_body()}</p>
+  <p>{m.impact_how_small({ n: String(min) })}</p>
+  {shownMeasures.length > 0 && (
+    <dl>
+      {shownMeasures.map((id) => (
+        <>
+          <dt>{MEASURE[id]()}</dt>
+          <dd>{ABOUT[id]()}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+  <p>{m.impact_how_not()}</p>
+</BaseLayout>
+
+<style>
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .totals li {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .number {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .chart table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .chart th {
+    width: 40%;
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    font-weight: normal;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .chart td {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-1) 0;
+  }
+
+  .chart svg {
+    flex: 1;
+    height: 0.75rem;
+    min-width: 3rem;
+  }
+
+  .track {
+    fill: var(--color-border);
+  }
+
+  .bar {
+    fill: var(--color-accent);
+  }
+
+  .chart td span {
+    min-width: 4.5rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0 0 var(--space-2);
+  }
+</style>

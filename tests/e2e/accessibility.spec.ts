@@ -11,6 +11,7 @@ const pages = [
   TEMPLATE,
   '/about/',
   '/privacy/',
+  '/impact/',
   '/account/',
   '/enrol/',
   '/enrol/confirm/',

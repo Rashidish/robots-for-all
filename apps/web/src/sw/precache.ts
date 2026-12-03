@@ -7,6 +7,8 @@ export const SHELL_PAGES = [
   '/offline/',
   '/about/',
   '/privacy/',
+  // The public impact page (impact reporting IR-6, spec §7): small and reviewed, so always offline.
+  '/impact/',
   '/lessons/',
   // The Machine and Electronics libraries are in the main menu, so they open offline like Lessons
   // (machines FR-9, electronics EL-12).
