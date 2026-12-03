@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.62 (draft) · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail
+> **Version:** 0.64 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -48,21 +48,26 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 
 **Front office (public)**
 - Lesson player: handbook (printable PDF) and on-screen slides views of the same lesson, plus a one-page printable answer sheet per lesson (spec: `docs/specs/answer-sheets.md`); recording sheets in the app comes with M5
-- Project library filtered by phase, grade, subject, mechanism, cost and language
+- Project library filtered by phase, grade, subject, mechanism, cost and language, plus the **community project library** (share, remix, reviewed before public; spec `docs/specs/project-library.md`)
 - Printable cutout templates (A4, true scale, fold/cut lines)
 - **Machines** tab (Machine library): one topic per part or mechanism (gears, cranks, bushings…) with how it works, a cheap stand-in, the real part and its own lessons; every lesson links to the topics it uses (spec `docs/specs/machines.md`)
 - **Robot parts next** (spec `docs/specs/robot-parts-next.md`): "What you need" kit lists with dated rand ranges and class kits from `content/parts/catalogue.json`; robot recipes (`content/recipes`) showing how parts combine; Junior part cards
 - **Electronics** tab (Electronics library): the same format for electronic parts, in five families (brain, senses, muscles, nerves, power), with tap-to-explore maps; the lesson **Microcontroller basics** comes before any coding lesson (spec `docs/specs/electronics.md`)
 - Block coding editor plus micro:bit flashing from the browser
+- **Build together** (spec `docs/specs/build-together.md`): live co-editing of block programs inside a class, team or family circle (driver and navigator, picture messages); voice for adults and families, and for children only when the teacher switches it on
+- **Submission kit** (spec `docs/specs/submissions.md`): one way to hand in work (code, photos, notes, answer-sheet codes), with Collect mode
+- **Formal assessment** for schools (spec `docs/specs/assessment.md`): programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as an optional first moderator
 - 2D robot and sensor simulator
 - Teacher, coach and parent portal: classes, progress, badges
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
-- Kit and supplies ordering
+- Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
 - **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, private parent badges, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
-- Newsletter: events, competitions, results, rankings
+- Newsletter: events, competitions, results, rankings (spec `docs/specs/newsletter.md`): in the app for everyone, with a child edition for learners; email and WhatsApp for adults who opt in; no tracking
+- **Python pathway** (spec `docs/specs/python-pathway.md`): enrichment beyond CAPS, MicroPython only
+- **Digital electronics lab** (spec `docs/specs/electronics-lab.md`): an on-screen breadboard, capped at 6 V
 
 **Back office (admin only)**
 - AI project generation: designs, cutout templates, wiring diagrams, illustrations, parts lists, documents, CAPS links, translations
@@ -131,12 +136,18 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/cert           Certificate service: the only holder of the name key (Cloudflare Worker on /cert/, ADR-0015)
 /apps/signin         Learner sign-in service: the only holder of Supabase's JWT secret (Worker on /signin/, ADR-0013)
 /apps/notify         Parent messaging: the only holder of WhatsApp, SMS and email provider keys (Worker on /notify/, ADR-0021)
+/apps/shop           Kit store: the only holder of payment provider keys (Worker on /shop/)
+/apps/rooms          Build together rooms: the only holder of the rooms binding and media relay keys (Worker on /rooms/)
+/apps/files          Submissions: the only holder of the evidence store binding (Worker on /files/)
 /apps/helper         AI helper: the only holder of AI provider keys (Worker on /helper/, ADR-0018); prompts, safety test set
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
+/packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
 /packages/badges     Badge file checks and the rules that award badges (site and certificate service)
+/packages/assess     Formal assessment: tasks, marks and record sheets
+/packages/submit     The submission kit
 /packages/blocks     Blockly blocks and generators
 /packages/i18n       Translation keys and loaders
 /content/lessons     Lessons as Markdown + front matter (one folder per lesson)
@@ -152,6 +163,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)
+/content/assessment-packs Formal assessment packs (assessment spec)
 /content/site        Site settings (banner, feature switches) and the withdrawn list (set from the back office)
 /content/i18n        Translations per language; languages.json lists the site's languages and their status
 /docs/specs          One spec per feature (write before building)
@@ -186,6 +198,7 @@ safety:
   adult_help: true       # craft knife, skewer points, hot glue
   notes: [...]           # at least one; never coin/button cells, never mains
 assessment: [...]        # 3–5 items, each starting "I can "
+checks: []               # key lessons only: 3–5 { q, choices (2–4), answer (from 0) }, done before and after (impact reporting §4.3)
 prerequisites: []        # lesson ids
 next: p1-cam-01          # lesson id or null
 templates: [rhino-parts]   # sheets in content/projects/<id>/templates/<name>.ts
@@ -199,7 +212,7 @@ ai_generated: true
 reviewed_by: null        # required to publish
 build_tested_by: null    # required to publish: who built it from the printed lesson
 ```
-A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
+A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
 
 The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes`. Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
 Languages are worked out from the files present, never typed by hand.
@@ -214,7 +227,9 @@ Teachers and content editors must be able to add a lesson without touching code.
 - **Learner accounts** can be created by a teacher or parent; learners may use a nickname.
 - **No personal data to AI.** Strip names and identifiers before any call to the AI. Log prompts without personal data.
 - **Live sessions:** only verified coaches host; coach camera on, learner cameras off. No private 1:1 chat between adults and learners.
-- **User-generated content** (projects, challenge entries, comments) is moderated before it's public.
+- **Build together voice** follows `docs/specs/build-together.md` §6: never recorded; children only when the teacher switches it on and a parent consents.
+- **Full names** appear only where a spec says so: badges, certificates and the teacher's console (M5), and the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
+- **User-generated content** (projects, challenge entries, comments) is moderated before it's public (community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b).
 - **Secrets** live in environment variables only. Never commit keys. Use least-privilege database roles and row-level security.
 - **Threat model** every feature that touches accounts, payments, uploads or messaging (note it in the spec).
 - Run dependency and secret scanning in CI. Fix high and critical findings before merging.
@@ -361,3 +376,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.60 | 2026-12-02 | Logged from the planning chat: §3 "Parent engagement" line (weekly question, Try at home, private parent badges, four channels managed in the back office; spec `docs/specs/parent-engagement.md`); §6 repo layout `apps/notify` and `content/home`; §3 "Competitions" line (community and official competitions, simulator and real-robot events, leaderboard visibility, statistics; spec `docs/specs/competitions.md`) |
 | 0.61 | 2026-12-02 | `content/parts/stores.json` (robot-parts-next RP-2b): the shops Where to buy links to; catalogue parts carry `buy` links |
 | 0.62 | 2026-12-02 | Repo layout: `content/recipes` (robot-parts-next RP-4: robot recipes, words in `content/i18n`) |
+| 0.63 | 2026-12-03 | Logged from the planning chat: §3 community project library, kit store, newsletter, Python pathway and digital electronics lab lines (specs `project-library.md`, `kit-store.md`, `newsletter.md`, `python-pathway.md`, `electronics-lab.md`); §6 repo layout `apps/shop` and `packages/circuit`; §7 community projects moderated by the AI judge (project library spec §4b). Also from 2026-11-30 and 2026-12-02: §3 Build together, submission kit and formal assessment lines; §6 `apps/rooms`, `apps/files`, `packages/assess`, `packages/submit`, `content/assessment-packs`; §7 Build together voice and full names on the record and SA-SAMS sheets |
+| 0.64 | 2026-12-03 | Lesson format: `checks` (before-and-after checks on key lessons, impact reporting IR-5); translations carry their words |

@@ -67,6 +67,29 @@ export const lessonSchema = z
       .array(z.string().regex(/^I can /, 'assessment items start with "I can "'))
       .min(3)
       .max(5),
+    /**
+     * A before-and-after check (impact reporting §4.3): 3–5 questions done at the start (Predict)
+     * and again at the end (Make), marked on the phone. Only key lessons have one.
+     */
+    checks: z
+      .array(
+        z
+          .object({
+            q: z.string().min(5).max(200),
+            choices: z.array(z.string().min(1).max(80)).min(2).max(4),
+            /** The right choice, counted from 0. */
+            answer: z.number().int().min(0).max(3)
+          })
+          .strict()
+          .refine((c) => c.answer < c.choices.length, {
+            message: 'answer is the number of a choice, counted from 0',
+            path: ['answer']
+          })
+      )
+      .default([])
+      .refine((c) => c.length === 0 || (c.length >= 3 && c.length <= 5), {
+        message: 'a check has 3 to 5 questions'
+      }),
     prerequisites: z.array(lessonId).default([]),
     next: lessonId.nullable().default(null),
     /** Template sheet names: files in content/projects/<lesson id>/templates/<name>.ts */
@@ -156,6 +179,14 @@ export const translationSchema = z
       .default([]),
     safety_notes: z.array(z.string().min(3)).default([]),
     assessment: z.array(z.string().min(3)).default([]),
+    /** The check's questions and choices (§4.3), in the English order; answers stay in English. */
+    checks: z
+      .array(
+        z
+          .object({ q: z.string().min(3), choices: z.array(z.string().min(1)).min(2).max(4) })
+          .strict()
+      )
+      .default([]),
     history: historyField(),
     /**
      * The lesson's template sheets in this language (translate-templates spec §2.1): by sheet

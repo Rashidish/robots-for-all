@@ -38,6 +38,19 @@ assessment:
   - I can explain how turning the handle makes the head move up and down
   - I can change the crank pin hole to make the head nod further
   - I can name something at home that uses a crank
+checks:
+  - q: What does a crank do?
+    choices: [Turns round-and-round motion into up-and-down motion, Makes electricity, Holds two parts together]
+    answer: 0
+  - q: What is the axle?
+    choices: [The rod the crank turns around, The handle you hold, The rhino's head]
+    answer: 0
+  - q: You move the crank pin further from the centre. What happens to the head?
+    choices: [It moves less, It moves the same, It moves further]
+    answer: 2
+  - q: Why does the skewer go through a piece of straw in the body?
+    choices: [To make the robot heavier, So the skewer turns smoothly in its hole, To stop the crank turning]
+    answer: 1
 prerequisites: [p1-wheel-01]
 next: p1-linkage-01
 templates: [rhino-parts]

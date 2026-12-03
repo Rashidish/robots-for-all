@@ -1,0 +1,116 @@
+---
+// A before-and-after check (impact reporting IR-5, §4.3): the same 3–5 questions at the start of a
+// key lesson and again at the end, marked on the phone. The scores stay on the phone for the
+// learner signed in there and go with their answer sheet record; nothing is sent from here.
+// Hidden until the script runs: without it there is nothing to mark.
+import { m } from '../i18n';
+
+interface Props {
+  lesson: string;
+  moment: 'before' | 'after';
+  checks: readonly { q: string; choices: readonly string[]; answer: number }[];
+  lang?: string | undefined;
+}
+const { lesson, moment, checks, lang } = Astro.props;
+const words = {
+  score: m.check_score({ score: '{score}', total: '{total}' }),
+  was: m.check_was({ score: '{score}' }),
+  kept: m.check_kept(),
+  notKept: m.check_not_kept(),
+  answerAll: m.check_answer_all()
+};
+const id = (i: number, c?: number) => `check-${moment}-${i}${c === undefined ? '' : `-${c}`}`;
+---
+
+{checks.length > 0 && (
+  <section
+    class="lesson-check"
+    aria-labelledby={`check-${moment}-title`}
+    data-check={lesson}
+    data-moment={moment}
+    data-answers={checks.map((c) => c.answer).join(',')}
+    data-words={JSON.stringify(words)}
+    hidden
+  >
+    <h2 id={`check-${moment}-title`}>
+      {moment === 'before' ? m.check_before_title() : m.check_after_title()}
+    </h2>
+    <p>{moment === 'before' ? m.check_before_intro() : m.check_after_intro()}</p>
+    <form lang={lang}>
+      {checks.map((c, i) => (
+        <fieldset>
+          <legend id={id(i)}>
+            {i + 1}. {c.q}
+          </legend>
+          {c.choices.map((choice, j) => (
+            <label for={id(i, j)}>
+              <input type="radio" id={id(i, j)} name={id(i)} value={j} />
+              {choice}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <button class="button" type="submit">
+        {m.check_mark()}
+      </button>
+      <p class="check-message" role="status" />
+    </form>
+  </section>
+)}
+
+<script>
+  if (document.querySelector('[data-check]')) void import('../lessons/checks-start');
+</script>
+
+<style>
+  .lesson-check {
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border, #ccc);
+    border-radius: 8px;
+  }
+  .lesson-check form {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .lesson-check fieldset {
+    display: grid;
+    gap: var(--space-1);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .lesson-check legend {
+    font-weight: 700;
+    margin-bottom: var(--space-1);
+  }
+  .lesson-check label {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  .lesson-check input {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+  }
+  .lesson-check button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .check-message:empty {
+    display: none;
+  }
+  .check-message {
+    font-weight: 600;
+  }
+  @media print {
+    .lesson-check {
+      display: none !important;
+    }
+  }
+</style>

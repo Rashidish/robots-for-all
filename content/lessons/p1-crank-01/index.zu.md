@@ -22,6 +22,15 @@ assessment:
   - Ngiyakwazi ukuchaza ukuthi ukuphendula isibambo kwenza kanjani ikhanda linyakaze liye phezulu naphansi
   - Ngiyakwazi ukushintsha imbobo yesikhonkwane se-crank ukuze ikhanda linqekuze kakhulu
   - Ngiyakwazi ukusho into esekhaya esebenzisa i-crank
+checks:
+  - q: I-crank yenzani?
+    choices: [Iguqula ukunyakaza okuzungezayo kube ukunyakaza okuya phezulu naphansi, Yenza ugesi, Ibamba izingxenye ezimbili ndawonye]
+  - q: Yini i-ekseli?
+    choices: [Induku i-crank ezungeza kuyo, Isibambo osibambayo, Ikhanda likabhejane]
+  - q: Usisa isikhonkwane se-crank kude nomaphakathi. Kwenzekani ekhanda?
+    choices: [Linyakaza kancane, Linyakaza ngokufanayo, Linyakaza kakhulu]
+  - q: Kungani uthi lokosa ludlula otshanini emzimbeni?
+    choices: [Ukwenza irobhothi lisinde, Ukuze uthi luzungeze kahle embotsheni yalo, Ukumisa i-crank ingazungezi]
 templates:
   rhino-parts:
     title: "Ubhejane olunqekuzisa ikhanda: izingxenye"
@@ -33,7 +42,7 @@ templates:
       - name: Idiski ye-crank
       - name: Induku yokusunduza
       - name: Isibambo
-translated_from: 770195f173f9c1d8
+translated_from: 1801e4a31da94ebe
 status: draft
 ai_generated: true
 reviewed_by: null

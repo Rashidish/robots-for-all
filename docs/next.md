@@ -19,14 +19,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-12-03: §7 "User-generated content is moderated before it's public": add "(community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b)".
-
-- 2026-12-02: §3 front office: "Project library" line also covers the **community project library** (share, remix, reviewed before public; spec `docs/specs/project-library.md`); "Kit and supplies ordering" points to `docs/specs/kit-store.md` (adult-only store behind a switch, hosted checkout, sponsor a kit); "Newsletter" points to `docs/specs/newsletter.md` (in the app for everyone with a child edition for learners; email and WhatsApp for adults who opt in; no tracking); new lines for the **Python pathway** (`docs/specs/python-pathway.md`, enrichment beyond CAPS, MicroPython only) and the **digital electronics lab** (`docs/specs/electronics-lab.md`, on-screen breadboard, 6 V cap); §6 repo layout `apps/shop` (the only holder of payment provider keys, `/shop/`) and `packages/circuit`.
-
-- 2026-12-02: §3 front office: a **Build together** line (live co-editing of block programs inside a class, team or family circle, driver and navigator, picture messages, voice for adults and families, and for children only when the teacher switches it on; spec `docs/specs/build-together.md`); §6 repo layout `apps/rooms` (rooms service on `/rooms/`, the only holder of the rooms binding and media relay keys); §7: live voice in Build together rooms follows `docs/specs/build-together.md` §6 (never recorded; children only with teacher switch and parent consent).
-
-- 2026-11-30: §3 front office: a line for the **submission kit** (one way to hand in work: code, photos, notes, answer-sheet codes; Collect mode; spec `docs/specs/submissions.md`) and **formal assessment** for schools (programme, tasks, markbook, record sheet and SA-SAMS sheet, moderation with AI as optional first moderator; spec `docs/specs/assessment.md`); §6 repo layout `apps/files` (the only holder of the evidence store binding, `/files/`), `packages/assess`, `packages/submit`, `content/assessment-packs`; §7: full names also on the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
-
 ## Queue
 
 ### Fix first
@@ -122,7 +114,8 @@
 - [x] **IR-2: counting** (done 2026-12-02, #231) (§4.2): anonymous print counter (buttons and browser print, offline queue, no ids, a site setting to switch it off); "I taught this to N learners" with class gender counts for signed-out teachers; answer sheets returned.
 - [x] **IR-3: aggregates** (done 2026-12-02, #232) (§8): nightly `stats_daily`, raw print events deleted within 2 days, reports role (aggregates only), minimum group size 10, ADR-0020.
 - [x] **IR-4: report builder** (done 2026-12-02, #233) (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry. Teacher training measures (§3) are added once TPD-1/TPD-2 exist; until then they show "not yet available".
-- [ ] **IR-5: checks** (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check.
+- [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
+- [ ] **IR-5b: Junior check** (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
 - [ ] **IR-6: public impact page** `/impact/` from a reviewed snapshot (§7).
 - [ ] ⏸ **Owner review of the reports.**
 

@@ -9,6 +9,7 @@
   import type { SheetSummary } from '../lessons/answers';
   import { browserOutbox, recordId, type SheetRecord, sendOutbox } from '../learner/outbox';
   import { browserLines } from '../junior/voices';
+  import { checkColumns, readScores } from '../lessons/checks';
   import {
     browserStore,
     clearCurrentLearner,
@@ -186,6 +187,14 @@
   const firstBox = (i: number) =>
     (sheet?.sections ?? []).slice(0, i).reduce((n, s) => n + 1 + s.steps, 0);
 
+  const checkStore = () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  };
+
   const save = async (e: SubmitEvent) => {
     e.preventDefault();
     if (!me || !sheet) return;
@@ -201,7 +210,8 @@
       i_can: ican.map((v) => v === 'yes'),
       built_working: built,
       team_sheet: team,
-      recorded_at: new Date().toISOString()
+      recorded_at: new Date().toISOString(),
+      ...checkColumns(readScores(checkStore(), me.learnerId, sheet.lesson))
     };
     await outbox.add({ ...base, id: await recordId(base) });
     sheet = null;

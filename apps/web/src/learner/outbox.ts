@@ -13,6 +13,10 @@ export interface SheetRecord {
   built_working: boolean;
   team_sheet: boolean;
   recorded_at: string;
+  /** The lesson's before-and-after check (IR-5, migration 0041), when the learner did it here. */
+  check_total?: number;
+  check_before?: number | null;
+  check_after?: number | null;
 }
 
 export interface OutboxStore {

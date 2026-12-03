@@ -28,6 +28,8 @@ test.describe('counting (IR-2)', () => {
     });
     await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
     await page.goto('/lessons/p1-crank-01/');
+    // The counter loads after the page; a person prints long after that.
+    await page.waitForLoadState('networkidle');
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]?.auth).toBeUndefined();
@@ -39,6 +41,7 @@ test.describe('counting (IR-2)', () => {
 
     // Offline: kept on the phone, sent when back online.
     await page.goto('/lessons/p1-crank-01/answer-sheet/');
+    await page.waitForLoadState('networkidle');
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     await expect

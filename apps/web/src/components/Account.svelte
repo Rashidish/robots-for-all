@@ -8,6 +8,7 @@
   import Personal from './Personal.svelte';
   import Organisations from './Organisations.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
+  import ConfidencePrompt from './ConfidencePrompt.svelte';
   import { inviteFromHash } from '../account/classes';
 
   interface Props {
@@ -174,6 +175,7 @@
     <p><button type="button" class="plain" onclick={signOut}>{t('account_sign_out')}</button></p>
     {#if client}
       <WhoPrompt {client} {labels} />
+      <ConfidencePrompt {client} {labels} />
       <Children {client} {labels} {helper} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />

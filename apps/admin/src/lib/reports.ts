@@ -116,6 +116,22 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'learning_gain',
+    label: 'Learning gain (before-and-after checks)',
+    definition:
+      'Learners who did a key lesson’s check at the start and again at the end, by whether they did better, the same or worse (split by Kind). Only the change is counted, never the scores.',
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'teacher_confidence',
+    label: 'Teacher confidence',
+    definition:
+      'Answers to the two confidence questions at the start or end of a term (split by Lesson: start or end), by question and low (1–2), middle (3) or high (4–5) (split by Kind). "Not now" is not counted.',
+    splits: ['item', 'kind', 'province', 'gender', 'age_band', 'user_type'],
+    counting: 'sum'
+  },
+  {
     id: 'adults_active',
     label: 'Teachers, coaches and parents active',
     definition:
@@ -134,8 +150,6 @@ export const MEASURES: readonly Measure[] = [
 
 /** Catalogue measures whose data comes with later features (§3): shown as not yet available. */
 export const NOT_YET = [
-  'Learning gain (before-and-after checks, IR-5)',
-  'Teacher confidence (IR-5)',
   'Teacher training: enrolments, completions, pass rates, certificates, SACE points (teacher courses)',
   'CAPS coverage, phase progression and I can ratings',
   'WhatsApp replies and competition entries'
