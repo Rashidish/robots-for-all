@@ -4,6 +4,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m } from '../i18n';
 import { featureOn } from '../site';
+import { getCourses } from '../courses/load';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
@@ -11,13 +12,14 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^(verify|badge)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+const courses = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
 <BaseLayout title={m.verify_title()}>
   <h1>{m.verify_title()}</h1>
   <p>{m.verify_intro()}</p>
   {open ? (
-    <div id="verify" data-labels={JSON.stringify(labels)}>
+    <div id="verify" data-labels={JSON.stringify(labels)} data-courses={JSON.stringify(courses)}>
       <p>{m.account_loading()}</p>
     </div>
   ) : (
@@ -29,10 +31,11 @@ const labels = Object.fromEntries(
   const target = document.getElementById('verify');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const courses = JSON.parse(target.dataset['courses'] ?? '{}') as Record<string, string>;
     void Promise.all([import('svelte'), import('../components/Verify.svelte')]).then(
       ([{ mount }, { default: Verify }]) => {
         target.replaceChildren();
-        mount(Verify, { target, props: { labels } });
+        mount(Verify, { target, props: { labels, courses } });
       }
     );
   }

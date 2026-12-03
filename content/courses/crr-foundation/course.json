@@ -13,7 +13,12 @@
   "grades": [0, 1, 2, 3],
   "hours": 10,
   "modules": ["caps-subject-foundation", "ct-unplugged"],
-  "final": { "count": 5, "pass_percent": 70 },
+  "final": {
+    "count": 5,
+    "pass_percent": 70
+  },
+  "practice": "Teach one Junior mission set to your own class, then write a short reflection: what you taught, what went well, and what you would change next time.",
+  "endorsement": null,
   "status": "draft",
   "ai_generated": true,
   "reviewed_by": null

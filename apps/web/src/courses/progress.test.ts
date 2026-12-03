@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  certificateNeeds,
   COURSES_KEY,
   courseOutbox,
   eventCall,
@@ -10,7 +11,9 @@ import {
   passModule,
   pickQuestions,
   readCourse,
-  recordFinal
+  recordFinal,
+  savePractice,
+  wordCount
 } from './progress';
 
 const memory = (init: Record<string, string> = {}) => {
@@ -88,5 +91,52 @@ describe('teacher course progress on the phone (TPD-1)', () => {
         on: 'd'
       }).args
     ).toMatchObject({ p_module: null, p_content: 5, p_comment: null });
+  });
+});
+
+describe('the end of a course (TPD-2)', () => {
+  it('counts words as the database does', () => {
+    expect(wordCount('')).toBe(0);
+    expect(wordCount('  one   two\nthree ')).toBe(3);
+  });
+
+  it('lists what the certificate still needs, until everything is done', () => {
+    const s = memory();
+    const modules = ['a', 'b'];
+    expect(certificateNeeds(modules, readCourse(s, 'c'))).toEqual([
+      'modules',
+      'final',
+      'feedback',
+      'practice'
+    ]);
+    passModule(s, 'c', 'a', '2026-12-01');
+    passModule(s, 'c', 'b', '2026-12-01');
+    recordFinal(s, 'c', 4, 5, '2026-12-02');
+    giveFeedback(s, 'c', 'course');
+    expect(certificateNeeds(modules, readCourse(s, 'c'))).toEqual(['practice']);
+    savePractice(s, 'c', '2026-12-03');
+    expect(readCourse(s, 'c').practice).toBe('2026-12-03');
+    expect(certificateNeeds(modules, readCourse(s, 'c'))).toEqual([]);
+  });
+
+  it('sends a reflection as a practice task', () => {
+    expect(
+      eventCall({
+        id: 'x',
+        kind: 'reflection',
+        course: 'c',
+        text: 'We taught it.',
+        on: '2026-12-03'
+      })
+    ).toEqual({
+      fn: 'give_reflection',
+      args: {
+        p_id: 'x',
+        p_course: 'c',
+        p_kind: 'practice',
+        p_body: 'We taught it.',
+        p_on: '2026-12-03'
+      }
+    });
   });
 });

@@ -1,13 +1,16 @@
 <script lang="ts">
   // Check a certificate (M5 FR-29): anyone types the code printed on a certificate or badge card,
-  // or scans its QR code (/verify/#RFA-XXXX-XX). Shows the badge, the date and the school or club
+  // or scans its QR code (/verify/#RFA-XXXX-XX). Shows the badge (or the teacher course, TPD-2),
+  // the date and the school or club
   // (or "Awarded by Robots For All"), never a name or nickname. Works without signing in.
   import { onMount } from 'svelte';
 
   interface Props {
     labels: Record<string, string>;
+    /** Teacher course titles by id (TPD-2). */
+    courses?: Record<string, string>;
   }
-  let { labels }: Props = $props();
+  let { labels, courses = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   const CODE = /^RFA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/;
@@ -15,7 +18,14 @@
   let code = $state('');
   let busy = $state(false);
   let result = $state<
-    | { kind: 'found'; badge: string; date: string; label: string; valid: boolean }
+    | {
+        kind: 'found';
+        badge: string | null;
+        course: string | null;
+        date: string;
+        label: string;
+        valid: boolean;
+      }
     | { kind: 'unknown' }
     | { kind: 'error' }
     | null
@@ -43,7 +53,8 @@
       });
       if (!res.ok) throw new Error('verify');
       const rows = (await res.json()) as {
-        badge_id: string;
+        badge_id: string | null;
+        course_id: string | null;
         issued_on: string;
         issued_by_label: string;
         valid: boolean;
@@ -53,6 +64,7 @@
         ? {
             kind: 'found',
             badge: r.badge_id,
+            course: r.course_id,
             date: r.issued_on,
             label: r.issued_by_label,
             valid: r.valid
@@ -95,10 +107,17 @@
 <div aria-live="polite">
   {#if result?.kind === 'found'}
     <section class="result" class:revoked={!result.valid}>
-      <img src={`/badges/${result.badge}.svg`} alt="" width="80" height="96" />
+      {#if result.badge}
+        <img src={`/badges/${result.badge}.svg`} alt="" width="80" height="96" />
+      {/if}
       <div>
         <p class="state">{result.valid ? t('verify_valid') : t('verify_revoked')}</p>
-        <p><strong>{badgeName(result.badge)}</strong></p>
+        {#if result.badge}
+          <p><strong>{badgeName(result.badge)}</strong></p>
+        {:else if result.course}
+          <p>{t('verify_course')}</p>
+          <p><strong>{courses[result.course] ?? result.course}</strong></p>
+        {/if}
         <p>{t('verify_date')} {new Date(result.date).toLocaleDateString()}</p>
         <p>
           {result.label === 'Robots For All'

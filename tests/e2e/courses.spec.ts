@@ -122,3 +122,117 @@ test("a signed-in teacher's pass is sent to their account", async ({ page }) => 
     .toMatchObject({ p_course: 'crr-foundation', p_module: 'ct-unplugged' });
   await expect(page.getByText(/Sign in on the account page/)).toHaveCount(0);
 });
+
+test('the practice task: a short reflection, saved on the phone, with the certificate steps', async ({
+  page
+}) => {
+  await page.goto('/courses/crr-foundation/');
+  await expect(page.getByRole('heading', { level: 2, name: 'Practice task' })).toBeVisible();
+  await expect(page.getByText(/Teach one Junior mission set/)).toBeVisible();
+  await expect(page.getByText(/Don't write learners' names/)).toBeVisible();
+  const box = page.getByLabel('Your reflection (up to 300 words)');
+  await box.fill('word '.repeat(301));
+  await expect(page.getByText('301 of 300 words')).toBeVisible();
+  await page.getByRole('button', { name: 'Save my reflection' }).click();
+  await expect(page.getByText('Please keep it to 300 words or fewer.')).toBeVisible();
+  await box.fill('We played the robot game with arrow cards and debugged it together.');
+  await page.getByRole('button', { name: 'Save my reflection' }).click();
+  await expect(page.getByText(/^Reflection saved on \d{4}-\d{2}-\d{2}\.$/)).toBeVisible();
+
+  // The certificate lists what is still needed; signed out, it asks to sign in.
+  const cert = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Your certificate' })
+  });
+  await expect(cert.getByText('every module passed')).toBeVisible();
+  await expect(cert.getByText('your practice task reflection')).toHaveCount(0);
+  await expect(cert.getByText(/Certificates are for signed-in teachers/)).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+});
+
+test('a signed-in teacher who has finished gets the certificate and can save a SACE number', async ({
+  page
+}) => {
+  const session = JSON.stringify({
+    accessToken: 'a1',
+    refreshToken: 'r1',
+    expiresAt: 4102444800,
+    userId: 'u1'
+  });
+  const done = JSON.stringify({
+    'crr-foundation': {
+      modules: { 'caps-subject-foundation': '2026-12-01', 'ct-unplugged': '2026-12-01' },
+      final: { score: 4, total: 5, on: '2026-12-02' },
+      feedback: ['course'],
+      practice: '2026-12-03'
+    }
+  });
+  await page.addInitScript(
+    ([s, d]) => {
+      localStorage.setItem('rfa-session', s);
+      localStorage.setItem('rfa-courses', d);
+    },
+    [session, done]
+  );
+  await page.route('**/db/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'false' })
+  );
+  const sent: Record<string, Record<string, unknown>> = {};
+  await page.route('**/cert/**', async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    sent[path] = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    if (path === '/cert/course')
+      return route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.7' });
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto('/courses/crr-foundation/');
+  await expect(page.getByText('Your certificate needs:')).toHaveCount(0);
+  await page.getByLabel('Your name as it should appear on the certificate').fill('Nomsa Dlamini');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Get my certificate' }).click();
+  expect((await download).suggestedFilename()).toBe('certificate-crr-foundation.pdf');
+  await expect(page.getByText('Your certificate has downloaded.')).toBeVisible();
+  expect(sent['/cert/course']).toEqual({
+    course: 'crr-foundation',
+    name: 'Nomsa Dlamini',
+    language: 'en'
+  });
+
+  // The SACE number needs consent; once saved it is never shown again.
+  await page.getByLabel('SACE registration number').fill('1234 5678');
+  await page.getByRole('button', { name: 'Save my SACE number' }).click();
+  await expect(page.getByText('Tick the box to agree first.')).toBeVisible();
+  await page.getByLabel(/I agree that Robots For All sends my SACE number/).check();
+  await page.getByRole('button', { name: 'Save my SACE number' }).click();
+  await expect(page.getByText('Your SACE number is saved.')).toBeVisible();
+  expect(sent['/cert/sace']).toEqual({ number: '12345678', consent: true });
+  await expect(page.getByLabel('SACE registration number')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Remove my SACE number' }).click();
+  await expect(page.getByText('Your SACE number is removed.')).toBeVisible();
+});
+
+test('a course certificate code checks on /verify/ with the course and no name', async ({
+  page
+}) => {
+  await page.route('**/db/rest/v1/rpc/verify_certificate', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          badge_id: null,
+          course_id: 'crr-foundation',
+          issued_on: '2026-12-03',
+          issued_by_label: 'Robots For All',
+          valid: true
+        }
+      ])
+    })
+  );
+  await page.goto('/verify/#RFA-CRSE-23');
+  await expect(page.getByText('Course completed')).toBeVisible();
+  await expect(
+    page.getByText('Teaching Coding and Robotics with CAPS: Foundation Phase')
+  ).toBeVisible();
+  await expect(page.getByText('Awarded by Robots For All')).toBeVisible();
+});
