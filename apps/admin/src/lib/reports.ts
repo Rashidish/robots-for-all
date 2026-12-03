@@ -1,6 +1,16 @@
 // Reports (impact reporting IR-4, spec §3, §6; ADR-0020): the measure catalogue, audience
 // templates, periods, and turning cells into tables and CSV. The database does the counting and
 // hides small groups (stats_cells, migrations 0039 and 0040); this file only shapes the page.
+import {
+  impactProblems,
+  PUBLIC_KINDS,
+  PUBLIC_MEASURES,
+  PUBLIC_SPLITS,
+  type ImpactSnapshot,
+  type ImpactTable,
+  type PublicMeasure,
+  type PublicSplit
+} from '../../../../packages/settings/src/impact';
 
 export const SPLITS = [
   'item',
@@ -424,4 +434,64 @@ export async function runReport(client: CellsClient, spec: ReportSpec): Promise<
     }
   }
   return out;
+}
+
+/**
+ * A report as the public impact page's snapshot (spec §7, IR-6), or the reasons it can't be one.
+ * At most one split, from the public list; no comparison; people counted per month show the
+ * last month. Hidden cells stay hidden (null).
+ */
+export function toSnapshot(
+  spec: ReportSpec,
+  tables: readonly ResultTable[],
+  min: number,
+  today: string
+): { snapshot: ImpactSnapshot; problems: [] } | { snapshot: null; problems: string[] } {
+  const problems: string[] = [];
+  const period = periodDates(spec);
+  if (!period) problems.push('Choose a period first.');
+  if (spec.compare !== 'none') problems.push('Turn off "compare with last year".');
+  if (spec.scope) problems.push('The public page covers everyone: choose no scope.');
+  if (Object.values(spec.filters).some(Boolean)) problems.push('Remove the filters.');
+  if (spec.splits.length > 1) problems.push('Choose at most one split.');
+  const split = spec.splits[0] ?? null;
+  if (split && !(PUBLIC_SPLITS as readonly string[]).includes(split))
+    problems.push(`${SPLIT_LABELS[split]} can't be shown on the public page.`);
+  for (const id of spec.measures)
+    if (!(PUBLIC_MEASURES as readonly string[]).includes(id))
+      problems.push(`${measureById(id)?.label ?? id} can't be shown on the public page.`);
+  for (const t of tables) if (t.error) problems.push(`${t.measure.label}: ${t.error}`);
+  if (problems.length > 0 || !period) return { snapshot: null, problems };
+
+  const out: ImpactTable[] = [];
+  for (const id of spec.measures) {
+    const mine = tables.filter((t) => t.measure.id === id);
+    const t = mine[mine.length - 1];
+    if (!t) continue;
+    const s = (t.splits[0] ?? null) as PublicSplit | null;
+    const dates =
+      t.measure.counting === 'month'
+        ? { from: `${t.period}-01`, to: monthsIn(period).at(-1)?.to ?? period.to }
+        : period;
+    const rows = t.rows
+      .map((r) => ({
+        key: s === null || r.cell[s] === null || r.cell[s] === undefined ? null : String(r.cell[s]),
+        value: r.suppressed || r.value === null || r.value < min ? null : r.value
+      }))
+      .filter(
+        (r) =>
+          s !== 'kind' ||
+          r.key === null ||
+          PUBLIC_KINDS[t.measure.id as PublicMeasure]?.includes(r.key)
+      );
+    out.push({
+      measure: id as PublicMeasure,
+      split: s,
+      ...dates,
+      rows: s === null ? rows.slice(0, 1) : rows
+    });
+  }
+  const snapshot: ImpactSnapshot = { taken: today, ...period, min_group: min, tables: out };
+  const more = impactProblems(snapshot);
+  return more.length > 0 ? { snapshot: null, problems: more } : { snapshot, problems: [] };
 }

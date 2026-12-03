@@ -116,7 +116,7 @@
 - [x] **IR-4: report builder** (done 2026-12-02, #233) (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry. Teacher training measures (§3) are added once TPD-1/TPD-2 exist; until then they show "not yet available".
 - [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
 - [ ] **IR-5b: Junior check** (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
-- [ ] **IR-6: public impact page** `/impact/` from a reviewed snapshot (§7).
+- [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
 - [ ] ⏸ **Owner review of the reports.**
 
 ### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.5, approved in principle 2026-11-29)

@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.11 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.12 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -238,6 +238,7 @@ One PR per step; ⏸ marks a stop for review.
    - The teacher confidence check.
    - *Built (2026-12-03, migration 0041):* lessons take an optional `checks` (3–5 questions, 2–4 choices, the right one counted from 0; translations carry the words, answers stay in English). AI-drafted checks on `p2-mcu-01` and `p1-crank-01` (with the isiZulu draft), waiting for review with their lessons. The lesson page shows the check before the steps ("Quick check before you start") and again after them; it is marked on the phone and kept there (`rfa-checks`) for the learner signed in on the phone, and nothing is sent from the lesson page. When that learner records the lesson's answer sheet, the record carries `check_total`, `check_before` and `check_after`. Nightly, `learning_gain` counts learners with both scores as better, same or worse by lesson; the scores themselves never leave the record. Teacher confidence: `confidence_due` offers the two questions to teachers and coaches of a school or club class in a term's first six weeks ("start") and from its ninth week ("end"); one answer or "Not now" per moment, so never more than twice a term; counted nightly as `teacher_confidence` (start or end, question, low, middle or high). Both are in the report builder. The Junior mission set check is IR-5b. People check B93.
 6. **IR-6: public impact page** `/impact/` from a reviewed snapshot.
+   - *Built (2026-12-03):* `content/site/impact.json` holds `{ "snapshot": null }` until the first one is published, and the page then says the figures are coming. In Reports, an owner runs a report and presses **Publish to the impact page**: it must cover everyone (no scope or filters, no comparison), use at most one split from province, quintile, area, gender, age band, grade, language or kind (kind only where every kind has words: organisations, adults, learning gain, prints), and only measures the page has words for (not teacher confidence). People counted per month show the period's last month. The snapshot keeps hidden cells hidden (null) and is checked on both sides (`packages/settings/src/impact.ts`): no number under the minimum group size, no value without words. It is opened as a pull request; merging it publishes. The page shows totals as cards, each split as a bar chart (plain SVG, built at build time, numbers as text), a "How we count" section with the shown measures' definitions and what isn't counted, and is in the offline app shell and the footer. People check B95.
 7. ⏸ **Owner review** of the reports.
 
 ## 13. AI · 14. Revenue · 15. Risks · 16. Owner actions
@@ -274,3 +275,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.9 | 2026-12-02 | IR-3 built: build note under §12 step 3 (measures, age band from grade, province fallback) |
 | 0.10 | 2026-12-02 | IR-4 built: build note under §12 step 4 (terms as calendar quarters, PDF from the printable view) |
 | 0.11 | 2026-12-03 | IR-5 built: build note under §12 step 5 (checks on two lessons, teacher confidence; Junior check moved to IR-5b) |
+| 0.12 | 2026-12-03 | IR-6 built: build note under §12 step 6 (publishing rules, page layout) |
