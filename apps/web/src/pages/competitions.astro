@@ -1,0 +1,63 @@
+---
+// Competitions CPT-1 (docs/specs/competitions.md CP-1 to CP-3): the competitions anyone may see,
+// and set-up for teachers and coaches. Off on the live site until the owner switches "accounts"
+// on (competitions need accounts); the drafts preview shows it for trying.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { worldIds, worldPublished } from '../lessons/worlds';
+import { seasonIds } from '../lessons/seasons';
+import { featureOn } from '../site';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('comp_'))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+const named = (prefix: string, id: string) => {
+  const key = `${prefix}_${id.replace(/-/g, '_')}_name` as keyof typeof m;
+  const message = m[key] as (() => string) | undefined;
+  return { id, name: message ? message() : id };
+};
+const worlds = [...worldIds()]
+  .filter((id) => __RFA_SHOW_DRAFTS__ || worldPublished(id))
+  .sort()
+  .map((id) => named('world', id));
+const seasons = seasonIds().map((id) => named('season', id));
+---
+
+<BaseLayout title={m.comp_title()}>
+  <h1>{m.comp_title()}</h1>
+  <p>{m.comp_intro()}</p>
+  {open ? (
+    <div
+      id="competitions"
+      data-labels={JSON.stringify(labels)}
+      data-worlds={JSON.stringify(worlds)}
+      data-seasons={JSON.stringify(seasons)}
+      data-language={pageLang()}
+    >
+      <p>{m.comp_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+  <p class="muted">{m.comp_privacy()}</p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('competitions');
+  if (target) {
+    const read = <T,>(name: string, fallback: T): T =>
+      JSON.parse(target.dataset[name] ?? JSON.stringify(fallback)) as T;
+    void import('../competitions/start').then(({ start }) =>
+      start(
+        target,
+        read<Record<string, string>>('labels', {}),
+        read<{ id: string; name: string }[]>('worlds', []),
+        read<{ id: string; name: string }[]>('seasons', []),
+        target.dataset['language'] ?? 'en'
+      )
+    );
+  }
+</script>

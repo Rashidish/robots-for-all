@@ -13,6 +13,7 @@ const pages = [
   '/privacy/',
   '/impact/',
   '/courses/',
+  '/competitions/',
   '/courses/crr-foundation/',
   '/courses/crr-foundation/ct-unplugged/',
   '/courses/ai-robotics/ai-teachers-helper/',

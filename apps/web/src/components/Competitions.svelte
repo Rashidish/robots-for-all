@@ -1,0 +1,459 @@
+<script lang="ts">
+  // Competitions CPT-1 (docs/specs/competitions.md CP-1 to CP-3, §3): the competitions this visitor
+  // may see (anyone, signed in or not), and for teachers and coaches: set one up for their school,
+  // club or class, open it, share the invitation code, accept another organiser's invitation, and
+  // (for a school's lead teacher) choose who may organise. The database checks every rule.
+  import { onMount } from 'svelte';
+  import { AccountError, browserClient } from '../account/client';
+  import {
+    BRACKET_KEY,
+    BRACKETS,
+    cleanInvite,
+    type CompetitionForm,
+    emptyForm,
+    ENTRY,
+    FORMATS,
+    formFrom,
+    formProblems,
+    type ListedCompetition,
+    type MyCompetition,
+    needsWorld,
+    saveArgs,
+    sortListed,
+    spacedInvite,
+    VISIBILITY
+  } from '../competitions/forms';
+
+  interface Props {
+    labels: Record<string, string>;
+    worlds: { id: string; name: string }[];
+    seasons: { id: string; name: string }[];
+    language: string;
+  }
+  let { labels, worlds, seasons, language }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const client = browserClient();
+
+  interface Org {
+    role: 'admin' | 'teacher' | 'coach';
+    organisations: { id: string; name: string; kind: string; verified_at: string | null } | null;
+  }
+  interface Place {
+    value: string;
+    name: string;
+    verified: boolean;
+  }
+
+  let signedIn = $state(false);
+  let listed = $state<ListedCompetition[]>([]);
+  let mine = $state<MyCompetition[]>([]);
+  let places = $state<Place[]>([]);
+  let leads = $state<{ id: string; name: string }[]>([]);
+  let staff = $state<Record<string, { user_id: string; display_name: string; role: string }[]>>({});
+  let organisers = $state<Record<string, string[]>>({});
+  let form = $state<CompetitionForm>(emptyForm());
+  let showForm = $state(false);
+  let invite = $state('');
+  let inviteFor = $state('');
+  let found = $state<{ id: string; name: string; organiser: string } | null>(null);
+  let busy = $state(false);
+  let error = $state('');
+  let message = $state('');
+  let loaded = $state(false);
+
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString(`${language}-ZA`, {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  const placeVerified = (value: string) => places.find((p) => p.value === value)?.verified ?? false;
+  const worldChoices = $derived(form.format === 'season_run' ? seasons : worlds);
+  const problems = $derived(formProblems(form, placeVerified(form.organiser)));
+
+  async function loadList() {
+    const s = await client.session().catch(() => null);
+    signedIn = s !== null;
+    if (signedIn) {
+      listed = sortListed(await client.rpc<ListedCompetition[]>('competitions_list'));
+      return;
+    }
+    // Signed out: public competitions only, without a token.
+    const res = await fetch('/db/rest/v1/rpc/competitions_list', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    });
+    listed = res.ok ? sortListed((await res.json()) as ListedCompetition[]) : [];
+  }
+
+  async function loadMine() {
+    if (!signedIn) return;
+    const [o, k, m] = await Promise.all([
+      client.select<Org>('organisation_staff', 'role,organisations(id,name,kind,verified_at)'),
+      client.select<{ id: string; name: string; organisation_id: string }>(
+        'classes',
+        'id,name,organisation_id',
+        'order=created_at'
+      ),
+      client.rpc<MyCompetition[]>('my_competitions')
+    ]);
+    const orgs = o.filter((x) => x.organisations && x.organisations.kind !== 'family');
+    const verified = new Map(
+      orgs.map((x) => [x.organisations?.id, x.organisations?.verified_at !== null])
+    );
+    places = [
+      ...orgs
+        .filter((x) => x.role === 'admin' || x.organisations?.kind === 'club')
+        .map((x) => ({
+          value: `org:${x.organisations?.id}`,
+          name: x.organisations?.name ?? '',
+          verified: x.organisations?.verified_at !== null
+        })),
+      ...k.map((c) => ({
+        value: `class:${c.id}`,
+        name: `${c.name} (${orgs.find((x) => x.organisations?.id === c.organisation_id)?.organisations?.name ?? ''})`,
+        verified: verified.get(c.organisation_id) ?? false
+      }))
+    ];
+    leads = orgs
+      .filter((x) => x.role === 'admin' && x.organisations?.kind === 'school')
+      .map((x) => ({ id: x.organisations?.id ?? '', name: x.organisations?.name ?? '' }));
+    mine = m;
+    for (const l of leads) {
+      staff[l.id] = await client.rpc('organisation_staff_list', { p_org: l.id });
+      organisers[l.id] = await client
+        .rpc<string[]>('competition_organisers_list', { p_org: l.id })
+        .catch(() => []);
+    }
+    if (!form.organiser && places[0]) form.organiser = places[0].value;
+  }
+
+  async function run(work: () => Promise<void>, done = '') {
+    busy = true;
+    error = '';
+    message = '';
+    try {
+      await work();
+      message = done;
+      await loadList();
+      await loadMine();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+
+  const save = (e: SubmitEvent) => {
+    e.preventDefault();
+    if (problems.length > 0) return;
+    void run(async () => {
+      await client.rpc('save_competition', saveArgs(form));
+      showForm = false;
+      form = emptyForm(form.organiser);
+    }, t('comp_saved'));
+  };
+  const status = (id: string, s: 'draft' | 'open' | 'cancelled') =>
+    run(() => client.rpc('set_competition_status', { p_id: id, p_status: s }), t('comp_saved'));
+  const edit = (c: MyCompetition) => {
+    form = formFrom(c);
+    showForm = true;
+  };
+  const lookUp = (e: SubmitEvent) => {
+    e.preventDefault();
+    const code = cleanInvite(invite);
+    if (!code) {
+      error = t('comp_invite_bad');
+      return;
+    }
+    void run(async () => {
+      const [c] = await client.rpc<{ id: string; name: string; organiser: string }[]>(
+        'competition_for_code',
+        { p_code: code }
+      );
+      found = c ?? null;
+      if (!c) throw new AccountError(t('comp_invite_bad'), 404);
+    });
+  };
+  const accept = () => {
+    const code = cleanInvite(invite);
+    const [kind, id] = inviteFor.split(':');
+    if (!code || !id) return;
+    void run(async () => {
+      await client.rpc('accept_competition_invitation', {
+        p_code: code,
+        p_org: kind === 'org' ? id : null,
+        p_class: kind === 'class' ? id : null
+      });
+      found = null;
+      invite = '';
+    }, t('comp_invite_accepted'));
+  };
+  const setOrganiser = (org: string, user: string, on: boolean) =>
+    run(() => client.rpc('set_competition_organiser', { p_org: org, p_user: user, p_on: on }));
+
+  const formatName = (f: string) => t(`comp_format_${f.replace('_', '')}`);
+  const worldName = (id: string | null) =>
+    [...worlds, ...seasons].find((w) => w.id === id)?.name ?? id ?? '';
+
+  onMount(async () => {
+    try {
+      await loadList();
+      await loadMine();
+    } catch {
+      error = t('comp_error');
+    }
+    loaded = true;
+  });
+</script>
+
+<div class="comps">
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if message}<p role="status">{message}</p>{/if}
+
+  <h2>{t('comp_list_title')}</h2>
+  {#if !loaded}
+    <p class="muted">{t('comp_loading')}</p>
+  {:else if listed.length === 0}
+    <p class="muted">{t('comp_list_none')}</p>
+  {:else}
+    <ul class="cards" role="list">
+      {#each listed as c (c.id)}
+        <li class="card">
+          <h3>{c.name}</h3>
+          <p>
+            {c.organiser}{c.province ? ` · ${c.province}` : ''} ·
+            <strong>{t(`comp_state_${c.state}`)}</strong>
+          </p>
+          <p>
+            {formatName(c.format)}{c.world_id ? `: ${worldName(c.world_id)}` : ''} ·
+            {when(c.opens_at)} – {when(c.closes_at)}
+          </p>
+          <p class="muted">
+            {c.brackets.map((b) => t(BRACKET_KEY[b as keyof typeof BRACKET_KEY] ?? b)).join(', ')} ·
+            {c.team_min === c.team_max
+              ? `${t('comp_team')}: ${c.team_max}`
+              : `${t('comp_team')}: ${c.team_min}–${c.team_max}`}
+          </p>
+          {#if c.description}<p>{c.description}</p>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if loaded && !signedIn}
+    <p class="muted">{t('comp_sign_in')} <a href="../account/">{t('comp_sign_in_link')}</a></p>
+  {/if}
+
+  {#if signedIn && places.length > 0}
+    <h2>{t('comp_mine_title')}</h2>
+    {#if mine.length === 0}
+      <p class="muted">{t('comp_mine_none')}</p>
+    {/if}
+    {#each mine as c (c.id)}
+      <section class="card">
+        <h3>{c.name}</h3>
+        <p>
+          <strong>{t(`comp_status_${c.status}`)}</strong> · {t(`comp_vis_${c.visibility}`)} ·
+          {when(c.opens_at)} – {when(c.closes_at)}
+        </p>
+        {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
+        {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
+        {#if c.entry === 'invited'}
+          <p>
+            {t('comp_invite_code')} <strong class="code">{spacedInvite(c.invite_code)}</strong>
+          </p>
+          <p class="muted">{t('comp_invite_share')}</p>
+        {/if}
+        <div class="actions">
+          {#if c.status === 'draft'}
+            <button type="button" disabled={busy} onclick={() => edit(c)}>{t('comp_edit')}</button>
+            <button type="button" disabled={busy} onclick={() => status(c.id, 'open')}>
+              {t('comp_open')}
+            </button>
+          {:else if c.status === 'open'}
+            <button type="button" disabled={busy} onclick={() => status(c.id, 'draft')}>
+              {t('comp_back_to_draft')}
+            </button>
+            <button type="button" disabled={busy} onclick={() => status(c.id, 'cancelled')}>
+              {t('comp_cancel')}
+            </button>
+          {/if}
+        </div>
+      </section>
+    {/each}
+
+    {#if !showForm}
+      <button
+        type="button"
+        onclick={() => ((form = emptyForm(places[0]?.value ?? '')), (showForm = true))}
+      >
+        {t('comp_new')}
+      </button>
+    {:else}
+      <form onsubmit={save} aria-labelledby="comp-form-title">
+        <h3 id="comp-form-title">{form.id ? t('comp_edit') : t('comp_new')}</h3>
+        <label for="comp-organiser">{t('comp_organiser')}</label>
+        <select id="comp-organiser" bind:value={form.organiser} disabled={form.id !== null}>
+          {#each places as p (p.value)}<option value={p.value}>{p.name}</option>{/each}
+        </select>
+        <label for="comp-name">{t('comp_name')}</label>
+        <input id="comp-name" bind:value={form.name} maxlength="80" required />
+        <label for="comp-description">{t('comp_description')}</label>
+        <textarea id="comp-description" bind:value={form.description} maxlength="600" rows="3"
+        ></textarea>
+        <label for="comp-format">{t('comp_format')}</label>
+        <select id="comp-format" bind:value={form.format}>
+          {#each FORMATS as f (f)}<option value={f}>{formatName(f)}</option>{/each}
+        </select>
+        {#if needsWorld(form.format)}
+          <label for="comp-world">
+            {form.format === 'season_run' ? t('comp_season') : t('comp_world')}
+          </label>
+          <select id="comp-world" bind:value={form.world}>
+            <option value="">{t('comp_choose')}</option>
+            {#each worldChoices as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
+          </select>
+        {/if}
+        <fieldset>
+          <legend>{t('comp_brackets')}</legend>
+          {#each BRACKETS as b (b)}
+            <label class="check">
+              <input type="checkbox" value={b} bind:group={form.brackets} />
+              {t(BRACKET_KEY[b])}
+            </label>
+          {/each}
+        </fieldset>
+        <label for="comp-opens">{t('comp_opens')}</label>
+        <input id="comp-opens" type="datetime-local" bind:value={form.opens} required />
+        <label for="comp-closes">{t('comp_closes')}</label>
+        <input id="comp-closes" type="datetime-local" bind:value={form.closes} required />
+        <label for="comp-team-min">{t('comp_team_min')}</label>
+        <input id="comp-team-min" type="number" min="1" max="4" bind:value={form.teamMin} />
+        <label for="comp-team-max">{t('comp_team_max')}</label>
+        <input id="comp-team-max" type="number" min="1" max="4" bind:value={form.teamMax} />
+        <label for="comp-entry">{t('comp_entry')}</label>
+        <select id="comp-entry" bind:value={form.entry}>
+          {#each ENTRY as x (x)}<option value={x}>{t(`comp_entry_${x}`)}</option>{/each}
+        </select>
+        <label for="comp-visibility">{t('comp_visibility')}</label>
+        <select id="comp-visibility" bind:value={form.visibility}>
+          {#each VISIBILITY as v (v)}<option value={v}>{t(`comp_vis_${v}`)}</option>{/each}
+        </select>
+        <p class="muted">{t('comp_vis_note')}</p>
+        {#if problems.length > 0}
+          <ul class="problems">
+            {#each problems as p (p)}<li>{t(p)}</li>{/each}
+          </ul>
+        {/if}
+        <div class="actions">
+          <button type="submit" disabled={busy || problems.length > 0}>{t('comp_save')}</button>
+          <button type="button" onclick={() => (showForm = false)}>{t('comp_close')}</button>
+        </div>
+      </form>
+    {/if}
+
+    <h2>{t('comp_invite_title')}</h2>
+    <p class="muted">{t('comp_invite_intro')}</p>
+    <form onsubmit={lookUp}>
+      <label for="comp-invite">{t('comp_invite_code')}</label>
+      <input id="comp-invite" bind:value={invite} autocomplete="off" />
+      <div class="actions">
+        <button type="submit" disabled={busy}>{t('comp_invite_find')}</button>
+      </div>
+    </form>
+    {#if found}
+      <p>{found.name} · {found.organiser}</p>
+      <label for="comp-invite-for">{t('comp_invite_for')}</label>
+      <select id="comp-invite-for" bind:value={inviteFor}>
+        <option value="">{t('comp_choose')}</option>
+        {#each places as p (p.value)}<option value={p.value}>{p.name}</option>{/each}
+      </select>
+      <div class="actions">
+        <button type="button" disabled={busy || !inviteFor} onclick={accept}>
+          {t('comp_invite_accept')}
+        </button>
+      </div>
+    {/if}
+
+    {#each leads as l (l.id)}
+      <h2>{t('comp_organisers_title')}: {l.name}</h2>
+      <p class="muted">{t('comp_organisers_intro')}</p>
+      <ul role="list">
+        {#each (staff[l.id] ?? []).filter((s) => s.role !== 'admin') as s (s.user_id)}
+          <li>
+            <label class="check">
+              <input
+                type="checkbox"
+                checked={(organisers[l.id] ?? []).includes(s.user_id)}
+                disabled={busy}
+                onchange={(e) =>
+                  setOrganiser(l.id, s.user_id, (e.currentTarget as HTMLInputElement).checked)}
+              />
+              {s.display_name}
+            </label>
+          </li>
+        {/each}
+      </ul>
+    {/each}
+  {/if}
+</div>
+
+<style>
+  .comps form {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 28rem;
+    margin-block: var(--space-4);
+  }
+  .comps input,
+  .comps select,
+  .comps textarea {
+    font: inherit;
+    padding: 0.6rem;
+    min-height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .comps button {
+    min-height: 44px;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+  }
+  .card {
+    margin-block: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .card h3 {
+    margin-block: var(--space-2);
+  }
+  .check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .code {
+    font-family: monospace;
+    font-size: 1.2em;
+    letter-spacing: 0.1em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .problems {
+    color: var(--color-error, #b00020);
+  }
+</style>
