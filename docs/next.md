@@ -78,7 +78,8 @@
 - [x] **JS-6b: one voice at a time** (spec S-10, owner review 2026-11-30: voices are much better, but the helper voice talks over the characters). Helper messages (directions, "Not yet", "Well done", voice and saving messages) wait until every character line, sound and voice preview has finished, then a short pause; only the newest message of each kind; queue cleared on ▶, Stop or leaving; a character speaking stops a helper message. Same on the Junior grid page. Browser test that the two never sound at once. (2026-11-30, #209)
 - [x] **JS-6c: one voice at a time on real phones** (done 2026-12-02, #223) (spec S-10 (a)–(f); owner retest 2026-11-30 after #209: the helper still talks over characters at ▶, at the end and when tapping cards or characters). Likely causes seen in the code: `speakLine` reserves the character only after the line loads from IndexedDB; `play()` ends "playing" at the last step while lines are still sounding; "Playing" is spoken at ▶; the helper's end is guessed from the message length; `speechSynthesis.cancel()` is slow on Android. Fix all six points; browser tests with a slow line load and a slow fake speech engine; add a low-end Android people check to `docs/test-plan.md`. Same rules on the Junior grid page.
 - [x] **JS-6d: show where to go** (spec S-11; owner 2026-12-02: in story 1 the strip shows the bird and the rhino going to a flag, but the stage shows no flag). Numbered flags on the stage for every `reach` and `place` picture in Retell (same number as the strip picture), the place's own picture in the strip for `place`, green when reached, the same flags on the printed sheet, screen-reader labels, and a build check that every target is on the stage, not a start square, and reached by the solution. (2026-12-02, #225)
-- [ ] ⏸ **Owner review of stories** (after JS-6c and JS-6d: check the timing on https://drafts.robot-for-all.pages.dev/code/junior/stories/; everything else approved 2026-11-30).
+- [ ] **JS-6e: layout as asked** (spec step 6e; owner 2026-12-03: stories work, but the controls weren't moved as requested in #228): top to bottom: story stage → **control bar** (▶, undo, big screen; New and Save) **right under the stage** → Characters → **microphone** (record, choose a voice) **where the control bar was** → cards. Same tab order; browser test at 360 px that the stage and bar show together after ▶ and the microphone shows after tapping a character.
+- [ ] ⏸ **Owner review of stories** (after JS-6e: check the layout on https://drafts.robot-for-all.pages.dev/code/junior/stories/; voices, timing and flags approved 2026-12-03).
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
 
@@ -103,7 +104,8 @@
 - [x] **RP-2b: Where to buy** (done 2026-12-02, #215) (§2.6): `content/parts/stores.json`, buy links per part, Where to buy on lists and class kits (adults only, plain links, anonymous open counts), monthly link check in the back office.
 - [x] **RP-3: more topics** (done 2026-12-02, #219) (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
 - [x] **RP-4: robot recipes** (done 2026-12-02, #221) (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
-- [ ] ⏸ **Owner review** of prices, new topics and recipes.
+- [ ] **RP-6: grades filter under the recipes intro** (owner review 2026-12-03): on the Machines page (and the Electronics page if it has the same layout), move the **grades drop-down** so it sits directly under the "Robots and how they're made" heading and its line "Each robot is a recipe: a few parts working together. Open one to see what each part does." Keep its behaviour and tab order sensible; check at 360 px.
+- [x] ⏸ **Owner review** of prices, new topics and recipes: approved 2026-12-03 (all works), with the grades filter fix above.
 - [x] **RP-5: Junior part cards** (done 2026-12-02, #229) (§5): 8 wordless cards with sounds on the Junior page.
 
 ### Impact reporting (spec `docs/specs/impact-reporting.md` v0.6, approved 2026-11-29)
@@ -222,8 +224,6 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [ ] **KS-a: kits, store pages, quotes, switch** (KS-1, KS-2, KS-9, KS-10): kits from catalogue parts, adult-only store pages and cart, quote PDFs, store switch off by default.
 - [ ] **KS-b: payments** (KS-3, KS-4): `apps/shop` on `/shop/` with a hosted checkout and signed webhooks (ADR-0025), My orders, invoices, EFT and purchase orders.
-- [ ] ⏸ **Owner chooses the stock model:** a fulfilment partner (recommended: no warehouse) or own stock; KS-c follows that choice.
-- [ ] **KS-c: fulfilment** (KS-5, KS-7): partner hand-off (CSV by email), tracking, refunds and returns.
 - [ ] **KS-d: sponsor a kit** (KS-6, KS-8): school requests, sponsors, delivery confirmations, statistics.
 - [ ] ⏸ **Owner review and lawyer check** of the checkout wording before the store switch goes on.
 
@@ -236,6 +236,11 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **CR-e: Senior Phase gap check** (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example sound level, logo touch, PIR, moisture, relay, NeoPixel; radio is covered by the On-screen radio section), and queue small fixes as notes for the planning chat. No new features in this item.
 - [x] **Gazetted Grades 7–9 CAPS** uploaded by the owner and turned into `docs/caps-senior-codes.md` (2026-11-29).
 - [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 CAPS; the planning chat updates the list; then update the data.
+
+### Last: kit store stock and fulfilment
+
+- [ ] ⏸ **Owner chooses the stock model** (owner, 2026-12-03: decided almost last, unless it becomes a blocker; the rest of the kit store doesn't wait for it): a fulfilment partner (recommended: no warehouse) or own stock; KS-c follows that choice.
+- [ ] **KS-c: fulfilment** (KS-5, KS-7): partner hand-off (CSV by email), tracking, refunds and returns.
 
 ## Done
 
@@ -269,7 +274,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Lawyer:** automated publishing of children's projects by the AI judge (project library §4b); voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
 - **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store.
-- **Kit store:** choose the stock model (fulfilment partner or own stock) and, for a partner, name one.
+- **Kit store:** choose the stock model (fulfilment partner or own stock) almost last, unless it becomes a blocker.
 - **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
 
 ## Parked (planning chat; not for Claude Code yet)
