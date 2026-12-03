@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.1 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.2 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -88,6 +88,8 @@ A teacher types a child's name, grade and a parent's email; we only ask the pare
 ### 2.8 Anonymous counting (test plan B91)
 Prints and downloads are counted with no account, cookie, address or time of day; "I taught this" counts can be anonymous, with optional girls and boys. Before-and-after check scores travel on the learner's own record; reports show only how many did better, the same or worse. Please confirm these counts are not personal information, or what we must say about them.
 
+The public impact page (`/impact/`, test plan B95) shows totals and one-split charts (province, quintile, area, girls and boys, age, grade, language) from a snapshot a person reviews before it goes up; every group under 10 shows as "fewer than 10". Teachers' term confidence answers (two 1–5 questions) are kept with their account and counted the same way; the privacy page says so (`privacy_accounts_adults`). Please confirm the public page and the confidence answers need nothing more.
+
 - `privacy_prints_body`: When a handbook, slides, answer sheet, template or picture sheet is printed or downloaded, we add one to a count for that lesson, kind and language. The count carries no account, no cookie, no address and no time of day, only the date, and is sent without signing in. Teachers can also tell us how many learners they taught a lesson to; signed out, that count has no name on it.
 - `taught_intro`: Tell us how many learners you taught it to, so we can show who Robots For All reaches. Only the number is counted, never names.
 
@@ -133,3 +135,4 @@ Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-03 | First pack: built wording (privacy page, enrolment, gender, voices, AI helper, names, operator role, counting, retention), missing documents and planned features; outcomes table |
+| 0.2 | 2026-12-03 | §2.8: the public impact page and teacher confidence answers |

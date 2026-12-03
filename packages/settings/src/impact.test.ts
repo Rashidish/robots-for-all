@@ -43,7 +43,8 @@ describe('the impact page snapshot (IR-6)', () => {
 
   it('never shows a number under the minimum group size', () => {
     const s = snap();
-    s.tables[1]!.rows[0]!.value = 9;
+    const row = s.tables[1]?.rows[0];
+    if (row) row.value = 9;
     expect(impactProblems(s)).toEqual([
       'learners_enrolled by province: 9 is under the minimum group size (10)'
     ]);
@@ -96,7 +97,7 @@ describe('the impact page snapshot (IR-6)', () => {
     ]);
     for (const split of ['item', 'user_type'])
       expect(() =>
-        buildImpact({ snapshot: snap({ tables: [{ ...snap().tables[1]!, split } as never] }) })
+        buildImpact({ snapshot: snap({ tables: [{ ...snap().tables[1], split } as never] }) })
       ).toThrow();
   });
 });

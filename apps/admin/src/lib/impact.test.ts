@@ -5,7 +5,7 @@ import { measureById, specFromForm, toSnapshot, type ResultTable } from './repor
 
 const spec = (q: string) => specFromForm(new URLSearchParams(q)).spec;
 const table = (id: string, splits: string[], period: string, rows: ResultTable['rows']) =>
-  ({ measure: measureById(id)!, splits, period, rows }) as ResultTable;
+  ({ measure: measureById(id), splits, period, rows }) as ResultTable;
 
 describe('publishing to the impact page (IR-6)', () => {
   it('turns a report into a snapshot: hidden cells stay hidden, monthly measures use the last month', () => {
@@ -77,7 +77,7 @@ describe('publishing to the impact page (IR-6)', () => {
       'Remove the filters.',
       'Choose at most one split.',
       "Lesson, mission or badge can't be shown on the public page.",
-      `${measureById('teacher_confidence')!.label} can't be shown on the public page.`
+      `${measureById('teacher_confidence')?.label ?? ''} can't be shown on the public page.`
     ]);
   });
 
@@ -100,11 +100,12 @@ describe('publishing to the impact page (IR-6)', () => {
       10,
       '2026-12-03'
     );
-    const url = await publishImpact(gh as never, r.snapshot!, 'an owner');
+    if (!r.snapshot) throw new Error('no snapshot');
+    const url = await publishImpact(gh as never, r.snapshot, 'an owner');
     expect(url).toBe('https://example.test/pull/1');
     expect(proposed[0]?.path).toBe(IMPACT_PATH);
     expect(proposed[0]?.sha).toBe('abc');
-    expect(buildImpact(JSON.parse(proposed[0]!.text)).snapshot?.tables[0]?.rows).toEqual([
+    expect(buildImpact(JSON.parse(proposed[0]?.text ?? '')).snapshot?.tables[0]?.rows).toEqual([
       { key: null, value: 99 }
     ]);
   });
