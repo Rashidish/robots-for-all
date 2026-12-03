@@ -1,6 +1,6 @@
 # CAPS Senior Phase codes: Coding and Robotics (Grades 7–9)
 
-> **Version:** 1.0 · **Date:** 2026-11-29 · **Status: GAZETTED.** Source: DBE, *Curriculum and Assessment Policy Statement, Coding and Robotics, Senior Phase, Grades 7–9* (© 2024, ISBN 978-1-4315-3991-8; owner's copy uploaded 2026-11-29). §2.12 Tables 2-4 to 2-6 (competencies and progression), §2.16 Tables 2-7 to 2-9 (coding concepts, micro:bit blocks and hardware per grade), §3 (content per grade per term).
+> **Version:** 1.1 · **Date:** 2026-12-03 · **Status: GAZETTED.** Source: DBE, *Curriculum and Assessment Policy Statement, Coding and Robotics, Senior Phase, Grades 7–9* (© 2024, ISBN 978-1-4315-3991-8; owner's copy uploaded 2026-11-29). §2.12 Tables 2-4 to 2-6 (competencies and progression), §2.16 Tables 2-7 to 2-9 (coding concepts, micro:bit blocks and hardware per grade), §3 (content per grade per term).
 > Short summaries in our own words, for tagging lessons, projects and topics (spec `docs/specs/caps-reference.md`). Check the CAPS document itself for the full wording.
 > **Replaces** the Senior Phase half of `docs/caps-intermediate-senior-codes.md` (2021 draft).
 
@@ -104,6 +104,23 @@ What's new each Senior Phase year (Grades 4–6 cover basics, input, music, loop
 | 8 | Plotting single LEDs (plot, toggle, unplot, point) and bar graphs; for-each over a list, break and continue; sound threshold; compass calibration; min, max, absolute, square root, round |
 | 9 | Acceleration and accelerometer range; LED brightness and display modes; constrain and map |
 
+## Assessment: Section 4, Table 4-12 (added 2026-12-03)
+
+The owner uploaded two versions of the Senior Phase CAPS on 2026-12-03. Their competency codes are the same, but **Table 4-12 (minimum formal assessment) differs**:
+
+**A. The 2024 typeset edition** (© 2024, the edition these codes come from):
+- Every term: **practical tasks 70%** (1 coding + 1 robotics, 35 + 35 marks) and a **term test or exam 30%**; Term 4 is practical only (70 marks), no test. Informal enabling activities count 0%.
+- **Promotion mark: continuous assessment 40%** (test + practical, 10 per term) **+ final examination component 60%** (combined practical tasks 20, i.e. 5 per term as mini Practical Assessment Tasks, + the examination 40).
+
+**B. The 2025 revision** (Word file dated Oct–Nov 2025, same layout as the Intermediate Phase Final Oct 2025):
+- **8 formal tasks a year, 2 per term:** tests in Terms 1 and 3, examinations in Terms 2 and 4, practical tasks in Terms 1–3, a project in Term 4.
+- **School-based assessment 60% : end-of-year examination 40%.**
+- Its text still mentions the mini Practical Assessment Tasks making up 20 of 60 exam marks (left over from edition A), so it reads like a revision in progress.
+
+**Both versions:** practical tasks must include coding (C.2) and robotics artefacts (R.5–R.7); robotics practicals may be done and assessed in pairs; tests and exams cover coding theory, robotics theory and digital concepts.
+
+**For our assessment pack** (`docs/specs/assessment.md` §2.4): the Grades 7–9 pack is built with **B (60 : 40, 8 tasks)** as the default because it is newer and matches the Intermediate Phase, with **A as a stored alternative**; both marked *pending confirmation* until the pilot district confirms which one schools use (step P1).
+
 ## Notes for tagging and for the build queue
 
 - **One scheme for R–9 (Senior confirmed):** a code's meaning depends on the item's grade (C.2 in Grade R is arrows; in Grade 9 it is block code with conditions), so the checker always reads a code together with the item's grades.
@@ -117,3 +134,4 @@ What's new each Senior Phase year (Grades 4–6 cover basics, input, music, loop
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | From the gazetted 2024 Senior Phase CAPS: C.1–C.7, R.1–R.7, D.1–D.10 with Grade 7–9 levels, codes per term, hardware and micro:bit blocks per grade; replaces the 2021 draft codes for Grades 7–9 |
+| 1.1 | 2026-12-03 | Section 4 assessment from the owner's two uploads: Table 4-12 in the 2024 edition (practical 70 / test 30 per term; promotion CASS 40 + final exam component 60 with mini PATs) and in the 2025 revision (8 tasks, SBA 60 : exam 40); codes unchanged |
