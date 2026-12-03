@@ -135,7 +135,7 @@
 - [ ] **TPD-5: back office** (§7): Courses review, Endorsement, Reports, monthly SACE export, read-only SACE reviewer account.
 - [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
 
-### Competitions (spec `docs/specs/competitions.md` v0.3, approved in principle 2026-11-30)
+### Competitions (spec `docs/specs/competitions.md` v0.4, approved in principle 2026-11-30)
 
 - [ ] **CPT-1: competitions and community organisers** (CP-1 to CP-3): data model, set-up screens, invitations, leaderboard visibility, brackets.
 - [ ] **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches in the background.
@@ -227,10 +227,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
 - [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12).
 
-### Kit store (spec `docs/specs/kit-store.md` v0.1; money values are settings, nothing waits for the funding model)
+### Kit store (spec `docs/specs/kit-store.md` v0.2; money values are settings, nothing waits for the funding model)
 
 - [ ] **KS-a: kits, store pages, quotes, switch** (KS-1, KS-2, KS-9, KS-10): kits from catalogue parts, adult-only store pages and cart, quote PDFs, store switch off by default.
-- [ ] **KS-b: payments** (KS-3, KS-4): `apps/shop` on `/shop/` with a hosted checkout and signed webhooks (ADR-0025), My orders, invoices, EFT and purchase orders.
+- [ ] **KS-b: payments** (KS-3, KS-4): `apps/shop` on `/shop/` with a provider-neutral hosted-checkout interface and a test adapter (provider chosen later), signed webhooks (ADR-0025), My orders, invoices, EFT and purchase orders.
 - [ ] **KS-d: sponsor a kit** (KS-6, KS-8): school requests, sponsors, delivery confirmations, statistics.
 - [ ] ⏸ **Owner review and lawyer check** of the checkout wording before the store switch goes on.
 
@@ -280,7 +280,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
 - **Lawyer:** automated publishing of children's projects by the AI judge (project library §4b); voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
-- **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store.
+- **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store, later; the store is built provider-neutral.
 - **Kit store:** choose the stock model (fulfilment partner or own stock) almost last, unless it becomes a blocker.
 - **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
 

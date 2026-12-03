@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.3 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
+> **Version:** 0.4 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -235,3 +235,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.1 | 2026-11-30 | First version from the owner's decisions: real-robot events too; community competitions choose leaderboard visibility, official ones are public; full statistics including public views; prizes and sponsors wait for the funding model |
 | 0.2 | 2026-12-02 | Owner: on par with VEX, FIRST and RoboCupJunior event tools, on phones only: event day (check-in, inspection, schedules, on deck, big screen, no-internet venues), match play (round-robin, knockout), judging and awards (sessions, notes, deliberation, awards, volunteer training), micro:bit timing gate; steps CPT-4b to CPT-4e |
 | 0.3 | 2026-12-02 | Owner: nothing waits for the funding model. Sponsors and prizes (§4.6, CP-32 to CP-35) built behind switches; prizes delivered through schools or clubs; sponsor reports; step CPT-7 |
+| 0.4 | 2026-12-03 | Owner confirmed: unlike the community library, competitions keep a person confirming the top 3 places, results within 5% of a cut-off and low-confidence scores before results go public; everything else stays automatic |
