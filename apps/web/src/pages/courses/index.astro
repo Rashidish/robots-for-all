@@ -13,31 +13,29 @@ const courses = await getCourses();
 <BaseLayout title={m.course_list_title()}>
   <h1>{m.course_list_title()}</h1>
   <p>{m.course_list_intro()}</p>
-  {
-    courses.length === 0 ? (
-      <p class="muted">{m.course_list_none()}</p>
-    ) : (
-      <ul
-        class="courses"
-        role="list"
-        data-done-text={m.course_progress_modules({ done: '{done}', total: '{total}' })}
-      >
-        {courses.map(({ course, modules }) => (
-          <li data-course-card={course.id} data-modules={JSON.stringify(course.modules)}>
-            <h2>
-              <a href={localHref(`/courses/${course.id}/`)}>{course.title}</a>
-            </h2>
-            <p>
-              {m.course_for({ grades: gradesText(course.grades) })} ·{' '}
-              {m.course_hours({ hours: String(course.hours) })} ·{' '}
-              {m.course_module_count({ n: String(modules.length) })}
-            </p>
-            <p class="muted" data-course-progress hidden />
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {courses.length === 0 ? (
+    <p class="muted">{m.course_list_none()}</p>
+  ) : (
+    <ul
+      class="courses"
+      role="list"
+      data-done-text={m.course_progress_modules({ done: '{done}', total: '{total}' })}
+    >
+      {courses.map(({ course, modules }) => (
+        <li data-course-card={course.id} data-modules={JSON.stringify(course.modules)}>
+          <h2>
+            <a href={localHref(`/courses/${course.id}/`)}>{course.title}</a>
+          </h2>
+          <p>
+            {m.course_for({ grades: gradesText(course.grades) })} ·{' '}
+            {m.course_hours({ hours: String(course.hours) })} ·{' '}
+            {m.course_module_count({ n: String(modules.length) })}
+          </p>
+          <p class="muted" data-course-progress hidden />
+        </li>
+      ))}
+    </ul>
+  )}
 </BaseLayout>
 
 <script>

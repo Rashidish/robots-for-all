@@ -16,13 +16,14 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
 ---
 
 <BaseLayout title={course.title}>
-  <p class="back"><a href={localHref('/courses/')}>← {m.course_list_title()}</a></p>
+  <p class="back">
+    <a href={localHref('/courses/')}>← {m.course_list_title()}</a>
+  </p>
   <h1>{course.title}</h1>
   <p>{course.purpose}</p>
   <p class="muted">
-    {m.course_for({ grades: gradesText(course.grades) })} · {
-      m.course_hours({ hours: String(course.hours) })
-    }
+    {m.course_for({ grades: gradesText(course.grades) })} ·{' '}
+    {m.course_hours({ hours: String(course.hours) })}
   </p>
 
   <section
@@ -34,35 +35,41 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
     hidden
   >
     <p data-hours></p>
-    <p><a class="button" data-continue href="">{m.course_continue()}</a></p>
+    <p>
+      <a class="button" data-continue href="">
+        {m.course_continue()}
+      </a>
+    </p>
   </section>
 
   <h2>{m.course_outcomes_title()}</h2>
   <ul>
-    {course.outcomes.map((o) => <li>{o}</li>)}
+    {course.outcomes.map((o) => (
+      <li>{o}</li>
+    ))}
   </ul>
 
   <h2>{m.course_modules_title()}</h2>
   <ol class="modules">
-    {
-      modules.map((x) => (
-        <li data-module={x.id}>
-          <a href={localHref(`/courses/${course.id}/${x.id}/`)} data-module-link>
-            {x.data.title}
-          </a>
-          <span class="muted"> · {m.course_minutes({ n: String(x.data.minutes) })}</span>
-          <span class="done" data-done hidden>
-            {' '}
-            ✓ {m.course_done()}
-          </span>
-        </li>
-      ))
-    }
+    {modules.map((x) => (
+      <li data-module={x.id}>
+        <a href={localHref(`/courses/${course.id}/${x.id}/`)} data-module-link>
+          {x.data.title}
+        </a>
+        <span class="muted"> · {m.course_minutes({ n: String(x.data.minutes) })}</span>
+        <span class="done" data-done hidden>
+          {' '}
+          ✓ {m.course_done()}
+        </span>
+      </li>
+    ))}
   </ol>
 
   <h2>{m.course_final_title()}</h2>
   <p>{m.course_final_about({ count: String(course.final.count) })}</p>
-  <p data-final-state hidden>{m.course_final_passed()}</p>
+  <p data-final-state hidden>
+    {m.course_final_passed()}
+  </p>
   <p>
     <a class="button secondary" href={localHref(`/courses/${course.id}/final/`)}>
       {m.course_final_open()}

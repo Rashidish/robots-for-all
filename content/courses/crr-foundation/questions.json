@@ -1,32 +1,57 @@
 [
   {
     "q": "Which of these is a CAPS Foundation Phase coding skill (C.4)?",
-    "choices": ["Finding and fixing a mistake in a set of instructions", "Typing a program in Python", "Soldering a circuit", "Charging a phone"],
+    "choices": [
+      "Finding and fixing a mistake in a set of instructions",
+      "Typing a program in Python",
+      "Soldering a circuit",
+      "Charging a phone"
+    ],
     "answer": 0
   },
   {
     "q": "In which grade does CAPS not yet teach creating or completing a pattern (C.7)?",
-    "choices": ["Grade R", "Grade 1", "Grade 2", "Grade 3"],
-    "answer": 0
+    "choices": ["Grade 1", "Grade R", "Grade 2", "Grade 3"],
+    "answer": 1
   },
   {
     "q": "A child walks a floor grid following arrow cards a friend laid out. Which CAPS skill is this?",
-    "choices": ["Interpreting and carrying out instructions (C.3)", "Hardware versus software (D.5)", "Digital footprints (D.2)", "Soldering safely"],
-    "answer": 0
+    "choices": [
+      "Hardware versus software (D.5)",
+      "Digital footprints (D.2)",
+      "Interpreting and carrying out instructions (C.3)",
+      "Soldering safely"
+    ],
+    "answer": 2
   },
   {
     "q": "What is the best first step when a group's arrow cards don't get the robot to the target?",
-    "choices": ["Act out the cards one at a time and find where it goes wrong", "Start again with new cards", "Tell them the answer", "Move on to the next mission"],
-    "answer": 0
+    "choices": [
+      "Start again with new cards",
+      "Tell them the answer",
+      "Move on to the next mission",
+      "Act out the cards one at a time and find where it goes wrong"
+    ],
+    "answer": 3
   },
   {
     "q": "Which of these needs no computer at all?",
-    "choices": ["Sequencing picture cards for brushing teeth", "Flashing a micro:bit", "Running the simulator", "Downloading a lesson"],
+    "choices": [
+      "Sequencing picture cards for brushing teeth",
+      "Flashing a micro:bit",
+      "Running the simulator",
+      "Downloading a lesson"
+    ],
     "answer": 0
   },
   {
     "q": "Why does the same pattern work for an algorithm and a recipe?",
-    "choices": ["Both are steps in an order that solve a problem", "Both need electricity", "Both are written in English", "Both are only for older learners"],
-    "answer": 0
+    "choices": [
+      "Both need electricity",
+      "Both are steps in an order that solve a problem",
+      "Both are written in English",
+      "Both are only for older learners"
+    ],
+    "answer": 1
   }
 ]

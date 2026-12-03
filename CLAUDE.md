@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.65 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.66 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -156,7 +156,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
-/content/courses     Teacher courses: course.json (SACE profile, standards mapping), modules/*.md, questions.json, sources.md
+/content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
 /content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
@@ -380,3 +380,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.63 | 2026-12-03 | Logged from the planning chat: §3 community project library, kit store, newsletter, Python pathway and digital electronics lab lines (specs `project-library.md`, `kit-store.md`, `newsletter.md`, `python-pathway.md`, `electronics-lab.md`); §6 repo layout `apps/shop` and `packages/circuit`; §7 community projects moderated by the AI judge (project library spec §4b). Also from 2026-11-30 and 2026-12-02: §3 Build together, submission kit and formal assessment lines; §6 `apps/rooms`, `apps/files`, `packages/assess`, `packages/submit`, `content/assessment-packs`; §7 Build together voice and full names on the record and SA-SAMS sheets |
 | 0.64 | 2026-12-03 | Lesson format: `checks` (before-and-after checks on key lessons, impact reporting IR-5); translations carry their words |
 | 0.65 | 2026-12-03 | Lesson format: `junior_check` (the Junior picture check, impact reporting IR-5b) |
+| 0.66 | 2026-12-03 | Repo layout: `content/courses` modules live once in `content/courses/modules/<id>/` (teacher PD TPD-1) |

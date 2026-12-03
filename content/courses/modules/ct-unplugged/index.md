@@ -11,10 +11,10 @@ outcomes:
 checks:
   - q: What is an algorithm?
     choices:
-      - Steps in an order that solve a problem
       - A kind of computer
       - A robot part
-    answer: 0
+      - Steps in an order that solve a problem
+    answer: 2
   - q: The "robot" walks off the grid. What do you ask the class first?
     choices:
       - "Which card made it go wrong?"
@@ -23,10 +23,10 @@ checks:
     answer: 0
   - q: Which activity is about patterns (C.6)?
     choices:
-      - Copying a row of arrow cards that repeats
       - Counting the learners in the class
+      - Copying a row of arrow cards that repeats
       - Switching on a tablet
-    answer: 0
+    answer: 1
 status: draft
 ai_generated: true
 reviewed_by: null

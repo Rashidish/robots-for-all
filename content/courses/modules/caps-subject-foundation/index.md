@@ -11,16 +11,16 @@ outcomes:
 checks:
   - q: Which three strands make up Coding and Robotics in the Foundation Phase?
     choices:
-      - Coding, robotics and digital concepts
       - Reading, writing and counting
+      - Coding, robotics and digital concepts
       - Hardware, software and networks
-    answer: 0
+    answer: 1
   - q: A colleague wants to teach "robots are made of parts" (R.3) to Grade R. What does CAPS say?
     choices:
-      - R.3 starts in Grade 1
       - R.3 is for Grade R only
       - R.3 is only for Grade 3
-    answer: 0
+      - R.3 starts in Grade 1
+    answer: 2
   - q: Which activity covers coding (C.3) and robotics (R.6) at the same time?
     choices:
       - A child acts as a robot and follows a partner's arrow cards

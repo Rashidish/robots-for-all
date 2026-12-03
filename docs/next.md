@@ -121,7 +121,7 @@
 
 ### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.5, approved in principle 2026-11-29)
 
-- [ ] **TPD-1: course format and player** (PD-1, PD-2, PD-4 to PD-6, PD-12 training record): `content/courses`, Teacher courses area, checks, feedback, offline.
+- [x] **TPD-1: course format and player** (done 2026-12-03, #247) (PD-1, PD-2, PD-4 to PD-6, PD-12 training record): `content/courses`, Teacher courses area, checks, feedback, offline.
 - [ ] **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
 - [ ] **TPD-3: Courses 1–3 content**, *Teaching Coding and Robotics with CAPS*: one course per phase (Foundation ~10 h, Intermediate ~12 h, Senior ~14 h, §4.1); shared modules written once; "Already completed in <course> on <date>" with Repeat module (PD-11), 30-day follow-up (PD-11); one certificate per course; `in_review`.
 - [ ] **TPD-4: Course 4 content**, *AI and robotics in the classroom, with CAPS* (§4.2, seven modules aligned with the four sources in §4.3), `in_review`.

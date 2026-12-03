@@ -35,15 +35,16 @@ const nextHref = localHref(
     <a href={localHref(`/courses/${course.id}/`)}>← {course.title}</a>
   </p>
   <p class="muted">
-    {m.course_module_n({ n: String(n), total: String(loaded.modules.length) })} · {
-      m.course_minutes({ n: String(entry.data.minutes) })
-    }
+    {m.course_module_n({ n: String(n), total: String(loaded.modules.length) })} ·{' '}
+    {m.course_minutes({ n: String(entry.data.minutes) })}
     {entry.data.caps.length > 0 && <> · CAPS {entry.data.caps.join(', ')}</>}
   </p>
   <h1>{entry.data.title}</h1>
   <h2>{m.course_outcomes_title()}</h2>
   <ul>
-    {entry.data.outcomes.map((o) => <li>{o}</li>)}
+    {entry.data.outcomes.map((o) => (
+      <li>{o}</li>
+    ))}
   </ul>
   <Content />
 

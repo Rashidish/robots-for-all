@@ -25,8 +25,6 @@ export interface CourseState {
   feedback: string[];
 }
 
-const empty = (): CourseState => ({ modules: {}, feedback: [] });
-
 function readAll(s: Store | null): Record<string, CourseState> {
   try {
     const v: unknown = JSON.parse(s?.getItem(COURSES_KEY) ?? '{}');

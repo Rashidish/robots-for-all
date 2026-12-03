@@ -197,7 +197,9 @@
       <p><strong>{t(module === null ? 'course_final_passed' : 'course_module_passed')}</strong></p>
     {:else}
       <p>{t('course_not_yet')}</p>
-      <button type="button" class="button secondary" onclick={start}>{t('course_try_again')}</button>
+      <button type="button" class="button secondary" onclick={start}>
+        {t('course_try_again')}
+      </button>
     {/if}
   </div>
 {/if}
