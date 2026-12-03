@@ -15,6 +15,7 @@ export async function getStaticPaths() {
 type Props = LoadedCourse;
 const { course, modules } = Astro.props;
 const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
+const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
 <BaseLayout title={course.title}>
@@ -34,6 +35,8 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
     data-modules={JSON.stringify(course.modules)}
     data-minutes={JSON.stringify(minutes)}
     data-hours-text={m.course_progress_hours({ hours: '{hours}', total: String(course.hours) })}
+    data-titles={JSON.stringify(titles)}
+    data-already-text={m.course_already_done({ course: '{course}', date: '{date}' })}
     hidden
   >
     <p data-hours></p>
@@ -63,6 +66,7 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
           {' '}
           ✓ {m.course_done()}
         </span>
+        <span class="muted already" data-already hidden />
       </li>
     ))}
   </ol>
@@ -92,7 +96,15 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
 </BaseLayout>
 
 <script>
-  import { finalPassed, hoursDone, nextModule, readCourse } from '../../../courses/progress';
+  import {
+    finalPassed,
+    hoursDone,
+    nextModule,
+    passedElsewhere,
+    readCourse,
+    readRecord,
+    withShared
+  } from '../../../courses/progress';
 
   const box = document.querySelector<HTMLElement>('[data-course-page]');
   if (box) {
@@ -106,10 +118,23 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
     const id = box.dataset['coursePage'] ?? '';
     const modules = JSON.parse(box.dataset['modules'] ?? '[]') as string[];
     const minutes = JSON.parse(box.dataset['minutes'] ?? '{}') as Record<string, number>;
-    const state = readCourse(storage, id);
+    const titles = JSON.parse(box.dataset['titles'] ?? '{}') as Record<string, string>;
+    const record = readRecord(storage);
+    const own = readCourse(storage, id);
+    // Shared modules passed in another course count here too (PD-11).
+    const state = withShared(own, id, modules, record);
     for (const li of document.querySelectorAll<HTMLElement>('[data-module]')) {
+      const module = li.dataset['module'] ?? '';
       const done = li.querySelector<HTMLElement>('[data-done]');
-      if (done && state.modules[li.dataset['module'] ?? '']) done.hidden = false;
+      if (done && state.modules[module]) done.hidden = false;
+      const other = own.modules[module] ? null : passedElsewhere(record, id, module);
+      const already = li.querySelector<HTMLElement>('[data-already]');
+      if (other && already) {
+        already.textContent = (box.dataset['alreadyText'] ?? '')
+          .replace('{course}', titles[other.course] ?? other.course)
+          .replace('{date}', other.on);
+        already.hidden = false;
+      }
     }
     const hours = box.querySelector<HTMLElement>('[data-hours]');
     if (hours)
@@ -138,6 +163,10 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
 
   .done {
     font-weight: 700;
+  }
+
+  .already {
+    display: block;
   }
 
   .progress {

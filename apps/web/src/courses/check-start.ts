@@ -4,6 +4,7 @@
 import { mount } from 'svelte';
 import CourseCheck from '../components/CourseCheck.svelte';
 import CourseFinish from '../components/CourseFinish.svelte';
+import TrainingRecord from '../components/TrainingRecord.svelte';
 import type { Question } from './schema';
 
 export function start(target: HTMLElement): void {
@@ -32,4 +33,15 @@ export function startFinish(target: HTMLElement): void {
   };
   target.replaceChildren();
   mount(CourseFinish, { target, props });
+}
+
+export function startRecord(target: HTMLElement): void {
+  const d = target.dataset;
+  const props = {
+    labels: JSON.parse(d['labels'] ?? '{}') as Record<string, string>,
+    courses: JSON.parse(d['courses'] ?? '{}') as Record<string, string>,
+    modules: JSON.parse(d['modules'] ?? '{}') as Record<string, string>
+  };
+  target.replaceChildren();
+  mount(TrainingRecord, { target, props });
 }

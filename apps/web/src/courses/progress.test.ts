@@ -5,14 +5,20 @@ import {
   courseOutbox,
   eventCall,
   finalPassed,
+  followUpDue,
   giveFeedback,
   hoursDone,
+  mergeRecord,
   nextModule,
+  passedElsewhere,
   passModule,
   pickQuestions,
   readCourse,
+  readRecord,
   recordFinal,
+  saveFollowUp,
   savePractice,
+  withShared,
   wordCount
 } from './progress';
 
@@ -138,5 +144,51 @@ describe('the end of a course (TPD-2)', () => {
         p_on: '2026-12-03'
       }
     });
+  });
+});
+
+describe('shared modules, the training record and the follow-up (TPD-3)', () => {
+  it('every pass is a new row; a shared module passed elsewhere counts here', () => {
+    const s = memory();
+    passModule(s, 'crr-foundation', 'ct-unplugged', '2026-11-01', 'a');
+    passModule(s, 'crr-foundation', 'ct-unplugged', '2026-11-20', 'b');
+    expect(readRecord(s).map((r) => r.id)).toEqual(['a', 'b']);
+    expect(passedElsewhere(readRecord(s), 'crr-intermediate', 'ct-unplugged')?.on).toBe(
+      '2026-11-20'
+    );
+    expect(passedElsewhere(readRecord(s), 'crr-foundation', 'ct-unplugged')).toBeNull();
+    const there = withShared(
+      readCourse(s, 'crr-intermediate'),
+      'crr-intermediate',
+      ['ct-unplugged', 'mechanisms'],
+      readRecord(s)
+    );
+    expect(there.modules).toEqual({ 'ct-unplugged': '2026-11-20' });
+    expect(nextModule(['ct-unplugged', 'mechanisms'], there)).toBe('mechanisms');
+  });
+
+  it('joins the phone and the account by id, newest first', () => {
+    const a = { id: 'a', course: 'c', module: 'm', on: '2026-11-01' };
+    const b = { id: 'b', course: 'c', module: 'n', on: '2026-11-05' };
+    expect(mergeRecord([a], [a, b])).toEqual([b, a]);
+  });
+
+  it('asks for the follow-up 30 days after the practice reflection, once', () => {
+    const s = memory();
+    savePractice(s, 'c', '2026-11-01');
+    expect(followUpDue(readCourse(s, 'c'), '2026-11-30')).toBe(false);
+    expect(followUpDue(readCourse(s, 'c'), '2026-12-01')).toBe(true);
+    saveFollowUp(s, 'c', '2026-12-01');
+    expect(followUpDue(readCourse(s, 'c'), '2026-12-31')).toBe(false);
+    expect(
+      eventCall({
+        id: 'x',
+        kind: 'reflection',
+        reflection: 'follow_up',
+        course: 'c',
+        text: 'More',
+        on: '2026-12-01'
+      }).args['p_kind']
+    ).toBe('follow_up');
   });
 });

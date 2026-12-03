@@ -113,8 +113,9 @@
       recordFinal(storage, course, score, total, on);
       queue({ id: eventId(), kind: 'final', course, score, total, on });
     } else if (passes(score, total)) {
-      passModule(storage, course, module, on);
-      queue({ id: eventId(), kind: 'module', course, module, on });
+      const id = eventId();
+      passModule(storage, course, module, on, id);
+      queue({ id, kind: 'module', course, module, on });
     }
   }
 

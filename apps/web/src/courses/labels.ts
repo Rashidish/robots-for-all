@@ -10,7 +10,8 @@ const holes = {
   grades: '{grades}',
   count: '{count}',
   date: '{date}',
-  points: '{points}'
+  points: '{points}',
+  course: '{course}'
 };
 
 export const checkLabels = (): Record<string, string> =>
