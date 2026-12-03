@@ -38,6 +38,7 @@ The existing M5 records (sheets, badges, observations) and the IR-1 profile answ
   - each run goes into the audit log.
 
 ## Consequences
+- Counts carry the school or club they belong to (IR-4 scopes, migration 0040), never a family group or personal learner; a scope of fewer than 3 schools or clubs can't be split by gender or age band.
 - Reports can't answer questions about one learner, by design. Teachers still see their own class through M5.
 - **Measures that count people** (active learners, adults seen) need one whole month. Snapshots use the last day in the period. The report builder (IR-4) shows a series of months rather than adding months together.
 - **Deleted accounts:** the counts of earlier days stay; nothing in them points back to the deleted account.

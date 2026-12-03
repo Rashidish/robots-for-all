@@ -90,6 +90,10 @@ export const canSeeLanguages = (mine: readonly Role[]): boolean =>
 export const canVerifyOrganisations = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'coach_verifier') || hasRole(mine, 'support');
 
+/** Reports (impact reporting §6, ADR-0020): the reports role and owners; aggregates only. */
+export const canRunReports = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'reports') || hasRole(mine, 'owner');
+
 /** Privacy → Due for deletion (M5 spec v0.5 §7.5): the data protection officer confirms. */
 export const canConfirmDeletions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'data_protection_officer');

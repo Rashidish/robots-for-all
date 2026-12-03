@@ -128,26 +128,14 @@ describe('impact statistics (migration 0039)', () => {
       { cell: { gender: 'female' }, value: null, suppressed: true },
       { cell: { gender: 'male' }, value: null, suppressed: true }
     ]);
-    expect(
-      await cells(ANALYST, 'learners_enrolled', [
-        'province',
-        'quintile',
-        'area',
-        'age_band',
-        'user_type'
-      ])
-    ).toEqual([
-      {
-        cell: {
-          area: 'rural',
-          province: 'Limpopo',
-          quintile: 2,
-          age_band: '10-12',
-          user_type: 'school'
-        },
-        value: 12,
-        suppressed: false
-      }
+    expect(await cells(ANALYST, 'learners_enrolled', ['province', 'quintile'])).toEqual([
+      { cell: { province: 'Limpopo', quintile: 2 }, value: 12, suppressed: false }
+    ]);
+    expect(await cells(ANALYST, 'learners_enrolled', ['area', 'age_band'])).toEqual([
+      { cell: { area: 'rural', age_band: '10-12' }, value: 12, suppressed: false }
+    ]);
+    expect(await cells(ANALYST, 'learners_enrolled', ['user_type'])).toEqual([
+      { cell: { user_type: 'school' }, value: 12, suppressed: false }
     ]);
     // People are counted once per month: a whole month only.
     expect(await cells(ANALYST, 'active_learners', [], monthStart(), today())).toEqual([
