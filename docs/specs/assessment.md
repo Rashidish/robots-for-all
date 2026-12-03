@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.8 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.9 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -25,7 +25,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | **National Protocol for Assessment Grades R–12** (Gazette 34600, 12 Sep 2011; amended Gazette 36042, 28 Dec 2012) | **Current national policy** | Main source for §3 and §5 |
 | **CAPS Coding and Robotics, Foundation Phase** (gazetted) | Current | Grade R–3 pack: observation-based; Junior's "seen / not yet" observations are the Grade R–2 record |
 | **CAPS Coding and Robotics, Intermediate Phase, Final Oct 2025**, Section 4 (Table 4-9, Annexure B rubrics) | Final text; gazetted copy still to be uploaded by the owner | Grade 4–6 pack |
-| **CAPS Coding and Robotics, Senior Phase** (gazetted; codes in `docs/caps-senior-codes.md`) | Current | Grade 7–9 pack: task numbers and weighting **read from its Section 4 when the pack is written** (step ASM-2) |
+| **CAPS Coding and Robotics, Senior Phase** (2024 edition and 2025 revision; codes and Table 4-12 in `docs/caps-senior-codes.md`) | Current / revision | Grade 7–9 pack: 2025 revision (60 : 40, 8 tasks) as default, 2024 edition (CASS 40 : exam 60 with mini practical tasks) as a stored alternative; both pending |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -43,7 +43,8 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | Generic CAPS requirement (provincial instructions) | 60 : 40 | 40 : 60 |
 | **Circular S33 of 2022** | **80 : 20** | **60 : 40** |
 | **Coding and Robotics CAPS, Intermediate Phase, Table 4-9** | **60 : 40** | — |
-| **Coding and Robotics CAPS, Senior Phase, Section 4** | — | read at ASM-2 |
+| **Coding and Robotics CAPS, Senior Phase, 2024 edition, Table 4-12** | — | **CASS 40 : final exam component 60** (exam 40 + mini practical tasks 20); each term practical 70% + test 30% |
+| **Coding and Robotics CAPS, Senior Phase, 2025 revision, Table 4-12** | — | **SBA 60 : exam 40**, 8 tasks (as Intermediate Phase) |
 | *GET CAPS Amendments, Intermediate Phase, abridged Section 4 (draft 7, seen 2026-12-03)* | *75 : 25 (SBA including the June exam : end-of-year exam) for Languages, Mathematics, Natural Sciences and Technology, Social Sciences* | — |
 
 The draft abridged Section 4 amendments move the other Intermediate Phase subjects to 75 : 25 but **don't cover Coding and Robotics**, and they're a draft; they're a strong hint that the Coding and Robotics figure may change too. The packs are **built** with the subject CAPS figures marked **"pending confirmation"**. The weighting is pack data, so nothing is blocked. It is confirmed with the pilot district at **P1** (§13) and the compliance statement says it is pending.
@@ -422,3 +423,4 @@ Allowed: first moderation of tasks and marking (opt-in), informal checking of le
 | 0.6 | 2026-11-23 | Plain-text name fallback dropped; admission numbers optional and encrypted; one submission kit for assignments and lessons |
 | 0.7 | 2026-11-30 | Brought into the repo and fitted to M5, M6, Junior, impact reporting and the gazetted Senior Phase. Owner: identity reuses M5 (school key and learner sign-in cards dropped; Learner ID identifies, never signs in); full names on the record sheet and SA-SAMS sheet printed only by the certificate service; video later; queued together with the kit. Gender kept out of assessment. Signing uses a recent sign-in and typed name instead of a PIN. Steps renumbered ASM-1 to ASM-9 |
 | 0.8 | 2026-12-03 | Weighting table: the draft GET CAPS Amendments (Intermediate Phase, abridged Section 4, draft 7) show 75 : 25 for other Intermediate Phase subjects; Coding and Robotics isn't covered, so the pack stays pending |
+| 0.9 | 2026-12-03 | Senior Phase Table 4-12 from the owner's uploads: two versions (2024: CASS 40 : final 60 with mini practical tasks; 2025: SBA 60 : exam 40, 8 tasks); pack default the 2025 revision, the 2024 edition stored as an alternative, both pending |
