@@ -1,0 +1,20 @@
+{
+  "id": "crr-foundation",
+  "title": "Teaching Coding and Robotics with CAPS: Foundation Phase",
+  "purpose": "To prepare Grade R to 3 teachers to teach the CAPS Coding and Robotics subject with confidence, using unplugged activities, Junior missions and free materials, in classrooms with or without computers.",
+  "outcomes": [
+    "Explain what the Foundation Phase Coding and Robotics subject covers and plan it across a term",
+    "Teach algorithms, sequencing, patterns and debugging without a computer",
+    "Run Junior missions and robot model builds with a whole class",
+    "Observe and record learning without written work",
+    "Adapt activities for home languages and learners with disabilities"
+  ],
+  "phase": "foundation",
+  "grades": [0, 1, 2, 3],
+  "hours": 10,
+  "modules": ["caps-subject-foundation", "ct-unplugged"],
+  "final": { "count": 5, "pass_percent": 70 },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -81,7 +81,11 @@ export const RPC = new Set([
   'my_basics_done',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
-  'class_helper_count'
+  'class_helper_count',
+  // Teacher courses TPD-1 (migration 0043).
+  'record_module_pass',
+  'record_final_check',
+  'give_course_feedback'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */
@@ -102,7 +106,9 @@ export const TABLES = new Set([
   'family_invitations',
   'junior_observations',
   'class_story_sets',
-  'taught_on_paper'
+  'taught_on_paper',
+  'course_module_passes',
+  'course_final_checks'
 ]);
 
 /** Tables a session may write directly: only a learner's own sheet records (ADR-0014). */

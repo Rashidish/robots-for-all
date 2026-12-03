@@ -5,6 +5,7 @@ import { glob } from 'astro/loaders';
 import { lessonSchema, translationSchema } from './lessons/schema';
 import { electronicsSchema, electronicsTranslationSchema } from './electronics/schema';
 import { machineSchema, machineTranslationSchema } from './machines/schema';
+import { moduleSchema } from './courses/schema';
 
 const lessons = defineCollection({
   loader: glob({
@@ -14,6 +15,17 @@ const lessons = defineCollection({
     generateId: ({ entry }) => entry.split('/')[0] ?? entry
   }),
   schema: lessonSchema
+});
+
+// Teacher course modules (teacher PD spec §6): content/courses/modules/<id>/index.md, each written
+// once and used by every course that lists it.
+const courseModules = defineCollection({
+  loader: glob({
+    base: '../../content/courses/modules',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry
+  }),
+  schema: moduleSchema
 });
 
 // Lesson translations, e.g. content/lessons/p1-crank-01/index.zu.md (more content spec §2.7).
@@ -84,5 +96,6 @@ export const collections = {
   machines,
   machineTranslations,
   electronics,
-  electronicsTranslations
+  electronicsTranslations,
+  courseModules
 };

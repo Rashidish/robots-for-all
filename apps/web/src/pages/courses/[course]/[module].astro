@@ -1,0 +1,70 @@
+---
+// One course module (teacher PD spec PD-2, TPD-1): worked example, a guided try, the teacher's own
+// try, then a short check (70% to pass) and the module's feedback form.
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../../i18n';
+import { getCourses, type LoadedCourse, type ModuleEntry } from '../../../courses/load';
+import { checkLabels } from '../../../courses/labels';
+
+export async function getStaticPaths() {
+  return (await getCourses()).flatMap((c) =>
+    c.modules.map((entry, i) => ({
+      params: { course: c.course.id, module: entry.id },
+      props: { loaded: c, entry, n: i + 1, next: c.modules[i + 1] ?? null }
+    }))
+  );
+}
+
+interface Props {
+  loaded: LoadedCourse;
+  entry: ModuleEntry;
+  n: number;
+  next: ModuleEntry | null;
+}
+const { loaded, entry, n, next } = Astro.props;
+const { course } = loaded;
+const { Content } = await render(entry);
+const nextHref = localHref(
+  next ? `/courses/${course.id}/${next.id}/` : `/courses/${course.id}/final/`
+);
+---
+
+<BaseLayout title={entry.data.title}>
+  <p class="back">
+    <a href={localHref(`/courses/${course.id}/`)}>← {course.title}</a>
+  </p>
+  <p class="muted">
+    {m.course_module_n({ n: String(n), total: String(loaded.modules.length) })} · {
+      m.course_minutes({ n: String(entry.data.minutes) })
+    }
+    {entry.data.caps.length > 0 && <> · CAPS {entry.data.caps.join(', ')}</>}
+  </p>
+  <h1>{entry.data.title}</h1>
+  <h2>{m.course_outcomes_title()}</h2>
+  <ul>
+    {entry.data.outcomes.map((o) => <li>{o}</li>)}
+  </ul>
+  <Content />
+
+  <section aria-labelledby="check-title">
+    <h2 id="check-title">{m.course_check_title()}</h2>
+    <div
+      data-course-check
+      data-labels={JSON.stringify(checkLabels())}
+      data-course={course.id}
+      data-module={entry.id}
+      data-questions={JSON.stringify(entry.data.checks)}
+      data-count={String(entry.data.checks.length)}
+      data-next={nextHref}
+      data-next-label={next ? m.course_next_module() : m.course_final_open()}
+    >
+      <p class="muted">{m.course_check_loading()}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-course-check]');
+  if (box) void import('../../../courses/check-start').then(({ start }) => start(box));
+</script>
