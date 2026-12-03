@@ -1,7 +1,19 @@
 ---
-// Privacy page (M1 spec FR-11). Plain language; must stay true as features are added.
+// Privacy page (M1 spec FR-11; rewritten for M5 accounts, M6 helper, Junior voices and impact
+// counting, M5 spec §7.1). Plain language; must stay true as features are added. A lawyer reviews
+// it before go-live (docs/legal/lawyer-review.md, test plan B94).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m } from '../i18n';
+import { featureOn } from '../site';
+import contact from '../../../../content/site/contact.json';
+
+const email = contact.information_officer_email;
+// POPIA s55: accounts can't open without a named Information Officer people can write to.
+if (featureOn('accounts') && !email) {
+  throw new Error(
+    'Accounts are switched on, but content/site/contact.json has no information_officer_email for the privacy page'
+  );
+}
 ---
 
 <BaseLayout title={m.privacy_title()}>
@@ -15,16 +27,50 @@ import { m } from '../i18n';
     <li>{m.privacy_collect_hosting()}</li>
   </ul>
 
-  <h2>{m.privacy_device_title()}</h2>
-  <p>{m.privacy_device_body()}</p>
-  <p>{m.privacy_device_remove()}</p>
-
   <h2>{m.privacy_children_title()}</h2>
   <p>{m.privacy_children_body()}</p>
+
+  <h2>{m.privacy_accounts_title()}</h2>
+  <ul>
+    <li>{m.privacy_accounts_adults()}</li>
+    <li>{m.privacy_accounts_children()}</li>
+    <li>{m.privacy_accounts_not()}</li>
+    <li>{m.privacy_accounts_who()}</li>
+    <li>{m.privacy_accounts_school()}</li>
+  </ul>
 
   <h2>{m.privacy_counts_title()}</h2>
   <p>{m.privacy_counts_body()}</p>
   <p>{m.privacy_prints_body()}</p>
+
+  <h2>{m.privacy_ai_title()}</h2>
+  <p>{m.privacy_ai_body()}</p>
+
+  <h2>{m.privacy_voices_title()}</h2>
+  <p>{m.enrol_notice_voices()}</p>
+
+  <h2>{m.privacy_where_title()}</h2>
+  <p>{m.privacy_where_body()}</p>
+
+  <h2>{m.privacy_keep_title()}</h2>
+  <p>{m.privacy_keep_body()}</p>
+
+  <h2>{m.privacy_device_title()}</h2>
+  <p>{m.privacy_device_body()}</p>
+  <p>{m.privacy_device_remove()}</p>
+
+  <h2>{m.privacy_rights_title()}</h2>
+  <p>{m.privacy_rights_body()}</p>
+  <p>
+    {email ? (
+      <>
+        {m.privacy_contact({ email: '' })}
+        <a href={`mailto:${email}`}>{email}</a>
+      </>
+    ) : (
+      m.privacy_contact_soon()
+    )}
+  </p>
 
   <h2>{m.privacy_changes_title()}</h2>
   <p>{m.privacy_changes_body()}</p>
