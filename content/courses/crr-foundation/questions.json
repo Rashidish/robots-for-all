@@ -53,5 +53,75 @@
       "Both are only for older learners"
     ],
     "answer": 1
+  },
+  {
+    "q": "A Grade 2 Junior mission ends one square short of the goal. What skill do learners use to fix it?",
+    "choices": ["Debugging (C.4)", "Typing", "Drawing"],
+    "answer": 0
+  },
+  {
+    "q": "From which grade can learners use repeat cards in picture code?",
+    "choices": ["Grade R", "Grade 1", "Grade 3"],
+    "answer": 1
+  },
+  {
+    "q": "Which robot model materials suit Grade 1?",
+    "choices": [
+      "A soldering iron",
+      "A mains motor",
+      "Boxes, straws, ice-cream sticks and split pins"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "You have one phone and no internet in class. What do you do the day before?",
+    "choices": [
+      "Open the lesson and its pages while connected, so they work offline",
+      "Nothing",
+      "Ask learners to bring their own data"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "What does \"not yet\" mean when you observe a child?",
+    "choices": [
+      "The child failed",
+      "The child has not shown the skill yet and gets another chance",
+      "The child was naughty"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "A learner uses a wheelchair. How can they take part in a floor-grid mission?",
+    "choices": [
+      "Sit out",
+      "Watch a video instead",
+      "Use a table-top grid with a toy robot, or take the navigator role"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "Which question helps learners evaluate a solution (C.5)?",
+    "choices": ["\"Can we do it with fewer cards?\"", "\"Who was fastest?\"", "\"Is it neat?\""],
+    "answer": 0
+  },
+  {
+    "q": "Grade R learners talk about what a robot does. Which code is this?",
+    "choices": ["R.3", "R.1", "D.5"],
+    "answer": 1
+  },
+  {
+    "q": "Why make a word wall in learners’ home languages?",
+    "choices": [
+      "To fill the wall",
+      "Because English is not allowed",
+      "To help them understand new ideas before the English word"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "In pairs mode, what does the \"robot\" child do?",
+    "choices": ["Follows the cards the partner lays (R.6)", "Writes a program", "Marks the work"],
+    "answer": 0
   }
 ]

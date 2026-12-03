@@ -48,8 +48,10 @@ test('a teacher finds a course and works through a module: check, feedback, next
       .check();
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(page.getByText('Thank you for your feedback.')).toBeVisible();
-  await page.getByRole('link', { name: 'Go to the final check' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Final check' })).toBeVisible();
+  await page.getByRole('link', { name: 'Next module' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Picture coding and the Junior missions' })
+  ).toBeVisible();
 
   // The course page shows this phone's progress.
   await page.goto('/courses/crr-foundation/');
@@ -69,11 +71,11 @@ test('a teacher finds a course and works through a module: check, feedback, next
 test('the final check asks questions from the bank and needs 70%', async ({ page }) => {
   await page.goto('/courses/crr-foundation/final/');
   const questions = page.locator('form.check fieldset');
-  await expect(questions).toHaveCount(5);
+  await expect(questions).toHaveCount(12);
   // Choose the first choice everywhere and see the mark; then a retry brings new questions.
-  for (let i = 0; i < 5; i++) await questions.nth(i).getByRole('radio').first().check();
+  for (let i = 0; i < 12; i++) await questions.nth(i).getByRole('radio').first().check();
   await page.getByRole('button', { name: 'Mark my answers' }).click();
-  await expect(page.getByText(/You got \d out of 5\./)).toBeVisible();
+  await expect(page.getByText(/You got \d out of 12\./)).toBeVisible();
 });
 
 test('a module opens offline once visited, and its check still marks', async ({
@@ -161,7 +163,17 @@ test('a signed-in teacher who has finished gets the certificate and can save a S
   });
   const done = JSON.stringify({
     'crr-foundation': {
-      modules: { 'caps-subject-foundation': '2026-12-01', 'ct-unplugged': '2026-12-01' },
+      modules: Object.fromEntries(
+        [
+          'caps-subject-foundation',
+          'ct-unplugged',
+          'junior-missions',
+          'floor-robots-stories',
+          'teaching-no-lab',
+          'observing-learning',
+          'inclusive-multilingual'
+        ].map((m) => [m, '2026-12-01'])
+      ),
       final: { score: 4, total: 5, on: '2026-12-02' },
       feedback: ['course'],
       practice: '2026-12-03'
@@ -248,14 +260,18 @@ test('a shared module passed in another course: Already completed, skip or repea
   }, record);
   await page.goto('/courses/crr-foundation/');
   const item = page.locator('[data-module="ct-unplugged"]');
-  await expect(item.getByText(/Already completed in .+ on 2026-11-20\./)).toBeVisible();
+  await expect(
+    item.getByText(
+      'Already completed in Teaching Coding and Robotics with CAPS: Intermediate Phase on 2026-11-20.'
+    )
+  ).toBeVisible();
   await expect(item.getByText('Done', { exact: false })).toBeVisible();
 
   await page.goto(MODULE);
   await expect(page.getByText(/Already completed in .+ on 2026-11-20\./)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Go to the next module' })).toHaveAttribute(
     'href',
-    /\/courses\/crr-foundation\/final\/$/
+    /\/courses\/crr-foundation\/junior-missions\/$/
   );
   await page.getByRole('button', { name: 'Repeat module' }).click();
   await expect(page.getByText(/Already completed in/)).toBeHidden();

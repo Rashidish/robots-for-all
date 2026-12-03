@@ -27,7 +27,7 @@ checks:
       - Colouring in a robot picture
       - Watching a video about factories
     answer: 0
-status: draft
+status: in_review
 ai_generated: true
 reviewed_by: null
 ---

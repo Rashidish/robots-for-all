@@ -1,0 +1,35 @@
+{
+  "id": "crr-intermediate",
+  "title": "Teaching Coding and Robotics with CAPS: Intermediate Phase",
+  "purpose": "To prepare Grade 4 to 6 teachers to teach the CAPS Coding and Robotics subject with confidence: cardboard mechanisms, block coding on a microcontroller and a virtual robot, in classrooms with or without computers.",
+  "outcomes": [
+    "Plan the Grade 4–6 subject across a term, with coding, robotics and digital concepts",
+    "Teach algorithms and debugging unplugged",
+    "Run safe build lessons with cardboard mechanisms and free materials",
+    "Teach block coding on the micro:bit with PRIMM, with or without hardware",
+    "Use the virtual robot for coding and debugging challenges",
+    "Assess builds and programs fairly, and adapt lessons for every learner"
+  ],
+  "phase": "intermediate",
+  "grades": [4, 5, 6],
+  "hours": 12,
+  "modules": [
+    "caps-subject-intermediate",
+    "ct-unplugged",
+    "cardboard-mechanisms",
+    "microcontroller-blocks",
+    "virtual-robot",
+    "teaching-no-lab",
+    "assessing-coding-robotics",
+    "inclusive-multilingual"
+  ],
+  "final": {
+    "count": 15,
+    "pass_percent": 70
+  },
+  "practice": "Teach one Phase 1 (build) or Phase 2 (control) lesson to your own class, then write a short reflection: what you taught, what went well, and what you would change next time.",
+  "endorsement": null,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

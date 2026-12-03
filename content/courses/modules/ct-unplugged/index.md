@@ -27,7 +27,7 @@ checks:
       - Copying a row of arrow cards that repeats
       - Switching on a tablet
     answer: 1
-status: draft
+status: in_review
 ai_generated: true
 reviewed_by: null
 ---
@@ -50,3 +50,5 @@ With a colleague, or at home with a child:
 ## Your turn
 
 Plan a 30-minute unplugged lesson for your own class using arrow cards, a floor grid and one deliberate mistake for the class to debug. Note which CAPS codes it covers. If you can, teach it this week.
+
+Teaching Grades 4 to 9? Use the same cards with bigger problems: a 6 by 6 grid with obstacles, a route that must be described with as few cards as possible, and a pattern learners must generalise ("what would the cards be for a grid twice as big?", C.6 and C.7).
