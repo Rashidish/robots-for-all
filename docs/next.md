@@ -115,7 +115,7 @@
 - [x] **IR-3: aggregates** (done 2026-12-02, #232) (§8): nightly `stats_daily`, raw print events deleted within 2 days, reports role (aggregates only), minimum group size 10, ADR-0020.
 - [x] **IR-4: report builder** (done 2026-12-02, #233) (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry. Teacher training measures (§3) are added once TPD-1/TPD-2 exist; until then they show "not yet available".
 - [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
-- [ ] **IR-5b: Junior check** (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
+- [x] **IR-5b: Junior check** (done 2026-12-03, #246) (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
 - [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
 - [x] ⏸ **Owner review of the reports**: approved by the owner 2026-12-03 (IR-4 to IR-6). IR-5b above is still to build; no stop after it.
 

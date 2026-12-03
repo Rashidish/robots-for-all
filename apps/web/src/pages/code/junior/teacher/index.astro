@@ -5,6 +5,7 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import { localHref, m } from '../../../../i18n';
 import { juniorMissions, missionKey } from '../../../../junior/missions';
+import { getLessons } from '../../../../lessons/load';
 import { gradesText } from '../../../../lessons/schema';
 import { featureOn } from '../../../../site';
 
@@ -20,13 +21,17 @@ const codes = [...new Set(missions.flatMap((x) => x.caps))].sort((a, b) =>
 );
 // Recording observations needs an account (step 7b): off until the owner switches accounts on.
 const record = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
-// Placeholders kept as {n}, {what} and {date} for the recorder to fill in.
-const holes = { n: '{n}', what: '{what}', date: '{date}' };
+// Placeholders kept as {n}, {what}, {date}, {score} and {total} for the recorders to fill in.
+const holes = { n: '{n}', what: '{what}', date: '{date}', score: '{score}', total: '{total}' };
 const obsLabels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^teacher_(obs|checklist)_/.test(key))
+    .filter(([key]) => /^teacher_(obs|checklist|jcheck)_/.test(key))
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
+// Junior lessons with a picture check (impact reporting IR-5b), for the check recorder.
+const checkLessons = (await getLessons())
+  .filter((l) => l.data.junior_check.length > 0)
+  .map((l) => ({ id: l.id, title: l.data.title, total: l.data.junior_check.length }));
 const kindName = (x: (typeof missions)[number]) =>
   x.kind === 'pattern'
     ? m.teacher_kind_pattern()
@@ -90,6 +95,26 @@ const kindName = (x: (typeof missions)[number]) =>
         id="observations"
         data-labels={JSON.stringify(obsLabels)}
         data-codes={JSON.stringify(codes)}
+      >
+        <p>{m.teacher_obs_loading()}</p>
+      </div>
+    </section>
+  )}
+  {record && checkLessons.length > 0 && (
+    <section aria-labelledby="jcheck-title">
+      <h2 id="jcheck-title">{m.teacher_jcheck_title()}</h2>
+      <p>{m.teacher_jcheck_about()}</p>
+      <ul class="links">
+        {checkLessons.map((l) => (
+          <li>
+            <a href={localHref(`/lessons/${l.id}/#junior-check-title`)}>{l.title}</a>
+          </li>
+        ))}
+      </ul>
+      <div
+        id="junior-checks"
+        data-labels={JSON.stringify(obsLabels)}
+        data-lessons={JSON.stringify(checkLessons)}
       >
         <p>{m.teacher_obs_loading()}</p>
       </div>
@@ -177,6 +202,18 @@ const kindName = (x: (typeof missions)[number]) =>
     const labels = JSON.parse(obs.dataset['labels'] ?? '{}') as Record<string, string>;
     const codes = JSON.parse(obs.dataset['codes'] ?? '[]') as string[];
     void import('../../../../junior/observe-start').then(({ start }) => start(obs, labels, codes));
+  }
+  const checks = document.getElementById('junior-checks');
+  if (checks) {
+    const labels = JSON.parse(checks.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lessons = JSON.parse(checks.dataset['lessons'] ?? '[]') as {
+      id: string;
+      title: string;
+      total: number;
+    }[];
+    void import('../../../../junior/observe-start').then(({ startChecks }) =>
+      startChecks(checks, labels, lessons)
+    );
   }
 
   // Filters (FR-15). Hidden without JavaScript, when every mission simply shows.
