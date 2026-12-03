@@ -64,8 +64,10 @@ describe('print counter', () => {
     expect(whoHint(s)).toBeNull();
     s.setItem('rfa-session', 'x');
     expect(whoHint(s)).toBe('adult');
-    s.setItem('rfa-learner-now', 'l1');
-    expect(whoHint(s)).toBe('learner');
+    // The learner on the phone now lives in the tab's session storage.
+    const tab = memory();
+    tab.setItem('rfa-learner-now', '{"id":"l1"}');
+    expect(whoHint(s, tab)).toBe('learner');
     expect(today(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });

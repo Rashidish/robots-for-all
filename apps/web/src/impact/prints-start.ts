@@ -10,7 +10,14 @@ const store = (() => {
     return null;
   }
 })();
-const send = () => void sendQueue(store, (...a) => fetch(...a));
+const session = (() => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+})();
+const send = () => void sendQueue(store, (...a) => fetch(...a), session);
 
 function add(el: HTMLElement, kind?: string) {
   const d = el.dataset;

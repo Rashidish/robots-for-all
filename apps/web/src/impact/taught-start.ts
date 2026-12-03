@@ -61,7 +61,14 @@ async function sendWaiting() {
 
 const box = document.querySelector<HTMLDetailsElement>('details[data-taught]');
 // A learner signed in on this phone doesn't see it (it is for teachers and coaches).
-if (box && !has('rfa-learner-now')) {
+const learnerHere = (() => {
+  try {
+    return Boolean(window.sessionStorage.getItem('rfa-learner-now'));
+  } catch {
+    return false;
+  }
+})();
+if (box && !learnerHere) {
   const words = JSON.parse(box.dataset['words'] ?? '{}') as Record<string, string>;
   const signedIn = has('rfa-session');
   box.hidden = false;

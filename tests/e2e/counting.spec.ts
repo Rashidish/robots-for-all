@@ -106,7 +106,9 @@ test.describe('counting (IR-2)', () => {
   });
 
   test('a learner signed in on the phone doesn’t see it', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('rfa-learner-now', 'l1'));
+    await page.addInitScript(() =>
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'l1', at: Date.now() }))
+    );
     await page.goto('/lessons/p1-crank-01/');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('details.taught')).toBeHidden();
