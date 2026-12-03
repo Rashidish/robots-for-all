@@ -30,6 +30,19 @@ assessment:
   - I can say what a microcontroller does
   - I can name an input and an output on the micro:bit
   - I can change what happens when I press a button
+checks:
+  - q: What is a microcontroller?
+    choices: [A tiny computer on one chip, A kind of battery, A small motor]
+    answer: 0
+  - q: Which of these is an input?
+    choices: [An LED, A button, A buzzer]
+    answer: 1
+  - q: Which of these is an output?
+    choices: [A button, A light sensor, An LED]
+    answer: 2
+  - q: 'A robot hears a clap and then waves. What is the "process" part?'
+    choices: [The ears hearing the clap, The program deciding to wave, The arm waving]
+    answer: 1
 prerequisites: []
 next: p2-display-01
 templates: []

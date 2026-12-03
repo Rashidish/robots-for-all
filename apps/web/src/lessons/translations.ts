@@ -117,6 +117,15 @@ export function getTranslations(lessons: readonly LessonEntry[]): Promise<Checke
           problems.push(
             `${where}: history: give it when, and only when, the English lesson has one`
           );
+        const checks = entry.data.checks;
+        if (
+          checks.length > 0 &&
+          (checks.length !== english.data.checks.length ||
+            checks.some((c, i) => c.choices.length !== english.data.checks[i]?.choices.length))
+        )
+          problems.push(
+            `${where}: checks: give every English question, with the same number of choices`
+          );
         if (entry.data.program_name && !english.data.starter_program)
           problems.push(`${where}: program_name, but the English lesson has no starter_program`);
       }
@@ -192,6 +201,11 @@ export async function localLesson(
       })),
       safety: { ...lesson.data.safety, notes: w.safety_notes },
       assessment: w.assessment,
+      checks: lesson.data.checks.map((c, i) => ({
+        ...c,
+        q: w.checks[i]?.q ?? c.q,
+        choices: w.checks[i]?.choices ?? c.choices
+      })),
       ...(w.history ? { history: w.history } : {})
     },
     entry: t.entry,

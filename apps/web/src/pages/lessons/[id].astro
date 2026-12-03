@@ -19,6 +19,7 @@ import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
 import PrintButton from '../../components/PrintButton.astro';
 import TaughtThis from '../../components/TaughtThis.astro';
+import LessonCheck from '../../components/LessonCheck.astro';
 import { findTemplate, templateFile, templatePage } from '../../templates/load';
 import { starterLink } from '../../lessons/programs';
 import { localHref, m, pageLang } from '../../i18n';
@@ -283,9 +284,13 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     </section>
   )}
 
+  <LessonCheck lesson={lesson.id} moment="before" checks={data.checks} lang={textLang} />
+
   <div class="lesson-body" lang={textLang}>
     <Content />
   </div>
+
+  <LessonCheck lesson={lesson.id} moment="after" checks={data.checks} lang={textLang} />
 
   <section class="assessment" aria-labelledby="assessment-title">
     <h2 id="assessment-title">{m.lesson_assessment_title()}</h2>
