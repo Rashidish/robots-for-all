@@ -850,63 +850,7 @@
     {/each}
   </svg>
 
-  <p class="label">{t('stories_cast')}</p>
-  <div class="cast" role="group" aria-label={t('stories_cast')}>
-    {#each cast as a, k (k)}
-      {@const c = byId.get(a.character)}
-      <button
-        type="button"
-        class="who"
-        aria-pressed={k === selected}
-        aria-label={name(a.character)}
-        disabled={running}
-        onclick={() => {
-          selected = k;
-          say(name(a.character));
-        }}
-      >
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
-          {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
-        </svg>
-      </button>
-    {/each}
-    {#if !story && cast.length < MAX_CAST}
-      <button
-        type="button"
-        class="who add"
-        aria-expanded={picking}
-        aria-label={t('stories_add')}
-        disabled={running}
-        onclick={() => (picking = !picking)}
-      >
-        +
-      </button>
-    {/if}
-  </div>
-
-  {#if picking}
-    <div class="pick" role="group" aria-label={t('stories_add')}>
-      {#each characters as c (c.id)}
-        <button
-          type="button"
-          class="who"
-          aria-label={name(c.id)}
-          onclick={() => addCharacter(c.id)}
-        >
-          <svg viewBox="0 0 40 40" aria-hidden="true">
-            {#each c.shapes as p, i (i)}<path
-                d={p.d}
-                fill={p.fill === 'skin' ? SKIN[0] : p.fill === 'hair' ? HAIR_COLOUR : p.fill}
-              />{/each}
-            {#if c.looks}<path d={HAIR[0]} fill={HAIR_COLOUR} />{/if}
-          </svg>
-        </button>
-      {/each}
-    </div>
-  {/if}
-
-  <!-- ▶ and its row sit under the characters, so the stage stays in view while it plays. -->
+  <!-- The control bar sits right under the stage, so ▶ and the story are on screen together (step 6e). -->
   <div class="controls">
     {#if !story}
       <button
@@ -969,6 +913,62 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PLAY_ICON} /></svg>
     </button>
   </div>
+
+  <p class="label">{t('stories_cast')}</p>
+  <div class="cast" role="group" aria-label={t('stories_cast')}>
+    {#each cast as a, k (k)}
+      {@const c = byId.get(a.character)}
+      <button
+        type="button"
+        class="who"
+        aria-pressed={k === selected}
+        aria-label={name(a.character)}
+        disabled={running}
+        onclick={() => {
+          selected = k;
+          say(name(a.character));
+        }}
+      >
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          {#each c?.shapes ?? [] as p, i (i)}<path d={p.d} fill={fill(p.fill, a)} />{/each}
+          {#if c?.looks}<path d={HAIR[a.hair ?? 0]} fill={HAIR_COLOUR} />{/if}
+        </svg>
+      </button>
+    {/each}
+    {#if !story && cast.length < MAX_CAST}
+      <button
+        type="button"
+        class="who add"
+        aria-expanded={picking}
+        aria-label={t('stories_add')}
+        disabled={running}
+        onclick={() => (picking = !picking)}
+      >
+        +
+      </button>
+    {/if}
+  </div>
+
+  {#if picking}
+    <div class="pick" role="group" aria-label={t('stories_add')}>
+      {#each characters as c (c.id)}
+        <button
+          type="button"
+          class="who"
+          aria-label={name(c.id)}
+          onclick={() => addCharacter(c.id)}
+        >
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            {#each c.shapes as p, i (i)}<path
+                d={p.d}
+                fill={p.fill === 'skin' ? SKIN[0] : p.fill === 'hair' ? HAIR_COLOUR : p.fill}
+              />{/each}
+            {#if c.looks}<path d={HAIR[0]} fill={HAIR_COLOUR} />{/if}
+          </svg>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   {#if actor}
     {@const c = byId.get(actor.character)}
@@ -1058,6 +1058,7 @@
         </button>
       {/each}
     </div>
+    <!-- The microphone sits below the cards, under ×5 (owner, 2026-12-03). -->
     <div class="voice">
       {#if rec === 'idle'}
         <button
