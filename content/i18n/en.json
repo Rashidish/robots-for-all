@@ -1685,5 +1685,17 @@
   "course_feedback_all": "Choose 1 to 5 for each question.",
   "course_feedback_thanks": "Thank you for your feedback.",
   "course_on_phone": "Your progress is saved on this phone. Sign in on the account page to keep a record in your account.",
-  "nav_courses": "Teacher courses"
+  "nav_courses": "Teacher courses",
+  "lesson_junior_check_title": "Picture check, before and after",
+  "lesson_junior_check_about": "Before Predict, show the class each of these {n} pictures, one at a time, and let every child answer by pointing or showing with their hands. Do the same again after Make. Note how many each child got right, then record the scores on the Junior teacher page. The check isn't a test: it shows what the class learnt.",
+  "lesson_junior_check_record": "Record the scores on the Junior teacher page",
+  "teacher_jcheck_title": "Record a picture check",
+  "teacher_jcheck_about": "Some Junior lessons have a picture check: a few mission pictures you show the class before the lesson and again after it. For each learner, choose how many they got right. Only the change between before and after is counted, in groups of at least 10.",
+  "teacher_jcheck_lesson": "Lesson",
+  "teacher_jcheck_moment": "When",
+  "teacher_jcheck_before": "Before the lesson",
+  "teacher_jcheck_after": "After the lesson",
+  "teacher_jcheck_score": "{score} of {total} right",
+  "teacher_jcheck_not_done": "Not done",
+  "teacher_jcheck_nothing": "Choose a score for at least one learner."
 }

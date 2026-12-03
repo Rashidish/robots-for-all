@@ -63,7 +63,7 @@ export async function getLessons(): Promise<LessonEntry[]> {
   const worlds = worldIds();
   const missions = new Set(juniorMissions().map((j) => j.id));
   for (const lesson of all) {
-    for (const id of lesson.data.junior_missions) {
+    for (const id of [...lesson.data.junior_missions, ...lesson.data.junior_check]) {
       if (!missions.has(id))
         problems.push(`${lesson.id}: mission "${id}" not found in content/junior/`);
     }

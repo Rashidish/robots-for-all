@@ -30,6 +30,7 @@ prerequisites: [j-robot-01]
 next: j-helpers-01
 templates: []
 junior_missions: [bee-to-flower]
+junior_check: [bee-where-it-stops, rhino-shortest-way, bus-wrong-arrow]
 status: draft
 ai_generated: true
 reviewed_by: null

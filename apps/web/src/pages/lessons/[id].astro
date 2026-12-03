@@ -178,6 +178,28 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     </section>
   )}
 
+  {/* The Junior picture check (impact reporting IR-5b): run before Predict and after Make. */}
+  {junior && data.junior_check.length > 0 && (
+    <section class="code-start" aria-labelledby="junior-check-title">
+      <h2 id="junior-check-title">{m.lesson_junior_check_title()}</h2>
+      <p>{m.lesson_junior_check_about({ n: String(data.junior_check.length) })}</p>
+      <ol class="missions">
+        {data.junior_check.map((id) => (
+          <li>
+            <a href={localHref(`/code/junior/sheet/${id}/`)} data-offline>
+              {m.lesson_junior_sheet({ mission: missionName(id) })}
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p>
+        <a href={localHref('/code/junior/teacher/#jcheck-title')}>
+          {m.lesson_junior_check_record()}
+        </a>
+      </p>
+    </section>
+  )}
+
   {/* Robot parts cards in Junior lessons on CAPS R.3 (robot-parts-next spec §5). */}
   {junior && data.caps.includes('R.3') && <JuniorParts />}
 

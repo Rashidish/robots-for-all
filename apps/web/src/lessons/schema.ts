@@ -117,6 +117,14 @@ export const lessonSchema = z
     junior_missions: z
       .array(z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'mission ids are file names in content/junior'))
       .default([]),
+    /**
+     * Junior: the picture check (impact reporting IR-5b, §4.3): 3–5 missions in content/junior the
+     * teacher runs with the class before the lesson and again after it. Not the lesson's own
+     * missions, so the check shows what children can do with what they learnt.
+     */
+    junior_check: z
+      .array(z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'mission ids are file names in content/junior'))
+      .default([]),
     /** What a learner needs: every Phase 2 lesson also works on the on-screen micro:bit. */
     hardware: z.enum(['none', 'microbit', 'microbit-motor']).default('none'),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -156,6 +164,22 @@ export const lessonSchema = z
   .refine((l) => (l.phase === JUNIOR_PHASE) === l.junior_missions.length > 0, {
     message: 'Junior lessons name at least one mission in junior_missions, and only they do',
     path: ['junior_missions']
+  })
+  .refine((l) => l.phase === JUNIOR_PHASE || l.junior_check.length === 0, {
+    message: 'Only Junior lessons have a junior_check',
+    path: ['junior_check']
+  })
+  .refine(
+    (l) =>
+      l.junior_check.length === 0 ||
+      (l.junior_check.length >= 3 &&
+        l.junior_check.length <= 5 &&
+        new Set(l.junior_check).size === l.junior_check.length),
+    { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
+  )
+  .refine((l) => !l.junior_check.some((id) => l.junior_missions.includes(id)), {
+    message: 'A junior_check uses missions other than the lesson’s own junior_missions',
+    path: ['junior_check']
   })
   .refine((l) => l.next !== l.id && !l.prerequisites.includes(l.id), {
     message: 'A lesson cannot link to itself',

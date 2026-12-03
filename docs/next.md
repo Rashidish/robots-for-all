@@ -79,7 +79,7 @@
 - [x] **JS-6c: one voice at a time on real phones** (done 2026-12-02, #223) (spec S-10 (a)–(f); owner retest 2026-11-30 after #209: the helper still talks over characters at ▶, at the end and when tapping cards or characters). Likely causes seen in the code: `speakLine` reserves the character only after the line loads from IndexedDB; `play()` ends "playing" at the last step while lines are still sounding; "Playing" is spoken at ▶; the helper's end is guessed from the message length; `speechSynthesis.cancel()` is slow on Android. Fix all six points; browser tests with a slow line load and a slow fake speech engine; add a low-end Android people check to `docs/test-plan.md`. Same rules on the Junior grid page.
 - [x] **JS-6d: show where to go** (spec S-11; owner 2026-12-02: in story 1 the strip shows the bird and the rhino going to a flag, but the stage shows no flag). Numbered flags on the stage for every `reach` and `place` picture in Retell (same number as the strip picture), the place's own picture in the strip for `place`, green when reached, the same flags on the printed sheet, screen-reader labels, and a build check that every target is on the stage, not a start square, and reached by the solution. (2026-12-02, #225)
 - [x] **JS-6e: layout as asked** (done 2026-12-03, #238; owner while building: the microphone goes below the ×5 card instead) (spec step 6e; owner 2026-12-03: stories work, but the controls weren't moved as requested in #228): top to bottom: story stage → **control bar** (▶, undo, big screen; New and Save) **right under the stage** → Characters → **microphone** (record, choose a voice) **where the control bar was** → cards. Same tab order; browser test at 360 px that the stage and bar show together after ▶ and the microphone shows after tapping a character.
-- [ ] ⏸ **Owner review of stories** (after JS-6e: check the layout on https://drafts.robot-for-all.pages.dev/code/junior/stories/; voices, timing and flags approved 2026-12-03).
+- [x] ⏸ **Owner review of stories**: approved by the owner 2026-12-03 (layout, voices, timing and flags). (After JS-6e: check the layout on https://drafts.robot-for-all.pages.dev/code/junior/stories/; voices, timing and flags approved 2026-12-03).
 
 ### On-screen radio (spec `docs/specs/sim-radio.md` v0.1, approved 2026-11-29)
 
@@ -115,9 +115,9 @@
 - [x] **IR-3: aggregates** (done 2026-12-02, #232) (§8): nightly `stats_daily`, raw print events deleted within 2 days, reports role (aggregates only), minimum group size 10, ADR-0020.
 - [x] **IR-4: report builder** (done 2026-12-02, #233) (§6): measure catalogue, builder, scopes, audience templates, saved reports, PDF and CSV, running cost and incident entry. Teacher training measures (§3) are added once TPD-1/TPD-2 exist; until then they show "not yet available".
 - [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
-- [ ] **IR-5b: Junior check** (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
+- [x] **IR-5b: Junior check** (done 2026-12-03, #246) (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
 - [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
-- [ ] ⏸ **Owner review of the reports.**
+- [x] ⏸ **Owner review of the reports**: approved by the owner 2026-12-03 (IR-4 to IR-6). IR-5b above is still to build; no stop after it.
 
 ### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.5, approved in principle 2026-11-29)
 

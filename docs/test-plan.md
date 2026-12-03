@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.89 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.90 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -148,6 +148,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B93 | **Before-and-after checks and teacher confidence** (impact reporting IR-5): a reviewer checks the AI-drafted check questions on `p2-mcu-01` and `p1-crank-01` (one right answer each, fair for Grades 3–6, matching the lesson) and a reader of isiZulu checks the `check_` and `confidence_` words and the crank lesson's isiZulu check. On a cheap phone, a learner signed in on the phone does the check before and after the lesson, records the answer sheet, and the record carries both scores; signed out, the phone says the score is not kept. A teacher sees the two confidence questions on the account page at the start of a term, answers or taps Not now, and isn't asked again until the term's end. | |
 | B94 | **Lawyer review** (before go-live; `docs/legal/lawyer-review.md`): the lawyer works through the pack (privacy page, enrolment notice, gender question, voices, AI helper, names, operator role, counting, keeping and deleting, missing documents, planned features). Every recommendation becomes a change (or a feature stays off), recorded in the pack's §4. Includes B71 and B90. The owner names the Information Officer and sets `content/site/contact.json` before switching accounts on (the build refuses otherwise). A reader of isiZulu then checks the new `privacy_` words. | |
 | B95 | **The public impact page** (impact reporting IR-6, §7): an owner publishes a real term's report to the impact page from the back office; a second person reviews the pull request (figures right, nothing narrows to a small group) and merges it. On a cheap Android phone, `/impact/` reads well at 360 px, opens offline, and the bars and numbers make sense to a funder and to a parent; a screen reader reads each bar's label and number. Check the isiZulu words with a speaker. |
+| B96 | **The Junior picture check** (impact reporting IR-5b): a Foundation Phase teacher reviews the three missions chosen for `j-tap-01` (right level for Grade R, one clear answer each, no words needed). Then, with a real Grade R class, the teacher shows the pictures before and after the lesson and records the scores on a cheap Android phone, including once with no signal. Does pointing work for every child? Is it quick enough (under 5 minutes each time)? Do the scores reach the class's records? |
 | B66 | **Junior patterns with children**: can Grade R–2 children copy a pattern, fill its gaps, find the odd card and make their own, from the spoken task alone? Do the pattern mission sheets print clearly in black and white? | |
 | B65 | **Junior Grade 2 board features with children**: do Grade 2 children understand collecting (and in order), fire squares, jumping a log, starting outside and driving off the board, and the yellow-tile rule card, without reading? Do the third page of arrow cards (Jump, rule cards) print and cut cleanly? | |
 | B64 | **Junior lessons in a classroom**: a Foundation Phase teacher reads the six lessons for wording (read aloud to Grade R), timing (about 30 minutes; 2–5 minutes per activity), the unplugged parts, and whether each lesson's CAPS codes are really covered | |
@@ -263,6 +264,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.87 | 2026-12-03 | B94 Lawyer review (the pack in `docs/legal/lawyer-review.md`); B90 privacy page rewritten |
 | 0.88 | 2026-12-03 | B93 Before-and-after checks and teacher confidence |
 | 0.89 | 2026-12-03 | B95 The public impact page |
+| 0.90 | 2026-12-03 | B96 The Junior picture check |
 | 0.79 | 2026-11-29 | B77 Electronics in the back office |
 | 0.78 | 2026-11-29 | B76 Electronics maps |
 | 0.77 | 2026-11-29 | B75 Electronics topics (first five) |

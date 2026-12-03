@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.64 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.65 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -206,6 +206,7 @@ starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson fold
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
 hardware: none           # none | microbit | microbit-motor
 junior_missions: []      # Junior only, at least one: missions in content/junior
+junior_check: []         # Junior only, optional: 3–5 other missions the teacher runs before and after (impact reporting IR-5b)
 caps: []                 # Junior: CAPS Foundation Phase codes (docs/caps-foundation-codes.md), checked per grade
 status: draft            # draft | in_review | published
 ai_generated: true
@@ -378,3 +379,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.62 | 2026-12-02 | Repo layout: `content/recipes` (robot-parts-next RP-4: robot recipes, words in `content/i18n`) |
 | 0.63 | 2026-12-03 | Logged from the planning chat: §3 community project library, kit store, newsletter, Python pathway and digital electronics lab lines (specs `project-library.md`, `kit-store.md`, `newsletter.md`, `python-pathway.md`, `electronics-lab.md`); §6 repo layout `apps/shop` and `packages/circuit`; §7 community projects moderated by the AI judge (project library spec §4b). Also from 2026-11-30 and 2026-12-02: §3 Build together, submission kit and formal assessment lines; §6 `apps/rooms`, `apps/files`, `packages/assess`, `packages/submit`, `content/assessment-packs`; §7 Build together voice and full names on the record and SA-SAMS sheets |
 | 0.64 | 2026-12-03 | Lesson format: `checks` (before-and-after checks on key lessons, impact reporting IR-5); translations carry their words |
+| 0.65 | 2026-12-03 | Lesson format: `junior_check` (the Junior picture check, impact reporting IR-5b) |
