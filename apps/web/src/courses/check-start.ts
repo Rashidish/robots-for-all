@@ -1,6 +1,9 @@
-// Starts a course check (TPD-1) where a page has [data-course-check], loaded on demand.
+// Starts a course check (TPD-1) where a page has [data-course-check], and the end of a course
+// (TPD-2: practice task, certificate, SACE number) where it has [data-course-finish]; loaded on
+// demand.
 import { mount } from 'svelte';
 import CourseCheck from '../components/CourseCheck.svelte';
+import CourseFinish from '../components/CourseFinish.svelte';
 import type { Question } from './schema';
 
 export function start(target: HTMLElement): void {
@@ -16,4 +19,17 @@ export function start(target: HTMLElement): void {
   };
   target.replaceChildren();
   mount(CourseCheck, { target, props });
+}
+
+export function startFinish(target: HTMLElement): void {
+  const d = target.dataset;
+  const props = {
+    labels: JSON.parse(d['labels'] ?? '{}') as Record<string, string>,
+    course: d['course'] ?? '',
+    modules: JSON.parse(d['modules'] ?? '[]') as string[],
+    practice: d['practice'] ?? '',
+    language: d['language'] ?? 'en'
+  };
+  target.replaceChildren();
+  mount(CourseFinish, { target, props });
 }

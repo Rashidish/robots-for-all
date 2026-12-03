@@ -23,6 +23,8 @@ export interface CourseState {
   final?: { score: number; total: number; on: string };
   /** Feedback given: module ids, and "course" for the end-of-course form. */
   feedback: string[];
+  /** The day the practice task reflection was saved (PD-3); the text is not kept here. */
+  practice?: string;
 }
 
 function readAll(s: Store | null): Record<string, CourseState> {
@@ -47,7 +49,8 @@ export function readCourse(s: Store | null, course: string): CourseState {
   return {
     modules: c && typeof c.modules === 'object' ? { ...c.modules } : {},
     feedback: Array.isArray(c?.feedback) ? [...c.feedback] : [],
-    ...(c?.final ? { final: c.final } : {})
+    ...(c?.final ? { final: c.final } : {}),
+    ...(typeof c?.practice === 'string' ? { practice: c.practice } : {})
   };
 }
 
@@ -81,6 +84,31 @@ export const giveFeedback = (s: Store | null, course: string, about: string) =>
   update(s, course, (c) => {
     if (!c.feedback.includes(about)) c.feedback.push(about);
   });
+
+export const savePractice = (s: Store | null, course: string, on: string) =>
+  update(s, course, (c) => {
+    c.practice = on;
+  });
+
+/** Words in a reflection, as the database counts them (at most 300, PD-3). */
+export const wordCount = (text: string): number => {
+  const t = text.trim();
+  return t === '' ? 0 : t.split(/\s+/).length;
+};
+export const MAX_REFLECTION_WORDS = 300;
+
+/** What a course's certificate still needs, as far as this phone knows (PD-7). */
+export function certificateNeeds(
+  modules: readonly string[],
+  c: CourseState
+): ('modules' | 'final' | 'feedback' | 'practice')[] {
+  return [
+    ...(nextModule(modules, c) === null ? [] : (['modules'] as const)),
+    ...(finalPassed(c) ? [] : (['final'] as const)),
+    ...(c.feedback.includes('course') ? [] : (['feedback'] as const)),
+    ...(c.practice ? [] : (['practice'] as const))
+  ];
+}
 
 /** The first module not yet passed, or null when all are. */
 export const nextModule = (modules: readonly string[], c: CourseState): string | null =>
@@ -117,7 +145,8 @@ export type CourseEvent =
       ratings: Ratings;
       comment: string;
       on: string;
-    };
+    }
+  | { id: string; kind: 'reflection'; course: string; text: string; on: string };
 
 export const courseOutbox = (s: Store | null): Queue<CourseEvent> =>
   localQueue<CourseEvent>(s, COURSE_OUTBOX_KEY);
@@ -139,6 +168,11 @@ export function eventCall(e: CourseEvent): { fn: string; args: Record<string, un
     return {
       fn: 'record_final_check',
       args: { p_id: e.id, p_course: e.course, p_score: e.score, p_total: e.total, p_on: e.on }
+    };
+  if (e.kind === 'reflection')
+    return {
+      fn: 'give_reflection',
+      args: { p_id: e.id, p_course: e.course, p_kind: 'practice', p_body: e.text, p_on: e.on }
     };
   return {
     fn: 'give_course_feedback',

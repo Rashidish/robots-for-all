@@ -86,7 +86,11 @@ export const RPC = new Set([
   // Teacher courses TPD-1 (migration 0043).
   'record_module_pass',
   'record_final_check',
-  'give_course_feedback'
+  'give_course_feedback',
+  // TPD-2 (migration 0044): practice reflections and the SACE number (saved via /cert/).
+  'give_reflection',
+  'my_sace_saved',
+  'remove_sace_number'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

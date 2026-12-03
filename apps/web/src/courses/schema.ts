@@ -66,6 +66,19 @@ export const courseSchema = z
     final: z
       .object({ count: z.number().int().min(3).max(30), pass_percent: z.literal(70) })
       .strict(),
+    /** The practice task (PD-3, §4.1): what to teach before writing the reflection. */
+    practice: z.string().min(10).max(400),
+    /** SACE endorsement (TPD-5 keeps it current): printed on certificates issued in the dates. */
+    endorsement: z
+      .object({
+        points: z.number().int().min(1).max(60),
+        from: z.iso.date(),
+        to: z.iso.date()
+      })
+      .strict()
+      .refine((e) => e.from <= e.to, { message: 'from comes before to' })
+      .nullable()
+      .default(null),
     ...review
   })
   .strict()

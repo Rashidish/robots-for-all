@@ -137,13 +137,9 @@ export function accountClient(deps: Deps) {
         headers: { authorization: `Bearer ${await token()}`, accept: 'application/json' }
       });
     },
-    /**
-     * Calls the certificate service (/cert/, ADR-0015), the only place names are encrypted or
-     * decrypted. What it returns is never stored by this client.
-     */
     /** A certificate or badge-card PDF from the certificate service; never stored by this client. */
     async certPdf(
-      path: 'certificate' | 'certificates',
+      path: 'certificate' | 'certificates' | 'course',
       body: Record<string, unknown>
     ): Promise<Blob> {
       const res = await deps.fetch(`/cert/${path}`, json(body, await token()));
@@ -154,8 +150,12 @@ export function accountClient(deps: Deps) {
       }
       return res.blob();
     },
+    /**
+     * Calls the certificate service (/cert/, ADR-0015), the only place names are encrypted or
+     * decrypted. What it returns is never stored by this client.
+     */
     async cert<T = unknown>(
-      path: 'name' | 'show-names' | 'enrol' | 'pending' | 'confirm',
+      path: 'name' | 'show-names' | 'enrol' | 'pending' | 'confirm' | 'sace',
       body: Record<string, unknown>
     ): Promise<T> {
       return call<T>(deps, path, json(body, await token()), '/cert');

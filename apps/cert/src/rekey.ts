@@ -1,13 +1,14 @@
 // Name key rotation (ADR-0015, migration 0027), run by the daily job. When the owner adds a new
 // key version to NAME_KEYS and sets NAME_KEY_CURRENT to it, every locked value still on an older
-// version (certificate names, parents' emails and link secrets of waiting school enrolments) is
+// version (certificate names, parents' emails and link secrets of waiting school enrolments,
+// teachers' SACE numbers: migration 0044) is
 // opened in memory with its old key and locked again with the current one, in batches. Only
 // counts are returned or logged. The old key may be removed once name_key_counts() shows 0 for it.
 import { decryptName, encryptName, fromBytea, toBytea } from './crypto';
 import { type Deps, type Env, rpc } from './handler';
 
 interface RekeyRow {
-  kind: 'learner' | 'pending';
+  kind: 'learner' | 'pending' | 'sace';
   id: string;
   token_hash: string | null;
   name: string | null;
@@ -53,15 +54,18 @@ export async function rekeyNames(
     const updates: Record<string, unknown>[] = [];
     for (const r of rows) {
       const update: Record<string, unknown> = { kind: r.kind, id: r.id };
-      // Each value is bound to its owner: the learner id, or the waiting enrolment's link hash.
+      // Each value is bound to its owner: the learner id, the teacher's account id, or the
+      // waiting enrolment's link hash.
       const fields: [string, string | null, number | null, string][] =
         r.kind === 'learner'
           ? [['name', r.name, r.name_key, r.id]]
-          : [
-              ['name', r.name, r.name_key, `pending:${r.token_hash}`],
-              ['contact', r.contact, r.contact_key, `contact:${r.token_hash}`],
-              ['token', r.token, r.token_key, `token:${r.token_hash}`]
-            ];
+          : r.kind === 'sace'
+            ? [['name', r.name, r.name_key, `sace:${r.id}`]]
+            : [
+                ['name', r.name, r.name_key, `pending:${r.token_hash}`],
+                ['contact', r.contact, r.contact_key, `contact:${r.token_hash}`],
+                ['token', r.token, r.token_key, `token:${r.token_hash}`]
+              ];
       let opened = true;
       for (const [field, sealed, version, bound] of fields) {
         if (sealed === null || version === null || version === current) continue;

@@ -1,8 +1,10 @@
 ---
 // One teacher course (teacher PD spec §2 course profile, PD-1, PD-6, TPD-1): purpose, outcomes,
-// modules with this phone's progress, the notional hours done, and the final check.
+// modules with this phone's progress, the notional hours done, and the final check; then the
+// practice task, the certificate and the optional SACE number (PD-3, PD-7, PD-8, TPD-2).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { localHref, m } from '../../../i18n';
+import { localHref, m, pageLang } from '../../../i18n';
+import { checkLabels } from '../../../courses/labels';
 import { getCourses, type LoadedCourse } from '../../../courses/load';
 import { gradesText } from '../../../lessons/schema';
 
@@ -75,6 +77,18 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
       {m.course_final_open()}
     </a>
   </p>
+
+  <div
+    data-course-finish
+    data-labels={JSON.stringify(checkLabels())}
+    data-course={course.id}
+    data-modules={JSON.stringify(course.modules)}
+    data-practice={course.practice}
+    data-language={pageLang()}
+  >
+    <h2>{m.course_practice_title()}</h2>
+    <p>{course.practice}</p>
+  </div>
 </BaseLayout>
 
 <script>
@@ -112,6 +126,9 @@ const minutes = Object.fromEntries(modules.map((x) => [x.id, x.data.minutes]));
     if (final && finalPassed(state)) final.hidden = false;
     box.hidden = false;
   }
+  const finish = document.querySelector<HTMLElement>('[data-course-finish]');
+  if (finish)
+    void import('../../../courses/check-start').then(({ startFinish }) => startFinish(finish));
 </script>
 
 <style>

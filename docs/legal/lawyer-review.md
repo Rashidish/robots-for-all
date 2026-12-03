@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.3 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.4 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -20,7 +20,7 @@ Rewritten 2026-12-03 for accounts, the AI helper, voices and counting. Please co
 - `privacy_collect_no_tracking`: No ads, no tracking and no analytics. We don't load anything from other websites.
 - `privacy_collect_hosting`: Our hosting provider (Cloudflare) delivers the pages and may keep basic technical records, such as IP addresses, for a short time to keep the site safe. We don't use these records to identify anyone.
 - `privacy_children_body`: Children can use every lesson without an account. POPIA treats everyone under 18 as a child, so a child's account always needs the consent of a parent or guardian, and the school's too where it runs the class.
-- `privacy_accounts_adults`: Teachers, coaches and parents: your email address, the name you want us to show, whether you teach, coach or are a parent, your gender, and, if you choose, your age band and province. If you teach or coach a class, we also keep your answers to the two confidence questions we ask at the start and end of a term, and count them only in groups of at least 10. If you take a teacher course while signed in, we keep the modules you passed, your check scores and your feedback. We record each consent you give, with the date.
+- `privacy_accounts_adults`: Teachers, coaches and parents: your email address, the name you want us to show, whether you teach, coach or are a parent, your gender, and, if you choose, your age band and province. If you teach or coach a class, we also keep your answers to the two confidence questions we ask at the start and end of a term, and count them only in groups of at least 10. If you take a teacher course while signed in, we keep the modules you passed, your check scores, your feedback and your practice reflections. If you choose to give your SACE registration number for PD points, we keep it locked and use it only for our report to SACE; the name on a course certificate is not kept. We record each consent you give, with the date.
 - `privacy_accounts_children`: Children: a nickname, the grade, a picture they choose, a picture PIN (stored scrambled, so nobody can read it), their language, gender and age band, their lesson records (answer sheets, quick check scores and Junior observations) and their badges. A child's real name is kept only if the parent gives it for certificates: it is locked (encrypted) and used only to print certificates and badge cards.
 - `privacy_accounts_not`: We never keep a child's photo, ID number, birth date, address, phone number or location, and nobody can message a child.
 - `privacy_accounts_who`: A parent sees their own children. The teachers and coaches of a class see its learners' nicknames and progress. Our team looks at an account only to help with it, and every look is recorded.
@@ -96,6 +96,13 @@ The public impact page (`/impact/`, test plan B95) shows totals and one-split ch
 ### 2.9 Keeping and deleting
 Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 (after a person confirms in the back office), with their children who are in no class. Withdrawing consent deletes a child's records. Please confirm these periods (POPIA s14).
 
+### 2.10 Teacher courses: SACE number, reflections and certificates (TPD-2)
+Adults only; the courses are free.
+- **SACE registration number** (optional, only for teachers who want PD points). Consent wording, a box the teacher ticks: "I agree that Robots For All sends my SACE number, the course and the date I finished it to SACE." The page says: "If you want PD points, give your SACE registration number. Once a course is endorsed, we send your number, the course and the date you finished to SACE in our monthly report. Nothing else is sent, and you can remove it at any time." The number is locked with the name key in the certificate service and bound to the teacher's account (ADR-0015); the browser and the database never see it in the clear, the teacher sees only that one is saved and can remove it, and saving and removing go in the audit log. The monthly SACE export (TPD-5) is the only place it will be opened.
+- **Practice task reflection**, up to 300 words, with the warning: "Don't write learners' names or anything that identifies a learner, and don't add photos." A simple check flags reflections that may hold contact details, ID numbers or links; only flagged ones are read by a person (TPD-5).
+- **Certificate name**: typed each time the teacher prints a certificate, drawn into the PDF and forgotten, never stored ("We don't keep your name: type it each time you print."). The certificate's code checks on `/verify/` with the course and date, never a name.
+- Questions: is consent the right basis for sending SACE numbers to SACE (or is it the teacher's own request, so contract)? What should the SACE export carry: SACE asks providers for the teacher's details, which may include the name or ID number we don't keep (people check: confirm SACE's format)? How long should reflections be kept once the course is done?
+
 ## 3. Missing documents and planned features that need the lawyer first
 
 ### 3.1 Missing documents (owner, with the lawyer)
@@ -127,6 +134,7 @@ Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 
 | 2.7 Operator role | | | |
 | 2.8 Counting | | | |
 | 2.9 Keeping and deleting | | | |
+| 2.10 Teacher courses | | | |
 | 3.1 Terms, Information Officer, PAIA | | | |
 | 3.2 Each planned feature | | | |
 
@@ -137,3 +145,4 @@ Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 
 | 0.1 | 2026-12-03 | First pack: built wording (privacy page, enrolment, gender, voices, AI helper, names, operator role, counting, retention), missing documents and planned features; outcomes table |
 | 0.2 | 2026-12-03 | §2.8: the public impact page and teacher confidence answers |
 | 0.3 | 2026-12-03 | §2.1: teacher course progress in `privacy_accounts_adults` (TPD-1) |
+| 0.4 | 2026-12-03 | §2.10: SACE number, practice reflections and course certificates (TPD-2); §2.1 wording updated |
