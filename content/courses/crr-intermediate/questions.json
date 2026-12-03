@@ -1,0 +1,140 @@
+[
+  {
+    "q": "What are the three content areas of Coding and Robotics?",
+    "choices": [
+      "Reading, writing and maths",
+      "Coding, robotics and digital concepts",
+      "Hardware, software and the internet"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "Which share of time goes to coding in Grades 4–6?",
+    "choices": ["About a tenth", "All of it", "About half"],
+    "answer": 2
+  },
+  {
+    "q": "What does PRIMM stand for?",
+    "choices": [
+      "Predict, Run, Investigate, Modify, Make",
+      "Plan, Read, Improve, Mark, Move",
+      "Print, Run, Inspect, Make, Measure"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "In \"press A to show a heart\", what is the input?",
+    "choices": ["The heart", "Button A", "The battery"],
+    "answer": 1
+  },
+  {
+    "q": "Your school has no micro:bits. How can learners still code one?",
+    "choices": ["They cannot", "By drawing it", "On the on-screen micro:bit in the editor"],
+    "answer": 2
+  },
+  {
+    "q": "Which batteries are never used in our lessons?",
+    "choices": ["Coin and button cells", "AA cells in a holder", "A 4.5 V battery pack"],
+    "answer": 0
+  },
+  {
+    "q": "Who cuts card with a craft knife in Grade 4?",
+    "choices": [
+      "Every learner alone",
+      "The adult, or learners only with close supervision as the lesson says",
+      "Nobody ever cuts card"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "What does a straw bushing do on a cardboard crank?",
+    "choices": [
+      "Makes it look nicer",
+      "Holds the battery",
+      "Lets the axle turn freely in the card"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "A simulator robot hits a wall. What is a good debugging step?",
+    "choices": [
+      "Run it slowly and see which block runs when it goes wrong",
+      "Delete everything",
+      "Restart the device"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "Which question asks learners to evaluate their program (C.5)?",
+    "choices": [
+      "\"Which colour is the robot?\"",
+      "\"Can you make it shorter with a repeat?\"",
+      "\"Who typed it?\""
+    ],
+    "answer": 1
+  },
+  {
+    "q": "What should a build rubric include?",
+    "choices": [
+      "Only neatness",
+      "Only speed",
+      "Does it work, how it was tested and improved, and how learners explain it"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "How do you assess pair work fairly?",
+    "choices": [
+      "Mark the product together and ask each learner to explain a part",
+      "Give the mark to the louder learner",
+      "Never assess pairs"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "In a group of four with one device, what keeps everyone working?",
+    "choices": [
+      "One learner does it all",
+      "Roles that swap: driver, navigator, tester, reporter",
+      "The others wait"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "How can a learner who struggles with reading take part?",
+    "choices": [
+      "Copy a worksheet",
+      "Sit out",
+      "Picture cards, spoken tasks and a role like tester"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "A light sensor turns an LED on in the dark. Which CAPS idea is this?",
+    "choices": ["Input, processing and output (D.7)", "Copyright", "Cyberbullying"],
+    "answer": 0
+  },
+  {
+    "q": "Which Machines topic would you open before a waving rhino build?",
+    "choices": ["The router", "The crank", "The password"],
+    "answer": 1
+  },
+  {
+    "q": "Why test a cardboard model before the final version?",
+    "choices": [
+      "To use more glue",
+      "Because the rubric says so",
+      "To find what doesn’t work and improve it"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "How do learners know what they are aiming for?",
+    "choices": [
+      "\"I can\" statements and the rubric shared at the start",
+      "A surprise test",
+      "Copying the teacher’s model"
+    ],
+    "answer": 0
+  }
+]

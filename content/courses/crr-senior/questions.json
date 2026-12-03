@@ -1,0 +1,112 @@
+[
+  {
+    "q": "Which codes does the gazetted Senior Phase CAPS use?",
+    "choices": ["AC, RS, IE and AS", "Python levels 1 to 5", "C.1–C.7, R.1–R.7 and D.1–D.10"],
+    "answer": 2
+  },
+  {
+    "q": "What level is expected in Grade 9?",
+    "choices": ["Proficient", "Rudimentary", "Elementary"],
+    "answer": 0
+  },
+  {
+    "q": "How many hours a week does the subject have in Grades 7–9?",
+    "choices": ["6", "2", "1"],
+    "answer": 1
+  },
+  {
+    "q": "How are parts connected in Grade 7, according to CAPS?",
+    "choices": ["Soldering", "Mains plugs", "Crocodile clips, no soldering or breadboards"],
+    "answer": 2
+  },
+  {
+    "q": "Two pairs’ radio programs mix up their messages. What fixes it?",
+    "choices": ["Different radio groups", "A louder speaker", "A new battery"],
+    "answer": 0
+  },
+  {
+    "q": "How can learners test a radio program without two real micro:bits?",
+    "choices": [
+      "They can’t",
+      "Two micro:bits on screen in the editor",
+      "With Bluetooth headphones"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "Why use a motor driver for a DC motor?",
+    "choices": [
+      "It is prettier",
+      "It saves blocks",
+      "The micro:bit pin can’t give a motor enough current"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "What may a relay switch in our lessons?",
+    "choices": ["A battery-powered load only", "The classroom lights", "A kettle"],
+    "answer": 0
+  },
+  {
+    "q": "What is the first step of design thinking?",
+    "choices": ["Test", "Empathise", "Prototype"],
+    "answer": 1
+  },
+  {
+    "q": "A prototype fails its test. What next?",
+    "choices": ["Give up", "Hide it", "Learn from the test and improve the design"],
+    "answer": 2
+  },
+  {
+    "q": "A program counts button presses. What does it need?",
+    "choices": ["A variable", "A radio group", "A relay"],
+    "answer": 0
+  },
+  {
+    "q": "Which is part of the Internet of Things?",
+    "choices": [
+      "A paper calendar",
+      "A water meter that sends readings over a network",
+      "A chalkboard"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "A message asks for your password to claim free data. What is it?",
+    "choices": ["A software update", "A real prize", "Phishing"],
+    "answer": 2
+  },
+  {
+    "q": "What is a digital footprint?",
+    "choices": ["The lasting trail of what we do online", "A shoe size", "A phone case"],
+    "answer": 0
+  },
+  {
+    "q": "How do you assess a pair’s robotics project fairly?",
+    "choices": [
+      "Mark only the leader",
+      "Assess the product together and ask each learner to explain a part",
+      "Skip it"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "Which power do we use for robot projects?",
+    "choices": ["The wall socket", "Coin cells", "Battery packs of about 3–6 V"],
+    "answer": 2
+  },
+  {
+    "q": "A micro:bit shows a bar graph of light. What is the input?",
+    "choices": ["The light sensor", "The LED display", "The USB cable"],
+    "answer": 0
+  },
+  {
+    "q": "Which question helps learners find a pattern in data (C.6)?",
+    "choices": [
+      "\"Who finished first?\"",
+      "\"What do you notice, and what will the next reading be?\"",
+      "\"Is it neat?\""
+    ],
+    "answer": 1
+  }
+]

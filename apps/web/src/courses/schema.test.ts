@@ -67,7 +67,7 @@ describe('teacher course format (TPD-1)', () => {
   });
 
   it('a course names modules that exist, published before it is, and a big enough bank', () => {
-    const c = courseSchema.parse(course);
+    const c = { ...courseSchema.parse(course), final: { count: 5, pass_percent: 70 as const } };
     const modules = new Map([[mod.id, mod]]);
     expect(
       courseProblems({ ...c, modules: ['ct-unplugged'] }, modules, Array(5).fill(mod.checks[0]))
