@@ -1,0 +1,35 @@
+{
+  "id": "ai-robotics",
+  "title": "AI and robotics in the classroom, with CAPS",
+  "purpose": "To prepare Grade 4 to 9 teachers (Grade R to 3 teachers welcome) to teach about AI and robots honestly and safely, to use AI as a helper without handing over their judgement or learners’ data, and to keep assessment fair when AI tools are everywhere.",
+  "outcomes": [
+    "Explain what AI is and isn’t, in simple and honest words",
+    "Discuss AI robots, jobs, ethics, privacy and bias with learners, linked to CAPS",
+    "Change lessons so learners judge AI output, ask good questions and design for people",
+    "Use AI to plan and troubleshoot while checking its answers and keeping learners’ data out of it (POPIA)",
+    "Keep the teacher in charge in a human–AI partnership",
+    "Redesign assessment so it rewards thinking",
+    "Teach AI with robots: rules versus learning, sorting data, sensors and bias"
+  ],
+  "phase": "ai",
+  "grades": [4, 5, 6, 7, 8, 9],
+  "hours": 10,
+  "modules": [
+    "ai-what-it-is",
+    "ai-robots-world",
+    "ai-learners-need",
+    "ai-teachers-helper",
+    "ai-who-does-what",
+    "ai-integrity-assessment",
+    "ai-teaching-with-robots"
+  ],
+  "final": {
+    "count": 15,
+    "pass_percent": 70
+  },
+  "practice": "Plan and teach one AI activity to your own class, then write a short reflection: what learners understood, what surprised or worried them, and what you would change next time.",
+  "endorsement": null,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
