@@ -1644,5 +1644,17 @@
   "privacy_rights_title": "Amalungelo akho",
   "privacy_rights_body": "Ungabona, ulungise futhi ususe imininingwane yakho, neyezingane zakho, ekhasini le-akhawunti yakho. Ungasibuza futhi ukuthi yini esinayo ngawe, uphikisane nendlela esiyisebenzisa ngayo, noma ukhalaze kithi, futhi ungakhalaza ku-Information Regulator (inforegulator.org.za).",
   "privacy_contact": "Isikhulu sethu Semininingwane: {email}",
-  "privacy_contact_soon": "Imininingwane yokuxhumana yeSikhulu sethu Semininingwane izofakwa lapha ngaphambi kokuba ama-akhawunti avulwe."
+  "privacy_contact_soon": "Imininingwane yokuxhumana yeSikhulu sethu Semininingwane izofakwa lapha ngaphambi kokuba ama-akhawunti avulwe.",
+  "lesson_junior_check_title": "Ukuhlola ngezithombe, ngaphambi nangemva",
+  "lesson_junior_check_about": "Ngaphambi kokuthi Qagela, khombisa ikilasi lezi zithombe ezingu-{n}, esisodwa ngesikhathi, futhi uvumele yonke ingane iphendule ngokukhomba noma ngokukhombisa ngezandla. Yenza okufanayo futhi ngemva kokuthi Yenza. Bhala phansi ukuthi ingane ngayinye ithole ezingaki kahle, bese uqopha amaphuzu ekhasini likathisha le-Junior. Ukuhlola akusona isivivinyo: kukhombisa lokho ikilasi elikufundile.",
+  "lesson_junior_check_record": "Qopha amaphuzu ekhasini likathisha le-Junior",
+  "teacher_jcheck_title": "Qopha ukuhlola ngezithombe",
+  "teacher_jcheck_about": "Ezinye izifundo ze-Junior zinokuhlola ngezithombe: izithombe ezimbalwa zemishini ozikhombisa ikilasi ngaphambi kwesifundo naphinde ngemva kwaso. Kumfundi ngamunye, khetha ukuthi uthole ezingaki kahle. Kubalwa kuphela ushintsho phakathi kokungaphambi nokungemva, ngamaqembu abangu-10 okungenani.",
+  "teacher_jcheck_lesson": "Isifundo",
+  "teacher_jcheck_moment": "Nini",
+  "teacher_jcheck_before": "Ngaphambi kwesifundo",
+  "teacher_jcheck_after": "Ngemva kwesifundo",
+  "teacher_jcheck_score": "{score} kwezingu-{total} kulungile",
+  "teacher_jcheck_not_done": "Akwenziwanga",
+  "teacher_jcheck_nothing": "Khetha amaphuzu okungenani omfundi oyedwa."
 }

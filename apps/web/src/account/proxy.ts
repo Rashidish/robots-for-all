@@ -81,6 +81,7 @@ export const RPC = new Set([
   'my_basics_done',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
+  'record_junior_check',
   'class_helper_count'
 ]);
 
@@ -101,6 +102,7 @@ export const TABLES = new Set([
   'staff_invitations',
   'family_invitations',
   'junior_observations',
+  'junior_checks',
   'class_story_sets',
   'taught_on_paper'
 ]);

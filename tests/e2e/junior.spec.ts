@@ -466,17 +466,104 @@ test.describe('Junior for teachers (step 7a)', () => {
     await page.getByRole('group', { name: 'Rocket' }).getByLabel('Not yet').check();
     // Offline: saved on the phone, sent when the connection returns.
     offline = true;
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByRole('status')).toContainText('2 saved on this phone');
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(form.getByRole('status')).toContainText('2 saved on this phone');
     expect(recorded).toHaveLength(0);
     offline = false;
     await page.evaluate(() => window.dispatchEvent(new Event('online')));
-    await expect(page.getByRole('status')).toHaveText('Saved.');
+    await expect(form.getByRole('status')).toHaveText('Saved.');
     expect(recorded.map((r) => [r['p_learner'], r['p_code'], r['p_seen'], r['p_level']])).toEqual([
       ['l2', 'C.1', false, null],
       ['l1', 'C.1', true, 5]
     ]);
     await expect(thandi).toContainText('Last time: Seen (5)');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('a teacher records a picture check before and after a lesson (IR-5b)', async ({ page }) => {
+    const session = JSON.stringify({
+      accessToken: 'a1',
+      refreshToken: 'r1',
+      expiresAt: 4102444800,
+      userId: 'u1'
+    });
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), session);
+    const json = (body: unknown) => ({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+    const recorded: Record<string, unknown>[] = [];
+    let offline = false;
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      switch (url.pathname) {
+        case '/db/rest/v1/classes':
+          return route.fulfill(json([{ id: 'c1', name: 'Grade R Bees' }]));
+        case '/db/rest/v1/class_learners':
+          return route.fulfill(
+            json([
+              { learner_id: 'l1', learners: { nickname: 'Thandi' } },
+              { learner_id: 'l2', learners: { nickname: 'Rocket' } }
+            ])
+          );
+        case '/db/rest/v1/junior_checks':
+          return route.fulfill(
+            json(
+              [...recorded].reverse().map((r) => ({
+                learner_id: r['p_learner'],
+                moment: r['p_moment'],
+                score: r['p_score'],
+                total: r['p_total']
+              }))
+            )
+          );
+        case '/db/rest/v1/rpc/record_junior_check':
+          if (offline) return route.abort('internetdisconnected');
+          recorded.push(route.request().postDataJSON() as Record<string, unknown>);
+          return route.fulfill(json(null));
+        default:
+          return route.fulfill(json([]));
+      }
+    });
+    // The lesson page lists the check's pictures and links to the recorder.
+    await page.goto('/lessons/j-tap-01/');
+    const check = page.getByRole('region', { name: 'Picture check, before and after' });
+    await expect(check.getByRole('listitem')).toHaveCount(3);
+    await check.getByRole('link', { name: 'Record the scores on the Junior teacher page' }).click();
+    await expect(page).toHaveURL(/\/code\/junior\/teacher\/#jcheck-title$/);
+
+    const form = page.locator('#junior-checks');
+    await form.getByLabel('Class').selectOption({ label: 'Grade R Bees' });
+    await expect(form.getByLabel(/^Lesson/)).toHaveValue('j-tap-01');
+    await form.getByLabel('Thandi').selectOption({ label: '1 of 3 right' });
+    await form.getByLabel('Rocket').selectOption({ label: '2 of 3 right' });
+    offline = true;
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(form.getByRole('status')).toContainText('2 saved on this phone');
+    offline = false;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(form.getByRole('status')).toHaveText('Saved.');
+
+    await form.getByLabel(/^When/).selectOption({ label: 'After the lesson' });
+    await form.getByLabel('Thandi').selectOption({ label: '3 of 3 right' });
+    await form.getByRole('button', { name: 'Save' }).click();
+    await expect(form.getByRole('status')).toHaveText('Saved.');
+    expect(
+      recorded.map((r) => [
+        r['p_learner'],
+        r['p_lesson'],
+        r['p_moment'],
+        r['p_score'],
+        r['p_total']
+      ])
+    ).toEqual([
+      ['l2', 'j-tap-01', 'before', 2, 3],
+      ['l1', 'j-tap-01', 'before', 1, 3],
+      ['l1', 'j-tap-01', 'after', 3, 3]
+    ]);
+    await expect(form).toContainText('Before the lesson: 1 · After the lesson: 3');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });

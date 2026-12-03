@@ -126,6 +126,8 @@ describe('Junior lessons (Grades R–2, spec junior.md §9 step 3)', () => {
 
   it('accepts phase 0 with Grade R and a mission', () => {
     expect(lessonSchema.safeParse(junior).success).toBe(true);
+    const check = ['bee-where-it-stops', 'rhino-shortest-way', 'bus-wrong-arrow'];
+    expect(lessonSchema.safeParse({ ...junior, junior_check: check }).success).toBe(true);
     expect(gradesText([0, 1])).toBe('R–1');
     expect(gradesText([3, 4])).toBe('3–4');
   });
@@ -139,7 +141,23 @@ describe('Junior lessons (Grades R–2, spec junior.md §9 step 3)', () => {
     ['missions on a Phase 1 lesson', { ...valid, junior_missions: ['bee-first-steps'] }],
     ['a Junior lesson with no CAPS codes', { ...junior, caps: [] }],
     ['a code CAPS does not teach in Grade R', { ...junior, caps: ['R.3'] }],
-    ['an unknown code', { ...junior, caps: ['R.9'] }]
+    ['an unknown code', { ...junior, caps: ['R.9'] }],
+    [
+      'a picture check of two missions',
+      { ...junior, junior_check: ['bus-wrong-arrow', 'bee-to-flower'] }
+    ],
+    [
+      'a picture check repeating a mission',
+      { ...junior, junior_check: ['bus-wrong-arrow', 'bus-wrong-arrow', 'bee-to-flower'] }
+    ],
+    [
+      "a picture check using the lesson's own mission",
+      { ...junior, junior_check: ['bee-first-steps', 'bus-wrong-arrow', 'bee-to-flower'] }
+    ],
+    [
+      'a picture check on a Phase 1 lesson',
+      { ...valid, junior_check: ['bee-first-steps', 'bus-wrong-arrow', 'bee-to-flower'] }
+    ]
   ])('rejects %s', (_name, lesson) => {
     expect(lessonSchema.safeParse(lesson).success).toBe(false);
   });

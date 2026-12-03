@@ -28,36 +28,44 @@ export async function observationId(o: Omit<Observation, 'id'>, savedAt: string)
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export interface ObservationStore {
-  pending(): Observation[];
-  add(o: Observation): void;
+/** Records waiting on this phone until the database has them (observations, Junior checks). */
+export interface Queue<T extends { id: string }> {
+  pending(): T[];
+  add(o: T): void;
   remove(id: string): void;
 }
+export type ObservationStore = Queue<Observation>;
 
 const KEY = 'rfa-junior-observations';
 
 /** The waiting observations on this phone (kept until the database has them). */
-export function localObservations(
+export const localObservations = (
   storage: Pick<Storage, 'getItem' | 'setItem'> | null
-): ObservationStore {
-  const read = (): Observation[] => {
+): ObservationStore => localQueue<Observation>(storage, KEY);
+
+/** A queue kept in the phone's storage under one key. */
+export function localQueue<T extends { id: string }>(
+  storage: Pick<Storage, 'getItem' | 'setItem'> | null,
+  key: string
+): Queue<T> {
+  const read = (): T[] => {
     try {
-      return JSON.parse(storage?.getItem(KEY) ?? '[]') as Observation[];
+      return JSON.parse(storage?.getItem(key) ?? '[]') as T[];
     } catch {
       return [];
     }
   };
-  const write = (list: Observation[]) => {
+  const write = (list: T[]) => {
     try {
-      storage?.setItem(KEY, JSON.stringify(list));
+      storage?.setItem(key, JSON.stringify(list));
     } catch {
       // Storage full or blocked: they stay in memory until the page closes.
     }
   };
   // Without storage (private browsing), they live in memory until the page closes.
-  let memory: Observation[] = [];
+  let memory: T[] = [];
   const list = () => (storage ? read() : memory);
-  const save = (next: Observation[]) => {
+  const save = (next: T[]) => {
     memory = next;
     write(next);
   };
@@ -74,9 +82,9 @@ export type SendOutcome = 'sent' | 'offline' | 'signed-out' | 'refused';
  * Sends the waiting observations one by one. Stops when offline or signed out (they wait for next
  * time); one the database refuses (e.g. the learner left the class) is dropped and counted.
  */
-export async function sendObservations(
-  store: ObservationStore,
-  send: (o: Observation) => Promise<SendOutcome>
+export async function sendObservations<T extends { id: string }>(
+  store: Queue<T>,
+  send: (o: T) => Promise<SendOutcome>
 ): Promise<{ sent: number; refused: number; left: number; signedOut: boolean }> {
   let sent = 0;
   let refused = 0;
