@@ -1,5 +1,5 @@
 // Content kinds the back office reviews (lessons, worlds and courses, languages, translations,
-// badges, Machines and Electronics topics, Electronics maps). Each kind says
+// badges, Machines and Electronics topics, Electronics maps, courses and course modules). Each kind says
 // where its files are, how to read and change its status lines, what a decision does, and which
 // checklist a reviewer ticks. The flow (pull request + record + merge check) is shared.
 
@@ -30,7 +30,9 @@ export interface ContentKind<T extends Item> {
     | 'badge'
     | 'machine'
     | 'electronics'
-    | 'electronics_map';
+    | 'electronics_map'
+    | 'course'
+    | 'course_module';
   noun: string;
   path(id: string): string;
   /** The folder whose entries are the items (sub-folders for lessons, .json files for worlds). */

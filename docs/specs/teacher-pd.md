@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.10 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
+> **Version:** 0.11 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -199,6 +199,8 @@ One PR per step; ⏸ marks a stop for review.
 4. **TPD-4: Course 4 content** (§4.2), `in_review`.
    - *Built (2026-12-03, AI-drafted, `in_review`):* `ai-robotics`, for Grades 4–9 (Grade R–3 teachers welcome), 10 hours: seven modules (`ai-what-it-is`, `ai-robots-world`, `ai-learners-need`, `ai-teachers-helper`, `ai-who-does-what`, `ai-integrity-assessment`, `ai-teaching-with-robots`; 8.5 hours), each paraphrasing the §4.3 source named in its row, with CAPS R.1, R.2 and R.4 where they apply. Module 4 follows the helper's own rules: only code, never a learner's name or details; "AI can be wrong"; battery power only; what to do offline. The final check asks 15 questions from a bank of 18; the practice task is to plan and teach one AI activity. People check B101.
 5. **TPD-5: back office** (§7): Courses review, Endorsement, Reports, SACE export, reviewer account.
+   - *Built, part a (2026-12-03, migration 0045):* **Content → Courses** in the back office lists every course and every module (with the courses that use it). Each is reviewed like a Machines topic, with its own checklist and no build test. The course checklist: outcomes, standards mapping, CAPS accuracy, sources and copyright, safety, plain language, final-check bank, practice task, modules reviewed, read every page. The module checklist is the same, with its checks instead of the last three. Approving publishes it through a pull request that changes only the status lines. New role **PD manager** (owners too) for **Course reports**: for any days, per course and per module, people who passed, passes (repeats included), final check takers, passes and pass rate, certificates issued, and feedback averages, as a page or CSV. Counts only, never names; any number from fewer people than the reports' minimum group size (at least 10) is hidden. Feedback comments show only from at least that many, leaving out any that may hold contact details. **Flagged reflections**: the PD manager reads only flagged ones, never who wrote them, and marks each **Fine** or **Remove the words** (it still counts as done); both are audited. People check B102.
+   - *Still to build, part b:* Endorsement (SACE status per course, the printed activity profile), the monthly SACE export (opens SACE numbers in the certificate service; format to confirm with SACE, B98) and the read-only SACE reviewer account (PD-10).
 6. ⏸ **Owner review** of the four courses, then a pilot with teachers.
 7. **SACE application** (owner, §12): Provider Form A and four activity forms, in the next window.
 
@@ -241,3 +243,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 | 0.8 | 2026-12-03 | TPD-3 player part built: training record, Already completed with Repeat module, 30-day follow-up |
 | 0.9 | 2026-12-03 | TPD-3 content built: Courses 1–3, 18 modules, `in_review` |
 | 0.10 | 2026-12-03 | TPD-4 built: Course 4, seven modules, `in_review` |
+| 0.11 | 2026-12-03 | TPD-5a built: Courses review, PD manager role, course reports, flagged reflections |

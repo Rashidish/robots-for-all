@@ -1,6 +1,7 @@
 // ADR-0012: the back office merges a pull request itself only when all four hold, checked just
 // before merging: (1) the App opened it, from an admin/ branch, into main; (2) it changes only the
-// status lines of one lesson, lesson translation, Machines or Electronics topic, Electronics map or world file, one language's entry, or one
+// status lines of one lesson, lesson translation, Machines or Electronics topic, Electronics map,
+// course, course module or world file, one language's entry, or one
 // item of the withdrawn list; (3) CI passed on its latest commit; (4) the decision it carries was
 // recorded in the back office by a person with the right role. Anything else waits for a person
 // on GitHub.
@@ -21,6 +22,8 @@ const BADGE_FILE = /^content\/badges\/[a-z]+(?:-[a-z]+)*\.json$/;
 const MACHINE_FILE = /^content\/machines\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
 const ELECTRONICS_FILE = /^content\/electronics\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
 const MAP_FILE = /^content\/electronics\/maps\/[a-z]+(?:-[a-z]+)*\/map\.json$/;
+const COURSE_FILE = /^content\/courses\/[a-z]+(?:-[a-z]+)*\/course\.json$/;
+const COURSE_MODULE_FILE = /^content\/courses\/modules\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
 
 export interface MergeCheck {
   ok: boolean;
@@ -57,11 +60,14 @@ export async function checkMerge(
       ? LESSON_FILE.test(file.filename) ||
         TRANSLATION_FILE.test(file.filename) ||
         MACHINE_FILE.test(file.filename) ||
-        ELECTRONICS_FILE.test(file.filename)
+        ELECTRONICS_FILE.test(file.filename) ||
+        COURSE_MODULE_FILE.test(file.filename)
         ? 'lesson'
         : WORLD_FILE.test(file.filename)
           ? 'world'
-          : BADGE_FILE.test(file.filename) || MAP_FILE.test(file.filename)
+          : BADGE_FILE.test(file.filename) ||
+              MAP_FILE.test(file.filename) ||
+              COURSE_FILE.test(file.filename)
             ? 'badge'
             : file.filename === WITHDRAWN_PATH
               ? 'withdrawn'
@@ -71,7 +77,7 @@ export async function checkMerge(
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines or Electronics topic, map, world, badge, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines or Electronics topic, map, world, badge, course, course module, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([

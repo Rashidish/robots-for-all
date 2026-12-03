@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.4 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.5 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -99,7 +99,7 @@ Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 
 ### 2.10 Teacher courses: SACE number, reflections and certificates (TPD-2)
 Adults only; the courses are free.
 - **SACE registration number** (optional, only for teachers who want PD points). Consent wording, a box the teacher ticks: "I agree that Robots For All sends my SACE number, the course and the date I finished it to SACE." The page says: "If you want PD points, give your SACE registration number. Once a course is endorsed, we send your number, the course and the date you finished to SACE in our monthly report. Nothing else is sent, and you can remove it at any time." The number is locked with the name key in the certificate service and bound to the teacher's account (ADR-0015); the browser and the database never see it in the clear, the teacher sees only that one is saved and can remove it, and saving and removing go in the audit log. The monthly SACE export (TPD-5) is the only place it will be opened.
-- **Practice task reflection**, up to 300 words, with the warning: "Don't write learners' names or anything that identifies a learner, and don't add photos." A simple check flags reflections that may hold contact details, ID numbers or links; only flagged ones are read by a person (TPD-5).
+- **Practice task reflection**, up to 300 words, with the warning: "Don't write learners' names or anything that identifies a learner, and don't add photos." A simple check flags reflections that may hold contact details, ID numbers or links; only flagged ones are read by a person: the PD manager (a back-office role), who sees the reflection's words, course and date but never who wrote it, and either keeps it or removes its words (the practice task still counts as done); both are audited (TPD-5a). Course reports in the back office are counts only, hidden below 10 people; feedback comments are shown without who wrote them, only from 10 or more, leaving out any that may hold contact details.
 - **Certificate name**: typed each time the teacher prints a certificate, drawn into the PDF and forgotten, never stored ("We don't keep your name: type it each time you print."). The certificate's code checks on `/verify/` with the course and date, never a name.
 - Questions: is consent the right basis for sending SACE numbers to SACE (or is it the teacher's own request, so contract)? What should the SACE export carry: SACE asks providers for the teacher's details, which may include the name or ID number we don't keep (people check: confirm SACE's format)? How long should reflections be kept once the course is done?
 
@@ -146,3 +146,4 @@ Adults only; the courses are free.
 | 0.2 | 2026-12-03 | §2.8: the public impact page and teacher confidence answers |
 | 0.3 | 2026-12-03 | §2.1: teacher course progress in `privacy_accounts_adults` (TPD-1) |
 | 0.4 | 2026-12-03 | §2.10: SACE number, practice reflections and course certificates (TPD-2); §2.1 wording updated |
+| 0.5 | 2026-12-03 | §2.10: who reads flagged reflections and feedback comments (TPD-5a) |

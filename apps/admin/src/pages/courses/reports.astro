@@ -1,0 +1,148 @@
+---
+// Courses → Reports (teacher PD spec §7, TPD-5a): completions, pass rates and feedback for a
+// period, counted without names; any number from fewer people than the minimum group size is
+// hidden (course_report, migration 0045). Feedback comments come per course, also from at least
+// the minimum group size. The monthly SACE export and the reviewer account come in TPD-5b.
+import Admin from '../../layouts/Admin.astro';
+import { type CourseReportRow, passRate } from '../../lib/courses';
+import { canManageCourses } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageCourses(roles)) return Astro.redirect('/', 303);
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const today = new Date().toISOString().slice(0, 10);
+const monthStart = `${today.slice(0, 8)}01`;
+const q = Astro.url.searchParams;
+const from = DAY.test(q.get('from') ?? '') ? (q.get('from') as string) : monthStart;
+const to = DAY.test(q.get('to') ?? '') ? (q.get('to') as string) : today;
+const comments = /^[a-z]+(-[a-z]+)*$/.test(q.get('comments') ?? '') ? q.get('comments') : null;
+
+let rows: CourseReportRow[] = [];
+let notes: { module_id: string | null; comment: string }[] = [];
+let error = '';
+const { data: min } = await supabase.rpc('course_min_group');
+const r = await supabase.rpc('course_report', { p_from: from, p_to: to });
+if (r.error) error = r.error.message;
+else rows = (r.data ?? []) as CourseReportRow[];
+if (comments && !error) {
+  const c = await supabase.rpc('course_feedback_comments', {
+    p_course: comments,
+    p_from: from,
+    p_to: to
+  });
+  notes = (c.data ?? []) as typeof notes;
+}
+const courses = rows.filter((x) => x.module_id === null);
+const show = (v: number | null) => (v === null ? '—' : String(v));
+const query = `from=${from}&to=${to}`;
+---
+
+<Admin title="Course reports">
+  <p>
+    <a href="/courses/">Back to Courses</a>
+  </p>
+  <form method="get">
+    <label>
+      From <input type="date" name="from" value={from} required />
+    </label>
+    <label>
+      To <input type="date" name="to" value={to} required />
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    Counts only, never names. Groups of fewer than {Number(min ?? 10)} people are hidden (—).
+    <a href={`/courses/reports/csv/?${query}`}>Download as CSV</a>
+  </p>
+  {courses.length === 0 ? (
+    <p>No course activity in these days.</p>
+  ) : (
+    courses.map((c) => (
+      <section aria-labelledby={`c-${c.course_id}`}>
+        <h2 id={`c-${c.course_id}`}>{c.course_id}</h2>
+        {c.small ? (
+          <p>Fewer than {Number(min ?? 10)} people: numbers hidden.</p>
+        ) : (
+          <dl>
+            <dt>People who passed a module</dt>
+            <dd>{show(c.people)}</dd>
+            <dt>Module passes (repeats included)</dt>
+            <dd>{show(c.passes)}</dd>
+            <dt>Final check: took it, passed, pass rate</dt>
+            <dd>
+              {show(c.final_takers)}, {show(c.final_passed)}, {passRate(c)}
+            </dd>
+            <dt>Certificates issued</dt>
+            <dd>{show(c.certificates)}</dd>
+            <dt>End-of-course feedback (content, method, pace, usefulness out of 5)</dt>
+            <dd>
+              {c.feedback === null
+                ? '—'
+                : `${c.feedback} forms: ${c.content}, ${c.method}, ${c.pace}, ${c.usefulness}`}
+            </dd>
+          </dl>
+        )}
+        <div class="table-wrap">
+          <table>
+            <caption>Modules</caption>
+            <thead>
+              <tr>
+                <th scope="col">Module</th>
+                <th scope="col">People</th>
+                <th scope="col">Passes</th>
+                <th scope="col">Feedback (content, method, pace, usefulness)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows
+                .filter((m) => m.course_id === c.course_id && m.module_id !== null)
+                .map((m) => (
+                  <tr>
+                    <td>{m.module_id}</td>
+                    <td>{show(m.people)}</td>
+                    <td>{show(m.passes)}</td>
+                    <td>
+                      {m.feedback === null
+                        ? '—'
+                        : `${m.feedback}: ${m.content}, ${m.method}, ${m.pace}, ${m.usefulness}`}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <a href={`/courses/reports/?${query}&comments=${c.course_id}#comments`}>
+            Read the feedback comments
+          </a>
+        </p>
+      </section>
+    ))
+  )}
+  {comments && (
+    <section id="comments" aria-labelledby="comments-h">
+      <h2 id="comments-h">Feedback comments: {comments}</h2>
+      {notes.length === 0 ? (
+        <p>
+          None to show: fewer than {Number(min ?? 10)} comments in these days, or none without
+          contact details.
+        </p>
+      ) : (
+        <ul>
+          {notes.map((n) => (
+            <li>
+              {n.module_id ? <small>{n.module_id}: </small> : <small>Whole course: </small>}
+              {n.comment}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+</Admin>
