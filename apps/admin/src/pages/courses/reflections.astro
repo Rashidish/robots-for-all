@@ -1,0 +1,78 @@
+---
+// Courses → Flagged reflections (teacher PD spec PD-3, §7; TPD-5a): the only reflections a person
+// reads are ones that may hold contact details, ID numbers or links. The PD manager marks each one
+// fine or removes its words (it still counts as done). Who wrote it is never shown; both are
+// audited (check_reflection, migration 0045).
+import Admin from '../../layouts/Admin.astro';
+import { canManageCourses } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageCourses(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action'));
+  const r = await supabase.rpc('check_reflection', {
+    p_id: String(form.get('id') ?? ''),
+    p_action: action
+  });
+  if (r.error) {
+    error = r.error.message;
+    Astro.response.status = 400;
+  } else notice = action === 'remove' ? 'Its words were removed.' : 'Marked fine.';
+}
+
+const { data, error: listError } = await supabase.rpc('flagged_reflections');
+const items = (data ?? []) as {
+  id: string;
+  course_id: string;
+  kind: string;
+  body: string;
+  given_on: string;
+}[];
+---
+
+<Admin title="Flagged reflections">
+  <p>
+    <a href="/courses/">Back to Courses</a>
+  </p>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Reflections that may hold an email address, a phone or ID number, or a link. Read each one:
+    <strong>Fine</strong> keeps it; <strong>Remove the words</strong> replaces them (a learner's
+    name or details, or anything else that shouldn't be kept). The teacher's practice task still
+    counts as done either way.
+  </p>
+  {items.length === 0 ? (
+    <p>Nothing to check.</p>
+  ) : (
+    items.map((r) => (
+      <section aria-labelledby={`r-${r.id}`}>
+        <h2 id={`r-${r.id}`}>
+          {r.course_id} · {r.kind === 'practice' ? 'Practice' : '30-day follow-up'} · {r.given_on}
+        </h2>
+        <blockquote>{r.body}</blockquote>
+        <form method="post" class="inline">
+          <input type="hidden" name="id" value={r.id} />
+          <button type="submit" name="action" value="fine">
+            Fine
+          </button>
+          <button type="submit" name="action" value="remove">
+            Remove the words
+          </button>
+        </form>
+      </section>
+    ))
+  )}
+</Admin>

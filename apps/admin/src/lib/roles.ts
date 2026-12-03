@@ -19,7 +19,9 @@ export const ROLES = [
   'support',
   'data_protection_officer',
   // Impact reporting IR-3 (ADR-0020): reads aggregates only, never a person.
-  'reports'
+  'reports',
+  // Teacher courses TPD-5a (teacher PD spec §7): course reports and flagged reflections.
+  'pd_manager'
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -38,7 +40,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   communications: 'Communications',
   support: 'Support',
   data_protection_officer: 'Data protection officer',
-  reports: 'Reports (impact numbers only)'
+  reports: 'Reports (impact numbers only)',
+  pd_manager: 'PD manager (teacher courses)'
 };
 
 export const isRole = (v: unknown): v is Role =>
@@ -93,6 +96,14 @@ export const canVerifyOrganisations = (mine: readonly Role[]): boolean =>
 /** Reports (impact reporting §6, ADR-0020): the reports role and owners; aggregates only. */
 export const canRunReports = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'reports') || hasRole(mine, 'owner');
+
+/** Content → Courses: whoever sees lessons, and PD managers (read only unless they also review). */
+export const canSeeCourses = (mine: readonly Role[]): boolean =>
+  canSeeLessons(mine) || hasRole(mine, 'pd_manager');
+
+/** Courses → Reports and flagged reflections (teacher PD spec §7): PD managers and owners. */
+export const canManageCourses = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'pd_manager') || hasRole(mine, 'owner');
 
 /** Privacy → Due for deletion (M5 spec v0.5 §7.5): the data protection officer confirms. */
 export const canConfirmDeletions = (mine: readonly Role[]): boolean =>

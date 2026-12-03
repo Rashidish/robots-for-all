@@ -149,7 +149,9 @@ export function pullsFor(
     | 'badge'
     | 'machine'
     | 'electronics'
-    | 'electronics_map',
+    | 'electronics_map'
+    | 'course'
+    | 'course_module',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

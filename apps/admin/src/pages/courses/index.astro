@@ -1,0 +1,134 @@
+---
+// Content → Courses (teacher PD spec §7, TPD-5a): every teacher course and every module, with its
+// status, reviewer and any change waiting to be merged. A course or module goes live once a
+// reviewer approves it. PD managers and owners also get the course reports and flagged reflections.
+import Admin from '../../layouts/Admin.astro';
+import {
+  COURSE,
+  COURSE_MODULE,
+  type CourseModuleSummary,
+  type CourseSummary
+} from '../../lib/courses';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { pullsFor, readItems } from '../../lib/review';
+import { canManageCourses, canSeeCourses } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeCourses(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let courses: CourseSummary[] = [];
+let modules: CourseModuleSummary[] = [];
+let coursePulls = new Map<string, Pull>();
+let modulePulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [c, m, open] = await Promise.all([
+      readItems(gh, COURSE),
+      readItems(gh, COURSE_MODULE),
+      gh.openAdminPulls()
+    ]);
+    courses = c;
+    modules = m.sort((a, b) => a.title.localeCompare(b.title));
+    coursePulls = pullsFor('course', open);
+    modulePulls = pullsFor('course_module', open);
+  } catch {
+    error = 'Could not read the courses from GitHub. Try again in a minute.';
+  }
+}
+const usedBy = (m: string) =>
+  courses
+    .filter((c) => c.modules.includes(m))
+    .map((c) => c.id)
+    .join(', ');
+---
+
+<Admin title="Courses">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  {canManageCourses(roles) && (
+    <ul>
+      <li>
+        <a href="/courses/reports/">Course reports</a> (completions, pass rates, feedback)
+      </li>
+      <li>
+        <a href="/courses/reflections/">Flagged reflections</a> (ones that may hold contact details)
+      </li>
+    </ul>
+  )}
+  <p>
+    Free teacher courses (SACE professional development). Review each module, then the course: a
+    course lists modules by id, and a module is written once for every course that lists it.
+  </p>
+  <h2>Courses</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Course</th>
+          <th scope="col">Hours</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {courses.map((c) => (
+          <tr>
+            <td>
+              <a href={`/courses/${c.id}/`}>{c.title}</a>
+              <br />
+              <small>
+                {c.id} · {c.modules.length} modules
+                {c.aiGenerated && ' · AI-drafted'}
+              </small>
+            </td>
+            <td>{c.hours}</td>
+            <td>{STATUS_LABELS[c.status]}</td>
+            <td>{c.reviewedBy ?? '—'}</td>
+            <td>{coursePulls.has(c.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>Modules</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Module</th>
+          <th scope="col">Used by</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {modules.map((m) => (
+          <tr>
+            <td>
+              <a href={`/courses/modules/${m.id}/`}>{m.title}</a>
+              <br />
+              <small>
+                {m.id} · {m.minutes} min
+                {m.aiGenerated && ' · AI-drafted'}
+              </small>
+            </td>
+            <td>{usedBy(m.id) || '—'}</td>
+            <td>{STATUS_LABELS[m.status]}</td>
+            <td>{m.reviewedBy ?? '—'}</td>
+            <td>{modulePulls.has(m.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>
