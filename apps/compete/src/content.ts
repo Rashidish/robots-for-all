@@ -1,0 +1,39 @@
+// Every world and season the service can replay, bundled into the Worker. A test checks this
+// list matches content/worlds and content/seasons, so a new world can't be missed.
+
+import w_art_floor from '../../../content/worlds/art-floor.json';
+import w_box_and_back from '../../../content/worlds/box-and-back.json';
+import w_bump_maze from '../../../content/worlds/bump-maze.json';
+import w_dark_tunnel from '../../../content/worlds/dark-tunnel.json';
+import w_follow_the_line from '../../../content/worlds/follow-the-line.json';
+import w_grid_delivery from '../../../content/worlds/grid-delivery.json';
+import w_grid_map from '../../../content/worlds/grid-map.json';
+import w_line_junction from '../../../content/worlds/line-junction.json';
+import w_line_maze from '../../../content/worlds/line-maze.json';
+import w_open_floor from '../../../content/worlds/open-floor.json';
+import w_rhino_patrol from '../../../content/worlds/rhino-patrol.json';
+import w_rhino_patrol_junior from '../../../content/worlds/rhino-patrol-junior.json';
+import w_rhino_patrol_senior from '../../../content/worlds/rhino-patrol-senior.json';
+import w_simple_maze from '../../../content/worlds/simple-maze.json';
+import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
+
+export const WORLD_SPECS: Record<string, unknown> = {
+  'art-floor': w_art_floor,
+  'box-and-back': w_box_and_back,
+  'bump-maze': w_bump_maze,
+  'dark-tunnel': w_dark_tunnel,
+  'follow-the-line': w_follow_the_line,
+  'grid-delivery': w_grid_delivery,
+  'grid-map': w_grid_map,
+  'line-junction': w_line_junction,
+  'line-maze': w_line_maze,
+  'open-floor': w_open_floor,
+  'rhino-patrol': w_rhino_patrol,
+  'rhino-patrol-junior': w_rhino_patrol_junior,
+  'rhino-patrol-senior': w_rhino_patrol_senior,
+  'simple-maze': w_simple_maze
+};
+
+export const SEASON_SPECS: Record<string, unknown> = {
+  'rhino-patrol': s_rhino_patrol
+};

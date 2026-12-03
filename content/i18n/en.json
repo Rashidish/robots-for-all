@@ -1836,5 +1836,22 @@
   "comp_problem_long": "A competition can run for at most a year.",
   "comp_problem_team": "Teams have 1 to 4 people, smallest first.",
   "comp_problem_verified": "Everyone signed in or public needs a verified school or club.",
-  "comp_problem_invited": "An invited competition can't keep its leaderboard to your school only."
+  "comp_problem_invited": "An invited competition can't keep its leaderboard to your school only.",
+  "comp_enter_title": "Enter a competition",
+  "comp_enter_intro": "Enter this run. The competition runs it again on its own computer to score it.",
+  "comp_enter_button": "Enter this run",
+  "comp_enter_attempts": "Tries used:",
+  "comp_enter_maze": "Run it on maze number",
+  "comp_enter_waiting": "Entries waiting to be sent:",
+  "comp_enter_saved": "Saved on this phone. It will be sent when you are online.",
+  "comp_enter_full": "This phone is keeping too many entries. Go online to send them first.",
+  "comp_enter_sign_in": "Sign in again to send your entries.",
+  "comp_enter_sent": "Entered.",
+  "comp_enter_score": "Score",
+  "comp_enter_time": "Time",
+  "comp_enter_best": "Your best so far!",
+  "comp_enter_refused": "Not counted:",
+  "comp_attempts": "Tries each learner may make (1 to 20)",
+  "comp_maze_secret": "Maze number (secret until it opens):",
+  "comp_problem_attempts": "Tries must be 1 to 20."
 }

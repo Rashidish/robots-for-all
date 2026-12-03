@@ -25,3 +25,4 @@ Copy `0000-template.md`. Never edit an accepted ADR's decision; write a new ADR 
 | 0018 | [The AI helper service](0018-ai-helper-service.md): a helper Worker on `/helper/`, provider adapters behind an allowed list, Claude Haiku 5.5 first | Accepted |
 | 0019 | [Junior as a tap-to-add row](0019-junior-tap-to-add-row.md): picture blocks tapped into a row on their own page, "×N" repeats the next block; Blockly sideways as the fallback | Accepted |
 | 0020 | [Impact statistics: aggregates only](0020-impact-statistics-aggregates-only.md): an anonymous print counter, nightly counts with no account ids, raw print events deleted on each run, reports read counts only with a minimum group size of 10 | Accepted |
+| 0025 | [The competition replay service](0025-competition-replay-service.md): a Worker on `/compete/` replays each simulator entry's robot calls in `packages/sim` and is the only place a score is written; rerunning the program itself comes later | Accepted |

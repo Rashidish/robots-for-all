@@ -101,7 +101,12 @@ export const RPC = new Set([
   'remove_competition_group',
   'competition_groups_list',
   'set_competition_organiser',
-  'competition_organisers_list'
+  'competition_organisers_list',
+  // CPT-2 (migration 0048): simulator entries. Scores are written only by /compete/ (ADR-0025).
+  'competitions_to_enter',
+  'my_competition_entries',
+  'competition_entry_counts',
+  'set_competition_attempts'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

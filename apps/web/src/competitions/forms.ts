@@ -52,6 +52,8 @@ export interface CompetitionForm {
   teamMax: number;
   entry: Entry;
   visibility: Visibility;
+  /** Tries each entrant may make (simulator formats, CPT-2). */
+  attempts: number;
 }
 
 export const emptyForm = (organiser = ''): CompetitionForm => ({
@@ -67,7 +69,8 @@ export const emptyForm = (organiser = ''): CompetitionForm => ({
   teamMin: 1,
   teamMax: 3,
   entry: 'own',
-  visibility: 'entrants'
+  visibility: 'entrants',
+  attempts: 5
 });
 
 /** The label keys of what is wrong with the form (empty when it can be sent). */
@@ -87,6 +90,11 @@ export function formProblems(f: CompetitionForm, organiserVerified: boolean): st
   if (f.teamMin < 1 || f.teamMax > 4 || f.teamMin > f.teamMax) out.push('comp_problem_team');
   if (needsVerified(f.visibility) && !organiserVerified) out.push('comp_problem_verified');
   if (f.entry === 'invited' && f.visibility === 'organisation') out.push('comp_problem_invited');
+  if (
+    needsWorld(f.format) &&
+    !(Number.isInteger(f.attempts) && f.attempts >= 1 && f.attempts <= 20)
+  )
+    out.push('comp_problem_attempts');
   return out;
 }
 
@@ -133,7 +141,8 @@ export function formFrom(c: MyCompetition): CompetitionForm {
     teamMin: c.team_min,
     teamMax: c.team_max,
     entry: c.entry,
-    visibility: c.visibility
+    visibility: c.visibility,
+    attempts: c.max_attempts ?? 5
   };
 }
 
@@ -178,6 +187,9 @@ export interface MyCompetition {
   status: 'draft' | 'open' | 'cancelled';
   needs_check: boolean;
   hidden_reason: string | null;
+  /** CPT-2 (migration 0048). */
+  max_attempts?: number;
+  maze_number?: number;
 }
 
 /** Open and upcoming first (soonest closing first), then closed and cancelled. */

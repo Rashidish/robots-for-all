@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.7 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.8 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -105,7 +105,8 @@ Adults only; the courses are free.
 
 ### 2.11 Competitions set-up (CPT-1)
 Only adults set up competitions: a school's lead teacher (or colleagues they choose), a club's staff, or a class's teacher. The list anyone can see (`/competitions/`) shows the competition, the school or club running it and its province; no learner details. A public or all-users leaderboard needs a school or club Robots For All has verified. Names and descriptions with a blocked word wait for a moderator; moderators can hide a competition with a reason, and every set-up, opening, invitation, hiding and organiser change is in the audit log. Leaderboards with learners' nicknames come with entries (CPT-2, CPT-3), never full names.
-- Questions: may a school or club's name and province be shown with a public competition once its lead teacher has chosen public (or should the operator agreement say so)? Do competition rules or entry terms need their own wording (prizes come later, CPT-7, behind a switch)?
+- **Simulator entries (CPT-2):** a learner enters a run from the editor; the entry keeps the learner's id (no name), the program they entered and how it ran, so the competition service can score it and an appeal can look at it. Entries are deleted with the learner or the competition.
+- Questions: how long should entered programs be kept after a competition closes (a program can hold words a child typed)? May a school or club's name and province be shown with a public competition once its lead teacher has chosen public (or should the operator agreement say so)? Do competition rules or entry terms need their own wording (prizes come later, CPT-7, behind a switch)?
 
 ## 3. Missing documents and planned features that need the lawyer first
 
@@ -153,3 +154,4 @@ Only adults set up competitions: a school's lead teacher (or colleagues they cho
 | 0.5 | 2026-12-03 | §2.10: who reads flagged reflections and feedback comments (TPD-5a) |
 | 0.6 | 2026-12-03 | §2.10: the SACE export and the SACE reviewer account (TPD-5b) |
 | 0.7 | 2026-12-03 | §2.11: competitions set-up (CPT-1) |
+| 0.8 | 2026-12-03 | §2.11: simulator entries keep the program entered (CPT-2) |

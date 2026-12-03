@@ -1836,5 +1836,22 @@
   "comp_problem_long": "Umncintiswano ungaqhubeka unyaka owodwa kuphela.",
   "comp_problem_team": "Amaqembu anabantu aba-1 kuya ku-4, elincane kuqala.",
   "comp_problem_verified": "Bonke abangenile noma umphakathi kudinga isikole noma ikilabhu eqinisekisiwe.",
-  "comp_problem_invited": "Umncintiswano wezimemo awukwazi ukugcina ibhodi lemiphumela esikoleni sakho kuphela."
+  "comp_problem_invited": "Umncintiswano wezimemo awukwazi ukugcina ibhodi lemiphumela esikoleni sakho kuphela.",
+  "comp_enter_title": "Ngenela umncintiswano",
+  "comp_enter_intro": "Ngenisa lokhu kugijima. Umncintiswano ukuphinda kukhompyutha yawo ukuze ukunike amaphuzu.",
+  "comp_enter_button": "Ngenisa lokhu kugijima",
+  "comp_enter_attempts": "Imizamo esetshenzisiwe:",
+  "comp_enter_maze": "Kugijimise ku-maze inombolo",
+  "comp_enter_waiting": "Okungenisiwe okulinde ukuthunyelwa:",
+  "comp_enter_saved": "Kugcinwe kule foni. Kuzothunyelwa uma usuxhumekile.",
+  "comp_enter_full": "Le foni igcina okungenisiwe okuningi kakhulu. Xhumeka kuqala ukuze ukuthumele.",
+  "comp_enter_sign_in": "Ngena futhi ukuze uthumele okungenisiwe kwakho.",
+  "comp_enter_sent": "Kungenisiwe.",
+  "comp_enter_score": "Amaphuzu",
+  "comp_enter_time": "Isikhathi",
+  "comp_enter_best": "Okungcono kakhulu kwakho kuze kube manje!",
+  "comp_enter_refused": "Akubaliwe:",
+  "comp_attempts": "Imizamo umfundi ngamunye angayenza (1 kuya ku-20)",
+  "comp_maze_secret": "Inombolo ye-maze (iyimfihlo ize ivulwe):",
+  "comp_problem_attempts": "Imizamo kumele ibe ngu-1 kuya ku-20."
 }
