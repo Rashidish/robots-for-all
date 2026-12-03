@@ -1,0 +1,135 @@
+# Lawyer review pack: Robots For All
+
+> **Version:** 0.1 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
+
+## 1. What Robots For All is (one minute)
+
+A free STEM and robotics learning site for South African learners from Grade R, their teachers, coaches and parents. Most of it needs no account. Accounts (built, switched **off** on the live site until go-live) let a parent or school record a child's learning, badges and certificates. Learners under 18 are children under POPIA. The site is served by Cloudflare; account data is in Supabase (Frankfurt, Germany). The AI helper sends stripped questions to an AI company abroad. Specs live in `docs/specs/`; CLAUDE.md §7 holds the privacy rules we build to.
+
+## 2. Built: wording and choices to review before go-live
+
+Each item: what to confirm, then the exact wording on the site when this pack was made (copied from `content/i18n/en.json` on 2026-12-03; the site's words are the source if they differ). isiZulu drafts follow the English once it is settled. Keys are how we find and change the words.
+
+### 2.1 Privacy page (`/privacy/`, test plan B94)
+Rewritten 2026-12-03 for accounts, the AI helper, voices and counting. Please confirm it is accurate and complete for POPIA s18 (notification), and tell us what is missing.
+- **Open points:** (a) the **Information Officer** is not yet named or registered (POPIA s55–56; owner action); the page shows "will be added before accounts open", and the build refuses to switch accounts on until an email is set; (b) whether "Supabase is bound by the European Union's data protection law" is the right basis for sending data to Germany (POPIA s72), and whether an agreement with Supabase is needed; (c) whether a separate **PAIA manual** is needed and where it should be linked.
+
+- `privacy_intro`: Robots For All is used by children, so we collect as little as possible. Here is exactly what happens when you use this site.
+- `privacy_collect_none`: Without an account, nothing about you. You can use every lesson, the code editor and the simulator without signing up. There are no cookies.
+- `privacy_collect_no_tracking`: No ads, no tracking and no analytics. We don't load anything from other websites.
+- `privacy_collect_hosting`: Our hosting provider (Cloudflare) delivers the pages and may keep basic technical records, such as IP addresses, for a short time to keep the site safe. We don't use these records to identify anyone.
+- `privacy_children_body`: Children can use every lesson without an account. POPIA treats everyone under 18 as a child, so a child's account always needs the consent of a parent or guardian, and the school's too where it runs the class.
+- `privacy_accounts_adults`: Teachers, coaches and parents: your email address, the name you want us to show, whether you teach, coach or are a parent, your gender, and, if you choose, your age band and province. If you teach or coach a class, we also keep your answers to the two confidence questions we ask at the start and end of a term, and count them only in groups of at least 10. We record each consent you give, with the date.
+- `privacy_accounts_children`: Children: a nickname, the grade, a picture they choose, a picture PIN (stored scrambled, so nobody can read it), their language, gender and age band, their lesson records (answer sheets, quick check scores and Junior observations) and their badges. A child's real name is kept only if the parent gives it for certificates: it is locked (encrypted) and used only to print certificates and badge cards.
+- `privacy_accounts_not`: We never keep a child's photo, ID number, birth date, address, phone number or location, and nobody can message a child.
+- `privacy_accounts_who`: A parent sees their own children. The teachers and coaches of a class see its learners' nicknames and progress. Our team looks at an account only to help with it, and every look is recorded.
+- `privacy_accounts_school`: When a school or club adds a child, it types the child's name, grade and a parent's email. We use these only to ask the parent to confirm, and delete them after 14 days if the parent doesn't.
+- `privacy_counts_body`: When an account is made, we ask the gender (female or male) of every learner and adult, and an age band where the school grade doesn’t give it. For schools and clubs we keep the province, the school’s quintile and the kind of area. We ask so we can show funders who Robots For All reaches, so it can be funded and kept free. These answers are only ever counted, in groups of at least 10 people; they are never shown with a name, never put on certificates or badges, and never sent to the AI helper. The legal basis is the consent given when the account is made (a parent or guardian for a child), and statistics in the public interest for the counts. A parent can change their child’s answers on the account page; adults can change their own.
+- `privacy_prints_body`: When a handbook, slides, answer sheet, template or picture sheet is printed or downloaded, we add one to a count for that lesson, kind and language. The count carries no account, no cookie, no address and no time of day, only the date, and is sent without signing in. Teachers can also tell us how many learners they taught a lesson to; signed out, that count has no name on it.
+- `privacy_ai_body`: Adults can ask the AI helper; a child can ask only when a parent has switched it on. Before a question is sent to the AI company, we take out names and other personal details, and we don't keep the question or the answer. The AI company's computers are outside South Africa. To keep costs down we count how many questions each account asks a day, and delete those counts after 31 days.
+- `privacy_where_body`: Account information is kept by our database provider, Supabase, in Frankfurt, Germany, outside South Africa. Supabase is bound by the European Union's data protection law. Our pages are delivered by Cloudflare.
+- `privacy_keep_body`: Until you delete it, or until a parent withdraws consent for a child, which deletes the child's records. If nobody signs in to an account for 10 months, we email at 10 and 11 months, then delete it at 12 months, with any of its children who are in no class. Print and download counts are added to the totals and the single events deleted within 2 days.
+- `privacy_device_body`: To work without internet, this site saves its pages, and any lessons you download, in your browser's storage on your own phone. If you sign in, your session is kept there too, and a learner's answer sheets and check scores wait there until the phone is online, then are sent to their account.
+- `privacy_device_remove`: To remove it, clear this site's data in your browser settings.
+- `privacy_rights_body`: You can see, correct and delete your own information, and your children's, on your account page. You can also ask us what we hold about you, object to how we use it, or complain to us, and you can complain to the Information Regulator (inforegulator.org.za).
+- `privacy_contact_soon`: Our Information Officer's contact details will be added here before accounts open.
+- `privacy_changes_body`: If anything here changes, we will update this page before the change happens.
+
+### 2.2 Enrolment notice and consents (notice version 1.1)
+Shown to the parent on every enrolment form (class link, school list confirmation, family child, personal learner). Please confirm the consent is specific, informed and voluntary enough for a competent person under POPIA s35(1)(a), and that "withdrawing deletes your child's records" is right.
+
+- `enrol_notice_title`: What we keep about your child, and why
+- `enrol_notice_kept`: We keep only a nickname, the grade, a picture they choose, their language, their lesson records and their badges.
+- `enrol_notice_not_kept`: We never keep your child’s photo, ID number, birth date, address or phone number, and nothing about them is sent to any AI.
+- `enrol_notice_who`: Only you, and the teachers or coaches of the classes you choose, can see your child’s records. Nobody can message your child.
+- `enrol_notice_why`: So your child can record their learning, earn badges and certificates, and their teacher can see their progress.
+- `enrol_notice_withdraw`: You can change or withdraw your consent at any time in your account. Withdrawing deletes your child’s records.
+- `enrol_notice_counts`: We ask your child’s gender (female or male), and an age band where the grade doesn’t show it, only to count who we reach. It is never shown with a name, on certificates or to the AI helper.
+- `enrol_name_later`: Certificates can carry your child’s name. You can add it later in your account; it is stored encrypted and printed only on certificates.
+- `enrol_consent_guardian`: I am this child’s parent or legal guardian.
+- `enrol_consent_record`: Keep my child’s lesson records and badges, as described above.
+- `enrol_consent_class`: Let the teachers or coaches of this class see my child’s nickname and progress.
+
+### 2.3 The gender question (test plan B90; owner decision: required, female or male only, no opt-out)
+Asked of every learner and adult once, only to count who the platform reaches (reports show groups of 10 or more, never names). Please confirm: (a) whether a **required** question with only two options and **no way to decline** meets POPIA's minimality rule (s10) for children and adults; (b) the wording that explains why we ask; (c) whether the age band and the school's province, quintile and area need anything more. If you advise an opt-out or a third option, we add it.
+
+- `who_gender_why`: We ask everyone, only to count who Robots For All reaches, so it can be funded and kept free. It is never shown with a name.
+- `who_prompt_intro`: We now ask everyone’s gender, female or male, so we can count who Robots For All reaches. Answer once for yourself and for each learner below.
+- `who_place_why`: Only used to count how many schools and clubs we reach in each province and kind of area.
+- `enrol_notice_counts`: We ask your child’s gender (female or male), and an age band where the grade doesn’t show it, only to count who we reach. It is never shown with a name, on certificates or to the AI helper.
+- `privacy_counts_body`: When an account is made, we ask the gender (female or male) of every learner and adult, and an age band where the school grade doesn’t give it. For schools and clubs we keep the province, the school’s quintile and the kind of area. We ask so we can show funders who Robots For All reaches, so it can be funded and kept free. These answers are only ever counted, in groups of at least 10 people; they are never shown with a name, never put on certificates or badges, and never sent to the AI helper. The legal basis is the consent given when the account is made (a parent or guardian for a child), and statistics in the public interest for the counts. A parent can change their child’s answers on the account page; adults can change their own.
+
+### 2.4 Junior stories voices (test plan B71)
+A child records up to 5 seconds; the phone turns it into a cartoon voice at once; only the cartoon voice is kept, on that device; nothing is uploaded. Optional tick at enrolment, changeable by the parent. Please confirm the consent wording, and whether a cartoon-filtered voice kept only on the device is personal information.
+
+- `enrol_notice_voices`: In Junior stories, your child can record a short line, up to 5 seconds, for a cartoon character. The phone or tablet turns it into a cartoon voice straight away, and only the cartoon voice is saved, on that device only. We never receive it, never send it to any AI and never use it to recognise your child. It is deleted with the story, or when your child signs out of a shared device.
+- `enrol_consent_voices`: Let my child record cartoon-voice lines for Junior stories, kept on the device only.
+- `children_voices_consent`: Let my child record cartoon-voice lines for Junior stories, kept on the device only.
+- `stories_voices_off`: Ask your grown-up to switch this on. You can use the ready-made sounds.
+
+### 2.5 AI helper for children (parent switch per child, off by default)
+Names and contact details typed into a question are stripped before sending; questions and answers are not stored; only daily counts for 31 days. The AI company is abroad (POPIA s72). Please confirm the notice and consent, and the cross-border basis.
+
+- `children_helper_about`: your child can type a question about the lesson they're on, like "why won't my rhino's jaw close?", and get a short answer. It only helps with science, technology, engineering and maths, and safety always comes first. Your child can ask up to 5 questions a day, only on lesson pages. Their teacher can also switch it off for the class.
+- `children_helper_wrong`: every answer says so, and tells your child to ask an adult before using tools, cutting or heat.
+- `children_helper_sent`: no personal information is shared. We never send your child's name, nickname, school or account. If you or your child type a name, phone number, email address or home address into a question, the helper takes it out before the question is sent. It can miss some, so please don't type them. What goes is the question, the lesson and your child's grade band (for example Grade 3–4). The answer comes from an AI company's computers outside South Africa.
+- `children_helper_kept`: only how many questions your child asked each day, for 31 days. We don't store the questions or answers, so nobody can read them later.
+- `children_helper_safety`: if your child writes something that sounds like they're hurt, scared or unsafe, the helper tells them to speak to a trusted adult and that Childline is free on 116. Because nothing is stored, nobody else is told, so please keep talking with your child about who they can go to.
+- `children_helper_charge`: you can turn the helper off here at any time, and it stops straight away.
+- `children_helper_consent`: I'm this child's parent or guardian, I've read this, and I allow my child to ask the AI helper.
+
+### 2.6 Certificate names and full names on school documents
+A child's real name is optional, encrypted, decrypted only to print certificates and badge cards. Teachers can show "first name + surname initial" on their own console; the printed formal record sheet and the SA-SAMS capture sheet carry full names for the school (assessment spec §4.6). Please confirm the separate consent for names (M5 control (b)) and the school's role as responsible party in formal assessment.
+
+### 2.7 Schools and clubs adding children (operator role)
+A teacher types a child's name, grade and a parent's email; we only ask the parent to confirm and delete it after 14 days if they don't. M5 spec §7.1 treats this as processing **on the school's behalf as an operator** (POPIA s20–21) under "an operator agreement in the organisation's terms". **Those terms do not exist yet** (see §3.1).
+
+### 2.8 Anonymous counting (test plan B91)
+Prints and downloads are counted with no account, cookie, address or time of day; "I taught this" counts can be anonymous, with optional girls and boys. Before-and-after check scores travel on the learner's own record; reports show only how many did better, the same or worse. Please confirm these counts are not personal information, or what we must say about them.
+
+- `privacy_prints_body`: When a handbook, slides, answer sheet, template or picture sheet is printed or downloaded, we add one to a count for that lesson, kind and language. The count carries no account, no cookie, no address and no time of day, only the date, and is sent without signing in. Teachers can also tell us how many learners they taught a lesson to; signed out, that count has no name on it.
+- `taught_intro`: Tell us how many learners you taught it to, so we can show who Robots For All reaches. Only the number is counted, never names.
+
+### 2.9 Keeping and deleting
+Accounts unused for 10 months are emailed at 10 and 11 months and deleted at 12 (after a person confirms in the back office), with their children who are in no class. Withdrawing consent deletes a child's records. Please confirm these periods (POPIA s14).
+
+## 3. Missing documents and planned features that need the lawyer first
+
+### 3.1 Missing documents (owner, with the lawyer)
+- **Terms of use**, including the **operator agreement** schools and clubs accept (§2.7), and the adult's acceptance (M5 §7.1 "terms of use").
+- **Information Officer** named and registered with the Information Regulator before accounts open (M5 spec, owner action 4).
+- **PAIA manual**, if the lawyer says one is needed.
+
+### 3.2 Planned features with a switch that stays off until the lawyer signs off
+| Feature | What to check | Spec |
+|---|---|---|
+| Community project library: children's projects published automatically by the AI judge | Whether automated publishing (strict rules, calibration gate, kill switch) is acceptable for under-18s, and the parent approval wording | `docs/specs/project-library.md` §4b |
+| Parent messages by WhatsApp, SMS and email | The opt-in wording, and the providers (cross-border) | `docs/specs/parent-engagement.md` |
+| Submission photos | The photo wording (EXIF removed, faces) and public sharing by under-18s with a parent's approval | `docs/specs/submissions.md` |
+| Formal assessment for schools | The school compliance statement the principal accepts | `docs/school-compliance-statement.md`, `docs/specs/assessment.md` §5.11 |
+| Children's live voice in Build together | Live voice through a relay (not recorded) and the parent consent; the switch needs the lawyer's name and firm recorded to turn on | `docs/specs/build-together.md` §6, BT-18 |
+| Kit store checkout | Consumer Protection Act and ECTA wording (cooling-off, returns, refunds) on the checkout page | `docs/specs/kit-store.md` KS-7 |
+| Live help sessions with volunteer coaches | Which checks apply to volunteers working with children (Children's Act, National Register for Sex Offenders, police clearance) | `docs/specs/live-sessions.md` §10 |
+
+## 4. Outcomes (filled in after the review)
+
+| Item | Lawyer's advice | Change we made (PR) | Signed off |
+|---|---|---|---|
+| 2.1 Privacy page | | | |
+| 2.2 Enrolment notice | | | |
+| 2.3 Gender question | | | |
+| 2.4 Voices | | | |
+| 2.5 AI helper | | | |
+| 2.6 Names | | | |
+| 2.7 Operator role | | | |
+| 2.8 Counting | | | |
+| 2.9 Keeping and deleting | | | |
+| 3.1 Terms, Information Officer, PAIA | | | |
+| 3.2 Each planned feature | | | |
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-03 | First pack: built wording (privacy page, enrolment, gender, voices, AI helper, names, operator role, counting, retention), missing documents and planned features; outcomes table |
