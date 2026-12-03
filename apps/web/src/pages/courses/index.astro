@@ -1,0 +1,85 @@
+---
+// Teacher courses (teacher PD spec PD-1, TPD-1): free, self-paced courses for teachers, coaches and
+// adult learners. Readable by anyone and offline once visited; progress is kept on the phone and,
+// for a signed-in adult, in their account.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../i18n';
+import { getCourses } from '../../courses/load';
+import { gradesText } from '../../lessons/schema';
+
+const courses = await getCourses();
+---
+
+<BaseLayout title={m.course_list_title()}>
+  <h1>{m.course_list_title()}</h1>
+  <p>{m.course_list_intro()}</p>
+  {courses.length === 0 ? (
+    <p class="muted">{m.course_list_none()}</p>
+  ) : (
+    <ul
+      class="courses"
+      role="list"
+      data-done-text={m.course_progress_modules({ done: '{done}', total: '{total}' })}
+    >
+      {courses.map(({ course, modules }) => (
+        <li data-course-card={course.id} data-modules={JSON.stringify(course.modules)}>
+          <h2>
+            <a href={localHref(`/courses/${course.id}/`)}>{course.title}</a>
+          </h2>
+          <p>
+            {m.course_for({ grades: gradesText(course.grades) })} ·{' '}
+            {m.course_hours({ hours: String(course.hours) })} ·{' '}
+            {m.course_module_count({ n: String(modules.length) })}
+          </p>
+          <p class="muted" data-course-progress hidden />
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
+
+<script>
+  import { readCourse } from '../../courses/progress';
+
+  // "2 of 7 modules done" from this phone's progress.
+  const storage = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  for (const card of document.querySelectorAll<HTMLElement>('[data-course-card]')) {
+    const id = card.dataset['courseCard'] ?? '';
+    const modules = JSON.parse(card.dataset['modules'] ?? '[]') as string[];
+    const done = modules.filter((x) => readCourse(storage, id).modules[x]).length;
+    const line = card.querySelector<HTMLElement>('[data-course-progress]');
+    if (line && done > 0) {
+      line.textContent = (line.closest('ul')?.dataset['doneText'] ?? '')
+        .replace('{done}', String(done))
+        .replace('{total}', String(modules.length));
+      line.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .courses {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .courses li {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .courses h2 {
+    margin-top: 0;
+    font-size: var(--text-lg);
+  }
+</style>

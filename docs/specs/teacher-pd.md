@@ -1,6 +1,6 @@
 # Spec: Teacher professional development (SACE-endorsed courses)
 
-> **Version:** 0.5 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
+> **Version:** 0.6 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-11-29: build our own courses; four courses: one per school phase plus AI and robotics)
 > Depends on: lesson format and player (ADR-0004), M5 accounts (teachers), the certificate service (`apps/cert`, ADR-0015), the M6 helper rules (CLAUDE.md §8), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`), back office (`docs/specs/back-office.md`), impact reporting (teachers' measures).
 
 ## 1. Purpose
@@ -190,6 +190,7 @@ Each course's `sources.md` cites these, and the course text paraphrases them (no
 One PR per step; ⏸ marks a stop for review.
 
 1. **TPD-1: course format and player** (PD-1, PD-2, PD-4, PD-5, PD-6): `content/courses`, Teacher courses area, checks, feedback, offline.
+   - *Built (2026-12-03, migration 0043):* `content/courses/<id>/course.json` (title, purpose, outcomes, phase, grades, hours, module list, final check size, review status), `questions.json` (the final-check bank) and `sources.md`. Each module is written once in `content/courses/modules/<id>/index.md` (title, minutes, CAPS codes, Professional Teaching Standards, outcomes, 2–5 checks) with three sections: Example, Try together, Your turn (§4.0). A course lists modules by id, so shared modules need no copies. Pages: `/courses/` (in the footer), a course page (purpose, outcomes, modules with this phone's ticks, hours done, Continue), a module page (body, then its check), and `/courses/<id>/final/` (questions picked from the bank on each try). Checks are marked on the phone, 70% to pass, with unlimited retries; a pass asks for the feedback form (four 1–5 ratings and an optional comment, with a no-learner-names warning). The pages are readable by anyone and open offline once visited. Progress is kept on the phone. For a signed-in adult, each pass, final check and feedback is also queued and sent (`record_module_pass` adds a row per pass, never replacing one, ready for the training record; `record_final_check`; `give_course_feedback`), and adults read only their own rows. Hours done are the passed modules' minutes (PD-6). Content: a draft Foundation course with its first two shared modules and a 6-question bank (TPD-3 writes the rest). People check B97.
 2. **TPD-2: practice tasks, certificates and SACE number** (PD-3, PD-7, PD-8).
 3. **TPD-3: Courses 1–3 content** (§4.1): the shared modules first, then the Foundation, Intermediate and Senior courses, `in_review`, with sources and the standards mapping; the training record, "Already completed" with Repeat module, and the 30-day follow-up in the player.
 4. **TPD-4: Course 4 content** (§4.2), `in_review`.
@@ -231,3 +232,4 @@ Later: a moderated discussion space per course, facilitated cohorts for district
 | 0.3 | 2026-11-29 | Owner: one certificate per Course 1 phase pathway (core done once); SACE application as three activities, one per phase |
 | 0.4 | 2026-11-29 | Owner: each phase is its own course with its own duration (Foundation ~10 h, Intermediate ~12 h, Senior ~14 h), so four courses with the AI course; shared modules written once and skippable when already passed |
 | 0.5 | 2026-11-29 | Owner: training record of every module passed (course and date); shared modules show "Already completed in <course> on <date>" and move the teacher on, with a Repeat module option (PD-11, PD-12) |
+| 0.6 | 2026-12-03 | TPD-1 built: build note under §10 step 1 (modules written once in `content/courses/modules`) |
