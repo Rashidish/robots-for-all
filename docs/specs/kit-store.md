@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.2 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -13,7 +13,7 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 ## 2. Recommended defaults (owner can change)
 
 1. **We don't hold stock at first.** Orders go to a **fulfilment partner** (a supplier who packs and ships kits); the platform takes the order, payment and tracking. Partner and margin are back-office settings.
-2. **Payment through a hosted checkout** (a South African payment provider's hosted page, e.g. PayFast, Yoco or Ozow: the owner chooses; recorded in an ADR). Card details never touch our servers. Also **EFT against a quote** and **school purchase orders**.
+2. **Payment through a hosted checkout** (a South African payment provider's hosted page, e.g. PayFast, Yoco or Ozow). **The owner chooses the provider later** (2026-12-03): `apps/shop` is built against a small provider-neutral interface (create checkout, verify webhook, check payment status, refund) with a test provider, so plugging in the chosen provider is one adapter; ADR-0025 records the interface. Card details never touch our servers. Also **EFT against a quote** and **school purchase orders**.
 3. **Adults only.** Children never see prices to pay, carts or checkout; learner screens show "Ask an adult" and the class kit list.
 4. **Sponsor a kit:** anyone (a company, a parent, an alumnus) can buy kits for a no-fee school from a list of schools that asked for kits; the school confirms delivery; the sponsor gets a thank-you and the school's impact numbers later (counts only).
 5. **Prices from the catalogue** (dated rand ranges stay for "You will need"; the store shows the store price, VAT and delivery).
@@ -34,7 +34,7 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 |---|---|
 | KS-1 | Kits defined from catalogue parts (robot kits from recipes, class kits from lessons, refill packs); each with price, VAT, weight band, partner SKU, status (available, sold out, coming soon). |
 | KS-2 | Cart and checkout for signed-in adults; delivery address collected only for the order and kept only as long as the law requires (tax and returns), then deleted; no address on child accounts ever. |
-| KS-3 | Payment through a hosted checkout (no card data on our servers); payment confirmations by signed webhook to a small Worker `apps/shop` (the only holder of the provider keys). |
+| KS-3 | Payment through a hosted checkout behind a provider-neutral interface with a test adapter until the owner names a provider (no card data on our servers); payment confirmations by signed webhook to a small Worker `apps/shop` (the only holder of the provider keys). |
 | KS-4 | Quotes as PDFs with a reference; EFT and purchase-order payment; owner marks paid; tax invoices issued as PDFs (company details from settings). |
 | KS-5 | Order hand-off to the fulfilment partner (email with a CSV first; an API later if the partner has one); tracking number and status shown in My orders. |
 | KS-6 | Sponsor a kit: schools (verified organisations, no-fee quintile shown) request kits with a short reason; sponsors choose and pay; the school confirms delivery; sponsors can stay anonymous on the site. |
@@ -89,3 +89,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 |---|---|---|
 | 0.1 | 2026-12-02 | First draft with recommended defaults; the funding model is not a blocker (money values are settings) |
 | 0.1 | 2026-12-02 | Owner skipped the stock-model choice: KS-c waits for it; the rest approved to build (status line updated; no other change) |
+| 0.2 | 2026-12-03 | Owner: payment provider decided later; build against a provider-neutral interface with a test adapter |

@@ -1,6 +1,6 @@
 # Spec: Robot parts, next steps (kit lists, more topics, robot recipes, Junior part cards)
 
-> **Version:** 0.9 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
+> **Version:** 0.10 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29: all recommendations)
 > Depends on: Machines (`docs/specs/machines.md`), Electronics (`docs/specs/electronics.md`), lesson format (ADR-0004, CLAUDE.md §6), CAPS reference (`docs/specs/caps-reference.md`, `docs/caps-senior-codes.md` Table 2-9), Junior (`docs/specs/junior.md`), M5 classes, the back-office review flow.
 > Build after the Electronics section in `docs/next.md`.
 
@@ -92,7 +92,7 @@ A recipe shows how parts combine into a working robot: **rhino walker = crank + 
 - Words through i18n, translatable like topics.
 
 ### 4.2 Where recipes appear
-- A **Recipes** section at the top of both the Machines and Electronics libraries ("Robots and how they're made").
+- A **Recipes** section at the top of both the Machines and Electronics libraries ("Robots and how they're made"). The library's **grades drop-down** sits directly under that heading and its line, and filters the recipes as well as the topics (RP-6, owner review 2026-12-03).
 - **Recipe pages** at `/recipes/<id>/`: the picture; each numbered part opening its card (the same dialog as "Parts in this robot"); the lessons that build it; and the kit list for the whole robot (§2).
 - **On each topic page:** "Used in these robots".
 - **Electronics maps:** the two-wheel car and rhino collar maps link to their recipes.
@@ -150,7 +150,8 @@ One PR per step; ⏸ marks a stop for review.
    - **RP-4: recipes** built (2026-12-02, §4): `content/recipes/<id>/recipe.json` (facts: `phase`, `grades`, `caps`, `parts` as topic, callout number and `qty`, `lessons`, `maps`, review fields) and `picture.svg` (numbered callouts only). The words (name, about, picture description, each part's job, and the "Change one part" question) are i18n keys `recipe_<id>_name`, `_about`, `_alt`, `_swap` and `_job_<topic>` in `content/i18n`, so they translate with the site; recipe ids are letters only for that reason. The build fails on a missing topic, lesson, map or English word, a topic listed twice, callouts in the picture that don't match the parts, words in the picture, CAPS codes that don't fit the grades, or a published recipe without `reviewed_by`. **Where they show:** "Robots and how they're made" at the top of the Machines and Electronics libraries; `/recipes/<id>/` (and `/zu/…`) with the picture, the numbered parts and their jobs (each opens its topic card), the lessons that build it (those in the build), **What you need for the whole robot** (each part's catalogue part × the number needed, with prices, the total and Where to buy, plus "Make a class kit" for its lessons) and **Change one part**, the CAPS R.5 design step that Phase 3 projects start from; "Used in these robots" on topic pages; "How it's made: …" under the two-wheel car and rhino collar maps. **Starting recipes** (AI-drafted, `in_review`, words in English and draft isiZulu): waving rhino (crank, bushing, collar), two-wheel car, line follower (the car plus two light sensors), rhino tracker collar (two micro:bits, temperature sensor, radio, battery pack) and gear-train crane (gear train, crank, pulley, bushing). Not yet: recipes in the back office's review flow and withdrawn list (they're reviewed in their pull request for now), and Phase 3 lessons naming their recipe.
 5. **RP-5: Junior part cards** (§5).
    - Built (2026-12-02): `content/junior/parts/cards.json`: the eight cards (wheel, lever, gear, spring, battery, light, motor, button), each linked to its topic (`wheel-and-axle`, `lever`, `gear-train`, `spring`, `battery-pack`, `led`, `dc-motor`, `button`), with a simplified wordless picture of the part, a "find it at home" picture (a wheelbarrow, a door handle, an egg beater, a clothes peg, a TV remote, a torch, a fan, a doorbell) and a ready-made sound made by the browser (roll, click, ratchet, boing, hum, ding, whirr, press). AI-drafted and `in_review`: shown on the drafts preview, not on the live site until a person publishes them. A tap plays the sound, then says the part's name and the home sentence (one voice at a time, junior-stories S-10); screen readers hear the same words. The cards have their own page, `/code/junior/parts/` (9 KB, budget 15 KB), linked from Junior with a big ⚙️ **Robot parts** link, so the mission page stays within its 46 KB budget; Junior lessons tagged R.3 (`j-build-01`, `j-helpers-01`) show the cards inline. Build checks: the eight cards in order, a topic that exists, a known sound, plain SVG paths with colours (no words), and the words in `en.json`. isiZulu names and sentences drafted.
-5. ⏸ **Owner review** of prices, new topics and recipes.
+5. ⏸ **Owner review** of prices, new topics and recipes: approved 2026-12-03, with one fix (RP-6).
+   - **RP-6: grades filter under the recipes intro** built (2026-12-03): the drop-down moved from above the topics to directly under "Robots and how they're made" and its line, on both libraries; it keeps filtering the topics and now also hides recipes for other grades. Without recipes it stays above the topics. Browser test at 360 px on both pages.
 6. **RP-5: Junior part cards** (§5).
 
 ## 10. AI · 11. Revenue · 12. Risks · 13. Owner actions
@@ -185,3 +186,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.7 | 2026-12-02 | RP-2b built: Where to buy |
 | 0.8 | 2026-12-02 | RP-3 built: 13 more topics, CAPS codes on every topic |
 | 0.9 | 2026-12-02 | RP-4 built: robot recipes |
+| 0.10 | 2026-12-03 | Owner review approved; RP-6 built: the grades filter under the recipes heading |

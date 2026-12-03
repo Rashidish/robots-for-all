@@ -307,4 +307,40 @@ test.describe('Junior stories (step 1)', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status')).toHaveText(/^Not yet\./, { timeout: 15_000 });
   });
+  test('layout: the control bar is under the stage, the microphone under the cards (step 6e)', async ({
+    page
+  }) => {
+    await page.goto('/code/junior/stories/');
+    await page.getByRole('button', { name: 'Make your own' }).click();
+    await page.getByRole('button', { name: 'Add a character' }).click();
+    await page.getByRole('button', { name: 'Robot' }).click();
+    const parts = {
+      stage: page.locator('svg.stage'),
+      play: page.getByRole('button', { name: 'Play the story' }),
+      cast: page.getByRole('group', { name: 'Characters' }),
+      blocks: page.getByRole('button', { name: '×5 Five times', exact: true }),
+      mic: page.getByRole('button', { name: /^Record a line/ })
+    };
+    // Top to bottom: stage, control bar, Characters, cards (×5 last), microphone.
+    const tops: number[] = [];
+    for (const l of Object.values(parts)) tops.push((await l.boundingBox())?.y ?? -1);
+    expect(tops.every((y, i) => i === 0 || y > (tops[i - 1] ?? 0))).toBe(true);
+
+    // After ▶ the stage and the control bar are both on screen.
+    await parts.play.click();
+    await expect(parts.stage).toBeInViewport();
+    await expect(parts.play).toBeInViewport();
+
+    // After tapping a character, the microphone is there under the cards.
+    await parts.cast.getByRole('button', { name: 'Robot' }).click({ timeout: 15_000 });
+    await parts.mic.scrollIntoViewIfNeeded();
+    await expect(parts.mic).toBeInViewport();
+    // The tab order follows the page: ▶ comes before the first character.
+    const order = await page.evaluate(() => {
+      const all = [...document.querySelectorAll<HTMLElement>('button')];
+      const at = (label: string) => all.findIndex((b) => b.getAttribute('aria-label') === label);
+      return [at('Play the story'), at('Robot')];
+    });
+    expect(order[0]).toBeLessThan(order[1] ?? -1);
+  });
 });
