@@ -1,0 +1,51 @@
+---
+// The grade filter of a topic library (machines spec FR-1): hidden until the script shows it.
+import { m } from '../i18n';
+
+interface Props {
+  grades: readonly number[];
+}
+const { grades } = Astro.props;
+---
+
+<form class="filters" data-machine-filters hidden aria-label={m.machines_filter_label()}>
+  <label>
+    {m.lessons_filter_grade()}
+    <select name="grade">
+      <option value="">{m.lessons_filter_any()}</option>
+      {grades.map((g) => (
+        <option value={g}>{g}</option>
+      ))}
+    </select>
+  </label>
+</form>
+
+<style>
+  .filters {
+    margin-bottom: var(--space-4);
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  select {
+    min-height: var(--tap);
+    min-width: 7.5rem;
+    max-width: 12rem;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 400;
+  }
+</style>

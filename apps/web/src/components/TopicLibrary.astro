@@ -1,6 +1,9 @@
 ---
 // A topic library (machines spec FR-1, electronics EL-1): every topic of one kind, by family.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GradeFilter from './GradeFilter.astro';
+import RecipeList from './RecipeList.astro';
+import { getRecipes } from '../recipes/load';
 import { localHref, m, pageLang } from '../i18n';
 import { getTopics, KINDS, type TopicKind } from '../topics/load';
 import { gradeRange } from '../topics/schema';
@@ -30,26 +33,18 @@ const families = KINDS[kind].families
   }))
   .filter((f) => f.topics.length > 0);
 const grades = [...new Set(topics.flatMap((t) => t.data.grades))].sort((a, b) => a - b);
+// The grade filter sits under "Robots and how they're made" when there are recipes (RP-6), and
+// filters them too; otherwise it stays above the topics.
+const filterInRecipes = topics.length > 0 && (await getRecipes()).length > 0;
 ---
 
 <BaseLayout title={words.title}>
   <h1>{words.title}</h1>
   <p>{words.intro}</p>
+  <RecipeList>{filterInRecipes && <GradeFilter grades={grades} />}</RecipeList>
   <slot />
   {topics.length === 0 && <p class="muted">{m.machines_empty()}</p>}
-  {topics.length > 0 && (
-    <form class="filters" data-machine-filters hidden aria-label={m.machines_filter_label()}>
-      <label>
-        {m.lessons_filter_grade()}
-        <select name="grade">
-          <option value="">{m.lessons_filter_any()}</option>
-          {grades.map((g) => (
-            <option value={g}>{g}</option>
-          ))}
-        </select>
-      </label>
-    </form>
-  )}
+  {topics.length > 0 && !filterInRecipes && <GradeFilter grades={grades} />}
   <p class="muted" data-machine-filter-none role="status" hidden>
     {m.machines_filter_none()}
   </p>
@@ -97,6 +92,9 @@ const grades = [...new Set(topics.flatMap((t) => t.data.grades))].sort((a, b) =>
         section.hidden = inSection === 0;
         shown += inSection;
       }
+      // The recipes under the filter (RP-6) follow the same grade.
+      for (const recipe of document.querySelectorAll<HTMLElement>('[data-recipe]'))
+        recipe.hidden = !!grade && !(recipe.dataset['grades'] ?? '').split(' ').includes(grade);
       if (none) none.hidden = shown > 0;
     };
     form.addEventListener('change', apply);
@@ -104,35 +102,10 @@ const grades = [...new Set(topics.flatMap((t) => t.data.grades))].sort((a, b) =>
 </script>
 
 <style>
-  .filters {
-    margin-bottom: var(--space-4);
-  }
-
-  .filters[hidden],
   [data-machine-filter-none][hidden],
   [data-family][hidden],
   .card[hidden] {
     display: none;
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    font-size: var(--text-sm);
-    font-weight: 600;
-  }
-
-  select {
-    min-height: var(--tap);
-    min-width: 7.5rem;
-    max-width: 12rem;
-    padding: 0 var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-    font-weight: 400;
   }
 
   /* Electronics: each body family has its own colour (EL-1). */
