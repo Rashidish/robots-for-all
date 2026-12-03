@@ -12,9 +12,10 @@ const recipes = await getRecipes();
   <section class="recipes" aria-labelledby="recipes-title">
     <h2 id="recipes-title">{m.recipes_title()}</h2>
     <p class="muted">{m.recipes_intro()}</p>
+    <slot />
     <ul>
       {recipes.map((r) => (
-        <li data-recipe={r.id}>
+        <li data-recipe={r.id} data-grades={r.grades.join(' ')}>
           <a href={localHref(`/recipes/${r.id}/`)}>{recipeName(r.id)}</a>
           <p>{recipeAbout(r.id)}</p>
           <p class="meta">
@@ -39,6 +40,10 @@ const recipes = await getRecipes();
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  li[hidden] {
+    display: none;
   }
 
   li {

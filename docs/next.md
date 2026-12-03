@@ -112,7 +112,7 @@
 - [x] **RP-2b: Where to buy** (done 2026-12-02, #215) (§2.6): `content/parts/stores.json`, buy links per part, Where to buy on lists and class kits (adults only, plain links, anonymous open counts), monthly link check in the back office.
 - [x] **RP-3: more topics** (done 2026-12-02, #219) (§3): 8 Electronics topics from CAPS Table 2-9 and 5 Machines topics, `in_review`, each linked to a catalogue part.
 - [x] **RP-4: robot recipes** (done 2026-12-02, #221) (§4): format, `/recipes/<id>/`, the Recipes section in both libraries, "Used in these robots", map links, 5 starting recipes (`in_review`).
-- [ ] **RP-6: grades filter under the recipes intro** (owner review 2026-12-03): on the Machines page (and the Electronics page if it has the same layout), move the **grades drop-down** so it sits directly under the "Robots and how they're made" heading and its line "Each robot is a recipe: a few parts working together. Open one to see what each part does." Keep its behaviour and tab order sensible; check at 360 px.
+- [x] **RP-6: grades filter under the recipes intro** (done 2026-12-03, #239) (owner review 2026-12-03): on the Machines page (and the Electronics page if it has the same layout), move the **grades drop-down** so it sits directly under the "Robots and how they're made" heading and its line "Each robot is a recipe: a few parts working together. Open one to see what each part does." Keep its behaviour and tab order sensible; check at 360 px.
 - [x] ⏸ **Owner review** of prices, new topics and recipes: approved 2026-12-03 (all works), with the grades filter fix above.
 - [x] **RP-5: Junior part cards** (done 2026-12-02, #229) (§5): 8 wordless cards with sounds on the Junior page.
 

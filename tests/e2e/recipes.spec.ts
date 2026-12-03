@@ -59,4 +59,37 @@ test.describe('Robot recipes', () => {
       page.getByRole('heading', { level: 2, name: 'Shintsha ingxenye eyodwa' })
     ).toBeVisible();
   });
+  test('the grades filter sits under the recipes heading and filters recipes and topics (RP-6)', async ({
+    page
+  }) => {
+    for (const path of ['/machines/', '/electronics/']) {
+      await page.goto(path);
+      const recipes = page.getByRole('region', { name: "Robots and how they're made" });
+      const grade = recipes.getByLabel('Grade');
+      await expect(grade).toBeVisible();
+      // Directly under the heading and its line, before the first recipe.
+      const intro = await recipes
+        .getByText('Each robot is a recipe: a few parts working together.')
+        .boundingBox();
+      const filter = await grade.boundingBox();
+      const first = await recipes.getByRole('listitem').first().boundingBox();
+      expect((intro?.y ?? 0) < (filter?.y ?? 0) && (filter?.y ?? 0) < (first?.y ?? 0)).toBe(true);
+      // A grade the page offers: recipes (and topics) for other grades hide.
+      const value = await grade.locator('option').nth(1).getAttribute('value');
+      await grade.selectOption(value ?? '');
+      const expected = await recipes
+        .getByRole('listitem')
+        .evaluateAll(
+          (items, g) =>
+            items.filter((li) => (li.getAttribute('data-grades') ?? '').split(' ').includes(g))
+              .length,
+          value ?? ''
+        );
+      expect(expected).toBeLessThan(5);
+      await expect(recipes.getByRole('link')).toHaveCount(expected);
+      await grade.selectOption('');
+      await expect(recipes.getByRole('link')).toHaveCount(5);
+      await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 360);
+    }
+  });
 });
