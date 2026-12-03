@@ -2,13 +2,15 @@
 // Courses → Reports (teacher PD spec §7, TPD-5a): completions, pass rates and feedback for a
 // period, counted without names; any number from fewer people than the minimum group size is
 // hidden (course_report, migration 0045). Feedback comments come per course, also from at least
-// the minimum group size. The monthly SACE export and the reviewer account come in TPD-5b.
+// the minimum group size, for the PD manager only; the SACE reviewer sees the numbers (PD-10).
 import Admin from '../../layouts/Admin.astro';
 import { type CourseReportRow, passRate } from '../../lib/courses';
-import { canManageCourses } from '../../lib/roles';
+import { canManageCourses, canReadCourseReports } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
-if (!canManageCourses(roles)) return Astro.redirect('/', 303);
+if (!canReadCourseReports(roles)) return Astro.redirect('/', 303);
+// The SACE reviewer (PD-10) reads counts and averages, never comments.
+const manager = canManageCourses(roles);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const today = new Date().toISOString().slice(0, 10);
@@ -16,7 +18,8 @@ const monthStart = `${today.slice(0, 8)}01`;
 const q = Astro.url.searchParams;
 const from = DAY.test(q.get('from') ?? '') ? (q.get('from') as string) : monthStart;
 const to = DAY.test(q.get('to') ?? '') ? (q.get('to') as string) : today;
-const comments = /^[a-z]+(-[a-z]+)*$/.test(q.get('comments') ?? '') ? q.get('comments') : null;
+const comments =
+  manager && /^[a-z]+(-[a-z]+)*$/.test(q.get('comments') ?? '') ? q.get('comments') : null;
 
 let rows: CourseReportRow[] = [];
 let notes: { module_id: string | null; comment: string }[] = [];
@@ -117,11 +120,13 @@ const query = `from=${from}&to=${to}`;
             </tbody>
           </table>
         </div>
-        <p>
-          <a href={`/courses/reports/?${query}&comments=${c.course_id}#comments`}>
-            Read the feedback comments
-          </a>
-        </p>
+        {manager && (
+          <p>
+            <a href={`/courses/reports/?${query}&comments=${c.course_id}#comments`}>
+              Read the feedback comments
+            </a>
+          </p>
+        )}
       </section>
     ))
   )}

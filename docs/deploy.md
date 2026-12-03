@@ -134,6 +134,12 @@ Do these once, in this order:
    back office.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
+10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add
+   their email to the Access policy, invite them in Supabase and give them only the **SACE
+   reviewer** role. The SACE report asks the certificate service at `CERT_URL` (default
+   `https://robotsforall.org.za`) with the PD manager's own session; if the back office can't reach
+   it on the live site, add a service binding from `robots-for-all-admin` to
+   `robots-for-all-cert` (people check B103).
 
 Without `ACCESS_TEAM` and `ACCESS_AUD` the app refuses every request, and without the Supabase
 secrets it shows an error: it never opens by accident.

@@ -2,11 +2,15 @@
 //   POST /cert/sace     {number, consent: true}   save (or replace) their SACE registration
 //                       number, locked with the name key and bound to their account; or
 //                       {remove: true} to remove it. The number is never echoed or logged.
+//   POST /cert/sace-export {from, to}             the monthly SACE report (PD-9, TPD-5b), for the PD
+//                       manager: the database checks the role and audits the export
+//                       (sace_export_rows, migration 0046); this service opens each number and
+//                       returns a CSV file. Only completions on days the course was endorsed.
 //   POST /cert/course   {course, name, language?}  their certificate for a course, once the
 //                       database agrees everything is done (migration 0044). The name is typed
 //                       for each printing, drawn into the PDF and forgotten: it is never stored.
 // The course's title, hours, modules and SACE endorsement come from the site's /courses.json.
-import { encryptName, toBytea } from './crypto';
+import { decryptName, encryptName, fromBytea, toBytea } from './crypto';
 import { type Deps, type Env, rpc } from './handler';
 import { words } from './mail';
 import { type CertificateData, drawPdf, type Fonts } from './pdf';
@@ -25,7 +29,7 @@ export interface SiteCourse {
   title: string;
   hours: number;
   modules: string[];
-  endorsement: { points: number; from: string; to: string } | null;
+  endorsement: { points: number; from: string; to: string; reference?: string } | null;
 }
 
 /** The picture on every course certificate (drawn with the badge shapes, svg.ts). */
@@ -163,6 +167,94 @@ export async function courseCertificate(
       'content-disposition': `attachment; filename="certificate-${course.id}.pdf"`,
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff'
+    }
+  });
+}
+
+/**
+ * The SACE export's columns. Provisional: SACE's own format is still to be confirmed (people
+ * check B98); change only this list and saceCsv when it is.
+ */
+export const SACE_EXPORT_COLUMNS = [
+  'SACE registration number',
+  'Activity',
+  'SACE activity reference',
+  'PD points',
+  'Date completed'
+] as const;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+
+export function saceCsv(rows: string[][]): string {
+  return (
+    [SACE_EXPORT_COLUMNS.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n') + '\n'
+  );
+}
+
+export async function saceExport(
+  body: Record<string, unknown>,
+  who: { id: string; token: string },
+  keys: Map<number, CryptoKey>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  const from = body['from'];
+  const to = body['to'];
+  if (typeof from !== 'string' || !DAY.test(from) || typeof to !== 'string' || !DAY.test(to)) {
+    return fail(400, 'which days?');
+  }
+  // As the caller: the database checks the PD manager role, the period, and audits the export.
+  const found = await rpc<
+    {
+      holder_id: string;
+      number: string;
+      key_version: number;
+      course_id: string;
+      completed_on: string;
+    }[]
+  >(env, deps, 'sace_export_rows', { p_from: from, p_to: to }, who.token);
+  if (!found.ok) return fail(found.status, found.message);
+
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const res = await deps.fetch(`${site}/courses.json`);
+  if (!res.ok) return fail(502, 'courses');
+  const courses = new Map(((await res.json()) as SiteCourse[]).map((c) => [c.id, c]));
+
+  const rows: string[][] = [];
+  let unreadable = 0;
+  for (const r of found.body) {
+    const course = courses.get(r.course_id);
+    const points = course ? endorsedOn(course, r.completed_on) : null;
+    if (!course || points === null) continue;
+    const key = keys.get(r.key_version);
+    let number = '';
+    try {
+      if (key) number = await decryptName(key, `sace:${r.holder_id}`, fromBytea(r.number));
+    } catch {
+      number = '';
+    }
+    if (!number) {
+      unreadable++;
+      continue;
+    }
+    rows.push([
+      number,
+      course.title,
+      course.endorsement?.reference ?? '',
+      String(points),
+      r.completed_on
+    ]);
+  }
+  return new Response(saceCsv(rows), {
+    status: 200,
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="sace-report-${from}-${to}.csv"`,
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      // How many numbers could not be opened (a key problem): never which ones.
+      'x-unreadable': String(unreadable)
     }
   });
 }

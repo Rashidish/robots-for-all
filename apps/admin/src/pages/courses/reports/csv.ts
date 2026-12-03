@@ -2,12 +2,12 @@
 // "fewer than N". Counts only, so no audit row (the SACE export, with numbers, is TPD-5b).
 import type { APIRoute } from 'astro';
 import { type CourseReportRow, courseReportCsv } from '../../../lib/courses';
-import { canManageCourses } from '../../../lib/roles';
+import { canReadCourseReports } from '../../../lib/roles';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const GET: APIRoute = async ({ locals, url }) => {
-  if (!canManageCourses(locals.roles)) return new Response('Not allowed.', { status: 403 });
+  if (!canReadCourseReports(locals.roles)) return new Response('Not allowed.', { status: 403 });
   const from = url.searchParams.get('from') ?? '';
   const to = url.searchParams.get('to') ?? '';
   if (!DAY.test(from) || !DAY.test(to)) return new Response('Choose the days.', { status: 400 });

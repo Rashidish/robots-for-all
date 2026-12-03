@@ -1,0 +1,224 @@
+---
+// Courses → Endorsement (teacher PD spec §7, TPD-5b): each course's SACE status (draft, applied,
+// endorsed with PD points and dates, lapsed) and when renewal is due. The PD manager or an owner
+// changes it here; every change is audited (set_course_endorsement, migration 0046). Certificates
+// print "SACE-endorsed" from course.json, so once a course is endorsed the PD manager proposes that
+// change as a pull request, which a person reviews and merges on GitHub. The SACE reviewer reads.
+import { GITHUB_REPO } from 'astro:env/server';
+import Admin from '../../layouts/Admin.astro';
+import {
+  COURSE,
+  type CourseSummary,
+  coursePath,
+  endorsementFrom,
+  type EndorsementRecord,
+  renewal,
+  sameEndorsement,
+  withEndorsement
+} from '../../lib/courses';
+import { githubFromEnv } from '../../lib/github-env';
+import { readItems } from '../../lib/review';
+import { canManageCourses, canReadCourseReports } from '../../lib/roles';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canReadCourseReports(roles)) return Astro.redirect('/', 303);
+const manager = canManageCourses(roles);
+
+const STATUS_LABELS = {
+  draft: 'Not applied',
+  applied: 'Applied',
+  endorsed: 'Endorsed',
+  lapsed: 'Lapsed'
+} as const;
+const COURSE_ID = /^[a-z]+(-[a-z]+)*$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const gh = githubFromEnv();
+let notice = '';
+let error = '';
+
+const day = (v: unknown) => {
+  const s = String(v ?? '').trim();
+  return DAY.test(s) ? s : null;
+};
+
+if (manager && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const course = String(form.get('course') ?? '');
+  if (!COURSE_ID.test(course)) error = 'Which course?';
+  else if (form.get('action') === 'propose') {
+    const { data } = await supabase.rpc('course_endorsement_list');
+    const record = ((data ?? []) as EndorsementRecord[]).find((r) => r.course_id === course);
+    try {
+      if (!gh) throw new Error('The GitHub App is not set up yet.');
+      const file = await gh.readFile(coursePath(course));
+      const wanted = endorsementFrom(record);
+      const text = withEndorsement(file.text, wanted);
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+      const title = `${course}: SACE endorsement on certificates (${wanted ? `${wanted.points} PD points, ${wanted.from} to ${wanted.to}` : 'none'})`;
+      const url = await gh.proposeChange({
+        branch: `admin/endorsement-${course}-${stamp}`,
+        path: coursePath(course),
+        text,
+        sha: file.sha,
+        message: `${title} (back office)`,
+        title,
+        body: `Proposed in the back office by ${user?.email ?? 'a PD manager'} from the SACE status recorded there.\n\nOnly the "endorsement" entry of course.json changes. A person checks it against SACE's letter and merges it on GitHub.`
+      });
+      notice = `A change is waiting on GitHub: ${url}. Certificates print the endorsement once it is merged.`;
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Could not propose the change.';
+    }
+  } else {
+    const points = Number(form.get('points'));
+    const r = await supabase.rpc('set_course_endorsement', {
+      p_course: course,
+      p_status: String(form.get('status') ?? ''),
+      p_reference: String(form.get('reference') ?? ''),
+      p_applied_on: day(form.get('applied_on')),
+      p_points: Number.isInteger(points) && points > 0 ? points : null,
+      p_from: day(form.get('from')),
+      p_to: day(form.get('to')),
+      p_notes: String(form.get('notes') ?? '')
+    });
+    if (r.error) {
+      error = /course_endorsements_endorsed/.test(r.error.message)
+        ? 'Endorsed needs the PD points and both dates.'
+        : /course_endorsements_dates/.test(r.error.message)
+          ? 'The start date comes before the end date.'
+          : r.error.message;
+    } else notice = 'Saved.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+let courses: CourseSummary[] = [];
+if (gh) {
+  try {
+    courses = await readItems(gh, COURSE);
+  } catch {
+    error ||= 'Could not read the courses from GitHub. Try again in a minute.';
+  }
+}
+const { data, error: listError } = await supabase.rpc('course_endorsement_list');
+const records = new Map(
+  ((data ?? []) as EndorsementRecord[]).map((r) => [r.course_id, r] as const)
+);
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Admin title="SACE endorsement">
+  <p>
+    <a href="/courses/">Back to Courses</a>
+  </p>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Each course is applied for as its own SACE activity, in SACE's application windows. Print the
+    activity profile for the application form. Once SACE endorses a course, record the points and
+    dates here, then put them on the certificates.
+  </p>
+  {courses.map((c) => {
+    const r = records.get(c.id);
+    const due = renewal(r, today);
+    const wanted = endorsementFrom(r);
+    const differs = !sameEndorsement(wanted, c.endorsement);
+    return (
+      <section aria-labelledby={`e-${c.id}`}>
+        <h2 id={`e-${c.id}`}>{c.title}</h2>
+        <p>
+          <strong>{STATUS_LABELS[r?.status ?? 'draft']}</strong>
+          {r?.reference && ` · SACE reference ${r.reference}`}
+          {r?.applied_on && ` · applied ${r.applied_on}`}
+          {r?.status === 'endorsed' && ` · ${r.points} PD points, ${r.valid_from} to ${r.valid_to}`}
+        </p>
+        {due && <p class="error">{due}</p>}
+        <p>
+          On certificates now:{' '}
+          {c.endorsement
+            ? `${c.endorsement.points} PD points, ${c.endorsement.from} to ${c.endorsement.to}`
+            : 'not endorsed'}{' '}
+          (
+          <a href={`https://github.com/${GITHUB_REPO}/blob/main/${coursePath(c.id)}`}>
+            course.json
+          </a>
+          ) · <a href={`/courses/${c.id}/profile/`}>Activity profile (print)</a>
+        </p>
+        {r?.notes && <p>Notes: {r.notes}</p>}
+        {manager && (
+          <>
+            {differs && (
+              <form method="post">
+                <input type="hidden" name="course" value={c.id} />
+                <input type="hidden" name="action" value="propose" />
+                <p>The certificates don't match the status recorded here.</p>
+                <button type="submit">
+                  {wanted ? 'Put this endorsement on the certificates' : 'Take the endorsement off'}
+                </button>
+              </form>
+            )}
+            <details>
+              <summary>Change the SACE status</summary>
+              <form method="post">
+                <input type="hidden" name="course" value={c.id} />
+                <label for={`status-${c.id}`}>Status</label>
+                <select id={`status-${c.id}`} name="status">
+                  {(Object.keys(STATUS_LABELS) as (keyof typeof STATUS_LABELS)[]).map((s) => (
+                    <option value={s} selected={(r?.status ?? 'draft') === s}>
+                      {STATUS_LABELS[s]}
+                    </option>
+                  ))}
+                </select>
+                <label for={`ref-${c.id}`}>SACE reference (optional)</label>
+                <input
+                  id={`ref-${c.id}`}
+                  name="reference"
+                  maxlength="40"
+                  value={r?.reference ?? ''}
+                />
+                <label for={`applied-${c.id}`}>Applied on</label>
+                <input
+                  id={`applied-${c.id}`}
+                  type="date"
+                  name="applied_on"
+                  value={r?.applied_on ?? ''}
+                />
+                <label for={`points-${c.id}`}>PD points (when endorsed)</label>
+                <input
+                  id={`points-${c.id}`}
+                  type="number"
+                  name="points"
+                  min="1"
+                  max="60"
+                  value={r?.points ?? ''}
+                />
+                <label for={`from-${c.id}`}>Endorsed from</label>
+                <input id={`from-${c.id}`} type="date" name="from" value={r?.valid_from ?? ''} />
+                <label for={`to-${c.id}`}>Endorsed until</label>
+                <input id={`to-${c.id}`} type="date" name="to" value={r?.valid_to ?? ''} />
+                <label for={`notes-${c.id}`}>Notes (optional)</label>
+                <textarea
+                  id={`notes-${c.id}`}
+                  name="notes"
+                  rows="2"
+                  maxlength="500"
+                  set:text={r?.notes ?? ''}
+                />
+                <div class="actions">
+                  <button type="submit">Save</button>
+                </div>
+              </form>
+            </details>
+          </>
+        )}
+      </section>
+    );
+  })}
+</Admin>

@@ -1,0 +1,48 @@
+---
+// Courses → SACE report (teacher PD spec PD-9, TPD-5b): once a month the PD manager downloads the
+// completions of endorsed courses by teachers who gave a SACE number, and uploads the file on
+// SACE's portal. The certificate service opens the numbers (ADR-0015); the database checks the
+// role and audits every export. The file's columns are provisional until SACE confirms its format
+// (people check B98).
+import Admin from '../../layouts/Admin.astro';
+import { canManageCourses } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canManageCourses(roles)) return Astro.redirect('/', 303);
+
+const now = new Date();
+const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+const first = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth(), 1));
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const failed = Astro.url.searchParams.get('failed');
+---
+
+<Admin title="SACE report">
+  <p>
+    <a href="/courses/">Back to Courses</a>
+  </p>
+  {failed && (
+    <p class="error" role="alert">
+      {failed}
+    </p>
+  )}
+  <p>
+    Completions of SACE-endorsed courses, by teachers who chose to give their SACE number, for the
+    days you choose (up to three months). Only completions on days a course was endorsed are in the
+    file. The file holds SACE numbers: download it, upload it on SACE's portal, then delete it from
+    your computer. Every download is recorded in the audit log.
+  </p>
+  <p>
+    The columns follow our best reading of SACE's provider report and may change once SACE confirms
+    its format.
+  </p>
+  <form method="post" action="/courses/sace-export/csv/">
+    <label for="from">From</label>
+    <input id="from" type="date" name="from" value={iso(first)} required />
+    <label for="to">To</label>
+    <input id="to" type="date" name="to" value={iso(last)} required />
+    <div class="actions">
+      <button type="submit">Download the SACE report</button>
+    </div>
+  </form>
+</Admin>

@@ -21,7 +21,9 @@ export const ROLES = [
   // Impact reporting IR-3 (ADR-0020): reads aggregates only, never a person.
   'reports',
   // Teacher courses TPD-5a (teacher PD spec §7): course reports and flagged reflections.
-  'pd_manager'
+  'pd_manager',
+  // Teacher courses TPD-5b (PD-10): SACE's own reviewer, read only.
+  'sace_reviewer'
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -41,7 +43,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   support: 'Support',
   data_protection_officer: 'Data protection officer',
   reports: 'Reports (impact numbers only)',
-  pd_manager: 'PD manager (teacher courses)'
+  pd_manager: 'PD manager (teacher courses)',
+  sace_reviewer: 'SACE reviewer (read only)'
 };
 
 export const isRole = (v: unknown): v is Role =>
@@ -99,7 +102,11 @@ export const canRunReports = (mine: readonly Role[]): boolean =>
 
 /** Content → Courses: whoever sees lessons, and PD managers (read only unless they also review). */
 export const canSeeCourses = (mine: readonly Role[]): boolean =>
-  canSeeLessons(mine) || hasRole(mine, 'pd_manager');
+  canSeeLessons(mine) || hasRole(mine, 'pd_manager') || hasRole(mine, 'sace_reviewer');
+
+/** Course reports and endorsement status (PD-10): also the SACE reviewer, read only. */
+export const canReadCourseReports = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'pd_manager') || hasRole(mine, 'owner') || hasRole(mine, 'sace_reviewer');
 
 /** Courses → Reports and flagged reflections (teacher PD spec §7): PD managers and owners. */
 export const canManageCourses = (mine: readonly Role[]): boolean =>

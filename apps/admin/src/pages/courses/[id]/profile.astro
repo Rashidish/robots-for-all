@@ -1,0 +1,160 @@
+---
+// Courses → Activity profile (teacher PD spec §2, §7; TPD-5b): one course's details as SACE's
+// activity application asks for them, from course.json and its modules: purpose, outcomes,
+// notional hours, the modules with their CAPS codes and Professional Teaching Standards, how it is
+// assessed and delivered. Print it (or save as PDF) for the application. Read only.
+import { GITHUB_REPO } from 'astro:env/server';
+import Admin from '../../../layouts/Admin.astro';
+import {
+  COURSE,
+  COURSE_MODULE,
+  type CourseModuleSummary,
+  type CourseSummary
+} from '../../../lib/courses';
+import { githubFromEnv } from '../../../lib/github-env';
+import { canSeeCourses } from '../../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeCourses(roles)) return Astro.redirect('/', 303);
+const id = Astro.params.id ?? '';
+if (!/^[a-z]+(-[a-z]+)*$/.test(id)) return Astro.redirect('/courses/', 303);
+
+const PHASES: Record<string, string> = {
+  foundation: 'Foundation Phase (Grades R–3)',
+  intermediate: 'Intermediate Phase (Grades 4–6)',
+  senior: 'Senior Phase (Grades 7–9)',
+  ai: 'Grades 4–9 (AI and robotics)'
+};
+const gh = githubFromEnv();
+let course: CourseSummary | null = null;
+let modules: CourseModuleSummary[] = [];
+let bank = 0;
+let error = '';
+if (gh) {
+  try {
+    course = COURSE.summarise(id, (await gh.readFile(COURSE.path(id))).text);
+    const c = course;
+    modules = await Promise.all(
+      c.modules.map(async (m) =>
+        COURSE_MODULE.summarise(m, (await gh.readFile(COURSE_MODULE.path(m))).text)
+      )
+    );
+    const questions = JSON.parse((await gh.readFile(`content/courses/${id}/questions.json`)).text);
+    bank = Array.isArray(questions) ? questions.length : 0;
+  } catch {
+    error = 'Could not read this course from GitHub.';
+  }
+}
+const standards = new Map<number, number>();
+for (const m of modules) for (const s of m.standards) standards.set(s, (standards.get(s) ?? 0) + 1);
+const minutes = modules.reduce((n, m) => n + m.minutes, 0);
+const grades = (g: number[]) => g.map((x) => (x === 0 ? 'R' : String(x))).join(', ');
+---
+
+<Admin title={course ? `Activity profile: ${course.title}` : 'Activity profile'}>
+  <p>
+    <a href="/courses/endorsement/">Back to Endorsement</a>
+  </p>
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {course && (
+    <>
+      <dl>
+        <dt>Provider</dt>
+        <dd>Robots For All</dd>
+        <dt>Activity title</dt>
+        <dd>{course.title}</dd>
+        <dt>Type</dt>
+        <dd>
+          Online, self-paced short course; free; works on a phone and offline once opened. Each
+          module has a short check; the course ends with a final check and a practice task taught in
+          the teacher's own class.
+        </dd>
+        <dt>Target group</dt>
+        <dd>
+          Teachers of {PHASES[course.phase] ?? course.phase}; grades {grades(course.grades)}
+        </dd>
+        <dt>Notional hours</dt>
+        <dd>
+          {course.hours} hours ({Math.round((minutes / 60) * 100) / 100} hours of modules, plus the
+          practice task and final check)
+        </dd>
+        <dt>Purpose</dt>
+        <dd>{course.purpose}</dd>
+        <dt>Outcomes</dt>
+        <dd>
+          <ol>
+            {course.outcomes.map((o) => (
+              <li>{o}</li>
+            ))}
+          </ol>
+        </dd>
+        <dt>Assessment</dt>
+        <dd>
+          A check at the end of each module (70% to pass, retries allowed); a final check of{' '}
+          {course.final?.count ?? '?'} questions drawn from a bank of {bank} (
+          {course.final?.pass_percent ?? 70}% to pass); a practice task with a written reflection
+          (up to 300 words): {course.practice}; feedback on the course; a 30-day follow-up
+          reflection.
+        </dd>
+        <dt>Certificate</dt>
+        <dd>
+          A certificate with a code anyone can check at robotsforall.org.za/verify, issued once
+          every module, the final check, the feedback and the practice reflection are done.
+        </dd>
+      </dl>
+
+      <h2>Modules</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Module</th>
+              <th scope="col">Minutes</th>
+              <th scope="col">CAPS</th>
+              <th scope="col">Teaching Standards</th>
+            </tr>
+          </thead>
+          <tbody>
+            {modules.map((m, i) => (
+              <tr>
+                <td>{i + 1}</td>
+                <td>
+                  {m.title}
+                  <ul>
+                    {m.outcomes.map((o) => (
+                      <li>{o}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td>{m.minutes}</td>
+                <td>{m.caps.join(', ') || '—'}</td>
+                <td>{m.standards.join(', ') || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Professional Teaching Standards</h2>
+      <p>How many modules address each standard (first mapping; the reviewer confirms it).</p>
+      <ul>
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((s) => (
+          <li>
+            Standard {s}: {standards.get(s) ?? 0} module{standards.get(s) === 1 ? '' : 's'}
+          </li>
+        ))}
+      </ul>
+      <p>
+        Sources:{' '}
+        <a href={`https://github.com/${GITHUB_REPO}/blob/main/content/courses/${id}/sources.md`}>
+          sources.md
+        </a>
+      </p>
+    </>
+  )}
+</Admin>

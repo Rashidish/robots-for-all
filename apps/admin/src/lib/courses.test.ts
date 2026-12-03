@@ -7,12 +7,17 @@ import {
   COURSE,
   COURSE_MODULE,
   courseReportCsv,
+  endorsementFrom,
+  type EndorsementRecord,
   passRate,
+  renewal,
+  sameEndorsement,
   summariseCourse,
-  summariseCourseModule
+  summariseCourseModule,
+  withEndorsement
 } from './courses';
 import { possibleDecisions } from './kinds';
-import { canManageCourses, canSeeCourses } from './roles';
+import { canManageCourses, canReadCourseReports, canSeeCourses } from './roles';
 
 const course = readFileSync('content/courses/crr-foundation/course.json', 'utf8');
 const module = readFileSync('content/courses/modules/ct-unplugged/index.md', 'utf8');
@@ -43,6 +48,10 @@ describe('Content → Courses', () => {
   it('reads and approves a module', () => {
     const m = summariseCourseModule('ct-unplugged', module);
     expect(m.minutes).toBeGreaterThan(0);
+    expect(m.standards.length).toBeGreaterThan(0);
+    expect(m.standards.every((n) => n >= 1 && n <= 10)).toBe(true);
+    expect(m.outcomes.length).toBeGreaterThanOrEqual(2);
+    expect(m.outcomes.every((o) => !o.startsWith('"'))).toBe(true);
     expect(m.buildTestedBy).toBe('n/a');
     const approved = COURSE_MODULE.withStatus(
       module,
@@ -79,6 +88,13 @@ describe('Content → Courses', () => {
     expect(canManageCourses(['reviewer'])).toBe(false);
     expect(canManageCourses(['reports'])).toBe(false);
     expect(canManageCourses(['owner'])).toBe(true);
+  });
+
+  it('the SACE reviewer reads courses and reports, but manages nothing (PD-10)', () => {
+    expect(canSeeCourses(['sace_reviewer'])).toBe(true);
+    expect(canReadCourseReports(['sace_reviewer'])).toBe(true);
+    expect(canManageCourses(['sace_reviewer'])).toBe(false);
+    expect(canReadCourseReports(['reviewer'])).toBe(false);
   });
 });
 
@@ -130,5 +146,55 @@ describe('course reports', () => {
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe('crr-foundation,(whole course),12,30,10,7,70%,6,10,4.2,4,3.5,4.8');
     expect(lines[2]).toBe('crr-senior,(whole course),fewer than 10,,,,,,,,,,');
+  });
+});
+
+describe('SACE endorsement (TPD-5b)', () => {
+  const record: EndorsementRecord = {
+    course_id: 'crr-foundation',
+    status: 'endorsed',
+    reference: 'ACT-9',
+    applied_on: '2027-02-01',
+    points: 15,
+    valid_from: '2027-04-01',
+    valid_to: '2030-03-31',
+    notes: null
+  };
+
+  it('the record gives the endorsement the certificates should print', () => {
+    expect(endorsementFrom(record)).toEqual({
+      points: 15,
+      from: '2027-04-01',
+      to: '2030-03-31',
+      reference: 'ACT-9'
+    });
+    expect(endorsementFrom({ ...record, status: 'applied' })).toBeNull();
+    expect(endorsementFrom(undefined)).toBeNull();
+    expect(sameEndorsement(null, endorsementFrom({ ...record, status: 'lapsed' }))).toBe(true);
+  });
+
+  it('writes the endorsement into course.json and back, keeping everything else', () => {
+    const on = withEndorsement(course, endorsementFrom(record));
+    expect(JSON.parse(on)).toMatchObject({
+      endorsement: { points: 15, from: '2027-04-01', to: '2030-03-31', reference: 'ACT-9' }
+    });
+    const without = (t: string) => ({ ...JSON.parse(t), endorsement: 'x' }) as unknown;
+    expect(without(on)).toEqual(without(course));
+    // Expanded, as Prettier keeps it.
+    expect(on).toMatch(/^ {2}"endorsement": \{\n {4}"points": 15,$/m);
+    const changed = withEndorsement(on, { points: 20, from: '2027-04-01', to: '2030-03-31' });
+    expect(JSON.parse(changed).endorsement).toEqual({
+      points: 20,
+      from: '2027-04-01',
+      to: '2030-03-31'
+    });
+    expect(withEndorsement(changed, null)).toBe(course);
+  });
+
+  it('renewal is due 90 days before the end', () => {
+    expect(renewal(record, '2029-12-01')).toBeNull();
+    expect(renewal(record, '2030-01-31')).toBe('Renewal due: ends in 59 days');
+    expect(renewal(record, '2030-04-01')).toMatch(/^Ended/);
+    expect(renewal({ ...record, status: 'applied' }, '2030-04-01')).toBeNull();
   });
 });
