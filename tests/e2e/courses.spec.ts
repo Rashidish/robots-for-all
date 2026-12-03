@@ -236,3 +236,62 @@ test('a course certificate code checks on /verify/ with the course and no name',
   ).toBeVisible();
   await expect(page.getByText('Awarded by Robots For All')).toBeVisible();
 });
+
+test('a shared module passed in another course: Already completed, skip or repeat; the training record', async ({
+  page
+}) => {
+  const record = JSON.stringify([
+    { id: 'a1', course: 'crr-intermediate', module: 'ct-unplugged', on: '2026-11-20' }
+  ]);
+  await page.addInitScript((r) => {
+    if (!localStorage.getItem('rfa-course-record')) localStorage.setItem('rfa-course-record', r);
+  }, record);
+  await page.goto('/courses/crr-foundation/');
+  const item = page.locator('[data-module="ct-unplugged"]');
+  await expect(item.getByText(/Already completed in .+ on 2026-11-20\./)).toBeVisible();
+  await expect(item.getByText('Done', { exact: false })).toBeVisible();
+
+  await page.goto(MODULE);
+  await expect(page.getByText(/Already completed in .+ on 2026-11-20\./)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go to the next module' })).toHaveAttribute(
+    'href',
+    /\/courses\/crr-foundation\/final\/$/
+  );
+  await page.getByRole('button', { name: 'Repeat module' }).click();
+  await expect(page.getByText(/Already completed in/)).toBeHidden();
+  await answer(page, [
+    'Steps in an order that solve a problem',
+    'Which card made it go wrong?',
+    'Copying a row of arrow cards that repeats'
+  ]);
+  await expect(page.getByText('You passed this module.')).toBeVisible();
+
+  // Both passes are in the training record, which downloads as a spreadsheet file.
+  await page.goto('/courses/');
+  await expect(page.getByRole('heading', { level: 2, name: 'Your training record' })).toBeVisible();
+  const rows = page.locator('table tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.last()).toContainText('2026-11-20');
+  await expect(rows.first()).toContainText('Computational thinking, unplugged');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download my training record' }).click();
+  expect((await download).suggestedFilename()).toBe('training-record.csv');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+});
+
+test('the 30-day follow-up appears a month after the practice reflection', async ({ page }) => {
+  const done = JSON.stringify({
+    'crr-foundation': { modules: {}, feedback: [], practice: '2026-01-01' }
+  });
+  await page.addInitScript((d) => localStorage.setItem('rfa-courses', d), done);
+  await page.goto('/courses/crr-foundation/');
+  await expect(page.getByText('Reflection saved on 2026-01-01.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: '30-day follow-up' })).toBeVisible();
+  await page
+    .getByLabel('Your reflection (up to 300 words)')
+    .fill('I now run the arrow cards in pairs and the class debugs faster.');
+  await page.getByRole('button', { name: 'Save my reflection' }).click();
+  await expect(page.getByText(/^Follow-up saved on \d{4}-\d{2}-\d{2}\.$/)).toBeVisible();
+  await expect(page.getByLabel('Your reflection (up to 300 words)')).toHaveCount(0);
+});

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 0.92 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.93 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -149,6 +149,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B94 | **Lawyer review** (before go-live; `docs/legal/lawyer-review.md`): the lawyer works through the pack (privacy page, enrolment notice, gender question, voices, AI helper, names, operator role, counting, keeping and deleting, missing documents, planned features). Every recommendation becomes a change (or a feature stays off), recorded in the pack's §4. Includes B71 and B90. The owner names the Information Officer and sets `content/site/contact.json` before switching accounts on (the build refuses otherwise). A reader of isiZulu then checks the new `privacy_` words. | |
 | B95 | **The public impact page** (impact reporting IR-6, §7): an owner publishes a real term's report to the impact page from the back office; a second person reviews the pull request (figures right, nothing narrows to a small group) and merges it. On a cheap Android phone, `/impact/` reads well at 360 px, opens offline, and the bars and numbers make sense to a funder and to a parent; a screen reader reads each bar's label and number. Check the isiZulu words with a speaker. |
 | B96 | **The Junior picture check** (impact reporting IR-5b): a Foundation Phase teacher reviews the three missions chosen for `j-tap-01` (right level for Grade R, one clear answer each, no words needed). Then, with a real Grade R class, the teacher shows the pictures before and after the lesson and records the scores on a cheap Android phone, including once with no signal. Does pointing work for every child? Is it quick enough (under 5 minutes each time)? Do the scores reach the class's records? |
+| B99 | **Training record and follow-up** (teacher PD TPD-3, player): a teacher who passed a shared module in one course opens another. Is "Already completed in … on …" clear, and do Go to the next module and Repeat module do what teachers expect? Does the training record make sense, and does its downloaded file open in a spreadsheet on the phone? A month after the practice task, is the follow-up question clear? |
 | B98 | **Course certificates and SACE numbers** (teacher PD TPD-2): a Foundation Phase teacher finishes the draft course signed in, teaches one Junior mission set and writes the reflection on a cheap Android phone. Is the 300-word box and its warning clear? Does the certificate download, print well in black and white, and check on `/verify/`? The owner confirms with SACE the format of a registration number and what SACE needs in the monthly report. |
 | B97 | **Teacher courses on a phone** (teacher PD TPD-1): two practising Foundation Phase teachers each work through the draft course's two modules on a cheap Android phone, partly offline. Are the modules clear, and do Example, Try together and Your turn work as a sequence? Are the checks fair, with one clear answer each? Is the feedback form quick? Signed in, do the passes reach their account? A Foundation Phase subject adviser checks the CAPS statements in both modules. |
 | B66 | **Junior patterns with children**: can Grade R–2 children copy a pattern, fill its gaps, find the odd card and make their own, from the spoken task alone? Do the pattern mission sheets print clearly in black and white? | |
@@ -267,6 +268,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 0.88 | 2026-12-03 | B93 Before-and-after checks and teacher confidence |
 | 0.89 | 2026-12-03 | B95 The public impact page |
 | 0.90 | 2026-12-03 | B96 The Junior picture check |
+| 0.93 | 2026-12-03 | B99 Training record and follow-up |
 | 0.92 | 2026-12-03 | B98 Course certificates and SACE numbers |
 | 0.91 | 2026-12-03 | B97 Teacher courses on a phone |
 | 0.79 | 2026-11-29 | B77 Electronics in the back office |

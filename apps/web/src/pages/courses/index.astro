@@ -1,13 +1,18 @@
 ---
 // Teacher courses (teacher PD spec PD-1, TPD-1): free, self-paced courses for teachers, coaches and
 // adult learners. Readable by anyone and offline once visited; progress is kept on the phone and,
-// for a signed-in adult, in their account.
+// for a signed-in adult, in their account. The training record lists every module passed (PD-12).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localHref, m } from '../../i18n';
 import { getCourses } from '../../courses/load';
 import { gradesText } from '../../lessons/schema';
+import { checkLabels } from '../../courses/labels';
 
 const courses = await getCourses();
+const courseTitles = Object.fromEntries(courses.map(({ course: c }) => [c.id, c.title]));
+const moduleTitles = Object.fromEntries(
+  courses.flatMap(({ modules }) => modules.map((x) => [x.id, x.data.title]))
+);
 ---
 
 <BaseLayout title={m.course_list_title()}>
@@ -36,10 +41,25 @@ const courses = await getCourses();
       ))}
     </ul>
   )}
+
+  <h2>{m.course_record_title()}</h2>
+  <p>{m.course_record_intro()}</p>
+  <div
+    data-training-record
+    data-labels={JSON.stringify(checkLabels())}
+    data-courses={JSON.stringify(courseTitles)}
+    data-modules={JSON.stringify(moduleTitles)}
+  >
+    <p class="muted">{m.course_record_none()}</p>
+  </div>
 </BaseLayout>
 
 <script>
-  import { readCourse } from '../../courses/progress';
+  import { readCourse, readRecord, withShared } from '../../courses/progress';
+
+  const record = document.querySelector<HTMLElement>('[data-training-record]');
+  if (record)
+    void import('../../courses/check-start').then(({ startRecord }) => startRecord(record));
 
   // "2 of 7 modules done" from this phone's progress.
   const storage = (() => {
@@ -52,7 +72,8 @@ const courses = await getCourses();
   for (const card of document.querySelectorAll<HTMLElement>('[data-course-card]')) {
     const id = card.dataset['courseCard'] ?? '';
     const modules = JSON.parse(card.dataset['modules'] ?? '[]') as string[];
-    const done = modules.filter((x) => readCourse(storage, id).modules[x]).length;
+    const state = withShared(readCourse(storage, id), id, modules, readRecord(storage));
+    const done = modules.filter((x) => state.modules[x]).length;
     const line = card.querySelector<HTMLElement>('[data-course-progress]');
     if (line && done > 0) {
       line.textContent = (line.closest('ul')?.dataset['doneText'] ?? '')

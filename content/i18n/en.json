@@ -1735,5 +1735,18 @@
   "course_sace_bad": "A SACE number is digits only.",
   "course_sace_need_consent": "Tick the box to agree first.",
   "course_sace_failed": "That didn't work. Please try again.",
-  "verify_course": "Course completed"
+  "verify_course": "Course completed",
+  "course_already_done": "Already completed in {course} on {date}.",
+  "course_repeat": "Repeat module",
+  "course_skip_next": "Go to the next module",
+  "course_record_title": "Your training record",
+  "course_record_intro": "Every module you passed, with its course and date. Repeating a module adds a row; nothing is removed.",
+  "course_record_none": "No modules passed yet.",
+  "course_record_module": "Module",
+  "course_record_course": "Course",
+  "course_record_date": "Date",
+  "course_record_download": "Download my training record",
+  "course_followup_title": "30-day follow-up",
+  "course_followup_about": "It's a month since your practice task. After more teaching, what has changed in how you teach this, and what will you try next?",
+  "course_followup_saved": "Follow-up saved on {date}."
 }

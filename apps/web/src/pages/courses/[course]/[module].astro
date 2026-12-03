@@ -1,6 +1,7 @@
 ---
 // One course module (teacher PD spec PD-2, TPD-1): worked example, a guided try, the teacher's own
-// try, then a short check (70% to pass) and the module's feedback form.
+// try, then a short check (70% to pass) and the module's feedback form. A shared module already
+// passed in another course says so, with the next module and Repeat module (PD-11, TPD-3).
 import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m } from '../../../i18n';
@@ -28,6 +29,7 @@ const { Content } = await render(entry);
 const nextHref = localHref(
   next ? `/courses/${course.id}/${next.id}/` : `/courses/${course.id}/final/`
 );
+const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
 <BaseLayout title={entry.data.title}>
@@ -39,7 +41,26 @@ const nextHref = localHref(
     {m.course_minutes({ n: String(entry.data.minutes) })}
     {entry.data.caps.length > 0 && <> · CAPS {entry.data.caps.join(', ')}</>}
   </p>
-  <h1>{entry.data.title}</h1>
+  <h1 tabindex="-1">{entry.data.title}</h1>
+  <div
+    class="already"
+    data-module-already
+    data-course={course.id}
+    data-module={entry.id}
+    data-titles={JSON.stringify(titles)}
+    data-text={m.course_already_done({ course: '{course}', date: '{date}' })}
+    hidden
+  >
+    <p data-already-text></p>
+    <p class="actions">
+      <a class="button" href={nextHref}>
+        {m.course_skip_next()}
+      </a>
+      <button type="button" class="button secondary" data-repeat>
+        {m.course_repeat()}
+      </button>
+    </p>
+  </div>
   <h2>{m.course_outcomes_title()}</h2>
   <ul>
     {entry.data.outcomes.map((o) => (
@@ -66,6 +87,51 @@ const nextHref = localHref(
 </BaseLayout>
 
 <script>
+  import { passedElsewhere, readCourse, readRecord } from '../../../courses/progress';
+
+  const already = document.querySelector<HTMLElement>('[data-module-already]');
+  if (already) {
+    const storage = (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null;
+      }
+    })();
+    const course = already.dataset['course'] ?? '';
+    const module = already.dataset['module'] ?? '';
+    const other = readCourse(storage, course).modules[module]
+      ? null
+      : passedElsewhere(readRecord(storage), course, module);
+    const text = already.querySelector<HTMLElement>('[data-already-text]');
+    if (other && text) {
+      const titles = JSON.parse(already.dataset['titles'] ?? '{}') as Record<string, string>;
+      text.textContent = (already.dataset['text'] ?? '')
+        .replace('{course}', titles[other.course] ?? other.course)
+        .replace('{date}', other.on);
+      already.hidden = false;
+      // Repeat module: work through it again; the new pass is added to the record.
+      already.querySelector('[data-repeat]')?.addEventListener('click', () => {
+        already.hidden = true;
+        document.querySelector<HTMLElement>('h1')?.focus();
+      });
+    }
+  }
   const box = document.querySelector<HTMLElement>('[data-course-check]');
   if (box) void import('../../../courses/check-start').then(({ start }) => start(box));
 </script>
+
+<style>
+  .already {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

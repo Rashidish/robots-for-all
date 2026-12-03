@@ -16,8 +16,12 @@
     eventCall,
     eventId,
     MAX_REFLECTION_WORDS,
+    followUpDue,
     readCourse,
+    readRecord,
+    saveFollowUp,
     savePractice,
+    withShared,
     wordCount
   } from '../courses/progress';
 
@@ -60,7 +64,12 @@
   let saceStatus = $state('');
 
   const words = $derived(wordCount(reflection));
-  const needs = $derived(certificateNeeds(modules, state));
+  // Shared modules passed in another course count (PD-11).
+  const needs = $derived(
+    certificateNeeds(modules, withShared(state, course, modules, readRecord(storage)))
+  );
+  const followUp = $derived(followUpDue(state, today()));
+  let followUpStatus = $state('');
 
   async function flush(): Promise<number> {
     if (!signedIn) return outbox.pending().length;
@@ -88,13 +97,16 @@
       return;
     }
     const on = today();
-    state = savePractice(storage, course, on);
+    const kind = followUp ? 'follow_up' : 'practice';
+    state =
+      kind === 'follow_up' ? saveFollowUp(storage, course, on) : savePractice(storage, course, on);
     if (signedIn) {
-      outbox.add({ id: eventId(), kind: 'reflection', course, text, on });
+      outbox.add({ id: eventId(), kind: 'reflection', reflection: kind, course, text, on });
       void flush();
     }
     reflection = '';
-    practiceStatus = t('course_practice_saved', { date: on });
+    if (kind === 'follow_up') followUpStatus = t('course_followup_saved', { date: on });
+    else practiceStatus = t('course_practice_saved', { date: on });
   }
 
   async function getCertificate() {
@@ -162,6 +174,7 @@
   onMount(() => {
     state = readCourse(storage, course);
     if (state.practice) practiceStatus = t('course_practice_saved', { date: state.practice });
+    if (state.followUp) followUpStatus = t('course_followup_saved', { date: state.followUp });
     void (async () => {
       try {
         signedIn = (await client.session()) !== null;
@@ -182,20 +195,27 @@
 <section aria-labelledby="practice-title">
   <h2 id="practice-title">{t('course_practice_title')}</h2>
   <p>{practice}</p>
-  <form onsubmit={(e) => (e.preventDefault(), savePracticeTask())}>
-    <label for="reflection">{t('course_practice_label')}</label>
-    <p class="warning" id="reflection-warning">{t('course_practice_warning')}</p>
-    <textarea
-      id="reflection"
-      rows="8"
-      aria-describedby="reflection-warning reflection-count"
-      bind:value={reflection}></textarea>
-    <p id="reflection-count" class="muted" class:over={words > MAX_REFLECTION_WORDS}>
-      {t('course_practice_words', { n: words })}
-    </p>
-    <button type="submit" class="button">{t('course_practice_save')}</button>
-    <p role="status">{practiceStatus}</p>
-  </form>
+  <p role="status">{practiceStatus}</p>
+  {#if state.practice && (followUp || state.followUp)}
+    <h3>{t('course_followup_title')}</h3>
+    <p>{t('course_followup_about')}</p>
+    <p role="status">{followUpStatus}</p>
+  {/if}
+  {#if !state.practice || followUp}
+    <form onsubmit={(e) => (e.preventDefault(), savePracticeTask())}>
+      <label for="reflection">{t('course_practice_label')}</label>
+      <p class="warning" id="reflection-warning">{t('course_practice_warning')}</p>
+      <textarea
+        id="reflection"
+        rows="8"
+        aria-describedby="reflection-warning reflection-count"
+        bind:value={reflection}></textarea>
+      <p id="reflection-count" class="muted" class:over={words > MAX_REFLECTION_WORDS}>
+        {t('course_practice_words', { n: words })}
+      </p>
+      <button type="submit" class="button">{t('course_practice_save')}</button>
+    </form>
+  {/if}
 </section>
 
 <section aria-labelledby="cert-title">

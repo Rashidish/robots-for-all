@@ -6,6 +6,8 @@ import { passes } from './schema';
 
 export const COURSES_KEY = 'rfa-courses';
 export const COURSE_OUTBOX_KEY = 'rfa-course-outbox';
+/** Every module pass on this phone, in order (the training record, PD-12). */
+export const COURSE_RECORD_KEY = 'rfa-course-record';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -25,6 +27,16 @@ export interface CourseState {
   feedback: string[];
   /** The day the practice task reflection was saved (PD-3); the text is not kept here. */
   practice?: string;
+  /** The day the 30-day follow-up reflection was saved (PD-11). */
+  followUp?: string;
+}
+
+/** One module pass in the training record (PD-12); the id is the one sent to the account. */
+export interface RecordEntry {
+  id: string;
+  course: string;
+  module: string;
+  on: string;
 }
 
 function readAll(s: Store | null): Record<string, CourseState> {
@@ -50,7 +62,8 @@ export function readCourse(s: Store | null, course: string): CourseState {
     modules: c && typeof c.modules === 'object' ? { ...c.modules } : {},
     feedback: Array.isArray(c?.feedback) ? [...c.feedback] : [],
     ...(c?.final ? { final: c.final } : {}),
-    ...(typeof c?.practice === 'string' ? { practice: c.practice } : {})
+    ...(typeof c?.practice === 'string' ? { practice: c.practice } : {}),
+    ...(typeof c?.followUp === 'string' ? { followUp: c.followUp } : {})
   };
 }
 
@@ -62,10 +75,82 @@ function update(s: Store | null, course: string, f: (c: CourseState) => void): C
   return c;
 }
 
-export const passModule = (s: Store | null, course: string, module: string, on: string) =>
-  update(s, course, (c) => {
+/** The training record on this phone, oldest first. */
+export function readRecord(s: Store | null): RecordEntry[] {
+  try {
+    const v: unknown = JSON.parse(s?.getItem(COURSE_RECORD_KEY) ?? '[]');
+    return Array.isArray(v) ? (v as RecordEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A pass: the course's progress, and a new row in the training record (never replacing one). */
+export function passModule(
+  s: Store | null,
+  course: string,
+  module: string,
+  on: string,
+  id: string = eventId()
+): CourseState {
+  try {
+    s?.setItem(COURSE_RECORD_KEY, JSON.stringify([...readRecord(s), { id, course, module, on }]));
+  } catch {
+    // Storage full or blocked.
+  }
+  return update(s, course, (c) => {
     c.modules[module] = on;
   });
+}
+
+/**
+ * Joins the phone's record with the account's rows (the same ids), newest first; rows from
+ * another phone are added.
+ */
+export function mergeRecord(local: RecordEntry[], account: RecordEntry[]): RecordEntry[] {
+  const all = new Map<string, RecordEntry>();
+  for (const r of [...local, ...account]) all.set(r.id, r);
+  return [...all.values()].sort((a, b) => b.on.localeCompare(a.on) || a.id.localeCompare(b.id));
+}
+
+/** The latest pass of a module in another course ("Already completed in …", PD-11). */
+export function passedElsewhere(
+  record: readonly RecordEntry[],
+  course: string,
+  module: string
+): RecordEntry | null {
+  let best: RecordEntry | null = null;
+  for (const r of record)
+    if (r.module === module && r.course !== course && (!best || r.on > best.on)) best = r;
+  return best;
+}
+
+/** A course's progress counting shared modules passed in another course (PD-11). */
+export function withShared(
+  c: CourseState,
+  course: string,
+  modules: readonly string[],
+  record: readonly RecordEntry[]
+): CourseState {
+  const done = { ...c.modules };
+  for (const m of modules) {
+    const other = done[m] ? null : passedElsewhere(record, course, m);
+    if (other) done[m] = other.on;
+  }
+  return { ...c, modules: done };
+}
+
+export const saveFollowUp = (s: Store | null, course: string, on: string) =>
+  update(s, course, (c) => {
+    c.followUp = on;
+  });
+
+/** The 30-day follow-up (PD-11) is due 30 days after the practice reflection, until given. */
+export function followUpDue(c: CourseState, today: string): boolean {
+  if (!c.practice || c.followUp) return false;
+  const days = (Date.parse(today) - Date.parse(c.practice)) / 86_400_000;
+  return days >= 30;
+}
 
 /** Keeps the best final check (a retry that does worse doesn't undo a pass). */
 export const recordFinal = (
@@ -146,7 +231,15 @@ export type CourseEvent =
       comment: string;
       on: string;
     }
-  | { id: string; kind: 'reflection'; course: string; text: string; on: string };
+  | {
+      id: string;
+      kind: 'reflection';
+      course: string;
+      text: string;
+      on: string;
+      /** Missing on events queued before follow-ups existed: a practice reflection. */
+      reflection?: 'practice' | 'follow_up';
+    };
 
 export const courseOutbox = (s: Store | null): Queue<CourseEvent> =>
   localQueue<CourseEvent>(s, COURSE_OUTBOX_KEY);
@@ -172,7 +265,13 @@ export function eventCall(e: CourseEvent): { fn: string; args: Record<string, un
   if (e.kind === 'reflection')
     return {
       fn: 'give_reflection',
-      args: { p_id: e.id, p_course: e.course, p_kind: 'practice', p_body: e.text, p_on: e.on }
+      args: {
+        p_id: e.id,
+        p_course: e.course,
+        p_kind: e.reflection ?? 'practice',
+        p_body: e.text,
+        p_on: e.on
+      }
     };
   return {
     fn: 'give_course_feedback',

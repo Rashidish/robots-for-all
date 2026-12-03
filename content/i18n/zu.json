@@ -1735,5 +1735,18 @@
   "course_sace_bad": "Inombolo ye-SACE iyizinombolo kuphela.",
   "course_sace_need_consent": "Khetha ibhokisi ukuze uvume kuqala.",
   "course_sace_failed": "Lokho akusebenzanga. Sicela uzame futhi.",
-  "verify_course": "Isifundo esiqediwe"
+  "verify_course": "Isifundo esiqediwe",
+  "course_already_done": "Sekuqediwe ku-{course} ngo-{date}.",
+  "course_repeat": "Phinda ingxenye",
+  "course_skip_next": "Iya engxenyeni elandelayo",
+  "course_record_title": "Irekhodi lakho lokuqeqeshwa",
+  "course_record_intro": "Zonke izingxenye oziphasile, nesifundo nosuku. Ukuphinda ingxenye kwengeza umugqa; akukho okususwayo.",
+  "course_record_none": "Azikabi khona izingxenye eziphasiwe.",
+  "course_record_module": "Ingxenye",
+  "course_record_course": "Isifundo",
+  "course_record_date": "Usuku",
+  "course_record_download": "Landa irekhodi lami lokuqeqeshwa",
+  "course_followup_title": "Ukulandelela kwezinsuku ezingu-30",
+  "course_followup_about": "Sekuyinyanga kusukela emsebenzini wakho wokuzijwayeza. Ngemva kokufundisa okwengeziwe, yini eshintshile endleleni ofundisa ngayo lokhu, futhi yini ozoyizama ngokulandelayo?",
+  "course_followup_saved": "Ukulandelela kugcinwe ngo-{date}."
 }
