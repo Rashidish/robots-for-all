@@ -1,0 +1,148 @@
+---
+// Competitions → Moderation (competitions spec CP-3, §7; CPT-1): community competitions need no
+// approval, but one whose name or description holds a blocked word waits here before anyone but
+// its organisers sees it. Moderators clear it, hide any competition with a reason, show it again,
+// and keep the blocked words. Every action is audited (migration 0047).
+import Admin from '../layouts/Admin.astro';
+import { canModerateCompetitions } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canModerateCompetitions(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const r =
+    action === 'word_add' || action === 'word_remove'
+      ? await supabase.rpc('set_blocked_word', {
+          p_word: String(form.get('word') ?? ''),
+          p_on: action === 'word_add'
+        })
+      : await supabase.rpc('moderate_competition', {
+          p_id: String(form.get('id') ?? ''),
+          p_action: action,
+          p_reason: String(form.get('reason') ?? '')
+        });
+  if (r.error) {
+    error = /blocked_words_word_check/.test(r.error.message)
+      ? 'A blocked word is 3 to 30 letters a to z.'
+      : r.error.message;
+    Astro.response.status = 400;
+  } else notice = 'Done.';
+}
+
+const { data, error: listError } = await supabase.rpc('competitions_to_moderate');
+const items = (data ?? []) as {
+  id: string;
+  name: string;
+  description: string | null;
+  organiser: string;
+  visibility: string;
+  status: string;
+  needs_check: boolean;
+  hidden_reason: string | null;
+  created_at: string;
+}[];
+const { data: words } = await supabase.rpc('blocked_word_list');
+const VISIBILITY: Record<string, string> = {
+  entrants: 'Entrants only',
+  organisation: 'Their school or club',
+  invited: 'Invited groups',
+  users: 'All users',
+  public: 'Public'
+};
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Competitions">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Community competitions set up by schools, clubs and teachers. Ones marked
+    <strong>Waiting for a check</strong> have a blocked word in their name or description and are
+    hidden from everyone but their organisers until you clear them.
+  </p>
+  {items.length === 0 ? (
+    <p>No community competitions yet.</p>
+  ) : (
+    items.map((c) => (
+      <section aria-labelledby={`c-${c.id}`}>
+        <h2 id={`c-${c.id}`}>{c.name}</h2>
+        <p>
+          {c.organiser} · {VISIBILITY[c.visibility] ?? c.visibility} · {c.status} · set up{' '}
+          {when(c.created_at)}
+          {c.needs_check && (
+            <>
+              {' · '}
+              <strong>Waiting for a check</strong>
+            </>
+          )}
+          {c.hidden_reason && (
+            <>
+              {' · '}
+              <strong>Hidden:</strong> {c.hidden_reason}
+            </>
+          )}
+        </p>
+        {c.description && <blockquote>{c.description}</blockquote>}
+        {c.needs_check && (
+          <form method="post" class="inline">
+            <input type="hidden" name="id" value={c.id} />
+            <button type="submit" name="action" value="clear">
+              Clear: it's fine
+            </button>
+          </form>
+        )}
+        {c.hidden_reason ? (
+          <form method="post" class="inline">
+            <input type="hidden" name="id" value={c.id} />
+            <button type="submit" name="action" value="show">
+              Show it again
+            </button>
+          </form>
+        ) : (
+          <form method="post">
+            <input type="hidden" name="id" value={c.id} />
+            <label for={`reason-${c.id}`}>Why hide it (the organiser sees this)</label>
+            <input id={`reason-${c.id}`} name="reason" minlength="3" maxlength="300" required />
+            <div class="actions">
+              <button type="submit" name="action" value="hide">
+                Hide
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+    ))
+  )}
+
+  <h2>Blocked words</h2>
+  <p>
+    A name or description with one of these as a whole word waits for a check. Add words in any of
+    our languages.
+  </p>
+  <p>{((words ?? []) as string[]).join(', ') || 'None.'}</p>
+  <form method="post">
+    <label for="word">Word</label>
+    <input id="word" name="word" required minlength="3" maxlength="30" pattern="[A-Za-z]+" />
+    <div class="actions">
+      <button type="submit" name="action" value="word_add">
+        Add
+      </button>
+      <button type="submit" name="action" value="word_remove">
+        Remove
+      </button>
+    </div>
+  </form>
+</Admin>

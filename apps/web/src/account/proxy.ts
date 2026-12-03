@@ -90,7 +90,18 @@ export const RPC = new Set([
   // TPD-2 (migration 0044): practice reflections and the SACE number (saved via /cert/).
   'give_reflection',
   'my_sace_saved',
-  'remove_sace_number'
+  'remove_sace_number',
+  // Competitions CPT-1 (migration 0047): set-up, invitations, organisers, the list.
+  'competitions_list',
+  'my_competitions',
+  'save_competition',
+  'set_competition_status',
+  'competition_for_code',
+  'accept_competition_invitation',
+  'remove_competition_group',
+  'competition_groups_list',
+  'set_competition_organiser',
+  'competition_organisers_list'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

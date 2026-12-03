@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.6 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.7 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -103,6 +103,10 @@ Adults only; the courses are free.
 - **Certificate name**: typed each time the teacher prints a certificate, drawn into the PDF and forgotten, never stored ("We don't keep your name: type it each time you print."). The certificate's code checks on `/verify/` with the course and date, never a name.
 - Questions: is consent the right basis for sending SACE numbers to SACE (or is it the teacher's own request, so contract)? What should the SACE export carry: SACE asks providers for the teacher's details, which may include the name or ID number we don't keep (people check: confirm SACE's format)? How long should reflections be kept once the course is done?
 
+### 2.11 Competitions set-up (CPT-1)
+Only adults set up competitions: a school's lead teacher (or colleagues they choose), a club's staff, or a class's teacher. The list anyone can see (`/competitions/`) shows the competition, the school or club running it and its province; no learner details. A public or all-users leaderboard needs a school or club Robots For All has verified. Names and descriptions with a blocked word wait for a moderator; moderators can hide a competition with a reason, and every set-up, opening, invitation, hiding and organiser change is in the audit log. Leaderboards with learners' nicknames come with entries (CPT-2, CPT-3), never full names.
+- Questions: may a school or club's name and province be shown with a public competition once its lead teacher has chosen public (or should the operator agreement say so)? Do competition rules or entry terms need their own wording (prizes come later, CPT-7, behind a switch)?
+
 ## 3. Missing documents and planned features that need the lawyer first
 
 ### 3.1 Missing documents (owner, with the lawyer)
@@ -148,3 +152,4 @@ Adults only; the courses are free.
 | 0.4 | 2026-12-03 | §2.10: SACE number, practice reflections and course certificates (TPD-2); §2.1 wording updated |
 | 0.5 | 2026-12-03 | §2.10: who reads flagged reflections and feedback comments (TPD-5a) |
 | 0.6 | 2026-12-03 | §2.10: the SACE export and the SACE reviewer account (TPD-5b) |
+| 0.7 | 2026-12-03 | §2.11: competitions set-up (CPT-1) |

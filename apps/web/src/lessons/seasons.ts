@@ -38,3 +38,11 @@ export function seasonProblems(): string[] {
   }
   return problems;
 }
+
+/** The ids of all seasons (a season run competition names one). */
+export function seasonIds(): string[] {
+  return Object.values(files)
+    .map((s) => (s as { id?: unknown }).id)
+    .filter((id): id is string => typeof id === 'string')
+    .sort();
+}

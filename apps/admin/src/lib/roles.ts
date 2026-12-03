@@ -112,6 +112,10 @@ export const canReadCourseReports = (mine: readonly Role[]): boolean =>
 export const canManageCourses = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'pd_manager') || hasRole(mine, 'owner');
 
+/** Competitions → Moderation (competitions spec CP-3): moderators. */
+export const canModerateCompetitions = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'moderator');
+
 /** Privacy → Due for deletion (M5 spec v0.5 §7.5): the data protection officer confirms. */
 export const canConfirmDeletions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'data_protection_officer');
