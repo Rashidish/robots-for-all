@@ -73,7 +73,9 @@ export const courseSchema = z
       .object({
         points: z.number().int().min(1).max(60),
         from: z.iso.date(),
-        to: z.iso.date()
+        to: z.iso.date(),
+        /** SACE's reference for the endorsed activity, printed in the monthly SACE export. */
+        reference: z.string().min(1).max(40).optional()
       })
       .strict()
       .refine((e) => e.from <= e.to, { message: 'from comes before to' })

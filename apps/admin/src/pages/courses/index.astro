@@ -1,7 +1,8 @@
 ---
 // Content → Courses (teacher PD spec §7, TPD-5a): every teacher course and every module, with its
 // status, reviewer and any change waiting to be merged. A course or module goes live once a
-// reviewer approves it. PD managers and owners also get the course reports and flagged reflections.
+// reviewer approves it. PD managers and owners also get the course reports, SACE endorsement and
+// report, and flagged reflections; the SACE reviewer (PD-10) reads the reports and endorsement.
 import Admin from '../../layouts/Admin.astro';
 import {
   COURSE,
@@ -12,7 +13,7 @@ import {
 import type { Pull } from '../../lib/github';
 import { githubFromEnv } from '../../lib/github-env';
 import { pullsFor, readItems } from '../../lib/review';
-import { canManageCourses, canSeeCourses } from '../../lib/roles';
+import { canManageCourses, canReadCourseReports, canSeeCourses } from '../../lib/roles';
 
 const { roles } = Astro.locals;
 if (!canSeeCourses(roles)) return Astro.redirect('/', 303);
@@ -53,14 +54,25 @@ const usedBy = (m: string) =>
     </p>
   )}
   {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
-  {canManageCourses(roles) && (
+  {canReadCourseReports(roles) && (
     <ul>
       <li>
         <a href="/courses/reports/">Course reports</a> (completions, pass rates, feedback)
       </li>
       <li>
-        <a href="/courses/reflections/">Flagged reflections</a> (ones that may hold contact details)
+        <a href="/courses/endorsement/">SACE endorsement</a> (status per course, activity profiles)
       </li>
+      {canManageCourses(roles) && (
+        <>
+          <li>
+            <a href="/courses/sace-export/">SACE report</a> (the monthly file for SACE's portal)
+          </li>
+          <li>
+            <a href="/courses/reflections/">Flagged reflections</a> (ones that may hold contact
+            details)
+          </li>
+        </>
+      )}
     </ul>
   )}
   <p>

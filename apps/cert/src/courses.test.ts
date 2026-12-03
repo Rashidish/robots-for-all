@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { decryptName, encryptName, fromBytea, loadKeys, toBytea } from './crypto';
-import { COURSE_PICTURE, cleanSace, endorsedOn, type SiteCourse } from './courses';
+import {
+  COURSE_PICTURE,
+  cleanSace,
+  endorsedOn,
+  SACE_EXPORT_COLUMNS,
+  saceCsv,
+  type SiteCourse
+} from './courses';
 import { type Env, handle } from './handler';
 import { rekeyNames } from './rekey';
 import { drawableSvg, svgShapes } from './svg';
@@ -35,12 +42,15 @@ const COURSE: SiteCourse = {
 };
 
 let calls: { fn: string; body: Record<string, unknown>; auth: string }[];
+let site: SiteCourse[];
+let exportRows: unknown[];
+let pdManager: boolean;
 let adult: boolean;
 let missing: string | null;
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (url.endsWith('/auth/v1/user')) return Response.json({ id: USER, email: 't@example.org' });
-  if (url.endsWith('/courses.json')) return Response.json([COURSE]);
+  if (url.endsWith('/courses.json')) return Response.json(site);
   const fn = /\/rpc\/(\w+)$/.exec(url)?.[1] ?? '';
   const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
   const auth = new Headers(init?.headers).get('authorization') ?? '';
@@ -57,6 +67,10 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return missing
         ? Response.json({ message: `not yet: ${missing}` }, { status: 403 })
         : Response.json([{ code: 'RFA-CRSE-23', issued_on: '2026-12-03' }]);
+    case 'sace_export_rows':
+      return pdManager
+        ? Response.json(exportRows)
+        : Response.json({ message: 'course reports need the PD manager role' }, { status: 403 });
     default:
       return new Response('{}', { status: 404 });
   }
@@ -75,6 +89,9 @@ const post = (path: string, body: unknown) =>
 
 beforeEach(() => {
   calls = [];
+  site = [COURSE];
+  exportRows = [];
+  pdManager = true;
   adult = true;
   missing = null;
 });
@@ -197,6 +214,82 @@ describe('name key rotation', () => {
     expect(saved[0]).toMatchObject({ kind: 'sace', id: USER, name_key: 2, old_name_key: 1 });
     expect(await decryptName(k2, `sace:${USER}`, fromBytea(String(saved[0]?.['name'])))).toBe(
       '12345678'
+    );
+  });
+});
+
+describe('the monthly SACE export (PD-9, TPD-5b)', () => {
+  const OTHER = '55555555-5555-4555-8555-555555555555';
+  const lock = async (user: string, number: string) => {
+    const key = (await loadKeys(env.NAME_KEYS)).get(1);
+    if (!key) throw new Error('no key');
+    return toBytea(await encryptName(key, `sace:${user}`, number));
+  };
+
+  it('opens each number for the PD manager; only endorsed days; never sends a number on', async () => {
+    site = [
+      {
+        ...COURSE,
+        endorsement: { points: 15, from: '2027-03-01', to: '2030-02-28', reference: 'ACT-9, Ph 1' }
+      }
+    ];
+    exportRows = [
+      {
+        holder_id: USER,
+        number: await lock(USER, '12345678'),
+        key_version: 1,
+        course_id: COURSE.id,
+        completed_on: '2027-03-05'
+      },
+      // Before the endorsement: no points, so not reported.
+      {
+        holder_id: OTHER,
+        number: await lock(OTHER, '87654321'),
+        key_version: 1,
+        course_id: COURSE.id,
+        completed_on: '2027-02-27'
+      },
+      // Locked for someone else: can't be opened, counted but never shown.
+      {
+        holder_id: OTHER,
+        number: await lock(USER, '11112222'),
+        key_version: 1,
+        course_id: COURSE.id,
+        completed_on: '2027-03-06'
+      }
+    ];
+    const res = await post('/cert/sace-export', { from: '2027-02-01', to: '2027-03-31' });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('x-unreadable')).toBe('1');
+    const lines = (await res.text()).trim().split('\n');
+    expect(lines).toEqual([
+      SACE_EXPORT_COLUMNS.join(','),
+      `12345678,${COURSE.title},"ACT-9, Ph 1",15,2027-03-05`
+    ]);
+    // Asked as the PD manager, so the database checks the role and audits.
+    expect(calls).toEqual([
+      {
+        fn: 'sace_export_rows',
+        body: { p_from: '2027-02-01', p_to: '2027-03-31' },
+        auth: `Bearer ${jwt}`
+      }
+    ]);
+  });
+
+  it('refuses anyone the database refuses, and bad days', async () => {
+    pdManager = false;
+    expect((await post('/cert/sace-export', { from: '2027-02-01', to: '2027-02-28' })).status).toBe(
+      403
+    );
+    expect((await post('/cert/sace-export', { from: 'February', to: '2027-02-28' })).status).toBe(
+      400
+    );
+  });
+
+  it('CSV quotes commas and quotes', () => {
+    expect(saceCsv([['1', 'A "b", c', '', '2', '2027-01-01']]).split('\n')[1]).toBe(
+      '1,"A ""b"", c",,2,2027-01-01'
     );
   });
 });

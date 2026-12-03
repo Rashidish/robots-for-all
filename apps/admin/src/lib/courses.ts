@@ -6,17 +6,33 @@ import type { ContentKind, Decision, Item, StatusChange } from './kinds';
 import { onlyBadgeStatusChanged, withBadgeStatus } from './badges';
 import { onlyStatusChanged, summarise, withStatus } from './lessons';
 
+export interface Endorsement {
+  points: number;
+  from: string;
+  to: string;
+  reference?: string;
+}
+
 export interface CourseSummary extends Item {
   phase: string;
   hours: number;
   modules: string[];
-  endorsement: { points: number; from: string; to: string } | null;
+  endorsement: Endorsement | null;
   aiGenerated: boolean;
+  purpose: string;
+  outcomes: string[];
+  grades: number[];
+  practice: string;
+  final: { count: number; pass_percent: number } | null;
 }
 
 export interface CourseModuleSummary extends Item {
   minutes: number;
   aiGenerated: boolean;
+  /** Professional Teaching Standards (1–10) and CAPS codes, for the SACE activity profile. */
+  standards: number[];
+  caps: string[];
+  outcomes: string[];
 }
 
 export function summariseCourse(id: string, text: string): CourseSummary {
@@ -37,9 +53,22 @@ export function summariseCourse(id: string, text: string): CourseSummary {
       ? spec['modules'].filter((m): m is string => typeof m === 'string')
       : [],
     endorsement: e && typeof e === 'object' ? e : null,
-    aiGenerated: spec['ai_generated'] === true
+    aiGenerated: spec['ai_generated'] === true,
+    purpose: typeof spec['purpose'] === 'string' ? spec['purpose'] : '',
+    outcomes: strings(spec['outcomes']),
+    grades: Array.isArray(spec['grades'])
+      ? spec['grades'].filter((g): g is number => typeof g === 'number')
+      : [],
+    practice: typeof spec['practice'] === 'string' ? spec['practice'] : '',
+    final:
+      spec['final'] && typeof spec['final'] === 'object'
+        ? (spec['final'] as { count: number; pass_percent: number })
+        : null
   };
 }
+
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 const FRONT = /^---\n([\s\S]*?)\n---\n/;
 
@@ -47,6 +76,24 @@ export function summariseCourseModule(id: string, text: string): CourseModuleSum
   const base = summarise(id, text);
   const front = FRONT.exec(text)?.[1] ?? '';
   const minutes = Number(/^minutes:\s*(\d+)/m.exec(front)?.[1] ?? 0);
+  const list = (key: string) =>
+    (new RegExp(`^${key}:\\s*\\[(.*)\\]`, 'm').exec(front)?.[1] ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
+  // Outcomes are a block list: "outcomes:" then "  - ..." lines.
+  const block = /^outcomes:\n((?:[ \t]+- .*\n?)+)/m.exec(front)?.[1] ?? '';
+  const outcomes = block
+    .split('\n')
+    .map((l) => l.replace(/^\s*- /, '').trim())
+    .filter(Boolean)
+    .map((l) => {
+      try {
+        return /^".*"$/.test(l) ? (JSON.parse(l) as string) : l;
+      } catch {
+        return l;
+      }
+    });
   return {
     id,
     title: base.title,
@@ -54,7 +101,12 @@ export function summariseCourseModule(id: string, text: string): CourseModuleSum
     reviewedBy: base.reviewedBy,
     buildTestedBy: 'n/a',
     minutes,
-    aiGenerated: base.aiGenerated
+    aiGenerated: base.aiGenerated,
+    standards: list('standards')
+      .map(Number)
+      .filter((n) => Number.isInteger(n)),
+    caps: list('caps'),
+    outcomes
   };
 }
 
@@ -221,3 +273,60 @@ export function courseReportCsv(rows: CourseReportRow[], min: number): string {
   );
   return [head.join(','), ...lines].join('\n') + '\n';
 }
+
+/** The endorsement block in course.json, always written expanded (as Prettier keeps it). */
+export function withEndorsement(text: string, e: Endorsement | null): string {
+  const re = /^([ \t]*)"endorsement": (?:null|\{[^{}]*\})(,?)$/m;
+  const m = re.exec(text);
+  if (!m) throw new Error('course.json has no "endorsement" entry the back office can change');
+  const indent = m[1] ?? '';
+  const comma = m[2] ?? '';
+  const value =
+    e === null
+      ? 'null'
+      : `{\n${[
+          `"points": ${e.points}`,
+          `"from": ${JSON.stringify(e.from)}`,
+          `"to": ${JSON.stringify(e.to)}`,
+          ...(e.reference ? [`"reference": ${JSON.stringify(e.reference)}`] : [])
+        ]
+          .map((l) => `${indent}  ${l}`)
+          .join(',\n')}\n${indent}}`;
+  const out = text.replace(re, `${indent}"endorsement": ${value}${comma}`);
+  JSON.parse(out);
+  return out;
+}
+
+/** One course's SACE status in the back office (course_endorsements, migration 0046). */
+export interface EndorsementRecord {
+  course_id: string;
+  status: 'draft' | 'applied' | 'endorsed' | 'lapsed';
+  reference: string | null;
+  applied_on: string | null;
+  points: number | null;
+  valid_from: string | null;
+  valid_to: string | null;
+  notes: string | null;
+}
+
+/** "Renewal due" from 90 days before the end; "Ended" after it. */
+export function renewal(r: EndorsementRecord | undefined, today: string): string | null {
+  if (r?.status !== 'endorsed' || !r.valid_to) return null;
+  if (r.valid_to < today) return 'Ended: apply again or mark it lapsed';
+  const days = Math.round((Date.parse(r.valid_to) - Date.parse(today)) / 86_400_000);
+  return days <= 90 ? `Renewal due: ends in ${days} days` : null;
+}
+
+/** The endorsement the certificates should print, from the back-office record. */
+export const endorsementFrom = (r: EndorsementRecord | undefined): Endorsement | null =>
+  r?.status === 'endorsed' && r.points && r.valid_from && r.valid_to
+    ? {
+        points: r.points,
+        from: r.valid_from,
+        to: r.valid_to,
+        ...(r.reference ? { reference: r.reference } : {})
+      }
+    : null;
+
+export const sameEndorsement = (a: Endorsement | null, b: Endorsement | null): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);

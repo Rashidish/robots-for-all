@@ -43,6 +43,12 @@ export default defineConfig({
         access: 'public',
         default: 'https://drafts.robotsforall.org.za'
       }),
+      // Where the certificate service answers (/cert/), for the SACE export (teacher PD TPD-5b).
+      CERT_URL: envField.string({
+        context: 'server',
+        access: 'public',
+        default: 'https://robotsforall.org.za'
+      }),
       GITHUB_REPO: envField.string({
         context: 'server',
         access: 'public',
