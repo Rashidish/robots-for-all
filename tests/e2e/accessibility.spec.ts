@@ -15,6 +15,7 @@ const pages = [
   '/courses/',
   '/courses/crr-foundation/',
   '/courses/crr-foundation/ct-unplugged/',
+  '/courses/ai-robotics/ai-teachers-helper/',
   '/account/',
   '/enrol/',
   '/enrol/confirm/',

@@ -1,0 +1,144 @@
+[
+  {
+    "q": "A robot stops when its sensor reads less than 10 cm. What decided?",
+    "choices": ["Its feelings", "A rule in its program", "Millions of examples"],
+    "answer": 1
+  },
+  {
+    "q": "What does it mean that a system \"learns from data\"?",
+    "choices": [
+      "Someone writes every rule by hand",
+      "It has a faster processor",
+      "It adjusts itself from many examples to spot a pattern"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "Which is an honest description of AI for learners?",
+    "choices": [
+      "It finds patterns and can be wrong",
+      "It thinks like a person",
+      "It is never wrong"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "A system works worse for some groups of people. What is this?",
+    "choices": ["Encryption", "Bias", "Debugging"],
+    "answer": 1
+  },
+  {
+    "q": "Which CAPS robotics code covers how robots affect the world, including ethics?",
+    "choices": ["D.10", "C.3", "R.4"],
+    "answer": 2
+  },
+  {
+    "q": "Which skill grows in importance with AI?",
+    "choices": [
+      "Judging whether an answer is correct and useful",
+      "Copying quickly",
+      "Memorising lists"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "What may you send to an AI tool about a learner’s program?",
+    "choices": [
+      "The learner’s name and class",
+      "Only the code, with no name or personal details",
+      "A photo of the learner"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "The AI helper suggests a mains adapter for a circuit. What do you do?",
+    "choices": [
+      "Use it",
+      "Ask a learner to test it",
+      "Reject it: battery power of about 3–6 V only"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "What do you do when there is no internet in class?",
+    "choices": [
+      "Use printed handbooks and offline pages; the helper waits",
+      "Cancel the lesson",
+      "Use a learner’s data"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "What does research recommend for AI in teaching?",
+    "choices": [
+      "Replacing teachers",
+      "Blended learning or a co-teacher, with a human teacher present",
+      "Banning all AI"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "Who is responsible for a lesson where learners use AI?",
+    "choices": ["The AI company", "Nobody", "The teacher"],
+    "answer": 2
+  },
+  {
+    "q": "Which task is hardest to hand over to AI?",
+    "choices": [
+      "A live demo of a robot the learner built, with questions",
+      "A short definition",
+      "A list of facts"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "An \"AI detector\" flags a learner’s work. What then?",
+    "choices": [
+      "Give zero",
+      "Treat it as a hint; ask the learner to explain their work",
+      "Report the learner to the police"
+    ],
+    "answer": 1
+  },
+  {
+    "q": "Why limit AI help for beginners in coding?",
+    "choices": [
+      "AI is too slow",
+      "Coding does not matter",
+      "They must practise thinking through and debugging problems themselves"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "A \"robot\" trained only on red apples rejects a green apple. Why?",
+    "choices": [
+      "Its training data was biased",
+      "Green apples are not fruit",
+      "The batteries were flat"
+    ],
+    "answer": 0
+  },
+  {
+    "q": "Which micro:bit program shows a device deciding from a sensor?",
+    "choices": ["Show a fixed heart", "If light is low, switch the LED on", "Play one note"],
+    "answer": 1
+  },
+  {
+    "q": "What is a good rule for a class debate about AI?",
+    "choices": [
+      "The loudest side wins",
+      "Only the teacher talks",
+      "Give reasons and evidence, and listen to the other side"
+    ],
+    "answer": 2
+  },
+  {
+    "q": "Which answer from the AI helper should you trust without checking?",
+    "choices": [
+      "None: answers say \"AI can be wrong\", so check them",
+      "Any answer that sounds confident",
+      "Answers about electricity"
+    ],
+    "answer": 0
+  }
+]
