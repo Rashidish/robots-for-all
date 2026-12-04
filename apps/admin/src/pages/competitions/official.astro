@@ -44,6 +44,14 @@ if (Astro.request.method === 'POST') {
           });
     if (error) problems = [error.message];
     else notice = action === 'confirm' ? 'Results confirmed: certificates are ready.' : 'Reopened.';
+  } else if (action === 'two_judges') {
+    // One judge is enough (owner decision 2026-12-04); a second judge is asked for, not required.
+    const { error } = await supabase.rpc('set_competition_two_judges', {
+      p_id: String(form.get('id') ?? ''),
+      p_on: form.get('on') === 'true'
+    });
+    if (error) problems = [error.message];
+    else notice = 'Saved.';
   } else if (action === 'sponsor') {
     // CPT-7: the competition's sponsor (Competitions → Sponsors), or none.
     const { error } = await supabase.rpc('set_competition_sponsor', {
@@ -100,6 +108,7 @@ const items = (data ?? []) as {
   status: string;
   entrants: number;
   entries: number;
+  two_judges: boolean;
 }[];
 // Results and appeals for open competitions (CPT-5).
 interface ResultsState {
@@ -219,10 +228,24 @@ const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)
         </p>
         {isRobot(c.format) && (
           <p>
-            Judged at the venue by competition managers (two judges per run) in the{' '}
+            Judged at the venue by competition managers in the{' '}
             <a href={`https://robotsforall.org.za/competitions/judge/?c=${c.id}`}>judge app</a>,
             signed in on the site with this account; teachers enter their learners as teams.
           </p>
+        )}
+        {isRobot(c.format) && c.status !== 'cancelled' && (
+          <form method="post">
+            <input type="hidden" name="id" value={c.id} />
+            <input type="hidden" name="on" value={c.two_judges ? 'false' : 'true'} />
+            <p>
+              {c.two_judges
+                ? 'A second judge is asked for: when two judges score a run, their scores are averaged and big differences go to a head judge. One judge’s score still stands.'
+                : 'One judge per run.'}{' '}
+              <button type="submit" name="action" value="two_judges">
+                {c.two_judges ? 'One judge is enough' : 'Ask for a second judge'}
+              </button>
+            </p>
+          </form>
         )}
         <form method="post" class="inline">
           <input type="hidden" name="id" value={c.id} />

@@ -290,9 +290,13 @@ describe('results, certificates and appeals (CP-11 to CP-13)', () => {
     await expect(
       t.as(LEAD, `select public.confirm_competition_results($1)`, [comp])
     ).rejects.toThrow(/competition manager/);
-    // Two judges are required for official events: Bolts and Nuts have one each, so flagged.
-    await expect(
-      t.as(MANAGER, `select public.confirm_competition_results($1)`, [comp])
-    ).rejects.toThrow(/waiting for the head judge/);
+    // One judge each is enough (owner decision 2026-12-04): the manager confirms.
+    await t.as(MANAGER, `select public.confirm_competition_results($1)`, [comp]);
+    const [state] = await t.as<{ confirmed_at: string | null }>(
+      MANAGER,
+      `select confirmed_at from public.competition_results_state($1)`,
+      [comp]
+    );
+    expect(state?.confirmed_at).not.toBeNull();
   });
 });

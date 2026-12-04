@@ -254,6 +254,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
 
+- **2026-12-04, owner decision (competitions CP-8):** one judge is enough, since venues often have only one. A second judge is asked for, not required: one judge's score stands, two are averaged with big differences going to a head judge, and official events can turn the second judge off (migration 0060, spec v0.18).
 - **2026-11-28, J-8a waited:** the owner chose to rewrite the six Grade R–2 lessons around robots and digital concepts (spec step 8: R.1–R.5, D.1–D.9), which needed the CAPS code list (now `docs/caps-foundation-codes.md`). J-4 was built first, with the owner's go-ahead.
 - **2026-11-28, J-4:** the Junior page is at 39.8 KB of its 40 KB budget.
 - **2026-11-28, owner decision:** teacher tools (J-7) go on a page of their own, so the Junior page stays within 40 KB. J-5 and J-6 add to the Junior page itself: watch the budget there.
