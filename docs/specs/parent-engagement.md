@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.7 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.8 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -171,7 +171,7 @@ One PR per step; ⏸ marks a stop for review.
 - **Test number** (PE-8b): `WHATSAPP_PHONE_ID` and `WHATSAPP_TEST_RECIPIENTS` in the Worker's settings; nobody outside the list is sent to.
 - **Webhook:** signed by Meta (app secret). Statuses (delivered, read, failed) update the record; a button counts only from the parent's own number and only on their latest question; **STOP** (also *yima*, *misa*, *unsubscribe*) drops WhatsApp at once, records the stop, skips what is queued on it and moves it to the next channel, then says so. Other words get "please use the buttons" (English: the webhook doesn't know the parent's language) and are never stored.
 - **SMS and email** (PE-9, PE-10): providers not chosen (ADR-0021, owner); they count as *not set up* and fall back at once.
-- **Channels on or off:** the Worker's `CHANNELS` setting until PE-e's back office screen, with caps and quiet hours.
+- **Channels on or off:** the Worker's `CHANNELS` setting until PE-e's back office screen, with caps and quiet hours (replaced by the back office in PE-e, §14).
 - **Not yet:** SMS and email adapters (provider choice); one-time sign-in codes stay with Supabase's mailer until an email provider is chosen; caps, quiet hours and templates in the back office (PE-e); the weekly job that writes the questions (PE-d).
 
 ## 13. What PE-d built (2026-12-04)
@@ -181,6 +181,14 @@ One PR per step; ⏸ marks a stop for review.
 - **Teachers** (PE-6): in each class's panel, *Weekly question for parents* shows this week's question before it goes, a choice of another lesson or *switch this week off*, counts of the answers (only once three or more parents have had it, so one parent's answer can't be picked out), and the parents who tapped *Help* and asked to tell the teacher, as the child's nickname and the lesson, for four weeks.
 - **Schools** (PE-6): an admin switches the weekly question off for every class.
 - **Not yet:** Junior observations as a source of the class's recent lesson (answer sheets only for now); quiet hours and per-parent limits in the back office (PE-e).
+
+## 14. What PE-e part 1 built (2026-12-04)
+- **Communications** in the back office (owner; migration 0065), PE-13: per channel on or off (every channel starts off), a monthly message cap, a monthly budget in rand with the estimated cost of one message (from the provider's price list; 0 means no budget check), and the warning level (default 80%). For every channel: messages per parent a week (1 or 2) and quiet hours (default 19:00–07:00). Provider keys stay Worker secrets and are never shown.
+- **The notify service reads these on every run** (`notify_config`) instead of its own setting: a channel off, or with no room left in its cap or budget this month, falls back to the parent's next channel, then the inbox (PE-12). A parent who has already been sent their messages for the last seven days gets more only in the inbox; failed sends don't count.
+- **Warning:** passing the warning level is recorded once a month in the audit log and shown on the page. Telling the owner by email or WhatsApp waits for an email provider (ADR-0021).
+- **Dashboard** (PE-14): sent, delivered or read, and failed per channel and day; estimated spend against the budget; opt-outs; parents reached this month and the cost per parent reached. Counts only.
+- **Audit** (PE-17): every change to channels, caps and the general settings, and each warning.
+- **Part 2 (PE-e2):** templates per kind and language with their Meta approval status (PE-15), and notices to groups of parents (PE-16).
 
 ## Version history
 
@@ -193,3 +201,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.5 | 2026-12-04 | Built PE-b (§11): inbox, reply buttons, the how-to-help guide, the parent's channel choices and consent history; the choice of channel behind the switch `parent_channels` until the lawyer signs off |
 | 0.6 | 2026-12-04 | Built PE-c (§12): `apps/notify`, deliveries with retry and fallback, WhatsApp Cloud API with the test number, webhook with reply buttons and STOP; SMS and email wait for the owner's providers (ADR-0021) |
 | 0.7 | 2026-12-04 | Built PE-d (§13): the daily job, one question per parent per week, quiet hours, the teacher's week panel with counts from three and Help notes, the school switch |
+| 0.8 | 2026-12-04 | Built PE-e part 1 (§14): Communications in the back office (channels, caps, budget, per-parent limit, quiet hours), the dashboard and audit; templates and notices as PE-e2 |

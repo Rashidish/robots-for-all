@@ -25,8 +25,6 @@ import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 export interface Env extends WhatsAppEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
-  /** Channels switched on, comma-separated; the rest fall back (PE-12). */
-  CHANNELS?: string;
   WHATSAPP_APP_SECRET?: string;
   WHATSAPP_VERIFY_TOKEN?: string;
   SMS_PROVIDER?: string;
@@ -83,13 +81,14 @@ const WORDS: Record<string, Record<string, string>> = { en, zu };
 export const words = (language: string, key: string) =>
   WORDS[language]?.[key] ?? WORDS['en']?.[key] ?? key;
 
-export const channelsOn = (env: Env) =>
-  new Set(
-    (env.CHANNELS ?? '')
-      .split(',')
-      .map((c) => c.trim())
-      .filter(Boolean)
-  );
+/** The back office's channel settings (Communications → Channels, migration 0065). */
+export interface NotifyConfig {
+  /** Channels on and under this month's cap and budget; the rest fall back (PE-12). */
+  channels: Channel[];
+  quiet_from: number;
+  quiet_to: number;
+  per_parent_week: number;
+}
 
 /** Where the message links to: the family page of the lesson, or the parent's account. */
 export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'>) {
@@ -100,8 +99,14 @@ export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'
     : `${site}${lang}/account/`;
 }
 
-async function sendOne(env: Env, deps: Deps, d: Due): Promise<SendResult> {
-  if (!channelsOn(env).has(d.channel)) return { ok: false, final: true, error: 'switched off' };
+async function sendOne(
+  env: Env,
+  deps: Deps,
+  d: Due,
+  on: ReadonlySet<Channel>
+): Promise<SendResult> {
+  // Off, or over its cap or budget this month: the next channel, then the inbox.
+  if (!on.has(d.channel)) return { ok: false, final: true, error: 'switched off or over cap' };
   const m: Outgoing = {
     id: d.id,
     message_id: d.message_id,
@@ -123,16 +128,19 @@ async function sendOne(env: Env, deps: Deps, d: Due): Promise<SendResult> {
 }
 
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing
- * goes out in quiet hours (PE-5); it waits for the morning. */
+ * goes out in quiet hours (PE-5); it waits for the morning. The settings are read again each
+ * round, so a cap reached mid-run stops that channel. */
 export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()): Promise<number> {
-  if (quiet(now)) return 0;
   let sent = 0;
   // A fallback is queued straight away, so take a second pass for those.
   for (let round = 0; round < 3; round++) {
+    const config = await rpc<NotifyConfig>(env, deps, 'notify_config', {});
+    if (quiet(now, config.quiet_from, config.quiet_to)) return sent;
+    const on = new Set(config.channels);
     const due = await rpc<Due[]>(env, deps, 'notify_due', { p_limit: limit });
     if (!due?.length) break;
     for (const d of due) {
-      const r = await sendOne(env, deps, d);
+      const r = await sendOne(env, deps, d, on);
       if (r.ok) sent++;
       await rpc(env, deps, 'notify_result', {
         p_id: d.id,
