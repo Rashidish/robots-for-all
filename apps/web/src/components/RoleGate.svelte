@@ -30,7 +30,16 @@
     }
     loaded = true;
   }
-  onMount(() => void load());
+  // Another gate on the same page (interviews and scoring) opens too once training is passed.
+  onMount(() => {
+    void load();
+    const again = () => void load();
+    window.addEventListener('rfa-volunteer-trained', again);
+    return () => window.removeEventListener('rfa-volunteer-trained', again);
+  });
+  function passed() {
+    window.dispatchEvent(new Event('rfa-volunteer-trained'));
+  }
 </script>
 
 {#if !loaded}
@@ -38,7 +47,7 @@
 {:else if result.open}
   {@render children()}
 {:else if result.train}
-  <VolunteerTraining role={result.train} {labels} onpassed={() => void load()} />
+  <VolunteerTraining role={result.train} {labels} onpassed={passed} />
 {:else}
-  <p class="muted">{t('train_no_role')}</p>
+  <p class="muted">{t('comp_train_no_role')}</p>
 {/if}

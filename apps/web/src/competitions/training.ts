@@ -1,7 +1,7 @@
 // Competitions CPT-4d part 2 (spec CP-28): volunteer training. Each role's training is a short
 // read and four questions with three choices; the database holds the right answers
 // (migration 0056 volunteer_training_answers) and records a pass. Words live in content/i18n as
-// train_<role>_read_<a..c>, train_<role>_q_<a..d> and its choices _x, _y, _z.
+// comp_train_<role>_read_<a..c>, comp_train_<role>_q_<a..d> and its choices _x, _y, _z.
 
 export const ROLES = ['judge', 'referee', 'inspector', 'scorekeeper'] as const;
 export type Role = (typeof ROLES)[number];

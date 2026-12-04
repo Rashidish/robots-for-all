@@ -13,6 +13,7 @@
   let { role, labels, onpassed }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
+  const uid = $props.id();
   let answers = $state<(number | null)[]>(QUESTIONS.map(() => null));
   let busy = $state(false);
   let message = $state('');
@@ -27,43 +28,43 @@
         p_answers: answers
       });
       if (ok) onpassed();
-      else message = t('train_try_again');
+      else message = t('comp_train_try_again');
     } catch (err) {
-      message = err instanceof AccountError && err.message ? err.message : t('train_offline');
+      message = err instanceof AccountError && err.message ? err.message : t('comp_train_offline');
     } finally {
       busy = false;
     }
   }
 </script>
 
-<section class="training" aria-labelledby="training-title">
-  <h3 id="training-title">{t('train_title')}: {t(`train_role_${role}`)}</h3>
-  <p>{t('train_intro')}</p>
-  <h4>{t('train_what')}</h4>
+<section class="training" aria-labelledby={`${uid}-title`}>
+  <h3 id={`${uid}-title`}>{t('comp_train_title')}: {t(`comp_train_role_${role}`)}</h3>
+  <p>{t('comp_train_intro')}</p>
+  <h4>{t('comp_train_what')}</h4>
   {#each READ as k (k)}
-    <p>{t(`train_${role}_read_${k}`)}</p>
+    <p>{t(`comp_train_${role}_read_${k}`)}</p>
   {/each}
-  <h4>{t('train_everyone')}</h4>
+  <h4>{t('comp_train_everyone')}</h4>
   <ul>
     {#each COMMON as k (k)}
-      <li>{t(`train_common_${k}`)}</li>
+      <li>{t(`comp_train_common_${k}`)}</li>
     {/each}
   </ul>
   <form onsubmit={submit}>
     {#each QUESTIONS as q, i (q)}
       <fieldset>
-        <legend>{i + 1}. {t(`train_${role}_q_${q}`)}</legend>
+        <legend>{i + 1}. {t(`comp_train_${role}_q_${q}`)}</legend>
         {#each CHOICES as c, j (c)}
           <label>
-            <input type="radio" name={`train-${q}`} value={j} bind:group={answers[i]} required />
-            {t(`train_${role}_q_${q}_${c}`)}
+            <input type="radio" name={`${uid}-${q}`} value={j} bind:group={answers[i]} required />
+            {t(`comp_train_${role}_q_${q}_${c}`)}
           </label>
         {/each}
       </fieldset>
     {/each}
     {#if message}<p role="alert" class="error">{message}</p>{/if}
     <button type="submit" disabled={busy || answers.some((a) => a === null)}>
-      {t('train_check')}
+      {t('comp_train_check')}
     </button>
   </form>
 </section>

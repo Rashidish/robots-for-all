@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import { clock } from '../competitions/judging';
+  import { ROLES } from '../competitions/training';
 
   interface Props {
     id: string;
@@ -31,6 +32,14 @@
     points: number | null;
     flagged: boolean | null;
   }
+  // Volunteer roles and training (CPT-4d part 2, CP-28).
+  interface Volunteer {
+    user_id: string;
+    display_name: string;
+    roles: string[];
+    trained: string[];
+  }
+  let volunteers = $state<Volunteer[]>([]);
   let choices = $state<Choice[]>([]);
   let two = $state(false);
   // Event day (CPT-4b): check-in, inspection, schedule and the big screen.
@@ -41,6 +50,8 @@
 
   async function load() {
     choices = await client.rpc<Choice[]>('competition_judge_choices', { p_id: id });
+    const v = await client.rpc<Volunteer[] | null>('competition_volunteers', { p_id: id });
+    volunteers = Array.isArray(v) ? v : [];
     const [event] = await client.rpc<{ two_judges: boolean; event_day: boolean }[]>(
       'judge_competition',
       { p_id: id }
@@ -63,6 +74,14 @@
   const setJudge = (c: Choice, on: boolean, head: boolean) =>
     run(() =>
       client.rpc('set_competition_judge', { p_id: id, p_user: c.user_id, p_on: on, p_head: head })
+    );
+  const setRole = (v: Volunteer, role: string, on: boolean) =>
+    run(() =>
+      client.rpc('set_volunteer_roles', {
+        p_id: id,
+        p_user: v.user_id,
+        p_roles: on ? [...v.roles, role] : v.roles.filter((r) => r !== role)
+      })
     );
   const setTwo = (on: boolean) =>
     run(() => client.rpc('set_competition_two_judges', { p_id: id, p_on: on }));
@@ -105,6 +124,31 @@
       </li>
     {/each}
   </ul>
+  {#if volunteers.length > 0}
+    <h5>{t('comp_train_roles_title')}</h5>
+    <p class="muted">{t('comp_train_roles_about')}</p>
+    {#each volunteers as v (v.user_id)}
+      <fieldset>
+        <legend>{v.display_name}</legend>
+        {#each ROLES as r (r)}
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={v.roles.includes(r)}
+              disabled={busy || (v.roles.length === 1 && v.roles.includes(r))}
+              onchange={(e) => setRole(v, r, e.currentTarget.checked)}
+            />
+            {t(`comp_train_role_${r}`)}
+            {#if v.roles.includes(r)}
+              <small>
+                ({v.trained.includes(r) ? t('comp_train_done') : t('comp_train_not_yet')})
+              </small>
+            {/if}
+          </label>
+        {/each}
+      </fieldset>
+    {/each}
+  {/if}
   <label class="check">
     <input
       type="checkbox"

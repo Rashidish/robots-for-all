@@ -156,7 +156,12 @@ export const RPC = new Set([
   'save_judge_note',
   'competition_judging',
   'competition_deliberation',
-  'team_feedback'
+  'team_feedback',
+  'pass_volunteer_training',
+  'my_volunteer_training',
+  'my_volunteer_roles',
+  'set_volunteer_roles',
+  'competition_volunteers'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */
