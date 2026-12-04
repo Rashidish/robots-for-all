@@ -29,9 +29,19 @@
 
   // Competitions (CPT-2): "Enter this run" is loaded only where competitions can be on.
   const competitions = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+  // Loaded after the first run ends (or at once if entries are waiting to be sent), so the
+  // editor's first load carries none of it.
   let EnterRun = $state<typeof import('./EnterRun.svelte').default | null>(null);
-  if (competitions && typeof window !== 'undefined') {
+  function loadEnterRun() {
+    if (!competitions || EnterRun || typeof window === 'undefined') return;
     void import('./EnterRun.svelte').then((m) => (EnterRun = m.default));
+  }
+  try {
+    const waiting =
+      typeof window !== 'undefined' && window.localStorage.getItem('rfa-competition-outbox-v1');
+    if (waiting && waiting !== '[]') loadEnterRun();
+  } catch {
+    // Storage blocked: nothing can be waiting.
   }
 
   interface Props {
@@ -80,6 +90,7 @@
 
   function keepRun(endMs?: number) {
     if (!link || !world) return;
+    loadEnterRun();
     lastRun = {
       worldId: world.id,
       mazeNumber: world.maze ? mazeNumber : null,
