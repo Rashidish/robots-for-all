@@ -141,6 +141,8 @@ describe('sending a parent message (PE-8 to PE-12)', () => {
     await t.service(`select public.notify_status('wamid.1', 'delivered')`);
     await t.service(`select public.notify_status('wamid.1', 'read')`);
     expect((await deliveries())[0]).toMatchObject({ status: 'read', attempts: 1 });
+    // A week later (the per-parent limit counts the last seven days, migration 0065).
+    await t.owner(`update public.parent_deliveries set sent_at = sent_at - interval '8 days'`);
     await choose(['sms', 'email']);
     const m2 = await post('Which way did the gear turn?', '2027-01-23T08:00:00Z');
     const d2 = await next();

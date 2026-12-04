@@ -9,7 +9,6 @@ const MSG = '11111111-2222-4333-8444-555555555555';
 const env: Env = {
   SUPABASE_URL: 'https://db.test',
   SUPABASE_SERVICE_KEY: 'service',
-  CHANNELS: 'whatsapp',
   WHATSAPP_TOKEN: 'token',
   WHATSAPP_PHONE_ID: '123',
   WHATSAPP_APP_SECRET: 'secret',
@@ -32,12 +31,18 @@ const due = (channel: string, extra: Record<string, unknown> = {}) => ({
 });
 
 /** A fake world: the database's queue (one round), Meta's API, and every call made. */
-function fake(queue: unknown[][], meta: (body: unknown) => Response = () => okMeta()) {
+function fake(
+  queue: unknown[][],
+  meta: (body: unknown) => Response = () => okMeta(),
+  on = ['whatsapp', 'sms']
+) {
   const calls: { url: string; body: unknown }[] = [];
   const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
     calls.push({ url, body });
+    if (url.endsWith('/rpc/notify_config'))
+      return Response.json({ channels: on, quiet_from: 19, quiet_to: 7, per_parent_week: 1 });
     if (url.endsWith('/rpc/notify_due'))
       return new Response(JSON.stringify(queue.shift() ?? []), { status: 200 });
     if (url.startsWith('https://db.test/')) return new Response('null', { status: 200 });
@@ -111,10 +116,16 @@ describe('sending (PE-8 to PE-12)', () => {
 
   it('a channel that is off, or has no provider yet, fails for good so the next is tried', async () => {
     const { calls, deps } = fake([[due('sms'), due('email')]]);
-    await sendDue({ ...env, CHANNELS: 'whatsapp,sms' }, deps, 50, NOON);
+    await sendDue(env, deps, 50, NOON);
     expect(results(calls)).toEqual([
       { p_id: 'd-sms', p_ok: false, p_provider_id: null, p_error: 'not set up', p_final: true },
-      { p_id: 'd-email', p_ok: false, p_provider_id: null, p_error: 'switched off', p_final: true }
+      {
+        p_id: 'd-email',
+        p_ok: false,
+        p_provider_id: null,
+        p_error: 'switched off or over cap',
+        p_final: true
+      }
     ]);
     expect(calls.some((c) => c.url.startsWith('https://graph.facebook.com/'))).toBe(false);
   });

@@ -17,9 +17,6 @@
   // weekly questions for the parents whose day it is.
   "triggers": { "crons": ["*/5 * * * *", "0 15 * * *"] },
   "vars": {
-    // Channels switched on, comma-separated (whatsapp, sms, email). Off until the owner sets a
-    // provider up; the back office takes this over in PE-e. A channel that is off falls back.
-    "CHANNELS": "",
     // Meta's test business number first (PE-8b); the real number is a change here, not in code.
     "WHATSAPP_PHONE_ID": "",
     // While on the test number: the only numbers sent to (at most 5, comma-separated, +27…).

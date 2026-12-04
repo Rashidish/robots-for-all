@@ -302,7 +302,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    the setup screen). Submit the template `weekly_question` (category marketing, English first): body
    with two values, the question and the link; three quick-reply buttons *We did it*, *Not yet*, *Help*.
 2. **Settings** in `apps/notify/wrangler.jsonc`: `WHATSAPP_PHONE_ID` (the test number's id),
-   `WHATSAPP_TEST_RECIPIENTS` (the verified numbers, `+27…`, comma-separated), and `CHANNELS` = `whatsapp`.
+   `WHATSAPP_TEST_RECIPIENTS` (the verified numbers, `+27…`, comma-separated). Then switch WhatsApp on, with a
+   message cap and budget, in the back office: **Communications** (every channel starts off).
    Moving to the real number later changes `WHATSAPP_PHONE_ID` and empties `WHATSAPP_TEST_RECIPIENTS`.
 3. **Worker secrets** (from `apps/notify`):
    ```

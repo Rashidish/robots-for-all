@@ -145,6 +145,7 @@ describe('the daily job', () => {
       return Response.json([]);
     }) as typeof fetch;
     expect(await sendDue(env, { fetch: fetcher }, 50, new Date('2027-01-16T20:00:00Z'))).toBe(0);
-    expect(calls).toEqual([]);
+    // Only the settings were read: nothing was taken from the queue.
+    expect(calls).toEqual(['https://db.test/rest/v1/rpc/notify_config']);
   });
 });
