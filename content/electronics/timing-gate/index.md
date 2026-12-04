@@ -21,9 +21,9 @@ safety:
   notes:
     - "Power each micro:bit from its USB cable or a 2 × AA battery pack. Never coin or button cells"
     - "Tape the foil strips flat so nobody trips, and keep them away from mains sockets and plugs"
-status: in_review
+status: published
 ai_generated: true
-reviewed_by: null
+reviewed_by: Rashid Ishmail
 ---
 
 ## How it works
