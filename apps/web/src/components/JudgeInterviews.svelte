@@ -21,6 +21,7 @@
     waitingNotes
   } from '../competitions/awards';
   import { venueTime } from '../competitions/eventday';
+  import RoleGate from './RoleGate.svelte';
 
   interface Props {
     id: string;
@@ -167,38 +168,45 @@
       </ol>
     {/if}
     {#if !judging.confirmed}
-      <form onsubmit={save}>
-        <label for="notes-team">{t('comp_judge_team')}</label>
-        <select id="notes-team" value={team} onchange={(e) => pick(e.currentTarget.value)} required>
-          <option value="">{t('comp_choose')}</option>
-          {#each teams as x (x.id)}
-            <option value={x.id}>{x.name}</option>
-          {/each}
-        </select>
-        {#if team}
-          {#each CRITERIA as k (k)}
-            <fieldset>
-              <legend>{t(`comp_judge_${k}`)}</legend>
-              <div class="points">
-                {#each [0, 1, 2, 3, 4, 5] as p (p)}
-                  <label>
-                    <input type="radio" name={`note-${k}`} value={p} bind:group={rubric[k]} />
-                    {p}
-                  </label>
-                {/each}
-              </div>
-            </fieldset>
-          {/each}
-          <label for="notes-private">{t('comp_notes_private')}</label>
-          <textarea id="notes-private" bind:value={notes} maxlength="1000"></textarea>
-          <label for="notes-strengths">{t('comp_notes_strengths')}</label>
-          <textarea id="notes-strengths" bind:value={strengths} maxlength="300"></textarea>
-          <label for="notes-next">{t('comp_notes_next')}</label>
-          <textarea id="notes-next" bind:value={next} maxlength="300"></textarea>
-          <p class="muted">{t('comp_notes_help')}</p>
-          <button type="submit" class="big">{t('comp_notes_save')}</button>
-        {/if}
-      </form>
+      <RoleGate {id} roles={['judge']} {labels}>
+        <form onsubmit={save}>
+          <label for="notes-team">{t('comp_judge_team')}</label>
+          <select
+            id="notes-team"
+            value={team}
+            onchange={(e) => pick(e.currentTarget.value)}
+            required
+          >
+            <option value="">{t('comp_choose')}</option>
+            {#each teams as x (x.id)}
+              <option value={x.id}>{x.name}</option>
+            {/each}
+          </select>
+          {#if team}
+            {#each CRITERIA as k (k)}
+              <fieldset>
+                <legend>{t(`comp_judge_${k}`)}</legend>
+                <div class="points">
+                  {#each [0, 1, 2, 3, 4, 5] as p (p)}
+                    <label>
+                      <input type="radio" name={`note-${k}`} value={p} bind:group={rubric[k]} />
+                      {p}
+                    </label>
+                  {/each}
+                </div>
+              </fieldset>
+            {/each}
+            <label for="notes-private">{t('comp_notes_private')}</label>
+            <textarea id="notes-private" bind:value={notes} maxlength="1000"></textarea>
+            <label for="notes-strengths">{t('comp_notes_strengths')}</label>
+            <textarea id="notes-strengths" bind:value={strengths} maxlength="300"></textarea>
+            <label for="notes-next">{t('comp_notes_next')}</label>
+            <textarea id="notes-next" bind:value={next} maxlength="300"></textarea>
+            <p class="muted">{t('comp_notes_help')}</p>
+            <button type="submit" class="big">{t('comp_notes_save')}</button>
+          {/if}
+        </form>
+      </RoleGate>
     {/if}
     {#if waiting.length > 0}
       <p>

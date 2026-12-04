@@ -53,6 +53,12 @@ beforeEach(async () => {
     [REF]: 'ref@example.org',
     [HEAD]: 'head@example.org'
   });
+  // Volunteers have done their training (CPT-4d part 2; volunteer-training tests check the refusals).
+  await t.owner(
+    `insert into public.volunteer_training (user_id, role, version)
+     select u.id, r, 1 from auth.users u
+      cross join unnest(array['judge', 'referee', 'inspector', 'scorekeeper']) r`
+  );
   await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
   for (const u of [LEAD, TEACHER, REF, HEAD]) await t.as(u, `select public.touch_adult()`);
   ({ id: school } = await one(
