@@ -1,0 +1,210 @@
+// WhatsApp through Meta's WhatsApp Business Platform (Cloud API) only (spec PE-8, PE-8a): never an
+// unofficial client. The weekly question goes as an approved template with three quick-reply
+// buttons whose payloads say which message and which answer (`r:<reply>:<message id>`).
+// While on Meta's test number (PE-8b) only the listed test recipients are sent to.
+
+export const GRAPH = 'https://graph.facebook.com/v21.0';
+export const REPLIES = ['did_it', 'not_yet', 'help'] as const;
+export type Reply = (typeof REPLIES)[number];
+
+export interface WhatsAppEnv {
+  WHATSAPP_TOKEN?: string;
+  WHATSAPP_PHONE_ID?: string;
+  WHATSAPP_TEST_RECIPIENTS?: string;
+  WHATSAPP_TEMPLATE_QUESTION?: string;
+  WHATSAPP_TEMPLATE_BADGE?: string;
+  WHATSAPP_TEMPLATE_NOTICE?: string;
+}
+
+export interface Outgoing {
+  id: string;
+  message_id: string;
+  kind: 'question' | 'badge' | 'notice';
+  phone: string | null;
+  body: string;
+  language: string;
+  link: string;
+  nickname: string | null;
+}
+
+/** What a provider said: sent (with its id), or failed, for good or worth one more try. */
+export type SendResult =
+  { ok: true; providerId: string | null } | { ok: false; final: boolean; error: string };
+
+export const replyPayload = (reply: Reply, messageId: string) => `r:${reply}:${messageId}`;
+
+const PAYLOAD =
+  /^r:(did_it|not_yet|help):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export function readPayload(payload: string): { reply: Reply; messageId: string } | null {
+  const [, reply, messageId] = PAYLOAD.exec(payload) ?? [];
+  return reply && messageId ? { reply: reply as Reply, messageId } : null;
+}
+
+const list = (s: string | undefined) =>
+  (s ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+function template(env: WhatsAppEnv, kind: Outgoing['kind']) {
+  const name =
+    kind === 'question'
+      ? env.WHATSAPP_TEMPLATE_QUESTION
+      : kind === 'badge'
+        ? env.WHATSAPP_TEMPLATE_BADGE
+        : env.WHATSAPP_TEMPLATE_NOTICE;
+  return name?.trim() || null;
+}
+
+/** The Cloud API request body for one message (exported for tests). */
+export function whatsappBody(env: WhatsAppEnv, m: Outgoing) {
+  const name = template(env, m.kind);
+  const components: unknown[] = [
+    {
+      type: 'body',
+      parameters: [
+        { type: 'text', text: m.body },
+        { type: 'text', text: m.link }
+      ]
+    }
+  ];
+  if (m.kind === 'question') {
+    REPLIES.forEach((reply, index) =>
+      components.push({
+        type: 'button',
+        sub_type: 'quick_reply',
+        index: String(index),
+        parameters: [{ type: 'payload', payload: replyPayload(reply, m.message_id) }]
+      })
+    );
+  }
+  return {
+    messaging_product: 'whatsapp',
+    to: (m.phone ?? '').replace(/^\+/, ''),
+    type: 'template',
+    template: { name, language: { code: m.language }, components }
+  };
+}
+
+export async function sendWhatsApp(
+  env: WhatsAppEnv,
+  fetcher: typeof fetch,
+  m: Outgoing
+): Promise<SendResult> {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID)
+    return { ok: false, final: true, error: 'not set up' };
+  if (!template(env, m.kind)) return { ok: false, final: true, error: 'no template' };
+  if (!m.phone) return { ok: false, final: true, error: 'no number' };
+  const testers = list(env.WHATSAPP_TEST_RECIPIENTS);
+  if (testers.length > 0 && !testers.includes(m.phone))
+    return { ok: false, final: true, error: 'not a test recipient' };
+  let res: Response;
+  try {
+    res = await fetcher(`${GRAPH}/${env.WHATSAPP_PHONE_ID}/messages`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(whatsappBody(env, m))
+    });
+  } catch {
+    return { ok: false, final: false, error: 'network' };
+  }
+  const data = (await res.json().catch(() => null)) as {
+    messages?: { id?: string }[];
+    error?: { code?: number };
+  } | null;
+  if (res.ok) return { ok: true, providerId: data?.messages?.[0]?.id ?? null };
+  // Busy or down: one more try. Anything else (a bad number, a template problem) won't get better.
+  const final = !(res.status === 429 || res.status >= 500);
+  return {
+    ok: false,
+    final,
+    error: `http ${res.status}${data?.error?.code ? ` ${data.error.code}` : ''}`
+  };
+}
+
+/** Meta signs each webhook with the app secret (X-Hub-Signature-256: sha256=<hex>). */
+export async function signatureOk(secret: string, raw: string, header: string | null) {
+  if (!secret || !header?.startsWith('sha256=')) return false;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
+  const want = Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
+  const got = header.slice('sha256='.length).toLowerCase();
+  if (got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
+export type Incoming =
+  | { kind: 'status'; providerId: string; status: string; error: string | null }
+  | { kind: 'reply'; phone: string; reply: Reply; messageId: string }
+  | { kind: 'stop'; phone: string }
+  | { kind: 'other'; phone: string };
+
+/** Words that stop messages (spec §6), in the languages we write in. */
+export const STOP_WORDS = new Set(['stop', 'unsubscribe', 'yima', 'misa']);
+
+/** The events in one webhook delivery. Message words are read only to spot STOP, never kept. */
+export function readWebhook(body: unknown): Incoming[] {
+  const out: Incoming[] = [];
+  const entries = (body as { entry?: unknown[] } | null)?.entry ?? [];
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    for (const change of (entry as { changes?: unknown[] }).changes ?? []) {
+      const value = (change as { value?: Record<string, unknown> }).value ?? {};
+      for (const s of (value['statuses'] as Record<string, unknown>[] | undefined) ?? []) {
+        const errors = s['errors'] as { code?: number }[] | undefined;
+        if (typeof s['id'] === 'string' && typeof s['status'] === 'string')
+          out.push({
+            kind: 'status',
+            providerId: s['id'],
+            status: s['status'],
+            error: errors?.[0]?.code !== undefined ? `code ${errors[0].code}` : null
+          });
+      }
+      for (const m of (value['messages'] as Record<string, unknown>[] | undefined) ?? []) {
+        if (typeof m['from'] !== 'string' || !/^[1-9][0-9]{7,14}$/.test(m['from'])) continue;
+        const phone = `+${m['from']}`;
+        const payload =
+          (m['button'] as { payload?: string } | undefined)?.payload ??
+          (m['interactive'] as { button_reply?: { id?: string } } | undefined)?.button_reply?.id;
+        const read = typeof payload === 'string' ? readPayload(payload) : null;
+        const text = (m['text'] as { body?: string } | undefined)?.body;
+        if (read) out.push({ kind: 'reply', phone, ...read });
+        else if (typeof text === 'string' && STOP_WORDS.has(text.trim().toLowerCase()))
+          out.push({ kind: 'stop', phone });
+        else out.push({ kind: 'other', phone });
+      }
+    }
+  }
+  return out;
+}
+
+/** A plain text reply, allowed because the parent has just written to us. */
+export async function sendWhatsAppText(
+  env: WhatsAppEnv,
+  fetcher: typeof fetch,
+  phone: string,
+  text: string
+): Promise<boolean> {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return false;
+  const res = await fetcher(`${GRAPH}/${env.WHATSAPP_PHONE_ID}/messages`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: phone.replace(/^\+/, ''),
+      type: 'text',
+      text: { body: text }
+    })
+  }).catch(() => null);
+  return res?.ok ?? false;
+}

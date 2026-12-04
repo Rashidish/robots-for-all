@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.5 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.6 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -164,6 +164,16 @@ One PR per step; ⏸ marks a stop for review.
 - **Notice version** `1.0` (`PARENT_NOTICE_VERSION`); a change of wording raises it.
 - **Not yet:** sending by WhatsApp, SMS or email and STOP (PE-c); writing the weekly question (PE-d); teachers seeing *Help* (PE-d).
 
+## 12. What PE-c built (2026-12-04)
+- **`apps/notify`** on `/notify/` (ADR-0021), the only holder of the providers' keys, runs every five minutes.
+- **Deliveries** (migration 0063): a parent message queues one delivery on the parent's first chosen channel. A failure is tried once more; a second failure, a failure that can't succeed, a channel the parent dropped, or a later "failed" status from the provider moves it to the next channel, then only the inbox keeps it (PE-12). Records keep channel, status, attempts and the provider's id, never the number or the words. A retried job never sends twice.
+- **WhatsApp** (PE-8, PE-8a): Meta's Cloud API directly, the approved template `weekly_question` with the question, the link to `/home/<lesson>/` in the parent's language and the three reply buttons. Badge and notice messages need their own templates (PE-15) and fall back until they exist.
+- **Test number** (PE-8b): `WHATSAPP_PHONE_ID` and `WHATSAPP_TEST_RECIPIENTS` in the Worker's settings; nobody outside the list is sent to.
+- **Webhook:** signed by Meta (app secret). Statuses (delivered, read, failed) update the record; a button counts only from the parent's own number and only on their latest question; **STOP** (also *yima*, *misa*, *unsubscribe*) drops WhatsApp at once, records the stop, skips what is queued on it and moves it to the next channel, then says so. Other words get "please use the buttons" (English: the webhook doesn't know the parent's language) and are never stored.
+- **SMS and email** (PE-9, PE-10): providers not chosen (ADR-0021, owner); they count as *not set up* and fall back at once.
+- **Channels on or off:** the Worker's `CHANNELS` setting until PE-e's back office screen, with caps and quiet hours.
+- **Not yet:** SMS and email adapters (provider choice); one-time sign-in codes stay with Supabase's mailer until an email provider is chosen; caps, quiet hours and templates in the back office (PE-e); the weekly job that writes the questions (PE-d).
+
 ## Version history
 
 | Version | Date | Change |
@@ -173,3 +183,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.3 | 2026-12-04 | Owner: official channels only, no unofficial WhatsApp clients (PE-8a); testing on Meta's test number before the entity is registered (PE-8b) |
 | 0.4 | 2026-12-04 | Built PE-a (§10): the section and question format, `/home/<lesson>/`, `content/home/questions.json`, the review tick; the voice reading uses the phone's own speech engine until recordings exist; the back office's "draft with AI" button waits for the generation pipeline |
 | 0.5 | 2026-12-04 | Built PE-b (§11): inbox, reply buttons, the how-to-help guide, the parent's channel choices and consent history; the choice of channel behind the switch `parent_channels` until the lawyer signs off |
+| 0.6 | 2026-12-04 | Built PE-c (§12): `apps/notify`, deliveries with retry and fallback, WhatsApp Cloud API with the test number, webhook with reply buttons and STOP; SMS and email wait for the owner's providers (ADR-0021) |

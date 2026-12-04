@@ -1,0 +1,31 @@
+// The parent messaging service (parent engagement spec PE-8 to PE-12, ADR-0021): the only holder
+// of the WhatsApp, SMS and email provider keys. It sends the parent's queued messages every five
+// minutes and receives the providers' webhooks (statuses, button replies, STOP).
+// Deployed by .github/workflows/deploy.yml from main only, once the owner has set it up
+// (docs/deploy.md §12). Secrets (SUPABASE_URL, SUPABASE_SERVICE_KEY, WHATSAPP_TOKEN,
+// WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN) are set with `wrangler secret put`, never written
+// here. Logs are off: they would hold numbers.
+{
+  "name": "robots-for-all-notify",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "robotsforall.org.za/notify/*", "zone_name": "robotsforall.org.za" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    // Channels switched on, comma-separated (whatsapp, sms, email). Off until the owner sets a
+    // provider up; the back office takes this over in PE-e. A channel that is off falls back.
+    "CHANNELS": "",
+    // Meta's test business number first (PE-8b); the real number is a change here, not in code.
+    "WHATSAPP_PHONE_ID": "",
+    // While on the test number: the only numbers sent to (at most 5, comma-separated, +27…).
+    "WHATSAPP_TEST_RECIPIENTS": "",
+    // Approved template names (PE-15); a kind with no template is not sent by WhatsApp.
+    "WHATSAPP_TEMPLATE_QUESTION": "weekly_question",
+    "WHATSAPP_TEMPLATE_BADGE": "",
+    "WHATSAPP_TEMPLATE_NOTICE": "",
+    "SITE_URL": "https://robotsforall.org.za"
+  }
+}

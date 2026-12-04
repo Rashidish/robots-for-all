@@ -2448,5 +2448,7 @@
   "athome_screen_body": "If your child codes on a phone, stay nearby. If anything online worries them, they stop and show you.",
   "athome_teacher": "Still stuck? Tap Help on the weekly question in Messages, and we can tell the teacher.",
   "privacy_parents_title": "Weekly question for parents",
-  "privacy_parents_body": "A parent gets one short question a week about their child’s class, in Messages in their account. If you also choose WhatsApp, SMS or email, we keep your choices, your phone number (only for WhatsApp or SMS) and a record of when you agreed or stopped. Your number is used only for this message and is shared only with the company that delivers it. Replies are only the buttons We did it, Not yet and Help: nothing you type is kept. Messages go to parents only, never to children. You can change or stop this at any time on your account page."
+  "privacy_parents_body": "A parent gets one short question a week about their child’s class, in Messages in their account. If you also choose WhatsApp, SMS or email, we keep your choices, your phone number (only for WhatsApp or SMS) and a record of when you agreed or stopped. Your number is used only for this message and is shared only with the company that delivers it. Replies are only the buttons We did it, Not yet and Help: nothing you type is kept. Messages go to parents only, never to children. You can change or stop this at any time on your account page.",
+  "notify_stopped": "You won't get these messages on WhatsApp any more. The questions stay in your Robots For All account.",
+  "notify_use_buttons": "Thank you. Please answer with the buttons under the question; we can't read other messages."
 }
