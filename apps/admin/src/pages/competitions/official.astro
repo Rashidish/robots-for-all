@@ -5,7 +5,14 @@
 // After the close, the manager decides appeals and confirms the results (CPT-5, migration 0051).
 import en from '../../../../../content/i18n/en.json';
 import Admin from '../../layouts/Admin.astro';
-import { BRACKETS, contentIds, FORMATS, officialArgs, saLocal } from '../../lib/competitions';
+import {
+  BRACKETS,
+  contentIds,
+  FORMATS,
+  isRobot,
+  officialArgs,
+  saLocal
+} from '../../lib/competitions';
 import { canRunOfficialCompetitions } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -106,7 +113,8 @@ const FORMAT_NAME: Record<string, string> = {
   season_run: 'Season run',
   maze_day: 'Maze day (secret maze)',
   robot_timed: 'Real robots: timed run (judged)',
-  robot_showcase: 'Real robots: showcase (judged)'
+  robot_showcase: 'Real robots: showcase (judged)',
+  robot_match: 'Real robots: match play (refereed)'
 };
 const BRACKET_NAME: Record<string, string> = {
   'R-3': 'Grades R to 3',
@@ -163,7 +171,7 @@ const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)
           · {c.max_attempts} tries · {c.entrants} entrants, {c.entries} entries
           {c.format === 'maze_day' && c.maze_number && <> · secret maze number {c.maze_number}</>}
         </p>
-        {(c.format === 'robot_timed' || c.format === 'robot_showcase') && (
+        {isRobot(c.format) && (
           <p>
             Judged at the venue by competition managers (two judges per run) in the{' '}
             <a href={`https://robotsforall.org.za/competitions/judge/?c=${c.id}`}>judge app</a>,

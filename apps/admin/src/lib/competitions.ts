@@ -7,10 +7,12 @@ export const FORMATS = [
   'season_run',
   'maze_day',
   'robot_timed',
-  'robot_showcase'
+  'robot_showcase',
+  'robot_match'
 ] as const;
 /** Real-robot formats (CPT-4) have no world: judges score them at the venue. */
-export const isRobot = (f: string): boolean => f === 'robot_timed' || f === 'robot_showcase';
+export const isRobot = (f: string): boolean =>
+  f === 'robot_timed' || f === 'robot_showcase' || f === 'robot_match';
 export const BRACKETS = ['R-3', '4-6', '7-9', 'adults', 'teachers', 'no_fee'] as const;
 export type Format = (typeof FORMATS)[number];
 

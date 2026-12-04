@@ -25,6 +25,7 @@
     waitingScores
   } from '../competitions/judging';
   import { newEntryId } from '../competitions/entries';
+  import MatchReferee from './MatchReferee.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -196,121 +197,125 @@
     {#if event.two_judges}<p class="muted">{t('comp_judge_two')}</p>{/if}
     {#if message}<p role="status">{message}</p>{/if}
 
-    <form onsubmit={save}>
-      <label for="judge-team">{t('comp_judge_team')}</label>
-      <select
-        id="judge-team"
-        bind:value={team}
-        onchange={() => (run = nextRun(log, team))}
-        required
-      >
-        <option value="">{t('comp_choose')}</option>
-        {#each event.teams as x (x.id)}
-          <option value={x.id}>
-            {x.name} ({x.class ?? t('comp_event_walk_in')}{x.members
-              ? `: ${x.members.join(', ')}`
-              : ''}){x.inspection && x.inspection !== 'passed'
-              ? ` · ${t('comp_event_not_inspected')}`
-              : ''}
-          </option>
-        {/each}
-      </select>
-      <label for="judge-run">{t('comp_judge_run')}</label>
-      <input id="judge-run" type="number" min="1" max="10" bind:value={run} />
+    {#if event.format === 'robot_match'}
+      <MatchReferee id={event.id} {labels} />
+    {:else}
+      <form onsubmit={save}>
+        <label for="judge-team">{t('comp_judge_team')}</label>
+        <select
+          id="judge-team"
+          bind:value={team}
+          onchange={() => (run = nextRun(log, team))}
+          required
+        >
+          <option value="">{t('comp_choose')}</option>
+          {#each event.teams as x (x.id)}
+            <option value={x.id}>
+              {x.name} ({x.class ?? t('comp_event_walk_in')}{x.members
+                ? `: ${x.members.join(', ')}`
+                : ''}){x.inspection && x.inspection !== 'passed'
+                ? ` · ${t('comp_event_not_inspected')}`
+                : ''}
+            </option>
+          {/each}
+        </select>
+        <label for="judge-run">{t('comp_judge_run')}</label>
+        <input id="judge-run" type="number" min="1" max="10" bind:value={run} />
 
-      {#if event.format === 'robot_timed'}
-        <p class="time" aria-live="off">{clock(shown)}</p>
-        <div class="timer">
-          {#if startedAt === null}
-            <button type="button" class="big" onclick={start}>{t('comp_judge_start')}</button>
-          {:else}
-            <button type="button" class="big" onclick={stop}>{t('comp_judge_stop')}</button>
+        {#if event.format === 'robot_timed'}
+          <p class="time" aria-live="off">{clock(shown)}</p>
+          <div class="timer">
+            {#if startedAt === null}
+              <button type="button" class="big" onclick={start}>{t('comp_judge_start')}</button>
+            {:else}
+              <button type="button" class="big" onclick={stop}>{t('comp_judge_stop')}</button>
+            {/if}
+            <button type="button" onclick={reset}>{t('comp_judge_reset')}</button>
+          </div>
+          <label for="judge-typed">{t('comp_judge_typed')}</label>
+          <input id="judge-typed" bind:value={typed} inputmode="decimal" autocomplete="off" />
+          {#if typed.trim() && typedMs === null}<p class="error">{t('comp_judge_bad_time')}</p>{/if}
+          <p>
+            {t('comp_judge_penalties')}:
+            <button
+              type="button"
+              aria-label={t('comp_judge_penalty_less')}
+              onclick={() => (penalties = Math.max(0, penalties - 1))}
+            >
+              −
+            </button>
+            <strong>{penalties}</strong>
+            <button
+              type="button"
+              aria-label={t('comp_judge_penalty_more')}
+              onclick={() => (penalties = Math.min(50, penalties + 1))}
+            >
+              +
+            </button>
+          </p>
+          <label class="check">
+            <input type="checkbox" bind:checked={dnf} />
+            {t('comp_judge_dnf')}
+          </label>
+          {#if !dnf && runMs !== null}
+            <p>{t('comp_judge_total')} <strong>{clock(timedTotal(runMs, penalties))}</strong></p>
           {/if}
-          <button type="button" onclick={reset}>{t('comp_judge_reset')}</button>
-        </div>
-        <label for="judge-typed">{t('comp_judge_typed')}</label>
-        <input id="judge-typed" bind:value={typed} inputmode="decimal" autocomplete="off" />
-        {#if typed.trim() && typedMs === null}<p class="error">{t('comp_judge_bad_time')}</p>{/if}
-        <p>
-          {t('comp_judge_penalties')}:
-          <button
-            type="button"
-            aria-label={t('comp_judge_penalty_less')}
-            onclick={() => (penalties = Math.max(0, penalties - 1))}
-          >
-            −
-          </button>
-          <strong>{penalties}</strong>
-          <button
-            type="button"
-            aria-label={t('comp_judge_penalty_more')}
-            onclick={() => (penalties = Math.min(50, penalties + 1))}
-          >
-            +
-          </button>
-        </p>
-        <label class="check">
-          <input type="checkbox" bind:checked={dnf} />
-          {t('comp_judge_dnf')}
-        </label>
-        {#if !dnf && runMs !== null}
-          <p>{t('comp_judge_total')} <strong>{clock(timedTotal(runMs, penalties))}</strong></p>
+        {:else}
+          {#each CRITERIA as k (k)}
+            <fieldset>
+              <legend>{t(`comp_judge_${k}`)}</legend>
+              <div class="points">
+                {#each [0, 1, 2, 3, 4, 5] as p (p)}
+                  <label>
+                    <input type="radio" name={`rubric-${k}`} value={p} bind:group={rubric[k]} />
+                    {p}
+                  </label>
+                {/each}
+              </div>
+            </fieldset>
+          {/each}
+          <p>{t('comp_judge_total')} <strong>{rubricPoints(rubric)} / 20</strong></p>
         {/if}
-      {:else}
-        {#each CRITERIA as k (k)}
-          <fieldset>
-            <legend>{t(`comp_judge_${k}`)}</legend>
-            <div class="points">
-              {#each [0, 1, 2, 3, 4, 5] as p (p)}
-                <label>
-                  <input type="radio" name={`rubric-${k}`} value={p} bind:group={rubric[k]} />
-                  {p}
-                </label>
-              {/each}
-            </div>
-          </fieldset>
-        {/each}
-        <p>{t('comp_judge_total')} <strong>{rubricPoints(rubric)} / 20</strong></p>
+
+        {#if event.head}
+          <label class="check">
+            <input type="checkbox" bind:checked={head} />
+            {t('comp_judge_head')}
+          </label>
+        {/if}
+        <button type="submit" class="big" disabled={!team}>{t('comp_judge_save')}</button>
+      </form>
+
+      <h3>{t('comp_judge_waiting')}: {mineWaiting.length}</h3>
+      {#if mineWaiting.length > 0}
+        <button type="button" disabled={busy} onclick={() => void send()}>
+          {t('comp_judge_send')}
+        </button>
+        <ul role="list">
+          {#each mineWaiting.filter((s) => s.problem) as s (s.id)}
+            <li class="error">
+              {teamName(s.team)}, {t('comp_judge_run')}
+              {s.run}: {s.problem}
+              <button type="button" onclick={() => remove(s)}>{t('comp_team_remove')}</button>
+            </li>
+          {/each}
+        </ul>
       {/if}
 
-      {#if event.head}
-        <label class="check">
-          <input type="checkbox" bind:checked={head} />
-          {t('comp_judge_head')}
-        </label>
-      {/if}
-      <button type="submit" class="big" disabled={!team}>{t('comp_judge_save')}</button>
-    </form>
-
-    <h3>{t('comp_judge_waiting')}: {mineWaiting.length}</h3>
-    {#if mineWaiting.length > 0}
-      <button type="button" disabled={busy} onclick={() => void send()}>
-        {t('comp_judge_send')}
-      </button>
-      <ul role="list">
-        {#each mineWaiting.filter((s) => s.problem) as s (s.id)}
-          <li class="error">
-            {teamName(s.team)}, {t('comp_judge_run')}
-            {s.run}: {s.problem}
-            <button type="button" onclick={() => remove(s)}>{t('comp_team_remove')}</button>
+      <h3>{t('comp_judge_log')}</h3>
+      <ol role="list" class="log">
+        {#each [...log].reverse() as s (s.id)}
+          <li>
+            {teamName(s.team)} · {t('comp_judge_run')}
+            {s.run} ·
+            {#if s.rubric}{rubricPoints(s.rubric)} / 20
+            {:else if s.did_not_finish}{t('comp_board_not_finished')}
+            {:else}{clock(timedTotal(s.time_ms ?? 0, s.penalties ?? 0))}{/if}
+            {#if waiting.some((w) => w.id === s.id)}· {t('comp_judge_not_sent')}{/if}
           </li>
         {/each}
-      </ul>
+      </ol>
     {/if}
-
-    <h3>{t('comp_judge_log')}</h3>
-    <ol role="list" class="log">
-      {#each [...log].reverse() as s (s.id)}
-        <li>
-          {teamName(s.team)} · {t('comp_judge_run')}
-          {s.run} ·
-          {#if s.rubric}{rubricPoints(s.rubric)} / 20
-          {:else if s.did_not_finish}{t('comp_board_not_finished')}
-          {:else}{clock(timedTotal(s.time_ms ?? 0, s.penalties ?? 0))}{/if}
-          {#if waiting.some((w) => w.id === s.id)}· {t('comp_judge_not_sent')}{/if}
-        </li>
-      {/each}
-    </ol>
   {/if}
 </div>
 

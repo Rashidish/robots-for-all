@@ -138,7 +138,7 @@
 - [x] **CPT-4: real-robot events** (CP-7 to CP-10): offline judge app, two-judge rule, printable mats and judge sheets, safety pack. *(done 2026-12-04, #257)*
 - [x] **CPT-5: results, certificates and appeals** (CP-11 to CP-13). *(done 2026-12-04, #258)*
 - [x] **CPT-4b: event day** (spec §4.3a, CP-14 to CP-19): check-in, robot inspection, run schedule per table, on deck, big-screen display page (timer, leaderboard, schedule, award slides), venues without internet. *(done 2026-12-04, #259)*
-- [ ] **CPT-4c: match play** (§4.3b, CP-20 to CP-23): round-robin and knockout brackets with byes and seeding, referee scoring, live brackets, printable bracket sheets, sumo and soccer rules packs.
+- [x] **CPT-4c: match play** (§4.3b, CP-20 to CP-23): round-robin and knockout brackets with byes and seeding, referee scoring, live brackets, printable bracket sheets, sumo and soccer rules packs. *(done 2026-12-04, #260)*
 - [ ] **CPT-4d: judging and awards** (§4.3c, CP-24 to CP-28): judging sessions, private notes and team feedback, deliberation view, awards beyond placings with certificates, volunteer roles with 10-minute training before screens open.
 - [ ] **CPT-4e: micro:bit timing gate** (§4.3d, CP-29 to CP-31): start and finish gates by radio to 1/100 s, a receiver micro:bit into the judge app over WebUSB, setup page in Electronics, stopwatch override, the "Build a race timer" lesson (`in_review`).
 - [ ] **CPT-7: sponsors and prizes** (§4.6, CP-32 to CP-35): sponsor name, logo, line and link on competition and results pages (switch off), prizes delivered through schools or clubs with hand-over confirmation, sponsor report PDF, sponsor rules list, audit log.
