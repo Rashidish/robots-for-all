@@ -4,6 +4,7 @@
   // database decides who may see it and which names show. The last board seen stays on the
   // phone for looking at offline.
   import { onMount } from 'svelte';
+  import { countView } from '../competitions/views';
   import {
     type BoardRow,
     bracketKey,
@@ -62,6 +63,11 @@
       }
       if (!res.ok) throw new Error(res.statusText);
       rows = (await res.json()) as BoardRow[];
+      // Results once confirmed (no provisional rows), otherwise the leaderboard (CPT-6).
+      void countView(
+        id,
+        rows.length > 0 && !rows.some((r) => r.provisional) ? 'results' : 'leaderboard'
+      );
       keepBoard(store(), id, rows, new Date());
       const b = await fetch('/db/rest/v1/rpc/competition_bracket', {
         method: 'POST',

@@ -1,0 +1,93 @@
+---
+// Competitions → Official → Statistics (competitions spec CPT-6, §4.5): an official competition's
+// measures for competition managers, the same as organisers see for their own (migration 0059).
+// Counts only; groups of people below the minimum group size show as "fewer than".
+import Admin from '../../layouts/Admin.astro';
+import { canRunOfficialCompetitions } from '../../lib/roles';
+import { STAT_LABELS, statValue } from '../../lib/competition-stats';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunOfficialCompetitions(roles)) return Astro.redirect('/', 303);
+
+type Counts = Record<string, number | null>;
+interface Stats {
+  min_group: number;
+  cost_zar: number | null;
+  who: Record<string, Counts>;
+  results: { times: Counts | null };
+  views: { by_day: { day: string; views: number }[] } & Counts;
+  [group: string]: unknown;
+}
+const id = Astro.url.searchParams.get('id') ?? '';
+const { data, error } = /^[0-9a-f-]{36}$/.test(id)
+  ? await supabase.rpc('competition_statistics', { p_id: id })
+  : { data: null, error: { message: 'Choose a competition on Official competitions.' } };
+const stats = data as Stats | null;
+const groups = Object.entries(STAT_LABELS);
+---
+
+<Admin title="Competition statistics">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  {stats && (
+    <article>
+      <p class="muted">
+        Counts only: nobody is named. Groups of people smaller than {stats.min_group} are not shown.
+        Views are counted without accounts, cookies or IP addresses.
+      </p>
+      {groups.map(([group, items]) => (
+        <section>
+          <h2>{items.title}</h2>
+          <table>
+            <tbody>
+              {Object.entries(items.rows).map(([key, label]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td>{statValue((stats[group] as Counts | undefined)?.[key], stats.min_group)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+      <h2>Learners by group</h2>
+      {Object.entries(stats.who).map(([split, counts]) => (
+        <p>
+          <strong>{split.replace('_', ' ')}:</strong>{' '}
+          {Object.entries(counts)
+            .map(
+              ([k, n]) => `${k === 'unknown' ? 'not known' : k} ${statValue(n, stats.min_group)}`
+            )
+            .join(' · ') || 'none yet'}
+        </p>
+      ))}
+      {stats.results.times && (
+        <p>
+          <strong>Finishing times:</strong>{' '}
+          {Object.entries(stats.results.times)
+            .map(([k, n]) => `${k.replace('_', ' ')} minute(s): ${n}`)
+            .join(' · ')}
+        </p>
+      )}
+      <h2>Views by day</h2>
+      <p>{stats.views.by_day.map((d) => `${d.day}: ${d.views}`).join(' · ') || 'none yet'}</p>
+      {stats.cost_zar !== null && <p>Event cost entered: R{stats.cost_zar}</p>}
+    </article>
+  )}
+</Admin>
+
+<style>
+  table {
+    border-collapse: collapse;
+    margin-block: 0.5rem 1rem;
+  }
+  th,
+  td {
+    border-block-end: 1px solid #ccc;
+    padding: 0.25rem 0.75rem 0.25rem 0;
+    text-align: start;
+  }
+</style>

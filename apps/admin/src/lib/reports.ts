@@ -155,6 +155,83 @@ export const MEASURES: readonly Measure[] = [
     definition: 'Organisations with at least one enrolled learner on the last day of the period.',
     splits: ['kind', 'province', 'quintile', 'area'],
     counting: 'snapshot'
+  },
+  // Competitions CPT-6 (competitions spec §4.5; migration 0059). Kind is the competition format.
+  {
+    id: 'competition_entrants',
+    label: 'Competition entrants',
+    definition:
+      'Learners in a competition team or with an entry, counted once per competition on the day they joined; adults entering in their own name as user type "adult". Split by Kind for the competition format.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_returning',
+    label: 'Returning competition entrants',
+    definition:
+      'Entrants who had entered an earlier competition (first-time entrants are the entrants less these).',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_teams',
+    label: 'Competition teams',
+    definition: 'Teams entered, by format (Kind) and their school or club.',
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_attempts',
+    label: 'Competition simulator attempts',
+    definition:
+      'Simulator attempts by format (Kind) and, under Lesson, finished, not-finished or offline (sent more than 10 minutes after the run).',
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_runs',
+    label: 'Real-robot runs judged',
+    definition:
+      'Runs judged at events (each run once), by format (Kind) and, under Lesson, finished, not-finished or scored (showcase).',
+    splits: ['item', 'kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_certificates',
+    label: 'Competition certificates',
+    definition: 'Certificates printed, by Kind: place, took_part or award.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_appeals',
+    label: 'Competition appeals',
+    definition: 'Appeals lodged, by outcome (Kind): open, upheld or dismissed.',
+    splits: ['kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_judges',
+    label: 'Competition judges and volunteers',
+    definition: 'Judges added to competitions, head judges or not (Kind).',
+    splits: ['kind', 'province', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_views',
+    label: 'Competition page views',
+    definition:
+      'Views of a competition link, leaderboard or results (Kind), by someone signed in or the public (Lesson). Anonymous: no account, cookie or IP address.',
+    splits: ['item', 'kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'competition_learning_after',
+    label: 'New lessons after a competition',
+    definition:
+      'Entrants who started a lesson they hadn’t done within 60 days after the competition closed, counted on the closing day.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
   }
 ];
 
@@ -162,7 +239,7 @@ export const MEASURES: readonly Measure[] = [
 export const NOT_YET = [
   'Teacher training: enrolments, completions, pass rates, certificates, SACE points (teacher courses)',
   'CAPS coverage, phase progression and I can ratings',
-  'WhatsApp replies and competition entries'
+  'WhatsApp replies'
 ];
 
 export const measureById = (id: string): Measure | undefined => MEASURES.find((m) => m.id === id);

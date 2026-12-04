@@ -2,7 +2,7 @@
 // Competitions → Official → Sponsor report (competitions spec CPT-7, CP-34): counts for a
 // sponsored official competition after its results, to print or save as PDF for the sponsor.
 // Counts below the minimum group size show as "fewer than"; nobody is named (migration 0058).
-// Each opening is audited.
+// Views are the anonymous counts (migration 0059). Each opening is audited.
 import Admin from '../../layouts/Admin.astro';
 import { canRunOfficialCompetitions } from '../../lib/roles';
 
@@ -21,6 +21,7 @@ interface Report {
   prizes: number;
   handed_over: number;
   provinces: Record<string, number | null>;
+  views: number;
 }
 const id = Astro.url.searchParams.get('id') ?? '';
 const { data, error } = /^[0-9a-f-]{36}$/.test(id)
@@ -65,6 +66,10 @@ const date = (iso: string) =>
             <td>{count(report.certificates)}</td>
           </tr>
           <tr>
+            <th scope="row">Views of the competition, leaderboard and results (anonymous)</th>
+            <td>{report.views}</td>
+          </tr>
+          <tr>
             <th scope="row">Prizes handed over (through schools and clubs)</th>
             <td>
               {report.handed_over} of {report.prizes}
@@ -87,7 +92,7 @@ const date = (iso: string) =>
       </table>
       <p class="muted">
         Counts only. Groups smaller than {report.min_group} are not shown, so no learner or school
-        can be picked out. Page views will be added with competition statistics.
+        can be picked out. Views are counted without accounts, cookies or IP addresses.
       </p>
       <p class="no-print">Print this page, or save it as PDF from the print dialog.</p>
     </article>

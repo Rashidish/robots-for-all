@@ -142,7 +142,7 @@
 - [x] **CPT-4d: judging and awards** (§4.3c, CP-24 to CP-28): judging sessions, private notes and team feedback, deliberation view, awards beyond placings with certificates, volunteer roles with 10-minute training before screens open. *(part 1: sessions, notes and feedback, deliberation, awards: 2026-12-04, #261; part 2: roles and training: 2026-12-04, #262)*
 - [x] **CPT-4e: micro:bit timing gate** (§4.3d, CP-29 to CP-31): start and finish gates by radio to 1/100 s, a receiver micro:bit into the judge app over WebUSB, setup page in Electronics, stopwatch override, the "Build a race timer" lesson (`in_review`). *(2026-12-04, #264)*
 - [x] **CPT-7: sponsors and prizes** (§4.6, CP-32 to CP-35): sponsor name, logo, line and link on competition and results pages (switch off), prizes delivered through schools or clubs with hand-over confirmation, sponsor report PDF, sponsor rules list, audit log. *(part 1: sponsors, prizes and hand-overs in the database and back office: 2026-12-04, #265; part 2: public pages, teachers' hand-over, sponsor report: 2026-12-04, #266)*
-- [ ] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page.
+- [x] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page. *(done 2026-12-04, #267)*
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
 
 ### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)

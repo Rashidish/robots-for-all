@@ -13,6 +13,8 @@
   import MatchSetup from './MatchSetup.svelte';
   import JudgingSetup from './JudgingSetup.svelte';
   import PrizeSetup from './PrizeSetup.svelte';
+  import CompetitionStats from './CompetitionStats.svelte';
+  import { countView } from '../competitions/views';
   import {
     BRACKET_KEY,
     BRACKETS,
@@ -226,7 +228,10 @@
 
   onMount(async () => {
     const asked = new URLSearchParams(window.location.search).get('c');
-    if (asked && /^[0-9a-f-]{36}$/.test(asked)) boards[asked] = true;
+    if (asked && /^[0-9a-f-]{36}$/.test(asked)) {
+      boards[asked] = true;
+      void countView(asked, 'competition');
+    }
     try {
       await loadList();
       await loadMine();
@@ -335,6 +340,7 @@
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />
+          <CompetitionStats id={c.id} {labels} {client} />
         {/if}
         {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
         {#if c.entry === 'invited'}
