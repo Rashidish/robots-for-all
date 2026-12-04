@@ -5,6 +5,7 @@ phase: 2
 grades: [4, 5, 6]
 mechanism: microcontroller
 history: "In 1971 Intel made the 4004, the first computer processor on one chip. Microcontrollers followed soon after."
+home_question: "What does a microcontroller do in a robot?"
 electronics: [microcontroller, button, led, buzzer-speaker, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -97,6 +98,14 @@ Change **one** thing at a time and run after each change:
 Draw your own robot's **brain map**. Put the micro:bit in the middle. On the left, draw its **senses** (inputs) with arrows going in. On the right, draw its **muscles** (outputs) with arrows coming out. Write what each one is.
 
 Then pick one input and one output from your map and make them work on the on-screen micro:bit.
+
+## Try at home
+
+1. Play Brain and body. You are the robot's brain; your child is the body.
+2. You give instructions one at a time: "Hand up. Hand down. Clap twice."
+3. Your child only moves when you give an instruction.
+4. Now add a sense: "If I touch your arm, sit down." Touch their arm and watch.
+5. Talk about it: the microcontroller is the brain that reads senses and tells the motors and lights what to do.
 
 ## Teacher notes
 

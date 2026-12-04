@@ -5,6 +5,7 @@ phase: 2
 grades: [5, 6]
 mechanism: display
 history: "Nick Holonyak made the first red LED in 1962. Today the micro:bit shows pictures with 25 of them."
+home_question: "How many dots light up to make a heart on a 5 by 5 grid?"
 electronics: [microcontroller, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -90,6 +91,14 @@ Which pause makes the blink look like a heartbeat?
 ## Make
 
 Make a **traffic light** or a **flashing warning sign** for a cardboard robot. Use at least three pictures in a forever loop, with your own pause times. Use the **show LEDs** block to draw one picture yourself. Give your program a name, test it on the on-screen micro:bit, then share it with a partner.
+
+## Try at home
+
+1. Draw a grid of 5 by 5 squares on paper.
+2. Your child colours squares to make a heart.
+3. Count the coloured squares together.
+4. Draw two more grids: a smile and an arrow.
+5. Show the grids quickly one after the other, like a picture that blinks.
 
 ## Teacher notes
 

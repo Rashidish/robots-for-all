@@ -5,6 +5,7 @@ phase: 3
 grades: [6, 7]
 mechanism: sensor-control
 history: "Micromouse, a contest where small robots race through mazes, began in the late 1970s and is still held today."
+home_question: "At a crossroads on the line, how did your robot choose which way to go?"
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
@@ -90,6 +91,14 @@ Open the starter program. Talk with a partner:
 ## Make
 
 In teams, **design a line maze** for another team on paper first: at least three junctions, two dead ends and a finish box. Build it on the floor with tape. Swap mazes and race. Before each run, predict: will the left-hand rule or the right-hand rule be faster in this maze? Write down the times.
+
+## Try at home
+
+1. Make a line maze on the floor with string or tape, with a few crossroads and one way out.
+2. Your child walks along the line. Rule: at every crossroads, turn left if you can.
+3. Does the left-hand rule get you out? Count the turns.
+4. Try a right-hand rule and compare.
+5. Talk about it: a robot follows the same kind of rule at every junction.
 
 ## Teacher notes
 

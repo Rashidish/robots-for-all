@@ -105,7 +105,7 @@ describe('content review decisions', () => {
 
   it('the checklist on the page is the one the database requires', () => {
     const dir = join(import.meta.dirname, '../../../../packages/db/migrations');
-    const latest = readFileSync(join(dir, '0036_history_check.sql'), 'utf8');
+    const latest = readFileSync(join(dir, '0061_try_at_home_check.sql'), 'utf8');
     const keys = /array\[([^\]]*)\]/.exec(latest)?.[1] ?? '';
     expect(CHECKLIST.map((c) => c.key).sort()).toEqual(
       [...keys.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()

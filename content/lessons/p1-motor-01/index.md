@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: motor
 history: "In 1959 the artist Jean Tinguely built drawing machines that made scribbled art by themselves."
+home_question: "What made the scribble robot wobble?"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.3 Components of a robot - actuators (motors) and power source
@@ -101,6 +102,14 @@ Which change made the biggest difference? Why do you think so?
 ## Make
 
 Design a scribble robot that draws a pattern on purpose: big loops for a poster, or small spirals for a greeting card. Decide on the weight, the legs and where the motor goes. Draw your design and the circuit, build it, and test and improve it until it draws the pattern you planned.
+
+## Try at home
+
+1. Hold a spoon loosely by its end and tap the handle quickly. Feel it shake.
+2. Tape a heavy bottle lid to one side of a pencil, so the pencil is unbalanced.
+3. Roll the pencil between your hands quickly and feel it wobble.
+4. Talk about it: the scribble robot's motor spins a weight that is off-centre, and that makes it wobble.
+5. Look for things that vibrate at home: a phone on silent, an electric toothbrush.
 
 ## Teacher notes
 

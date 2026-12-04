@@ -5,6 +5,7 @@ phase: 0
 grades: [2]
 mechanism: digital
 history: "Tim Berners-Lee invented the World Wide Web in 1989 to help scientists share information."
+home_question: "What do you do if something on a screen makes you feel worried?"
 caps: [D.2, D.3, D.4, D.5, C.1]
 duration_minutes: 30
 cost_estimate_zar: 0
@@ -61,6 +62,13 @@ Hold up a tablet. Ask:
 Make a class poster with two columns: **hardware** (draw things you can touch) and **software** (draw app pictures). Add three "safe online" picture rules: keep passwords private, think before you post, tell a grown-up.
 
 Colour a face and the stars on the mission sheet.
+
+## Try at home
+
+1. Sit together with a phone or tablet you use at home.
+2. Agree on the family rule together: if something on a screen makes you worried or sad, stop and show a grown-up.
+3. Practise it: you say a pretend message, like "Send me your name and your school". Your child says "Stop, I will show a grown-up."
+4. Your child draws a picture of the rule to keep near the screen.
 
 ## Teacher notes
 

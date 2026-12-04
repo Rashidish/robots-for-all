@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: sensor-control
 history: "In the 1950s the first driverless carts followed a wire in a warehouse floor, like a robot following a line."
+home_question: "How does a robot stay on a line?"
 machines: [wheel-and-axle]
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:
@@ -95,6 +96,14 @@ Open the starter program. The robot starts with the line **between** its two sen
 ## Make
 
 Make your own **line track** with tape: a start, at least three curves and a finish. Time your robot. Change one thing at a time (speed, sensor height, sensor distance) and keep the best time. Explain your best change to another group.
+
+## Try at home
+
+1. Make a line on the floor with a piece of string or tape.
+2. Your child walks along the line looking only at their feet.
+3. Rule: if your foot is off the line on the left, step right; if off on the right, step left.
+4. Try it with eyes half closed, slowly, using only the rule.
+5. Talk about it: the robot's light sensor checks the line again and again and steers back.
 
 ## Teacher notes
 

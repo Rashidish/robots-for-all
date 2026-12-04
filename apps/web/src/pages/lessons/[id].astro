@@ -27,6 +27,7 @@ import { localLesson, localTitles } from '../../lessons/translations';
 import { getLessons, type LessonEntry } from '../../lessons/load';
 import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
+import { hasHome } from '../../lessons/home';
 
 export async function getStaticPaths() {
   const lessons = await getLessons();
@@ -150,6 +151,11 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     {!junior && (
       <a class="button" href={localHref(`/lessons/${lesson.id}/answer-sheet/`)} data-offline>
         {m.lesson_answer_sheet_link()}
+      </a>
+    )}
+    {hasHome(local.steps) && (
+      <a class="button" href={localHref(`/home/${lesson.id}/`)} data-offline>
+        {m.lesson_home_link()}
       </a>
     )}
   </p>

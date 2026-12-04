@@ -5,6 +5,7 @@ phase: 2
 grades: [5, 6]
 mechanism: buttons
 history: "Douglas Engelbart made the first computer mouse in 1964: a wooden box with one button."
+home_question: "What face did your program show when you pressed button A?"
 electronics: [microcontroller, button, led]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -89,6 +90,14 @@ Talk with a partner:
 ## Make
 
 Make a **feelings meter** or a **yes/no voting machine** for your class. First fill in an input and output table for your idea. Then build it, test every row of your table, and fix anything that doesn't match. Show a partner, and let them try it without telling them which button does what. Could they work it out?
+
+## Try at home
+
+1. Draw two buttons on paper, label them A and B, and draw a happy face and a sad face on two cards.
+2. Your child is the program. When you touch button A, they hold up the happy face; button B, the sad face.
+3. Press the buttons in different orders and see if the program gets it right.
+4. Swap: you are the program and your child presses the buttons.
+5. Add a rule together, for example both buttons at once means a surprised face.
 
 ## Teacher notes
 

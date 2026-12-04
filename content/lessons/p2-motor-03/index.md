@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: motor-control
 history: "Tracked vehicles have steered by turning their two sides at different speeds since the early 1900s, like a two-wheel robot."
+home_question: "How does a robot with two wheels turn a corner?"
 machines: [wheel-and-axle]
 electronics: [microcontroller, dc-motor, motor-driver, touch-force-sensor, battery-pack, wires-connectors]
 syllabus_links:
@@ -98,6 +99,14 @@ Open the starter program. Button A uses both motors. Button B uses them differen
 ## Make
 
 Make a **robot dance**: at least four different moves (straight, spin, curve, backward) in a sequence that repeats. Write the moves as numbered steps first, then code them. Show your dance on the screen and, if you have parts, on the floor. What did you have to change so the floor robot matched the screen robot?
+
+## Try at home
+
+1. Stand side by side with your child, holding hands. You are the left wheel; your child is the right wheel.
+2. Both walk forward: the robot goes straight.
+3. Only the left wheel walks, the right stays still: which way does the robot turn?
+4. Now try one walking forward and one walking backward: the robot spins on the spot.
+5. Talk about it: the robot turns by making its two motors go at different speeds.
 
 ## Teacher notes
 

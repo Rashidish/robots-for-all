@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: motor-control
 history: "Electric trams from the 1880s needed motors that could run forwards and backwards, just like your robot."
+home_question: "How did you make the motor turn backwards?"
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -101,6 +102,13 @@ What do you think happens if the number is **50** instead of 100?
 ## Make
 
 Make a **delivery cart** that carries a small item (a sweet, an eraser) to a partner and comes back. Measure the distance first, write the algorithm as numbered steps, then code it. Test, measure how far it went, and improve your pause times until it works three times in a row.
+
+## Try at home
+
+1. Your child is the robot car. The commands are "Forward", "Stop" and "Reverse".
+2. Give commands to move your child to the door and back again, without turning round.
+3. Swap and your child gives the commands.
+4. Talk about it: to reverse a motor, the program sends the power the other way round.
 
 ## Teacher notes
 

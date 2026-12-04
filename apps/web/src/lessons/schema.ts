@@ -14,6 +14,14 @@ export const JUNIOR_PHASE = 0;
 export const stepsFor = (phase: number): readonly string[] =>
   phase === JUNIOR_PHASE ? JUNIOR_STEPS : PRIMM_STEPS;
 
+/** The optional section for families (parent engagement PE-1), after the lesson's steps. */
+export const HOME_STEP = 'Try at home';
+const homeQuestion = z
+  .string()
+  .min(10)
+  .max(160)
+  .refine((q) => q.trim().endsWith('?'), 'home_question is one question, ending with "?"');
+
 const lessonId = z
   .string()
   .regex(/^(p[1-3]|j)-[a-z]+-\d{2}$/, 'id must look like p1-crank-01 (Junior: j-route-01)');
@@ -29,6 +37,11 @@ export const lessonSchema = z
     mechanism: z.string().min(2),
     /** One brief historical fact, shown in a "From history" box (required; owner 2026-11-29). */
     history: historyField(),
+    /**
+     * Try at home (parent engagement PE-1): the one-sentence question a parent asks their child.
+     * Given when, and only when, the body has a `## Try at home` section.
+     */
+    home_question: homeQuestion.optional(),
     /** Machines topics this lesson uses ("Parts in this robot", machines spec FR-5). */
     machines: z.array(machineId).default([]),
     /** Electronics topics this lesson uses (electronics spec EL-4): facts, not words. */
@@ -212,6 +225,8 @@ export const translationSchema = z
       )
       .default([]),
     history: historyField(),
+    /** The Try at home question (PE-1) in this language, when the English lesson has one. */
+    home_question: homeQuestion.optional(),
     /**
      * The lesson's template sheets in this language (translate-templates spec §2.1): by sheet
      * name, its title and each part's name and notes, in the same order as the sheet.
@@ -271,6 +286,26 @@ export function checkPrimm(body: string, phase = 1): string[] {
   if (problems.length === 0 && found.join() !== steps.join()) {
     problems.push(`Lesson steps must be in order: ${steps.join(', ')}`);
   }
+  return problems;
+}
+
+/**
+ * Problems with the Try at home section (parent engagement PE-1): at most one, after the lesson's
+ * steps (before Teacher notes or at the end), and a `home_question` when, and only when, there is
+ * one.
+ */
+export function checkHome(body: string, phase: number, homeQuestion?: string): string[] {
+  const headings = [...body.matchAll(/^##\s+(.+?)\s*$/gm)].map((m) => (m[1] ?? '').trim());
+  const at = headings.indexOf(HOME_STEP);
+  const problems: string[] = [];
+  if (headings.filter((h) => h === HOME_STEP).length > 1)
+    problems.push(`Only one "## ${HOME_STEP}" section`);
+  if (at >= 0 && !homeQuestion)
+    problems.push(`"## ${HOME_STEP}" needs a home_question for parents to ask`);
+  if (at < 0 && homeQuestion) problems.push(`home_question needs a "## ${HOME_STEP}" section`);
+  const last = stepsFor(phase).at(-1) ?? '';
+  if (at >= 0 && at < headings.lastIndexOf(last))
+    problems.push(`"## ${HOME_STEP}" comes after "## ${last}"`);
   return problems;
 }
 

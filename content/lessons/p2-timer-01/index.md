@@ -5,6 +5,7 @@ phase: 2
 grades: [7, 8, 9]
 mechanism: radio
 history: "Electric timing came to the Olympic Games in 1912, in Stockholm, alongside the officials' hand-held stopwatches."
+home_question: "How does a timer know exactly when a race starts and stops?"
 electronics: [microcontroller, radio-bluetooth, switch-fuse, timing-gate]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
@@ -101,6 +102,14 @@ Run a race in your class: three robots (or three people walking a robot toy, or 
 - Write a fair rule for your race: what happens if a robot misses the foil, or the gate doesn't see it?
 
 Share your table and your rule.
+
+## Try at home
+
+1. Mark a start line and a finish line in a passage or the yard.
+2. Your child runs; you time it with a phone stopwatch. Then swap.
+3. Try it again and see if the two times are the same.
+4. Talk about it: people start and stop a stopwatch a little late. A timing gate senses the runner crossing the line, so the time is fairer.
+5. Your child explains where they would put the two gates.
 
 ## Teacher notes
 

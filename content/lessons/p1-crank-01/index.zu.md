@@ -1,6 +1,7 @@
 ---
 title: Ubhejane olunqekuzisa ikhanda nge-crank
 history: "Izimoto zaziqaliswa ngokuphendula isondo lesandla kwaze kwafika isiqalisi sikagesi ngo-1912."
+home_question: "Yini i-crank eyenze ikhanda likabhejane linqekuzise?"
 outcomes:
   - Chaza ukuthi i-crank iguqula ukunyakaza okuzungezayo kube ukunyakaza okuya phezulu naphansi
   - Akha i-crank eyenza ubhejane lwekhadibhodi lunqekuzise ikhanda
@@ -42,7 +43,7 @@ templates:
       - name: Idiski ye-crank
       - name: Induku yokusunduza
       - name: Isibambo
-translated_from: 1801e4a31da94ebe
+translated_from: c4a17182db9af591
 status: draft
 ai_generated: true
 reviewed_by: null
@@ -96,6 +97,14 @@ Xoxa nomngane wakho:
 ## Yenza
 
 Yenza esinye isilwane noma umuntu onyakaza nge-crank: ingalo ephephezelayo, inyoni ecosha noma inhlanzi enyakazisa umsila wayo. Kudwebe kuqala bese ubhala amagama athi **i-crank**, **induku yokusunduza** kanye **nephivothi**. Sebenzisa idiski ye-crank nenduku yokusunduza ezisephethini, noma uklame ezakho.
+
+## Zama ekhaya
+
+1. Thola isivalo sebhodlela esiyindilinga, ipensela nomucu wekhadibhodi omude njengesandla sakho.
+2. Bamba isivalo silale phansi usiphendule kancane ngomunwe owodwa eduze komphetho waso: lowo munwe uyiphini le-crank.
+3. Beka umkhawulo womucu wekhadi esivalweni eduze komphetho bese uphendula isivalo. Buka omunye umkhawulo womucu ukhuphuka wehla.
+4. Funa ama-crank endlini: iphedali yebhayisikili, isivuli sethini, isicijisi sepensela esinesibambo.
+5. Ingane yakho ikukhombisa ukuthi iyiphi ingxenye ezungezayo nokuthi iyiphi ekhuphuka yehla.
 
 ## Amanothi kathisha
 

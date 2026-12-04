@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: sensor-control
 history: "In 1948 William Grey Walter built robot 'tortoises' that moved towards light: among the first robots to react to their world."
+home_question: "What did your robot do when the light changed?"
 machines: [wheel-and-axle]
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:
@@ -106,6 +107,14 @@ Talk with a partner:
 ## Make
 
 Design a robot for a real problem, for example a **rhino patrol robot** that rests in the shade and wakes up in the sun, or a **parcel robot** that stops when it is put inside a dark box. Write what it must do as a list of **sense → decide → act** rules, code it, then test it in a real place. Change one thing at a time and record what made it better. Present your robot to the class: show the rules, the program and the robot working.
+
+## Try at home
+
+1. Your child is the robot. Hold a torch or a phone light.
+2. Rule: when the light shines on the robot, it moves towards the light; in the dark, it stops.
+3. Move the light round the room and watch the robot follow.
+4. Change the rule together: the robot now runs away from the light, like a cockroach.
+5. Talk about it: the same sensor can make a robot do opposite things, depending on the program.
 
 ## Teacher notes
 

@@ -5,6 +5,7 @@ phase: 0
 grades: [1]
 mechanism: robots
 history: "The word 'robot' was first used in 1920, in a play by the Czech writer Karel Čapek."
+home_question: "What did you use for your robot's head and body?"
 caps: [R.3, R.5, R.6, C.3]
 duration_minutes: 45
 cost_estimate_zar: 6
@@ -66,6 +67,14 @@ Ask:
 In pairs, one child is the robot (holding the model) and the other gives arrow cards on the floor. The robot follows the cards to carry the toy to a target, then they swap.
 
 Colour a face and the stars on the mission sheet.
+
+## Try at home
+
+1. Collect clean boxes, bottle lids, toilet roll tubes and paper from the recycling.
+2. Your child chooses a box for the body and a smaller box or tube for the head.
+3. Join them with tape or glue. Bottle lids make good eyes and wheels.
+4. Your child gives the robot a name and tells you one job it does.
+5. Keep bottle lids and small parts away from babies and toddlers.
 
 ## Teacher notes
 

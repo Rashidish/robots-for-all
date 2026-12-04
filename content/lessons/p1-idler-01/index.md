@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: gear
 history: "Cathedral clocks from the 1300s used trains of iron gears to turn their hands and ring their bells."
+home_question: "Why does adding a third gear in the middle change the direction?"
 machines: [gear-train, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -89,6 +90,14 @@ Talk with a partner:
 ## Make
 
 Design a toy where two figures must face the same way as they turn: a pair of dancers, two windmills or two rotating flags. Choose where the idler goes, draw your gear train with arrows for each gear's direction, then build and test it.
+
+## Try at home
+
+1. Find three bottle lids and put them in a row, edges touching.
+2. Turn the first lid with your finger and push the others round.
+3. Which way do the first and last lids turn? Is it the same way?
+4. Take the middle lid away and touch the first and last together. Which way do they turn now?
+5. Your child explains what the middle lid, the idler, did.
 
 ## Teacher notes
 

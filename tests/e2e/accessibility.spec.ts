@@ -33,6 +33,8 @@ const pages = [
   // A translated lesson, and one shown in English on an isiZulu page (more content spec §2.7)
   '/zu/lessons/p1-crank-01/',
   '/zu/lessons/p1-cam-01/',
+  '/home/p1-crank-01/',
+  '/zu/home/p1-crank-01/',
   '/code/junior/',
   '/code/junior/parts/',
   '/code/junior/cards/',

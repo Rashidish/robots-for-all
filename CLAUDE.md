@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.67 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.68 (draft) · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -183,6 +183,7 @@ phase: 1                 # 0 Junior (Grades R–2, ids j-…) | 1 Build | 2 Cont
 grades: [3, 4]           # Grade R is 0 (Junior only)
 mechanism: crank         # crank | gear | lever | linkage | ...
 history: "Cars were started with a hand crank until 1912." # one brief fact from history, at most 25 words (required)
+home_question: "What did the crank do to make the rhino's head nod?" # with a ## Try at home section only: one question for parents (PE-1)
 machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); not words, so no translation
 electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
 syllabus_links:          # CAPS topic references
@@ -214,9 +215,9 @@ ai_generated: true
 reviewed_by: null        # required to publish
 build_tested_by: null    # required to publish: who built it from the printed lesson
 ```
-A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
+A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), `home_question`, the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
 
-The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes`. Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
+The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes` and `## Try at home` (for families: about 10 minutes, household things, safe; shown on `/home/<lesson>/`, parent engagement spec §10). Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
 Languages are worked out from the files present, never typed by hand.
 Teachers and content editors must be able to add a lesson without touching code.
 
@@ -383,3 +384,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.65 | 2026-12-03 | Lesson format: `junior_check` (the Junior picture check, impact reporting IR-5b) |
 | 0.66 | 2026-12-03 | Repo layout: `content/courses` modules live once in `content/courses/modules/<id>/` (teacher PD TPD-1) |
 | 0.67 | 2026-12-03 | Repo layout: `apps/compete`, the competition service (competitions CPT-2, ADR-0025) |
+| 0.68 | 2026-12-04 | Lesson format: `## Try at home` and `home_question` (parent engagement PE-a); `content/home/questions.json` checked at build |

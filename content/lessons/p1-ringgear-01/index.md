@@ -5,6 +5,7 @@ phase: 1
 grades: [6, 7, 8]
 mechanism: gear
 history: "The Sturmey-Archer three-speed bicycle hub of 1902 hid a ring gear and planet gears inside the back wheel."
+home_question: "What happens when a small gear rolls inside a bigger ring?"
 machines: [ring-gear, bushing]
 syllabus_links:
   - subject: Technology (CAPS, Senior Phase)
@@ -83,6 +84,14 @@ Talk with a partner:
 ## Make
 
 Put a pencil point through a hole near the edge of the small gear (make a hole with Prestik behind it), lay the build on paper and turn the arm to draw a pattern. Or design a model of a merry-go-round where riders spin as they go round. Draw your design and predict the pattern or the spin, then build and test it.
+
+## Try at home
+
+1. Find a small bottle lid and the lid of a big jar or tin.
+2. Put the big lid upside down on a table so it has a rim.
+3. Roll the small lid around the inside of the rim with your finger.
+4. Draw a dot on the small lid and count how many times it turns on one trip round.
+5. Talk about it: does the small lid turn the same way it travels, or the other way?
 
 ## Teacher notes
 

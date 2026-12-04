@@ -5,6 +5,7 @@ phase: 2
 grades: [6]
 mechanism: light-sensor
 history: "In 1873 Willoughby Smith found that selenium lets electricity through more easily in light: the start of light sensors."
+home_question: "How does a night light know when it is dark?"
 electronics: [microcontroller, light-sensor, led, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -92,6 +93,14 @@ Talk with a partner:
 ## Make
 
 Design a sensor machine for a real need: a **reading light** that switches on when the room gets dark, a **sunrise alarm** that shows a sun when morning comes, or a **fridge light** that switches on when the door (a box lid) opens. Use your measured light levels to choose the threshold. Test it in the real place it would be used and improve it.
+
+## Try at home
+
+1. Play Day and night. Your child is the night light.
+2. When the room light is on, your child keeps their eyes closed (the light is off).
+3. Switch the room light off or close the curtains: your child opens their eyes wide (the light comes on).
+4. Talk about it: the light sensor measures how bright it is, and the program decides.
+5. Look for lights at home or in the street that switch on by themselves at night.
 
 ## Teacher notes
 

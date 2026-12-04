@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: pulley
 history: "Archimedes is said to have pulled a loaded ship onto the shore by himself using pulleys, around 250 BC."
+home_question: "Why is a load easier to lift with a pulley?"
 machines: [pulley, wheel-and-axle]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -97,6 +98,14 @@ Talk with a partner:
 ## Make
 
 Design a pulley machine for a job: a lift that raises a toy bucket out of a well, a flag that rises up a pole, or a conveyor belt that moves a bottle cap along a box. Decide which pulley you turn and which pulley does the work. Draw and label your design, build it, and improve it until it works smoothly.
+
+## Try at home
+
+1. Find a broom handle, a piece of string about two metres long and a small bag with a few clean socks in it.
+2. Two people hold the broom handle level, about as high as a chair.
+3. Tie the string to the bag, put it over the broom handle and pull the other end down. The bag goes up.
+4. Talk about it: is it easier to pull down than to lift up?
+5. Look for pulleys: a flagpole, a curtain cord, a washing line.
 
 ## Teacher notes
 

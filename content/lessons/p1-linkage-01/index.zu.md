@@ -1,6 +1,7 @@
 ---
 title: Isibambi esinwebekayo
 history: "UChristoph Scheiner wasungula i-pantograph, ixhumanisi elikopisha imidwebo ibe mikhulu noma mincane, cishe ngo-1603."
+home_question: "Isibambi sakho safinyelela kanjani kude lapho usicindezela?"
 outcomes:
   - Chaza ukuthi isixhumanisi senziwe ngezinti ezixhunyiwe ukuze zinyakaze ndawonye
   - Akha isixhumanisi esinjengesikele esifinyelela phambili sibambe into elula
@@ -34,7 +35,7 @@ templates:
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
       - name: Uzipho 2
         notes: ["uzipho olunjengehuku; imbobo ekugcineni okuqondile"]
-translated_from: 6b3c2f4707271617
+translated_from: fcd8103662adee49
 status: draft
 ai_generated: true
 reviewed_by: null
@@ -87,6 +88,14 @@ Xoxa nomngane wakho:
 ## Yenza
 
 Klama isibambi somsebenzi othile: ukucosha udoti, ukufinyelela incwadi eshalofini eliphezulu, noma isibambi serobhothi esicosha isivalo sebhodlela. Nquma ukuthi sidinga ama-X amangaki nokuthi izinzipho kufanele zibe nasiphi isimo. Dweba umklamo wakho, ubhale **uthi lokuxhuma**, **iphivothi** kanye **nesibambi**, bese uyasakha futhi usihlole.
+
+## Zama ekhaya
+
+1. Sika imicu emine yekhadi elinganayo (umuntu omdala usiza ngesikelo).
+2. Ixhume ibe yi-zigzag ngezikhonkwane zephepha, iwelane njengo-X.
+3. Cindezela izibambo ezimbili ndawonye ubuke ukuthi umkhawulo uphuma kanjani.
+4. Zama ukuphakamisa iphepha eligoqiwe ngaso.
+5. Funa amaxhumanisi endlini: ibhodi lokuayina, isihlalo esigoqekayo, ingalo yesibani.
 
 ## Amanothi kathisha
 

@@ -5,6 +5,7 @@ phase: 2
 grades: [4, 5, 6]
 mechanism: servo
 history: "In 1973 Harold Cohen's computer program AARON began making drawings with a robot pen."
+home_question: "How did your program make the pen draw a shape?"
 machines: [collar, wheel-and-axle]
 electronics: [microcontroller, servo, motor-driver, battery-pack, switch-fuse, wires-connectors]
 syllabus_links:
@@ -98,6 +99,14 @@ Open the starter program. Talk with a partner:
 ## Make
 
 Design your own **robot art**: a star, a house, a flower made of squares, or the first letter of your name. Plan it on paper first: how long is each side, and how much does the robot turn at each corner? Draw it on screen, then on the floor. Show your drawing and tell the class which blocks you repeated.
+
+## Try at home
+
+1. Put a big sheet of paper on the floor. Your child holds a crayon and is the drawing robot.
+2. Give commands: "Forward 3 steps. Turn right. Forward 3 steps." The crayon touches the paper as they move.
+3. Repeat the commands four times. What shape did you draw?
+4. Try fewer or more turns to make a triangle or a star.
+5. Talk about it: a repeat loop saves writing the same steps again.
 
 ## Teacher notes
 

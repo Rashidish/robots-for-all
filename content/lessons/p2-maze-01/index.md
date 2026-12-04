@@ -5,6 +5,7 @@ phase: 2
 grades: [6, 7]
 mechanism: sensor-control
 history: "In 1950 Claude Shannon built Theseus, a robot mouse that learned its way through a maze."
+home_question: "What does a robot do when it bumps into a wall?"
 electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -94,6 +95,14 @@ Open the starter program. Talk with a partner:
 Build a **real bump maze** with your class: at least six wall pieces and a finish box. Then add a **tunnel**: two walls 150 mm apart with the dark roof from the template on top. Hang the **gate flap** across a corridor so the robot has to push through it.
 
 Race your robots through the same maze. Change one number, race again, and write down what you changed and whether it helped.
+
+## Try at home
+
+1. Make a simple maze in a room with cushions and chairs.
+2. Your child is the robot and walks slowly with arms out in front.
+3. Rule: when your hands touch something, stop, step back, turn and try again.
+4. See how long it takes to get out of the maze.
+5. Talk about it: could a better rule get out faster, like always turning the same way?
 
 ## Teacher notes
 

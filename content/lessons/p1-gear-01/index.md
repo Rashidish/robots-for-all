@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: gear
 history: "The Antikythera mechanism, made in Greece over 2,000 years ago, used at least 30 bronze gears to predict the sky."
+home_question: "When one gear turns, which way does the next gear turn?"
 machines: [gear-train, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -94,6 +95,14 @@ Talk with a partner:
 ## Make
 
 Design a gear train for a job: a fan that spins fast when you turn a handle slowly, a robot drive that turns a wheel slowly but strongly, or a toy where two figures turn in the same direction. Decide which gear you turn and what order the gears go in. Draw it, label the ratio, then build and test it.
+
+## Try at home
+
+1. Find two bottle lids of different sizes and draw a dot on the edge of each.
+2. Put the lids flat on a table, edges touching, and turn one with your finger so it pushes the other round.
+3. Watch which way each one turns.
+4. Turn the big lid once. How many times does the small one turn?
+5. Look for gears at home: an egg beater, a bicycle, a wind-up toy.
 
 ## Teacher notes
 

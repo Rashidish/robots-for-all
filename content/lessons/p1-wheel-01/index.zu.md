@@ -1,6 +1,7 @@
 ---
 title: Inqola yekhadibhodi egingqikayo
 history: "Isondo nesondo lokhuni elidala kunawo wonke elaziwayo, elatholakala exhaphozini eSlovenia, lineminyaka ecishe ibe ngu-5 000."
+home_question: "Kungani inqola igingqika kalula uma amasondo ezungeza ngokukhululeka?"
 outcomes:
   - Chaza ukuthi isondo ne-ekseli kusiza kanjani izinto ukuthi zihambe kalula
   - Akha inqola enamasondo azungeza kalula kuma-ekseli
@@ -33,7 +34,7 @@ templates:
       - name: Isondo 2
       - name: Isondo 3
       - name: Isondo 4
-translated_from: e1c12f8e8231487c
+translated_from: 1b29fcb72da57a82
 status: draft
 ai_generated: true
 reviewed_by: null
@@ -87,6 +88,14 @@ Yiluphi ushintsho olwenze umehluko omkhulu kakhulu? Ucabanga ukuthi kungani?
 ## Yenza
 
 Klama inqola ethwala **izinhlamvu zemali eziyi-10** iye kude ngangokunokwenzeka yehla emthambekeni. Ungashintsha amasondo, ama-ekseli noma inqola, kodwa kumele usebenzise umthambeka ofanayo. Linganisa ibanga lakho elihle kakhulu bese uchazela ikilasi umklamo wakho.
+
+## Zama ekhaya
+
+1. Thola ibhokisi elincane (ibhokisi likamentshisi noma lejusi), amapayipi amabili okuphuza, amapensela amabili nezivalo zamabhodlela ezine.
+2. Namathisela amapayipi ngaphansi kwebhokisi ngokunqamula. Lawa ngama-bearing.
+3. Faka amapensela emapayipini. Umuntu omdala wenza imbobo encane phakathi nesivalo ngasinye bese esifaka ekugcineni kwepensela.
+4. Gingqisa inqola wehlise encwadini noma ebhodini elitshekile. Iya kude kangakanani?
+5. Manje namathisela isondo elilodwa ukuze lingakwazi ukuzungeza. Phinda uyigingqise bese nikhuluma ngokushintshile.
 
 ## Amanothi kathisha
 

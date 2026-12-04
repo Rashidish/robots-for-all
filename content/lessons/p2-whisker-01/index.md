@@ -5,6 +5,7 @@ phase: 2
 grades: [5, 6]
 mechanism: sensor-control
 history: "Robot vacuum cleaners sold from 2002 used a bumper switch, like a whisker, to feel walls and turn away."
+home_question: "How does a whisker tell a robot that it touched something?"
 electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Natural Sciences and Technology (CAPS, Intermediate Phase)
@@ -93,6 +94,14 @@ Open the starter program. Talk with a partner:
 ## Make
 
 Make a **tidy-up robot** that wanders around a room (or the simple maze) without getting stuck. Test it for one minute. Count how many times it got stuck, change one thing, and test again. Write down what you changed and whether it helped.
+
+## Try at home
+
+1. Your child closes their eyes (or wears a blindfold if they like) and holds out a long straw or a wooden spoon in front of them.
+2. Clear the path, then walk next to them while they move slowly across the room.
+3. When the straw touches something, they stop and turn.
+4. Talk about it: the whisker is a switch that closes when it touches something, and the program reacts.
+5. Look for animals with whiskers: cats, mice and seals feel their way the same way.
 
 ## Teacher notes
 

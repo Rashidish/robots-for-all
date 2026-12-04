@@ -75,6 +75,7 @@ describe('lesson translations in the back office', () => {
       'Investigate',
       'Modify',
       'Make',
+      'Try at home',
       'Teacher notes'
     ]);
     expect(b).toHaveLength(a.length);

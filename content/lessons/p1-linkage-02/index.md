@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6]
 mechanism: linkage
 history: "In 1784 James Watt invented a linkage that moved a steam engine's rod in a nearly straight line."
+home_question: "Which bar in your waving robot moved the arm?"
 machines: [linkage, crank, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -93,6 +94,14 @@ Talk with a partner:
 ## Make
 
 Design a robot or animal that copies a real movement using a four-bar linkage: a bird flapping a wing, a person rowing a boat, or a robot saluting. Decide which link is fixed, which is the crank and which is the rocker. Draw and label your design, build it, and change the link lengths until the movement looks right.
+
+## Try at home
+
+1. Cut four strips of card of different lengths (an adult helps with the scissors).
+2. Join them into a loop of four with paper fasteners at the corners. Hold one strip still on a table.
+3. Move one of the other strips and watch the whole shape change.
+4. Your child finds which strip moves the most.
+5. Look for four-bar linkages at home: car windscreen wipers, a folding chair, a gate latch.
 
 ## Teacher notes
 
