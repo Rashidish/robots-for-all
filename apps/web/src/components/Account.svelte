@@ -103,11 +103,32 @@
 
   const sendCode = (e: SubmitEvent) => {
     e.preventDefault();
-    return run(async () => {
-      await client?.requestCode(email);
-      step = 'code';
-      message = t('account_code_sent');
-    });
+    if (!navigator.onLine) {
+      error = t('account_offline');
+      return;
+    }
+    busy = true;
+    error = '';
+    message = '';
+    void (async () => {
+      try {
+        await client?.requestCode(email);
+        step = 'code';
+        message = t('account_code_sent');
+      } catch (err) {
+        // 429: too many codes asked for (the email service's hourly limit). Otherwise the step and
+        // status code, so the problem can be found; nothing personal is shown.
+        const status = err instanceof AccountError ? err.status : 0;
+        error =
+          status === 429
+            ? t('account_too_many')
+            : status === 400 || status === 422
+              ? t('account_email_wrong')
+              : `${t('account_code_not_sent')} (code ${status})`;
+      } finally {
+        busy = false;
+      }
+    })();
   };
 
   // Which step failed, so a failed sign-in can be told apart (a wrong or old code, or the account
