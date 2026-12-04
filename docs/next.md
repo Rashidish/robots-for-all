@@ -271,12 +271,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 *(Things only the owner can do. The planning chat keeps this list current.)*
 
-- **Reviews on the drafts preview** (https://drafts.robot-for-all.pages.dev): Junior stories after JS-6c and JS-6d; then each ⏸ in the queue as it comes.
+- **Reviews on the drafts preview** (https://drafts.robot-for-all.pages.dev): each ⏸ in the queue as it comes (stories, reports and teacher courses approved 2026-12-03/04).
 - **Documents:** the gazetted Intermediate Phase CAPS before go-live (Senior Phase Section 4 received 2026-12-03).
 - **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
 - **Lawyer:** everything is gathered in `docs/legal/lawyer-review.md` (test plan B94), with the current wording and the questions; whatever the lawyer recommends, Claude Code changes. It covers: automated publishing of children's projects by the AI judge (project library §4b); voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
 - **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store, later; the store is built provider-neutral.
+- **Own email provider:** set up our own email on `robotsforall.org.za` (owner, 2026-12-04): mailboxes such as info@ and privacy@ (the Information Officer's address in the privacy notice), and the sending domain with SPF, DKIM and DMARC so account and parent emails come from our own domain.
 - **Kit store:** choose the stock model (fulfilment partner or own stock) almost last, unless it becomes a blocker.
 - **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
 
