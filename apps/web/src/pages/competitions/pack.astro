@@ -10,7 +10,7 @@ import { m } from '../../i18n';
 const words = m as unknown as Record<string, () => string>;
 const say = (key: string) => words[key]?.() ?? key;
 const SAFETY = ['battery', 'mains', 'coin', 'adult', 'hands', 'floor', 'tools'] as const;
-const RUN = ['mats', 'judges', 'time', 'showcase'] as const;
+const RUN = ['mats', 'judges', 'time', 'showcase', 'day', 'internet'] as const;
 const TILES = ['start', 'straight', 'wiggle', 'finish'] as const;
 const CRITERIA = ['works', 'design', 'explain', 'teamwork'] as const;
 const ROWS = Array.from({ length: 12 }, (_, i) => i);

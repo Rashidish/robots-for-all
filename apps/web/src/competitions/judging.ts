@@ -6,8 +6,11 @@
 export interface JudgeTeam {
   id: string;
   name: string;
-  class: string;
+  /** Null for a walk-in team (CPT-4b). */
+  class: string | null;
   members: string[] | null;
+  /** On event day (CPT-4b): the robot's inspection; runs count once it has passed. */
+  inspection?: 'passed' | 'fix' | 'failed' | 'none' | null;
 }
 
 export interface JudgeEvent {

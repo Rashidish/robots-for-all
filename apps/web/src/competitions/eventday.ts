@@ -1,0 +1,140 @@
+// Competitions CPT-4b (docs/specs/competitions.md CP-14 to CP-19): event day helpers for the
+// event page (check-in, inspection, schedule) and the big screen (now, next, on deck, timer).
+// The database checks every rule; this only arranges what it sends.
+
+export interface Slot {
+  arena: number;
+  slot: number;
+  starts_at: string;
+  kind: 'run' | 'break';
+  run: number | null;
+  /** The team's name on the display; the team's id on the event page. */
+  team: string | null;
+}
+export interface Display {
+  name: string;
+  format: string;
+  tables: number;
+  cycle_seconds: number;
+  confirmed: boolean;
+  slots: Slot[];
+}
+export interface EventTeam {
+  id: string;
+  name: string;
+  class: string | null;
+  walk_in: boolean;
+  members: string[];
+  checked_in: 'here' | 'late' | 'absent' | null;
+  inspection: 'passed' | 'fix' | 'failed' | null;
+  checks: Record<string, boolean> | null;
+  reason: string | null;
+}
+export interface EventDay {
+  id: string;
+  name: string;
+  format: string;
+  walk_ins: boolean;
+  tables: number;
+  cycle_seconds: number;
+  organiser: boolean;
+  items: string[];
+  teams: EventTeam[];
+  schedule: Slot[];
+}
+
+/** The QR on a team's printed card, and reading it back (CP-14). */
+export const teamQr = (id: string) => `rfa-team:${id}`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export function teamFromQr(text: string): string | null {
+  const id = text.trim().replace(/^rfa-team:/, '');
+  return UUID.test(id) ? id : null;
+}
+
+/** What a table shows (CP-17): the run under way, the next and the one after (on deck). */
+export interface TableNow {
+  arena: number;
+  now: Slot | null;
+  next: Slot | null;
+  onDeck: Slot | null;
+  /** Seconds left in the current slot (or until the first one starts). */
+  secondsLeft: number;
+}
+export function tableNow(
+  slots: readonly Slot[],
+  arena: number,
+  cycle: number,
+  at: number
+): TableNow {
+  const mine = slots
+    .filter((s) => s.arena === arena)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const i = mine.findIndex((s) => Date.parse(s.starts_at) + cycle * 1000 > at);
+  if (i < 0) return { arena, now: null, next: null, onDeck: null, secondsLeft: 0 };
+  const first = mine[i] ?? null;
+  const started = first !== null && Date.parse(first.starts_at) <= at;
+  const [now, next, onDeck] = started
+    ? [first, mine[i + 1] ?? null, mine[i + 2] ?? null]
+    : [null, first, mine[i + 1] ?? null];
+  const end = first ? Date.parse(first.starts_at) + (started ? cycle * 1000 : 0) : at;
+  return { arena, now, next, onDeck, secondsLeft: Math.max(0, Math.round((end - at) / 1000)) };
+}
+
+/** The tables used in a schedule, in order. */
+export const arenas = (slots: readonly Slot[]): number[] =>
+  [...new Set(slots.map((s) => s.arena))].sort((a, b) => a - b);
+
+/** Minutes and seconds, as on the big screen's timer. */
+export const mmss = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** A time of day in South Africa (the schedule is printed and shown in venue time). */
+export const venueTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-ZA', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Africa/Johannesburg'
+  });
+
+/** Counts for the event page's header: here, late, absent, not yet; passed inspection. */
+export function counts(teams: readonly EventTeam[]) {
+  return {
+    here: teams.filter((x) => x.checked_in === 'here').length,
+    late: teams.filter((x) => x.checked_in === 'late').length,
+    absent: teams.filter((x) => x.checked_in === 'absent').length,
+    waiting: teams.filter((x) => x.checked_in === null).length,
+    passed: teams.filter((x) => x.inspection === 'passed').length
+  };
+}
+
+// The last state seen, kept on the phone or screen for a venue without internet (CP-19).
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+export const DISPLAY_STORE = 'rfa-event-display-v1';
+export const EVENT_STORE = 'rfa-event-day-v1';
+export function keep<T>(store: Store | undefined, key: string, id: string, value: T): void {
+  try {
+    const all = JSON.parse(store?.getItem(key) ?? '{}') as Record<string, { at: number; value: T }>;
+    // Keep the three most recent events only (the one just kept first).
+    const recent = [
+      [id, { at: Date.now(), value }] as const,
+      ...Object.entries(all)
+        .filter(([k]) => k !== id)
+        .sort((a, b) => b[1].at - a[1].at)
+    ].slice(0, 3);
+    store?.setItem(key, JSON.stringify(Object.fromEntries(recent)));
+  } catch {
+    // A full or blocked store: the page still works while online.
+  }
+}
+export function kept<T>(
+  store: Store | undefined,
+  key: string,
+  id: string
+): { at: number; value: T } | null {
+  try {
+    const all = JSON.parse(store?.getItem(key) ?? '{}') as Record<string, { at: number; value: T }>;
+    return all[id] ?? null;
+  } catch {
+    return null;
+  }
+}

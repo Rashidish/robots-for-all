@@ -1,0 +1,235 @@
+<script lang="ts">
+  // Competitions CPT-4b (spec CP-17 to CP-19): the big screen and on deck. Any laptop, TV,
+  // projector or phone opens /competitions/screen/?c=<id> (no install): the timer and what each
+  // table runs now, next and on deck, the live leaderboard, the schedule, and award slides once
+  // the results are confirmed; it turns through them by itself. With &table=<n> it shows one
+  // table, large, on a phone beside it. Team names and nicknames only. It asks for news every 20
+  // seconds and keeps the last state, so a dropped connection doesn't blank the screen.
+  import { onDestroy, onMount } from 'svelte';
+  import { whoEnters } from '../competitions/entrant';
+  import { type BoardRow, bracketKey, byBracket, runText, shownName } from '../competitions/board';
+  import {
+    arenas,
+    DISPLAY_STORE,
+    type Display,
+    keep,
+    kept,
+    mmss,
+    type Slot,
+    tableNow,
+    venueTime
+  } from '../competitions/eventday';
+
+  interface Props {
+    labels: Record<string, string>;
+  }
+  let { labels }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const store = () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  };
+
+  let id = $state('');
+  let table = $state<number | null>(null);
+  let display = $state<Display | null>(null);
+  let rows = $state<BoardRow[]>([]);
+  let now = $state(Date.now());
+  let view = $state(0);
+  let stale = $state(false);
+  let problem = $state('');
+  const VIEWS = ['deck', 'board', 'schedule', 'awards'] as const;
+  const views = $derived(
+    VIEWS.filter((v) =>
+      v === 'awards' ? display?.confirmed && rows.length > 0 : v !== 'board' || rows.length > 0
+    )
+  );
+  const current = $derived(
+    table !== null ? 'deck' : (views[view % Math.max(1, views.length)] ?? 'deck')
+  );
+
+  async function ask<T>(fn: string, token: string | undefined): Promise<T> {
+    const res = await fetch(`/db/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(token ? { authorization: `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ p_id: id })
+    });
+    if (res.status === 401 || res.status === 403) throw new Error('refused');
+    if (!res.ok) throw new Error(res.statusText);
+    return (await res.json()) as T;
+  }
+  async function refresh() {
+    const who = await whoEnters();
+    try {
+      const [d, b] = await Promise.all([
+        ask<Display | null>('competition_display', who?.token),
+        ask<BoardRow[]>('competition_leaderboard', who?.token)
+      ]);
+      display = d;
+      rows = b;
+      stale = false;
+      problem = d ? '' : t('comp_screen_no_event_day');
+      if (d) keep(store(), DISPLAY_STORE, id, { display: d, rows: b });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'refused') {
+        problem = t('comp_board_refused');
+        return;
+      }
+      const old = kept<{ display: Display; rows: BoardRow[] }>(store(), DISPLAY_STORE, id);
+      if (old) {
+        display = old.value.display;
+        rows = old.value.rows;
+      } else problem = t('comp_event_offline');
+      stale = true;
+    }
+  }
+
+  const slotText = (s: Slot | null) =>
+    !s
+      ? '–'
+      : s.kind === 'break'
+        ? t('comp_event_break')
+        : `${s.team ?? t('comp_board_team')} (${t('comp_judge_run')} ${s.run})`;
+  const upcoming = (arena: number) =>
+    (display?.slots ?? [])
+      .filter(
+        (s) =>
+          s.arena === arena && Date.parse(s.starts_at) + (display?.cycle_seconds ?? 0) * 1000 > now
+      )
+      .slice(0, 8);
+
+  let ticker: ReturnType<typeof setInterval> | undefined;
+  let poller: ReturnType<typeof setInterval> | undefined;
+  let turner: ReturnType<typeof setInterval> | undefined;
+  onMount(() => {
+    const q = new URLSearchParams(location.search);
+    id = q.get('c') ?? '';
+    const n = Number(q.get('table'));
+    table = Number.isInteger(n) && n > 0 ? n : null;
+    if (!id) {
+      problem = t('comp_event_which');
+      return;
+    }
+    void refresh();
+    ticker = setInterval(() => (now = Date.now()), 1000);
+    poller = setInterval(() => void refresh(), 20_000);
+    turner = setInterval(() => (view += 1), 15_000);
+  });
+  onDestroy(() => {
+    clearInterval(ticker);
+    clearInterval(poller);
+    clearInterval(turner);
+  });
+</script>
+
+<div class="screen" class:one={table !== null}>
+  {#if problem}<p role="alert">{problem}</p>{/if}
+  {#if display}
+    <header>
+      <h2>{display.name}</h2>
+      {#if stale}<p class="stale">{t('comp_screen_stale')}</p>{/if}
+    </header>
+    {#if current === 'deck'}
+      <div class="tables">
+        {#each table !== null ? [table] : arenas(display.slots) as arena (arena)}
+          {@const s = tableNow(display.slots, arena, display.cycle_seconds, now)}
+          <section aria-label={`${t('comp_event_table')} ${arena}`}>
+            <h3>{t('comp_event_table')} {arena}</h3>
+            <p class="timer" aria-live="off">{mmss(s.secondsLeft)}</p>
+            <p><span class="tag">{t('comp_screen_now')}</span> {slotText(s.now)}</p>
+            <p><span class="tag">{t('comp_screen_next')}</span> {slotText(s.next)}</p>
+            <p><span class="tag">{t('comp_screen_on_deck')}</span> {slotText(s.onDeck)}</p>
+          </section>
+        {/each}
+        {#if display.slots.length === 0}<p>{t('comp_screen_no_schedule')}</p>{/if}
+      </div>
+    {:else if current === 'board'}
+      <h3>{t('comp_board_title')}</h3>
+      {#each byBracket(rows) as g (g.bracket)}
+        <h4>{t(bracketKey(g.bracket))}</h4>
+        <ol>
+          {#each g.rows.slice(0, 8) as r (r.place)}
+            <li>{r.place}. {shownName(r, t)} · {runText(r, t)}</li>
+          {/each}
+        </ol>
+      {/each}
+    {:else if current === 'schedule'}
+      <h3>{t('comp_screen_schedule')}</h3>
+      <div class="tables">
+        {#each arenas(display.slots) as arena (arena)}
+          <section>
+            <h4>{t('comp_event_table')} {arena}</h4>
+            <ol>
+              {#each upcoming(arena) as s (s.slot)}
+                <li>{venueTime(s.starts_at)} · {slotText(s)}</li>
+              {/each}
+            </ol>
+          </section>
+        {/each}
+      </div>
+    {:else}
+      <h3>{t('comp_screen_awards')}</h3>
+      {#each byBracket(rows) as g (g.bracket)}
+        <h4>{t(bracketKey(g.bracket))}</h4>
+        <ol class="awards">
+          {#each g.rows.filter((r) => r.place <= 3) as r (r.place)}
+            <li>
+              {t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}: {shownName(r, t)}
+            </li>
+          {/each}
+        </ol>
+      {/each}
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .screen {
+    font-size: clamp(1rem, 2.4vw, 2.2rem);
+    line-height: 1.3;
+  }
+  .screen h2 {
+    font-size: 1.6em;
+    margin: 0;
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-4);
+  }
+  section {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-4);
+  }
+  .timer {
+    font-size: 2.6em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+  .tag {
+    display: inline-block;
+    min-width: 5.5em;
+    font-weight: 700;
+  }
+  .one {
+    font-size: clamp(1.25rem, 6vw, 3rem);
+  }
+  .stale {
+    font-size: 0.7em;
+  }
+  ol {
+    padding-left: 0;
+    list-style: none;
+  }
+  .awards {
+    font-size: 1.3em;
+  }
+</style>

@@ -55,6 +55,11 @@ const labels = Object.fromEntries(
       display: none;
     }
   }
+  /* Room for the editor before it loads (the same height it takes), so the footer doesn't jump
+     when it appears: a layout shift that cost the page its Lighthouse score. */
+  #code-editor {
+    min-block-size: max(32rem, calc(100dvh - 7.5rem));
+  }
   .loading {
     padding: var(--space-4);
   }

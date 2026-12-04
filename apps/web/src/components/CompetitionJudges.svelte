@@ -33,14 +33,20 @@
   }
   let choices = $state<Choice[]>([]);
   let two = $state(false);
+  // Event day (CPT-4b): check-in, inspection, schedule and the big screen.
+  let eventDay = $state(false);
   let scores = $state<ScoreRow[] | null>(null);
   let busy = $state(false);
   let error = $state('');
 
   async function load() {
     choices = await client.rpc<Choice[]>('competition_judge_choices', { p_id: id });
-    const [event] = await client.rpc<{ two_judges: boolean }[]>('judge_competition', { p_id: id });
+    const [event] = await client.rpc<{ two_judges: boolean; event_day: boolean }[]>(
+      'judge_competition',
+      { p_id: id }
+    );
     two = event?.two_judges ?? false;
+    eventDay = event?.event_day ?? false;
   }
   async function run(work: () => Promise<void>) {
     busy = true;
@@ -108,6 +114,30 @@
     />
     {t('comp_judges_two')}
   </label>
+  <label class="check">
+    <input
+      type="checkbox"
+      checked={eventDay}
+      disabled={busy}
+      onchange={(e) =>
+        run(() =>
+          client.rpc('set_event_day', {
+            p_id: id,
+            p_on: e.currentTarget.checked,
+            p_walk_ins: null,
+            p_tables: null,
+            p_cycle_seconds: null
+          })
+        )}
+    />
+    {t('comp_event_day_on')}
+  </label>
+  {#if eventDay}
+    <p>
+      <a href={`event/?c=${id}`}>{t('comp_event_link')}</a> ·
+      <a href={`screen/?c=${id}`}>{t('comp_screen_link')}</a>
+    </p>
+  {/if}
   <p>
     <a href={`judge/?c=${id}`}>{t('comp_judge_open')}</a> ·
     <a href="pack/">{t('comp_pack_link')}</a>
