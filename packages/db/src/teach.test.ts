@@ -381,6 +381,8 @@ describe('badges and certificates', () => {
         .then((r) => r.rows)
     );
     expect(Object.keys(checked).sort()).toEqual([
+      'award_kind',
+      'award_name',
       'badge_id',
       'competition',
       'course_id',

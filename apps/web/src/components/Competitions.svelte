@@ -11,6 +11,7 @@
   import CompetitionTeams from './CompetitionTeams.svelte';
   import Leaderboard from './Leaderboard.svelte';
   import MatchSetup from './MatchSetup.svelte';
+  import JudgingSetup from './JudgingSetup.svelte';
   import {
     BRACKET_KEY,
     BRACKETS,
@@ -316,6 +317,9 @@
         {/if}
         {#if c.format === 'robot_match' && c.status === 'open'}
           <MatchSetup id={c.id} {labels} {client} />
+        {/if}
+        {#if isRobot(c.format) && c.status === 'open'}
+          <JudgingSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />

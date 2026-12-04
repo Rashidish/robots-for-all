@@ -4,6 +4,7 @@
   // saves a copy of everything kept, or deletes the child's profile and records for good.
   // Shown only to adults who have children; the database checks every action.
   import { onMount } from 'svelte';
+  import { certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import {
     type Child,
@@ -32,8 +33,6 @@
   }
   let { client, labels, helper = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
-  /** Competition certificate words by place (CPT-5): none, 1st, 2nd, 3rd. */
-  const PLACE = ['took_part', 'first', 'second', 'third'];
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   let children = $state<Child[]>([]);
@@ -53,6 +52,8 @@
     learner_id: string;
     competition: string;
     place: number | null;
+    award_kind: string | null;
+    award_name: string | null;
   }
   let compAwards = $state<CompAward[] | null>(null);
   const downloadCompetition = (award: string) =>
@@ -367,7 +368,7 @@
               {#each (compAwards ?? []).filter((a) => a.learner_id === child.id) as a (a.id)}
                 <li>
                   {a.competition}:
-                  {t(`comp_cert_${PLACE[a.place ?? 0] ?? 'took_part'}`)}
+                  {certTitle(t, a)}
                   <button
                     type="button"
                     class="plain"

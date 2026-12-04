@@ -1,10 +1,13 @@
 <script lang="ts">
   // Competitions CPT-5 (spec CP-12, CP-13): for teachers and coaches, the competitions their
   // classes entered: appeal for an entrant (until 3 days after the close) and print the class's
-  // certificates once the results are confirmed. Nicknames and team names only.
+  // certificates once the results are confirmed. Nicknames and team names only. Judges' feedback
+  // for the class's teams (strengths, one next step, awards; CPT-4d, CP-25) shows after results,
+  // without the judges' names.
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import { awardLabel } from '../competitions/awards';
 
   interface Props {
     labels: Record<string, string>;
@@ -35,6 +38,14 @@
     decision: string | null;
     mine: boolean;
   }
+  interface Feedback {
+    team_id: string;
+    team: string;
+    strengths: string | null;
+    next_step: string | null;
+    awards: { kind: string; name: string | null }[];
+  }
+  let feedback = $state<Record<string, Feedback[]>>({});
   let rows = $state<Row[]>([]);
   let appeals = $state<Record<string, Appeal[]>>({});
   let appealing = $state<{ row: string; entrant: Entrant } | null>(null);
@@ -82,6 +93,15 @@
       const pdf = await client.certPdf('competition', { competition: r.id, class: r.class_id });
       saveFile(pdf, 'competition-certificates.pdf');
     }, t('comp_certs_saved'));
+  const showFeedback = (r: Row) =>
+    run(async () => {
+      const all = await client.rpc<Feedback[]>('team_feedback', { p_id: r.id });
+      const mine = new Set(r.entrants.map((e) => e.team));
+      feedback = { ...feedback, [key(r)]: all.filter((f) => mine.has(f.team_id)) };
+    });
+  const teamsIn = (list: Feedback[]) => [
+    ...new Map(list.map((f) => [f.team_id, f.team])).entries()
+  ];
   const canAppeal = (r: Row) => !r.confirmed && Date.now() < new Date(r.appeals_until).getTime();
 
   onMount(() => {
@@ -151,9 +171,36 @@
         </p>
       {/if}
       {#if r.confirmed}
-        <button type="button" disabled={busy} onclick={() => print(r)}>
-          {t('comp_certs_print')}
-        </button>
+        <div class="actions">
+          <button type="button" disabled={busy} onclick={() => print(r)}>
+            {t('comp_certs_print')}
+          </button>
+          {#if r.entrants.some((e) => e.team) && !feedback[key(r)]}
+            <button type="button" disabled={busy} onclick={() => showFeedback(r)}>
+              {t('comp_feedback_show')}
+            </button>
+          {/if}
+        </div>
+      {/if}
+      {#if feedback[key(r)]}
+        {@const list = feedback[key(r)] ?? []}
+        <h4>{t('comp_feedback_title')}</h4>
+        {#if list.length === 0}<p class="muted">{t('comp_feedback_none')}</p>{/if}
+        {#each teamsIn(list) as [id, team] (id)}
+          {@const items = list.filter((f) => f.team_id === id)}
+          <h5>{team}</h5>
+          {#each items[0]?.awards ?? [] as a (`${a.kind}-${a.name}`)}
+            <p><strong>{t('comp_cert_award')}: {awardLabel(t, a.kind, a.name)}</strong></p>
+          {/each}
+          <ul class="feedback">
+            {#each items.filter((f) => f.strengths || f.next_step) as f, i (i)}
+              <li>
+                {#if f.strengths}<span>{t('comp_notes_strengths')}: {f.strengths}</span>{/if}
+                {#if f.next_step}<span>{t('comp_notes_next')}: {f.next_step}</span>{/if}
+              </li>
+            {/each}
+          </ul>
+        {/each}
       {/if}
     </section>
   {/each}
@@ -170,6 +217,12 @@
     gap: var(--space-2);
     align-items: center;
     min-height: 44px;
+  }
+  .feedback li {
+    display: grid;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-2);
   }
   label {
     display: grid;
