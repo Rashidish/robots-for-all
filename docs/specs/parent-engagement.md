@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.2 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.3 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -143,9 +143,20 @@ One PR per step; ⏸ marks a stop for review.
 - Choose providers with the ADR, and set the first monthly caps.
 - Lawyer review of the opt-in wording (with the other consent wording).
 
+## 10. As built: PE-a Try at home (2026-12-04)
+
+- **Lesson format.** `## Try at home` comes after the lesson's steps (before or after `## Teacher notes`), at most once, with `home_question` in the front matter (one question, 10–160 characters, ending "?"); one without the other fails the build. A translation carries `home_question` when, and only when, the English lesson has one, and the section like every other. Answer sheets and slides leave the section out; the handbook keeps it, so a teacher can print it and send it home.
+- **The page** `/home/<lesson>/` (and `/zu/home/<lesson>/`): the question under *Ask your child*, a picture without words of the lesson's first Machines (else Electronics) topic, the steps as big numbered cards, and a safety line. About 7 KB compressed (CI budget 60 KB); cached for offline once opened, like every visited page. The lesson page links to it.
+- **Voice (PE-3).** *Read it to me* reads the question and steps with the phone's own speech engine, in the page's language; nothing leaves the phone, and no child's voice is involved. The button shows only where the phone has a speech engine. Recordings by adult volunteers, or speech made at build time, can replace it later without changing the page's words.
+- **Pictures.** A step can show a picture from the lesson's `images/` (no words, as in every lesson picture); the first drafts use the topic picture only.
+- **National questions (PE-2)** in `content/home/questions.json`: one per grade band (R-2, 3-4, 5-6, 7-9, 10-12) and ISO week (`2027-W03`), English required, other site languages optional, an optional `lesson` that must have Try at home and fit the band, `ai_generated` and `reviewed_by`. Only reviewed questions are ever sent (`nationalQuestion`, `packages/settings/src/home-questions.ts`, for the PE-d weekly job). The first 40 (2027 Term 1, weeks 3–12, four bands) are AI-drafted and wait for review.
+- **Review.** The lesson checklist gains *Try at home checked* (migration 0061): safe without an adult's tools, about 10 minutes, things every home has, a question a parent understands; ticked when a lesson has none.
+- **AI drafts.** All 34 lessons have an AI-drafted Try at home (and the three isiZulu lesson drafts theirs). The back office's own "draft with AI" button comes with the back-office generation pipeline (CLAUDE.md §4, Later); until then drafts arrive as pull requests, reviewed like any lesson change.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-30 | First version from the owner's decisions: WhatsApp, in-app, email and SMS, each switched and capped in the back office; private parent badges; buttons-only replies; question from the class's recent lessons with a national fallback |
 | 0.2 | 2026-11-30 | Owner: the in-app inbox has the same three reply buttons; Help opens the how-to-help guide (PE-4, PE-7) |
+| 0.3 | 2026-12-04 | Built PE-a (§10): the section and question format, `/home/<lesson>/`, `content/home/questions.json`, the review tick; the voice reading uses the phone's own speech engine until recordings exist; the back office's "draft with AI" button waits for the generation pipeline |

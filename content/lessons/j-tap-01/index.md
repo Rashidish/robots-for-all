@@ -5,6 +5,7 @@ phase: 0
 grades: [0]
 mechanism: digital
 history: "E. A. Johnson made one of the first touchscreens in England in 1965."
+home_question: "When you told me to move, which way did I go?"
 caps: [D.2, D.3, D.7, R.7, C.1]
 duration_minutes: 30
 cost_estimate_zar: 0
@@ -61,6 +62,14 @@ Show the class a torch. Ask:
 Play "input and output" without screens: one child is the button, the other is the light. When the button child taps a shoulder, the light child stands up tall. Swap, then invent a new input and output together.
 
 Colour a face on the mission sheet.
+
+## Try at home
+
+1. You are the robot. Your child is the boss.
+2. Agree on three taps: one tap on your shoulder means step forward, two taps mean turn, a clap means stop.
+3. Your child taps to move you across the room to a cushion or a chair.
+4. Swap: now your child is the robot and you tap.
+5. Try a new tap together, for example a pat on the head means jump.
 
 ## Teacher notes
 

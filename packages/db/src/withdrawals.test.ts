@@ -14,7 +14,8 @@ const SIX = {
   caps: true,
   parts_cost: true,
   ai_read: true,
-  history: true
+  history: true,
+  try_at_home: true
 };
 
 let t: TestDb;

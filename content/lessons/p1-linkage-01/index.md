@@ -5,6 +5,7 @@ phase: 1
 grades: [4, 5]
 mechanism: linkage
 history: "Christoph Scheiner invented the pantograph, a linkage that copies drawings bigger or smaller, around 1603."
+home_question: "How did your grabber reach further when you squeezed it?"
 machines: [linkage, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -92,6 +93,14 @@ Talk with a partner:
 ## Make
 
 Design a grabber for a job: picking up litter, reaching a book on a high shelf, or a robot gripper that picks up a bottle cap. Decide how many X's it needs and what shape the claws should be. Draw your design, label a **link**, a **pivot** and the **gripper**, then build and test it.
+
+## Try at home
+
+1. Cut four strips of card the same length (an adult helps with the scissors).
+2. Join them into a zigzag with split pins or paper fasteners, crossing like an X.
+3. Squeeze the two handles together and watch the end move out.
+4. Try picking up a scrunched-up piece of paper with it.
+5. Look for linkages at home: an ironing board, a folding chair, a lamp arm.
 
 ## Teacher notes
 

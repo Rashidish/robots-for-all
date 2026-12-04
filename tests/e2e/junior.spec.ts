@@ -202,7 +202,7 @@ test.describe('Junior lessons (step 8)', () => {
     const facts = page.locator('.facts');
     await expect(facts).toContainText('Junior');
     await expect(facts).toContainText('Grade R');
-    await expect(page.getByRole('heading', { name: 'Try', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Try', exact: true, level: 2 })).toBeVisible();
     await expect(
       page.getByText('CAPS Coding and Robotics (Foundation Phase): R.1, R.2, R.6, D.1, C.3')
     ).toBeVisible();

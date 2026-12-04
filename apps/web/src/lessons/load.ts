@@ -2,7 +2,10 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { findTemplate } from '../templates/load';
 import { findProgram } from './programs';
-import { checkLinks, checkPrimm, isVisible } from './schema';
+import { checkHome, checkLinks, checkPrimm, HOME_STEP, isVisible } from './schema';
+import { homeQuestionsProblems } from '../../../../packages/settings/src/home-questions';
+import homeQuestions from '../../../../content/home/questions.json';
+import languageList from '../../../../content/i18n/languages.json';
 import { isOff } from '../withdrawn';
 import { languageProblems } from './languages';
 import { badgeProblems } from './badges';
@@ -28,6 +31,8 @@ export async function getLessons(): Promise<LessonEntry[]> {
     for (const p of checkPrimm(lesson.body ?? '', lesson.data.phase))
       problems.push(`${lesson.id}: ${p}`);
     for (const p of checkLinks(lesson.data, ids)) problems.push(`${lesson.id}: ${p}`);
+    for (const p of checkHome(lesson.body ?? '', lesson.data.phase, lesson.data.home_question))
+      problems.push(`${lesson.id}: ${p}`);
     for (const name of lesson.data.templates) {
       if (!findTemplate(lesson.id, name)) {
         problems.push(
@@ -59,6 +64,20 @@ export async function getLessons(): Promise<LessonEntry[]> {
     ...languageProblems(),
     ...juniorProblems(),
     ...storyContentProblems()
+  );
+  // National weekly questions for parents (parent engagement PE-2): each lesson they point to has
+  // a Try at home section and fits the band.
+  const homeLessons = new Map(
+    all
+      .filter((l) => new RegExp(`^##\\s+${HOME_STEP}\\s*$`, 'm').test(l.body ?? ''))
+      .map((l) => [l.id, l.data.grades] as const)
+  );
+  problems.push(
+    ...homeQuestionsProblems(
+      homeQuestions,
+      languageList.languages.map((l) => l.code),
+      homeLessons
+    ).problems.map((p) => `content/home/questions.json: ${p}`)
   );
   const worlds = worldIds();
   const missions = new Set(juniorMissions().map((j) => j.id));

@@ -2386,5 +2386,12 @@
   "account_setup_failed": "Ungene ngemvume, kodwa i-akhawunti yakho ayikwazanga ukulungiswa. Sicela usitshele lokhu okubonayo lapha:",
   "account_too_many": "Kuceliwe amakhodi amaningi kakhulu. Sicela ulinde ihora bese uzama futhi.",
   "account_email_wrong": "Lelo kheli le-imeyili alibukeki kahle. Lihlole bese uzama futhi.",
-  "account_code_not_sent": "Asikwazanga ukuthumela ikhodi manje. Sicela uzame futhi kamuva, bese usitshela lokhu okubonayo lapha:"
+  "account_code_not_sent": "Asikwazanga ukuthumela ikhodi manje. Sicela uzame futhi kamuva, bese usitshela lokhu okubonayo lapha:",
+  "home_title": "Zama ekhaya",
+  "home_about": "Umsebenzi wemizuzu eyi-10 wokwenza ndawonye, ngezinto eninazo ekhaya. Akudingeki ikhompyutha noma ikhithi yerobhothi.",
+  "home_ask_title": "Buza ingane yakho",
+  "home_read_aloud": "Ngifundele",
+  "home_stop_reading": "Yeka ukufunda",
+  "home_safety": "Kwenzeni ndawonye. Gcina izingxenye ezincane, izinto ezibukhali nezikhwama zepulasitiki kude nezingane ezincane.",
+  "lesson_home_link": "Zama ekhaya (kwemindeni)"
 }

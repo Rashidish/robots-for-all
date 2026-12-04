@@ -5,6 +5,7 @@ phase: 1
 grades: [4, 5]
 mechanism: cam
 history: "Music boxes from the 1700s use a turning drum with pins, working like cams, to play a tune."
+home_question: "How does a cam turn a round-and-round movement into an up-and-down one?"
 machines: [cam, crank, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -94,6 +95,14 @@ Talk with a partner:
 ## Make
 
 Design your own cam toy: a frog that hops, a fish that bobs on waves, or a robot head that pops up. Design and cut your own cam shape to give the movement you want. Test it and change the cam until it works the way you planned.
+
+## Try at home
+
+1. Find a round bottle lid and an egg-shaped piece of card about the same size.
+2. Push a pencil through the middle of the card egg (an adult makes the hole). This is a cam on an axle.
+3. Rest a ruler or a light spoon on top of the cam and turn the pencil slowly.
+4. Watch the ruler go up and down. Now try the round lid in the same way: what changes?
+5. Your child explains which shape makes a bigger bounce.
 
 ## Teacher notes
 

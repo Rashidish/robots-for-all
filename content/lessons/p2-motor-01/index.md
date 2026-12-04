@@ -5,6 +5,7 @@ phase: 2
 grades: [6]
 mechanism: motor-control
 history: "Michael Faraday showed electricity making motion in 1821, and Thomas Davenport patented an electric motor in 1837."
+home_question: "What did you tell the motor to do to make it go and stop?"
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, switch-fuse, wires-connectors]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -98,6 +99,14 @@ Talk with a partner:
 ## Make
 
 Make a **fan** or a **spinning sign** for a cardboard model. Fix a card propeller or a card sign on the motor shaft. Plan what should start and stop it (buttons, a timer, or light), then build it, test it and improve it. Draw your wiring and explain it to a partner.
+
+## Try at home
+
+1. Your child is the robot car and you give commands: "Go" and "Stop".
+2. The car only moves on "Go" and stands still on "Stop".
+3. Make a rule with a number: "Go for 3" means walk for three seconds, then stop by itself.
+4. Your child gives you the commands to reach the kitchen door.
+5. Talk about it: a program tells the motor when to go and for how long.
 
 ## Teacher notes
 

@@ -17,7 +17,8 @@ const ALL_TICKS = {
   parts_cost: true,
   ai_read: true,
   templates: true,
-  history: true
+  history: true,
+  try_at_home: true
 };
 
 let t: TestDb;
@@ -121,6 +122,10 @@ describe('who may decide what', () => {
     await expect(
       review(REVIEWER, 'approved', { checklist: { ...ALL_TICKS, electrical: false } })
     ).rejects.toThrow(/missing: electrical/);
+    // Try at home (parent engagement PE-1) is checked too.
+    await expect(
+      review(REVIEWER, 'approved', { checklist: { ...ALL_TICKS, try_at_home: false } })
+    ).rejects.toThrow(/missing: try_at_home/);
     await expect(review(REVIEWER, 'approved', { checklist: {} })).rejects.toThrow(
       /missing: safety/
     );

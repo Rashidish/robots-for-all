@@ -1,0 +1,208 @@
+---
+// Try at home (parent engagement PE-1, PE-3): a short page for families, in the parent's
+// language: the question to ask, a picture of the part the lesson is about, the lesson's own
+// `## Try at home` steps, and a voice reading by the phone's own speech engine (nothing is sent
+// anywhere; an adult volunteer's recording can replace it later). Small, so it is cheap to open
+// from a message, and cached for offline once opened (the service worker keeps visited pages).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../../i18n';
+import { getLessons, type LessonEntry } from '../../lessons/load';
+import { localLesson } from '../../lessons/translations';
+import { hasHome, homeSection, readingText } from '../../lessons/home';
+import { resolveImages } from '../../lessons/slides';
+import { topicPicture } from '../../topics/load';
+
+// Built URLs of every lesson image, so the steps can show the same pictures as the handbook.
+const imageUrls = import.meta.glob<string>('../../../../../content/lessons/*/images/*', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+});
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons
+    .filter((lesson) =>
+      hasHome(
+        [...(lesson.body ?? '').matchAll(/^##\s+(.+?)\s*$/gm)].map((h) => (h[1] ?? '').trim())
+      )
+    )
+    .map((lesson) => ({ params: { id: lesson.id }, props: { lesson, lessons } }));
+}
+
+interface Props {
+  lesson: LessonEntry;
+  lessons: LessonEntry[];
+}
+
+const { lesson, lessons } = Astro.props;
+const local = await localLesson(lesson, pageLang(), lessons);
+const { data } = local;
+const textLang = local.lang === pageLang() ? undefined : local.lang;
+const html = local.entry.rendered?.html;
+if (!html) throw new Error(`${lesson.id}: no rendered HTML for Try at home`);
+const urlFor = (src: string) =>
+  imageUrls[`../../../../../content/lessons/${lesson.id}/${src.replace(/^\.\//, '')}`];
+const section = homeSection(resolveImages(html, urlFor), local.steps);
+if (!section || !data.home_question) throw new Error(`${lesson.id}: no Try at home section`);
+// A picture without words of the part the lesson is about (machines, else electronics).
+const picture =
+  (data.machines[0] && topicPicture('machines', data.machines[0])) ||
+  (data.electronics[0] && topicPicture('electronics', data.electronics[0])) ||
+  '';
+const reading = readingText(data.home_question, section.html);
+---
+
+<BaseLayout title={`${m.home_title()}: ${data.title}`} description={m.home_about()}>
+  <p class="back">
+    <a href={localHref(`/lessons/${lesson.id}/`)} lang={textLang}>
+      ← {data.title}
+    </a>
+  </p>
+  <h1>{m.home_title()}</h1>
+  <p class="lead">{m.home_about()}</p>
+  {local.notice === 'english' && <p class="muted">{m.lesson_in_english_notice()}</p>}
+
+  <section class="ask" aria-labelledby="ask-title">
+    <h2 id="ask-title">{m.home_ask_title()}</h2>
+    <p class="question" lang={textLang}>
+      {data.home_question}
+    </p>
+  </section>
+
+  <p class="voice" data-voice hidden>
+    <button type="button" class="button" data-read data-text={reading} data-lang={local.lang}>
+      🔊 {m.home_read_aloud()}
+    </button>
+    <button type="button" class="button" data-stop hidden>
+      ⏹ {m.home_stop_reading()}
+    </button>
+  </p>
+
+  {picture && (
+    <div class="picture" aria-hidden="true">
+      <Fragment set:html={picture} />
+    </div>
+  )}
+
+  <section class="steps" aria-labelledby="steps-title" lang={textLang}>
+    <h2 id="steps-title">{section.heading}</h2>
+    <Fragment set:html={section.html} />
+  </section>
+
+  <p class="safety" role="note">
+    ⚠️ {m.home_safety()}
+  </p>
+</BaseLayout>
+
+<script>
+  // The phone's own speech engine reads the page aloud (PE-3); no engine, no button.
+  const box = document.querySelector<HTMLElement>('[data-voice]');
+  const read = document.querySelector<HTMLButtonElement>('[data-read]');
+  const stop = document.querySelector<HTMLButtonElement>('[data-stop]');
+  if (box && read && stop && 'speechSynthesis' in window) {
+    box.hidden = false;
+    const done = () => {
+      stop.hidden = true;
+      read.hidden = false;
+    };
+    read.addEventListener('click', () => {
+      speechSynthesis.cancel();
+      const say = new SpeechSynthesisUtterance(read.dataset.text ?? '');
+      say.lang = read.dataset.lang ?? 'en';
+      say.rate = 0.9;
+      say.onend = done;
+      say.onerror = done;
+      read.hidden = true;
+      stop.hidden = false;
+      speechSynthesis.speak(say);
+      stop.focus();
+    });
+    stop.addEventListener('click', () => {
+      speechSynthesis.cancel();
+      done();
+      read.focus();
+    });
+  }
+</script>
+
+<style>
+  .back {
+    margin-bottom: 0;
+  }
+  .lead {
+    font-size: 1.125rem;
+  }
+  .ask {
+    border: 2px solid var(--color-accent, currentColor);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    margin: var(--space-3) 0;
+  }
+  .ask h2 {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+  .question {
+    font-size: 1.375rem;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+  .voice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .voice[hidden],
+  .voice [hidden] {
+    display: none;
+  }
+  .button {
+    min-height: 48px;
+  }
+  .picture {
+    max-width: 16rem;
+    margin: var(--space-3) auto;
+  }
+  .picture :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+  /* Picture steps: each step is a big numbered card, easy to follow without much reading. */
+  .steps :global(ol) {
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+  }
+  .steps :global(ol > li) {
+    counter-increment: step;
+    position: relative;
+    padding: var(--space-2) var(--space-2) var(--space-2) 3.5rem;
+    margin-bottom: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 1.125rem;
+    min-height: 3rem;
+  }
+  .steps :global(ol > li)::before {
+    content: counter(step);
+    position: absolute;
+    left: var(--space-2);
+    top: var(--space-2);
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .steps :global(img) {
+    max-width: 100%;
+    height: auto;
+  }
+  .safety {
+    font-weight: 600;
+  }
+</style>

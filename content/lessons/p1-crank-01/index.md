@@ -5,6 +5,7 @@ phase: 1
 grades: [3, 4]
 mechanism: crank
 history: "Cars were started by turning a hand crank until the electric starter arrived in 1912."
+home_question: "What did the crank do to make the rhino's head nod?"
 machines: [crank, bushing, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -108,6 +109,14 @@ Talk with a partner:
 ## Make
 
 Make another animal or a person that moves with a crank: a waving arm, a pecking bird or a fish that wags its tail. Draw it first and label the **crank**, **push rod** and **pivot**. Use the crank disc and push rod from the template, or design your own.
+
+## Try at home
+
+1. Find a round bottle lid, a pencil and a strip of card about as long as your hand.
+2. Hold the lid flat and turn it slowly with one finger near its edge: that finger is the crank pin.
+3. Rest the end of the card strip on the lid near its edge and turn the lid. Watch the other end of the strip go up and down.
+4. Look around the home for cranks: a bicycle pedal, a tin opener, a pencil sharpener with a handle.
+5. Your child shows you which part goes round and which part goes up and down.
 
 ## Teacher notes
 

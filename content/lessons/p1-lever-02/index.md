@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6]
 mechanism: lever
 history: "Around 250 BC Archimedes explained the lever and said: 'Give me a place to stand and I will move the Earth.'"
+home_question: "Which kind of lever did you find at home, and where was its pivot?"
 machines: [lever, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -102,6 +103,14 @@ Talk with a partner:
 ## Make
 
 Industrial robots in car factories have arms with several joints. Design a robot arm with **two** joints (shoulder and elbow) that can pick up a paper cup with a paper-clip handle and put it down somewhere else. Label each lever and its type. Build it, test it and improve it.
+
+## Try at home
+
+1. Collect a bottle opener, a pair of tongs and a door (or a wheelbarrow if you have one).
+2. For each, find the pivot, the place you push (effort) and the place that moves the load.
+3. Tongs have the push in the middle; a bottle opener has the pivot at the end; a door has the hinge as the pivot.
+4. Your child sorts them into three groups by what is in the middle.
+5. Talk about it: which one needs the biggest push?
 
 ## Teacher notes
 

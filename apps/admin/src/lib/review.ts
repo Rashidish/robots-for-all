@@ -61,6 +61,11 @@ export const CHECKLIST: { key: string; label: string }[] = [
     label:
       'History fact checked: true, brief (at most 25 words) and right for the age, with the year'
   },
+  {
+    key: 'try_at_home',
+    label:
+      'Try at home checked: safe without an adult’s tools, about 10 minutes, things every home has; the question makes sense to a parent (tick when the lesson has none)'
+  },
   { key: 'ai_read', label: 'I read every section (required for AI-drafted lessons)' }
 ];
 

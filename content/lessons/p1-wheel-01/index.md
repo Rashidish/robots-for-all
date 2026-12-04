@@ -5,6 +5,7 @@ phase: 1
 grades: [3, 4]
 mechanism: wheel and axle
 history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, is about 5,000 years old."
+home_question: "Why does a cart roll more easily when the wheels turn freely?"
 machines: [wheel-and-axle, bushing]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -96,6 +97,14 @@ Which change made the biggest difference? Why do you think so?
 ## Make
 
 Design a cart that carries **10 coins** as far as possible down the ramp. You may change the wheels, the axles or the cart, but you must use the same ramp. Measure your best distance and explain your design to the class.
+
+## Try at home
+
+1. Find a small box (a matchbox or juice box), two straws, two pencils and four bottle lids.
+2. Tape the straws across the bottom of the box. These are the bearings.
+3. Push the pencils through the straws. An adult makes a small hole in the middle of each lid and pushes it onto an end.
+4. Roll the cart down a sloping book or board. How far does it go?
+5. Now tape one wheel so it can't turn. Roll it again and talk about what changed.
 
 ## Teacher notes
 

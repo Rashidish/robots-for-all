@@ -5,6 +5,7 @@ phase: 1
 grades: [3, 4]
 mechanism: lever
 history: "The shaduf, a lever for lifting water, was used in Egypt over 4,000 years ago and is still used today."
+home_question: "Where is the pivot on your crocodile's jaw?"
 machines: [lever, spring, pin-and-key]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -96,6 +97,14 @@ Talk with a partner:
 ## Make
 
 Design your own snapping animal: a bird's beak, a shark or a dinosaur. It must use **one pivot**. Draw your design first, label the **pivot**, **effort** and **load**, then build it. Show a partner how it works.
+
+## Try at home
+
+1. Find a wooden spoon or a ruler and a small cup.
+2. Put the spoon over the cup like a see-saw. The cup is the pivot.
+3. Put a sock or a small toy on one end and push down gently on the other end.
+4. Move the cup closer to the toy and try again. Is it easier or harder?
+5. Look for levers at home: scissors, a bottle opener, a door handle, pliers.
 
 ## Teacher notes
 

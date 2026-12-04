@@ -5,6 +5,7 @@ phase: 0
 grades: [2]
 mechanism: robots
 history: "Robots have worked on Mars since 1997, when the small rover Sojourner drove there."
+home_question: "Where have you seen a machine doing a job for people?"
 caps: [R.1, R.2, R.4, D.6, R.7, C.5]
 duration_minutes: 30
 cost_estimate_zar: 0
@@ -58,6 +59,13 @@ Show a picture of a robot arm painting cars in a factory. Ask:
 In groups, invent a robot for a dangerous or repetitive job at school or at home. Draw it, show its moving and sensing parts, and act out its job using a repeat ("forward, three times; turn right").
 
 Colour a face and the stars on the mission sheet.
+
+## Try at home
+
+1. Think together about machines you have seen working: a car wash, a lift, an ATM, a till at the shop, a traffic light.
+2. Your child acts out one machine and you guess which it is.
+3. Swap and you act one out.
+4. Talk about it: is it a robot? Does it decide anything by itself?
 
 ## Teacher notes
 

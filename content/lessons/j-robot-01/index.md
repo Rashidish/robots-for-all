@@ -5,6 +5,7 @@ phase: 0
 grades: [0]
 mechanism: robots
 history: "The word 'robot' comes from a Czech word for hard work. It was first used in a play in 1920."
+home_question: "Which things in our home do a job by themselves when we switch them on?"
 caps: [R.1, R.2, R.6, D.1, C.3]
 duration_minutes: 30
 cost_estimate_zar: 3
@@ -62,6 +63,13 @@ Ask the class:
 Each child draws a robot that helps at home or at school, and tells a partner what job it does and what instructions it needs.
 
 Colour a face on the mission sheet: how did it go?
+
+## Try at home
+
+1. Walk around your home together. Look for things that do a job when you switch them on: a kettle, a fridge, a washing machine, a phone.
+2. For each one, ask: does it work by itself once it is on? Does it sense anything, like a fridge that keeps cold?
+3. Your child points to one they think is most like a robot, and says why.
+4. Pretend to be that machine together: make its sound and move like it.
 
 ## Teacher notes
 

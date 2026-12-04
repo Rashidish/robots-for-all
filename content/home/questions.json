@@ -1,0 +1,404 @@
+{
+  "questions": [
+    {
+      "week": "2027-W03",
+      "band": "R-2",
+      "question": {
+        "en": "Which things in our home do a job by themselves when we switch them on?"
+      },
+      "lesson": "j-robot-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W04",
+      "band": "R-2",
+      "question": {
+        "en": "When you told me to move, which way did I go?"
+      },
+      "lesson": "j-tap-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W05",
+      "band": "R-2",
+      "question": {
+        "en": "What did you use for your robot's head and body?"
+      },
+      "lesson": "j-build-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W06",
+      "band": "R-2",
+      "question": {
+        "en": "Which robot helper would you like at home, and what job would it do?"
+      },
+      "lesson": "j-helpers-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W07",
+      "band": "R-2",
+      "question": {
+        "en": "What shapes did you see today that a robot could be built from?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W08",
+      "band": "R-2",
+      "question": {
+        "en": "Where have you seen a machine doing a job for people?"
+      },
+      "lesson": "j-work-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W09",
+      "band": "R-2",
+      "question": {
+        "en": "What do you do if something on a screen makes you feel worried?"
+      },
+      "lesson": "j-online-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W10",
+      "band": "R-2",
+      "question": {
+        "en": "What is one thing a robot could never do as well as you?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W11",
+      "band": "R-2",
+      "question": {
+        "en": "Which sound would your robot make when it is happy?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W12",
+      "band": "R-2",
+      "question": {
+        "en": "What did you make today, and what would you change?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W03",
+      "band": "3-4",
+      "question": {
+        "en": "Why does a cart roll more easily when the wheels turn freely?"
+      },
+      "lesson": "p1-wheel-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W04",
+      "band": "3-4",
+      "question": {
+        "en": "What did the crank do to make the rhino's head nod?"
+      },
+      "lesson": "p1-crank-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W05",
+      "band": "3-4",
+      "question": {
+        "en": "Where is the pivot on your crocodile's jaw?"
+      },
+      "lesson": "p1-lever-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W06",
+      "band": "3-4",
+      "question": {
+        "en": "What is one machine at home that turns round and round?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W07",
+      "band": "3-4",
+      "question": {
+        "en": "How does a cam turn a round-and-round movement into an up-and-down one?"
+      },
+      "lesson": "p1-cam-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W08",
+      "band": "3-4",
+      "question": {
+        "en": "How did your grabber reach further when you squeezed it?"
+      },
+      "lesson": "p1-linkage-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W09",
+      "band": "3-4",
+      "question": {
+        "en": "What does a microcontroller do in a robot?"
+      },
+      "lesson": "p2-mcu-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W10",
+      "band": "3-4",
+      "question": {
+        "en": "Which job at school would be easier with a simple machine?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W11",
+      "band": "3-4",
+      "question": {
+        "en": "How did your program make the pen draw a shape?"
+      },
+      "lesson": "p2-art-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W12",
+      "band": "3-4",
+      "question": {
+        "en": "What did you test today, and what happened?"
+      },
+      "lesson": null,
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W03",
+      "band": "5-6",
+      "question": {
+        "en": "When one gear turns, which way does the next gear turn?"
+      },
+      "lesson": "p1-gear-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W04",
+      "band": "5-6",
+      "question": {
+        "en": "Why does adding a third gear in the middle change the direction?"
+      },
+      "lesson": "p1-idler-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W05",
+      "band": "5-6",
+      "question": {
+        "en": "Which kind of lever did you find at home, and where was its pivot?"
+      },
+      "lesson": "p1-lever-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W06",
+      "band": "5-6",
+      "question": {
+        "en": "Which bar in your waving robot moved the arm?"
+      },
+      "lesson": "p1-linkage-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W07",
+      "band": "5-6",
+      "question": {
+        "en": "Why is a load easier to lift with a pulley?"
+      },
+      "lesson": "p1-pulley-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W08",
+      "band": "5-6",
+      "question": {
+        "en": "How did turning the gear make the slider move in a straight line?"
+      },
+      "lesson": "p1-rack-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W09",
+      "band": "5-6",
+      "question": {
+        "en": "How many dots light up to make a heart on a 5 by 5 grid?"
+      },
+      "lesson": "p2-display-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W10",
+      "band": "5-6",
+      "question": {
+        "en": "What face did your program show when you pressed button A?"
+      },
+      "lesson": "p2-button-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W11",
+      "band": "5-6",
+      "question": {
+        "en": "How does a whisker tell a robot that it touched something?"
+      },
+      "lesson": "p2-whisker-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W12",
+      "band": "5-6",
+      "question": {
+        "en": "What made the scribble robot wobble?"
+      },
+      "lesson": "p1-motor-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W03",
+      "band": "7-9",
+      "question": {
+        "en": "What happens when a small gear rolls inside a bigger ring?"
+      },
+      "lesson": "p1-ringgear-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W04",
+      "band": "7-9",
+      "question": {
+        "en": "How did you make the motor turn backwards?"
+      },
+      "lesson": "p2-motor-02",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W05",
+      "band": "7-9",
+      "question": {
+        "en": "How does a robot with two wheels turn a corner?"
+      },
+      "lesson": "p2-motor-03",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W06",
+      "band": "7-9",
+      "question": {
+        "en": "How does a robot stay on a line?"
+      },
+      "lesson": "p2-line-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W07",
+      "band": "7-9",
+      "question": {
+        "en": "What does a robot do when it bumps into a wall?"
+      },
+      "lesson": "p2-maze-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W08",
+      "band": "7-9",
+      "question": {
+        "en": "What did your robot do when the light changed?"
+      },
+      "lesson": "p2-robot-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W09",
+      "band": "7-9",
+      "question": {
+        "en": "How can a collar send a reading without wires?"
+      },
+      "lesson": "p2-radio-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W10",
+      "band": "7-9",
+      "question": {
+        "en": "How does a timer know exactly when a race starts and stops?"
+      },
+      "lesson": "p2-timer-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W11",
+      "band": "7-9",
+      "question": {
+        "en": "At a crossroads on the line, how did your robot choose which way to go?"
+      },
+      "lesson": "p3-linemaze-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    },
+    {
+      "week": "2027-W12",
+      "band": "7-9",
+      "question": {
+        "en": "When one gear turns, which way does the next gear turn?"
+      },
+      "lesson": "p1-gear-01",
+      "ai_generated": true,
+      "reviewed_by": null
+    }
+  ]
+}

@@ -5,6 +5,7 @@ phase: 0
 grades: [1]
 mechanism: robots
 history: "In 1961 the first factory robot, Unimate, started work lifting hot metal parts in a car factory."
+home_question: "Which robot helper would you like at home, and what job would it do?"
 caps: [R.1, R.2, R.3, R.4, D.4, R.7]
 duration_minutes: 30
 cost_estimate_zar: 3
@@ -58,6 +59,14 @@ Show a picture of a robot vacuum cleaner. Ask:
 Draw a robot that does a job you would like help with. Label (with a picture, not words) one part that moves and one part that senses. Tell a partner how your robot helps.
 
 Colour a face and the stars on the mission sheet.
+
+## Try at home
+
+1. Talk about jobs at home: sweeping, cooking, watering plants, carrying shopping.
+2. Your child chooses one job they would like a robot to help with.
+3. Your child draws the robot doing that job.
+4. Ask: what does the robot need to see or feel to do the job well?
+5. Put the drawing up where the family can see it.
 
 ## Teacher notes
 

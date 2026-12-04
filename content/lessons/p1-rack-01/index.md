@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: gear
 history: "The Snowdon Mountain Railway in Wales, opened in 1896, uses a rack and pinion so trains can climb steep slopes."
+home_question: "How did turning the gear make the slider move in a straight line?"
 machines: [rack-and-pinion, bushing]
 syllabus_links:
   - subject: Natural Sciences and Technology
@@ -88,6 +89,14 @@ Talk with a partner:
 ## Make
 
 Use your rack and pinion in a machine that needs straight movement: a sliding door for a model house, a drawbridge that slides out, or a pointer that moves along a scale to show a number. Draw your design, show which way to turn the pinion, then build and test it.
+
+## Try at home
+
+1. Find a round bottle lid and a strip of corrugated cardboard with the bumps showing.
+2. Put the strip flat on the table, bumps up. Press the lid edge onto it.
+3. Roll the lid along the strip: it moves in a straight line.
+4. Now hold the lid in one place and turn it, pushing the strip along under it.
+5. Look for this at home: a sliding gate motor, some pencil sharpeners, a toy car track.
 
 ## Teacher notes
 

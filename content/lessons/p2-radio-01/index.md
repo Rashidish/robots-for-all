@@ -5,6 +5,7 @@ phase: 2
 grades: [7, 8, 9]
 mechanism: radio
 history: "Scientists began tracking wild animals with radio collars in the 1960s, starting with grizzly bears in the USA."
+home_question: "How can a collar send a reading without wires?"
 electronics: [microcontroller, temperature-sensor, buzzer-speaker, radio-bluetooth, battery-pack]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
@@ -98,6 +99,14 @@ Design your own **two-micro:bit tracker** for an animal or a place you care abou
 - one **condition** that warns a person.
 
 Use your own radio group number, so your tracker doesn't talk to your neighbour's. Test it with both on-screen micro:bits, then share it.
+
+## Try at home
+
+1. Play Rhino ranger. Your child is the rhino; you are the ranger in another room.
+2. Your child reads the temperature in their room (or guesses: hot, warm or cold) and calls it out loudly.
+3. You write it down. Swap rooms and repeat.
+4. Talk about it: the micro:bit on a collar sends its reading by radio, like calling out, but without sound.
+5. Find something at home that uses radio: a TV remote, a car key, a cellphone.
 
 ## Teacher notes
 
