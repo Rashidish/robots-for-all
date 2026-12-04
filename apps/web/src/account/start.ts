@@ -6,8 +6,9 @@ export function start(
   target: HTMLElement,
   labels: Record<string, string>,
   languages: { code: string; native: string }[],
-  helper = false
+  helper = false,
+  channels = false
 ): void {
   target.replaceChildren();
-  mount(Account, { target, props: { labels, languages, helper } });
+  mount(Account, { target, props: { labels, languages, helper, channels } });
 }

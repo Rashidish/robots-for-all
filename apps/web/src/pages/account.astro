@@ -10,11 +10,13 @@ import { siteLanguages } from '../site-languages';
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // The AI helper's parent and class controls (M6 step 6) show only when the helper is on.
 const helper = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
+// Parents' choice of WhatsApp, SMS or email for the weekly question (PE-b), after the lawyer.
+const channels = featureOn('parent_channels') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
       ([key]) =>
-        /^(account|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene)_/.test(
+        /^(account|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene)_/.test(
           key
         ) || key === 'stories_scene'
     )
@@ -30,6 +32,7 @@ const labels = Object.fromEntries(
       <div
         id="account"
         data-ai-helper={helper ? 'on' : 'off'}
+        data-parent-channels={channels ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))
@@ -54,6 +57,9 @@ const labels = Object.fromEntries(
       native: string;
     }[];
     const helper = target.dataset['aiHelper'] === 'on';
-    void import('../account/start').then(({ start }) => start(target, labels, languages, helper));
+    const channels = target.dataset['parentChannels'] === 'on';
+    void import('../account/start').then(({ start }) =>
+      start(target, labels, languages, helper, channels)
+    );
   }
 </script>

@@ -9,6 +9,7 @@
     "ai_helper": false,
     "counting": true,
     "sponsors": false,
-    "prizes": false
+    "prizes": false,
+    "parent_channels": false
   }
 }

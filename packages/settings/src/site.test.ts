@@ -23,7 +23,8 @@ describe('site settings (back-office spec §6.7)', () => {
       accounts: false,
       ai_helper: false,
       sponsors: false,
-      prizes: false
+      prizes: false,
+      parent_channels: false
     });
   });
 

@@ -58,6 +58,12 @@ export const RPC = new Set([
   'set_helper_allowed',
   // Junior stories voices: the parent's consent and the learner's check (migration 0032).
   'set_voices_consent',
+  // Parent engagement PE-b (migration 0062): the weekly question's channels and the inbox.
+  'my_parent_settings',
+  'save_parent_settings',
+  'my_parent_messages',
+  'reply_parent_message',
+  'tell_teacher_help',
   // Impact reporting IR-1: gender and age band, places (migration 0037).
   'my_who',
   'set_my_who',

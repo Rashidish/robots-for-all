@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.4 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.5 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -156,6 +156,14 @@ One PR per step; ⏸ marks a stop for review.
 - **Review.** The lesson checklist gains *Try at home checked* (migration 0061): safe without an adult's tools, about 10 minutes, things every home has, a question a parent understands; ticked when a lesson has none.
 - **AI drafts.** All 34 lessons have an AI-drafted Try at home (and the three isiZulu lesson drafts theirs). The back office's own "draft with AI" button comes with the back-office generation pipeline (CLAUDE.md §4, Later); until then drafts arrive as pull requests, reviewed like any lesson change.
 
+## 11. As built: PE-b inbox and parent settings (2026-12-04)
+
+- **Database** (migration 0062): `parent_settings` (channels in order, the inbox always among them; day 1–7, default Saturday; nickname yes or no; the phone number in `+27…` form, kept only while WhatsApp or SMS is chosen); `parent_channel_consents` (every opt-in and opt-out with time and notice version, kept as history); `parent_messages` (the inbox: kind, the child, lesson, week, the words, the reply, *Help*'s "tell the teacher"). No table is readable directly; the parent uses `my_parent_settings`, `save_parent_settings`, `my_parent_messages`, `reply_parent_message` and `tell_teacher_help`. A reply can change until the next question arrives; only a parent or guardian can save choices. The weekly job (PE-d) writes messages with the service role.
+- **Your account → Messages** (parents only): each question with *We did it*, *Not yet* and *Help* (pressed buttons show as pressed); a link to the lesson's Try at home page; *Help* opens `/help-at-home/` (six tips, words only, offline once opened) and offers **Tell the teacher we'd like help** when the child is in a class. The last inbox is kept on the phone and shown with no signal (buttons wait for a connection).
+- **Weekly question choices** (PE-11), in Your account and as the last step of enrolment: WhatsApp, SMS and email as tick boxes with ↑/↓ for the order, the phone number (082… is read as +2782…), the day, the nickname, and the opt-in wording. **Behind the site switch `parent_channels`, off on the live site** until the lawyer signs off the wording (`docs/legal/lawyer-review.md` §2.12); the drafts preview shows it. The inbox works without it.
+- **Notice version** `1.0` (`PARENT_NOTICE_VERSION`); a change of wording raises it.
+- **Not yet:** sending by WhatsApp, SMS or email and STOP (PE-c); writing the weekly question (PE-d); teachers seeing *Help* (PE-d).
+
 ## Version history
 
 | Version | Date | Change |
@@ -164,3 +172,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.2 | 2026-11-30 | Owner: the in-app inbox has the same three reply buttons; Help opens the how-to-help guide (PE-4, PE-7) |
 | 0.3 | 2026-12-04 | Owner: official channels only, no unofficial WhatsApp clients (PE-8a); testing on Meta's test number before the entity is registered (PE-8b) |
 | 0.4 | 2026-12-04 | Built PE-a (§10): the section and question format, `/home/<lesson>/`, `content/home/questions.json`, the review tick; the voice reading uses the phone's own speech engine until recordings exist; the back office's "draft with AI" button waits for the generation pipeline |
+| 0.5 | 2026-12-04 | Built PE-b (§11): inbox, reply buttons, the how-to-help guide, the parent's channel choices and consent history; the choice of channel behind the switch `parent_channels` until the lawyer signs off |

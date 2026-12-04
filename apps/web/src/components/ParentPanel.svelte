@@ -1,0 +1,35 @@
+<script lang="ts">
+  // The parent's part of their account (parent engagement PE-b): the in-app inbox and how to get
+  // the weekly question. Shown only to parents and guardians; at enrolment, only the choices.
+  import { onMount } from 'svelte';
+  import type { AccountClient } from '../account/client';
+  import type { ParentSettings } from '../account/parent';
+  import ParentChannels from './ParentChannels.svelte';
+  import ParentInbox from './ParentInbox.svelte';
+
+  interface Props {
+    client: AccountClient;
+    labels: Record<string, string>;
+    /** Show the inbox too (Your account); at enrolment only the choices. */
+    inbox?: boolean;
+    /** The choice of WhatsApp, SMS or email (site switch "parent_channels"). */
+    channels?: boolean;
+  }
+  let { client, labels, inbox = true, channels = false }: Props = $props();
+  let settings = $state<ParentSettings | null>(null);
+  const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
+
+  onMount(async () => {
+    try {
+      settings = await client.rpc<ParentSettings>('my_parent_settings');
+    } catch {
+      // Older database or offline: the inbox still shows what this phone kept.
+      settings = null;
+    }
+  });
+</script>
+
+{#if settings?.is_parent}
+  {#if inbox}<ParentInbox {client} {labels} {lang} />{/if}
+  {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}
+{/if}
