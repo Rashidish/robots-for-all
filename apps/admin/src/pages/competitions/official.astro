@@ -243,6 +243,9 @@ const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)
             Save sponsor
           </button>
         </form>
+        <p>
+          <a href={`/competitions/statistics/?id=${c.id}`}>Statistics</a> (counts only)
+        </p>
         {sponsorOf(c.id) && results.get(c.id)?.state?.confirmed_at && (
           <p>
             <a href={`/competitions/sponsor-report/?id=${c.id}`}>Sponsor report</a> (counts only, to
