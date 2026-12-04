@@ -11,9 +11,6 @@ export interface WhatsAppEnv {
   WHATSAPP_TOKEN?: string;
   WHATSAPP_PHONE_ID?: string;
   WHATSAPP_TEST_RECIPIENTS?: string;
-  WHATSAPP_TEMPLATE_QUESTION?: string;
-  WHATSAPP_TEMPLATE_BADGE?: string;
-  WHATSAPP_TEMPLATE_NOTICE?: string;
 }
 
 export interface Outgoing {
@@ -25,6 +22,8 @@ export interface Outgoing {
   language: string;
   link: string;
   nickname: string | null;
+  /** The reviewed template Meta approved for this kind, in this language or else English. */
+  template: { name: string; language: string } | null;
 }
 
 /** What a provider said: sent (with its id), or failed, for good or worth one more try. */
@@ -46,19 +45,8 @@ const list = (s: string | undefined) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-function template(env: WhatsAppEnv, kind: Outgoing['kind']) {
-  const name =
-    kind === 'question'
-      ? env.WHATSAPP_TEMPLATE_QUESTION
-      : kind === 'badge'
-        ? env.WHATSAPP_TEMPLATE_BADGE
-        : env.WHATSAPP_TEMPLATE_NOTICE;
-  return name?.trim() || null;
-}
-
 /** The Cloud API request body for one message (exported for tests). */
-export function whatsappBody(env: WhatsAppEnv, m: Outgoing) {
-  const name = template(env, m.kind);
+export function whatsappBody(m: Outgoing) {
   const components: unknown[] = [
     {
       type: 'body',
@@ -82,7 +70,11 @@ export function whatsappBody(env: WhatsAppEnv, m: Outgoing) {
     messaging_product: 'whatsapp',
     to: (m.phone ?? '').replace(/^\+/, ''),
     type: 'template',
-    template: { name, language: { code: m.language }, components }
+    template: {
+      name: m.template?.name ?? '',
+      language: { code: m.template?.language ?? m.language },
+      components
+    }
   };
 }
 
@@ -93,7 +85,7 @@ export async function sendWhatsApp(
 ): Promise<SendResult> {
   if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID)
     return { ok: false, final: true, error: 'not set up' };
-  if (!template(env, m.kind)) return { ok: false, final: true, error: 'no template' };
+  if (!m.template) return { ok: false, final: true, error: 'no template' };
   if (!m.phone) return { ok: false, final: true, error: 'no number' };
   const testers = list(env.WHATSAPP_TEST_RECIPIENTS);
   if (testers.length > 0 && !testers.includes(m.phone))
@@ -106,7 +98,7 @@ export async function sendWhatsApp(
         authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
         'content-type': 'application/json'
       },
-      body: JSON.stringify(whatsappBody(env, m))
+      body: JSON.stringify(whatsappBody(m))
     });
   } catch {
     return { ok: false, final: false, error: 'network' };

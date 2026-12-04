@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.8 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.9 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -190,6 +190,12 @@ One PR per step; ⏸ marks a stop for review.
 - **Audit** (PE-17): every change to channels, caps and the general settings, and each warning.
 - **Part 2 (PE-e2):** templates per kind and language with their Meta approval status (PE-15), and notices to groups of parents (PE-16).
 
+## 15. What PE-e part 2 built (2026-12-04)
+- **Templates** (PE-15; migration 0066; back office *Message templates*): the wording of each kind (weekly question, badge earned, notice) per language, with `{question}` and `{link}` for email and SMS. Written by the owner or the communications role and **approved by someone else** (owner, communications or a reviewer) before it is used; a change goes back to review. For WhatsApp the template holds its name in WhatsApp Manager and Meta's answer (not submitted, pending, approved, rejected); the notify service sends only a reviewed template Meta approved, in the parent's language or else English, and the Worker no longer has template names in its settings.
+- **Notices** (PE-16; *Notices to parents*): drafted by the owner or communications, to all parents, the parents in a province, or one school's parents once **the school's admin agrees** in Your account (off until then, checked again when it is sent). **Someone else approves and sends** it: one inbox message per parent, queued on their channels within the caps and the per-parent limit. Drafts show how many parents they would reach.
+- **Audit** (PE-17): template saves, reviews and Meta answers; notice drafts, sends (with the number reached) and cancellations.
+- **Not yet:** email and SMS use their templates once their providers are set up (ADR-0021).
+
 ## Version history
 
 | Version | Date | Change |
@@ -202,3 +208,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.6 | 2026-12-04 | Built PE-c (§12): `apps/notify`, deliveries with retry and fallback, WhatsApp Cloud API with the test number, webhook with reply buttons and STOP; SMS and email wait for the owner's providers (ADR-0021) |
 | 0.7 | 2026-12-04 | Built PE-d (§13): the daily job, one question per parent per week, quiet hours, the teacher's week panel with counts from three and Help notes, the school switch |
 | 0.8 | 2026-12-04 | Built PE-e part 1 (§14): Communications in the back office (channels, caps, budget, per-parent limit, quiet hours), the dashboard and audit; templates and notices as PE-e2 |
+| 0.9 | 2026-12-04 | Built PE-e part 2 (§15): templates reviewed by a second person with Meta's approval status; notices to all parents, a province or an agreeing school, approved by a second person |

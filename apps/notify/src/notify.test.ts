@@ -1,6 +1,6 @@
 // The parent messaging service with a fake database and a fake Meta Cloud API (spec PE-8 to PE-12).
 import { describe, expect, it } from 'vitest';
-import { type Env, handle, linkFor, sendDue } from './handler';
+import { type Env, handle, linkFor, sendDue, type Template, whatsappTemplate } from './handler';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
 // Midday in South Africa: outside quiet hours.
@@ -13,7 +13,6 @@ const env: Env = {
   WHATSAPP_PHONE_ID: '123',
   WHATSAPP_APP_SECRET: 'secret',
   WHATSAPP_VERIFY_TOKEN: 'verify',
-  WHATSAPP_TEMPLATE_QUESTION: 'weekly_question',
   SITE_URL: 'https://robotsforall.org.za'
 };
 const due = (channel: string, extra: Record<string, unknown> = {}) => ({
@@ -31,6 +30,22 @@ const due = (channel: string, extra: Record<string, unknown> = {}) => ({
 });
 
 /** A fake world: the database's queue (one round), Meta's API, and every call made. */
+const templates: Template[] = [
+  {
+    kind: 'question',
+    language: 'en',
+    body: '{question} {link}',
+    whatsapp_name: 'weekly_question',
+    whatsapp_ok: true
+  },
+  {
+    kind: 'notice',
+    language: 'en',
+    body: 'News: {question}',
+    whatsapp_name: 'notice_v1',
+    whatsapp_ok: false
+  }
+];
 function fake(
   queue: unknown[][],
   meta: (body: unknown) => Response = () => okMeta(),
@@ -43,6 +58,7 @@ function fake(
     calls.push({ url, body });
     if (url.endsWith('/rpc/notify_config'))
       return Response.json({ channels: on, quiet_from: 19, quiet_to: 7, per_parent_week: 1 });
+    if (url.endsWith('/rpc/notify_templates')) return Response.json(templates);
     if (url.endsWith('/rpc/notify_due'))
       return new Response(JSON.stringify(queue.shift() ?? []), { status: 200 });
     if (url.startsWith('https://db.test/')) return new Response('null', { status: 200 });
@@ -170,6 +186,26 @@ describe('sending (PE-8 to PE-12)', () => {
     expect(calls.filter((c) => c.url.startsWith('https://graph.facebook.com/'))).toHaveLength(1);
   });
 
+  it('uses the reviewed template Meta approved, in the language or else English (PE-15)', () => {
+    const zu: Template = {
+      kind: 'question',
+      language: 'zu',
+      body: '{question} {link}',
+      whatsapp_name: 'weekly_question_zu',
+      whatsapp_ok: true
+    };
+    expect(whatsappTemplate([...templates, zu], 'question', 'zu')).toEqual({
+      name: 'weekly_question_zu',
+      language: 'zu'
+    });
+    expect(whatsappTemplate(templates, 'question', 'zu')).toEqual({
+      name: 'weekly_question',
+      language: 'en'
+    });
+    // Waiting for Meta: not sent by WhatsApp.
+    expect(whatsappTemplate(templates, 'notice', 'en')).toBeNull();
+  });
+
   it('a kind with no approved template is not sent by WhatsApp', async () => {
     const { calls, deps } = fake([[due('whatsapp', { kind: 'badge', lesson_id: null })]]);
     await sendDue(env, deps, 50, NOON);
@@ -177,7 +213,7 @@ describe('sending (PE-8 to PE-12)', () => {
   });
 
   it('never puts the nickname or more than the body and link in the template', () => {
-    const body = whatsappBody(env, {
+    const body = whatsappBody({
       id: 'd',
       message_id: MSG,
       kind: 'question',
@@ -185,7 +221,8 @@ describe('sending (PE-8 to PE-12)', () => {
       body: 'Q?',
       language: 'en',
       link: 'https://robotsforall.org.za/home/p1-crank-01/',
-      nickname: 'Bee'
+      nickname: 'Bee',
+      template: { name: 'weekly_question', language: 'en' }
     });
     expect(JSON.stringify(body)).not.toContain('Bee');
   });

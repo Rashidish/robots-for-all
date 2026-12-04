@@ -21,10 +21,6 @@
     "WHATSAPP_PHONE_ID": "",
     // While on the test number: the only numbers sent to (at most 5, comma-separated, +27…).
     "WHATSAPP_TEST_RECIPIENTS": "",
-    // Approved template names (PE-15); a kind with no template is not sent by WhatsApp.
-    "WHATSAPP_TEMPLATE_QUESTION": "weekly_question",
-    "WHATSAPP_TEMPLATE_BADGE": "",
-    "WHATSAPP_TEMPLATE_NOTICE": "",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }

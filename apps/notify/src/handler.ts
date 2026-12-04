@@ -99,11 +99,33 @@ export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'
     : `${site}${lang}/account/`;
 }
 
+/** A published template from the back office (Communications → Templates, migration 0066). */
+export interface Template {
+  kind: Outgoing['kind'];
+  language: string;
+  body: string;
+  whatsapp_name: string | null;
+  whatsapp_ok: boolean;
+}
+
+/** The Meta-approved WhatsApp template for a kind, in the language or else English. */
+export function whatsappTemplate(
+  templates: readonly Template[],
+  kind: Outgoing['kind'],
+  lang: string
+) {
+  const ok = (l: string) =>
+    templates.find((t) => t.kind === kind && t.language === l && t.whatsapp_ok && t.whatsapp_name);
+  const t = ok(lang) ?? ok('en');
+  return t?.whatsapp_name ? { name: t.whatsapp_name, language: t.language } : null;
+}
+
 async function sendOne(
   env: Env,
   deps: Deps,
   d: Due,
-  on: ReadonlySet<Channel>
+  on: ReadonlySet<Channel>,
+  templates: readonly Template[]
 ): Promise<SendResult> {
   // Off, or over its cap or budget this month: the next channel, then the inbox.
   if (!on.has(d.channel)) return { ok: false, final: true, error: 'switched off or over cap' };
@@ -115,7 +137,8 @@ async function sendOne(
     body: d.body,
     language: d.language,
     link: linkFor(env, d),
-    nickname: d.nickname
+    nickname: d.nickname,
+    template: whatsappTemplate(templates, d.kind, d.language)
   };
   switch (d.channel) {
     case 'whatsapp':
@@ -139,8 +162,9 @@ export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()
     const on = new Set(config.channels);
     const due = await rpc<Due[]>(env, deps, 'notify_due', { p_limit: limit });
     if (!due?.length) break;
+    const templates = (await rpc<Template[]>(env, deps, 'notify_templates', {})) ?? [];
     for (const d of due) {
-      const r = await sendOne(env, deps, d, on);
+      const r = await sendOne(env, deps, d, on, templates);
       if (r.ok) sent++;
       await rpc(env, deps, 'notify_result', {
         p_id: d.id,

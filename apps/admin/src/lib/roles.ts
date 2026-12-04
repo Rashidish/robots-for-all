@@ -123,3 +123,10 @@ export const canRunOfficialCompetitions = (mine: readonly Role[]): boolean =>
 /** Privacy → Due for deletion (M5 spec v0.5 §7.5): the data protection officer confirms. */
 export const canConfirmDeletions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'data_protection_officer');
+
+/** Parent message templates and notices (parent engagement PE-15, PE-16). */
+export const canCommunicate = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'owner') || hasRole(mine, 'communications');
+/** Templates are also reviewed by reviewers (the database: template_review). */
+export const canReviewTemplates = (mine: readonly Role[]): boolean =>
+  canCommunicate(mine) || hasRole(mine, 'reviewer');

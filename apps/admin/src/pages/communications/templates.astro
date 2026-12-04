@@ -1,0 +1,168 @@
+---
+// Communications → Templates (parent engagement PE-15, PE-17): the wording of each message kind
+// per language. Written by the owner or communications and reviewed by someone else before it
+// is used, like content; a change goes back to review. For WhatsApp the wording lives at Meta:
+// enter the template's name from WhatsApp Manager and Meta's answer; only an approved template is
+// sent (the notify service reads published templates, migration 0066). Every change is audited.
+import Admin from '../../layouts/Admin.astro';
+import languageList from '../../../../../content/i18n/languages.json';
+import { canCommunicate, canReviewTemplates } from '../../lib/roles';
+import {
+  KIND_LABELS,
+  KINDS,
+  META_STATUSES,
+  type MetaStatus,
+  templateForm,
+  type TemplateRow
+} from '../../lib/templates';
+
+const { supabase, roles, user } = Astro.locals;
+if (!canReviewTemplates(roles)) return Astro.redirect('/', 303);
+const write = canCommunicate(roles);
+const languages = languageList.languages.map((l) => l.code);
+
+let notice = '';
+let problems: string[] = [];
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const kind = String(form.get('kind') ?? '');
+  const language = String(form.get('language') ?? '');
+  if (action === 'save') {
+    const r = templateForm(form, languages);
+    if ('problems' in r) problems = r.problems;
+    else {
+      const { error: e } = await supabase.rpc('template_save', {
+        p_kind: r.kind,
+        p_language: r.language,
+        p_body: r.body,
+        p_whatsapp_name: r.whatsapp
+      });
+      if (e) error = e.message;
+      else notice = 'Saved. Someone else reviews it before it is used.';
+    }
+  } else if (action === 'review') {
+    const { error: e } = await supabase.rpc('template_review', {
+      p_kind: kind,
+      p_language: language
+    });
+    if (e) error = e.message;
+    else notice = 'Approved: it is used from the next message.';
+  } else if (action === 'meta') {
+    const status = String(form.get('meta_status') ?? '') as MetaStatus;
+    if (!META_STATUSES.includes(status)) problems = ['Choose Meta’s answer.'];
+    else {
+      const { error: e } = await supabase.rpc('template_meta_status', {
+        p_kind: kind,
+        p_language: language,
+        p_status: status
+      });
+      if (e) error = e.message;
+      else notice = 'Meta’s answer saved.';
+    }
+  }
+  if (problems.length || error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('templates_read');
+if (readError) error ||= 'Could not read the templates. Try again in a minute.';
+const rows = (data ?? []) as TemplateRow[];
+const find = (k: string, l: string) => rows.find((r) => r.kind === k && r.language === l);
+---
+
+<Admin title="Message templates">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || problems.length > 0) && (
+    <div class="error" role="alert">
+      {error && <p>{error}</p>}
+      {problems.length > 0 && (
+        <ul>
+          {problems.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )}
+  <p>
+    <a href="/communications/">← Communications</a>
+  </p>
+  <p>
+    The wording for email and SMS, with <code>{'{question}'}</code> and <code>{'{link}'}</code>
+    filled in when sending. For WhatsApp, the wording is the template submitted in Meta's WhatsApp
+    Manager (category marketing for the weekly question): its body takes the question and the link,
+    and the weekly question has three quick-reply buttons, <em>We did it</em>, <em>Not yet</em>,
+    <em>Help</em>. A kind with no approved template in a language uses English; with none at all it
+    is not sent by WhatsApp.
+  </p>
+
+  {KINDS.map((k) => (
+    <section aria-labelledby={`k-${k}`}>
+      <h2 id={`k-${k}`}>{KIND_LABELS[k]}</h2>
+      {languages.map((l) => {
+        const t = find(k, l);
+        return (
+          <article>
+            <h3>
+              {l}:{' '}
+              {t ? (t.status === 'published' ? 'in use' : 'waiting for review') : 'not written yet'}
+              {t?.whatsapp_name &&
+                ` · WhatsApp ${t.whatsapp_name}: ${t.meta_status.replace('_', ' ')}`}
+            </h3>
+            {write && (
+              <form method="post">
+                <input type="hidden" name="action" value="save" />
+                <input type="hidden" name="kind" value={k} />
+                <input type="hidden" name="language" value={l} />
+                <label>
+                  Wording
+                  <textarea name="body" rows="3" maxlength="600" required>
+                    {t?.body ?? ''}
+                  </textarea>
+                </label>
+                <label>
+                  WhatsApp template name (from WhatsApp Manager; empty for none)
+                  <input name="whatsapp_name" value={t?.whatsapp_name ?? ''} pattern="[a-z0-9_]+" />
+                </label>
+                <button type="submit">Save for review</button>
+              </form>
+            )}
+            {!write && t && <blockquote>{t.body}</blockquote>}
+            {t && t.status === 'in_review' && t.written_by !== user?.id && (
+              <form method="post">
+                <input type="hidden" name="action" value="review" />
+                <input type="hidden" name="kind" value={k} />
+                <input type="hidden" name="language" value={l} />
+                <button type="submit">Approve this wording</button>
+              </form>
+            )}
+            {write && t?.whatsapp_name && (
+              <form method="post">
+                <input type="hidden" name="action" value="meta" />
+                <input type="hidden" name="kind" value={k} />
+                <input type="hidden" name="language" value={l} />
+                <label>
+                  Meta's answer
+                  <select name="meta_status">
+                    {META_STATUSES.map((s) => (
+                      <option value={s} selected={s === t.meta_status}>
+                        {s.replace('_', ' ')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="submit">Save Meta's answer</button>
+              </form>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  ))}
+</Admin>

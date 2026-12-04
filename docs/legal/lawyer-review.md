@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.19 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.20 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -127,6 +127,7 @@ Parents only (never children). Every parent account gets **Messages**: one short
 
 ### 2.13 Sending parent messages by WhatsApp (PE-c)
 Built but **off** (no channel switched on, and the choice of channel stays behind `parent_channels`). Once on, the sending service (`apps/notify`) sends the weekly question to the parent's chosen channel through **Meta's WhatsApp Cloud API** (official channels only). Meta receives the parent's number, the question and a link to the lesson's family page; never the child's name, surname, results or photos, and the nickname is not sent. Delivery records keep only the channel, status and Meta's message id. Replying **STOP** (or *yima*, *misa*) stops WhatsApp at once and is recorded; other words typed are read only to spot STOP and never stored. Before the entity is registered, testing uses Meta's test number with at most five people who agreed to it. SMS and email providers are not chosen yet (ADR-0021).
+- **Notices to parents** (PE-e part 2): Robots For All may send a short notice (for example a competition result day) to all parents, the parents in a province, or one school's parents once the school's admin agrees. Two people from Robots For All approve each one; it goes to the inbox and to the channels the parent chose, within the weekly limit. Question: does a notice about events (not the child's learning) count as direct marketing under POPIA §69, and does the parent's opt-in wording (§2.12) cover it?
 - Questions: does sending through Meta (outside South Africa) need more than the privacy page's notice under POPIA s72, given the operator agreement is Meta's standard WhatsApp Business terms? Do the pilot testers on the test number need anything signed? Is the record of a STOP enough, and how long should it be kept?
 
 ## 3. Missing documents and planned features that need the lawyer first
@@ -189,3 +190,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.17 | 2026-12-04 | §2.12: parent messages, the in-app inbox and the choice of channel (PE-b), behind the switch `parent_channels` |
 | 0.18 | 2026-12-04 | §2.13: sending parent messages by WhatsApp (PE-c): Meta as operator, cross-border, STOP records, pilot testers |
 | 0.19 | 2026-12-04 | §2.12: what teachers see of parents' answers (PE-d) |
+| 0.20 | 2026-12-04 | §2.13: notices to parents (PE-e part 2): direct marketing question |

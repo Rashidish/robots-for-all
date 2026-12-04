@@ -6,7 +6,7 @@
 // channel that is off, or over its cap or budget, falls back to the parent's next channel, then
 // the in-app inbox. Provider keys are Worker secrets (docs/deploy.md §11), never shown here. The
 // database checks the owner role and keeps every change in the audit log.
-import Admin from '../layouts/Admin.astro';
+import Admin from '../../layouts/Admin.astro';
 import {
   CHANNEL_LABELS,
   channelChanges,
@@ -17,9 +17,9 @@ import {
   generalChanges,
   rand,
   type Settings
-} from '../lib/channels';
-import { percent } from '../lib/helper';
-import { canManagePeople } from '../lib/roles';
+} from '../../lib/channels';
+import { percent } from '../../lib/helper';
+import { canManagePeople } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
 if (!canManagePeople(roles)) return Astro.redirect('/', 303);
@@ -97,6 +97,10 @@ const label = (c: Channel) => CHANNEL_LABELS[c];
     Parents get one short question a week, in the in-app inbox and on the channels they choose. A
     channel that is off, or has reached its cap or budget this month, passes the message to the
     parent's next channel, then the inbox. SMS and email need a provider first (ADR-0021).
+  </p>
+  <p>
+    <a href="/communications/templates/">Message templates</a> ·
+    <a href="/communications/notices/">Notices to parents</a>
   </p>
 
   {settings && (

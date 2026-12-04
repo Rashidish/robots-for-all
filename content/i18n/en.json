@@ -2464,5 +2464,6 @@
   "parent_week_replies": "Parents' answers this week",
   "parent_week_few": "Shown once three or more parents have had the question.",
   "parent_week_help_title": "Parents who asked for help",
-  "parent_week_school": "Weekly question for parents in every class"
+  "parent_week_school": "Weekly question for parents in every class",
+  "parent_notices_school": "Robots For All may send notices (such as competition days) to our parents"
 }
