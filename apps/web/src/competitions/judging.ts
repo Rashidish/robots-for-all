@@ -16,7 +16,7 @@ export interface JudgeTeam {
 export interface JudgeEvent {
   id: string;
   name: string;
-  format: 'robot_timed' | 'robot_showcase';
+  format: 'robot_timed' | 'robot_showcase' | 'robot_match';
   opens_at: string;
   closes_at: string;
   two_judges: boolean;

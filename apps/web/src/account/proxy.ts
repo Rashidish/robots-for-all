@@ -140,7 +140,12 @@ export const RPC = new Set([
   'build_competition_schedule',
   'swap_schedule_slots',
   'competition_event_day',
-  'competition_display'
+  'competition_display',
+  'set_match_rules',
+  'draw_match_groups',
+  'draw_knockout',
+  'save_match_results',
+  'competition_bracket'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

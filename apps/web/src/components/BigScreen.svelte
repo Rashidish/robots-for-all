@@ -6,7 +6,9 @@
   // table, large, on a phone beside it. Team names and nicknames only. It asks for news every 20
   // seconds and keeps the last state, so a dropped connection doesn't blank the screen.
   import { onDestroy, onMount } from 'svelte';
+  import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
+  import Bracket from './Bracket.svelte';
   import { type BoardRow, bracketKey, byBracket, runText, shownName } from '../competitions/board';
   import {
     arenas,
@@ -37,14 +39,20 @@
   let table = $state<number | null>(null);
   let display = $state<Display | null>(null);
   let rows = $state<BoardRow[]>([]);
+  // Match play (CPT-4c): the bracket is a view of its own.
+  let bracket = $state<BracketData | null>(null);
   let now = $state(Date.now());
   let view = $state(0);
   let stale = $state(false);
   let problem = $state('');
-  const VIEWS = ['deck', 'board', 'schedule', 'awards'] as const;
+  const VIEWS = ['deck', 'board', 'bracket', 'schedule', 'awards'] as const;
   const views = $derived(
     VIEWS.filter((v) =>
-      v === 'awards' ? display?.confirmed && rows.length > 0 : v !== 'board' || rows.length > 0
+      v === 'awards'
+        ? display?.confirmed && rows.length > 0
+        : v === 'bracket'
+          ? bracket !== null
+          : v !== 'board' || rows.length > 0
     )
   );
   const current = $derived(
@@ -67,24 +75,31 @@
   async function refresh() {
     const who = await whoEnters();
     try {
-      const [d, b] = await Promise.all([
+      const [d, b, k] = await Promise.all([
         ask<Display | null>('competition_display', who?.token),
-        ask<BoardRow[]>('competition_leaderboard', who?.token)
+        ask<BoardRow[]>('competition_leaderboard', who?.token),
+        ask<BracketData | null>('competition_bracket', who?.token).catch(() => null)
       ]);
       display = d;
       rows = b;
+      bracket = k;
       stale = false;
       problem = d ? '' : t('comp_screen_no_event_day');
-      if (d) keep(store(), DISPLAY_STORE, id, { display: d, rows: b });
+      if (d) keep(store(), DISPLAY_STORE, id, { display: d, rows: b, bracket: k });
     } catch (err) {
       if (err instanceof Error && err.message === 'refused') {
         problem = t('comp_board_refused');
         return;
       }
-      const old = kept<{ display: Display; rows: BoardRow[] }>(store(), DISPLAY_STORE, id);
+      const old = kept<{ display: Display; rows: BoardRow[]; bracket?: BracketData | null }>(
+        store(),
+        DISPLAY_STORE,
+        id
+      );
       if (old) {
         display = old.value.display;
         rows = old.value.rows;
+        bracket = old.value.bracket ?? null;
       } else problem = t('comp_event_offline');
       stale = true;
     }
@@ -159,6 +174,9 @@
           {/each}
         </ol>
       {/each}
+    {:else if current === 'bracket' && bracket}
+      <h3>{t('comp_match_bracket')}</h3>
+      <Bracket {bracket} {labels} big />
     {:else if current === 'schedule'}
       <h3>{t('comp_screen_schedule')}</h3>
       <div class="tables">

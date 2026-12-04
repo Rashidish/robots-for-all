@@ -2,7 +2,9 @@
 // Competitions CPT-4 (docs/specs/competitions.md CP-9, CP-10): the real-robot event pack, to
 // print on A4 so a school can run an event with paper and phones only: the safety rules (on every
 // pack), how to run it, the course tiles at true scale, and judge sheets for timed runs and
-// showcases. The tiles carry no words; their names are in the page text.
+// showcases. The tiles carry no words; their names are in the page text. Match play (CPT-4c,
+// CP-23): its rules, a sumo ring printed as four quarter tiles, a soccer field plan, and a blank
+// bracket and group table to fill in by hand.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PrintButton from '../../components/PrintButton.astro';
 import { m } from '../../i18n';
@@ -12,8 +14,34 @@ const say = (key: string) => words[key]?.() ?? key;
 const SAFETY = ['battery', 'mains', 'coin', 'adult', 'hands', 'floor', 'tools'] as const;
 const RUN = ['mats', 'judges', 'time', 'showcase', 'day', 'internet'] as const;
 const TILES = ['start', 'straight', 'wiggle', 'finish'] as const;
+const GROUP_COLS = [
+  'team',
+  'played',
+  'won',
+  'drawn',
+  'lost',
+  'scored',
+  'conceded',
+  'points'
+] as const;
 const CRITERIA = ['works', 'design', 'explain', 'teamwork'] as const;
 const ROWS = Array.from({ length: 12 }, (_, i) => i);
+const MATCH = ['ring', 'push', 'out', 'stop', 'time', 'soccer', 'referee'] as const;
+// The sumo ring: four quarter tiles meeting at their marked corner. Radius 170 mm so a quarter
+// fits a tile; a 10 mm white edge inside the black, and the starting lines 20 mm from the centre.
+const RING = 170;
+const EDGE = 10;
+// A blank 8-team bracket: quarter-finals, semi-finals, the final and the winner's box, joined by
+// lines (mm on the page).
+const BOX_W = 38;
+const BOX_H = 10;
+const boxY = (round: number, i: number) => {
+  const step = 22 * (1 << round);
+  return 8 + step / 2 - 11 + i * step;
+};
+const bracketBoxes = [0, 1, 2, 3].flatMap((round) =>
+  Array.from({ length: 8 >> round }, (_, i) => ({ x: 4 + round * 44, y: boxY(round, i), round, i }))
+);
 // Tiles are 180 x 250 mm (A4 inside 15 mm margins); the line is 19 mm wide, like insulating tape,
 // and enters and leaves every tile at the middle of its short edges, so tiles join in any order.
 const W = 180;
@@ -197,6 +225,137 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
         </table>
       </div>
     </section>
+
+    <section class="sheet-page" aria-labelledby="pack-match">
+      <h2 id="pack-match">{m.comp_pack_match_title()}</h2>
+      <p>{m.comp_pack_match_intro()}</p>
+      <ul>
+        {MATCH.map((k) => (
+          <li>{say(`comp_pack_match_${k}`)}</li>
+        ))}
+      </ul>
+      <h3>{m.comp_pack_soccer_title()}</h3>
+      <p>{m.comp_pack_soccer_plan()}</p>
+      <svg
+        class="plan"
+        width="120mm"
+        height="80mm"
+        viewBox="0 0 120 80"
+        role="img"
+        aria-label={m.comp_pack_soccer_title()}
+      >
+        <rect x="10" y="5" width="100" height="70" fill="none" stroke="#000" stroke-width="1" />
+        <line x1="60" y1="5" x2="60" y2="75" stroke="#000" stroke-width="0.8" />
+        <circle cx="60" cy="40" r="10" fill="none" stroke="#000" stroke-width="0.8" />
+        <circle cx="60" cy="40" r="1.5" fill="#000" />
+        <rect x="2" y="28" width="8" height="24" fill="none" stroke="#000" stroke-width="1" />
+        <rect x="110" y="28" width="8" height="24" fill="none" stroke="#000" stroke-width="1" />
+        <rect x="10" y="20" width="16" height="40" fill="none" stroke="#000" stroke-width="0.6" />
+        <rect x="94" y="20" width="16" height="40" fill="none" stroke="#000" stroke-width="0.6" />
+      </svg>
+    </section>
+
+    <section class="tile-page" aria-labelledby="tile-ring">
+      <h2 id="tile-ring">{m.comp_pack_tile_ring()}</h2>
+      <svg
+        class="tile"
+        width={`${W}mm`}
+        height={`${H}mm`}
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={m.comp_pack_tile_ring()}
+      >
+        <rect
+          x="0.5"
+          y="0.5"
+          width={W - 1}
+          height={H - 1}
+          fill="none"
+          stroke="#999"
+          stroke-dasharray="4 3"
+        />
+        <path d={`M 0 ${H} L ${RING} ${H} A ${RING} ${RING} 0 0 0 0 ${H - RING} Z`} fill="#000" />
+        <path
+          d={`M ${RING - EDGE / 2} ${H} A ${RING - EDGE / 2} ${RING - EDGE / 2} 0 0 0 0 ${H - RING + EDGE / 2}`}
+          fill="none"
+          stroke="#fff"
+          stroke-width={EDGE}
+        />
+        <rect x="20" y={H - 30} width="2" height="22" fill="#fff" />
+        <circle cx="0" cy={H} r="6" fill="#fff" />
+      </svg>
+    </section>
+
+    <section class="sheet-page" aria-labelledby="sheet-bracket">
+      <h2 id="sheet-bracket">{m.comp_pack_sheet_bracket()}</h2>
+      <p>
+        {m.comp_pack_event()}: ________________________ {m.comp_pack_date()}: ____________
+      </p>
+      <svg
+        class="plan"
+        width="180mm"
+        height="180mm"
+        viewBox="0 0 180 180"
+        role="img"
+        aria-label={m.comp_pack_sheet_bracket()}
+      >
+        {bracketBoxes.map((b) => (
+          <rect
+            x={b.x}
+            y={b.y}
+            width={BOX_W}
+            height={BOX_H}
+            fill="none"
+            stroke="#000"
+            stroke-width={b.round === 3 ? 1 : 0.5}
+          />
+        ))}
+        {bracketBoxes
+          .filter((b) => b.round < 3)
+          .map((b) => (
+            <path
+              d={`M ${b.x + BOX_W} ${b.y + BOX_H / 2} h 3 V ${
+                boxY(b.round + 1, b.i >> 1) + BOX_H / 2
+              } h 3`}
+              fill="none"
+              stroke="#000"
+              stroke-width="0.4"
+            />
+          ))}
+      </svg>
+      <p class="muted">{m.comp_pack_bracket_help()}</p>
+    </section>
+
+    <section class="sheet-page" aria-labelledby="sheet-group">
+      <h2 id="sheet-group">{m.comp_pack_sheet_group()}</h2>
+      <p>
+        {m.comp_pack_event()}: ________________ {m.comp_match_group()}: ______
+        {m.comp_pack_date()}: ____________
+      </p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sheet-group">
+        <table>
+          <thead>
+            <tr>
+              {GROUP_COLS.map((c) => (
+                <th scope="col">
+                  {c === 'team' ? m.comp_pack_col_team() : say(`comp_match_${c}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[0, 1, 2, 3, 4, 5].map(() => (
+              <tr>
+                {GROUP_COLS.map(() => (
+                  <td />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">{m.comp_pack_group_help()}</p>
+    </section>
   </article>
 </BaseLayout>
 
@@ -212,8 +371,10 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
     height: auto;
     background: #fff;
   }
-  .ruler {
+  .ruler,
+  .plan {
     max-width: 100%;
+    height: auto;
   }
   .table-wrap {
     overflow-x: auto;

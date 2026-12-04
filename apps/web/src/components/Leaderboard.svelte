@@ -13,7 +13,9 @@
     runText,
     shownName
   } from '../competitions/board';
+  import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
+  import Bracket from './Bracket.svelte';
 
   interface Props {
     id: string;
@@ -24,6 +26,8 @@
   const t = (key: string) => labels[key] ?? key;
 
   let rows = $state<BoardRow[] | null>(null);
+  // Match play (CPT-4c): the group tables and knockout, beside the places.
+  let bracket = $state<BracketData | null>(null);
   let keptAt = $state('');
   let refused = $state(false);
   let failed = $state(false);
@@ -56,6 +60,15 @@
       if (!res.ok) throw new Error(res.statusText);
       rows = (await res.json()) as BoardRow[];
       keepBoard(store(), id, rows, new Date());
+      const b = await fetch('/db/rest/v1/rpc/competition_bracket', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(who ? { authorization: `Bearer ${who.token}` } : {})
+        },
+        body: JSON.stringify({ p_id: id })
+      }).catch(() => null);
+      if (b?.ok) bracket = (await b.json()) as BracketData | null;
     } catch {
       const kept = keptBoard(store(), id);
       if (kept) {
@@ -104,6 +117,7 @@
       </ol>
     {/each}
   {/if}
+  {#if bracket}<Bracket {bracket} {labels} />{/if}
 </section>
 
 <style>

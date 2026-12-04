@@ -10,6 +10,7 @@
   import CompetitionResults from './CompetitionResults.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
   import Leaderboard from './Leaderboard.svelte';
+  import MatchSetup from './MatchSetup.svelte';
   import {
     BRACKET_KEY,
     BRACKETS,
@@ -20,6 +21,7 @@
     FORMATS,
     formFrom,
     formProblems,
+    isRobot,
     type ListedCompetition,
     type MyCompetition,
     needsWorld,
@@ -309,8 +311,11 @@
           <p class="muted">{t('comp_maze_secret')} {c.maze_number}</p>
         {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
-        {#if (c.format === 'robot_timed' || c.format === 'robot_showcase') && c.status === 'open'}
+        {#if isRobot(c.format) && c.status === 'open'}
           <CompetitionJudges id={c.id} {labels} {client} />
+        {/if}
+        {#if c.format === 'robot_match' && c.status === 'open'}
+          <MatchSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />
