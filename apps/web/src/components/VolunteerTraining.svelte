@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  // Each training on a page has its own ids (a counter: $props.id() would add to every page's
+  // shared Svelte code).
+  let count = 0;
+  const nextId = () => `training-${(count += 1)}`;
+</script>
+
 <script lang="ts">
   // Competitions CPT-4d part 2 (spec CP-28): a role's training on the phone, about ten minutes:
   // what the role does, fairness and child safety, then four questions. Every answer must be right
@@ -13,7 +20,7 @@
   let { role, labels, onpassed }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
-  const uid = $props.id();
+  const uid = nextId();
   let answers = $state<(number | null)[]>(QUESTIONS.map(() => null));
   let busy = $state(false);
   let message = $state('');
