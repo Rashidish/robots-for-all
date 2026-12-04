@@ -1,0 +1,201 @@
+// The parent messaging service (parent engagement spec PE-8 to PE-12, ADR-0021). Served on our own
+// hostname at /notify/; the only holder of the WhatsApp, SMS and email provider keys.
+//   Every five minutes (cron): asks the database for queued deliveries (notify_due), sends each by
+//   its channel and reports back (notify_result). The database decides retries and fallback
+//   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
+//   GET  /notify/whatsapp  Meta's webhook check (hub.verify_token).
+//   POST /notify/whatsapp  Meta's webhook, signed with the app secret: delivery statuses, the
+//        three reply buttons, and STOP (that channel stops at once). Other words get a short
+//        "please use the buttons" and are never stored.
+// SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
+// which falls back at once, so nothing waits on them.
+import en from '../../../content/i18n/en.json';
+import zu from '../../../content/i18n/zu.json';
+import {
+  type Outgoing,
+  readWebhook,
+  type SendResult,
+  sendWhatsApp,
+  sendWhatsAppText,
+  signatureOk,
+  type WhatsAppEnv
+} from './whatsapp';
+
+export interface Env extends WhatsAppEnv {
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_KEY: string;
+  /** Channels switched on, comma-separated; the rest fall back (PE-12). */
+  CHANNELS?: string;
+  WHATSAPP_APP_SECRET?: string;
+  WHATSAPP_VERIFY_TOKEN?: string;
+  SMS_PROVIDER?: string;
+  EMAIL_PROVIDER?: string;
+  SITE_URL?: string;
+}
+
+export interface Deps {
+  fetch: typeof fetch;
+}
+
+type Channel = 'whatsapp' | 'sms' | 'email';
+interface Due {
+  id: string;
+  message_id: string;
+  channel: Channel;
+  kind: Outgoing['kind'];
+  phone: string | null;
+  email: string | null;
+  body: string;
+  language: string;
+  lesson_id: string | null;
+  nickname: string | null;
+}
+
+const reply = (status: number, body: string | null = null, type = 'text/plain'): Response =>
+  new Response(body, {
+    status,
+    headers: {
+      'content-type': type,
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    }
+  });
+
+async function rpc<T>(env: Env, deps: Deps, fn: string, args: Record<string, unknown>) {
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_KEY,
+      authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify(args)
+  });
+  if (!res.ok) throw new Error(`${fn} ${res.status}`);
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+const WORDS: Record<string, Record<string, string>> = { en, zu };
+/** An interface message in the parent's language (English if it has no translation yet). */
+export const words = (language: string, key: string) =>
+  WORDS[language]?.[key] ?? WORDS['en']?.[key] ?? key;
+
+export const channelsOn = (env: Env) =>
+  new Set(
+    (env.CHANNELS ?? '')
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
+  );
+
+/** Where the message links to: the family page of the lesson, or the parent's account. */
+export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'>) {
+  const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
+  const lang = d.language && d.language !== 'en' ? `/${d.language}` : '';
+  return d.kind === 'question' && d.lesson_id
+    ? `${site}${lang}/home/${d.lesson_id}/`
+    : `${site}${lang}/account/`;
+}
+
+async function sendOne(env: Env, deps: Deps, d: Due): Promise<SendResult> {
+  if (!channelsOn(env).has(d.channel)) return { ok: false, final: true, error: 'switched off' };
+  const m: Outgoing = {
+    id: d.id,
+    message_id: d.message_id,
+    kind: d.kind,
+    phone: d.phone,
+    body: d.body,
+    language: d.language,
+    link: linkFor(env, d),
+    nickname: d.nickname
+  };
+  switch (d.channel) {
+    case 'whatsapp':
+      return sendWhatsApp(env, deps.fetch, m);
+    // SMS (PE-9) and email (PE-10) adapters are added when the owner chooses providers
+    // (ADR-0021); until then they fall back at once.
+    default:
+      return { ok: false, final: true, error: 'not set up' };
+  }
+}
+
+/** The cron job: send what is due and report each result. Returns how many were sent. */
+export async function sendDue(env: Env, deps: Deps, limit = 50): Promise<number> {
+  let sent = 0;
+  // A fallback is queued straight away, so take a second pass for those.
+  for (let round = 0; round < 3; round++) {
+    const due = await rpc<Due[]>(env, deps, 'notify_due', { p_limit: limit });
+    if (!due?.length) break;
+    for (const d of due) {
+      const r = await sendOne(env, deps, d);
+      if (r.ok) sent++;
+      await rpc(env, deps, 'notify_result', {
+        p_id: d.id,
+        p_ok: r.ok,
+        p_provider_id: r.ok ? r.providerId : null,
+        p_error: r.ok ? null : r.error,
+        p_final: r.ok ? false : r.final
+      });
+    }
+  }
+  return sent;
+}
+
+async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
+  const raw = await request.text();
+  if (
+    !(await signatureOk(
+      env.WHATSAPP_APP_SECRET ?? '',
+      raw,
+      request.headers.get('x-hub-signature-256')
+    ))
+  )
+    return reply(401);
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return reply(400);
+  }
+  for (const e of readWebhook(body)) {
+    if (e.kind === 'status') {
+      await rpc(env, deps, 'notify_status', {
+        p_provider_id: e.providerId,
+        p_status: e.status,
+        p_error: e.error
+      });
+    } else if (e.kind === 'reply') {
+      await rpc(env, deps, 'notify_reply', {
+        p_message: e.messageId,
+        p_phone: e.phone,
+        p_reply: e.reply
+      });
+    } else if (e.kind === 'stop') {
+      await rpc(env, deps, 'notify_stop', { p_phone: e.phone, p_channel: 'whatsapp' });
+      await sendWhatsAppText(env, deps.fetch, e.phone, words('en', 'notify_stopped'));
+    } else {
+      await sendWhatsAppText(env, deps.fetch, e.phone, words('en', 'notify_use_buttons'));
+    }
+  }
+  // Meta resends anything not answered with 200.
+  return reply(200);
+}
+
+export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.pathname === '/notify/whatsapp') {
+    if (request.method === 'GET') {
+      const token = env.WHATSAPP_VERIFY_TOKEN ?? '';
+      const ok =
+        token.length > 0 &&
+        url.searchParams.get('hub.mode') === 'subscribe' &&
+        url.searchParams.get('hub.verify_token') === token;
+      return ok ? reply(200, url.searchParams.get('hub.challenge') ?? '') : reply(403);
+    }
+    if (request.method === 'POST') return whatsappWebhook(request, env, deps);
+    return reply(405);
+  }
+  return reply(404);
+}

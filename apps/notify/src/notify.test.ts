@@ -1,0 +1,270 @@
+// The parent messaging service with a fake database and a fake Meta Cloud API (spec PE-8 to PE-12).
+import { describe, expect, it } from 'vitest';
+import { type Env, handle, linkFor, sendDue } from './handler';
+import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
+
+const MSG = '11111111-2222-4333-8444-555555555555';
+const env: Env = {
+  SUPABASE_URL: 'https://db.test',
+  SUPABASE_SERVICE_KEY: 'service',
+  CHANNELS: 'whatsapp',
+  WHATSAPP_TOKEN: 'token',
+  WHATSAPP_PHONE_ID: '123',
+  WHATSAPP_APP_SECRET: 'secret',
+  WHATSAPP_VERIFY_TOKEN: 'verify',
+  WHATSAPP_TEMPLATE_QUESTION: 'weekly_question',
+  SITE_URL: 'https://robotsforall.org.za'
+};
+const due = (channel: string, extra: Record<string, unknown> = {}) => ({
+  id: `d-${channel}`,
+  message_id: MSG,
+  channel,
+  kind: 'question',
+  phone: '+27821234567',
+  email: null,
+  body: 'What did the crank do?',
+  language: 'en',
+  lesson_id: 'p1-crank-01',
+  nickname: null,
+  ...extra
+});
+
+/** A fake world: the database's queue (one round), Meta's API, and every call made. */
+function fake(queue: unknown[][], meta: (body: unknown) => Response = () => okMeta()) {
+  const calls: { url: string; body: unknown }[] = [];
+  const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const body: unknown = init?.body ? JSON.parse(String(init.body)) : null;
+    calls.push({ url, body });
+    if (url.endsWith('/rpc/notify_due'))
+      return new Response(JSON.stringify(queue.shift() ?? []), { status: 200 });
+    if (url.startsWith('https://db.test/')) return new Response('null', { status: 200 });
+    if (url.startsWith('https://graph.facebook.com/')) return meta(body);
+    return new Response('{}', { status: 404 });
+  }) as typeof fetch;
+  return { calls, deps: { fetch: fetcher } };
+}
+const okMeta = () =>
+  new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }), { status: 200 });
+const results = (calls: { url: string; body: unknown }[]) =>
+  calls.filter((c) => c.url.endsWith('/rpc/notify_result')).map((c) => c.body);
+
+async function sign(raw: string, secret = 'secret') {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(raw)));
+  return `sha256=${Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+const webhook = async (payload: unknown, signature?: string) => {
+  const raw = JSON.stringify(payload);
+  return new Request('https://robotsforall.org.za/notify/whatsapp', {
+    method: 'POST',
+    headers: { 'x-hub-signature-256': signature ?? (await sign(raw)) },
+    body: raw
+  });
+};
+const incoming = (message: Record<string, unknown>) => ({
+  entry: [{ changes: [{ value: { messages: [{ from: '27821234567', ...message }] } }] }]
+});
+
+describe('sending (PE-8 to PE-12)', () => {
+  it('sends the weekly question as an approved template with three reply buttons', async () => {
+    const { calls, deps } = fake([[due('whatsapp')]]);
+    expect(await sendDue(env, deps)).toBe(1);
+    const meta = calls.find((c) => c.url === 'https://graph.facebook.com/v21.0/123/messages');
+    expect(meta?.body).toMatchObject({
+      messaging_product: 'whatsapp',
+      to: '27821234567',
+      type: 'template',
+      template: { name: 'weekly_question', language: { code: 'en' } }
+    });
+    const buttons = (
+      meta?.body as {
+        template: { components: { type: string; parameters: { payload?: string }[] }[] };
+      }
+    ).template.components.filter((c) => c.type === 'button');
+    expect(buttons.map((b) => b.parameters[0]?.payload)).toEqual([
+      `r:did_it:${MSG}`,
+      `r:not_yet:${MSG}`,
+      `r:help:${MSG}`
+    ]);
+    expect(results(calls)).toEqual([
+      { p_id: 'd-whatsapp', p_ok: true, p_provider_id: 'wamid.1', p_error: null, p_final: false }
+    ]);
+  });
+
+  it('links to the family page in the parent’s language', () => {
+    expect(linkFor(env, { kind: 'question', lesson_id: 'p1-crank-01', language: 'zu' })).toBe(
+      'https://robotsforall.org.za/zu/home/p1-crank-01/'
+    );
+    expect(linkFor(env, { kind: 'badge', lesson_id: null, language: 'en' })).toBe(
+      'https://robotsforall.org.za/account/'
+    );
+  });
+
+  it('a channel that is off, or has no provider yet, fails for good so the next is tried', async () => {
+    const { calls, deps } = fake([[due('sms'), due('email')]]);
+    await sendDue({ ...env, CHANNELS: 'whatsapp,sms' }, deps);
+    expect(results(calls)).toEqual([
+      { p_id: 'd-sms', p_ok: false, p_provider_id: null, p_error: 'not set up', p_final: true },
+      { p_id: 'd-email', p_ok: false, p_provider_id: null, p_error: 'switched off', p_final: true }
+    ]);
+    expect(calls.some((c) => c.url.startsWith('https://graph.facebook.com/'))).toBe(false);
+  });
+
+  it('a busy provider gets one more try; a refused number does not', async () => {
+    let status = 503;
+    const { calls, deps } = fake([[due('whatsapp')], [due('whatsapp')]], () =>
+      Response.json({ error: { code: 131026 } }, { status })
+    );
+    await sendDue(env, deps, 50);
+    expect(results(calls).map((r) => (r as { p_final: boolean }).p_final)).toEqual([false, false]);
+    status = 400;
+    const two = fake([[due('whatsapp')]], () =>
+      Response.json({ error: { code: 131026 } }, { status })
+    );
+    await sendDue(env, two.deps);
+    expect(results(two.calls)).toEqual([
+      {
+        p_id: 'd-whatsapp',
+        p_ok: false,
+        p_provider_id: null,
+        p_error: 'http 400 131026',
+        p_final: true
+      }
+    ]);
+  });
+
+  it('on Meta’s test number, sends only to the listed test recipients (PE-8b)', async () => {
+    const { calls, deps } = fake([
+      [due('whatsapp'), due('whatsapp', { id: 'd-2', phone: '+27820000001' })]
+    ]);
+    await sendDue({ ...env, WHATSAPP_TEST_RECIPIENTS: '+27820000001, +27820000002' }, deps);
+    expect(results(calls).map((r) => (r as { p_error: string | null }).p_error)).toEqual([
+      'not a test recipient',
+      null
+    ]);
+    expect(calls.filter((c) => c.url.startsWith('https://graph.facebook.com/'))).toHaveLength(1);
+  });
+
+  it('a kind with no approved template is not sent by WhatsApp', async () => {
+    const { calls, deps } = fake([[due('whatsapp', { kind: 'badge', lesson_id: null })]]);
+    await sendDue(env, deps);
+    expect(results(calls)[0]).toMatchObject({ p_ok: false, p_error: 'no template', p_final: true });
+  });
+
+  it('never puts the nickname or more than the body and link in the template', () => {
+    const body = whatsappBody(env, {
+      id: 'd',
+      message_id: MSG,
+      kind: 'question',
+      phone: '+27821234567',
+      body: 'Q?',
+      language: 'en',
+      link: 'https://robotsforall.org.za/home/p1-crank-01/',
+      nickname: 'Bee'
+    });
+    expect(JSON.stringify(body)).not.toContain('Bee');
+  });
+});
+
+describe('the WhatsApp webhook', () => {
+  it('answers Meta’s check only with the right token', async () => {
+    const check = (token: string) =>
+      handle(
+        new Request(
+          `https://robotsforall.org.za/notify/whatsapp?hub.mode=subscribe&hub.verify_token=${token}&hub.challenge=42`
+        ),
+        env,
+        fake([]).deps
+      );
+    const ok = await check('verify');
+    expect([ok.status, await ok.text()]).toEqual([200, '42']);
+    expect((await check('wrong')).status).toBe(403);
+  });
+
+  it('refuses a delivery without Meta’s signature', async () => {
+    const { calls, deps } = fake([]);
+    const res = await handle(
+      await webhook(incoming({ type: 'text', text: { body: 'STOP' } }), 'sha256=00'),
+      env,
+      deps
+    );
+    expect(res.status).toBe(401);
+    expect(calls).toEqual([]);
+  });
+
+  it('counts a reply button and passes on statuses', async () => {
+    const { calls, deps } = fake([]);
+    const payload = {
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                statuses: [{ id: 'wamid.1', status: 'read' }],
+                messages: [
+                  {
+                    from: '27821234567',
+                    type: 'button',
+                    button: { payload: replyPayload('help', MSG) }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    };
+    expect((await handle(await webhook(payload), env, deps)).status).toBe(200);
+    expect(calls.map((c) => [c.url.replace('https://db.test/rest/v1/rpc/', ''), c.body])).toEqual([
+      ['notify_status', { p_provider_id: 'wamid.1', p_status: 'read', p_error: null }],
+      ['notify_reply', { p_message: MSG, p_phone: '+27821234567', p_reply: 'help' }]
+    ]);
+  });
+
+  it('STOP stops WhatsApp at once and says so; other words get "use the buttons" and are not kept', async () => {
+    const { calls, deps } = fake([]);
+    await handle(await webhook(incoming({ type: 'text', text: { body: ' Stop ' } })), env, deps);
+    expect(calls[0]).toEqual({
+      url: 'https://db.test/rest/v1/rpc/notify_stop',
+      body: { p_phone: '+27821234567', p_channel: 'whatsapp' }
+    });
+    expect(JSON.stringify(calls[1]?.body)).toContain('any more');
+    const other = fake([]);
+    await handle(
+      await webhook(incoming({ type: 'text', text: { body: 'My child is Bee Dlamini' } })),
+      env,
+      other.deps
+    );
+    expect(other.calls).toHaveLength(1);
+    expect(other.calls[0]?.url).toContain('graph.facebook.com');
+    expect(JSON.stringify(other.calls[0]?.body)).not.toContain('Dlamini');
+  });
+
+  it('reads only well-formed payloads and numbers', () => {
+    expect(readPayload(`r:did_it:${MSG}`)).toEqual({ reply: 'did_it', messageId: MSG });
+    expect(readPayload(`r:delete:${MSG}`)).toBeNull();
+    expect(readWebhook(incoming({ from: 'abc', type: 'text', text: { body: 'STOP' } }))).toEqual(
+      []
+    );
+    expect(readWebhook(null)).toEqual([]);
+  });
+
+  it('checks signatures in constant form', async () => {
+    expect(await signatureOk('secret', 'x', await sign('x'))).toBe(true);
+    expect(await signatureOk('secret', 'x', await sign('y'))).toBe(false);
+    expect(await signatureOk('', 'x', await sign('x'))).toBe(false);
+  });
+
+  it('answers nothing else', async () => {
+    expect(
+      (await handle(new Request('https://robotsforall.org.za/notify/'), env, fake([]).deps)).status
+    ).toBe(404);
+  });
+});

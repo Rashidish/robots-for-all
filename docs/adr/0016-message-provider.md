@@ -31,3 +31,6 @@ M5 sends one-time sign-in codes, parent confirmation requests, dormancy notices 
 
 ## Amendment 1 (owner decision, 2026-11-25)
 Until the WhatsApp and SMS provider is chosen, parent confirmation requests and dormancy warnings go **by email only**. Supabase's built-in mailer is for testing (a few emails an hour), so live email needs an SMTP provider set in Supabase; choosing it is an owner action (cost; POPIA s72). The code still goes through `send()`, so WhatsApp and SMS slot in later without changes to the pages. Built (M5 step 4b): the certificate service sends the parent's confirmation email (`apps/cert/src/mail.ts`, a `Mailer` with one `send`), in the class's language, with a link and never a child's name; with no provider set up it refuses to store the enrolment.
+
+## Amendment 2 (parent engagement PE-b and PE-c, 2026-12-04)
+Parents who choose WhatsApp or SMS for the weekly question keep their number in `parent_settings` (migration 0062), not in Supabase Auth: it is readable only by the parent and the sending service, kept only while WhatsApp or SMS is chosen, and removed at once by STOP. Delivery records keep the channel, status and provider id, never the number or the words. The providers for parent messages are in ADR-0021.

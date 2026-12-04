@@ -291,6 +291,35 @@ the window, attempts and who may enter are checked by the database. Logs are off
 are bundled into the Worker when it is deployed, so a new or changed world needs a deploy from main
 (any merge does it).
 
+### 11. The parent messaging service (parent engagement PE-c, ADR-0021)
+A **Cloudflare Worker** (`robots-for-all-notify`, `apps/notify`) answers `robotsforall.org.za/notify/*`
+and sends the parents' queued messages every five minutes. It is the only holder of the message
+providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficial client). Do these once:
+
+1. **Meta app and test number (PE-8b):** in Meta for Developers, create a Business app with WhatsApp.
+   Meta gives a free test business number. Add up to five verified recipients (the owner, a teacher,
+   three pilot parents). Create a **system user** with a permanent token (never the 24-hour token from
+   the setup screen). Submit the template `weekly_question` (category marketing, English first): body
+   with two values, the question and the link; three quick-reply buttons *We did it*, *Not yet*, *Help*.
+2. **Settings** in `apps/notify/wrangler.jsonc`: `WHATSAPP_PHONE_ID` (the test number's id),
+   `WHATSAPP_TEST_RECIPIENTS` (the verified numbers, `+27…`, comma-separated), and `CHANNELS` = `whatsapp`.
+   Moving to the real number later changes `WHATSAPP_PHONE_ID` and empties `WHATSAPP_TEST_RECIPIENTS`.
+3. **Worker secrets** (from `apps/notify`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put WHATSAPP_TOKEN
+   npx wrangler secret put WHATSAPP_APP_SECRET
+   npx wrangler secret put WHATSAPP_VERIFY_TOKEN
+   ```
+4. **Webhook:** in the Meta app, set the callback URL `https://robotsforall.org.za/notify/whatsapp`, the
+   same verify token, and subscribe to `messages`.
+5. **Switch the deploy on:** GitHub Actions variable `NOTIFY_DEPLOY` = `true`. The deploy checks that the
+   live webhook refuses an unsigned delivery.
+
+SMS and email are not set up until the owner chooses providers (ADR-0021); messages for those channels
+fall back to the parent's next channel, then the in-app inbox. Logs are off: they would hold numbers.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.
