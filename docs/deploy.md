@@ -271,6 +271,26 @@ limiting; the daily, class and monthly caps live in the database. Logs are off.
 **If the key leaks:** revoke it in the Anthropic console, make a new one and put it here
 (`npx wrangler secret put ANTHROPIC_API_KEY`); nothing else holds it.
 
+### 10. The competition service (competitions CPT-2, ADR-0025)
+A small **Cloudflare Worker** (`robots-for-all-compete`, `apps/compete`) answers `robotsforall.org.za/compete/*`.
+It replays every simulator entry in the simulator engine and is the only place a competition score is
+written; it holds Supabase's service key and no other secret. Do these once:
+
+1. **Worker secrets** (from `apps/compete`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   ```
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `COMPETE_DEPLOY` = `true`. It uses the same `CLOUDFLARE_ADMIN_API_TOKEN`. The deploy checks that the
+   live service refuses an entry without a sign-in.
+
+The per-address limit (20 entries a minute, a class on one connection) comes from Workers rate limiting;
+the window, attempts and who may enter are checked by the database. Logs are off. Worlds and seasons
+are bundled into the Worker when it is deployed, so a new or changed world needs a deploy from main
+(any merge does it).
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.

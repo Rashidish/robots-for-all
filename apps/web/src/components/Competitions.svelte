@@ -150,7 +150,9 @@
     e.preventDefault();
     if (problems.length > 0) return;
     void run(async () => {
-      await client.rpc('save_competition', saveArgs(form));
+      const id = await client.rpc<string>('save_competition', saveArgs(form));
+      if (needsWorld(form.format))
+        await client.rpc('set_competition_attempts', { p_id: id, p_max: form.attempts });
       showForm = false;
       form = emptyForm(form.organiser);
     }, t('comp_saved'));
@@ -259,6 +261,9 @@
           <strong>{t(`comp_status_${c.status}`)}</strong> · {t(`comp_vis_${c.visibility}`)} ·
           {when(c.opens_at)} – {when(c.closes_at)}
         </p>
+        {#if c.format === 'maze_day' && c.maze_number}
+          <p class="muted">{t('comp_maze_secret')} {c.maze_number}</p>
+        {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
         {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
         {#if c.entry === 'invited'}
@@ -316,6 +321,10 @@
             <option value="">{t('comp_choose')}</option>
             {#each worldChoices as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
           </select>
+        {/if}
+        {#if needsWorld(form.format)}
+          <label for="comp-attempts">{t('comp_attempts')}</label>
+          <input id="comp-attempts" type="number" min="1" max="20" bind:value={form.attempts} />
         {/if}
         <fieldset>
           <legend>{t('comp_brackets')}</legend>

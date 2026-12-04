@@ -25,6 +25,24 @@
   } from '../code/world-link';
   import { saDate, seasonState } from '../../../../packages/sim/src/season';
   import { featureOn } from '../site';
+  import type { CallRecord } from '../../../../packages/sim/src/index';
+
+  // Competitions (CPT-2): "Enter this run" is loaded only where competitions can be on.
+  const competitions = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+  // Loaded after the first run ends (or at once if entries are waiting to be sent), so the
+  // editor's first load carries none of it.
+  let EnterRun = $state<typeof import('./EnterRun.svelte').default | null>(null);
+  function loadEnterRun() {
+    if (!competitions || EnterRun || typeof window === 'undefined') return;
+    void import('./EnterRun.svelte').then((m) => (EnterRun = m.default));
+  }
+  try {
+    const waiting =
+      typeof window !== 'undefined' && window.localStorage.getItem('rfa-competition-outbox-v1');
+    if (waiting && waiting !== '[]') loadEnterRun();
+  } catch {
+    // Storage blocked: nothing can be waiting.
+  }
 
   interface Props {
     worlds: World[];
@@ -60,6 +78,29 @@
   /** The mission checklist (FR-17), updated with the Monitor. */
   let missions = $state<{ id: string; points: number; done: boolean }[]>([]);
   let link: WorldLink | null = null;
+  let program = '';
+  /** The last run that ended, for entering it in a competition (CPT-2). */
+  let lastRun = $state<{
+    worldId: string;
+    mazeNumber: number | null;
+    program: string;
+    calls: CallRecord[];
+    endMs?: number;
+  } | null>(null);
+
+  function keepRun(endMs?: number) {
+    if (!link || !world) return;
+    loadEnterRun();
+    lastRun = {
+      worldId: world.id,
+      mazeNumber: world.maze ? mazeNumber : null,
+      program,
+      calls: [...link.calls],
+      ...(endMs === undefined ? {} : { endMs })
+    };
+  }
+  const seasonCourses = (id: string) =>
+    Object.values(seasons.find((e) => e.season.id === id)?.season.courses ?? {});
   let status = $state<'idle' | 'running' | 'done' | 'failed'>('idle');
   let reason = $state<string | null>(null);
   let timeMs = $state(0);
@@ -89,6 +130,8 @@
     if (!world) return;
     stopLoop();
     link = new WorldLink(world, mainPy);
+    program = mainPy;
+    lastRun = null;
     trail = [{ x: world.start.x, y: world.start.y }];
     status = 'running';
     reason = null;
@@ -108,6 +151,7 @@
       takeSample();
       link.sim.stop();
       saveReport(safeStorage(), link.report());
+      keepRun(link.sim.timeMs);
     }
     stopLoop();
     if (status === 'running') status = 'idle';
@@ -189,6 +233,7 @@
     takeSample();
     const report = link.report();
     saveReport(safeStorage(), report);
+    keepRun();
     status = report.status === 'done' ? 'done' : 'failed';
     reason = report.reason ?? null;
     score = report.score ?? null;
@@ -429,6 +474,10 @@
       {#if score !== null}<span class="score">{t('sim_score')}: {score}</span>{/if}
     {/if}
   </p>
+
+  {#if EnterRun}
+    <EnterRun {labels} run={lastRun} {seasonCourses} />
+  {/if}
 
   <div class="world-controls">
     <label class="check">

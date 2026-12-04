@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.66 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
+> **Version:** 0.67 (draft) · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -140,6 +140,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/rooms          Build together rooms: the only holder of the rooms binding and media relay keys (Worker on /rooms/)
 /apps/files          Submissions: the only holder of the evidence store binding (Worker on /files/)
 /apps/helper         AI helper: the only holder of AI provider keys (Worker on /helper/, ADR-0018); prompts, safety test set
+/apps/compete        Competition service: replays simulator entries and is the only writer of competition scores (Worker on /compete/, ADR-0025)
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
 /packages/circuit    Digital electronics lab: the on-screen breadboard
@@ -381,3 +382,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.64 | 2026-12-03 | Lesson format: `checks` (before-and-after checks on key lessons, impact reporting IR-5); translations carry their words |
 | 0.65 | 2026-12-03 | Lesson format: `junior_check` (the Junior picture check, impact reporting IR-5b) |
 | 0.66 | 2026-12-03 | Repo layout: `content/courses` modules live once in `content/courses/modules/<id>/` (teacher PD TPD-1) |
+| 0.67 | 2026-12-03 | Repo layout: `apps/compete`, the competition service (competitions CPT-2, ADR-0025) |
