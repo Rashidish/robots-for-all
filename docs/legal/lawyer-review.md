@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.9 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.10 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -107,6 +107,7 @@ Adults only; the courses are free.
 Only adults set up competitions: a school's lead teacher (or colleagues they choose), a club's staff, or a class's teacher. The list anyone can see (`/competitions/`) shows the competition, the school or club running it and its province; no learner details. A public or all-users leaderboard needs a school or club Robots For All has verified. Names and descriptions with a blocked word wait for a moderator; moderators can hide a competition with a reason, and every set-up, opening, invitation, hiding and organiser change is in the audit log. Leaderboards with learners' nicknames come with entries (CPT-2, CPT-3), never full names.
 - **Simulator entries (CPT-2):** a learner enters a run from the editor; the entry keeps the learner's id (no name), the program they entered and how it ran, so the competition service can score it and an appeal can look at it. Entries are deleted with the learner or the competition.
 - **Leaderboards and teams (CPT-3):** a leaderboard shows place, a learner's nickname or a team's name, the school or club, the province, the bracket (a grade band, never an age) and the run; never a full name, surname, photo or age, never the name of a family group (it can be a surname), and adults only as "an adult from <school>". Who sees a board follows the competition (entrants only, the school or club, invited groups, all signed-in users, or public); official competitions are always public. A parent can hide their child's nickname on boards everyone signed in or the public can see: the row then says "Learner from <school>". Teachers make teams from their own class; a team name with a blocked word shows as "Team from <school>" until a moderator keeps or renames it (audited). The last few boards a phone has seen are kept on it for looking at offline.
+- **Real-robot events (CPT-4):** judges are the organiser's own staff (or Robots For All's competition managers for official events). The judge app shows a team's name, class and its members' nicknames, and keeps them on the judge's phone for the event; a score holds the team, the run, the time or points and which judge gave it. No photos or video are taken. The printed event pack carries the safety rules: battery robots of 3 to 6 V only, no mains, no coin cells, an adult in charge of the venue.
 - Questions: how long should entered programs be kept after a competition closes (a program can hold words a child typed)? May a school or club's name and province be shown with a public competition once its lead teacher has chosen public (or should the operator agreement say so)? Do competition rules or entry terms need their own wording (prizes come later, CPT-7, behind a switch)? Should hiding a nickname be the default on public boards (opt in to show) rather than a parent's choice to hide? Is a school's name next to a nickname, on a public board, acceptable for a child (§3 of the competitions spec says yes)?
 
 ## 3. Missing documents and planned features that need the lawyer first
@@ -157,3 +158,4 @@ Only adults set up competitions: a school's lead teacher (or colleagues they cho
 | 0.7 | 2026-12-03 | §2.11: competitions set-up (CPT-1) |
 | 0.8 | 2026-12-03 | §2.11: simulator entries keep the program entered (CPT-2) |
 | 0.9 | 2026-12-04 | §2.11: leaderboards, parents hiding a nickname, team names (CPT-3) |
+| 0.10 | 2026-12-04 | §2.11: real-robot events, judges and the safety rules (CPT-4) |

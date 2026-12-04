@@ -96,7 +96,9 @@
               {#if r.province}<small> · {r.province}</small>{/if}
               {#if r.no_fee}<small> · {t('comp_bracket_nofee')}</small>{/if}
             </span>
-            <span class="run">{runText(r, t)}</span>
+            <span class="run">
+              {runText(r, t)}{#if r.flagged}<br /><small>{t('comp_board_flagged')}</small>{/if}
+            </span>
           </li>
         {/each}
       </ol>

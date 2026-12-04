@@ -5,6 +5,7 @@
   // (for a school's lead teacher) choose who may organise. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import CompetitionJudges from './CompetitionJudges.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
   import Leaderboard from './Leaderboard.svelte';
   import {
@@ -65,6 +66,8 @@
   // Leaderboards open under their card (CPT-3); ?c=<id> opens one from a shared link.
   let boards = $state<Record<string, boolean>>({});
   let teacher = $state(false);
+  // Real-robot events this adult judges (CPT-4).
+  let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
 
   const when = (iso: string) =>
     new Date(iso).toLocaleString(`${language}-ZA`, {
@@ -133,6 +136,7 @@
         .catch(() => []);
     }
     teacher = k.length > 0;
+    judging = await client.rpc<typeof judging>('competitions_to_judge').catch(() => []);
     if (!form.organiser && places[0]) form.organiser = places[0].value;
   }
 
@@ -270,6 +274,18 @@
     <p class="muted">{t('comp_sign_in')} <a href="../account/">{t('comp_sign_in_link')}</a></p>
   {/if}
 
+  {#if signedIn && judging.length > 0}
+    <h2>{t('comp_judging_title')}</h2>
+    <ul role="list">
+      {#each judging as j (j.id)}
+        <li>
+          <a href={`judge/?c=${j.id}`}>{j.name}</a> · {when(j.opens_at)} – {when(j.closes_at)}
+        </li>
+      {/each}
+    </ul>
+    <p><a href="pack/">{t('comp_pack_link')}</a></p>
+  {/if}
+
   {#if signedIn && teacher}
     <CompetitionTeams {labels} {client} />
   {/if}
@@ -290,6 +306,9 @@
           <p class="muted">{t('comp_maze_secret')} {c.maze_number}</p>
         {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
+        {#if (c.format === 'robot_timed' || c.format === 'robot_showcase') && c.status === 'open'}
+          <CompetitionJudges id={c.id} {labels} {client} />
+        {/if}
         {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
         {#if c.entry === 'invited'}
           <p>

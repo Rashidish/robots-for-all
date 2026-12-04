@@ -1,0 +1,246 @@
+---
+// Competitions CPT-4 (docs/specs/competitions.md CP-9, CP-10): the real-robot event pack, to
+// print on A4 so a school can run an event with paper and phones only: the safety rules (on every
+// pack), how to run it, the course tiles at true scale, and judge sheets for timed runs and
+// showcases. The tiles carry no words; their names are in the page text.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrintButton from '../../components/PrintButton.astro';
+import { m } from '../../i18n';
+
+const words = m as unknown as Record<string, () => string>;
+const say = (key: string) => words[key]?.() ?? key;
+const SAFETY = ['battery', 'mains', 'coin', 'adult', 'hands', 'floor', 'tools'] as const;
+const RUN = ['mats', 'judges', 'time', 'showcase'] as const;
+const TILES = ['start', 'straight', 'wiggle', 'finish'] as const;
+const CRITERIA = ['works', 'design', 'explain', 'teamwork'] as const;
+const ROWS = Array.from({ length: 12 }, (_, i) => i);
+// Tiles are 180 x 250 mm (A4 inside 15 mm margins); the line is 19 mm wide, like insulating tape,
+// and enters and leaves every tile at the middle of its short edges, so tiles join in any order.
+const W = 180;
+const H = 250;
+const MID = W / 2;
+const LINE = 19;
+const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
+  x: 45 + (i % 9) * 10,
+  y: 20 + Math.floor(i / 9) * 10,
+  dark: (i + Math.floor(i / 9)) % 2 === 0
+}));
+---
+
+<BaseLayout title={m.comp_pack_title()}>
+  <article class="pack">
+    <h1>{m.comp_pack_title()}</h1>
+    <p>{m.comp_pack_intro()}</p>
+    <PrintButton label={m.comp_pack_print()} />
+
+    <section aria-labelledby="pack-safety" class="safety">
+      <h2 id="pack-safety">{m.comp_pack_safety_title()}</h2>
+      <ul>
+        {SAFETY.map((k) => (
+          <li>{say(`comp_pack_safety_${k}`)}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="pack-run">
+      <h2 id="pack-run">{m.comp_pack_run_title()}</h2>
+      <ul>
+        {RUN.map((k) => (
+          <li>{say(`comp_pack_run_${k}`)}</li>
+        ))}
+      </ul>
+      <p>{m.comp_pack_scale()}</p>
+      <svg
+        class="ruler"
+        width="100mm"
+        height="8mm"
+        viewBox="0 0 100 8"
+        role="img"
+        aria-label={m.comp_pack_scale()}
+      >
+        <rect x="0" y="2" width="100" height="4" fill="currentColor" />
+        {[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((x) => (
+          <rect x={Math.min(x, 99.5)} y="0" width="0.5" height="8" fill="currentColor" />
+        ))}
+      </svg>
+    </section>
+
+    {TILES.map((tile, i) => (
+      <section class="tile-page" aria-labelledby={`tile-${tile}`}>
+        <h2 id={`tile-${tile}`}>
+          {i + 1}. {say(`comp_pack_tile_${tile}`)}
+        </h2>
+        <svg
+          class="tile"
+          width={`${W}mm`}
+          height={`${H}mm`}
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={say(`comp_pack_tile_${tile}`)}
+        >
+          <rect
+            x="0.5"
+            y="0.5"
+            width={W - 1}
+            height={H - 1}
+            fill="none"
+            stroke="#999"
+            stroke-dasharray="4 3"
+          />
+          {tile === 'wiggle' ? (
+            <path
+              d={`M ${MID} ${H} C ${MID} ${H - 70}, ${MID + 55} ${H - 70}, ${MID + 55} ${H / 2} S ${MID} 70, ${MID} 0`}
+              fill="none"
+              stroke="#000"
+              stroke-width={LINE}
+            />
+          ) : (
+            <rect
+              x={MID - LINE / 2}
+              y={tile === 'finish' ? 40 : 0}
+              width={LINE}
+              height={tile === 'start' ? H - 40 : tile === 'finish' ? H - 40 : H}
+              fill="#000"
+            />
+          )}
+          {tile === 'start' && <rect x="40" y={H - 45} width="100" height="6" fill="#000" />}
+          {tile === 'finish' &&
+            checker.map(
+              (c) => c.dark && <rect x={c.x} y={c.y} width="10" height="10" fill="#000" />
+            )}
+          {tile === 'finish' && (
+            <rect
+              x="45"
+              y="20"
+              width="90"
+              height="20"
+              fill="none"
+              stroke="#000"
+              stroke-width="0.5"
+            />
+          )}
+          <path
+            d={`M ${MID - 6} 6 L ${MID} 1 L ${MID + 6} 6`}
+            fill="none"
+            stroke="#999"
+            stroke-width="0.8"
+          />
+          <path
+            d={`M ${MID - 6} ${H - 6} L ${MID} ${H - 1} L ${MID + 6} ${H - 6}`}
+            fill="none"
+            stroke="#999"
+            stroke-width="0.8"
+          />
+        </svg>
+      </section>
+    ))}
+
+    <section class="sheet-page" aria-labelledby="sheet-timed">
+      <h2 id="sheet-timed">{m.comp_pack_sheet_timed()}</h2>
+      <p>
+        {m.comp_pack_event()}: ________________________ {m.comp_pack_date()}: ____________
+      </p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sheet-timed">
+        <table>
+          <thead>
+            <tr>
+              {['team', 'run', 'time', 'penalties', 'dnf', 'total', 'judge'].map((c) => (
+                <th scope="col">{say(`comp_pack_col_${c}`)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(() => (
+              <tr>
+                {[0, 1, 2, 3, 4, 5, 6].map(() => (
+                  <td />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">{m.comp_pack_run_time()}</p>
+    </section>
+
+    <section class="sheet-page" aria-labelledby="sheet-showcase">
+      <h2 id="sheet-showcase">{m.comp_pack_sheet_showcase()}</h2>
+      <p>
+        {m.comp_pack_event()}: ________________________ {m.comp_pack_date()}: ____________
+      </p>
+      <ul>
+        {CRITERIA.map((k) => (
+          <li>{say(`comp_judge_${k}`)} (0–5)</li>
+        ))}
+      </ul>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="sheet-showcase">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{m.comp_pack_col_team()}</th>
+              {CRITERIA.map((k) => (
+                <th scope="col">{say(`comp_pack_short_${k}`)}</th>
+              ))}
+              <th scope="col">{m.comp_pack_col_total()}</th>
+              <th scope="col">{m.comp_pack_col_judge()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map(() => (
+              <tr>
+                {[0, 1, 2, 3, 4, 5, 6].map(() => (
+                  <td />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .safety {
+    border: 3px solid currentColor;
+    border-radius: var(--radius);
+    padding: 0 var(--space-4);
+  }
+  .tile {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+  }
+  .ruler {
+    max-width: 100%;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th,
+  td {
+    border: 1px solid currentColor;
+    padding: 0.3rem;
+    height: 2.2rem;
+    text-align: left;
+  }
+  @media print {
+    .tile-page,
+    .sheet-page {
+      break-before: page;
+    }
+    .tile {
+      width: 180mm;
+      height: 250mm;
+    }
+    .tile-page h2 {
+      font-size: 9pt;
+      margin: 0 0 2mm;
+    }
+  }
+</style>

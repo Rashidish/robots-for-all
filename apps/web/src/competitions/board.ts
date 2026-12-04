@@ -18,6 +18,8 @@ export interface BoardRow {
   time_ms: number | null;
   mine: boolean;
   provisional: boolean;
+  /** CPT-4: a judged run waiting for the head judge. */
+  flagged?: boolean;
 }
 
 export interface KeptBoard {
@@ -46,11 +48,12 @@ export function shownName(row: BoardRow, t: Label): string {
 
 /** A run as words: time for a finished run, else "not finished"; points when there are any. */
 export function runText(row: BoardRow, t: Label): string {
-  const time =
-    row.status === 'done' && row.time_ms !== null
-      ? `${(row.time_ms / 1000).toFixed(1)} s`
-      : t('comp_board_not_finished');
-  return row.score === null ? time : `${row.score} ${t('comp_board_points')} · ${time}`;
+  const points = row.score === null ? null : `${row.score} ${t('comp_board_points')}`;
+  if (row.status !== 'done')
+    return [points, t('comp_board_not_finished')].filter(Boolean).join(' · ');
+  // A showcase (CPT-4) has points and no time.
+  const time = row.time_ms === null ? null : `${(row.time_ms / 1000).toFixed(1)} s`;
+  return [points, time].filter(Boolean).join(' · ');
 }
 
 /** Rows grouped by bracket, in bracket order, each group by place. */

@@ -2,7 +2,15 @@
 // checked here before the database checks it again. Official competitions are always public and
 // open to every learner; times are South African time.
 
-export const FORMATS = ['sim_challenge', 'season_run', 'maze_day'] as const;
+export const FORMATS = [
+  'sim_challenge',
+  'season_run',
+  'maze_day',
+  'robot_timed',
+  'robot_showcase'
+] as const;
+/** Real-robot formats (CPT-4) have no world: judges score them at the venue. */
+export const isRobot = (f: string): boolean => f === 'robot_timed' || f === 'robot_showcase';
 export const BRACKETS = ['R-3', '4-6', '7-9', 'adults', 'teachers', 'no_fee'] as const;
 export type Format = (typeof FORMATS)[number];
 
@@ -11,7 +19,7 @@ export interface OfficialArgs {
   p_name: string;
   p_description: string | null;
   p_format: Format;
-  p_world: string;
+  p_world: string | null;
   p_brackets: string[];
   p_opens: string;
   p_closes: string;
@@ -52,8 +60,8 @@ export function officialArgs(
   const attempts = int(form.get('attempts'), 5);
   if (name.length < 3 || name.length > 80) problems.push('A name has 3 to 80 letters.');
   if (description.length > 600) problems.push('A description has at most 600 letters.');
-  if (!FORMATS.includes(format)) problems.push('Choose a simulator format.');
-  else if (!(format === 'season_run' ? seasons : worlds).has(world))
+  if (!FORMATS.includes(format)) problems.push('Choose a format.');
+  else if (!isRobot(format) && !(format === 'season_run' ? seasons : worlds).has(world))
     problems.push(format === 'season_run' ? 'Choose a season.' : 'Choose a world or course.');
   if (brackets.length === 0 || !brackets.every((b) => (BRACKETS as readonly string[]).includes(b)))
     problems.push('Choose at least one bracket.');
@@ -70,7 +78,7 @@ export function officialArgs(
       p_name: name,
       p_description: description || null,
       p_format: format,
-      p_world: world,
+      p_world: isRobot(format) ? null : world,
       p_brackets: brackets,
       p_opens: opens ?? '',
       p_closes: closes ?? '',
