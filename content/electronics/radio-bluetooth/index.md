@@ -9,7 +9,7 @@ picture_alt: "Two micro:bits (1 and 2) with radio waves between them (3), and a 
 stand_ins:
   - { item: "two people with walkie-talkies on the same channel" }
 real_part: "the micro:bit's built-in radio and Bluetooth"
-lessons: [p2-radio-01]
+lessons: [p2-radio-01, p2-timer-01]
 learn_first: [microcontroller]
 related: [wifi-iot, talking-parts]
 syllabus_links:

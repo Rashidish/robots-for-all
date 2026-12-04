@@ -1,0 +1,197 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Timing gate",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "show_icon",
+            "icon": "ARROW_E"
+          }
+        ]
+      },
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "x_pin_is_pressed",
+              "pin": "0"
+            },
+            "then": [
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "YES"
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 2000
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "ARROW_E"
+              }
+            ],
+            "else": []
+          }
+        ]
+      }
+    ]
+  },
+  "python": "# Robots For All timing gate: START gate (micro:bit 1)\n# Wire a contact switch (two strips of kitchen foil) to pin 0 and GND.\n# The robot closes the switch as it crosses the start line.\nfrom microbit import *\nimport radio\n\nradio.config(group=21)\nradio.on()\ndisplay.show(Image.ARROW_E)\n\nwhile True:\n    # No pause in this loop, so a touch is seen within about 1 ms.\n    if pin0.is_touched():\n        radio.send(\"1\")\n        display.show(Image.YES)\n        sleep(2000)\n        display.show(Image.ARROW_E)\n",
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "set",
+              "name": "start",
+              "value": {
+                "type": "x_running_time"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "ARROW_E"
+            }
+          ]
+        },
+        {
+          "type": "forever",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "gt",
+                  "a": {
+                    "type": "var",
+                    "name": "start"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                "b": {
+                  "type": "x_pin_is_pressed",
+                  "pin": "0"
+                }
+              },
+              "then": [
+                {
+                  "type": "set",
+                  "name": "time",
+                  "value": {
+                    "type": "arith",
+                    "op": "-",
+                    "a": {
+                      "type": "x_running_time"
+                    },
+                    "b": {
+                      "type": "var",
+                      "name": "start"
+                    }
+                  }
+                },
+                {
+                  "type": "set",
+                  "name": "start",
+                  "value": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                {
+                  "type": "x_serial_value",
+                  "label": "time",
+                  "value": {
+                    "type": "var",
+                    "name": "time"
+                  }
+                },
+                {
+                  "type": "show_number",
+                  "value": {
+                    "type": "arith",
+                    "op": "/",
+                    "a": {
+                      "type": "var",
+                      "name": "time"
+                    },
+                    "b": {
+                      "type": "number",
+                      "value": 1000
+                    }
+                  }
+                },
+                {
+                  "type": "show_icon",
+                  "icon": "SQUARE_SMALL"
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "set",
+              "name": "start",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        }
+      ]
+    },
+    "python": "# Robots For All timing gate: FINISH gate (micro:bit 2)\n# Wire a contact switch (two strips of kitchen foil) to pin 0 and GND.\n# Plug this micro:bit into the judge's phone or laptop by USB: the judge app\n# reads each time it prints (\"time:<milliseconds>\").\n# Button A cancels a run. Button B tests the gate: it prints a 1-second time.\nfrom microbit import *\nimport radio\n\nradio.config(group=21)\nradio.on()\ndisplay.show(Image.SQUARE_SMALL)\nstart = 0\n\nwhile True:\n    # No pause in this loop, so the gates are read to about 1/100 s.\n    if radio.receive() == \"1\" and start == 0:\n        start = running_time()\n        display.show(Image.ARROW_E)\n    if start and pin0.is_touched():\n        time = running_time() - start\n        start = 0\n        print(\"time:\" + str(time))\n        display.scroll(\"{:.2f}\".format(time / 1000))\n        display.show(Image.SQUARE_SMALL)\n    if button_a.was_pressed():\n        start = 0\n        display.show(Image.SQUARE_SMALL)\n    if button_b.was_pressed():\n        print(\"time:1000\")\n        display.show(Image.YES)\n"
+  }
+}

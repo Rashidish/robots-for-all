@@ -1,0 +1,195 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Race timer",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "show_icon",
+            "icon": "ARROW_E"
+          }
+        ]
+      },
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "x_pin_is_pressed",
+              "pin": "0"
+            },
+            "then": [
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "YES"
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 2000
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "ARROW_E"
+              }
+            ],
+            "else": []
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "set",
+              "name": "start",
+              "value": {
+                "type": "x_running_time"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "ARROW_E"
+            }
+          ]
+        },
+        {
+          "type": "forever",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "gt",
+                  "a": {
+                    "type": "var",
+                    "name": "start"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                "b": {
+                  "type": "x_pin_is_pressed",
+                  "pin": "0"
+                }
+              },
+              "then": [
+                {
+                  "type": "set",
+                  "name": "time",
+                  "value": {
+                    "type": "arith",
+                    "op": "-",
+                    "a": {
+                      "type": "x_running_time"
+                    },
+                    "b": {
+                      "type": "var",
+                      "name": "start"
+                    }
+                  }
+                },
+                {
+                  "type": "set",
+                  "name": "start",
+                  "value": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                {
+                  "type": "x_serial_value",
+                  "label": "time",
+                  "value": {
+                    "type": "var",
+                    "name": "time"
+                  }
+                },
+                {
+                  "type": "show_number",
+                  "value": {
+                    "type": "arith",
+                    "op": "/",
+                    "a": {
+                      "type": "var",
+                      "name": "time"
+                    },
+                    "b": {
+                      "type": "number",
+                      "value": 1000
+                    }
+                  }
+                },
+                {
+                  "type": "show_icon",
+                  "icon": "SQUARE_SMALL"
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "set",
+              "name": "start",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

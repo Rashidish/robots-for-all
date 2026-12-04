@@ -2,7 +2,7 @@
 import { mount } from 'svelte';
 import JudgeApp from '../components/JudgeApp.svelte';
 
-export function start(target: HTMLElement, labels: Record<string, string>): void {
+export function start(target: HTMLElement, labels: Record<string, string>, gate?: string): void {
   target.replaceChildren();
-  mount(JudgeApp, { target, props: { labels } });
+  mount(JudgeApp, { target, props: { labels, gate } });
 }

@@ -920,6 +920,39 @@
       "I can change one thing in my robot and test if it made it better"
     ]
   },
+  "p2-timer-01-5cd5ef": {
+    "lesson": "p2-timer-01",
+    "lang": "en",
+    "title": "Build a race timer",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why the finish gate, not the start gate, measures the time",
+      "I can build a foil switch and test it with a micro:bit pin",
+      "I can turn 12 345 milliseconds into seconds",
+      "I can explain why the block timer is good to about 1/50 s, and how to make it better"
+    ]
+  },
   "p2-whisker-01-d6a5e5": {
     "lesson": "p2-whisker-01",
     "lang": "en",

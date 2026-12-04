@@ -28,11 +28,14 @@
   import MatchReferee from './MatchReferee.svelte';
   import JudgeInterviews from './JudgeInterviews.svelte';
   import RoleGate from './RoleGate.svelte';
+  import TimingGate from './TimingGate.svelte';
 
   interface Props {
     labels: Record<string, string>;
+    /** The editor link to the timing gate's program (CPT-4e). */
+    gate?: string | undefined;
   }
-  let { labels }: Props = $props();
+  let { labels, gate }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
   const store = () => {
@@ -105,6 +108,11 @@
     elapsed += performance.now() - startedAt;
     startedAt = null;
     cancelAnimationFrame(frame);
+  }
+  /** A time from the timing gate goes in the time box; the judge can still change it. */
+  function fromGate(ms: number) {
+    stop();
+    typed = clock(ms);
   }
   function reset() {
     stop();
@@ -245,6 +253,7 @@
               {/if}
               <button type="button" onclick={reset}>{t('comp_judge_reset')}</button>
             </div>
+            <TimingGate {labels} program={gate} ontime={fromGate} />
             <label for="judge-typed">{t('comp_judge_typed')}</label>
             <input id="judge-typed" bind:value={typed} inputmode="decimal" autocomplete="off" />
             {#if typed.trim() && typedMs === null}<p class="error">
