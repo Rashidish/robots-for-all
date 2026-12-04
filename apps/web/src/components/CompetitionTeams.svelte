@@ -16,6 +16,7 @@
   interface Slot {
     id: string;
     name: string;
+    format: string;
     team_min: number;
     team_max: number;
     closes_at: string;
@@ -41,6 +42,9 @@
   let error = $state('');
   let message = $state('');
 
+  // Real-robot events take teams of one; simulator teams have two or more (the database checks).
+  const smallest = (s: Slot) =>
+    s.format.startsWith('robot_') ? s.team_min : Math.max(2, s.team_min);
   const key = (s: Slot) => `${s.id}:${s.class_id}`;
   const taken = (s: Slot) => new Set((teams[s.id] ?? []).flatMap((x) => x.members));
 
@@ -142,9 +146,9 @@
         />
         <fieldset>
           <legend>
-            {t('comp_team_members')} ({s.team_min === s.team_max
+            {t('comp_team_members')} ({smallest(s) === s.team_max
               ? s.team_max
-              : `${Math.max(2, s.team_min)}–${s.team_max}`})
+              : `${smallest(s)}–${s.team_max}`})
           </legend>
           {#each (roster[s.class_id] ?? []).filter((l) => !taken(s).has(l.id)) as l (l.id)}
             <label class="check">

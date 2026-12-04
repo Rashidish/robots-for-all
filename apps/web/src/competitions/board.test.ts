@@ -55,6 +55,7 @@ describe('runs', () => {
     expect(runText(row(), t)).toBe('12.3 s');
     expect(runText(row({ score: 40 }), t)).toBe('40 [comp_board_points] · 12.3 s');
     expect(runText(row({ status: 'failed' }), t)).toBe('[comp_board_not_finished]');
+    expect(runText(row({ score: 15, time_ms: null }), t)).toBe('15 [comp_board_points]');
   });
   it('groups by bracket in order, each by place', () => {
     const groups = byBracket([

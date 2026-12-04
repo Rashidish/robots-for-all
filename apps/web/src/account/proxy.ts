@@ -114,7 +114,15 @@ export const RPC = new Set([
   'save_competition_team',
   'remove_competition_team',
   'rename_competition_team',
-  'set_leaderboard_hidden'
+  'set_leaderboard_hidden',
+  // Competitions CPT-4: real-robot events (judges and judged runs).
+  'save_judge_scores',
+  'judge_competition',
+  'competitions_to_judge',
+  'judge_scores_list',
+  'competition_judge_choices',
+  'set_competition_judge',
+  'set_competition_two_judges'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

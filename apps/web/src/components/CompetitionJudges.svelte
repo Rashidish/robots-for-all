@@ -1,0 +1,157 @@
+<script lang="ts">
+  // Competitions CPT-4 (spec CP-7, CP-8): for a real-robot event's organisers: choose judges from
+  // their staff (and head judges), ask for two judges per run, open the judge app, and see every
+  // judge's scores with the runs flagged for the head judge. The database checks every rule.
+  import { onMount } from 'svelte';
+  import { AccountError, type AccountClient } from '../account/client';
+  import { clock } from '../competitions/judging';
+
+  interface Props {
+    id: string;
+    labels: Record<string, string>;
+    client: AccountClient;
+  }
+  let { id, labels, client }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+
+  interface Choice {
+    user_id: string;
+    display_name: string;
+    judge: boolean;
+    head: boolean;
+  }
+  interface ScoreRow {
+    team: string;
+    run: number;
+    judge: string;
+    head: boolean;
+    time_ms: number | null;
+    penalties: number;
+    did_not_finish: boolean;
+    points: number | null;
+    flagged: boolean | null;
+  }
+  let choices = $state<Choice[]>([]);
+  let two = $state(false);
+  let scores = $state<ScoreRow[] | null>(null);
+  let busy = $state(false);
+  let error = $state('');
+
+  async function load() {
+    choices = await client.rpc<Choice[]>('competition_judge_choices', { p_id: id });
+    const [event] = await client.rpc<{ two_judges: boolean }[]>('judge_competition', { p_id: id });
+    two = event?.two_judges ?? false;
+  }
+  async function run(work: () => Promise<void>) {
+    busy = true;
+    error = '';
+    try {
+      await work();
+      await load();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+  const setJudge = (c: Choice, on: boolean, head: boolean) =>
+    run(() =>
+      client.rpc('set_competition_judge', { p_id: id, p_user: c.user_id, p_on: on, p_head: head })
+    );
+  const setTwo = (on: boolean) =>
+    run(() => client.rpc('set_competition_two_judges', { p_id: id, p_on: on }));
+  const showScores = () =>
+    run(async () => {
+      scores = await client.rpc<ScoreRow[]>('judge_scores_list', { p_id: id });
+    });
+
+  onMount(() => {
+    load().catch(() => (error = t('comp_error')));
+  });
+</script>
+
+<div class="judges">
+  <h4>{t('comp_judges_title')}</h4>
+  <p class="muted">{t('comp_judges_intro')}</p>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  <ul role="list">
+    {#each choices as c (c.user_id)}
+      <li>
+        <span>{c.display_name}</span>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={c.judge}
+            disabled={busy}
+            onchange={(e) => setJudge(c, e.currentTarget.checked, false)}
+          />
+          {t('comp_judges_judge')}
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={c.head}
+            disabled={busy || !c.judge}
+            onchange={(e) => setJudge(c, true, e.currentTarget.checked)}
+          />
+          {t('comp_judges_head')}
+        </label>
+      </li>
+    {/each}
+  </ul>
+  <label class="check">
+    <input
+      type="checkbox"
+      checked={two}
+      disabled={busy}
+      onchange={(e) => setTwo(e.currentTarget.checked)}
+    />
+    {t('comp_judges_two')}
+  </label>
+  <p>
+    <a href={`judge/?c=${id}`}>{t('comp_judge_open')}</a> ·
+    <a href="pack/">{t('comp_pack_link')}</a>
+  </p>
+  <button type="button" disabled={busy} onclick={showScores}>{t('comp_scores_show')}</button>
+  {#if scores}
+    {#if scores.length === 0}
+      <p class="muted">{t('comp_board_none')}</p>
+    {:else}
+      <ul role="list" class="scores">
+        {#each scores as s, i (i)}
+          <li>
+            <strong>{s.team}</strong> · {t('comp_judge_run')}
+            {s.run} · {s.judge}{#if s.head}
+              ({t('comp_judges_head')}){/if}:
+            {#if s.points !== null}{s.points} / 20
+            {:else if s.did_not_finish}{t('comp_board_not_finished')}
+            {:else}{clock((s.time_ms ?? 0) + s.penalties * 5000)}{/if}
+            {#if s.flagged}· <strong>{t('comp_scores_flagged')}</strong>{/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .judges ul {
+    padding: 0;
+    list-style: none;
+  }
+  .judges li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  button {
+    min-height: 44px;
+  }
+</style>

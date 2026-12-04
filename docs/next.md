@@ -135,7 +135,7 @@
 - [x] **CPT-2: simulator entries** (CP-4 to CP-6): enter from the editor, offline entries, server replay, attempts, secret maze days; M5 event batches in the background. *(done 2026-12-03, #255)*
 - [ ] ⏭ *Waits for the planning chat (skipped 2026-12-04): the simulator's MicroPython runs in real time in the browser, so a rerun on the server in simulated time may not match the learner's run; decide what counts (the rerun, or the recorded calls checked against it) in the spec first.* **CPT-2b: rerun the program itself** (ADR-0025): a headless MicroPython in the competition service runs each entry's program against the replayed world, so a run's robot calls must come from its own program; until then the service replays the recorded calls.
 - [x] **CPT-3: leaderboards and official competitions** (§3): visibility, public pages, nickname hiding, team-name checks, back-office set-up. *(done 2026-12-04, #256)*
-- [ ] **CPT-4: real-robot events** (CP-7 to CP-10): offline judge app, two-judge rule, printable mats and judge sheets, safety pack.
+- [x] **CPT-4: real-robot events** (CP-7 to CP-10): offline judge app, two-judge rule, printable mats and judge sheets, safety pack. *(done 2026-12-04, #257)*
 - [ ] **CPT-5: results, certificates and appeals** (CP-11 to CP-13).
 - [ ] **CPT-4b: event day** (spec §4.3a, CP-14 to CP-19): check-in, robot inspection, run schedule per table, on deck, big-screen display page (timer, leaderboard, schedule, award slides), venues without internet.
 - [ ] **CPT-4c: match play** (§4.3b, CP-20 to CP-23): round-robin and knockout brackets with byes and seeding, referee scoring, live brackets, printable bracket sheets, sumo and soccer rules packs.

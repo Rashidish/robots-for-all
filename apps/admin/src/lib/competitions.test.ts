@@ -62,6 +62,10 @@ describe('official competition form (CP-1)', () => {
       'Tries are 1 to 20.'
     ]);
   });
+  it('a real-robot event needs no world', () => {
+    const r = officialArgs(form({ format: 'robot_timed', world: '' }), worlds, seasons);
+    expect('args' in r && r.args.p_world).toBeNull();
+  });
   it('reads South African times both ways', () => {
     expect(saTime('2026-12-10T09:00')).toBe('2026-12-10T09:00:00+02:00');
     expect(saTime('tomorrow')).toBeNull();

@@ -14,6 +14,8 @@ const pages = [
   '/impact/',
   '/courses/',
   '/competitions/',
+  '/competitions/pack/',
+  '/competitions/judge/',
   '/courses/crr-foundation/',
   '/courses/crr-foundation/ct-unplugged/',
   '/courses/ai-robotics/ai-teachers-helper/',
