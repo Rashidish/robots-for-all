@@ -12,6 +12,7 @@
   import Leaderboard from './Leaderboard.svelte';
   import MatchSetup from './MatchSetup.svelte';
   import JudgingSetup from './JudgingSetup.svelte';
+  import PrizeSetup from './PrizeSetup.svelte';
   import {
     BRACKET_KEY,
     BRACKETS,
@@ -37,8 +38,16 @@
     worlds: { id: string; name: string }[];
     seasons: { id: string; name: string }[];
     language: string;
+    /** Site switches for sponsors and prizes (CPT-7). */
+    switches?: { sponsors: boolean; prizes: boolean };
   }
-  let { labels, worlds, seasons, language }: Props = $props();
+  let {
+    labels,
+    worlds,
+    seasons,
+    language,
+    switches = { sponsors: false, prizes: false }
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
 
@@ -268,7 +277,7 @@
               </button>
               <a href={`?c=${c.id}`}>{t('comp_board_link')}</a>
             </div>
-            {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} />{/if}
+            {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} {switches} />{/if}
           {/if}
         </li>
       {/each}
@@ -320,6 +329,9 @@
         {/if}
         {#if isRobot(c.format) && c.status === 'open'}
           <JudgingSetup id={c.id} {labels} {client} />
+        {/if}
+        {#if switches.prizes && c.status === 'open'}
+          <PrizeSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />

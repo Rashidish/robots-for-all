@@ -179,3 +179,60 @@ describe('prizes (CP-33)', () => {
     );
   });
 });
+
+describe('sponsor report (CP-34)', () => {
+  it('counts only, small groups hidden, after results, for managers', async () => {
+    const { id } = await one(sponsor(MANAGER, 'Acme Tools'));
+    await t.owner(`update public.competitions set official = true where id = $1`, [comp]);
+    await t.as(MANAGER, `select public.set_competition_sponsor($1, $2)`, [comp, id]);
+    await expect(t.as(MANAGER, `select * from public.sponsor_report($1)`, [comp])).rejects.toThrow(
+      /results are confirmed/
+    );
+    // Twelve entrants from one school in Gauteng (two from beforeEach, ten more).
+    for (let i = 0; i < 10; i++) {
+      const { id: l } = await one(
+        t.owner<{ id: string }>(
+          `insert into public.learners (nickname, avatar, grade) values ($1, 'robot', 5) returning id`,
+          [`Kid-${i}`]
+        )
+      );
+      await t.owner(`insert into public.class_learners (class_id, learner_id) values ($1, $2)`, [
+        klass,
+        l
+      ]);
+    }
+    await t.owner(
+      `insert into public.competition_awards (competition_id, learner_id, bracket)
+       select $1, cl.learner_id, '4-6' from public.class_learners cl where cl.class_id = $2`,
+      [comp, klass]
+    );
+    await t.owner(`update public.competitions set results_confirmed_at = now() where id = $1`, [
+      comp
+    ]);
+    await expect(t.as(LEAD, `select * from public.sponsor_report($1)`, [comp])).rejects.toThrow(
+      /competition manager/
+    );
+    const r = await one(
+      t.as<{
+        sponsor: string;
+        entrants: number | null;
+        schools: number | null;
+        no_fee: number | null;
+        provinces: Record<string, number | null>;
+      }>(
+        MANAGER,
+        `select sponsor, entrants::int, schools::int, no_fee::int, provinces
+           from public.sponsor_report($1)`,
+        [comp]
+      )
+    );
+    expect(r).toEqual({
+      sponsor: 'Acme Tools',
+      entrants: 12,
+      schools: null,
+      no_fee: null,
+      provinces: { Gauteng: 12 }
+    });
+    expect(JSON.stringify(r)).not.toMatch(/Sunrise|Ant-kid/);
+  });
+});

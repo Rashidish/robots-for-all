@@ -24,6 +24,12 @@ const worlds = [...worldIds()]
   .sort()
   .map((id) => named('world', id));
 const seasons = seasonIds().map((id) => named('season', id));
+// Sponsors and prizes (CPT-7) show only while their site switches are on (the drafts preview
+// shows them for trying, like accounts).
+const switches = {
+  sponsors: featureOn('sponsors') || __RFA_SHOW_DRAFTS__,
+  prizes: featureOn('prizes') || __RFA_SHOW_DRAFTS__
+};
 ---
 
 <BaseLayout title={m.comp_title()}>
@@ -36,6 +42,7 @@ const seasons = seasonIds().map((id) => named('season', id));
       data-worlds={JSON.stringify(worlds)}
       data-seasons={JSON.stringify(seasons)}
       data-language={pageLang()}
+      data-switches={JSON.stringify(switches)}
     >
       <p>{m.comp_loading()}</p>
     </div>
@@ -56,7 +63,8 @@ const seasons = seasonIds().map((id) => named('season', id));
         read<Record<string, string>>('labels', {}),
         read<{ id: string; name: string }[]>('worlds', []),
         read<{ id: string; name: string }[]>('seasons', []),
-        target.dataset['language'] ?? 'en'
+        target.dataset['language'] ?? 'en',
+        read<{ sponsors: boolean; prizes: boolean }>('switches', { sponsors: false, prizes: false })
       )
     );
   }
