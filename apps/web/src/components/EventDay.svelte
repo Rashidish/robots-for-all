@@ -6,6 +6,7 @@
   // without internet; changes need a connection (one phone's hotspot is enough).
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import RoleGate from './RoleGate.svelte';
   import {
     counts,
     EVENT_STORE,
@@ -227,107 +228,113 @@
     </div>
 
     {#if tab === 'checkin'}
-      {#if scanner}
-        <button type="button" disabled={busy || scanning} onclick={scan}>
-          {t('comp_event_scan')}
-        </button>
-        {#if scanning}
-          <video bind:this={video} playsinline muted width="320" height="240"></video>
-          <button type="button" onclick={() => (scanning = false)}>
-            {t('comp_appeal_cancel')}
+      <RoleGate {id} roles={['scorekeeper']} {labels}>
+        {#if scanner}
+          <button type="button" disabled={busy || scanning} onclick={scan}>
+            {t('comp_event_scan')}
           </button>
-        {/if}
-      {/if}
-      <ul role="list" class="teams">
-        {#each day.teams as x (x.id)}
-          <li>
-            <strong>{x.name}</strong>
-            <span class="muted">
-              {x.walk_in ? t('comp_event_walk_in') : x.class}{x.members.length
-                ? `: ${x.members.join(', ')}`
-                : ''}
-            </span>
-            <span>{x.checked_in ? t(`comp_event_${x.checked_in}`) : t('comp_event_not_yet')}</span>
-            <span class="actions">
-              {#each ['here', 'late', 'absent'] as const as s (s)}
-                <button
-                  type="button"
-                  disabled={busy || x.checked_in === s}
-                  onclick={() => checkIn(x, s)}
-                >
-                  {t(`comp_event_mark_${s}`)}
-                </button>
-              {/each}
-            </span>
-          </li>
-        {/each}
-      </ul>
-      {#if day.walk_ins}
-        <form
-          onsubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              await client.rpc('add_walk_in_team', { p_id: id, p_name: walkIn });
-              walkIn = '';
-            }, t('comp_event_walk_in_added'));
-          }}
-        >
-          <label>
-            {t('comp_event_walk_in_name')}
-            <input bind:value={walkIn} minlength="2" maxlength="30" required />
-          </label>
-          <button type="submit" disabled={busy}>{t('comp_event_walk_in_add')}</button>
-        </form>
-      {/if}
-      <button type="button" onclick={printCards}>{t('comp_event_print_cards')}</button>
-    {:else if tab === 'inspect'}
-      <p class="muted">{t('comp_event_inspect_about')}</p>
-      <ul role="list" class="teams">
-        {#each day.teams.filter((x) => x.checked_in !== 'absent') as x (x.id)}
-          <li>
-            <strong>{x.name}</strong>
-            <span>
-              {x.inspection
-                ? t(`comp_event_inspection_${x.inspection}`)
-                : t('comp_event_not_inspected')}
-              {#if x.reason}: {x.reason}{/if}
-            </span>
-            <button type="button" disabled={busy} onclick={() => startInspection(x)}>
-              {t('comp_event_inspect')}
+          {#if scanning}
+            <video bind:this={video} playsinline muted width="320" height="240"></video>
+            <button type="button" onclick={() => (scanning = false)}>
+              {t('comp_appeal_cancel')}
             </button>
-            {#if inspecting === x.id}
-              <fieldset>
-                <legend>{t('comp_event_checklist')}: {x.name}</legend>
-                {#each day.items as item (item)}
-                  <label class="check">
-                    <input type="checkbox" bind:checked={checks[item]} />
-                    {t(`comp_event_check_${item}`)}
-                  </label>
-                {/each}
-                <label>
-                  {t('comp_event_reason')}
-                  <input bind:value={reason} maxlength="300" />
-                </label>
-                <span class="actions">
+          {/if}
+        {/if}
+        <ul role="list" class="teams">
+          {#each day.teams as x (x.id)}
+            <li>
+              <strong>{x.name}</strong>
+              <span class="muted">
+                {x.walk_in ? t('comp_event_walk_in') : x.class}{x.members.length
+                  ? `: ${x.members.join(', ')}`
+                  : ''}
+              </span>
+              <span>
+                {x.checked_in ? t(`comp_event_${x.checked_in}`) : t('comp_event_not_yet')}
+              </span>
+              <span class="actions">
+                {#each ['here', 'late', 'absent'] as const as s (s)}
                   <button
                     type="button"
-                    disabled={busy || !day.items.every((i) => checks[i])}
-                    onclick={() => inspect('passed')}
+                    disabled={busy || x.checked_in === s}
+                    onclick={() => checkIn(x, s)}
                   >
-                    {t('comp_event_pass')}
+                    {t(`comp_event_mark_${s}`)}
                   </button>
-                  <button type="button" disabled={busy} onclick={() => inspect('fix')}>
-                    {t('comp_event_fix')}
-                  </button>
-                  <button type="button" disabled={busy} onclick={() => inspect('failed')}>
-                    {t('comp_event_fail')}
-                  </button>
-                </span>
-              </fieldset>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+                {/each}
+              </span>
+            </li>
+          {/each}
+        </ul>
+        {#if day.walk_ins}
+          <form
+            onsubmit={(e) => {
+              e.preventDefault();
+              void run(async () => {
+                await client.rpc('add_walk_in_team', { p_id: id, p_name: walkIn });
+                walkIn = '';
+              }, t('comp_event_walk_in_added'));
+            }}
+          >
+            <label>
+              {t('comp_event_walk_in_name')}
+              <input bind:value={walkIn} minlength="2" maxlength="30" required />
+            </label>
+            <button type="submit" disabled={busy}>{t('comp_event_walk_in_add')}</button>
+          </form>
+        {/if}
+        <button type="button" onclick={printCards}>{t('comp_event_print_cards')}</button>
+      </RoleGate>
+    {:else if tab === 'inspect'}
+      <RoleGate {id} roles={['inspector']} {labels}>
+        <p class="muted">{t('comp_event_inspect_about')}</p>
+        <ul role="list" class="teams">
+          {#each day.teams.filter((x) => x.checked_in !== 'absent') as x (x.id)}
+            <li>
+              <strong>{x.name}</strong>
+              <span>
+                {x.inspection
+                  ? t(`comp_event_inspection_${x.inspection}`)
+                  : t('comp_event_not_inspected')}
+                {#if x.reason}: {x.reason}{/if}
+              </span>
+              <button type="button" disabled={busy} onclick={() => startInspection(x)}>
+                {t('comp_event_inspect')}
+              </button>
+              {#if inspecting === x.id}
+                <fieldset>
+                  <legend>{t('comp_event_checklist')}: {x.name}</legend>
+                  {#each day.items as item (item)}
+                    <label class="check">
+                      <input type="checkbox" bind:checked={checks[item]} />
+                      {t(`comp_event_check_${item}`)}
+                    </label>
+                  {/each}
+                  <label>
+                    {t('comp_event_reason')}
+                    <input bind:value={reason} maxlength="300" />
+                  </label>
+                  <span class="actions">
+                    <button
+                      type="button"
+                      disabled={busy || !day.items.every((i) => checks[i])}
+                      onclick={() => inspect('passed')}
+                    >
+                      {t('comp_event_pass')}
+                    </button>
+                    <button type="button" disabled={busy} onclick={() => inspect('fix')}>
+                      {t('comp_event_fix')}
+                    </button>
+                    <button type="button" disabled={busy} onclick={() => inspect('failed')}>
+                      {t('comp_event_fail')}
+                    </button>
+                  </span>
+                </fieldset>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </RoleGate>
     {:else}
       {#if day.organiser}
         <form
