@@ -2383,5 +2383,8 @@
   "comp_stats_learning_after": "Learners who started a new lesson within 60 days",
   "comp_stats_cost": "What the event cost (rand, optional)",
   "account_code_wrong": "That code didn’t work. It may be mistyped or too old: check it, or ask for a new code.",
-  "account_setup_failed": "You’re signed in, but your account couldn’t be set up. Please tell us what you see here:"
+  "account_setup_failed": "You’re signed in, but your account couldn’t be set up. Please tell us what you see here:",
+  "account_too_many": "Too many codes have been asked for. Please wait an hour and try again.",
+  "account_email_wrong": "That email address doesn’t look right. Check it and try again.",
+  "account_code_not_sent": "We couldn’t send a code just now. Please try again later, and tell us what you see here:"
 }

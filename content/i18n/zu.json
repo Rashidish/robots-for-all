@@ -2383,5 +2383,8 @@
   "comp_stats_learning_after": "Abafundi abaqale isifundo esisha phakathi nezinsuku ezingu-60",
   "comp_stats_cost": "Izindleko zomcimbi (ngamarandi, uma uthanda)",
   "account_code_wrong": "Leyo khodi ayisebenzanga. Kungenzeka ibhalwe kabi noma isindala: yihlole, noma ucele ikhodi entsha.",
-  "account_setup_failed": "Ungene ngemvume, kodwa i-akhawunti yakho ayikwazanga ukulungiswa. Sicela usitshele lokhu okubonayo lapha:"
+  "account_setup_failed": "Ungene ngemvume, kodwa i-akhawunti yakho ayikwazanga ukulungiswa. Sicela usitshele lokhu okubonayo lapha:",
+  "account_too_many": "Kuceliwe amakhodi amaningi kakhulu. Sicela ulinde ihora bese uzama futhi.",
+  "account_email_wrong": "Lelo kheli le-imeyili alibukeki kahle. Lihlole bese uzama futhi.",
+  "account_code_not_sent": "Asikwazanga ukuthumela ikhodi manje. Sicela uzame futhi kamuva, bese usitshela lokhu okubonayo lapha:"
 }

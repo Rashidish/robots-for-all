@@ -92,6 +92,20 @@ test.describe('your account (M5)', () => {
     await expect(page.getByText(/couldn’t be set up\. .*\(touch_adult 404\)/)).toBeVisible();
   });
 
+  test('asking for too many codes says to wait', async ({ page }) => {
+    await page.route('**/db/**', (route) =>
+      route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({ msg: 'email rate limit exceeded' })
+      })
+    );
+    await page.goto('/account/');
+    await page.getByLabel('Email address').fill('teacher@example.org');
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await expect(page.getByText('Too many codes have been asked for.')).toBeVisible();
+  });
+
   test('lesson pages load no account code', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', (r) => {
