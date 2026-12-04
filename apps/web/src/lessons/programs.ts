@@ -34,7 +34,7 @@ export function starterLink(
   if (original === undefined) return undefined;
   const file = fromFile(original); // throws (failing the build) if the program isn't valid
   const text = programName
-    ? toFile(programName.trim().slice(0, 60), file.program, file.python)
+    ? toFile(programName.trim().slice(0, 60), file.program, file.python, file.second)
     : original;
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));

@@ -2297,5 +2297,15 @@
   "comp_train_scorekeeper_q_d": "Umzali ucela ukuthatha isithombe sohlu lokubhalisa. Uthini?",
   "comp_train_scorekeeper_q_d_x": "Cha: uhlu luhlala efonini.",
   "comp_train_scorekeeper_q_d_y": "Yebo.",
-  "comp_train_scorekeeper_q_d_z": "Yebo, uma ecela kahle."
+  "comp_train_scorekeeper_q_d_z": "Yebo, uma ecela kahle.",
+  "comp_gate_title": "Isango lesikhathi le-micro:bit",
+  "comp_gate_about": "Xhuma i-micro:bit yesango lokuqeda kule foni noma ilaptop nge-USB. Isikhathi sokugijima ngakunye singena ebhokisini lesikhathi; sihlole ngaphambi kokulondoloza. Iwashi lokumisa lisasebenza.",
+  "comp_gate_program": "Vula uhlelo lwesikhathi (womabili amasango)",
+  "comp_gate_setup": "Indlela yokusetha isango lesikhathi",
+  "comp_gate_no_usb": "Lesi siphequluli asikwazi ukuxhuma ku-micro:bit. Sebenzisa i-Chrome noma i-Edge, noma iwashi lokumisa.",
+  "comp_gate_on": "Isango lokuqeda lixhunyiwe",
+  "comp_gate_last": "isikhathi sokugcina",
+  "comp_gate_disconnect": "Nqamula",
+  "comp_gate_connect": "Xhuma isango lokuqeda",
+  "comp_gate_failed": "Isango lokuqeda alixhumekanga. Hlola intambo ye-USB bese uzama futhi, noma usebenzise iwashi lokumisa."
 }

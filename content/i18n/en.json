@@ -2297,5 +2297,15 @@
   "comp_train_scorekeeper_q_d": "A parent asks to photograph the check-in list. What do you say?",
   "comp_train_scorekeeper_q_d_x": "No: the list stays on the phone.",
   "comp_train_scorekeeper_q_d_y": "Yes.",
-  "comp_train_scorekeeper_q_d_z": "Yes, if they ask nicely."
+  "comp_train_scorekeeper_q_d_z": "Yes, if they ask nicely.",
+  "comp_gate_title": "micro:bit timing gate",
+  "comp_gate_about": "Plug the finish gate micro:bit into this phone or laptop by USB. Each run's time goes in the time box; check it before you save. The stopwatch still works.",
+  "comp_gate_program": "Open the timing program (both gates)",
+  "comp_gate_setup": "How to set up the timing gate",
+  "comp_gate_no_usb": "This browser can't connect to a micro:bit. Use Chrome or Edge, or the stopwatch.",
+  "comp_gate_on": "Finish gate connected",
+  "comp_gate_last": "last time",
+  "comp_gate_disconnect": "Disconnect",
+  "comp_gate_connect": "Connect the finish gate",
+  "comp_gate_failed": "The finish gate didn't connect. Check the USB cable and try again, or use the stopwatch."
 }
