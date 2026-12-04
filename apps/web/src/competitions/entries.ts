@@ -45,8 +45,8 @@ export interface EntryResult {
   message?: string;
 }
 
-export const OUTBOX_KEY = 'rfa-competition-outbox-v1';
-export const LIST_KEY = 'rfa-competitions-to-enter-v1';
+export const OUTBOX_STORE = 'rfa-competition-outbox-v1';
+export const LIST_STORE = 'rfa-competitions-to-enter-v1';
 /** Most entries waiting on one phone (each can be large). */
 export const MAX_WAITING = 10;
 
@@ -71,12 +71,12 @@ function write(store: Store | undefined, key: string, value: unknown): boolean {
 
 /** The competitions list kept for this person, for entering offline. */
 export const keptList = (store: Store | undefined, owner: string): Enterable[] =>
-  read<Record<string, Enterable[]>>(store, LIST_KEY, {})[owner] ?? [];
+  read<Record<string, Enterable[]>>(store, LIST_STORE, {})[owner] ?? [];
 
 export function keepList(store: Store | undefined, owner: string, list: Enterable[]): void {
-  const all = read<Record<string, Enterable[]>>(store, LIST_KEY, {});
+  const all = read<Record<string, Enterable[]>>(store, LIST_STORE, {});
   all[owner] = list;
-  write(store, LIST_KEY, all);
+  write(store, LIST_STORE, all);
 }
 
 /**
@@ -106,19 +106,19 @@ export function enterableNow(
 }
 
 export const waitingEntries = (store: Store | undefined): Entry[] =>
-  read<Entry[]>(store, OUTBOX_KEY, []);
+  read<Entry[]>(store, OUTBOX_STORE, []);
 
 /** Keeps an entry to send; false if the phone can't keep it (full) or too many are waiting. */
 export function keepEntry(store: Store | undefined, entry: Entry): boolean {
   const all = waitingEntries(store);
   if (all.length >= MAX_WAITING) return false;
-  return write(store, OUTBOX_KEY, [...all, entry]);
+  return write(store, OUTBOX_STORE, [...all, entry]);
 }
 
 function drop(store: Store | undefined, id: string): void {
   write(
     store,
-    OUTBOX_KEY,
+    OUTBOX_STORE,
     waitingEntries(store).filter((e) => e.id !== id)
   );
 }
