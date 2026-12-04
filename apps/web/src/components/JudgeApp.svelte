@@ -189,6 +189,9 @@
     <p class="muted">{t('comp_loading')}</p>
   {:else}
     <h2>{event.name}</h2>
+    {#if event.teams.some((x) => x.inspection !== undefined && x.inspection !== null)}
+      <p><a href={`../event/?c=${event.id}`}>{t('comp_event_link')}</a></p>
+    {/if}
     {#if fromPhone}<p class="muted">{t('comp_judge_offline')}</p>{/if}
     {#if event.two_judges}<p class="muted">{t('comp_judge_two')}</p>{/if}
     {#if message}<p role="status">{message}</p>{/if}
@@ -204,7 +207,11 @@
         <option value="">{t('comp_choose')}</option>
         {#each event.teams as x (x.id)}
           <option value={x.id}>
-            {x.name} ({x.class}{x.members ? `: ${x.members.join(', ')}` : ''})
+            {x.name} ({x.class ?? t('comp_event_walk_in')}{x.members
+              ? `: ${x.members.join(', ')}`
+              : ''}){x.inspection && x.inspection !== 'passed'
+              ? ` · ${t('comp_event_not_inspected')}`
+              : ''}
           </option>
         {/each}
       </select>

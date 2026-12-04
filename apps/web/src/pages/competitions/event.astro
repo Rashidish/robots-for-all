@@ -1,0 +1,36 @@
+---
+// Competitions CPT-4b (docs/specs/competitions.md §4.3a): event day for organisers and judges: check-in, inspection, run schedule (CP-14 to CP-16). The page is kept by the
+// service worker after one visit, and the last state seen stays on the device (CP-19).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { featureOn } from '../../site';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('comp_'))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.comp_event_title()}>
+  <h1>{m.comp_event_title()}</h1>
+  <p>{m.comp_event_intro()}</p>
+  {open ? (
+    <div id="event" data-labels={JSON.stringify(labels)}>
+      <p>{m.comp_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('event');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../competitions/event-start').then(({ start }) =>
+      start(target, labels, 'event')
+    );
+  }
+</script>

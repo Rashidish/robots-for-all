@@ -131,7 +131,16 @@ export const RPC = new Set([
   'lodge_competition_appeal',
   'decide_competition_appeal',
   'competition_appeals_list',
-  'my_children_competition_awards'
+  'my_children_competition_awards',
+  // Competitions CPT-4b: event day.
+  'set_event_day',
+  'check_in_team',
+  'add_walk_in_team',
+  'inspect_robot',
+  'build_competition_schedule',
+  'swap_schedule_slots',
+  'competition_event_day',
+  'competition_display'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */
