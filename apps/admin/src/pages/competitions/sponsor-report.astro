@@ -1,0 +1,113 @@
+---
+// Competitions → Official → Sponsor report (competitions spec CPT-7, CP-34): counts for a
+// sponsored official competition after its results, to print or save as PDF for the sponsor.
+// Counts below the minimum group size show as "fewer than"; nobody is named (migration 0058).
+// Each opening is audited.
+import Admin from '../../layouts/Admin.astro';
+import { canRunOfficialCompetitions } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunOfficialCompetitions(roles)) return Astro.redirect('/', 303);
+
+interface Report {
+  competition: string;
+  sponsor: string;
+  closes_at: string;
+  min_group: number;
+  entrants: number | null;
+  schools: number | null;
+  no_fee: number | null;
+  certificates: number | null;
+  prizes: number;
+  handed_over: number;
+  provinces: Record<string, number | null>;
+}
+const id = Astro.url.searchParams.get('id') ?? '';
+const { data, error } = /^[0-9a-f-]{36}$/.test(id)
+  ? await supabase.rpc('sponsor_report', { p_id: id })
+  : { data: null, error: { message: 'Choose a competition on Official competitions.' } };
+const report = ((data ?? []) as Report[])[0];
+const count = (n: number | null) =>
+  n === null ? `fewer than ${report?.min_group ?? 10}` : String(n);
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg', dateStyle: 'long' });
+---
+
+<Admin title="Sponsor report">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  {report && (
+    <article class="report">
+      <h2>{report.competition}</h2>
+      <p>
+        Sponsored by <strong>{report.sponsor}</strong> · closed {date(report.closes_at)} · Robots
+        For All
+      </p>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">Learners who entered</th>
+            <td>{count(report.entrants)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Schools and clubs</th>
+            <td>{count(report.schools)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Learners from no-fee schools (quintiles 1 to 3)</th>
+            <td>{count(report.no_fee)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Certificates printed</th>
+            <td>{count(report.certificates)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Prizes handed over (through schools and clubs)</th>
+            <td>
+              {report.handed_over} of {report.prizes}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Learners by province</h3>
+      <table>
+        <tbody>
+          {Object.entries(report.provinces)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([province, n]) => (
+              <tr>
+                <th scope="row">{province === 'unknown' ? 'Not known' : province}</th>
+                <td>{count(n)}</td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      <p class="muted">
+        Counts only. Groups smaller than {report.min_group} are not shown, so no learner or school
+        can be picked out. Page views will be added with competition statistics.
+      </p>
+      <p class="no-print">Print this page, or save it as PDF from the print dialog.</p>
+    </article>
+  )}
+</Admin>
+
+<style>
+  .report table {
+    border-collapse: collapse;
+    margin-block: 0.5rem 1rem;
+  }
+  .report th,
+  .report td {
+    border-block-end: 1px solid #ccc;
+    padding: 0.25rem 0.75rem 0.25rem 0;
+    text-align: start;
+  }
+  @media print {
+    .no-print {
+      display: none;
+    }
+  }
+</style>

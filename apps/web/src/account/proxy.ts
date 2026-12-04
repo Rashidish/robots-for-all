@@ -158,6 +158,12 @@ export const RPC = new Set([
   'competition_deliberation',
   'team_feedback',
   'pass_volunteer_training',
+  // CPT-7: sponsors and prizes (migration 0057).
+  'competition_sponsor',
+  'prizes_for',
+  'save_prize',
+  'remove_prize',
+  'confirm_prize_handover',
   'my_volunteer_training',
   'my_volunteer_roles',
   'set_volunteer_roles',

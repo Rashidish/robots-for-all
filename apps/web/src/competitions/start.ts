@@ -7,8 +7,9 @@ export function start(
   labels: Record<string, string>,
   worlds: { id: string; name: string }[],
   seasons: { id: string; name: string }[],
-  language: string
+  language: string,
+  switches: { sponsors: boolean; prizes: boolean } = { sponsors: false, prizes: false }
 ): void {
   target.replaceChildren();
-  mount(Competitions, { target, props: { labels, worlds, seasons, language } });
+  mount(Competitions, { target, props: { labels, worlds, seasons, language, switches } });
 }

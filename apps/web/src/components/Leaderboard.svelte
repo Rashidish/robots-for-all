@@ -16,13 +16,16 @@
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
   import Bracket from './Bracket.svelte';
+  import CompetitionExtras from './CompetitionExtras.svelte';
 
   interface Props {
     id: string;
     labels: Record<string, string>;
     language: string;
+    /** Site switches for the sponsor and prizes (CPT-7); both off unless given. */
+    switches?: { sponsors: boolean; prizes: boolean };
   }
-  let { id, labels, language }: Props = $props();
+  let { id, labels, language, switches = { sponsors: false, prizes: false } }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let rows = $state<BoardRow[] | null>(null);
@@ -68,7 +71,10 @@
         },
         body: JSON.stringify({ p_id: id })
       }).catch(() => null);
-      if (b?.ok) bracket = (await b.json()) as BracketData | null;
+      if (b?.ok) {
+        const j = (await b.json()) as BracketData | null;
+        bracket = j && Array.isArray(j.tables) ? j : null;
+      }
     } catch {
       const kept = keptBoard(store(), id);
       if (kept) {
@@ -85,6 +91,7 @@
 </script>
 
 <section class="board" aria-label={t('comp_board_title')}>
+  {#if switches.sponsors || switches.prizes}<CompetitionExtras {id} {labels} {switches} />{/if}
   {#if refused}
     <p class="muted">{t('comp_board_refused')}</p>
   {:else if failed}
