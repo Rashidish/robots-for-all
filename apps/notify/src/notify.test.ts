@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { type Env, handle, linkFor, sendDue } from './handler';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
+// Midday in South Africa: outside quiet hours.
+const NOON = new Date('2027-01-16T10:00:00Z');
 const MSG = '11111111-2222-4333-8444-555555555555';
 const env: Env = {
   SUPABASE_URL: 'https://db.test',
@@ -75,7 +77,7 @@ const incoming = (message: Record<string, unknown>) => ({
 describe('sending (PE-8 to PE-12)', () => {
   it('sends the weekly question as an approved template with three reply buttons', async () => {
     const { calls, deps } = fake([[due('whatsapp')]]);
-    expect(await sendDue(env, deps)).toBe(1);
+    expect(await sendDue(env, deps, 50, NOON)).toBe(1);
     const meta = calls.find((c) => c.url === 'https://graph.facebook.com/v21.0/123/messages');
     expect(meta?.body).toMatchObject({
       messaging_product: 'whatsapp',
@@ -109,7 +111,7 @@ describe('sending (PE-8 to PE-12)', () => {
 
   it('a channel that is off, or has no provider yet, fails for good so the next is tried', async () => {
     const { calls, deps } = fake([[due('sms'), due('email')]]);
-    await sendDue({ ...env, CHANNELS: 'whatsapp,sms' }, deps);
+    await sendDue({ ...env, CHANNELS: 'whatsapp,sms' }, deps, 50, NOON);
     expect(results(calls)).toEqual([
       { p_id: 'd-sms', p_ok: false, p_provider_id: null, p_error: 'not set up', p_final: true },
       { p_id: 'd-email', p_ok: false, p_provider_id: null, p_error: 'switched off', p_final: true }
@@ -122,13 +124,13 @@ describe('sending (PE-8 to PE-12)', () => {
     const { calls, deps } = fake([[due('whatsapp')], [due('whatsapp')]], () =>
       Response.json({ error: { code: 131026 } }, { status })
     );
-    await sendDue(env, deps, 50);
+    await sendDue(env, deps, 50, NOON);
     expect(results(calls).map((r) => (r as { p_final: boolean }).p_final)).toEqual([false, false]);
     status = 400;
     const two = fake([[due('whatsapp')]], () =>
       Response.json({ error: { code: 131026 } }, { status })
     );
-    await sendDue(env, two.deps);
+    await sendDue(env, two.deps, 50, NOON);
     expect(results(two.calls)).toEqual([
       {
         p_id: 'd-whatsapp',
@@ -144,7 +146,12 @@ describe('sending (PE-8 to PE-12)', () => {
     const { calls, deps } = fake([
       [due('whatsapp'), due('whatsapp', { id: 'd-2', phone: '+27820000001' })]
     ]);
-    await sendDue({ ...env, WHATSAPP_TEST_RECIPIENTS: '+27820000001, +27820000002' }, deps);
+    await sendDue(
+      { ...env, WHATSAPP_TEST_RECIPIENTS: '+27820000001, +27820000002' },
+      deps,
+      50,
+      NOON
+    );
     expect(results(calls).map((r) => (r as { p_error: string | null }).p_error)).toEqual([
       'not a test recipient',
       null
@@ -154,7 +161,7 @@ describe('sending (PE-8 to PE-12)', () => {
 
   it('a kind with no approved template is not sent by WhatsApp', async () => {
     const { calls, deps } = fake([[due('whatsapp', { kind: 'badge', lesson_id: null })]]);
-    await sendDue(env, deps);
+    await sendDue(env, deps, 50, NOON);
     expect(results(calls)[0]).toMatchObject({ p_ok: false, p_error: 'no template', p_final: true });
   });
 

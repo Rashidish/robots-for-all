@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.18 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.19 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -122,6 +122,7 @@ Parents only (never children). Every parent account gets **Messages**: one short
 - **Opt-in wording** (`parent_notice`): "By ticking a way, you agree that we send you one message a week there about your child's learning. Untick it here, or reply STOP, at any time. We keep a record of when you agreed."
 - **Number wording** (`parent_phone_hint`): "Your own number, for this weekly question only. Only the company that delivers the message sees it, and you can remove it at any time."
 - **Privacy page** gains *Weekly question for parents* (`privacy_parents_body`).
+- **Teachers see** (PE-d): counts of the answers for their class only once three or more parents have had the question, and, when a parent taps *Help* and then *Tell the teacher*, the child's nickname and the lesson (for four weeks). Nothing a parent types is ever kept.
 - Questions: is consent the right basis for these messages (or legitimate interest, since the parent enrolled the child)? Does the opt-in wording satisfy POPIA §69 on direct marketing, given the messages are about the child's learning rather than marketing? Is the record (time and notice version) enough proof of consent? How long should the consent history be kept after a parent stops?
 
 ### 2.13 Sending parent messages by WhatsApp (PE-c)
@@ -187,3 +188,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.10 | 2026-12-04 | §2.11: real-robot events, judges and the safety rules (CPT-4) |
 | 0.17 | 2026-12-04 | §2.12: parent messages, the in-app inbox and the choice of channel (PE-b), behind the switch `parent_channels` |
 | 0.18 | 2026-12-04 | §2.13: sending parent messages by WhatsApp (PE-c): Meta as operator, cross-border, STOP records, pilot testers |
+| 0.19 | 2026-12-04 | §2.12: what teachers see of parents' answers (PE-d) |

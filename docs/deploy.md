@@ -317,6 +317,10 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
 5. **Switch the deploy on:** GitHub Actions variable `NOTIFY_DEPLOY` = `true`. The deploy checks that the
    live webhook refuses an unsigned delivery.
 
+Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
+PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
+19:00 and 07:00.
+
 SMS and email are not set up until the owner chooses providers (ADR-0021); messages for those channels
 fall back to the parent's next channel, then the in-app inbox. Logs are off: they would hold numbers.
 

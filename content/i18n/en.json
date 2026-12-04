@@ -2450,5 +2450,19 @@
   "privacy_parents_title": "Weekly question for parents",
   "privacy_parents_body": "A parent gets one short question a week about their child’s class, in Messages in their account. If you also choose WhatsApp, SMS or email, we keep your choices, your phone number (only for WhatsApp or SMS) and a record of when you agreed or stopped. Your number is used only for this message and is shared only with the company that delivers it. Replies are only the buttons We did it, Not yet and Help: nothing you type is kept. Messages go to parents only, never to children. You can change or stop this at any time on your account page.",
   "notify_stopped": "You won't get these messages on WhatsApp any more. The questions stay in your Robots For All account.",
-  "notify_use_buttons": "Thank you. Please answer with the buttons under the question; we can't read other messages."
+  "notify_use_buttons": "Thank you. Please answer with the buttons under the question; we can't read other messages.",
+  "parent_week_title": "Weekly question for parents",
+  "parent_week_about": "Each week, parents get one short question about what the class did, with a Try at home activity. You can see it before it goes, choose another lesson or switch the week off.",
+  "parent_week_from": "This week's question comes from",
+  "parent_week_off": "Switched off this week: parents get no question.",
+  "parent_week_school_off": "Your school has switched the weekly question off.",
+  "parent_week_national": "No lesson recorded yet: parents get this week's national question for their child's grade.",
+  "parent_week_change": "Change this week",
+  "parent_week_usual": "The usual choice (the lesson the class recorded)",
+  "parent_week_switch_off": "Switch this week off (for example, exam week)",
+  "parent_week_saved": "Saved for this week.",
+  "parent_week_replies": "Parents' answers this week",
+  "parent_week_few": "Shown once three or more parents have had the question.",
+  "parent_week_help_title": "Parents who asked for help",
+  "parent_week_school": "Weekly question for parents in every class"
 }

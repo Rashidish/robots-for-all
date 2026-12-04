@@ -13,7 +13,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  // Every five minutes: send what is due. Daily at 15:00 UTC (17:00 in South Africa): write the
+  // weekly questions for the parents whose day it is.
+  "triggers": { "crons": ["*/5 * * * *", "0 15 * * *"] },
   "vars": {
     // Channels switched on, comma-separated (whatsapp, sms, email). Off until the owner sets a
     // provider up; the back office takes this over in PE-e. A channel that is off falls back.

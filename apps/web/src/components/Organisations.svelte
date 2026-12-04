@@ -9,6 +9,7 @@
   import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
   import StorySets from './StorySets.svelte';
+  import ClassHomeWeek from './ClassHomeWeek.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -41,6 +42,7 @@
       province: string | null;
       quintile: number | null;
       area: string | null;
+      home_questions_off?: boolean;
     } | null;
   }
   interface ClassRow {
@@ -63,6 +65,8 @@
     form: { name: string; band: string; language: string };
     /** Where it is (impact reporting §4.1): province, quintile (schools) and area; '' = not given. */
     place: { province: string; quintile: string; area: string };
+    /** The weekly question for parents, for every class (PE-6). */
+    homeOn: boolean;
   }
   let orgs = $state<OrgView[]>([]);
   let classes = $state<ClassRow[]>([]);
@@ -199,11 +203,21 @@
       await client.rpc('cancel_pending_enrolment', { p_id: id });
     });
 
+  /** A school's admin switches the weekly question for parents on or off (PE-6). */
+  async function setHome(org: OrgView, on: boolean) {
+    try {
+      await client.rpc('set_home_questions', { p_org: org.id, p_on: on });
+      org.homeOn = on;
+    } catch {
+      error = t('account_error');
+    }
+  }
+
   async function load() {
     const [o, c, l, w] = await Promise.all([
       client.select<Org>(
         'organisation_staff',
-        'role,organisations(id,name,kind,verified_at,province,quintile,area)'
+        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off)'
       ),
       client.select<ClassRow>(
         'classes',
@@ -224,6 +238,7 @@
               kind: x.organisations.kind as 'school' | 'club',
               verified: x.organisations.verified_at !== null,
               role: x.role,
+              homeOn: !x.organisations.home_questions_off,
               place: {
                 province: x.organisations.province ?? '',
                 quintile: x.organisations.quintile ? String(x.organisations.quintile) : '',
@@ -406,6 +421,14 @@
           {org.verified ? t('account_org_verified') : t('account_org_waiting')}
         </p>
         {#if org.role === 'admin'}
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={org.homeOn}
+              onchange={(e) => setHome(org, (e.currentTarget as HTMLInputElement).checked)}
+            />
+            {t('parent_week_school')}
+          </label>
           <details class="place">
             <summary>{t('who_place_title')}</summary>
             <p class="muted">{t('who_place_why')}</p>
@@ -497,6 +520,7 @@
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <StorySets {client} {labels} classId={c.id} />
+            <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>
               <p class="muted">{t('account_enrol_about')}</p>
