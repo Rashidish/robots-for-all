@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { about, medal } from './competitions';
+import { about, awardName, medal, rosette } from './competitions';
 import { encryptName, loadKeys, toBytea } from './crypto';
 import { type Env, handle } from './handler';
 import { drawableSvg } from './svg';
@@ -98,6 +98,16 @@ describe('competition certificates', () => {
       expect(drawableSvg(medal(p))).toBe(true);
       expect(medal(p)).not.toMatch(/<text/);
     }
+  });
+
+  it("awards (CPT-4d) draw a rosette without words and take the listed award's words", () => {
+    expect(drawableSvg(rosette())).toBe(true);
+    expect(rosette()).not.toMatch(/<text/);
+    expect(awardName('en', { award_kind: 'teamwork', award_name: null })).toBe('Teamwork award');
+    expect(awardName('en', { award_kind: 'own', award_name: 'Tidiest wiring' })).toBe(
+      'Tidiest wiring'
+    );
+    expect(awardName('en', { award_kind: null, award_name: null })).toBeNull();
   });
 
   it('names the bracket and the team with its nicknames', () => {

@@ -5,6 +5,7 @@
   // the date and the school or club
   // (or "Awarded by Robots For All"), never a name or nickname. Works without signing in.
   import { onMount } from 'svelte';
+  import { certTitle } from '../competitions/awards';
 
   interface Props {
     labels: Record<string, string>;
@@ -13,8 +14,6 @@
   }
   let { labels, courses = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
-  /** Competition certificate words by place (CPT-5): none, 1st, 2nd, 3rd. */
-  const PLACE = ['took_part', 'first', 'second', 'third'];
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   const CODE = /^RFA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/;
 
@@ -27,6 +26,8 @@
         course: string | null;
         competition: string | null;
         place: number | null;
+        award_kind: string | null;
+        award_name: string | null;
         date: string;
         label: string;
         valid: boolean;
@@ -62,6 +63,8 @@
         course_id: string | null;
         competition: string | null;
         place: number | null;
+        award_kind?: string | null;
+        award_name?: string | null;
         issued_on: string;
         issued_by_label: string;
         valid: boolean;
@@ -74,6 +77,8 @@
             course: r.course_id,
             competition: r.competition,
             place: r.place,
+            award_kind: r.award_kind ?? null,
+            award_name: r.award_name ?? null,
             date: r.issued_on,
             label: r.issued_by_label,
             valid: r.valid
@@ -128,7 +133,7 @@
           <p><strong>{courses[result.course] ?? result.course}</strong></p>
         {:else if result.competition}
           <p>
-            {t(`comp_cert_${PLACE[result.place ?? 0] ?? 'took_part'}`)}
+            {certTitle(t, result)}
             {t('comp_cert_in')}
           </p>
           <p><strong>{result.competition}</strong></p>

@@ -120,6 +120,8 @@ describe('the certificate label (migration 0022)', () => {
         course_id: null,
         competition: null,
         place: null,
+        award_kind: null,
+        award_name: null,
         issued_on: expect.any(Date),
         issued_by_label: 'Sizwe Primary (not yet verified)',
         valid: true

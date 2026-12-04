@@ -26,6 +26,7 @@
   } from '../competitions/judging';
   import { newEntryId } from '../competitions/entries';
   import MatchReferee from './MatchReferee.svelte';
+  import JudgeInterviews from './JudgeInterviews.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -196,6 +197,8 @@
     {#if fromPhone}<p class="muted">{t('comp_judge_offline')}</p>{/if}
     {#if event.two_judges}<p class="muted">{t('comp_judge_two')}</p>{/if}
     {#if message}<p role="status">{message}</p>{/if}
+
+    <JudgeInterviews id={event.id} {labels} />
 
     {#if event.format === 'robot_match'}
       <MatchReferee id={event.id} {labels} />

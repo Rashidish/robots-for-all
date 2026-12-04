@@ -145,7 +145,18 @@ export const RPC = new Set([
   'draw_match_groups',
   'draw_knockout',
   'save_match_results',
-  'competition_bracket'
+  'competition_bracket',
+  'save_judging_panel',
+  'remove_judging_panel',
+  'set_judge_panel',
+  'build_judging_sessions',
+  'save_special_award',
+  'remove_special_award',
+  'decide_special_award',
+  'save_judge_note',
+  'competition_judging',
+  'competition_deliberation',
+  'team_feedback'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

@@ -6,6 +6,7 @@
 // names the team and its members' nicknames. The database decides who may print what
 // (competition_certificates_for, migration 0051) and gives the encrypted name only with
 // consent b: it is decrypted here, in memory, drawn and forgotten, as for badge certificates.
+// Awards beyond placings (CPT-4d, CP-27) print as "Award" with the award's name and a rosette.
 import { decryptName, fromBytea, loadKeys } from './crypto';
 import { type Deps, type Env, rpc } from './handler';
 import { words } from './mail';
@@ -30,6 +31,8 @@ interface Row {
   key_version: number | null;
   language: string;
   official: boolean;
+  award_kind?: string | null;
+  award_name?: string | null;
 }
 
 /** Bracket ids (migration 0049 grade_bracket) to their words. */
@@ -51,6 +54,28 @@ export function medal(place: number | null): string {
     `<g fill="#fff8ee"><circle cx="60" cy="80" r="28"/></g>` +
     `<g fill="${c}"><path d="M60 60 L66 74 L81 75 L69 85 L73 100 L60 92 L47 100 L51 85 L39 75 L54 74 Z"/></g></svg>`
   );
+}
+
+/** A rosette without words, for an award beyond placings. */
+export function rosette(): string {
+  const petals = Array.from({ length: 12 }, (_, i) => {
+    const a = (i * Math.PI) / 6;
+    const x = (60 + Math.cos(a) * 30).toFixed(1);
+    const y = (50 + Math.sin(a) * 30).toFixed(1);
+    return `<circle cx="${x}" cy="${y}" r="12"/>`;
+  }).join('');
+  return (
+    `<svg viewBox="0 0 120 120"><g fill="#6a4c93"><path d="M44 70 L34 116 L50 106 L58 118 L60 74 Z"/>` +
+    `<path d="M76 70 L86 116 L70 106 L62 118 L60 74 Z"/>${petals}</g>` +
+    `<g fill="#fff8ee"><circle cx="60" cy="50" r="26"/></g>` +
+    `<g fill="#6a4c93"><path d="M60 32 L65 45 L79 46 L68 55 L72 69 L60 61 L48 69 L52 55 L41 46 L55 45 Z"/></g></svg>`
+  );
+}
+
+/** An award's name: the organiser's own, or the listed award's words. */
+export function awardName(lang: string, r: Pick<Row, 'award_kind' | 'award_name'>): string | null {
+  if (!r.award_kind) return null;
+  return r.award_name ?? words(lang, `comp_award_${r.award_kind}`, {});
 }
 
 const pdfReply = (bytes: Uint8Array) =>
@@ -161,16 +186,17 @@ export async function competitionCertificates(
     }
     const lang = language ?? r.language;
     const w = (k: string) => words(lang, k, {});
+    const award = awardName(lang, r);
     items.push({
       name,
       badgeName: r.competition,
-      badgeAbout: about(lang, r),
-      badgeSvg: medal(r.place),
+      badgeAbout: award ? `${award}. ${about(lang, r)}` : about(lang, r),
+      badgeSvg: award ? rosette() : medal(r.place),
       label,
       date: dateIn(lang, r.awarded_at),
       code,
       words: {
-        title: w(`comp_cert_${PLACE[r.place ?? 0] ?? 'took_part'}`),
+        title: award ? w('comp_cert_award') : w(`comp_cert_${PLACE[r.place ?? 0] ?? 'took_part'}`),
         awardedTo: w('cert_awarded_to'),
         forBadge: w('comp_cert_in'),
         awardedByRfa: w('verify_awarded_by_rfa'),
