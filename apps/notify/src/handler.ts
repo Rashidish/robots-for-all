@@ -20,6 +20,7 @@ import {
   signatureOk,
   type WhatsAppEnv
 } from './whatsapp';
+import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
 export interface Env extends WhatsAppEnv {
   SUPABASE_URL: string;
@@ -121,8 +122,10 @@ async function sendOne(env: Env, deps: Deps, d: Due): Promise<SendResult> {
   }
 }
 
-/** The cron job: send what is due and report each result. Returns how many were sent. */
-export async function sendDue(env: Env, deps: Deps, limit = 50): Promise<number> {
+/** The cron job: send what is due and report each result. Returns how many were sent. Nothing
+ * goes out in quiet hours (PE-5); it waits for the morning. */
+export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()): Promise<number> {
+  if (quiet(now)) return 0;
   let sent = 0;
   // A fallback is queued straight away, so take a second pass for those.
   for (let round = 0; round < 3; round++) {
@@ -141,6 +144,32 @@ export async function sendDue(env: Env, deps: Deps, limit = 50): Promise<number>
     }
   }
   return sent;
+}
+
+/**
+ * The daily job at 17:00 South African time (PE-2, PE-5): one weekly question for each parent
+ * whose day it is, from the site's own lesson words (`/home-questions.json`, built with the site,
+ * so a withdrawn lesson is never asked about). Returns how many questions were written.
+ */
+export async function writeWeek(env: Env, deps: Deps, now = new Date()): Promise<number> {
+  const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
+  const res = await deps.fetch(`${site}/home-questions.json`);
+  if (!res.ok) throw new Error(`home-questions.json ${res.status}`);
+  const words = (await res.json()) as HomeWords;
+  const rows = await rpc<DueChild[]>(env, deps, 'home_due', { p_now: now.toISOString() });
+  let written = 0;
+  for (const q of questionsFor(rows ?? [], words)) {
+    const ok = await rpc<boolean>(env, deps, 'write_home_question', {
+      p_user: q.user,
+      p_learner: q.learner,
+      p_lesson: q.lesson,
+      p_body: q.body,
+      p_language: q.language,
+      p_now: now.toISOString()
+    });
+    if (ok) written++;
+  }
+  return written;
 }
 
 async function whatsappWebhook(request: Request, env: Env, deps: Deps) {

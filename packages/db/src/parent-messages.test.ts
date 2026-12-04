@@ -55,7 +55,8 @@ const question = async (body: string, at: string) =>
     await one(
       t.owner<{ id: string }>(
         `insert into public.parent_messages (user_id, kind, learner_id, lesson_id, week, body, created_at)
-         values ($1, 'question', $2, 'p1-crank-01', '2027-W03', $3, $4::timestamptz) returning id`,
+         values ($1, 'question', $2, 'p1-crank-01', public.home_week($4::timestamptz), $3,
+           $4::timestamptz) returning id`,
         [PARENT, learner, body, at]
       )
     )

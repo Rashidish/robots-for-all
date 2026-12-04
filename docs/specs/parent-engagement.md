@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.6 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.7 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -174,6 +174,14 @@ One PR per step; ⏸ marks a stop for review.
 - **Channels on or off:** the Worker's `CHANNELS` setting until PE-e's back office screen, with caps and quiet hours.
 - **Not yet:** SMS and email adapters (provider choice); one-time sign-in codes stay with Supabase's mailer until an email provider is chosen; caps, quiet hours and templates in the back office (PE-e); the weekly job that writes the questions (PE-d).
 
+## 13. What PE-d built (2026-12-04)
+- **The daily job** (`apps/notify`, 15:00 UTC = 17:00 South African time; migration 0064): parents whose chosen day it is (default Saturday) and who have no question this week get **one** (PE-5), written to the inbox and queued on their first channel. Per child the question comes from the teacher's choice for the week, the lesson the class recorded in the last seven days (answer sheets), the lesson after the last one it recorded, else the national question for the child's grade band; a week or school switched off asks nothing for that child. With two children: a class question from this week's lesson wins, then any class question, then the national one. In the child's language when the lesson has it live, else English.
+- **Words come from the site** (`/home-questions.json`, built with the pages), so a withdrawn lesson is never asked about and the database holds no lesson words until a question is written.
+- **Quiet hours** (PE-5): nothing is sent from 19:00 to 07:00; it waits for the morning. Changing them comes with the back office (PE-e).
+- **Teachers** (PE-6): in each class's panel, *Weekly question for parents* shows this week's question before it goes, a choice of another lesson or *switch this week off*, counts of the answers (only once three or more parents have had it, so one parent's answer can't be picked out), and the parents who tapped *Help* and asked to tell the teacher, as the child's nickname and the lesson, for four weeks.
+- **Schools** (PE-6): an admin switches the weekly question off for every class.
+- **Not yet:** Junior observations as a source of the class's recent lesson (answer sheets only for now); quiet hours and per-parent limits in the back office (PE-e).
+
 ## Version history
 
 | Version | Date | Change |
@@ -184,3 +192,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.4 | 2026-12-04 | Built PE-a (§10): the section and question format, `/home/<lesson>/`, `content/home/questions.json`, the review tick; the voice reading uses the phone's own speech engine until recordings exist; the back office's "draft with AI" button waits for the generation pipeline |
 | 0.5 | 2026-12-04 | Built PE-b (§11): inbox, reply buttons, the how-to-help guide, the parent's channel choices and consent history; the choice of channel behind the switch `parent_channels` until the lawyer signs off |
 | 0.6 | 2026-12-04 | Built PE-c (§12): `apps/notify`, deliveries with retry and fallback, WhatsApp Cloud API with the test number, webhook with reply buttons and STOP; SMS and email wait for the owner's providers (ADR-0021) |
+| 0.7 | 2026-12-04 | Built PE-d (§13): the daily job, one question per parent per week, quiet hours, the teacher's week panel with counts from three and Help notes, the school switch |
