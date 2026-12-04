@@ -149,7 +149,7 @@
 
 - [ ] **PE-a: Try at home** (PE-1, PE-3): `## Try at home` and `home_question` in lessons, `/home/<lesson>/` pages, `content/home/questions.json`, back-office AI drafts; added to existing lessons, `in_review`.
 - [ ] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox with the *We did it* / *Not yet* / *Help* buttons and the how-to-help guide, opt-in step at enrolment and in the parent's account, consent per channel.
-- [ ] **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12), ADR-0021: WhatsApp, SMS and email providers (fakes in tests); one-time sign-in codes move to it.
+- [ ] **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12, spec v0.3), ADR-0021: WhatsApp, SMS and email providers (fakes in tests); one-time sign-in codes move to it. **Official channels only** (PE-8a): WhatsApp Cloud API, no unofficial WhatsApp clients; a setting for Meta's test number (PE-8b) so the owner can run people checks before the entity is registered.
 - [ ] **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6).
 - [ ] **PE-e: back office Communications → Channels** (PE-13 to PE-17): on/off, caps, quiet hours, templates, notices, cost dashboard, audit.
 - [ ] **PE-f: parent badges and statistics** (PE-18 to PE-20).
@@ -276,6 +276,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Register the entity**; then SACE provider approval (email provider@sace.org.za with the teacher PD spec's questions) and WhatsApp Business.
 - **Lawyer:** everything is gathered in `docs/legal/lawyer-review.md` (test plan B94), with the current wording and the questions; whatever the lawyer recommends, Claude Code changes. It covers: automated publishing of children's projects by the AI judge (project library §4b); voices consent, privacy page, gender question, parent opt-in wording, photo wording (submissions), school compliance statement, children's live voice (Build together, then record the confirmation in the back office to turn the switch on).
 - **Cloudflare and GitHub:** `ACCESS_AUD` / `ACCESS_TEAM`, `GITHUB_APP_LOGIN`, Web Analytics off, rulesets, redirects, `drafts.robotsforall.org.za`, robotsforall.co.za as the shop.
+- **Meta test setup (now):** create the Meta developer account and WhatsApp Cloud API app; choose the 5 test recipients (you, a teacher, three pilot parents; hard to change later). Official channels only (owner, 2026-12-04).
 - **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store, later; the store is built provider-neutral.
 - **Own email provider:** set up our own email on `robotsforall.org.za` (owner, 2026-12-04): mailboxes such as info@ and privacy@ (the Information Officer's address in the privacy notice), and the sending domain with SPF, DKIM and DMARC so account and parent emails come from our own domain.
 - **Kit store:** choose the stock model (fulfilment partner or own stock) almost last, unless it becomes a blocker.

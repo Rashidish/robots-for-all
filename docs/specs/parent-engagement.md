@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.2 · **Date:** 2026-11-30 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.3 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -46,6 +46,8 @@ Children learn more when someone at home asks about it. Most of our parents have
 |---|---|
 | PE-7 | **In-app inbox** for every parent account: the weekly question, badge news and notices from Robots For All. Each weekly question in the inbox shows the same three reply buttons as the other channels, **We did it**, **Not yet** and **Help**, and they count exactly as WhatsApp, SMS or email replies do (one reply per question; it can be changed until the next question). **Help** opens the guide *How to help your child without knowing coding* (offline once opened) and offers to tell the teacher with one tap. One-way from the platform to the parent; no typing. Not a chat: no messages between parents, teachers and children (CLAUDE.md §7). |
 | PE-8 | **WhatsApp** through the WhatsApp Business Platform (Cloud API), with message templates approved by Meta; the weekly question is sent as a template with the three buttons. |
+| PE-8a | **Official channels only (owner, 2026-12-04).** WhatsApp only through Meta's WhatsApp Business Platform (Cloud API, directly or through a Meta business solution provider); SMS and email only through licensed providers. Never an unofficial WhatsApp client (WhatsApp Web automation such as GOWA, WAHA, whatsmeow, Baileys or whatsapp-web.js), not even for tests or internal alerts: they break WhatsApp's terms and risk the number being banned. |
+| PE-8b | **Testing on Meta's test number.** Before the entity is registered, `apps/notify` is tested on the free test business number Meta creates with a Cloud API app (up to 5 verified recipients, pre-approved templates). Fakes stay for automated tests; the test number is for people checks (owner, a teacher, three pilot parents). The access token is a permanent system-user token held only as a Cloudflare secret, never the 24-hour token from the setup screen. Switching to the real number is a setting, not a code change. |
 | PE-9 | **SMS** through a South African SMS provider: the question and a short link; replies 1, 2 or 3 for the buttons, STOP to stop. |
 | PE-10 | **Email:** the question, the link and the three buttons as links. |
 | PE-11 | **Parent's choice:** at opt-in and any time later, the parent picks channels in order of preference, the day, and whether the child's nickname may appear. Each channel has its own consent record (time, notice version), changeable in the parent's account. |
@@ -139,6 +141,7 @@ One PR per step; ⏸ marks a stop for review.
 - **Provider lock-in.** Mitigation: `apps/notify` hides providers behind one interface.
 
 **Owner actions**
+- Now: create the Meta developer account and Cloud API app, and choose the 5 test recipients carefully (they cannot easily be changed); give Claude Code nothing but the secret names, the token goes in with `wrangler secret put`.
 - Register a WhatsApp Business account and a verified number for Robots For All (needs the registered entity).
 - Choose providers with the ADR, and set the first monthly caps.
 - Lawyer review of the opt-in wording (with the other consent wording).
@@ -149,3 +152,4 @@ One PR per step; ⏸ marks a stop for review.
 |---|---|---|
 | 0.1 | 2026-11-30 | First version from the owner's decisions: WhatsApp, in-app, email and SMS, each switched and capped in the back office; private parent badges; buttons-only replies; question from the class's recent lessons with a national fallback |
 | 0.2 | 2026-11-30 | Owner: the in-app inbox has the same three reply buttons; Help opens the how-to-help guide (PE-4, PE-7) |
+| 0.3 | 2026-12-04 | Owner: official channels only, no unofficial WhatsApp clients (PE-8a); testing on Meta's test number before the entity is registered (PE-8b) |
