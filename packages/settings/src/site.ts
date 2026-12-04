@@ -13,7 +13,11 @@ export const FEATURES = [
   // M6: the AI helper panel (off until the owner opens it; its own kill switch is in the database).
   'ai_helper',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (spec §4.2, §9).
-  'counting'
+  'counting',
+  // Competitions CPT-7 (spec §4.6): sponsors on official competitions and prizes (off until the
+  // owner opens them).
+  'sponsors',
+  'prizes'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -1,0 +1,178 @@
+---
+// Competitions → Sponsors (competitions spec CPT-7, CP-32, CP-35): competition managers keep the
+// sponsors an official competition can name. Each is checked against the rule list; the logo is
+// a small PNG or plain SVG kept in the database and shown only as a picture from our own domain.
+// Every change is audited (migration 0057). The public pages show sponsors only while the site
+// switch "sponsors" is on.
+import Admin from '../../layouts/Admin.astro';
+import { canRunOfficialCompetitions } from '../../lib/roles';
+import { logoDataUrl, SPONSOR_RULES, sponsorArgs } from '../../lib/sponsors';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunOfficialCompetitions(roles)) return Astro.redirect('/', 303);
+
+interface Sponsor {
+  id: string;
+  name: string;
+  message: string | null;
+  link: string | null;
+  logo: string | null;
+  retired: boolean;
+  competitions: string[];
+}
+const load = async () => {
+  const { data, error } = await supabase.rpc('list_sponsors');
+  return { sponsors: (data ?? []) as Sponsor[], error };
+};
+let { sponsors, error: listError } = await load();
+
+let notice = '';
+let problems: string[] = [];
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'save') {
+    const file = form.get('logo');
+    const logo =
+      file instanceof File && file.size > 0
+        ? logoDataUrl(new Uint8Array(await file.arrayBuffer()), file.type)
+        : null;
+    const kept = sponsors.find((s) => s.id === String(form.get('id') ?? ''))?.logo ?? null;
+    const r = sponsorArgs(form, logo, kept);
+    if ('problems' in r) problems = r.problems;
+    else {
+      const { error } = await supabase.rpc('save_sponsor', r.args);
+      if (error) problems = [error.message];
+      else notice = 'Saved.';
+    }
+  } else if (action === 'retire' || action === 'back') {
+    const { error } = await supabase.rpc('retire_sponsor', {
+      p_id: String(form.get('id') ?? ''),
+      p_retire: action === 'retire',
+      p_reason: String(form.get('reason') ?? '')
+    });
+    if (error) problems = [error.message];
+    else notice = action === 'retire' ? 'Retired: it has left every competition.' : 'Back.';
+  }
+  if (problems.length > 0) Astro.response.status = 400;
+  else ({ sponsors, error: listError } = await load());
+}
+const editing = sponsors.find((s) => s.id === Astro.url.searchParams.get('edit'));
+---
+
+<Admin title="Sponsors">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(problems.length > 0 || listError) && (
+    <div class="error" role="alert">
+      <ul>
+        {problems.map((p) => (
+          <li>{p}</li>
+        ))}
+        {listError && <li>{listError.message}</li>}
+      </ul>
+    </div>
+  )}
+  <p>
+    An official competition can name one sponsor: its name, logo, one line and a link show on the
+    competition and results pages (never inside lessons or the code editor). Sponsors never get
+    anyone's details. The public pages show sponsors only while <a href="/site/">Site</a> → Sponsors
+    is on. Choose a competition's sponsor on{' '}
+    <a href="/competitions/official/">Official competitions</a>.
+  </p>
+
+  {sponsors.length === 0 ? (
+    <p>No sponsors yet.</p>
+  ) : (
+    <ul class="sponsors">
+      {sponsors.map((s) => (
+        <li>
+          {s.logo && <img src={s.logo} alt="" width="80" height="40" />}
+          <strong>{s.name}</strong>
+          {s.retired && ' (retired)'}
+          {s.message && <> · {s.message}</>}
+          {s.link && (
+            <>
+              {' '}
+              ·{' '}
+              <a href={s.link} rel="noopener noreferrer nofollow">
+                {s.link}
+              </a>
+            </>
+          )}{' '}
+          · {s.competitions.length} competitions
+          <form method="post" class="inline">
+            <input type="hidden" name="id" value={s.id} />
+            {!s.retired && (
+              <a class="button" href={`?edit=${s.id}`}>
+                Change
+              </a>
+            )}
+            {s.retired ? (
+              <button type="submit" name="action" value="back">
+                Bring back
+              </button>
+            ) : (
+              <>
+                <label>
+                  Reason <input name="reason" maxlength="200" />
+                </label>
+                <button type="submit" name="action" value="retire">
+                  Retire
+                </button>
+              </>
+            )}
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <h2>{editing ? `Change ${editing.name}` : 'New sponsor'}</h2>
+  <form method="post" enctype="multipart/form-data">
+    {editing && <input type="hidden" name="id" value={editing.id} />}
+    <label for="name">Name</label>
+    <input id="name" name="name" required minlength="2" maxlength="80" value={editing?.name} />
+    <label for="message">One line (optional, at most 120 characters)</label>
+    <input id="message" name="message" maxlength="120" value={editing?.message} />
+    <label for="link">Link (optional, https://)</label>
+    <input id="link" name="link" type="url" pattern="https://.*" value={editing?.link} />
+    <label for="logo">
+      Logo: PNG or plain SVG, at most 30 KB{editing?.logo && ' (leave empty to keep)'}
+    </label>
+    <input id="logo" name="logo" type="file" accept="image/png,image/svg+xml" />
+    {editing?.logo && (
+      <label>
+        <input type="checkbox" name="remove_logo" /> Remove the logo
+      </label>
+    )}
+    <fieldset>
+      <legend>Sponsor rules</legend>
+      <p>Robots For All doesn't take sponsors who sell or promote:</p>
+      <ul>
+        {SPONSOR_RULES.map((r) => (
+          <li>{r}</li>
+        ))}
+      </ul>
+      <label>
+        <input type="checkbox" name="rules" required /> I've checked: this sponsor keeps the rules
+      </label>
+    </fieldset>
+    <div class="actions">
+      <button type="submit" name="action" value="save">
+        Save
+      </button>
+    </div>
+  </form>
+</Admin>
+
+<style>
+  .sponsors img {
+    object-fit: contain;
+    vertical-align: middle;
+    margin-inline-end: 0.5rem;
+  }
+</style>

@@ -14,6 +14,7 @@ import {
   saLocal
 } from '../../lib/competitions';
 import { canRunOfficialCompetitions } from '../../lib/roles';
+import { PRIZE_VALUE_NAMES, PRIZE_VALUES, prizeArgs } from '../../lib/sponsors';
 
 const { supabase, roles } = Astro.locals;
 if (!canRunOfficialCompetitions(roles)) return Astro.redirect('/', 303);
@@ -43,6 +44,26 @@ if (Astro.request.method === 'POST') {
           });
     if (error) problems = [error.message];
     else notice = action === 'confirm' ? 'Results confirmed: certificates are ready.' : 'Reopened.';
+  } else if (action === 'sponsor') {
+    // CPT-7: the competition's sponsor (Competitions → Sponsors), or none.
+    const { error } = await supabase.rpc('set_competition_sponsor', {
+      p_id: String(form.get('id') ?? ''),
+      p_sponsor: String(form.get('sponsor') ?? '') || null
+    });
+    if (error) problems = [error.message];
+    else notice = 'Sponsor saved.';
+  } else if (action === 'prize') {
+    const r = prizeArgs(form);
+    if ('problems' in r) problems = r.problems;
+    else {
+      const { error } = await supabase.rpc('save_prize', r.args);
+      if (error) problems = [error.message];
+      else notice = 'Prize saved.';
+    }
+  } else if (action === 'remove_prize') {
+    const { error } = await supabase.rpc('remove_prize', { p_id: String(form.get('prize') ?? '') });
+    if (error) problems = [error.message];
+    else notice = 'Prize removed.';
   } else if (action === 'upheld' || action === 'dismissed') {
     const { error } = await supabase.rpc('decide_competition_appeal', {
       p_appeal: String(form.get('appeal') ?? ''),
@@ -105,6 +126,31 @@ for (const c of items.filter((x) => x.status === 'open')) {
     state: ((st ?? []) as ResultsState[])[0],
     appeals: (ap ?? []) as Appeal[]
   });
+}
+// Sponsors and prizes (CPT-7).
+const { data: sponsorRows } = await supabase.rpc('list_sponsors');
+const sponsorList = (sponsorRows ?? []) as {
+  id: string;
+  name: string;
+  retired: boolean;
+  competitions: string[];
+}[];
+const sponsorOf = (id: string) => sponsorList.find((s) => s.competitions.includes(id))?.id ?? '';
+interface Prize {
+  prize: string;
+  place: number | null;
+  award_kind: string | null;
+  what: string;
+  value: (typeof PRIZE_VALUES)[number];
+  provided_by: string;
+  bracket: string | null;
+  winner: string | null;
+  handed_over_at: string | null;
+}
+const prizes = new Map<string, Prize[]>();
+for (const c of items.filter((x) => x.status !== 'cancelled')) {
+  const { data: pr } = await supabase.rpc('prizes_for', { p_id: c.id });
+  prizes.set(c.id, (pr ?? []) as Prize[]);
 }
 const editId = Astro.url.searchParams.get('edit');
 const editing = items.find((c) => c.id === editId && c.status === 'draft');
@@ -178,6 +224,85 @@ const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)
             signed in on the site with this account; teachers enter their learners as teams.
           </p>
         )}
+        <form method="post" class="inline">
+          <input type="hidden" name="id" value={c.id} />
+          <label>
+            Sponsor{' '}
+            <select name="sponsor">
+              <option value="">None</option>
+              {sponsorList
+                .filter((s) => !s.retired)
+                .map((s) => (
+                  <option value={s.id} selected={sponsorOf(c.id) === s.id}>
+                    {s.name}
+                  </option>
+                ))}
+            </select>
+          </label>{' '}
+          <button type="submit" name="action" value="sponsor">
+            Save sponsor
+          </button>
+        </form>
+        <details>
+          <summary>Prizes ({new Set(prizes.get(c.id)?.map((p) => p.prize)).size})</summary>
+          <p>
+            Prizes go to the winners through their school or club, never to a home address; their
+            teacher confirms the hand-over. Shown while Site → Prizes is on.
+          </p>
+          <ul>
+            {prizes.get(c.id)?.map((p) => (
+              <li>
+                {p.place ? `Place ${p.place}` : `Award: ${p.award_kind}`}: {p.what} (
+                {PRIZE_VALUE_NAMES[p.value]}, from {p.provided_by})
+                {p.winner && (
+                  <>
+                    {' '}
+                    → {p.winner} ({p.bracket}):{' '}
+                    {p.handed_over_at
+                      ? `handed over ${when(p.handed_over_at)}`
+                      : 'not handed over yet'}
+                  </>
+                )}
+                {!p.handed_over_at && (
+                  <form method="post" class="inline">
+                    <input type="hidden" name="prize" value={p.prize} />
+                    <button type="submit" name="action" value="remove_prize">
+                      Remove
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+          <form method="post">
+            <input type="hidden" name="competition" value={c.id} />
+            <label>
+              For{' '}
+              <select name="for">
+                <option value="place-1">1st place (each group)</option>
+                <option value="place-2">2nd place (each group)</option>
+                <option value="place-3">3rd place (each group)</option>
+              </select>
+            </label>
+            <label>
+              What <input name="what" required minlength="2" maxlength="120" />
+            </label>
+            <label>
+              Value{' '}
+              <select name="value">
+                {PRIZE_VALUES.map((v) => (
+                  <option value={v}>{PRIZE_VALUE_NAMES[v]}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Provided by <input name="provided_by" required minlength="2" maxlength="80" />
+            </label>
+            <button type="submit" name="action" value="prize">
+              Add the prize
+            </button>
+          </form>
+        </details>
         {results.get(c.id)?.appeals.map((a) => (
           <div class="appeal">
             <p>

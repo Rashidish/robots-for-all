@@ -7,6 +7,8 @@
     "send_to_microbit": true,
     "accounts": false,
     "ai_helper": false,
-    "counting": true
+    "counting": true,
+    "sponsors": false,
+    "prizes": false
   }
 }

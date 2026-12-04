@@ -16,8 +16,15 @@ const banner = {
 describe('site settings (back-office spec §6.7)', () => {
   it('the settings file in the repository is valid', () => {
     expect(checkSettings(file)).toEqual([]);
-    // Everything on, except accounts (M5) and the AI helper (M6), off until the owner opens them.
-    expect(buildSettings(file).features).toEqual({ ...on, accounts: false, ai_helper: false });
+    // Everything on, except accounts (M5), the AI helper (M6), sponsors and prizes (CPT-7), off
+    // until the owner opens them.
+    expect(buildSettings(file).features).toEqual({
+      ...on,
+      accounts: false,
+      ai_helper: false,
+      sponsors: false,
+      prizes: false
+    });
   });
 
   it('accepts a banner with a link to a page on this site', () => {
