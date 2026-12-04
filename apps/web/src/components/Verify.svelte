@@ -1,6 +1,7 @@
 <script lang="ts">
   // Check a certificate (M5 FR-29): anyone types the code printed on a certificate or badge card,
-  // or scans its QR code (/verify/#RFA-XXXX-XX). Shows the badge (or the teacher course, TPD-2),
+  // or scans its QR code (/verify/#RFA-XXXX-XX). Shows the badge (or the teacher course, TPD-2,
+  // or the competition and place, CPT-5),
   // the date and the school or club
   // (or "Awarded by Robots For All"), never a name or nickname. Works without signing in.
   import { onMount } from 'svelte';
@@ -12,6 +13,8 @@
   }
   let { labels, courses = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Competition certificate words by place (CPT-5): none, 1st, 2nd, 3rd. */
+  const PLACE = ['took_part', 'first', 'second', 'third'];
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   const CODE = /^RFA-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{2}$/;
 
@@ -22,6 +25,8 @@
         kind: 'found';
         badge: string | null;
         course: string | null;
+        competition: string | null;
+        place: number | null;
         date: string;
         label: string;
         valid: boolean;
@@ -55,6 +60,8 @@
       const rows = (await res.json()) as {
         badge_id: string | null;
         course_id: string | null;
+        competition: string | null;
+        place: number | null;
         issued_on: string;
         issued_by_label: string;
         valid: boolean;
@@ -65,6 +72,8 @@
             kind: 'found',
             badge: r.badge_id,
             course: r.course_id,
+            competition: r.competition,
+            place: r.place,
             date: r.issued_on,
             label: r.issued_by_label,
             valid: r.valid
@@ -117,6 +126,12 @@
         {:else if result.course}
           <p>{t('verify_course')}</p>
           <p><strong>{courses[result.course] ?? result.course}</strong></p>
+        {:else if result.competition}
+          <p>
+            {t(`comp_cert_${PLACE[result.place ?? 0] ?? 'took_part'}`)}
+            {t('comp_cert_in')}
+          </p>
+          <p><strong>{result.competition}</strong></p>
         {/if}
         <p>{t('verify_date')} {new Date(result.date).toLocaleDateString()}</p>
         <p>

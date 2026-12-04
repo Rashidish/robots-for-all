@@ -118,6 +118,8 @@ describe('the certificate label (migration 0022)', () => {
       {
         badge_id: 'first-build',
         course_id: null,
+        competition: null,
+        place: null,
         issued_on: expect.any(Date),
         issued_by_label: 'Sizwe Primary (not yet verified)',
         valid: true

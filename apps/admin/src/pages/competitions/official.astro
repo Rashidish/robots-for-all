@@ -2,6 +2,7 @@
 // Competitions → Official (competitions spec CP-1, §3; CPT-3): Robots For All's own competitions,
 // set up by a competition manager. Always public and open to every learner; changed only as a
 // draft; every save and opening audited (migration 0049). Leaderboards show on /competitions/.
+// After the close, the manager decides appeals and confirms the results (CPT-5, migration 0051).
 import en from '../../../../../content/i18n/en.json';
 import Admin from '../../layouts/Admin.astro';
 import { BRACKETS, contentIds, FORMATS, officialArgs, saLocal } from '../../lib/competitions';
@@ -24,6 +25,25 @@ if (Astro.request.method === 'POST') {
       if (error) problems = [error.message];
       else notice = 'Saved as a draft.';
     }
+  } else if (action === 'confirm' || action === 'reopen') {
+    const id = String(form.get('id') ?? '');
+    const { error } =
+      action === 'confirm'
+        ? await supabase.rpc('confirm_competition_results', { p_id: id })
+        : await supabase.rpc('reopen_competition_results', {
+            p_id: id,
+            p_reason: String(form.get('reason') ?? '')
+          });
+    if (error) problems = [error.message];
+    else notice = action === 'confirm' ? 'Results confirmed: certificates are ready.' : 'Reopened.';
+  } else if (action === 'upheld' || action === 'dismissed') {
+    const { error } = await supabase.rpc('decide_competition_appeal', {
+      p_appeal: String(form.get('appeal') ?? ''),
+      p_outcome: action,
+      p_decision: String(form.get('decision') ?? '')
+    });
+    if (error) problems = [error.message];
+    else notice = 'Decision recorded.';
   } else {
     const { error } = await supabase.rpc('set_official_competition_status', {
       p_id: String(form.get('id') ?? ''),
@@ -53,6 +73,32 @@ const items = (data ?? []) as {
   entrants: number;
   entries: number;
 }[];
+// Results and appeals for open competitions (CPT-5).
+interface ResultsState {
+  closed: boolean;
+  confirmed_at: string | null;
+  flagged: number;
+  appeals_waiting: number;
+  awards: number;
+}
+interface Appeal {
+  id: string;
+  entrant: string;
+  reason: string;
+  outcome: string | null;
+  decision: string | null;
+}
+const results = new Map<string, { state: ResultsState | undefined; appeals: Appeal[] }>();
+for (const c of items.filter((x) => x.status === 'open')) {
+  const [{ data: st }, { data: ap }] = await Promise.all([
+    supabase.rpc('competition_results_state', { p_id: c.id }),
+    supabase.rpc('competition_appeals_list', { p_id: c.id })
+  ]);
+  results.set(c.id, {
+    state: ((st ?? []) as ResultsState[])[0],
+    appeals: (ap ?? []) as Appeal[]
+  });
+}
 const editId = Astro.url.searchParams.get('edit');
 const editing = items.find((c) => c.id === editId && c.status === 'draft');
 const FORMAT_NAME: Record<string, string> = {
@@ -124,6 +170,68 @@ const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)
             signed in on the site with this account; teachers enter their learners as teams.
           </p>
         )}
+        {results.get(c.id)?.appeals.map((a) => (
+          <div class="appeal">
+            <p>
+              <strong>Appeal for {a.entrant}</strong>: {a.reason}
+            </p>
+            {a.outcome ? (
+              <p>
+                {a.outcome}: {a.decision}
+              </p>
+            ) : (
+              <form method="post">
+                <input type="hidden" name="appeal" value={a.id} />
+                <label>
+                  Decision (one sentence, shown to the teacher)
+                  <input name="decision" required minlength="3" maxlength="500" />
+                </label>
+                <button type="submit" name="action" value="upheld">
+                  Uphold
+                </button>{' '}
+                <button type="submit" name="action" value="dismissed">
+                  Dismiss
+                </button>
+              </form>
+            )}
+          </div>
+        ))}
+        {(() => {
+          const st = results.get(c.id)?.state;
+          if (!st?.closed) return null;
+          return st.confirmed_at ? (
+            <form method="post">
+              <p>
+                Results confirmed {when(st.confirmed_at)}: {st.awards} certificates.
+              </p>
+              <input type="hidden" name="id" value={c.id} />
+              <label>
+                Reason to reopen (the certificates' codes stop working)
+                <input name="reason" required minlength="3" maxlength="200" />
+              </label>
+              <button type="submit" name="action" value="reopen">
+                Reopen the results
+              </button>
+            </form>
+          ) : (
+            <form method="post">
+              <p>
+                Closed. {st.flagged > 0 && `${st.flagged} judged runs wait for the head judge. `}
+                {st.appeals_waiting > 0 && `${st.appeals_waiting} appeals wait for a decision. `}
+                Confirming gives every entrant a certificate (taking part, or 1st to 3rd per group).
+              </p>
+              <input type="hidden" name="id" value={c.id} />
+              <button
+                type="submit"
+                name="action"
+                value="confirm"
+                disabled={st.flagged > 0 || st.appeals_waiting > 0}
+              >
+                Confirm the results
+              </button>
+            </form>
+          );
+        })()}
         <div class="actions">
           {c.status === 'draft' && (
             <a class="button" href={`?edit=${c.id}`}>

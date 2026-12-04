@@ -122,7 +122,16 @@ export const RPC = new Set([
   'judge_scores_list',
   'competition_judge_choices',
   'set_competition_judge',
-  'set_competition_two_judges'
+  'set_competition_two_judges',
+  // Competitions CPT-5: results, appeals and certificates.
+  'competition_results_state',
+  'confirm_competition_results',
+  'reopen_competition_results',
+  'my_class_competitions',
+  'lodge_competition_appeal',
+  'decide_competition_appeal',
+  'competition_appeals_list',
+  'my_children_competition_awards'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

@@ -382,9 +382,11 @@ describe('badges and certificates', () => {
     );
     expect(Object.keys(checked).sort()).toEqual([
       'badge_id',
+      'competition',
       'course_id',
       'issued_by_label',
       'issued_on',
+      'place',
       'valid'
     ]);
     expect(checked['valid']).toBe(true);
