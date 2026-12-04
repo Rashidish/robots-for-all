@@ -58,5 +58,9 @@ describe('Try at home section (PE-1)', () => {
         '<p>Use a <strong>bottle lid</strong> &amp; a straw.</p><ol><li>Push.</li><li>Turn it</li></ol>'
       )
     ).toBe('What made it nod? Use a bottle lid & a straw. Push. Turn it.');
+    // Each entity is decoded once: "&amp;lt;" is the text "&lt;", not "<".
+    expect(readingText('Q?', '<p>Type &amp;lt;b&amp;gt; &quot;hi&quot;</p>')).toBe(
+      'Q? Type &lt;b&gt; "hi".'
+    );
   });
 });

@@ -4,6 +4,15 @@
 import { HOME_STEP } from './schema';
 import { splitSections } from './slides';
 
+const ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  '#39': "'",
+  '#x27': "'"
+};
+
 /** True when the lesson (by its English `##` headings) has a Try at home section. */
 export const hasHome = (steps: readonly string[]): boolean => steps.includes(HOME_STEP);
 
@@ -27,14 +36,11 @@ export function homeSection(
  */
 export function readingText(question: string, html: string): string {
   const text = html
-    .replace(/<img[^>]*alt="([^"]*)"[^>]*>/g, ' ')
+    .replace(/<img[^>]*>/g, ' ')
     .replace(/<\/(li|p|h3)>/g, '. ')
     .replace(/<[^<>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/g, "'")
+    // Entities decoded in one pass, so "&amp;lt;" stays "&lt;" (never decoded twice).
+    .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, name: string) => ENTITIES[name] ?? '')
     .replace(/\s+/g, ' ')
     .replace(/\s+\./g, '.')
     .replace(/\.(\s*\.)+/g, '.')
