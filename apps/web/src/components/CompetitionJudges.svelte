@@ -1,6 +1,6 @@
 <script lang="ts">
   // Competitions CPT-4 (spec CP-7, CP-8): for a real-robot event's organisers: choose judges from
-  // their staff (and head judges), ask for two judges per run, open the judge app, and see every
+  // their staff (and head judges), ask for a second judge per run (one judge is enough), open the judge app, and see every
   // judge's scores with the runs flagged for the head judge. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';

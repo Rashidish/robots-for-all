@@ -226,12 +226,13 @@ describe('real-robot events (CP-7, CP-8)', () => {
     expect(row).toMatchObject({ status: 'failed', time_ms: null });
   });
 
-  it('two judges: averaged; far apart or alone is flagged; a head judge decides', async () => {
+  it('one judge stands; two are averaged; far apart is flagged; a head judge decides', async () => {
     await t.as(LEAD, `select public.set_competition_two_judges($1, true)`, [comp]);
     await t.as(LEAD, `select public.set_competition_judge($1, $2, true, false)`, [comp, JUDGE]);
     await send(JUDGE, [score({ time_ms: 10000 })]);
     let [row] = await t.anon<Row & { flagged: boolean }>(board(comp));
-    expect(row?.flagged).toBe(true); // one judge only
+    // One judge is enough (owner decision 2026-12-04): their score stands.
+    expect(row).toMatchObject({ flagged: false, time_ms: 10000 });
     await send(LEAD, [score({ time_ms: 10400 })]);
     [row] = await t.anon<Row & { flagged: boolean }>(board(comp));
     expect(row).toMatchObject({ flagged: false, time_ms: 10200 });
@@ -259,7 +260,7 @@ describe('real-robot events (CP-7, CP-8)', () => {
     expect(row).toMatchObject({ flagged: false, time_ms: 9000 });
   });
 
-  it('official events always have two judges; a showcase is scored on four criteria', async () => {
+  it('official events ask for a second judge, which can be turned off; four showcase criteria', async () => {
     const [c] = await t.owner<{ two_judges: boolean }>(
       `insert into public.competitions (official, name, format, brackets, opens_at, closes_at,
          entry, visibility, invite_code, status)
@@ -267,6 +268,19 @@ describe('real-robot events (CP-7, CP-8)', () => {
          now() + interval '1 day', 'open', 'public', 'BCDFGHJK', 'open') returning two_judges`
     );
     expect(c?.two_judges).toBe(true);
+    // Only one judge at the venue: the second judge can be turned off, by whoever runs it.
+    await expect(
+      t.as(LEAD, `select public.set_competition_two_judges($1, false)`, [comp])
+    ).resolves.toBeDefined();
+    await t.owner(`update public.competitions set two_judges = false where official`);
+    const [after] = await t.owner<{ two_judges: boolean }>(
+      `select two_judges from public.competitions where official`
+    );
+    expect(after?.two_judges).toBe(false);
+    const [audit] = await t.owner<{ after: unknown }>(
+      `select after from public.audit_log where action = 'competitions.two_judges'`
+    );
+    expect(audit?.after).toEqual({ on: false });
     await t.owner(`update public.competitions set format = 'robot_showcase' where id = $1`, [comp]);
     await expect(
       send(LEAD, [score({ rubric: { works: 5, design: 4, explain: 9, teamwork: 3 } })])
