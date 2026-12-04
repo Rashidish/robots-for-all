@@ -2,7 +2,7 @@
   // Your account (M5 step 3b): sign in with a one-time code by email, set the name others see,
   // sign out. Learners don't need an account for lessons, templates or the code editor.
   import { onMount } from 'svelte';
-  import { type AccountClient, browserClient } from '../account/client';
+  import { AccountError, type AccountClient, browserClient } from '../account/client';
   import Children from './Children.svelte';
   import Family from './Family.svelte';
   import Personal from './Personal.svelte';
@@ -110,18 +110,52 @@
     });
   };
 
+  // Which step failed, so a failed sign-in can be told apart (a wrong or old code, or the account
+  // not set up afterwards). Shows only the step and the server's status code: nothing personal.
+  const stepFailed = (stepName: string, err: unknown) =>
+    `${t('account_setup_failed')} (${stepName} ${err instanceof AccountError ? err.status : 0})`;
+
   const signIn = (e: SubmitEvent) => {
     e.preventDefault();
-    return run(async () => {
-      await client?.verifyCode(email, code);
-      // Creates the account's row and stops any dormancy countdown (M5 spec §7.5).
-      await client?.rpc('touch_adult', {});
-      await acceptInvite();
-      await acceptGuardian();
-      await loadName();
-      code = '';
-      step = 'signed-in';
-    });
+    if (!navigator.onLine) {
+      error = t('account_offline');
+      return;
+    }
+    busy = true;
+    error = '';
+    message = '';
+    void (async () => {
+      try {
+        try {
+          await client?.verifyCode(email, code);
+        } catch (err) {
+          error =
+            err instanceof AccountError && err.status < 500
+              ? t('account_code_wrong')
+              : stepFailed('verify', err);
+          return;
+        }
+        try {
+          // Creates the account's row and stops any dormancy countdown (M5 spec §7.5).
+          await client?.rpc('touch_adult', {});
+        } catch (err) {
+          error = stepFailed('touch_adult', err);
+          return;
+        }
+        await acceptInvite();
+        await acceptGuardian();
+        try {
+          await loadName();
+        } catch (err) {
+          error = stepFailed('adults', err);
+          return;
+        }
+        code = '';
+        step = 'signed-in';
+      } finally {
+        busy = false;
+      }
+    })();
   };
 
   const saveName = (e: SubmitEvent) => {

@@ -58,6 +58,40 @@ test.describe('your account (M5)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('a wrong code and a failed set-up say which step failed', async ({ page }) => {
+    let verified = false;
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      const reply = (status: number, body: unknown) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+      if (url.pathname === '/db/auth/v1/otp') return reply(200, {});
+      if (url.pathname === '/db/auth/v1/verify') {
+        if (!verified) {
+          verified = true;
+          return reply(403, { msg: 'Token has expired or is invalid' });
+        }
+        return reply(200, {
+          access_token: 'a1',
+          refresh_token: 'r1',
+          expires_in: 3600,
+          user: { id: 'u1' }
+        });
+      }
+      // The database is missing its latest update.
+      if (url.pathname === '/db/rest/v1/rpc/touch_adult')
+        return reply(404, { message: 'not found' });
+      return reply(404, {});
+    });
+    await page.goto('/account/');
+    await page.getByLabel('Email address').fill('teacher@example.org');
+    await page.getByRole('button', { name: 'Send me a code' }).click();
+    await page.getByLabel('Code from the email').fill('123456');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('That code didn’t work.')).toBeVisible();
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText(/couldn’t be set up\. .*\(touch_adult 404\)/)).toBeVisible();
+  });
+
   test('lesson pages load no account code', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', (r) => {

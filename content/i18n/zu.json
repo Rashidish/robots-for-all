@@ -2381,5 +2381,7 @@
   "comp_stats_outcomes": "Ngemuva kwalokho",
   "comp_stats_certificates": "Izitifiketi eziphrintiwe",
   "comp_stats_learning_after": "Abafundi abaqale isifundo esisha phakathi nezinsuku ezingu-60",
-  "comp_stats_cost": "Izindleko zomcimbi (ngamarandi, uma uthanda)"
+  "comp_stats_cost": "Izindleko zomcimbi (ngamarandi, uma uthanda)",
+  "account_code_wrong": "Leyo khodi ayisebenzanga. Kungenzeka ibhalwe kabi noma isindala: yihlole, noma ucele ikhodi entsha.",
+  "account_setup_failed": "Ungene ngemvume, kodwa i-akhawunti yakho ayikwazanga ukulungiswa. Sicela usitshele lokhu okubonayo lapha:"
 }
