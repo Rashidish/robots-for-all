@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.16 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.17 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -116,6 +116,14 @@ Only adults set up competitions: a school's lead teacher (or colleagues they cho
 - **Sponsors and prizes (CPT-7, behind switches, off):** a sponsor of an official competition shows its name, logo, one line and a link on the competition and results pages only (never in lessons or the editor); sponsors get no personal data, only (later) a report of counts with groups of at least 10. Sponsors are checked against a rule list (no alcohol, gambling, tobacco or vaping, weapons, political parties, or products that collect or sell children's data). Prizes are listed with a value band and who provides them, and go to winners **through their school or club**, never to a home address; a teacher confirms the hand-over, and we record who confirmed and when. Entry is always free. Questions: are sponsored competitions with prizes **promotional competitions** under the Consumer Protection Act (section 36 and regulation 11: rules available, no charge to enter, winners' details, records kept for three years), even though entry is free and the platform is non-profit? Does the sponsor link need wording (e.g. "Sponsor") under the advertising code for children? May a sponsor's line appear on a page children see, and is our rule list enough? Should prize hand-over records be kept for three years?
 - Questions: how long should entered programs and appeals be kept after a competition closes (a program can hold words a child typed; an appeal, words a teacher wrote)? May a school or club's name and province be shown with a public competition once its lead teacher has chosen public (or should the operator agreement say so)? Do competition rules or entry terms need their own wording (prizes come later, CPT-7, behind a switch)? Should hiding a nickname be the default on public boards (opt in to show) rather than a parent's choice to hide? Is a school's name next to a nickname, on a public board, acceptable for a child (§3 of the competitions spec says yes)?
 
+### 2.12 Parent messages: the in-app inbox and the choice of channel (PE-b)
+Parents only (never children). Every parent account gets **Messages**: one short question a week about the child's class, with three buttons, *We did it*, *Not yet* and *Help* (nothing typed is kept). *Help* opens a guide and offers to tell the child's teacher with one tap. A parent may also choose **WhatsApp, SMS or email**, in order of preference, a day, and whether the child's nickname may appear. Each channel chosen or dropped is kept as a record (channel, agreed or stopped, time, notice version). The phone number is kept only while WhatsApp or SMS is chosen, readable only by the parent and the sending service.
+- **The choice of channel is behind the switch `parent_channels`, off on the live site** until you sign off (the inbox works without it). Nothing is sent by WhatsApp, SMS or email yet; that comes with the notify service (PE-c) and its providers (ADR-0021).
+- **Opt-in wording** (`parent_notice`): "By ticking a way, you agree that we send you one message a week there about your child's learning. Untick it here, or reply STOP, at any time. We keep a record of when you agreed."
+- **Number wording** (`parent_phone_hint`): "Your own number, for this weekly question only. Only the company that delivers the message sees it, and you can remove it at any time."
+- **Privacy page** gains *Weekly question for parents* (`privacy_parents_body`).
+- Questions: is consent the right basis for these messages (or legitimate interest, since the parent enrolled the child)? Does the opt-in wording satisfy POPIA §69 on direct marketing, given the messages are about the child's learning rather than marketing? Is the record (time and notice version) enough proof of consent? How long should the consent history be kept after a parent stops?
+
 ## 3. Missing documents and planned features that need the lawyer first
 
 ### 3.1 Missing documents (owner, with the lawyer)
@@ -148,6 +156,7 @@ Only adults set up competitions: a school's lead teacher (or colleagues they cho
 | 2.8 Counting | | | |
 | 2.9 Keeping and deleting | | | |
 | 2.10 Teacher courses | | | |
+| 2.12 Parent messages | | | |
 | 3.1 Terms, Information Officer, PAIA | | | |
 | 3.2 Each planned feature | | | |
 
@@ -171,3 +180,4 @@ Only adults set up competitions: a school's lead teacher (or colleagues they cho
 | 0.14 | 2026-12-04 | §2.11: judging and awards (CPT-4d): private notes, feedback, award certificates; retention and access questions |
 | 0.11 | 2026-12-04 | §2.11: results, certificates and appeals (CPT-5); the questions now also ask how long appeals are kept |
 | 0.10 | 2026-12-04 | §2.11: real-robot events, judges and the safety rules (CPT-4) |
+| 0.17 | 2026-12-04 | §2.12: parent messages, the in-app inbox and the choice of channel (PE-b), behind the switch `parent_channels` |

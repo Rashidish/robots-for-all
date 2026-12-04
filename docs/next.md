@@ -148,7 +148,7 @@
 ### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)
 
 - [x] **PE-a: Try at home** (PE-1, PE-3): `## Try at home` and `home_question` in lessons, `/home/<lesson>/` pages, `content/home/questions.json`, back-office AI drafts; added to existing lessons, `in_review`. ✅ 2026-12-04, #274 (section, question, `/home/<lesson>/`, national questions; voice by the phone's speech engine; AI-draft button with the generation pipeline, spec §10)
-- [ ] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox with the *We did it* / *Not yet* / *Help* buttons and the how-to-help guide, opt-in step at enrolment and in the parent's account, consent per channel.
+- [x] **PE-b: in-app inbox and parent settings** (PE-7, PE-11): inbox with the *We did it* / *Not yet* / *Help* buttons and the how-to-help guide, opt-in step at enrolment and in the parent's account, consent per channel. ✅ 2026-12-04, #275 (spec §11; the choice of WhatsApp, SMS or email is behind the switch `parent_channels`, off until the lawyer signs off)
 - [ ] **PE-c: `apps/notify` and channels** (PE-8 to PE-10, PE-12, spec v0.3), ADR-0021: WhatsApp, SMS and email providers (fakes in tests); one-time sign-in codes move to it. **Official channels only** (PE-8a): WhatsApp Cloud API, no unofficial WhatsApp clients; a setting for Meta's test number (PE-8b) so the owner can run people checks before the entity is registered.
 - [ ] **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6).
 - [ ] **PE-e: back office Communications → Channels** (PE-13 to PE-17): on/off, caps, quiet hours, templates, notices, cost dashboard, audit.

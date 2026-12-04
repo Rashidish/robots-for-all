@@ -5,6 +5,7 @@
   import { AccountError, type AccountClient, browserClient } from '../account/client';
   import Children from './Children.svelte';
   import Family from './Family.svelte';
+  import ParentPanel from './ParentPanel.svelte';
   import Personal from './Personal.svelte';
   import Organisations from './Organisations.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
@@ -16,8 +17,10 @@
     languages: { code: string; native: string }[];
     /** The AI helper is on (site switch): show its parent and class controls (M6). */
     helper?: boolean;
+    /** Parents may choose WhatsApp, SMS or email for the weekly question (site switch, PE-b). */
+    channels?: boolean;
   }
-  let { labels, languages, helper = false }: Props = $props();
+  let { labels, languages, helper = false, channels = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let client: AccountClient | undefined;
@@ -232,6 +235,7 @@
       <WhoPrompt {client} {labels} />
       <ConfidencePrompt {client} {labels} />
       <Children {client} {labels} {helper} />
+      <ParentPanel {client} {labels} {channels} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
       {#key joined}<Organisations {client} {labels} {languages} {helper} />{/key}

@@ -1,0 +1,55 @@
+---
+// How to help your child without knowing coding (parent engagement PE-7): the guide *Help* opens
+// from the weekly question. Words only, no script; cached for offline once opened.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+
+const tips = [
+  { emoji: '🗣️', title: m.athome_ask_title(), body: m.athome_ask_body() },
+  { emoji: '🔧', title: m.athome_wrong_title(), body: m.athome_wrong_body() },
+  { emoji: '⏱️', title: m.athome_time_title(), body: m.athome_time_body() },
+  { emoji: '📦', title: m.athome_things_title(), body: m.athome_things_body() },
+  { emoji: '⚠️', title: m.athome_safe_title(), body: m.athome_safe_body() },
+  { emoji: '📱', title: m.athome_screen_title(), body: m.athome_screen_body() }
+];
+---
+
+<BaseLayout title={m.athome_title()} description={m.athome_intro()}>
+  <h1>{m.athome_title()}</h1>
+  <p class="lead">{m.athome_intro()}</p>
+  <ul class="tips">
+    {tips.map((tip) => (
+      <li>
+        <h2>
+          <span aria-hidden="true">{tip.emoji}</span> {tip.title}
+        </h2>
+        <p>{tip.body}</p>
+      </li>
+    ))}
+  </ul>
+  <p>{m.athome_teacher()}</p>
+</BaseLayout>
+
+<style>
+  .lead {
+    font-size: 1.125rem;
+  }
+  .tips {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .tips li {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+  }
+  .tips h2 {
+    font-size: 1.125rem;
+    margin: 0 0 var(--space-1, 0.25rem);
+  }
+  .tips p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,167 @@
+<script lang="ts">
+  // The parent's in-app inbox (parent engagement PE-7): the weekly question with *We did it*,
+  // *Not yet* and *Help*, badge news and notices. One-way from Robots For All; no typing. *Help*
+  // opens the guide and offers to tell the teacher with one tap. The last inbox is kept on the
+  // phone, so it still shows with no signal.
+  import { onMount } from 'svelte';
+  import type { AccountClient } from '../account/client';
+  import type { ParentMessage, Reply } from '../account/parent';
+
+  interface Props {
+    client: AccountClient;
+    labels: Record<string, string>;
+    lang: string;
+  }
+  let { client, labels, lang }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const KEY = 'rfa-parent-inbox';
+  const REPLIES: Reply[] = ['did_it', 'not_yet', 'help'];
+  const prefix = lang === 'en' ? '' : `/${lang}`;
+
+  let messages = $state<ParentMessage[] | null>(null);
+  let offline = $state(false);
+  let busy = $state(false);
+  let error = $state('');
+
+  const keep = (list: ParentMessage[]) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(list));
+    } catch {
+      // Private mode: nothing kept.
+    }
+  };
+  async function load() {
+    try {
+      messages = await client.rpc<ParentMessage[]>('my_parent_messages');
+      offline = false;
+      keep(messages);
+    } catch {
+      try {
+        messages = JSON.parse(localStorage.getItem(KEY) ?? '[]') as ParentMessage[];
+      } catch {
+        messages = [];
+      }
+      offline = true;
+    }
+  }
+  onMount(load);
+
+  async function act(fn: string, args: Record<string, unknown>) {
+    busy = true;
+    error = '';
+    try {
+      await client.rpc(fn, args);
+      await load();
+    } catch {
+      error = t('parent_error');
+    } finally {
+      busy = false;
+    }
+  }
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(lang === 'en' ? 'en-ZA' : lang, {
+      day: 'numeric',
+      month: 'long'
+    });
+</script>
+
+<section class="inbox" aria-labelledby="inbox-title">
+  <h2 id="inbox-title">{t('parent_inbox_title')}</h2>
+  {#if offline}<p class="muted">{t('parent_inbox_offline')}</p>{/if}
+  {#if messages === null}
+    <p>{t('account_loading')}</p>
+  {:else if messages.length === 0}
+    <p class="muted">{t('parent_inbox_empty')}</p>
+  {:else}
+    {#each messages as msg (msg.id)}
+      <article class="message">
+        <p class="muted">
+          {msg.nickname ? `${date(msg.created_at)} · ${msg.nickname}` : date(msg.created_at)}
+        </p>
+        <p class="body" lang={msg.language === lang ? undefined : msg.language}>{msg.body}</p>
+        {#if msg.lesson_id}
+          <p><a href={`${prefix}/home/${msg.lesson_id}/`}>{t('parent_try_link')}</a></p>
+        {/if}
+        {#if msg.kind === 'question'}
+          <div class="replies" role="group" aria-label={t('parent_reply_label')}>
+            {#each REPLIES as r (r)}
+              <button
+                type="button"
+                class="reply"
+                aria-pressed={msg.reply === r}
+                disabled={busy || offline || !msg.can_reply}
+                onclick={() => act('reply_parent_message', { p_id: msg.id, p_reply: r })}
+              >
+                {t(`parent_reply_${r}`)}
+              </button>
+            {/each}
+          </div>
+          {#if msg.reply === 'help'}
+            <p><a href={`${prefix}/help-at-home/`}>{t('parent_help_guide')}</a></p>
+            {#if msg.teacher_told}
+              <p>{t('parent_teacher_told')}</p>
+            {:else if msg.can_tell_teacher}
+              <button
+                type="button"
+                class="button"
+                disabled={busy || offline}
+                onclick={() => act('tell_teacher_help', { p_id: msg.id })}
+              >
+                {t('parent_tell_teacher')}
+              </button>
+            {/if}
+          {/if}
+        {/if}
+      </article>
+    {/each}
+  {/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
+</section>
+
+<style>
+  .message {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+  .body {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .reply {
+    font: inherit;
+    min-height: 48px;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .reply[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .reply:disabled {
+    cursor: not-allowed;
+  }
+  .reply:disabled:not([aria-pressed='true']) {
+    opacity: 0.6;
+  }
+  .button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .error {
+    color: var(--color-error, #b3261e);
+  }
+</style>

@@ -17,7 +17,10 @@ export const FEATURES = [
   // Competitions CPT-7 (spec §4.6): sponsors on official competitions and prizes (off until the
   // owner opens them).
   'sponsors',
-  'prizes'
+  'prizes',
+  // Parent engagement PE-b: choosing WhatsApp, SMS or email for the weekly question (off until the
+  // lawyer signs off the opt-in wording and the providers; the in-app inbox works without it).
+  'parent_channels'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

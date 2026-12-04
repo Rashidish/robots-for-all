@@ -7,9 +7,11 @@ import { featureOn } from '../site';
 import { siteLanguages } from '../site-languages';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// Parents' choice of WhatsApp, SMS or email for the weekly question (PE-b), after the lawyer.
+const channels = featureOn('parent_channels') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(account|enrol|who)_/.test(key))
+    .filter(([key]) => /^(account|parent|enrol|who)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---
@@ -19,6 +21,7 @@ const labels = Object.fromEntries(
   {open ? (
     <div
       id="enrol"
+      data-parent-channels={channels ? 'on' : 'off'}
       data-labels={JSON.stringify(labels)}
       data-languages={JSON.stringify(
         siteLanguages.map((l) => ({ code: l.code, native: l.native }))
@@ -44,6 +47,9 @@ const labels = Object.fromEntries(
       code: string;
       native: string;
     }[];
-    void import('../account/enrol-start').then(({ start }) => start(target, labels, languages));
+    const channels = target.dataset['parentChannels'] === 'on';
+    void import('../account/enrol-start').then(({ start }) =>
+      start(target, labels, languages, channels)
+    );
   }
 </script>

@@ -20,9 +20,13 @@ describe('Configuration → Site', () => {
     const repo = Object.fromEntries(
       Object.entries(allOn).filter(
         ([k]) =>
-          !['feature_accounts', 'feature_ai_helper', 'feature_sponsors', 'feature_prizes'].includes(
-            k
-          )
+          ![
+            'feature_accounts',
+            'feature_ai_helper',
+            'feature_sponsors',
+            'feature_prizes',
+            'feature_parent_channels'
+          ].includes(k)
       )
     );
     expect(settingsFromForm(form(repo))).toEqual({ text: file, problems: [] });

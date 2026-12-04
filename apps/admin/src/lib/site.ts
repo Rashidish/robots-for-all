@@ -20,7 +20,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'AI helper panel on the home page and lesson pages (M6; also switch it on in AI → Helper settings)',
   counting: 'Impact counters: anonymous print counts and “I taught this” on lesson pages',
   sponsors: 'Sponsors on official competition and results pages (CPT-7)',
-  prizes: 'Prizes on competition pages, with hand-over by schools and clubs (CPT-7)'
+  prizes: 'Prizes on competition pages, with hand-over by schools and clubs (CPT-7)',
+  parent_channels:
+    'Parents can choose WhatsApp, SMS or email for the weekly question (PE-b; after the lawyer signs off the opt-in wording)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */

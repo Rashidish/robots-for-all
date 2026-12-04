@@ -7,6 +7,7 @@
   import type { Gender } from '../account/who';
   import { onMount } from 'svelte';
   import { type AccountClient, browserClient } from '../account/client';
+  import ParentPanel from './ParentPanel.svelte';
   import {
     AVATARS,
     childProblems,
@@ -18,11 +19,13 @@
   interface Props {
     labels: Record<string, string>;
     languages: { code: string; native: string }[];
+    /** Parents may choose WhatsApp, SMS or email for the weekly question (site switch, PE-b). */
+    channels?: boolean;
   }
-  let { labels, languages }: Props = $props();
+  let { labels, languages, channels = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  let client: AccountClient | undefined;
+  let client = $state<AccountClient | undefined>();
   let token: string | null = null;
   let step = $state<'loading' | 'bad-link' | 'email' | 'code' | 'form' | 'done'>('loading');
   let email = $state('');
@@ -253,6 +256,7 @@
   {:else}
     <p><strong>{t('enrol_done')}</strong> {enrolledAs}</p>
     <p>{t('enrol_done_next')}</p>
+    {#if client && channels}<ParentPanel {client} {labels} inbox={false} {channels} />{/if}
     <p><a href="/account/">{t('account_title')}</a></p>
   {/if}
   {#if message}<p role="status">{message}</p>{/if}
