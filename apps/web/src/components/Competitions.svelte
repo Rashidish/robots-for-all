@@ -5,6 +5,8 @@
   // (for a school's lead teacher) choose who may organise. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import CompetitionTeams from './CompetitionTeams.svelte';
+  import Leaderboard from './Leaderboard.svelte';
   import {
     BRACKET_KEY,
     BRACKETS,
@@ -60,6 +62,9 @@
   let error = $state('');
   let message = $state('');
   let loaded = $state(false);
+  // Leaderboards open under their card (CPT-3); ?c=<id> opens one from a shared link.
+  let boards = $state<Record<string, boolean>>({});
+  let teacher = $state(false);
 
   const when = (iso: string) =>
     new Date(iso).toLocaleString(`${language}-ZA`, {
@@ -127,6 +132,7 @@
         .rpc<string[]>('competition_organisers_list', { p_org: l.id })
         .catch(() => []);
     }
+    teacher = k.length > 0;
     if (!form.organiser && places[0]) form.organiser = places[0].value;
   }
 
@@ -201,6 +207,8 @@
     [...worlds, ...seasons].find((w) => w.id === id)?.name ?? id ?? '';
 
   onMount(async () => {
+    const asked = new URLSearchParams(window.location.search).get('c');
+    if (asked && /^[0-9a-f-]{36}$/.test(asked)) boards[asked] = true;
     try {
       await loadList();
       await loadMine();
@@ -240,6 +248,19 @@
               : `${t('comp_team')}: ${c.team_min}–${c.team_max}`}
           </p>
           {#if c.description}<p>{c.description}</p>{/if}
+          {#if c.state === 'open' || c.state === 'closed'}
+            <div class="actions">
+              <button
+                type="button"
+                aria-expanded={boards[c.id] ?? false}
+                onclick={() => (boards[c.id] = !boards[c.id])}
+              >
+                {t('comp_board_title')}
+              </button>
+              <a href={`?c=${c.id}`}>{t('comp_board_link')}</a>
+            </div>
+            {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} />{/if}
+          {/if}
         </li>
       {/each}
     </ul>
@@ -247,6 +268,10 @@
 
   {#if loaded && !signedIn}
     <p class="muted">{t('comp_sign_in')} <a href="../account/">{t('comp_sign_in_link')}</a></p>
+  {/if}
+
+  {#if signedIn && teacher}
+    <CompetitionTeams {labels} {client} />
   {/if}
 
   {#if signedIn && places.length > 0}

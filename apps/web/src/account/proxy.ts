@@ -106,7 +106,15 @@ export const RPC = new Set([
   'competitions_to_enter',
   'my_competition_entries',
   'competition_entry_counts',
-  'set_competition_attempts'
+  'set_competition_attempts',
+  // Competitions CPT-3: leaderboards, teams, parents hiding a nickname.
+  'competition_leaderboard',
+  'team_competitions',
+  'competition_teams_list',
+  'save_competition_team',
+  'remove_competition_team',
+  'rename_competition_team',
+  'set_leaderboard_hidden'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

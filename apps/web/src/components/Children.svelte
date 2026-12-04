@@ -91,7 +91,10 @@
 
   async function load() {
     const [kids, rows] = await Promise.all([
-      client.select<Child>('learners', 'id,nickname,grade,avatar,language,created_at'),
+      client.select<Child>(
+        'learners',
+        'id,nickname,grade,avatar,language,created_at,leaderboard_hidden'
+      ),
       client.rpc<ChildClass[] | null>('my_children_classes')
     ]);
     const self = await client.rpc<string | null>('my_personal_learner').catch(() => null);
@@ -125,6 +128,16 @@
       helperOn[child.id] = on;
       helperConsent[child.id] = false;
       message = on ? t('children_helper_turned_on') : t('children_helper_turned_off');
+    });
+
+  // Competitions CPT-3 (spec §3): hide the nickname on leaderboards everyone can see.
+  const setBoardHidden = (child: Child, hidden: boolean) =>
+    run(async () => {
+      await client.rpc('set_leaderboard_hidden', { p_learner: child.id, p_hidden: hidden });
+      children = children.map((c) =>
+        c.id === child.id ? { ...c, leaderboard_hidden: hidden } : c
+      );
+      message = hidden ? t('children_board_hidden_done') : t('children_board_shown_done');
     });
 
   const setVoices = (child: Child, on: boolean) =>
@@ -409,6 +422,24 @@
               </form>
             {/if}
           {/if}
+        </details>
+        <details class="helper-control">
+          <summary>
+            {t('children_board_title')}:
+            <strong>
+              {child.leaderboard_hidden ? t('children_board_hidden') : t('children_board_shown')}
+            </strong>
+          </summary>
+          <p class="muted">{t('children_board_about')}</p>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={child.leaderboard_hidden ?? false}
+              disabled={busy}
+              onchange={(e) => setBoardHidden(child, e.currentTarget.checked)}
+            />
+            {t('children_board_hide')}
+          </label>
         </details>
         <details class="helper-control">
           <summary>

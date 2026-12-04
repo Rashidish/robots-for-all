@@ -2,9 +2,10 @@
 // Competitions → Moderation (competitions spec CP-3, §7; CPT-1): community competitions need no
 // approval, but one whose name or description holds a blocked word waits here before anyone but
 // its organisers sees it. Moderators clear it, hide any competition with a reason, show it again,
-// and keep the blocked words. Every action is audited (migration 0047).
-import Admin from '../layouts/Admin.astro';
-import { canModerateCompetitions } from '../lib/roles';
+// and keep the blocked words. Every action is audited (migration 0047). Team names with a blocked
+// word wait here too (CPT-3, migration 0049): keep the name or rename the team.
+import Admin from '../../layouts/Admin.astro';
+import { canModerateCompetitions } from '../../lib/roles';
 
 const { supabase, roles } = Astro.locals;
 if (!canModerateCompetitions(roles)) return Astro.redirect('/', 303);
@@ -14,17 +15,25 @@ let error = '';
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
+  const team = String(form.get('team') ?? '');
   const r =
-    action === 'word_add' || action === 'word_remove'
-      ? await supabase.rpc('set_blocked_word', {
-          p_word: String(form.get('word') ?? ''),
-          p_on: action === 'word_add'
-        })
-      : await supabase.rpc('moderate_competition', {
-          p_id: String(form.get('id') ?? ''),
-          p_action: action,
-          p_reason: String(form.get('reason') ?? '')
-        });
+    action === 'team_keep'
+      ? await supabase.rpc('clear_competition_team', { p_team: team })
+      : action === 'team_rename'
+        ? await supabase.rpc('rename_competition_team', {
+            p_team: team,
+            p_name: String(form.get('team_name') ?? '')
+          })
+        : action === 'word_add' || action === 'word_remove'
+          ? await supabase.rpc('set_blocked_word', {
+              p_word: String(form.get('word') ?? ''),
+              p_on: action === 'word_add'
+            })
+          : await supabase.rpc('moderate_competition', {
+              p_id: String(form.get('id') ?? ''),
+              p_action: action,
+              p_reason: String(form.get('reason') ?? '')
+            });
   if (r.error) {
     error = /blocked_words_word_check/.test(r.error.message)
       ? 'A blocked word is 3 to 30 letters a to z.'
@@ -46,6 +55,13 @@ const items = (data ?? []) as {
   created_at: string;
 }[];
 const { data: words } = await supabase.rpc('blocked_word_list');
+const { data: teamRows } = await supabase.rpc('teams_to_moderate');
+const teams = (teamRows ?? []) as {
+  id: string;
+  name: string;
+  competition: string;
+  organisation: string;
+}[];
 const VISIBILITY: Record<string, string> = {
   entrants: 'Entrants only',
   organisation: 'Their school or club',
@@ -123,6 +139,37 @@ const when = (iso: string) =>
             </div>
           </form>
         )}
+      </section>
+    ))
+  )}
+
+  <h2>Team names waiting for a check</h2>
+  {teams.length === 0 ? (
+    <p>None.</p>
+  ) : (
+    teams.map((tm) => (
+      <section aria-labelledby={`t-${tm.id}`}>
+        <h3 id={`t-${tm.id}`}>{tm.name}</h3>
+        <p>
+          {tm.competition} · {tm.organisation}. Until you check it, leaderboards show it as "Team
+          from {tm.organisation}".
+        </p>
+        <form method="post" class="inline">
+          <input type="hidden" name="team" value={tm.id} />
+          <button type="submit" name="action" value="team_keep">
+            Keep the name: it's fine
+          </button>
+        </form>
+        <form method="post">
+          <input type="hidden" name="team" value={tm.id} />
+          <label for={`tn-${tm.id}`}>New name</label>
+          <input id={`tn-${tm.id}`} name="team_name" minlength="2" maxlength="30" required />
+          <div class="actions">
+            <button type="submit" name="action" value="team_rename">
+              Rename
+            </button>
+          </div>
+        </form>
       </section>
     ))
   )}

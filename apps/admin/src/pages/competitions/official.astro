@@ -1,0 +1,237 @@
+---
+// Competitions → Official (competitions spec CP-1, §3; CPT-3): Robots For All's own competitions,
+// set up by a competition manager. Always public and open to every learner; changed only as a
+// draft; every save and opening audited (migration 0049). Leaderboards show on /competitions/.
+import en from '../../../../../content/i18n/en.json';
+import Admin from '../../layouts/Admin.astro';
+import { BRACKETS, contentIds, FORMATS, officialArgs, saLocal } from '../../lib/competitions';
+import { canRunOfficialCompetitions } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunOfficialCompetitions(roles)) return Astro.redirect('/', 303);
+
+const { worlds, seasons } = contentIds(en as Record<string, string>);
+let notice = '';
+let problems: string[] = [];
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'save') {
+    const r = officialArgs(form, new Set(worlds.keys()), new Set(seasons.keys()));
+    if ('problems' in r) problems = r.problems;
+    else {
+      const { error } = await supabase.rpc('save_official_competition', r.args);
+      if (error) problems = [error.message];
+      else notice = 'Saved as a draft.';
+    }
+  } else {
+    const { error } = await supabase.rpc('set_official_competition_status', {
+      p_id: String(form.get('id') ?? ''),
+      p_status: action
+    });
+    if (error) problems = [error.message];
+    else notice = 'Done.';
+  }
+  if (problems.length > 0) Astro.response.status = 400;
+}
+
+const { data, error: listError } = await supabase.rpc('official_competitions');
+const items = (data ?? []) as {
+  id: string;
+  name: string;
+  description: string | null;
+  format: string;
+  world_id: string;
+  brackets: string[];
+  opens_at: string;
+  closes_at: string;
+  team_min: number;
+  team_max: number;
+  max_attempts: number;
+  maze_number: number | null;
+  status: string;
+  entrants: number;
+  entries: number;
+}[];
+const editId = Astro.url.searchParams.get('edit');
+const editing = items.find((c) => c.id === editId && c.status === 'draft');
+const FORMAT_NAME: Record<string, string> = {
+  sim_challenge: 'Simulator challenge',
+  season_run: 'Season run',
+  maze_day: 'Maze day (secret maze)'
+};
+const BRACKET_NAME: Record<string, string> = {
+  'R-3': 'Grades R to 3',
+  '4-6': 'Grades 4 to 6',
+  '7-9': 'Grades 7 and up',
+  adults: 'Adults',
+  teachers: 'Teachers',
+  no_fee: 'No-fee schools'
+};
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', {
+    timeZone: 'Africa/Johannesburg',
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  });
+const choices = [...worlds, ...[...seasons].map(([id, n]) => [id, `${n} (season)`] as const)];
+---
+
+<Admin title="Official competitions">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(problems.length > 0 || listError) && (
+    <div class="error" role="alert">
+      <ul>
+        {problems.map((p) => (
+          <li>{p}</li>
+        ))}
+        {listError && <li>{listError.message}</li>}
+      </ul>
+    </div>
+  )}
+  <p>
+    Official competitions are public: anyone can see them and their leaderboards, and every learner
+    can enter. Leaderboards show nicknames and schools only. Change one while it is a draft; open it
+    when it is ready.
+  </p>
+
+  {items.length === 0 ? (
+    <p>No official competitions yet.</p>
+  ) : (
+    items.map((c) => (
+      <section aria-labelledby={`o-${c.id}`}>
+        <h2 id={`o-${c.id}`}>{c.name}</h2>
+        <p>
+          {FORMAT_NAME[c.format] ?? c.format}: {c.world_id} · {when(c.opens_at)} to{' '}
+          {when(c.closes_at)} · <strong>{c.status}</strong>
+        </p>
+        <p>
+          {c.brackets.map((b) => BRACKET_NAME[b] ?? b).join(', ')} · team {c.team_min}–{c.team_max}{' '}
+          · {c.max_attempts} tries · {c.entrants} entrants, {c.entries} entries
+          {c.format === 'maze_day' && c.maze_number && <> · secret maze number {c.maze_number}</>}
+        </p>
+        <div class="actions">
+          {c.status === 'draft' && (
+            <a class="button" href={`?edit=${c.id}`}>
+              Change
+            </a>
+          )}
+          <form method="post" class="inline">
+            <input type="hidden" name="id" value={c.id} />
+            {c.status !== 'open' && (
+              <button type="submit" name="action" value="open">
+                Open
+              </button>
+            )}
+            {c.status === 'open' && (
+              <button type="submit" name="action" value="draft">
+                Back to draft
+              </button>
+            )}
+            {c.status !== 'cancelled' && (
+              <button type="submit" name="action" value="cancelled">
+                Cancel
+              </button>
+            )}
+          </form>
+        </div>
+      </section>
+    ))
+  )}
+
+  <h2>{editing ? `Change ${editing.name}` : 'New official competition'}</h2>
+  <form method="post">
+    {editing && <input type="hidden" name="id" value={editing.id} />}
+    <label for="name">Name</label>
+    <input id="name" name="name" required minlength="3" maxlength="80" value={editing?.name} />
+    <label for="description">Description</label>
+    <textarea
+      id="description"
+      name="description"
+      maxlength="600"
+      rows="3"
+    >{editing?.description ?? ''}</textarea>
+    <label for="format">Format</label>
+    <select id="format" name="format">
+      {FORMATS.map((f) => (
+        <option value={f} selected={editing?.format === f}>
+          {FORMAT_NAME[f]}
+        </option>
+      ))}
+    </select>
+    <label for="world">World, course or season</label>
+    <select id="world" name="world">
+      {choices.map(([id, n]) => (
+        <option value={id} selected={editing?.world_id === id}>
+          {n}
+        </option>
+      ))}
+    </select>
+    <fieldset>
+      <legend>Brackets</legend>
+      {BRACKETS.map((b) => (
+        <label>
+          <input
+            type="checkbox"
+            name="brackets"
+            value={b}
+            checked={editing ? editing.brackets.includes(b) : ['R-3', '4-6', '7-9'].includes(b)}
+          />{' '}
+          {BRACKET_NAME[b]}
+        </label>
+      ))}
+    </fieldset>
+    <label for="opens">Opens (South African time)</label>
+    <input
+      id="opens"
+      name="opens"
+      type="datetime-local"
+      required
+      value={editing && saLocal(editing.opens_at)}
+    />
+    <label for="closes">Closes (South African time)</label>
+    <input
+      id="closes"
+      name="closes"
+      type="datetime-local"
+      required
+      value={editing && saLocal(editing.closes_at)}
+    />
+    <label for="team_min">Smallest team</label>
+    <input
+      id="team_min"
+      name="team_min"
+      type="number"
+      min="1"
+      max="4"
+      value={editing?.team_min ?? 1}
+    />
+    <label for="team_max">Largest team</label>
+    <input
+      id="team_max"
+      name="team_max"
+      type="number"
+      min="1"
+      max="4"
+      value={editing?.team_max ?? 1}
+    />
+    <label for="attempts">Tries for each entrant</label>
+    <input
+      id="attempts"
+      name="attempts"
+      type="number"
+      min="1"
+      max="20"
+      value={editing?.max_attempts ?? 5}
+    />
+    <div class="actions">
+      <button type="submit" name="action" value="save">
+        Save as a draft
+      </button>
+    </div>
+  </form>
+</Admin>
