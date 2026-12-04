@@ -5,7 +5,9 @@
   // (for a school's lead teacher) choose who may organise. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import ClassCompetitions from './ClassCompetitions.svelte';
   import CompetitionJudges from './CompetitionJudges.svelte';
+  import CompetitionResults from './CompetitionResults.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
   import Leaderboard from './Leaderboard.svelte';
   import {
@@ -288,6 +290,7 @@
 
   {#if signedIn && teacher}
     <CompetitionTeams {labels} {client} />
+    <ClassCompetitions {labels} {client} />
   {/if}
 
   {#if signedIn && places.length > 0}
@@ -308,6 +311,9 @@
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
         {#if (c.format === 'robot_timed' || c.format === 'robot_showcase') && c.status === 'open'}
           <CompetitionJudges id={c.id} {labels} {client} />
+        {/if}
+        {#if c.status === 'open'}
+          <CompetitionResults id={c.id} {labels} {client} />
         {/if}
         {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
         {#if c.entry === 'invited'}

@@ -10,11 +10,13 @@
 //   POST /cert/certificate, /cert/certificates   certificate and badge-card PDFs (certificates.ts)
 //   POST /cert/sace     a teacher saves or removes their SACE number (courses.ts, TPD-2)
 //   POST /cert/course   a teacher's course certificate (courses.ts, TPD-2)
+//   POST /cert/competition  competition certificates (competitions.ts, CPT-5)
 // Certificates and badge files (step 7) come later. Names are never logged, cached or echoed in
 // errors; every answer is no-store.
 import { cleanName, decryptName, encryptName, fromBytea, loadKeys, toBytea } from './crypto';
 import { checkLearner } from './badges';
 import { certificates } from './certificates';
+import { competitionCertificates } from './competitions';
 import { courseCertificate, sace, saceExport } from './courses';
 import type { Fonts } from './pdf';
 import { type MailEnv, type Mailer, mailerFrom, words } from './mail';
@@ -159,7 +161,8 @@ const ROUTES = [
   '/cert/certificates',
   '/cert/sace',
   '/cert/sace-export',
-  '/cert/course'
+  '/cert/course',
+  '/cert/competition'
 ];
 
 const hex = (b: ArrayBuffer) =>
@@ -228,6 +231,10 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (pathname === '/cert/course') {
     if (!deps.fonts) return fail(500, 'fonts');
     return courseCertificate(body, who, cleanName(body['name']), env, deps, deps.fonts);
+  }
+  if (pathname === '/cert/competition') {
+    if (!deps.fonts) return fail(500, 'fonts');
+    return competitionCertificates(body, who.id, env, deps, deps.fonts);
   }
   if (pathname === '/cert/enrol') return enrol(url.origin, body, who, keys, env, deps);
   if (pathname === '/cert/certificate' || pathname === '/cert/certificates') {

@@ -32,6 +32,8 @@
   }
   let { client, labels, helper = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  /** Competition certificate words by place (CPT-5): none, 1st, 2nd, 3rd. */
+  const PLACE = ['took_part', 'first', 'second', 'third'];
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
 
   let children = $state<Child[]>([]);
@@ -45,6 +47,20 @@
   let progress = $state<Record<string, ProgressRecord[]>>({});
   let sheets = $state<Record<string, SheetSummary>>({});
   let childBadges = $state<Record<string, { id: string; badge_id: string }[]>>({});
+  // Competition certificates (competitions CPT-5, CP-12), once results are confirmed.
+  interface CompAward {
+    id: string;
+    learner_id: string;
+    competition: string;
+    place: number | null;
+  }
+  let compAwards = $state<CompAward[] | null>(null);
+  const downloadCompetition = (award: string) =>
+    run(async () => {
+      const pdf = await client.certPdf('competition', { award });
+      saveFile(pdf, 'competition-certificate.pdf');
+      message = t('children_cert_saved');
+    });
   const downloadCertificate = (award: string, kind: 'certificate' | 'card') =>
     run(async () => {
       const pdf = await client.certPdf('certificate', { award, kind });
@@ -62,6 +78,7 @@
         sheets = {};
       }
     }
+    compAwards ??= await client.rpc<CompAward[]>('my_children_competition_awards', {});
     childBadges[child.id] = await client.select<{ id: string; badge_id: string }>(
       'badge_awards',
       'id,badge_id',
@@ -340,6 +357,24 @@
                     onclick={() => downloadCertificate(b.id, 'card')}
                   >
                     {t('children_badge_card')}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if (compAwards ?? []).some((a) => a.learner_id === child.id)}
+            <ul class="child-badges" aria-label={t('children_competitions')}>
+              {#each (compAwards ?? []).filter((a) => a.learner_id === child.id) as a (a.id)}
+                <li>
+                  {a.competition}:
+                  {t(`comp_cert_${PLACE[a.place ?? 0] ?? 'took_part'}`)}
+                  <button
+                    type="button"
+                    class="plain"
+                    disabled={busy}
+                    onclick={() => downloadCompetition(a.id)}
+                  >
+                    {t('children_certificate')}
                   </button>
                 </li>
               {/each}

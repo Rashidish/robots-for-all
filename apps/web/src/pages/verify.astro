@@ -9,7 +9,7 @@ import { getCourses } from '../courses/load';
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(verify|badge)_/.test(key))
+    .filter(([key]) => /^(verify|badge|comp_cert)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
 const courses = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));

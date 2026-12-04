@@ -139,7 +139,7 @@ export function accountClient(deps: Deps) {
     },
     /** A certificate or badge-card PDF from the certificate service; never stored by this client. */
     async certPdf(
-      path: 'certificate' | 'certificates' | 'course',
+      path: 'certificate' | 'certificates' | 'course' | 'competition',
       body: Record<string, unknown>
     ): Promise<Blob> {
       const res = await deps.fetch(`/cert/${path}`, json(body, await token()));
