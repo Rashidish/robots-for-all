@@ -127,7 +127,7 @@
 - [x] **TPD-4: Course 4 content** (done 2026-12-03, #251), *AI and robotics in the classroom, with CAPS* (§4.2, seven modules aligned with the four sources in §4.3), `in_review`.
 - [x] **TPD-5a: back office, part a** (§7): Courses review, PD manager role, course reports, flagged reflections. (done 2026-12-03, #252)
 - [x] **TPD-5b: back office, part b** (§7): Endorsement, monthly SACE export (format to confirm with SACE, people check B98), read-only SACE reviewer account. (done 2026-12-03, #253)
-- [ ] ⏸ **Owner review** of the four courses, then a teacher pilot; the owner applies to SACE in the next window.
+- [x] ⏸ **Owner review** of the four courses: approved by the owner 2026-12-04 (all four work). Next, outside the build: a teacher pilot; the owner applies to SACE in the next window.
 
 ### Competitions (spec `docs/specs/competitions.md` v0.4, approved in principle 2026-11-30)
 
