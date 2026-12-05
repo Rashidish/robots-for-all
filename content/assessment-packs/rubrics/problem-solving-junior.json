@@ -1,0 +1,42 @@
+{
+  "format": "robot-for-all-rubric",
+  "id": "problem-solving-junior",
+  "kind": "rubric",
+  "title": "teacher_rubric_problem",
+  "about": "teacher_rubrics_about",
+  "grades": [0, 1, 2],
+  "codes": ["C.2"],
+  "criteria": [
+    {
+      "name": "teacher_rubric_problem_plan",
+      "levels": [
+        "teacher_rubric_problem_plan_one",
+        "teacher_rubric_problem_plan_two",
+        "teacher_rubric_problem_plan_three",
+        "teacher_rubric_problem_plan_four"
+      ]
+    },
+    {
+      "name": "teacher_rubric_problem_debug",
+      "levels": [
+        "teacher_rubric_problem_debug_one",
+        "teacher_rubric_problem_debug_two",
+        "teacher_rubric_problem_debug_three",
+        "teacher_rubric_problem_debug_four"
+      ]
+    },
+    {
+      "name": "teacher_rubric_problem_better",
+      "levels": [
+        "teacher_rubric_problem_better_one",
+        "teacher_rubric_problem_better_two",
+        "teacher_rubric_problem_better_three",
+        "teacher_rubric_problem_better_four"
+      ]
+    }
+  ],
+  "source": "CAPS Coding and Robotics, Annexure B (example rubrics), in our own words; to check against the CAPS text",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

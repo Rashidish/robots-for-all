@@ -1,0 +1,28 @@
+{
+  "format": "robot-for-all-assessment-pack",
+  "phase": "foundation",
+  "year": 2027,
+  "grades": [0, 1, 2, 3],
+  "version": "0.1",
+  "kind": "observation",
+  "schemes": [],
+  "observation": {
+    "source": {
+      "kind": "subject_caps",
+      "ref": "CAPS Coding and Robotics, Foundation Phase, Section 4 (informal, observation-based assessment; Annexure B rubrics)",
+      "status": "pending",
+      "note": "No formal marks are calculated; any reporting level is the teacher's judgement."
+    },
+    "junior_grades": [0, 1, 2],
+    "note": "Grades R–2 are recorded with Junior's 'seen / not yet' observations (Junior spec FR-15); Grade 3 uses the observation checklist on paper until the programme step (ASM-4)."
+  },
+  "rubrics": [
+    "observation-checklist",
+    "problem-solving-junior",
+    "pairs-junior",
+    "cooperative-junior"
+  ],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

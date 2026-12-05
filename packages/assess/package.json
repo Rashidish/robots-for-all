@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/assess",
+  "private": true,
+  "description": "Formal assessment (docs/specs/assessment.md): policy packs and their checks, and later the calculation engine, the same on the phone and the server",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/pack.ts"
+  }
+}
