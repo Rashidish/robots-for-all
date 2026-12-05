@@ -1,0 +1,53 @@
+---
+// The school assessment plan (assessment spec §5.2, FR-P4; ASM-4a) for learners and parents:
+// each school's published Coding and Robotics programmes. Shown once the owner switches
+// "formal_assessment" on (after the lawyer signs off); the drafts preview shows it for trying.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+
+const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^(plan|programme)_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        grade: '{grade}',
+        term: '{term}',
+        share: '{share}',
+        week: '{week}',
+        note: '{note}',
+        year: '{year}',
+        date: '{date}',
+        staff: '{staff}',
+        n: '{n}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.plan_title()}>
+  <h1>{m.plan_title()}</h1>
+  <p>{m.plan_intro()}</p>
+  {open ? (
+    <div id="plan" data-labels={JSON.stringify(labels)}>
+      <p>{m.plan_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('plan');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../components/PlanView.svelte')]).then(
+      ([{ mount }, { default: PlanView }]) => {
+        target.replaceChildren();
+        mount(PlanView, { target, props: { labels } });
+      }
+    );
+  }
+</script>

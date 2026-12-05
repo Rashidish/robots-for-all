@@ -21,8 +21,10 @@
 
   interface Props {
     labels: Record<string, string>;
+    /** The school assessment plan link (ASM-4a), with the formal_assessment switch. */
+    formal?: boolean;
   }
-  let { labels }: Props = $props();
+  let { labels, formal = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
   const store = browserStore();
@@ -372,6 +374,7 @@
       </section>
     {/if}
 
+    {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
     <p class="muted">{t('learner_idle_note')}</p>
     <p class="actions">
       <button type="button" class="button" onclick={leave}>{t('learner_done')}</button>

@@ -3,7 +3,13 @@ import { mount } from 'svelte';
 import LearnerSignIn from '../components/LearnerSignIn.svelte';
 import Me from '../components/Me.svelte';
 
-export function start(target: HTMLElement, which: 'signin' | 'me', labels: Record<string, string>) {
+export function start(
+  target: HTMLElement,
+  which: 'signin' | 'me',
+  labels: Record<string, string>,
+  formal = false
+) {
   target.replaceChildren();
-  mount(which === 'signin' ? LearnerSignIn : Me, { target, props: { labels } });
+  if (which === 'signin') mount(LearnerSignIn, { target, props: { labels } });
+  else mount(Me, { target, props: { labels, formal } });
 }
