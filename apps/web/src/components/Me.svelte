@@ -96,7 +96,23 @@
     due_at: string;
     mode: 'individual' | 'pairs' | 'groups';
     partners: string[];
+    handed_in_version: number | null;
+    handed_in_at: string | null;
+    late: boolean | null;
+    locked: boolean | null;
+    reopened: boolean | null;
   }
+  /** Where the learner's hand-in stands (SUB-3b1). */
+  const handInLine = (f: FormalTask) =>
+    f.handed_in_version === null
+      ? t('learner_task_not_handed_in')
+      : [
+          f.late ? t('learner_task_handed_in_late') : t('learner_task_handed_in'),
+          f.handed_in_at ? new Date(f.handed_in_at).toLocaleDateString() : '',
+          f.locked ? t('learner_task_checked') : ''
+        ]
+          .filter(Boolean)
+          .join(' · ');
   let formalTasks = $state<FormalTask[]>([]);
   const checkLine = (c: CheckItem) =>
     `${t(`learner_task_need_${c.key}`)}${c.key === 'photos' ? ` (${c.min}–${c.max})` : ''} · ${
@@ -431,6 +447,8 @@
                 : ''}{f.duration_minutes}
               {t('learner_task_minutes')}
             </p>
+            <p class="status">{handInLine(f)}</p>
+            {#if f.reopened}<p>{t('learner_task_second_chance')}</p>{/if}
             {#if f.partners.length > 0}
               <p>{t('learner_task_with')} {f.partners.join(', ')}</p>
             {/if}
