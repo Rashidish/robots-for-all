@@ -19,8 +19,9 @@
     helper?: boolean;
     /** Parents may choose WhatsApp, SMS or email for the weekly question (site switch, PE-b). */
     channels?: boolean;
+    formal?: boolean;
   }
-  let { labels, languages, helper = false, channels = false }: Props = $props();
+  let { labels, languages, helper = false, channels = false, formal = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let client: AccountClient | undefined;
@@ -238,7 +239,7 @@
       <ParentPanel {client} {labels} {channels} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
-      {#key joined}<Organisations {client} {labels} {languages} {helper} />{/key}
+      {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} />{/key}
     {/if}
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}

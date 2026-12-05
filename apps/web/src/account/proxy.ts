@@ -142,6 +142,13 @@ export const RPC = new Set([
   'give_feedback',
   // The face blur switch (submissions SUB-1c2, migration 0076): read by the hand-in screen.
   'face_blur_on',
+  // Formal assessment enrolment (assessment ASM-3a, migration 0078): the principal's choices.
+  'formal_statement_version',
+  'formal_status',
+  'formal_log',
+  'accept_formal',
+  'set_admission_numbers',
+  'withdraw_formal',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',

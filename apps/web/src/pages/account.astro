@@ -12,17 +12,24 @@ const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const helper = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
 // Parents' choice of WhatsApp, SMS or email for the weekly question (PE-b), after the lawyer.
 const channels = featureOn('parent_channels') || __RFA_SHOW_DRAFTS__;
+// Formal assessment enrolment for schools (ASM-3a), after the lawyer signs off.
+const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
       ([key]) =>
-        /^(account|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene)_/.test(
+        /^(account|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene|formal)_/.test(
           key
         ) || key === 'stories_scene'
     )
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        version: '{version}',
+        date: '{date}',
+        staff: '{staff}'
+      })
     ])
 );
 ---
@@ -36,6 +43,7 @@ const labels = Object.fromEntries(
         id="account"
         data-ai-helper={helper ? 'on' : 'off'}
         data-parent-channels={channels ? 'on' : 'off'}
+        data-formal={formal ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))
@@ -61,8 +69,9 @@ const labels = Object.fromEntries(
     }[];
     const helper = target.dataset['aiHelper'] === 'on';
     const channels = target.dataset['parentChannels'] === 'on';
+    const formal = target.dataset['formal'] === 'on';
     void import('../account/start').then(({ start }) =>
-      start(target, labels, languages, helper, channels)
+      start(target, labels, languages, helper, channels, formal)
     );
   }
 </script>

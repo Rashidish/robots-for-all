@@ -22,7 +22,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   sponsors: 'Sponsors on official competition and results pages (CPT-7)',
   prizes: 'Prizes on competition pages, with hand-over by schools and clubs (CPT-7)',
   parent_channels:
-    'Parents can choose WhatsApp, SMS or email for the weekly question (PE-b; after the lawyer signs off the opt-in wording)'
+    'Parents can choose WhatsApp, SMS or email for the weekly question (PE-b; after the lawyer signs off the opt-in wording)',
+  formal_assessment:
+    'Formal assessment for schools: the compliance statement and the principal’s opt-ins (ASM-3; after the lawyer signs off the statement)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */
