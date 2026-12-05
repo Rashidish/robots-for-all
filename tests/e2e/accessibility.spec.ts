@@ -11,6 +11,7 @@ const pages = [
   TEMPLATE,
   '/about/',
   '/privacy/',
+  '/school-statement/',
   '/impact/',
   '/courses/',
   '/competitions/',

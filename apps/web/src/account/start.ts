@@ -7,8 +7,9 @@ export function start(
   labels: Record<string, string>,
   languages: { code: string; native: string }[],
   helper = false,
-  channels = false
+  channels = false,
+  formal = false
 ): void {
   target.replaceChildren();
-  mount(Account, { target, props: { labels, languages, helper, channels } });
+  mount(Account, { target, props: { labels, languages, helper, channels, formal } });
 }

@@ -1,0 +1,92 @@
+---
+// The school compliance statement (docs/school-compliance-statement.md; assessment spec §5.11,
+// FR-E1; ASM-3a): what a principal reads before enrolling the school for formal assessment. Shown
+// once the owner switches "formal_assessment" on, after the lawyer signs off (lawyer-review §3.2).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+import { FORMAL_STATEMENT_VERSION } from '../account/formal';
+
+const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+---
+
+<BaseLayout title={m.formal_statement_title()}>
+  <h1>{m.formal_statement_title()}</h1>
+  {open ? (
+    <>
+      <p class="muted">
+        {m.formal_statement_for()}{' '}
+        {m.formal_statement_version({ version: FORMAL_STATEMENT_VERSION })}
+      </p>
+      <p>{m.formal_statement_intro()}</p>
+
+      <h2>{m.formal_statement_follows_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_follows_protocol()}</li>
+        <li>{m.formal_statement_follows_caps()}</li>
+        <li>{m.formal_statement_follows_circulars()}</li>
+      </ul>
+      <p>{m.formal_statement_follows_pack()}</p>
+      <p>{m.formal_statement_follows_pending()}</p>
+
+      <h2>{m.formal_statement_helps_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_helps_programme()}</li>
+        <li>{m.formal_statement_helps_criteria()}</li>
+        <li>{m.formal_statement_helps_paper()}</li>
+        <li>{m.formal_statement_helps_mark()}</li>
+        <li>{m.formal_statement_helps_missed()}</li>
+        <li>{m.formal_statement_helps_report()}</li>
+        <li>{m.formal_statement_helps_alternate()}</li>
+      </ul>
+
+      <h2>{m.formal_statement_stays_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_stays_reports()}</li>
+        <li>{m.formal_statement_stays_records()}</li>
+      </ul>
+
+      <h2>{m.formal_statement_moderation_title()}</h2>
+      <p>{m.formal_statement_moderation_people()}</p>
+      <ul>
+        <li>{m.formal_statement_moderation_ai()}</li>
+        <li>{m.formal_statement_moderation_never()}</li>
+        <li>{m.formal_statement_moderation_dh()}</li>
+        <li>{m.formal_statement_moderation_without()}</li>
+        <li>{m.formal_statement_moderation_scans()}</li>
+      </ul>
+
+      <h2>{m.formal_statement_privacy_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_privacy_party()}</li>
+        <li>{m.formal_statement_privacy_learner_id()}</li>
+        <li>{m.formal_statement_privacy_staff_id()}</li>
+        <li>{m.formal_statement_privacy_names()}</li>
+        <li>{m.formal_statement_privacy_admission()}</li>
+        <li>{m.formal_statement_privacy_ai()}</li>
+        <li>{m.formal_statement_privacy_audit()}</li>
+      </ul>
+
+      <h2>{m.formal_statement_informal_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_informal_never()}</li>
+        <li>{m.formal_statement_informal_appeal()}</li>
+        <li>{m.formal_statement_informal_competitions()}</li>
+      </ul>
+
+      <h2>{m.formal_statement_choices_title()}</h2>
+      <ul>
+        <li>{m.formal_statement_choice_formal()}</li>
+        <li>{m.formal_statement_choice_ai()}</li>
+        <li>{m.formal_statement_choice_scans()}</li>
+        <li>{m.formal_statement_choice_admission()}</li>
+      </ul>
+      <p>{m.formal_statement_choices_change()}</p>
+      <p>
+        <a href="/account/">{m.account_title()}</a>
+      </p>
+    </>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>

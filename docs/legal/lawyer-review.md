@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.25 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.26 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -147,7 +147,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Community project library: children's projects published automatically by the AI judge | Whether automated publishing (strict rules, calibration gate, kill switch) is acceptable for under-18s, and the parent approval wording | `docs/specs/project-library.md` §4b |
 | Parent messages by WhatsApp, SMS and email | The opt-in wording, and the providers (cross-border) | `docs/specs/parent-engagement.md` |
 | Submission photos | The photo wording (EXIF removed, faces blurred on the phone, uniforms and school badges allowed) and public sharing by under-18s with a parent's approval. Also: may an admin switch the face blur off (with a recorded justification), so children's faces are kept in class photos, and on what legal basis? Built (SUB-1c1): the check runs on the phone and nothing leaves it unchecked, but **very small faces far in the background can be missed** (the detector finds faces down to about 1/30 of the photo's width). Is a reminder plus an automatic check enough, or must a person look at photos before anyone outside the class sees them? | `docs/specs/submissions.md` §3.2 |
-| Formal assessment for schools | The school compliance statement the principal accepts | `docs/school-compliance-statement.md`, `docs/specs/assessment.md` §5.11 |
+| Formal assessment for schools | The school compliance statement the principal accepts. Built (ASM-3a) behind the `formal_assessment` switch, off until signed off; requirements from the planning chat (`docs/next.md`, *Legal questions for the planning chat*) | `docs/school-compliance-statement.md`, `docs/specs/assessment.md` §5.11, `/school-statement/` |
 | Children's live voice in Build together | Live voice through a relay (not recorded) and the parent consent; the switch needs the lawyer's name and firm recorded to turn on | `docs/specs/build-together.md` §6, BT-18 |
 | Kit store checkout | Consumer Protection Act and ECTA wording (cooling-off, returns, refunds) on the checkout page | `docs/specs/kit-store.md` KS-7 |
 | Live help sessions with volunteer coaches | Which checks apply to volunteers working with children (Children's Act, National Register for Sex Offenders, police clearance) | `docs/specs/live-sessions.md` §10 |
@@ -200,3 +200,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.23 | 2026-12-05 | §2.6 Learner IDs and Staff IDs (ASM-1) |
 | 0.24 | 2026-12-05 | §3.2 submission photos: the face check as built and its limit (very small faces can be missed) |
 | 0.25 | 2026-12-05 | Owner: this pack holds every legal requirement, written by the planning chat; new questions wait in `docs/next.md` |
+| 0.26 | 2026-12-05 | §3.2 Formal assessment: built behind its switch (ASM-3a) |

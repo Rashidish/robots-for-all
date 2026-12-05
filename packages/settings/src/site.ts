@@ -20,7 +20,10 @@ export const FEATURES = [
   'prizes',
   // Parent engagement PE-b: choosing WhatsApp, SMS or email for the weekly question (off until the
   // lawyer signs off the opt-in wording and the providers; the in-app inbox works without it).
-  'parent_channels'
+  'parent_channels',
+  // Assessment ASM-3a: formal enrolment for schools (off until the lawyer signs off the school
+  // compliance statement and the data-processing agreement, lawyer review §3.2).
+  'formal_assessment'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

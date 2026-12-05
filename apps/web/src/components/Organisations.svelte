@@ -12,6 +12,7 @@
   import ClassSignIn from './ClassSignIn.svelte';
   import StorySets from './StorySets.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
+  import FormalEnrolment from './FormalEnrolment.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -30,8 +31,10 @@
     labels: Record<string, string>;
     languages: { code: string; native: string }[];
     helper?: boolean;
+    /** Formal assessment enrolment (ASM-3a), shown when the formal_assessment switch is on. */
+    formal?: boolean;
   }
-  let { client, labels, languages, helper = false }: Props = $props();
+  let { client, labels, languages, helper = false, formal = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   interface Org {
@@ -708,6 +711,9 @@
             {/if}
           {/if}
         </details>
+        {#if formal && org.kind === 'school'}
+          <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
+        {/if}
         <form onsubmit={(e) => makeClass(e, org)}>
           <h4>{t('account_class_new')}</h4>
           <label for={`cls-name-${org.id}`}>{t('account_class_name')}</label>

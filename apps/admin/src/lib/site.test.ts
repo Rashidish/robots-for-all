@@ -25,7 +25,8 @@ describe('Configuration → Site', () => {
             'feature_ai_helper',
             'feature_sponsors',
             'feature_prizes',
-            'feature_parent_channels'
+            'feature_parent_channels',
+            'feature_formal_assessment'
           ].includes(k)
       )
     );
