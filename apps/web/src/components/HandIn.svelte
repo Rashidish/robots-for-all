@@ -46,6 +46,8 @@
   let draft = $state<Draft | null>(null);
   let notes = $state<Record<string, string>>({ made: '', tested: '', improved: '' });
   let sheet = $state('');
+  /** The back-office face blur switch (SUB-1c2): on unless the database says it is off. */
+  let faceBlur = $state(true);
   let storage = $state<{ used_bytes: number; limit_bytes: number; warn: boolean } | null>(null);
   /** Earlier hand-ins of this lesson and the teacher's latest feedback on each (§4.1 step 5). */
   let earlier = $state<
@@ -118,16 +120,15 @@
     photoError = '';
     try {
       // The face check and the photo code load here, the first time only (then cached).
-      const [{ loadFaceFinder }, { preparePhoto }] = await Promise.all([
-        import('../submit/faces'),
-        import('../submit/photo')
-      ]);
-      let find;
-      try {
-        find = await loadFaceFinder();
-      } catch {
-        photoError = t('submit_photo_offline');
-        return;
+      const { preparePhoto } = await import('../submit/photo');
+      let find = null;
+      if (faceBlur) {
+        try {
+          find = await (await import('../submit/faces')).loadFaceFinder();
+        } catch {
+          photoError = t('submit_photo_offline');
+          return;
+        }
       }
       const made = await preparePhoto(file, find);
       const shot = slots[i] ?? null;
@@ -190,6 +191,17 @@
       if (r.signedOut) message = t('submit_sign_in_again');
       else if (r.full) message = t('submit_storage_full');
       else if (r.sent > 0) message = t('submit_sent');
+    }
+    try {
+      const blur = await fetch('/db/rest/v1/rpc/face_blur_on', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      // Only an explicit "false" switches the face check off.
+      if (blur.ok) faceBlur = (await blur.json()) !== false;
+    } catch {
+      // Offline: faces are blurred.
     }
     try {
       const res = await fetch('/db/rest/v1/rpc/my_storage', {
@@ -367,9 +379,11 @@
                   height="120"
                 />
                 <p class="note">
-                  {p.faces > 0
-                    ? t('submit_photo_blurred').replace('{n}', String(p.faces))
-                    : t('submit_photo_no_faces')} · {kb(p.bytes.length)} KB
+                  {p.faceCheck === 'off'
+                    ? t('submit_photo_not_checked')
+                    : p.faces > 0
+                      ? t('submit_photo_blurred').replace('{n}', String(p.faces))
+                      : t('submit_photo_no_faces')} · {kb(p.bytes.length)} KB
                 </p>
               {/if}
               {#if checking === i}

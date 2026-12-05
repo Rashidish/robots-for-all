@@ -2,22 +2,26 @@
 // shrinks it, runs the face check (the real model, loaded from our own domain) and removes its
 // EXIF data before it is kept; the upload says which shot and what the face check found.
 // /db/ and /files/ are faked. Real faces are checked by people (test plan B134).
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const LEARNER = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'learner.token.sig';
 
-test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then handed in', async ({
-  page
-}) => {
-  test.setTimeout(90_000);
+async function signedIn(page: Page, faceBlur = true) {
   const uploads: { meta: string; bytes: Buffer }[] = [];
   const models: string[] = [];
   await page.route('**/db/rest/v1/rpc/**', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(route.request().url().endsWith('/my_hand_ins') ? [] : 1)
+      body: JSON.stringify(
+        route.request().url().endsWith('/my_hand_ins')
+          ? []
+          : route.request().url().endsWith('/face_blur_on')
+            ? faceBlur
+            : 1
+      )
     })
   );
   await page.route('**/files/upload', (route) => {
@@ -57,6 +61,14 @@ test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then hand
     { id: LEARNER, token: TOKEN }
   );
 
+  return { uploads, models };
+}
+
+test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then handed in', async ({
+  page
+}) => {
+  test.setTimeout(90_000);
+  const { uploads, models } = await signedIn(page);
   await page.goto('/lessons/p1-gear-01/hand-in/');
   await expect(page.getByText('Photograph the robot, not people.')).toBeVisible();
   await expect(page.getByText('The whole robot')).toBeVisible();
@@ -127,4 +139,34 @@ test('a learner adds a photo: shrunk, checked for faces, EXIF removed, then hand
     [...bytes]
   );
   expect(Math.max(...size)).toBeLessThanOrEqual(1280);
+});
+
+test('with the face blur switched off in the back office, photos are kept as taken', async ({
+  page
+}) => {
+  const { uploads, models } = await signedIn(page, false);
+  const read = page.waitForResponse((r) => r.url().endsWith('/face_blur_on'));
+  await page.goto('/lessons/p1-gear-01/hand-in/');
+  await read;
+  const jpeg = await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = 480;
+    const g = c.getContext('2d');
+    if (!g) throw new Error('no canvas');
+    g.fillStyle = '#8a6';
+    g.fillRect(0, 0, 640, 480);
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.9));
+    return [...new Uint8Array(await (blob as Blob).arrayBuffer())];
+  });
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'The whole robot' })
+    .locator('input[type=file]:not([capture])')
+    .setInputFiles({ name: 'robot.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg) });
+  await expect(page.getByText('Face blur is off: faces are kept')).toBeVisible();
+  await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect.poll(() => uploads.length, { timeout: 15_000 }).toBe(1);
+  expect(JSON.parse(uploads[0]?.meta ?? '{}')).toMatchObject({ meta: { face_check: 'off' } });
+  expect(models).toEqual([]); // the face check was never downloaded
 });

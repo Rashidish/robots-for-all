@@ -113,8 +113,12 @@ export async function sendHandIns(
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
         if (res.status === 507)
           return { sent, left: waiting.length - sent, signedOut: false, full: true };
-        const already = res.status === 400 && /files are in/.test(await res.text());
-        if (!res.ok && !already) throw new Error('not sent');
+        const why = res.status === 400 ? await res.text() : '';
+        const already = /files are in/.test(why);
+        // A photo kept with faces while the face blur was off, refused because it is back on
+        // (SUB-1c2): it is never sent, and the rest of the hand-in goes on.
+        const unblurred = /faces must be blurred/.test(why);
+        if (!res.ok && !already && !unblurred) throw new Error('not sent');
         h.filesSent = [...h.filesSent, f.position];
         await store.put(h);
       }

@@ -296,3 +296,76 @@ describe('counts into impact reporting (FR-S15)', () => {
     ).toEqual([{ item: 'p2-mcu-01', kind: 'on_time', grade: 4, value: 2 }]);
   });
 });
+
+describe('the face blur switch (§3.2, SUB-1c2, migration 0076)', () => {
+  const photo = (face: string) =>
+    asLearner(
+      learner,
+      `select public.begin_upload($1, 'photo', 9, 'image/webp', 900, $2, $3::jsonb)`,
+      [ID, SHA, JSON.stringify({ face_check: face, description: 'The whole robot' })]
+    );
+
+  it('is on for everyone; while on, a photo that was not checked is refused', async () => {
+    expect((await one(t.anon<{ on: boolean }>(`select public.face_blur_on() as on`))).on).toBe(
+      true
+    );
+    await handIn(learner, ID, 2);
+    await expect(photo('off')).rejects.toThrow(/faces must be blurred/);
+    await expect(photo('maybe')).rejects.toThrow(/face check/);
+    expect(await photo('blurred')).toHaveLength(1);
+  });
+
+  it('off only for an owner, after the lawyer’s sign-off, with a justification; audited', async () => {
+    await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+    const why = 'Robotics club photos for the parents evening, consent forms on file';
+    await expect(t.as(TEACHER, `select public.set_face_blur(false, $1)`, [why])).rejects.toThrow(
+      /owner/
+    );
+    await expect(t.as(ROOT, `select public.set_face_blur(false, $1)`, [why])).rejects.toThrow(
+      /lawyer/
+    );
+    await expect(
+      t.as(TEACHER, `select public.record_photo_wording_signoff('Signed 2027-01-10 by counsel')`)
+    ).rejects.toThrow(/owner/);
+    await t.as(ROOT, `select public.record_photo_wording_signoff('Signed 2027-01-10 by counsel')`);
+    await expect(t.as(ROOT, `select public.set_face_blur(false, 'because')`)).rejects.toThrow(
+      /justification/
+    );
+    await t.as(ROOT, `select public.set_face_blur(false, $1)`, [why]);
+    expect((await one(t.anon<{ on: boolean }>(`select public.face_blur_on() as on`))).on).toBe(
+      false
+    );
+    const view = await one(
+      t.as<{ face_blur: boolean; justification: string }>(
+        ROOT,
+        `select * from public.photo_settings_view()`
+      )
+    );
+    expect(view).toMatchObject({ face_blur: false, justification: why });
+    await expect(t.as(TEACHER, `select * from public.photo_settings_view()`)).rejects.toThrow(
+      /owner/
+    );
+    // While off, an unchecked photo is accepted.
+    await handIn(learner, ID, 2);
+    expect(await photo('off')).toHaveLength(1);
+    // Back on needs no justification.
+    await t.as(ROOT, `select public.set_face_blur(true, null)`);
+    expect((await one(t.anon<{ on: boolean }>(`select public.face_blur_on() as on`))).on).toBe(
+      true
+    );
+    const audit = await t.owner<{ action: string; why: string | null }>(
+      `select action, after->>'justification' as why from public.audit_log
+        where action in ('submissions.face_blur', 'submissions.photo_wording_signoff')
+        order by id`
+    );
+    expect(audit).toEqual([
+      { action: 'submissions.photo_wording_signoff', why: null },
+      { action: 'submissions.face_blur', why },
+      { action: 'submissions.face_blur', why: null }
+    ]);
+    // Nobody reads the table directly.
+    await expect(t.as(ROOT, `select * from public.photo_settings`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
+});

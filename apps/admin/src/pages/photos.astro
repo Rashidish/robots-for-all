@@ -1,0 +1,134 @@
+---
+// Configuration → Photo face blur (submissions spec §3.2, SUB-1c2). Faces on photos of the build
+// are blurred on the learner's phone. An owner can switch blurring off only with a justification,
+// and only once the owner has recorded that the lawyer signed off the photo wording (lawyer review
+// §3.2). The database checks all of this and keeps every change in the audit log (migration 0076).
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const text = String(form.get('text') ?? '').trim();
+  const call =
+    action === 'off'
+      ? supabase.rpc('set_face_blur', { p_on: false, p_justification: text })
+      : action === 'on'
+        ? supabase.rpc('set_face_blur', { p_on: true, p_justification: null })
+        : action === 'signoff'
+          ? supabase.rpc('record_photo_wording_signoff', { p_note: text })
+          : action === 'withdraw'
+            ? supabase.rpc('record_photo_wording_signoff', { p_note: null })
+            : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'off'
+        ? 'The face blur is off. New photos keep faces.'
+        : action === 'on'
+          ? 'The face blur is on. New photos are blurred.'
+          : 'Saved.';
+}
+
+interface View {
+  face_blur: boolean;
+  justification: string | null;
+  updated_at: string;
+  lawyer_signed_off_at: string | null;
+  lawyer_note: string | null;
+}
+const { data, error: readError } = await supabase.rpc('photo_settings_view');
+const view = ((data as View[] | null) ?? [])[0] ?? null;
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Photo face blur">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Learners' photos of their builds are checked for faces on their phone, and every face found is
+    blurred before the photo is kept. This needs no work from teachers or admins.
+  </p>
+  {view && (
+    <>
+      <h2>Now</h2>
+      <p>
+        <strong>{view.face_blur ? 'On: faces are blurred.' : 'Off: new photos keep faces.'}</strong>
+        {view.updated_at && <span class="muted"> Changed {when(view.updated_at)}.</span>}
+      </p>
+      {!view.face_blur && view.justification && (
+        <p>
+          Justification: <q>{view.justification}</q>
+        </p>
+      )}
+
+      <h2>The lawyer's sign-off</h2>
+      {view.lawyer_signed_off_at ? (
+        <>
+          <p>
+            Recorded {when(view.lawyer_signed_off_at)}: <q>{view.lawyer_note}</q>
+          </p>
+          <form method="post">
+            <input type="hidden" name="action" value="withdraw" />
+            <button type="submit">Withdraw the sign-off</button>
+          </form>
+        </>
+      ) : (
+        <>
+          <p>
+            The face blur can't be switched off until the lawyer has signed off the photo wording
+            (lawyer review §3.2). Only the owner records it.
+          </p>
+          <form method="post">
+            <input type="hidden" name="action" value="signoff" />
+            <label>
+              What the lawyer signed off, and when
+              <input type="text" name="text" minlength="10" maxlength="500" required />
+            </label>
+            <button type="submit">Record the sign-off</button>
+          </form>
+        </>
+      )}
+
+      <h2>Switch</h2>
+      {view.face_blur ? (
+        <form method="post">
+          <input type="hidden" name="action" value="off" />
+          <label>
+            Why faces should be kept (at least 20 characters; kept in the audit log)
+            <textarea name="text" rows="3" minlength="20" maxlength="1000" required></textarea>
+          </label>
+          <p class="muted">
+            Applies to new photos only. Photos already handed in stay blurred. Children's faces will
+            be visible to their teachers and parents.
+          </p>
+          <button type="submit" disabled={!view.lawyer_signed_off_at}>
+            Switch the face blur off
+          </button>
+        </form>
+      ) : (
+        <form method="post">
+          <input type="hidden" name="action" value="on" />
+          <button type="submit">Switch the face blur on</button>
+        </form>
+      )}
+    </>
+  )}
+</Admin>
