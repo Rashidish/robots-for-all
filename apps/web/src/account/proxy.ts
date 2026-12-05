@@ -164,6 +164,11 @@ export const RPC = new Set([
   'district_status',
   'district_view',
   'district_decide',
+  // Formal tasks (ASM-4b1, migration 0081).
+  'save_task',
+  'submit_task',
+  'moderate_task',
+  'programme_tasks',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',

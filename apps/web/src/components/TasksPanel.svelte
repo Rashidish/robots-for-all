@@ -1,0 +1,303 @@
+<script lang="ts">
+  // Formal tasks for one approved programme (assessment spec §5.3, FR-T1, FR-T3, FR-T7; ASM-4b1):
+  // a task per slot, with its learner brief, memo (staff only), rubric and the evidence it asks
+  // for. The teacher submits it for pre-moderation; the principal or a DH who didn't write it
+  // approves it (locked, this version kept) or returns it. Changing an approved task starts the
+  // next version, approved again before it counts.
+  import type { AccountClient } from '../account/client';
+  import type { PlanSlot } from '../account/programme';
+  import {
+    emptyTask,
+    formFrom,
+    type Need,
+    problems,
+    type RubricChoice,
+    type TaskForm,
+    type TaskRow,
+    toArgs
+  } from '../account/task';
+
+  interface Props {
+    client: AccountClient;
+    labels: Record<string, string>;
+    programmeId: string;
+    grade: number;
+    slots: PlanSlot[];
+    rubrics: RubricChoice[];
+    languages: { code: string; native: string }[];
+    smt: boolean;
+  }
+  let { client, labels, programmeId, grade, slots, rubrics, languages, smt }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const fill = (s: string, v: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+  const day = (iso: string | null) => (iso ?? '').slice(0, 10);
+  const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
+  const NEEDS: Need[] = ['off', 'optional', 'required'];
+
+  let tasks = $state<TaskRow[]>([]);
+  let editing = $state<string | null>(null);
+  let form = $state<TaskForm>(emptyTask('', 'en'));
+  let note = $state<Record<string, string>>({});
+  let busy = $state(false);
+  let message = $state('');
+  let loadedFor = '';
+
+  const forGrade = $derived(rubrics.filter((r) => r.grades.includes(grade)));
+  const wrong = $derived(problems(form));
+  const toModerate = $derived(tasks.filter((x) => x.status === 'submitted' && !x.i_saved));
+
+  async function load() {
+    try {
+      tasks = (await client.rpc<TaskRow[]>('programme_tasks', { p_programme: programmeId })) ?? [];
+    } catch {
+      message = t('account_error');
+    }
+  }
+  $effect(() => {
+    if (loadedFor !== programmeId) {
+      loadedFor = programmeId;
+      editing = null;
+      void load();
+    }
+  });
+
+  const taskFor = (slot: string) => tasks.find((x) => x.slot_id === slot);
+
+  function edit(s: PlanSlot) {
+    const row = taskFor(s.id);
+    form = row ? formFrom(row) : emptyTask(s.title, languages[0]?.code ?? 'en');
+    editing = s.id;
+  }
+
+  async function act(fn: string, args: Record<string, unknown>, done: string) {
+    busy = true;
+    message = '';
+    try {
+      await client.rpc(fn, args);
+      await load();
+      message = t(done);
+      return true;
+    } catch {
+      message = t('account_error');
+      return false;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function save(e: SubmitEvent) {
+    e.preventDefault();
+    if (!editing || wrong.length) return;
+    if (await act('save_task', toArgs(programmeId, editing, form), 'task_saved')) editing = null;
+  }
+
+  function statusLine(x: TaskRow): string {
+    if (x.status === 'draft') return fill(t('task_status_draft'), { version: x.version });
+    if (x.status === 'submitted')
+      return fill(t('task_status_submitted'), { date: day(x.submitted_at) });
+    return fill(t('task_status_approved'), {
+      version: x.version,
+      date: day(x.approved_at),
+      staff: x.approved_by_code ?? ''
+    });
+  }
+</script>
+
+<h4>{t('task_title_list')}</h4>
+<p class="muted">{t('task_about')}</p>
+<ul class="tasks">
+  {#each slots as s (s.id)}
+    {@const x = taskFor(s.id)}
+    <li>
+      <p>
+        <strong>{fill(t('programme_term'), { term: s.term })} · {s.title}</strong><br />
+        {x ? `${x.title} · ${statusLine(x)}` : t('task_none')}
+      </p>
+      {#if x?.return_note}<p class="note">
+          {fill(t('programme_returned'), { note: x.return_note })}
+        </p>{/if}
+      <p class="actions">
+        <button type="button" class="plain" disabled={busy} onclick={() => edit(s)}>
+          {x ? t('task_edit') : t('task_write')}
+        </button>
+        {#if x?.status === 'draft'}
+          <button
+            type="button"
+            class="button"
+            disabled={busy}
+            onclick={() => act('submit_task', { p_id: x.id }, 'task_submitted')}
+          >
+            {t('task_submit')}
+          </button>
+        {/if}
+      </p>
+      {#if x?.status === 'approved' && editing === s.id}
+        <p class="muted">{t('task_new_version')}</p>
+      {/if}
+      {#if editing === s.id}
+        <form onsubmit={save}>
+          <label for={`task-title-${s.id}`}>{t('task_field_title')}</label>
+          <input id={`task-title-${s.id}`} maxlength="120" bind:value={form.title} />
+          <label for={`task-topic-${s.id}`}>{t('task_field_topic')}</label>
+          <input id={`task-topic-${s.id}`} maxlength="120" bind:value={form.topic} />
+          <label for={`task-codes-${s.id}`}>{t('task_field_codes')}</label>
+          <input id={`task-codes-${s.id}`} maxlength="80" bind:value={form.codes} />
+          <label for={`task-marks-${s.id}`}>{t('task_field_marks')}</label>
+          <input id={`task-marks-${s.id}`} inputmode="numeric" bind:value={form.marks} />
+          <label for={`task-rubric-${s.id}`}>{t('task_field_rubric')}</label>
+          <select id={`task-rubric-${s.id}`} bind:value={form.rubric}>
+            <option value="">–</option>
+            {#each forGrade as r (r.id)}
+              <option value={r.id}>{r.titles[lang] ?? r.titles['en'] ?? r.id}</option>
+            {/each}
+          </select>
+          <label for={`task-duration-${s.id}`}>{t('task_field_duration')}</label>
+          <input id={`task-duration-${s.id}`} inputmode="numeric" bind:value={form.duration} />
+          <label for={`task-language-${s.id}`}>{t('task_field_language')}</label>
+          <select id={`task-language-${s.id}`} bind:value={form.language}>
+            {#each languages as l (l.code)}<option value={l.code}>{l.native}</option>{/each}
+          </select>
+          <label for={`task-brief-${s.id}`}>{t('task_field_brief')}</label>
+          <textarea id={`task-brief-${s.id}`} rows="5" maxlength="3000" bind:value={form.brief}
+          ></textarea>
+          <label for={`task-memo-${s.id}`}>{t('task_field_memo')}</label>
+          <textarea id={`task-memo-${s.id}`} rows="4" maxlength="6000" bind:value={form.memo}
+          ></textarea>
+          <label for={`task-lesson-${s.id}`}>{t('task_field_lesson')}</label>
+          <input id={`task-lesson-${s.id}`} maxlength="20" bind:value={form.lesson} />
+          <label for={`task-resources-${s.id}`}>{t('task_field_resources')}</label>
+          <textarea
+            id={`task-resources-${s.id}`}
+            rows="2"
+            maxlength="1000"
+            bind:value={form.resources}></textarea>
+          <fieldset>
+            <legend>{t('task_evidence')}</legend>
+            <label for={`task-code-${s.id}`}>{t('task_evidence_code')}</label>
+            <select id={`task-code-${s.id}`} bind:value={form.code}>
+              {#each NEEDS as n (n)}<option value={n}>{t(`task_need_${n}`)}</option>{/each}
+            </select>
+            <label for={`task-pmax-${s.id}`}>{t('task_evidence_photos_max')}</label>
+            <select id={`task-pmax-${s.id}`} bind:value={form.photosMax}>
+              {#each [0, 1, 2, 3, 4, 5] as n (n)}<option value={n}>{n}</option>{/each}
+            </select>
+            {#if form.photosMax > 0}
+              <label for={`task-pmin-${s.id}`}>{t('task_evidence_photos_min')}</label>
+              <select id={`task-pmin-${s.id}`} bind:value={form.photosMin}>
+                {#each [0, 1, 2, 3, 4, 5] as n (n)}<option value={n}>{n}</option>{/each}
+              </select>
+            {/if}
+            <label for={`task-notes-${s.id}`}>{t('task_evidence_notes')}</label>
+            <select id={`task-notes-${s.id}`} bind:value={form.notes}>
+              {#each NEEDS as n (n)}<option value={n}>{t(`task_need_${n}`)}</option>{/each}
+            </select>
+            <label for={`task-sheet-${s.id}`}>{t('task_evidence_sheet')}</label>
+            <select id={`task-sheet-${s.id}`} bind:value={form.answerSheet}>
+              <option value="off">{t('task_need_off')}</option>
+              <option value="optional">{t('task_need_optional')}</option>
+            </select>
+          </fieldset>
+          {#if wrong.length}
+            <p class="muted">
+              {t('task_fix')}
+              {wrong.map((w) => t(`task_problem_${w}`)).join(' · ')}
+            </p>
+          {/if}
+          <p class="actions">
+            <button class="button" type="submit" disabled={busy || wrong.length > 0}>
+              {t('task_save')}
+            </button>
+            <button type="button" class="plain" onclick={() => (editing = null)}>
+              {t('task_cancel')}
+            </button>
+          </p>
+        </form>
+      {/if}
+    </li>
+  {/each}
+</ul>
+
+{#if smt}
+  <h4>{t('task_moderate_title')}</h4>
+  {#if toModerate.length === 0}<p class="muted">{t('task_moderate_none')}</p>{/if}
+  {#each toModerate as x (x.id)}
+    <div class="review">
+      <p>
+        <strong>{x.title}</strong> · {x.saved_by_code ?? ''} · {fill(t('task_version'), {
+          version: x.version
+        })}
+      </p>
+      <p>
+        {x.topic} · {x.caps_codes.join(', ')} · {x.marks === null
+          ? x.rubric_id
+          : fill(t('task_marks_n'), { marks: x.marks })} · {fill(t('task_minutes'), {
+          minutes: x.duration_minutes
+        })}
+      </p>
+      <p class="brief">{x.brief}</p>
+      {#if x.memo}<p class="memo"><strong>{t('task_field_memo')}:</strong> {x.memo}</p>{/if}
+      <p class="actions">
+        <button
+          type="button"
+          class="button"
+          disabled={busy}
+          onclick={() =>
+            act('moderate_task', { p_id: x.id, p_approve: true, p_note: null }, 'task_approved')}
+        >
+          {t('task_approve')}
+        </button>
+      </p>
+      <label for={`task-note-${x.id}`}>{t('programme_return_note')}</label>
+      <input id={`task-note-${x.id}`} maxlength="300" bind:value={note[x.id]} />
+      <button
+        type="button"
+        class="plain"
+        disabled={busy || (note[x.id] ?? '').trim().length < 3}
+        onclick={() =>
+          act(
+            'moderate_task',
+            { p_id: x.id, p_approve: false, p_note: note[x.id] },
+            'programme_returned_done'
+          )}
+      >
+        {t('programme_return')}
+      </button>
+    </div>
+  {/each}
+{/if}
+{#if message}<p role="status">{message}</p>{/if}
+
+<style>
+  .tasks {
+    list-style: none;
+    padding: 0;
+  }
+  .tasks > li {
+    border-block-start: 1px solid var(--border, #ccc);
+    padding-block: 0.5rem;
+  }
+  form,
+  fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+  input,
+  select,
+  textarea {
+    inline-size: 100%;
+  }
+  .brief,
+  .memo {
+    white-space: pre-line;
+  }
+  .note {
+    font-style: italic;
+  }
+  .review {
+    border-block-start: 1px solid var(--border, #ccc);
+    padding-block: 0.5rem;
+  }
+</style>

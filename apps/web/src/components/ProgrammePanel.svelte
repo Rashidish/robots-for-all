@@ -6,6 +6,8 @@
   // assessment plan, which learners and parents see on /plan/. A change after approval waits for
   // the SMT; until then the plan shows the approved version.
   import type { AccountClient } from '../account/client';
+  import type { RubricChoice } from '../account/task';
+  import TasksPanel from './TasksPanel.svelte';
   import {
     byTerm,
     missing,
@@ -24,8 +26,15 @@
     orgId: string;
     /** The principal or a Departmental Head here. */
     smt: boolean;
+    languages?: { code: string; native: string }[];
   }
-  let { client, labels, orgId, smt }: Props = $props();
+  let {
+    client,
+    labels,
+    orgId,
+    smt,
+    languages = [{ code: 'en', native: 'English' }]
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (s: string, v: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
@@ -35,6 +44,7 @@
     id: string;
     grade: number;
     slots: PlanSlot[];
+    approved_slots: PlanSlot[] | null;
     status: 'draft' | 'submitted' | 'approved';
     change_pending: boolean;
     return_note: string | null;
@@ -50,6 +60,7 @@
   let year = $state(years[1] ?? years[0] ?? 2027);
   let grade = $state<number | null>(null);
   let packs = $state<PackSummary[]>([]);
+  let rubrics = $state<RubricChoice[]>([]);
   let rows = $state<Row[]>([]);
   let active = $state<boolean | null>(null);
   let slots = $state<PlanSlot[]>([]);
@@ -75,14 +86,15 @@
     try {
       const [p, status, list] = await Promise.all([
         packs.length
-          ? Promise.resolve({ packs })
+          ? Promise.resolve({ packs, rubrics })
           : fetch('/assessment-packs.json').then(
-              (r) => r.json() as Promise<{ packs: PackSummary[] }>
+              (r) => r.json() as Promise<{ packs: PackSummary[]; rubrics?: RubricChoice[] }>
             ),
         client.rpc<{ active: boolean }[]>('formal_status', { p_org: orgId }),
         client.rpc<Row[]>('school_programmes', { p_org: orgId, p_year: year })
       ]);
       packs = p.packs;
+      rubrics = p.rubrics ?? [];
       active = status[0]?.active ?? false;
       rows = list;
       pick();
@@ -274,6 +286,18 @@
           {t('programme_publish')}
         </button>
       {/if}
+    {/if}
+    {#if row && row.approved_slots}
+      <TasksPanel
+        {client}
+        {labels}
+        programmeId={row.id}
+        grade={row.grade}
+        slots={row.approved_slots}
+        {rubrics}
+        {languages}
+        {smt}
+      />
     {/if}
     <p><a href="/plan/">{t('programme_see_plan')}</a></p>
   {/if}
