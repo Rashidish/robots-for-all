@@ -46,7 +46,8 @@ const labels = Object.fromEntries(
         name: '{name}',
         used: '{used}',
         limit: '{limit}',
-        fb: '{fb}'
+        fb: '{fb}',
+        shot: '{shot}'
       })
     ])
 );
@@ -57,7 +58,21 @@ const props = {
     code: evidence.code,
     notes: evidence.notes,
     answer_sheet: evidence.answer_sheet,
-    photos: (evidence.photos?.max ?? 0) > 0
+    photos:
+      evidence.photos && evidence.photos.max > 0
+        ? {
+            min: evidence.photos.min,
+            max: evidence.photos.max,
+            // Guided shots: the site names its own (SHOT_IDS); a lesson names the rest.
+            shots: evidence.photos.shots.map((id) => ({
+              id,
+              label:
+                evidence.shot_names[id] ??
+                (m as unknown as Record<string, () => string>)[`submit_shot_${id}`]?.() ??
+                id
+            }))
+          }
+        : null
   },
   editorHref: localHref(editor),
   signInHref: localHref('/class/')

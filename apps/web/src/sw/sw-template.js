@@ -101,6 +101,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/blockly-media/') ||
     // The on-screen micro:bit: each version lives in its own folder.
     url.pathname.startsWith('/simulator/') ||
+    // The face check's model (submissions SUB-1c1): each version in its own folder.
+    url.pathname.startsWith('/models/') ||
     PRECACHE.includes(url.pathname)
   ) {
     event.respondWith(handleAsset(request));

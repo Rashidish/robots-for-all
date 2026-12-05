@@ -60,6 +60,15 @@ export default defineConfig({
           codeSplitting: {
             groups: [
               {
+                // The on-device face check (submissions SUB-1c1): loaded only when a learner adds
+                // a photo, never precached.
+                name: 'facecheck',
+                priority: 40,
+                test: (id: string) =>
+                  /[\\/]node_modules[\\/](@tensorflow|long|seedrandom)[\\/]/.test(id) ||
+                  /[\\/]src[\\/]submit[\\/](faces|photo)\.ts$/.test(id)
+              },
+              {
                 name: 'microbit',
                 priority: 30,
                 test: (id: string) =>

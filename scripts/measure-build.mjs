@@ -10,9 +10,12 @@ const [buildDir, pagePath, label, budget] = process.argv.slice(2);
 const root = resolve(buildDir);
 const pageFile = join(root, pagePath, 'index.html');
 const seen = new Map();
+// The face check (submissions SUB-1c1) loads only when a learner adds a photo, never with the
+// page: it has its own budget (scripts/measure-facecheck.mjs).
+const ON_TAP = /[\\/]_astro[\\/]facecheck\./;
 
 function add(file) {
-  if (seen.has(file) || !existsSync(file)) return;
+  if (seen.has(file) || !existsSync(file) || ON_TAP.test(file)) return;
   const buf = readFileSync(file);
   seen.set(file, buf);
   if (file.endsWith('.js')) {
