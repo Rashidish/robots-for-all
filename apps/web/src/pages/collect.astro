@@ -1,0 +1,65 @@
+---
+// Collect mode (submissions spec §4.2, FR-S8, SUB-2b): a teacher or coach hands in their class's
+// builds from one phone. Off with the accounts switch, like the account page. The screen loads
+// after the page; it works offline once it has been opened online (the class list is kept).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { getLessons } from '../lessons/load';
+import { featureOn } from '../site';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const shotLabel = (id: string, names: Record<string, string>) =>
+  names[id] ?? (m as unknown as Record<string, () => string>)[`submit_shot_${id}`]?.() ?? id;
+const lessons = (await getLessons())
+  .filter((l) => l.data.phase > 0)
+  .map((l) => ({
+    id: l.id,
+    title: l.data.title,
+    shots: (l.data.evidence?.photos?.shots ?? []).map((id) => ({
+      id,
+      label: shotLabel(id, l.data.evidence?.shot_names ?? {})
+    }))
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^(collect|submit)_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        names: '{names}',
+        name: '{name}',
+        shot: '{shot}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.collect_title()}>
+  <h1>{m.collect_title()}</h1>
+  <p>{m.collect_intro()}</p>
+  {open ? (
+    <div id="collect" data-labels={JSON.stringify(labels)} data-lessons={JSON.stringify(lessons)}>
+      <p>{m.collect_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('collect');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lessons = JSON.parse(target.dataset['lessons'] ?? '[]') as {
+      id: string;
+      title: string;
+      shots: { id: string; label: string }[];
+    }[];
+    const classParam = new URLSearchParams(location.search).get('class') ?? '';
+    void import('../submit/collect-start').then(({ start }) =>
+      start(target, labels, lessons, classParam)
+    );
+  }
+</script>

@@ -550,6 +550,7 @@
             {/if}
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassHandIns {client} {labels} classId={c.id} />
+            <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />
             <StorySets {client} {labels} classId={c.id} />

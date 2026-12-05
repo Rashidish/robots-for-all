@@ -168,6 +168,35 @@ describe('the hand-in outbox (ADR-0014)', () => {
   });
 });
 
+describe('Collect mode (SUB-2b)', () => {
+  it('sends a teacher’s hand-in for a team to collect_hand_in with the teacher’s session', async () => {
+    const TEACHER = '33333333-3333-4333-8333-333333333333';
+    const h: HandIn = {
+      ...(await handIn(TEACHER)),
+      items: [],
+      collect: { class_id: 'c1', learner_ids: ['l1', 'l2'], built_working: true }
+    };
+    const store = memoryStore([h]);
+    const calls: { url: string; auth: string; body: unknown }[] = [];
+    const doFetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      const head = init?.headers as Record<string, string>;
+      calls.push({
+        url: String(url),
+        auth: head.authorization ?? '',
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : null
+      });
+      return new Response('{}', { status: String(url).includes('files') ? 201 : 200 });
+    }) as typeof fetch;
+    expect(await sendHandIns(store, TEACHER, 'teacher-tok', doFetch)).toMatchObject({ sent: 1 });
+    expect(calls[0]).toMatchObject({
+      url: '/db/rest/v1/rpc/collect_hand_in',
+      auth: 'Bearer teacher-tok',
+      body: { p_class: 'c1', p_learners: ['l1', 'l2'], p_built_working: true, p_files: 1 }
+    });
+    expect(calls[1]?.url).toBe('/files/upload');
+  });
+});
+
 describe('a photo with faces after the face blur is back on (SUB-1c2)', () => {
   it('is dropped, not retried for ever; the rest of the hand-in is sent', async () => {
     const h = await handIn();
