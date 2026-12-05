@@ -234,6 +234,34 @@ jobs:
             -d '{}' https://robotsforall.org.za/compete/enter)
           case "$code" in 401) echo "Refused without a sign-in ($code).";; *) echo "::error::Got $code"; exit 1;; esac
 
+  deploy-files:
+    name: Deploy the files service (Cloudflare Worker)
+    runs-on: ubuntu-latest
+    # Only from main, and only once the owner has set it up (docs/deploy.md §12): the repository
+    # variable FILES_DEPLOY=true, the R2 bucket and the Worker's secrets. Pull requests never
+    # deploy it.
+    if: github.event_name == 'push' && vars.FILES_DEPLOY == 'true'
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Publish the Worker (robotsforall.org.za/files/*)
+        working-directory: apps/files
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: The live service refuses an upload without a sign-in
+        run: |
+          sleep 15
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://robotsforall.org.za/files/upload)
+          case "$code" in 401) echo "Refused without a sign-in ($code).";; *) echo "::error::Got $code"; exit 1;; esac
+
   deploy-notify:
     name: Deploy the parent messaging service (Cloudflare Worker)
     runs-on: ubuntu-latest

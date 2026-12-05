@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.6 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.7 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -238,3 +238,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.4 | 2026-11-30 | Brought into the repo and fitted to what was built: M5 sign-in and outboxes, printed Learner ID, R2 storage behind `/files/`, helper service for AI, Junior without notes, teacher class view and impact counts. Owner: photos first, video later (S6; teacher-only, never public or to AI until a safe server blur exists); queued together with assessment |
 | 0.5 | 2026-12-03 | Owner: contributor shares are reviewed fully automatically by the AI judge (project library spec §4b), not by a person |
 | 0.6 | 2026-12-05 | Owner: photos of children allowed with automatic on-device face blur; uniforms allowed; a back-office face blur switch, off only with a recorded justification and after the lawyer's sign-off |
+| 0.7 | 2026-12-05 | Step S1 split by Claude Code into SUB-1a to SUB-1d (`docs/next.md`). SUB-1a built: `evidence:` (shots from a site list, or the lesson's own named in `shot_names`), migration 0072, `apps/files` and ADR-0023. Built details: files are at most 200 KB and checked by their bytes; photos with EXIF or XMP are refused by the service as well as stripped on the phone; download links last 10 minutes; thumbnails are not made on the server (ADR-0023) |

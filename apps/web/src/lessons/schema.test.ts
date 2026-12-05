@@ -142,6 +142,7 @@ describe('Junior lessons (Grades R–2, spec junior.md §9 step 3)', () => {
     ['a Junior lesson with no CAPS codes', { ...junior, caps: [] }],
     ['a code CAPS does not teach in Grade R', { ...junior, caps: ['R.3'] }],
     ['an unknown code', { ...junior, caps: ['R.9'] }],
+    ['a Junior lesson asking for typed notes', { ...junior, evidence: { notes: 'optional' } }],
     [
       'a picture check of two missions',
       { ...junior, junior_check: ['bus-wrong-arrow', 'bee-to-flower'] }
@@ -201,5 +202,32 @@ describe('links between lessons', () => {
       'links to "p1-gear-01", which doesn\'t exist',
       'links to "p1-cam-01", which doesn\'t exist'
     ]);
+  });
+});
+
+describe('evidence (submissions spec §3, FR-S2)', () => {
+  const evidence = {
+    code: 'required',
+    photos: { min: 1, max: 3, shots: ['whole', 'gear-train'] },
+    notes: 'optional',
+    shot_names: { 'gear-train': 'The gears turning' }
+  };
+
+  it('is optional, and takes what to hand in with guided shots', () => {
+    expect(lessonSchema.parse(valid).evidence).toBeNull();
+    const parsed = lessonSchema.parse({ ...valid, evidence });
+    expect(parsed.evidence).toEqual({ ...evidence, answer_sheet: 'off' });
+  });
+
+  it.each([
+    ['nothing to hand in', { code: 'off' }],
+    ['more photos than five', { photos: { min: 1, max: 6 } }],
+    ['min above max', { photos: { min: 3, max: 2 } }],
+    ['a shot of its own with no name', { photos: { min: 1, max: 2, shots: ['gear-train'] } }],
+    ['a name for a shot it does not use', { notes: 'required', shot_names: { top: 'Top' } }],
+    ['the same shot twice', { photos: { min: 1, max: 2, shots: ['whole', 'whole'] } }],
+    ['video (step S6)', { video: 'optional', notes: 'required' }]
+  ])('rejects %s', (_, e) => {
+    expect(lessonSchema.safeParse({ ...valid, evidence: e }).success).toBe(false);
   });
 });

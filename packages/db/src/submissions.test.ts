@@ -1,0 +1,256 @@
+// Submissions S1 part a (migration 0072; spec §5, §7, §9, FR-S12): handing in a lesson's work,
+// upload tickets for the files service, who may see what, the quota, and clean-up on deletion.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TestDb } from './test-db';
+
+const ROOT = '00000000-0000-4000-8000-000000000001';
+const TEACHER = '00000000-0000-4000-8000-000000000011';
+const OTHER_TEACHER = '00000000-0000-4000-8000-000000000012';
+const PARENT = '00000000-0000-4000-8000-000000000021';
+let t: TestDb;
+let learner: string;
+let other: string;
+
+const one = async <T>(p: Promise<T[]>): Promise<T> => {
+  const [row] = await p;
+  if (row === undefined) throw new Error('no row');
+  return row;
+};
+
+async function asLearner<T = Record<string, unknown>>(
+  who: string,
+  sql: string,
+  params: unknown[] = []
+) {
+  const claims = JSON.stringify({ role: 'authenticated', kind: 'learner', learner_id: who, sv: 1 });
+  await t.db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
+  await t.db.exec('set role authenticated');
+  try {
+    return (await t.db.query<T>(sql, params)).rows;
+  } finally {
+    await t.db.exec('reset role');
+    await t.db.query(`select set_config('request.jwt.claims', '', false)`);
+  }
+}
+
+const ID = 'a'.repeat(64);
+const SHA = 'f'.repeat(64);
+const handIn = (who: string, id = ID, files = 1) =>
+  asLearner<{ v: number }>(
+    who,
+    `select public.hand_in($1, 'p2-mcu-01', now(), $2::jsonb, $3) as v`,
+    [
+      id,
+      JSON.stringify([
+        { type: 'notes', prompt: 'made', body: 'A robot that waves.' },
+        { type: 'answer_sheet', sheet_code: 'p2-mcu-01-81feed' }
+      ]),
+      files
+    ]
+  );
+const begin = (who: string, bytes = 1000, id = ID) =>
+  asLearner<{ ticket: string }>(
+    who,
+    `select public.begin_upload($1, 'code', 8, 'application/json', $2, $3,
+       '{"runs": true, "source": "editor"}'::jsonb) as ticket`,
+    [id, bytes, SHA]
+  );
+
+async function enrol(token: string, name: string): Promise<string> {
+  const { id } = await one(
+    t.as<{ id: string }>(
+      PARENT,
+      `select public.enrol_child($1, $2, 4, 'rocket', 'en', '1.1', 'female') as id`,
+      [token, name]
+    )
+  );
+  return id;
+}
+
+beforeEach(async () => {
+  t = await TestDb.create({
+    [ROOT]: 'root@example.org',
+    [TEACHER]: 'teacher@example.org',
+    [OTHER_TEACHER]: 'other@example.org',
+    [PARENT]: 'parent@example.org'
+  });
+  for (const u of [TEACHER, OTHER_TEACHER, PARENT]) await t.as(u, `select public.touch_adult()`);
+  const tokenFor = async (teacher: string, school: string, emis: string) => {
+    const { id: org } = await one(
+      t.as<{ id: string }>(
+        teacher,
+        `select public.register_organisation('school', $1, 'Limpopo', $2, null) as id`,
+        [school, emis]
+      )
+    );
+    const { id: cls } = await one(
+      t.as<{ id: string }>(
+        teacher,
+        `select public.create_class($1, 'Grade 4B', '3-4', 'en') as id`,
+        [org]
+      )
+    );
+    const { enrol_token } = await one(
+      t.as<{ enrol_token: string }>(
+        teacher,
+        `select enrol_token from public.classes where id = $1`,
+        [cls]
+      )
+    );
+    return enrol_token;
+  };
+  learner = await enrol(await tokenFor(TEACHER, 'Sizwe Primary', '500123456'), 'Thandi R');
+  other = await enrol(await tokenFor(OTHER_TEACHER, 'Hope Primary', '500123457'), 'Sipho M');
+});
+
+describe('handing in (§4.1, §5)', () => {
+  it('keeps the text items, repeats harmlessly, and numbers versions', async () => {
+    expect(await handIn(learner)).toEqual([{ v: 1 }]);
+    expect(await handIn(learner)).toEqual([{ v: 1 }]);
+    expect(await handIn(learner, 'b'.repeat(64))).toEqual([{ v: 2 }]);
+    const items = await t.owner(
+      `select type, prompt, body, sheet_code from public.submission_items
+       where submission_id = $1 order by position`,
+      [ID]
+    );
+    expect(items).toEqual([
+      { type: 'notes', prompt: 'made', body: 'A robot that waves.', sheet_code: null },
+      { type: 'answer_sheet', prompt: null, body: null, sheet_code: 'p2-mcu-01-81feed' }
+    ]);
+    expect(
+      await t.owner(
+        `select submitted_by_learner, learner_ids from public.submissions where id = $1`,
+        [ID]
+      )
+    ).toEqual([{ submitted_by_learner: learner, learner_ids: [learner] }]);
+  });
+
+  it('refuses empty hand-ins, files as text and notes that are too long', async () => {
+    await expect(
+      asLearner(learner, `select public.hand_in($1, 'p2-mcu-01', now(), '[]', 0)`, [ID])
+    ).rejects.toThrow(/Nothing to hand in/);
+    await expect(
+      asLearner(
+        learner,
+        `select public.hand_in($1, 'p2-mcu-01', now(), '[{"type": "photo"}]', 0)`,
+        [ID]
+      )
+    ).rejects.toThrow(/files service/);
+    await expect(
+      asLearner(learner, `select public.hand_in($1, 'p2-mcu-01', now(), $2::jsonb, 0)`, [
+        ID,
+        JSON.stringify([{ type: 'notes', prompt: 'made', body: 'x'.repeat(501) }])
+      ])
+    ).rejects.toThrow();
+  });
+
+  it('a learner cannot write submissions directly', async () => {
+    await expect(
+      asLearner(
+        learner,
+        `insert into public.submissions (id, context_ref, learner_ids, version, recorded_at)
+         values ($1, 'p2-mcu-01', array[$2::uuid], 1, now())`,
+        [ID, learner]
+      )
+    ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe('files through the files service (§9, ADR-0023)', () => {
+  it('a ticket, then the service records the file and counts it against the quota', async () => {
+    await handIn(learner);
+    const [{ ticket }] = (await begin(learner)) as [{ ticket: string }];
+    const key = `sub/${ID}/${ticket}`;
+    expect(await t.service(`select public.finish_upload($1, $2) as k`, [ticket, key])).toEqual([
+      { k: key }
+    ]);
+    // Repeating is harmless.
+    expect(await t.service(`select public.finish_upload($1, $2) as k`, [ticket, key])).toEqual([
+      { k: key }
+    ]);
+    expect(await asLearner(learner, `select used_bytes, warn from public.my_storage()`)).toEqual([
+      { used_bytes: 1000, warn: false }
+    ]);
+    // All expected files are in.
+    await expect(begin(learner)).rejects.toThrow(/files are in/);
+  });
+
+  it('the wrong key, someone else’s submission and a learner calling finish are refused', async () => {
+    await handIn(learner);
+    const [{ ticket }] = (await begin(learner)) as [{ ticket: string }];
+    await expect(
+      t.service(`select public.finish_upload($1, $2)`, [ticket, `sub/${ID}/x`])
+    ).rejects.toThrow(/Wrong key/);
+    await expect(begin(other)).rejects.toThrow(/Not your submission/);
+    await expect(
+      asLearner(learner, `select public.finish_upload($1, $2)`, [ticket, `sub/${ID}/${ticket}`])
+    ).rejects.toThrow(/permission denied/);
+  });
+
+  it('photos need their face check and a description', async () => {
+    await handIn(learner);
+    await expect(
+      asLearner(
+        learner,
+        `select public.begin_upload($1, 'photo', 8, 'image/webp', 900, $2, '{}'::jsonb)`,
+        [ID, SHA]
+      )
+    ).rejects.toThrow(/face check/);
+    await expect(
+      asLearner(
+        learner,
+        `select public.begin_upload($1, 'photo', 8, 'application/json', 900, $2,
+           '{"face_check": "passed", "description": "The whole robot"}'::jsonb)`,
+        [ID, SHA]
+      )
+    ).rejects.toThrow(/Wrong kind/);
+  });
+
+  it('a full quota blocks new uploads (FR-S12)', async () => {
+    await handIn(learner);
+    await t.owner(
+      `insert into public.learner_quota (learner_id, used_bytes) values ($1, 52428000)`,
+      [learner]
+    );
+    expect(await asLearner(learner, `select warn, full_now from public.my_storage()`)).toEqual([
+      { warn: true, full_now: false }
+    ]);
+    await expect(begin(learner, 1000)).rejects.toThrow(/quota/);
+  });
+});
+
+describe('who may see (§2, §7)', () => {
+  it('the learner, their parent and their class teacher; not another class’s teacher', async () => {
+    await handIn(learner);
+    const [{ ticket }] = (await begin(learner)) as [{ ticket: string }];
+    const key = `sub/${ID}/${ticket}`;
+    await t.service(`select public.finish_upload($1, $2)`, [ticket, key]);
+    const sees = `select public.files_i_may_see(array[$1]) as k`;
+    expect(await asLearner(learner, sees, [key])).toEqual([{ k: key }]);
+    expect(await t.as(PARENT, sees, [key])).toEqual([{ k: key }]);
+    expect(await t.as(TEACHER, sees, [key])).toEqual([{ k: key }]);
+    expect(await t.as(OTHER_TEACHER, sees, [key])).toEqual([]);
+    expect(await asLearner(other, sees, [key])).toEqual([]);
+    expect(await t.as(OTHER_TEACHER, `select id from public.submissions`)).toEqual([]);
+    expect(await t.as(TEACHER, `select id from public.submissions`)).toEqual([{ id: ID }]);
+    // Hidden files are seen by nobody.
+    await t.owner(`update public.submission_items set hidden_at = now() where object_key = $1`, [
+      key
+    ]);
+    expect(await t.as(TEACHER, sees, [key])).toEqual([]);
+  });
+});
+
+describe('deletion (§7 retention)', () => {
+  it('deleting a learner deletes their work and queues their files for removal', async () => {
+    await handIn(learner);
+    const [{ ticket }] = (await begin(learner)) as [{ ticket: string }];
+    const key = `sub/${ID}/${ticket}`;
+    await t.service(`select public.finish_upload($1, $2)`, [ticket, key]);
+    await t.owner(`delete from public.learners where id = $1`, [learner]);
+    expect(await t.owner(`select count(*)::int as n from public.submissions`)).toEqual([{ n: 0 }]);
+    expect(await t.service(`select public.files_to_remove() as k`)).toEqual([{ k: key }]);
+    await t.service(`select public.files_removed(array[$1])`, [key]);
+    expect(await t.service(`select public.files_to_remove() as k`)).toEqual([]);
+  });
+});
