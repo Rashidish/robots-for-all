@@ -1,0 +1,52 @@
+---
+// The district's agreement page (assessment spec §5.11 step 4, FR-E4; ASM-3b): a district
+// official opens it from the emailed link (/district/#<token>) and answers for every school that
+// asked them. Shown once the owner switches "formal_assessment" on; the drafts preview shows it.
+// The secret is after the #, so it never reaches a server or a log; the page drops it at once.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+
+const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^district_/.test(key) || key === 'account_error')
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        school: '{school}',
+        emis: '{emis}',
+        province: '{province}',
+        date: '{date}',
+        expires: '{expires}',
+        name: '{name}',
+        link: '{link}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.district_title()}>
+  <h1>{m.district_title()}</h1>
+  <p>{m.district_intro()}</p>
+  {open ? (
+    <div id="district" data-labels={JSON.stringify(labels)}>
+      <p>{m.district_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('district');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../components/DistrictView.svelte')]).then(
+      ([{ mount }, { default: DistrictView }]) => {
+        target.replaceChildren();
+        mount(DistrictView, { target, props: { labels } });
+      }
+    );
+  }
+</script>

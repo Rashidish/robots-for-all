@@ -157,6 +157,13 @@ export const RPC = new Set([
   'publish_plan',
   'school_programmes',
   'my_assessment_plans',
+  // The district's agreement (ASM-3b, migration 0080): the principal's side, and the district's
+  // page, which works with the emailed link and no account.
+  'request_district_agreement',
+  'set_ai_options',
+  'district_status',
+  'district_view',
+  'district_decide',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',

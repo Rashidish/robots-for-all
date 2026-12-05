@@ -13,6 +13,7 @@ const pages = [
   '/privacy/',
   '/school-statement/',
   '/plan/',
+  '/district/',
   '/impact/',
   '/courses/',
   '/competitions/',

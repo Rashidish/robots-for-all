@@ -20,6 +20,8 @@ import {
   signatureOk,
   type WhatsAppEnv
 } from './whatsapp';
+import { type DistrictDue, districtEmail } from './district';
+import { type Email, sendEmail } from './email';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
 export interface Env extends WhatsAppEnv {
@@ -34,6 +36,8 @@ export interface Env extends WhatsAppEnv {
 
 export interface Deps {
   fetch: typeof fetch;
+  /** Sends one email (the real adapter, or a fake in tests). */
+  email?: (m: Email) => Promise<SendResult>;
 }
 
 type Channel = 'whatsapp' | 'sms' | 'email';
@@ -187,6 +191,26 @@ export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()
         p_final: r.ok ? false : r.final
       });
     }
+  }
+  return sent;
+}
+
+/**
+ * The district's emails (ASM-3b): the link, then the reminders. Sent at any hour (they go to an
+ * office); one not sent stays queued for the next run. Returns how many were sent.
+ */
+export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<DistrictDue[]>(env, deps, 'district_mail_due', {
+    p_now: now.toISOString()
+  });
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await send({ to: d.email, ...districtEmail(d, site, en) });
+    if (!r.ok) continue;
+    await rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind });
+    sent++;
   }
   return sent;
 }
