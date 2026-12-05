@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.9 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.10 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -8,12 +8,12 @@
 
 Children learn more when someone at home asks about it. Most of our parents have no technical background and little data, so engagement must be short, cheap, in their language and need no skill. This spec adds:
 - a **weekly question** to parents about what their child did, with a link to a short **Try at home** activity;
-- **parent badges**, private to the parent;
+- **parent badges** that parents can show and share;
 - four **channels** (WhatsApp, the in-app inbox, email, SMS), each switched on or off and capped **in the back office**.
 
 **Owner decisions (2026-11-30)**
 1. **Channels: WhatsApp, in-app messages, email and SMS.** Each is configured and managed in the back office: on or off, cost caps and limits.
-2. **Parent badges are private** to the parent (counted anonymously in reports).
+2. **Parent badges are for showing achievements** (owner, 2026-12-05; replaces "private to the parent"): on the parent's account, on their child's page and on a public page the parent chooses to share; counted anonymously in reports.
 3. **Replies are buttons only:** *We did it*, *Not yet*, *Help*.
 
 **Taken as recommended (owner can change):** the question is picked automatically from the class's recent lessons, with one national question a week for family groups and parents not linked to a class.
@@ -65,8 +65,9 @@ Children learn more when someone at home asks about it. Most of our parents have
 ### 3.4 Parent badges (owner decision 2)
 | ID | Requirement |
 |---|---|
-| PE-18 | **Badges for parents**, private to the parent's account (never on a child's page, leaderboards or public pages): *Curious parent* (4 weekly questions done), *Home builder* (built a robot together: the parent ticks it on the lesson's Try at home page), *Showcase supporter* (attended a school showcase or competition, ticked by the teacher or organiser), *Steady supporter* (a term of weekly questions). Badge files in `content/badges` with `audience: parent`. |
-| PE-19 | A **printable certificate** for each badge, through the certificate service, with the parent's name as they enter it. |
+| PE-18 | **Badges for parents**, earned on trust (owner, 2026-12-05): *Curious parent* (4 weekly questions answered with *We did it*), *Home builder* (built a robot together: the parent ticks it on the lesson's Try at home page), *Showcase supporter* (went to a school showcase or competition: **the parent ticks it** and answers two Yes/No questions, *Did you go?* and *Did you enjoy it?*; the badge needs Yes to the first, the second is counted anonymously), *Steady supporter* (answered **all but two** of the weekly questions sent to them in one **school term**; term dates in `content/site/school-terms.json`, updated each year from the back office). Badge files in `content/badges` with `audience: parent`. |
+| PE-18a | **Where badges show** (owner, 2026-12-05): on the parent's account with Share and Print; on their child's page (*"Your grown-up earned Home builder"*, never the parent's name); and on a public page `/badge/<code>/` only when the parent shares it, showing the badge, the date and the name the parent typed (or no name). The parent can stop sharing at any time. Never on leaderboards. |
+| PE-19 | A **printable certificate** for each badge, through the certificate service, with the parent's name as they type it when the certificate is created. |
 
 ### 3.5 Statistics
 | ID | Requirement |
@@ -97,7 +98,8 @@ Children learn more when someone at home asks about it. Most of our parents have
 | Personal data to Meta and SMS providers | Only the parent's number, the question and a link; no surname, results or photos; the nickname only if the parent allows it; operator agreements (ADR-0021) |
 | Runaway cost | Monthly caps per channel, per-parent limits, warnings at 80%, automatic fallback to free channels |
 | Spam or unwanted messages | Opt-in per channel with a consent record; STOP honoured at once; one message a week |
-| Fake button replies inflating badges | Replies tied to the parent's own message; one *We did it* per question |
+| Fake button replies inflating badges | Replies tied to the parent's own message; one *We did it* per question. Home builder and Showcase supporter work on trust (owner decision): low stakes, no prizes attached |
+| A shared badge page revealing a family | Shared only by the parent's choice; shows only the badge, date and the name the parent typed; never the child's nickname, school or class; stop sharing removes it at once |
 | Teacher misuse of notices | Notices only by owner or communications roles, reviewed and audited |
 | Phishing look-alikes | Messages always come from the verified Robots For All WhatsApp number and our domain; the privacy page says we never ask for passwords or payment by message |
 
@@ -107,7 +109,7 @@ Children learn more when someone at home asks about it. Most of our parents have
 - [ ] One message per parent per week across two children and two channels; quiet hours respected (unit).
 - [ ] The question comes from the class's latest recorded lesson; family groups get the national question (unit).
 - [ ] The in-app inbox shows *We did it*, *Not yet* and *Help* on the weekly question; *Help* opens the guide; an in-app reply counts the same as a WhatsApp reply (e2e).
-- [ ] *We did it* counts towards *Curious parent*; the badge shows only on the parent's page and prints a certificate (e2e).
+- [ ] *We did it* counts towards *Curious parent*; the badge shows on the parent's page and the child's page, prints a certificate and can be shared and unshared (e2e).
 - [ ] Switching WhatsApp off in the back office, or reaching its cap, moves messages to the next channel (unit, e2e).
 - [ ] The cost dashboard matches sent messages; every change is audited (database test).
 - [ ] Try at home pages are under 60 KB and work offline once opened (e2e).
@@ -209,3 +211,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.7 | 2026-12-04 | Built PE-d (§13): the daily job, one question per parent per week, quiet hours, the teacher's week panel with counts from three and Help notes, the school switch |
 | 0.8 | 2026-12-04 | Built PE-e part 1 (§14): Communications in the back office (channels, caps, budget, per-parent limit, quiet hours), the dashboard and audit; templates and notices as PE-e2 |
 | 0.9 | 2026-12-04 | Built PE-e part 2 (§15): templates reviewed by a second person with Meta's approval status; notices to all parents, a province or an agreeing school, approved by a second person |
+| 0.10 | 2026-12-05 | Owner: parent badges are for showing (parent's account, child's page, public page when shared); Home builder and Showcase supporter ticked by the parent on trust (Did you go? Did you enjoy it?); Steady supporter is all but two of a school term's questions; certificates take the name typed when created |

@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.20 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.21 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -124,6 +124,7 @@ Parents only (never children). Every parent account gets **Messages**: one short
 - **Privacy page** gains *Weekly question for parents* (`privacy_parents_body`).
 - **Teachers see** (PE-d): counts of the answers for their class only once three or more parents have had the question, and, when a parent taps *Help* and then *Tell the teacher*, the child's nickname and the lesson (for four weeks). Nothing a parent types is ever kept.
 - Questions: is consent the right basis for these messages (or legitimate interest, since the parent enrolled the child)? Does the opt-in wording satisfy POPIA §69 on direct marketing, given the messages are about the child's learning rather than marketing? Is the record (time and notice version) enough proof of consent? How long should the consent history be kept after a parent stops?
+- **Parent badges** (PE-f, owner 2026-12-05): badges are for showing. They appear on the parent's account, on the child's page as "Your grown-up earned …" (no name), and on a public page only when the parent shares it, with the name the parent types (or none) and never the child's nickname, school or class; stop sharing removes it at once. Question: is the parent's own choice to share enough, or should the share step carry a short notice?
 
 ### 2.13 Sending parent messages by WhatsApp (PE-c)
 Built but **off** (no channel switched on, and the choice of channel stays behind `parent_channels`). Once on, the sending service (`apps/notify`) sends the weekly question to the parent's chosen channel through **Meta's WhatsApp Cloud API** (official channels only). Meta receives the parent's number, the question and a link to the lesson's family page; never the child's name, surname, results or photos, and the nickname is not sent. Delivery records keep only the channel, status and Meta's message id. Replying **STOP** (or *yima*, *misa*) stops WhatsApp at once and is recorded; other words typed are read only to spot STOP and never stored. Before the entity is registered, testing uses Meta's test number with at most five people who agreed to it. SMS and email providers are not chosen yet (ADR-0021).
@@ -142,7 +143,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 |---|---|---|
 | Community project library: children's projects published automatically by the AI judge | Whether automated publishing (strict rules, calibration gate, kill switch) is acceptable for under-18s, and the parent approval wording | `docs/specs/project-library.md` §4b |
 | Parent messages by WhatsApp, SMS and email | The opt-in wording, and the providers (cross-border) | `docs/specs/parent-engagement.md` |
-| Submission photos | The photo wording (EXIF removed, faces) and public sharing by under-18s with a parent's approval | `docs/specs/submissions.md` |
+| Submission photos | The photo wording (EXIF removed, faces blurred on the phone, uniforms and school badges allowed) and public sharing by under-18s with a parent's approval. Also: may an admin switch the face blur off (with a recorded justification), so children's faces are kept in class photos, and on what legal basis? | `docs/specs/submissions.md` §3.2 |
 | Formal assessment for schools | The school compliance statement the principal accepts | `docs/school-compliance-statement.md`, `docs/specs/assessment.md` §5.11 |
 | Children's live voice in Build together | Live voice through a relay (not recorded) and the parent consent; the switch needs the lawyer's name and firm recorded to turn on | `docs/specs/build-together.md` §6, BT-18 |
 | Kit store checkout | Consumer Protection Act and ECTA wording (cooling-off, returns, refunds) on the checkout page | `docs/specs/kit-store.md` KS-7 |
@@ -191,3 +192,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.18 | 2026-12-04 | §2.13: sending parent messages by WhatsApp (PE-c): Meta as operator, cross-border, STOP records, pilot testers |
 | 0.19 | 2026-12-04 | §2.12: what teachers see of parents' answers (PE-d) |
 | 0.20 | 2026-12-04 | §2.13: notices to parents (PE-e part 2): direct marketing question |
+| 0.21 | 2026-12-05 | §3.2 submission photos: uniforms allowed, the face blur switch (off only with a justification); §2.12 parent badges shown and shared (owner decisions) |
