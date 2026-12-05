@@ -10,7 +10,32 @@ export interface RubricChoice {
   kind: 'rubric' | 'checklist';
   grades: number[];
   titles: Record<string, string>;
+  /** Its words in each site language, to start a school's own rubric from (ASM-4b3). */
+  words?: Record<string, { title: string; criteria: Criterion[] }>;
 }
+
+/** A criterion: its name and, for a rubric, 4 level descriptions (lowest first). */
+export interface Criterion {
+  name: string;
+  levels: string[];
+}
+
+/** One of the school's own rubrics or checklists (ASM-4b3, migration 0083). */
+export interface SchoolRubric {
+  id: string;
+  kind: 'rubric' | 'checklist';
+  title: string;
+  based_on: string | null;
+  criteria: Criterion[];
+  language: string;
+  saved_by_code?: string | null;
+  saved_at?: string;
+  /** A submitted or approved task uses it: copy it to change it. */
+  locked: boolean;
+}
+
+/** A task form's rubric value for a school rubric (library rubrics use their id). */
+export const SCHOOL = 'school:';
 
 export interface TaskForm {
   title: string;
@@ -66,6 +91,8 @@ export interface TaskRow {
   i_saved: boolean;
   /** When learners can first see the brief (ASM-4b2, FR-T4); null until published. */
   brief_published_at?: string | null;
+  /** The school's own rubric, if the task uses one (ASM-4b3). */
+  school_rubric_id?: string | null;
 }
 
 export const emptyTask = (title: string, language: string): TaskForm => ({
@@ -95,7 +122,7 @@ export const formFrom = (r: TaskRow): TaskForm => ({
   duration: String(r.duration_minutes),
   brief: r.brief,
   memo: r.memo ?? '',
-  rubric: r.rubric_id ?? '',
+  rubric: r.school_rubric_id ? `${SCHOOL}${r.school_rubric_id}` : (r.rubric_id ?? ''),
   lesson: r.lesson_id ?? '',
   language: r.language,
   resources: r.resources ?? '',
@@ -146,7 +173,7 @@ export function toArgs(programme: string, slot: string, f: TaskForm) {
     p_duration: Number(f.duration),
     p_brief: f.brief.trim(),
     p_memo: f.memo.trim() || null,
-    p_rubric: f.rubric || null,
+    p_rubric: f.rubric && !f.rubric.startsWith(SCHOOL) ? f.rubric : null,
     p_lesson: f.lesson.trim() || null,
     p_evidence: {
       code: f.code,
@@ -155,6 +182,39 @@ export function toArgs(programme: string, slot: string, f: TaskForm) {
       answer_sheet: f.answerSheet
     },
     p_resources: f.resources.trim() || null,
-    p_language: f.language
+    p_language: f.language,
+    p_school_rubric: f.rubric.startsWith(SCHOOL) ? f.rubric.slice(SCHOOL.length) : null
   };
+}
+
+/** A new school rubric started from a library one, in the given language (FR-T2). */
+export function fromLibrary(
+  choice: RubricChoice,
+  lang: string
+): Omit<SchoolRubric, 'id' | 'locked'> {
+  const w = choice.words?.[lang] ?? choice.words?.['en'];
+  return {
+    kind: choice.kind,
+    title: w?.title ?? choice.titles[lang] ?? choice.id,
+    based_on: choice.id,
+    criteria: (w?.criteria ?? []).map((c) => ({ name: c.name, levels: [...c.levels] })),
+    language: lang
+  };
+}
+
+/** A blank criterion of the right shape for the kind. */
+export const blankCriterion = (kind: 'rubric' | 'checklist'): Criterion => ({
+  name: '',
+  levels: kind === 'rubric' ? ['', '', '', ''] : []
+});
+
+/** What is wrong with a school rubric, as label keys (mirrors school_rubric_ok). */
+export function rubricProblems(r: { title: string; criteria: Criterion[] }): string[] {
+  const out: string[] = [];
+  const len = (s: string, a: number, b: number) => s.trim().length >= a && s.trim().length <= b;
+  if (!len(r.title, 3, 120)) out.push('task_rubric_problem_title');
+  if (r.criteria.length < 2 || r.criteria.length > 8) out.push('task_rubric_problem_count');
+  if (!r.criteria.every((c) => len(c.name, 2, 200) && c.levels.every((l) => len(l, 2, 300))))
+    out.push('task_rubric_problem_words');
+  return out;
 }

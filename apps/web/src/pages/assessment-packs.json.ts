@@ -13,7 +13,8 @@ const files = import.meta.glob<unknown>('../../../../content/assessment-packs/*/
   eager: true,
   import: 'default'
 });
-// The words for rubric titles in every site language (tasks choose a rubric, ASM-4b1).
+// The words for rubrics in every site language (tasks choose a rubric, ASM-4b1; schools start
+// their own from one, ASM-4b3).
 const words = import.meta.glob<Record<string, string>>('../../../../content/i18n/*.json', {
   eager: true,
   import: 'default'
@@ -34,7 +35,21 @@ export const GET: APIRoute = () => {
         wordsFor(l.code)[r.title] ?? wordsFor('en')[r.title] ?? r.id
       ])
     );
-    return [{ id: r.id, kind: r.kind, grades: r.grades, titles }];
+    // The words to start a school's own rubric from (ASM-4b3, FR-T2), in every site language.
+    const say = (lang: string, k: string) => wordsFor(lang)[k] ?? wordsFor('en')[k] ?? k;
+    const wordsByLang = Object.fromEntries(
+      siteLanguages.map((l) => [
+        l.code,
+        {
+          title: say(l.code, r.title),
+          criteria: r.criteria.map((c) => ({
+            name: say(l.code, c.name),
+            levels: c.levels.map((k) => say(l.code, k))
+          }))
+        }
+      ])
+    );
+    return [{ id: r.id, kind: r.kind, grades: r.grades, titles, words: wordsByLang }];
   });
   const packs = Object.values(files).flatMap((raw) => {
     const parsed = packSchema.safeParse(raw);

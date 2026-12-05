@@ -3,11 +3,16 @@
   // a task per slot, with its learner brief, memo (staff only), rubric and the evidence it asks
   // for. The teacher submits it for pre-moderation; the principal or a DH who didn't write it
   // approves it (locked, this version kept) or returns it. Changing an approved task starts the
-  // next version, approved again before it counts.
+  // next version, approved again before it counts. ASM-4b3: the school's own rubrics (FR-T2) and
+  // a printable task, for learners or for staff with the memo.
   import type { AccountClient } from '../account/client';
   import type { PlanSlot } from '../account/programme';
+  import RubricsPanel from './RubricsPanel.svelte';
+  import TaskPrint from './TaskPrint.svelte';
   import {
     emptyTask,
+    SCHOOL,
+    type SchoolRubric,
     formFrom,
     type Need,
     problems,
@@ -20,6 +25,7 @@
   interface Props {
     client: AccountClient;
     labels: Record<string, string>;
+    orgId: string;
     programmeId: string;
     grade: number;
     slots: PlanSlot[];
@@ -27,7 +33,8 @@
     languages: { code: string; native: string }[];
     smt: boolean;
   }
-  let { client, labels, programmeId, grade, slots, rubrics, languages, smt }: Props = $props();
+  let { client, labels, orgId, programmeId, grade, slots, rubrics, languages, smt }: Props =
+    $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (s: string, v: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
@@ -36,6 +43,8 @@
   const NEEDS: Need[] = ['off', 'optional', 'required'];
 
   let tasks = $state<TaskRow[]>([]);
+  let mine = $state<SchoolRubric[]>([]);
+  let printing = $state<{ task: TaskRow; staff: boolean } | null>(null);
   let editing = $state<string | null>(null);
   let form = $state<TaskForm>(emptyTask('', 'en'));
   let note = $state<Record<string, string>>({});
@@ -49,7 +58,11 @@
 
   async function load() {
     try {
-      tasks = (await client.rpc<TaskRow[]>('programme_tasks', { p_programme: programmeId })) ?? [];
+      const [list] = await Promise.all([
+        client.rpc<TaskRow[]>('programme_tasks', { p_programme: programmeId }),
+        loadRubrics()
+      ]);
+      tasks = list ?? [];
     } catch {
       message = t('account_error');
     }
@@ -62,7 +75,37 @@
     }
   });
 
+  async function loadRubrics() {
+    mine = (await client.rpc<SchoolRubric[]>('school_rubrics', { p_org: orgId })) ?? [];
+  }
+
   const taskFor = (slot: string) => tasks.find((x) => x.slot_id === slot);
+
+  /** The task's rubric in words: the school's own, or the library's in this page's language. */
+  function rubricOf(x: TaskRow) {
+    if (x.school_rubric_id) {
+      const r = mine.find((m) => m.id === x.school_rubric_id);
+      return r ? { title: r.title, kind: r.kind, criteria: r.criteria } : null;
+    }
+    const lib = rubrics.find((r) => r.id === x.rubric_id);
+    const w = lib?.words?.[lang] ?? lib?.words?.['en'];
+    return lib && w ? { title: w.title, kind: lib.kind, criteria: w.criteria } : null;
+  }
+  const rubricName = (x: TaskRow) => rubricOf(x)?.title ?? x.rubric_id ?? '';
+
+  /** Prints one task: the staff copy (with the memo) or the learners' copy. */
+  function printTask(task: TaskRow, staff: boolean) {
+    printing = { task, staff };
+    document.body.classList.add('printing-task');
+    const done = () => {
+      document.body.classList.remove('printing-task');
+      printing = null;
+      removeEventListener('afterprint', done);
+    };
+    addEventListener('afterprint', done);
+    // Let the print copy render before the print dialog opens.
+    requestAnimationFrame(() => print());
+  }
 
   function edit(s: PlanSlot) {
     const row = taskFor(s.id);
@@ -128,6 +171,14 @@
         <button type="button" class="plain" disabled={busy} onclick={() => edit(s)}>
           {x ? t('task_edit') : t('task_write')}
         </button>
+        {#if x}
+          <button type="button" class="plain" onclick={() => printTask(x, false)}>
+            {t('task_print_learners')}
+          </button>
+          <button type="button" class="plain" onclick={() => printTask(x, true)}>
+            {t('task_print_staff')}
+          </button>
+        {/if}
         {#if x && x.approved_versions > 0 && !x.brief_published_at}
           <button
             type="button"
@@ -168,6 +219,13 @@
             {#each forGrade as r (r.id)}
               <option value={r.id}>{r.titles[lang] ?? r.titles['en'] ?? r.id}</option>
             {/each}
+            {#if mine.length}
+              <optgroup label={t('task_rubric_ours')}>
+                {#each mine as r (r.id)}
+                  <option value={`${SCHOOL}${r.id}`}>{r.title}</option>
+                {/each}
+              </optgroup>
+            {/if}
           </select>
           <label for={`task-duration-${s.id}`}>{t('task_field_duration')}</label>
           <input id={`task-duration-${s.id}`} inputmode="numeric" bind:value={form.duration} />
@@ -247,7 +305,7 @@
       </p>
       <p>
         {x.topic} · {x.caps_codes.join(', ')} · {x.marks === null
-          ? x.rubric_id
+          ? rubricName(x)
           : fill(t('task_marks_n'), { marks: x.marks })} · {fill(t('task_minutes'), {
           minutes: x.duration_minutes
         })}
@@ -282,6 +340,17 @@
       </button>
     </div>
   {/each}
+{/if}
+<RubricsPanel {client} {labels} {orgId} library={forGrade} {mine} changed={loadRubrics} />
+{#if printing}
+  <TaskPrint
+    {labels}
+    task={printing.task}
+    staff={printing.staff}
+    {grade}
+    term={slots.find((s) => s.id === printing?.task.slot_id)?.term ?? 1}
+    rubric={rubricOf(printing.task)}
+  />
 {/if}
 {#if message}<p role="status">{message}</p>{/if}
 
