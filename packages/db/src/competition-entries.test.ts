@@ -196,6 +196,41 @@ describe('entering (CP-4, CP-5)', () => {
     await expect(record(k.ticket, 'done', 1000, 99)).rejects.toThrow(/ticket/);
   });
 
+  it('keeps the random seed, the robot calls and the inputs for a rerun (CPT-2b)', async () => {
+    const k = await start(zee, comp);
+    const { entry } = await one(
+      t.service<{ entry: string }>(
+        `select * from public.record_competition_entry($1, 'rhino-patrol', 'abc123', 'print(1)',
+           'done', 1000, 10, 0, 1.5, '{}'::jsonb, 3141592653, '[[0,0,100],[50,2,0]]'::jsonb,
+           '[[1200,"buttonA",1],[1300,"buttonA",0]]'::jsonb)`,
+        [k.ticket]
+      )
+    );
+    const [row] = await t.owner<{ random_seed: number; calls: unknown; inputs: unknown }>(
+      `select random_seed, calls, inputs from public.competition_entries where id = $1`,
+      [entry]
+    );
+    expect(row).toEqual({
+      random_seed: 3141592653,
+      calls: [
+        [0, 0, 100],
+        [50, 2, 0]
+      ],
+      inputs: [
+        [1200, 'buttonA', 1],
+        [1300, 'buttonA', 0]
+      ]
+    });
+    const k2 = await start(zee, comp);
+    await expect(
+      t.service(
+        `select * from public.record_competition_entry($1, 'rhino-patrol', 'abc123', 'print(1)',
+           'done', 1000, 10, 0, 1.5, '{}'::jsonb, 4294967296, null)`,
+        [k2.ticket]
+      )
+    ).rejects.toThrow(/random_seed/);
+  });
+
   it('the best entry counts: finished first, then points, then time', async () => {
     const a = await record((await start(zee, comp)).ticket, 'failed', 5000, 80);
     const b = await record((await start(zee, comp)).ticket, 'done', 20000, 40);

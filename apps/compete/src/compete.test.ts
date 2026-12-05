@@ -167,6 +167,52 @@ describe('POST /compete/enter', () => {
     expect(recorded['p_time_ms']).toBe(live.report.timeMs);
     expect(recorded['p_program_hash']).toBe(hashText(PROGRAM));
     expect(body.report).toEqual(live.report);
+    // What a rerun needs (CPT-2b): no seed from this older entry, the calls packed.
+    expect(recorded['p_seed']).toBeNull();
+    expect(recorded['p_inputs']).toBeNull();
+    expect(recorded['p_calls']).toEqual(
+      live.calls.map((c) => [
+        c.step,
+        ['motor_left', 'motor_right', 'stop', 'pen'].indexOf(c.call),
+        c.value
+      ])
+    );
+  });
+
+  it('keeps the random seed for the rerun and refuses one that isn’t a 32-bit number', async () => {
+    const db = fakeDb();
+    expect((await handle(request({ ...entry, seed: 4294967295 }), env, db)).status).toBe(200);
+    expect(db.calls[1]?.args['p_seed']).toBe(4294967295);
+    for (const seed of [-1, 2 ** 32, 1.5, '7']) {
+      expect((await handle(request({ ...entry, seed }), env, fakeDb())).status).toBe(400);
+    }
+  });
+
+  it('keeps the learner’s inputs with a seed and refuses ones it can’t read', async () => {
+    const db = fakeDb();
+    const inputs = [
+      [1200, 'buttonA', 1],
+      [1300, 'buttonA', 0],
+      [1500, 'gesture', 'shake']
+    ];
+    expect((await handle(request({ ...entry, seed: 1, inputs }), env, db)).status).toBe(200);
+    expect(db.calls[1]?.args['p_inputs']).toEqual(inputs);
+    const bad = [
+      [
+        [1300, 'buttonA', 1],
+        [1200, 'buttonA', 0]
+      ],
+      [[0, 'buttonC', 1]],
+      [[0, 'buttonA', 2]],
+      [[0, 'gesture', 'wave']],
+      [[0, 'lightLevel', 300]],
+      'buttonA'
+    ];
+    for (const b of bad) {
+      expect((await handle(request({ ...entry, seed: 1, inputs: b }), env, fakeDb())).status).toBe(
+        400
+      );
+    }
   });
 
   it('passes on the database’s refusal (window, attempts) and records nothing', async () => {

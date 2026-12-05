@@ -18,6 +18,7 @@
     waitingEntries
   } from '../competitions/entries';
   import { whoEnters, type Entrant } from '../competitions/entrant';
+  import type { RunInput } from '../../../../packages/rerun/src/inputs';
 
   interface Props {
     labels: Record<string, string>;
@@ -28,6 +29,8 @@
       program: string;
       calls: CallRecord[];
       endMs?: number;
+      seed?: number;
+      inputs?: RunInput[];
     } | null;
     seasonCourses: (seasonId: string) => readonly string[];
   }
@@ -110,7 +113,9 @@
       saved_at: new Date().toISOString(),
       program: run.program,
       calls: run.calls,
-      ...(run.endMs === undefined ? {} : { end_ms: run.endMs })
+      ...(run.endMs === undefined ? {} : { end_ms: run.endMs }),
+      ...(run.seed === undefined ? {} : { seed: run.seed }),
+      ...(run.inputs === undefined ? {} : { inputs: run.inputs })
     };
     if (!keepEntry(store(), entry)) {
       message = t('comp_enter_full');

@@ -15,6 +15,7 @@
   import { hidden } from '../withdrawn';
   import { worldReview } from '../../../../packages/sim/src/world';
   import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
+  import { isInput } from '../../../../packages/rerun/src/inputs';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -96,7 +97,7 @@
     if (view !== 'robot') return;
     if (p.sensors) post({ kind: 'robot_sensors', values: p.sensors });
     if (p.light !== undefined) post({ kind: 'set_value', id: 'lightLevel', value: p.light });
-    if (p.shake) gesture('shake');
+    if (p.shake) gesture('shake', true);
   }
   const t = (key: string) => labels[key] ?? key;
 
@@ -307,7 +308,9 @@
   ];
   let gestureTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function gesture(name: string) {
+  /** A gesture for 600 ms; the learner's own are kept with the run (CPT-2b), the world's not. */
+  function gesture(name: string, fromWorld = false) {
+    if (!fromWorld) robotWorld?.input('gesture', name);
     clearTimeout(gestureTimer);
     post({ kind: 'set_value', id: 'gesture', value: name });
     announce = `${t('sim_gesture')}: ${t(GESTURES.find(([g]) => g === name)?.[1] ?? name)}`;
@@ -316,6 +319,7 @@
 
   function setValue(id: string, value: number | string) {
     post({ kind: 'set_value', id, value });
+    if (isInput(id, value)) robotWorld?.input(id, value);
     sensors = sensors.map((s) => (s.id === id ? ({ ...s, value } as Sensor) : s));
   }
 
@@ -342,6 +346,26 @@
           analog = { ...analog, [pin]: Boolean(data['analog']) };
           pins = { ...pins, [pin]: data['analog'] ? Math.round(value / 10.23) : value };
           announce = `${t('sim_pin')} P${pin}: ${pins[pin]}`;
+        }
+        break;
+      }
+      case 'state_change': {
+        // A button or touch pin pressed on the micro:bit picture, kept with the run (CPT-2b).
+        const change = data['change'];
+        if (typeof change !== 'object' || change === null) break;
+        for (const [id, state] of Object.entries(change as Record<string, unknown>)) {
+          const v = (state as { value?: unknown } | null)?.value;
+          if (isInput(id, v) && (id.startsWith('button') || id.startsWith('pin'))) {
+            robotWorld?.input(id, v as number);
+          }
+        }
+        break;
+      }
+      case 'random_seed': {
+        // The program started (CPT-2b): the robot world starts its clock and keeps the seed.
+        const seed = data['seed'];
+        if (typeof seed === 'number' && Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32) {
+          robotWorld?.programStarted(seed);
         }
         break;
       }

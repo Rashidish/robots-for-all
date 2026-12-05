@@ -49,6 +49,11 @@ const entry = (o: Partial<Entry> = {}): Entry => ({
   program: 'print(1)',
   calls: [{ step: 0, call: 'motor_left', value: 50 }],
   end_ms: 4000,
+  seed: 3141592653,
+  inputs: [
+    [1200, 'buttonA', 1],
+    [1300, 'buttonA', 0]
+  ],
   ...o
 });
 const NOW = Date.parse('2027-03-02T12:00:00Z');
@@ -115,7 +120,12 @@ describe('sending', () => {
     expect(sent[0]?.body).toMatchObject({
       competition: 'c1',
       saved_at: '2027-03-02T10:00:00Z',
-      end_ms: 4000
+      end_ms: 4000,
+      seed: 3141592653,
+      inputs: [
+        [1200, 'buttonA', 1],
+        [1300, 'buttonA', 0]
+      ]
     });
     expect(sent[0]?.body).not.toHaveProperty('owner');
     expect(waitingEntries(store).map((e) => e.id)).toEqual(['e2']);
