@@ -178,6 +178,12 @@ export const RPC = new Set([
   'save_school_rubric',
   'delete_school_rubric',
   'school_rubrics',
+  // Formal hand-ins (SUB-3a, migration 0084).
+  'hand_in_task',
+  'lock_hand_in',
+  'hand_in_intact',
+  'reopen_task',
+  'task_hand_ins',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',
