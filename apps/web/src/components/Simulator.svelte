@@ -16,7 +16,7 @@
   import { worldReview } from '../../../../packages/sim/src/world';
   import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
   import { isInput } from '../../../../packages/rerun/src/inputs';
-  import { runVerdict, RUNS_AFTER_MS } from '../submit/program';
+  import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {

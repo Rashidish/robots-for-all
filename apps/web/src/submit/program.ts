@@ -1,6 +1,8 @@
-// The program part of a hand-in (submissions spec §3.1): the version history the editor keeps on
-// the phone, the simulator run check, and the code file handed in. Small and free of Blockly, so
-// the hand-in page stays light (§9: under 60 KB before the camera opens).
+// The program part of a hand-in (submissions spec §3.1), for the hand-in screen: the draft the
+// editor leaves and the code file handed in. Small and free of Blockly, so the hand-in page stays
+// light (§9: under 60 KB before the camera opens). The editor's side is in versions.ts and the
+// simulator's run check in run.ts; they share only types with this file, so no page loads code
+// it doesn't use.
 
 /** One saved version of a lesson's program: when, and its MicroPython. */
 export interface Version {
@@ -14,34 +16,6 @@ export interface RunCheck {
   ok: boolean;
 }
 
-/** Most versions kept per program; the first is always kept, to show where the learner began. */
-export const MAX_VERSIONS = 30;
-/** Edits closer together than this replace the last version instead of adding one. */
-export const VERSION_GAP_MS = 60_000;
-
-/** The history with `code` added at `now`: unchanged code adds nothing. */
-export function addVersion(history: readonly Version[], code: string, now: number): Version[] {
-  const last = history.at(-1);
-  if (last && last.code === code) return [...history];
-  const next =
-    last && history.length > 1 && now - last.at < VERSION_GAP_MS
-      ? [...history.slice(0, -1), { at: now, code }]
-      : [...history, { at: now, code }];
-  return next.length > MAX_VERSIONS
-    ? [next[0] as Version, ...next.slice(-(MAX_VERSIONS - 1))]
-    : next;
-}
-
-/** How long a program must run without an error to count as "runs". */
-export const RUNS_AFTER_MS = 3000;
-const TRACEBACK = /Traceback \(most recent call last\)/;
-
-/** The run check from what the simulator printed so far: runs, does not run, or not yet known. */
-export function runVerdict(serial: string, msSinceStart: number): boolean | null {
-  if (TRACEBACK.test(serial)) return false;
-  return msSinceStart >= RUNS_AFTER_MS ? true : null;
-}
-
 /** What the editor leaves for the hand-in page when the learner taps Hand in. */
 export interface Draft {
   lesson: string;
@@ -53,6 +27,7 @@ export interface Draft {
   savedAt: number;
 }
 
+/** Where the draft waits on the phone (the same key as versions.ts writes). */
 export const DRAFT_KEY = (lesson: string) => `rfa-hand-in-${lesson}`;
 /** The largest file the files service takes (ADR-0023). */
 export const MAX_CODE_BYTES = 204_800;
@@ -85,14 +60,5 @@ export function readDraft(storage: Pick<Storage, 'getItem'> | undefined, lesson:
     return d.lesson === lesson && typeof d.file === 'string' && Array.isArray(d.history) ? d : null;
   } catch {
     return null;
-  }
-}
-
-export function writeDraft(storage: Pick<Storage, 'setItem'> | undefined, d: Draft): boolean {
-  try {
-    storage?.setItem(DRAFT_KEY(d.lesson), JSON.stringify(d));
-    return Boolean(storage);
-  } catch {
-    return false;
   }
 }

@@ -67,15 +67,11 @@ export default defineConfig({
                   /[\\/]src[\\/]code[\\/]hex\.ts$/.test(id)
               },
               {
-                // Also the small version and run-check code shared by the editor and the hand-in
-                // screen (about 1 KB): here it costs no extra request on /code/ and never folds
-                // into the editor's chunk (the hand-in screen stays under 60 KB, submissions §9).
                 name: 'svelte',
                 priority: 20,
                 test: (id: string) =>
                   /[\\/]node_modules[\\/](svelte|esm-env|clsx)[\\/]/.test(id) ||
-                  id.includes('preload-helper') ||
-                  /[\\/]src[\\/]submit[\\/]program\.ts$/.test(id)
+                  id.includes('preload-helper')
               },
               {
                 name: 'editor-vendor',

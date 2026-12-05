@@ -1,15 +1,9 @@
 // Submissions SUB-1b: the version history, the run check, the code file, and the hand-in outbox
 // (sent with the learner's own session, text first, then files; safe to repeat; offline-safe).
 import { describe, expect, it } from 'vitest';
-import {
-  addVersion,
-  codeFile,
-  type Draft,
-  MAX_CODE_BYTES,
-  MAX_VERSIONS,
-  runVerdict,
-  type Version
-} from './program';
+import { codeFile, type Draft, MAX_CODE_BYTES, readDraft, type Version } from './program';
+import { runVerdict } from './run';
+import { addVersion, MAX_VERSIONS, writeDraft } from './versions';
 import { type HandIn, handInId, type HandInStore, sendHandIns } from './outbox';
 
 describe('version history (§3.1)', () => {
@@ -34,6 +28,27 @@ describe('run check (§3.1)', () => {
     expect(
       runVerdict('Traceback (most recent call last):\n  File "main.py", line 3\nNameError', 500)
     ).toBe(false);
+  });
+});
+
+describe('the draft the editor leaves for the hand-in screen', () => {
+  it('is read back by the hand-in screen', () => {
+    const kept = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v)
+    };
+    const d: Draft = {
+      lesson: 'p2-mcu-01',
+      name: 'Blink',
+      file: '{}',
+      history: [],
+      ran: null,
+      savedAt: 1
+    };
+    expect(writeDraft(store, d)).toBe(true);
+    expect(readDraft(store, 'p2-mcu-01')).toEqual(d);
+    expect(readDraft(store, 'p2-mcu-02')).toBeNull();
   });
 });
 

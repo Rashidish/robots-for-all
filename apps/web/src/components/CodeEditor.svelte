@@ -28,7 +28,7 @@
   import { featureOn } from '../site';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
-  import { addVersion, writeDraft } from '../submit/program';
+  import { addVersion, writeDraft } from '../submit/versions';
   import { FILE_EXTENSION, fileName, fromFile, toFile } from '../code/files';
   import {
     listPrograms,
