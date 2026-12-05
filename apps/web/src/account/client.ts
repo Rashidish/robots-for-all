@@ -137,6 +137,18 @@ export function accountClient(deps: Deps) {
         headers: { authorization: `Bearer ${await token()}`, accept: 'application/json' }
       });
     },
+    /**
+     * Signed, 10-minute links to handed-in files the caller may see (files service, ADR-0023).
+     */
+    async fileLinks(keys: string[]): Promise<Record<string, string>> {
+      const r = await call<{ links: Record<string, string> }>(
+        deps,
+        'links',
+        json({ keys }, await token()),
+        '/files'
+      );
+      return r.links;
+    },
     /** A certificate or badge-card PDF from the certificate service; never stored by this client. */
     async certPdf(
       path: 'certificate' | 'certificates' | 'course' | 'competition' | 'parent-badge',

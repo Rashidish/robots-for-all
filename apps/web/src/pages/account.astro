@@ -20,7 +20,10 @@ const labels = Object.fromEntries(
           key
         ) || key === 'stories_scene'
     )
-    .map(([key, message]) => [key, (message as () => string)()])
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+    ])
 );
 ---
 

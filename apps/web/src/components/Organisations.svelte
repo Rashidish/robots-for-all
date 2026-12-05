@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
+  import ClassHandIns from './ClassHandIns.svelte';
   import GenderField from './GenderField.svelte';
   import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
@@ -540,6 +541,7 @@
               <img class="qr" src={qr[c.id]} alt={t('account_class_qr')} width="200" height="200" />
             {/if}
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
+            <ClassHandIns {client} {labels} classId={c.id} />
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <StorySets {client} {labels} classId={c.id} />
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />

@@ -112,6 +112,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'submissions',
+    label: 'Work handed in',
+    definition:
+      'Lesson work handed in through the app, each learner on a hand-in once, by lesson and on time or late (Kind).',
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
     id: 'badges_awarded',
     label: 'Badges awarded',
     definition: 'Badges awarded and not taken back.',

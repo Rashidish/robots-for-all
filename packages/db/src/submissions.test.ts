@@ -254,3 +254,45 @@ describe('deletion (§7 retention)', () => {
     expect(await t.service(`select public.files_to_remove() as k`)).toEqual([]);
   });
 });
+
+describe('feedback (FR-S14, migration 0073)', () => {
+  it('the class teacher gives feedback; the learner sees it; another teacher cannot', async () => {
+    await handIn(learner);
+    await t.as(TEACHER, `select public.give_feedback($1, 'try_again', ' Add a pause ', true)`, [
+      ID
+    ]);
+    expect(
+      await asLearner(
+        learner,
+        `select version, status, feedback, comment from public.my_hand_ins('p2-mcu-01')`
+      )
+    ).toEqual([
+      { version: 1, status: 'changes_requested', feedback: 'try_again', comment: 'Add a pause' }
+    ]);
+    await expect(
+      t.as(OTHER_TEACHER, `select public.give_feedback($1, 'well_done', null, false)`, [ID])
+    ).rejects.toThrow(/Not a learner in your class/);
+    await expect(
+      t.as(TEACHER, `select public.give_feedback($1, 'well_done', $2, false)`, [
+        ID,
+        'x'.repeat(281)
+      ])
+    ).rejects.toThrow(/short/);
+    expect(
+      await t.owner(`select after from public.audit_log where action = 'submissions.feedback'`)
+    ).toEqual([{ after: { kind: 'try_again', changes: true } }]);
+  });
+});
+
+describe('counts into impact reporting (FR-S15)', () => {
+  it('counts hand-ins by lesson and on time, never names', async () => {
+    await handIn(learner);
+    await handIn(learner, 'b'.repeat(64));
+    await t.service(`select public.build_stats()`);
+    expect(
+      await t.owner(
+        `select item, kind, grade, value from public.stats_daily where measure = 'submissions'`
+      )
+    ).toEqual([{ item: 'p2-mcu-01', kind: 'on_time', grade: 4, value: 2 }]);
+  });
+});
