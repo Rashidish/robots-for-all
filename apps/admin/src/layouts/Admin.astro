@@ -39,6 +39,7 @@ const nav = [
     show: canRunOfficialCompetitions(roles)
   },
   { href: '/competitions/sponsors/', label: 'Sponsors', show: canRunOfficialCompetitions(roles) },
+  { href: '/competitions/reruns/', label: 'Competition reruns', show: canManagePeople(roles) },
   { href: '/languages/', label: 'Languages', show: canSeeLanguages(roles) },
   { href: '/withdrawn/', label: 'Withdrawn', show: canWithdraw(roles) },
   { href: '/seasons/', label: 'Seasons', show: canEditSeasons(roles) },

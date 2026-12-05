@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.69 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
+> **Version:** 0.70 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -143,6 +143,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/compete        Competition service: replays simulator entries and is the only writer of competition scores (Worker on /compete/, ADR-0025)
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
+/packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
 /packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
@@ -386,3 +387,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.67 | 2026-12-03 | Repo layout: `apps/compete`, the competition service (competitions CPT-2, ADR-0025) |
 | 0.68 | 2026-12-04 | Lesson format: `## Try at home` and `home_question` (parent engagement PE-a); `content/home/questions.json` checked at build |
 | 0.69 | 2026-12-05 | Owner decisions: parent badges are for showing (parent's account, child's page, shared public page), no longer private; submission photos blur faces automatically, uniforms allowed, a back-office face blur switch needing a justification |
+| 0.70 | 2026-12-05 | Repo layout: `packages/rerun` (competitions CPT-2b: an entry's program rerun on the competition service or the organiser's device, chosen by a back-office switch) |

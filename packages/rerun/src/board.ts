@@ -20,8 +20,10 @@ export function randomWords(seed: number): () => number {
 
 /** Thrown from the clock to end a rerun: the run reached its end, or a limit. */
 export class RunOver extends Error {
-  constructor(readonly why: 'end' | 'limit' | 'panic' | 'reset') {
+  readonly why: 'end' | 'limit' | 'panic' | 'reset';
+  constructor(why: RunOver['why']) {
     super(`run over: ${why}`);
+    this.why = why;
   }
 }
 
@@ -149,10 +151,12 @@ export class HeadlessBoard {
     onRandomSeed: () => undefined
   };
 
-  constructor(
-    private readonly world: Clocked,
-    private readonly options: BoardOptions
-  ) {
+  private readonly world: Clocked;
+  private readonly options: BoardOptions;
+
+  constructor(world: Clocked, options: BoardOptions) {
+    this.world = world;
+    this.options = options;
     this.randomWord = randomWords(options.seed);
     this.applyWorld(world.advanceTo(0));
     this.applyInputs();

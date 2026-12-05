@@ -10,7 +10,14 @@ import {
   Sim
 } from '../../../packages/sim/src/index';
 import { SEASON_SPECS, WORLD_SPECS } from './content';
-import { checkCalls, courseFor, type Env, handle, replayEntry } from './handler';
+import {
+  checkCalls,
+  courseFor,
+  type Env,
+  handle,
+  replayEntry,
+  SERVICE_CLOCK_MOVES
+} from './handler';
 
 const env: Env = {
   SUPABASE_URL: 'https://db.example',
@@ -125,7 +132,7 @@ describe('POST /compete/enter', () => {
       body: JSON.stringify(body)
     });
 
-  function fakeDb(fail?: { fn: string; status: number; message: string }) {
+  function fakeDb(fail?: { fn: string; status: number; message: string }, where = 'organiser') {
     const calls: { fn: string; auth: string; args: Record<string, unknown> }[] = [];
     const fakeFetch = (async (url: string, init: RequestInit) => {
       const fn = url.split('/rpc/')[1] ?? '';
@@ -144,6 +151,9 @@ describe('POST /compete/enter', () => {
             maze_size: 4
           }
         ]);
+      }
+      if (fn === 'service_rerun_plan') {
+        return Response.json([{ where_runs: where, share: 0.05, ms: 100 }]);
       }
       return Response.json([{ entry: 'e1', attempts: 1, best: 'e1' }]);
     }) as typeof fetch;
@@ -213,6 +223,68 @@ describe('POST /compete/enter', () => {
         400
       );
     }
+  });
+
+  it('reruns on the service after replying, only when the switch says so (CP-5b)', async () => {
+    for (const where of ['service', 'organiser']) {
+      const db = fakeDb(undefined, where);
+      const later: Promise<unknown>[] = [];
+      const checked: unknown[] = [];
+      const res = await handle(request({ ...entry, seed: 5 }), env, {
+        ...db,
+        waitUntil: (p) => later.push(p),
+        firmware: () => Promise.resolve({} as never),
+        check: (_fw, e) => {
+          checked.push(e);
+          return Promise.resolve({ result: 'mismatch', detail: { at: 0, why: 'time' } });
+        }
+      });
+      expect(res.status).toBe(200);
+      await Promise.all(later);
+      const fns = db.calls.map((c) => c.fn);
+      if (where === 'service') {
+        expect(checked).toHaveLength(1);
+        expect(checked[0]).toMatchObject({
+          seed: 5,
+          program: PROGRAM,
+          tolerance: { share: 0.05, ms: 100 },
+          maxClockMoves: SERVICE_CLOCK_MOVES
+        });
+        expect(fns).toEqual([
+          'start_competition_entry',
+          'record_competition_entry',
+          'service_rerun_plan',
+          'record_service_rerun'
+        ]);
+        expect(db.calls[3]?.args).toEqual({
+          p_entry: 'e1',
+          p_result: 'mismatch',
+          p_detail: { at: 0, why: 'time' }
+        });
+      } else {
+        expect(checked).toHaveLength(0);
+        expect(fns.at(-1)).toBe('service_rerun_plan');
+      }
+    }
+  });
+
+  it('never reruns an entry without a seed, and a failed rerun leaves it waiting', async () => {
+    const db = fakeDb(undefined, 'service');
+    const later: Promise<unknown>[] = [];
+    await handle(request(entry), env, {
+      ...db,
+      waitUntil: (p) => later.push(p),
+      firmware: () => Promise.reject(new Error('x'))
+    });
+    expect(later).toHaveLength(0);
+    const db2 = fakeDb(undefined, 'service');
+    await handle(request({ ...entry, seed: 1 }), env, {
+      ...db2,
+      waitUntil: (p) => later.push(p),
+      firmware: () => Promise.reject(new Error('no firmware'))
+    });
+    expect(await Promise.all(later)).toEqual([null]);
+    expect(db2.calls.map((c) => c.fn)).not.toContain('record_service_rerun');
   });
 
   it('passes on the database’s refusal (window, attempts) and records nothing', async () => {

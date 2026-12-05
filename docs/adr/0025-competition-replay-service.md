@@ -37,4 +37,14 @@ no new dependencies, low data.
   learner's own program. Someone able to write the calls by hand could enter a run their program never
   made. Kept in check by limited attempts, the program kept with each entry (organisers and appeals can
   look at it), two-judge checks of top places (CPT-5), and CPT-2b, which reruns the program itself.
+- **Amended 2026-12-05 (CPT-2b; spec CP-5a, CP-5b):** each entry's own program is now rerun headless
+  (`packages/rerun`: the simulator firmware on a virtual clock, with the recorded random seed and the
+  learner's button presses) and its robot calls compared with the recorded ones. The score still
+  comes from the replay; the rerun checks it. A mismatch, a rerun still waiting, or a run near the top
+  that couldn't be rerun holds the results until the organiser decides (the run stands, or it is
+  removed and kept aside for appeals). Where reruns run is a back-office switch: on this Worker after
+  it answers (`ctx.waitUntil`, needs Workers Paid), or on the organiser's phone in a Web Worker. Both
+  run the same check, so a result means the same wherever it was made; who ran it is kept. Trusting
+  the organiser's phone is no new trust: the organiser already confirms the results. The Worker now
+  bundles the firmware (about 240 KB compressed).
 - One more Worker to deploy (docs/deploy.md §10) holding the Supabase service key.

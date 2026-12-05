@@ -56,6 +56,9 @@
     run && who ? enterableNow(list, run.worldId, seasonCourses, mineWaiting, Date.now()) : []
   );
 
+  /** Competitions where one of this entrant's runs is being checked after its rerun (CP-5a). */
+  let checking = $state<{ competition_id: string; name: string }[]>([]);
+
   async function refresh() {
     who = await whoEnters();
     waiting = waitingEntries(store());
@@ -70,6 +73,15 @@
       if (res.ok) {
         list = (await res.json()) as Enterable[];
         keepList(store(), who.owner, list);
+      }
+      const asked = await fetch('/db/rest/v1/rpc/my_runs_being_checked', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${who.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (asked.ok) {
+        const rows: unknown = await asked.json();
+        checking = Array.isArray(rows) ? (rows as typeof checking) : [];
       }
     } catch {
       // Offline: the kept list is used.
@@ -139,7 +151,7 @@
   });
 </script>
 
-{#if who && (open.length > 0 || mineWaiting.length > 0 || results.length > 0)}
+{#if who && (open.length > 0 || mineWaiting.length > 0 || results.length > 0 || checking.length > 0)}
   <section class="enter-run" aria-labelledby="enter-run-title">
     <h3 id="enter-run-title">{t('comp_enter_title')}</h3>
     {#if open.length > 0}
@@ -176,6 +188,9 @@
           {t('comp_enter_refused')} {r.message}
         {/if}
       </p>
+    {/each}
+    {#each checking as c (c.competition_id)}
+      <p><strong>{c.name}:</strong> {t('comp_enter_checking')}</p>
     {/each}
     {#if message}<p role="status">{message}</p>{/if}
   </section>

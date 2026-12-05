@@ -1,0 +1,64 @@
+---
+// Competitions → Reruns (competitions spec CP-5b, CPT-2b): where each simulator entry's program
+// is rerun to check its recorded run. On the competition service, which needs Cloudflare's
+// Workers Paid plan, or on the organiser's device when they open the competition. It starts on
+// the organiser's device; an owner switches it once Workers Paid is on (docs/deploy.md §10). The
+// database checks the owner role and keeps every change in the audit log (migration 0071).
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const where = String(form.get('where') ?? '');
+  const { error: e } = await supabase.rpc('set_rerun_where', { p_where: where });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = 'Saved. New entries are rerun there from now on.';
+}
+const { data, error: readError } = await supabase.rpc('rerun_where');
+const where = (data ?? 'organiser') as 'service' | 'organiser';
+---
+
+<Admin title="Competition reruns">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Every simulator entry's program is rerun to check the run the learner recorded (spec CP-5a). A
+    mismatch, or a run near the top that couldn't be rerun, waits for the organiser to check before
+    the results are confirmed.
+  </p>
+  <form method="post">
+    <fieldset>
+      <legend>Where reruns run</legend>
+      <label>
+        <input type="radio" name="where" value="organiser" checked={where === 'organiser'} />
+        On the organiser's device, when they open the competition (free)
+      </label>
+      <label>
+        <input type="radio" name="where" value="service" checked={where === 'service'} />
+        On the competition service, straight after each entry (needs Cloudflare Workers Paid, US$5 a
+        month)
+      </label>
+    </fieldset>
+    <p class="muted">
+      With the service, an entry it can't rerun within its limits still waits for the organiser's
+      device. Turn on Workers Paid before choosing the service: on the free plan every rerun stops
+      at its first few milliseconds and waits for the organiser.
+    </p>
+    <button type="submit">Save</button>
+  </form>
+</Admin>
