@@ -21,6 +21,8 @@
     grade: number;
     slots: PlanSlot[];
     published_at: string;
+    ai_moderation?: boolean;
+    scans?: boolean;
   }
   let plans = $state<Plan[] | null>(null);
   let message = $state('');
@@ -66,6 +68,9 @@
     <section>
       <h2>{p.school} · {p.year} · {gradeName(p.grade)}</h2>
       <p class="muted">{fill(t('plan_published'), { date: p.published_at.slice(0, 10) })}</p>
+      <!-- FR-E6: parents are told whether AI first moderation and scans are used. -->
+      <p>{p.ai_moderation ? t('plan_notice_ai') : t('plan_notice_none')}</p>
+      {#if p.scans}<p>{t('plan_notice_scans')}</p>{/if}
       {#each byTerm(p.slots) as [term, list] (term)}
         <h3>{fill(t('programme_term'), { term })}</h3>
         <ul>

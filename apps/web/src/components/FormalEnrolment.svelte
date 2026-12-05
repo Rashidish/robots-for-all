@@ -26,17 +26,36 @@
     accepted_at: string | null;
     accepted_by_code: string | null;
     admission_numbers: boolean;
+    ai_moderation: boolean;
+    scans: boolean;
     withdrawn_at: string | null;
     i_am_principal: boolean;
   }
   interface LogRow {
     at: string;
     staff_code: string | null;
-    change: 'accepted' | 'admission_numbers' | 'withdrawn';
+    change: string;
     statement_version: string | null;
   }
 
+  interface District {
+    email: string;
+    scans: boolean;
+    created_at: string;
+    expires_at: string;
+    mailed: boolean;
+    decision: 'agreed' | 'declined' | null;
+    decided_at: string | null;
+    decided_name: string | null;
+    ended_at: string | null;
+    ended_by: string | null;
+  }
+
   let status = $state<Status | null>(null);
+  let district = $state<District | null>(null);
+  let email = $state('');
+  let askScans = $state(false);
+  let told = $state(false);
   let log = $state<LogRow[]>([]);
   let read = $state(false);
   let admission = $state(false);
@@ -46,12 +65,14 @@
 
   async function load() {
     try {
-      const [rows, entries] = await Promise.all([
+      const [rows, entries, asked] = await Promise.all([
         client.rpc<Status[]>('formal_status', { p_org: orgId }),
-        client.rpc<LogRow[]>('formal_log', { p_org: orgId })
+        client.rpc<LogRow[]>('formal_log', { p_org: orgId }),
+        client.rpc<District[]>('district_status', { p_org: orgId })
       ]);
       status = rows[0] ?? null;
-      log = entries;
+      log = entries ?? [];
+      district = asked?.[0] ?? null;
       admission = status?.admission_numbers ?? false;
     } catch {
       message = t('account_error');
@@ -89,6 +110,44 @@
     });
   }
 
+  /** An open request: asked, not answered, not ended, not expired. */
+  const waiting = $derived(
+    district !== null &&
+      district.decision === null &&
+      district.ended_at === null &&
+      district.expires_at > new Date().toISOString()
+  );
+
+  function askDistrict(e: SubmitEvent) {
+    e.preventDefault();
+    void act('request_district_agreement', {
+      p_email: email.trim(),
+      p_scans: askScans,
+      p_parents_told: told
+    }).then(() => (email = ''));
+  }
+
+  function aiOff() {
+    if (confirm(t('formal_ai_off_confirm')))
+      void act('set_ai_options', { p_ai: false, p_scans: false, p_parents_told: false });
+  }
+
+  function districtLine(d: District): string {
+    if (d.decision === 'agreed' && !d.ended_at)
+      return fill(t('formal_district_agreed'), {
+        date: day(d.decided_at),
+        name: d.decided_name ?? ''
+      });
+    if (d.decision === 'declined')
+      return fill(t('formal_district_declined'), { date: day(d.decided_at) });
+    if (d.ended_at) return fill(t('formal_district_ended'), { date: day(d.ended_at) });
+    return fill(t('formal_district_waiting'), {
+      email: d.email,
+      date: day(d.created_at),
+      expires: day(d.expires_at)
+    });
+  }
+
   function withdraw() {
     if (confirm(t('formal_withdraw_confirm'))) void act('withdraw_formal', {});
   }
@@ -118,7 +177,65 @@
         <p>{fill(t('formal_status_withdrawn'), { date: day(status.withdrawn_at) })}</p>
       {/if}
     {/if}
-    <p class="muted">{t('formal_ai_later')}</p>
+    {#if status.active}
+      <h4>{t('formal_district_title')}</h4>
+      {#if status.ai_moderation}
+        <p>{t('formal_ai_on')}</p>
+        {#if status.scans}<p>{t('formal_scans_on')}</p>{/if}
+      {/if}
+      {#if district}<p>{districtLine(district)}</p>{/if}
+      {#if district && waiting && !district.mailed}
+        <p class="muted">{t('formal_district_not_mailed')}</p>
+      {/if}
+      {#if status.i_am_principal && status.ai_moderation}
+        <p class="field">
+          <input id={`formal-told-${orgId}`} type="checkbox" bind:checked={told} />
+          <label for={`formal-told-${orgId}`}>{t('formal_district_told')}</label>
+        </p>
+        <p class="actions">
+          <button
+            type="button"
+            class="button"
+            disabled={busy || (!status.scans && !told)}
+            onclick={() =>
+              act('set_ai_options', { p_ai: true, p_scans: !status?.scans, p_parents_told: told })}
+          >
+            {status.scans ? t('formal_scans_turn_off') : t('formal_scans_turn_on')}
+          </button>
+          <button type="button" class="plain danger" disabled={busy} onclick={aiOff}>
+            {t('formal_ai_turn_off')}
+          </button>
+        </p>
+      {:else if status.i_am_principal}
+        <p>{t('formal_district_about')}</p>
+        <form onsubmit={askDistrict}>
+          <label for={`formal-email-${orgId}`}>{t('formal_district_email')}</label>
+          <input
+            id={`formal-email-${orgId}`}
+            type="email"
+            required
+            maxlength="200"
+            autocomplete="off"
+            bind:value={email}
+          />
+          <p class="field">
+            <input id={`formal-scans-${orgId}`} type="checkbox" bind:checked={askScans} />
+            <label for={`formal-scans-${orgId}`}>{t('formal_district_scans')}</label>
+          </p>
+          {#if askScans}
+            <p class="field">
+              <input id={`formal-told-${orgId}`} type="checkbox" bind:checked={told} />
+              <label for={`formal-told-${orgId}`}>{t('formal_district_told')}</label>
+            </p>
+          {/if}
+          <button class="button" type="submit" disabled={busy || (askScans && !told)}>
+            {t('formal_district_send')}
+          </button>
+        </form>
+      {/if}
+    {:else}
+      <p class="muted">{t('formal_ai_later')}</p>
+    {/if}
 
     {#if status.i_am_principal}
       {#if status.active}

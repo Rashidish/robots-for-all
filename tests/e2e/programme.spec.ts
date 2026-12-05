@@ -169,6 +169,9 @@ test.describe('programme of assessment', () => {
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Term 1' })).toBeVisible();
     await expect(page.getByText('Week 8 · Practical task: Crank rhino')).toBeVisible();
+    await expect(
+      page.getByText('The school does not use AI to moderate formal assessment.')
+    ).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
   });
 });

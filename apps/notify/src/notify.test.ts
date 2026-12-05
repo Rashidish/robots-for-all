@@ -5,10 +5,13 @@ import {
   handle,
   linkFor,
   messageBody,
+  sendDistrictMail,
   sendDue,
   type Template,
   whatsappTemplate
 } from './handler';
+import en from '../../../content/i18n/en.json';
+import { type DistrictDue, districtEmail } from './district';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
 // Midday in South Africa: outside quiet hours.
@@ -344,5 +347,56 @@ describe('badge notes (PE-18)', () => {
       'Umakhi Wasekhaya'
     );
     expect(messageBody({ kind: 'question', body: 'Why?', language: 'en' })).toBe('Why?');
+  });
+});
+
+describe("the district's emails (ASM-3b)", () => {
+  const row = {
+    id: 'r1',
+    kind: 'request',
+    email: 'adviser@district.gov.za',
+    token: 'abc123',
+    school: 'Sizwe Primary',
+    expires_at: '2027-02-15T10:00:00Z'
+  };
+  const fakeDb = (rows: unknown[]) => {
+    const calls: { fn: string; body: Record<string, unknown> }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown> });
+      return new Response(fn === 'district_mail_due' ? JSON.stringify(rows) : '', { status: 200 });
+    }) as typeof globalThis.fetch;
+    return { calls, fetch };
+  };
+
+  it('writes the link and its expiry into a plain-text email', () => {
+    const m = districtEmail(row as DistrictDue, 'https://robotsforall.org.za/', en);
+    expect(m.subject).toContain('Sizwe Primary');
+    expect(m.text).toContain('https://robotsforall.org.za/district/#abc123');
+    expect(m.text).toContain('2027-02-15');
+    expect(m.text).not.toMatch(/<|\{/);
+    const r = districtEmail({ ...row, kind: 'reminder_7' } as DistrictDue, 'https://x.test', en);
+    expect(r.subject).not.toBe(m.subject);
+  });
+
+  it('marks an email sent only when it went; without a provider it stays queued', async () => {
+    const db = fakeDb([row]);
+    expect(await sendDistrictMail(env, { fetch: db.fetch })).toBe(0);
+    expect(db.calls.map((c) => c.fn)).toEqual(['district_mail_due']);
+    const sent: { to: string }[] = [];
+    const db2 = fakeDb([row]);
+    const n = await sendDistrictMail(env, {
+      fetch: db2.fetch,
+      email: (m) => {
+        sent.push(m);
+        return Promise.resolve({ ok: true, providerId: null });
+      }
+    });
+    expect(n).toBe(1);
+    expect(sent.map((m) => m.to)).toEqual(['adviser@district.gov.za']);
+    expect(db2.calls.at(-1)).toEqual({
+      fn: 'district_mail_sent',
+      body: { p_id: 'r1', p_kind: 'request' }
+    });
   });
 });
