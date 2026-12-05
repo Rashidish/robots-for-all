@@ -74,6 +74,13 @@ export default defineConfig({
                   id.includes('preload-helper')
               },
               {
+                // Shared by the editor and the hand-in screen (submissions §9: the hand-in screen
+                // stays under 60 KB, so this must never fold into the editor's chunk).
+                name: 'submit',
+                priority: 25,
+                test: (id: string) => /[\\/]src[\\/]submit[\\/](program|checks)\.ts$/.test(id)
+              },
+              {
                 name: 'editor-vendor',
                 priority: 10,
                 test: (id: string) =>

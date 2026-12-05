@@ -131,7 +131,7 @@ export function getTranslations(lessons: readonly LessonEntry[]): Promise<Checke
             `${where}: home_question: give it when, and only when, the English lesson has one`
           );
         const ownShots = Object.keys(english.data.evidence?.shot_names ?? {});
-        const shots = Object.keys(entry.data.shot_names);
+        const shots = Object.keys(entry.data.shot_names ?? {});
         if (shots.some((s) => !ownShots.includes(s)))
           problems.push(`${where}: shot_names: name only the English lesson's own shots`);
         if (entry.data.program_name && !english.data.starter_program)

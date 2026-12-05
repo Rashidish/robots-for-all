@@ -29,6 +29,10 @@ safety:
     - Hold the micro:bit by its edges and keep it away from water and metal objects
 starter_program: blink-heart
 hardware: microbit
+evidence:
+  code: required
+  notes: optional
+  answer_sheet: optional
 assessment:
   - I can say what each block in my program does, in order
   - I can explain why the heart keeps blinking without stopping

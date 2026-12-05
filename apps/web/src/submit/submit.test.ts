@@ -1,0 +1,166 @@
+// Submissions SUB-1b: the version history, the run check, the code file, and the hand-in outbox
+// (sent with the learner's own session, text first, then files; safe to repeat; offline-safe).
+import { describe, expect, it } from 'vitest';
+import {
+  addVersion,
+  codeFile,
+  type Draft,
+  MAX_CODE_BYTES,
+  MAX_VERSIONS,
+  runVerdict,
+  type Version
+} from './program';
+import { type HandIn, handInId, type HandInStore, sendHandIns } from './outbox';
+
+describe('version history (§3.1)', () => {
+  it('adds changed code, replaces quick edits, ignores repeats and keeps the first', () => {
+    let h: Version[] = addVersion([], 'a', 0);
+    h = addVersion(h, 'a', 1000);
+    expect(h).toHaveLength(1);
+    h = addVersion(h, 'b', 120_000);
+    h = addVersion(h, 'c', 130_000); // within a minute: replaces b
+    expect(h.map((v) => v.code)).toEqual(['a', 'c']);
+    for (let i = 0; i < 100; i++) h = addVersion(h, `v${i}`, 200_000 + i * 120_000);
+    expect(h).toHaveLength(MAX_VERSIONS);
+    expect(h[0]?.code).toBe('a');
+    expect(h.at(-1)?.code).toBe('v99');
+  });
+});
+
+describe('run check (§3.1)', () => {
+  it('runs after 3 s without an error; an error means it does not run', () => {
+    expect(runVerdict('', 1000)).toBeNull();
+    expect(runVerdict('hello\n', 3000)).toBe(true);
+    expect(
+      runVerdict('Traceback (most recent call last):\n  File "main.py", line 3\nNameError', 500)
+    ).toBe(false);
+  });
+});
+
+describe('the code file', () => {
+  const draft = (history: Version[]): Draft => ({
+    lesson: 'p2-mcu-01',
+    name: 'Blink',
+    file: JSON.stringify({ format: 'robot-for-all-program', version: 1, name: 'Blink' }),
+    history,
+    ran: { at: 5, ok: true },
+    savedAt: 6
+  });
+
+  it('holds the program, versions and run check, and drops old versions to fit', () => {
+    const small = JSON.parse(codeFile(draft([{ at: 1, code: 'x' }]))) as Record<string, unknown>;
+    expect(small).toMatchObject({ format: 'robot-for-all-hand-in', lesson: 'p2-mcu-01' });
+    const big = Array.from({ length: 30 }, (_, i) => ({ at: i, code: 'y'.repeat(10_000) + i }));
+    const text = codeFile(draft(big));
+    expect(new TextEncoder().encode(text).length).toBeLessThanOrEqual(MAX_CODE_BYTES);
+    const kept = (JSON.parse(text) as { history: Version[] }).history;
+    expect(kept[0]?.at).toBe(0);
+    expect(kept.at(-1)?.at).toBe(29);
+  });
+});
+
+function memoryStore(list: HandIn[]): HandInStore & { list: HandIn[] } {
+  return {
+    list,
+    async pending(learner) {
+      return list.filter((h) => h.learner_id === learner);
+    },
+    async put(h) {
+      const i = list.findIndex((x) => x.id === h.id);
+      if (i >= 0) list[i] = h;
+      else list.push(h);
+    },
+    async remove(id) {
+      const i = list.findIndex((x) => x.id === id);
+      if (i >= 0) list.splice(i, 1);
+    }
+  };
+}
+
+const LEARNER = '11111111-1111-4111-8111-111111111111';
+async function handIn(learner = LEARNER): Promise<HandIn> {
+  const at = '2026-12-05T10:00:00.000Z';
+  return {
+    id: await handInId(learner, 'p2-mcu-01', at),
+    learner_id: learner,
+    lesson: 'p2-mcu-01',
+    recorded_at: at,
+    items: [{ type: 'notes', prompt: 'made', body: 'A blinking heart.' }],
+    files: [{ type: 'code', position: 8, text: '{"a":1}', meta: { runs: true, source: 'editor' } }],
+    textSent: false,
+    filesSent: []
+  };
+}
+
+describe('the hand-in outbox (ADR-0014)', () => {
+  it('sends the text, then the files, with the learner’s session, then forgets it', async () => {
+    const store = memoryStore([await handIn()]);
+    const calls: { url: string; auth: string; upload?: string }[] = [];
+    const doFetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      const h = init?.headers as Record<string, string>;
+      calls.push({
+        url: String(url),
+        auth: h.authorization ?? '',
+        ...(h['x-rfa-upload'] ? { upload: h['x-rfa-upload'] } : {})
+      });
+      return new Response('{}', { status: String(url).includes('files') ? 201 : 200 });
+    }) as typeof fetch;
+    const r = await sendHandIns(store, LEARNER, 'tok', doFetch);
+    expect(r).toEqual({ sent: 1, left: 0, signedOut: false, full: false });
+    expect(calls.map((c) => [c.url, c.auth])).toEqual([
+      ['/db/rest/v1/rpc/hand_in', 'Bearer tok'],
+      ['/files/upload', 'Bearer tok']
+    ]);
+    expect(JSON.parse(calls[1]?.upload ?? '{}')).toMatchObject({ type: 'code', position: 8 });
+    expect(store.list).toEqual([]);
+  });
+
+  it('keeps it when offline mid-way, and resumes with only what is left', async () => {
+    const store = memoryStore([await handIn()]);
+    let online = true;
+    const urls: string[] = [];
+    const doFetch = (async (url: RequestInfo | URL) => {
+      if (!online) throw new TypeError('offline');
+      urls.push(String(url));
+      online = false; // cut off after the text
+      return new Response('1', { status: 200 });
+    }) as typeof fetch;
+    expect((await sendHandIns(store, LEARNER, 'tok', doFetch)).left).toBe(1);
+    expect(store.list[0]?.textSent).toBe(true);
+    online = true;
+    const again = (async (url: RequestInfo | URL) => {
+      urls.push(String(url));
+      return new Response('{}', { status: 201 });
+    }) as typeof fetch;
+    expect((await sendHandIns(store, LEARNER, 'tok', again)).sent).toBe(1);
+    expect(urls).toEqual(['/db/rest/v1/rpc/hand_in', '/files/upload']);
+  });
+
+  it('never sends another learner’s work; says when to sign in or when storage is full', async () => {
+    const other = await handIn('22222222-2222-4222-8222-222222222222');
+    const store = memoryStore([other]);
+    const none = (async () => {
+      throw new Error('must not send');
+    }) as typeof fetch;
+    expect((await sendHandIns(store, LEARNER, 'tok', none)).sent).toBe(0);
+
+    const mine = memoryStore([await handIn()]);
+    const refused = (async () => new Response('', { status: 401 })) as typeof fetch;
+    expect((await sendHandIns(mine, LEARNER, 'tok', refused)).signedOut).toBe(true);
+    const full = (async (url: RequestInfo | URL) =>
+      new Response('{}', { status: String(url).includes('files') ? 507 : 200 })) as typeof fetch;
+    expect(await sendHandIns(mine, LEARNER, 'tok', full)).toMatchObject({ full: true, left: 1 });
+  });
+});
+
+describe('checks before handing in (§3.4, §3.5)', () => {
+  it('suggests removing names', async () => {
+    const { nameWarning, SHEET_CODE } = await import('./checks');
+    expect(nameWarning('My name is Thandi and I built it', [])).toBe(true);
+    expect(nameWarning('Sipho helped me turn the crank', ['Sipho M', 'Lu'])).toBe(true);
+    expect(nameWarning('We tested it twice and it worked', ['Sipho M', 'Lu'])).toBe(false);
+    expect(SHEET_CODE.test('p2-mcu-01-81feed')).toBe(true);
+    expect(SHEET_CODE.test('p2-mcu-01-zu-81feed')).toBe(true);
+    expect(SHEET_CODE.test('hello')).toBe(false);
+  });
+});

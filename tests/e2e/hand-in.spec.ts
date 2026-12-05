@@ -1,0 +1,127 @@
+// Handing in a lesson's work (submissions SUB-1b, spec §4.1): the program opened from the lesson
+// keeps its versions and run check; Hand in in the editor leads to the hand-in screen; work saved
+// offline is sent with the learner's own session when back online: text to the database, the
+// program to the files service. /db/ and /files/ are faked.
+import { expect, test } from './fixtures';
+
+const LEARNER = '11111111-1111-4111-8111-111111111111';
+const TOKEN = 'learner.token.sig';
+
+test('a learner hands in their program and notes offline; sent when back online', async ({
+  page,
+  context
+}) => {
+  const sent: { url: string; auth: string | null; body: string; upload?: string }[] = [];
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const req = route.request();
+    sent.push({
+      url: new URL(req.url()).pathname,
+      auth: req.headers()['authorization'] ?? null,
+      body: req.postData() ?? ''
+    });
+    const body = req.url().endsWith('/my_storage')
+      ? [{ used_bytes: 1048576, limit_bytes: 52428800, warn: false, full_now: false }]
+      : 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+  });
+  await page.route('**/files/upload', async (route) => {
+    const req = route.request();
+    sent.push({
+      url: '/files/upload',
+      auth: req.headers()['authorization'] ?? null,
+      body: req.postData() ?? '',
+      upload: req.headers()['x-rfa-upload'] ?? ''
+    });
+    return route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+  });
+
+  // A learner signed in on this phone (as /class/ leaves it).
+  await page.goto('/class/');
+  await page.evaluate(
+    async ({ id, token }) => {
+      await new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('rfa-learners', 1);
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('sessions', 'readwrite');
+          tx.objectStore('sessions').put({
+            learnerId: id,
+            nickname: 'Thandi R',
+            avatar: 'rocket',
+            token,
+            expiresAt: Math.floor(Date.now() / 1000) + 86400
+          });
+          tx.oncomplete = () => resolve();
+        };
+      });
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id, at: Date.now() }));
+    },
+    { id: LEARNER, token: TOKEN }
+  );
+
+  await page.goto('/lessons/p2-display-01/');
+  await expect(page.getByRole('link', { name: 'Hand in your work' })).toBeVisible();
+  await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+  await page.locator('.simulator').getByRole('button', { name: 'Run' }).click();
+  await expect(
+    page.frameLocator('iframe[title="On-screen micro:bit"]').locator('#ButtonA')
+  ).toBeAttached({ timeout: 15_000 });
+  await page.waitForTimeout(4000); // the run check: 3 s without an error
+  await page.getByRole('button', { name: 'Hand in' }).click();
+
+  await expect(page).toHaveURL(/\/lessons\/p2-display-01\/hand-in\/$/);
+  await expect(page.getByText('Handing in as Thandi R')).toBeVisible();
+  await expect(page.getByText(/runs ✔/)).toBeVisible();
+  await expect(page.getByText('Storage used: 1 MB of 50 MB')).toBeVisible();
+
+  await context.setOffline(true);
+  await page.getByLabel('What did you make?').fill('My name is Thandi and it blinks');
+  await expect(
+    page.getByText('This looks like it has a name in it.', { exact: false })
+  ).toBeVisible();
+  await page.getByLabel('What did you make?').fill('A heart that blinks forever');
+  await page.getByLabel(/The code on your answer sheet/).fill('hello');
+  await expect(page.getByRole('button', { name: 'Hand in' })).toBeDisabled();
+  await page.getByLabel(/The code on your answer sheet/).fill('');
+  await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect(page.getByText('Saved on this phone.', { exact: false })).toBeVisible();
+  await expect(page.getByText('1 waiting to be sent')).toBeVisible();
+  // Nothing handed in while offline.
+  expect(sent.filter((x) => x.url.endsWith('/hand_in') || x.url === '/files/upload')).toEqual([]);
+
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 10_000 });
+  const handIn = sent.find((s) => s.url.endsWith('/rpc/hand_in'));
+  expect(handIn?.auth).toBe(`Bearer ${TOKEN}`);
+  expect(JSON.parse(handIn?.body ?? '{}')).toMatchObject({
+    p_lesson: 'p2-display-01',
+    p_files: 1,
+    p_items: [{ type: 'notes', prompt: 'made', body: 'A heart that blinks forever' }]
+  });
+  const file = sent.find((s) => s.url === '/files/upload');
+  expect(file?.auth).toBe(`Bearer ${TOKEN}`);
+  expect(JSON.parse(file?.upload ?? '{}')).toMatchObject({
+    type: 'code',
+    position: 8,
+    meta: { runs: true, source: 'editor' }
+  });
+  const code = JSON.parse(file?.body ?? '{}') as { lesson: string; history: unknown[] };
+  expect(code.lesson).toBe('p2-display-01');
+  expect(code.history.length).toBeGreaterThanOrEqual(1);
+  expect(code).not.toHaveProperty('nickname');
+
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('signed out, the hand-in screen asks the learner to sign in', async ({ page }) => {
+  await page.goto('/lessons/p2-display-01/hand-in/');
+  await expect(page.getByText('Sign in with your class code to hand in your work.')).toBeVisible();
+});

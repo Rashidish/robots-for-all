@@ -2,6 +2,8 @@
 // Each entry keeps Blockly's own workspace JSON, so block positions and loose blocks come back
 // exactly as the learner left them.
 
+import type { RunCheck, Version } from '../submit/program';
+
 export const STORAGE_KEY = 'rfa-code-v1';
 
 export interface SavedProgram {
@@ -15,6 +17,12 @@ export interface SavedProgram {
   extensions?: string[];
   /** micro:bit 2's program, when the project has two micro:bits (sim-radio spec SR-6). */
   second?: { workspace: unknown; python?: string };
+  /** The lesson it was opened from, when that lesson asks for code to be handed in (SUB-1b). */
+  lesson?: string;
+  /** Its versions with times (submissions §3.1), kept only for a lesson's program. */
+  history?: Version[];
+  /** The last simulator run check (submissions §3.1). */
+  ran?: RunCheck;
 }
 
 export interface ProgramStore {
