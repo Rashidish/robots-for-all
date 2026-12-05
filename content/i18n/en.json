@@ -2600,5 +2600,13 @@
   "submit_status_changes_requested": "your teacher asks you to try again",
   "submit_fb_well_done": "Well done",
   "submit_fb_try_again": "Try again",
-  "submit_fb_see_me": "See me"
+  "submit_fb_see_me": "See me",
+  "account_staff_id": "Your Staff ID:",
+  "account_role_principal": "principal",
+  "account_role_dh": "departmental head",
+  "account_ids_title": "Learner IDs",
+  "account_ids_about": "Each learner's ID, with a QR code, for answer sheets, scripts and collecting work. Nicknames only. An ID never signs anyone in, and it never changes, so you can reprint any time.",
+  "account_ids_none": "No learners in this class yet.",
+  "account_ids_print": "Print the Learner IDs",
+  "account_ids_qr": "QR code of the Learner ID of"
 }

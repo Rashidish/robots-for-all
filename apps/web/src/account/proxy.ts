@@ -35,6 +35,8 @@ export const RPC = new Set([
   'revoke_learner_sessions',
   'cancel_pending_enrolment',
   'class_learner_status',
+  'class_learner_ids',
+  'my_staff_code',
   'create_sign_in_cards',
   'revoke_sign_in_cards',
   'set_badges_need_check',

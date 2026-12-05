@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.22 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.23 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -81,6 +81,8 @@ Names and contact details typed into a question are stripped before sending; que
 
 ### 2.6 Certificate names and full names on school documents
 A child's real name is optional, encrypted, decrypted only to print certificates and badge cards. Teachers can show "first name + surname initial" on their own console; the printed formal record sheet and the SA-SAMS capture sheet carry full names for the school (assessment spec §4.6). Please confirm the separate consent for names (M5 control (b)) and the school's role as responsible party in formal assessment.
+
+**Learner IDs and Staff IDs (ASM-1, built):** every child's profile now has a Learner ID such as `RFA-7K3M-9Q2X-H`, and every adult account a Staff ID (`RFS-…`). It is random, encodes nothing about the person, never changes and never signs anyone in. The class's own teachers can print a list of their learners' IDs with QR codes, showing nicknames only, to put on answer sheets and scripts. Please confirm that the enrolment notice should mention it (assessment spec §8 plans this for the informal-mode consent) and whether it needs its own line in the privacy page's list of what we keep.
 
 ### 2.7 Schools and clubs adding children (operator role)
 A teacher types a child's name, grade and a parent's email; we only ask the parent to confirm and delete it after 14 days if they don't. M5 spec §7.1 treats this as processing **on the school's behalf as an operator** (POPIA s20–21) under "an operator agreement in the organisation's terms". **Those terms do not exist yet** (see §3.1).
@@ -194,3 +196,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.20 | 2026-12-04 | §2.13: notices to parents (PE-e part 2): direct marketing question |
 | 0.21 | 2026-12-05 | §3.2 submission photos: uniforms allowed, the face blur switch (off only with a justification); §2.12 parent badges shown and shared (owner decisions) |
 | 0.22 | 2026-12-05 | §2.8 Try at home pages opened and competition page views are anonymous counts too |
+| 0.23 | 2026-12-05 | §2.6 Learner IDs and Staff IDs (ASM-1) |
