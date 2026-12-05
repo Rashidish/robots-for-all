@@ -131,6 +131,12 @@ export const RPC = new Set([
   // CPT-2 (migration 0048): simulator entries. Scores are written only by /compete/ (ADR-0025).
   'competitions_to_enter',
   'my_competition_entries',
+  // Competition reruns (CPT-2b, migration 0071).
+  'my_runs_being_checked',
+  'reruns_waiting',
+  'record_organiser_rerun',
+  'competition_rerun_checks',
+  'decide_rerun',
   'competition_entry_counts',
   'set_competition_attempts',
   // Competitions CPT-3: leaderboards, teams, parents hiding a nickname.

@@ -19,7 +19,14 @@ import {
   type RunReport,
   type World
 } from '../../../packages/sim/src/index';
-import { checkInputs } from '../../../packages/rerun/src/inputs';
+import {
+  checkEntry,
+  type EntryCheck,
+  type Firmware,
+  packCalls,
+  usesRightMotor
+} from '../../../packages/rerun/src/index';
+import { checkInputs, type RunInput } from '../../../packages/rerun/src/inputs';
 import { SEASON_SPECS, WORLD_SPECS } from './content';
 
 export interface RateLimiter {
@@ -37,7 +44,16 @@ export interface Env {
 
 export interface Deps {
   fetch: typeof fetch;
+  /** Keeps work going after the reply (the Worker's ctx.waitUntil). */
+  waitUntil?: (work: Promise<unknown>) => void;
+  /** The simulator firmware, for reruns on the service (CP-5b). */
+  firmware?: () => Promise<Firmware>;
+  /** Stand-in for checkEntry in tests. */
+  check?: typeof checkEntry;
 }
+
+/** Most clock moves a rerun may take on the service (well inside a paid Worker's 30 s). */
+export const SERVICE_CLOCK_MOVES = 1_500_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -103,24 +119,12 @@ export function checkCalls(raw: unknown, maxMs: number): CallRecord[] | null {
   return out;
 }
 
-/** Calls kept compactly for a rerun (CPT-2b): [step, call, value], call by its place here. */
-export const CALL_CODES = ['motor_left', 'motor_right', 'stop', 'pen'] as const;
-
-export function packCalls(calls: readonly CallRecord[]): [number, number, number][] {
-  return calls.map((c) => [c.step, CALL_CODES.indexOf(c.call), c.value]);
-}
-
 /** The on-screen micro:bit's random seed: a whole number below 2³², or absent. */
 export function checkSeed(raw: unknown): number | null | undefined {
   if (raw === undefined || raw === null) return null;
   return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < 2 ** 32
     ? raw
     : undefined;
-}
-
-/** True if a program drives the right motor; if not, it is a one-motor cart (M4 spec §2). */
-export function usesRightMotor(mainPy: string): boolean {
-  return /rfa_robot\.motor\(\s*["']right["']/.test(mainPy);
 }
 
 /** The course to replay on: the competition's world, or one of its season's courses. */
@@ -157,6 +161,52 @@ export function replayEntry(
     ...(endMs === undefined ? {} : { endMs })
   });
   return sim.report(hashText(program));
+}
+
+interface RerunInput {
+  world: World;
+  program: string;
+  calls: CallRecord[];
+  inputs: RunInput[];
+  seed: number;
+  endMs?: number;
+}
+
+/**
+ * Reruns one entry on the service and keeps the result (CP-5a, CP-5b), if the switch is on
+ * `service`. Anything that goes wrong leaves the entry waiting, for the organiser's device.
+ */
+export async function rerunOnService(
+  env: Env,
+  deps: Deps,
+  entry: string,
+  competition: string,
+  input: RerunInput
+): Promise<EntryCheck | null> {
+  try {
+    const plan = await rpc<{ where_runs: string; share: number; ms: number }[]>(
+      env,
+      deps,
+      'service_rerun_plan',
+      { p_competition: competition }
+    );
+    const p = plan.ok ? plan.body[0] : undefined;
+    if (!p || p.where_runs !== 'service' || !deps.firmware) return null;
+    const check = deps.check ?? checkEntry;
+    const result = await check(await deps.firmware(), {
+      ...input,
+      tolerance: { share: Number(p.share), ms: p.ms },
+      maxClockMoves: SERVICE_CLOCK_MOVES
+    });
+    await rpc(env, deps, 'record_service_rerun', {
+      p_entry: entry,
+      p_result: result.result,
+      p_detail: result.detail
+    });
+    return result;
+  } catch {
+    return null;
+  }
 }
 
 interface Ticket {
@@ -261,6 +311,19 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   );
   if (!recorded.ok) return reply(recorded.status, { message: recorded.message });
   const row = recorded.body[0];
+  // After the reply: rerun the program here when the back-office switch says so (CP-5b).
+  if (runSeed !== null && row?.entry && deps.waitUntil && deps.firmware) {
+    deps.waitUntil(
+      rerunOnService(env, deps, row.entry, competition, {
+        world: course,
+        program,
+        calls: checked,
+        inputs: runInputs,
+        seed: runSeed,
+        ...(endMs === undefined ? {} : { endMs })
+      })
+    );
+  }
   return reply(200, {
     entry: row?.entry,
     attempts: row?.attempts,

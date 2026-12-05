@@ -15,7 +15,9 @@ export default tseslint.config(
       'playwright-report/**',
       'test-results/**',
       '.lighthouseci/**',
-      'apps/web/src/paraglide/**'
+      'apps/web/src/paraglide/**',
+      // The simulator firmware copied in for reruns (scripts/compete-firmware.mjs), not ours to lint.
+      'apps/compete/firmware/**'
     ]
   },
   js.configs.recommended,

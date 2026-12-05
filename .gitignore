@@ -17,6 +17,8 @@ apps/web/src/paraglide/
 .claude/settings.local.json
 # Built from source by scripts/build-simulator.sh (cached in CI)
 apps/web/public/simulator/
+# Copied from it for the competition service's reruns (scripts/compete-firmware.mjs)
+apps/compete/firmware/
 # Python bytecode (test runs)
 __pycache__/
 # Cloudflare Worker local state and local secrets (back office, ADR-0011)

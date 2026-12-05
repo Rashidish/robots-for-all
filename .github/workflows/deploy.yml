@@ -210,6 +210,17 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: On-screen micro:bit (cached; built from source when its version or patches change)
+        id: simulator-cache
+        uses: actions/cache@v4
+        with:
+          path: apps/web/public/simulator
+          key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs') }}
+      - name: Build the on-screen micro:bit
+        if: steps.simulator-cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-simulator.sh
+      - name: The simulator firmware for reruns (CPT-2b)
+        run: node scripts/compete-firmware.mjs
       - name: Publish the Worker (robotsforall.org.za/compete/*)
         working-directory: apps/compete
         run: npx wrangler deploy

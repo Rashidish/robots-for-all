@@ -291,6 +291,19 @@ the window, attempts and who may enter are checked by the database. Logs are off
 are bundled into the Worker when it is deployed, so a new or changed world needs a deploy from main
 (any merge does it).
 
+**Reruns (competitions CP-5a, CP-5b; CPT-2b).** The deploy also bundles the on-screen micro:bit's
+firmware (`scripts/compete-firmware.mjs`, about 240 KB compressed with the Worker) so the service can
+rerun each entry's program after answering. A rerun needs far more than the free plan's 10 ms of
+processing, so it waits for an owner's choice:
+
+3. **Owner action (US$5 a month):** Cloudflare dashboard → Workers & Pages → **Plans** → Workers Paid.
+4. Then, in the back office, **Competition reruns** → *On the competition service* → Save (audited).
+
+Until then the switch stays on *the organiser's device*: the organiser's phone reruns what waits when
+they open the competition (a Web Worker; its script is allowed WebAssembly in `_headers`). With the
+service on, an entry it can't finish within its limits (a paid Worker has 30 s of processing per
+request) is offered to the organiser's device too. Nothing else changes in this section.
+
 ### 11. The parent messaging service (parent engagement PE-c, ADR-0021)
 A **Cloudflare Worker** (`robots-for-all-notify`, `apps/notify`) answers `robotsforall.org.za/notify/*`
 and sends the parents' queued messages every five minutes. It is the only holder of the message

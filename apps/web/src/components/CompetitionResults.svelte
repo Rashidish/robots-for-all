@@ -4,6 +4,7 @@
   // place). Reopening takes the certificates' codes back. The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
+  import CompetitionReruns from './CompetitionReruns.svelte';
 
   interface Props {
     id: string;
@@ -19,6 +20,9 @@
     flagged: number;
     appeals_waiting: number;
     awards: number;
+    /** Simulator entries waiting for their rerun, and runs to check (CPT-2b). */
+    reruns_waiting?: number;
+    reruns_to_check?: number;
   }
   interface Appeal {
     id: string;
@@ -29,6 +33,7 @@
     decision: string | null;
   }
   let info = $state<State | null>(null);
+  const reruns = $derived((info?.reruns_waiting ?? 0) + (info?.reruns_to_check ?? 0));
   let appeals = $state<Appeal[]>([]);
   let decisions = $state<Record<string, string>>({});
   let reason = $state('');
@@ -69,6 +74,16 @@
   <div class="results">
     <h4>{t('comp_results_title')}</h4>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if !info.confirmed_at && reruns > 0}
+      <CompetitionReruns
+        {id}
+        {labels}
+        {client}
+        waiting={info.reruns_waiting ?? 0}
+        toCheck={info.reruns_to_check ?? 0}
+        onchange={load}
+      />
+    {/if}
     {#each appeals as a (a.id)}
       <div class="appeal">
         <p><strong>{t('comp_appeal_for')} {a.entrant}</strong>: {a.reason}</p>
@@ -113,10 +128,13 @@
     {:else}
       {#if info.flagged > 0}<p class="muted">{t('comp_results_flagged')}</p>{/if}
       {#if info.appeals_waiting > 0}<p class="muted">{t('comp_results_appeals')}</p>{/if}
+      {#if reruns > 0}
+        <p class="muted">{t('comp_results_reruns')}</p>
+      {/if}
       <p class="muted">{t('comp_results_about')}</p>
       <button
         type="button"
-        disabled={busy || info.flagged > 0 || info.appeals_waiting > 0}
+        disabled={busy || info.flagged > 0 || info.appeals_waiting > 0 || reruns > 0}
         onclick={() => run(() => client.rpc('confirm_competition_results', { p_id: id }))}
       >
         {t('comp_results_confirm')}

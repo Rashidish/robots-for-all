@@ -8,3 +8,4 @@ test-results/
 apps/web/src/paraglide/
 # Docs and lessons are written by people; don't reformat their prose.
 *.md
+apps/compete/firmware/

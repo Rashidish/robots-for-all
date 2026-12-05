@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { SIMULATOR_RFA_ROBOT_PY } from '../../robots/src/index';
 import { buildWorld } from '../../sim/src/index';
+import { checkEntry, packCalls, unpackCalls } from './check';
 import { compareCalls } from './compare';
 import type { RunInput } from './inputs';
 import { type Firmware, rerunProgram } from './rerun';
@@ -126,5 +127,49 @@ describe.skipIf(!built)('rerun with the simulator firmware', () => {
     // MicroPython prints the error and the program ends; the run goes on to its end.
     expect(r.outcome).toBe('ran');
     if (r.outcome === 'ran') expect(r.calls.map((c) => c.call)).toEqual(['motor_left']);
+  });
+
+  it('checks an entry: a match, and a mismatch naming the first difference', async () => {
+    const program =
+      'import rfa_robot\nfrom microbit import sleep\nrfa_robot.motor("left", 80)\n' +
+      'sleep(1000)\nrfa_robot.stop()\n';
+    const base = {
+      world,
+      program,
+      inputs: [],
+      seed: 1,
+      endMs: 2000,
+      tolerance: { share: 0.05, ms: 100 }
+    };
+    const calls = unpackCalls(
+      packCalls([
+        { step: 0, call: 'motor_left', value: 80 },
+        { step: 50, call: 'stop', value: 0 }
+      ])
+    );
+    expect(calls).not.toBeNull();
+    const fw = await firmware();
+    expect(await checkEntry(fw, { ...base, calls: calls ?? [] })).toEqual({
+      result: 'match',
+      detail: { calls: 2 }
+    });
+    // Calls written by hand: the stop came far earlier than the program makes it.
+    expect(
+      await checkEntry(fw, {
+        ...base,
+        calls: [
+          { step: 0, call: 'motor_left', value: 80 },
+          { step: 20, call: 'stop', value: 0 }
+        ]
+      })
+    ).toMatchObject({ result: 'mismatch', detail: { at: 1, why: 'time' } });
+    expect(
+      await checkEntry(fw, {
+        ...base,
+        program: 'while True:\n    pass\n',
+        calls: [],
+        maxClockMoves: 100
+      })
+    ).toEqual({ result: 'not_rerun', detail: { why: 'limit' } });
   });
 });
