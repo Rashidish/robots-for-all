@@ -25,6 +25,8 @@ const pages = [
   '/enrol/',
   '/enrol/confirm/',
   '/class/',
+  // Collect mode (submissions SUB-2b).
+  '/collect/',
   '/me/',
   '/badges/',
   '/verify/',

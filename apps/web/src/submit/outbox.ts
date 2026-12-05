@@ -1,6 +1,7 @@
 // Hand-ins saved on the phone and sent when there is a connection (submissions spec §4.1, the
 // per-learner outbox of ADR-0014). Each hand-in is sent only with its own learner's session, so
-// work never lands under someone else on a shared phone. The text items go to the database
+// work never lands under someone else on a shared phone. Collect mode (§4.2) uses the same
+// outbox under the teacher's own id, sent with the teacher's session. The text items go to the database
 // (hand_in), then each file to the files service; both are safe to repeat.
 
 export interface NoteItem {
@@ -21,9 +22,20 @@ export interface FileItem {
   meta: Record<string, string | boolean>;
 }
 
+/** Collect mode (§4.2, SUB-2b): a teacher hands in for a learner or a team of their class. */
+export interface Collected {
+  class_id: string;
+  /** The learners credited (1–6). */
+  learner_ids: string[];
+  /** The teacher's "built and working" tick; null when not ticked. */
+  built_working: boolean | null;
+}
+
 export interface HandIn {
   id: string;
+  /** The learner who handed in; for Collect, the teacher's own user id (whose outbox it is). */
   learner_id: string;
+  collect?: Collected;
   lesson: string;
   recorded_at: string;
   items: (NoteItem | SheetItem)[];
@@ -76,17 +88,29 @@ export async function sendHandIns(
   for (const h of waiting) {
     try {
       if (!h.textSent) {
-        const res = await doFetch('/db/rest/v1/rpc/hand_in', {
-          method: 'POST',
-          headers: json(token),
-          body: JSON.stringify({
-            p_id: h.id,
-            p_lesson: h.lesson,
-            p_recorded_at: h.recorded_at,
-            p_items: h.items,
-            p_files: h.files.length
-          })
-        });
+        const common = {
+          p_id: h.id,
+          p_lesson: h.lesson,
+          p_recorded_at: h.recorded_at,
+          p_items: h.items,
+          p_files: h.files.length
+        };
+        const res = h.collect
+          ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+              method: 'POST',
+              headers: json(token),
+              body: JSON.stringify({
+                ...common,
+                p_class: h.collect.class_id,
+                p_learners: h.collect.learner_ids,
+                p_built_working: h.collect.built_working
+              })
+            })
+          : await doFetch('/db/rest/v1/rpc/hand_in', {
+              method: 'POST',
+              headers: json(token),
+              body: JSON.stringify(common)
+            });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
         if (!res.ok) break;
