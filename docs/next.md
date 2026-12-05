@@ -154,7 +154,7 @@
 - [x] **PE-e1: back office Communications → Channels, part 1** (PE-13, PE-14, PE-17): on/off, caps, budget, per-parent limit, quiet hours, cost dashboard, audit. ✅ 2026-12-04, #278 (spec §14; split from PE-e by Claude Code: templates and notices follow as PE-e2)
 - [x] **PE-e2: templates and notices** (PE-15, PE-16, PE-17): templates per kind and language with Meta approval status, reviewed like content; notices to chosen groups of parents within the caps; audit. ✅ 2026-12-04, #279 (spec §15)
 - [x] **PE-f1: parent badges** (PE-18, PE-18a; owner decisions 2026-12-05 in spec v0.10): the four badges, School terms in the back office, sharing, the child's page. ✅ 2026-12-05, #283 (spec §16)
-- [x] **PE-f2: parent badge certificates** (PE-19): a printable certificate per badge with the name typed when it is made. ✅ 2026-12-05, #PRNUM (spec §17)
+- [x] **PE-f2: parent badge certificates** (PE-19): a printable certificate per badge with the name typed when it is made. ✅ 2026-12-05, #285 (spec §17)
 - [ ] **PE-f3: parent statistics** (PE-20): the counts into impact reporting.
 - [ ] ⏸ **Owner review**, then a pilot with one school's parents.
 
