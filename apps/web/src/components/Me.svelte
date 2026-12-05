@@ -119,7 +119,10 @@
         },
         body: '{}'
       });
-      if (res.ok) grownUp = await res.json();
+      if (res.ok) {
+        const list: unknown = await res.json();
+        grownUp = Array.isArray(list) ? list : [];
+      }
     } catch {
       // Offline: shown next time.
     }
