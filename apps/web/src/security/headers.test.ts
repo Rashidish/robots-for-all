@@ -122,4 +122,19 @@ describe('security headers', () => {
       expect(sim['x-frame-options']).toBe('SAMEORIGIN');
     });
   });
+
+  describe('hand-in screens (/lessons/:id/hand-in/*)', () => {
+    it('differ from the site policy only to run the face check in WebAssembly', () => {
+      for (const path of ['/lessons/:id/hand-in/*', '/:lang/lessons/:id/hand-in/*']) {
+        const policy = block(path)['content-security-policy'] ?? '';
+        expect(policy).toBe(
+          (all['content-security-policy'] ?? '').replace(
+            "script-src 'self'",
+            "script-src 'self' 'wasm-unsafe-eval'"
+          )
+        );
+        expect(policy).not.toMatch(/unsafe-inline|'unsafe-eval'|\*|https?:/);
+      }
+    });
+  });
 });

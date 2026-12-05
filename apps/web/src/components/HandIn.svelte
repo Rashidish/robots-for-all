@@ -2,7 +2,9 @@
   // Hand in a lesson's work (submissions spec §4.1, SUB-1b): the evidence checklist, the program
   // from the code editor (with its versions and run check), notes and an answer-sheet code.
   // Saved in this learner's outbox on the phone and sent with their own session when online.
-  // Photos come with SUB-1c. Kept small: no Blockly, no simulator (§9: under 60 KB).
+  // Photos (SUB-1c1): each one is shrunk, its faces blurred and its metadata removed on the phone
+  // before it is kept; the face check loads only when the first photo is added.
+  // Kept small: no Blockly, no simulator, no face check up front (§9: under 60 KB).
   import { onMount } from 'svelte';
   import { browserStore, currentLearner } from '../learner/sessions';
   import { codeFile, type Draft, readDraft } from '../submit/program';
@@ -18,10 +20,20 @@
   import { nameWarning, SHEET_CODE } from '../submit/checks';
 
   type Need = 'required' | 'optional' | 'off';
+  interface Shot {
+    id: string;
+    label: string;
+  }
   interface Props {
     labels: Record<string, string>;
     lesson: string;
-    evidence: { code: Need; notes: Need; answer_sheet: 'optional' | 'off'; photos: boolean };
+    evidence: {
+      code: Need;
+      notes: Need;
+      answer_sheet: 'optional' | 'off';
+      /** The guided shots come first; up to max photos in all. */
+      photos: { min: number; max: number; shots: Shot[] } | null;
+    };
     editorHref: string;
     signInHref: string;
   }
@@ -47,6 +59,23 @@
       comment: string | null;
     }[]
   >([]);
+  interface Taken {
+    key: number;
+    shot: string | null;
+    label: string;
+    bytes: Uint8Array;
+    type: string;
+    faceCheck: 'passed' | 'blurred' | 'off';
+    faces: number;
+    source: 'camera' | 'gallery';
+    at: string;
+    url: string;
+  }
+  let photos = $state<Taken[]>([]);
+  /** The slot being checked, and a problem with the last photo. */
+  let checking = $state<number | null>(null);
+  let photoError = $state('');
+  let nextKey = 0;
   let message = $state('');
   let waiting = $state(0);
   let busy = $state(false);
@@ -62,6 +91,79 @@
   const code = $derived(draft && evidence.code !== 'off' ? codeFile(draft) : null);
   const codeBytes = $derived(code ? new TextEncoder().encode(code).length : 0);
   const kb = (n: number) => Math.max(1, Math.round(n / 1024));
+  const maxPhotos = $derived(evidence.photos?.max ?? 0);
+  /** One slot per guided shot, then "another photo" slots up to the maximum. */
+  const slots = $derived(
+    Array.from({ length: maxPhotos }, (_, i): Shot | null => evidence.photos?.shots[i] ?? null)
+  );
+  const photoBytes = $derived(photos.reduce((n, p) => n + p.bytes.length, 0));
+  /** Which photo is in each slot. */
+  let slotKeys = $state<(number | null)[]>([]);
+  const photoIn = (i: number) => photos.find((p) => p.key === slotKeys[i]);
+
+  /** The thumbnail: a data: URL (the site's security policy allows no blob: images). */
+  const dataUrl = (bytes: Uint8Array, type: string) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => reject(new Error('no thumbnail'));
+      r.readAsDataURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }));
+    });
+
+  async function addPhoto(i: number, input: HTMLInputElement, source: 'camera' | 'gallery') {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || checking !== null) return;
+    checking = i;
+    photoError = '';
+    try {
+      // The face check and the photo code load here, the first time only (then cached).
+      const [{ loadFaceFinder }, { preparePhoto }] = await Promise.all([
+        import('../submit/faces'),
+        import('../submit/photo')
+      ]);
+      let find;
+      try {
+        find = await loadFaceFinder();
+      } catch {
+        photoError = t('submit_photo_offline');
+        return;
+      }
+      const made = await preparePhoto(file, find);
+      const shot = slots[i] ?? null;
+      const old = photoIn(i);
+      const key = nextKey++;
+      const taken: Taken = {
+        key,
+        shot: shot?.id ?? null,
+        label: shot?.label ?? t('submit_photo_other'),
+        bytes: made.bytes,
+        type: made.type,
+        faceCheck: made.faceCheck,
+        faces: made.faces,
+        source,
+        at: new Date().toISOString(),
+        url: await dataUrl(made.bytes, made.type)
+      };
+      photos = [...photos.filter((p) => p.key !== old?.key), taken];
+      const keys = [...slotKeys];
+      keys[i] = key;
+      slotKeys = keys;
+    } catch {
+      photoError = t('submit_photo_failed');
+    } finally {
+      checking = null;
+    }
+  }
+
+  function removePhoto(i: number) {
+    const old = photoIn(i);
+    if (!old) return;
+    photos = photos.filter((p) => p.key !== old.key);
+    const keys = [...slotKeys];
+    keys[i] = null;
+    slotKeys = keys;
+  }
   const warnings = $derived(
     PROMPTS.flatMap((p) => (nameWarning(notes[p] ?? '', others) ? [p] : []))
   );
@@ -71,6 +173,9 @@
       evidence.code === 'required' && !draft ? t('submit_need_code') : '',
       evidence.notes === 'required' && PROMPTS.every((p) => !(notes[p] ?? '').trim())
         ? t('submit_need_notes')
+        : '',
+      evidence.photos && photos.length < evidence.photos.min
+        ? t('submit_need_photos').replace('{n}', String(evidence.photos.min))
         : ''
     ].filter(Boolean)
   );
@@ -153,6 +258,23 @@
             }
           ]
         : [];
+    // Photos at positions 9 to 13, in slot order, each with its face check (SUB-1c1).
+    slots.forEach((_, i) => {
+      const p = photoIn(i);
+      if (!p) return;
+      files.push({
+        type: 'photo',
+        position: 9 + i,
+        bytes: p.bytes,
+        meta: {
+          source: p.source,
+          face_check: p.faceCheck,
+          ...(p.shot ? { shot: p.shot } : {}),
+          description: p.label.slice(0, 120),
+          captured_at: p.at
+        }
+      });
+    });
     if (items.length + files.length === 0) {
       busy = false;
       return;
@@ -171,6 +293,8 @@
     message = t('submit_saved');
     notes = { made: '', tested: '', improved: '' };
     sheet = '';
+    photos = [];
+    slotKeys = [];
     busy = false;
     await refresh();
   }
@@ -191,7 +315,11 @@
         <li>{t('submit_code')} · {t(`submit_${evidence.code}`)}</li>
       {/if}
       {#if evidence.photos}
-        <li>{t('submit_photos')} · {t('submit_photos_later')}</li>
+        <li>
+          {t('submit_photos')} · {evidence.photos.min > 0
+            ? t('submit_need_photos').replace('{n}', String(evidence.photos.min))
+            : t('submit_optional')}
+        </li>
       {/if}
       {#if evidence.notes !== 'off'}
         <li>{t('submit_notes')} · {t(`submit_${evidence.notes}`)}</li>
@@ -219,6 +347,72 @@
           <p>{t('submit_no_program')}</p>
         {/if}
         <p><a href={editorHref}>{t('submit_open_editor')}</a></p>
+      </section>
+    {/if}
+
+    {#if evidence.photos && maxPhotos > 0}
+      <section>
+        <h2>{t('submit_photos')}</h2>
+        <p class="reminder" role="note">{t('submit_photos_reminder')}</p>
+        <ol class="shots">
+          {#each slots as shot, i (i)}
+            {@const p = photoIn(i)}
+            <li>
+              <p class="shot">{shot?.label ?? t('submit_photo_other')}</p>
+              {#if p}
+                <img
+                  src={p.url}
+                  alt={t('submit_photo_alt').replace('{shot}', p.label)}
+                  width="160"
+                  height="120"
+                />
+                <p class="note">
+                  {p.faces > 0
+                    ? t('submit_photo_blurred').replace('{n}', String(p.faces))
+                    : t('submit_photo_no_faces')} · {kb(p.bytes.length)} KB
+                </p>
+              {/if}
+              {#if checking === i}
+                <p role="status">{t('submit_photo_checking')}</p>
+              {:else}
+                <div class="photo-buttons">
+                  <label class="button">
+                    {t('submit_photo_take')}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      class="visually-hidden"
+                      disabled={checking !== null}
+                      onchange={(e) => addPhoto(i, e.currentTarget, 'camera')}
+                    />
+                  </label>
+                  <label class="button">
+                    {t('submit_photo_pick')}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      class="visually-hidden"
+                      disabled={checking !== null}
+                      onchange={(e) => addPhoto(i, e.currentTarget, 'gallery')}
+                    />
+                  </label>
+                  {#if p}
+                    <button type="button" onclick={() => removePhoto(i)}>
+                      {t('submit_photo_remove')}
+                    </button>
+                  {/if}
+                </div>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+        {#if photoError}
+          <p class="warn" role="alert">{photoError}</p>
+        {/if}
+        {#if photos.length > 0}
+          <p class="note">{t('submit_size').replace('{n}', String(kb(photoBytes + codeBytes)))}</p>
+        {/if}
       </section>
     {/if}
 
@@ -261,7 +455,7 @@
       type="button"
       class="primary"
       onclick={handIn}
-      disabled={busy || missing.length > 0 || !sheetOk}
+      disabled={busy || checking !== null || missing.length > 0 || !sheetOk}
     >
       {t('submit_hand_in')}
     </button>
@@ -338,6 +532,53 @@
   button {
     min-block-size: 2.75rem;
     justify-self: start;
+  }
+  .reminder {
+    font-weight: 600;
+    margin: 0;
+  }
+  .shots {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  .shot {
+    margin: 0 0 var(--space-1);
+    font-weight: 600;
+  }
+  .shots img {
+    display: block;
+    inline-size: 10rem;
+    block-size: auto;
+    border-radius: 0.25rem;
+  }
+  .photo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-2);
+    border: 2px solid currentColor;
+    border-radius: 0.25rem;
+    cursor: pointer;
+  }
+  .button:focus-within {
+    outline: 3px solid var(--color-focus, #1a73e8);
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .earlier {
     padding-inline-start: 1.2rem;

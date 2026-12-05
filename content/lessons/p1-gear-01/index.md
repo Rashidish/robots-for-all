@@ -34,6 +34,10 @@ safety:
     - An adult cuts the sharp points off the skewers and makes the axle holes in the base
     - Make holes in card with a pencil and a ball of Prestik, never towards your hand
     - Keep fingers away from the teeth while turning - they can pinch
+evidence:
+  photos: { min: 1, max: 3, shots: [whole, mechanism] }
+  notes: optional
+  answer_sheet: optional
 assessment:
   - I can show that two meshing gears turn in opposite directions
   - I can count how many times the small gear turns for one turn of the big gear

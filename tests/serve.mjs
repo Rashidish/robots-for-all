@@ -34,8 +34,14 @@ for (const line of readFileSync(join(root, '_headers'), 'utf8').split('\n')) {
     rules.at(-1).headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   }
 }
+// Like Cloudflare Pages: ":name" matches one path segment, a trailing "*" matches the rest.
 const matches = (pattern, path) =>
-  pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
+  new RegExp(
+    `^${pattern
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/:[a-z]+/g, '[^/]+')
+      .replace(/\*$/, '.*')}$`
+  ).test(path);
 
 createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);

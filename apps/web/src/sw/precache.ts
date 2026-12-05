@@ -19,9 +19,10 @@ export const SHELL_PAGES = [
 /**
  * Code editor files (M3 spec §5): cached when a learner first opens /code/, not on install,
  * so visitors who never code don't spend data on them. The micro:bit file and USB code
- * (`microbit`) is fetched and cached on the first Download or Send.
+ * (`microbit`) is fetched and cached on the first Download or Send. The face check
+ * (`facecheck`, submissions SUB-1c1) is fetched and cached when a learner first adds a photo.
  */
-export const EDITOR_ASSET = /^_astro\/(editor-vendor|microbit)\./;
+export const EDITOR_ASSET = /^_astro\/(editor-vendor|microbit|facecheck)\./;
 
 /** Turns built file paths (relative to dist, using "/") into the precache URL list. */
 export function precacheList(distFiles: readonly string[]): string[] {
