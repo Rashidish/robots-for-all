@@ -35,6 +35,18 @@
   let notes = $state<Record<string, string>>({ made: '', tested: '', improved: '' });
   let sheet = $state('');
   let storage = $state<{ used_bytes: number; limit_bytes: number; warn: boolean } | null>(null);
+  /** Earlier hand-ins of this lesson and the teacher's latest feedback on each (§4.1 step 5). */
+  let earlier = $state<
+    {
+      id: string;
+      version: number;
+      handed_in_at: string;
+      late: boolean;
+      status: string;
+      feedback: string | null;
+      comment: string | null;
+    }[]
+  >([]);
   let message = $state('');
   let waiting = $state(0);
   let busy = $state(false);
@@ -81,6 +93,13 @@
         body: '{}'
       });
       if (res.ok) storage = ((await res.json()) as (typeof storage)[]).at(0) ?? null;
+      const mine = await fetch('/db/rest/v1/rpc/my_hand_ins', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_lesson: lesson })
+      });
+      const list: unknown = mine.ok ? await mine.json() : [];
+      if (Array.isArray(list)) earlier = list as typeof earlier;
     } catch {
       // Offline: storage shows next time.
     }
@@ -253,6 +272,26 @@
     {#if waiting > 0}
       <p class="note">{t('submit_waiting').replace('{n}', String(waiting))}</p>
     {/if}
+    {#if earlier.length > 0}
+      <section class="part">
+        <h2>{t('submit_history')}</h2>
+        <ul class="earlier">
+          {#each earlier as e (e.id)}
+            <li>
+              {t('submit_version').replace('{n}', String(e.version))} · {new Date(
+                e.handed_in_at
+              ).toLocaleDateString()} · {t(`submit_status_${e.status}`)}
+              {#if e.feedback}
+                <br />{t('submit_feedback').replace(
+                  '{fb}',
+                  t(`submit_fb_${e.feedback}`) + (e.comment ? `: ${e.comment}` : '')
+                )}
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
     {#if storage}
       <p class:warn={storage.warn} class="note">
         {t('submit_storage')
@@ -299,5 +338,9 @@
   button {
     min-block-size: 2.75rem;
     justify-self: start;
+  }
+  .earlier {
+    padding-inline-start: 1.2rem;
+    overflow-wrap: anywhere;
   }
 </style>

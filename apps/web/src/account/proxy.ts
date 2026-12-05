@@ -134,6 +134,8 @@ export const RPC = new Set([
   // Handing in work (submissions SUB-1b, migration 0072).
   'hand_in',
   'my_storage',
+  'my_hand_ins',
+  'give_feedback',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',
@@ -226,7 +228,11 @@ export const TABLES = new Set([
   'class_story_sets',
   'taught_on_paper',
   'course_module_passes',
-  'course_final_checks'
+  'course_final_checks',
+  // Handed-in work (submissions SUB-1d): row-level security shows a teacher their class's only.
+  'submissions',
+  'submission_items',
+  'submission_feedback'
 ]);
 
 /** Tables a session may write directly: only a learner's own sheet records (ADR-0014). */
