@@ -30,6 +30,7 @@
     version: number;
     handed_in_at: string;
     late: boolean;
+    built_working: boolean | null;
     status: 'handed_in' | 'feedback' | 'changes_requested';
     submission_items: Item[];
     submission_feedback: { kind: string; comment: string | null; given_at: string }[];
@@ -66,7 +67,7 @@
       }
       rows = await client.select<Row>(
         'submissions',
-        'id,context_ref,learner_ids,version,handed_in_at,late,status,' +
+        'id,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
           'submission_items(type,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
@@ -159,6 +160,13 @@
                 ? t('progress_handin_late')
                 : t('progress_handin_on_time')}
             </p>
+            {#if r.built_working !== null}
+              <p>
+                {r.built_working
+                  ? `${t('progress_handin_built')} ✔`
+                  : t('progress_handin_not_built')}
+              </p>
+            {/if}
             {#each r.submission_items as i, n (n)}
               {#if i.type === 'code' && i.object_key}
                 <p>

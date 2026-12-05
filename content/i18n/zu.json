@@ -2602,6 +2602,8 @@
   "progress_handin_not_run": "akukasetshenziswa",
   "progress_handin_photo": "Isithombe",
   "progress_handin_photo_unblurred": "Ukufiphaza ubuso bekuvaliwe",
+  "progress_handin_built": "Kwakhiwe futhi kuyasebenza",
+  "progress_handin_not_built": "Akukasebenzi",
   "progress_handin_open": "Vula uhlelo",
   "progress_handin_no_file": "Lelo fayela alikwazi ukuvulwa.",
   "progress_handin_prompt_made": "Kwenziwe:",

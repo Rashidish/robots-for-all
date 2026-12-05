@@ -130,6 +130,17 @@ describe('what a file is', () => {
         JSON.stringify({ submission: SUB, type: 'photo', position: 8, meta: { name: 'Thandi' } })
       )
     ).toBeNull();
+    // A teacher's photo in Collect mode (SUB-2a).
+    expect(
+      checkUpload(
+        JSON.stringify({
+          submission: SUB,
+          type: 'photo',
+          position: 9,
+          meta: { ...PHOTO_META, source: 'collect' }
+        })
+      )
+    ).not.toBeNull();
   });
 });
 

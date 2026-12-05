@@ -52,7 +52,7 @@ const SUBMISSION = /^[0-9a-f]{32,64}$/;
 const KEY = /^sub\/[0-9a-f]{32,64}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TYPES = new Set(['code', 'photo', 'file']);
 const FACE = new Set(['passed', 'blurred', 'off']);
-const SOURCES = new Set(['camera', 'gallery', 'editor', 'upload']);
+const SOURCES = new Set(['camera', 'gallery', 'editor', 'upload', 'collect']);
 
 const headers = {
   'cache-control': 'no-store',
