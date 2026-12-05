@@ -169,6 +169,12 @@ export const RPC = new Set([
   'submit_task',
   'moderate_task',
   'programme_tasks',
+  'publish_task_brief',
+  'allocate_task',
+  'remove_allocation',
+  'set_learner_option',
+  'class_formal_tasks',
+  'my_formal_tasks',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',
