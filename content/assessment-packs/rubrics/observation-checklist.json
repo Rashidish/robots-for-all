@@ -1,0 +1,35 @@
+{
+  "format": "robot-for-all-rubric",
+  "id": "observation-checklist",
+  "kind": "checklist",
+  "title": "rubric_observe",
+  "about": "rubric_observe_about",
+  "grades": [0, 1, 2, 3],
+  "codes": [],
+  "criteria": [
+    {
+      "name": "rubric_observe_sequence",
+      "levels": []
+    },
+    {
+      "name": "rubric_observe_instruct",
+      "levels": []
+    },
+    {
+      "name": "rubric_observe_mistake",
+      "levels": []
+    },
+    {
+      "name": "rubric_observe_partner",
+      "levels": []
+    },
+    {
+      "name": "rubric_observe_explain",
+      "levels": []
+    }
+  ],
+  "source": "CAPS Coding and Robotics, Annexure B (example rubrics), in our own words; to check against the CAPS text",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

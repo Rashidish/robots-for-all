@@ -1,0 +1,42 @@
+{
+  "format": "robot-for-all-rubric",
+  "id": "pairs-junior",
+  "kind": "rubric",
+  "title": "teacher_rubric_pairs",
+  "about": "teacher_rubrics_about",
+  "grades": [0, 1, 2],
+  "codes": [],
+  "criteria": [
+    {
+      "name": "teacher_rubric_pairs_roles",
+      "levels": [
+        "teacher_rubric_pairs_roles_one",
+        "teacher_rubric_pairs_roles_two",
+        "teacher_rubric_pairs_roles_three",
+        "teacher_rubric_pairs_roles_four"
+      ]
+    },
+    {
+      "name": "teacher_rubric_pairs_talk",
+      "levels": [
+        "teacher_rubric_pairs_talk_one",
+        "teacher_rubric_pairs_talk_two",
+        "teacher_rubric_pairs_talk_three",
+        "teacher_rubric_pairs_talk_four"
+      ]
+    },
+    {
+      "name": "teacher_rubric_pairs_share",
+      "levels": [
+        "teacher_rubric_pairs_share_one",
+        "teacher_rubric_pairs_share_two",
+        "teacher_rubric_pairs_share_three",
+        "teacher_rubric_pairs_share_four"
+      ]
+    }
+  ],
+  "source": "CAPS Coding and Robotics, Annexure B (example rubrics), in our own words; to check against the CAPS text",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

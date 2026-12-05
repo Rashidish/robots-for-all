@@ -1,0 +1,42 @@
+{
+  "format": "robot-for-all-rubric",
+  "id": "pair-programming",
+  "kind": "rubric",
+  "title": "rubric_pairs",
+  "about": "rubric_pairs_about",
+  "grades": [4, 5, 6, 7, 8, 9],
+  "codes": [],
+  "criteria": [
+    {
+      "name": "rubric_pairs_roles",
+      "levels": [
+        "rubric_pairs_roles_one",
+        "rubric_pairs_roles_two",
+        "rubric_pairs_roles_three",
+        "rubric_pairs_roles_four"
+      ]
+    },
+    {
+      "name": "rubric_pairs_talk",
+      "levels": [
+        "rubric_pairs_talk_one",
+        "rubric_pairs_talk_two",
+        "rubric_pairs_talk_three",
+        "rubric_pairs_talk_four"
+      ]
+    },
+    {
+      "name": "rubric_pairs_respect",
+      "levels": [
+        "rubric_pairs_respect_one",
+        "rubric_pairs_respect_two",
+        "rubric_pairs_respect_three",
+        "rubric_pairs_respect_four"
+      ]
+    }
+  ],
+  "source": "CAPS Coding and Robotics, Annexure B (example rubrics), in our own words; to check against the CAPS text",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

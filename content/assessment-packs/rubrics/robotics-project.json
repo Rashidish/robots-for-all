@@ -1,0 +1,51 @@
+{
+  "format": "robot-for-all-rubric",
+  "id": "robotics-project",
+  "kind": "rubric",
+  "title": "rubric_project",
+  "about": "rubric_project_about",
+  "grades": [4, 5, 6, 7, 8, 9],
+  "codes": ["R.5", "R.6", "R.7"],
+  "criteria": [
+    {
+      "name": "rubric_project_design",
+      "levels": [
+        "rubric_project_design_one",
+        "rubric_project_design_two",
+        "rubric_project_design_three",
+        "rubric_project_design_four"
+      ]
+    },
+    {
+      "name": "rubric_project_build",
+      "levels": [
+        "rubric_project_build_one",
+        "rubric_project_build_two",
+        "rubric_project_build_three",
+        "rubric_project_build_four"
+      ]
+    },
+    {
+      "name": "rubric_project_test",
+      "levels": [
+        "rubric_project_test_one",
+        "rubric_project_test_two",
+        "rubric_project_test_three",
+        "rubric_project_test_four"
+      ]
+    },
+    {
+      "name": "rubric_project_present",
+      "levels": [
+        "rubric_project_present_one",
+        "rubric_project_present_two",
+        "rubric_project_present_three",
+        "rubric_project_present_four"
+      ]
+    }
+  ],
+  "source": "CAPS Coding and Robotics, Annexure B (example rubrics), in our own words; to check against the CAPS text",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -1,0 +1,202 @@
+{
+  "format": "robot-for-all-assessment-pack",
+  "phase": "intermediate",
+  "year": 2027,
+  "grades": [4, 5, 6],
+  "version": "0.1",
+  "kind": "marks",
+  "schemes": [
+    {
+      "id": "caps-2025",
+      "label": "CAPS Intermediate Phase, Final Oct 2025: 8 SBA tasks and the end-of-year examination, SBA 60 : examination 40",
+      "default": true,
+      "source": {
+        "kind": "subject_caps",
+        "ref": "CAPS Coding and Robotics, Intermediate Phase, Final Oct 2025, Table 4-9",
+        "status": "pending",
+        "note": "60 : 40 conflicts with Circular S33 of 2022 (80 : 20) and the National Protocol (75 : 25); the draft GET amendments move other subjects to 75 : 25 (spec §2.4). Confirmed with the pilot district (P1)."
+      },
+      "terms": [
+        {
+          "term": 1,
+          "slots": [
+            {
+              "id": "t1-test",
+              "type": "test"
+            },
+            {
+              "id": "t1-practical",
+              "type": "practical",
+              "covers": ["C.2", "R.5", "R.6", "R.7"],
+              "pairs_allowed": true
+            }
+          ]
+        },
+        {
+          "term": 2,
+          "slots": [
+            {
+              "id": "t2-practical",
+              "type": "practical",
+              "covers": ["C.2", "R.5", "R.6", "R.7"],
+              "pairs_allowed": true
+            },
+            {
+              "id": "t2-exam",
+              "type": "examination"
+            }
+          ]
+        },
+        {
+          "term": 3,
+          "slots": [
+            {
+              "id": "t3-test",
+              "type": "test"
+            },
+            {
+              "id": "t3-practical",
+              "type": "practical",
+              "covers": ["C.2", "R.5", "R.6", "R.7"],
+              "pairs_allowed": true
+            }
+          ]
+        },
+        {
+          "term": 4,
+          "slots": [
+            {
+              "id": "t4-practical",
+              "type": "practical",
+              "covers": ["C.2", "R.5", "R.6", "R.7"],
+              "pairs_allowed": true
+            },
+            {
+              "id": "t4-project",
+              "type": "project",
+              "covers": ["C.2", "R.5", "R.6", "R.7"],
+              "pairs_allowed": true
+            },
+            {
+              "id": "t4-exam",
+              "type": "examination"
+            }
+          ]
+        }
+      ],
+      "year_mark": [
+        {
+          "weight": 60,
+          "label": "School-based assessment",
+          "parts": [
+            {
+              "weight": 1,
+              "label": "Term 1 test",
+              "slot": "t1-test"
+            },
+            {
+              "weight": 1,
+              "label": "Term 1 practical",
+              "slot": "t1-practical"
+            },
+            {
+              "weight": 1,
+              "label": "Term 2 practical",
+              "slot": "t2-practical"
+            },
+            {
+              "weight": 1,
+              "label": "Mid-year examination",
+              "slot": "t2-exam"
+            },
+            {
+              "weight": 1,
+              "label": "Term 3 test",
+              "slot": "t3-test"
+            },
+            {
+              "weight": 1,
+              "label": "Term 3 practical",
+              "slot": "t3-practical"
+            },
+            {
+              "weight": 1,
+              "label": "Term 4 practical",
+              "slot": "t4-practical"
+            },
+            {
+              "weight": 1,
+              "label": "Term 4 project",
+              "slot": "t4-project"
+            }
+          ]
+        },
+        {
+          "weight": 40,
+          "label": "End-of-year examination",
+          "parts": [
+            {
+              "weight": 1,
+              "label": "End-of-year examination",
+              "slot": "t4-exam"
+            }
+          ]
+        }
+      ],
+      "layout_source": {
+        "kind": "subject_caps",
+        "ref": "CAPS Coding and Robotics, Intermediate Phase, Final Oct 2025, Table 4-9 (2 SBA tasks a term: tests, a mid-year examination, practical tasks, a project)",
+        "status": "pending",
+        "note": "Which task falls in which term is set out like the Senior Phase 2025 revision until it is checked against the printed table (test plan); each task's share of the SBA mark is equal until the district confirms it. Circular S33 of 2022 keeps controlled tests in Grades 4–6, including mid-year (R22)."
+      }
+    }
+  ],
+  "reporting": {
+    "source": {
+      "kind": "npa",
+      "ref": "National Protocol for Assessment Grades R–12 (2011), 7-point scale for Grades 4–12",
+      "status": "confirmed"
+    },
+    "levels": [
+      {
+        "level": 1,
+        "min": 0,
+        "max": 29
+      },
+      {
+        "level": 2,
+        "min": 30,
+        "max": 39
+      },
+      {
+        "level": 3,
+        "min": 40,
+        "max": 49
+      },
+      {
+        "level": 4,
+        "min": 50,
+        "max": 59
+      },
+      {
+        "level": 5,
+        "min": 60,
+        "max": 69
+      },
+      {
+        "level": 6,
+        "min": 70,
+        "max": 79
+      },
+      {
+        "level": 7,
+        "min": 80,
+        "max": 100
+      }
+    ]
+  },
+  "rubrics": ["coding-practical", "robotics-project", "pair-programming"],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}
