@@ -1,7 +1,8 @@
 // ADR-0012: the back office merges a pull request itself only when all four hold, checked just
 // before merging: (1) the App opened it, from an admin/ branch, into main; (2) it changes only the
 // status lines of one lesson, lesson translation, Machines or Electronics topic, Electronics map,
-// course, course module or world file, one language's entry, or one
+// course, course module, world, assessment pack or rubric file (a pack's or rubric's own
+// top-level lines only: the "status" of a rule inside a pack never merges by itself), one language's entry, or one
 // item of the withdrawn list; (3) CI passed on its latest commit; (4) the decision it carries was
 // recorded in the back office by a person with the right role. Anything else waits for a person
 // on GitHub.
@@ -9,6 +10,7 @@ import type { GitHub, Pull } from './github';
 import { onlyStatusChanged } from './lessons';
 import { onlyWorldStatusChanged } from './worlds';
 import { onlyBadgeStatusChanged } from './badges';
+import { onlyTopStatusChanged } from './packs';
 import { onlyLanguageStatusChanged } from './language-review';
 import { LANGUAGES_PATH } from './languages';
 import { TRANSLATION_FILE } from './translation-files';
@@ -24,6 +26,8 @@ const ELECTRONICS_FILE = /^content\/electronics\/[a-z]+(?:-[a-z]+)*\/index\.md$/
 const MAP_FILE = /^content\/electronics\/maps\/[a-z]+(?:-[a-z]+)*\/map\.json$/;
 const COURSE_FILE = /^content\/courses\/[a-z]+(?:-[a-z]+)*\/course\.json$/;
 const COURSE_MODULE_FILE = /^content\/courses\/modules\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
+const PACK_FILE = /^content\/assessment-packs\/(?:foundation|intermediate|senior)\/\d{4}\.json$/;
+const RUBRIC_FILE = /^content\/assessment-packs\/rubrics\/[a-z]+(?:-[a-z]+)*\.json$/;
 
 export interface MergeCheck {
   ok: boolean;
@@ -69,15 +73,17 @@ export async function checkMerge(
               MAP_FILE.test(file.filename) ||
               COURSE_FILE.test(file.filename)
             ? 'badge'
-            : file.filename === WITHDRAWN_PATH
-              ? 'withdrawn'
-              : file.filename === LANGUAGES_PATH
-                ? 'language'
-                : null
+            : PACK_FILE.test(file.filename) || RUBRIC_FILE.test(file.filename)
+              ? 'pack'
+              : file.filename === WITHDRAWN_PATH
+                ? 'withdrawn'
+                : file.filename === LANGUAGES_PATH
+                  ? 'language'
+                  : null
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines or Electronics topic, map, world, badge, course, course module, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines or Electronics topic, map, world, badge, course, course module, assessment pack, rubric, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([
@@ -91,15 +97,17 @@ export async function checkMerge(
           ? onlyWorldStatusChanged(before.text, after.text)
           : kind === 'badge'
             ? onlyBadgeStatusChanged(before.text, after.text)
-            : kind === 'language'
-              ? onlyLanguageStatusChanged(before.text, after.text)
-              : (() => {
-                  try {
-                    return oneItemChanged(JSON.parse(before.text), JSON.parse(after.text));
-                  } catch {
-                    return false;
-                  }
-                })();
+            : kind === 'pack'
+              ? onlyTopStatusChanged(before.text, after.text)
+              : kind === 'language'
+                ? onlyLanguageStatusChanged(before.text, after.text)
+                : (() => {
+                    try {
+                      return oneItemChanged(JSON.parse(before.text), JSON.parse(after.text));
+                    } catch {
+                      return false;
+                    }
+                  })();
     if (!ok) {
       waiting.push(
         kind !== 'withdrawn'

@@ -1,0 +1,393 @@
+---
+// One policy pack or rubric (assessment spec §4.3, ASM-2b): what it holds (a pack's schemes with
+// each task's share of the year mark, worked out from the file; a rubric's criteria and levels in
+// English), the review checklist, decisions, history, and the change waiting to be merged
+// (ADR-0012). Approving publishes the file; it never confirms a pending rule.
+import { GITHUB_APP_LOGIN, GITHUB_REPO } from 'astro:env/server';
+import en from '../../../../../content/i18n/en.json';
+import {
+  type Pack,
+  packSchema,
+  slotShares,
+  topSplit
+} from '../../../../../packages/assess/src/pack';
+import { type Rubric, rubricSchema } from '../../../../../packages/assess/src/rubric';
+import Admin from '../../layouts/Admin.astro';
+import { GitHubError, type Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { checkMerge, type MergeCheck, mergeIfReady } from '../../lib/merge';
+import { ASSESSMENT_PACK, makeRubricKind } from '../../lib/packs';
+import type { Item } from '../../lib/kinds';
+import {
+  type Decision,
+  DECISION_LABELS,
+  decide,
+  possibleDecisions,
+  pullsFor
+} from '../../lib/review';
+import { canSeeLessons, hasRole } from '../../lib/roles';
+
+const words = en as Record<string, string>;
+const RUBRIC = makeRubricKind(words);
+
+const { supabase, user, roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+const id = Astro.params.id ?? '';
+const isPack = /^(foundation|intermediate|senior)-\d{4}$/.test(id);
+if (!isPack && !/^[a-z]+(-[a-z]+)*$/.test(id)) return Astro.redirect('/assessment/', 303);
+const type = isPack ? 'assessment_pack' : 'rubric';
+const noun = isPack ? 'pack' : 'rubric';
+const CHECKLIST = isPack ? ASSESSMENT_PACK.checklist : RUBRIC.checklist;
+const path = isPack ? ASSESSMENT_PACK.path(id) : RUBRIC.path(id);
+
+const gh = githubFromEnv();
+const decided = async (url: string) =>
+  (await supabase.rpc('approved_pull_request', { p_pull_request: url })).data === true;
+const mergeOpts = { appLogin: GITHUB_APP_LOGIN ?? '', decided };
+
+let notice = '';
+let error = '';
+let item: Item | null = null;
+let pack: Pack | null = null;
+let rubric: Rubric | null = null;
+let pull: Pull | undefined;
+let check: MergeCheck | null = null;
+
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_name ?? null;
+
+if (gh && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  try {
+    if (form.get('action') === 'merge') {
+      const n = Number(form.get('pull'));
+      const r = await mergeIfReady(gh, n, mergeOpts);
+      if (r.ok) {
+        notice = 'Merged. The site updates in a few minutes.';
+        await supabase.rpc('log_action', {
+          p_action: 'content.merged',
+          p_target: `${type}:${id}`,
+          p_before: null,
+          p_after: { pull_request: r.pull.html_url }
+        });
+      } else error = `Not merged yet: ${r.waiting.join('; ')}.`;
+    } else {
+      const decision = String(form.get('decision')) as Decision;
+      const input = {
+        id,
+        decision,
+        checklist:
+          decision === 'approved'
+            ? Object.fromEntries(CHECKLIST.map((c) => [c.key, form.get(`tick_${c.key}`) === 'on']))
+            : null,
+        notes: String(form.get('notes') ?? '').trim(),
+        overrideReason: String(form.get('override') ?? '').trim(),
+        reviewerName,
+        who: reviewerName ?? user?.email ?? 'an admin'
+      };
+      const url = isPack
+        ? await decide(gh, supabase, ASSESSMENT_PACK, input)
+        : await decide(gh, supabase, RUBRIC, input);
+      notice = `${DECISION_LABELS[decision]}: a change is waiting (${url}). It can be merged once the automatic checks pass.`;
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? `Someone changed this ${noun} in the meantime. Reload the page and try again.`
+        : err instanceof Error
+          ? err.message
+          : 'Something went wrong; nothing was changed.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+let history: {
+  at: string;
+  decision: Decision;
+  reviewer_name: string | null;
+  notes: string | null;
+  override_reason: string | null;
+}[] = [];
+if (gh) {
+  try {
+    const text = (await gh.readFile(path)).text;
+    if (isPack) {
+      item = ASSESSMENT_PACK.summarise(id, text);
+      pack = packSchema.parse(JSON.parse(text));
+    } else {
+      item = RUBRIC.summarise(id, text);
+      rubric = rubricSchema.parse(JSON.parse(text));
+    }
+    pull = pullsFor(type, await gh.openAdminPulls()).get(id);
+    if (pull) check = await checkMerge(gh, pull.number, mergeOpts);
+  } catch {
+    error ||= `Could not read this ${noun} from GitHub.`;
+  }
+  const { data } = await supabase
+    .from('content_reviews')
+    .select('at, decision, reviewer_name, notes, override_reason')
+    .eq('content_type', type)
+    .eq('content_id', id)
+    .order('at', { ascending: false })
+    .limit(20);
+  history = (data ?? []) as typeof history;
+}
+const options = item && !pull ? possibleDecisions(item) : [];
+const can: Record<Decision, boolean> = {
+  sent_for_review: hasRole(roles, 'content_editor'),
+  approved: hasRole(roles, 'reviewer'),
+  changes_requested: hasRole(roles, 'reviewer'),
+  build_tested: hasRole(roles, 'build_tester'),
+  unpublished: hasRole(roles, 'reviewer') || hasRole(roles, 'owner')
+};
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const pct = (n: number) => `${Math.round(n * 100) / 100}%`;
+const grades = (g: number[]) => g.map((x) => (x === 0 ? 'R' : x)).join(', ');
+const say = (key: string) => words[key] ?? `(missing: ${key})`;
+---
+
+<Admin title={item?.title ?? id}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {item && (
+    <>
+      <p>
+        <strong>{STATUS_LABELS[item.status]}</strong> · {id}
+      </p>
+      <p>Reviewed by: {item.reviewedBy ?? '—'}</p>
+      <ul>
+        <li>
+          <a href={`https://github.com/${GITHUB_REPO}/blob/main/${path}`}>The file on GitHub</a>{' '}
+          (rules are confirmed or changed there, never here)
+        </li>
+      </ul>
+    </>
+  )}
+
+  {pack && (
+    <section aria-labelledby="pack">
+      <h2 id="pack">What the pack says</h2>
+      <p>
+        Grades {grades(pack.grades)} · version {pack.version} · {pack.kind}
+        {pack.ai_generated && ' · AI-drafted'}
+      </p>
+      {pack.observation && (
+        <>
+          <p>{pack.observation.note}</p>
+          <p>
+            <small>
+              Source: {pack.observation.source.ref} ({pack.observation.source.status})
+            </small>
+          </p>
+        </>
+      )}
+      {pack.schemes.map((s) => (
+        <>
+          <h3>
+            {s.label}
+            {s.default ? ' (default)' : ' (alternative)'}
+          </h3>
+          <p>
+            <small>
+              Source: {s.source.ref} — <strong>{s.source.status}</strong>
+              {s.source.note && `: ${s.source.note}`}
+            </small>
+          </p>
+          {s.layout_source && (
+            <p>
+              <small>
+                Layout: {s.layout_source.ref} — <strong>{s.layout_source.status}</strong>
+              </small>
+            </p>
+          )}
+          <p>
+            Year mark:{' '}
+            {Object.entries(topSplit(s))
+              .map(([label, n]) => `${label} ${pct(n)}`)
+              .join(' : ')}
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Term</th>
+                  <th scope="col">Task</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Share of the year mark</th>
+                </tr>
+              </thead>
+              <tbody>
+                {s.terms.flatMap((t) =>
+                  t.slots.map((sl) => (
+                    <tr>
+                      <td>{t.term}</td>
+                      <td>
+                        {sl.id}
+                        {sl.covers.length > 0 && <small> ({sl.covers.join(', ')})</small>}
+                        {sl.pairs_allowed && <small> · pairs allowed</small>}
+                      </td>
+                      <td>{sl.type.replace('_', ' ')}</td>
+                      <td>{pct(slotShares(s).get(sl.id) ?? 0)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ))}
+      {pack.reporting && (
+        <>
+          <h3>Reporting scale</h3>
+          <p>
+            {pack.reporting.levels.map((l) => `Level ${l.level}: ${l.min}–${l.max}%`).join(' · ')}
+          </p>
+          <p>
+            <small>
+              Source: {pack.reporting.source.ref} ({pack.reporting.source.status})
+            </small>
+          </p>
+        </>
+      )}
+      <p>
+        Rubrics:{' '}
+        {pack.rubrics.map((r, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={`/assessment/${r}/`}>{r}</a>
+          </>
+        ))}
+      </p>
+    </section>
+  )}
+
+  {rubric && (
+    <section aria-labelledby="rubric">
+      <h2 id="rubric">What the {rubric.kind} says (English)</h2>
+      <p>{say(rubric.about)}</p>
+      <p>
+        Grades {grades(rubric.grades)}
+        {rubric.codes.length > 0 && ` · ${rubric.codes.join(', ')}`}
+        {rubric.ai_generated && ' · AI-drafted'}
+      </p>
+      <p>
+        <small>Source: {rubric.source}</small>
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Criterion</th>
+              {rubric.kind === 'rubric' && [1, 2, 3, 4].map((n) => <th scope="col">Level {n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rubric.criteria.map((c) => (
+              <tr>
+                <th scope="row">{say(c.name)}</th>
+                {c.levels.map((l) => (
+                  <td>{say(l)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {pull && check && (
+    <section aria-labelledby="waiting">
+      <h2 id="waiting">A change is waiting</h2>
+      <p>
+        <a href={pull.html_url}>{pull.title}</a>
+      </p>
+      {check.ok ? (
+        <form method="post">
+          <input type="hidden" name="action" value="merge" />
+          <input type="hidden" name="pull" value={pull.number} />
+          <p>Every check has passed.</p>
+          <button type="submit">Merge now</button>
+        </form>
+      ) : (
+        <p>Waiting: {check.waiting.join('; ')}.</p>
+      )}
+    </section>
+  )}
+
+  {!reviewerName && roles.includes('reviewer') && (
+    <p class="error">
+      Choose your public reviewer name on your <a href="/profile/">Profile</a> before approving.
+    </p>
+  )}
+
+  {options
+    .filter((d) => can[d])
+    .map((d) => (
+      <section aria-labelledby={`do-${d}`}>
+        <h2 id={`do-${d}`}>{DECISION_LABELS[d]}</h2>
+        <form method="post">
+          <input type="hidden" name="decision" value={d} />
+          {d === 'approved' && (
+            <fieldset>
+              <legend>Checklist (all required)</legend>
+              {CHECKLIST.map((c) => (
+                <label class="check">
+                  <input type="checkbox" name={`tick_${c.key}`} required /> {c.label}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {d !== 'sent_for_review' && (
+            <>
+              <label for={`notes-${d}`}>
+                {d === 'approved' ? 'Note (optional)' : 'Note (at least 10 characters)'}
+              </label>
+              <textarea id={`notes-${d}`} name="notes" rows="3" required={d !== 'approved'} />
+            </>
+          )}
+          {d === 'approved' && roles.includes('super_admin') && (
+            <>
+              <label for="override">
+                Only if you sent it for review yourself: why no one else can approve it
+              </label>
+              <input id="override" name="override" />
+            </>
+          )}
+          <div class="actions">
+            <button type="submit">{DECISION_LABELS[d]}</button>
+          </div>
+        </form>
+      </section>
+    ))}
+
+  <h2>History</h2>
+  {history.length === 0 ? (
+    <p>No decisions yet.</p>
+  ) : (
+    <ul>
+      {history.map((h) => (
+        <li>
+          {when(h.at)}: <strong>{DECISION_LABELS[h.decision]}</strong>
+          {h.reviewer_name && ` by ${h.reviewer_name}`}
+          {h.notes && `: ${h.notes}`}
+          {h.override_reason && ` (override: ${h.override_reason})`}
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>
