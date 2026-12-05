@@ -78,6 +78,8 @@ export const RPC = new Set([
   'parent_badge_unshare',
   'shared_parent_badge',
   'grown_up_badges',
+  // PE-f3 (migration 0069): Try at home pages opened, counted anonymously.
+  'count_home_view',
   // Impact reporting IR-1: gender and age band, places (migration 0037).
   'my_who',
   'set_my_who',

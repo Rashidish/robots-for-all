@@ -82,4 +82,27 @@ test.describe('Try at home', () => {
     await page.goto(HOME);
     await expect(page.getByRole('heading', { name: 'Ask your child' })).toBeVisible();
   });
+
+  test('opening the page counts one anonymous view: the lesson and the language (PE-20)', async ({
+    page
+  }) => {
+    const sent: { body: unknown; auth: string | undefined; cookie: string | undefined }[] = [];
+    await page.route('**/db/rest/v1/rpc/count_home_view', async (route) => {
+      const r = route.request();
+      sent.push({
+        body: r.postDataJSON(),
+        auth: r.headers()['authorization'],
+        cookie: r.headers()['cookie']
+      });
+      await route.fulfill({ status: 200, contentType: 'application/json', body: 'true' });
+    });
+    await page.goto(HOME);
+    await expect.poll(() => sent.length).toBe(1);
+    // Once per tab: a reload doesn't count again.
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Ask your child' })).toBeVisible();
+    expect(sent).toEqual([
+      { body: { p_lesson: 'p1-crank-01', p_language: 'en' }, auth: undefined, cookie: undefined }
+    ]);
+  });
 });

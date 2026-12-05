@@ -107,11 +107,14 @@ const reading = readingText(data.home_question, section.html);
 
 <script>
   import { browserClient } from '../../account/client';
+  import { countHomeView } from '../../lessons/home-views';
 
   // Home builder (PE-18): only for a signed-in parent; nothing shows signed out or offline.
   const built = document.querySelector<HTMLElement>('[data-built]');
   const builtButton = document.querySelector<HTMLButtonElement>('[data-built-button]');
   const builtDone = document.querySelector<HTMLElement>('[data-built-done]');
+  // PE-20: one anonymous view of this page (the lesson and the language only).
+  if (built?.dataset.built) void countHomeView(built.dataset.built, document.documentElement.lang);
   if (built && builtButton && builtDone) {
     const client = browserClient();
     const lesson = built.dataset.built ?? '';
