@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.68 (draft) · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail
+> **Version:** 0.69 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -64,7 +64,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
-- **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, private parent badges, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
+- **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, parent badges to show and share, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
 - Newsletter: events, competitions, results, rankings (spec `docs/specs/newsletter.md`): in the app for everyone, with a child edition for learners; email and WhatsApp for adults who opt in; no tracking
 - **Python pathway** (spec `docs/specs/python-pathway.md`): enrichment beyond CAPS, MicroPython only
 - **Digital electronics lab** (spec `docs/specs/electronics-lab.md`): an on-screen breadboard, capped at 6 V
@@ -385,3 +385,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.66 | 2026-12-03 | Repo layout: `content/courses` modules live once in `content/courses/modules/<id>/` (teacher PD TPD-1) |
 | 0.67 | 2026-12-03 | Repo layout: `apps/compete`, the competition service (competitions CPT-2, ADR-0025) |
 | 0.68 | 2026-12-04 | Lesson format: `## Try at home` and `home_question` (parent engagement PE-a); `content/home/questions.json` checked at build |
+| 0.69 | 2026-12-05 | Owner decisions: parent badges are for showing (parent's account, child's page, shared public page), no longer private; submission photos blur faces automatically, uniforms allowed, a back-office face blur switch needing a justification |

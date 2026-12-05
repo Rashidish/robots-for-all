@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.5 · **Date:** 2026-12-03 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.6 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -51,7 +51,9 @@ Each lesson, task, challenge or library category declares which evidence it need
   - location and all other EXIF data removed on the device;
   - the camera screen reminds learners: "Photograph the robot, not people";
   - **an on-device face check** with a small open-source detector, loaded only when the camera opens and cached. A photo with a face is blurred on the device before it is kept. Budget: the detector and its runtime under **1 MB compressed**, measured in the PR; if no detector fits, the step stops and proposes an alternative (the owner decides);
-  - a photo is never sent to AI or shown outside the class until it has passed the face check.
+  - a photo is never sent to AI or shown outside the class until it has passed the face check;
+  - **uniforms and school badges are allowed** (owner, 2026-12-05): only faces are blurred, so nobody has to check clothing;
+  - **the face blur switch** (owner, 2026-12-05): blurring is automatic and needs no teacher or admin work. A platform admin can switch it **off** in the back office (Site settings) only by typing a justification; the switch, who changed it, when and the justification go in the audit log. While it is off, photos keep faces. Switching it off before the lawyer signs off the photo wording (lawyer review, submission photos) is refused with that reason shown. Switching it back on needs no justification and applies to new photos only.
 - **Camera or gallery:** both allowed for lessons and challenges. **Formal tasks default to the in-app camera**; the teacher can allow the gallery.
 
 ### 3.3 Short video (step S6, later)
@@ -139,7 +141,7 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
 
 ## 7. Privacy and child safety (POPIA)
 
-- **Photograph the build, not people:** on-device face check and blur, no EXIF, the camera reminder. No video until S6, and then never public or to AI (§3.3).
+- **Photograph the build, not people:** on-device face check and blur (on by default; off only with a recorded justification, §3.2), no EXIF, the camera reminder; uniforms allowed. No video until S6, and then never public or to AI (§3.3).
 - **No names in evidence:** name checks on code and notes; public credit by nickname.
 - **Who can see what:** the context table in §2, enforced with row-level security; files served only through our storage Worker after the same check.
 - **Consent:** school and club use is covered by the parent's consent at enrolment (M5 consent controls) and, for formal mode, the school's data-processing agreement and opt-ins; **public sharing by an under-18 needs a parent's approval for each project**. The enrolment notice mentions that photos of builds may be handed in (wording added to the lawyer review in `docs/test-plan.md`).
@@ -221,6 +223,11 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 2. **Photos first, video later:** video becomes step S6; until a safe server-side blur exists, video is teacher-only and never public or sent to AI.
 3. **Kit and formal assessment queued together.**
 
+**Settled 2026-12-05 (owner):**
+1. **Photos of children are allowed**; faces are blurred automatically on the device, so nothing needs reviewing by hand.
+2. **Uniforms and school badges are allowed.**
+3. **Face blur switch** in the back office, on by default; switching it off needs a typed justification (audited) and the lawyer's sign-off on the photo wording.
+
 ## Version history
 
 | Version | Date | Change |
@@ -230,3 +237,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.3 | 2026-11-23 | Owner decisions: video master switch on for pre-launch testing; sound off by default with a learner toggle; approved for build |
 | 0.4 | 2026-11-30 | Brought into the repo and fitted to what was built: M5 sign-in and outboxes, printed Learner ID, R2 storage behind `/files/`, helper service for AI, Junior without notes, teacher class view and impact counts. Owner: photos first, video later (S6; teacher-only, never public or to AI until a safe server blur exists); queued together with assessment |
 | 0.5 | 2026-12-03 | Owner: contributor shares are reviewed fully automatically by the AI judge (project library spec §4b), not by a person |
+| 0.6 | 2026-12-05 | Owner: photos of children allowed with automatic on-device face blur; uniforms allowed; a back-office face blur switch, off only with a recorded justification and after the lawyer's sign-off |
