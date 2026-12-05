@@ -135,6 +135,8 @@ export const RPC = new Set([
   'my_competition_entries',
   // Handing in work (submissions SUB-1b, migration 0072).
   'hand_in',
+  // Collect mode (SUB-2a, migration 0077): a teacher hands in for a learner or a team.
+  'collect_hand_in',
   'my_storage',
   'my_hand_ins',
   'give_feedback',

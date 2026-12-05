@@ -2602,6 +2602,8 @@
   "progress_handin_not_run": "not run",
   "progress_handin_photo": "Photo",
   "progress_handin_photo_unblurred": "Face blur was off",
+  "progress_handin_built": "Built and working",
+  "progress_handin_not_built": "Not working yet",
   "progress_handin_open": "Open the program",
   "progress_handin_no_file": "That file can't be opened.",
   "progress_handin_prompt_made": "Made:",

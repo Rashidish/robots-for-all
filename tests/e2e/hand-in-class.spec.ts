@@ -71,6 +71,7 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
               version: 1,
               handed_in_at: '2026-12-05T09:00:00Z',
               late: false,
+              built_working: true,
               status,
               submission_items: [
                 { type: 'notes', prompt: 'made', body: 'A heart that blinks forever' },
@@ -131,6 +132,7 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   await expect(page.getByText('A heart that blinks forever')).toBeVisible();
   await expect(page.getByText('Answer sheet: p2-display-01-81feed')).toBeVisible();
   await expect(page.getByText(/runs ✔/)).toBeVisible();
+  await expect(page.getByText('Built and working ✔')).toBeVisible();
   // The photo shows as a thumbnail, described by its shot.
   const thumb = page.getByRole('img', { name: 'The whole robot' });
   await expect(thumb).toBeVisible();

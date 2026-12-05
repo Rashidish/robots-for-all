@@ -10,6 +10,7 @@ const PARENT = '00000000-0000-4000-8000-000000000021';
 let t: TestDb;
 let learner: string;
 let other: string;
+let classToken: string;
 
 const one = async <T>(p: Promise<T[]>): Promise<T> => {
   const [row] = await p;
@@ -99,7 +100,8 @@ beforeEach(async () => {
     );
     return enrol_token;
   };
-  learner = await enrol(await tokenFor(TEACHER, 'Sizwe Primary', '500123456'), 'Thandi R');
+  classToken = await tokenFor(TEACHER, 'Sizwe Primary', '500123456');
+  learner = await enrol(classToken, 'Thandi R');
   other = await enrol(await tokenFor(OTHER_TEACHER, 'Hope Primary', '500123457'), 'Sipho M');
 });
 
@@ -367,5 +369,99 @@ describe('the face blur switch (§3.2, SUB-1c2, migration 0076)', () => {
     await expect(t.as(ROOT, `select * from public.photo_settings`)).rejects.toThrow(
       /permission denied/
     );
+  });
+});
+
+describe('Collect mode (§4.2, FR-S8, SUB-2a, migration 0077)', () => {
+  const classOf = async (who: string) =>
+    (
+      await one(
+        t.owner<{ class_id: string }>(
+          `select class_id from public.class_learners where learner_id = $1`,
+          [who]
+        )
+      )
+    ).class_id;
+  const collect = (adult: string, cls: string, learners: string[], id = ID, files = 1) =>
+    t.as<{ v: number }>(
+      adult,
+      `select public.collect_hand_in($1, 'p1-gear-01', $2, $3::uuid[], now(), true,
+         '[]'::jsonb, $4) as v`,
+      [id, cls, `{${learners.join(',')}}`, files]
+    );
+
+  it('the class teacher hands in for a team; each member is credited and sees it', async () => {
+    const mate = await enrol(classToken, 'Lindi K');
+    const cls = await classOf(learner);
+    expect((await one(collect(TEACHER, cls, [learner, mate]))).v).toBe(1);
+    // Repeating is harmless; the next one is version 2 for both.
+    expect((await one(collect(TEACHER, cls, [learner, mate]))).v).toBe(1);
+    expect((await one(collect(TEACHER, cls, [mate], 'b'.repeat(64)))).v).toBe(2);
+    const row = await one(
+      t.owner<{ built_working: boolean; submitted_by_adult: string; class_id: string }>(
+        `select built_working, submitted_by_adult, class_id from public.submissions where id = $1`,
+        [ID]
+      )
+    );
+    expect(row).toEqual({ built_working: true, submitted_by_adult: TEACHER, class_id: cls });
+    for (const who of [learner, mate])
+      expect(
+        await asLearner<{ id: string }>(who, `select id from public.my_hand_ins('p1-gear-01')`)
+      ).toContainEqual({ id: ID });
+    expect(await asLearner(other, `select id from public.submissions`)).toEqual([]);
+  });
+
+  it('only the class’s staff, only its learners, 1 to 6 different ones', async () => {
+    const cls = await classOf(learner);
+    await expect(collect(OTHER_TEACHER, cls, [learner])).rejects.toThrow(/teachers and coaches/);
+    await expect(collect(PARENT, cls, [learner])).rejects.toThrow(/teachers and coaches/);
+    await expect(collect(TEACHER, cls, [other])).rejects.toThrow(/in this class/);
+    await expect(collect(TEACHER, cls, [learner, learner])).rejects.toThrow(/different/);
+    await expect(
+      asLearner(
+        learner,
+        `select public.collect_hand_in($1, 'p1-gear-01', $2, $3::uuid[], now(), true,
+           '[]'::jsonb, 1)`,
+        [ID, cls, `{${learner}}`]
+      )
+    ).rejects.toThrow(/teachers and coaches/);
+  });
+
+  it('the teacher’s phone uploads the files; the first member’s quota counts them', async () => {
+    const cls = await classOf(learner);
+    await collect(TEACHER, cls, [learner]);
+    const { ticket } = await one(
+      t.as<{ ticket: string }>(
+        TEACHER,
+        `select public.begin_upload($1, 'photo', 9, 'image/webp', 1200, $2,
+           '{"face_check": "blurred", "description": "The whole robot", "source": "collect"}'::jsonb)
+           as ticket`,
+        [ID, SHA]
+      )
+    );
+    await t.service(`select public.finish_upload($1, $2)`, [ticket, `sub/${ID}/${ticket}`]);
+    expect(
+      await one(
+        t.owner<{ used_bytes: number }>(
+          `select used_bytes from public.learner_quota where learner_id = $1`,
+          [learner]
+        )
+      )
+    ).toEqual({ used_bytes: 1200 });
+    // Not another teacher, and not the learner (they didn't hand this one in).
+    await expect(
+      t.as(
+        OTHER_TEACHER,
+        `select public.begin_upload($1, 'code', 8, 'application/json', 10, $2, '{}'::jsonb)`,
+        [ID, SHA]
+      )
+    ).rejects.toThrow(/Not your submission/);
+    await expect(
+      asLearner(
+        learner,
+        `select public.begin_upload($1, 'code', 8, 'application/json', 10, $2, '{}'::jsonb)`,
+        [ID, SHA]
+      )
+    ).rejects.toThrow(/Not your submission/);
   });
 });

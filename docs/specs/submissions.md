@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.11 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.12 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -102,6 +102,8 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
 3. Photographs the build; optionally attaches the program from this phone's editor; ticks "built and working".
 4. Taps **Next learner**. **Team builds:** pick or scan each member; each member is credited.
 5. Everything queues offline in the teacher's outbox and uploads later.
+
+*As built (SUB-2a, 2026-12-05):* the database side of Collect (migration 0077). `collect_hand_in` takes the class, 1–6 learners of that class (all with both consents) and "built and working"; it records the adult who collected and the class, never a name. Each member sees the hand-in, as do their parents and the class's staff; the next version counts across all members. Files go up under the teacher's own session (source `collect`) and count against the first member's 50 MB. The screen is SUB-2b.
 
 ### 4.3 Sharing with the community (contributor, later)
 1. On any **informal** submission the learner taps **Share to the project library**, adds the contributor extras and sees the licence in plain language. Adults can start a share directly.
@@ -245,3 +247,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.9 | 2026-12-05 | SUB-1d built: *Work handed in* under each class on the account page (newest first, grouped by lesson; on time or late, run check, notes, answer-sheet code; *Open the program* opens it in the code editor through a 10-minute link); Well done, Try again (asks for changes) or See me, with a comment of at most 280 letters (migration 0073, `give_feedback`, audited without the comment); the learner sees earlier versions and the latest feedback on the hand-in screen (`my_hand_ins`); impact reporting measure *Work handed in* (per lesson, on time or late). Photo thumbnails come with SUB-1c |
 | 0.10 | 2026-12-05 | SUB-1c1 built: guided shots, camera or gallery, 1280 px and about 150 KB, EXIF removed, the on-device face check (owner: BlazeFace back model with TensorFlow.js in WebAssembly, 615 KB, from `/models/`) and pixelated blur; known limit: very small faces can be missed (B134). The switch and thumbnails are SUB-1c2 |
 | 0.11 | 2026-12-05 | SUB-1c2 built: the *Photo face blur* switch (lawyer's sign-off recorded by the owner first, justification, audited), enforced by the database; photo thumbnails in the teacher's class view |
+| 0.12 | 2026-12-05 | SUB-2 split into SUB-2a (database: Collect hand-ins for a learner or a team, built and working, the teacher's uploads) and SUB-2b (the Collect screen); SUB-2a built |
