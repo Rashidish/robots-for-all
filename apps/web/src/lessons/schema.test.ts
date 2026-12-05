@@ -215,7 +215,7 @@ describe('evidence (submissions spec §3, FR-S2)', () => {
 
   it('is optional, and takes what to hand in with guided shots', () => {
     expect(lessonSchema.parse(valid).evidence).toBeNull();
-    const parsed = lessonSchema.parse({ ...valid, evidence });
+    const parsed = lessonSchema.parse({ ...valid, evidence, starter_program: 'blink-heart' });
     expect(parsed.evidence).toEqual({ ...evidence, answer_sheet: 'off' });
   });
 
@@ -226,7 +226,8 @@ describe('evidence (submissions spec §3, FR-S2)', () => {
     ['a shot of its own with no name', { photos: { min: 1, max: 2, shots: ['gear-train'] } }],
     ['a name for a shot it does not use', { notes: 'required', shot_names: { top: 'Top' } }],
     ['the same shot twice', { photos: { min: 1, max: 2, shots: ['whole', 'whole'] } }],
-    ['video (step S6)', { video: 'optional', notes: 'required' }]
+    ['video (step S6)', { video: 'optional', notes: 'required' }],
+    ['code with no starter program to open', { code: 'required' }]
   ])('rejects %s', (_, e) => {
     expect(lessonSchema.safeParse({ ...valid, evidence: e }).success).toBe(false);
   });

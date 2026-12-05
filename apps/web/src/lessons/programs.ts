@@ -28,7 +28,9 @@ export function starterLink(
   lesson: string,
   name: string,
   world?: string | null,
-  programName?: string
+  programName?: string,
+  /** Set when the lesson asks for code to be handed in (submissions §3.1, SUB-1b). */
+  handInLesson?: string
 ): string | undefined {
   const original = source(lesson, name);
   if (original === undefined) return undefined;
@@ -39,5 +41,5 @@ export function starterLink(
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `/code/#open=${open}${world ? `&world=${world}` : ''}`;
+  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}`;
 }

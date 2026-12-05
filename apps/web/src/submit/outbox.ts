@@ -1,0 +1,179 @@
+// Hand-ins saved on the phone and sent when there is a connection (submissions spec §4.1, the
+// per-learner outbox of ADR-0014). Each hand-in is sent only with its own learner's session, so
+// work never lands under someone else on a shared phone. The text items go to the database
+// (hand_in), then each file to the files service; both are safe to repeat.
+
+export interface NoteItem {
+  type: 'notes';
+  prompt: 'made' | 'tested' | 'improved';
+  body: string;
+}
+export interface SheetItem {
+  type: 'answer_sheet';
+  sheet_code: string;
+}
+export interface FileItem {
+  type: 'code' | 'photo';
+  position: number;
+  /** The file: text for code; photos (SUB-1c) as bytes. */
+  text?: string;
+  bytes?: Uint8Array;
+  meta: Record<string, string | boolean>;
+}
+
+export interface HandIn {
+  id: string;
+  learner_id: string;
+  lesson: string;
+  recorded_at: string;
+  items: (NoteItem | SheetItem)[];
+  files: FileItem[];
+  /** The text part reached the database. */
+  textSent: boolean;
+  /** Positions of files the files service has. */
+  filesSent: number[];
+}
+
+export interface HandInStore {
+  pending(learnerId: string): Promise<HandIn[]>;
+  put(h: HandIn): Promise<void>;
+  remove(id: string): Promise<void>;
+}
+
+/** The hand-in's id: SHA-256 of learner, lesson and time (ADR-0014). */
+export async function handInId(learner: string, lesson: string, at: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(['hand-in', learner, lesson, at].join('|'))
+  );
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export type SendResult = {
+  sent: number;
+  left: number;
+  signedOut: boolean;
+  full: boolean;
+};
+
+const json = (token: string) => ({
+  authorization: `Bearer ${token}`,
+  'content-type': 'application/json'
+});
+
+/**
+ * Sends one learner's waiting hand-ins. Stops at the first failure and keeps what isn't
+ * accepted; a refused session means signing in again; a full store (50 MB) stops the files.
+ */
+export async function sendHandIns(
+  store: HandInStore,
+  learnerId: string,
+  token: string,
+  doFetch: typeof fetch
+): Promise<SendResult> {
+  const waiting = (await store.pending(learnerId)).filter((h) => h.learner_id === learnerId);
+  let sent = 0;
+  for (const h of waiting) {
+    try {
+      if (!h.textSent) {
+        const res = await doFetch('/db/rest/v1/rpc/hand_in', {
+          method: 'POST',
+          headers: json(token),
+          body: JSON.stringify({
+            p_id: h.id,
+            p_lesson: h.lesson,
+            p_recorded_at: h.recorded_at,
+            p_items: h.items,
+            p_files: h.files.length
+          })
+        });
+        if (res.status === 401 || res.status === 403)
+          return { sent, left: waiting.length - sent, signedOut: true, full: false };
+        if (!res.ok) break;
+        h.textSent = true;
+        await store.put(h);
+      }
+      for (const f of h.files) {
+        if (h.filesSent.includes(f.position)) continue;
+        const body = f.bytes ?? new TextEncoder().encode(f.text ?? '');
+        const res = await doFetch('/files/upload', {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${token}`,
+            'x-rfa-upload': JSON.stringify({
+              submission: h.id,
+              type: f.type,
+              position: f.position,
+              meta: f.meta
+            })
+          },
+          body: body as Uint8Array<ArrayBuffer>
+        });
+        if (res.status === 401 || res.status === 403)
+          return { sent, left: waiting.length - sent, signedOut: true, full: false };
+        if (res.status === 507)
+          return { sent, left: waiting.length - sent, signedOut: false, full: true };
+        const already = res.status === 400 && /files are in/.test(await res.text());
+        if (!res.ok && !already) throw new Error('not sent');
+        h.filesSent = [...h.filesSent, f.position];
+        await store.put(h);
+      }
+    } catch {
+      break; // offline or cut off: try again later
+    }
+    await store.remove(h.id);
+    sent += 1;
+  }
+  return { sent, left: waiting.length - sent, signedOut: false, full: false };
+}
+
+/** IndexedDB store "rfa-hand-ins" (hand-ins keyed by id, found by learner). */
+export function browserHandIns(): HandInStore {
+  const memory = new Map<string, HandIn>();
+  const open = (): Promise<IDBDatabase | null> =>
+    new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('rfa-hand-ins', 1);
+        req.onupgradeneeded = () =>
+          req.result
+            .createObjectStore('hand_ins', { keyPath: 'id' })
+            .createIndex('learner', 'learner_id');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  const run = async <T>(
+    mode: IDBTransactionMode,
+    work: (s: IDBObjectStore) => IDBRequest<T>
+  ): Promise<T | null> => {
+    const db = await open();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const req = work(db.transaction('hand_ins', mode).objectStore('hand_ins'));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  };
+  void navigator.storage?.persist?.().catch(() => false);
+  return {
+    async pending(learnerId) {
+      const rows = await run(
+        'readonly',
+        (s) => s.index('learner').getAll(learnerId) as IDBRequest<HandIn[]>
+      );
+      return (rows ?? [...memory.values()].filter((h) => h.learner_id === learnerId)).sort((a, b) =>
+        a.recorded_at.localeCompare(b.recorded_at)
+      );
+    },
+    async put(h) {
+      memory.set(h.id, h);
+      await run('readwrite', (s) => s.put(h));
+    },
+    async remove(id) {
+      memory.delete(id);
+      await run('readwrite', (s) => s.delete(id));
+    }
+  };
+}

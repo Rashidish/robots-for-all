@@ -16,6 +16,7 @@
   import { worldReview } from '../../../../packages/sim/src/world';
   import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
   import { isInput } from '../../../../packages/rerun/src/inputs';
+  import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -57,9 +58,20 @@
     onradio?: (data: Uint8Array) => void;
     /** Run and Stop run both micro:bits together (SR-4): the editor starts or stops the other. */
     onrun?: () => void;
+    /** The run check (submissions §3.1): true after 3 s without an error, false on an error. */
+    onresult?: (ok: boolean) => void;
     onstop?: () => void;
   }
-  let { src, labels, files, second = false, onradio, onrun, onstop }: Props = $props();
+  let { src, labels, files, second = false, onradio, onrun, onstop, onresult }: Props = $props();
+  let startedAt = 0;
+  let reported = true;
+  let resultTimer: ReturnType<typeof setTimeout> | undefined;
+  function report(ok: boolean | null) {
+    if (ok === null || reported) return;
+    reported = true;
+    clearTimeout(resultTimer);
+    onresult?.(ok);
+  }
   // micro:bit 2 has no Robot view.
   const robotOn = featureOn('robot_world') && !second;
 
@@ -234,6 +246,13 @@
     pushSensors();
     post({ kind: 'flash', filesystem });
     running = true;
+    startedAt = Date.now();
+    reported = false;
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(
+      () => running && report(runVerdict(serial, Date.now() - startedAt)),
+      RUNS_AFTER_MS
+    );
     robotWorld?.start(current['main.py'] ?? '');
   }
 
@@ -397,9 +416,11 @@
       }
       case 'serial_output':
         serial = (serial + String(data['data'] ?? '')).slice(-2000);
+        report(runVerdict(serial, 0) === false ? false : null);
         break;
       case 'internal_error':
         running = false;
+        report(false);
         break;
     }
   }

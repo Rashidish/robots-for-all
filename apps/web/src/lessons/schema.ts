@@ -244,6 +244,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => !l.evidence || l.evidence.code === 'off' || l.starter_program !== null, {
+    message: 'A lesson asking for code to be handed in needs a starter_program to open',
+    path: ['evidence']
+  })
   .refine((l) => l.phase !== JUNIOR_PHASE || !l.evidence || l.evidence.notes === 'off', {
     message: 'Junior lessons have no notes to type (the teacher observes instead)',
     path: ['evidence']

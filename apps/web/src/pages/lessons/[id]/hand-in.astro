@@ -1,0 +1,83 @@
+---
+// Hand in a lesson's work (submissions spec §4.1, SUB-1b), for lessons whose front matter asks
+// for evidence. The screen itself is small and loads after the page (§9: under 60 KB).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../../../i18n';
+import { localLesson } from '../../../lessons/translations';
+import { getLessons, type LessonEntry } from '../../../lessons/load';
+import { starterLink } from '../../../lessons/programs';
+import { featureOn } from '../../../site';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons
+    .filter((lesson) => lesson.data.evidence)
+    .map((lesson) => ({ params: { id: lesson.id }, props: { lesson, lessons } }));
+}
+
+interface Props {
+  lesson: LessonEntry;
+  lessons: LessonEntry[];
+}
+
+const { lesson, lessons } = Astro.props;
+const local = await localLesson(lesson, pageLang(), lessons);
+const { data } = local;
+const evidence = data.evidence;
+if (!evidence) throw new Error(`${lesson.id} asks for no evidence`);
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const editor =
+  (data.starter_program &&
+    starterLink(
+      lesson.id,
+      data.starter_program,
+      data.world,
+      local.programName,
+      evidence.code !== 'off' ? lesson.id : undefined
+    )) ||
+  '/code/';
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^submit_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        name: '{name}',
+        used: '{used}',
+        limit: '{limit}'
+      })
+    ])
+);
+const props = {
+  labels,
+  lesson: lesson.id,
+  evidence: {
+    code: evidence.code,
+    notes: evidence.notes,
+    answer_sheet: evidence.answer_sheet,
+    photos: (evidence.photos?.max ?? 0) > 0
+  },
+  editorHref: localHref(editor),
+  signInHref: localHref('/class/')
+};
+---
+
+<BaseLayout title={m.submit_title({ title: data.title })}>
+  <p class="back">
+    <a href={localHref(`/lessons/${lesson.id}/`)}>← {data.title}</a>
+  </p>
+  <h1>{m.submit_title({ title: data.title })}</h1>
+  {open ? (
+    <div id="hand-in" data-props={JSON.stringify(props)}>
+      <p>{m.submit_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('hand-in');
+  if (target) void import('../../../submit/start').then(({ start }) => start(target));
+</script>

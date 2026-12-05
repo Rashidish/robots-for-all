@@ -28,6 +28,7 @@
   import { featureOn } from '../site';
   import simulatorBuild from '../../simulator.json';
   import '../code/toolbox.css';
+  import { addVersion, writeDraft } from '../submit/versions';
   import { FILE_EXTENSION, fileName, fromFile, toFile } from '../code/files';
   import {
     listPrograms,
@@ -82,6 +83,40 @@
   let programs = $state<SavedProgram[]>([]);
   let store: ProgramStore = { current: null, programs: {} };
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The lesson the next new program comes from (#open=…&lesson=…). */
+  let pendingLesson: string | undefined;
+  /** The lesson the shown program belongs to, for Hand in (SUB-1b). */
+  let handInLesson = $state<string | null>(null);
+  const langPrefix =
+    typeof location === 'undefined'
+      ? ''
+      : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '');
+
+  /** The simulator run check for the shown program (submissions §3.1). */
+  function recordRun(ok: boolean) {
+    const p = store.current ? store.programs[store.current] : undefined;
+    if (!p?.lesson) return;
+    p.ran = { at: Date.now(), ok };
+    saveStore(storage(), store);
+  }
+
+  /** Hand in: leaves the program, its versions and run check for the hand-in page. */
+  function handIn() {
+    save();
+    const p = store.current ? store.programs[store.current] : undefined;
+    const current = currentProgram();
+    if (!p?.lesson || !current) return;
+    const file = toFile(name, current, mode === 'python' ? typed : undefined);
+    writeDraft(storage(), {
+      lesson: p.lesson,
+      name,
+      file,
+      history: p.history ?? [],
+      ran: p.ran ?? null,
+      savedAt: Date.now()
+    });
+    window.location.href = `${langPrefix}/lessons/${p.lesson}/hand-in/`;
+  }
 
   const storage = (): Storage | undefined => {
     try {
@@ -262,7 +297,18 @@
     // micro:bit 1's program is the program's own; micro:bit 2's is kept as "second".
     const one = active === 1 ? shown : other;
     const second = !two ? null : active === 2 ? shown : other;
+    const before = store.programs[id];
+    const lesson = before?.lesson ?? pendingLesson;
+    pendingLesson = undefined;
+    const code = lesson ? codeFor(1) : null;
     store.programs[id] = {
+      ...(lesson ? { lesson } : {}),
+      ...(lesson && code !== null
+        ? { history: addVersion(before?.history ?? [], code, Date.now()) }
+        : before?.history
+          ? { history: before.history }
+          : {}),
+      ...(before?.ran ? { ran: before.ran } : {}),
       id,
       name: name.trim() || t('code_default_name'),
       updated: Date.now(),
@@ -271,6 +317,7 @@
       ...(extensions.length ? { extensions: [...extensions] } : {}),
       ...(second ? { second } : {})
     };
+    handInLesson = lesson ?? null;
     saveStore(storage(), store);
   }
 
@@ -299,6 +346,7 @@
       );
     }
     name = saved?.name ?? t('code_default_name');
+    handInLesson = saved?.lesson ?? null;
     // Extensions this program uses: saved ones, plus any whose blocks are in the program.
     const used = JSON.stringify([saved?.workspace ?? toBlockly(fallback), saved?.second ?? null]);
     extensions = EXTENSIONS.filter(
@@ -326,9 +374,11 @@
     from: Program = NEW_PROGRAM,
     programName = t('code_default_name'),
     pythonText?: string,
-    second?: { program: Program; python?: string }
+    second?: { program: Program; python?: string },
+    lesson?: string
   ) {
     save();
+    pendingLesson = lesson;
     store.current = newId();
     load(undefined, from);
     name = programName;
@@ -734,9 +784,10 @@
    * checked like any imported file.
    */
   function openFromLink() {
-    const match = /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?$/.exec(
-      window.location.hash
-    );
+    const match =
+      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?$/.exec(
+        window.location.hash
+      );
     if (!match?.[1]) return;
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
     if (match[2]) void tick().then(() => sim?.showWorld(match[2] ?? ''));
@@ -745,11 +796,13 @@
       const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
       const opened = fromFile(new TextDecoder().decode(bytes));
+      // A lesson that asks for code to be handed in (submissions §3.1): its program keeps versions.
       newProgram(
         opened.program,
         uniqueName(opened.name || t('code_default_name')),
         opened.python,
-        opened.second
+        opened.second,
+        match[3]
       );
       status = '';
     } catch {
@@ -906,6 +959,7 @@
       onradio={(d) => relay(1, d)}
       onrun={() => sim2?.flash(true)}
       onstop={() => sim2?.stop()}
+      onresult={recordRun}
     />
     {#if two}
       <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
@@ -952,6 +1006,9 @@
         <button type="button" class="secondary" onclick={send}>{t('code_send')}</button>
       {/if}
       <button type="button" class="plain" onclick={openDialog}>{t('code_programs')}</button>
+      {#if handInLesson}
+        <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
+      {/if}
     </div>
     {#if !hasUsb}
       <p class="note">{t('code_no_usb')}</p>

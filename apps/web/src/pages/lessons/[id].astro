@@ -60,7 +60,13 @@ const world =
     ? data.world
     : null;
 const starter = data.starter_program
-  ? starterLink(lesson.id, data.starter_program, world, local.programName)
+  ? starterLink(
+      lesson.id,
+      data.starter_program,
+      world,
+      local.programName,
+      data.evidence && data.evidence.code !== 'off' ? lesson.id : undefined
+    )
   : undefined;
 const withdrawnHere = isOff('lesson', lesson.id);
 // "Parts in this robot" (machines FR-6, electronics EL-5): mechanical parts first, then electronic
@@ -348,6 +354,12 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
         </a>
       </p>
     </section>
+  )}
+
+  {data.evidence && (
+    <p class="hand-in-link">
+      <a href={localHref(`/lessons/${lesson.id}/hand-in/`)}>{m.submit_lesson_link()}</a>
+    </p>
   )}
 
   {(data.syllabus_links.length > 0 || data.caps.length > 0) && (
