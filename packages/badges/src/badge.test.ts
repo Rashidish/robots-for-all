@@ -33,6 +33,17 @@ describe('badge files', () => {
     expect(paths({ ...ok, rule: { kind: 'lessons_done', count: 0 } })).toContain('$.rule.count');
     expect(paths({ ...ok, rule: { kind: 'magic' } })).toContain('$.rule.kind');
   });
+
+  it('parent badges: one of the four the database awards, with the rule kind parent', () => {
+    const parent = { ...ok, id: 'home-builder', audience: 'parent', rule: { kind: 'parent' } };
+    expect(checkBadge(parent, lessons)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons).map((p) => p.path);
+    expect(paths({ ...parent, id: 'super-parent' })).toContain('$.id');
+    expect(paths({ ...parent, audience: 'teacher' })).toContain('$.audience');
+    expect(paths({ ...parent, rule: { kind: 'lessons_done', count: 1 } })).toContain('$.rule.kind');
+    expect(paths({ ...ok, rule: { kind: 'parent' } })).toContain('$.rule.kind');
+    expect(earns({ kind: 'parent' }, [r('p1-lever-01')], lessons)).toBe(false);
+  });
 });
 
 describe('badge rules', () => {

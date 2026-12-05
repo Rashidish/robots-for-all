@@ -78,7 +78,16 @@
         <p class="muted">
           {msg.nickname ? `${date(msg.created_at)} · ${msg.nickname}` : date(msg.created_at)}
         </p>
-        <p class="body" lang={msg.language === lang ? undefined : msg.language}>{msg.body}</p>
+        {#if msg.kind === 'badge'}
+          <!-- PE-18: the body is the badge's id; its name comes from the parent's language. -->
+          <p class="body badge">
+            <img src={`/badges/${msg.body}.svg`} alt="" width="40" height="48" />
+            {t('parent_badge_message')}
+            {t(`badge_${msg.body.replace(/-/g, '_')}_name`)}
+          </p>
+        {:else}
+          <p class="body" lang={msg.language === lang ? undefined : msg.language}>{msg.body}</p>
+        {/if}
         {#if msg.lesson_id}
           <p><a href={`${prefix}/home/${msg.lesson_id}/`}>{t('parent_try_link')}</a></p>
         {/if}
@@ -128,6 +137,12 @@
   .body {
     font-size: 1.125rem;
     font-weight: 600;
+  }
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
   }
   .replies {
     display: flex;

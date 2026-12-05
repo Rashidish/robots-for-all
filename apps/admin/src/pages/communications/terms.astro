@@ -1,0 +1,113 @@
+---
+// Communications → School terms (parent engagement PE-18, migration 0067): the dates Steady
+// supporter counts in (a parent who answered all but two of a term's weekly questions, at least
+// five of them, earns it once the term ends). Set once a year from the Department of Basic
+// Education's school calendar. Owner or communications; every change is audited.
+import Admin from '../../layouts/Admin.astro';
+import { canCommunicate } from '../../lib/roles';
+import { termForm, type TermRow } from '../../lib/terms';
+
+const { supabase, roles } = Astro.locals;
+if (!canCommunicate(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let problems: string[] = [];
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const r = termForm(await Astro.request.formData());
+  if ('problems' in r) problems = r.problems;
+  else {
+    const { error: e } = await supabase.rpc('school_term_save', {
+      p_year: r.year,
+      p_term: r.term,
+      p_starts: r.starts,
+      p_ends: r.ends
+    });
+    if (e) error = e.message;
+    else notice = r.starts ? 'Saved.' : 'Removed.';
+  }
+  if (problems.length || error) Astro.response.status = 400;
+}
+const { data, error: readError } = await supabase.rpc('school_terms_read');
+if (readError) error ||= 'Could not read the school terms. Try again in a minute.';
+const rows = (data ?? []) as TermRow[];
+const thisYear = new Date().getFullYear();
+const years = [thisYear, thisYear + 1];
+const find = (y: number, t: number) => rows.find((r) => r.year === y && r.term === t);
+---
+
+<Admin title="School terms">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || problems.length > 0) && (
+    <div class="error" role="alert">
+      {error && <p>{error}</p>}
+      {problems.length > 0 && (
+        <ul>
+          {problems.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )}
+  <p>
+    <a href="/communications/">← Communications</a>
+  </p>
+  <p>
+    The four school terms for each year, from the Department of Basic Education's school calendar. A
+    parent earns <em>Steady supporter</em> once a term ends if they answered all but two of the
+    weekly questions sent to them in it (at least five). Terms can't overlap. Leave both dates empty
+    and save to remove a term.
+  </p>
+  {years.map((y) => (
+    <section aria-labelledby={`y-${y}`}>
+      <h2 id={`y-${y}`}>{y}</h2>
+      {[1, 2, 3, 4].map((t) => {
+        const row = find(y, t);
+        return (
+          <form method="post" class="term">
+            <input type="hidden" name="year" value={y} />
+            <input type="hidden" name="term" value={t} />
+            <strong>Term {t}</strong>
+            <label>
+              Starts <input type="date" name="starts" value={row?.starts ?? ''} />
+            </label>
+            <label>
+              Ends <input type="date" name="ends" value={row?.ends ?? ''} />
+            </label>
+            <button type="submit">Save</button>
+          </form>
+        );
+      })}
+    </section>
+  ))}
+  {rows.some((r) => !years.includes(r.year)) && (
+    <section aria-labelledby="older">
+      <h2 id="older">Other years</h2>
+      <ul>
+        {rows
+          .filter((r) => !years.includes(r.year))
+          .map((r) => (
+            <li>
+              {r.year} term {r.term}: {r.starts} to {r.ends}
+            </li>
+          ))}
+      </ul>
+    </section>
+  )}
+</Admin>
+
+<style>
+  .term {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+</style>

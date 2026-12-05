@@ -36,6 +36,36 @@ export interface ParentMessage {
   can_tell_teacher: boolean;
 }
 
+/** The four parent badges (PE-18, migration 0067), in the order the account page shows them. */
+export const PARENT_BADGES = [
+  'curious-parent',
+  'home-builder',
+  'showcase-supporter',
+  'steady-supporter'
+] as const;
+export type ParentBadgeId = (typeof PARENT_BADGES)[number];
+
+/** What my_parent_badges() returns. */
+export interface ParentBadges {
+  is_parent: boolean;
+  badges?: {
+    badge_id: ParentBadgeId;
+    awarded_at: string;
+    share_code: string | null;
+    share_name: string | null;
+  }[];
+  did_it?: number;
+  home_builds?: number;
+  showcase?: { went: boolean; enjoyed: boolean | null } | null;
+}
+
+/** The public page for a shared badge (PE-18a). */
+export const sharedBadgeLink = (origin: string, code: string) => `${origin}/badge/?c=${code}`;
+
+/** A share code as the database makes it, or null (the public page checks before asking). */
+export const shareCode = (s: string | null | undefined): string | null =>
+  s && /^[0-9a-f]{16}$/.test(s) ? s : null;
+
 /**
  * A South African or international phone number in the form the database keeps (+27821234567),
  * or null when it isn't one. Spaces, dashes and brackets are ignored; 082… becomes +2782….

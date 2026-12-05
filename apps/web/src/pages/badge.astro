@@ -1,0 +1,128 @@
+---
+// A shared parent badge (parent engagement PE-18a): /badge/?c=<code>. Anyone with the link sees
+// the badge, the date and the name the parent typed (or none); never the child, the school or the
+// class. The parent can stop sharing at any time and the page then says so. Off on the live site
+// until "accounts" is switched on, like every account page.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+import { PARENT_BADGES } from '../../../../packages/badges/src/badge';
+import { badgeKey } from '../lessons/badges';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const words = m as unknown as Record<string, () => string>;
+const names = Object.fromEntries(
+  PARENT_BADGES.map((id) => [id, words[`badge_${badgeKey(id)}_name`]?.() ?? id])
+);
+const abouts = Object.fromEntries(
+  PARENT_BADGES.map((id) => [id, words[`badge_${badgeKey(id)}_about`]?.() ?? ''])
+);
+---
+
+<BaseLayout title={m.shared_badge_title()}>
+  <h1>{m.shared_badge_title()}</h1>
+  {open ? (
+    <div
+      id="shared-badge"
+      data-names={JSON.stringify(names)}
+      data-abouts={JSON.stringify(abouts)}
+      data-by={m.shared_badge_by()}
+      data-on={m.shared_badge_on()}
+    >
+      <p data-state>{m.account_loading()}</p>
+      <div class="badge" data-badge hidden>
+        <img data-img alt="" width="160" height="192" />
+        <div>
+          <h2 data-name></h2>
+          <p data-about></p>
+          <p class="earned" data-earned></p>
+        </div>
+      </div>
+      <p data-gone hidden>
+        {m.shared_badge_gone()}
+      </p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+  <p class="muted">{m.shared_badge_about()}</p>
+</BaseLayout>
+
+<script>
+  import { shareCode } from '../account/parent';
+
+  const root = document.getElementById('shared-badge');
+  if (root) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
+    const state = q<HTMLElement>('[data-state]');
+    const gone = q<HTMLElement>('[data-gone]');
+    const card = q<HTMLElement>('[data-badge]');
+    const names = JSON.parse(root.dataset['names'] ?? '{}') as Record<string, string>;
+    const abouts = JSON.parse(root.dataset['abouts'] ?? '{}') as Record<string, string>;
+    const showGone = () => {
+      if (state) state.hidden = true;
+      if (gone) gone.hidden = false;
+    };
+    const code = shareCode(new URLSearchParams(location.search).get('c'));
+    if (!code) showGone();
+    else {
+      void (async () => {
+        try {
+          const res = await fetch('/db/rest/v1/rpc/shared_parent_badge', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ p_code: code })
+          });
+          if (!res.ok) throw new Error('badge');
+          const [row] = (await res.json()) as {
+            badge_id: string;
+            awarded_at: string;
+            share_name: string | null;
+          }[];
+          if (!row || !(row.badge_id in names)) return showGone();
+          const img = q<HTMLImageElement>('[data-img]');
+          if (img) img.src = `/badges/${row.badge_id}.svg`;
+          const set = (s: string, text: string) => {
+            const el = q<HTMLElement>(s);
+            if (el) el.textContent = text;
+          };
+          set('[data-name]', names[row.badge_id] ?? '');
+          set('[data-about]', abouts[row.badge_id] ?? '');
+          const day = new Date(`${row.awarded_at}T12:00:00`).toLocaleDateString(
+            document.documentElement.lang === 'en' ? 'en-ZA' : document.documentElement.lang,
+            { day: 'numeric', month: 'long', year: 'numeric' }
+          );
+          set(
+            '[data-earned]',
+            row.share_name
+              ? `${root.dataset['by'] ?? ''} ${row.share_name} ${root.dataset['on'] ?? ''} ${day}`
+              : day
+          );
+          if (state) state.hidden = true;
+          if (card) card.hidden = false;
+        } catch {
+          showGone();
+        }
+      })();
+    }
+  }
+</script>
+
+<style>
+  .badge {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    margin: var(--space-4) 0;
+  }
+  .badge[hidden] {
+    display: none;
+  }
+  .badge h2 {
+    margin: 0;
+  }
+  .earned {
+    font-weight: 600;
+  }
+</style>

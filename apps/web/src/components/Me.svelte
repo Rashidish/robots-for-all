@@ -75,6 +75,8 @@
 
   // Badges (M5 step 7b): earned automatically from sent sheets; shown with the nickname only.
   let badges = $state<{ badge_id: string; awarded_at: string }[]>([]);
+  // PE-18a: the badges their grown-ups earned for helping them (never who, never a name).
+  let grownUp = $state<{ badge_id: string; awarded_at: string }[]>([]);
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
 
   async function refresh() {
@@ -106,6 +108,20 @@
       if (res.ok) badges = await res.json();
     } catch {
       // Offline: badges show next time.
+    }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/grown_up_badges', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${me.token}`,
+          'content-type': 'application/json',
+          accept: 'application/json'
+        },
+        body: '{}'
+      });
+      if (res.ok) grownUp = await res.json();
+    } catch {
+      // Offline: shown next time.
     }
     waiting = await outbox.pending(me.learnerId);
     try {
@@ -309,6 +325,20 @@
         <h3 id="badges-title">{t('badge_mine')}</h3>
         <ul class="badges">
           {#each badges as b (b.badge_id)}
+            <li>
+              <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
+              <span>{badgeName(b.badge_id)}</span>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if grownUp.length > 0}
+      <section aria-labelledby="grown-up-title">
+        <h3 id="grown-up-title">{t('learner_grown_up_badges')}</h3>
+        <ul class="badges">
+          {#each grownUp as b (b.badge_id)}
             <li>
               <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
               <span>{badgeName(b.badge_id)}</span>

@@ -153,7 +153,8 @@
 - [x] **PE-d: weekly job and teacher controls** (PE-2, PE-4 to PE-6). ✅ 2026-12-04, #277 (spec §13; the recent lesson comes from answer sheets, Junior observations later; quiet hours fixed at 19:00–07:00 until PE-e)
 - [x] **PE-e1: back office Communications → Channels, part 1** (PE-13, PE-14, PE-17): on/off, caps, budget, per-parent limit, quiet hours, cost dashboard, audit. ✅ 2026-12-04, #278 (spec §14; split from PE-e by Claude Code: templates and notices follow as PE-e2)
 - [x] **PE-e2: templates and notices** (PE-15, PE-16, PE-17): templates per kind and language with Meta approval status, reviewed like content; notices to chosen groups of parents within the caps; audit. ✅ 2026-12-04, #279 (spec §15)
-- [ ] **PE-f: parent badges and statistics** (PE-18 to PE-20; owner decisions 2026-12-05 in spec v0.10: badges shown and shared, parent-ticked Home builder and Showcase supporter, Steady supporter per school term).
+- [x] **PE-f1: parent badges** (PE-18, PE-18a; owner decisions 2026-12-05 in spec v0.10): the four badges, School terms in the back office, sharing, the child's page. ✅ 2026-12-05, #PRNUM (spec §16)
+- [ ] **PE-f2: parent badge certificates and statistics** (PE-19, PE-20): a printable certificate per badge with the name typed when it is made; the counts into impact reporting.
 - [ ] ⏸ **Owner review**, then a pilot with one school's parents.
 
 ### Submissions and assessment (specs `docs/specs/submissions.md` v0.4 and `docs/specs/assessment.md` v0.7, approved 2026-11-30; queued together)
