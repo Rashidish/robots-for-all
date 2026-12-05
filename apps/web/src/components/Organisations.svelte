@@ -13,6 +13,7 @@
   import StorySets from './StorySets.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
+  import ProgrammePanel from './ProgrammePanel.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -713,6 +714,14 @@
         </details>
         {#if formal && org.kind === 'school'}
           <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
+          {#if org.verified}
+            <ProgrammePanel
+              {client}
+              {labels}
+              orgId={org.id}
+              smt={org.role === 'principal' || org.role === 'dh'}
+            />
+          {/if}
         {/if}
         <form onsubmit={(e) => makeClass(e, org)}>
           <h4>{t('account_class_new')}</h4>

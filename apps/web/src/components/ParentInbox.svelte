@@ -85,6 +85,10 @@
             {t('parent_badge_message')}
             {t(`badge_${msg.body.replace(/-/g, '_')}_name`)}
           </p>
+        {:else if msg.kind === 'plan'}
+          <!-- ASM-4a: the body is the school's name and the year. -->
+          <p class="body">{t('parent_plan_message')} {msg.body}</p>
+          <p><a href={`${prefix}/plan/`}>{t('parent_plan_link')}</a></p>
         {:else}
           <p class="body" lang={msg.language === lang ? undefined : msg.language}>{msg.body}</p>
         {/if}

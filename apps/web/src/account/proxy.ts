@@ -149,6 +149,14 @@ export const RPC = new Set([
   'accept_formal',
   'set_admission_numbers',
   'withdraw_formal',
+  // The programme of assessment and the school assessment plan (ASM-4a, migration 0079).
+  'save_programme',
+  'submit_programme',
+  'approve_programme',
+  'return_programme',
+  'publish_plan',
+  'school_programmes',
+  'my_assessment_plans',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',

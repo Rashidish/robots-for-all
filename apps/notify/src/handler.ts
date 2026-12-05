@@ -98,13 +98,18 @@ export interface NotifyConfig {
   per_parent_week: number;
 }
 
-/** Where the message links to: the family page of the lesson, or the parent's account. */
+/**
+ * Where the message links to: the family page of the lesson, the school assessment plan (ASM-4a),
+ * or the parent's account.
+ */
 export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'>) {
   const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
   const lang = d.language && d.language !== 'en' ? `/${d.language}` : '';
   return d.kind === 'question' && d.lesson_id
     ? `${site}${lang}/home/${d.lesson_id}/`
-    : `${site}${lang}/account/`;
+    : d.kind === 'plan'
+      ? `${site}${lang}/plan/`
+      : `${site}${lang}/account/`;
 }
 
 /** A published template from the back office (Communications → Templates, migration 0066). */
