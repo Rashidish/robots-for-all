@@ -7,6 +7,7 @@
   import ClassProgress from './ClassProgress.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
+  import ClassTasks from './ClassTasks.svelte';
   import GenderField from './GenderField.svelte';
   import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
@@ -557,6 +558,7 @@
             <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />
+            {#if formal}<ClassTasks {client} {labels} classId={c.id} />{/if}
             <StorySets {client} {labels} classId={c.id} />
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">

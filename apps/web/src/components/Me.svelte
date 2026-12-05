@@ -18,6 +18,7 @@
     liveSessions,
     setCurrentLearner
   } from '../learner/sessions';
+  import { checklist, type CheckItem, type Evidence } from '../account/allocation';
 
   interface Props {
     labels: Record<string, string>;
@@ -81,6 +82,27 @@
   let grownUp = $state<{ badge_id: string; awarded_at: string }[]>([]);
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
 
+  // Formal tasks (ASM-4b2): open tasks allocated to this learner, with the brief and the evidence
+  // checklist (FR-T4, FR-T7); never the memo. Only with the formal_assessment switch.
+  interface FormalTask {
+    allocation_id: string;
+    school: string;
+    title: string;
+    topic: string;
+    marks: number | null;
+    duration_minutes: number;
+    brief: string;
+    evidence: Evidence;
+    due_at: string;
+    mode: 'individual' | 'pairs' | 'groups';
+    partners: string[];
+  }
+  let formalTasks = $state<FormalTask[]>([]);
+  const checkLine = (c: CheckItem) =>
+    `${t(`learner_task_need_${c.key}`)}${c.key === 'photos' ? ` (${c.min}–${c.max})` : ''} · ${
+      c.required ? t('learner_task_required') : t('learner_task_optional')
+    }`;
+
   async function refresh() {
     if (!me) return;
     waiting = await outbox.pending(me.learnerId);
@@ -127,6 +149,25 @@
       }
     } catch {
       // Offline: shown next time.
+    }
+    if (formal) {
+      try {
+        const res = await fetch('/db/rest/v1/rpc/my_formal_tasks', {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${me.token}`,
+            'content-type': 'application/json',
+            accept: 'application/json'
+          },
+          body: '{}'
+        });
+        if (res.ok) {
+          const list: unknown = await res.json();
+          formalTasks = Array.isArray(list) ? (list as FormalTask[]) : [];
+        }
+      } catch {
+        // Offline: shown next time.
+      }
     }
     waiting = await outbox.pending(me.learnerId);
     try {
@@ -374,6 +415,38 @@
       </section>
     {/if}
 
+    {#if formalTasks.length > 0}
+      <section aria-labelledby="formal-tasks-title">
+        <h3 id="formal-tasks-title">{t('learner_tasks_title')}</h3>
+        {#each formalTasks as f (f.allocation_id)}
+          <article class="formal-task">
+            <h4>{f.title}</h4>
+            <p class="muted">
+              {f.school} · {f.topic} · {t('learner_task_due')}
+              {new Date(f.due_at).toLocaleDateString()}
+            </p>
+            <p>
+              {f.marks !== null
+                ? `${f.marks} ${t('learner_task_marks')} · `
+                : ''}{f.duration_minutes}
+              {t('learner_task_minutes')}
+            </p>
+            {#if f.partners.length > 0}
+              <p>{t('learner_task_with')} {f.partners.join(', ')}</p>
+            {/if}
+            <p class="brief">{f.brief}</p>
+            {#if checklist(f.evidence).length > 0}
+              <h5>{t('learner_task_hand_in')}</h5>
+              <ul>
+                {#each checklist(f.evidence) as c (c.key)}<li>{checkLine(c)}</li>{/each}
+              </ul>
+            {:else}
+              <p>{t('learner_task_paper')}</p>
+            {/if}
+          </article>
+        {/each}
+      </section>
+    {/if}
     {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
     <p class="muted">{t('learner_idle_note')}</p>
     <p class="actions">
@@ -385,6 +458,13 @@
 </div>
 
 <style>
+  .formal-task {
+    border-block-start: 1px solid var(--color-border);
+    padding-block: var(--space-2);
+  }
+  .formal-task .brief {
+    white-space: pre-line;
+  }
   .me h2 span {
     font-size: 2rem;
   }

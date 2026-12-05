@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.16 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.17 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -33,6 +33,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.14 | 2026-12-05 | ASM-4a built (§5.2): programme planner, SMT approval and returns, changes after approval, the school assessment plan on `/plan/` and in parents' inboxes (migration 0079). Tasks wait for ASM-4b |
 | 0.15 | 2026-12-05 | ASM-3b built (§5.11 step 4): the district's agreement by emailed link, the district page, B and C, withdrawal by the district or principal, the plan's parent notice (migration 0080) |
 | 0.16 | 2026-12-05 | ASM-4b1 built (§5.3): tasks for approved slots, pre-moderation by the principal or a DH, versions (migration 0081) |
+| 0.17 | 2026-12-05 | ASM-4b2 built (§5.3): publishing the brief, allocation, opening after the brief, alternate assessment, the learner's School tasks (migration 0082) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -195,6 +196,8 @@ Organisation roles added to M5 (row-level security, audit log):
 - **FR-T7** **Evidence requirements** per task (submissions §3), shown in the learner brief as the evidence checklist.
 
 *As built (ASM-4b1, migration 0081):* a task fills one slot of an approved programme (`save_task`), with marks or a library rubric (or both), the memo seen only by the school's staff, and evidence in the lesson `evidence` shape. The teacher submits it; the principal or a DH who didn't save it approves it (locked, a copy kept in `assessment_task_versions`) or returns it with a note of 3–300 characters. Saving an approved task starts the next version as a draft, approved again before it counts. Allocation, opening, the learner's brief, printing and alternate assessment come with ASM-4b2; AI task review with ASM-8.
+
+*As built (ASM-4b2, migration 0082):* staff publish the brief of a task with an approved version (`publish_task_brief`). A class's teacher allocates it (`allocate_task`): every learner, some learners, pairs (2, or 3 for an odd one out) or groups of 2 to 6, each learner once; the same task in several classes is a common task. It opens for learners once the brief is published and the opening day has come; once open, only the due date changes and it can't be taken back. Learners (`my_formal_tasks`) see the last approved version (a change waiting for approval never reaches them), never the memo, with their partners' nicknames and their own evidence. Per learner the teacher sets the attainment (grade level, modified or alternate: the type only; the audit log records that something changed, not the type) and other evidence (photos instead of written notes). Printing and the rubric builder come with ASM-4b3.
 
 ### 5.4 Marking, authentication and non-submission (R5, R8, R9, R11)
 - **FR-M1** Offline markbook per question or rubric criterion: total, %, code, weighting; each entry records the Staff ID and time; the learner's submission shown **side by side** (code with "runs ✔" and history, photos, notes, answer-sheet record).

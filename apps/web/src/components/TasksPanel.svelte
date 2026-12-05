@@ -114,6 +114,13 @@
         <strong>{fill(t('programme_term'), { term: s.term })} · {s.title}</strong><br />
         {x ? `${x.title} · ${statusLine(x)}` : t('task_none')}
       </p>
+      {#if x && x.approved_versions > 0}
+        <p class="muted">
+          {x.brief_published_at
+            ? fill(t('task_brief_published'), { date: day(x.brief_published_at) })
+            : t('task_brief_not_published')}
+        </p>
+      {/if}
       {#if x?.return_note}<p class="note">
           {fill(t('programme_returned'), { note: x.return_note })}
         </p>{/if}
@@ -121,6 +128,16 @@
         <button type="button" class="plain" disabled={busy} onclick={() => edit(s)}>
           {x ? t('task_edit') : t('task_write')}
         </button>
+        {#if x && x.approved_versions > 0 && !x.brief_published_at}
+          <button
+            type="button"
+            class="button"
+            disabled={busy}
+            onclick={() => act('publish_task_brief', { p_id: x.id }, 'task_brief_done')}
+          >
+            {t('task_brief_publish')}
+          </button>
+        {/if}
         {#if x?.status === 'draft'}
           <button
             type="button"

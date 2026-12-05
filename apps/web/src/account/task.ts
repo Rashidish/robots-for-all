@@ -64,6 +64,8 @@ export interface TaskRow {
   approved_at: string | null;
   approved_versions: number;
   i_saved: boolean;
+  /** When learners can first see the brief (ASM-4b2, FR-T4); null until published. */
+  brief_published_at?: string | null;
 }
 
 export const emptyTask = (title: string, language: string): TaskForm => ({
