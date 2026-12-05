@@ -19,6 +19,12 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+## Legal questions for the planning chat
+
+*(Owner decision 2026-12-05, CLAUDE.md §7: the planning chat, RFA Brainstorming, writes every legal requirement into `docs/legal/lawyer-review.md`. Claude Code lists questions here; the planning chat moves each into the review pack and deletes the line.)*
+
+- **ASM-3 formal enrolment** (assessment spec §5.11, `docs/school-compliance-statement.md` v0.3): the requirements for the school compliance statement the principal accepts; the **data-processing agreement** (school as responsible party, Robots For All as operator; not written yet); the **district agreement** by signed email link (who at a district may agree, and how long the record is kept); **admission numbers** (lawful basis, kept encrypted like names, only on the SA-SAMS capture sheet); the opt-in record and withdrawal; and the **parent notice** in the school assessment plan. ASM-3a is built behind the `formal_assessment` switch, off until these are signed off.
+
 ## Queue
 
 ### Fix first

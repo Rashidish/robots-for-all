@@ -1,7 +1,8 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.24 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.25 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
+> **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
 ## 1. What Robots For All is (one minute)
 
@@ -198,3 +199,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.22 | 2026-12-05 | §2.8 Try at home pages opened and competition page views are anonymous counts too |
 | 0.23 | 2026-12-05 | §2.6 Learner IDs and Staff IDs (ASM-1) |
 | 0.24 | 2026-12-05 | §3.2 submission photos: the face check as built and its limit (very small faces can be missed) |
+| 0.25 | 2026-12-05 | Owner: this pack holds every legal requirement, written by the planning chat; new questions wait in `docs/next.md` |

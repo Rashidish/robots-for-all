@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.71 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
+> **Version:** 0.72 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -237,6 +237,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 - **User-generated content** (projects, challenge entries, comments) is moderated before it's public (community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b).
 - **Secrets** live in environment variables only. Never commit keys. Use least-privilege database roles and row-level security.
 - **Threat model** every feature that touches accounts, payments, uploads or messaging (note it in the spec).
+- **Legal requirements live in `docs/legal/lawyer-review.md`** (owner decision, 2026-12-05). The planning chat (*RFA Brainstorming*) writes every legal requirement there: what the law asks, the wording to check, and which switch waits for the lawyer. Claude Code doesn't draft legal requirements: it builds the feature behind its switch, links the build to its row, and lists any new legal question under *Legal questions for the planning chat* in `docs/next.md`.
 - Run dependency and secret scanning in CI. Fix high and critical findings before merging.
 
 ---
@@ -390,3 +391,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.69 | 2026-12-05 | Owner decisions: parent badges are for showing (parent's account, child's page, shared public page), no longer private; submission photos blur faces automatically, uniforms allowed, a back-office face blur switch needing a justification |
 | 0.70 | 2026-12-05 | Repo layout: `packages/rerun` (competitions CPT-2b: an entry's program rerun on the competition service or the organiser's device, chosen by a back-office switch) |
 | 0.71 | 2026-12-05 | Lesson format: `evidence` (submissions SUB-1a) and `shot_names` in translations |
+| 0.72 | 2026-12-05 | Owner decision: legal requirements live in `docs/legal/lawyer-review.md`, written by the planning chat (RFA Brainstorming); Claude Code lists new legal questions in `docs/next.md` (§7) |
