@@ -168,6 +168,29 @@ describe('the hand-in outbox (ADR-0014)', () => {
   });
 });
 
+describe('a photo with faces after the face blur is back on (SUB-1c2)', () => {
+  it('is dropped, not retried for ever; the rest of the hand-in is sent', async () => {
+    const h = await handIn();
+    h.files.push({
+      type: 'photo',
+      position: 9,
+      bytes: new Uint8Array([1, 2, 3]),
+      meta: { face_check: 'off', description: 'The whole robot' }
+    });
+    const store = memoryStore([h]);
+    const doFetch = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const upload = (init?.headers as Record<string, string>)['x-rfa-upload'] ?? '';
+      if (upload.includes('"photo"'))
+        return new Response('{"error":"face check: faces must be blurred; add the photo again"}', {
+          status: 400
+        });
+      return new Response('{}', { status: 201 });
+    }) as typeof fetch;
+    expect(await sendHandIns(store, LEARNER, 'tok', doFetch)).toMatchObject({ sent: 1, left: 0 });
+    expect(store.list).toEqual([]);
+  });
+});
+
 describe('checks before handing in (§3.4, §3.5)', () => {
   it('suggests removing names', async () => {
     const { nameWarning, SHEET_CODE } = await import('./checks');

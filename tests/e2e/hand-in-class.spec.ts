@@ -75,7 +75,13 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
               submission_items: [
                 { type: 'notes', prompt: 'made', body: 'A heart that blinks forever' },
                 { type: 'answer_sheet', sheet_code: 'p2-display-01-81feed' },
-                { type: 'code', runs: true, object_key: 'sub/s1/8' }
+                { type: 'code', runs: true, object_key: 'sub/s1/8' },
+                {
+                  type: 'photo',
+                  object_key: 'sub/s1/9',
+                  description: 'The whole robot',
+                  face_check: 'blurred'
+                }
               ],
               submission_feedback: feedback
             }
@@ -98,12 +104,23 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   });
   await page.route('**/files/links', (route) => {
     calls.push({ links: route.request().postDataJSON() });
+    const { keys } = route.request().postDataJSON() as { keys: string[] };
     return route.fulfill(
-      json({ links: { 'sub/s1/8': '/files/get/sub/s1/8?e=1&s=x' }, expires: 1 })
+      json({
+        links: Object.fromEntries(keys.map((k) => [k, `/files/get/${k}?e=1&s=x`])),
+        expires: 1
+      })
     );
   });
+  // A 1 × 1 PNG for the photo (SUB-1c2 thumbnails).
+  const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64'
+  );
   await page.route('**/files/get/**', (route) =>
-    route.fulfill(json({ format: 'robot-for-all-hand-in', program: PROGRAM }))
+    route.request().url().includes('sub/s1/9')
+      ? route.fulfill({ status: 200, contentType: 'image/png', body: PNG })
+      : route.fulfill(json({ format: 'robot-for-all-hand-in', program: PROGRAM }))
   );
 
   await page.goto('/account/');
@@ -114,6 +131,10 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   await expect(page.getByText('A heart that blinks forever')).toBeVisible();
   await expect(page.getByText('Answer sheet: p2-display-01-81feed')).toBeVisible();
   await expect(page.getByText(/runs ✔/)).toBeVisible();
+  // The photo shows as a thumbnail, described by its shot.
+  const thumb = page.getByRole('img', { name: 'The whole robot' });
+  await expect(thumb).toBeVisible();
+  await expect.poll(() => thumb.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBe(1);
 
   const opened = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Open the program' }).click();
@@ -124,12 +145,14 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   await page.getByLabel('A short comment (optional)').fill('Make it blink faster');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Try again: Make it blink faster')).toBeVisible();
-  expect(calls).toEqual([
+  // The photo links come with the list (again after each reload); the program's when opened.
+  expect(calls.filter((c) => JSON.stringify(c) !== '{"links":{"keys":["sub/s1/9"]}}')).toEqual([
     { query: 'ov.{l1}' },
     { links: { keys: ['sub/s1/8'] } },
     { p_submission: 's1', p_kind: 'try_again', p_comment: 'Make it blink faster', p_changes: true },
     { query: 'ov.{l1}' }
   ]);
+  expect(calls).toContainEqual({ links: { keys: ['sub/s1/9'] } });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });

@@ -20,6 +20,8 @@
     sheet_code: string | null;
     runs: boolean | null;
     object_key: string | null;
+    description: string | null;
+    face_check: 'passed' | 'blurred' | 'off' | null;
   }
   interface Row {
     id: string;
@@ -37,6 +39,8 @@
   let roster = $state<Map<string, string>>(new Map());
   let rows = $state<Row[] | null>(null);
   let comment = $state<Record<string, string>>({});
+  /** Short-lived links to the photos (SUB-1c2), fetched in groups of 50 after the list loads. */
+  let photoLinks = $state<Record<string, string>>({});
   let busy = $state(false);
   let error = $state('');
 
@@ -63,13 +67,28 @@
       rows = await client.select<Row>(
         'submissions',
         'id,context_ref,learner_ids,version,handed_in_at,late,status,' +
-          'submission_items(type,prompt,body,sheet_code,runs,object_key),' +
+          'submission_items(type,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
       );
+      void loadPhotos(rows);
     } catch (err) {
       error = err instanceof Error ? err.message : t('account_error');
     }
+  }
+
+  async function loadPhotos(list: Row[]) {
+    const keys = list.flatMap((r) =>
+      r.submission_items.flatMap((i) => (i.type === 'photo' && i.object_key ? [i.object_key] : []))
+    );
+    const links: Record<string, string> = {};
+    try {
+      for (let at = 0; at < keys.length; at += 50)
+        Object.assign(links, await client.fileLinks(keys.slice(at, at + 50)));
+    } catch {
+      // Offline or refused: the photos show next time.
+    }
+    photoLinks = links;
   }
 
   function toggle(e: Event) {
@@ -156,6 +175,26 @@
                     {t('progress_handin_open')}
                   </button>
                 </p>
+              {:else if i.type === 'photo' && i.object_key}
+                {@const link = photoLinks[i.object_key]}
+                <figure class="photo">
+                  {#if link}
+                    <a href={link} target="_blank" rel="noopener">
+                      <img
+                        src={link}
+                        alt={i.description ?? t('progress_handin_photo')}
+                        width="160"
+                        height="120"
+                        loading="lazy"
+                      />
+                    </a>
+                  {/if}
+                  <figcaption>
+                    {i.description ?? t('progress_handin_photo')}{i.face_check === 'off'
+                      ? ` · ${t('progress_handin_photo_unblurred')}`
+                      : ''}
+                  </figcaption>
+                </figure>
               {:else if i.type === 'notes'}
                 <p class="note"><em>{t(`progress_handin_prompt_${i.prompt}`)}</em> {i.body}</p>
               {:else if i.type === 'answer_sheet'}
@@ -207,6 +246,23 @@
     margin: var(--space-1) 0;
   }
   .note {
+    overflow-wrap: anywhere;
+  }
+  .photo {
+    display: inline-grid;
+    gap: var(--space-1);
+    margin: var(--space-1) var(--space-2) var(--space-1) 0;
+    max-inline-size: 10rem;
+  }
+  .photo img {
+    inline-size: 10rem;
+    block-size: 7.5rem;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--color-border, #ccc);
+  }
+  .photo figcaption {
+    font-size: 0.875rem;
     overflow-wrap: anywhere;
   }
   .comment {

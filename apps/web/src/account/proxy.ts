@@ -138,6 +138,8 @@ export const RPC = new Set([
   'my_storage',
   'my_hand_ins',
   'give_feedback',
+  // The face blur switch (submissions SUB-1c2, migration 0076): read by the hand-in screen.
+  'face_blur_on',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',
