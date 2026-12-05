@@ -232,14 +232,92 @@ export const MEASURES: readonly Measure[] = [
       'Entrants who started a lesson they hadn’t done within 60 days after the competition closed, counted on the closing day.',
     splits: ['kind', ...LEARNER_SPLITS],
     counting: 'sum'
+  },
+  // Parent engagement PE-20 (migration 0069). Parents are split by their own province, gender and
+  // age band; a weekly question also by its child's grade, quintile and area.
+  {
+    id: 'parents_opted_in',
+    label: 'Parents on each channel',
+    definition:
+      'Parents on the last day of the period, by channel (Kind): every parent has the in-app inbox; WhatsApp, SMS and email only when they chose them.',
+    splits: ['kind', 'province', 'gender', 'age_band'],
+    counting: 'snapshot'
+  },
+  {
+    id: 'parent_messages',
+    label: 'Messages to parents',
+    definition:
+      'Messages in parents’ inboxes, by kind: weekly question, badge or notice. Language is the message’s language.',
+    splits: ['kind', 'language', 'grade', 'province', 'quintile', 'area', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'parent_deliveries',
+    label: 'Messages sent by WhatsApp, SMS or email',
+    definition:
+      'Each message sent outside the app, by channel (Kind) and where it got to (Lesson, mission or badge: queued, sent, delivered, read, failed or skipped).',
+    splits: ['item', 'kind', 'language', 'province', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'parent_replies',
+    label: 'Parent replies (We did it, Not yet, Help)',
+    definition: 'Taps on the weekly question’s buttons, in the app or WhatsApp, by reply (Kind).',
+    splits: ['kind', 'language', 'grade', 'province', 'quintile', 'area', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'home_views',
+    label: 'Try at home pages opened',
+    definition:
+      'Try at home pages opened, by lesson and language. Anonymous: once per browser tab, nobody is known.',
+    splits: ['item', 'language'],
+    counting: 'sum'
+  },
+  {
+    id: 'parent_badges',
+    label: 'Parent badges earned',
+    definition: 'Parent badges earned, by badge.',
+    splits: ['item', 'province', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'parent_showcases',
+    label: 'Showcase answers',
+    definition:
+      'Parents’ answers to “Did you go?” and “Did you enjoy it?” (Kind: enjoyed, not enjoyed, went, did not go).',
+    splits: ['kind', 'province', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'parent_opt_outs',
+    label: 'Parent opt-outs',
+    definition: 'Parents who stopped WhatsApp, SMS or email messages, by channel (Kind).',
+    splits: ['kind', 'province', 'gender', 'age_band'],
+    counting: 'sum'
+  },
+  {
+    id: 'parents_reached',
+    label: 'Parents reached',
+    definition:
+      'Parents with a message delivered or read, or who replied, in the month, each counted once.',
+    splits: ['province', 'gender', 'age_band'],
+    counting: 'month'
+  },
+  {
+    id: 'parent_spend_cents',
+    label: 'Parent messaging cost (cents)',
+    definition:
+      'What messages sent in the month cost, in cents, by channel (Kind), at each channel’s estimated price. Divide by Parents reached for the cost per parent reached.',
+    splits: ['kind'],
+    counting: 'month'
   }
 ];
 
 /** Catalogue measures whose data comes with later features (§3): shown as not yet available. */
 export const NOT_YET = [
   'Teacher training: enrolments, completions, pass rates, certificates, SACE points (teacher courses)',
-  'CAPS coverage, phase progression and I can ratings',
-  'WhatsApp replies'
+  'CAPS coverage, phase progression and I can ratings'
 ];
 
 export const measureById = (id: string): Measure | undefined => MEASURES.find((m) => m.id === id);

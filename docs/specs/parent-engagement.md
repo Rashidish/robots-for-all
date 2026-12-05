@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.12 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.13 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -211,6 +211,11 @@ One PR per step; ⏸ marks a stop for review.
 - **Certificates** (PE-19; migration 0068, certificate service `POST /cert/parent-badge`): *Print a certificate* on each earned badge in Your account. The parent types their name; the certificate service draws it into a one-page PDF in the parent's language and forgets it (never stored, logged or sent to the database). The code on it is made once per badge and checked on `/verify/` like any other (the badge, the date and Robots For All; never a name).
 - **Not yet (PE-f3):** the statistics (PE-20).
 
+## 18. What PE-f part 3 built (2026-12-05)
+- **Statistics** (PE-20; migration 0069): ten measures in the back office's Reports, built each night into the same counts as every other measure and hidden below the minimum group size. Parents on each channel (a snapshot; every parent has the inbox), messages to parents by kind, messages sent by WhatsApp, SMS or email by channel and status, *We did it* / *Not yet* / *Help* taps, Try at home pages opened, parent badges earned, Showcase answers, opt-outs by channel, parents reached in a month (a message delivered or read, or a reply) and what messages cost in a month (each channel's estimated price), so the cost per parent reached is the one divided by the other.
+- **Splits:** the parent's own province, gender and age band; a weekly question and its replies also by the child's grade, quintile and area and the message's language; user type is always *parent*. Counts carry the child's school, so a report scoped to schools can show them.
+- **Try at home pages opened** are counted anonymously: once per browser tab, the lesson and the page's language only (no account, cookie or time of day), like print counts.
+
 ## Version history
 
 | Version | Date | Change |
@@ -227,3 +232,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.10 | 2026-12-05 | Owner: parent badges are for showing (parent's account, child's page, public page when shared); Home builder and Showcase supporter ticked by the parent on trust (Did you go? Did you enjoy it?); Steady supporter is all but two of a school term's questions; certificates take the name typed when created |
 | 0.11 | 2026-12-05 | Built PE-f part 1 (§16): parent badges, School terms in the back office, sharing, the child's page; certificates and statistics as part 2 |
 | 0.12 | 2026-12-05 | Built PE-f part 2 (§17): parent badge certificates with the name typed when made; statistics as PE-f3 |
+| 0.13 | 2026-12-05 | Built PE-f part 3 (§18): parent statistics into impact reporting |

@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.21 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.22 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 
 ## 1. What Robots For All is (one minute)
@@ -86,7 +86,7 @@ A child's real name is optional, encrypted, decrypted only to print certificates
 A teacher types a child's name, grade and a parent's email; we only ask the parent to confirm and delete it after 14 days if they don't. M5 spec §7.1 treats this as processing **on the school's behalf as an operator** (POPIA s20–21) under "an operator agreement in the organisation's terms". **Those terms do not exist yet** (see §3.1).
 
 ### 2.8 Anonymous counting (test plan B91)
-Prints and downloads are counted with no account, cookie, address or time of day; "I taught this" counts can be anonymous, with optional girls and boys. Before-and-after check scores travel on the learner's own record; reports show only how many did better, the same or worse. Please confirm these counts are not personal information, or what we must say about them.
+Prints and downloads, Try at home pages opened (parent engagement PE-20) and competition page views are counted with no account, cookie, address or time of day; "I taught this" counts can be anonymous, with optional girls and boys. Before-and-after check scores travel on the learner's own record; reports show only how many did better, the same or worse. Please confirm these counts are not personal information, or what we must say about them.
 
 The public impact page (`/impact/`, test plan B95) shows totals and one-split charts (province, quintile, area, girls and boys, age, grade, language) from a snapshot a person reviews before it goes up; every group under 10 shows as "fewer than 10". Teachers' term confidence answers (two 1–5 questions) are kept with their account and counted the same way; the privacy page says so (`privacy_accounts_adults`). Please confirm the public page and the confidence answers need nothing more.
 
@@ -193,3 +193,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.19 | 2026-12-04 | §2.12: what teachers see of parents' answers (PE-d) |
 | 0.20 | 2026-12-04 | §2.13: notices to parents (PE-e part 2): direct marketing question |
 | 0.21 | 2026-12-05 | §3.2 submission photos: uniforms allowed, the face blur switch (off only with a justification); §2.12 parent badges shown and shared (owner decisions) |
+| 0.22 | 2026-12-05 | §2.8 Try at home pages opened and competition page views are anonymous counts too |
