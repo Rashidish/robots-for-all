@@ -2503,5 +2503,10 @@
   "shared_badge_by": "Earned by",
   "shared_badge_on": "on",
   "shared_badge_gone": "This badge isn’t shared any more.",
-  "shared_badge_about": "Robots For All gives badges to parents and carers who help children learn robotics at home."
+  "shared_badge_about": "Robots For All gives badges to parents and carers who help children learn robotics at home.",
+  "parent_badge_print": "Print a certificate",
+  "parent_badge_print_name": "Your name, as it should appear on the certificate (we don’t keep it)",
+  "parent_badge_print_save": "Make the certificate",
+  "parent_badge_printed": "Your certificate is saved on this phone.",
+  "parent_badge_print_error": "That didn’t work. Check the name and your connection, then try again."
 }

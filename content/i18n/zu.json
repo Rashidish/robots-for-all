@@ -2503,5 +2503,10 @@
   "shared_badge_by": "Kutholwe ngu",
   "shared_badge_on": "ngo",
   "shared_badge_gone": "Lolu phawu alusabelwana ngalo.",
-  "shared_badge_about": "I-Robots For All inikeza izimpawu kubazali nabanakekeli abasiza izingane zifunde ngamarobhothi ekhaya."
+  "shared_badge_about": "I-Robots For All inikeza izimpawu kubazali nabanakekeli abasiza izingane zifunde ngamarobhothi ekhaya.",
+  "parent_badge_print": "Phrinta isitifiketi",
+  "parent_badge_print_name": "Igama lakho, njengoba kufanele livele esitifiketini (asiligcini)",
+  "parent_badge_print_save": "Yenza isitifiketi",
+  "parent_badge_printed": "Isitifiketi sakho silondolozwe kulolu cingo.",
+  "parent_badge_print_error": "Akusebenzanga. Hlola igama nokuxhumana kwakho, bese uzama futhi."
 }

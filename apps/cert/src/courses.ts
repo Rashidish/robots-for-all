@@ -57,7 +57,7 @@ export const endorsedOn = (c: SiteCourse, day: string): number | null =>
     ? c.endorsement.points
     : null;
 
-function dateIn(language: string, iso: string): string {
+export function dateIn(language: string, iso: string): string {
   for (const tag of [`${language}-ZA`, 'en-ZA']) {
     try {
       return new Date(`${iso}T12:00:00Z`).toLocaleDateString(tag, {

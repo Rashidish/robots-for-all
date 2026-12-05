@@ -113,6 +113,46 @@ test.describe('parent badges (PE-f)', () => {
     ]);
   });
 
+  test('a parent prints a certificate with the name they type (PE-19)', async ({ page }) => {
+    const asked: unknown[] = [];
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      const ok = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      if (url.pathname.endsWith('/my_parent_settings'))
+        return ok({ is_parent: true, channels: [] });
+      if (url.pathname.endsWith('/my_parent_badges')) {
+        return ok({
+          is_parent: true,
+          did_it: 4,
+          badges: [
+            {
+              badge_id: 'curious-parent',
+              awarded_at: '2027-02-06T08:00:00Z',
+              share_code: null,
+              share_name: null
+            }
+          ]
+        });
+      }
+      return ok(url.pathname.includes('/rpc/') ? null : []);
+    });
+    await page.route('**/cert/parent-badge', async (route) => {
+      asked.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.7' });
+    });
+    await page.goto('/account/');
+    const badges = page.locator('section.badges');
+    await badges.getByRole('button', { name: 'Print a certificate' }).click();
+    await badges.getByLabel('Your name, as it should appear').fill('Thandi Mokoena');
+    const download = page.waitForEvent('download');
+    await badges.getByRole('button', { name: 'Make the certificate' }).click();
+    expect((await download).suggestedFilename()).toBe('certificate-curious-parent.pdf');
+    await expect(badges.getByText('Your certificate is saved on this phone.')).toBeVisible();
+    expect(asked).toEqual([{ badge: 'curious-parent', name: 'Thandi Mokoena', language: 'en' }]);
+  });
+
   test('a signed-in parent ticks “We built it together” on a Try at home page', async ({
     page
   }) => {

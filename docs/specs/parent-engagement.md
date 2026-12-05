@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.11 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.12 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -205,7 +205,11 @@ One PR per step; ⏸ marks a stop for review.
 - **`/badge/?c=<code>`:** the shared badge, its date and the name the parent typed, or nothing once sharing stops. The code is random (16 hex characters) and kept until the parent stops sharing.
 - **The child's page** (`/me/`): *Badges your grown-up earned for helping you*, never a name.
 - **Badge files** `content/badges/<id>.json` with `audience: parent` and `rule: { kind: parent }`, one of the four ids; listed after the learners' badges on `/badges/` and never awarded from answer sheets.
-- **Not yet (PE-f part 2):** printable certificates with the typed name (PE-19) and the statistics (PE-20).
+- **Not yet:** printable certificates (PE-f2, §17) and the statistics (PE-f3, PE-20).
+
+## 17. What PE-f part 2 built (2026-12-05)
+- **Certificates** (PE-19; migration 0068, certificate service `POST /cert/parent-badge`): *Print a certificate* on each earned badge in Your account. The parent types their name; the certificate service draws it into a one-page PDF in the parent's language and forgets it (never stored, logged or sent to the database). The code on it is made once per badge and checked on `/verify/` like any other (the badge, the date and Robots For All; never a name).
+- **Not yet (PE-f3):** the statistics (PE-20).
 
 ## Version history
 
@@ -222,3 +226,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.9 | 2026-12-04 | Built PE-e part 2 (§15): templates reviewed by a second person with Meta's approval status; notices to all parents, a province or an agreeing school, approved by a second person |
 | 0.10 | 2026-12-05 | Owner: parent badges are for showing (parent's account, child's page, public page when shared); Home builder and Showcase supporter ticked by the parent on trust (Did you go? Did you enjoy it?); Steady supporter is all but two of a school term's questions; certificates take the name typed when created |
 | 0.11 | 2026-12-05 | Built PE-f part 1 (§16): parent badges, School terms in the back office, sharing, the child's page; certificates and statistics as part 2 |
+| 0.12 | 2026-12-05 | Built PE-f part 2 (§17): parent badge certificates with the name typed when made; statistics as PE-f3 |
