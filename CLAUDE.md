@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.70 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
+> **Version:** 0.71 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -208,6 +208,7 @@ templates: [rhino-parts]   # sheets in content/projects/<id>/templates/<name>.ts
 starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson folder
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
 hardware: none           # none | microbit | microbit-motor
+evidence: null           # what learners hand in (submissions §3): { code, photos: { min, max, shots }, notes, answer_sheet }; notes off for Junior
 junior_missions: []      # Junior only, at least one: missions in content/junior
 junior_check: []         # Junior only, optional: 3–5 other missions the teacher runs before and after (impact reporting IR-5b)
 caps: []                 # Junior: CAPS Foundation Phase codes (docs/caps-foundation-codes.md), checked per grade
@@ -216,7 +217,7 @@ ai_generated: true
 reviewed_by: null        # required to publish
 build_tested_by: null    # required to publish: who built it from the printed lesson
 ```
-A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), `home_question`, the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
+A translation, `index.<lang>.md`, holds only the translated words (`title`, `history`, `outcomes`, `concepts`, `parts` item/substitute, `safety_notes`, `assessment`, `checks` (each question and its choices), `templates` (each sheet's title and part names/notes), `program_name` (the starter program's name), `home_question`, `shot_names` (the lesson's own photo shots), the body with the same `##` sections) plus `status`, `ai_generated`, `reviewed_by` and `translated_from` (`npm run translation-hash -- <id>`, covering `index.md` and the lesson's template files); facts come from `index.md` (spec `docs/specs/back-office-more-content.md` §2.7).
 
 The body holds the five PRIMM steps as `##` headings in order: Predict, Run, Investigate, Modify, Make, optionally followed by `## Teacher notes` and `## Try at home` (for families: about 10 minutes, household things, safe; shown on `/home/<lesson>/`, parent engagement spec §10). Junior lessons have four: Predict, Run, Try, Make; they use the picture mission sheets instead of an answer sheet. Links to other lessons must point to lessons that exist (build fails otherwise).
 Languages are worked out from the files present, never typed by hand.
@@ -388,3 +389,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.68 | 2026-12-04 | Lesson format: `## Try at home` and `home_question` (parent engagement PE-a); `content/home/questions.json` checked at build |
 | 0.69 | 2026-12-05 | Owner decisions: parent badges are for showing (parent's account, child's page, shared public page), no longer private; submission photos blur faces automatically, uniforms allowed, a back-office face blur switch needing a justification |
 | 0.70 | 2026-12-05 | Repo layout: `packages/rerun` (competitions CPT-2b: an entry's program rerun on the competition service or the organiser's device, chosen by a back-office switch) |
+| 0.71 | 2026-12-05 | Lesson format: `evidence` (submissions SUB-1a) and `shot_names` in translations |

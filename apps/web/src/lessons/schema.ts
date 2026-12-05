@@ -22,6 +22,58 @@ const homeQuestion = z
   .max(160)
   .refine((q) => q.trim().endsWith('?'), 'home_question is one question, ending with "?"');
 
+/**
+ * What a lesson asks learners to hand in (submissions spec §3, FR-S2), shown before they start.
+ * Shots are the guided photos: an id from SHOT_IDS (named by the site), or a lesson's own shot
+ * named in `shot_names` (and in each translation's `shot_names`).
+ */
+export const SHOT_IDS = ['whole', 'mechanism', 'wiring', 'side', 'top', 'working'] as const;
+const shotId = z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'shot ids look like "whole" or "gear-train"');
+const need = z.enum(['required', 'optional', 'off']);
+export const evidenceSchema = z
+  .object({
+    code: need.default('off'),
+    photos: z
+      .object({
+        min: z.number().int().min(0).max(5),
+        max: z.number().int().min(1).max(5),
+        shots: z.array(shotId).max(5).default([])
+      })
+      .strict()
+      .refine((p) => p.min <= p.max, { message: 'photos: min is at most max' })
+      .refine((p) => p.shots.length <= p.max, { message: 'photos: at most max shots' })
+      .refine((p) => new Set(p.shots).size === p.shots.length, {
+        message: 'photos: each shot once'
+      })
+      .nullable()
+      .default(null),
+    notes: need.default('off'),
+    answer_sheet: z.enum(['optional', 'off']).default('off'),
+    /** Names of the lesson's own shots (not in SHOT_IDS), in English. */
+    shot_names: z.record(shotId, z.string().min(2).max(60)).default({})
+  })
+  .strict()
+  .refine(
+    (e) =>
+      e.code !== 'off' ||
+      (e.photos !== null && e.photos.max > 0) ||
+      e.notes !== 'off' ||
+      e.answer_sheet !== 'off',
+    { message: 'evidence asks for at least one thing' }
+  )
+  .refine(
+    (e) =>
+      (e.photos?.shots ?? []).every(
+        (s) => (SHOT_IDS as readonly string[]).includes(s) || s in e.shot_names
+      ),
+    { message: 'a shot not in the site list needs a name in shot_names', path: ['shot_names'] }
+  )
+  .refine((e) => Object.keys(e.shot_names).every((s) => e.photos?.shots.includes(s)), {
+    message: 'shot_names names only shots the lesson uses',
+    path: ['shot_names']
+  });
+export type Evidence = z.infer<typeof evidenceSchema>;
+
 const lessonId = z
   .string()
   .regex(/^(p[1-3]|j)-[a-z]+-\d{2}$/, 'id must look like p1-crank-01 (Junior: j-route-01)');
@@ -140,6 +192,8 @@ export const lessonSchema = z
       .default([]),
     /** What a learner needs: every Phase 2 lesson also works on the on-screen micro:bit. */
     hardware: z.enum(['none', 'microbit', 'microbit-motor']).default('none'),
+    /** What learners hand in (submissions spec §3): optional; no Submit without it. */
+    evidence: evidenceSchema.nullable().default(null),
     status: z.enum(['draft', 'in_review', 'published']),
     ai_generated: z.boolean(),
     reviewed_by: z.string().min(2).nullable(),
@@ -190,6 +244,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => l.phase !== JUNIOR_PHASE || !l.evidence || l.evidence.notes === 'off', {
+    message: 'Junior lessons have no notes to type (the teacher observes instead)',
+    path: ['evidence']
+  })
   .refine((l) => !l.junior_check.some((id) => l.junior_missions.includes(id)), {
     message: 'A junior_check uses missions other than the lesson’s own junior_missions',
     path: ['junior_check']
@@ -250,6 +308,10 @@ export const translationSchema = z
           })
           .strict()
       )
+      .default({}),
+    /** The lesson's own shot names (evidence.shot_names) in this language (submissions §3.2). */
+    shot_names: z
+      .record(z.string().regex(/^[a-z]+(-[a-z]+)*$/), z.string().min(2).max(80))
       .default({}),
     /** The starter program's name in this language (spec §2.6), shown in My programs. */
     program_name: z.string().min(2).max(60).optional(),

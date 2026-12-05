@@ -130,6 +130,10 @@ export function getTranslations(lessons: readonly LessonEntry[]): Promise<Checke
           problems.push(
             `${where}: home_question: give it when, and only when, the English lesson has one`
           );
+        const ownShots = Object.keys(english.data.evidence?.shot_names ?? {});
+        const shots = Object.keys(entry.data.shot_names);
+        if (shots.some((s) => !ownShots.includes(s)))
+          problems.push(`${where}: shot_names: name only the English lesson's own shots`);
         if (entry.data.program_name && !english.data.starter_program)
           problems.push(`${where}: program_name, but the English lesson has no starter_program`);
       }
@@ -211,7 +215,13 @@ export async function localLesson(
         choices: w.checks[i]?.choices ?? c.choices
       })),
       ...(w.history ? { history: w.history } : {}),
-      ...(w.home_question ? { home_question: w.home_question } : {})
+      ...(w.home_question ? { home_question: w.home_question } : {}),
+      evidence: lesson.data.evidence
+        ? {
+            ...lesson.data.evidence,
+            shot_names: { ...lesson.data.evidence.shot_names, ...w.shot_names }
+          }
+        : null
     },
     entry: t.entry,
     body: t.entry.body ?? '',

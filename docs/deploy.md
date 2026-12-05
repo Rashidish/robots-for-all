@@ -340,6 +340,30 @@ PE-d) from the site's `/home-questions.json`, so it needs the site deployed firs
 SMS and email are not set up until the owner chooses providers (ADR-0021); messages for those channels
 fall back to the parent's next channel, then the in-app inbox. Logs are off: they would hold numbers.
 
+### 12. The files service (submissions S1, ADR-0023)
+A small **Cloudflare Worker** (`robots-for-all-files`, `apps/files`) answers `robotsforall.org.za/files/*`.
+It is the only holder of the **R2 bucket** where learners' code and photos are kept. The database decides who
+may upload or see each file; the Worker checks each file (size, kind, no EXIF on photos) and serves it only
+through a signed link that works for 10 minutes. Do these once:
+
+1. **The bucket:** Cloudflare dashboard → R2 → Create bucket `robots-for-all-evidence` (location: Africa, or
+   automatic). Leave **public access off** and add no custom domain: files are served only by the Worker.
+2. **Worker secrets** (from `apps/files`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put LINK_KEY
+   ```
+   `LINK_KEY` is a long random secret (for example `openssl rand -hex 32`) that signs download links;
+   changing it ends every link at once.
+3. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `FILES_DEPLOY` = `true`. The deploy checks that the live service refuses an upload without a sign-in.
+
+Every hour the Worker removes the files of deleted work from the bucket. Costs (ADR-0023): R2's free tier
+covers 10 GB and a million uploads a month; after that about US$0.015 per GB a month, with no charge for
+downloads. Logs are off.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.

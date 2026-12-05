@@ -1,0 +1,22 @@
+// The files service (submissions spec §7, §9; ADR-0023): the only holder of the evidence bucket.
+// Learners' code and photos are stored in R2 and served only through signed, expiring links after
+// the database says who may see them. Deployed by .github/workflows/deploy.yml from main only,
+// once the owner has set it up (docs/deploy.md §12). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY,
+// SUPABASE_SERVICE_KEY, LINK_KEY) are set with `wrangler secret put`, never written here.
+// Logs are off.
+{
+  "name": "robots-for-all-files",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "robotsforall.org.za/files/*", "zone_name": "robotsforall.org.za" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "r2_buckets": [{ "binding": "EVIDENCE", "bucket_name": "robots-for-all-evidence" }],
+  // Clean-up: files of deleted work are removed from the bucket every hour.
+  "triggers": { "crons": ["17 * * * *"] },
+  // 60 requests a minute per address: a class on one school connection handing in photos.
+  "ratelimits": [
+    { "name": "BY_ADDRESS", "namespace_id": "1201", "simple": { "limit": 60, "period": 60 } }
+  ]
+}
