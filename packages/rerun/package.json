@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/rerun",
+  "private": true,
+  "description": "Headless rerun of a learner's MicroPython program (competitions CP-5a, CPT-2b): the simulator firmware on a virtual clock against the 2D robot world, and the check against the recorded run. No DOM.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

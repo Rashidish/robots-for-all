@@ -1,0 +1,103 @@
+# Robots For All (CPT-2b): a virtual clock hook (mp_js_hal_idle) so a headless board reruns a
+# program without waiting, and a seeded random generator whose seed the editor keeps with each run.
+diff --git a/src/board/index.ts b/src/board/index.ts
+index da3d1b8..e679671 100644
+--- a/src/board/index.ts
++++ b/src/board/index.ts
+@@ -720,8 +720,24 @@ export class Board {
+     return this.module.writeRadioRxBuffer(packet);
+   }
+ 
++  /** Robots For All (CPT-2b): this run's random seed and the generator's state (mulberry32). */
++  randomSeed = 0;
++  private randomState = 0;
++
++  randomWord(): number {
++    this.randomState = (this.randomState + 0x6d2b79f5) | 0;
++    let t = this.randomState;
++    t = Math.imul(t ^ (t >>> 15), t | 1);
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++    return (t ^ (t >>> 14)) >>> 0;
++  }
++
+   initialize() {
+     this.epoch = new Date().getTime();
++    // Robots For All (CPT-2b): a new seed each run, sent to the editor to keep with the run.
++    this.randomSeed = (Math.random() * 0x100000000) >>> 0;
++    this.randomState = this.randomSeed | 0;
++    this.notifications.onRandomSeed(this.randomSeed);
+     this.serialInputBuffer.length = 0;
+   }
+ 
+@@ -773,6 +789,11 @@ export class Notifications {
+     this.postMessage("robot_call", { call, value });
+   };
+ 
++  // Robots For All (CPT-2b): the run's random seed, for a rerun on the server.
++  onRandomSeed = (seed: number) => {
++    this.postMessage("random_seed", { seed });
++  };
++
+   onNeopixel = (pin: number, data: number[]) => {
+     this.postMessage("neopixel", { pin, data });
+   };
+diff --git a/src/jshal.h b/src/jshal.h
+index 71c29b5..1ef1bf5 100644
+--- a/src/jshal.h
++++ b/src/jshal.h
+@@ -56,6 +56,7 @@ int mp_js_hal_pin_set_analog_period_us(int pin, int period);
+ void mp_js_hal_pin_output(int pin, int value, int analog);
+ void mp_js_hal_neopixel(int pin, const uint8_t *buf, size_t len);
+ void mp_js_hal_robot_call(const char *name, size_t len, int value);
++int mp_js_hal_idle(int ms);
+ int mp_js_hal_robot_read(const char *name, size_t len);
+ 
+ int mp_js_hal_display_get_pixel(int x, int y);
+diff --git a/src/jshal.js b/src/jshal.js
+index 55aab02..4686058 100644
+--- a/src/jshal.js
++++ b/src/jshal.js
+@@ -36,8 +36,16 @@ mergeInto(LibraryManager.library, {
+     Module.board.stopComponents();
+   },
+ 
++  // Robots For All (CPT-2b): random numbers from the board's seeded generator, so a rerun on
++  // the server draws the same ones with the seed the editor recorded.
+   mp_js_rng_generate_random_word: function () {
+-    return (Math.random() * 0x100000000) >>> 0;
++    return Module.board.randomWord();
++  },
++
++  // Robots For All (CPT-2b): a headless board moves its clock on by `ms` and returns 1 (no
++  // waiting); the browser board has no idle hook and returns 0 (wait as usual).
++  mp_js_hal_idle: function (/** @type {number} */ ms) {
++    return Module.board.idle ? Module.board.idle(ms) : 0;
+   },
+ 
+   mp_js_hal_ticks_ms: function () {
+diff --git a/src/microbithal_js.c b/src/microbithal_js.c
+index 6c08c9a..1386a48 100644
+--- a/src/microbithal_js.c
++++ b/src/microbithal_js.c
+@@ -54,13 +54,21 @@ static void microbit_hal_process_events(void) {
+     }
+ }
+ 
++// Robots For All (CPT-2b): a headless rerun moves its own clock on and never waits, so a run
++// takes as long as the computer needs, not as long as the learner watched it.
+ void microbit_hal_background_processing(void) {
+     microbit_hal_process_events();
++    if (mp_js_hal_idle(0)) {
++        return;
++    }
+     emscripten_sleep(0);
+ }
+ 
+ void microbit_hal_idle(void) {
+     microbit_hal_process_events();
++    if (mp_js_hal_idle(5)) {
++        return;
++    }
+     emscripten_sleep(5);
+ }
+ 

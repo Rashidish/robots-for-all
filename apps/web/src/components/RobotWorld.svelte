@@ -26,6 +26,12 @@
   import { saDate, seasonState } from '../../../../packages/sim/src/season';
   import { featureOn } from '../site';
   import type { CallRecord } from '../../../../packages/sim/src/index';
+  import {
+    type InputId,
+    isInput,
+    MAX_INPUTS,
+    type RunInput
+  } from '../../../../packages/rerun/src/inputs';
 
   // Competitions (CPT-2): "Enter this run" is loaded only where competitions can be on.
   const competitions = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
@@ -86,7 +92,21 @@
     program: string;
     calls: CallRecord[];
     endMs?: number;
+    /** The on-screen micro:bit's random seed for this run, for a rerun (CPT-2b). */
+    seed?: number;
+    /** What the learner pressed and moved during the run, for a rerun (CPT-2b). */
+    inputs?: RunInput[];
   } | null>(null);
+  /**
+   * The world's clock starts when the program does (the micro:bit says so with its random seed),
+   * not when it was flashed: loading the micro:bit can take a moment on a cheap phone, and a rerun
+   * on the server starts both together (CPT-2b). If no word comes, the clock starts anyway.
+   */
+  let programOn = false;
+  let seed: number | undefined;
+  let inputs: RunInput[] = [];
+  let startTimer: ReturnType<typeof setTimeout> | undefined;
+  const PROGRAM_WAIT_MS = 3000;
 
   function keepRun(endMs?: number) {
     if (!link || !world) return;
@@ -96,7 +116,8 @@
       mazeNumber: world.maze ? mazeNumber : null,
       program,
       calls: [...link.calls],
-      ...(endMs === undefined ? {} : { endMs })
+      ...(endMs === undefined ? {} : { endMs }),
+      ...(seed === undefined ? {} : { seed, inputs: [...inputs] })
     };
   }
   const seasonCourses = (id: string) =>
@@ -132,6 +153,11 @@
     link = new WorldLink(world, mainPy);
     program = mainPy;
     lastRun = null;
+    programOn = false;
+    seed = undefined;
+    inputs = [];
+    clearTimeout(startTimer);
+    startTimer = setTimeout(() => (programOn = true), PROGRAM_WAIT_MS);
     trail = [{ x: world.start.x, y: world.start.y }];
     status = 'running';
     reason = null;
@@ -161,6 +187,25 @@
     link?.call(c);
   }
 
+  /** The learner pressed a button or moved a control, kept with the world's time (CPT-2b). */
+  export function input(id: InputId, value: number | string): void {
+    if (!link || status !== 'running' || inputs.length >= MAX_INPUTS) return;
+    if (!isInput(id, value)) return;
+    const at = link.sim.timeMs;
+    const prev = inputs.at(-1);
+    // A slider dragged within one step keeps only where it ended up.
+    if (prev && prev[0] === at && prev[1] === id && !/^(button|pin)/.test(id)) prev[2] = value;
+    else inputs.push([at, id, value]);
+  }
+
+  /** The program started on the micro:bit, with this run's random seed (first start only). */
+  export function programStarted(runSeed: number): void {
+    if (!link || programOn) return;
+    clearTimeout(startTimer);
+    seed = runSeed;
+    programOn = true;
+  }
+
   function safeStorage(): Storage | undefined {
     try {
       return window.localStorage;
@@ -176,7 +221,8 @@
 
   function loop(now: number) {
     if (!link) return;
-    const pushes = link.tick(now - last);
+    // Until the program starts, the world stands still (and still answers the sensors).
+    const pushes = link.tick(programOn ? now - last : 0);
     sinceSample += now - last;
     last = now;
     push(pushes);
@@ -365,7 +411,10 @@
     if (visible) requestAnimationFrame(draw);
   });
 
-  onDestroy(stopLoop);
+  onDestroy(() => {
+    stopLoop();
+    clearTimeout(startTimer);
+  });
 </script>
 
 <div class="robot-world">

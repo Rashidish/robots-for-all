@@ -1,6 +1,6 @@
 // The competition service (competitions spec CP-4, CP-5, §6). Served on our own hostname at
 // /compete/. The only place a competition score is written.
-//   POST /compete/enter  {competition, world, saved_at, program, calls, end_ms?}
+//   POST /compete/enter  {competition, world, saved_at, program, calls, end_ms?, seed?, inputs?}
 //        with the entrant's own session (a learner's, or an adult's in an adults or teachers
 //        bracket). The database checks who may enter, the window on its own clock and the
 //        attempts left, and gives a five-minute ticket; this service replays the recorded robot
@@ -19,6 +19,7 @@ import {
   type RunReport,
   type World
 } from '../../../packages/sim/src/index';
+import { checkInputs } from '../../../packages/rerun/src/inputs';
 import { SEASON_SPECS, WORLD_SPECS } from './content';
 
 export interface RateLimiter {
@@ -102,6 +103,21 @@ export function checkCalls(raw: unknown, maxMs: number): CallRecord[] | null {
   return out;
 }
 
+/** Calls kept compactly for a rerun (CPT-2b): [step, call, value], call by its place here. */
+export const CALL_CODES = ['motor_left', 'motor_right', 'stop', 'pen'] as const;
+
+export function packCalls(calls: readonly CallRecord[]): [number, number, number][] {
+  return calls.map((c) => [c.step, CALL_CODES.indexOf(c.call), c.value]);
+}
+
+/** The on-screen micro:bit's random seed: a whole number below 2³², or absent. */
+export function checkSeed(raw: unknown): number | null | undefined {
+  if (raw === undefined || raw === null) return null;
+  return typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < 2 ** 32
+    ? raw
+    : undefined;
+}
+
 /** True if a program drives the right motor; if not, it is a one-motor cart (M4 spec §2). */
 export function usesRightMotor(mainPy: string): boolean {
   return /rfa_robot\.motor\(\s*["']right["']/.test(mainPy);
@@ -170,7 +186,16 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   } catch {
     return reply(400, { message: 'not JSON' });
   }
-  const { competition, world, saved_at: savedAt, program, calls, end_ms: endMs } = body;
+  const {
+    competition,
+    world,
+    saved_at: savedAt,
+    program,
+    calls,
+    end_ms: endMs,
+    seed,
+    inputs
+  } = body;
   if (typeof competition !== 'string' || !UUID.test(competition)) {
     return reply(400, { message: 'which competition?' });
   }
@@ -189,6 +214,10 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
   const checked = checkCalls(calls, MAX_RUN_MS);
   if (!checked) return reply(400, { message: 'the run can’t be read' });
+  const runSeed = checkSeed(seed);
+  if (runSeed === undefined) return reply(400, { message: 'bad random seed' });
+  const runInputs = checkInputs(inputs, MAX_RUN_MS);
+  if (!runInputs) return reply(400, { message: 'the button presses can’t be read' });
 
   // As the entrant: may they enter, inside the window, with attempts left?
   const started = await rpc<Ticket[]>(
@@ -223,7 +252,11 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       p_score: report.score ?? null,
       p_bumps: report.bumps,
       p_distance: report.distance,
-      p_report: report
+      p_report: report,
+      // For the rerun (CPT-2b): an entry from an older editor has no seed and is never rerun.
+      p_seed: runSeed,
+      p_calls: packCalls(checked),
+      p_inputs: runSeed === null ? null : runInputs
     }
   );
   if (!recorded.ok) return reply(recorded.status, { message: recorded.message });

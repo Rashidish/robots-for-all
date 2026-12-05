@@ -74,6 +74,10 @@ jobs:
       - name: Build the on-screen micro:bit
         if: steps.simulator-cache.outputs.cache-hit != 'true'
         run: bash scripts/build-simulator.sh
+      - name: Rerun tests with the simulator firmware (CPT-2b)
+        env:
+          RFA_REQUIRE_FIRMWARE: '1'
+        run: npx vitest run packages/rerun
       - name: Build
         run: npm run build
       - name: No inline scripts or styles (strict CSP)

@@ -4,6 +4,7 @@
 // decides whether it counts (the window, attempts). Each entry belongs to whoever made it (a
 // learner on this phone, or the signed-in adult) and is sent only with their own session.
 import type { CallRecord, RunReport } from '../../../../packages/sim/src/index';
+import type { RunInput } from '../../../../packages/rerun/src/inputs';
 
 /** A competition this person may enter (competitions_to_enter, kept for offline entries). */
 export interface Enterable {
@@ -32,6 +33,10 @@ export interface Entry {
   program: string;
   calls: CallRecord[];
   end_ms?: number;
+  /** The on-screen micro:bit's random seed, for the rerun (CPT-2b). */
+  seed?: number;
+  /** What the learner pressed and moved during the run, for the rerun (CPT-2b). */
+  inputs?: RunInput[];
 }
 
 export interface EntryResult {
@@ -148,7 +153,9 @@ export async function sendEntries(
           saved_at: e.saved_at,
           program: e.program,
           calls: e.calls,
-          ...(e.end_ms === undefined ? {} : { end_ms: e.end_ms })
+          ...(e.end_ms === undefined ? {} : { end_ms: e.end_ms }),
+          ...(e.seed === undefined ? {} : { seed: e.seed }),
+          ...(e.inputs === undefined ? {} : { inputs: e.inputs })
         })
       });
     } catch {
