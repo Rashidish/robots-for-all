@@ -1,0 +1,123 @@
+---
+// Content → Assessment (assessment spec §4.3, ASM-2b): the policy packs and the rubric library,
+// each with its status, reviewer and any change waiting to be merged. Approving publishes a file;
+// a pack's rules stay "pending" until the pilot district confirms them, whatever its status.
+import en from '../../../../../content/i18n/en.json';
+import Admin from '../../layouts/Admin.astro';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  ASSESSMENT_PACK,
+  makeRubricKind,
+  type PackSummary,
+  type RubricSummary
+} from '../../lib/packs';
+import { pullsFor, readItems } from '../../lib/review';
+import { canSeeLessons } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let packs: PackSummary[] = [];
+let rubrics: RubricSummary[] = [];
+let packPulls = new Map<string, Pull>();
+let rubricPulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [p, r, open] = await Promise.all([
+      readItems(gh, ASSESSMENT_PACK),
+      readItems(gh, makeRubricKind(en as Record<string, string>)),
+      gh.openAdminPulls()
+    ]);
+    packs = p;
+    rubrics = r;
+    packPulls = pullsFor('assessment_pack', open);
+    rubricPulls = pullsFor('rubric', open);
+  } catch {
+    error = 'Could not read the assessment packs from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Assessment">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    A policy pack holds the formal assessment rules for one phase and school year; every rule names
+    its source and stays <em>pending</em> until the pilot district confirms it. Publishing a pack
+    here never confirms a rule: that is a change to the file, reviewed on GitHub.
+  </p>
+  <h2>Policy packs</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Pack</th>
+          <th scope="col">Grades</th>
+          <th scope="col">Rules pending</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {packs.map((p) => (
+          <tr>
+            <td>
+              <a href={`/assessment/${p.id}/`}>{p.title}</a>
+              <br />
+              <small>
+                {p.id} · {p.kind}
+              </small>
+            </td>
+            <td>{p.grades.map((g) => (g === 0 ? 'R' : g)).join(', ')}</td>
+            <td>{p.pending}</td>
+            <td>{STATUS_LABELS[p.status]}</td>
+            <td>{p.reviewedBy ?? '—'}</td>
+            <td>{packPulls.has(p.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h2>Rubrics and checklists</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Rubric</th>
+          <th scope="col">Grades</th>
+          <th scope="col">Criteria</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rubrics.map((r) => (
+          <tr>
+            <td>
+              <a href={`/assessment/${r.id}/`}>{r.title}</a>
+              <br />
+              <small>
+                {r.id} · {r.kind}
+              </small>
+            </td>
+            <td>{r.grades.map((g) => (g === 0 ? 'R' : g)).join(', ')}</td>
+            <td>{r.criteria}</td>
+            <td>{STATUS_LABELS[r.status]}</td>
+            <td>{r.reviewedBy ?? '—'}</td>
+            <td>{rubricPulls.has(r.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

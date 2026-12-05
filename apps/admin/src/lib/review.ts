@@ -127,13 +127,25 @@ export function makeWorldKind(names: Record<string, string>): ContentKind<WorldS
 
 /** Reads every item of a kind on main. */
 export async function readItems<T extends Item>(gh: GitHub, kind: ContentKind<T>): Promise<T[]> {
+  const skip = new Set(kind.list.skip ?? []);
+  const jsonIn = async (folder: string) =>
+    (await gh.listDir(folder))
+      .filter((f) => f.name.endsWith('.json'))
+      .map((f) => f.name.replace(/\.json$/, ''));
   const ids =
     kind.list.entries === 'dirs'
       ? await gh.listDirs(kind.list.folder)
-      : (await gh.listDir(kind.list.folder))
-          .filter((f) => f.name.endsWith('.json'))
-          .map((f) => f.name.replace(/\.json$/, ''));
-  const skip = new Set(kind.list.skip ?? []);
+      : kind.list.entries === 'json-files'
+        ? await jsonIn(kind.list.folder)
+        : (
+            await Promise.all(
+              (await gh.listDirs(kind.list.folder))
+                .filter((d) => !skip.has(d))
+                .map(async (d) =>
+                  (await jsonIn(`${kind.list.folder}/${d}`)).map((f) => `${d}-${f}`)
+                )
+            )
+          ).flat();
   const items = await Promise.all(
     ids
       .filter((id) => !skip.has(id))
@@ -156,7 +168,9 @@ export function pullsFor(
     | 'electronics'
     | 'electronics_map'
     | 'course'
-    | 'course_module',
+    | 'course_module'
+    | 'assessment_pack'
+    | 'rubric',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();
