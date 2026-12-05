@@ -18,7 +18,7 @@ const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
       ([key]) =>
-        /^(account|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene|formal|programme)_/.test(
+        /^(account|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|stories_story|stories_scene|formal|programme|task)_/.test(
           key
         ) || key === 'stories_scene'
     )
@@ -37,7 +37,9 @@ const labels = Object.fromEntries(
         year: '{year}',
         email: '{email}',
         expires: '{expires}',
-        name: '{name}'
+        name: '{name}',
+        marks: '{marks}',
+        minutes: '{minutes}'
       })
     ])
 );

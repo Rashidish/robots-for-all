@@ -720,6 +720,7 @@
               {labels}
               orgId={org.id}
               smt={org.role === 'principal' || org.role === 'dh'}
+              {languages}
             />
           {/if}
         {/if}

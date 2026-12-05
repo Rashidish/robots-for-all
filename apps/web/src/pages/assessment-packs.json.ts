@@ -1,17 +1,41 @@
-// The policy packs the programme planner needs (assessment ASM-4a, FR-P1): for each phase and
+// The policy packs the programme planner needs (assessment ASM-4a, FR-P1), and the rubric
+// library tasks choose from (ASM-4b1): for each phase and
 // year, the default scheme's task slots with their type and share of the year mark, and whether
 // the scheme's rule is still pending. Published packs only on the live site; the drafts preview
 // shows drafts too. Loaded by the planner on the account page when a teacher opens it.
 import type { APIRoute } from 'astro';
 import { packSchema, slotShares } from '../../../../packages/assess/src/pack';
+import { rubricSchema } from '../../../../packages/assess/src/rubric';
+import { siteLanguages } from '../site-languages';
 import { showDrafts } from '../lessons/load';
 
 const files = import.meta.glob<unknown>('../../../../content/assessment-packs/*/*.json', {
   eager: true,
   import: 'default'
 });
+// The words for rubric titles in every site language (tasks choose a rubric, ASM-4b1).
+const words = import.meta.glob<Record<string, string>>('../../../../content/i18n/*.json', {
+  eager: true,
+  import: 'default'
+});
+const wordsFor = (lang: string) =>
+  Object.entries(words).find(([path]) => path.endsWith(`/${lang}.json`))?.[1] ?? {};
 
 export const GET: APIRoute = () => {
+  const rubrics = Object.entries(files).flatMap(([path, raw]) => {
+    if (!path.includes('/rubrics/')) return [];
+    const parsed = rubricSchema.safeParse(raw);
+    if (!parsed.success) return [];
+    const r = parsed.data;
+    if (r.status !== 'published' && !showDrafts) return [];
+    const titles = Object.fromEntries(
+      siteLanguages.map((l) => [
+        l.code,
+        wordsFor(l.code)[r.title] ?? wordsFor('en')[r.title] ?? r.id
+      ])
+    );
+    return [{ id: r.id, kind: r.kind, grades: r.grades, titles }];
+  });
   const packs = Object.values(files).flatMap((raw) => {
     const parsed = packSchema.safeParse(raw);
     if (!parsed.success) return [];
@@ -41,7 +65,7 @@ export const GET: APIRoute = () => {
       }
     ];
   });
-  return new Response(JSON.stringify({ packs }), {
+  return new Response(JSON.stringify({ packs, rubrics }), {
     headers: { 'content-type': 'application/json' }
   });
 };
