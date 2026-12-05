@@ -2600,5 +2600,13 @@
   "submit_status_changes_requested": "uthisha wakho ucela ukuthi uzame futhi",
   "submit_fb_well_done": "Wenze kahle",
   "submit_fb_try_again": "Zama futhi",
-  "submit_fb_see_me": "Ngibone"
+  "submit_fb_see_me": "Ngibone",
+  "account_staff_id": "I-ID yakho yabasebenzi:",
+  "account_role_principal": "uthishanhloko",
+  "account_role_dh": "inhloko yomnyango",
+  "account_ids_title": "Ama-ID abafundi",
+  "account_ids_about": "I-ID yomfundi ngamunye, ene-QR code, yamashidi ezimpendulo, imibhalo nokuqoqa umsebenzi. Amagama okudlala kuphela. I-ID ayingenisi muntu, futhi ayishintshi, ngakho ungayiphrinta noma nini.",
+  "account_ids_none": "Awekho abafundi kuleli kilasi okwamanje.",
+  "account_ids_print": "Phrinta ama-ID abafundi",
+  "account_ids_qr": "I-QR code ye-ID yomfundi ka"
 }

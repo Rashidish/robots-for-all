@@ -6,6 +6,7 @@
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
+  import ClassIds from './ClassIds.svelte';
   import GenderField from './GenderField.svelte';
   import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
@@ -34,7 +35,7 @@
   const t = (key: string) => labels[key] ?? key;
 
   interface Org {
-    role: 'admin' | 'teacher' | 'coach';
+    role: 'admin' | 'teacher' | 'coach' | 'principal' | 'dh';
     organisations: {
       id: string;
       name: string;
@@ -73,6 +74,8 @@
     noticesOk: boolean;
   }
   let orgs = $state<OrgView[]>([]);
+  /** This adult's Staff ID (assessment §4.6), shown once they belong to a school or club. */
+  let staffCode = $state('');
   let classes = $state<ClassRow[]>([]);
   let learners = $state<Record<string, number>>({});
   let waiting = $state<Record<string, number>>({});
@@ -241,6 +244,8 @@
       client.select<{ class_id: string }>('class_learners', 'class_id'),
       client.select<PendingRow>('pending_enrolments', 'id,class_id,grade,requested_at,expires_at')
     ]);
+    if (o.some((x) => x.organisations && x.organisations.kind !== 'family') && !staffCode)
+      staffCode = (await client.rpc<string | null>('my_staff_code', {}).catch(() => null)) ?? '';
     const before = new Map(orgs.map((x) => [x.id, x.form]));
     // Family groups are shown in their own section (Family.svelte), not as schools or clubs.
     orgs = o.flatMap((x) =>
@@ -427,6 +432,9 @@
     <p>{t('account_loading')}</p>
   {:else}
     {#if orgs.length === 0}<p>{t('account_orgs_none')}</p>{/if}
+    {#if staffCode && orgs.length > 0}
+      <p class="muted">{t('account_staff_id')} <strong class="staff-id">{staffCode}</strong></p>
+    {/if}
     {#each orgs as org (org.id)}
       <article class="org">
         <h3>{org.name}</h3>
@@ -543,6 +551,7 @@
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
+            <ClassIds {client} {labels} classId={c.id} className={c.name} />
             <StorySets {client} {labels} classId={c.id} />
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">
@@ -665,6 +674,10 @@
                 <option value="teacher">{t('account_role_teacher')}</option>
                 <option value="coach">{t('account_role_coach')}</option>
                 <option value="admin">{t('account_role_admin')}</option>
+                {#if org.kind === 'school'}
+                  <option value="principal">{t('account_role_principal')}</option>
+                  <option value="dh">{t('account_role_dh')}</option>
+                {/if}
               </select>
               <button class="button" type="submit" disabled={busy}>
                 {t('account_staff_make_link')}
@@ -901,6 +914,10 @@
     padding: 0.4rem;
     border-bottom: 1px solid var(--color-border);
     overflow-wrap: anywhere;
+  }
+  .staff-id {
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0.05em;
   }
   .qr {
     display: block;
