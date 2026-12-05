@@ -67,6 +67,7 @@ export const RPC = new Set([
   'class_home_week',
   'set_class_home_week',
   'set_home_questions',
+  'set_parent_notices',
   // Impact reporting IR-1: gender and age band, places (migration 0037).
   'my_who',
   'set_my_who',

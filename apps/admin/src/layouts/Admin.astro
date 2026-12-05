@@ -4,7 +4,9 @@ import '../styles/admin.css';
 import {
   canConfirmDeletions,
   canEditSeasons,
+  canCommunicate,
   canManagePeople,
+  canReviewTemplates,
   canManageShop,
   canModerateCompetitions,
   canRunOfficialCompetitions,
@@ -44,6 +46,12 @@ const nav = [
   { href: '/site/', label: 'Site', show: canManagePeople(roles) },
   { href: '/helper/', label: 'AI helper', show: canManagePeople(roles) },
   { href: '/communications/', label: 'Communications', show: canManagePeople(roles) },
+  {
+    href: '/communications/templates/',
+    label: 'Message templates',
+    show: canReviewTemplates(roles)
+  },
+  { href: '/communications/notices/', label: 'Notices to parents', show: canCommunicate(roles) },
   { href: '/people/', label: 'People', show: canManagePeople(roles) },
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
   { href: '/privacy/', label: 'Privacy', show: canConfirmDeletions(roles) },

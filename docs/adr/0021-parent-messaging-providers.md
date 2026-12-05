@@ -15,7 +15,8 @@ Parent engagement (spec `docs/specs/parent-engagement.md`) sends one short quest
    - **Test number first (PE-8b):** `WHATSAPP_PHONE_ID` is the test number's id and `WHATSAPP_TEST_RECIPIENTS` lists the (at most five) verified numbers; nobody else is sent to. Moving to the real number changes those two settings, not code. The access token is a permanent system-user token held as a Worker secret.
 4. **SMS and email: not chosen yet.** The service treats them as *not set up*, which falls back at once. Each provider is added as one adapter beside the WhatsApp one when the owner chooses it.
 5. **Channels are switched on in the back office** (Communications, migration 0065), each with a monthly message cap, a budget in rand and the estimated cost of one message; the service reads them on every run, so a channel over its cap falls back like a channel that is off.
-6. **One-time sign-in codes stay with Supabase's mailer for now.** They move to this service once an email provider is chosen (the owner is setting up Supabase SMTP first).
+6. **Templates are content** (migration 0066): written in the back office, approved by a second person, and for WhatsApp sent only once Meta has approved the named template. The Worker holds no wording or template names.
+7. **One-time sign-in codes stay with Supabase's mailer for now.** They move to this service once an email provider is chosen (the owner is setting up Supabase SMTP first).
 
 ## Options for the owner (SMS and email)
 Checklist for each (spec §8): data kept only as needed for sending; a POPIA operator agreement; cross-border transfer terms (s72); cost; no tracking pixels or link rewriting in emails; South African routes for SMS; replies (1, 2, 3, STOP) for SMS.

@@ -78,6 +78,8 @@ test('a teacher sees the week’s question, switches the week off and sees who a
   expect(saved).toEqual([{ p_class: 'c1', p_lesson: null, p_off: true }]);
   // The school's admin can switch it off for every class.
   await expect(page.getByLabel('Weekly question for parents in every class')).toBeChecked();
+  // …and agree to notices from Robots For All for its parents (PE-16); off until they do.
+  await expect(page.getByLabel(/may send notices/)).not.toBeChecked();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });

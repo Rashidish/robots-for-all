@@ -43,6 +43,7 @@
       quintile: number | null;
       area: string | null;
       home_questions_off?: boolean;
+      parent_notices_ok?: boolean;
     } | null;
   }
   interface ClassRow {
@@ -67,6 +68,8 @@
     place: { province: string; quintile: string; area: string };
     /** The weekly question for parents, for every class (PE-6). */
     homeOn: boolean;
+    /** Robots For All may send notices to this school's parents (PE-16). */
+    noticesOk: boolean;
   }
   let orgs = $state<OrgView[]>([]);
   let classes = $state<ClassRow[]>([]);
@@ -213,11 +216,21 @@
     }
   }
 
+  /** A school's admin agrees to notices from Robots For All for its parents (PE-16). */
+  async function setNotices(org: OrgView, ok: boolean) {
+    try {
+      await client.rpc('set_parent_notices', { p_org: org.id, p_ok: ok });
+      org.noticesOk = ok;
+    } catch {
+      error = t('account_error');
+    }
+  }
+
   async function load() {
     const [o, c, l, w] = await Promise.all([
       client.select<Org>(
         'organisation_staff',
-        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off)'
+        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off,parent_notices_ok)'
       ),
       client.select<ClassRow>(
         'classes',
@@ -239,6 +252,7 @@
               verified: x.organisations.verified_at !== null,
               role: x.role,
               homeOn: !x.organisations.home_questions_off,
+              noticesOk: Boolean(x.organisations.parent_notices_ok),
               place: {
                 province: x.organisations.province ?? '',
                 quintile: x.organisations.quintile ? String(x.organisations.quintile) : '',
@@ -428,6 +442,14 @@
               onchange={(e) => setHome(org, (e.currentTarget as HTMLInputElement).checked)}
             />
             {t('parent_week_school')}
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={org.noticesOk}
+              onchange={(e) => setNotices(org, (e.currentTarget as HTMLInputElement).checked)}
+            />
+            {t('parent_notices_school')}
           </label>
           <details class="place">
             <summary>{t('who_place_title')}</summary>

@@ -301,6 +301,8 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    three pilot parents). Create a **system user** with a permanent token (never the 24-hour token from
    the setup screen). Submit the template `weekly_question` (category marketing, English first): body
    with two values, the question and the link; three quick-reply buttons *We did it*, *Not yet*, *Help*.
+   In the back office, **Message templates**: enter the wording and the name `weekly_question`, have
+   someone else approve it, and enter Meta's answer once it is approved.
 2. **Settings** in `apps/notify/wrangler.jsonc`: `WHATSAPP_PHONE_ID` (the test number's id),
    `WHATSAPP_TEST_RECIPIENTS` (the verified numbers, `+27…`, comma-separated). Then switch WhatsApp on, with a
    message cap and budget, in the back office: **Communications** (every channel starts off).

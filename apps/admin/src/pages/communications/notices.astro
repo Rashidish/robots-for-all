@@ -1,0 +1,186 @@
+---
+// Communications → Notices (parent engagement PE-16, PE-17): a short message from Robots For All
+// to a group of parents: all, a province, or one school's parents once that school's admin has
+// agreed (in Your account). One person drafts it; someone else approves it, and it goes at once
+// to each parent's inbox and is queued on their channels within the caps and the per-parent limit
+// (migration 0066). Drafts show how many parents they would reach. Every step is audited.
+import Admin from '../../layouts/Admin.astro';
+import languageList from '../../../../../content/i18n/languages.json';
+import { canCommunicate } from '../../lib/roles';
+import { noticeForm, PROVINCES } from '../../lib/templates';
+
+const { supabase, roles } = Astro.locals;
+if (!canCommunicate(roles)) return Astro.redirect('/', 303);
+const languages = languageList.languages.map((l) => l.code);
+
+interface NoticeRow {
+  id: string;
+  body: string;
+  language: string;
+  audience: 'all' | 'province' | 'school';
+  province: string | null;
+  organisation: string | null;
+  status: 'draft' | 'approved' | 'sent' | 'cancelled';
+  mine: boolean;
+  written_at: string;
+  sent_at: string | null;
+  recipients: number;
+}
+
+let notice = '';
+let problems: string[] = [];
+let error = '';
+const schoolsRead = await supabase.rpc('notice_schools');
+const schools = (schoolsRead.data ?? []) as { id: string; name: string }[];
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  if (action === 'draft') {
+    const r = noticeForm(
+      form,
+      languages,
+      schools.map((s) => s.id)
+    );
+    if ('problems' in r) problems = r.problems;
+    else {
+      const { error: e } = await supabase.rpc('notice_draft', {
+        p_body: r.body,
+        p_language: r.language,
+        p_audience: r.audience,
+        p_province: r.province,
+        p_org: r.org
+      });
+      if (e) error = e.message;
+      else notice = 'Drafted. Someone else approves and sends it.';
+    }
+  } else if (action === 'send') {
+    const { data, error: e } = await supabase.rpc('notice_approve_send', { p_notice: id });
+    if (e) error = e.message;
+    else notice = `Sent to ${String(data)} parents' inboxes, and queued on their channels.`;
+  } else if (action === 'cancel') {
+    const { error: e } = await supabase.rpc('notice_cancel', { p_notice: id });
+    if (e) error = e.message;
+    else notice = 'Cancelled.';
+  }
+  if (problems.length || error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('notices_read');
+if (readError || schoolsRead.error) error ||= 'Could not read the notices. Try again in a minute.';
+const rows = (data ?? []) as NoticeRow[];
+const who = (n: NoticeRow) =>
+  n.audience === 'all'
+    ? 'All parents'
+    : n.audience === 'province'
+      ? `Parents in ${n.province ?? ''}`
+      : `Parents at ${n.organisation ?? 'a school'}`;
+---
+
+<Admin title="Notices to parents">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || problems.length > 0) && (
+    <div class="error" role="alert">
+      {error && <p>{error}</p>}
+      {problems.length > 0 && (
+        <ul>
+          {problems.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )}
+  <p>
+    <a href="/communications/">← Communications</a>
+  </p>
+  <p>
+    A notice is for something every parent in the group should know, such as a competition result
+    day. It counts towards each parent's weekly limit, so most parents get it in the inbox only in a
+    week they already had the question. No names, results or children's details.
+  </p>
+
+  <form method="post">
+    <input type="hidden" name="action" value="draft" />
+    <fieldset>
+      <legend>New notice</legend>
+      <label>
+        Notice (10 to 300 characters)
+        <textarea name="body" rows="3" maxlength="300" required></textarea>
+      </label>
+      <label>
+        Language
+        <select name="language">
+          {languages.map((l) => (
+            <option value={l}>{l}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Who it goes to
+        <select name="audience">
+          <option value="all">All parents</option>
+          <option value="province">Parents in a province</option>
+          <option value="school" disabled={schools.length === 0}>
+            Parents at a school that agreed
+          </option>
+        </select>
+      </label>
+      <label>
+        Province (for a province)
+        <select name="province">
+          {PROVINCES.map((p) => (
+            <option value={p}>{p}</option>
+          ))}
+        </select>
+      </label>
+      {schools.length > 0 && (
+        <label>
+          School (for a school)
+          <select name="organisation">
+            {schools.map((s) => (
+              <option value={s.id}>{s.name}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button type="submit">Save the draft</button>
+    </fieldset>
+  </form>
+
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">Notices</h2>
+    {rows.length === 0 && <p>None yet.</p>}
+    {rows.map((n) => (
+      <article>
+        <h3>
+          {who(n)} · {n.language} · {n.status}
+        </h3>
+        <blockquote>{n.body}</blockquote>
+        <p class="hint">
+          {n.status === 'sent'
+            ? `Sent ${n.sent_at?.slice(0, 16).replace('T', ' ') ?? ''} to ${n.recipients} parents.`
+            : `Would reach ${n.recipients} parents now.`}
+        </p>
+        {n.status === 'draft' && (
+          <form method="post">
+            <input type="hidden" name="id" value={n.id} />
+            {!n.mine && (
+              <button type="submit" name="action" value="send">
+                Approve and send
+              </button>
+            )}
+            <button type="submit" name="action" value="cancel">
+              Cancel
+            </button>
+          </form>
+        )}
+      </article>
+    ))}
+  </section>
+</Admin>
