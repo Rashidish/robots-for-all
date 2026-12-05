@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.18 · **Date:** 2026-12-04 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
+> **Version:** 0.19 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -78,6 +78,7 @@ Competitions give learners a reason to practise, give teachers and clubs a goal 
 | CP-4 | Learners enter from the editor ("Enter this program"); entries can be made offline and are sent when online, as long as they were saved inside the entry window. |
 | CP-5 | The **server replays** every entry in the simulator engine to score it, so a score can't be faked on the device; the best entry per learner or team counts; the number of attempts is limited per competition. |
 | CP-6 | Surprise maze days keep the maze number secret until the start time. |
+| CP-5a | **What counts: the learner's recorded run, checked against a rerun (owner, 2026-12-05).** The score comes from replaying the **recorded robot calls** in the engine (CP-5), because that is the run the learner saw. The competition service also **reruns the entry's own program** (headless MicroPython) against the same world in simulated time and compares: (1) the same robot calls in the same order with the same arguments, and (2) each call's time within **5% or 100 ms of simulated time, whichever is larger**, of the recorded time. Random numbers use the seed recorded with the entry. **Match:** the entry counts as scored. **Mismatch** (different calls, order or arguments, or timing outside the tolerance): the entry is held as **low confidence**, so a person checks it before results go public (v0.4 rule), and the learner sees "We are checking this run" with no accusation. **Rerun not possible** (it errors, or passes the Worker's time or memory limit): the replay score stands, the entry is marked "not rerun", and it counts as low confidence only if it is in the top 3 or within 5% of a cut-off. Both the tolerance (5%, 100 ms) and the limits are competition settings with these defaults. Every rerun result (matched, mismatch with the first difference, not rerun) is kept with the entry for organisers and appeals. |
 
 ### 4.3 Real-robot events
 | ID | Requirement |
@@ -232,6 +233,7 @@ One PR per step; ⏸ marks a stop for review.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19 | 2026-12-05 | Owner: CP-5a, what counts for a simulator entry: the recorded run is scored, checked against a rerun of the program (same calls, timing within 5% or 100 ms); mismatches go to a person; CPT-2b unblocked |
 | 0.1 | 2026-11-30 | First version from the owner's decisions: real-robot events too; community competitions choose leaderboard visibility, official ones are public; full statistics including public views; prizes and sponsors wait for the funding model |
 | 0.2 | 2026-12-02 | Owner: on par with VEX, FIRST and RoboCupJunior event tools, on phones only: event day (check-in, inspection, schedules, on deck, big screen, no-internet venues), match play (round-robin, knockout), judging and awards (sessions, notes, deliberation, awards, volunteer training), micro:bit timing gate; steps CPT-4b to CPT-4e |
 | 0.3 | 2026-12-02 | Owner: nothing waits for the funding model. Sponsors and prizes (§4.6, CP-32 to CP-35) built behind switches; prizes delivered through schools or clubs; sponsor reports; step CPT-7 |
