@@ -1,6 +1,14 @@
 // The parent messaging service with a fake database and a fake Meta Cloud API (spec PE-8 to PE-12).
 import { describe, expect, it } from 'vitest';
-import { type Env, handle, linkFor, sendDue, type Template, whatsappTemplate } from './handler';
+import {
+  type Env,
+  handle,
+  linkFor,
+  messageBody,
+  sendDue,
+  type Template,
+  whatsappTemplate
+} from './handler';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
 // Midday in South Africa: outside quiet hours.
@@ -321,5 +329,17 @@ describe('the WhatsApp webhook', () => {
     expect(
       (await handle(new Request('https://robotsforall.org.za/notify/'), env, fake([]).deps)).status
     ).toBe(404);
+  });
+});
+
+describe('badge notes (PE-18)', () => {
+  it('turns the badge id into words in the parent’s language', () => {
+    expect(messageBody({ kind: 'badge', body: 'home-builder', language: 'en' })).toBe(
+      'Well done! You earned a badge: Home Builder'
+    );
+    expect(messageBody({ kind: 'badge', body: 'home-builder', language: 'zu' })).toContain(
+      'Umakhi Wasekhaya'
+    );
+    expect(messageBody({ kind: 'question', body: 'Why?', language: 'en' })).toBe('Why?');
   });
 });

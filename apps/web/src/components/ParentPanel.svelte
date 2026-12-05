@@ -1,9 +1,10 @@
 <script lang="ts">
-  // The parent's part of their account (parent engagement PE-b): the in-app inbox and how to get
-  // the weekly question. Shown only to parents and guardians; at enrolment, only the choices.
+  // The parent's part of their account (parent engagement PE-b): the in-app inbox, badges (PE-f) and
+  // how to get the weekly question. Shown only to parents and guardians; at enrolment, only the choices.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import type { ParentSettings } from '../account/parent';
+  import ParentBadges from './ParentBadges.svelte';
   import ParentChannels from './ParentChannels.svelte';
   import ParentInbox from './ParentInbox.svelte';
 
@@ -30,6 +31,9 @@
 </script>
 
 {#if settings?.is_parent}
-  {#if inbox}<ParentInbox {client} {labels} {lang} />{/if}
+  {#if inbox}
+    <ParentInbox {client} {labels} {lang} />
+    <ParentBadges {client} {labels} {lang} />
+  {/if}
   {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}
 {/if}

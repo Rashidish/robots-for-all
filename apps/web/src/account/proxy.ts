@@ -68,6 +68,16 @@ export const RPC = new Set([
   'set_class_home_week',
   'set_home_questions',
   'set_parent_notices',
+  // PE-f (migration 0067): parent badges, the Home builder and Showcase ticks, sharing, the
+  // shared badge page and the child's view.
+  'my_parent_badges',
+  'parent_home_built',
+  'my_home_builds',
+  'parent_showcase',
+  'parent_badge_share',
+  'parent_badge_unshare',
+  'shared_parent_badge',
+  'grown_up_badges',
   // Impact reporting IR-1: gender and age band, places (migration 0037).
   'my_who',
   'set_my_who',

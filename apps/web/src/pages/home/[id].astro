@@ -93,7 +93,56 @@ const reading = readingText(data.home_question, section.html);
   <p class="safety" role="note">
     ⚠️ {m.home_safety()}
   </p>
+
+  <!-- Home builder (PE-18): a signed-in parent ticks it, on trust. Hidden for everyone else. -->
+  <p class="built" data-built={lesson.id} hidden>
+    <button type="button" class="button" data-built-button>
+      🏠 {m.home_built_button()}
+    </button>
+    <span data-built-done tabindex="-1" hidden>
+      ✅ {m.home_built_done()}
+    </span>
+  </p>
 </BaseLayout>
+
+<script>
+  import { browserClient } from '../../account/client';
+
+  // Home builder (PE-18): only for a signed-in parent; nothing shows signed out or offline.
+  const built = document.querySelector<HTMLElement>('[data-built]');
+  const builtButton = document.querySelector<HTMLButtonElement>('[data-built-button]');
+  const builtDone = document.querySelector<HTMLElement>('[data-built-done]');
+  if (built && builtButton && builtDone) {
+    const client = browserClient();
+    const lesson = built.dataset.built ?? '';
+    const showDone = () => {
+      builtButton.hidden = true;
+      builtDone.hidden = false;
+    };
+    void (async () => {
+      try {
+        if (!(await client.session())) return;
+        const me = await client.rpc<{ is_parent: boolean }>('my_parent_badges');
+        if (!me.is_parent) return;
+        const done = await client.rpc<{ lesson_id: string }[]>('my_home_builds');
+        built.hidden = false;
+        if (done.some((d) => d.lesson_id === lesson)) showDone();
+      } catch {
+        // Offline or signed out: no button.
+      }
+    })();
+    builtButton.addEventListener('click', async () => {
+      builtButton.disabled = true;
+      try {
+        await client.rpc('parent_home_built', { p_lesson: lesson });
+        showDone();
+        builtDone.focus();
+      } catch {
+        builtButton.disabled = false;
+      }
+    });
+  }
+</script>
 
 <script>
   // The phone's own speech engine reads the page aloud (PE-3); no engine, no button.

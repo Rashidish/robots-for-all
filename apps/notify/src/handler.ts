@@ -81,6 +81,14 @@ const WORDS: Record<string, Record<string, string>> = { en, zu };
 export const words = (language: string, key: string) =>
   WORDS[language]?.[key] ?? WORDS['en']?.[key] ?? key;
 
+/** What the message says. A badge note holds only the badge's id (migration 0067); its words
+ * come from the parent's language here. */
+export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string {
+  if (d.kind !== 'badge') return d.body;
+  const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
+  return `${words(d.language, 'parent_badge_message')} ${name}`;
+}
+
 /** The back office's channel settings (Communications → Channels, migration 0065). */
 export interface NotifyConfig {
   /** Channels on and under this month's cap and budget; the rest fall back (PE-12). */
@@ -134,7 +142,7 @@ async function sendOne(
     message_id: d.message_id,
     kind: d.kind,
     phone: d.phone,
-    body: d.body,
+    body: messageBody(d),
     language: d.language,
     link: linkFor(env, d),
     nickname: d.nickname,

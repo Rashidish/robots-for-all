@@ -3,10 +3,14 @@
 // them. Badges are earned automatically from recorded answer sheets; "Not yet" never counts.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
+import { audienceOf } from '../../../../../packages/badges/src/badge';
 import { badgeKey, liveBadges } from '../../lessons/badges';
 import { showDrafts } from '../../lessons/load';
 
-const badges = liveBadges(showDrafts);
+const all = liveBadges(showDrafts);
+const badges = all.filter((b) => audienceOf(b) === 'learner');
+// Parent engagement PE-18: badges for grown-ups, listed after the learners' ones.
+const parents = all.filter((b) => audienceOf(b) === 'parent');
 const words = m as unknown as Record<string, () => string>;
 const word = (id: string, part: 'name' | 'about') =>
   words[`badge_${badgeKey(id)}_${part}`]?.() ?? id;
@@ -30,6 +34,23 @@ const word = (id: string, part: 'name' | 'about') =>
       ))}
     </ul>
   )}
+  {parents.length > 0 && (
+    <>
+      <h2 class="group">{m.badges_parents_title()}</h2>
+      <p>{m.badges_parents_intro()}</p>
+      <ul class="badges">
+        {parents.map((b) => (
+          <li>
+            <img src={`/badges/${b.id}.svg`} alt="" width="96" height="115" loading="lazy" />
+            <div>
+              <h3>{word(b.id, 'name')}</h3>
+              <p>{word(b.id, 'about')}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
 </BaseLayout>
 
 <style>
@@ -47,7 +68,11 @@ const word = (id: string, part: 'name' | 'about') =>
   .badges img {
     flex: none;
   }
-  .badges h2 {
+  .group {
+    margin-top: var(--space-6, 2rem);
+  }
+  .badges h2,
+  .badges h3 {
     margin: 0;
     font-size: 1.15rem;
   }

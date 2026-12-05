@@ -28,6 +28,7 @@ const pages = [
   '/me/',
   '/badges/',
   '/verify/',
+  '/badge/',
   '/offline/',
   '/no-such-page/',
   // A translated lesson, and one shown in English on an isiZulu page (more content spec §2.7)
