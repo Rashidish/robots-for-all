@@ -10,6 +10,7 @@
     type ParentBadges,
     sharedBadgeLink
   } from '../account/parent';
+  import { saveFile } from '../account/download';
 
   interface Props {
     client: AccountClient;
@@ -28,6 +29,10 @@
   let sharing = $state<ParentBadgeId | null>(null);
   let shareName = $state('');
   let copied = $state('');
+  // PE-19: a certificate with the name typed now; never stored (the certificate service forgets it).
+  let printing = $state<ParentBadgeId | null>(null);
+  let printName = $state('');
+  let printed = $state('');
 
   const earned = (id: ParentBadgeId) => data?.badges?.find((b) => b.badge_id === id) ?? null;
   const date = (iso: string) =>
@@ -73,6 +78,25 @@
       sharing = null;
     }
   }
+  async function print(id: ParentBadgeId) {
+    busy = true;
+    error = '';
+    try {
+      const pdf = await client.certPdf('parent-badge', {
+        badge: id,
+        name: printName.trim(),
+        language: lang
+      });
+      saveFile(pdf, `certificate-${id}.pdf`);
+      printed = id;
+      printing = null;
+      printName = '';
+    } catch {
+      error = t('parent_badge_print_error');
+    } finally {
+      busy = false;
+    }
+  }
   async function copy(link: string) {
     try {
       await navigator.clipboard.writeText(link);
@@ -103,6 +127,31 @@
             <h3>{name(id)}</h3>
             {#if got}
               <p class="muted">{t('parent_badge_earned')} {date(got.awarded_at)}</p>
+              {#if printing === id}
+                <form
+                  onsubmit={(e) => {
+                    e.preventDefault();
+                    void print(id);
+                  }}
+                >
+                  <label for={`print-${id}`}>{t('parent_badge_print_name')}</label>
+                  <input
+                    id={`print-${id}`}
+                    maxlength="60"
+                    required
+                    autocomplete="name"
+                    bind:value={printName}
+                  />
+                  <button type="submit" class="small" disabled={busy}>
+                    {t('parent_badge_print_save')}
+                  </button>
+                </form>
+              {:else}
+                <button type="button" class="small" onclick={() => (printing = id)}>
+                  {t('parent_badge_print')}
+                </button>
+              {/if}
+              {#if printed === id}<p role="status">{t('parent_badge_printed')}</p>{/if}
               {#if got.share_code}
                 {@const link = sharedBadgeLink(origin, got.share_code)}
                 <p>{t('parent_badge_shared')}</p>
