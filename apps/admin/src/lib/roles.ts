@@ -120,6 +120,10 @@ export const canModerateCompetitions = (mine: readonly Role[]): boolean =>
 export const canRunOfficialCompetitions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'competition_manager');
 
+/** Events → Templates (event builder EV-31): only competition managers build and publish templates. */
+export const canBuildEventTemplates = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'competition_manager');
+
 /** Privacy → Due for deletion (M5 spec v0.5 §7.5): the data protection officer confirms. */
 export const canConfirmDeletions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'data_protection_officer');

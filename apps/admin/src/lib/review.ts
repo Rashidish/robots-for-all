@@ -170,7 +170,8 @@ export function pullsFor(
     | 'course'
     | 'course_module'
     | 'assessment_pack'
-    | 'rubric',
+    | 'rubric'
+    | 'event_template',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

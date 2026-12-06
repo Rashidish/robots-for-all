@@ -1,0 +1,133 @@
+---
+// Events → Templates (event builder spec EV-3, EV-31): every event template on main with its
+// version, status, reviewer and blocks, the changes waiting, and a new template from a copy.
+import Admin from '../../layouts/Admin.astro';
+import { EVENT_TEMPLATE, TEMPLATE_ID, type TemplateSummary } from '../../lib/event-templates';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { pullsFor, readItems } from '../../lib/review';
+import { canBuildEventTemplates } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canBuildEventTemplates(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let templates: TemplateSummary[] = [];
+let reviews = new Map<string, Pull>();
+let saves: Pull[] = [];
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const from = String(form.get('from') ?? '');
+  const id = String(form.get('id') ?? '').trim();
+  const title = String(form.get('title') ?? '').trim();
+  if (!TEMPLATE_ID.test(id) || id.length > 60)
+    error = 'The new id is lower-case words and digits joined by hyphens, e.g. rfg-2026-27.';
+  else if (!title) error = 'Give the new template a title.';
+  else
+    return Astro.redirect(
+      `/events/${id}/?copy=${encodeURIComponent(from)}&title=${encodeURIComponent(title)}`,
+      303
+    );
+  Astro.response.status = 400;
+}
+
+if (gh) {
+  try {
+    const [all, open] = await Promise.all([readItems(gh, EVENT_TEMPLATE), gh.openAdminPulls()]);
+    templates = all;
+    reviews = pullsFor('event_template', open);
+    saves = open.filter((p) => p.head.ref.startsWith('admin/event-template-'));
+  } catch {
+    error ||= 'Could not read the event templates from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Event templates">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Templates are built from event blocks. Organisers create events from published templates and
+    change only the settings a template lets them. A changed template becomes a new version; events
+    already made keep theirs.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Template</th>
+          <th scope="col">Version</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Blocks</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {templates.map((t) => (
+          <tr>
+            <td>
+              <a href={`/events/${t.id}/`}>{t.title}</a>
+              <br />
+              <small>
+                {t.id}
+                {t.origin === 'built_in' && ' · built in'}
+              </small>
+            </td>
+            <td>{t.version}</td>
+            <td>{STATUS_LABELS[t.status]}</td>
+            <td>{t.reviewedBy ?? '—'}</td>
+            <td>
+              <small>{t.blocks.join(', ')}</small>
+            </td>
+            <td>{reviews.has(t.id) ? 'A decision is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  {saves.length > 0 && (
+    <section aria-labelledby="saves">
+      <h2 id="saves">Saved changes waiting to be merged</h2>
+      <p>
+        A person merges these on GitHub once the checks pass; then the template can be reviewed.
+      </p>
+      <ul>
+        {saves.map((p) => (
+          <li>
+            <a href={p.html_url}>{p.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {templates.length > 0 && (
+    <section aria-labelledby="new">
+      <h2 id="new">New template from a copy</h2>
+      <form method="post">
+        <label for="from">Copy</label>
+        <select id="from" name="from">
+          {templates.map((t) => (
+            <option value={t.id}>{t.title}</option>
+          ))}
+        </select>
+        <label for="id">New id</label>
+        <input id="id" name="id" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="60" />
+        <label for="title">Title</label>
+        <input id="title" name="title" required maxlength="80" />
+        <div class="actions">
+          <button type="submit">Start building</button>
+        </div>
+      </form>
+    </section>
+  )}
+</Admin>

@@ -1,0 +1,603 @@
+---
+// One event template (event builder spec EV-3, EV-4, EV-31): the builder (blocks in order, each
+// with a form generated from its schema and a tick for every setting an organiser may change), the
+// dry run, saving as a pull request, and the review decisions on the file on main. Competition
+// managers only. Everything posted is checked again here before anything is saved.
+import { GITHUB_APP_LOGIN, GITHUB_REPO } from 'astro:env/server';
+import { dryRun, type DryRun } from '../../../../../packages/events/src/dryrun';
+import { fieldsOf } from '../../../../../packages/events/src/forms';
+import { findBlock, LIBRARY } from '../../../../../packages/events/src/template';
+import Admin from '../../layouts/Admin.astro';
+import {
+  applyAction,
+  builderBranch,
+  copyTemplate,
+  EVENT_TEMPLATE,
+  fileToSave,
+  problemsOf,
+  readBuilder,
+  reviewBlocker,
+  TEMPLATE_ID,
+  type TemplateFile,
+  templatePath
+} from '../../lib/event-templates';
+import { GitHubError, type Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import type { Item } from '../../lib/kinds';
+import { checkMerge, type MergeCheck, mergeIfReady } from '../../lib/merge';
+import {
+  type Decision,
+  DECISION_LABELS,
+  decide,
+  possibleDecisions,
+  pullsFor
+} from '../../lib/review';
+import { canBuildEventTemplates } from '../../lib/roles';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canBuildEventTemplates(roles)) return Astro.redirect('/', 303);
+const id = Astro.params.id ?? '';
+if (!TEMPLATE_ID.test(id) || id.length > 60) return Astro.redirect('/events/', 303);
+const path = templatePath(id);
+
+const gh = githubFromEnv();
+const decided = async (url: string) =>
+  (await supabase.rpc('approved_pull_request', { p_pull_request: url })).data === true;
+const mergeOpts = { appLogin: GITHUB_APP_LOGIN ?? '', decided };
+
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_name ?? null;
+
+let notice = '';
+let error = '';
+let onMain: TemplateFile | null = null;
+let mainText = '';
+let mainSha = '';
+let item: Item | null = null;
+let draft: TemplateFile | null = null;
+let problems: string[] = [];
+let run: DryRun | null = null;
+let pull: Pull | undefined;
+let check: MergeCheck | null = null;
+
+if (gh) {
+  try {
+    const f = await gh.readFile(path);
+    mainText = f.text;
+    mainSha = f.sha;
+    onMain = JSON.parse(f.text) as TemplateFile;
+    item = EVENT_TEMPLATE.summarise(id, f.text);
+  } catch (err) {
+    if (!(err instanceof GitHubError && err.status === 404))
+      error = 'Could not read this template from GitHub. Try again in a minute.';
+  }
+}
+
+// A new template starts as a copy (EV-3).
+if (gh && !onMain && !error) {
+  const from = Astro.url.searchParams.get('copy') ?? '';
+  const title = (Astro.url.searchParams.get('title') ?? '').slice(0, 80);
+  if (TEMPLATE_ID.test(from)) {
+    try {
+      const src = JSON.parse((await gh.readFile(templatePath(from))).text) as TemplateFile;
+      draft = copyTemplate(src, id, title || id);
+    } catch {
+      error = `Could not read the template to copy (${from}).`;
+    }
+  } else error = 'There is no template with this id. Start a new one from a copy.';
+}
+if (onMain) draft = structuredClone(onMain);
+
+if (gh && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const get = (n: string) => {
+    const v = form.get(n);
+    return typeof v === 'string' ? v : null;
+  };
+  const getAll = (n: string) => form.getAll(n).filter((v): v is string => typeof v === 'string');
+  try {
+    if (action === 'merge') {
+      const r = await mergeIfReady(gh, Number(form.get('pull')), mergeOpts);
+      if (r.ok) {
+        notice = 'Merged. The template updates on the site in a few minutes.';
+        await supabase.rpc('log_action', {
+          p_action: 'content.merged',
+          p_target: `event_template:${id}`,
+          p_before: null,
+          p_after: { pull_request: r.pull.html_url }
+        });
+      } else error = `Not merged yet: ${r.waiting.join('; ')}.`;
+    } else if (form.has('decision')) {
+      const decision = String(form.get('decision')) as Decision;
+      if (decision === 'sent_for_review') {
+        const blocker = reviewBlocker(mainText);
+        if (blocker) throw new Error(blocker);
+      }
+      const url = await decide(gh, supabase, EVENT_TEMPLATE, {
+        id,
+        decision,
+        checklist:
+          decision === 'approved'
+            ? Object.fromEntries(
+                EVENT_TEMPLATE.checklist.map((c) => [c.key, form.get(`tick_${c.key}`) === 'on'])
+              )
+            : null,
+        notes: String(form.get('notes') ?? '').trim(),
+        overrideReason: String(form.get('override') ?? '').trim(),
+        reviewerName,
+        who: reviewerName ?? user?.email ?? 'an admin'
+      });
+      notice = `${DECISION_LABELS[decision]}: a change is waiting (${url}). It can be merged once the automatic checks pass.`;
+    } else {
+      // The builder: the posted draft, then the form's fields read into it, then the action.
+      const posted = JSON.parse(String(form.get('draft') ?? 'null')) as TemplateFile | null;
+      if (!posted || !Array.isArray(posted.blocks)) throw new Error('The form was incomplete.');
+      // The id, format, origin and status never come from the form.
+      const base: TemplateFile = {
+        ...posted,
+        id,
+        format: onMain?.format ?? null,
+        origin: onMain?.origin ?? 'back_office',
+        status: onMain?.status ?? 'draft',
+        reviewed_by: onMain?.reviewed_by ?? null,
+        version: onMain?.version ?? 1,
+        blocks: posted.blocks.filter((b) => findBlock(String(b.block), Number(b.version)))
+      };
+      draft = readBuilder(base, get, getAll);
+      const [kind, at] = action.split(':');
+      if (kind === 'add') draft = applyAction(draft, { kind: 'add', block: String(get('add')) });
+      if (kind === 'remove') draft = applyAction(draft, { kind: 'remove', at: Number(at) });
+      if (kind === 'up') draft = applyAction(draft, { kind: 'up', at: Number(at) });
+      problems = problemsOf(draft);
+      if (problems.length === 0 && (kind === 'dry' || kind === 'save')) {
+        run = dryRun(draft, { seed: Number(get('seed')) || 1 });
+        problems = run.problems;
+      }
+      if (kind === 'save') {
+        if (problems.length > 0)
+          throw new Error('Fix the problems listed first; nothing was saved.');
+        const save = fileToSave(draft, onMain);
+        if (!save) throw new Error('Nothing has changed since the version on main.');
+        const title = `Event template ${draft.title} (${id}): version ${save.file.version}`;
+        const url = await gh.proposeChanges({
+          branch: builderBranch(id, new Date()),
+          files: [{ path, text: save.text, ...(mainSha ? { sha: mainSha } : {}) }],
+          message: `${title} (back office)`,
+          title,
+          body:
+            `Built in the back office by ${reviewerName ?? user?.email ?? 'an admin'}. A dry run ` +
+            `with 24 made-up teams passed.\n\nSaved as a draft; after this is merged, send it for ` +
+            `review from Events → Templates.`
+        });
+        await supabase.rpc('log_action', {
+          p_action: 'event_template.saved',
+          p_target: id,
+          p_before: onMain ? { version: onMain.version } : null,
+          p_after: { version: save.file.version, pull_request: url }
+        });
+        notice = `Saved as a pull request: ${url}. A person merges it once the checks pass.`;
+      }
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? 'Someone changed this template in the meantime. Reload the page and try again.'
+        : err instanceof SyntaxError
+          ? 'The form was incomplete.'
+          : err instanceof Error
+            ? err.message
+            : 'Something went wrong; nothing was changed.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+let history: {
+  at: string;
+  decision: Decision;
+  reviewer_name: string | null;
+  notes: string | null;
+  override_reason: string | null;
+}[] = [];
+if (gh && onMain) {
+  try {
+    pull = pullsFor('event_template', await gh.openAdminPulls()).get(id);
+    if (pull) check = await checkMerge(gh, pull.number, mergeOpts);
+  } catch {
+    error ||= 'Could not read the waiting changes from GitHub.';
+  }
+  const { data } = await supabase
+    .from('content_reviews')
+    .select('at, decision, reviewer_name, notes, override_reason')
+    .eq('content_type', 'event_template')
+    .eq('content_id', id)
+    .order('at', { ascending: false })
+    .limit(20);
+  history = (data ?? []) as typeof history;
+}
+const options =
+  item && !pull ? possibleDecisions(item as Item).filter((d) => d !== 'build_tested') : [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const blocks = draft?.blocks ?? [];
+const missing = LIBRARY.filter((b) => !blocks.some((x) => x.block === b.id));
+const valueOf = (n: number, key: string) => blocks[n]?.settings[key];
+const has = (n: number, key: string, option: string) => {
+  const v = valueOf(n, key);
+  return Array.isArray(v) && v.some((x) => (typeof x === 'string' ? x : x?.id) === option);
+};
+const rowValue = (n: number, key: string, option: string, col: string) => {
+  const v = valueOf(n, key);
+  const row = Array.isArray(v) ? v.find((x) => x?.id === option) : undefined;
+  return row ? String(row[col] ?? '') : '';
+};
+const nth = (n: number, key: string, i: number) => {
+  const v = valueOf(n, key);
+  return Array.isArray(v) ? String(v[i] ?? '') : '';
+};
+---
+
+<Admin title={draft?.title ?? id}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    <a href="/events/">All event templates</a>
+  </p>
+
+  {item && onMain && (
+    <p>
+      <strong>{STATUS_LABELS[item.status]}</strong> · {id} · version {onMain.version} · reviewed by{' '}
+      {item.reviewedBy ?? '—'} ·{' '}
+      <a href={`https://github.com/${GITHUB_REPO}/blob/main/${path}`}>the file on GitHub</a>
+    </p>
+  )}
+  {draft && !onMain && (
+    <p>
+      <strong>New template</strong> (not saved yet), copied from another. Save it to open a pull
+      request.
+    </p>
+  )}
+
+  {draft && (
+    <form method="post">
+      <input type="hidden" name="draft" value={JSON.stringify(draft)} />
+      <label for="title">Title</label>
+      <input id="title" name="title" value={draft.title} required maxlength="80" />
+      <label for="about">What it is (for organisers)</label>
+      <textarea id="about" name="about" rows="2" maxlength="400" required>{draft.about}</textarea>
+
+      {blocks.map((b, n) => {
+        const def = findBlock(b.block, b.version);
+        if (!def) return null;
+        return (
+          <fieldset>
+            <legend>
+              {n + 1}. {def.id.replace('_', ' ')} (version {def.version})
+            </legend>
+            <p>
+              <small>{def.about}</small>
+            </p>
+            {fieldsOf(def).map((f) => {
+              const name = `b${n}.${f.key}`;
+              const idOf = `b${n}-${f.key}`;
+              return (
+                <div class="setting">
+                  {f.kind === 'number' && (
+                    <>
+                      <label for={idOf}>{f.key.replaceAll('_', ' ')}</label>
+                      <input
+                        id={idOf}
+                        name={name}
+                        type="number"
+                        min={f.min ?? undefined}
+                        max={f.max ?? undefined}
+                        value={String(valueOf(n, f.key) ?? '')}
+                        required
+                      />
+                    </>
+                  )}
+                  {f.kind === 'boolean' && (
+                    <label class="check">
+                      <input type="checkbox" name={name} checked={valueOf(n, f.key) === true} />{' '}
+                      {f.key.replaceAll('_', ' ')}
+                    </label>
+                  )}
+                  {f.kind === 'choice' && (
+                    <>
+                      <label for={idOf}>{f.key.replaceAll('_', ' ')}</label>
+                      <select id={idOf} name={name}>
+                        {f.options.map((o) => (
+                          <option value={o} selected={valueOf(n, f.key) === o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    </>
+                  )}
+                  {f.kind === 'multi' && (
+                    <fieldset>
+                      <legend>{f.key.replaceAll('_', ' ')} (in order; leave the rest empty)</legend>
+                      {f.options.map((_, i) => (
+                        <select name={name} aria-label={`${f.key.replaceAll('_', ' ')} ${i + 1}`}>
+                          <option value="">—</option>
+                          {f.options.map((o) => (
+                            <option value={o} selected={nth(n, f.key, i) === o}>
+                              {o}
+                            </option>
+                          ))}
+                        </select>
+                      ))}
+                    </fieldset>
+                  )}
+                  {f.kind === 'fixed' && (
+                    <p>
+                      {f.key.replaceAll('_', ' ')}: <strong>{String(f.value)}</strong> (always)
+                    </p>
+                  )}
+                  {f.kind === 'rows' && (
+                    <fieldset>
+                      <legend>{f.key.replaceAll('_', ' ')}</legend>
+                      {f.options.map((o) => (
+                        <div>
+                          <label class="check">
+                            <input
+                              type="checkbox"
+                              name={`${name}.${o}`}
+                              checked={has(n, f.key, o)}
+                            />{' '}
+                            {o}
+                          </label>
+                          {f.columns.map((c) => (
+                            <input
+                              type="number"
+                              name={`${name}.${o}.${c.key}`}
+                              aria-label={`${o} ${c.key}`}
+                              min={c.min ?? undefined}
+                              max={c.max ?? undefined}
+                              value={rowValue(n, f.key, o, c.key)}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </fieldset>
+                  )}
+                  {f.kind !== 'fixed' && (
+                    <label class="check">
+                      <input
+                        type="checkbox"
+                        name={`b${n}.org.${f.key}`}
+                        checked={b.organiser.includes(f.key)}
+                      />{' '}
+                      Organisers may change this (otherwise locked)
+                    </label>
+                  )}
+                </div>
+              );
+            })}
+            <div class="actions">
+              {n > 0 && (
+                <button type="submit" name="action" value={`up:${n}`}>
+                  Move up
+                </button>
+              )}
+              <button type="submit" name="action" value={`remove:${n}`}>
+                Remove
+              </button>
+            </div>
+          </fieldset>
+        );
+      })}
+
+      {missing.length > 0 && (
+        <>
+          <label for="add">Add a block</label>
+          <select id="add" name="add">
+            {missing.map((b) => (
+              <option value={b.id}>
+                {b.id.replace('_', ' ')}: {b.about}
+              </option>
+            ))}
+          </select>
+          <div class="actions">
+            <button type="submit" name="action" value="add">
+              Add block
+            </button>
+          </div>
+        </>
+      )}
+
+      <label for="seed">Dry run number (another number plays another made-up event)</label>
+      <input id="seed" name="seed" type="number" min="1" max="999999" value="1" />
+      <div class="actions">
+        <button type="submit" name="action" value="dry">
+          Check and play a dry run
+        </button>
+        <button type="submit" name="action" value="save">
+          Save as a pull request
+        </button>
+      </div>
+    </form>
+  )}
+
+  {problems.length > 0 && (
+    <section aria-labelledby="problems">
+      <h2 id="problems">Problems</h2>
+      <ul>
+        {problems.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {run && run.problems.length === 0 && (
+    <section aria-labelledby="dry">
+      <h2 id="dry">Dry run: passed</h2>
+      <h3>Schedule</h3>
+      <ul>
+        {run.schedule.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ul>
+      <h3>Ranking</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Bracket</th>
+              <th scope="col">Place</th>
+              <th scope="col">Team</th>
+              <th scope="col">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {run.ranking.map((r) => (
+              <tr>
+                <td>{r.bracket}</td>
+                <td>{r.place}</td>
+                <td>{r.team}</td>
+                <td>
+                  {r.score}
+                  {r.flagged && ' (flagged for the head judges)'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {run.matches.length > 0 && (
+        <details>
+          <summary>Matches ({run.matches.length})</summary>
+          <ul>
+            {run.matches.map((m) => (
+              <li>
+                {m.stage}: {m.a ?? '—'} v {m.b ?? '—'} {m.score}
+                {m.winner && ` (${m.winner})`}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {run.awards.length > 0 && (
+        <>
+          <h3>Awards</h3>
+          <ul>
+            {run.awards.map((a) => (
+              <li>
+                {a.kind.replaceAll('_', ' ')}: {a.team}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {run.certificates > 0 && <p>Certificates: {run.certificates}</p>}
+      <details>
+        <summary>Exports</summary>
+        <h3>Team list</h3>
+        <pre>{run.exports.team_list}</pre>
+        <h3>Results</h3>
+        <pre>{run.exports.results}</pre>
+      </details>
+    </section>
+  )}
+
+  {pull && check && (
+    <section aria-labelledby="waiting">
+      <h2 id="waiting">A decision is waiting</h2>
+      <p>
+        <a href={pull.html_url}>{pull.title}</a>
+      </p>
+      {check.ok ? (
+        <form method="post">
+          <input type="hidden" name="action" value="merge" />
+          <input type="hidden" name="pull" value={pull.number} />
+          <p>Every check has passed.</p>
+          <button type="submit">Merge now</button>
+        </form>
+      ) : (
+        <p>Waiting: {check.waiting.join('; ')}.</p>
+      )}
+    </section>
+  )}
+
+  {onMain && !reviewerName && (
+    <p class="error">
+      Choose your public reviewer name on your <a href="/profile/">Profile</a> before approving.
+    </p>
+  )}
+
+  {options.map((d) => (
+    <section aria-labelledby={`do-${d}`}>
+      <h2 id={`do-${d}`}>{DECISION_LABELS[d]}</h2>
+      {d === 'sent_for_review' && (
+        <p>A dry run of the version on main must pass first; it is played again when you send.</p>
+      )}
+      <form method="post">
+        <input type="hidden" name="decision" value={d} />
+        {d === 'approved' && (
+          <fieldset>
+            <legend>Checklist (all required)</legend>
+            {EVENT_TEMPLATE.checklist.map((c) => (
+              <label class="check">
+                <input type="checkbox" name={`tick_${c.key}`} required /> {c.label}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {d !== 'sent_for_review' && (
+          <>
+            <label for={`notes-${d}`}>
+              {d === 'approved' ? 'Note (optional)' : 'Note (at least 10 characters)'}
+            </label>
+            <textarea id={`notes-${d}`} name="notes" rows="3" required={d !== 'approved'} />
+          </>
+        )}
+        {d === 'approved' && roles.includes('super_admin') && (
+          <>
+            <label for="override">
+              Only if you sent it for review yourself: why no one else can approve it
+            </label>
+            <input id="override" name="override" />
+          </>
+        )}
+        <div class="actions">
+          <button type="submit">{DECISION_LABELS[d]}</button>
+        </div>
+      </form>
+    </section>
+  ))}
+
+  {onMain && (
+    <>
+      <h2>History</h2>
+      {history.length === 0 ? (
+        <p>No decisions yet.</p>
+      ) : (
+        <ul>
+          {history.map((h) => (
+            <li>
+              {when(h.at)}: <strong>{DECISION_LABELS[h.decision]}</strong>
+              {h.reviewer_name && ` by ${h.reviewer_name}`}
+              {h.notes && `: ${h.notes}`}
+              {h.override_reason && ` (override: ${h.override_reason})`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</Admin>
