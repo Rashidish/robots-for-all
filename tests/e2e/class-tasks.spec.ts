@@ -1086,3 +1086,115 @@ test('the teacher file prints by Learner ID, with notes and the evidence appendi
   await expect(page.getByText(/Offline: as on \d{4}-\d{2}-\d{2}/).last()).toBeVisible();
   await expect(file).toContainText('Award 2 marks for a working crank.');
 });
+
+test('the teacher reports a possible irregularity and the mark shows as held', async ({ page }) => {
+  const recorded: unknown[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([
+            {
+              ...TASK,
+              allocation_id: 'a1',
+              mode: 'individual',
+              opens_at: '2027-02-01T00:00:00Z',
+              due_at: '2027-02-08T21:59:00Z',
+              is_open: true
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_marking':
+        return route.fulfill(
+          json([
+            {
+              title: 'Crank rhino build',
+              marks: 20,
+              rubric_id: null,
+              school_rubric_kind: null,
+              school_criteria: null,
+              slot_id: 't1-practical',
+              version: 1
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_marks_for':
+        return route.fulfill(
+          json([
+            {
+              learner_id: 'l1',
+              nickname: 'Thandi R',
+              status: 'marked',
+              scores: { kind: 'marks', marks: [16] },
+              percent: 80,
+              reason: null,
+              feedback: 'Good build.',
+              submission_id: null,
+              version: 1,
+              staff_code: 'RFS-AB12-CD99-E',
+              marked_at: '2027-02-09T08:00:00Z',
+              released_at: null,
+              hand_in_id: null,
+              hand_in_locked: false
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/held_marks':
+        return route.fulfill(json(recorded.length ? [{ learner_id: 'l1' }] : []));
+      case '/db/rest/v1/rpc/record_irregularity':
+        recorded.push(route.request().postDataJSON());
+        return route.fulfill(json('i1'));
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 5A' }).click();
+  await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+  await page.locator('summary', { hasText: 'Markbook' }).click();
+  await page.getByRole('button', { name: 'Mark', exact: true }).first().click();
+  await page.locator('summary', { hasText: 'Report a possible irregularity' }).click();
+  await page.getByLabel('What kind').selectOption({ label: 'Someone else did the task' });
+  await page.getByLabel('What happened').fill('An older learner built the rhino at break.');
+  await page.getByRole('button', { name: 'Record it' }).click();
+  await expect(page.getByText('Recorded. The mark is held until the SMT decides.')).toBeVisible();
+  expect(recorded).toEqual([
+    {
+      p_allocation: 'a1',
+      p_learner: 'l1',
+      p_kind: 'impersonation',
+      p_account: 'An older learner built the rhino at break.'
+    }
+  ]);
+  await expect(page.locator('.rows li').first()).toContainText('held: irregularity open');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

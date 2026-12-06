@@ -861,4 +861,104 @@ describe('marks in the database (ASM-5b)', () => {
       await t.as(TEACHER, `select id from public.class_intervention_notes($1)`, [cls])
     ).toEqual([]);
   });
+
+  it('logs irregularities for the SMT only and holds the mark until someone else decides (ASM-6e1)', async () => {
+    const [, k1] = kids as [string, string];
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    await save(alloc, k0, 0, 'marked', marks([16]), null, 'Good build.');
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'marked', marks([10]), null, 'Fine.');
+    await t.as(TEACHER, `select public.release_marks($1)`, [alloc]);
+    expect(await asLearner(k0, `select percent from public.my_marks()`)).toEqual([{ percent: 80 }]);
+
+    const record = (who: string, learner: string, account: string) =>
+      t.as<{ id: string }>(who, `select public.record_irregularity($1, $2, 'copying', $3) as id`, [
+        alloc,
+        learner,
+        account
+      ]);
+    await expect(record(PARENT, k0, 'Same program as another learner.')).rejects.toThrow(
+      /class's teacher or the school's SMT/
+    );
+    await expect(record(TEACHER, k0, 'Copied')).rejects.toThrow(/as facts/);
+    const [{ id } = { id: '' }] = await record(
+      TEACHER,
+      k0,
+      'The program is the same, block for block, as another learner in the class.'
+    );
+    await expect(record(TEACHER, k0, 'Second report on the same task.')).rejects.toThrow(
+      /already open/
+    );
+    // Held: the learner doesn't see the mark; the teacher sees that it is held, never the log.
+    expect(await asLearner(k0, `select percent from public.my_marks()`)).toEqual([]);
+    expect(await t.as(TEACHER, `select learner_id from public.held_marks($1)`, [alloc])).toEqual([
+      { learner_id: k0 }
+    ]);
+    await expect(
+      t.as(TEACHER, `select * from public.school_irregularities($1)`, [school])
+    ).rejects.toThrow(/only the school's SMT/);
+    expect(
+      await t.as(
+        DH,
+        `select learner_code, nickname, kind, state, reported_staff from public.school_irregularities($1)`,
+        [school]
+      )
+    ).toEqual([expect.objectContaining({ nickname: 'Thandi R', kind: 'copying', state: 'open' })]);
+    // The task can't be signed off while it is open.
+    await expect(
+      t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent)
+    ).rejects.toThrow(/irregularity on this task is open/);
+
+    // Someone in the SMT other than whoever recorded it decides, with a recent sign-in.
+    const decide = (who: string, state: string, opts = recent) =>
+      t.as(
+        who,
+        `select public.decide_irregularity($1, $2, 'Spoke to both learners; work is their own.')`,
+        [id, state],
+        opts
+      );
+    await expect(decide(TEACHER, 'cleared')).rejects.toThrow(/only the school's SMT/);
+    await expect(decide(DH, 'cleared', { signedInAt: now - 50000 })).rejects.toThrow(
+      /recent sign-in/
+    );
+    await expect(decide(DH, 'open')).rejects.toThrow(/clear or confirm/);
+    await decide(DH, 'cleared');
+    await expect(decide(PRINCIPAL, 'confirmed')).rejects.toThrow(/has been decided/);
+    expect(await asLearner(k0, `select percent from public.my_marks()`)).toEqual([{ percent: 80 }]);
+    expect(await t.as(TEACHER, `select learner_id from public.held_marks($1)`, [alloc])).toEqual(
+      []
+    );
+
+    // The DH who records one can't decide it.
+    const [{ id: id2 } = { id: '' }] = await record(
+      DH,
+      k1,
+      'Another learner did the build while this learner watched.'
+    );
+    await expect(
+      t.as(
+        DH,
+        `select public.decide_irregularity($1, 'confirmed', 'Confirmed by the committee.')`,
+        [id2],
+        recent
+      )
+    ).rejects.toThrow(/someone other than/);
+    await t.as(
+      PRINCIPAL,
+      `select public.decide_irregularity($1, 'confirmed', 'Confirmed: a second opportunity is given.')`,
+      [id2],
+      recent
+    );
+    await t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent);
+    // The audit log keeps the kind and the state, never the account or the decision.
+    const audit = await t.owner<{ d: string }>(
+      `select coalesce(after::text, '') as d from public.audit_log where action like 'assessment.irregularity%'`
+    );
+    expect(audit).toHaveLength(4);
+    expect(audit.every((r) => !/block for block|watched|Spoke|second opportunity/.test(r.d))).toBe(
+      true
+    );
+  });
 });
