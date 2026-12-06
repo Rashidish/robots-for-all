@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { emptyTask, formFrom, parseCodes, problems, toArgs, type TaskRow } from './task';
+import {
+  blankCriterion,
+  emptyTask,
+  formFrom,
+  fromLibrary,
+  parseCodes,
+  problems,
+  rubricProblems,
+  toArgs,
+  type TaskRow
+} from './task';
 
 describe('the task form (ASM-4b1)', () => {
   const ready = {
@@ -53,5 +63,49 @@ describe('the task form (ASM-4b1)', () => {
       evidence: args.p_evidence
     } as unknown as TaskRow;
     expect(formFrom(row)).toEqual({ ...ready, codes: 'R.5, C.2' });
+  });
+});
+
+describe('school rubrics (ASM-4b3)', () => {
+  it('sends a school rubric apart from a library one', () => {
+    const f = { ...emptyTask('Crank rhino', 'en'), rubric: 'school:abc' };
+    expect(toArgs('p1', 't1-practical', f)).toMatchObject({
+      p_rubric: null,
+      p_school_rubric: 'abc'
+    });
+    expect(toArgs('p1', 't1-practical', { ...f, rubric: 'robotics-project' })).toMatchObject({
+      p_rubric: 'robotics-project',
+      p_school_rubric: null
+    });
+  });
+
+  it('starts from the library in the page language, and checks the words', () => {
+    const r = fromLibrary(
+      {
+        id: 'robotics-project',
+        kind: 'rubric',
+        grades: [5],
+        titles: { en: 'Robotics project' },
+        words: {
+          en: {
+            title: 'Robotics project',
+            criteria: [
+              { name: 'Design', levels: ['a1', 'b2', 'c3', 'd4'] },
+              { name: 'Build', levels: ['a1', 'b2', 'c3', 'd4'] }
+            ]
+          }
+        }
+      },
+      'zu'
+    );
+    expect(r).toMatchObject({ kind: 'rubric', based_on: 'robotics-project', language: 'zu' });
+    expect(r.criteria).toHaveLength(2);
+    expect(rubricProblems(r)).toEqual([]);
+    expect(rubricProblems({ title: 'x', criteria: [blankCriterion('rubric')] })).toEqual([
+      'task_rubric_problem_title',
+      'task_rubric_problem_count',
+      'task_rubric_problem_words'
+    ]);
+    expect(blankCriterion('checklist')).toEqual({ name: '', levels: [] });
   });
 });

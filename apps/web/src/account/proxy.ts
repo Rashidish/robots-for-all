@@ -175,6 +175,9 @@ export const RPC = new Set([
   'set_learner_option',
   'class_formal_tasks',
   'my_formal_tasks',
+  'save_school_rubric',
+  'delete_school_rubric',
+  'school_rubrics',
   // Competition reruns (CPT-2b, migration 0071).
   'my_runs_being_checked',
   'reruns_waiting',

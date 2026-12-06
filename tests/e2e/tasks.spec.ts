@@ -40,6 +40,9 @@ function world(role: string, tasks: Record<string, unknown>[]) {
         return reply([{ ...programme, i_saved: role === 'teacher' }]);
       case '/db/rest/v1/rpc/programme_tasks':
         return reply(tasks);
+      case '/db/rest/v1/rpc/school_rubrics':
+        return reply([]);
+      case '/db/rest/v1/rpc/save_school_rubric':
       case '/db/rest/v1/rpc/save_task':
       case '/db/rest/v1/rpc/submit_task':
       case '/db/rest/v1/rpc/moderate_task':
@@ -134,5 +137,70 @@ test.describe('formal tasks', () => {
       fn: 'moderate_task',
       body: { p_id: 't1', p_approve: true, p_note: null }
     });
+  });
+
+  test('prints the learners’ copy without the memo, and starts a rubric from the library', async ({
+    page
+  }) => {
+    const w = world('teacher', [
+      {
+        id: 't1',
+        slot_id: 't1-practical',
+        version: 1,
+        status: 'approved',
+        title: 'Crank rhino build',
+        caps_codes: ['R.5'],
+        topic: 'Mechanisms',
+        marks: null,
+        duration_minutes: 90,
+        brief: 'Build a rhino whose head nods when you turn the crank.',
+        memo: 'Two marks for a working crank.',
+        rubric_id: 'robotics-project',
+        school_rubric_id: null,
+        lesson_id: null,
+        evidence: { code: 'off', photos: { min: 1, max: 3 }, notes: 'off', answer_sheet: 'off' },
+        resources: null,
+        language: 'en',
+        return_note: null,
+        saved_by_code: 'RFS-AAAA-BBBB-C',
+        submitted_at: '2026-12-05T08:00:00Z',
+        approved_by_code: 'RFS-DDDD-EEEE-F',
+        approved_at: '2026-12-05T09:00:00Z',
+        approved_versions: 1,
+        i_saved: true,
+        brief_published_at: null
+      }
+    ]);
+    await page.addInitScript(session);
+    await page.addInitScript(() => {
+      window.print = () => undefined;
+    });
+    await page.route('**/db/**', w.route);
+    await page.goto('/account/');
+    await page.locator('summary', { hasText: 'Programme of assessment' }).click();
+    await page.getByRole('button', { name: 'Print for learners' }).click();
+    const copy = page.locator('.print-task');
+    await expect(copy).toContainText('Build a rhino whose head nods');
+    await expect(copy).toContainText('Photos (1–3) · needed');
+    await expect(copy).toContainText('Learner ID:');
+    await expect(copy.locator('tbody tr')).toHaveCount(4); // the library rubric's criteria
+    await expect(copy).not.toContainText('Two marks for a working crank.');
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+    await expect(copy).toHaveCount(0);
+    await page.getByRole('button', { name: 'Print with the memo' }).click();
+    await expect(page.locator('.print-task')).toContainText('Two marks for a working crank.');
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+
+    await page.locator('summary', { hasText: "Our school's rubrics" }).click();
+    await page.getByLabel('Start from').selectOption({ label: 'Robotics project' });
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.getByLabel('Rubric name')).not.toHaveValue('');
+    await page.getByLabel('Rubric name').fill('Crank rhino rubric');
+    await page.getByRole('button', { name: 'Save the rubric' }).click();
+    await expect.poll(() => w.calls.length).toBe(1);
+    const sent = w.calls[0]?.body as { p_based_on: string; p_kind: string; p_criteria: unknown[] };
+    expect(sent).toMatchObject({ p_based_on: 'robotics-project', p_kind: 'rubric', p_org: 'o1' });
+    expect(sent.p_criteria).toHaveLength(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
   });
 });

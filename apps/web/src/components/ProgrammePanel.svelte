@@ -291,6 +291,7 @@
       <TasksPanel
         {client}
         {labels}
+        {orgId}
         programmeId={row.id}
         grade={row.grade}
         slots={row.approved_slots}
