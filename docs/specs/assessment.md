@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.30 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.31 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -47,6 +47,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.28 | 2026-12-06 | ASM-6c2 built: moderators outside the school by expiring link, behind the `moderator_links` legal switch (migration 0095) |
 | 0.29 | 2026-12-06 | ASM-6d built: the teacher file, intervention notes and the evidence appendix (migration 0096) |
 | 0.30 | 2026-12-06 | ASM-6e split into 6e1 and 6e2; ASM-6e1 built: the irregularity log with the mark held (migration 0097) |
+| 0.31 | 2026-12-06 | Owner decision: a parent's deletion request overrides the 5-year retention (FR-X2) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -271,6 +272,8 @@ Organisation roles added to M5 (row-level security, audit log):
 ### 5.10 Audit and retention
 - **FR-X1** Append-only audit log: AI runs, human decisions on AI findings, opt-in changes, Learner ID issue and links, submissions and locks, prints of named sheets; a Staff ID on every human action.
 - **FR-X2** Formal records and evidence kept at least **5 years**, then archived to the school (a download) and deleted from our servers; scans end sooner on opt-out. The M5 dormancy deletion **skips** formal records still under retention and deletes only the informal parts.
+
+*Owner decision (2026-12-06):* **a parent's deletion request overrides the 5-year retention.** When a parent or guardian deletes a child's account, everything goes, formal records included (marks, moderation marks, intervention notes, irregularity records and evidence), as it does today. The school keeps what it printed (the record sheet, the SA-SAMS capture sheet and the teacher file) under its own duty. Retention applies only while the account exists: formal records are kept for 5 years and then archived to the school and deleted, and the dormancy deletion skips them while they are under retention.
 
 ### 5.11 School enrolment for formal mode and opt-ins
 Builds on M5's verified organisations (back office People → Organisations).
