@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.28 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.29 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -140,6 +140,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 - **Terms of use**, including the **operator agreement** schools and clubs accept (§2.7), and the adult's acceptance (M5 §7.1 "terms of use").
 - **Information Officer** named and registered with the Information Regulator before accounts open (M5 spec, owner action 4).
 - **PAIA manual**, if the lawyer says one is needed.
+- **Kit designs and brand** (owner, from `docs/kit-design-rules.md`): whether and when to **register the base designs** under the Designs Act (filing within 6 months of first public release); a **CIPC trade mark search** and filing for "Robots For All"; how to **license the kit designs** to schools (now © all rights reserved, funder evaluation only); the third-party wording ("brick-system compatible", "micro:bit" as a word only); and whether the **rhino** cut file (slots and folds a printed sheet says "follow the dog manual" of the "Cardboard Robots" kit) is free to use. The renders chat's *Copyright & IP assessment for South Africa* is the starting point.
 
 ### 3.2 Planned features with a switch that stays off until the lawyer signs off
 | Feature | What to check | Spec |
@@ -206,3 +207,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.26 | 2026-12-05 | §3.2 Formal assessment: built behind its switch (ASM-3a) |
 | 0.27 | 2026-12-05 | §3.2 Formal assessment: the district's agreement built behind the same switch (ASM-3b) |
 | 0.28 | 2026-12-06 | §3.2: formal assessment enrolment documents (ASM-3) and full names on formal records (ASM-6b), moved from `docs/next.md`; event builder guest teams and external organisers (`guest_teams`) |
+| 0.29 | 2026-12-06 | §3.1: kit designs and brand (design registration, trade mark search, kit licensing, third-party wording, the rhino cut file) |

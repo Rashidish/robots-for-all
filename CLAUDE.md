@@ -306,6 +306,7 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 - Don't hard-code learner-facing text.
 - Don't add a heavy dependency when a few lines of code will do.
 - Don't collect data "just in case".
+- Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All is the only brand on renders and kit pictures (`docs/kit-design-rules.md`).
 
 ---
 
