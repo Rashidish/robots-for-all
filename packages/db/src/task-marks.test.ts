@@ -1,4 +1,4 @@
-// Marks in the database (assessment ASM-5b, FR-M1–M4; migration 0087): marks per question,
+// Marks in the database (assessment ASM-5b, FR-M1–M4; migrations 0087, 0088): marks per question,
 // rubric criterion or checklist criterion worked out on the server as the engine does, only on
 // authenticated evidence, excused and missing non-submissions, the Staff ID and history, offline
 // saves that never overwrite a newer mark, and release only with feedback.
@@ -240,6 +240,17 @@ describe('marks in the database (ASM-5b)', () => {
       submission_id: ID1
     });
     expect(rows.filter((r) => r.status).every((r) => /^RFS-/.test(r.staff_code))).toBe(true);
+    // How the markbook marks it (0088): out of 20, for the class's staff only.
+    expect(
+      await t.as(TEACHER, `select title, marks, rubric_id, slot_id from public.task_marking($1)`, [
+        alloc
+      ])
+    ).toEqual([
+      { title: 'Crank rhino build', marks: 20, rubric_id: null, slot_id: 't1-practical' }
+    ]);
+    await expect(t.as(DH, `select * from public.task_marking($1)`, [alloc])).rejects.toThrow(
+      /class's teacher/
+    );
     // The audit log keeps who and which version, never the mark or the reason.
     const audit = await t.service<{ after: unknown }>(
       `select after from public.audit_log where action = 'mark.save'`
@@ -288,6 +299,13 @@ describe('marks in the database (ASM-5b)', () => {
     expect(
       await save(alloc, k0, 0, 'marked', { kind: 'checklist', seen: [true, false, true] })
     ).toEqual([{ version: 1, percent: 66.6667 }]);
+    expect(
+      await t.as(
+        TEACHER,
+        `select marks, school_rubric_kind, school_criteria from public.task_marking($1)`,
+        [alloc]
+      )
+    ).toMatchObject([{ marks: null, school_rubric_kind: 'checklist' }]);
   });
 
   it('releases marks only once every marked learner has feedback; learners see only released ones', async () => {

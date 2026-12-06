@@ -325,3 +325,177 @@ test('the teacher authenticates a hand-in and gives a second opportunity', async
   });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('the teacher marks offline, excuses a learner and releases the marks', async ({
+  page,
+  context
+}) => {
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  const marks: Record<string, Record<string, unknown>> = {};
+  const row = (id: string, nickname: string, handIn: string | null) => ({
+    learner_id: id,
+    nickname,
+    status: null,
+    scores: null,
+    percent: null,
+    reason: null,
+    feedback: null,
+    submission_id: null,
+    version: null,
+    staff_code: null,
+    marked_at: null,
+    released_at: null,
+    hand_in_id: handIn,
+    hand_in_locked: handIn !== null,
+    ...marks[id]
+  });
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([
+            {
+              ...TASK,
+              allocation_id: 'a1',
+              mode: 'individual',
+              opens_at: '2027-02-01T00:00:00Z',
+              due_at: '2027-02-08T21:59:00Z',
+              is_open: true
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_marking':
+        return route.fulfill(
+          json([
+            {
+              title: 'Crank rhino build',
+              marks: 20,
+              rubric_id: null,
+              school_rubric_kind: null,
+              school_criteria: null,
+              slot_id: 't1-practical',
+              version: 1
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_marks_for':
+        return route.fulfill(
+          json([row('l1', 'Thandi R', 'a'.repeat(64)), row('l2', 'Sipho M', null)])
+        );
+      case '/db/rest/v1/submissions':
+        return route.fulfill(
+          json([
+            {
+              submission_items: [
+                {
+                  type: 'notes',
+                  prompt: null,
+                  body: 'The crank turns the head.',
+                  sheet_code: null,
+                  runs: null,
+                  object_key: null,
+                  description: null
+                }
+              ]
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/save_mark': {
+        const body = route.request().postDataJSON() as Record<string, unknown>;
+        calls.push({ fn, body });
+        marks[body['p_learner'] as string] = {
+          status: body['p_status'],
+          scores: body['p_scores'],
+          reason: body['p_reason'],
+          feedback: body['p_feedback'],
+          percent: body['p_status'] === 'marked' ? 75 : null,
+          version: 1
+        };
+        return route.fulfill(json([{ version: 1, percent: 75 }]));
+      }
+      case '/db/rest/v1/rpc/release_marks':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        for (const m of Object.values(marks)) m['released_at'] = '2027-02-10T08:00:00Z';
+        return route.fulfill(json(2));
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 5A' }).click();
+  await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+  await page.locator('summary', { hasText: 'Markbook' }).click();
+  await expect(page.getByText('Thandi R · not marked yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Mark', exact: true }).first().click();
+  await expect(page.getByText('The crank turns the head.')).toBeVisible();
+  await page.getByLabel('Question 1').fill('8');
+  await page.getByRole('button', { name: 'Add a question' }).click();
+  await page.getByLabel('Question 2').fill('7');
+  await expect(page.getByText('Total: 15 out of 20')).toBeVisible();
+  await expect(page.getByText('75%', { exact: true })).toBeVisible();
+  await page.getByLabel('Feedback for the learner').fill('Strong crank; label the parts.');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Save mark' }).click();
+  await expect(page.getByText('Thandi R · 75% · waiting to send')).toBeVisible();
+  expect(calls).toHaveLength(0);
+  await context.setOffline(false);
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]?.body).toMatchObject({
+    p_allocation: 'a1',
+    p_learner: 'l1',
+    p_base: 0,
+    p_status: 'marked',
+    p_scores: { kind: 'marks', marks: [8, 7] },
+    p_reason: null,
+    p_feedback: 'Strong crank; label the parts.'
+  });
+  await expect(page.getByText('Thandi R · 75%', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mark', exact: true }).nth(1).click();
+  await expect(page.getByText('Nothing handed in.')).toBeVisible();
+  await page.getByLabel('Excused').check();
+  await page.getByLabel('Kind of reason').selectOption({ label: 'Illness' });
+  await page.getByRole('button', { name: 'Save mark' }).click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[1]?.body).toMatchObject({
+    p_learner: 'l2',
+    p_status: 'excused',
+    p_scores: null,
+    p_reason: 'illness'
+  });
+  await page.getByRole('button', { name: 'Release marks to learners' }).click();
+  await expect(page.getByText('2 mark(s) released.')).toBeVisible();
+  expect(calls[2]).toEqual({ fn: 'release_marks', body: { p_allocation: 'a1' } });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

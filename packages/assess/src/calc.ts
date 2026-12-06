@@ -16,7 +16,8 @@
 // - Percentages round half up to a whole number before the code is looked up (29.5 → 30 → 2).
 // - A missing SBA task (no valid reason) makes the learner not yet eligible for the examination,
 //   until the pack says otherwise.
-import { slotShares, type Pack, type Part, type Scheme } from './pack';
+import type { Pack, Scheme } from './pack';
+import { slotShares, type Part } from './shares';
 
 export type TaskScore =
   | { kind: 'marks'; mark: number; total: number }
