@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.29 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.30 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -46,6 +46,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.27 | 2026-12-06 | ASM-6c split into 6c1 and 6c2; ASM-6c1 built: moderation by people at school (migration 0094) |
 | 0.28 | 2026-12-06 | ASM-6c2 built: moderators outside the school by expiring link, behind the `moderator_links` legal switch (migration 0095) |
 | 0.29 | 2026-12-06 | ASM-6d built: the teacher file, intervention notes and the evidence appendix (migration 0096) |
+| 0.30 | 2026-12-06 | ASM-6e split into 6e1 and 6e2; ASM-6e1 built: the irregularity log with the mark held (migration 0097) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -264,6 +265,8 @@ Organisation roles added to M5 (row-level security, audit log):
 
 ### 5.9 Irregularities
 - **FR-I1** A structured log for the SMT and the irregularity committee only; the mark is held. AI may **flag** a possible irregularity (near-identical code, reused photos) but never records one.
+
+*As built (ASM-6e1, 2026-12-06):* `irregularities` (migration 0097). The class's teacher (from the markbook, on one learner) or anyone in the SMT records a possible irregularity on a formal task: a kind (copying, the same photos or program handed in by others, someone else did the task, help the task didn't allow, other) and what happened, as facts (10 to 1000 characters), with their Staff ID. One open record per learner and task. While it is open the mark is **held**: the learner doesn't see it (`my_marks`), and the task can't be signed off (a trigger on sign-off). The teacher sees only that the mark is held (`held_marks`), never the log. The log (`school_irregularities`, under *Sign off marks*) is for the principal and Departmental Heads, who act as the irregularity committee until a province names another. Someone in the SMT other than whoever recorded it decides, with a sign-in in the last 12 hours: **cleared** (the mark stands) or **confirmed**, with the decision and what follows (10 to 1000 characters). A confirmed irregularity never changes a mark by itself: the teacher changes it through marking or the change-after-sign-off route (H-1). The audit log keeps the kind and the state, never the account or the decision. No AI records or decides (§6); AI flags come with ASM-8.
 
 ### 5.10 Audit and retention
 - **FR-X1** Append-only audit log: AI runs, human decisions on AI findings, opt-in changes, Learner ID issue and links, submissions and locks, prints of named sheets; a Staff ID on every human action.

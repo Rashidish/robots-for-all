@@ -419,3 +419,75 @@ test('a DH who doesn’t teach the class moderates a sample and signs the report
   await expect(page.getByText("Moderated: waiting for the teacher's changes")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('the DH reads the irregularity log and clears a report someone else recorded', async ({
+  page
+}) => {
+  const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  await page.addInitScript(session);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
+    const decided = calls.find((c) => c.fn === 'decide_irregularity');
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return reply([{ role: 'dh', organisations: org }]);
+      case '/db/rest/v1/rpc/formal_status':
+        return reply([{ active: true, current_version: '0.3', i_am_principal: false }]);
+      case '/db/rest/v1/rpc/school_signoffs':
+        return reply([]);
+      case '/db/rest/v1/rpc/school_irregularities':
+        return reply([
+          {
+            id: 'i1',
+            class_name: 'Grade 5A',
+            title: 'Crank rhino build',
+            learner_code: 'RFA-AB12-CD30-E',
+            nickname: 'Thandi R',
+            kind: 'copying',
+            account: 'The program is the same, block for block, as another learner’s.',
+            reported_staff: 'RFS-AB12-CD99-E',
+            reported_at: '2027-02-09T08:00:00Z',
+            state: decided ? 'cleared' : 'open',
+            decision: decided ? decided.body['p_decision'] : null,
+            decided_staff: decided ? 'RFS-AB12-CD34-E' : null,
+            decided_at: decided ? '2027-02-10T08:00:00Z' : null,
+            i_reported: false
+          }
+        ]);
+      case '/db/rest/v1/rpc/decide_irregularity':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Sign off marks' }).click();
+  await page.locator('summary', { hasText: 'Irregularity log' }).click();
+  await expect(
+    page.getByText('Thandi R · RFA-AB12-CD30-E · Grade 5A · Crank rhino build')
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Copying another learner's work · recorded by RFS-AB12-CD99-E/)
+  ).toBeVisible();
+  await page
+    .getByLabel('Decision and what follows')
+    .fill('Spoke to both learners; the work is their own.');
+  await page.getByRole('button', { name: 'Clear: the mark stands' }).click();
+  await expect(page.getByText('Decided by RFS-AB12-CD34-E on 2027-02-10')).toBeVisible();
+  expect(calls).toEqual([
+    {
+      fn: 'decide_irregularity',
+      body: {
+        p_id: 'i1',
+        p_state: 'cleared',
+        p_decision: 'Spoke to both learners; the work is their own.'
+      }
+    }
+  ]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

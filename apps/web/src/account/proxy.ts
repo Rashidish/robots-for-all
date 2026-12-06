@@ -214,6 +214,11 @@ export const RPC = new Set([
   'add_intervention_note',
   'class_intervention_notes',
   'delete_intervention_note',
+  // The irregularity log (ASM-6e1, migration 0097): teachers record, the SMT reads and decides.
+  'record_irregularity',
+  'decide_irregularity',
+  'school_irregularities',
+  'held_marks',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.

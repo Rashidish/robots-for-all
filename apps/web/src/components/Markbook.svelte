@@ -11,6 +11,7 @@
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import ModerationReport from './ModerationReport.svelte';
+  import IrregularityReport from './IrregularityReport.svelte';
   import {
     blankScores,
     enqueue,
@@ -148,9 +149,24 @@
       }
       remember({ rows, marking, library });
       await loadSignoff();
+      await loadHeld();
       await flush();
     } catch {
       if (!rows) message = t('task_mark_offline');
+    }
+  }
+
+  /** Learners whose mark is held by an open irregularity (ASM-6e1). */
+  let held = $state<string[]>([]);
+  async function loadHeld() {
+    try {
+      held = (
+        (await client.rpc<{ learner_id: string }[] | null>('held_marks', {
+          p_allocation: allocationId
+        })) ?? []
+      ).map((h) => h.learner_id);
+    } catch {
+      // Offline: shown next time.
     }
   }
 
@@ -345,6 +361,7 @@
       <li>
         <p>
           <strong>{r.nickname}</strong> · {line(r)}
+          {#if held.includes(r.learner_id)}· <strong>{t('task_irregularity_held')}</strong>{/if}
           {#if waiting(r.learner_id)?.conflict}
             <button type="button" class="plain" onclick={() => discard(r.learner_id)}>
               {t('task_mark_discard')}
@@ -485,6 +502,14 @@
               </button>
             </p>
           </form>
+          <IrregularityReport
+            {client}
+            {labels}
+            {allocationId}
+            learnerId={r.learner_id}
+            held={held.includes(r.learner_id)}
+            onrecorded={loadHeld}
+          />
         {/if}
       </li>
     {/each}
