@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- §10 Don'ts: no "LEGO" in public text ("brick-system compatible"), "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`; planning chat, 2026-12-06).
+
 - §3 front office: **Event builder** line added (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks and reviewed templates; external organisers run events from published templates. §6 repo layout: added `packages/events` (event blocks: schemas, scoring, ranking, pairing, knockout) and `content/events` (event templates, reviewed). (planning chat, 2026-12-06).
 
 ## Legal questions for the planning chat
@@ -28,6 +30,7 @@
 ## Queue
 
 ### Fix first
+- [ ] **BRAND-1: brand words check** (`docs/kit-design-rules.md` §3, CLAUDE.md §10): a build check that fails when learner-facing content or translations (lessons, topics, recipes, courses, catalogue, `content/i18n`, site pages) say "LEGO" (any case; suggest "brick-system compatible"), and a check that no micro:bit logo file is served; fix anything it finds. Planning docs (specs, `docs/`) are exempt.
 
 - [x] **SEC-1: clear the new npm audit findings** (done 2026-12-02, #216: cross-spawn 7.1.2, ws 8.23.1) (2026-12-02: CI's `npm audit --audit-level=high` now fails on every branch: cross-spawn 7.0.0–7.0.6 critical, GHSA-ghv9-86vm-4v8m; ws 8.0.0–8.22.2 high, GHSA-37g9-w4hg-h9qr, through miniflare, wrangler, @cloudflare/vite-plugin and @astrojs/cloudflare). Update to fixed versions (overrides where a parent hasn't caught up), keep the lockfile committed, record any breaking change in the PR, and keep every check green. CLAUDE.md §7: high and critical findings are fixed before merging.
 
@@ -336,6 +339,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **Meta test setup (now):** create the Meta developer account and WhatsApp Cloud API app; choose the 5 test recipients (you, a teacher, three pilot parents; hard to change later). Official channels only (owner, 2026-12-04).
 - **Providers:** choose WhatsApp, SMS and email providers and caps; a payment provider (PayFast, Yoco or Ozow) for the kit store, later; the store is built provider-neutral.
 - **Own email provider:** set up our own email on `robotsforall.org.za` (owner, 2026-12-04): mailboxes such as info@ and privacy@ (the Information Officer's address in the privacy notice), and the sending domain with SPF, DKIM and DMARC so account and parent emails come from our own domain.
+- **Kit designs** (`docs/kit-design-rules.md`): confirm the rhino's slots and folds are your own (until then its cut file stays out of the pack); decide on design registration (within 6 months of first public release) and run a CIPC trade mark search for "Robots For All" (both in the lawyer pack §3.1); decide when and how schools may use the kit designs; replace board prices with AliExpress or Alibaba prices in rand.
 - **Kit store:** choose the stock model (fulfilment partner or own stock) almost last, unless it becomes a blocker.
 - **People:** a volunteer Departmental Head for the assessment test term; pilot schools and clubs; two coaches for the live sessions pilot; judges for a pilot competition.
 
