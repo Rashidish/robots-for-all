@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.18 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.19 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -35,6 +35,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.16 | 2026-12-05 | ASM-4b1 built (§5.3): tasks for approved slots, pre-moderation by the principal or a DH, versions (migration 0081) |
 | 0.17 | 2026-12-05 | ASM-4b2 built (§5.3): publishing the brief, allocation, opening after the brief, alternate assessment, the learner's School tasks (migration 0082) |
 | 0.18 | 2026-12-05 | ASM-4b3 built (§5.3): the school's own rubrics, printable tasks (migration 0083) |
+| 0.19 | 2026-12-06 | ASM-5 split into 5a (calculation engine), 5b (marks in the database) and 5c (the offline markbook); ASM-5a built (§5.5): `packages/assess/src/calc.ts` |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -215,6 +216,8 @@ Organisation roles added to M5 (row-level security, audit log):
 - **FR-C1** Term and year marks per the pack; re-weighting; rounding.
 - **FR-C2** Every result shows %, code and description.
 - **FR-C3** One TypeScript engine (`packages/assess`) on phone and server; unit tests cover every pack and every band boundary.
+
+*As built (ASM-5a, 2026-12-06):* `packages/assess/src/calc.ts`. A task's % comes from a mark out of its total, a rubric (the sum of the levels chosen, 1 to 4, out of 4 per criterion) or a checklist (criteria seen out of all). Each slot is marked, excused (a valid reason: left out and re-weighted), missing (no valid reason: counts 0) or not yet marked (left out of a mark to date and listed as pending). Re-weighting happens among siblings in the pack's year-mark tree, so an excused SBA task leaves the SBA share as it is and an excused examination leaves the year mark from SBA alone. A term mark uses the same tree with only that term's slots. Percentages round half up to a whole number (floating-point dust ignored) before the 7-point code is looked up; the code's description is a translation key (`assess_level_one` to `_seven`, the National Protocol's words). A missing SBA task makes the learner not yet eligible for the examination, until a pack says otherwise. Tests cover every band boundary (x.5 below a band belongs to it) of every marks pack in the repo, full and no marks for every scheme and term, re-weighting, missing and pending. These rules are confirmed with the pilot district with the packs (P1).
 
 ### 5.6 Record sheet and digital teacher file (R6, R7, R15)
 - **FR-F1** Record sheet per subject, grade and class with every NPA 24(3) field: **Learner ID and full name** (printed by the certificate service, §4.6), dates, tasks, results, support comments. On screen the markbook shows nicknames or first name + initial (Show names), never the full name.

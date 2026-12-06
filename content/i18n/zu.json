@@ -3090,5 +3090,12 @@
   "collect_lessons": "Izifundo",
   "collect_task_due": "Kufanele kuthunyelwe ngo-{date}. Kubhalwe kuphela abafundi lo msebenzi owabo.",
   "collect_task_refused": "Umsebenzi wesikole awamukelwanga: {why}. Uhlala kule foni futhi uzozanywa futhi ngokuzayo.",
-  "collect_lesson_or_task": "Isifundo noma umsebenzi wesikole"
+  "collect_lesson_or_task": "Isifundo noma umsebenzi wesikole",
+  "assess_level_one": "Akufinyelelwanga",
+  "assess_level_two": "Impumelelo eyisisekelo",
+  "assess_level_three": "Impumelelo emaphakathi",
+  "assess_level_four": "Impumelelo eyanele",
+  "assess_level_five": "Impumelelo enkulu",
+  "assess_level_six": "Impumelelo encomekayo",
+  "assess_level_seven": "Impumelelo evelele"
 }
