@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { encryptName, loadKeys, toBytea } from './crypto';
+import { decryptName, encryptName, fromBytea, loadKeys, toBytea } from './crypto';
 import { type Env, handle } from './handler';
 import { cell } from './records';
 
@@ -32,11 +32,18 @@ const jwt = (signedIn: number) =>
 let asked: { body: Record<string, unknown>; auth: string | null }[];
 let dbReply: () => Promise<Response>;
 let logged: string[];
+let saved: Record<string, unknown>[];
+let called: string[];
 
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (url.endsWith('/auth/v1/user')) return Response.json({ id: USER });
-  if (url.endsWith('/rpc/record_sheet_rows')) {
+  if (url.endsWith('/rpc/set_admission_number')) {
+    saved.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+    return new Response(null, { status: 204 });
+  }
+  if (url.endsWith('/rpc/record_sheet_rows') || url.endsWith('/rpc/sa_sams_rows')) {
+    called.push(url.slice(url.lastIndexOf('/') + 1));
     asked.push({
       body: JSON.parse(String(init?.body)) as Record<string, unknown>,
       auth: new Headers(init?.headers).get('authorization')
@@ -46,9 +53,9 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return new Response('{}', { status: 404 });
 }) as typeof fetch;
 
-const post = (body: unknown, signedIn = NOW / 1000 - 60) =>
+const post = (body: unknown, signedIn = NOW / 1000 - 60, path = '/cert/record-sheet') =>
   handle(
-    new Request('https://robotsforall.org.za/cert/record-sheet', {
+    new Request(`https://robotsforall.org.za${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${jwt(signedIn)}` },
       body: JSON.stringify(body)
@@ -87,6 +94,8 @@ const rows = async () => {
 beforeEach(() => {
   asked = [];
   logged = [];
+  saved = [];
+  called = [];
   dbReply = async () => Response.json(await rows());
   for (const m of ['log', 'info', 'warn', 'error'] as const)
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => {
@@ -151,5 +160,72 @@ describe('the record sheet', () => {
     const res = await post({ class: CLASS });
     const doc = await PDFDocument.load(new Uint8Array(await res.arrayBuffer()));
     expect(doc.getPageCount()).toBe(3);
+  });
+
+  it('locks an admission number bound to a new row before it reaches the database (ASM-6b3)', async () => {
+    const res = await post(
+      { class: CLASS, learner: LEARNER, number: ' 2027/0145 ' },
+      undefined,
+      '/cert/admission'
+    );
+    expect(res.status).toBe(204);
+    expect(JSON.stringify(saved)).not.toContain('0145');
+    const [row] = saved as [Record<string, unknown>];
+    expect(row).toMatchObject({ p_class: CLASS, p_learner: LEARNER, p_by: USER, p_key: 1 });
+    const key = (await loadKeys(env.NAME_KEYS)).get(1);
+    if (!key) throw new Error('no key');
+    expect(
+      await decryptName(key, `admission:${String(row['p_id'])}`, fromBytea(String(row['p_number'])))
+    ).toBe('2027/0145');
+    // Removing it; a bad number; an old sign-in.
+    expect(
+      (await post({ class: CLASS, learner: LEARNER, number: null }, undefined, '/cert/admission'))
+        .status
+    ).toBe(204);
+    expect(saved[1]).toMatchObject({ p_number: null, p_id: null });
+    expect(
+      (
+        await post(
+          { class: CLASS, learner: LEARNER, number: 'no spaces' },
+          undefined,
+          '/cert/admission'
+        )
+      ).status
+    ).toBe(400);
+    expect(
+      (
+        await post(
+          { class: CLASS, learner: LEARNER, number: '1' },
+          NOW / 1000 - 13 * 3600,
+          '/cert/admission'
+        )
+      ).status
+    ).toBe(401);
+    expect(saved).toHaveLength(2);
+    expect(logged.join('\n')).not.toContain('0145');
+  });
+
+  it('prints the SA-SAMS capture sheet with the admission numbers it opens (ASM-6b3)', async () => {
+    const key = (await loadKeys(env.NAME_KEYS)).get(1);
+    if (!key) throw new Error('no key');
+    const ID = '99999999-9999-4999-8999-999999999999';
+    const base = await rows();
+    dbReply = async () =>
+      Response.json([
+        {
+          ...base[0],
+          admission_id: ID,
+          admission_number: toBytea(await encryptName(key, `admission:${ID}`, '2027/0145')),
+          admission_key: 1
+        },
+        { ...base[1], admission_id: null, admission_number: null, admission_key: null }
+      ]);
+    const res = await post({ class: CLASS }, undefined, '/cert/sa-sams');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toContain('sa-sams-sheet.pdf');
+    expect(called).toEqual(['sa_sams_rows']);
+    const doc = await PDFDocument.load(new Uint8Array(await res.arrayBuffer()));
+    expect(doc.getTitle()).toBe('SA-SAMS capture sheet: Coding and Robotics');
+    expect(logged.join('\n')).not.toMatch(/0145|Lindiwe/);
   });
 });

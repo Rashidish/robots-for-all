@@ -3181,7 +3181,21 @@
   "records_excused": "Kuxolelwe",
   "records_missing": "Akukho (0)",
   "task_marks_record_sheet": "Phrinta ishidi lamarekhodi",
-  "task_marks_record_about": "I-PDF ene-ID yomfundi ngamunye, igama eliphelele nemiphumela yemisebenzi esemthethweni, yefayela lesikole. Iyimfihlo: konke ukuphrinta kuyabhalwa.",
+  "task_marks_record_about": "Ama-PDF ane-ID yomfundi ngamunye, igama eliphelele nemiphumela yemisebenzi esemthethweni, yefayela lesikole nokufaka ku-SA-SAMS. Ayimfihlo: konke ukuphrinta kuyabhalwa.",
   "task_marks_record_recent": "Ngena futhi ukuze uphrinte amagama (wangena ngaphezu kwamahora angu-12 edlule).",
-  "task_marks_record_failed": "Ishidi lamarekhodi alikwazanga ukuphrintwa. Zama futhi emuva kwesikhathi."
+  "task_marks_record_failed": "Ishidi lamarekhodi alikwazanga ukuphrintwa. Zama futhi emuva kwesikhathi.",
+  "records_sa_sams_title": "Ishidi lokufaka ku-SA-SAMS: Ukufaka amakhodi namaRobhothi",
+  "records_admission": "Inombolo yokwamukelwa",
+  "task_marks_sa_sams_sheet": "Phrinta ishidi lokufaka ku-SA-SAMS",
+  "admission_title": "Izinombolo zokwamukelwa",
+  "admission_about": "Isikole sakho sigcina izinombolo zokwamukelwa. Bhala inombolo yomfundi ngamunye: iyakhiywa uma uyigcina futhi ivela kuphela eshidini lokufaka ku-SA-SAMS.",
+  "admission_number": "Inombolo yokwamukelwa",
+  "admission_has": "igciniwe",
+  "admission_none": "ayigcinwanga",
+  "admission_save": "Gcina",
+  "admission_remove": "Susa",
+  "admission_saved": "Kugciniwe.",
+  "admission_removed": "Kususiwe.",
+  "admission_bad": "Sebenzisa izinhlamvu, izinombolo, / no - kuphela (kuze kube ngu-20).",
+  "admission_failed": "Akugcinwanga. Zama futhi emuva kwesikhathi."
 }

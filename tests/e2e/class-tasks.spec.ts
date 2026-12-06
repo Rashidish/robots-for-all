@@ -567,8 +567,16 @@ test('the teacher sees term and year marks to date, offline after one visit', as
   // The `named_records` legal switch (migration 0091): off until the lawyer signs off.
   let namedRecords = false;
   const sheets: unknown[] = [];
-  await page.route('**/cert/record-sheet', async (route) => {
-    sheets.push(route.request().postDataJSON());
+  const admissions: unknown[] = [];
+  await page.route('**/cert/admission', async (route) => {
+    admissions.push(route.request().postDataJSON());
+    await route.fulfill({ status: 204 });
+  });
+  await page.route(/\/cert\/(record-sheet|sa-sams)$/, async (route) => {
+    sheets.push({
+      path: new URL(route.request().url()).pathname,
+      ...route.request().postDataJSON()
+    });
     await route.fulfill({
       status: 200,
       headers: { 'content-type': 'application/pdf' },
@@ -611,6 +619,19 @@ test('the teacher sees term and year marks to date, offline after one visit', as
         );
       case '/db/rest/v1/rpc/legal_switch_on':
         return route.fulfill(json(namedRecords));
+      case '/db/rest/v1/rpc/class_admission_state':
+        return namedRecords
+          ? route.fulfill(
+              json(
+                KIDS.map((k, i) => ({
+                  learner_id: k.learner_id,
+                  nickname: k.nickname,
+                  learner_code: k.learner_code,
+                  has_number: i === 0 || admissions.length > 0
+                }))
+              )
+            )
+          : route.fulfill({ ...json({ message: 'named records are switched off' }), status: 403 });
       case '/db/rest/v1/rpc/class_marks':
         return route.fulfill(
           json([
@@ -651,7 +672,29 @@ test('the teacher sees term and year marks to date, offline after one visit', as
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Print the record sheet' }).click();
   expect((await download).suggestedFilename()).toBe('record-sheet.pdf');
-  expect(sheets).toEqual([{ class: 'c1', language: 'en' }]);
+  const sams = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Print the SA-SAMS capture sheet' }).click();
+  expect((await sams).suggestedFilename()).toBe('sa-sams-sheet.pdf');
+  expect(sheets).toEqual([
+    { path: '/cert/record-sheet', class: 'c1', language: 'en' },
+    { path: '/cert/sa-sams', class: 'c1', language: 'en' }
+  ]);
+
+  // Admission numbers, where the school keeps them: typed, locked by the certificate service,
+  // never shown again.
+  await page.locator('summary', { hasText: 'Admission numbers' }).click();
+  const second = KIDS[1] as { learner_id: string; nickname: string };
+  await page.getByLabel(`Admission number: ${second.nickname}`).fill('2027/0145');
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: second.nickname })
+    .getByRole('button', { name: 'Save' })
+    .click();
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
+  expect(admissions).toEqual([{ class: 'c1', learner: second.learner_id, number: '2027/0145' }]);
+  await expect(page.getByLabel(`Admission number: ${second.nickname}`)).toHaveValue('');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('0145');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 
   // Offline after one visit: the list comes from the phone.
   await page.route('**/db/rest/v1/rpc/class_marks', (route) => route.abort());

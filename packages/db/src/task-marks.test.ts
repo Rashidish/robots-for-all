@@ -479,4 +479,74 @@ describe('marks in the database (ASM-5b)', () => {
     await t.as(ROOT, `select public.set_legal_switch('named_records', false)`);
     await expect(rows(TEACHER)).rejects.toThrow(/switched off/);
   });
+  it('keeps admission numbers locked and prints the SA-SAMS sheet only while named_records is on (ASM-6b3)', async () => {
+    const alloc = await ready();
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    const ID = '99999999-9999-4999-8999-999999999999';
+    const setNumber = (who: string, number: string | null, id = ID) =>
+      t.service(`select public.set_admission_number($1, $2, $3, $4, decode($5, 'hex'), 1)`, [
+        cls,
+        k0,
+        who,
+        id,
+        number
+      ]);
+    const state = (who: string) =>
+      t.as<{ learner_id: string; has_number: boolean }>(
+        who,
+        `select learner_id, has_number from public.class_admission_state($1)`,
+        [cls]
+      );
+    // Off until the lawyer signs off.
+    await expect(setNumber(TEACHER, '0102')).rejects.toThrow(/switched off/);
+    await t.as(
+      ROOT,
+      `select public.record_legal_signoff('named_records', 'Signed 2027-01-10 by counsel')`
+    );
+    await t.as(ROOT, `select public.set_legal_switch('named_records', true)`);
+    // The school hasn't chosen to keep them.
+    await expect(setNumber(TEACHER, '0102')).rejects.toThrow(/does not keep/);
+    await t.as(PRINCIPAL, `select public.set_admission_numbers($1, true)`, [school]);
+    await expect(setNumber(PARENT, '0102')).rejects.toThrow(/only the class/);
+    await setNumber(TEACHER, '0102');
+    expect((await state(TEACHER)).filter((r) => r.has_number).map((r) => r.learner_id)).toEqual([
+      k0
+    ]);
+    await expect(state(PARENT)).rejects.toThrow(/only the class/);
+    // Only the service writes or reads them; nobody reads the table.
+    await expect(t.as(TEACHER, `select * from public.admission_numbers`)).rejects.toThrow(
+      /permission denied/
+    );
+    const rows = (who: string) =>
+      t.service<{ learner_id: string; admission_id: string | null; admission_key: number | null }>(
+        `select learner_id, admission_id, admission_key from public.sa_sams_rows($1, $2)`,
+        [cls, who]
+      );
+    const sheet = await rows(DH);
+    expect(sheet).toHaveLength(kids.length);
+    expect(sheet.find((r) => r.learner_id === k0)).toMatchObject({
+      admission_id: ID,
+      admission_key: 1
+    });
+    await expect(rows(PARENT)).rejects.toThrow(/only the class/);
+    expect(await t.owner(`select kind from public.named_prints`)).toEqual([{ kind: 'sa_sams' }]);
+    // A key rotation sees them.
+    expect(
+      await t.service(`select kind from public.names_to_rekey(2, 10) where kind = 'admission'`)
+    ).toEqual([{ kind: 'admission' }]);
+    // Turning the choice off deletes them.
+    await t.as(PRINCIPAL, `select public.set_admission_numbers($1, false)`, [school]);
+    expect(await t.owner(`select count(*)::int as n from public.admission_numbers`)).toEqual([
+      { n: 0 }
+    ]);
+    // Removing one with a null number.
+    await t.as(PRINCIPAL, `select public.set_admission_numbers($1, true)`, [school]);
+    await setNumber(TEACHER, '0304');
+    await setNumber(TEACHER, null);
+    expect(await t.owner(`select count(*)::int as n from public.admission_numbers`)).toEqual([
+      { n: 0 }
+    ]);
+    await t.as(ROOT, `select public.set_legal_switch('named_records', false)`);
+    await expect(rows(TEACHER)).rejects.toThrow(/switched off/);
+  });
 });

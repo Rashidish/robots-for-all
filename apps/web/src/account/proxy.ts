@@ -194,6 +194,8 @@ export const RPC = new Set([
   'school_mark_changes',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
+  // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
+  'class_admission_state',
   'my_marks',
   'lock_hand_in',
   'hand_in_intact',
