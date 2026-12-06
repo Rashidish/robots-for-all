@@ -5,6 +5,8 @@
   // Photos (SUB-1c1): each one is shrunk, its faces blurred and its metadata removed on the phone
   // before it is kept; the face check loads only when the first photo is added.
   // Kept small: no Blockly, no simulator, no face check up front (§9: under 60 KB).
+  // A school task (SUB-3b2, /me/task/#a=<allocation>): the evidence its brief asks for, photos
+  // from the camera only, the program from the task's lesson draft, and hand_in_task.
   import { onMount } from 'svelte';
   import { browserStore, currentLearner } from '../learner/sessions';
   import { codeFile, type Draft, readDraft } from '../submit/program';
@@ -18,27 +20,74 @@
     type SheetItem
   } from '../submit/outbox';
   import { nameWarning, SHEET_CODE } from '../submit/checks';
+  import { allocationFrom, readTasks, saveTasks, type TaskCopy, taskState } from '../submit/tasks';
 
   type Need = 'required' | 'optional' | 'off';
   interface Shot {
     id: string;
     label: string;
   }
+  interface Asked {
+    code: Need;
+    notes: Need;
+    answer_sheet: 'optional' | 'off';
+    /** The guided shots come first; up to max photos in all. */
+    photos: { min: number; max: number; shots: Shot[] } | null;
+  }
   interface Props {
     labels: Record<string, string>;
+    /** The lesson; empty for a school task (it comes with the task). */
     lesson: string;
-    evidence: {
-      code: Need;
-      notes: Need;
-      answer_sheet: 'optional' | 'off';
-      /** The guided shots come first; up to max photos in all. */
-      photos: { min: number; max: number; shots: Shot[] } | null;
-    };
+    evidence: Asked;
     editorHref: string;
     signInHref: string;
+    /** A school task's hand-in screen (SUB-3b2). */
+    task?: boolean;
+    /** The editor link per lesson with a starter program, for a school task's program. */
+    editorLinks?: Record<string, string>;
   }
-  let { labels, lesson, evidence, editorHref, signInHref }: Props = $props();
+  let {
+    labels,
+    lesson: lessonProp,
+    evidence: lessonEvidence,
+    editorHref: lessonEditor,
+    signInHref,
+    task = false,
+    editorLinks = {}
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+
+  /** The school task, from the copy the learner's page keeps, then from the database. */
+  let current = $state<TaskCopy | null>(null);
+  let allocation = $state<string | null>(null);
+  /** Why the database refused this task's hand-in waiting on the phone. */
+  let refused = $state('');
+  const lesson = $derived(task ? (current?.lesson_id ?? '') : lessonProp);
+  const editorHref = $derived(
+    task ? (lesson && editorLinks[lesson]) || editorLinks[''] || '/code/' : lessonEditor
+  );
+  const evidence = $derived<Asked>(
+    task && current
+      ? {
+          code: current.evidence.code,
+          notes: current.evidence.notes,
+          answer_sheet: current.evidence.answer_sheet,
+          photos:
+            current.evidence.photos && current.evidence.photos.max > 0
+              ? {
+                  min: current.evidence.photos.min,
+                  max: current.evidence.photos.max,
+                  shots: (current.evidence.photos.shots ?? []).map((id) => ({
+                    id,
+                    label: t(`submit_shot_${id}`)
+                  }))
+                }
+              : null
+        }
+      : lessonEvidence
+  );
+  const stateNow = $derived(current ? taskState(current, Date.now()) : null);
+  const closed = $derived(task && (stateNow === 'checked' || stateNow === 'closed'));
   const PROMPTS = ['made', 'tested', 'improved'] as const;
 
   let learner = $state<{ id: string; nickname: string; token: string } | null>(null);
@@ -192,6 +241,11 @@
       else if (r.full) message = t('submit_storage_full');
       else if (r.sent > 0) message = t('submit_sent');
     }
+    if (task) {
+      const mine = (await box.pending(learner.id)).filter((h) => h.allocation === allocation);
+      refused = mine.find((h) => h.refused)?.refused ?? '';
+      await loadTask();
+    }
     try {
       const blur = await fetch('/db/rest/v1/rpc/face_blur_on', {
         method: 'POST',
@@ -210,6 +264,7 @@
         body: '{}'
       });
       if (res.ok) storage = ((await res.json()) as (typeof storage)[]).at(0) ?? null;
+      if (task) return;
       const mine = await fetch('/db/rest/v1/rpc/my_hand_ins', {
         method: 'POST',
         headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
@@ -222,8 +277,33 @@
     }
   }
 
+  /** The school task: the phone's copy first, then the database's (kept for next time). */
+  async function loadTask() {
+    if (!learner || !allocation) return;
+    if (!current)
+      current = readTasks(local(), learner.id).find((x) => x.allocation_id === allocation) ?? null;
+    if (current) draft = lesson ? readDraft(local(), lesson) : null;
+    if (!navigator.onLine) return;
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_formal_tasks', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (!res.ok) return;
+      const list: unknown = await res.json();
+      if (!Array.isArray(list)) return;
+      saveTasks(local(), learner.id, list as TaskCopy[]);
+      current = (list as TaskCopy[]).find((x) => x.allocation_id === allocation) ?? null;
+      draft = lesson ? readDraft(local(), lesson) : null;
+    } catch {
+      // Offline: the phone's copy.
+    }
+  }
+
   onMount(() => {
-    draft = readDraft(local(), lesson);
+    if (task) allocation = allocationFrom(window.location.hash);
+    else draft = readDraft(local(), lesson);
     void (async () => {
       try {
         const id = currentLearner(window.sessionStorage, Date.now());
@@ -244,7 +324,8 @@
   });
 
   async function handIn() {
-    if (!learner || busy || missing.length > 0 || !sheetOk) return;
+    if (!learner || busy || missing.length > 0 || !sheetOk || closed) return;
+    if (task && (!current || !allocation)) return;
     busy = true;
     const at = new Date().toISOString();
     const items: (NoteItem | SheetItem)[] = [
@@ -292,8 +373,9 @@
       return;
     }
     const h: HandIn = {
-      id: await handInId(learner.id, lesson, at),
+      id: await handInId(learner.id, task ? `task:${allocation}` : lesson, at),
       learner_id: learner.id,
+      ...(task && allocation ? { allocation } : {}),
       lesson,
       recorded_at: at,
       items,
@@ -318,8 +400,37 @@
   {:else if !learner}
     <p>{t('submit_sign_in')}</p>
     <p><a href={signInHref}>{t('submit_sign_in_link')}</a></p>
+  {:else if task && !current}
+    <p>{allocation ? t('submit_task_not_here') : t('submit_task_none')}</p>
+    <p><a href="/me/">{t('submit_task_back')}</a></p>
   {:else}
     <p class="who">{t('submit_as').replace('{name}', learner.nickname)}</p>
+    {#if task && current}
+      <h2>{current.title}</h2>
+      <p class="note">
+        {current.school} · {t('submit_task_due').replace(
+          '{date}',
+          new Date(current.due_at).toLocaleDateString()
+        )}
+      </p>
+      {#if current.handed_in_version !== null}
+        <p class="status">
+          {current.late ? t('submit_task_handed_in_late') : t('submit_task_handed_in')}
+          {current.locked && stateNow === 'checked' ? ` · ${t('submit_task_checked')}` : ''}
+        </p>
+      {/if}
+      {#if stateNow === 'checked'}
+        <p role="note">{t('submit_task_checked_note')}</p>
+      {:else if stateNow === 'closed'}
+        <p role="note">{t('submit_task_closed')}</p>
+      {:else if stateNow === 'late'}
+        <p class="warn" role="note">{t('submit_task_late')}</p>
+      {/if}
+      {#if refused}
+        <p class="warn" role="alert">{t('submit_task_refused').replace('{why}', refused)}</p>
+      {/if}
+      <p class="note">{t('submit_task_camera')}</p>
+    {/if}
 
     <h2>{t('submit_checklist')}</h2>
     <ul class="checklist">
@@ -401,16 +512,16 @@
                       onchange={(e) => addPhoto(i, e.currentTarget, 'camera')}
                     />
                   </label>
-                  <label class="button">
-                    {t('submit_photo_pick')}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      class="visually-hidden"
-                      disabled={checking !== null}
-                      onchange={(e) => addPhoto(i, e.currentTarget, 'gallery')}
-                    />
-                  </label>
+                  {#if !task}<label class="button">
+                      {t('submit_photo_pick')}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="visually-hidden"
+                        disabled={checking !== null}
+                        onchange={(e) => addPhoto(i, e.currentTarget, 'gallery')}
+                      />
+                    </label>{/if}
                   {#if p}
                     <button type="button" onclick={() => removePhoto(i)}>
                       {t('submit_photo_remove')}
@@ -465,14 +576,16 @@
         {/each}
       </ul>
     {/if}
-    <button
-      type="button"
-      class="primary"
-      onclick={handIn}
-      disabled={busy || checking !== null || missing.length > 0 || !sheetOk}
-    >
-      {t('submit_hand_in')}
-    </button>
+    {#if !closed}
+      <button
+        type="button"
+        class="primary"
+        onclick={handIn}
+        disabled={busy || checking !== null || missing.length > 0 || !sheetOk}
+      >
+        {t('submit_hand_in')}
+      </button>
+    {/if}
 
     {#if message}
       <p class="status" role="status">{message}</p>

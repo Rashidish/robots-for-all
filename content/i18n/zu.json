@@ -3071,5 +3071,19 @@
   "learner_task_handed_in": "Kuhanjisiwe, ngesikhathi",
   "learner_task_handed_in_late": "Kuhanjisiwe, kwephuzile",
   "learner_task_checked": "kuhlolwe uthisha wakho",
-  "learner_task_second_chance": "Uthisha wakho ukunike elinye ithuba: kuhambise ngosuku olusha."
+  "learner_task_second_chance": "Uthisha wakho ukunike elinye ithuba: kuhambise ngosuku olusha.",
+  "submit_task_title": "Thumela umsebenzi wesikole",
+  "submit_task_back": "Ikhasi lami",
+  "submit_task_not_here": "Lo msebenzi awukabi kule foni. Vula ikhasi lakho kanye uxhumekile, bese uzama futhi.",
+  "submit_task_none": "Vula umsebenzi wesikole ekhasini lakho ukuze uwuthumele.",
+  "submit_task_due": "Kufanele kuthunyelwe ngo-{date}",
+  "submit_task_handed_in": "Kuthunyelwe ngesikhathi",
+  "submit_task_handed_in_late": "Kuthunyelwe sekwephuzile",
+  "submit_task_checked": "Kuhlolwe uthisha wakho",
+  "submit_task_checked_note": "Uthisha wakho usewuhlolile lo msebenzi. Buza uthisha wakho uma udinga ukuwuthumela futhi.",
+  "submit_task_closed": "Usuku lokuthumela seludlulile. Buza uthisha wakho uma udinga ukuwuthumela futhi.",
+  "submit_task_late": "Usuku lokuthumela seludlulile. Usengawuthumela, kodwa uzokhombisa ukuthi wephuzile.",
+  "submit_task_refused": "Akukamukelwa: {why}. Kuhlala kule foni futhi kuzozanywa futhi ngokuzayo.",
+  "submit_task_camera": "Izithombe zomsebenzi wesikole zivela ngqo kukhamera.",
+  "learner_task_hand_in_link": "Thumela lo msebenzi"
 }
