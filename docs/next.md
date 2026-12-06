@@ -19,13 +19,11 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- §3 front office: **Event builder** line added (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks and reviewed templates; external organisers run events from published templates. §6 repo layout: added `packages/events` (event blocks: schemas, scoring, ranking, pairing, knockout) and `content/events` (event templates, reviewed). (planning chat, 2026-12-06).
+
 ## Legal questions for the planning chat
 
 *(Owner decision 2026-12-05, CLAUDE.md §7: the planning chat, RFA Brainstorming, writes every legal requirement into `docs/legal/lawyer-review.md`. Claude Code lists questions here; the planning chat moves each into the review pack and deletes the line.)*
-
-- **ASM-3 formal enrolment** (assessment spec §5.11, `docs/school-compliance-statement.md` v0.3): the requirements for the school compliance statement the principal accepts; the **data-processing agreement** (school as responsible party, Robots For All as operator; not written yet); the **district agreement** by signed email link (who at a district may agree, and how long the record is kept); **admission numbers** (lawful basis, kept encrypted like names, only on the SA-SAMS capture sheet); the opt-in record and withdrawal; and the **parent notice** in the school assessment plan. ASM-3a and ASM-3b are built behind the `formal_assessment` switch, off until these are signed off. Also: the email provider is the owner's mailbox host (Domains): its data-processing terms for ADR-0021, and the district official's work email address (kept while the link is in use and with the agreement).
-
-- **ASM-6b names and admission numbers on formal records** (assessment §4.6, FR-F1, FR-R3): printing full names on the record sheet and the SA-SAMS capture sheet, and keeping admission numbers (encrypted like names). Built behind the `named_records` legal switch (back office → Legal switches), off until the lawyer signs off; the review pack needs a row for it to name.
 
 ## Queue
 
@@ -155,6 +153,17 @@
 - [x] **CPT-7: sponsors and prizes** (§4.6, CP-32 to CP-35): sponsor name, logo, line and link on competition and results pages (switch off), prizes delivered through schools or clubs with hand-over confirmation, sponsor report PDF, sponsor rules list, audit log. *(part 1: sponsors, prizes and hand-overs in the database and back office: 2026-12-04, #265; part 2: public pages, teachers' hand-over, sponsor report: 2026-12-04, #266)*
 - [x] **CPT-6: statistics** (§4.5): competition measures in impact reporting, anonymous view counts, organiser statistics page. *(done 2026-12-04, #267)*
 - [ ] ⏸ **Owner review**, then a pilot event. (Remote build challenges and sponsored competitions come later.)
+
+### Event builder (spec `docs/specs/event-builder.md` v0.1, approved in principle 2026-12-06)
+*Owner: event hosting fully configurable in the back office, from a library of event blocks; first outside template: ITU Robotics for Good 2026–27.*
+- [ ] **EV-a: blocks and templates** (EV-1, EV-2, EV-5, EV-6), ADR-0026: `packages/events`, `content/events/`, build checks; today's formats (timed run, showcase, robot matches, simulator challenge, season skills run, surprise maze day) as templates with the existing tests passing.
+- [ ] **EV-b: template builder and dry run** (EV-3, EV-4, EV-31): back office Events → Templates, forms from block schemas, organiser vs locked settings, a dry run with generated teams before review, publishing through the review flow.
+- [ ] **EV-c: registration, categories and consents** (EV-10 to EV-12, EV-30): guest teams (1–8 members, coach 18+), categories by birth year (oldest member), consents per participant, external organisers, names encrypted and deleted 12 months after the event; guest teams and external organisers behind the `guest_teams` legal switch.
+- [ ] **EV-d: scoring blocks** (EV-17, EV-18, EV-23): round timer (reset keeps time and penalties), mission score sheet with points, bonuses and penalties per category, field set-up draw (mirrored on both halves); judge app screens and printed sheets.
+- [ ] **EV-e: running the event** (EV-13 to EV-16, EV-21, EV-22): accreditation badges per role, inspection checklists from the template, practice slots, paired halves with random balanced pairing and board rotation, qualifying ranking with tie-breakers, knockout by score (4/8/16, crossed, replayed ties, third place).
+- [ ] **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27): branding pack (organiser and outside body's logos; "Runs on Robots For All"), certificates in the pack's design or off, places per category and extra awards, exports (team list, results, winners, judging panel, participation with gender) and the post-event report pack.
+- [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
+- [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 
 ### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)
 

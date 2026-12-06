@@ -62,6 +62,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
+- **Event builder** (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks (registration, categories, inspection, timers, score sheets, ranking, knockouts, branding, exports) and reviewed templates; external organisers run events from published templates; guest teams only behind the `guest_teams` legal switch
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
 - **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, parent badges to show and share, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
@@ -144,6 +145,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
+/packages/events     Event blocks: settings schemas, scoring, ranking, pairing and knockout logic (event builder spec)
 /packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
@@ -162,6 +164,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
 /content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
+/content/events      Event templates: <id>/template.json built from event blocks, plus pictures and printable sheets (reviewed)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)
