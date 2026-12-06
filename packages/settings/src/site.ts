@@ -23,7 +23,10 @@ export const FEATURES = [
   'parent_channels',
   // Assessment ASM-3a: formal enrolment for schools (off until the lawyer signs off the school
   // compliance statement and the data-processing agreement, lawyer review §3.2).
-  'formal_assessment'
+  'formal_assessment',
+  // Event builder EV-c: guest teams without accounts (the registration page and the organiser's
+  // guest panel; off until the lawyer signs off, like the guest_teams legal switch the server checks).
+  'guest_teams'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

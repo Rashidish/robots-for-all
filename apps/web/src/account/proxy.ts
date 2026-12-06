@@ -300,7 +300,17 @@ export const RPC = new Set([
   'my_volunteer_training',
   'my_volunteer_roles',
   'set_volunteer_roles',
-  'competition_volunteers'
+  'competition_volunteers',
+  // Event builder EV-c (migrations 0103, 0104): guest teams, behind the guest_teams legal switch.
+  'event_setup',
+  'set_event_settings',
+  'guest_event',
+  'my_guest_teams',
+  'guest_team_members',
+  'record_guest_consent',
+  'guest_teams_for',
+  'decide_guest_team',
+  'renew_guest_teams'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

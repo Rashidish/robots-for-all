@@ -22,6 +22,7 @@ const pages = [
   '/competitions/judge/',
   '/competitions/event/',
   '/competitions/screen/',
+  '/events/register/',
   '/courses/crr-foundation/',
   '/courses/crr-foundation/ct-unplugged/',
   '/courses/ai-robotics/ai-teachers-helper/',

@@ -74,13 +74,10 @@ const register = (
   coach = COACH
 ) =>
   one(
-    t.service<{ id: string }>(`select public.register_guest_team($1, $2, $3, $4, $5, 1) as id`, [
-      coach,
-      code,
-      JSON.stringify(t2),
-      JSON.stringify(members),
-      Buffer.from('sealed:coach')
-    ])
+    t.service<{ id: string }>(
+      `select public.register_guest_team(gen_random_uuid(), $1, $2, $3, $4, $5, 1) as id`,
+      [coach, code, JSON.stringify(t2), JSON.stringify(members), Buffer.from('sealed:coach')]
+    )
   ).then((r) => r.id);
 
 beforeEach(async () => {
@@ -119,6 +116,18 @@ describe('guest teams (EV-10, migration 0103)', () => {
     await switchOn();
     const { code } = await settings();
     expect(code).toMatch(/^[A-Z2-9]{10}$/);
+    // The organiser reads the settings back (migration 0104); nobody else can.
+    const setup = await one(
+      t.as<{ guest_code: string; event_year: number; settings: unknown }>(
+        LEAD,
+        `select * from public.event_setup($1)`,
+        [comp]
+      )
+    );
+    expect(setup).toMatchObject({ guest_code: code, event_year: 2027, settings: SETTINGS });
+    await expect(t.as(OTHER, `select * from public.event_setup($1)`, [comp])).rejects.toThrow(
+      /only this competition/
+    );
     await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
     await t.as(ROOT, `select public.set_legal_switch('guest_teams', false)`);
     await expect(register(code, [member('A', 2012), member('B', 2013)])).rejects.toThrow(
@@ -218,6 +227,27 @@ describe('guest teams (EV-10, migration 0103)', () => {
     await t.as(COACH, `select public.record_guest_consent($1, 'media_outside_body', 'parent')`, [
       child.id
     ]);
+    const seen = await t.as<{ seat: number; child: boolean; consents: string[] }>(
+      COACH,
+      `select seat, child, consents, needed from public.guest_team_members($1)`,
+      [id]
+    );
+    expect(seen).toEqual([
+      { seat: 1, child: false, consents: ['take_part'], needed: SETTINGS.consents.kinds },
+      {
+        seat: 2,
+        child: true,
+        consents: ['media_outside_body', 'take_part'],
+        needed: SETTINGS.consents.kinds
+      }
+    ]);
+    // Each locked name counts towards its key version (two members and the coach).
+    expect(await t.service(`select * from public.name_key_counts()`)).toEqual([
+      { key_version: 1, values_locked: 3 }
+    ]);
+    await expect(t.as(LEAD, `select * from public.guest_team_members($1)`, [id])).rejects.toThrow(
+      /coach/
+    );
     const mine = await one(
       t.as<{ consents_missing: number; status: string }>(
         COACH,

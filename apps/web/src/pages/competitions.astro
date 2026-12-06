@@ -11,7 +11,7 @@ import { featureOn } from '../site';
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_'))
+    .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_'))
     .map(([key, message]) => [key, (message as () => string)()])
 );
 const named = (prefix: string, id: string) => {
@@ -28,7 +28,10 @@ const seasons = seasonIds().map((id) => named('season', id));
 // shows them for trying, like accounts).
 const switches = {
   sponsors: featureOn('sponsors') || __RFA_SHOW_DRAFTS__,
-  prizes: featureOn('prizes') || __RFA_SHOW_DRAFTS__
+  prizes: featureOn('prizes') || __RFA_SHOW_DRAFTS__,
+  // Guest teams (event builder EV-c): the site switch hides the panel; the server checks the
+  // guest_teams legal switch.
+  guests: featureOn('guest_teams') || __RFA_SHOW_DRAFTS__
 };
 ---
 

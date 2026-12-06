@@ -13,6 +13,7 @@
   import MatchSetup from './MatchSetup.svelte';
   import JudgingSetup from './JudgingSetup.svelte';
   import PrizeSetup from './PrizeSetup.svelte';
+  import GuestTeams from './GuestTeams.svelte';
   import CompetitionStats from './CompetitionStats.svelte';
   import { countView } from '../competitions/views';
   import {
@@ -40,8 +41,8 @@
     worlds: { id: string; name: string }[];
     seasons: { id: string; name: string }[];
     language: string;
-    /** Site switches for sponsors and prizes (CPT-7). */
-    switches?: { sponsors: boolean; prizes: boolean };
+    /** Site switches for sponsors and prizes (CPT-7) and guest teams (event builder EV-c). */
+    switches?: { sponsors: boolean; prizes: boolean; guests?: boolean };
   }
   let {
     labels,
@@ -337,6 +338,9 @@
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />
+        {/if}
+        {#if switches.guests && (c.status === 'draft' || c.status === 'open')}
+          <GuestTeams id={c.id} status={c.status} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />
