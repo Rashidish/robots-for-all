@@ -252,6 +252,9 @@ export const RPC = new Set([
   'save_judge_scores',
   'judge_competition',
   'competition_scoring',
+  // Event builder EV-e part 2b: qualifying ranking and knockout.
+  'competition_event_results',
+  'record_knockout_heat',
   'competitions_to_judge',
   'judge_scores_list',
   'competition_judge_choices',

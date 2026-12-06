@@ -241,3 +241,108 @@ test('event day from a template: its checklist, plans and badges', async ({ page
   await expect(page.locator('.badge').filter({ hasText: 'Zee' })).toContainText('Bolts');
   await expect(page.locator('.badge').filter({ hasText: 'Referee' })).toHaveCount(4);
 });
+
+// Event builder EV-21, EV-22: the results tab shows the database's ranking and knockout; the
+// organiser records a tied heat and its replay.
+test('results: the qualifying ranking and a knockout heat with its replay', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const calls: { fn: string; body: unknown }[] = [];
+  const heat = (
+    stage: number,
+    a: string | null,
+    b: string | null,
+    names: [string, string] | null
+  ) => ({
+    stage,
+    slot: 1,
+    a,
+    b,
+    a_name: names?.[0] ?? null,
+    b_name: names?.[1] ?? null,
+    score_a: null,
+    score_b: null,
+    replay_a: null,
+    replay_b: null,
+    winner: null,
+    decided_by: null
+  });
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    calls.push({ fn, body: route.request().postDataJSON() });
+    if (fn === 'competition_event_day')
+      return reply({
+        id: ID,
+        name: 'Mission Day',
+        format: 'robot_missions',
+        walk_ins: false,
+        tables: 1,
+        cycle_seconds: 120,
+        organiser: true,
+        items: ITEMS,
+        teams: [],
+        schedule: [],
+        rules: { qualifying: { rounds: 2, rank_by: 'best', best_n: 1, tiebreak: ['total'] } }
+      });
+    if (fn === 'competition_event_results')
+      return reply({
+        qualifying: { rounds: 2, rank_by: 'best' },
+        knockout: { advance: 2, third_place: false },
+        records: true,
+        ranking: [
+          {
+            team: BOLTS,
+            name: 'Bolts',
+            rounds: [60, 35],
+            penalties: 0,
+            value: 60,
+            place: 1,
+            decided_by: null
+          },
+          {
+            team: NUTS,
+            name: 'Nuts',
+            rounds: [60, 20],
+            penalties: 0,
+            value: 60,
+            place: 2,
+            decided_by: 'total'
+          }
+        ],
+        heats: [heat(2, BOLTS, NUTS, ['Bolts', 'Nuts'])]
+      });
+    return reply(null);
+  });
+  await page.goto(`/competitions/event/?c=${ID}`);
+  await page.getByRole('button', { name: 'Results' }).click();
+  await expect(page.getByRole('heading', { name: 'Qualifying ranking' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Nuts' })).toContainText(
+    'tie decided by the total'
+  );
+  await page.getByRole('button', { name: 'Record the scores' }).click();
+  await page.getByRole('spinbutton', { name: 'Bolts', exact: true }).fill('40');
+  await page.getByRole('spinbutton', { name: 'Nuts', exact: true }).fill('40');
+  await expect(page.getByText('The scores are level')).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Replay: Bolts' }).fill('30');
+  await page.getByRole('spinbutton', { name: 'Replay: Nuts' }).fill('35');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'record_knockout_heat')?.body)
+    .toEqual({
+      p_id: ID,
+      p_stage: 2,
+      p_slot: 1,
+      p_score_a: 40,
+      p_score_b: 40,
+      p_replay_a: 30,
+      p_replay_b: 35
+    });
+  await expect(page.getByRole('status')).toHaveText('Heat saved.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

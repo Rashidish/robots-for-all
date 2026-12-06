@@ -8,6 +8,7 @@
   import { AccountError, browserClient } from '../account/client';
   import RoleGate from './RoleGate.svelte';
   import EventPlan from './EventPlan.svelte';
+  import EventResults from './EventResults.svelte';
   import TemplateChecklist from './TemplateChecklist.svelte';
   import {
     counts,
@@ -39,7 +40,7 @@
   let id = $state('');
   let day = $state<EventDay | null>(null);
   let savedAt = $state<number | null>(null);
-  let tab = $state<'checkin' | 'inspect' | 'schedule'>('checkin');
+  let tab = $state<'checkin' | 'inspect' | 'schedule' | 'results'>('checkin');
   let busy = $state(false);
   let error = $state('');
   let message = $state('');
@@ -62,6 +63,12 @@
   let cycleMinutes = $state(5);
 
   const n = $derived(counts(day?.teams ?? []));
+  // Results (qualifying and knockout, EV-21, EV-22) for templates that rank teams.
+  const tabs = $derived(
+    day?.rules?.qualifying
+      ? (['checkin', 'inspect', 'schedule', 'results'] as const)
+      : (['checkin', 'inspect', 'schedule'] as const)
+  );
   const teamName = (teamId: string | null) => day?.teams.find((x) => x.id === teamId)?.name ?? '';
   const scanner = typeof window !== 'undefined' && 'BarcodeDetector' in window;
 
@@ -233,7 +240,7 @@
       <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a>
     </p>
     <div class="tabs" role="group" aria-label={t('comp_event_title')}>
-      {#each ['checkin', 'inspect', 'schedule'] as const as x (x)}
+      {#each tabs as x (x)}
         <button type="button" aria-pressed={tab === x} onclick={() => (tab = x)}>
           {t(`comp_event_tab_${x}`)}
         </button>
@@ -360,7 +367,7 @@
           {/each}
         </ul>
       </RoleGate>
-    {:else}
+    {:else if tab === 'schedule'}
       {#if day.organiser}
         <form
           onsubmit={(e) => {
@@ -437,6 +444,8 @@
           {t('comp_event_print_schedule')}
         </button>
       {/if}
+    {:else if tab === 'results'}
+      <EventResults {id} {labels} />
     {/if}
   </div>
 
