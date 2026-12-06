@@ -1,0 +1,212 @@
+---
+// Event builder EV-d (spec EV-18): the paper mission score sheet, one page per template with a
+// mission sheet, laid out like the referee's phone screen (the same items, bonuses and penalties
+// in the same order), for a referee without a phone or as a back-up. Counts written here are typed
+// into the judge app later, which works out the total. Mission words are the template's own.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../components/PrintButton.astro';
+import { m } from '../../../i18n';
+import type { Sheet } from '../../../../../../packages/events/src/blocks';
+import { clock } from '../../../../../../packages/events/src/scoring';
+import { settingsOf, Template } from '../../../../../../packages/events/src/template';
+
+export function getStaticPaths() {
+  const files = import.meta.glob<unknown>('../../../../../../content/events/*/template.json', {
+    eager: true,
+    import: 'default'
+  });
+  return Object.values(files)
+    .map((raw) => Template.parse(raw))
+    .filter((t) => settingsOf(t, 'mission_sheet') !== undefined)
+    .filter((t) => t.status === 'published' || __RFA_SHOW_DRAFTS__)
+    .map((t) => ({ params: { template: t.id }, props: { template: t } }));
+}
+
+interface Props {
+  template: Template;
+}
+const { template } = Astro.props;
+const sheets = settingsOf<{ sheets: Sheet[] }>(template, 'mission_sheet')?.sheets ?? [];
+const timer = settingsOf<{ seconds: number }>(template, 'round_timer');
+const words = m as unknown as Record<string, () => string>;
+const say = (key: string) => words[key]?.() ?? key;
+const boxes = (max: number | undefined) => Array.from({ length: Math.min(max ?? 10, 10) });
+---
+
+<BaseLayout title={`${m.comp_sheet_title()}: ${template.title}`}>
+  <article class="sheet-page">
+    <h1>
+      {m.comp_sheet_title()}: {template.title}
+    </h1>
+    <p class="intro">{m.comp_sheet_intro()}</p>
+    <PrintButton label={m.comp_pack_print()} />
+    {sheets.map((s) => (
+      <section class="sheet">
+        <h2>
+          {m.comp_sheet_for()}{' '}
+          {s.category === 'all' ? m.comp_sheet_all() : say(`guest_category_${s.category}`)}
+        </h2>
+        <dl class="fill">
+          <dt>{m.comp_sheet_team()}</dt>
+          <dd />
+          <dt>{m.comp_sheet_round()}</dt>
+          <dd />
+          <dt>{m.comp_sheet_referee()}</dt>
+          <dd />
+        </dl>
+        {timer && (
+          <p>
+            {m.comp_sheet_timer()}: {clock(timer.seconds)}
+          </p>
+        )}
+        <table>
+          <caption>{m.comp_mission_items()}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{m.comp_sheet_mission()}</th>
+              <th scope="col">{m.comp_sheet_points_each()}</th>
+              <th scope="col">{m.comp_sheet_count()}</th>
+              <th scope="col">{m.comp_sheet_points()}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.items.map((i) => (
+              <tr>
+                <th scope="row">
+                  {i.label}
+                  {i.max !== undefined && (
+                    <small>
+                      {' '}
+                      ({m.comp_sheet_most()} {i.max})
+                    </small>
+                  )}
+                </th>
+                <td>{i.points}</td>
+                <td>
+                  <span class="boxes">
+                    {boxes(i.max).map(() => (
+                      <span class="box" />
+                    ))}
+                  </span>
+                </td>
+                <td class="write" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {s.bonuses.length > 0 && (
+          <table>
+            <caption>{m.comp_mission_bonuses()}</caption>
+            <tbody>
+              {s.bonuses.map((b) => (
+                <tr>
+                  <th scope="row">{b.label}</th>
+                  <td>+{b.points}</td>
+                  <td>
+                    <span class="boxes">
+                      <span class="box" />
+                    </span>
+                  </td>
+                  <td class="write" />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {s.penalties.length > 0 && (
+          <table>
+            <caption>{m.comp_mission_penalties()}</caption>
+            <tbody>
+              {s.penalties.map((p) => (
+                <tr>
+                  <th scope="row">
+                    {p.label}
+                    {p.max !== undefined && (
+                      <small>
+                        {' '}
+                        ({m.comp_sheet_most()} {p.max})
+                      </small>
+                    )}
+                  </th>
+                  <td>−{p.points}</td>
+                  <td>
+                    <span class="boxes">
+                      {boxes(p.max).map(() => (
+                        <span class="box" />
+                      ))}
+                    </span>
+                  </td>
+                  <td class="write" />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p class="total">
+          {s.floor_zero ? m.comp_sheet_total() : m.comp_sheet_total_any()}:{' '}
+          <span class="write-line" />
+        </p>
+        <p class="muted">
+          {m.comp_sheet_version()} {template.version}
+        </p>
+      </section>
+    ))}
+  </article>
+</BaseLayout>
+
+<style>
+  .sheet {
+    break-after: page;
+    margin-block: var(--space-4);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-2);
+  }
+  caption {
+    text-align: start;
+    font-weight: 700;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.4rem;
+    text-align: start;
+    vertical-align: middle;
+  }
+  .boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .box {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 1px solid currentColor;
+  }
+  .write {
+    min-width: 4rem;
+  }
+  .fill {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2);
+  }
+  .fill dd {
+    margin: 0;
+    border-bottom: 1px solid currentColor;
+    min-height: 1.5rem;
+  }
+  .write-line {
+    display: inline-block;
+    min-width: 6rem;
+    border-bottom: 1px solid currentColor;
+  }
+  @media print {
+    .intro {
+      font-size: 0.9rem;
+    }
+  }
+</style>

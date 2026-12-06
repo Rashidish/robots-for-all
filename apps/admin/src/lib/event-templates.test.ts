@@ -16,6 +16,8 @@ import {
   type TemplateFile
 } from './event-templates';
 import { canBuildEventTemplates } from './roles';
+import { findBlock } from '../../../../packages/events/src/blocks';
+import { fieldsOf } from '../../../../packages/events/src/forms';
 
 const text = (id: string) =>
   readFileSync(join(import.meta.dirname, `../../../../content/events/${id}/template.json`), 'utf8');
@@ -31,9 +33,18 @@ function formOf(t: TemplateFile): {
     ['about', t.about]
   ];
   t.blocks.forEach((b, n) => {
+    const def = findBlock(b.block, b.version);
+    const json = new Set(
+      def
+        ? fieldsOf(def)
+            .filter((f) => f.kind === 'json')
+            .map((f) => f.key)
+        : []
+    );
     for (const [k, v] of Object.entries(b.settings)) {
       const name = `b${n}.${k}`;
-      if (typeof v === 'number') entries.push([name, String(v)]);
+      if (json.has(k)) entries.push([name, JSON.stringify(v)]);
+      else if (typeof v === 'number') entries.push([name, String(v)]);
       else if (v === true) entries.push([name, 'on']);
       else if (typeof v === 'string') entries.push([name, v]);
       else if (Array.isArray(v))
@@ -56,7 +67,13 @@ function formOf(t: TemplateFile): {
 
 describe('event template builder (EV-3)', () => {
   it('reads every built-in template back from its own form unchanged', () => {
-    for (const id of ['timed-run', 'showcase', 'robot-matches', 'simulator-challenge']) {
+    for (const id of [
+      'timed-run',
+      'showcase',
+      'robot-matches',
+      'simulator-challenge',
+      'mission-day'
+    ]) {
       const t = file(id);
       const f = formOf(t);
       expect(readBuilder(t, f.get, f.getAll)).toEqual(t);
@@ -177,8 +194,16 @@ describe('templates for organisers (EV-30)', () => {
       p_id: 'league-show',
       p_version: 3,
       p_format: 'robot_showcase',
-      p_available: true
+      p_available: true,
+      p_scoring: null
     });
+  });
+  it('a mission template brings its sheets, timer and draw', () => {
+    const t = JSON.parse(text('mission-day')) as TemplateFile;
+    const r = organiserRecord({ ...t, format: null }, false);
+    expect(r?.p_format).toBe('robot_missions');
+    expect(Object.keys(r?.p_scoring ?? {})).toEqual(['sheets', 'timer', 'draw']);
+    expect((r?.p_scoring?.['sheets'] as unknown[]).length).toBe(1);
   });
   it('an unpublished version is taken away only if it was recorded', () => {
     expect(organiserRecord(file('draft'), false)).toBeNull();

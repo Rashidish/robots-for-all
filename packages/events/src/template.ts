@@ -33,7 +33,8 @@ export const Template = z
         'maze_day',
         'robot_timed',
         'robot_showcase',
-        'robot_match'
+        'robot_match',
+        'robot_missions'
       ])
       .nullable(),
     status: z.enum(['draft', 'in_review', 'published']),
@@ -55,7 +56,8 @@ export const FORMAT_TEMPLATES = {
   maze_day: 'surprise-maze-day',
   robot_timed: 'timed-run',
   robot_showcase: 'showcase',
-  robot_match: 'robot-matches'
+  robot_match: 'robot-matches',
+  robot_missions: 'mission-day'
 } as const;
 
 /**
@@ -120,6 +122,7 @@ export function runsAs(t: Pick<Template, 'format' | 'blocks'>): Format | null {
     if (b.block === 'timed_run') return 'robot_timed';
     if (b.block === 'rubric') return 'robot_showcase';
     if (b.block === 'match_play') return 'robot_match';
+    if (b.block === 'mission_sheet') return 'robot_missions';
     if (b.block === 'simulator_entries') {
       const world = b.settings['world'];
       return world === 'season' ? 'season_run' : world === 'maze' ? 'maze_day' : 'sim_challenge';

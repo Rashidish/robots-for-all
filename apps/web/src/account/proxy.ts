@@ -251,6 +251,7 @@ export const RPC = new Set([
   // Competitions CPT-4: real-robot events (judges and judged runs).
   'save_judge_scores',
   'judge_competition',
+  'competition_scoring',
   'competitions_to_judge',
   'judge_scores_list',
   'competition_judge_choices',

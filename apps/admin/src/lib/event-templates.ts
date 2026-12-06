@@ -229,10 +229,32 @@ export function builderBranch(id: string, now: Date): string {
 export function organiserRecord(
   file: TemplateFile,
   recorded: boolean
-): { p_id: string; p_version: number; p_format: string; p_available: boolean } | null {
+): {
+  p_id: string;
+  p_version: number;
+  p_format: string;
+  p_available: boolean;
+  p_scoring: Record<string, unknown> | null;
+} | null {
   const format = runsAs(file as Parameters<typeof runsAs>[0]);
   if (!format) return null;
   const available = file.status === 'published';
   if (!available && !recorded) return null;
-  return { p_id: file.id, p_version: file.version, p_format: format, p_available: available };
+  // A mission template brings what the referee's phone and the database score with (EV-d).
+  const of = (id: string) => file.blocks.find((b) => b.block === id)?.settings ?? null;
+  const p_scoring =
+    format === 'robot_missions'
+      ? {
+          sheets: of('mission_sheet')?.['sheets'] ?? [],
+          timer: of('round_timer'),
+          draw: of('field_draw')
+        }
+      : null;
+  return {
+    p_id: file.id,
+    p_version: file.version,
+    p_format: format,
+    p_available: available,
+    p_scoring
+  };
 }

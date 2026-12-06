@@ -78,3 +78,96 @@ test('the event pack prints the safety rules, course tiles and judge sheets', as
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('a referee scores a mission round from counts; the printed sheet matches', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const sheet = {
+    category: 'all',
+    items: [
+      { id: 'block_in_zone', label: 'Block pushed into its zone', points: 10, max: 4 },
+      { id: 'flag_raised', label: 'Flag raised', points: 15, max: 1 }
+    ],
+    bonuses: [
+      {
+        id: 'all_blocks',
+        label: 'Every block in its zone',
+        points: 10,
+        all_of: [{ item: 'block_in_zone', at_least: 4 }]
+      }
+    ],
+    penalties: [{ id: 'robot_touched', label: 'Robot touched during the run', points: 5, max: 5 }],
+    floor_zero: true
+  };
+  const sent: unknown[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/judge_competition')
+      return reply([{ ...event, name: 'Mission Day', format: 'robot_missions' }]);
+    if (url.pathname === '/db/rest/v1/rpc/competition_scoring')
+      return reply({
+        template: 'mission-day',
+        sheets: [sheet],
+        timer: {
+          seconds: 120,
+          direction: 'down',
+          start: 'timer_first',
+          reset: 'keep_time_and_penalties',
+          early_stop: true
+        },
+        draw: {
+          positions: 6,
+          pieces: [{ id: 'block', label: 'Block', count: 4 }],
+          when: 'each_round',
+          mirrored: true
+        }
+      });
+    if (url.pathname === '/db/rest/v1/rpc/save_judge_scores') {
+      sent.push(route.request().postDataJSON());
+      return reply(1);
+    }
+    return route.fulfill({ status: 404, body: '{}' });
+  });
+  await page.goto(`/competitions/judge/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Mission Day' })).toBeVisible();
+  await page.getByLabel('Team').selectOption({ label: 'Bolts (Grade 5A: Zee, Amo)' });
+  await expect(page.getByText('2:00')).toBeVisible();
+  await expect(page.getByText('Position', { exact: false })).toHaveCount(4);
+  const more = page.getByRole('button', { name: 'One more: Block pushed into its zone' });
+  for (let i = 0; i < 5; i++) await more.click();
+  await page.getByRole('button', { name: 'One more: Robot touched during the run' }).click();
+  // 4 blocks (capped) = 40, bonus 10, one touch −5.
+  await expect(page.locator('p', { hasText: 'Total:' })).toContainText('45');
+  await page.getByRole('button', { name: 'Save the score' }).click();
+  await expect(page.getByRole('heading', { name: 'Waiting to send: 0' })).toBeVisible();
+  expect(sent).toEqual([
+    {
+      p_scores: [
+        expect.objectContaining({
+          team: 'team-1',
+          run: 1,
+          counts: { block_in_zone: 4, robot_touched: 1 }
+        })
+      ]
+    }
+  ]);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+
+  await page.goto('/competitions/sheet/mission-day/');
+  await expect(
+    page.getByRole('heading', { name: 'Mission score sheet: Mission day' })
+  ).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: /Block pushed into its zone/ })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: /Robot touched/ })).toBeVisible();
+  const sheetWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(sheetWidth).toBeLessThanOrEqual(360);
+});

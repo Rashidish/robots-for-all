@@ -19,6 +19,7 @@ const pages = [
   '/courses/',
   '/competitions/',
   '/competitions/pack/',
+  '/competitions/sheet/mission-day/',
   '/competitions/judge/',
   '/competitions/event/',
   '/competitions/screen/',
