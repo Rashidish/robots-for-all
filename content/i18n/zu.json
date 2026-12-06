@@ -3136,5 +3136,18 @@
   "task_mark_needs_auth": "okufakiwe akukaqinisekiswa",
   "task_mark_release": "Khipha amamaki kubafundi",
   "task_mark_released": "Amamaki angu-{n} akhishiwe.",
-  "task_mark_released_short": "kukhishiwe"
+  "task_mark_released_short": "kukhishiwe",
+  "task_marks_title": "Amamaki ethemu nonyaka",
+  "task_marks_about": "Amamaki kuze kube manje avela kumamaki owagcinile, abalwe njengoba inqubomgomo yokuhlola yesikole isho. Imisebenzi engakamakwa ishiywa ngaphandle kuze kube imakiwe.",
+  "task_marks_offline": "Awuxhumekile. Vula amamaki ethemu nonyaka kanye uxhumekile ukuze agcinwe kule foni.",
+  "task_marks_saved_at": "Ungaxhumekile: njengangomhla ka-{at}.",
+  "task_marks_empty": "Awekho amamaki okwamanje.",
+  "task_marks_set": "Ibanga {grade}, {year}",
+  "task_marks_pending_rule": "Isisindo sisalinde ukuthi isifunda siqinisekise.",
+  "task_marks_year": "Unyaka: {mark}",
+  "task_marks_term": "Ithemu {n}: {mark}",
+  "task_marks_to_mark": "Imisebenzi engu-{n} esazomakwa",
+  "task_marks_excused": "angu-{n} axolelwe",
+  "task_marks_missing": "angu-{n} angekho (abalwa njengo-0)",
+  "task_marks_not_eligible": "Umsebenzi ongekho: akakakufanelekeli ukubhala ukuhlolwa."
 }

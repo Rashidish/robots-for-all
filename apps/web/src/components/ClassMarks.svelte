@@ -1,0 +1,150 @@
+<script lang="ts">
+  // Term and year marks for a class (assessment §5.5, FR-C1, FR-C2; ASM-5c2): each learner's
+  // marks to date per term and for the year, worked out on the phone with the same engine the
+  // server uses, with the %, the code and its description; what is still to be marked; and a
+  // flag when a missing task blocks the examination. Kept on the phone from the last visit, so it
+  // opens offline. Nicknames only.
+  import { levelKey, type Mark } from '../../../../packages/assess/src/calc';
+  import type { AccountClient } from '../account/client';
+  import {
+    classMarks,
+    type ClassMarks,
+    type MarkRow,
+    type PackMarks
+  } from '../account/class-marks';
+
+  interface Props {
+    client: AccountClient;
+    labels: Record<string, string>;
+    classId: string;
+  }
+  let { client, labels, classId }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const fill = (s: string, v: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+  const CACHE = `rfa-class-marks:${classId}`;
+  const local = () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  };
+
+  let sets = $state<ClassMarks[] | null>(null);
+  let saved = $state('');
+  let message = $state('');
+
+  function show(rows: MarkRow[], packs: PackMarks[]) {
+    sets = classMarks(packs, rows);
+  }
+
+  async function load() {
+    try {
+      const c = JSON.parse(local()?.getItem(CACHE) ?? 'null') as {
+        rows: MarkRow[];
+        packs: PackMarks[];
+        at: string;
+      } | null;
+      if (c) {
+        show(c.rows, c.packs);
+        saved = c.at;
+      }
+    } catch {
+      // Nothing kept: needs a connection.
+    }
+    try {
+      const [rows, packs] = await Promise.all([
+        client.rpc<MarkRow[] | null>('class_marks', { p_class: classId }),
+        fetch('/assessment-packs.json').then((r) => r.json() as Promise<{ packs: PackMarks[] }>)
+      ]);
+      show(rows ?? [], packs.packs);
+      saved = '';
+      try {
+        local()?.setItem(
+          CACHE,
+          JSON.stringify({ rows: rows ?? [], packs: packs.packs, at: new Date().toISOString() })
+        );
+      } catch {
+        // Full or blocked: opens online only.
+      }
+    } catch {
+      if (!sets) message = t('task_marks_offline');
+    }
+  }
+
+  const cell = (m: Mark) => (m.rounded === null ? '–' : `${m.rounded}% · ${m.level ?? ''}`.trim());
+</script>
+
+<details
+  class="class-marks"
+  ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && !sets && load()}
+>
+  <summary>{t('task_marks_title')}</summary>
+  <p class="muted">{t('task_marks_about')}</p>
+  {#if saved}<p class="muted">{fill(t('task_marks_saved_at'), { at: saved.slice(0, 10) })}</p>{/if}
+  {#if sets && sets.length === 0}<p>{t('task_marks_empty')}</p>{/if}
+  {#each sets ?? [] as s (`${s.year}:${s.grade}`)}
+    <h4>{fill(t('task_marks_set'), { grade: s.grade, year: s.year })}</h4>
+    {#if s.pack.pending}<p class="muted">{t('task_marks_pending_rule')}</p>{/if}
+    <ul class="rows">
+      {#each s.learners as l (l.learner_id)}
+        <li>
+          <p>
+            <strong>{l.nickname}</strong> ·
+            {fill(t('task_marks_year'), { mark: cell(l.year) })}
+            {#if l.year.level}· {t(levelKey(l.year.level))}{/if}
+          </p>
+          <p class="terms">
+            {#each l.terms as m, i (i)}
+              <span>{fill(t('task_marks_term'), { n: i + 1, mark: cell(m) })}</span>
+            {/each}
+          </p>
+          {#if l.year.pending.length > 0 || l.year.excused.length > 0 || l.year.missing.length > 0}
+            <p class="muted">
+              {[
+                l.year.pending.length
+                  ? fill(t('task_marks_to_mark'), { n: l.year.pending.length })
+                  : '',
+                l.year.excused.length
+                  ? fill(t('task_marks_excused'), { n: l.year.excused.length })
+                  : '',
+                l.year.missing.length
+                  ? fill(t('task_marks_missing'), { n: l.year.missing.length })
+                  : ''
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          {/if}
+          {#if !l.eligible}<p class="flag">{t('task_marks_not_eligible')}</p>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/each}
+  {#if message}<p role="status">{message}</p>{/if}
+</details>
+
+<style>
+  .rows {
+    list-style: none;
+    padding: 0;
+  }
+  .rows li {
+    border-block-start: 1px solid var(--color-border);
+    padding-block: var(--space-1);
+  }
+  .rows p {
+    margin-block: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  .terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+  .flag {
+    font-weight: 600;
+  }
+</style>
