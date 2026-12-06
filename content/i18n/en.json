@@ -3090,5 +3090,12 @@
   "collect_lessons": "Lessons",
   "collect_task_due": "Due {date}. Only the learners this task is for are listed.",
   "collect_task_refused": "A school task wasn't accepted: {why}. It stays on this phone and is tried again next time.",
-  "collect_lesson_or_task": "Lesson or school task"
+  "collect_lesson_or_task": "Lesson or school task",
+  "assess_level_1": "Not achieved",
+  "assess_level_2": "Elementary achievement",
+  "assess_level_3": "Moderate achievement",
+  "assess_level_4": "Adequate achievement",
+  "assess_level_5": "Substantial achievement",
+  "assess_level_6": "Meritorious achievement",
+  "assess_level_7": "Outstanding achievement"
 }
