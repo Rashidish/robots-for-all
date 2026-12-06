@@ -32,6 +32,8 @@ export interface ClassTask {
   due_at: string | null;
   is_open: boolean;
   options: { learner_id: string; attainment: Attainment; evidence: Evidence | null }[];
+  /** The task's lesson (0086), for the program on the teacher's phone in Collect. */
+  lesson_id?: string | null;
 }
 
 /** Group numbers per learner (0: not in the task) from a saved allocation. */

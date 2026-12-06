@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.16 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.17 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -133,6 +133,8 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
 
 *As built (SUB-3b2, 2026-12-06, migration 0085):* the learner's School tasks have *Hand in this task* for a task that asks for anything on screen. It opens `/school-task/#a=<allocation>`, the same hand-in screen as a lesson's, with what the task asks of that learner: notes, the answer-sheet code, photos from the camera only (no gallery button; the face check as for lessons, §3.3) and the program from the editor draft of the task's lesson (`lesson_id` now comes with `my_formal_tasks`). The learner's page keeps a short copy of each open task on the phone (title, school, due date, evidence, lesson, hand-in status: no brief, no partners), so the screen opens offline; the hand-in waits in the outbox and goes to `hand_in_task`. One the database refuses (the due date has passed, the teacher has checked it) stays on the phone with the reason, is tried again next time (after a second opportunity it goes) and doesn't hold up other hand-ins. The screen says *late* before handing in after the due date, and hides *Hand in* once the work is handed in and the due date has passed, or checked by the teacher, until a second opportunity. Collect for a task (FR-M7) is SUB-3b3.
 
+*As built (SUB-3b3, 2026-12-06, migration 0086):* with formal assessment on, Collect (§4.2) lists the class's open school tasks above the lessons (*Lesson or school task*). For a task: only the learners it is for (the class list and Learner IDs alike); no more photos than it asks for, from the teacher's camera; the program from this phone only where the task asks for one; *built and working* counts. `collect_task` takes the allocation and 1 to 6 learners it is for, each with a parent's agreement, and checks the files and items against what the task asks (as `hand_in_task`, without the minimums: a teacher may record a paper or a working build). Because Collect works offline in class, *late* is decided by when the teacher recorded it (a clock ahead of the server is refused) against the latest due date in the group. Handing in again after the due date, or over work the teacher authenticated, needs a second opportunity first; a refused one stays on the phone with the reason. `class_formal_tasks` now gives each task's lesson.
+
 ---
 
 ## 6. Moderation and AI (by context)
@@ -260,3 +262,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.14 | 2026-12-05 | SUB-3 split into SUB-3a (database: formal hand-ins against the evidence asked, camera only, late, second opportunity, locking and hashing; migration 0084) and SUB-3b (screens) |
 | 0.15 | 2026-12-05 | SUB-3b1 built: the teacher's hand-ins per task (authenticate, second opportunity) and the learner's hand-in status |
 | 0.16 | 2026-12-06 | SUB-3b2 built: handing in a school task from the learner's page (camera only, offline, refused hand-ins kept with the reason); SUB-3b3 is Collect for a task |
+| 0.17 | 2026-12-06 | SUB-3b3 built: Collect for a school task (`collect_task`; late by when the teacher recorded it) |

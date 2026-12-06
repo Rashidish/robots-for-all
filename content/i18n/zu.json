@@ -3085,5 +3085,10 @@
   "submit_task_late": "Usuku lokuthumela seludlulile. Usengawuthumela, kodwa uzokhombisa ukuthi wephuzile.",
   "submit_task_refused": "Akukamukelwa: {why}. Kuhlala kule foni futhi kuzozanywa futhi ngokuzayo.",
   "submit_task_camera": "Izithombe zomsebenzi wesikole zivela ngqo kukhamera.",
-  "learner_task_hand_in_link": "Thumela lo msebenzi"
+  "learner_task_hand_in_link": "Thumela lo msebenzi",
+  "collect_school_tasks": "Imisebenzi yesikole",
+  "collect_lessons": "Izifundo",
+  "collect_task_due": "Kufanele kuthunyelwe ngo-{date}. Kubhalwe kuphela abafundi lo msebenzi owabo.",
+  "collect_task_refused": "Umsebenzi wesikole awamukelwanga: {why}. Uhlala kule foni futhi uzozanywa futhi ngokuzayo.",
+  "collect_lesson_or_task": "Isifundo noma umsebenzi wesikole"
 }
