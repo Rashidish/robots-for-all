@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 // Moderators outside the school (assessment ASM-6c2; FR-Q3, FR-Q5): the school's DH makes an
 // expiring link; the district moderator opens it, sees learners by Learner ID only with their
 // work, marks a sample in their own layer and signs a report.
+// The link's secret part in these tests (not a real secret).
+const LINK = 'tok-0123456789abcdefghij';
+
 test.describe('moderator links', () => {
   test('the DH makes a link for signed-off tasks, shown once', async ({ page }) => {
     const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
@@ -171,21 +174,21 @@ test.describe('moderator links', () => {
       return reply(null);
     });
 
-    await page.goto('/moderate/#tok-0123456789abcdefghij');
+    await page.goto(`/moderate/#${LINK}`);
     await expect(page).toHaveURL(/\/moderate\/$/);
     await expect(page.getByText('Sizwe Primary · 500123456 · District moderation')).toBeVisible();
     await expect(page.getByText('The head nods when I turn it.')).toBeVisible();
     await expect(page.locator('.rows li').first()).toContainText(
       'RFA-AB12-CD30-E · School: 80% · school moderator: 78%'
     );
-    expect(filesAsked).toEqual([{ link: 'tok-0123456789abcdefghij', keys: ['sub/x/y'] }]);
+    expect(filesAsked).toEqual([{ link: LINK, keys: ['sub/x/y'] }]);
     await page.getByLabel('Your mark (%)').fill('75');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Your mark: 75%')).toBeVisible();
     expect(calls[0]).toEqual({
       fn: 'link_moderation_mark',
       body: {
-        p_token: 'tok-0123456789abcdefghij',
+        p_token: LINK,
         p_allocation: 'a1',
         p_learner_code: 'RFA-AB12-CD30-E',
         p_percent: 75,
