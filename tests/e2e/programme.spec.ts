@@ -331,6 +331,7 @@ test('a DH who doesn’t teach the class moderates a sample and signs the report
             ? [
                 {
                   id: 'm1',
+                  layer: 'school',
                   started_at: '2027-02-10T08:00:00Z',
                   outcome: signed ? 'adjust' : null,
                   report: signed ? 'Check question 2 for everyone.' : null,

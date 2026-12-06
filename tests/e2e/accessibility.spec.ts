@@ -14,6 +14,7 @@ const pages = [
   '/school-statement/',
   '/plan/',
   '/district/',
+  '/moderate/',
   '/impact/',
   '/courses/',
   '/competitions/',

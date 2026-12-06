@@ -17,6 +17,8 @@
 
   interface Mod {
     id: string;
+    layer: string;
+    signer: string | null;
     outcome: string | null;
     report: string | null;
     staff_code: string | null;
@@ -32,6 +34,8 @@
     }[];
   }
   let mod = $state<Mod | null>(null);
+  /** Reports from moderators outside the school (cluster, district, province). */
+  let outside = $state<Mod[]>([]);
   let busy = $state(false);
   let message = $state('');
 
@@ -40,7 +44,8 @@
       const rows = await client.rpc<Mod[] | null>('task_moderations', {
         p_allocation: allocationId
       });
-      mod = rows?.find((m) => m.signed_at) ?? null;
+      mod = rows?.find((m) => m.layer === 'school' && m.signed_at) ?? null;
+      outside = (rows ?? []).filter((m) => m.layer !== 'school' && m.signed_at);
     } catch {
       // Offline or nothing to show.
     }
@@ -68,39 +73,50 @@
         : '–';
 </script>
 
-{#if mod}
+{#if mod || outside.length > 0}
   <section class="moderated" aria-label={t('task_moderation_title')}>
     <h5>{t('task_moderation_title')}</h5>
-    <p>
-      {fill(t('task_moderation_last'), {
-        date: (mod.signed_at ?? '').slice(0, 10),
-        staff: mod.staff_code ?? ''
-      })}
-      · {t(`task_moderation_outcome_${mod.outcome}`)}
-    </p>
-    <p class="report">{mod.report}</p>
-    <ul>
-      {#each mod.sample as s (s.learner_id)}
-        <li>
-          {s.nickname} · {fill(t('task_moderation_side_by_side'), {
-            was: value(s.status, s.percent),
-            now: s.moderated === null ? '–' : `${Math.round(s.moderated)}%`
-          })}
-          {#if s.note}<br /><span class="muted">{s.note}</span>{/if}
-        </li>
-      {/each}
-    </ul>
-    {#if mod.outcome !== 'accept'}
-      {#if mod.teacher_done_at}
-        <p class="muted">{t('task_moderation_teacher_done')}</p>
-      {:else}
-        {@const id = mod.id}
-        <p class="muted">{t(`task_moderation_asks_${mod.outcome}`)}</p>
-        <button type="button" class="button" disabled={busy} onclick={() => done(id)}>
-          {t('task_moderation_done')}
-        </button>
-      {/if}
-    {/if}
+    {#if mod}<p>
+        {fill(t('task_moderation_last'), {
+          date: (mod.signed_at ?? '').slice(0, 10),
+          staff: mod.staff_code ?? ''
+        })}
+        · {t(`task_moderation_outcome_${mod.outcome}`)}
+      </p>
+      <p class="report">{mod.report}</p>
+      <ul>
+        {#each mod.sample as s (s.learner_id)}
+          <li>
+            {s.nickname} · {fill(t('task_moderation_side_by_side'), {
+              was: value(s.status, s.percent),
+              now: s.moderated === null ? '–' : `${Math.round(s.moderated)}%`
+            })}
+            {#if s.note}<br /><span class="muted">{s.note}</span>{/if}
+          </li>
+        {/each}
+      </ul>
+      {#if mod.outcome !== 'accept'}
+        {#if mod.teacher_done_at}
+          <p class="muted">{t('task_moderation_teacher_done')}</p>
+        {:else}
+          {@const id = mod.id}
+          <p class="muted">{t(`task_moderation_asks_${mod.outcome}`)}</p>
+          <button type="button" class="button" disabled={busy} onclick={() => done(id)}>
+            {t('task_moderation_done')}
+          </button>
+        {/if}
+      {/if}{/if}
+    {#each outside as o (o.id)}
+      <p>
+        {fill(t('task_moderation_outside'), {
+          layer: t(`modlink_layer_${o.layer}`),
+          date: (o.signed_at ?? '').slice(0, 10),
+          name: o.signer ?? ''
+        })}
+        · {t(`task_moderation_outcome_${o.outcome}`)}
+      </p>
+      <p class="report">{o.report}</p>
+    {/each}
     {#if message}<p role="status">{message}</p>{/if}
   </section>
 {/if}

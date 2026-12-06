@@ -1,3 +1,5 @@
 # False positives from the secret scan (gitleaks), one fingerprint per line: commit:file:rule:line.
 # A browser storage name, not a secret (competitions CPT-2; the constant is now LIST_STORE).
 445e37509bb0e157375f513e059e7174cb03ccb6:apps/web/src/competitions/entries.ts:generic-api-key:49
+# A made-up link in a browser test (assessment ASM-6c2), now the LINK constant.
+f6768229199c450152264288f2112d7bc771b33b:tests/e2e/moderate.spec.ts:generic-api-key:188

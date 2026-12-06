@@ -453,6 +453,8 @@ test('the teacher marks offline, excuses a learner and releases the marks', asyn
           json([
             {
               id: 'm1',
+              layer: 'school',
+              signer: null,
               outcome: 'adjust',
               report: 'Check question 2 for everyone.',
               staff_code: 'RFS-AB12-CD34-E',

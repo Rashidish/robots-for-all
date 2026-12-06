@@ -8,6 +8,7 @@
   // teach the class. Nicknames only.
   import type { AccountClient } from '../account/client';
   import Moderation from './Moderation.svelte';
+  import ModeratorLinks from './ModeratorLinks.svelte';
 
   interface Props {
     client: AccountClient;
@@ -206,6 +207,7 @@
       </li>
     {/each}
   </ul>
+  {#if tasks}<ModeratorLinks {client} {labels} {orgId} {tasks} />{/if}
   {#if message}<p role="status">{message}</p>{/if}
 </details>
 

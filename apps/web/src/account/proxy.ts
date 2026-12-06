@@ -199,6 +199,14 @@ export const RPC = new Set([
   'sign_moderation',
   'moderation_done',
   'task_moderations',
+  // Moderators outside the school (ASM-6c2, migration 0095): links made by the SMT, and the
+  // moderator's page (the link's secret is the permission; the database checks the legal switch).
+  'create_moderator_link',
+  'school_moderator_links',
+  'revoke_moderator_link',
+  'moderation_pack',
+  'link_moderation_mark',
+  'link_sign_moderation',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
