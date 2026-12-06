@@ -5,6 +5,7 @@ import {
   badgesFor,
   counts,
   eventSeed,
+  heatNeeds,
   type EventTeam,
   keep,
   kept,
@@ -135,5 +136,30 @@ describe('badges (EV-13)', () => {
       eventSeed('33333333-3333-4333-8333-333333333333')
     );
     expect(eventSeed('33333333-3333-4333-8333-333333333333')).toBeGreaterThan(0);
+  });
+});
+
+describe('knockout heats (EV-22)', () => {
+  const heat = {
+    stage: 4,
+    slot: 1,
+    a: 'x',
+    b: 'y',
+    a_name: 'Ants',
+    b_name: 'Bees',
+    score_a: null,
+    score_b: null,
+    replay_a: null,
+    replay_b: null,
+    winner: null,
+    decided_by: null
+  };
+  it('says what a heat waits for', () => {
+    expect(heatNeeds({ ...heat, b: null })).toBe('teams');
+    expect(heatNeeds(heat)).toBe('scores');
+    expect(heatNeeds({ ...heat, score_a: 3, score_b: 3, decided_by: 'replay' })).toBe('replay');
+    expect(heatNeeds({ ...heat, score_a: 4, score_b: 3, winner: 'x', decided_by: 'score' })).toBe(
+      null
+    );
   });
 });

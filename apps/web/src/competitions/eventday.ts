@@ -125,6 +125,48 @@ export function counts(teams: readonly EventTeam[]) {
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export const DISPLAY_STORE = 'rfa-event-display-v1';
 export const EVENT_STORE = 'rfa-event-day-v1';
+export const RESULTS_STORE = 'rfa-event-results-v1';
+
+/** The qualifying ranking and knockout, worked out by the database (migration 0109). */
+export interface EventResults {
+  qualifying: { rounds: number; rank_by: string } | null;
+  knockout: { advance: number; third_place: boolean } | null;
+  /** May the viewer record knockout heats (head judge or organiser on event day)? */
+  records: boolean;
+  ranking: {
+    team: string;
+    name: string | null;
+    rounds: (number | null)[];
+    penalties: number;
+    value: number;
+    place: number;
+    decided_by: string | null;
+  }[];
+  heats: KnockoutRow[];
+}
+export interface KnockoutRow {
+  /** 16, 8, 4 or 2 teams in the stage; 3 is the third-place match. */
+  stage: number;
+  slot: number;
+  a: string | null;
+  b: string | null;
+  a_name: string | null;
+  b_name: string | null;
+  score_a: number | null;
+  score_b: number | null;
+  replay_a: number | null;
+  replay_b: number | null;
+  winner: string | null;
+  decided_by: 'score' | 'replay' | 'rank' | null;
+}
+
+/** What a heat waits for: its teams, its scores, a replay after a tie, or nothing (decided). */
+export function heatNeeds(h: KnockoutRow): 'teams' | 'scores' | 'replay' | null {
+  if (!h.a || !h.b) return 'teams';
+  if (h.score_a === null || h.score_b === null) return 'scores';
+  if (!h.winner) return 'replay';
+  return null;
+}
 export function keep<T>(store: Store | undefined, key: string, id: string, value: T): void {
   try {
     const all = JSON.parse(store?.getItem(key) ?? '{}') as Record<string, { at: number; value: T }>;
