@@ -91,6 +91,7 @@ export const RPC = new Set([
   'set_organisation_place',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
+  'count_school_prints',
   // Competitions CPT-6: anonymous view counts, organiser statistics and the event cost (0059).
   'count_competition_view',
   'competition_statistics',

@@ -40,7 +40,13 @@ let number = 0;
   </p>
   <PrintButton
     label={m.sheet_print()}
-    count={{ item: lesson.id, kind: 'answer_sheet', grades: data.grades, language: local.lang }}
+    count={{
+      item: lesson.id,
+      kind: 'answer_sheet',
+      grades: data.grades,
+      language: local.lang,
+      sheets: 1
+    }}
   />
 
   <article class:list={['answer-sheet', { dense }]} data-sheet-code={code}>

@@ -209,6 +209,17 @@ test.describe('moderator links', () => {
     });
     await expect(page.getByRole('button', { name: 'Print the pack' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+    // Paper use PU-1: the pack's print is counted anonymously, with its estimated sheets.
+    await page.evaluate(() => {
+      window.print = () => undefined;
+    });
+    await page.getByRole('button', { name: 'Print the pack' }).click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'count_prints').length).toBe(1);
+    const counted = calls.find((c) => c.fn === 'count_prints')?.body;
+    expect(counted).toMatchObject({
+      p_events: [{ item: 'moderation-pack', kind: 'moderation_pack', copies: 1 }]
+    });
+    expect(JSON.stringify(counted)).not.toMatch(/Nkosi|Sizwe/);
   });
 
   test('an expired link says so', async ({ page }) => {

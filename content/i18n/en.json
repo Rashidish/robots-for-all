@@ -3008,6 +3008,7 @@
   "learner_task_paper": "You hand this task in on paper.",
   "task_print_learners": "Print for learners",
   "task_print_staff": "Print with the memo",
+  "task_print_copies": "Copies you'll make of the learners' copy (counted as paper used, nothing else)",
   "task_print_staff_copy": "Staff copy: keep away from learners",
   "task_print_learner_id": "Learner ID:",
   "task_print_brief": "What to do",

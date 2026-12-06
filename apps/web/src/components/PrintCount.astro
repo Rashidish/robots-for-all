@@ -11,8 +11,10 @@ export interface Props {
   grades?: readonly number[];
   /** The language of what is printed, when it isn't the page's. */
   language?: string | undefined;
+  /** Sheets of A4 in one copy, when known (paper use PU-1); otherwise estimated from the page. */
+  sheets?: number | undefined;
 }
-const { item, kind, grades = [], language } = Astro.props;
+const { item, kind, grades = [], language, sheets } = Astro.props;
 const on = featureOn('counting');
 ---
 
@@ -24,6 +26,7 @@ const on = featureOn('counting');
     data-count-kind={kind}
     data-count-grades={grades.join(',')}
     data-count-language={language ?? pageLang()}
+    data-count-sheets={sheets}
   />
 )}
 

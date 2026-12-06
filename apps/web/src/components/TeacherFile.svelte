@@ -8,6 +8,7 @@
   // thumbnails and code listings per Learner ID) needs a connection.
   import { checklist, type Evidence } from '../account/allocation';
   import type { AccountClient } from '../account/client';
+  import { countSchoolPrint, sheetsOf } from '../impact/school-prints';
 
   interface Props {
     client: AccountClient;
@@ -253,6 +254,15 @@
       window.removeEventListener('afterprint', done);
     };
     window.addEventListener('afterprint', done);
+    // Counted for the school's paper use (PU-1): the class, never who printed it.
+    countSchoolPrint((fn, args) => client.rpc(fn, args), {
+      item: 'teacher-file',
+      kind: 'teacher_file',
+      grades: [],
+      sheets: sheetsOf(document.querySelector('.teacher-file .file')),
+      copies: 1,
+      class: classId
+    });
     window.print();
   }
 

@@ -44,7 +44,13 @@ const total = 3 + steps.length + 1;
 ---
 
 <BaseLayout title={`${data.title}: ${m.lesson_slides_link()}`}>
-  <PrintCount item={lesson.id} kind="slides" grades={data.grades} language={local.lang} />
+  <PrintCount
+    item={lesson.id}
+    kind="slides"
+    grades={data.grades}
+    language={local.lang}
+    sheets={total}
+  />
   <p class="back">
     <a href={localHref(`/lessons/${lesson.id}/`)}>← {m.slides_back()}</a>
   </p>

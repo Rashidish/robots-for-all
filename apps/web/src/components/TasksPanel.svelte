@@ -9,6 +9,7 @@
   import type { PlanSlot } from '../account/programme';
   import RubricsPanel from './RubricsPanel.svelte';
   import TaskPrint from './TaskPrint.svelte';
+  import { countingOn, countSchoolPrint, sheetsOf } from '../impact/school-prints';
   import {
     emptyTask,
     SCHOOL,
@@ -45,6 +46,9 @@
   let tasks = $state<TaskRow[]>([]);
   let mine = $state<SchoolRubric[]>([]);
   let printing = $state<{ task: TaskRow; staff: boolean } | null>(null);
+  // Copies of the learners' copy the teacher will make, for the paper count (paper use PU-1).
+  const counting = countingOn();
+  let copies = $state(1);
   let editing = $state<string | null>(null);
   let form = $state<TaskForm>(emptyTask('', 'en'));
   let note = $state<Record<string, string>>({});
@@ -104,7 +108,17 @@
     };
     addEventListener('afterprint', done);
     // Let the print copy render before the print dialog opens.
-    requestAnimationFrame(() => print());
+    requestAnimationFrame(() => {
+      countSchoolPrint((fn, args) => client.rpc(fn, args), {
+        item: 'formal-task',
+        kind: staff ? 'task_staff' : 'task_brief',
+        grades: [grade],
+        sheets: sheetsOf(document.querySelector('.print-task')),
+        copies: staff ? 1 : Math.min(200, Math.max(1, Math.floor(copies) || 1)),
+        org: orgId
+      });
+      print();
+    });
   }
 
   function edit(s: PlanSlot) {
@@ -149,6 +163,12 @@
 
 <h4>{t('task_title_list')}</h4>
 <p class="muted">{t('task_about')}</p>
+{#if counting}
+  <label class="copies">
+    {t('task_print_copies')}
+    <input type="number" min="1" max="200" inputmode="numeric" bind:value={copies} />
+  </label>
+{/if}
 <ul class="tasks">
   {#each slots as s (s.id)}
     {@const x = taskFor(s.id)}
@@ -355,6 +375,10 @@
 {#if message}<p role="status">{message}</p>{/if}
 
 <style>
+  .copies input {
+    width: 5rem;
+    margin-inline-start: 0.5rem;
+  }
   .tasks {
     list-style: none;
     padding: 0;

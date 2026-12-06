@@ -38,6 +38,9 @@ test.describe('counting (IR-2)', () => {
       p_who: 'adult'
     });
     expect(JSON.stringify(sent[0]?.body)).not.toMatch(/u1|a1/);
+    // Paper use PU-1: a handbook's sheets are estimated from its text (several pages).
+    const handbook = (sent[0]?.body as { p_events: { sheets: number }[] }).p_events[0];
+    expect(handbook?.sheets).toBeGreaterThan(1);
 
     // Offline: kept on the phone, sent when back online.
     await page.goto('/lessons/p1-crank-01/answer-sheet/');
@@ -50,7 +53,7 @@ test.describe('counting (IR-2)', () => {
     expect(sent).toHaveLength(1);
     await context.setOffline(false);
     await expect.poll(() => sent.length).toBe(2);
-    expect(sent[1]?.body).toMatchObject({ p_events: [{ kind: 'answer_sheet' }] });
+    expect(sent[1]?.body).toMatchObject({ p_events: [{ kind: 'answer_sheet', sheets: 1 }] });
     expect(await page.evaluate(() => localStorage.getItem('rfa-print-queue'))).toBeNull();
   });
 

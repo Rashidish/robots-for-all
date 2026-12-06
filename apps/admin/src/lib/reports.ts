@@ -105,6 +105,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'paper_sheets',
+    label: 'Paper used (A4 sheets)',
+    definition:
+      'Sheets of A4 paper printed: each print or download times its sheets (counted for single-page sheets and PDFs, estimated from the text and pictures for handbooks, task copies and the teacher file) times the copies the teacher said they would make. Formal assessment prints are counted for the school, never the person.',
+    splits: ['item', 'kind', 'language', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
     id: 'answer_sheets_returned',
     label: 'Answer sheets returned',
     definition: 'Answer sheets recorded in the app (from paper or on screen).',

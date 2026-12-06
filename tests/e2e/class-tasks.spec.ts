@@ -941,6 +941,7 @@ test('the teacher file prints by Learner ID, with notes and the evidence appendi
     }
   };
   const notes: unknown[] = [];
+  const schoolPrints: unknown[] = [];
   await page.addInitScript((s) => {
     localStorage.setItem('rfa-session', s);
     (window as unknown as { printed: number }).printed = 0;
@@ -1005,6 +1006,9 @@ test('the teacher file prints by Learner ID, with notes and the evidence appendi
       case '/db/rest/v1/rpc/add_intervention_note':
         notes.push(route.request().postDataJSON());
         return route.fulfill(json('n1'));
+      case '/db/rest/v1/rpc/count_school_prints':
+        schoolPrints.push(route.request().postDataJSON());
+        return route.fulfill(json(1));
       case '/db/rest/v1/rpc/teacher_file_evidence':
         return route.fulfill(
           json([
@@ -1078,6 +1082,13 @@ test('the teacher file prints by Learner ID, with notes and the evidence appendi
   await expect(file.getByRole('img', { name: 'The rhino from the side' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Print the teacher file' }).click();
   expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  // Paper use PU-1: counted for the class's school, with its estimated sheets.
+  await expect.poll(() => schoolPrints.length).toBe(1);
+  expect(schoolPrints[0]).toMatchObject({
+    p_class: 'c1',
+    p_org: null,
+    p_events: [{ item: 'teacher-file', kind: 'teacher_file', copies: 1 }]
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 
   // Offline after one visit: the file comes from the phone.
