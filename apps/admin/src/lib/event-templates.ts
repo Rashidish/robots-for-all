@@ -7,7 +7,12 @@
 import { prettyJson } from '../../../../packages/settings/src/json';
 import { dryRun } from '../../../../packages/events/src/dryrun';
 import { fieldsOf, parseSettings, readFields } from '../../../../packages/events/src/forms';
-import { checkTemplate, findBlock, LIBRARY } from '../../../../packages/events/src/template';
+import {
+  checkTemplate,
+  findBlock,
+  LIBRARY,
+  runsAs
+} from '../../../../packages/events/src/template';
 import type { ContentKind, Decision, Item, StatusChange } from './kinds';
 import { onlyTopStatusChanged, withTopStatus } from './packs';
 
@@ -213,4 +218,20 @@ export function fileToSave(
 export function builderBranch(id: string, now: Date): string {
   const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
   return `admin/event-template-${id}-${stamp}`;
+}
+
+/**
+ * What to record for organisers (EV-30, migration 0105) about the template file on main: a
+ * published version becomes available for new events; any other status takes that version away
+ * (only if it was recorded). Null when there is nothing to record or the template is broken.
+ */
+export function organiserRecord(
+  file: TemplateFile,
+  recorded: boolean
+): { p_id: string; p_version: number; p_format: string; p_available: boolean } | null {
+  const format = runsAs(file as Parameters<typeof runsAs>[0]);
+  if (!format) return null;
+  const available = file.status === 'published';
+  if (!available && !recorded) return null;
+  return { p_id: file.id, p_version: file.version, p_format: format, p_available: available };
 }

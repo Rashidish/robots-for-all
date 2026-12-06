@@ -1,6 +1,7 @@
 // Starts the competitions panel on /competitions/ (loaded on demand, like the account panel).
 import { mount } from 'svelte';
 import Competitions from '../components/Competitions.svelte';
+import type { EventTemplateChoice } from './event-templates';
 
 export function start(
   target: HTMLElement,
@@ -8,8 +9,15 @@ export function start(
   worlds: { id: string; name: string }[],
   seasons: { id: string; name: string }[],
   language: string,
-  switches: { sponsors: boolean; prizes: boolean } = { sponsors: false, prizes: false }
+  switches: { sponsors: boolean; prizes: boolean; guests?: boolean } = {
+    sponsors: false,
+    prizes: false
+  },
+  templates: EventTemplateChoice[] = []
 ): void {
   target.replaceChildren();
-  mount(Competitions, { target, props: { labels, worlds, seasons, language, switches } });
+  mount(Competitions, {
+    target,
+    props: { labels, worlds, seasons, language, switches, templates }
+  });
 }

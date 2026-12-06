@@ -106,6 +106,22 @@ beforeEach(async () => {
   ));
 });
 
+/** The coach records every consent the event asks for each member (a parent's for children). */
+const consentAll = async (team: string) => {
+  const members = await t.as<{ id: string; child: boolean; needed: string[] }>(
+    COACH,
+    `select id, child, needed from public.guest_team_members($1)`,
+    [team]
+  );
+  for (const m of members)
+    for (const k of m.needed)
+      await t.as(COACH, `select public.record_guest_consent($1, $2, $3)`, [
+        m.id,
+        k,
+        m.child ? 'parent' : 'participant'
+      ]);
+};
+
 describe('guest teams (EV-10, migration 0103)', () => {
   it('stay closed while the legal switch is off', async () => {
     await expect(settings()).rejects.toThrow(/waiting for the lawyer/);
@@ -272,6 +288,11 @@ describe('guest teams (EV-10, migration 0103)', () => {
     await expect(
       t.as(LEAD, `select public.decide_guest_team($1, 'refused', '')`, [id])
     ).rejects.toThrow(/say why/);
+    // Owner rule (migration 0105): no team takes part before every member's consents are in.
+    await expect(
+      t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [id])
+    ).rejects.toThrow(/consents are recorded/);
+    await consentAll(id);
     await t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [id]);
     const names = await t.as<{ name_enc: Uint8Array; coach_name_enc: Uint8Array }>(
       LEAD,

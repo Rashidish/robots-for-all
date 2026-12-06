@@ -14,6 +14,7 @@ import {
   copyTemplate,
   EVENT_TEMPLATE,
   fileToSave,
+  organiserRecord,
   problemsOf,
   readBuilder,
   reviewBlocker,
@@ -64,6 +65,24 @@ let run: DryRun | null = null;
 let pull: Pull | undefined;
 let check: MergeCheck | null = null;
 
+// Published to organisers (EV-30, migration 0105): which versions of this template new events may
+// use. Recorded after an approval or withdrawal merges here, or with the button below.
+const recordedVersion = async (version: number) =>
+  (
+    await supabase
+      .from('event_templates')
+      .select('available')
+      .eq('id', id)
+      .eq('version', version)
+      .maybeSingle()
+  ).data as { available: boolean } | null;
+const recordForOrganisers = async (file: TemplateFile) => {
+  const args = organiserRecord(file, (await recordedVersion(file.version)) !== null);
+  if (!args) return;
+  const { error: e } = await supabase.rpc('record_event_template', args);
+  if (e) throw new Error(`Could not record it for organisers: ${e.message}`);
+};
+
 if (gh) {
   try {
     const f = await gh.readFile(path);
@@ -105,6 +124,9 @@ if (gh && Astro.request.method === 'POST') {
       const r = await mergeIfReady(gh, Number(form.get('pull')), mergeOpts);
       if (r.ok) {
         notice = 'Merged. The template updates on the site in a few minutes.';
+        // The merged file decides what organisers may use (a new approval or a withdrawal).
+        const merged = JSON.parse((await gh.readFile(path)).text) as TemplateFile;
+        await recordForOrganisers(merged);
         await supabase.rpc('log_action', {
           p_action: 'content.merged',
           p_target: `event_template:${id}`,
@@ -112,6 +134,10 @@ if (gh && Astro.request.method === 'POST') {
           p_after: { pull_request: r.pull.html_url }
         });
       } else error = `Not merged yet: ${r.waiting.join('; ')}.`;
+    } else if (action === 'organisers') {
+      if (!onMain) throw new Error('There is no template on main to record.');
+      await recordForOrganisers(onMain);
+      notice = 'Recorded for organisers.';
     } else if (form.has('decision')) {
       const decision = String(form.get('decision')) as Decision;
       if (decision === 'sent_for_review') {
@@ -219,6 +245,7 @@ if (gh && onMain) {
     .limit(20);
   history = (data ?? []) as typeof history;
 }
+const forOrganisers = onMain ? await recordedVersion(onMain.version) : null;
 const options =
   item && !pull ? possibleDecisions(item as Item).filter((d) => d !== 'build_tested') : [];
 const when = (iso: string) =>
@@ -264,6 +291,21 @@ const nth = (n: number, key: string, i: number) => {
       {item.reviewedBy ?? '—'} ·{' '}
       <a href={`https://github.com/${GITHUB_REPO}/blob/main/${path}`}>the file on GitHub</a>
     </p>
+  )}
+  {onMain && (
+    <form method="post">
+      <input type="hidden" name="action" value="organisers" />
+      <p>
+        {forOrganisers?.available
+          ? `Version ${onMain.version} is available to organisers for new events.`
+          : `Version ${onMain.version} is not available to organisers.`}{' '}
+        {(item?.status === 'published') !== (forOrganisers?.available ?? false) && (
+          <button type="submit">
+            {item?.status === 'published' ? 'Make it available to organisers' : 'Take it away'}
+          </button>
+        )}
+      </p>
+    </form>
   )}
   {draft && !onMain && (
     <p>

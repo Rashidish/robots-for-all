@@ -17,6 +17,12 @@
   import CompetitionStats from './CompetitionStats.svelte';
   import { countView } from '../competitions/views';
   import {
+    choicesFor,
+    choiceValue,
+    type EventTemplateChoice,
+    parseChoice
+  } from '../competitions/event-templates';
+  import {
     BRACKET_KEY,
     BRACKETS,
     cleanInvite,
@@ -43,13 +49,16 @@
     language: string;
     /** Site switches for sponsors and prizes (CPT-7) and guest teams (event builder EV-c). */
     switches?: { sponsors: boolean; prizes: boolean; guests?: boolean };
+    /** Published templates an event can run from (EV-30); the database has the final say. */
+    templates?: EventTemplateChoice[];
   }
   let {
     labels,
     worlds,
     seasons,
     language,
-    switches = { sponsors: false, prizes: false }
+    switches = { sponsors: false, prizes: false },
+    templates = []
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
@@ -94,6 +103,17 @@
       minute: '2-digit'
     });
   const placeVerified = (value: string) => places.find((p) => p.value === value)?.verified ?? false;
+  // The template a new or draft event runs from (EV-30): '' is the format's built-in one.
+  let template = $state('');
+  const BUILT_IN: Record<string, string> = {
+    sim_challenge: 'simulator-challenge',
+    season_run: 'season-skills-run',
+    maze_day: 'surprise-maze-day',
+    robot_timed: 'timed-run',
+    robot_showcase: 'showcase',
+    robot_match: 'robot-matches'
+  };
+  const templateChoices = $derived(choicesFor(templates, form.format, BUILT_IN[form.format]));
   const worldChoices = $derived(form.format === 'season_run' ? seasons : worlds);
   const problems = $derived(formProblems(form, placeVerified(form.organiser)));
 
@@ -130,7 +150,12 @@
     );
     places = [
       ...orgs
-        .filter((x) => x.role === 'admin' || x.organisations?.kind === 'club')
+        .filter(
+          (x) =>
+            x.role === 'admin' ||
+            x.organisations?.kind === 'club' ||
+            x.organisations?.kind === 'organiser'
+        )
         .map((x) => ({
           value: `org:${x.organisations?.id}`,
           name: x.organisations?.name ?? '',
@@ -180,6 +205,15 @@
       const id = await client.rpc<string>('save_competition', saveArgs(form));
       if (needsWorld(form.format))
         await client.rpc('set_competition_attempts', { p_id: id, p_max: form.attempts });
+      const builtIn = BUILT_IN[form.format];
+      const chosen = parseChoice(template) ?? (builtIn ? { id: builtIn, version: 1 } : null);
+      if (templateChoices.length > 1 && chosen)
+        await client.rpc('set_competition_template', {
+          p_id: id,
+          p_template: chosen.id,
+          p_version: chosen.version
+        });
+      template = '';
       showForm = false;
       form = emptyForm(form.organiser);
     }, t('comp_saved'));
@@ -188,7 +222,17 @@
     run(() => client.rpc('set_competition_status', { p_id: id, p_status: s }), t('comp_saved'));
   const edit = (c: MyCompetition) => {
     form = formFrom(c);
+    template = '';
     showForm = true;
+    void client
+      .rpc<{ template_id: string | null; template_version: number | null }[]>('event_setup', {
+        p_id: c.id
+      })
+      .then(([s]) => {
+        if (s?.template_id && s.template_version && s.template_id !== BUILT_IN[c.format])
+          template = choiceValue({ id: s.template_id, version: s.template_version });
+      })
+      .catch(() => undefined);
   };
   const lookUp = (e: SubmitEvent) => {
     e.preventDefault();
@@ -391,9 +435,20 @@
         <textarea id="comp-description" bind:value={form.description} maxlength="600" rows="3"
         ></textarea>
         <label for="comp-format">{t('comp_format')}</label>
-        <select id="comp-format" bind:value={form.format}>
+        <select id="comp-format" bind:value={form.format} onchange={() => (template = '')}>
           {#each FORMATS as f (f)}<option value={f}>{formatName(f)}</option>{/each}
         </select>
+        {#if templateChoices.length > 1}
+          <label for="comp-template">{t('comp_template')}</label>
+          <select id="comp-template" bind:value={template}>
+            {#each templateChoices as tc (choiceValue(tc))}
+              <option value={tc.id === BUILT_IN[form.format] ? '' : choiceValue(tc)}>
+                {tc.title}
+              </option>
+            {/each}
+          </select>
+          <p class="muted">{t('comp_template_hint')}</p>
+        {/if}
         {#if needsWorld(form.format)}
           <label for="comp-world">
             {form.format === 'season_run' ? t('comp_season') : t('comp_world')}

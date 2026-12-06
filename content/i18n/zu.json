@@ -3484,5 +3484,12 @@
   "guest_province_bad": "Khetha isifundazwe.",
   "guest_coach_name_bad": "Nikeza igama eliphelele lomqeqeshi.",
   "guest_member_name_bad": "Nikeza igama eliphelele lelungu ngalinye (izinhlamvu kuphela).",
-  "guest_member_year_bad": "Nikeza unyaka wokuzalwa welungu ngalinye (izinombolo ezi-4)."
+  "guest_member_year_bad": "Nikeza unyaka wokuzalwa welungu ngalinye (izinombolo ezi-4).",
+  "comp_template": "Isifanekiso",
+  "comp_template_hint": "Imithetho nezilungiselelo umcimbi osebenza ngazo. Umcimbi ugcina inguqulo owenziwe ngayo.",
+  "account_org_organiser": "Umhleli wemicimbi",
+  "account_org_organiser_about": "Okweligi, i-NGO noma umhleli wendawo womncintiswano wangaphandle oqhuba imicimbi, kuhlanganise namaqembu avela ezikoleni ezingenawo ama-akhawunti. I-Robots For All ihlola inombolo yakho yokubhalisa ngaphambi kokuba uqhube imicimbi. Umhleli wemicimbi akanawo amakilasi.",
+  "account_org_organiser_ready": "Kuqinisekisiwe: ungaqhuba imicimbi ngezifanekiso ezishicilelwe.",
+  "account_org_organiser_wait": "Kulindwe ukuqinisekiswa: ungaqhuba imicimbi uma i-Robots For All isihlolile inhlangano yakho.",
+  "account_org_organiser_events": "Imicimbi yakho"
 }

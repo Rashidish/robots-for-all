@@ -106,3 +106,24 @@ export function checkTemplate(raw: unknown, folder?: string): string[] {
 export function settingsOf<T = Record<string, unknown>>(t: Template, block: string): T | undefined {
   return t.blocks.find((b) => b.block === block)?.settings as T | undefined;
 }
+
+export type Format = keyof typeof FORMAT_TEMPLATES;
+
+/**
+ * The competition format an event made from this template runs on (EV-30): a built-in template's
+ * own format, otherwise the one its scoring block belongs to (a simulator block by its world).
+ * Every valid template has exactly one scoring block, so this is null only for a broken one.
+ */
+export function runsAs(t: Pick<Template, 'format' | 'blocks'>): Format | null {
+  if (t.format) return t.format;
+  for (const b of t.blocks) {
+    if (b.block === 'timed_run') return 'robot_timed';
+    if (b.block === 'rubric') return 'robot_showcase';
+    if (b.block === 'match_play') return 'robot_match';
+    if (b.block === 'simulator_entries') {
+      const world = b.settings['world'];
+      return world === 'season' ? 'season_run' : world === 'maze' ? 'maze_day' : 'sim_challenge';
+    }
+  }
+  return null;
+}

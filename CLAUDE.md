@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.76 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.77 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -242,6 +242,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 - **Threat model** every feature that touches accounts, payments, uploads or messaging (note it in the spec).
 - **Legal requirements live in `docs/legal/lawyer-review.md`** (owner decision, 2026-12-05). The planning chat (*RFA Brainstorming*) writes every legal requirement there: what the law asks, the wording to check, and which switch waits for the lawyer. Claude Code doesn't draft legal requirements: it builds the feature behind its switch, links the build to its row, and lists any new legal question under *Legal questions for the planning chat* in `docs/next.md`.
 - **Legal switches** (owner rule, 2026-12-06): anything that needs the lawyer's input is built behind a switch managed in the back office (*Legal switches*, migration 0091; a site feature switch as well where pages must hide). It starts off, can be switched on only after the owner records the lawyer's sign-off, and can always be switched off. The server checks it, not only the page.
+- **Verified and consented first** (owner rule, 2026-12-06): nobody runs an event or takes part until they are verified and their consent is received (event organisers are verified before they make or open an event; a guest team takes part only once every member's consents are recorded).
 - Run dependency and secret scanning in CI. Fix high and critical findings before merging.
 
 ---
@@ -402,3 +403,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.74 | 2026-12-06 | Logged from the planning chat (#319): §3 front office "Event builder" line (spec `docs/specs/event-builder.md`) |
 | 0.75 | 2026-12-06 | Logged from the planning chat (#322): §10 Don'ts, no "LEGO" in public text, "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`) |
 | 0.76 | 2026-12-06 | Owner request: paper use (spec `docs/specs/paper-use.md`): sheets and copies on every counted print, formal prints counted per school, `paper_sheets` in impact reporting (§3) |
+| 0.77 | 2026-12-06 | Owner rule (§7): verified and consented first. Event organisers are a new kind of organisation (event builder EV-30) |

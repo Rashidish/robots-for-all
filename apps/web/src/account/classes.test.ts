@@ -39,6 +39,15 @@ describe('schools, clubs and classes', () => {
     expect(
       registerArgs({ ...school, kind: 'club', emis: '999999', registered: false, registerNo: 'x' })
     ).toMatchObject({ p_emis: null, p_register_no: null, p_registered: false });
+    // An event organiser (EV-30) always gives its register number; it is never "unregistered".
+    const organiser = { ...school, kind: 'organiser' as const, emis: '1', registered: false };
+    expect(organisationProblems(organiser)).toEqual(['account_org_register_needed']);
+    expect(registerArgs({ ...organiser, registerNo: ' NPO-1 ' })).toMatchObject({
+      p_kind: 'organiser',
+      p_emis: null,
+      p_register_no: 'NPO-1',
+      p_registered: true
+    });
   });
 
   it('sends a quintile only for a school, and blanks as nothing', () => {

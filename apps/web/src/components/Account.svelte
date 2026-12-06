@@ -20,8 +20,17 @@
     /** Parents may choose WhatsApp, SMS or email for the weekly question (site switch, PE-b). */
     channels?: boolean;
     formal?: boolean;
+    /** Event organisers (EV-30): the guest_teams site switch. */
+    guests?: boolean;
   }
-  let { labels, languages, helper = false, channels = false, formal = false }: Props = $props();
+  let {
+    labels,
+    languages,
+    helper = false,
+    channels = false,
+    formal = false,
+    guests = false
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let client: AccountClient | undefined;
@@ -239,7 +248,7 @@
       <ParentPanel {client} {labels} {channels} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
-      {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} />{/key}
+      {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} {guests} />{/key}
     {/if}
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}
