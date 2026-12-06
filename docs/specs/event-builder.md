@@ -1,0 +1,144 @@
+# Spec: Event builder (a library of event building blocks)
+
+> **Version:** 0.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
+> First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
+
+## 1. Purpose
+
+**Owner decision (2026-12-06):** event hosting is **fully configurable in the back office**. We keep a **library of event functionality** (building blocks), and any event is built from it: our own competitions, a school's sumo day, or an outside competition with its own rulebook. A new event should need **configuration, not code**; code is needed only when the library lacks a block, and then the new block joins the library for every later event.
+
+Today each format (timed run, showcase, match play, simulator challenge) is hard-wired. The ITU challenge showed the cost: its mission score sheet, ranking, knockout, team rules and reports needed thirteen changes. With blocks, those become settings plus a few new blocks.
+
+**Assumption challenged: "fully configurable".** A blank canvas with dozens of settings is how event tools become unusable for a teacher on a phone. So configuration happens at two levels:
+- **Templates** (made once by a competition manager in the back office, reviewed, versioned): a whole event design built from blocks, such as "Robotics for Good 2026–27", "Sumo day" or "Timed line run".
+- **Events** (made by any organiser, often on a phone): pick a template, then set only what an organiser should decide (date, venue, tables, entry window, invitations). Teachers never see the block settings.
+
+## 2. Scope
+
+**In scope:** the block library, templates, the back-office template builder with a dry run, the blocks the ITU event needs, and turning today's formats into templates (nothing existing is lost).
+**Out of scope:** travel, visas and passports for international finals (kept off the platform, §7); payments for entry fees (events are free; the kit store has its own spec).
+
+## 3. Users and journeys
+
+- **Competition manager (back office)** opens **Events → Templates → New**, starts from a copy (for example "Timed run"), and adds blocks: *Registration (guest teams, up to 8, birth-year categories)*, *Inspection checklist (custom items)*, *Mission score sheet*, *Round timer (2 min, reset keeps time and penalties)*, *Paired halves*, *Qualifying (best single round, tie-breakers)*, *Score knockout (top 8, crossed)*, *Branding pack*, *Exports (team list, results, post-event report)*. A **dry run** fills the template with 24 made-up teams and plays a whole event in a minute, so mistakes show before anyone uses it. The template goes to **review**; once approved it is published to the library.
+- **External organiser** (a verified organisation) creates an event from the published template, uploads its logos for the branding pack, sets the date, venue and boards, opens registration, and shares the link.
+- **A coach from another school** (no Robots For All account needed for learners) registers a team: team name, members' names and birth years, school, province, coach's name, and the consents the template asks for.
+- **On the day:** check-in and accreditation badges, inspection with the event's own checklist, practice slots, randomised pairs on the two halves, referees scoring the mission sheet on phones with the round timer, the ranking and knockout on the big screen, awards, certificates in the event's design, and the exports for the outside body that afternoon.
+
+## 4. Functional requirements
+
+### 4.1 The library and templates
+| ID | Requirement |
+|---|---|
+| EV-1 | **Blocks:** each block is one piece of event functionality with a **settings schema** (Zod), a description, the screens it adds and the data it records. Blocks are code; their settings are data. The library lists every block with its version. |
+| EV-2 | **Templates** are JSON files in `content/events/<id>/template.json` (plus pictures and printable sheets), composed of blocks and their settings, checked at build against each block's schema and against each other (for example, a knockout needs a ranking to seed from). Like other content they change through the back office as reviewed pull requests, so every template has history and a reviewer. |
+| EV-3 | **Template builder** in the back office (Events → Templates): add, order and configure blocks with forms generated from their schemas; copy a template; see which settings an organiser may change (**organiser settings**) and which are fixed (**locked**, for example an outside rulebook's points). |
+| EV-4 | **Dry run:** the builder plays a whole event with generated teams, random scores and absences, shows the schedule, ranking, knockout and exports, and lists any rule it couldn't apply. A template can't be sent to review until a dry run passes. |
+| EV-5 | **Versions:** an event keeps the template version it was created from; a newer version never changes an event already open. |
+| EV-6 | **Today's formats become templates** (timed run, showcase, robot matches, simulator challenge, season skills run, surprise maze day), with the same behaviour and tests, so organisers lose nothing. |
+
+### 4.2 Blocks (first set)
+| ID | Block | Settings (examples) |
+|---|---|---|
+| EV-10 | **Registration** | Platform teams (classes, clubs, as today) and/or **guest teams** without accounts; team size (1–8); individuals allowed; fields asked (from a fixed list: team name, member names, birth year, school, province, coach name and email, robot name); coach must be 18 or over; deadline; maximum teams; list approval by the organiser. |
+| EV-11 | **Categories** | By grade band (today), **by birth year** (ranges per category, set per edition) or by age; mixed teams use the **oldest member**; teams compete only within their category. |
+| EV-12 | **Consents** | Which consents a registration needs (for example media consent for an outside body to publish photos, with a parent's consent for children), wording per template, recorded per participant with time and wording version; an event can't start a team without them. |
+| EV-13 | **Accreditation** | Check-in (today) plus printable badges per role (participant, referee, organiser, volunteer) in the branding pack's design. |
+| EV-14 | **Inspection checklist** | Any number of items (yes/no or a measurement with limits, for example "fits 480 × 280 mm start zone", "emergency stop", "fully autonomous", "theme decoration", "robot name"); which items fail a robot; re-inspection. Today's six items become the default list. |
+| EV-15 | **Practice slots** | Practice boards and slot length; a slot passes to the next team if its team is absent. |
+| EV-16 | **Pairing and boards** | Boards or tables, teams per board at once (1, or 2 on **paired halves**), randomised and balanced pairing, rotation between boards. |
+| EV-17 | **Round timer** | Length (for example 2 min), countdown or count-up, timer starts before robots, what a reset does (keeps time and penalties, resets the field), early stop. |
+| EV-18 | **Mission score sheet** | Items with points per count (with an optional maximum), bonuses with conditions (for example "all three in slots: +5"), penalties, all **per category** (Junior and Senior can differ); referee enters counts on the phone, the total is computed; printed sheets match the phone screen. |
+| EV-19 | **Timed run** | Today's time plus penalties (CPT-4), as a block. |
+| EV-20 | **Rubric** | Today's showcase and judging rubrics (CPT-4, CPT-4d), any criteria and weights. |
+| EV-21 | **Qualifying and ranking** | Number of rounds; ranking by best single round, sum, average or best *n*; an ordered list of **tie-breakers** (highest single round, total points, fewest absences, fewest penalties, draw by lot). |
+| EV-22 | **Knockout by score** | 4, 8 or 16 advance from the ranking; crossed pairing (1 v last…); higher score wins; a tie is replayed, then the better qualifying rank wins; third-place match. Today's match-play groups and knockout (CPT-4c) stay as their own block. |
+| EV-23 | **Field set-up draw** | Random positions for game pieces drawn at the start of each round, the same on both halves when the template says so, shown to referees and on the big screen. |
+| EV-24 | **Awards** | Places per category (for example Winner, First runner-up, Second runner-up) and extra awards with rubrics (today's CPT-4d), with a limit when the outside body sets one. |
+| EV-25 | **Certificates** | Our design (today) or the **branding pack's design**; participation, place and award certificates; can be switched off when an outside body issues its own. |
+| EV-26 | **Branding pack** | The organiser's and any outside body's logos and colours on event pages, the big screen, badges, sheets and certificates, placed by the template's layout; Robots For All shown only as "Runs on Robots For All" in the footer when the template says so. Sponsors (CPT-7) stay a separate block. |
+| EV-27 | **Exports** | Registered team list, results per category, the winners' details, the judging panel and participation counts (with gender), as CSV and a printable PDF; a **post-event report** pack that fills the outside body's headings from the event's statistics. |
+| EV-28 | **Simulator entries** | Today's CPT-2 entries and rerun check (CP-5a) as a block, so a template can mix a simulator qualifier with a real-robot final. |
+
+### 4.3 Roles
+| ID | Requirement |
+|---|---|
+| EV-30 | **External organisers:** a verified organisation (back office: Organisations) gets an organiser account that can run events from published templates, with the same roles and training as CPT-4d (referee, inspector, scorekeeper, plus accreditation and floater from the template). |
+| EV-31 | Only competition managers make, change and publish templates; organisers change only organiser settings. |
+
+## 5. Non-functional requirements
+
+- **Phones:** every organiser and referee screen at 360 px; the template builder is a back-office (laptop) tool.
+- **Offline at the venue:** as CPT-4b; a template's blocks and sheets are cached when the event opens.
+- **Speed:** a dry run of 24 teams finishes in under a minute.
+- **Languages:** block screens through i18n; a template's own words (mission names, rubric criteria) are translatable like lessons.
+- **No new client dependencies.**
+
+## 6. Technical notes
+
+- **Blocks** live in a new package `packages/events` (schemas, scoring, ranking, pairing and knockout logic, all pure functions with unit tests), used by the site, the judge app, the back office and the database checks.
+- **Templates** in `content/events/` (build-checked like worlds and seasons); **events** in Supabase, storing the template id and version and the organiser settings. Scores keep the block's raw entries (counts, times), so a total can be recomputed and audited.
+- **ADR-0026, Event blocks and templates**: why blocks are code and templates are reviewed content (not a free-form rules engine), and how versions work.
+- Today's competition tables stay; a migration links each existing competition to its template (EV-6).
+
+## 7. Security, privacy and child safety (threat notes)
+
+| Risk | Mitigation |
+|---|---|
+| Guest teams bring children's full names and birth years onto the platform | Only the fields the template asks for, from a fixed list (EV-10); the **external organiser is the responsible party** and we are its operator (an operator agreement, like schools); names kept encrypted like M5 names and shown only on the organiser's screens, badges, certificates and exports; deleted 12 months after the event unless the organiser renews; never on public pages (nicknames or team names only, as §3 of the competitions spec) |
+| Passports, ID numbers, travel details for international finals | Never collected (CLAUDE.md §7); the organiser handles them outside the platform |
+| Media consent | Recorded per participant (EV-12); the platform still never asks for photos of children |
+| A template with harmful settings (for example public names) | Settings that touch children's data are limited by the block schema; templates are reviewed before publishing |
+| Organiser misuse | Verified organisations only; audit log on every event change and export |
+| Outside branding misuse | Logos uploaded as plain SVG or small PNG (as sponsors, CPT-7), shown only from our domain |
+
+**Legal switch** (CLAUDE.md §7): guest-team registration and external organisers are built behind the back-office legal switch **`guest_teams`**, off until the lawyer's sign-off is recorded; the server checks it. Platform teams (today's accounts) don't need it. The questions are in `docs/legal/lawyer-review.md` §3.2.
+
+## 8. Acceptance criteria
+
+- [ ] Every existing format runs from its template with the same results as before (unit, e2e).
+- [ ] A competition manager builds the Robotics for Good 2026–27 template from blocks only, passes a dry run and publishes it after review (e2e).
+- [ ] A dry run reports a broken template (a knockout with no ranking) instead of publishing it (unit).
+- [ ] An external organiser runs an event from it: 20 guest teams from 8 schools register with consents, are inspected with the custom checklist, play 2 qualifying rounds in random pairs on two halves with the 2-minute timer, are ranked by best round with the tie-breakers, and the top 8 play a crossed knockout with a replayed tie and a third-place match (e2e).
+- [ ] Junior and Senior use different points and penalties on the same mission sheet; totals match the rulebook's worked examples (unit).
+- [ ] Certificates and badges show the branding pack; the exports produce the team list, results and post-event report (e2e).
+- [ ] Guest members' names never appear on public pages and are deleted after the retention period (database test).
+- [ ] People checks: the ITU template checked against the printed rulebook by a person; a rehearsal event with real referees on phones.
+
+## 9. Work plan for Claude Code
+
+One PR per step; ⏸ marks a stop for review.
+
+1. **EV-a: blocks and templates** (EV-1, EV-2, EV-5), ADR-0026: `packages/events`, `content/events/`, build checks; today's formats as templates (EV-6) with the existing tests passing.
+2. **EV-b: template builder and dry run** (EV-3, EV-4, EV-31) in the back office, with review and publishing.
+3. **EV-c: registration, categories and consents** (EV-10 to EV-12, EV-30): guest teams, birth-year categories, consents, external organisers, encrypted names and retention; guest teams and external organisers behind the `guest_teams` legal switch.
+4. **EV-d: scoring blocks** (EV-17, EV-18, EV-23): round timer, mission score sheet per category, field set-up draw; judge app screens and printed sheets.
+5. **EV-e: running the event** (EV-13 to EV-16, EV-21, EV-22): accreditation badges, inspection checklists, practice slots, paired halves, qualifying ranking with tie-breakers, knockout by score.
+6. **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27).
+7. **EV-g: the Robotics for Good 2026–27 template** in `content/events/rfg-2026-27/`, from the rulebook (V11) and organiser guidelines, `in_review`.
+8. ⏸ **Owner review**, then a rehearsal event with an external organiser.
+
+## 10. AI · Revenue · Risks · Owner actions
+
+**AI**
+- Drafts a template from an uploaded rulebook (blocks and settings), always reviewed and dry-run before publishing.
+
+**Revenue** *(settings, nothing waits for the funding model)*
+- External organisers can run events free; sponsors of outside events use the sponsor block (CPT-7).
+- The event builder is a strong offer to provinces and outside competitions, and every event feeds impact reporting.
+
+**Risks**
+- **Too many settings.** Mitigation: templates and organiser settings (§1); the dry run.
+- **An outside rulebook changes mid-season.** Mitigation: template versions (EV-5); a new version for new events, a careful change for open ones by a competition manager.
+- **Rulebook ambiguities** (for example the Senior wrong-zone penalty is written two ways in V11). Mitigation: the template notes each ambiguity and the organiser confirms it with the rule owner.
+
+**Owner actions**
+- Confirm with the external organiser that it is authorised by the outside body for the 2026–27 season (the outside body's organiser applications closed in 2026).
+- Lawyer review of guest-team registration and the external-organiser operator agreement.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-06 | First version from the owner's decision: event hosting fully configurable in the back office from a library of event blocks; templates and organiser settings; first outside template the ITU Robotics for Good 2026–27 challenge |
