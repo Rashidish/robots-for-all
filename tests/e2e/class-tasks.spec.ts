@@ -564,6 +564,17 @@ test('the teacher sees term and year marks to date, offline after one visit', as
       })
     )
   );
+  // The `named_records` legal switch (migration 0091): off until the lawyer signs off.
+  let namedRecords = false;
+  const sheets: unknown[] = [];
+  await page.route('**/cert/record-sheet', async (route) => {
+    sheets.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 200,
+      headers: { 'content-type': 'application/pdf' },
+      body: '%PDF-1.7\n'
+    });
+  });
   await page.route('**/db/**', async (route) => {
     const url = new URL(route.request().url());
     switch (url.pathname) {
@@ -598,6 +609,8 @@ test('the teacher sees term and year marks to date, offline after one visit', as
         return route.fulfill(
           json([{ ...TASK, allocation_id: 'a1', mode: 'individual', is_open: false }])
         );
+      case '/db/rest/v1/rpc/legal_switch_on':
+        return route.fulfill(json(namedRecords));
       case '/db/rest/v1/rpc/class_marks':
         return route.fulfill(
           json([
@@ -629,6 +642,16 @@ test('the teacher sees term and year marks to date, offline after one visit', as
   );
   await expect(page.getByText('The weighting is still waiting for the district')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+  // Switched off: no names anywhere, and no way to print them.
+  await expect(page.getByRole('button', { name: 'Print the record sheet' })).toHaveCount(0);
+
+  // Once the owner switches it on, the teacher prints the record sheet from the certificate service.
+  namedRecords = true;
+  await open();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Print the record sheet' }).click();
+  expect((await download).suggestedFilename()).toBe('record-sheet.pdf');
+  expect(sheets).toEqual([{ class: 'c1', language: 'en' }]);
 
   // Offline after one visit: the list comes from the phone.
   await page.route('**/db/rest/v1/rpc/class_marks', (route) => route.abort());

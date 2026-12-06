@@ -3171,5 +3171,17 @@
   "task_mark_change_why": "Kungani la mamaki eshintsha",
   "task_mark_change_ask": "Cela i-DH ivume",
   "task_mark_change_sent": "Kuthunyelwe ku-DH ukuze kuvunywe.",
-  "task_mark_change_waiting": "ushintsho lulinde i-DH"
+  "task_mark_change_waiting": "ushintsho lulinde i-DH",
+  "records_title": "Ishidi lamarekhodi: Ukufaka amakhodi namaRobhothi",
+  "records_head": "{school} · {class} · Ibanga {grade}",
+  "records_footer": "Kuphrintwe {date}. Kuyimfihlo: amagama aphelele abafundi. Kugcine efayilini lesikole. Ikhasi {page} kwangu-{of}",
+  "records_learner_id": "I-ID yomfundi",
+  "records_name": "Igama eliphelele",
+  "records_comments": "Amazwana okusekela",
+  "records_excused": "Kuxolelwe",
+  "records_missing": "Akukho (0)",
+  "task_marks_record_sheet": "Phrinta ishidi lamarekhodi",
+  "task_marks_record_about": "I-PDF ene-ID yomfundi ngamunye, igama eliphelele nemiphumela yemisebenzi esemthethweni, yefayela lesikole. Iyimfihlo: konke ukuphrinta kuyabhalwa.",
+  "task_marks_record_recent": "Ngena futhi ukuze uphrinte amagama (wangena ngaphezu kwamahora angu-12 edlule).",
+  "task_marks_record_failed": "Ishidi lamarekhodi alikwazanga ukuphrintwa. Zama futhi emuva kwesikhathi."
 }

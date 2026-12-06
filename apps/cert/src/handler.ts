@@ -20,6 +20,7 @@ import { certificates } from './certificates';
 import { competitionCertificates } from './competitions';
 import { courseCertificate, sace, saceExport } from './courses';
 import { parentBadgeCertificate } from './parents';
+import { recordSheet } from './records';
 import type { Fonts } from './pdf';
 import { type MailEnv, type Mailer, mailerFrom, words } from './mail';
 
@@ -165,7 +166,8 @@ const ROUTES = [
   '/cert/sace-export',
   '/cert/course',
   '/cert/competition',
-  '/cert/parent-badge'
+  '/cert/parent-badge',
+  '/cert/record-sheet'
 ];
 
 const hex = (b: ArrayBuffer) =>
@@ -242,6 +244,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (pathname === '/cert/competition') {
     if (!deps.fonts) return fail(500, 'fonts');
     return competitionCertificates(body, who.id, env, deps, deps.fonts);
+  }
+  if (pathname === '/cert/record-sheet') {
+    if (!deps.fonts) return fail(500, 'fonts');
+    // Full names on paper: only with a recent sign-in (as Show names).
+    if (deps.now() / 1000 - who.signedInAt > RECENT_SIGN_IN) {
+      return fail(401, 'recent sign-in needed');
+    }
+    return recordSheet(body, who, keys, env, deps, deps.fonts);
   }
   if (pathname === '/cert/enrol') return enrol(url.origin, body, who, keys, env, deps);
   if (pathname === '/cert/certificate' || pathname === '/cert/certificates') {
