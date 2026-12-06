@@ -148,3 +148,96 @@ test('the big screen shows now, next and on deck, and keeps the last state offli
   await expect(page.getByText('No connection: the last news this screen saw.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Table 1' })).toContainText('Bolts');
 });
+
+// Event builder EV-13 to EV-16: the template's own checklist (a measurement and a note that
+// doesn't stop the robot), the practice and round plans, and the badges page.
+test('event day from a template: its checklist, plans and badges', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const calls: { fn: string; body: unknown }[] = [];
+  const team = (id: string, name: string, member: string) => ({
+    id,
+    name,
+    class: 'Grade 5A',
+    walk_in: false,
+    members: [member],
+    checked_in: 'here',
+    inspection: null,
+    checks: null,
+    reason: null,
+    attempt: 0
+  });
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    calls.push({ fn, body: route.request().postDataJSON() });
+    if (fn === 'competition_event_day')
+      return reply({
+        id: ID,
+        name: 'Mission Day',
+        format: 'robot_missions',
+        walk_ins: false,
+        tables: 1,
+        cycle_seconds: 120,
+        organiser: true,
+        items: ITEMS,
+        teams: [team(BOLTS, 'Bolts', 'Zee'), team(NUTS, 'Nuts', 'Amo')],
+        schedule: [],
+        rules: {
+          inspection: {
+            attempts: 2,
+            items: [
+              { id: 'width', label: 'Width', kind: 'measure', unit: 'cm', max: 25, fails: true },
+              { id: 'tidy', label: 'Wires tidy', kind: 'yes_no', fails: false }
+            ]
+          },
+          accreditation: { roles: ['participant', 'referee'], per_page: 6, show_team: true },
+          practice: { boards: 1, slot_minutes: 5, slots_per_team: 1 },
+          boards: { boards: 1, per_board: 2, pairing: 'random_balanced', rotate: true },
+          qualifying: { rounds: 2, rank_by: 'best', best_n: 2, tiebreak: [] }
+        }
+      });
+    return reply(null);
+  });
+  await page.goto(`/competitions/event/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Mission Day' })).toBeVisible();
+  await page.getByRole('button', { name: 'Inspection' }).click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Bolts' })
+    .getByRole('button', { name: 'Inspect' })
+    .click();
+  const pass = page.getByRole('button', { name: 'Pass', exact: true });
+  const width = page.getByRole('spinbutton', { name: /Width/ });
+  await width.fill('30');
+  await expect(page.getByText('Outside the limits.')).toBeVisible();
+  await expect(pass).toBeDisabled();
+  await width.fill('22');
+  await expect(pass).toBeEnabled();
+  await pass.click();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'inspect_robot')?.body)
+    .toEqual({
+      p_team: BOLTS,
+      p_result: 'passed',
+      p_checks: { width: 22, tidy: false },
+      p_reason: ''
+    });
+
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Practice slots' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rounds' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.getByRole('link', { name: 'Print badges' }).click();
+  await expect(page).toHaveURL(/\/competitions\/badges\/\?c=/);
+  // Two participants plus four blank referee badges.
+  await expect(page.getByText('6 badges')).toBeVisible();
+  await expect(page.locator('.badge').filter({ hasText: 'Zee' })).toContainText('Bolts');
+  await expect(page.locator('.badge').filter({ hasText: 'Referee' })).toHaveCount(4);
+});

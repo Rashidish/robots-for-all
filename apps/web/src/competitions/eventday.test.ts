@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { BADGE_ROLES } from '../../../../packages/events/src/blocks';
 import {
   arenas,
+  badgesFor,
   counts,
+  eventSeed,
   type EventTeam,
   keep,
   kept,
   mmss,
+  ROLES,
   type Slot,
   tableNow,
   teamFromQr,
@@ -94,5 +98,42 @@ describe('event day helpers (CPT-4b)', () => {
     expect(kept(store, 'k', 'd')?.value).toEqual({ id: 'd' });
     expect(Object.keys(JSON.parse(data.get('k') ?? '{}') as object)).toHaveLength(3);
     expect(kept(undefined, 'k', 'a')).toBeNull();
+  });
+});
+
+describe('badges (EV-13)', () => {
+  const team = (name: string, members: string[], checked_in: EventTeam['checked_in'] = 'here') =>
+    ({
+      id: name,
+      name,
+      class: null,
+      walk_in: false,
+      members,
+      checked_in,
+      inspection: null,
+      checks: null,
+      reason: null
+    }) satisfies EventTeam;
+  it('one per participant with their nickname, one per coach, blanks for the other roles', () => {
+    const teams = [team('Bolts', ['Zee', 'Amo']), team('Nuts', ['Kai'], 'absent')];
+    expect(badgesFor(teams, ['participant', 'coach', 'referee'], true, 2)).toEqual([
+      { role: 'participant', team: 'Bolts', name: 'Zee' },
+      { role: 'participant', team: 'Bolts', name: 'Amo' },
+      { role: 'coach', team: 'Bolts', name: '' },
+      { role: 'referee', team: null, name: '' },
+      { role: 'referee', team: null, name: '' }
+    ]);
+    expect(badgesFor(teams, ['participant'], false)[0]).toEqual({
+      role: 'participant',
+      team: null,
+      name: 'Zee'
+    });
+  });
+  it('has the same roles as the block, and the same seed on every phone', () => {
+    expect(ROLES).toEqual(BADGE_ROLES);
+    expect(eventSeed('33333333-3333-4333-8333-333333333333')).toBe(
+      eventSeed('33333333-3333-4333-8333-333333333333')
+    );
+    expect(eventSeed('33333333-3333-4333-8333-333333333333')).toBeGreaterThan(0);
   });
 });

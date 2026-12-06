@@ -1,0 +1,45 @@
+---
+// Event builder EV-13: badges to print for an event day, per role, from the event's template
+// (participants with their nickname and team, coaches with their team, blank badges for referees,
+// judges, organisers and volunteers to write a name on). No surnames, photos or birth years.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { featureOn } from '../../site';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('comp_'))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.comp_badges_title()}>
+  <h1 class="screen-only">{m.comp_badges_title()}</h1>
+  <p class="screen-only">{m.comp_badges_intro()}</p>
+  {open ? (
+    <div id="badges" data-labels={JSON.stringify(labels)}>
+      <p>{m.comp_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('badges');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../competitions/event-start').then(({ start }) =>
+      start(target, labels, 'badges')
+    );
+  }
+</script>
+
+<style>
+  @media print {
+    .screen-only {
+      display: none;
+    }
+  }
+</style>

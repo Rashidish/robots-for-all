@@ -7,6 +7,8 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import RoleGate from './RoleGate.svelte';
+  import EventPlan from './EventPlan.svelte';
+  import TemplateChecklist from './TemplateChecklist.svelte';
   import {
     counts,
     EVENT_STORE,
@@ -44,6 +46,8 @@
   let walkIn = $state('');
   let inspecting = $state<string>('');
   let checks = $state<Record<string, boolean>>({});
+  // The template's checklist (EV-14): yes/no or measured answers.
+  let answers = $state<Record<string, boolean | number | null>>({});
   let reason = $state('');
   let scanning = $state(false);
   let video = $state<HTMLVideoElement | null>(null);
@@ -104,7 +108,14 @@
     );
   const startInspection = (team: EventTeam) => {
     inspecting = team.id;
-    checks = Object.fromEntries((day?.items ?? []).map((i) => [i, team.checks?.[i] ?? false]));
+    checks = Object.fromEntries((day?.items ?? []).map((i) => [i, team.checks?.[i] === true]));
+    // An unticked box is a "no"; a measurement starts empty until it is measured.
+    answers = Object.fromEntries(
+      (day?.rules?.inspection?.items ?? []).map((i) => [
+        i.id,
+        team.checks?.[i.id] ?? (i.kind === 'yes_no' ? false : null)
+      ])
+    );
     reason = team.reason ?? '';
   };
   const inspect = (result: 'passed' | 'fix' | 'failed') =>
@@ -113,7 +124,9 @@
         await client.rpc('inspect_robot', {
           p_team: inspecting,
           p_result: result,
-          p_checks: checks,
+          p_checks: day?.rules?.inspection
+            ? Object.fromEntries(Object.entries(answers).filter(([, v]) => v !== null))
+            : checks,
           p_reason: reason
         });
         inspecting = '';
@@ -301,7 +314,19 @@
               <button type="button" disabled={busy} onclick={() => startInspection(x)}>
                 {t('comp_event_inspect')}
               </button>
-              {#if inspecting === x.id}
+              {#if inspecting === x.id && day.rules?.inspection}
+                <TemplateChecklist
+                  team={x.name}
+                  items={day.rules.inspection.items}
+                  attempts={day.rules.inspection.attempts}
+                  done={x.attempt ?? 0}
+                  bind:answers
+                  bind:reason
+                  {busy}
+                  {labels}
+                  onresult={(r) => void inspect(r)}
+                />
+              {:else if inspecting === x.id}
                 <fieldset>
                   <legend>{t('comp_event_checklist')}: {x.name}</legend>
                   {#each day.items as item (item)}
@@ -403,6 +428,10 @@
           <button type="submit" disabled={busy}>{t('comp_event_build')}</button>
         </form>
       {/if}
+      {#if day.organiser}
+        <p><a href={`../badges/?c=${day.id}`}>{t('comp_badges_link')}</a></p>
+      {/if}
+      <EventPlan {day} {labels} />
       {#if day.schedule.length > 0}
         <button type="button" onclick={() => ((cards = null), window.print())}>
           {t('comp_event_print_schedule')}

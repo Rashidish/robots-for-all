@@ -233,3 +233,65 @@ describe('event day (CP-14 to CP-19)', () => {
     ]);
   });
 });
+
+describe("the template's checklist (EV-14, migration 0108)", () => {
+  const CHECKLIST = {
+    items: [
+      { id: 'battery', label: 'Battery power only', kind: 'yes_no', fails: true },
+      {
+        id: 'width',
+        label: 'Fits the 480 mm start zone',
+        kind: 'measure',
+        unit: 'mm',
+        max: 480,
+        fails: true
+      },
+      { id: 'decorated', label: 'Theme decoration', kind: 'yes_no', fails: false }
+    ],
+    attempts: 2
+  };
+  const inspect = (result: string, checks: unknown, reason: string | null = 'Make it narrower') =>
+    t.as(JUDGE, `select public.inspect_robot($1, $2, $3::jsonb, $4)`, [
+      teams['Bolts'],
+      result,
+      JSON.stringify(checks),
+      reason
+    ]);
+  beforeEach(async () => {
+    // The event's template carries a checklist, as a published template does (migration 0107).
+    await t.owner(
+      `update public.event_templates set scoring = $1::jsonb where id = 'timed-run' and version = 1`,
+      [JSON.stringify({ inspection: CHECKLIST, boards: { boards: 2, per_board: 2 } })]
+    );
+    await eventDay(LEAD);
+  });
+
+  it('passes on the items that fail a robot, measures within limits, and limits attempts', async () => {
+    await expect(inspect('passed', { battery: true, width: 500 }, null)).rejects.toThrow(
+      /every item that fails it/
+    );
+    await expect(
+      inspect('passed', { battery: true, size: true, width: 400 }, null)
+    ).rejects.toThrow(/isn't on this event's checklist/);
+    await inspect('fix', { battery: true, width: 500 });
+    // The second inspection is the last: fix is no longer a choice.
+    await expect(inspect('fix', { battery: true, width: 490 })).rejects.toThrow(/last inspection/);
+    // Decoration is a note, not a reason to fail.
+    await inspect('passed', { battery: true, width: 470, decorated: false }, null);
+    const day = await one(
+      t.as<{
+        d: {
+          rules: { inspection: unknown; boards: unknown };
+          teams: { name: string; inspection: string; attempt: number; checks: unknown }[];
+        };
+      }>(JUDGE, `select public.competition_event_day($1) as d`, [comp])
+    );
+    expect(day.d.rules.inspection).toEqual(CHECKLIST);
+    expect(day.d.rules.boards).toEqual({ boards: 2, per_board: 2 });
+    expect(day.d.teams.find((x) => x.name === 'Bolts')).toMatchObject({
+      inspection: 'passed',
+      attempt: 2,
+      checks: { battery: true, width: 470, decorated: false }
+    });
+  });
+});
