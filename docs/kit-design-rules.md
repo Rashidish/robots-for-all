@@ -1,7 +1,7 @@
 # Kit design rules (Cardboard to Innovation platform)
 
-> **Version:** 0.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
-> From the handover of the *Funder renders* chat (CAD, renders and IP), 2026-12-06. That chat builds 3D models, photo-real funder images and cut files from decisions made here or by the owner; it makes no product decisions. To hand work to it: send a decision, sketch or template photo; it models and renders it and updates the CAD files, legal notices and the zip.
+> **Version:** 0.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> From the handover of the *Funder renders* chat (CAD, renders and IP), 2026-12-06. That chat builds 3D models, photo-real funder images and cut files from decisions made here or by the owner; it makes no product decisions. **It also handles marketing and presentations** (owner, 2026-12-06). To hand work to it: send a decision, sketch or template photo; it models and renders it and updates the CAD files, legal notices and the zip.
 
 ## 1. What exists (held by the owner in `Robots_For_All_funder_renders.zip`)
 
@@ -36,6 +36,8 @@
 - Kit designs, CAD files and renders: **© 2026 Rashid Ishmail, all rights reserved**, for **funder evaluation only** until the owner decides on school licensing.
 - **Open question for the owner:** the platform's principle is "open where possible" (CLAUDE.md §2.8), and community projects are shared under CC BY-SA and MIT. The kit designs are deliberately not open yet. Decide whether, when and how they are licensed to schools (for example free for schools to cut, with the designs kept © for commercial kit sales). This sits with the funding model.
 
+**Commercial leg (owner, 2026-12-06):** the platform may also form part of a commercial offer on `robotsforall.co.za` (already planned as the shop's address), sold to schools, funders, parents, clubs and others: kits, and possibly paid services on top of the free core (CLAUDE.md §2.6: core learning stays free). What is sold and how is decided with the funding model.
+
 ## 5. Open items
 
 1. **Rhino cut file:** the owner says it was only *inspired* by the "Cardboard Robots" dog, but the printed v4 fit-check sheet says the slots and fold positions "follow the dog manual". Until those positions are confirmed as the owner's own, the rhino cut file stays **out of the pack**.
@@ -47,3 +49,4 @@
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First version from the Funder renders chat's handover |
+| 0.2 | 2026-12-06 | Owner: the renders chat also does marketing and presentations; the commercial leg on robotsforall.co.za |
