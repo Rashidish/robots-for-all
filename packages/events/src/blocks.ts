@@ -218,7 +218,7 @@ export const certificates = block({
 });
 
 /** The library: every block, by id. A new version of a block is a new entry here. */
-export const LIBRARY: readonly Block[] = [
+export const LIBRARY: Block[] = [
   registration,
   simulatorEntries,
   checkIn,
@@ -232,3 +232,154 @@ export const LIBRARY: readonly Block[] = [
 
 export const findBlock = (id: string, version: number): Block | undefined =>
   LIBRARY.find((b) => b.id === id && b.version === version);
+
+// --- Registration for outside events (EV-10 to EV-12; EV-c) -----------------------------------
+
+/** What a guest registration may ask, from a fixed list (EV-10): nothing else is ever asked. */
+export const GUEST_FIELDS = [
+  'team_name',
+  'member_names',
+  'birth_year',
+  'school',
+  'province',
+  'coach_name',
+  'coach_email',
+  'robot_name'
+] as const;
+
+/** Category names a template can use (their words are i18n keys, event_category_<id>). */
+export const CATEGORY_IDS = [
+  'junior',
+  'senior',
+  'open',
+  'primary',
+  'secondary',
+  'under_twelve',
+  'under_fifteen',
+  'under_nineteen'
+] as const;
+
+/** Consents a registration can ask for (EV-12); wording per template, a parent's for children. */
+export const CONSENT_KINDS = [
+  'take_part',
+  'media_organiser',
+  'media_outside_body',
+  'results_public',
+  'names_to_outside_body'
+] as const;
+
+/**
+ * Registration, version 2 (EV-10): platform teams and/or guest teams without accounts, up to 8
+ * members, the fields asked, a maximum number of teams and the organiser's approval. Guest teams
+ * need the guest_teams legal switch on (checked by the server when an event opens).
+ */
+export const registrationV2 = block({
+  id: 'registration',
+  version: 2,
+  role: 'entry',
+  about:
+    'Who may enter: platform teams and/or guest teams without accounts (behind the guest_teams legal switch), 1 to 8 members, the fields asked from a fixed list, a coach of 18 or over, a deadline, a maximum and the organiser’s approval.',
+  screens: ['registration form', 'team list', 'approval'],
+  records: [
+    'teams; guest members’ names and birth years encrypted, deleted 12 months after the event'
+  ],
+  requires: [],
+  excludes: [],
+  settings: z
+    .object({
+      platform_teams: z.boolean(),
+      guest_teams: z.boolean(),
+      team_min: z.number().int().min(1).max(8),
+      team_max: z.number().int().min(1).max(8),
+      fields: z
+        .array(z.enum(GUEST_FIELDS))
+        .min(1)
+        .refine(unique, 'each field once')
+        .refine((f) => f.includes('team_name'), 'a registration always asks the team name'),
+      coach_min_age: z.literal(18),
+      deadline_days: z.number().int().min(0).max(60),
+      max_teams: z.number().int().min(2).max(500),
+      approval: z.boolean()
+    })
+    .strict()
+    .refine((s) => s.team_min <= s.team_max, {
+      message: 'team_min is more than team_max',
+      path: ['team_min']
+    })
+    .refine((s) => s.platform_teams || s.guest_teams, {
+      message: 'let platform teams, guest teams or both register',
+      path: ['guest_teams']
+    })
+    .refine(
+      (s) =>
+        !s.guest_teams || (s.fields.includes('coach_name') && s.fields.includes('coach_email')),
+      { message: 'guest teams need a coach name and email', path: ['fields'] }
+    )
+});
+
+/**
+ * Categories (EV-11): by grade band (today's brackets), by birth year or by age on 31 December of
+ * the event's year. A mixed team goes by its oldest member; teams compete only within theirs.
+ */
+export const categories = block({
+  id: 'categories',
+  version: 1,
+  role: 'entry',
+  about:
+    'Categories by birth year or age (oldest member decides), each with its own range; teams compete only within their category.',
+  screens: ['category on the team list', 'rankings per category'],
+  records: ['each team’s category'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      by: z.enum(['birth_year', 'age']),
+      ranges: z
+        .array(
+          z.object({
+            id: z.enum(CATEGORY_IDS),
+            from: z.number().int().min(3).max(2100),
+            to: z.number().int().min(3).max(2100)
+          })
+        )
+        .min(1)
+        .max(8)
+        .refine((r) => unique(r.map((x) => x.id)), 'each category once')
+        .refine((r) => r.every((x) => x.from <= x.to), 'each range runs from low to high')
+        .refine(
+          (r) => r.every((a, i) => r.every((b, j) => i === j || a.to < b.from || b.to < a.from)),
+          'ranges overlap'
+        )
+    })
+    .strict()
+    .refine((s) => s.ranges.every((r) => (s.by === 'age' ? r.to <= 99 : r.from >= 1900)), {
+      message: 'ages run from 3 to 99; birth years from 1900',
+      path: ['ranges']
+    })
+});
+
+/** Consents (EV-12): recorded per participant with time and wording version. */
+export const consents = block({
+  id: 'consents',
+  version: 1,
+  role: 'entry',
+  about:
+    'The consents each participant needs before their team can start, a parent’s for children, recorded with the time and the wording version.',
+  screens: ['consent form', 'missing consents on the team list'],
+  records: ['each participant’s consents, when, by whom (participant or parent) and wording'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      kinds: z
+        .array(z.enum(CONSENT_KINDS))
+        .min(1)
+        .refine(unique, 'each consent once')
+        .refine((k) => k.includes('take_part'), 'every registration asks consent to take part'),
+      wording_version: z.number().int().min(1).max(999),
+      parent_for_children: z.literal(true)
+    })
+    .strict()
+});
+
+LIBRARY.push(registrationV2, categories, consents);

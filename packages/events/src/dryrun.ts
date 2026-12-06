@@ -3,6 +3,7 @@
 // exports, with every rule it couldn't apply. A template can't be sent for review until a dry run
 // has no problems. Pure and seeded: the same template and seed always give the same event.
 import { BRACKETS, findBlock, type TIEBREAKS } from './blocks';
+import { type CategorySettings, categoryOf, yearsOf } from './registration';
 import { checkTemplate, settingsOf, Template } from './template';
 
 export interface DryTeam {
@@ -10,6 +11,10 @@ export interface DryTeam {
   name: string;
   bracket: string;
   members: number;
+  /** Members' birth years, when the template has categories (EV-11). */
+  birthYears: number[];
+  /** Every member's consents recorded (EV-12); a team without them can't start. */
+  consented: boolean;
   absent: boolean;
   /** "passed", "fixed" (passed after a fix), "failed", or null (no inspection, or absent). */
   inspection: 'passed' | 'fixed' | 'failed' | null;
@@ -289,7 +294,10 @@ function playMatches(
  * Plays an event from the template. `teams` made-up teams (24 by default), about one in ten absent,
  * one in twenty failing inspection.
  */
-export function dryRun(raw: unknown, opts: { seed?: number; teams?: number } = {}): DryRun {
+export function dryRun(
+  raw: unknown,
+  opts: { seed?: number; teams?: number; year?: number } = {}
+): DryRun {
   const out: DryRun = {
     teams: [],
     schedule: [],
@@ -313,22 +321,43 @@ export function dryRun(raw: unknown, opts: { seed?: number; teams?: number } = {
   for (const b of t.blocks)
     if (!KNOWN.has(b.block)) out.problems.push(`${b.block}: the dry run can't play this block yet`);
 
-  // Registration.
-  const reg = settingsOf<{ team_min: number; team_max: number; brackets: string[] }>(
+  // Registration: brackets (version 1), or categories by birth year or age (EV-11), else one.
+  const reg = settingsOf<{ team_min: number; team_max: number; brackets?: string[] }>(
     t,
     'registration'
   ) ?? { team_min: 1, team_max: 1, brackets: [BRACKETS[1]] };
+  const cats = settingsOf<CategorySettings>(t, 'categories');
+  const year = opts.year ?? 2027;
+  const brackets = reg.brackets ?? cats?.ranges.map((r) => r.id) ?? ['open'];
+  const consent = settingsOf<{ kinds: string[] }>(t, 'consents');
   const n = opts.teams ?? 24;
-  for (let i = 0; i < n; i++)
+  for (let i = 0; i < n; i++) {
+    const bracket = brackets[i % brackets.length] as string;
+    const members = reg.team_min + Math.floor(rnd() * (reg.team_max - reg.team_min + 1));
+    const range = cats?.ranges.find((r) => r.id === bracket);
+    const years = range && cats ? yearsOf(range, cats.by, year) : [];
+    const birthYears = years.length ? Array.from({ length: members }, () => pick(years)) : [];
+    if (cats && categoryOf(birthYears, cats, year) !== bracket)
+      out.problems.push(`categories: team ${i + 1} doesn't fall in ${bracket}`);
     out.teams.push({
       id: `t${i + 1}`,
       name: `${pick(COLOURS)} ${pick(ANIMALS)} ${i + 1}`,
-      bracket: reg.brackets[i % reg.brackets.length] as string,
-      members: reg.team_min + Math.floor(rnd() * (reg.team_max - reg.team_min + 1)),
+      bracket,
+      members,
+      birthYears,
+      // About one team in twenty has a member whose consent is still missing (EV-12).
+      consented: consent ? rnd() >= 0.05 : true,
       absent: false,
       inspection: null
     });
-  out.schedule.push(`Registration: ${n} teams in ${reg.brackets.join(', ')}`);
+  }
+  out.schedule.push(
+    `Registration: ${n} teams in ${brackets.join(', ')}${cats ? ` (by ${cats.by.replace('_', ' ')}, oldest member)` : ''}`
+  );
+  if (consent)
+    out.schedule.push(
+      `Consents (${consent.kinds.join(', ')}): ${out.teams.filter((x) => !x.consented).length} teams can't start yet`
+    );
 
   // Check-in and inspection.
   if (has('check_in')) {
@@ -346,10 +375,10 @@ export function dryRun(raw: unknown, opts: { seed?: number; teams?: number } = {
     const failed = out.teams.filter((x) => x.inspection === 'failed').length;
     out.schedule.push(`Inspection (${items.length} items): ${failed} failed`);
   }
-  const plays = (x: DryTeam) => !x.absent && x.inspection !== 'failed';
+  const plays = (x: DryTeam) => x.consented && !x.absent && x.inspection !== 'failed';
 
   // Scoring, within each bracket.
-  for (const bracket of reg.brackets) {
+  for (const bracket of brackets) {
     const present = out.teams.filter((x) => x.bracket === bracket && plays(x));
     if (present.length === 0) {
       out.problems.push(`${bracket}: no team left to play`);
@@ -455,11 +484,12 @@ export function dryRun(raw: unknown, opts: { seed?: number; teams?: number } = {
   }
 
   out.exports.team_list = csv([
-    ['team', 'bracket', 'members', 'arrived', 'inspection'],
+    ['team', 'bracket', 'members', 'consents', 'arrived', 'inspection'],
     ...out.teams.map((x) => [
       x.name,
       x.bracket,
       x.members,
+      x.consented ? 'yes' : 'missing',
       x.absent ? 'no' : 'yes',
       x.inspection ?? ''
     ])
@@ -481,7 +511,9 @@ const KNOWN = new Set([
   'rubric',
   'match_play',
   'awards',
-  'certificates'
+  'certificates',
+  'categories',
+  'consents'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

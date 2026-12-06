@@ -58,7 +58,8 @@ beforeEach(async () => {
     delete_after_lock: 3,
     deletion_counts: [{ due: 4, waiting_over_7_days: 2, locked: 1 }],
     job_due: true,
-    build_stats: 7
+    build_stats: 7,
+    delete_expired_guest_teams: 2
   };
 });
 
@@ -77,7 +78,8 @@ describe('the daily job', () => {
       badges: 0,
       rekeyed: 0,
       unreadable: 0,
-      stats: 7
+      stats: 7,
+      guestTeams: 2
     });
     expect(calls).not.toContain('pending_reminders_due');
     expect(calls).not.toContain('dormancy_warnings_due');
