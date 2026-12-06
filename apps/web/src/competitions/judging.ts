@@ -2,6 +2,8 @@
 // with a connection; the competition and its teams are kept on the phone, and every score is
 // kept until the database has it (save_judge_scores), so a venue without internet works. Each
 // score has an id made on the phone, so sending it twice saves it once.
+import type { Sheet } from '../../../../packages/events/src/blocks';
+import type { FieldDrawSettings } from '../../../../packages/events/src/scoring';
 
 export interface JudgeTeam {
   id: string;
@@ -16,13 +18,33 @@ export interface JudgeTeam {
 export interface JudgeEvent {
   id: string;
   name: string;
-  format: 'robot_timed' | 'robot_showcase' | 'robot_match';
+  format: 'robot_timed' | 'robot_showcase' | 'robot_match' | 'robot_missions';
   opens_at: string;
   closes_at: string;
   two_judges: boolean;
   head: boolean;
   teams: JudgeTeam[];
+  /** A mission event's sheets, round timer and field draw (EV-d), kept with the event. */
+  scoring?: Scoring | null;
 }
+
+/** What the referee's phone needs from a mission template (competition_scoring, migration 0107). */
+export interface Scoring {
+  template: string;
+  sheets: Sheet[];
+  timer: {
+    seconds: number;
+    direction: 'down' | 'up';
+    start: string;
+    reset: 'keep_time_and_penalties' | 'restart';
+    early_stop: boolean;
+  } | null;
+  draw: (FieldDrawSettings & { pieces: { id: string; label: string; count: number }[] }) | null;
+}
+
+/** The same field draw on every referee's phone: a number from the competition's id. */
+export const drawSeed = (competition: string): number =>
+  Number.parseInt(competition.replaceAll('-', '').slice(0, 8), 16) || 1;
 
 export const CRITERIA = ['works', 'design', 'explain', 'teamwork'] as const;
 export type Rubric = Record<(typeof CRITERIA)[number], number>;
@@ -36,6 +58,8 @@ export interface Score {
   penalties?: number;
   did_not_finish?: boolean;
   rubric?: Rubric;
+  /** A mission round: counts per item and penalty (the database computes the points). */
+  counts?: Record<string, number>;
   head?: boolean;
   judged_at: string;
   /** Set on the phone when the database refused it: why. */

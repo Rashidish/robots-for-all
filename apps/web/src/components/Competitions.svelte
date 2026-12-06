@@ -111,7 +111,8 @@
     maze_day: 'surprise-maze-day',
     robot_timed: 'timed-run',
     robot_showcase: 'showcase',
-    robot_match: 'robot-matches'
+    robot_match: 'robot-matches',
+    robot_missions: 'mission-day'
   };
   const templateChoices = $derived(choicesFor(templates, form.format, BUILT_IN[form.format]));
   const worldChoices = $derived(form.format === 'season_run' ? seasons : worlds);

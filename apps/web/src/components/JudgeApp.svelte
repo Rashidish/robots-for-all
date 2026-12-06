@@ -20,12 +20,15 @@
     type Rubric,
     rubricPoints,
     type Score,
+    type Scoring,
     sendScores,
     timedTotal,
     waitingScores
   } from '../competitions/judging';
   import { newEntryId } from '../competitions/entries';
   import MatchReferee from './MatchReferee.svelte';
+  import MissionSheet from './MissionSheet.svelte';
+  import { scoreSheet, sheetFor } from '../../../../packages/events/src/scoring';
   import JudgeInterviews from './JudgeInterviews.svelte';
   import RoleGate from './RoleGate.svelte';
   import TimingGate from './TimingGate.svelte';
@@ -61,6 +64,7 @@
   let dnf = $state(false);
   let head = $state(false);
   let rubric = $state<Rubric>({ works: 0, design: 0, explain: 0, teamwork: 0 });
+  let counts = $state<Record<string, number>>({});
   let log = $state<Score[]>([]);
   let waiting = $state<Score[]>([]);
   let message = $state('');
@@ -146,7 +150,8 @@
         did_not_finish: dnf,
         ...(dnf ? {} : { time_ms: Math.round(runMs ?? 0) })
       };
-    } else score = { ...base, rubric: { ...rubric } };
+    } else if (event.format === 'robot_missions') score = { ...base, counts: { ...counts } };
+    else score = { ...base, rubric: { ...rubric } };
     if (!keepScore(store(), score)) {
       message = t('comp_judge_full');
       return;
@@ -155,9 +160,15 @@
     message = `${t('comp_judge_saved')} ${teamName(team)}, ${t('comp_judge_run')} ${run}`;
     reset();
     rubric = { works: 0, design: 0, explain: 0, teamwork: 0 };
+    counts = {};
     refresh();
     void send();
   }
+
+  const missionTotal = (c: Record<string, number>) => {
+    const sheet = event?.scoring ? sheetFor(event.scoring, null) : undefined;
+    return sheet ? scoreSheet(sheet, c).total : '—';
+  };
 
   const remove = (s: Score) => {
     dropScore(store(), s.id);
@@ -174,6 +185,10 @@
       try {
         const [row] = await client.rpc<JudgeEvent[]>('judge_competition', { p_id: id });
         if (!row) throw new Error('none');
+        if (row.format === 'robot_missions')
+          row.scoring = await client
+            .rpc<Scoring | null>('competition_scoring', { p_id: id })
+            .catch(() => keptEvent(store(), id)?.scoring ?? null);
         event = row;
         keepEvent(store(), row);
       } catch {
@@ -211,7 +226,7 @@
 
     <RoleGate
       id={event.id}
-      roles={event.format === 'robot_match'
+      roles={event.format === 'robot_match' || event.format === 'robot_missions'
         ? ['referee']
         : event.format === 'robot_timed'
           ? ['judge', 'scorekeeper']
@@ -284,6 +299,18 @@
             {#if !dnf && runMs !== null}
               <p>{t('comp_judge_total')} <strong>{clock(timedTotal(runMs, penalties))}</strong></p>
             {/if}
+          {:else if event.format === 'robot_missions'}
+            {#if event.scoring}
+              <MissionSheet
+                competition={event.id}
+                scoring={event.scoring}
+                round={run}
+                bind:counts
+                {labels}
+              />
+            {:else}
+              <p class="error" role="alert">{t('comp_mission_no_sheet')}</p>
+            {/if}
           {:else}
             {#each CRITERIA as k (k)}
               <fieldset>
@@ -307,7 +334,13 @@
               {t('comp_judge_head')}
             </label>
           {/if}
-          <button type="submit" class="big" disabled={!team}>{t('comp_judge_save')}</button>
+          <button
+            type="submit"
+            class="big"
+            disabled={!team || (event.format === 'robot_missions' && !event.scoring)}
+          >
+            {t('comp_judge_save')}
+          </button>
         </form>
 
         <h3>{t('comp_judge_waiting')}: {mineWaiting.length}</h3>
@@ -333,6 +366,7 @@
               {teamName(s.team)} · {t('comp_judge_run')}
               {s.run} ·
               {#if s.rubric}{rubricPoints(s.rubric)} / 20
+              {:else if s.counts}{missionTotal(s.counts)}
               {:else if s.did_not_finish}{t('comp_board_not_finished')}
               {:else}{clock(timedTotal(s.time_ms ?? 0, s.penalties ?? 0))}{/if}
               {#if waiting.some((w) => w.id === s.id)}· {t('comp_judge_not_sent')}{/if}

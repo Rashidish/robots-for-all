@@ -1,0 +1,134 @@
+{
+  "id": "mission-day",
+  "version": 1,
+  "title": "Mission day",
+  "about": "Real robots at a venue: check-in, inspection, then a referee scores each 2-minute round on a mission score sheet (blocks in zones, a flag, home at the end); the best round counts.",
+  "format": "robot_missions",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (event builder EV-d)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "inspection",
+      "version": 1,
+      "settings": {
+        "items": ["size", "battery", "no_mains", "no_coin_cells", "safe_edges", "own_work"]
+      },
+      "organiser": []
+    },
+    {
+      "block": "round_timer",
+      "version": 1,
+      "settings": {
+        "seconds": 120,
+        "direction": "down",
+        "start": "timer_first",
+        "reset": "keep_time_and_penalties",
+        "early_stop": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "field_draw",
+      "version": 1,
+      "settings": {
+        "positions": 6,
+        "pieces": [
+          {
+            "id": "block",
+            "label": "Block",
+            "count": 4
+          }
+        ],
+        "when": "each_round",
+        "mirrored": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "mission_sheet",
+      "version": 1,
+      "settings": {
+        "sheets": [
+          {
+            "category": "all",
+            "items": [
+              {
+                "id": "block_in_zone",
+                "label": "Block pushed into its zone",
+                "points": 10,
+                "max": 4
+              },
+              {
+                "id": "flag_raised",
+                "label": "Flag raised",
+                "points": 15,
+                "max": 1
+              },
+              {
+                "id": "robot_home",
+                "label": "Robot back home at the end",
+                "points": 10,
+                "max": 1
+              }
+            ],
+            "bonuses": [
+              {
+                "id": "all_blocks",
+                "label": "Every block in its zone",
+                "points": 10,
+                "all_of": [
+                  {
+                    "item": "block_in_zone",
+                    "at_least": 4
+                  }
+                ]
+              }
+            ],
+            "penalties": [
+              {
+                "id": "robot_touched",
+                "label": "Robot touched during the run",
+                "points": 5,
+                "max": 5
+              }
+            ],
+            "floor_zero": true
+          }
+        ]
+      },
+      "organiser": []
+    },
+    {
+      "block": "awards",
+      "version": 1,
+      "settings": {
+        "kinds": ["teamwork", "design", "code", "rising_star", "problem_solver", "judges", "own"]
+      },
+      "organiser": ["kinds"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}

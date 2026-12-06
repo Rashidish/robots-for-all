@@ -7,13 +7,14 @@ export const FORMATS = [
   'maze_day',
   'robot_timed',
   'robot_showcase',
-  'robot_match'
+  'robot_match',
+  'robot_missions'
 ] as const;
 export type Format = (typeof FORMATS)[number] | 'build_remote';
 
 /** Real-robot formats (CPT-4, CPT-4c): teams, judges or referees, event day; no world. */
 export const isRobot = (f: string): boolean =>
-  f === 'robot_timed' || f === 'robot_showcase' || f === 'robot_match';
+  f === 'robot_timed' || f === 'robot_showcase' || f === 'robot_match' || f === 'robot_missions';
 
 /** Simulator formats run on a world or course (or a season), so they need one chosen. */
 export const needsWorld = (f: Format): boolean =>

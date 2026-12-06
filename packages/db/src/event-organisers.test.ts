@@ -113,6 +113,7 @@ describe('event organisers (EV-30, migration 0105)', () => {
       `select id from public.event_templates where version = 1 and id not like 'league-%' order by id`
     );
     expect(builtIn.map((r) => r.id)).toEqual([
+      'mission-day',
       'robot-matches',
       'season-skills-run',
       'showcase',
