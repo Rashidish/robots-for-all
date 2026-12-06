@@ -113,6 +113,22 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'work_on_paper',
+    label: 'Work done on paper',
+    definition:
+      'Learner work done on paper, per learner (kind): answer sheets typed in from paper, formal marks with no hand-in, and Collect hand-ins (a teacher photographing paper work). Compare with Work done on screen.',
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'work_on_screen',
+    label: 'Work done on screen',
+    definition:
+      "Learner work done on screen, per learner (kind): formal marks on a hand-in, and learners' own hand-ins. Compare with Work done on paper.",
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
     id: 'answer_sheets_returned',
     label: 'Answer sheets returned',
     definition: 'Answer sheets recorded in the app (from paper or on screen).',

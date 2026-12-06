@@ -1,6 +1,6 @@
 # Spec: Paper use and work done on paper
 
-> **Version:** 0.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-06: "Go ahead"); details below are Claude Code's draft for the owner to adjust
+> **Version:** 0.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-06: "Go ahead"); details below are Claude Code's draft for the owner to adjust
 > Depends on: impact reporting (`docs/specs/impact-reporting.md` §4.2: the anonymous print counter, `stats_daily`, the back-office report builder), formal assessment (`docs/specs/assessment.md`: task prints, the teacher file, record sheets, marks on paper evidence), answer sheets, Junior observations, the submission kit (Collect).
 
 ## 1. Purpose
@@ -32,7 +32,7 @@ Out: anything about a person (who printed, which learner worked on paper); print
 | PU-1 | Every counted print carries **sheets** (A4 pages, 1–200) and **copies** (1–200, default 1). Known layouts give exact sheets (an answer sheet, a template sheet and a mission sheet are 1; slides are one per slide); flowing documents (handbook, task, teacher file) are estimated from their text on the device; PDFs count their pages. |
 | PU-2 | Formal assessment prints are counted **for the school** (organisation only: no staff or learner id) through a signed-in call that checks the person is the school's staff. Kinds: `task_brief`, `task_staff`, `teacher_file`, `record_sheet`, `sa_sams_sheet`; the outside moderator's `moderation_pack` is counted anonymously. |
 | PU-3 | A new measure **`paper_sheets`** (sheets × copies) by day, item, kind, language, who (learner or adult) and, for school prints, the organisation; in the report builder beside `prints`. Prints made offline are queued and keep their day, as today. |
-| PU-4 | **Work on paper and on screen** (measures `work_on_paper`, `work_on_screen`, by kind): formal marks on paper evidence (no hand-in) against marks on a hand-in; answer-sheet codes typed from paper against on-screen answers; Collect hand-ins (the teacher photographing paper work) against learners' own hand-ins; Junior observations recorded on paper first. Counts only, no people; the report builder's minimum group size applies. |
+| PU-4 | **Work on paper and on screen** (measures `work_on_paper`, `work_on_screen`, by kind, per learner): `answer_sheet`: answer-sheet codes typed in from paper (paper only for now: there is no on-screen answer sheet); `formal_task`: formal marks with no hand-in (paper work) against marks on a hand-in; `hand_in`: Collect hand-ins (the teacher photographing paper work) against learners' own hand-ins. Junior observations aren't split: the app doesn't record whether a teacher noted them on paper first. Counts only, no people; the report builder's minimum group size applies; rebuilt for the last 3 days each night. |
 | PU-5 | **Environmental estimates**: in the back office the owner sets, per factor, a value, a source and a date: sheets per tree, litres of water per sheet, grams of CO₂ per sheet, and the share printed double-sided. Off (not shown anywhere) until a factor is set; every figure shown says *estimate* and names its source. |
 | PU-6 | **Moving online**: reports show, per kind of work, what moving it online would have saved in sheets (and, with factors, trees, water and CO₂) for the period. |
 | PU-7 | **School view**: under *Sign off marks*, the SMT sees *Paper and online* for its school: sheets printed this term by kind and the share of formal work on paper, with PU-6's savings. |
@@ -52,9 +52,9 @@ No person is stored with a print: anonymous prints as today; school prints only 
 
 ## 8. Acceptance
 
-- [ ] A handbook, answer sheet, template, slides, mission sheet, task copy, teacher file, record sheet and SA-SAMS sheet each add their sheets (× copies) to `paper_sheets`.
-- [ ] Offline prints count on their own day once sent.
-- [ ] `work_on_paper` and `work_on_screen` appear in the report builder (PU-2 step).
+- [x] A handbook, answer sheet, template, slides, mission sheet, task copy, teacher file, record sheet and SA-SAMS sheet each add their sheets (× copies) to `paper_sheets`.
+- [x] Offline prints count on their own day once sent.
+- [x] `work_on_paper` and `work_on_screen` appear in the report builder (PU-2 step).
 - [ ] No estimate shows until the owner sets its factor with a source.
 
 ## 9. Work plan
@@ -68,3 +68,4 @@ No person is stored with a print: anonymous prints as today; school prints only 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First draft from the owner's request; approved in principle |
+| 0.2 | 2026-12-06 | PU-4 as built (PU-2): three kinds; Junior observations left out (no paper flag) |

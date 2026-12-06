@@ -961,4 +961,49 @@ describe('marks in the database (ASM-5b)', () => {
       true
     );
   });
+
+  it('counts work on paper and on screen for impact reporting (paper use PU-2)', async () => {
+    const [, k1] = kids as [string, string, string];
+    const alloc = await ready();
+    // On screen: k0 hands in and is marked on the hand-in. On paper: k1's paper test.
+    await handIn(k0, ID1, alloc);
+    await finish(k0, ID1, 'photo');
+    await t.as(TEACHER, `select public.lock_hand_in($1)`, [ID1]);
+    await save(alloc, k0, 0, 'marked', marks([12, 3.5]));
+    await save(alloc, k1, 0, 'marked', marks([10]));
+    // An answer sheet typed in from paper, and a teacher's Collect hand-in of paper work.
+    await t.owner(
+      `insert into public.sheet_records (id, learner_id, lesson_id, sheet_code, steps_done, i_can,
+         built_working, recorded_at)
+       values ($1, $2, 'p1-crank-01', 'p1-crank-01-0a1b2c', 5, '{true}', true, now())`,
+      ['b'.repeat(64), k1]
+    );
+    await t.owner(
+      `insert into public.submissions (id, context_ref, learner_ids, submitted_by_adult, version,
+         recorded_at)
+       values ($1, 'p1-crank-01', $2::uuid[], $3, 1, now())`,
+      ['c'.repeat(64), [k1], TEACHER]
+    );
+    await t.service(`select public.build_stats()`);
+    const rows = await t.owner<{ measure: string; kind: string; n: number }>(
+      `select measure, kind, sum(value)::int as n from public.stats_daily
+        where measure in ('work_on_paper', 'work_on_screen')
+        group by 1, 2 order by 1, 2`
+    );
+    expect(rows).toEqual([
+      { measure: 'work_on_paper', kind: 'answer_sheet', n: 1 },
+      { measure: 'work_on_paper', kind: 'formal_task', n: 1 },
+      { measure: 'work_on_paper', kind: 'hand_in', n: 1 },
+      { measure: 'work_on_screen', kind: 'formal_task', n: 1 },
+      { measure: 'work_on_screen', kind: 'hand_in', n: 1 }
+    ]);
+    // Rebuilt, not added to, when the nightly build runs again.
+    await t.service(`select public.build_stats()`);
+    expect(
+      await t.owner(
+        `select sum(value)::int as n from public.stats_daily
+          where measure in ('work_on_paper', 'work_on_screen')`
+      )
+    ).toEqual([{ n: 5 }]);
+  });
 });
