@@ -10,6 +10,7 @@
   import Moderation from './Moderation.svelte';
   import ModeratorLinks from './ModeratorLinks.svelte';
   import Irregularities from './Irregularities.svelte';
+  import PaperOnline from './PaperOnline.svelte';
 
   interface Props {
     client: AccountClient;
@@ -210,6 +211,7 @@
   </ul>
   {#if tasks}<ModeratorLinks {client} {labels} {orgId} {tasks} />{/if}
   <Irregularities {client} {labels} {orgId} />
+  <PaperOnline {client} {labels} {orgId} />
   {#if message}<p role="status">{message}</p>{/if}
 </details>
 

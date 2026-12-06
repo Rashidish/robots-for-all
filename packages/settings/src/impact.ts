@@ -16,7 +16,8 @@ export const PUBLIC_MEASURES = [
   'teacher_observations',
   'learning_gain',
   'adults_active',
-  'organisations'
+  'organisations',
+  'paper_sheets'
 ] as const;
 export type PublicMeasure = (typeof PUBLIC_MEASURES)[number];
 
@@ -41,7 +42,8 @@ export const PUBLIC_KINDS: Partial<Record<PublicMeasure, readonly string[]>> = {
   organisations: ['school', 'club', 'family'],
   adults_active: ['teacher', 'coach', 'parent'],
   learning_gain: ['better', 'same', 'worse'],
-  prints: ['handbook', 'slides', 'answer_sheet', 'template', 'mission_sheet']
+  prints: ['handbook', 'slides', 'answer_sheet', 'template', 'mission_sheet'],
+  paper_sheets: ['handbook', 'slides', 'answer_sheet', 'template', 'mission_sheet']
 };
 
 /** Split values with words on the page; province names are proper nouns and stay as they are. */

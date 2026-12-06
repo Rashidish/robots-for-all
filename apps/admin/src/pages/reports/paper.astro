@@ -1,0 +1,253 @@
+---
+// Reports → Paper and online (paper use PU-5, PU-6; migration 0100): pages printed by kind, the
+// share of learner work still done on paper, and what moving it online would save. Owners set the
+// environmental factors here, each with its source and date; an estimate shows only once its
+// factor is set. Counts only: work counts under the minimum group size stay hidden.
+import Admin from '../../layouts/Admin.astro';
+import {
+  estimate,
+  FACTORS,
+  type Factor,
+  type FactorId,
+  type PaperRow,
+  shareOnPaper,
+  totalPages
+} from '../../../../web/src/impact/paper';
+import { canRunReports, hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canRunReports(roles)) return Astro.redirect('/', 303);
+const isOwner = hasRole(roles, 'owner');
+
+const FACTOR_LABELS: Record<FactorId, string> = {
+  sheets_per_tree: 'Sheets of A4 per tree',
+  litres_per_sheet: 'Litres of water per sheet',
+  co2_grams_per_sheet: 'Grams of CO₂ per sheet',
+  double_sided_share: 'Share printed double-sided (0 to 1)'
+};
+const KIND_LABELS: Record<string, string> = {
+  handbook: 'Handbooks',
+  slides: 'Slides',
+  answer_sheet: 'Answer sheets',
+  template: 'Cutout templates',
+  mission_sheet: 'Junior mission sheets',
+  task_brief: "Formal tasks, learners' copy",
+  task_staff: 'Formal tasks, staff copy',
+  teacher_file: 'Teacher files',
+  record_sheet: 'Record sheets',
+  sa_sams_sheet: 'SA-SAMS capture sheets',
+  moderation_pack: 'Moderation packs',
+  formal_task: 'Formal task work',
+  hand_in: 'Hand-ins'
+};
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST' && isOwner) {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const factor = field('factor');
+  const { error: e } =
+    field('action') === 'clear'
+      ? await supabase.rpc('clear_paper_factor', { p_factor: factor })
+      : await supabase.rpc('set_paper_factor', {
+          p_factor: factor,
+          p_value: Number(field('value')),
+          p_source: field('source'),
+          p_as_of: field('as_of')
+        });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = 'Saved.';
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const params = Astro.url.searchParams;
+const iso = /^\d{4}-\d{2}-\d{2}$/;
+const from = iso.test(params.get('from') ?? '')
+  ? String(params.get('from'))
+  : `${today.slice(0, 4)}-01-01`;
+const to = iso.test(params.get('to') ?? '') ? String(params.get('to')) : today;
+
+const [factorsRes, summaryRes] = await Promise.all([
+  supabase.rpc('paper_factor_list'),
+  supabase.rpc('paper_summary', { p_from: from, p_to: to })
+]);
+const factors = (factorsRes.data ?? []) as Factor[];
+const rows = (summaryRes.data ?? []) as PaperRow[];
+const printed = rows.filter((r) => (r.sheets ?? 0) > 0);
+const work = rows.filter((r) => r.on_paper != null || r.on_screen != null);
+const all = estimate(totalPages(rows), factors);
+const label = (k: string) => KIND_LABELS[k] ?? k;
+const pct = (x: number | null) => (x == null ? '' : `${Math.round(x * 100)}%`);
+const n = (x: number | null | undefined) =>
+  x == null ? 'fewer than the minimum' : x.toLocaleString('en-ZA');
+---
+
+<Admin title="Paper and online">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || summaryRes.error) && (
+    <p class="error" role="alert">
+      {error || summaryRes.error?.message}
+    </p>
+  )}
+  <p>
+    <a href="/reports/">← Reports</a>
+  </p>
+  <p>
+    Pages printed and downloaded (counted on every print, estimated for flowing documents), and
+    learner work done on paper or on screen. Every environmental figure is an{' '}
+    <strong>estimate</strong> and names its source; none shows until an owner sets its factor.
+  </p>
+
+  <form method="get" action="/reports/paper/" class="inline">
+    <label>
+      From <input type="date" name="from" value={from} required />
+    </label>
+    <label>
+      To <input type="date" name="to" value={to} required />
+    </label>
+    <button type="submit">Show</button>
+  </form>
+
+  <section aria-labelledby="printed-title">
+    <h2 id="printed-title">Printed</h2>
+    {printed.length === 0 ? (
+      <p>Nothing printed in this period.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Kind</th>
+            <th scope="col">Pages</th>
+          </tr>
+        </thead>
+        <tbody>
+          {printed.map((r) => (
+            <tr>
+              <td>{label(r.kind)}</td>
+              <td>{n(r.sheets)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+
+  <section aria-labelledby="online-title">
+    <h2 id="online-title">Moving online</h2>
+    <p>
+      If everything printed in this period had been used on screen instead: {n(all.pages)} pages,
+      about {n(all.sheets)} sheets of paper.
+    </p>
+    {(all.trees != null || all.litres != null || all.co2Kg != null) && (
+      <ul>
+        {all.trees != null && <li>Estimate: about {all.trees} trees</li>}
+        {all.litres != null && <li>Estimate: about {n(all.litres)} litres of water</li>}
+        {all.co2Kg != null && <li>Estimate: about {all.co2Kg} kg of CO₂</li>}
+      </ul>
+    )}
+    {factors.length > 0 && (
+      <p class="muted">
+        Sources:{' '}
+        {factors.map((f) => `${FACTOR_LABELS[f.factor]}: ${f.source} (${f.as_of})`).join('; ')}
+      </p>
+    )}
+    <p class="muted">
+      Answer sheets have no on-screen version yet, so they would still be printed today.
+    </p>
+  </section>
+
+  <section aria-labelledby="work-title">
+    <h2 id="work-title">Work on paper and on screen</h2>
+    {work.length === 0 ? (
+      <p>No learner work counted in this period.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Kind</th>
+            <th scope="col">On paper</th>
+            <th scope="col">On screen</th>
+            <th scope="col">Share on paper</th>
+          </tr>
+        </thead>
+        <tbody>
+          {work.map((r) => (
+            <tr>
+              <td>{label(r.kind)}</td>
+              <td>{n(r.on_paper)}</td>
+              <td>{n(r.on_screen)}</td>
+              <td>{pct(shareOnPaper(r))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+
+  <section aria-labelledby="factors-title">
+    <h2 id="factors-title">Environmental factors</h2>
+    <p>
+      Each factor needs a source (a published study or a supplier's figure) and the date it is from.
+      Clear a factor and its estimate stops showing everywhere.
+    </p>
+    {FACTORS.map((id) => {
+      const f = factors.find((x) => x.factor === id);
+      return (
+        <section>
+          <h3>{FACTOR_LABELS[id]}</h3>
+          <p>{f ? `${f.value}: ${f.source} (${f.as_of})` : 'Not set: no estimate shows.'}</p>
+          {isOwner && (
+            <>
+              <form method="post">
+                <input type="hidden" name="factor" value={id} />
+                <input type="hidden" name="action" value="set" />
+                <label>
+                  Value
+                  <input
+                    type="number"
+                    name="value"
+                    step="any"
+                    min="0"
+                    max={id === 'double_sided_share' ? '1' : undefined}
+                    value={f?.value ?? ''}
+                    required
+                  />
+                </label>
+                <label>
+                  Source
+                  <input
+                    type="text"
+                    name="source"
+                    minlength="5"
+                    maxlength="300"
+                    value={f?.source ?? ''}
+                    required
+                  />
+                </label>
+                <label>
+                  Date of the figure
+                  <input type="date" name="as_of" value={f?.as_of ?? ''} required />
+                </label>
+                <button type="submit">Save</button>
+              </form>
+              {f && (
+                <form method="post">
+                  <input type="hidden" name="factor" value={id} />
+                  <input type="hidden" name="action" value="clear" />
+                  <button type="submit">Clear</button>
+                </form>
+              )}
+            </>
+          )}
+        </section>
+      );
+    })}
+  </section>
+</Admin>
