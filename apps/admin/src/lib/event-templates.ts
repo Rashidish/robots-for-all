@@ -154,6 +154,7 @@ export function blankBlock(id: string): TemplateBlock | null {
     else if (f.kind === 'choice') settings[f.key] = f.options[0];
     else if (f.kind === 'multi') settings[f.key] = f.options.slice(0, 1);
     else if (f.kind === 'fixed') settings[f.key] = f.value;
+    else if (f.kind === 'json') settings[f.key] = structuredClone(f.example);
     else
       settings[f.key] = f.options.map((o) => ({
         id: o,

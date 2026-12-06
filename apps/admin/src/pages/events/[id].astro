@@ -390,6 +390,16 @@ const nth = (n: number, key: string, i: number) => {
                       {f.key.replaceAll('_', ' ')}: <strong>{String(f.value)}</strong> (always)
                     </p>
                   )}
+                  {f.kind === 'json' && (
+                    <>
+                      <label for={idOf}>{f.key.replaceAll('_', ' ')} (JSON)</label>
+                      <textarea id={idOf} name={name} rows={12} spellcheck="false">
+                        {typeof valueOf(n, f.key) === 'string'
+                          ? String(valueOf(n, f.key))
+                          : JSON.stringify(valueOf(n, f.key), null, 2)}
+                      </textarea>
+                    </>
+                  )}
                   {f.kind === 'rows' && (
                     <fieldset>
                       <legend>{f.key.replaceAll('_', ' ')}</legend>
