@@ -59,7 +59,8 @@ export function levelOf(pack: Pick<Pack, 'reporting'>, percent: number): number 
 }
 
 /** The translation key of a code's description (FR-C2), e.g. "Adequate achievement". */
-export const levelKey = (level: number) => `assess_level_${level}`;
+const LEVEL_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'] as const;
+export const levelKey = (level: number) => `assess_level_${LEVEL_WORDS[level - 1] ?? 'one'}`;
 
 export interface Mark {
   /** Null when nothing counts yet. */
