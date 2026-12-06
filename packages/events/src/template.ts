@@ -1,0 +1,108 @@
+// Event templates (event builder spec EV-2, EV-5, EV-6; ADR-0026): content/events/<id>/template.json,
+// composed of blocks from the library with their settings, checked at build against each block's
+// schema and against each other. A template's `version` goes up whenever it changes, and an event
+// keeps the version it was created from (EV-5).
+import { z } from 'astro/zod';
+import { findBlock, LIBRARY } from './blocks';
+
+export * from './blocks';
+
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export const TemplateBlock = z
+  .object({
+    block: z.string().min(1),
+    version: z.number().int().min(1),
+    settings: z.record(z.string(), z.unknown()),
+    /** Settings an organiser may change when creating an event; every other setting is locked. */
+    organiser: z.array(z.string()).default([])
+  })
+  .strict();
+
+export const Template = z
+  .object({
+    id: z.string().regex(ID),
+    version: z.number().int().min(1),
+    title: z.string().min(1).max(80),
+    about: z.string().min(1).max(400),
+    /** Today's competition format this template carries (EV-6), or null for a new template. */
+    format: z
+      .enum([
+        'sim_challenge',
+        'season_run',
+        'maze_day',
+        'robot_timed',
+        'robot_showcase',
+        'robot_match'
+      ])
+      .nullable(),
+    status: z.enum(['draft', 'in_review', 'published']),
+    origin: z.enum(['built_in', 'back_office']),
+    reviewed_by: z.string().nullable(),
+    blocks: z.array(TemplateBlock).min(1)
+  })
+  .strict()
+  .refine((t) => t.status !== 'published' || t.reviewed_by !== null, {
+    message: 'a published template needs reviewed_by',
+    path: ['reviewed_by']
+  });
+export type Template = z.infer<typeof Template>;
+
+/** Today's formats and the templates that carry them (EV-6; migration 0101 uses the same map). */
+export const FORMAT_TEMPLATES = {
+  sim_challenge: 'simulator-challenge',
+  season_run: 'season-skills-run',
+  maze_day: 'surprise-maze-day',
+  robot_timed: 'timed-run',
+  robot_showcase: 'showcase',
+  robot_match: 'robot-matches'
+} as const;
+
+/**
+ * Checks a template file: its shape, then each block against the library (exists at that version,
+ * settings valid, organiser keys are real settings), then the blocks against each other (no block
+ * twice, every required block present, no excluded pair, exactly one scoring block). Returns the
+ * problems found; an empty list means the template is good.
+ */
+export function checkTemplate(raw: unknown, folder?: string): string[] {
+  const parsed = Template.safeParse(raw);
+  if (!parsed.success)
+    return parsed.error.issues.map((i) => `${i.path.join('.') || '(file)'}: ${i.message}`);
+  const t = parsed.data;
+  const problems: string[] = [];
+  if (folder !== undefined && folder !== t.id)
+    problems.push(`id ${t.id} doesn't match its folder ${folder}`);
+  if (t.format !== null && FORMAT_TEMPLATES[t.format] !== t.id)
+    problems.push(`format ${t.format} belongs to template ${FORMAT_TEMPLATES[t.format]}`);
+
+  const ids = t.blocks.map((b) => b.block);
+  for (const [n, b] of t.blocks.entries()) {
+    const at = `blocks.${n} (${b.block})`;
+    const def = findBlock(b.block, b.version);
+    if (!def) {
+      const known = LIBRARY.some((x) => x.id === b.block);
+      problems.push(`${at}: ${known ? `no version ${b.version}` : 'no such block'}`);
+      continue;
+    }
+    if (ids.indexOf(b.block) !== n) problems.push(`${at}: used twice`);
+    const s = def.settings.safeParse(b.settings);
+    if (!s.success)
+      for (const i of s.error.issues)
+        problems.push(`${at}.settings.${i.path.join('.')}: ${i.message}`);
+    for (const k of b.organiser)
+      if (!(k in b.settings)) problems.push(`${at}: organiser setting ${k} isn't a setting`);
+    for (const r of def.requires)
+      if (!ids.includes(r)) problems.push(`${at}: needs the ${r} block`);
+    for (const x of def.excludes)
+      if (ids.includes(x)) problems.push(`${at}: can't share a template with ${x}`);
+  }
+  const scoring = t.blocks.filter((b) => findBlock(b.block, b.version)?.role === 'scoring');
+  if (scoring.length !== 1)
+    problems.push(`needs exactly one scoring block (has ${scoring.length})`);
+  return problems;
+}
+
+/** A template's settings for one block (after checkTemplate passed), or undefined if absent. */
+export function settingsOf<T = Record<string, unknown>>(t: Template, block: string): T | undefined {
+  return t.blocks.find((b) => b.block === block)?.settings as T | undefined;
+}

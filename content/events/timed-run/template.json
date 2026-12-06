@@ -1,0 +1,60 @@
+{
+  "id": "timed-run",
+  "version": 1,
+  "title": "Timed run",
+  "about": "Real robots at a venue: check-in, inspection, then timed runs with a penalty per fault; ranked by the best run.",
+  "format": "robot_timed",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "inspection",
+      "version": 1,
+      "settings": {
+        "items": ["size", "battery", "no_mains", "no_coin_cells", "safe_edges", "own_work"]
+      },
+      "organiser": []
+    },
+    {
+      "block": "timed_run",
+      "version": 1,
+      "settings": {
+        "penalty_seconds": 5,
+        "max_penalties": 50
+      },
+      "organiser": []
+    },
+    {
+      "block": "awards",
+      "version": 1,
+      "settings": {
+        "kinds": ["teamwork", "design", "code", "rising_star", "problem_solver", "judges", "own"]
+      },
+      "organiser": ["kinds"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}
