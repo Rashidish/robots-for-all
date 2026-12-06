@@ -25,7 +25,8 @@ describe('site settings (back-office spec §6.7)', () => {
       sponsors: false,
       prizes: false,
       parent_channels: false,
-      formal_assessment: false
+      formal_assessment: false,
+      guest_teams: false
     });
   });
 

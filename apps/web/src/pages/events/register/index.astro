@@ -1,0 +1,38 @@
+---
+// Event builder EV-c (spec EV-10 to EV-12): a coach registers a guest team from the organiser's
+// link, /events/register/#<code> (the code after # never reaches a server log). Off on the live
+// site until "accounts" and "guest_teams" are both switched on; the server also checks the
+// guest_teams legal switch.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { m, pageLang } from '../../../i18n';
+import { featureOn } from '../../../site';
+
+const open = (featureOn('accounts') && featureOn('guest_teams')) || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^guest_/.test(key) || /^account_(email|send_code|code|sign_in)$/.test(key))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.guest_page_title()}>
+  <h1>{m.guest_page_title()}</h1>
+  {open ? (
+    <div id="guest-register" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+      <p>{m.guest_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.guest_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('guest-register');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const language = target.dataset['language'] ?? 'en';
+    void import('../../../competitions/guest-start').then(({ start }) =>
+      start(target, labels, language)
+    );
+  }
+</script>
