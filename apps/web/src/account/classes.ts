@@ -17,7 +17,8 @@ export const PROVINCES = [
 ] as const;
 
 export interface OrganisationForm {
-  kind: 'school' | 'club';
+  /** 'organiser': an event organiser (event builder EV-30), always with a register number. */
+  kind: 'school' | 'club' | 'organiser';
   name: string;
   province: string;
   emis: string;
@@ -48,7 +49,10 @@ export function organisationProblems(f: OrganisationForm): string[] {
   if (f.name.trim().length < 2) out.push('account_org_name_needed');
   if (f.kind === 'school' && !/^[0-9]{6,12}$/.test(f.emis.trim()))
     out.push('account_org_emis_needed');
-  if (f.kind === 'club' && f.registered && f.registerNo.trim().length < 3)
+  if (
+    (f.kind === 'organiser' || (f.kind === 'club' && f.registered)) &&
+    f.registerNo.trim().length < 3
+  )
     out.push('account_org_register_needed');
   return out;
 }
@@ -60,8 +64,9 @@ export function registerArgs(f: OrganisationForm): Record<string, unknown> {
     p_name: f.name.trim(),
     p_province: f.province || null,
     p_emis: f.kind === 'school' ? f.emis.trim() : null,
-    p_register_no: f.kind === 'club' && f.registered ? f.registerNo.trim() : null,
-    p_registered: f.kind === 'school' ? true : f.registered
+    p_register_no:
+      f.kind === 'organiser' || (f.kind === 'club' && f.registered) ? f.registerNo.trim() : null,
+    p_registered: f.kind === 'club' ? f.registered : true
   };
 }
 

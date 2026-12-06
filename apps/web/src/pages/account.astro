@@ -14,6 +14,7 @@ const helper = featureOn('ai_helper') || __RFA_SHOW_DRAFTS__;
 const channels = featureOn('parent_channels') || __RFA_SHOW_DRAFTS__;
 // Formal assessment enrolment for schools (ASM-3a), after the lawyer signs off.
 const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+const guests = featureOn('guest_teams') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
@@ -71,6 +72,7 @@ const labels = Object.fromEntries(
         data-ai-helper={helper ? 'on' : 'off'}
         data-parent-channels={channels ? 'on' : 'off'}
         data-formal={formal ? 'on' : 'off'}
+        data-guests={guests ? 'on' : 'off'}
         data-counting={featureOn('counting') ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
@@ -98,8 +100,9 @@ const labels = Object.fromEntries(
     const helper = target.dataset['aiHelper'] === 'on';
     const channels = target.dataset['parentChannels'] === 'on';
     const formal = target.dataset['formal'] === 'on';
+    const guests = target.dataset['guests'] === 'on';
     void import('../account/start').then(({ start }) =>
-      start(target, labels, languages, helper, channels, formal)
+      start(target, labels, languages, helper, channels, formal, guests)
     );
   }
 </script>

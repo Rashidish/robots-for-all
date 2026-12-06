@@ -8,8 +8,9 @@ export function start(
   languages: { code: string; native: string }[],
   helper = false,
   channels = false,
-  formal = false
+  formal = false,
+  guests = false
 ): void {
   target.replaceChildren();
-  mount(Account, { target, props: { labels, languages, helper, channels, formal } });
+  mount(Account, { target, props: { labels, languages, helper, channels, formal, guests } });
 }

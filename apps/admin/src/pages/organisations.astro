@@ -82,9 +82,11 @@ const when = (iso: string) =>
             (
             {o.kind === 'school'
               ? 'school'
-              : o.registered
-                ? 'registered club'
-                : 'unregistered club'}
+              : o.kind === 'organiser'
+                ? 'event organiser: runs events with guest teams once verified'
+                : o.registered
+                  ? 'registered club'
+                  : 'unregistered club'}
             )
           </small>
         </h2>

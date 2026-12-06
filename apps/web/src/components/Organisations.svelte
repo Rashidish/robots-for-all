@@ -36,8 +36,17 @@
     helper?: boolean;
     /** Formal assessment enrolment (ASM-3a), shown when the formal_assessment switch is on. */
     formal?: boolean;
+    /** Event organisers (event builder EV-30), shown when the guest_teams switch is on. */
+    guests?: boolean;
   }
-  let { client, labels, languages, helper = false, formal = false }: Props = $props();
+  let {
+    client,
+    labels,
+    languages,
+    helper = false,
+    formal = false,
+    guests = false
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   interface Org {
@@ -67,7 +76,7 @@
   interface OrgView {
     id: string;
     name: string;
-    kind: 'school' | 'club';
+    kind: 'school' | 'club' | 'organiser';
     verified: boolean;
     role: Org['role'];
     /** The "make a class" form for this organisation. */
@@ -260,7 +269,7 @@
             {
               id: x.organisations.id,
               name: x.organisations.name,
-              kind: x.organisations.kind as 'school' | 'club',
+              kind: x.organisations.kind as OrgView['kind'],
               verified: x.organisations.verified_at !== null,
               role: x.role,
               homeOn: !x.organisations.home_questions_off,
@@ -445,7 +454,11 @@
       <article class="org">
         <h3>{org.name}</h3>
         <p class="muted">
-          {org.kind === 'school' ? t('account_org_school') : t('account_org_club')} ·
+          {org.kind === 'school'
+            ? t('account_org_school')
+            : org.kind === 'organiser'
+              ? t('account_org_organiser')
+              : t('account_org_club')} ·
           {t(`account_role_${org.role}`)} ·
           {org.verified ? t('account_org_verified') : t('account_org_waiting')}
         </p>
@@ -730,30 +743,37 @@
             {/if}
           {/if}
         {/if}
-        <form onsubmit={(e) => makeClass(e, org)}>
-          <h4>{t('account_class_new')}</h4>
-          <label for={`cls-name-${org.id}`}>{t('account_class_name')}</label>
-          <input
-            id={`cls-name-${org.id}`}
-            required
-            minlength="2"
-            maxlength="60"
-            bind:value={org.form.name}
-          />
-          <label for={`cls-band-${org.id}`}>{t('account_class_grades')}</label>
-          <select id={`cls-band-${org.id}`} bind:value={org.form.band}>
-            {#each GRADE_BANDS as b (b)}<option value={b}>
-                {b === 'mixed' ? t('account_grades_mixed') : b}
-              </option>{/each}
-          </select>
-          <label for={`cls-lang-${org.id}`}>{t('account_class_language')}</label>
-          <select id={`cls-lang-${org.id}`} bind:value={org.form.language}>
-            {#each languages as l (l.code)}<option value={l.code}>{l.native}</option>{/each}
-          </select>
-          <button class="button" type="submit" disabled={busy}>
-            {t('account_class_create')}
-          </button>
-        </form>
+        {#if org.kind === 'organiser'}
+          <p class="muted">
+            {org.verified ? t('account_org_organiser_ready') : t('account_org_organiser_wait')}
+            <a href="/competitions/">{t('account_org_organiser_events')}</a>
+          </p>
+        {:else}
+          <form onsubmit={(e) => makeClass(e, org)}>
+            <h4>{t('account_class_new')}</h4>
+            <label for={`cls-name-${org.id}`}>{t('account_class_name')}</label>
+            <input
+              id={`cls-name-${org.id}`}
+              required
+              minlength="2"
+              maxlength="60"
+              bind:value={org.form.name}
+            />
+            <label for={`cls-band-${org.id}`}>{t('account_class_grades')}</label>
+            <select id={`cls-band-${org.id}`} bind:value={org.form.band}>
+              {#each GRADE_BANDS as b (b)}<option value={b}>
+                  {b === 'mixed' ? t('account_grades_mixed') : b}
+                </option>{/each}
+            </select>
+            <label for={`cls-lang-${org.id}`}>{t('account_class_language')}</label>
+            <select id={`cls-lang-${org.id}`} bind:value={org.form.language}>
+              {#each languages as l (l.code)}<option value={l.code}>{l.native}</option>{/each}
+            </select>
+            <button class="button" type="submit" disabled={busy}>
+              {t('account_class_create')}
+            </button>
+          </form>
+        {/if}
       </article>
     {/each}
 
@@ -770,7 +790,14 @@
             <input type="radio" value="club" bind:group={form.kind} />
             {t('account_org_club')}
           </label>
+          {#if guests}
+            <label class="check">
+              <input type="radio" value="organiser" bind:group={form.kind} />
+              {t('account_org_organiser')}
+            </label>
+          {/if}
         </fieldset>
+        {#if form.kind === 'organiser'}<p class="muted">{t('account_org_organiser_about')}</p>{/if}
         <label for="org-name">{t('account_org_name')}</label>
         <input id="org-name" required minlength="2" maxlength="120" bind:value={form.name} />
         <label for="org-province">{t('account_org_province')}</label>
@@ -799,6 +826,9 @@
             required
             bind:value={form.emis}
           />
+        {:else if form.kind === 'organiser'}
+          <label for="org-reg">{t('account_org_register_no')}</label>
+          <input id="org-reg" required maxlength="40" bind:value={form.registerNo} />
         {:else}
           <label class="check">
             <input type="checkbox" bind:checked={form.registered} />

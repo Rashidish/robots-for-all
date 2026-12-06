@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkTemplate, FORMAT_TEMPLATES, LIBRARY, Template } from './template';
+import { checkTemplate, FORMAT_TEMPLATES, LIBRARY, runsAs, Template } from './template';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
 const folders = readdirSync(ROOT, { withFileTypes: true })
@@ -31,6 +31,14 @@ describe('content/events templates', () => {
       expect(folders).toContain(id);
       expect(Template.parse(read(id)).format).toBe(format);
     }
+  });
+  it('a copy without a format runs as its scoring block’s format (EV-30)', () => {
+    for (const [format, id] of Object.entries(FORMAT_TEMPLATES)) {
+      const t = Template.parse(read(id));
+      expect(runsAs(t)).toBe(format);
+      expect(runsAs({ ...t, format: null })).toBe(format);
+    }
+    expect(runsAs({ format: null, blocks: [] })).toBeNull();
   });
 });
 

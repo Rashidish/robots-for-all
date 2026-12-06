@@ -8,6 +8,7 @@ import {
   copyTemplate,
   EVENT_TEMPLATE,
   fileToSave,
+  organiserRecord,
   problemsOf,
   readBuilder,
   reviewBlocker,
@@ -162,5 +163,25 @@ describe('event template review kind (EV-4, EV-31)', () => {
     expect(canBuildEventTemplates(['competition_manager'])).toBe(true);
     expect(canBuildEventTemplates(['owner'])).toBe(false);
     expect(canBuildEventTemplates(['reviewer'])).toBe(false);
+  });
+});
+
+describe('templates for organisers (EV-30)', () => {
+  const file = (status: TemplateFile['status']): TemplateFile => ({
+    ...copyTemplate(JSON.parse(text('showcase')) as TemplateFile, 'league-show', 'League show'),
+    version: 3,
+    status
+  });
+  it('a published version is made available, with the format it runs on', () => {
+    expect(organiserRecord(file('published'), false)).toEqual({
+      p_id: 'league-show',
+      p_version: 3,
+      p_format: 'robot_showcase',
+      p_available: true
+    });
+  });
+  it('an unpublished version is taken away only if it was recorded', () => {
+    expect(organiserRecord(file('draft'), false)).toBeNull();
+    expect(organiserRecord(file('draft'), true)).toMatchObject({ p_available: false });
   });
 });

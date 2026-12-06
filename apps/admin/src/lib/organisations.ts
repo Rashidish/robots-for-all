@@ -2,7 +2,8 @@
 // (verify_organisation, migration 0010) enforces who may verify and which routes fit; this file
 // decides what the page offers, so verifiers aren't shown choices that would fail.
 
-export type OrganisationKind = 'school' | 'club';
+/** 'organiser': an event organiser (event builder EV-30, migration 0105). */
+export type OrganisationKind = 'school' | 'club' | 'organiser';
 export type VerificationRoute =
   | 'official_email'
   | 'official_phone'

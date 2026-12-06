@@ -25,6 +25,8 @@ describe('People → Organisations', () => {
     expect(routesFor('club', true)).toContain('register');
     expect(routesFor('club', false)).toEqual(['vouched', 'references', 'call_and_reference']);
     expect(routesFor('club', false)).not.toContain('register');
+    // Event organisers (EV-30) are checked like clubs: their register number first.
+    expect(routesFor('organiser', true)[0]).toBe('register');
   });
 
   it('knows what is waiting, verified or due for a re-check', () => {

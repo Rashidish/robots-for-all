@@ -310,7 +310,9 @@ export const RPC = new Set([
   'record_guest_consent',
   'guest_teams_for',
   'decide_guest_team',
-  'renew_guest_teams'
+  'renew_guest_teams',
+  // EV-30 (migration 0105): the published template a draft event runs from.
+  'set_competition_template'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

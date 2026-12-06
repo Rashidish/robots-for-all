@@ -3484,5 +3484,12 @@
   "guest_province_bad": "Choose the province.",
   "guest_coach_name_bad": "Give the coach's full name.",
   "guest_member_name_bad": "Give each member's full name (letters only).",
-  "guest_member_year_bad": "Give each member's year of birth (4 digits)."
+  "guest_member_year_bad": "Give each member's year of birth (4 digits).",
+  "comp_template": "Template",
+  "comp_template_hint": "The rules and settings the event runs with. An event keeps the version it was made with.",
+  "account_org_organiser": "Event organiser",
+  "account_org_organiser_about": "For a league, an NGO or an outside competition's local organiser that runs events, including teams from schools without accounts. Robots For All checks your register number before you can run events. An event organiser doesn't have classes.",
+  "account_org_organiser_ready": "Verified: you can run events from the published templates.",
+  "account_org_organiser_wait": "Waiting to be verified: you can run events once Robots For All has checked your organisation.",
+  "account_org_organiser_events": "Your events"
 }

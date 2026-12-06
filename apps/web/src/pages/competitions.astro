@@ -7,6 +7,7 @@ import { m, pageLang } from '../i18n';
 import { worldIds, worldPublished } from '../lessons/worlds';
 import { seasonIds } from '../lessons/seasons';
 import { featureOn } from '../site';
+import { FORMAT_TEMPLATES, runsAs, Template } from '../../../../packages/events/src/template';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
@@ -24,6 +25,20 @@ const worlds = [...worldIds()]
   .sort()
   .map((id) => named('world', id));
 const seasons = seasonIds().map((id) => named('season', id));
+// Templates organisers may run an event from (EV-30): published ones (the drafts preview shows
+// all); the database refuses any it hasn't recorded as published.
+const templateFiles = import.meta.glob<unknown>('../../../../content/events/*/template.json', {
+  eager: true,
+  import: 'default'
+});
+const builtIn = new Set<string>(Object.values(FORMAT_TEMPLATES));
+const templates = Object.values(templateFiles)
+  .map((raw) => Template.parse(raw))
+  .filter((tp) => tp.status === 'published' || builtIn.has(tp.id) || __RFA_SHOW_DRAFTS__)
+  .flatMap((tp) => {
+    const format = runsAs(tp);
+    return format ? [{ id: tp.id, version: tp.version, title: tp.title, format }] : [];
+  });
 // Sponsors and prizes (CPT-7) show only while their site switches are on (the drafts preview
 // shows them for trying, like accounts).
 const switches = {
@@ -46,6 +61,7 @@ const switches = {
       data-seasons={JSON.stringify(seasons)}
       data-language={pageLang()}
       data-switches={JSON.stringify(switches)}
+      data-templates={JSON.stringify(templates)}
     >
       <p>{m.comp_loading()}</p>
     </div>
@@ -67,7 +83,11 @@ const switches = {
         read<{ id: string; name: string }[]>('worlds', []),
         read<{ id: string; name: string }[]>('seasons', []),
         target.dataset['language'] ?? 'en',
-        read<{ sponsors: boolean; prizes: boolean }>('switches', { sponsors: false, prizes: false })
+        read<{ sponsors: boolean; prizes: boolean; guests?: boolean }>('switches', {
+          sponsors: false,
+          prizes: false
+        }),
+        read<{ id: string; version: number; title: string; format: string }[]>('templates', [])
       )
     );
   }
