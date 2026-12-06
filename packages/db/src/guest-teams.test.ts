@@ -1,0 +1,297 @@
+// Event builder EV-c (migration 0103): guest teams behind the guest_teams legal switch, with
+// encrypted names, categories by the oldest member's birth year, consents per participant, the
+// organiser's approval, and deletion 12 months after the event.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TestDb } from './test-db';
+
+const ROOT = '00000000-0000-4000-8000-000000000001';
+const LEAD = '00000000-0000-4000-8000-000000000011';
+const COACH = '00000000-0000-4000-8000-000000000012';
+const OTHER = '00000000-0000-4000-8000-000000000013';
+let t: TestDb;
+let comp: string;
+
+const SETTINGS = {
+  registration: {
+    platform_teams: false,
+    guest_teams: true,
+    team_min: 2,
+    team_max: 8,
+    fields: [
+      'team_name',
+      'member_names',
+      'birth_year',
+      'school',
+      'province',
+      'coach_name',
+      'coach_email'
+    ],
+    coach_min_age: 18,
+    deadline_days: 0,
+    max_teams: 2,
+    approval: true
+  },
+  categories: {
+    by: 'birth_year',
+    ranges: [
+      { id: 'junior', from: 2011, to: 2016 },
+      { id: 'senior', from: 2007, to: 2010 }
+    ]
+  },
+  consents: {
+    kinds: ['take_part', 'media_outside_body'],
+    wording_version: 2,
+    parent_for_children: true
+  }
+};
+
+const one = async <T>(p: Promise<T[]>): Promise<T> => {
+  const [row] = await p;
+  if (row === undefined) throw new Error('no row');
+  return row;
+};
+const switchOn = async () => {
+  await t.as(ROOT, `select public.record_legal_signoff('guest_teams', 'Signed off in test.')`);
+  await t.as(ROOT, `select public.set_legal_switch('guest_teams', true)`);
+};
+const settings = (s: unknown = SETTINGS, year = 2027) =>
+  one(
+    t.as<{ code: string }>(LEAD, `select public.set_event_settings($1, $2, $3) as code`, [
+      comp,
+      JSON.stringify(s),
+      year
+    ])
+  );
+const member = (name: string, year: number) => ({
+  name_enc: Buffer.from(`sealed:${name}`).toString('hex'),
+  birth_year: year
+});
+const team = { name: 'Bolt Rhinos', school: 'Sunrise Primary', province: 'GP' };
+const register = (
+  code: string,
+  members: unknown[],
+  t2: Record<string, unknown> = team,
+  coach = COACH
+) =>
+  one(
+    t.service<{ id: string }>(`select public.register_guest_team($1, $2, $3, $4, $5, 1) as id`, [
+      coach,
+      code,
+      JSON.stringify(t2),
+      JSON.stringify(members),
+      Buffer.from('sealed:coach')
+    ])
+  ).then((r) => r.id);
+
+beforeEach(async () => {
+  t = await TestDb.create({
+    [ROOT]: 'root@example.org',
+    [LEAD]: 'lead@example.org',
+    [COACH]: 'coach@example.org',
+    [OTHER]: 'other@example.org'
+  });
+  await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+  for (const u of [LEAD, COACH, OTHER]) await t.as(u, `select public.touch_adult()`);
+  const { id: school } = await one(
+    t.as<{ id: string }>(
+      LEAD,
+      `select public.register_organisation('school', 'Sunrise Primary', 'Gauteng', '700111222', null) as id`
+    )
+  );
+  ({ id: comp } = await one(
+    t.as<{ id: string }>(
+      LEAD,
+      `select public.save_competition(null, $1, null, 'Robot Sprint', 'A timed run for schools.',
+         'robot_timed', null, array['4-6'], now() - interval '1 day', now() + interval '10 days',
+         1, 3, 'own', 'entrants') as id`,
+      [school]
+    )
+  ));
+});
+
+describe('guest teams (EV-10, migration 0103)', () => {
+  it('stay closed while the legal switch is off', async () => {
+    await expect(settings()).rejects.toThrow(/waiting for the lawyer/);
+    await settings({
+      ...SETTINGS,
+      registration: { ...SETTINGS.registration, guest_teams: false, platform_teams: true }
+    });
+    await switchOn();
+    const { code } = await settings();
+    expect(code).toMatch(/^[A-Z2-9]{10}$/);
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    await t.as(ROOT, `select public.set_legal_switch('guest_teams', false)`);
+    await expect(register(code, [member('A', 2012), member('B', 2013)])).rejects.toThrow(
+      /waiting for the lawyer/
+    );
+    await expect(t.as(COACH, `select * from public.guest_event($1)`, [code])).rejects.toThrow(
+      /waiting for the lawyer/
+    );
+  });
+
+  it('register with exactly the fields asked, in the oldest member’s category', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await expect(register(code, [member('A', 2012), member('B', 2013)])).rejects.toThrow(
+      /not open/
+    );
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    const ev = await one(
+      t.as<{ name: string; teams: number; max_teams: number }>(
+        COACH,
+        `select * from public.guest_event($1)`,
+        [code.toLowerCase()]
+      )
+    );
+    expect(ev).toMatchObject({ name: 'Robot Sprint', teams: 0, max_teams: 2 });
+
+    await expect(register(code, [member('A', 2012)])).rejects.toThrow(/2 to 8 members/);
+    await expect(register(code, [{ birth_year: 2012 }, member('B', 2013)])).rejects.toThrow(
+      /exactly the fields/
+    );
+    await expect(
+      register(code, [member('A', 2012), member('B', 2013)], { name: 'X Team' })
+    ).rejects.toThrow(/exactly the fields/);
+    await expect(register(code, [member('A', 2004), member('B', 2013)])).rejects.toThrow(
+      /no category fits/
+    );
+
+    const junior = await register(code, [member('A', 2012), member('B', 2014)]);
+    await register(code, [member('C', 2013), member('D', 2009)], { ...team, name: 'Gear Owls' });
+    await expect(
+      register(code, [member('E', 2012), member('F', 2012)], { ...team, name: 'Third' })
+    ).rejects.toThrow(/full/);
+
+    const list = await t.as<{
+      id: string;
+      name: string;
+      category: string;
+      status: string;
+      birth_years: number[];
+      consents_missing: number;
+    }>(
+      LEAD,
+      `select id, name, category, status, birth_years, consents_missing from public.guest_teams_for($1)`,
+      [comp]
+    );
+    expect(list.map((x) => [x.name, x.category, x.status])).toEqual([
+      ['Bolt Rhinos', 'junior', 'waiting'],
+      ['Gear Owls', 'senior', 'waiting']
+    ]);
+    expect(list[0]?.consents_missing).toBe(4);
+    await expect(t.as(OTHER, `select * from public.guest_teams_for($1)`, [comp])).rejects.toThrow(
+      /organisers/
+    );
+    // No app role reads the tables, so the encrypted names never leave except through the service.
+    await expect(t.as(LEAD, `select * from public.guest_members`)).rejects.toThrow(
+      /permission denied/
+    );
+    expect(junior).toBeTruthy();
+  });
+
+  it('consents come from a parent for children, at the event’s wording version', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    const id = await register(code, [member('A', 2009), member('B', 2012)], { ...team }, COACH);
+    const members = await t.owner<{ id: string; birth_year: number }>(
+      `select id, birth_year from public.guest_members where team_id = $1 order by seat`,
+      [id]
+    );
+    const adultish = members[0];
+    const child = members[1];
+    if (!adultish || !child) throw new Error('no members');
+    await expect(
+      t.as(OTHER, `select public.record_guest_consent($1, 'take_part', 'parent')`, [child.id])
+    ).rejects.toThrow(/coach/);
+    await expect(
+      t.as(COACH, `select public.record_guest_consent($1, 'take_part', 'participant')`, [child.id])
+    ).rejects.toThrow(/parent consents/);
+    await expect(
+      t.as(COACH, `select public.record_guest_consent($1, 'results_public', 'parent')`, [child.id])
+    ).rejects.toThrow(/doesn't ask/);
+    // Born 2009: 18 in 2027, so they may consent themselves.
+    await t.as(COACH, `select public.record_guest_consent($1, 'take_part', 'participant')`, [
+      adultish.id
+    ]);
+    await t.as(COACH, `select public.record_guest_consent($1, 'take_part', 'parent')`, [child.id]);
+    await t.as(COACH, `select public.record_guest_consent($1, 'media_outside_body', 'parent')`, [
+      child.id
+    ]);
+    const mine = await one(
+      t.as<{ consents_missing: number; status: string }>(
+        COACH,
+        `select * from public.my_guest_teams()`
+      )
+    );
+    expect(mine).toMatchObject({ consents_missing: 1, status: 'waiting' });
+    const v = await t.owner<{ version: number }>(
+      `select distinct version from public.guest_consents`
+    );
+    expect(v).toEqual([{ version: 2 }]);
+  });
+
+  it('the organiser approves or refuses; the coach withdraws; names open only for the organiser', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    const id = await register(code, [member('A', 2012), member('B', 2013)]);
+    await expect(
+      t.as(COACH, `select public.decide_guest_team($1, 'approved', null)`, [id])
+    ).rejects.toThrow(/organisers/);
+    await expect(
+      t.as(LEAD, `select public.decide_guest_team($1, 'refused', '')`, [id])
+    ).rejects.toThrow(/say why/);
+    await t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [id]);
+    const names = await t.as<{ name_enc: Uint8Array; coach_name_enc: Uint8Array }>(
+      LEAD,
+      `select * from public.guest_names($1)`,
+      [comp]
+    );
+    expect(names).toHaveLength(2);
+    expect(Buffer.from(names[0]?.name_enc ?? []).toString()).toBe('sealed:A');
+    await expect(t.as(COACH, `select * from public.guest_names($1)`, [comp])).rejects.toThrow(
+      /organisers/
+    );
+    const audit = await t.owner<{ action: string }>(
+      `select action from public.audit_log where action like 'events.%' order by id`
+    );
+    expect(audit.map((a) => a.action)).toEqual([
+      'events.settings',
+      'events.guest_registered',
+      'events.guest_approved',
+      'events.guest_names_opened'
+    ]);
+    await t.as(COACH, `select public.decide_guest_team($1, 'withdrawn', null)`, [id]);
+    expect(await t.as(LEAD, `select * from public.guest_names($1)`, [comp])).toHaveLength(0);
+  });
+
+  it('are deleted 12 months after the event, or 24 if the organiser renews once', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    const id = await register(code, [member('A', 2012), member('B', 2013)]);
+    const after = await one(
+      t.owner<{ months: number }>(
+        `select (extract(year from age(delete_after, current_date)) * 12 + extract(month from age(delete_after, current_date)))::int as months from public.guest_teams`
+      )
+    );
+    expect(after.months).toBe(12);
+    expect(
+      await one(t.as<{ n: number }>(LEAD, `select public.renew_guest_teams($1) as n`, [comp]))
+    ).toEqual({ n: 1 });
+    expect(
+      await one(t.as<{ n: number }>(LEAD, `select public.renew_guest_teams($1) as n`, [comp]))
+    ).toEqual({ n: 0 });
+    await t.owner(`update public.guest_teams set delete_after = current_date - 1`);
+    expect(
+      await one(t.service<{ n: number }>(`select public.delete_expired_guest_teams() as n`))
+    ).toEqual({ n: 1 });
+    expect(await t.owner(`select * from public.guest_members where team_id = $1`, [id])).toEqual(
+      []
+    );
+    await expect(t.as(LEAD, `select public.delete_expired_guest_teams()`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
+});

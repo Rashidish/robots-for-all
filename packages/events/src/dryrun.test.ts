@@ -79,3 +79,74 @@ describe('pairing helpers', () => {
     expect(pairs).toHaveLength(10);
   });
 });
+
+describe('dry run with categories and consents (EV-c)', () => {
+  const outside = () => {
+    const t = read('timed-run');
+    const blocks = t['blocks'] as {
+      block: string;
+      version: number;
+      settings: unknown;
+      organiser: string[];
+    }[];
+    blocks[0] = {
+      block: 'registration',
+      version: 2,
+      settings: {
+        platform_teams: false,
+        guest_teams: true,
+        team_min: 2,
+        team_max: 8,
+        fields: ['team_name', 'member_names', 'birth_year', 'coach_name', 'coach_email'],
+        coach_min_age: 18,
+        deadline_days: 7,
+        max_teams: 40,
+        approval: true
+      },
+      organiser: ['max_teams']
+    };
+    blocks.splice(
+      1,
+      0,
+      {
+        block: 'categories',
+        version: 1,
+        settings: {
+          by: 'birth_year',
+          ranges: [
+            { id: 'junior', from: 2011, to: 2016 },
+            { id: 'senior', from: 2007, to: 2010 }
+          ]
+        },
+        organiser: ['ranges']
+      },
+      {
+        block: 'consents',
+        version: 1,
+        settings: {
+          kinds: ['take_part', 'media_outside_body'],
+          wording_version: 1,
+          parent_for_children: true
+        },
+        organiser: []
+      }
+    );
+    return t;
+  };
+
+  it('ranks each category apart, oldest member deciding, and holds back teams without consents', () => {
+    const r = dryRun(outside(), { seed: 9 });
+    expect(r.problems).toEqual([]);
+    expect(new Set(r.ranking.map((x) => x.bracket))).toEqual(new Set(['junior', 'senior']));
+    for (const team of r.teams) {
+      const oldest = Math.min(...team.birthYears);
+      expect(team.bracket).toBe(oldest >= 2011 ? 'junior' : 'senior');
+      expect(team.members).toBe(team.birthYears.length);
+    }
+    const waiting = r.teams.filter((x) => !x.consented).map((x) => x.name);
+    expect(r.ranking.some((x) => waiting.includes(x.team))).toBe(false);
+    expect(r.exports.team_list.split('\n')[0]).toBe(
+      'team,bracket,members,consents,arrived,inspection'
+    );
+  });
+});
