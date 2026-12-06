@@ -181,6 +181,10 @@ export const RPC = new Set([
   // Formal hand-ins (SUB-3a, migration 0084).
   'hand_in_task',
   'collect_task',
+  'save_mark',
+  'release_marks',
+  'task_marks_for',
+  'my_marks',
   'lock_hand_in',
   'hand_in_intact',
   'reopen_task',
