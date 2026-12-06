@@ -139,3 +139,91 @@ describe('report builder (migration 0040)', () => {
     ).toEqual(['Lerato Primary', 'Sizwe Primary']);
   });
 });
+
+describe('paper and online (migration 0100, paper use PU-3)', () => {
+  const cell = (
+    measure: string,
+    kind: string,
+    value: number,
+    org: string | null = null,
+    item: string | null = null
+  ) =>
+    t.owner(
+      `insert into public.stats_daily (day, measure, kind, organisation_id, value, item)
+       values (current_date, $1, $2, $3, $4, $5)`,
+      [measure, kind, org, value, item]
+    );
+
+  it('lets only owners set the factors, each with a source; anyone signed in reads them', async () => {
+    const set = (who: string, factor: string, value: number, source: string) =>
+      t.as(who, `select public.set_paper_factor($1, $2, $3, '2026-12-01')`, [
+        factor,
+        value,
+        source
+      ]);
+    await expect(set(ANALYST, 'sheets_per_tree', 8000, 'A published study')).rejects.toThrow(
+      /only an owner/
+    );
+    await expect(set(OWNER, 'sheets_per_tree', 8000, 'tiny')).rejects.toThrow(/check/);
+    await expect(set(OWNER, 'double_sided_share', 1.5, 'Our own print survey')).rejects.toThrow(
+      /check/
+    );
+    await expect(set(OWNER, 'trees_saved', 1, 'A published study')).rejects.toThrow(/check/);
+    await set(OWNER, 'sheets_per_tree', 8000, 'A published study');
+    await set(OWNER, 'sheets_per_tree', 8333, 'A newer published study');
+    expect(await t.as(TEACHER, `select * from public.paper_factor_list()`)).toEqual([
+      {
+        factor: 'sheets_per_tree',
+        value: 8333,
+        source: 'A newer published study',
+        as_of: expect.anything()
+      }
+    ]);
+    await expect(t.anon(`select * from public.paper_factor_list()`)).rejects.toThrow(/permission/);
+    await t.as(OWNER, `select public.clear_paper_factor('sheets_per_tree')`);
+    expect(await t.as(TEACHER, `select * from public.paper_factor_list()`)).toEqual([]);
+    const audit = await t.service<{ action: string }>(
+      `select action from public.audit_log where action like 'reports.paper_factor%' order by id`
+    );
+    expect(audit.map((a) => a.action)).toEqual([
+      'reports.paper_factor',
+      'reports.paper_factor',
+      'reports.paper_factor_clear'
+    ]);
+  });
+
+  it('sums pages and work by kind for reports, hiding small work counts', async () => {
+    await cell('paper_sheets', 'handbook', 40);
+    await cell('paper_sheets', 'handbook', 2, null, 'p1-gear-01');
+    await cell('work_on_paper', 'formal_task', 12);
+    await cell('work_on_screen', 'formal_task', 3);
+    const rows = await t.as(
+      ANALYST,
+      `select * from public.paper_summary(current_date - 7, current_date)`
+    );
+    expect(rows).toEqual([
+      { kind: 'formal_task', sheets: null, on_paper: 12, on_screen: null },
+      { kind: 'handbook', sheets: 42, on_paper: null, on_screen: null }
+    ]);
+    await expect(
+      t.as(PARENT, `select * from public.paper_summary(current_date - 7, current_date)`)
+    ).rejects.toThrow(/reports role/);
+  });
+
+  it('shows a school its own paper, to its SMT only', async () => {
+    const [sizwe, lerato] = orgs as [string, string];
+    await t.as(TEACHER, `select public.add_staff($1, $2, 'principal')`, [sizwe, TEACHER2]);
+    await cell('paper_sheets', 'task_brief', 56, sizwe);
+    await cell('work_on_paper', 'formal_task', 2, sizwe);
+    await cell('paper_sheets', 'task_brief', 99, lerato);
+    await expect(
+      t.as(TEACHER, `select * from public.school_paper($1, current_date - 7)`, [sizwe])
+    ).rejects.toThrow(/SMT/);
+    expect(
+      await t.as(TEACHER2, `select * from public.school_paper($1, current_date - 7)`, [sizwe])
+    ).toEqual([
+      { kind: 'formal_task', sheets: null, on_paper: 2, on_screen: null },
+      { kind: 'task_brief', sheets: 56, on_paper: null, on_screen: null }
+    ]);
+  });
+});

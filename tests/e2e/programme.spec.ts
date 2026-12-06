@@ -491,3 +491,54 @@ test('the DH reads the irregularity log and clears a report someone else recorde
   ]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('the SMT sees the school’s paper and what moving online saves (paper use PU-3)', async ({
+  page
+}) => {
+  const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
+  await page.addInitScript(session);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return reply([{ role: 'principal', organisations: org }]);
+      case '/db/rest/v1/rpc/formal_status':
+        return reply([{ active: true, current_version: '0.3', i_am_principal: true }]);
+      case '/db/rest/v1/rpc/school_paper':
+        return reply([
+          { kind: 'formal_task', sheets: null, on_paper: 30, on_screen: 10 },
+          { kind: 'task_brief', sheets: 560, on_paper: null, on_screen: null },
+          { kind: 'teacher_file', sheets: 40, on_paper: null, on_screen: null }
+        ]);
+      case '/db/rest/v1/rpc/paper_factor_list':
+        return reply([
+          {
+            factor: 'sheets_per_tree',
+            value: 8000,
+            source: 'A published study',
+            as_of: '2026-12-01'
+          }
+        ]);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Sign off marks' }).click();
+  await page.locator('summary', { hasText: 'Paper and online' }).click();
+  await expect(page.getByText("Tasks, learners' copy: 560 pages")).toBeVisible();
+  await expect(page.getByText('Teacher files: 40 pages')).toBeVisible();
+  await expect(
+    page.getByText('Moving these online would save 600 pages, about 600 sheets of paper.')
+  ).toBeVisible();
+  await expect(page.getByText('Estimate: about 0.08 trees.')).toBeVisible();
+  await expect(page.getByText('Estimates from: A published study (2026-12-01)')).toBeVisible();
+  await expect(
+    page.getByText('Formal task work: 30 on paper, 10 on screen · 75% on paper')
+  ).toBeVisible();
+  // No water or CO₂ estimate: those factors aren't set.
+  await expect(page.getByText(/litres|CO₂/)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

@@ -92,6 +92,9 @@ export const RPC = new Set([
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
   'count_school_prints',
+  // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
+  'school_paper',
+  'paper_factor_list',
   // Competitions CPT-6: anonymous view counts, organiser statistics and the event cost (0059).
   'count_competition_view',
   'competition_statistics',

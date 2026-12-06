@@ -132,7 +132,7 @@
 
 - [x] **PU-1: sheets on every print** (done 2026-12-06, #326) (PU-1–PU-3): every counted print carries sheets and copies; formal assessment prints (task copies, teacher file, record and SA-SAMS sheets) counted for the school, never the person; the moderation pack counted anonymously; `paper_sheets` in the report builder.
 - [x] **PU-2: work on paper and on screen** (done 2026-12-06, #327) (PU-4): `work_on_paper` and `work_on_screen` in the daily stats build and the report builder.
-- [ ] **PU-3: estimates, moving online and the school view** (PU-5–PU-8): environmental factors with sources in the back office (off until set), moving-online savings in reports, *Paper and online* for the SMT, totals on `/impact/` through the reviewed snapshot.
+- [x] **PU-3: estimates, moving online and the school view** (done 2026-12-06, #329) (PU-5–PU-8): environmental factors with sources in the back office (off until set), moving-online savings in reports, *Paper and online* for the SMT, totals on `/impact/` through the reviewed snapshot.
 
 ### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.5, approved in principle 2026-11-29)
 
