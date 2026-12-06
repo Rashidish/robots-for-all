@@ -1,6 +1,8 @@
 // Competitions CPT-4b (docs/specs/competitions.md CP-14 to CP-19): event day helpers for the
 // event page (check-in, inspection, schedule) and the big screen (now, next, on deck, timer).
 // The database checks every rule; this only arranges what it sends.
+import type { InspectionItem } from '../../../../packages/events/src/blocks';
+import type { BoardSettings, PracticeSettings } from '../../../../packages/events/src/eventday';
 
 export interface Slot {
   arena: number;
@@ -27,8 +29,19 @@ export interface EventTeam {
   members: string[];
   checked_in: 'here' | 'late' | 'absent' | null;
   inspection: 'passed' | 'fix' | 'failed' | null;
-  checks: Record<string, boolean> | null;
+  checks: Record<string, boolean | number> | null;
   reason: string | null;
+  /** How many times the robot has been inspected (EV-14). */
+  attempt?: number;
+}
+
+/** The template's event-day rules (EV-13 to EV-16, migration 0108); null when it has none. */
+export interface EventRules {
+  inspection: { items: InspectionItem[]; attempts: number } | null;
+  accreditation: { roles: string[]; per_page: number; show_team: boolean } | null;
+  practice: PracticeSettings | null;
+  boards: BoardSettings | null;
+  qualifying: { rounds: number } | null;
 }
 export interface EventDay {
   id: string;
@@ -39,6 +52,7 @@ export interface EventDay {
   cycle_seconds: number;
   organiser: boolean;
   items: string[];
+  rules?: EventRules;
   teams: EventTeam[];
   schedule: Slot[];
 }
@@ -138,3 +152,49 @@ export function kept<T>(
     return null;
   }
 }
+
+/** Every badge role (packages/events BADGE_ROLES; kept here so pages don't load the schemas). */
+export const ROLES = [
+  'participant',
+  'coach',
+  'referee',
+  'judge',
+  'organiser',
+  'volunteer'
+] as const;
+
+/** A badge to print (EV-13): the role and, for participants and coaches, the team. */
+export interface Badge {
+  role: string;
+  team: string | null;
+  /** A participant's nickname (never a surname); empty for a name written by hand. */
+  name: string;
+}
+
+/**
+ * The badges for an event: one per participant (with their nickname) and one per coach (per
+ * team present), and `spare` blank badges for each other role. Absent teams get none.
+ */
+export function badgesFor(
+  teams: readonly EventTeam[],
+  roles: readonly string[],
+  showTeam: boolean,
+  spare = 4
+): Badge[] {
+  const here = teams.filter((x) => x.checked_in !== 'absent');
+  const out: Badge[] = [];
+  for (const role of roles) {
+    if (role === 'participant')
+      for (const x of here)
+        for (const m of x.members.length ? x.members : [''])
+          out.push({ role, team: showTeam ? x.name : null, name: m });
+    else if (role === 'coach')
+      for (const x of here) out.push({ role, team: showTeam ? x.name : null, name: '' });
+    else for (let i = 0; i < spare; i++) out.push({ role, team: null, name: '' });
+  }
+  return out;
+}
+
+/** A number from the competition's id, so every phone draws the same pairs. */
+export const eventSeed = (id: string): number =>
+  Number.parseInt(id.replaceAll('-', '').slice(8, 16), 16) || 1;

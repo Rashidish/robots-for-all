@@ -176,7 +176,8 @@
   - [x] Part 2: the `robot_missions` format and Mission day template, counts checked and scored by the database, the referee's mission screen and the printed sheet (2026-12-06, #339)
 - [ ] **EV-e: running the event** (EV-13 to EV-16, EV-21, EV-22): accreditation badges per role, inspection checklists from the template, practice slots, paired halves with random balanced pairing and board rotation, qualifying ranking with tie-breakers, knockout by score (4/8/16, crossed, replayed ties, third place).
   - [x] Part 1: the six blocks, their logic (`eventday.ts`) and the dry run (2026-12-06, #340)
-  - [ ] Part 2: the database and the event-day screens (badges to print, the checklist, practice and round schedules, ranking and knockout)
+  - [x] Part 2a: the template's checklist checked by the database (migration 0108), badges to print, practice slots and round boards on the event-day screens (2026-12-06, #PRNUMy)
+  - [ ] Part 2b: qualifying ranking with tie-breakers on the server, knockout by score (heats, replays, third place) and their screens
 - [ ] **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27): branding pack (organiser and outside body's logos; "Runs on Robots For All"), certificates in the pack's design or off, places per category and extra awards, exports (team list, results, winners, judging panel, participation with gender) and the post-event report pack.
 - [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.

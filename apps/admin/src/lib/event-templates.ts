@@ -240,16 +240,31 @@ export function organiserRecord(
   if (!format) return null;
   const available = file.status === 'published';
   if (!available && !recorded) return null;
-  // A mission template brings what the referee's phone and the database score with (EV-d).
-  const of = (id: string) => file.blocks.find((b) => b.block === id)?.settings ?? null;
-  const p_scoring =
-    format === 'robot_missions'
+  // What the referee's phone, event day and the database run the event with: a mission
+  // template's sheets, timer and draw (EV-d), and any template's checklist (inspection version 2),
+  // badges, practice slots, boards, qualifying and knockout (EV-e).
+  const of = (id: string, version?: number) =>
+    file.blocks.find((b) => b.block === id && (version === undefined || b.version === version))
+      ?.settings ?? null;
+  const rules: Record<string, unknown> = {
+    ...(format === 'robot_missions'
       ? {
           sheets: of('mission_sheet')?.['sheets'] ?? [],
           timer: of('round_timer'),
           draw: of('field_draw')
         }
-      : null;
+      : {}),
+    inspection: of('inspection', 2),
+    accreditation: of('accreditation'),
+    practice: of('practice'),
+    boards: of('boards'),
+    qualifying: of('qualifying'),
+    knockout: of('knockout_score')
+  };
+  const kept = Object.entries(rules).filter(
+    ([k, v]) => v !== null || k === 'timer' || k === 'draw'
+  );
+  const p_scoring = kept.some(([, v]) => v !== null) ? Object.fromEntries(kept) : null;
   return {
     p_id: file.id,
     p_version: file.version,

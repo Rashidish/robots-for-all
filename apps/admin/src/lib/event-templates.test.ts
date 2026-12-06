@@ -203,6 +203,17 @@ describe('templates for organisers (EV-30)', () => {
     const r = organiserRecord({ ...t, format: null }, false);
     expect(r?.p_format).toBe('robot_missions');
     expect(Object.keys(r?.p_scoring ?? {})).toEqual(['sheets', 'timer', 'draw']);
+    // Event-day rules come with any template that has them (EV-e).
+    const timed = JSON.parse(text('timed-run')) as TemplateFile;
+    timed.blocks.push({
+      block: 'boards',
+      version: 1,
+      settings: { boards: 2, per_board: 2, pairing: 'random_balanced', rotate: true },
+      organiser: []
+    });
+    expect(organiserRecord({ ...timed, format: null }, false)?.p_scoring).toEqual({
+      boards: { boards: 2, per_board: 2, pairing: 'random_balanced', rotate: true }
+    });
     expect((r?.p_scoring?.['sheets'] as unknown[]).length).toBe(1);
   });
   it('an unpublished version is taken away only if it was recorded', () => {
