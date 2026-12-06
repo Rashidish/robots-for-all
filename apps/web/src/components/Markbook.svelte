@@ -223,7 +223,7 @@
       learner: r.learner_id,
       base: r.version ?? 0,
       status,
-      scores: status === 'marked' ? $state.snapshot(scores) : null,
+      scores: status === 'marked' ? (JSON.parse(JSON.stringify(scores)) as Scores) : null,
       reason: status === 'excused' ? reason : null,
       feedback: feedback.trim(),
       marked_at: new Date().toISOString()
