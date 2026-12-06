@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.77 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.78 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -307,7 +307,7 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 - Don't hard-code learner-facing text.
 - Don't add a heavy dependency when a few lines of code will do.
 - Don't collect data "just in case".
-- Don't use colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (white background, petrol, space banners, contrast rules).
+- Don't use colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (white background, petrol, space banners, contrast rules). **Exception (owner decision, 2026-12-06):** events hosted for an outside organisation (event builder EV-26) carry that organisation's branding (its logos and colours, which must pass WCAG AA contrast) on the event's pages, big screen, badges, sheets and certificates; Robots For All appears smaller, as the service provider. Fonts and assets still come from our own domain.
 - Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All is the only brand on renders and kit pictures (`docs/kit-design-rules.md`).
 
 ---
@@ -404,3 +404,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.75 | 2026-12-06 | Logged from the planning chat (#322): §10 Don'ts, no "LEGO" in public text, "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`) |
 | 0.76 | 2026-12-06 | Owner request: paper use (spec `docs/specs/paper-use.md`): sheets and copies on every counted print, formal prints counted per school, `paper_sheets` in impact reporting (§3) |
 | 0.77 | 2026-12-06 | Owner rule (§7): verified and consented first. Event organisers are a new kind of organisation (event builder EV-30) |
+| 0.78 | 2026-12-06 | Owner decision: events hosted for an outside organisation carry its branding (logos and colours, WCAG AA contrast), Robots For All smaller as the service provider (§10 exception; event builder EV-26) |
