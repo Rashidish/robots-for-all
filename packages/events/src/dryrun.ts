@@ -4,6 +4,16 @@
 // has no problems. Pure and seeded: the same template and seed always give the same event.
 import { BRACKETS, findBlock, type TIEBREAKS } from './blocks';
 import { type CategorySettings, categoryOf, yearsOf } from './registration';
+import { random } from './random';
+import {
+  clock,
+  drawField,
+  type FieldDrawSettings,
+  scoreSheet,
+  sheetFor,
+  type SheetSettings,
+  sheetProblems
+} from './scoring';
 import { checkTemplate, settingsOf, Template } from './template';
 
 export interface DryTeam {
@@ -49,17 +59,7 @@ export interface DryRun {
   problems: string[];
 }
 
-/** A small seeded random generator (mulberry32). */
-export function random(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { random } from './random';
 
 const ANIMALS = ['Rhinos', 'Eagles', 'Lions', 'Geckos', 'Owls', 'Zebras', 'Meerkats', 'Kudus'];
 const COLOURS = ['Red', 'Blue', 'Green', 'Gold', 'Silver', 'Orange'];
@@ -377,6 +377,26 @@ export function dryRun(
   }
   const plays = (x: DryTeam) => x.consented && !x.absent && x.inspection !== 'failed';
 
+  // Round timer and field set-up draw (EV-17, EV-23).
+  const timer = settingsOf<{ seconds: number; direction: string; reset: string }>(t, 'round_timer');
+  if (timer)
+    out.schedule.push(
+      `Round timer: ${clock(timer.seconds)} counting ${timer.direction}; a reset ${timer.reset === 'restart' ? 'starts again' : 'keeps time and penalties'}`
+    );
+  const draw = settingsOf<FieldDrawSettings>(t, 'field_draw');
+  if (draw)
+    for (const round of draw.when === 'once' ? [1] : [1, 2]) {
+      const d = drawField(draw, opts.seed ?? 1, round);
+      const show = (xs: { piece: string; position: number }[]) =>
+        xs.map((x) => `${x.piece}@${x.position}`).join(' ');
+      out.schedule.push(
+        `Field set-up${draw.when === 'once' ? '' : ` round ${round}`}: ${show(d.a)}${draw.mirrored ? ' (both halves)' : `; other half ${show(d.b)}`}`
+      );
+    }
+  const sheets = settingsOf<SheetSettings>(t, 'mission_sheet');
+  if (sheets)
+    out.problems.push(...sheetProblems(sheets, cats ? cats.ranges.map((r) => r.id) : null));
+
   // Scoring, within each bracket.
   for (const bracket of brackets) {
     const present = out.teams.filter((x) => x.bracket === bracket && plays(x));
@@ -391,7 +411,39 @@ export function dryRun(
       'rubric'
     );
     const match = settingsOf<Parameters<typeof playMatches>[1]>(t, 'match_play');
-    if (sim) {
+    const sheet = sheets ? sheetFor(sheets, bracket) : undefined;
+    if (sheets && !sheet) continue;
+    if (sheet) {
+      // Two rounds each (qualifying rounds and their ranking come with EV-21); best round counts.
+      const rows = present
+        .map((x) => {
+          const round = () => {
+            const counts: Record<string, number> = {};
+            for (const i of sheet.items) counts[i.id] = Math.floor(rnd() * ((i.max ?? 5) + 1));
+            for (const p of sheet.penalties)
+              counts[p.id] = Math.min(p.max ?? 2, Math.floor(rnd() * 3));
+            const r = scoreSheet(sheet, counts);
+            if (r.problems.length)
+              out.problems.push(...r.problems.map((m) => `mission_sheet: ${m}`));
+            return r.total;
+          };
+          const rounds = [round(), round()];
+          return { team: x.name, best: Math.max(...rounds), rounds };
+        })
+        .sort((a, b) => b.best - a.best);
+      const places = place(rows, (a, b) => a.best === b.best);
+      rows.forEach((r, i) =>
+        out.ranking.push({
+          team: r.team,
+          bracket,
+          place: places[i] as number,
+          score: `${r.best} points (rounds ${r.rounds.join(', ')})`
+        })
+      );
+      out.schedule.push(
+        `${bracket}: ${rows.length} teams, 2 rounds on the mission sheet (${sheet.items.length} items, ${sheet.bonuses.length} bonuses, ${sheet.penalties.length} penalties)`
+      );
+    } else if (sim) {
       const rows = present
         .map((x) => {
           const tries = 1 + Math.floor(rnd() * sim.max_attempts);
@@ -513,7 +565,10 @@ const KNOWN = new Set([
   'awards',
   'certificates',
   'categories',
-  'consents'
+  'consents',
+  'round_timer',
+  'mission_sheet',
+  'field_draw'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

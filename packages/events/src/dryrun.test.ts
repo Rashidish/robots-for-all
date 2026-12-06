@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LIBRARY } from './blocks';
+import { LIBRARY, missionSheet } from './blocks';
 import { dryRun, playsEveryBlock, roundRobin, seedOrder } from './dryrun';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
@@ -148,5 +148,50 @@ describe('dry run with categories and consents (EV-c)', () => {
     expect(r.exports.team_list.split('\n')[0]).toBe(
       'team,bracket,members,consents,arrived,inspection'
     );
+  });
+
+  it('plays a mission score sheet with a round timer and field draw (EV-17, EV-18, EV-23)', () => {
+    const t = read('showcase');
+    const blocks = t['blocks'] as Record<string, unknown>[];
+    const at = blocks.findIndex((b) => b['block'] === 'rubric');
+    blocks.splice(
+      at,
+      1,
+      {
+        block: 'round_timer',
+        version: 1,
+        settings: {
+          seconds: 150,
+          direction: 'down',
+          start: 'timer_first',
+          reset: 'keep_time_and_penalties',
+          early_stop: true
+        },
+        organiser: []
+      },
+      {
+        block: 'field_draw',
+        version: 1,
+        settings: {
+          positions: 6,
+          pieces: [{ id: 'red', label: 'Red', count: 2 }],
+          when: 'each_round',
+          mirrored: true
+        },
+        organiser: []
+      },
+      {
+        block: 'mission_sheet',
+        version: 1,
+        settings: { sheets: missionSheet.examples?.['sheets'] },
+        organiser: []
+      }
+    );
+    const r = dryRun(t, { seed: 2 });
+    expect(r.problems).toEqual([]);
+    expect(r.schedule.some((l) => l.startsWith('Round timer: 2:30 counting down'))).toBe(true);
+    expect(r.schedule.filter((l) => l.startsWith('Field set-up round'))).toHaveLength(2);
+    expect(r.ranking.length).toBeGreaterThan(0);
+    expect(r.ranking[0]?.score).toMatch(/^\d+ points \(rounds \d+, \d+\)$/);
   });
 });

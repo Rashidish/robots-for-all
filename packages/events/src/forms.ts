@@ -13,6 +13,8 @@ export type Field =
   | { key: string; kind: 'multi'; options: string[] }
   /** A fixed value the form shows but never changes. */
   | { key: string; kind: 'fixed'; value: string | number | boolean }
+  /** A list of objects edited as JSON (a mission sheet, field pieces); the schema checks it. */
+  | { key: string; kind: 'json'; example: unknown }
   /** Rows chosen from a list, each with its own numbers (a rubric's criteria and their maximums). */
   | {
       key: string;
@@ -37,7 +39,7 @@ const numberBounds = (s: Introspect) => ({
   max: Number.isFinite(s.maxValue) ? (s.maxValue as number) : null
 });
 
-function fieldOf(key: string, s: Introspect): Field {
+function fieldOf(key: string, s: Introspect, examples: Record<string, unknown>): Field {
   switch (s.def.type) {
     case 'number':
       return { key, kind: 'number', ...numberBounds(s) };
@@ -64,6 +66,8 @@ function fieldOf(key: string, s: Introspect): Field {
           });
         return { key, kind: 'rows', options: [...(id.options ?? [])], columns };
       }
+      if (el?.def.type === 'object' && key in examples)
+        return { key, kind: 'json', example: examples[key] };
       break;
     }
   }
@@ -72,16 +76,18 @@ function fieldOf(key: string, s: Introspect): Field {
 
 /** The form fields for a block's settings, in the schema's order. */
 export function fieldsOf(block: Block): Field[] {
+  // A refined object (zod 4 keeps refinements on the same schema) still has its shape.
   const s = block.settings as unknown as Introspect;
   if (s.def.type !== 'object' || !s.shape)
     throw new Error(`${block.id}: settings must be an object`);
-  return Object.entries(s.shape).map(([k, v]) => fieldOf(k, v));
+  return Object.entries(s.shape).map(([k, v]) => fieldOf(k, v, block.examples ?? {}));
 }
 
 /**
  * Reads a block's settings back from a posted form. Field names are `<prefix>.<key>`; a multi
  * field posts one value per chosen option (in order), a rows field `<prefix>.<key>.<option>` (on)
- * and `<prefix>.<key>.<option>.<column>`. The result still has to pass the block's schema.
+ * and `<prefix>.<key>.<option>.<column>`, a json field its text (kept as text when it isn't JSON,
+ * so the schema reports it). The result still has to pass the block's schema.
  */
 export function readFields(
   block: Block,
@@ -109,6 +115,15 @@ export function readFields(
       case 'fixed':
         out[f.key] = f.value;
         break;
+      case 'json': {
+        const text = get(name) ?? '';
+        try {
+          out[f.key] = JSON.parse(text) as unknown;
+        } catch {
+          out[f.key] = text;
+        }
+        break;
+      }
       case 'rows':
         out[f.key] = f.options
           .filter((o) => get(`${name}.${o}`) === 'on')

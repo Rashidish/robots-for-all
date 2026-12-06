@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest';
+import { fieldDraw, missionSheet, roundTimer, type Sheet } from './blocks';
+import { fieldsOf, parseSettings, readFields } from './forms';
+import {
+  clock,
+  drawField,
+  scoreSheet,
+  sheetFor,
+  sheetMaximum,
+  sheetProblems,
+  timerShows
+} from './scoring';
+
+const sheet: Sheet = {
+  category: 'all',
+  items: [
+    { id: 'piece', label: 'Piece in its zone', points: 10, max: 6 },
+    { id: 'parked', label: 'Parked', points: 20, max: 1 }
+  ],
+  bonuses: [
+    {
+      id: 'all_pieces',
+      label: 'Every piece',
+      points: 30,
+      all_of: [
+        { item: 'piece', at_least: 6 },
+        { item: 'parked', at_least: 1 }
+      ]
+    }
+  ],
+  penalties: [{ id: 'touch', label: 'Touched', points: 5, max: 3 }],
+  floor_zero: true
+};
+
+describe('mission score sheet (EV-18)', () => {
+  it('totals items, bonuses and penalties from the counts', () => {
+    const r = scoreSheet(sheet, { piece: 6, parked: 1, touch: 2 });
+    expect(r.problems).toEqual([]);
+    expect(r.total).toBe(60 + 20 + 30 - 10);
+    expect(r.lines.map((l) => [l.id, l.points])).toEqual([
+      ['piece', 60],
+      ['parked', 20],
+      ['all_pieces', 30],
+      ['touch', -10]
+    ]);
+  });
+  it('caps counts at the maximum, says so, and never goes below zero', () => {
+    const r = scoreSheet(sheet, { piece: 9, touch: 3 });
+    expect(r.lines[0]).toEqual({ id: 'piece', kind: 'item', count: 6, points: 60 });
+    expect(r.problems).toEqual(['piece: at most 6']);
+    expect(r.lines.find((l) => l.id === 'all_pieces')?.points).toBe(0);
+    expect(scoreSheet(sheet, { touch: 3 }).total).toBe(0);
+    expect(scoreSheet({ ...sheet, floor_zero: false }, { touch: 3 }).total).toBe(-15);
+  });
+  it('flags counts that cannot be right', () => {
+    expect(scoreSheet(sheet, { piece: -1, parked: 0.5, ghost: 1 }).problems).toEqual([
+      'ghost: not on the sheet',
+      'piece: a count is a whole number from 0',
+      'parked: a count is a whole number from 0'
+    ]);
+  });
+  it('knows the most a round can score', () => {
+    expect(sheetMaximum(sheet)).toBe(60 + 20 + 30);
+    expect(sheetMaximum({ ...sheet, items: [{ id: 'x', label: 'X', points: 1 }] })).toBeNull();
+  });
+  it('picks a category’s sheet, else the one for all, and checks them against the categories', () => {
+    const junior = { ...sheet, category: 'junior' as const };
+    const senior = { ...sheet, category: 'senior' as const };
+    expect(sheetFor({ sheets: [sheet] }, 'junior')).toBe(sheet);
+    expect(sheetFor({ sheets: [junior, senior] }, 'senior')).toBe(senior);
+    expect(sheetFor({ sheets: [junior] }, 'senior')).toBeUndefined();
+    expect(sheetProblems({ sheets: [sheet] }, null)).toEqual([]);
+    expect(sheetProblems({ sheets: [junior] }, null)).toEqual([
+      'mission_sheet: sheets per category need the categories block'
+    ]);
+    expect(sheetProblems({ sheets: [junior, senior] }, ['junior', 'open'])).toEqual([
+      'mission_sheet: no sheet for the open category',
+      'mission_sheet: senior is not one of the categories'
+    ]);
+  });
+  it('checks the sheets in the block’s settings', () => {
+    expect(parseSettings(missionSheet, { sheets: [sheet] }).ok).toBe(true);
+    const twice = parseSettings(missionSheet, {
+      sheets: [{ ...sheet, penalties: [{ id: 'piece', label: 'Again', points: 1 }] }]
+    });
+    expect(twice.ok).toBe(false);
+    const ghost = parseSettings(missionSheet, {
+      sheets: [
+        { ...sheet, bonuses: [{ ...sheet.bonuses[0], all_of: [{ item: 'nope', at_least: 1 }] }] }
+      ]
+    });
+    expect(ghost.ok).toBe(false);
+    if (!ghost.ok) expect(ghost.problems.join()).toMatch(/isn’t on the sheet/);
+    expect(parseSettings(missionSheet, { sheets: [sheet, sheet] }).ok).toBe(false);
+  });
+  it('is edited as JSON in the builder, and bad JSON fails the schema', () => {
+    expect(fieldsOf(missionSheet)).toEqual([
+      { key: 'sheets', kind: 'json', example: missionSheet.examples?.['sheets'] }
+    ]);
+    expect(parseSettings(missionSheet, { sheets: missionSheet.examples?.['sheets'] }).ok).toBe(
+      true
+    );
+    const read = (text: string) =>
+      readFields(
+        missionSheet,
+        'b2',
+        () => text,
+        () => []
+      );
+    expect(read(JSON.stringify([sheet]))).toEqual({ sheets: [sheet] });
+    expect(read('[{')).toEqual({ sheets: '[{' });
+    expect(parseSettings(missionSheet, read('[{')).ok).toBe(false);
+  });
+});
+
+describe('field set-up draw (EV-23)', () => {
+  const s = {
+    positions: 8,
+    pieces: [
+      { id: 'red', count: 2 },
+      { id: 'blue', count: 3 }
+    ],
+    when: 'each_round' as const,
+    mirrored: true
+  };
+  it('puts each piece at its own position, the same for the same seed and round', () => {
+    const d = drawField(s, 42, 1);
+    expect(d.a).toHaveLength(5);
+    expect(new Set(d.a.map((x) => x.position)).size).toBe(5);
+    expect(d.a.every((x) => x.position >= 1 && x.position <= 8)).toBe(true);
+    expect(d.a.filter((x) => x.piece === 'red')).toHaveLength(2);
+    expect(d.b).toEqual(d.a);
+    expect(drawField(s, 42, 1)).toEqual(d);
+    const rounds = [1, 2, 3, 4].map((r) => JSON.stringify(drawField(s, 42, r).a));
+    expect(new Set(rounds).size).toBeGreaterThan(1);
+  });
+  it('draws once for the event, or each half its own when not mirrored', () => {
+    const once = { ...s, when: 'once' as const };
+    expect(drawField(once, 9, 3)).toEqual(drawField(once, 9, 1));
+    const halves = [1, 2, 3, 4].map((r) => drawField({ ...s, mirrored: false }, 9, r));
+    expect(halves.some((d) => JSON.stringify(d.a) !== JSON.stringify(d.b))).toBe(true);
+  });
+  it('refuses more pieces than positions', () => {
+    const bad = parseSettings(fieldDraw, {
+      positions: 4,
+      pieces: [{ id: 'red', label: 'Red', count: 5 }],
+      when: 'once',
+      mirrored: true
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.problems.join()).toMatch(/more pieces than positions/);
+  });
+});
+
+describe('round timer (EV-17)', () => {
+  it('counts down or up and says when the round is over', () => {
+    expect(timerShows({ seconds: 150, direction: 'down' }, 10_500)).toEqual({
+      seconds: 140,
+      over: false
+    });
+    expect(timerShows({ seconds: 150, direction: 'down' }, 200_000)).toEqual({
+      seconds: 0,
+      over: true
+    });
+    expect(timerShows({ seconds: 150, direction: 'up' }, 61_000)).toEqual({
+      seconds: 61,
+      over: false
+    });
+    expect(timerShows({ seconds: 150, direction: 'up' }, -5)).toEqual({ seconds: 0, over: false });
+    expect(clock(150)).toBe('2:30');
+    expect(clock(9)).toBe('0:09');
+  });
+  it('has a plain form', () => {
+    expect(fieldsOf(roundTimer).map((f) => f.kind)).toEqual([
+      'number',
+      'choice',
+      'choice',
+      'choice',
+      'boolean'
+    ]);
+  });
+});
