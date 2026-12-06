@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.73 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.75 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -398,3 +398,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.71 | 2026-12-05 | Lesson format: `evidence` (submissions SUB-1a) and `shot_names` in translations |
 | 0.72 | 2026-12-05 | Owner decision: legal requirements live in `docs/legal/lawyer-review.md`, written by the planning chat (RFA Brainstorming); Claude Code lists new legal questions in `docs/next.md` (§7) |
 | 0.73 | 2026-12-06 | Owner rule: anything needing the lawyer's input is built behind a back-office legal switch, off until the lawyer's sign-off is recorded (§7) |
+| 0.74 | 2026-12-06 | Logged from the planning chat (#319): §3 front office "Event builder" line (spec `docs/specs/event-builder.md`) |
+| 0.75 | 2026-12-06 | Logged from the planning chat (#322): §10 Don'ts, no "LEGO" in public text, "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`) |

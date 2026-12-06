@@ -207,6 +207,13 @@ export const RPC = new Set([
   'moderation_pack',
   'link_moderation_mark',
   'link_sign_moderation',
+  // The teacher file (ASM-6d, migration 0096): the whole file by Learner ID, intervention notes
+  // and the evidence appendix.
+  'teacher_file',
+  'teacher_file_evidence',
+  'add_intervention_note',
+  'class_intervention_notes',
+  'delete_intervention_note',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.

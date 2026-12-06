@@ -19,15 +19,13 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- §10 Don'ts: no "LEGO" in public text ("brick-system compatible"), "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`; planning chat, 2026-12-06).
-
-- §3 front office: **Event builder** line added (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks and reviewed templates; external organisers run events from published templates. §6 repo layout: added `packages/events` (event blocks: schemas, scoring, ranking, pairing, knockout) and `content/events` (event templates, reviewed). (planning chat, 2026-12-06).
-
 ## Legal questions for the planning chat
 
 *(Owner decision 2026-12-05, CLAUDE.md §7: the planning chat, RFA Brainstorming, writes every legal requirement into `docs/legal/lawyer-review.md`. Claude Code lists questions here; the planning chat moves each into the review pack and deletes the line.)*
 
 - **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links, and the printable moderation pack. To be built behind a `moderator_links` legal switch, off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
+
+- **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links (at most 30 days, revocable), and the printable moderation pack. Built behind the `moderator_links` legal switch (back office → Legal switches), off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
 
 ## Queue
 
@@ -230,7 +228,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - **ASM-6c: moderation by people**, in two parts (split by Claude Code; pre-moderation of tasks, the DH approving, was built with ASM-2):
     - [x] **ASM-6c1: moderation at school** (FR-Q2 without AI, FR-Q4; 2026-12-06, #318): a DH or the principal who doesn't teach the class chooses a sample of marked learners, sees each one's work and the teacher's mark, records their own mark in the moderation layer (never the teacher's marks), and signs a report with developmental feedback and an outcome (accept, adjust, re-mark); sign-off waits while a moderation is open or until the teacher confirms the changes (migration 0094).
     - [x] **ASM-6c2: moderators outside the school** (2026-12-06, #320): scoped, expiring links for cluster, district and provincial moderators, each moderating in their own layer, and the printable moderation pack (Learner IDs only), behind a `moderator_links` legal switch.
-  - [ ] **ASM-6d: the teacher file**: teaching and assessment plans, tasks with memos, record sheet, intervention notes and moderation reports as a PDF (offline except the named sheet), with the optional evidence appendix.
+  - [x] **ASM-6d: the teacher file** (FR-F2, FR-F3; 2026-12-06, #321): teaching and assessment plans, tasks with memos and evidence requirements, results, intervention notes, pre-moderation and moderation reports of every layer, and the school's opt-in record, by Learner ID, kept on the phone and printed (or saved as PDF) from the browser offline; the named record sheet stays with the certificate service; the optional evidence appendix (photos and programs as MicroPython listings) needs a connection (migration 0096).
   - [ ] **ASM-6e: irregularities and retention**: the irregularity log for the SMT and committee (the mark held), and retention: formal records kept 5 years then archived to the school, the dormancy deletion skipping them.
 - [ ] ⏸ **Volunteer DH review:** a test school runs a term end to end without AI (owner arranges the DH; add the people check to `docs/test-plan.md`).
 - [ ] **ASM-7: reports** (§5.8): subject entries, parent and learner view, counts to impact reporting (never individual marks, never by gender below 10), cluster and district moderation packs (Learner IDs only).

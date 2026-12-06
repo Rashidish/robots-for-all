@@ -848,3 +848,241 @@ test('after sign-off the teacher asks the DH to approve a change, with why', asy
   await expect(page.getByText('Sent to the DH for approval.')).toBeVisible();
   await expect(page.getByText('Sipho M · Missing · change waiting for the DH')).toBeVisible();
 });
+
+test('the teacher file prints by Learner ID, with notes and the evidence appendix', async ({
+  page
+}) => {
+  const FILE = {
+    school: 'Sizwe Primary',
+    emis: '500123456',
+    class: 'Grade 5A',
+    made_at: '2027-02-14T08:00:00Z',
+    learners: KIDS.map((k) => k.learner_code),
+    programmes: [
+      {
+        year: 2027,
+        grade: 5,
+        scheme_id: 'caps-2025',
+        pack_version: '0.1',
+        status: 'approved',
+        slots: [
+          {
+            id: 't1-practical',
+            term: 1,
+            type: 'practical',
+            share: 7.5,
+            title: 'Crank rhino',
+            week: 8
+          }
+        ],
+        approved_by: 'RFS-AB12-CD34-E',
+        approved_at: '2027-01-20T08:00:00Z'
+      }
+    ],
+    tasks: [
+      {
+        allocation_id: 'a1',
+        slot_id: 't1-practical',
+        grade: 5,
+        year: 2027,
+        title: 'Crank rhino build',
+        version: 1,
+        topic: 'Mechanisms',
+        caps_codes: ['R.5'],
+        marks: 20,
+        duration_minutes: 90,
+        brief: 'Build a rhino whose head nods when you turn the crank.',
+        memo: 'Award 2 marks for a working crank.',
+        rubric_id: null,
+        lesson_id: 'p1-crank-01',
+        evidence: EVIDENCE,
+        resources: null,
+        opens_at: '2027-02-01T06:00:00Z',
+        due_at: '2027-02-08T15:00:00Z',
+        approved_by: 'RFS-AB12-CD34-E',
+        approved_at: '2027-01-25T08:00:00Z',
+        signed_by: 'RFS-AB12-CD34-E',
+        signed_at: '2027-02-12T08:00:00Z',
+        results: [
+          { learner_code: 'RFA-AB12-CD30-E', status: 'marked', percent: 80 },
+          { learner_code: 'RFA-AB12-CD31-E', status: 'excused', percent: null }
+        ],
+        moderations: [
+          {
+            layer: 'school',
+            outcome: 'accept',
+            report: 'Well marked against the memo.',
+            staff_code: 'RFS-AB12-CD34-E',
+            signer: null,
+            signed_at: '2027-02-11T08:00:00Z',
+            teacher_done_at: null,
+            sample: [{ learner_code: 'RFA-AB12-CD30-E', percent: 80, moderated: 78, note: null }]
+          }
+        ]
+      }
+    ],
+    interventions: [
+      {
+        learner_code: 'RFA-AB12-CD31-E',
+        note: 'Extra practice with gears at break.',
+        staff_code: 'RFS-AB12-CD99-E',
+        written_at: '2027-02-03T08:00:00Z'
+      }
+    ],
+    opt_in: {
+      statement_version: '0.3',
+      accepted_at: '2026-12-01T08:00:00Z',
+      accepted_by: 'RFS-AB12-CD00-E',
+      confirmed_year: 2027,
+      formal: true,
+      ai_moderation: false,
+      scans: false,
+      admission_numbers: false
+    }
+  };
+  const notes: unknown[] = [];
+  await page.addInitScript((s) => {
+    localStorage.setItem('rfa-session', s);
+    (window as unknown as { printed: number }).printed = 0;
+    window.print = () => {
+      (window as unknown as { printed: number }).printed++;
+    };
+  }, SESSION);
+  await page.route('**/files/links', (route) =>
+    route.fulfill(
+      json({ links: { 'sub/p/1': '/files/get/sub/p/1', 'sub/c/1': '/files/get/sub/c/1' } })
+    )
+  );
+  await page.route('**/files/get/sub/p/1', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/files/get/sub/c/1', (route) =>
+    route.fulfill(
+      json({
+        program: {
+          version: 1,
+          handlers: [{ type: 'on_start', body: [{ type: 'show_icon', icon: 'HAPPY' }] }]
+        }
+      })
+    )
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([{ ...TASK, allocation_id: 'a1', mode: 'individual', is_open: false }])
+        );
+      case '/db/rest/v1/rpc/teacher_file':
+        return route.fulfill(json(FILE));
+      case '/db/rest/v1/rpc/class_intervention_notes':
+        return route.fulfill(json([]));
+      case '/db/rest/v1/rpc/add_intervention_note':
+        notes.push(route.request().postDataJSON());
+        return route.fulfill(json('n1'));
+      case '/db/rest/v1/rpc/teacher_file_evidence':
+        return route.fulfill(
+          json([
+            {
+              allocation_id: 'a1',
+              learner_code: 'RFA-AB12-CD30-E',
+              type: 'notes',
+              body: 'The head nods when I turn it.',
+              sheet_code: null,
+              runs: null,
+              object_key: null,
+              description: null
+            },
+            {
+              allocation_id: 'a1',
+              learner_code: 'RFA-AB12-CD30-E',
+              type: 'photo',
+              body: null,
+              sheet_code: null,
+              runs: null,
+              object_key: 'sub/p/1',
+              description: 'The rhino from the side'
+            },
+            {
+              allocation_id: 'a1',
+              learner_code: 'RFA-AB12-CD30-E',
+              type: 'code',
+              body: null,
+              sheet_code: null,
+              runs: true,
+              object_key: 'sub/c/1',
+              description: null
+            }
+          ])
+        );
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+
+  const open = async () => {
+    await page.goto('/account/');
+    await page.locator('summary', { hasText: 'Grade 5A' }).click();
+    await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+    await page.locator('summary', { hasText: 'Teacher file' }).click();
+  };
+  await open();
+  const file = page.locator('article.file');
+  await expect(file).toContainText('Sizwe Primary · 500123456 · Grade 5A');
+  await expect(file).toContainText('Pre-moderated: approved by RFS-AB12-CD34-E on 2027-01-25');
+  await expect(file).toContainText('Award 2 marks for a working crank.');
+  await expect(file).toContainText('Week 8 · Crank rhino build · Mechanisms · R.5');
+  await expect(file).toContainText('RFA-AB12-CD30-E · teacher: 80% · moderator: 78%');
+  await expect(file).toContainText('RFA-AB12-CD31-E · 2027-02-03 · RFS-AB12-CD99-E');
+  // Learner IDs only: never a nickname in the file.
+  for (const k of KIDS) await expect(file).not.toContainText(k.nickname);
+
+  // An intervention note, chosen by nickname on screen.
+  await page.getByRole('combobox', { name: /^Learner/ }).selectOption({ label: 'Sipho M' });
+  await page.getByLabel('Support given').fill('Read the brief aloud with him.');
+  await page.getByRole('button', { name: 'Save the note' }).click();
+  await expect(page.getByText('Note saved.')).toBeVisible();
+  expect(notes).toEqual([
+    { p_class: 'c1', p_learner: 'l2', p_note: 'Read the brief aloud with him.' }
+  ]);
+
+  // The evidence appendix: photos and the program as MicroPython.
+  await page.getByLabel(/Add the evidence appendix/).check();
+  await expect(file).toContainText('The head nods when I turn it.');
+  await expect(file.locator('pre')).toContainText('display.show(Image.HAPPY)');
+  await expect(file.getByRole('img', { name: 'The rhino from the side' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Print the teacher file' }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+
+  // Offline after one visit: the file comes from the phone.
+  await page.route('**/db/rest/v1/rpc/teacher_file', (route) => route.abort());
+  await open();
+  await expect(page.getByText(/Offline: as on \d{4}-\d{2}-\d{2}/).last()).toBeVisible();
+  await expect(file).toContainText('Award 2 marks for a working crank.');
+});
