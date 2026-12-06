@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/web/public/simulator
-          key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs') }}
+          key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs', 'scripts/neutral-logo.mjs') }}
       - name: Build the on-screen micro:bit
         if: env.HAS_TOKEN == 'true' && steps.simulator-cache.outputs.cache-hit != 'true'
         run: bash scripts/build-simulator.sh
@@ -215,7 +215,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/web/public/simulator
-          key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs') }}
+          key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs', 'scripts/neutral-logo.mjs') }}
       - name: Build the on-screen micro:bit
         if: steps.simulator-cache.outputs.cache-hit != 'true'
         run: bash scripts/build-simulator.sh

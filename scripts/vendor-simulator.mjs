@@ -10,6 +10,7 @@
 //     simulator.css.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { neutralLogo } from './neutral-logo.mjs';
 
 const [mode, ...args] = process.argv.slice(2);
 const PRESENTATION = new Set(['fill', 'stroke', 'stroke-width', 'opacity']);
@@ -32,7 +33,7 @@ if (mode === 'svg') {
   });
   if (/\sstyle="/.test(out) || /<style/.test(out))
     throw new Error('Inline styles remain in the SVG');
-  writeFileSync(file, out);
+  writeFileSync(file, neutralLogo(out));
   console.log(`SVG styles converted: ${file}`);
 } else if (mode === 'finish') {
   const [src, outDir, version] = args;
