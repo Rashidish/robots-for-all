@@ -168,7 +168,12 @@ test('the learner sees the open task’s brief and what to hand in', async ({ pa
           opens_at: '2027-02-01T00:00:00Z',
           due_at: '2027-02-08T21:59:00Z',
           mode: 'pairs',
-          partners: ['Sipho M']
+          partners: ['Sipho M'],
+          handed_in_version: 1,
+          handed_in_at: '2027-02-05T10:00:00Z',
+          late: false,
+          locked: true,
+          reopened: false
         }
       ])
     );
@@ -202,9 +207,121 @@ test('the learner sees the open task’s brief and what to hand in', async ({ pa
   await expect(page.getByRole('heading', { name: 'School tasks' })).toBeVisible();
   await expect(page.getByText('Build a rhino whose head nods')).toBeVisible();
   await expect(page.getByText('You work with: Sipho M')).toBeVisible();
+  await expect(page.getByText(/Handed in, on time · .* · checked by your teacher/)).toBeVisible();
   await expect(page.getByText('Your program · needed')).toBeVisible();
   await expect(page.getByText('Photos (1–3) · needed')).toBeVisible();
   await expect(page.getByText('Written notes')).toHaveCount(0);
   expect(auth).toBe('Bearer learner.token.sig');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('the teacher authenticates a hand-in and gives a second opportunity', async ({ page }) => {
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([
+            {
+              ...TASK,
+              allocation_id: 'a1',
+              mode: 'individual',
+              opens_at: '2027-02-01T00:00:00Z',
+              due_at: '2027-02-08T21:59:00Z',
+              is_open: true
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_hand_ins':
+        return route.fulfill(
+          json([
+            {
+              learner_id: 'l1',
+              nickname: 'Thandi R',
+              submission_id: 'a'.repeat(64),
+              version: 1,
+              handed_in_at: '2027-02-05T10:00:00Z',
+              late: false,
+              files_in: 2,
+              files_expected: 2,
+              locked_at: null,
+              due_at: '2027-02-08T21:59:00Z',
+              reopened: false
+            },
+            {
+              learner_id: 'l2',
+              nickname: 'Sipho M',
+              submission_id: null,
+              version: null,
+              handed_in_at: null,
+              late: null,
+              files_in: 0,
+              files_expected: null,
+              locked_at: null,
+              due_at: '2027-02-08T21:59:00Z',
+              reopened: false
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/lock_hand_in':
+      case '/db/rest/v1/rpc/reopen_task':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        return route.fulfill(json(null));
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 5A' }).click();
+  await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+  await page.locator('summary', { hasText: 'Hand-ins' }).click();
+  await expect(page.getByText('Hand-ins (1 of 2)')).toBeVisible();
+  await expect(page.getByText(/Thandi R · On time, 2027-02-05/)).toBeVisible();
+  await expect(page.getByText('Sipho M · Not handed in yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Authenticate' }).click();
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]).toEqual({ fn: 'lock_hand_in', body: { p_submission: 'a'.repeat(64) } });
+
+  await page.getByRole('button', { name: 'Second opportunity' }).nth(1).click();
+  await page.getByLabel('Reason').selectOption({ label: 'Illness' });
+  await page.getByLabel('New due date').fill('2027-02-15');
+  await page.getByRole('button', { name: 'Reopen for this learner' }).click();
+  await expect.poll(() => calls.length).toBe(2);
+  expect(calls[1]?.body).toMatchObject({
+    p_allocation: 'a1',
+    p_learner: 'l2',
+    p_reason: 'illness'
+  });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });

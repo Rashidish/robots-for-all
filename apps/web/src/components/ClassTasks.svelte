@@ -5,6 +5,7 @@
   // and the opening day has come. Per learner, the kind of attainment assessed (the type only)
   // and other evidence, such as photos instead of written notes.
   import type { AccountClient } from '../account/client';
+  import TaskHandIns from './TaskHandIns.svelte';
   import {
     assignmentFrom,
     dayOf,
@@ -271,6 +272,9 @@
         </form>
       {/if}
 
+      {#if x.allocation_id && x.is_open}
+        <TaskHandIns {client} {labels} allocationId={x.allocation_id} />
+      {/if}
       {#if x.allocation_id && editing !== x.task_id}
         <details class="options">
           <summary>{t('task_alloc_options')}</summary>
