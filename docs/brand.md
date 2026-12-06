@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -26,10 +26,11 @@
 | Petrol 3 | `#74B9BD` | Softer fills, illustrations | `#0B2E33` on it 6.5 : 1 |
 | Petrol tint | `#E0F0F2` | Progress tracks, light highlights | |
 | Ink on petrol | `#0B2E33` | Text on petrol 2 and 3 | |
-| **Sun yellow** | `#FFD45C` | Chips and highlights only (streaks, "New", awards) | `#3B2E05` on it 9.4 : 1 |
-| Ink on yellow | `#3B2E05` | The only text colour on sun yellow | |
+| **Sunflower gold** | `#F7C11A` | Chips, the logo's antenna and chest, small highlights | `#3B2E05` on it 8.0 : 1 |
+| Gold ink | `#3B2E05` | The only text colour on gold | |
+| Gold tint | `#FFE7A3` | Light chip and badge fill | `#3B2E05` on it 11 : 1 |
 
-**Sun yellow is never used as text or icons on teal or white** (2.6 : 1 at best on the banner); darker yellows are worse. It is a chip background with ink-on-yellow text, nothing else.
+**Gold is never used for text or icons on teal or white.** It is a chip or badge background with gold-ink text, or part of the logo. Never use orange anywhere.
 
 ### 2.2 Space banners
 | Space | Banner | White text |
@@ -55,11 +56,11 @@ Certificates, sheets and cut templates print in black and white or in petrol `#0
 - Straight bottom edge with rounded corners (16–18 px); **never** the curved sweep of FNB's banners.
 - Pattern: a faint **white dot grid** (dots 1.5 px, every 12 px, white at 15%), echoing the kit's 8 mm hole grid. No line patterns, no yellow dots.
 - Text on banners: white, **24 px or larger** on petrol 1 (large text only); smaller text goes below the banner on white. On the space banners (mint, aqua, sea glass) white text may be any size.
-- A banner may carry one sun-yellow chip.
+- A banner may carry one gold chip.
 
 ## 4. Type
 
-The phone's own system fonts (no web fonts: data and zero-rating, CLAUDE.md §2.2). Two weights: regular and medium. Sentence case. Headings 22/18/16 px; body 16 px; never below 12 px for learners.
+The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLAUDE.md §2.2); Calibri or Arial in Office templates. **Poppins appears only inside the outlined logo files**, never as a font. Two weights: regular and medium. Sentence case. Headings 22/18/16 px; body 16 px; never below 12 px for learners.
 
 ## 5. Icons and tiles
 
@@ -68,9 +69,20 @@ The phone's own system fonts (no web fonts: data and zero-rating, CLAUDE.md §2.
 - Bottom menu: five items (Home, Learn, Inbox, Profile, Menu); the active one in petrol.
 - Buttons: primary petrol with white text; secondary white with a petrol border and petrol-deep text.
 
-## 6. Logo and wordmark
+## 6. Logo (final, from the marketing chat, 2026-12-06)
 
-"Robots For All" wordmark with a robot mark, in petrol on white and white on petrol. Logo files, clear space, a small app icon and print values are made by the renders and marketing chat; until then the site uses the wordmark in petrol deep `#06606A` with a robot icon. Branding rules from `docs/kit-design-rules.md` still apply: Robots For All the only brand on renders; "brick-system compatible", never "LEGO"; "micro:bit" as a word, never its logo.
+- **Mark ("B3 Separated"):** a friendly flat robot, arms raised, breaking out of an open-topped ring (the ring is the round MDF base; its dots are the mounting holes). Robot petrol `#087E8B`; details (ring, hands, feet) deep petrol `#0D6477`; antenna ball and chest panel sunflower gold `#F7C11A`. A clear gap always separates the hands from the ring.
+- **Wordmark:** "Robots For All" in Poppins Bold converted to outlines: "Robots" ink `#1E2A2C`, "For All" petrol `#087E8B`. Never retype it; use the files.
+- **Tagline:** FROM CARDBOARD TO INNOVATION, Poppins Medium capitals, wide letter-spacing, ink 2 `#5A6368` (in the files).
+- **Lockups:** horizontal (primary: mark left, wordmark and tagline right), stacked, mark alone (small spaces, avatars, favicons).
+- **Versions:** colour (white or light grey backgrounds); reverse (petrol or ink backgrounds: robot white, details soft teal 2 `#74B9BD`, gold kept); one colour (ink, white or petrol).
+- **App icon:** a petrol tile with the faint white 12 px dot grid and the reverse mark; corner radius 22% of the tile.
+- **Clear space:** 2x on every side, x = the antenna ball's diameter. **Minimum size:** horizontal 30 mm / 120 px, stacked 20 mm / 80 px, mark 8 mm / 24 px.
+- **Don't:** stretch, rotate, recolour, outline, shadow or animate it (no motion spec yet); let the hands touch the ring; put it straight on a photo (use a white or petrol panel); use orange.
+- **Files** (`brand/logo/`, from the owner): `RFA_logo_horizontal_{color|reverse|mono_dark|mono_white}[_no-tagline].svg/.png`, `RFA_logo_stacked_…` (same variants), `RFA_mark_{color|reverse|mono_dark|mono_white}.svg/.png`, `RFA_app_icon_{1024|512|192|180|64|32}.png`, `RFA_brand_sheet_v1.1.pdf`. Transparent files use true cut-outs (eyes, hand gaps and holes show the background). The site serves the SVGs from our own domain.
+- Branding rules from `docs/kit-design-rules.md` still apply: Robots For All the only brand; "brick-system compatible", never "LEGO"; "micro:bit" as a word, never its logo.
+
+**Print values (CMYK, calculated; proof on coated stock, FOGRA39):** petrol 94 9 0 45 · petrol link 94 9 0 58 · banner petrol 71 7 0 39 · deep petrol 89 16 0 53 · families teal 87 0 3 56 · soft teal 1 53 5 0 32 · soft teal 2 39 2 0 26 · soft-fill ink 78 10 0 80 · gold 0 22 89 3 · gold ink 0 22 92 77 · gold tint 0 9 36 0 · ink 32 5 0 83 · ink 2 13 5 0 59 · line grey 2 1 0 10 · light grey 1 0 0 3.
 
 ## 7. Sub-brands
 
@@ -84,19 +96,20 @@ The style is inspired by the FNB app; it must not look like FNB:
 1. Our own teal (petrol), darker and bluer than FNB's brighter teal; never FNB's exact colour.
 2. Our own dot-grid pattern, never FNB's line pattern.
 3. A straight-edged banner, never FNB's curve.
-4. Sun yellow, never FNB's orange.
+4. Sunflower gold, never FNB's orange.
 5. Our robot mark and wordmark on every screen.
 The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit designs and brand).
 
 ## 9. Who does what
 
 - **Claude Code:** puts §2–5 into the design tokens and components (site, back office, certificates, badges, judge app, printed sheets), with a test that checks each text and background pair meets §1. Queue item BRAND-2.
-- **Cardboard to Innovation renders chat:** logo and wordmark files, print values, slide and document templates, renders and marketing in this CI.
+- **Cardboard to Innovation renders chat:** logo files (done, v1.1), slide and document templates, renders and marketing in this CI; the motion spec for the logo (open).
 - **Planning chat:** changes to this file (a new version and a history row), the queue and the lawyer pack.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-12-06 | From the marketing chat's CI v1.1: sunflower gold `#F7C11A` replaces sun yellow, gold tint, final logo (B3 Separated) with lockups, versions, sizes and files, print values, Poppins only in logo files, no orange |
 | 1.1 | 2026-12-06 | Owner: learner spaces use the petrol 1 banner; mint teal dropped |
 | 1.0 | 2026-12-06 | First CI, chosen by the owner: white background, petrol 1 banner for home, public and back office, space banners (mint, aqua sky, sea glass), white dot grid, sun-yellow chips, contrast rules, look-alike rules |
