@@ -240,6 +240,34 @@ describe('a school task (SUB-3b2)', () => {
   });
 });
 
+describe('Collect for a school task (SUB-3b3)', () => {
+  it('goes to collect_task with the allocation, the learners and the teacher’s session', async () => {
+    const TEACHER = '33333333-3333-4333-8333-333333333333';
+    const h: HandIn = {
+      ...(await handIn(TEACHER)),
+      lesson: '',
+      items: [],
+      allocation: 'a1',
+      collect: { class_id: 'c1', learner_ids: ['l1', 'l2'], built_working: true }
+    };
+    const store = memoryStore([h]);
+    const calls: { url: string; body: unknown }[] = [];
+    const doFetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({
+        url: String(url),
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : null
+      });
+      return new Response('{}', { status: String(url).includes('files') ? 201 : 200 });
+    }) as typeof fetch;
+    expect(await sendHandIns(store, TEACHER, 'teacher-tok', doFetch)).toMatchObject({ sent: 1 });
+    expect(calls[0]).toMatchObject({
+      url: '/db/rest/v1/rpc/collect_task',
+      body: { p_allocation: 'a1', p_learners: ['l1', 'l2'], p_built_working: true, p_files: 1 }
+    });
+    expect(calls[0]?.body).not.toHaveProperty('p_class');
+  });
+});
+
 describe('a photo with faces after the face blur is back on (SUB-1c2)', () => {
   it('is dropped, not retried for ever; the rest of the hand-in is sent', async () => {
     const h = await handIn();

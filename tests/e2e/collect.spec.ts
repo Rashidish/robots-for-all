@@ -114,3 +114,61 @@ test('a teacher collects a team’s build offline; it is sent when back online',
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });
+
+test('a teacher collects a school task for the learners it is for (SUB-3b3)', async ({ page }) => {
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  const collected: Record<string, unknown>[] = [];
+  await page.route('**/db/**', (route) => {
+    const url = new URL(route.request().url());
+    switch (url.pathname) {
+      case '/db/rest/v1/classes':
+        return route.fulfill(json([{ id: 'c1', name: 'Grade 6A' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(ROSTER));
+      case '/db/rest/v1/rpc/face_blur_on':
+        return route.fulfill(json(true));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([
+            {
+              task_id: 't1',
+              title: 'Crank rhino build',
+              evidence: { code: 'off', photos: null, notes: 'off', answer_sheet: 'off' },
+              allocation_id: 'a1',
+              mode: 'individual',
+              learners: ['l1', 'l2'],
+              groups: null,
+              due_at: '2099-02-08T21:59:00Z',
+              is_open: true,
+              lesson_id: null
+            },
+            { task_id: 't2', title: 'Not given yet', allocation_id: null, is_open: false }
+          ])
+        );
+      case '/db/rest/v1/rpc/collect_task':
+        collected.push(route.request().postDataJSON() as Record<string, unknown>);
+        return route.fulfill(json([{ version: 1, late: false }]));
+      default:
+        return route.fulfill(json(null));
+    }
+  });
+  await page.goto('/collect/?class=c1');
+  await expect(page.getByLabel('Class')).toHaveValue('c1');
+  await expect(page.locator('option', { hasText: 'Not given yet' })).toHaveCount(0);
+  await page.getByLabel('Lesson').selectOption({ label: 'Crank rhino build' });
+  await expect(page.getByText(/Only the learners this task is for/)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Thandi R' })).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Lindi K' }).check();
+  // The task asks for no photos: only "built and working".
+  await expect(page.getByText(/^Photo:/)).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Built and working' }).check();
+  await page.getByRole('button', { name: 'Save and next learner' }).click();
+  await expect.poll(() => collected.length).toBe(1);
+  expect(collected[0]).toMatchObject({
+    p_allocation: 'a1',
+    p_learners: ['l1'],
+    p_built_working: true,
+    p_files: 0
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

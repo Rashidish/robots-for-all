@@ -1,5 +1,5 @@
 // Handing in a formal task (submissions S3, FR-S9; assessment FR-M2, FR-M3; SUB-3a, migration
-// 0084, 0085): the evidence the task asks for, camera-only photos, late by the server clock, no
+// 0084, 0085; Collect for a task SUB-3b3, 0086): the evidence the task asks for, camera-only photos, late by the server clock, no
 // resubmission after the due date without a second opportunity, and locking with a hash.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -273,5 +273,72 @@ describe('handing in a formal task (SUB-3a)', () => {
       [alloc, k0]
     );
     expect(await handIn(k0, ID2, alloc)).toEqual([{ version: 2, late: false }]);
+  });
+});
+
+describe('Collect for a school task (SUB-3b3)', () => {
+  const collect = (
+    who: string,
+    id: string,
+    alloc: string,
+    learners: string[],
+    files = 1,
+    at = "now() - interval '1 hour'"
+  ) =>
+    t.as<{ version: number; late: boolean }>(
+      who,
+      `select * from public.collect_task($1, $2, $3, ${at}, true, '[]'::jsonb, $4)`,
+      [id, alloc, learners, files]
+    );
+  const teacherBegin = (id: string, source: string) =>
+    t.as<{ ticket: string }>(
+      TEACHER,
+      `select public.begin_upload($1, 'photo', 9, 'image/webp', 1000, $2, $3::jsonb) as ticket`,
+      [id, SHA, JSON.stringify({ face_check: 'passed', description: 'The rhino', source })]
+    );
+
+  it('hands in for learners the task is for, against what it asks, on time or late', async () => {
+    const [, k1, k2, k3] = kids as [string, string, string, string];
+    await approveTask();
+    await t.as(TEACHER, `select public.publish_task_brief($1)`, [task]);
+    const { id: alloc } = await allocate('individual', [k0, k1, k2], null);
+    await expect(collect(DH, ID1, alloc, [k0])).rejects.toThrow(/class's teachers/);
+    await expect(collect(TEACHER, ID1, alloc, [k0, k3])).rejects.toThrow(/one this task is for/);
+    await expect(collect(TEACHER, ID1, alloc, [k0, k1], 4)).rejects.toThrow(/files don't match/);
+    await expect(
+      collect(TEACHER, ID1, alloc, [k0], 1, "now() + interval '1 hour'")
+    ).rejects.toThrow(/clock is ahead/);
+    expect(await collect(TEACHER, ID1, alloc, [k0, k1])).toEqual([{ version: 1, late: false }]);
+    expect(await collect(TEACHER, ID1, alloc, [k0, k1])).toEqual([{ version: 1, late: false }]);
+    // The teacher's own camera through Collect; never a gallery photo.
+    await expect(teacherBegin(ID1, 'gallery')).rejects.toThrow(/with the camera/);
+    expect(await teacherBegin(ID1, 'collect')).toHaveLength(1);
+    const list = await t.as<{ learner_id: string; submission_id: string | null }>(
+      TEACHER,
+      `select learner_id, submission_id from public.task_hand_ins($1)`,
+      [alloc]
+    );
+    expect(
+      list
+        .filter((r) => r.submission_id === ID1)
+        .map((r) => r.learner_id)
+        .sort()
+    ).toEqual([k0, k1].sort());
+    expect(await asLearner(k1, `select handed_in_version from public.my_formal_tasks()`)).toEqual([
+      { handed_in_version: 1 }
+    ]);
+
+    // After the due date: a first hand-in is late; handing in again needs a second opportunity.
+    await t.owner(`update public.task_allocations set due_at = now() - interval '1 minute'`);
+    expect(await collect(TEACHER, ID2, alloc, [k2], 0, 'now()')).toEqual([
+      { version: 1, late: true }
+    ]);
+    await expect(collect(TEACHER, 'c'.repeat(64), alloc, [k0], 0, 'now()')).rejects.toThrow(
+      /second opportunity/
+    );
+    // The class's tasks name the lesson, for the program on the teacher's phone.
+    expect(
+      await t.as(TEACHER, `select lesson_id from public.class_formal_tasks($1)`, [cls])
+    ).toEqual([{ lesson_id: 'p1-crank-01' }]);
   });
 });

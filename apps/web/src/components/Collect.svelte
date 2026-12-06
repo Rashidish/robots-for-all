@@ -6,6 +6,9 @@
   // "built and working" and taps Next learner. Everything waits in the teacher's outbox on the
   // phone and is sent with the teacher's session when there is a connection. The class list is
   // kept on the phone so it works offline after one visit. No names: nicknames only.
+  // A school task (SUB-3b3, with formal assessment on): the class's open tasks are offered next to
+  // the lessons; only the learners the task is for, no more photos than it asks for, the program
+  // only where it asks for one, and the hand-in goes to collect_task against the allocation.
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import {
@@ -17,6 +20,7 @@
   } from '../submit/outbox';
   import { codeFile, readDraft } from '../submit/program';
   import { canScan, normaliseLearnerId, readLearnerIdFrom } from '../submit/collect';
+  import type { ClassTask } from '../account/allocation';
 
   interface Lesson {
     id: string;
@@ -27,8 +31,10 @@
     labels: Record<string, string>;
     lessons: Lesson[];
     classParam: string;
+    /** School tasks too (the formal_assessment switch). */
+    formal?: boolean;
   }
-  let { labels, lessons, classParam }: Props = $props();
+  let { labels, lessons, classParam, formal = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   interface Learner {
@@ -76,7 +82,23 @@
   let classes = $state<{ id: string; name: string }[]>([]);
   let classId = $state('');
   let roster = $state<Learner[]>([]);
-  let lessonId = $state('');
+  /** A lesson id, or task:<allocation> for a school task. */
+  let choice = $state('');
+  type OpenTask = ClassTask & { allocation_id: string; lesson_id: string | null };
+  let tasks = $state<OpenTask[]>([]);
+  const task = $derived(
+    choice.startsWith('task:')
+      ? (tasks.find((x) => `task:${x.allocation_id}` === choice) ?? null)
+      : null
+  );
+  const lessonId = $derived(task ? (task.lesson_id ?? '') : choice);
+  /** Is the learner one the task is for? Every learner for a lesson. */
+  const forTask = (id: string) =>
+    !task ||
+    (task.mode === 'individual'
+      ? task.learners === null || task.learners.includes(id)
+      : (task.groups ?? []).some((g) => g.includes(id)));
+  const shown = $derived(roster.filter((l) => forTask(l.learner_id)));
   let chosen = $state<string[]>([]);
   let typed = $state('');
   let photos = $state<Taken[]>([]);
@@ -86,6 +108,7 @@
   let checking = $state(false);
   let busy = $state(false);
   let waiting = $state(0);
+  let refused = $state('');
   let message = $state('');
   let error = $state('');
   let scanner = $state(false);
@@ -93,12 +116,15 @@
   const lesson = $derived(lessons.find((l) => l.id === lessonId) ?? null);
   const draft = $derived(lessonId ? readDraft(local(), lessonId) : null);
   const nick = (id: string) => roster.find((l) => l.learner_id === id)?.nickname ?? '?';
-  const MAX_PHOTOS = 3;
+  const MAX_PHOTOS = $derived(task ? (task.evidence.photos?.max ?? 0) : 3);
+  const programAsked = $derived(!task || task.evidence.code !== 'off');
   const nextShot = $derived(
     lesson?.shots[photos.length] ?? { id: '', label: t('collect_photo_build') }
   );
   const canSave = $derived(
-    chosen.length > 0 && !!lessonId && (photos.length > 0 || built || (attachProgram && !!draft))
+    chosen.length > 0 &&
+      !!choice &&
+      (photos.length > 0 || built || (attachProgram && programAsked && !!draft))
   );
 
   async function flush() {
@@ -118,7 +144,10 @@
     } catch {
       // Offline: sent later.
     }
-    waiting = (await store.pending(adultId)).length;
+    const left = await store.pending(adultId);
+    waiting = left.length;
+    // A school task the database refused (the due date has passed, or it was authenticated).
+    refused = left.find((h) => h.refused)?.refused ?? '';
   }
 
   async function loadRoster() {
@@ -132,6 +161,17 @@
     } catch {
       if (roster.length === 0) error = t('collect_offline_roster');
     }
+    if (formal) {
+      tasks = recall<OpenTask[]>(`rfa-collect-tasks-${classId}`) ?? [];
+      try {
+        const all = await client.rpc<ClassTask[]>('class_formal_tasks', { p_class: classId });
+        tasks = all.filter((x): x is OpenTask => x.is_open && x.allocation_id !== null);
+        remember(`rfa-collect-tasks-${classId}`, tasks);
+      } catch {
+        // Offline: the tasks from last time.
+      }
+      if (choice.startsWith('task:') && !task) choice = '';
+    }
   }
 
   function toggle(id: string) {
@@ -141,7 +181,7 @@
   function addById(raw: string) {
     error = '';
     const code = normaliseLearnerId(raw);
-    const found = code ? roster.find((l) => l.learner_code === code) : undefined;
+    const found = code ? shown.find((l) => l.learner_code === code) : undefined;
     if (!found) {
       error = t('collect_id_not_found');
       return;
@@ -211,7 +251,7 @@
     error = '';
     const at = new Date().toISOString();
     const files: FileItem[] = [];
-    if (attachProgram && draft)
+    if (attachProgram && programAsked && draft)
       files.push({
         type: 'code',
         position: 8,
@@ -237,8 +277,13 @@
       })
     );
     const h: HandIn = {
-      id: await handInId(`${adultId}|${chosen.join(',')}`, lessonId, at),
+      id: await handInId(
+        `${adultId}|${chosen.join(',')}`,
+        task ? `task:${task.allocation_id}` : lessonId,
+        at
+      ),
       learner_id: adultId,
+      ...(task ? { allocation: task.allocation_id } : {}),
       collect: { class_id: classId, learner_ids: [...chosen], built_working: built ? true : null },
       lesson: lessonId,
       recorded_at: at,
@@ -309,6 +354,9 @@
     {#if waiting > 0}
       <p class="muted">{t('collect_waiting').replace('{n}', String(waiting))}</p>
     {/if}
+    {#if refused}
+      <p class="error" role="alert">{t('collect_task_refused').replace('{why}', refused)}</p>
+    {/if}
     {#if error}
       <p class="error" role="alert">{error}</p>
     {/if}
@@ -322,16 +370,34 @@
       </select>
     </label>
     <label class="field">
-      <span>{t('collect_lesson')}</span>
-      <select bind:value={lessonId}>
+      <span>{tasks.length > 0 ? t('collect_lesson_or_task') : t('collect_lesson')}</span>
+      <select bind:value={choice} onchange={() => (chosen = [])}>
         <option value="">{t('collect_pick_lesson')}</option>
-        {#each lessons as l (l.id)}
-          <option value={l.id}>{l.title}</option>
-        {/each}
+        {#if tasks.length > 0}
+          <optgroup label={t('collect_school_tasks')}>
+            {#each tasks as x (x.allocation_id)}
+              <option value={`task:${x.allocation_id}`}>{x.title}</option>
+            {/each}
+          </optgroup>
+          <optgroup label={t('collect_lessons')}>
+            {#each lessons as l (l.id)}
+              <option value={l.id}>{l.title}</option>
+            {/each}
+          </optgroup>
+        {:else}
+          {#each lessons as l (l.id)}
+            <option value={l.id}>{l.title}</option>
+          {/each}
+        {/if}
       </select>
     </label>
 
-    {#if lessonId}
+    {#if task}
+      <p class="muted">
+        {t('collect_task_due').replace('{date}', new Date(task.due_at ?? '').toLocaleDateString())}
+      </p>
+    {/if}
+    {#if choice}
       <h2>{t('collect_who')}</h2>
       <p class="muted">{t('collect_who_help')}</p>
       <div class="scan">
@@ -368,7 +434,7 @@
         </form>
       </div>
       <ul class="roster">
-        {#each roster as l (l.learner_id)}
+        {#each shown as l (l.learner_id)}
           <li>
             <label>
               <input
@@ -428,7 +494,7 @@
             />
           </label>
         {/if}
-        {#if draft}
+        {#if draft && programAsked}
           <label class="check">
             <input type="checkbox" bind:checked={attachProgram} />
             {t('collect_attach_program').replace('{name}', draft.name)}

@@ -180,6 +180,7 @@ export const RPC = new Set([
   'school_rubrics',
   // Formal hand-ins (SUB-3a, migration 0084).
   'hand_in_task',
+  'collect_task',
   'lock_hand_in',
   'hand_in_intact',
   'reopen_task',

@@ -6,8 +6,9 @@ export function start(
   target: HTMLElement,
   labels: Record<string, string>,
   lessons: { id: string; title: string; shots: { id: string; label: string }[] }[],
-  classParam: string
+  classParam: string,
+  formal = false
 ): void {
   target.replaceChildren();
-  mount(Collect, { target, props: { labels, lessons, classParam } });
+  mount(Collect, { target, props: { labels, lessons, classParam, formal } });
 }

@@ -5,7 +5,8 @@
 // (hand_in), then each file to the files service; both are safe to repeat. A school task
 // (SUB-3b2) goes to hand_in_task against its allocation; one the database refuses (the due date
 // has passed, the teacher has checked it) stays on the phone with the reason, is tried again
-// next time (the teacher may give a second opportunity) and doesn't hold up the others.
+// next time (the teacher may give a second opportunity) and doesn't hold up the others. Collect
+// for a school task (SUB-3b3) goes to collect_task, with the same rule.
 
 export interface NoteItem {
   type: 'notes';
@@ -39,7 +40,7 @@ export interface HandIn {
   /** The learner who handed in; for Collect, the teacher's own user id (whose outbox it is). */
   learner_id: string;
   collect?: Collected;
-  /** A school task's allocation (SUB-3b2): sent to hand_in_task. */
+  /** A school task's allocation (SUB-3b2): sent to hand_in_task, or collect_task (SUB-3b3). */
   allocation?: string;
   /** Why the database last refused this school task, kept to show the learner. */
   refused?: string;
@@ -113,34 +114,49 @@ export async function sendHandIns(
           p_items: h.items,
           p_files: h.files.length
         };
-        const res = h.allocation
-          ? await doFetch('/db/rest/v1/rpc/hand_in_task', {
-              method: 'POST',
-              headers: json(token),
-              body: JSON.stringify({
-                p_id: h.id,
-                p_allocation: h.allocation,
-                p_recorded_at: h.recorded_at,
-                p_items: h.items,
-                p_files: h.files.length
-              })
-            })
-          : h.collect
-            ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+        const res =
+          h.allocation && h.collect
+            ? await doFetch('/db/rest/v1/rpc/collect_task', {
                 method: 'POST',
                 headers: json(token),
                 body: JSON.stringify({
-                  ...common,
-                  p_class: h.collect.class_id,
+                  p_id: h.id,
+                  p_allocation: h.allocation,
                   p_learners: h.collect.learner_ids,
-                  p_built_working: h.collect.built_working
+                  p_recorded_at: h.recorded_at,
+                  p_built_working: h.collect.built_working,
+                  p_items: h.items,
+                  p_files: h.files.length
                 })
               })
-            : await doFetch('/db/rest/v1/rpc/hand_in', {
-                method: 'POST',
-                headers: json(token),
-                body: JSON.stringify(common)
-              });
+            : h.allocation
+              ? await doFetch('/db/rest/v1/rpc/hand_in_task', {
+                  method: 'POST',
+                  headers: json(token),
+                  body: JSON.stringify({
+                    p_id: h.id,
+                    p_allocation: h.allocation,
+                    p_recorded_at: h.recorded_at,
+                    p_items: h.items,
+                    p_files: h.files.length
+                  })
+                })
+              : h.collect
+                ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+                    method: 'POST',
+                    headers: json(token),
+                    body: JSON.stringify({
+                      ...common,
+                      p_class: h.collect.class_id,
+                      p_learners: h.collect.learner_ids,
+                      p_built_working: h.collect.built_working
+                    })
+                  })
+                : await doFetch('/db/rest/v1/rpc/hand_in', {
+                    method: 'POST',
+                    headers: json(token),
+                    body: JSON.stringify(common)
+                  });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
         if (h.allocation && res.status === 400) {
