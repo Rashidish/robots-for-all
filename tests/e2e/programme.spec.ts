@@ -276,3 +276,145 @@ test('a DH signs off a task’s marks and approves a change asked after sign-off
   await expect(page.getByText('Change approved.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('a DH who doesn’t teach the class moderates a sample and signs the report', async ({
+  page
+}) => {
+  const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  await page.addInitScript(session);
+  const kid = (id: string, nickname: string, code: string, percent: number) => ({
+    learner_id: id,
+    nickname,
+    learner_code: code,
+    status: 'marked',
+    percent
+  });
+  const kids = [
+    kid('l1', 'Thandi R', 'RFA-AB12-CD30-E', 80),
+    kid('l2', 'Sipho M', 'RFA-AB12-CD31-E', 50),
+    kid('l3', 'Lindi K', 'RFA-AB12-CD32-E', 65)
+  ];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown, status = 200) =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
+    const started = calls.some((c) => c.fn === 'start_moderation');
+    const signed = calls.some((c) => c.fn === 'sign_moderation');
+    const saved = (id: string) =>
+      calls.find((c) => c.fn === 'save_moderation_mark' && c.body['p_learner'] === id)?.body;
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return reply([{ role: 'dh', organisations: org }]);
+      case '/db/rest/v1/rpc/formal_status':
+        return reply([{ active: true, current_version: '0.3', i_am_principal: false }]);
+      case '/db/rest/v1/rpc/school_signoffs':
+        return reply([
+          {
+            allocation_id: 'a1',
+            class_name: 'Grade 5A',
+            title: 'Crank rhino build',
+            given: 3,
+            marked: 3,
+            signed_at: null,
+            signed_staff: null,
+            moderation: signed ? 'waiting' : started ? 'open' : null,
+            may_moderate: true
+          }
+        ]);
+      case '/db/rest/v1/rpc/moderation_candidates':
+        return reply(kids);
+      case '/db/rest/v1/rpc/task_moderations':
+        return reply(
+          started
+            ? [
+                {
+                  id: 'm1',
+                  started_at: '2027-02-10T08:00:00Z',
+                  outcome: signed ? 'adjust' : null,
+                  report: signed ? 'Check question 2 for everyone.' : null,
+                  staff_code: signed ? 'RFS-AB12-CD34-E' : null,
+                  signed_at: signed ? '2027-02-11T08:00:00Z' : null,
+                  teacher_done_at: null,
+                  mine: true,
+                  sample: [kids[0], kids[1]].map((k) => ({
+                    ...k,
+                    feedback: 'Good build.',
+                    hand_in_id: k?.learner_id === 'l1' ? 'h1' : null,
+                    moderated: (saved(k?.learner_id ?? '')?.['p_percent'] as number) ?? null,
+                    note: null
+                  }))
+                }
+              ]
+            : []
+        );
+      case '/db/rest/v1/submissions':
+        return reply([
+          {
+            submission_items: [
+              {
+                type: 'notes',
+                body: 'The head nods when I turn it.',
+                sheet_code: null,
+                runs: null,
+                object_key: null,
+                description: null
+              }
+            ]
+          }
+        ]);
+      case '/db/rest/v1/rpc/start_moderation':
+      case '/db/rest/v1/rpc/save_moderation_mark':
+      case '/db/rest/v1/rpc/sign_moderation':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        return reply(fn === 'start_moderation' ? 'm1' : null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Sign off marks' }).click();
+  await page.locator('summary', { hasText: 'Moderation' }).click();
+  await page.getByLabel(/Thandi R · RFA-AB12-CD30-E · 80%/).check();
+  await page.getByLabel(/Sipho M/).check();
+  await page.getByRole('button', { name: 'Start moderation' }).click();
+  await expect.poll(() => calls[0]?.body).toEqual({ p_allocation: 'a1', p_sample: ['l1', 'l2'] });
+  await expect(page.getByText('Moderation open')).toBeVisible();
+
+  // The work and the teacher's mark side by side; the moderator's own mark goes in its layer.
+  await page.getByRole('button', { name: 'See the work' }).click();
+  await expect(page.getByText('The head nods when I turn it.')).toBeVisible();
+  const items = page.locator('.moderation li');
+  await expect(items.nth(0)).toContainText('Thandi R · RFA-AB12-CD30-E · Teacher: 80%');
+  await items.nth(0).getByLabel('Your mark (%)').fill('70');
+  await items.nth(0).getByLabel('Note for the teacher (optional)').fill('Q2 marked too high');
+  await items.nth(0).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved: 70%')).toBeVisible();
+  await items.nth(1).getByLabel('Your mark (%)').fill('50');
+  await items.nth(1).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved: 50%')).toBeVisible();
+  expect(calls.find((c) => c.fn === 'save_moderation_mark')?.body).toEqual({
+    p_moderation: 'm1',
+    p_learner: 'l1',
+    p_percent: 70,
+    p_note: 'Q2 marked too high'
+  });
+
+  await page.getByLabel(/Adjust: the teacher changes/).check();
+  await page
+    .getByLabel('Report with developmental feedback for the teacher')
+    .fill('Check question 2 for everyone.');
+  await page.getByLabel('Type your name as it is on your account').fill('Nomsa Dlamini');
+  await page.getByRole('button', { name: 'Sign the report' }).click();
+  await expect.poll(() => calls.at(-1)?.fn).toBe('sign_moderation');
+  expect(calls.at(-1)?.body).toEqual({
+    p_moderation: 'm1',
+    p_outcome: 'adjust',
+    p_report: 'Check question 2 for everyone.',
+    p_typed_name: 'Nomsa Dlamini'
+  });
+  await expect(page.getByText("Moderated: waiting for the teacher's changes")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});

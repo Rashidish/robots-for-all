@@ -192,6 +192,13 @@ export const RPC = new Set([
   'decide_mark_change',
   'school_signoffs',
   'school_mark_changes',
+  // Moderation by people at school (ASM-6c1, migration 0094).
+  'moderation_candidates',
+  'start_moderation',
+  'save_moderation_mark',
+  'sign_moderation',
+  'moderation_done',
+  'task_moderations',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
