@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.23 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.24 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -40,6 +40,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.21 | 2026-12-06 | ASM-5c split into 5c1 (marking one task) and 5c2 (term and year marks); ASM-5c1 built (§5.4): the Markbook under each open task, offline saves, evidence beside the mark (migration 0088) |
 | 0.22 | 2026-12-06 | ASM-5c2 built (§5.5): term and year marks per class on the teacher's phone (migration 0089) |
 | 0.23 | 2026-12-06 | ASM-6 split into 6a–6e; ASM-6a built (§5.4 FR-M5, §5.8 FR-R2): sign-off of a task's marks and changes after it (migration 0090) |
+| 0.24 | 2026-12-06 | ASM-6b split into 6b1–6b3; names and admission numbers on formal records wait behind the `named_records` legal switch (owner rule 2026-12-06); ASM-6b1 built (migration 0091) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
