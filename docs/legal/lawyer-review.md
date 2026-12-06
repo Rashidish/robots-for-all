@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.27 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.29 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -140,6 +140,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 - **Terms of use**, including the **operator agreement** schools and clubs accept (§2.7), and the adult's acceptance (M5 §7.1 "terms of use").
 - **Information Officer** named and registered with the Information Regulator before accounts open (M5 spec, owner action 4).
 - **PAIA manual**, if the lawyer says one is needed.
+- **Kit designs and brand** (owner, from `docs/kit-design-rules.md`): whether and when to **register the base designs** under the Designs Act (filing within 6 months of first public release); a **CIPC trade mark search** and filing for "Robots For All"; how to **license the kit designs** to schools (now © all rights reserved, funder evaluation only); the third-party wording ("brick-system compatible", "micro:bit" as a word only); and whether the **rhino** cut file (slots and folds a printed sheet says "follow the dog manual" of the "Cardboard Robots" kit) is free to use. The renders chat's *Copyright & IP assessment for South Africa* is the starting point.
 
 ### 3.2 Planned features with a switch that stays off until the lawyer signs off
 | Feature | What to check | Spec |
@@ -151,6 +152,9 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Children's live voice in Build together | Live voice through a relay (not recorded) and the parent consent; the switch needs the lawyer's name and firm recorded to turn on | `docs/specs/build-together.md` §6, BT-18 |
 | Kit store checkout | Consumer Protection Act and ECTA wording (cooling-off, returns, refunds) on the checkout page | `docs/specs/kit-store.md` KS-7 |
 | Live help sessions with volunteer coaches | Which checks apply to volunteers working with children (Children's Act, National Register for Sex Offenders, police clearance) | `docs/specs/live-sessions.md` §10 |
+| Formal assessment: enrolment documents (ASM-3) | The school compliance statement the principal accepts; the **data-processing agreement** (school as responsible party, Robots For All as operator; not written yet); the **district agreement** by signed email link (who at a district may agree, how long the record is kept); **admission numbers** (lawful basis, encrypted like names, only on the SA-SAMS capture sheet); the opt-in record and withdrawal; the **parent notice** in the school assessment plan; the email provider's data-processing terms (ADR-0021) and keeping the district official's work email while the link is in use and with the agreement. Built (ASM-3a, ASM-3b) behind `formal_assessment` | `docs/specs/assessment.md` §5.11, `docs/school-compliance-statement.md` |
+| Full names and admission numbers on formal records (ASM-6b) | Printing learners' full names on the record sheet and the SA-SAMS capture sheet, and keeping admission numbers encrypted like names. Built behind the **`named_records`** switch | `docs/specs/assessment.md` §4.6, FR-F1, FR-R3 |
+| Event builder: guest teams and external organisers | Guest teams register children without accounts (full names and birth years, school, province, coach name and email) for an outside competition; the **external organiser as responsible party** and Robots For All as operator (an operator agreement); **media consent** per participant for an outside body (for example ITU) to publish images, with a parent's consent; keeping names 12 months after the event, then deleting; exports of names to the organiser. Behind the **`guest_teams`** switch | `docs/specs/event-builder.md` §7 |
 
 ## 4. Outcomes (filled in after the review)
 
@@ -202,3 +206,5 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.25 | 2026-12-05 | Owner: this pack holds every legal requirement, written by the planning chat; new questions wait in `docs/next.md` |
 | 0.26 | 2026-12-05 | §3.2 Formal assessment: built behind its switch (ASM-3a) |
 | 0.27 | 2026-12-05 | §3.2 Formal assessment: the district's agreement built behind the same switch (ASM-3b) |
+| 0.28 | 2026-12-06 | §3.2: formal assessment enrolment documents (ASM-3) and full names on formal records (ASM-6b), moved from `docs/next.md`; event builder guest teams and external organisers (`guest_teams`) |
+| 0.29 | 2026-12-06 | §3.1: kit designs and brand (design registration, trade mark search, kit licensing, third-party wording, the rhino cut file) |
