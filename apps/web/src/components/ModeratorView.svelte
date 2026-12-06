@@ -5,6 +5,8 @@
   // marks for a sample (their layer: the school's marks never change here) and signs a report with
   // their name and title. *Print the pack* prints the page (photos as shown).
   import { onMount } from 'svelte';
+  import { queuePrint, sendQueue, today } from '../impact/prints';
+  import { countingOn, sheetsOf } from '../impact/school-prints';
 
   interface Props {
     labels: Record<string, string>;
@@ -165,6 +167,30 @@
       t('modlink_saved')
     );
   }
+
+  /** Prints the pack; counted anonymously for paper use (PU-1), signed out like every print. */
+  function printPack() {
+    if (countingOn() && pack) {
+      let store: Storage | null = null;
+      try {
+        store = window.localStorage;
+      } catch {
+        // Blocked storage: not counted.
+      }
+      const grades = [...new Set(pack.tasks.flatMap((x) => (x.grade == null ? [] : [x.grade])))];
+      queuePrint(store, {
+        item: 'moderation-pack',
+        kind: 'moderation_pack',
+        language: document.documentElement.lang || 'en',
+        grades,
+        day: today(),
+        sheets: sheetsOf(document.querySelector('#moderate')),
+        copies: 1
+      });
+      if (navigator.onLine) void sendQueue(store, (...a) => fetch(...a));
+    }
+    window.print();
+  }
 </script>
 
 {#if expired}
@@ -176,7 +202,7 @@
   </p>
   <p class="muted">{fill(t('modlink_expires'), { date: day(p.expires_at) })}</p>
   <p class="no-print">
-    <button type="button" class="button" onclick={() => window.print()}>
+    <button type="button" class="button" onclick={printPack}>
       {t('modlink_print')}
     </button>
   </p>

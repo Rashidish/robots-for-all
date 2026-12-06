@@ -4,7 +4,8 @@
 // no cookie, no account id. The only hint of who printed is "learner" or "adult" when someone is
 // signed in on this device. Nothing here is shown to anyone.
 
-export type PrintKind = 'handbook' | 'slides' | 'answer_sheet' | 'template' | 'mission_sheet';
+export type PrintKind =
+  'handbook' | 'slides' | 'answer_sheet' | 'template' | 'mission_sheet' | 'moderation_pack';
 
 export interface PrintEvent {
   item: string;
@@ -13,6 +14,10 @@ export interface PrintEvent {
   grades: number[];
   /** The day it was printed (YYYY-MM-DD), so a queued print counts on its own day. */
   day: string;
+  /** Sheets of A4 paper in one copy (paper use PU-1); 1 when unknown. */
+  sheets?: number;
+  /** Copies made; 1 when not asked. */
+  copies?: number;
 }
 
 export const QUEUE_KEY = 'rfa-print-queue';
@@ -98,3 +103,32 @@ export async function sendQueue(
 /** Today's date on this device, YYYY-MM-DD. */
 export const today = (d = new Date()): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Characters of running text on one printed A4 page, roughly (11–12 pt with headings). */
+export const CHARS_PER_SHEET = 2800;
+/** Pictures that fill about one page. */
+export const PICTURES_PER_SHEET = 4;
+
+/**
+ * An estimate of the A4 sheets a flowing document prints on (paper use PU-1): from its text and
+ * pictures, since the browser doesn't say how many pages it printed. 1 to 200.
+ */
+export function estimateSheets(chars: number, pictures = 0): number {
+  const n = Math.ceil(chars / CHARS_PER_SHEET + pictures / PICTURES_PER_SHEET);
+  return Math.min(200, Math.max(1, n));
+}
+
+/**
+ * The pages in a PDF: the page tree's largest /Count, else the page objects ("/Type /Page"; the
+ * tree itself is "/Type /Pages"). 1 to 200; 1 when neither can be read.
+ */
+export function pdfPages(bytes: Uint8Array): number {
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 8192)
+    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  const counts = [...text.matchAll(/\/Count\s+(\d+)/g)].map((x) => Number(x[1]));
+  const n = counts.length
+    ? Math.max(...counts)
+    : (text.match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
+  return Math.min(200, Math.max(1, n));
+}

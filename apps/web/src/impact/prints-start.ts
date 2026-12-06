@@ -1,7 +1,7 @@
 // Starts the print counter on a page that has something to print (PrintButton with `count`, or a
 // download link with data-count-kind). The browser's own print (beforeprint) counts too, so the
 // Print button needs no listener of its own: it calls window.print(), which fires beforeprint.
-import { type PrintKind, queuePrint, sendQueue, today } from './prints';
+import { type PrintKind, estimateSheets, queuePrint, sendQueue, today } from './prints';
 
 const store = (() => {
   try {
@@ -19,6 +19,14 @@ const session = (() => {
 })();
 const send = () => void sendQueue(store, (...a) => fetch(...a), session);
 
+/** Sheets of paper: given by the page, else estimated from what prints (paper use PU-1). */
+function sheetsOf(el: HTMLElement): number {
+  const n = Number(el.dataset['countSheets']);
+  if (Number.isInteger(n) && n >= 1) return Math.min(200, n);
+  const main = document.querySelector('main') ?? document.body;
+  return estimateSheets(main.innerText.length, main.querySelectorAll('img, svg').length);
+}
+
 function add(el: HTMLElement, kind?: string) {
   const d = el.dataset;
   if (!d['countItem'] || !(kind ?? d['countKind'])) return;
@@ -27,7 +35,8 @@ function add(el: HTMLElement, kind?: string) {
     kind: (kind ?? d['countKind']) as PrintKind,
     language: d['countLanguage'] ?? document.documentElement.lang ?? 'en',
     grades: (d['countGrades'] ?? '').split(',').filter(Boolean).map(Number),
-    day: today()
+    day: today(),
+    sheets: sheetsOf(el)
   });
   if (navigator.onLine) send();
 }

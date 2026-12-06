@@ -58,7 +58,13 @@ const lessonTitle = local.data.title;
     <p>{m.template_print_hint()}</p>
     <PrintButton
       label={m.template_print()}
-      count={{ item: lesson.id, kind: 'template', grades: lesson.data.grades, language: sheetLang }}
+      count={{
+        item: lesson.id,
+        kind: 'template',
+        grades: lesson.data.grades,
+        language: sheetLang,
+        sheets: 1
+      }}
     />
     <p>
       <a
@@ -68,6 +74,7 @@ const lessonTitle = local.data.title;
         data-count-item={lesson.id}
         data-count-grades={lesson.data.grades.join(',')}
         data-count-language={sheetLang}
+        data-count-sheets="1"
       >
         {m.template_download()}
       </a>

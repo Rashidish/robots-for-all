@@ -65,6 +65,7 @@ const labels = Object.fromEntries(
         data-ai-helper={helper ? 'on' : 'off'}
         data-parent-channels={channels ? 'on' : 'off'}
         data-formal={formal ? 'on' : 'off'}
+        data-counting={featureOn('counting') ? 'on' : 'off'}
         data-labels={JSON.stringify(labels)}
         data-languages={JSON.stringify(
           siteLanguages.map((l) => ({ code: l.code, native: l.native }))

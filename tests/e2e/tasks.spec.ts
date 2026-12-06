@@ -23,6 +23,7 @@ const programme = {
 
 function world(role: string, tasks: Record<string, unknown>[]) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  const prints: Record<string, unknown>[] = [];
   const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
   const route = async (r: import('@playwright/test').Route) => {
     const url = new URL(r.request().url());
@@ -42,6 +43,9 @@ function world(role: string, tasks: Record<string, unknown>[]) {
         return reply(tasks);
       case '/db/rest/v1/rpc/school_rubrics':
         return reply([]);
+      case '/db/rest/v1/rpc/count_school_prints':
+        prints.push(r.request().postDataJSON() as Record<string, unknown>);
+        return reply(1);
       case '/db/rest/v1/rpc/save_school_rubric':
       case '/db/rest/v1/rpc/save_task':
       case '/db/rest/v1/rpc/submit_task':
@@ -52,7 +56,7 @@ function world(role: string, tasks: Record<string, unknown>[]) {
         return reply(url.pathname.includes('/rpc/') ? null : []);
     }
   };
-  return { calls, route };
+  return { calls, prints, route };
 }
 
 const session = () =>
@@ -178,6 +182,7 @@ test.describe('formal tasks', () => {
     await page.route('**/db/**', w.route);
     await page.goto('/account/');
     await page.locator('summary', { hasText: 'Programme of assessment' }).click();
+    await page.getByLabel(/Copies you'll make/).fill('28');
     await page.getByRole('button', { name: 'Print for learners' }).click();
     const copy = page.locator('.print-task');
     await expect(copy).toContainText('Build a rhino whose head nods');
@@ -190,6 +195,18 @@ test.describe('formal tasks', () => {
     await page.getByRole('button', { name: 'Print with the memo' }).click();
     await expect(page.locator('.print-task')).toContainText('Two marks for a working crank.');
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+    // Paper use PU-1: both prints counted for the school, with copies; never the person.
+    await expect.poll(() => w.prints.flatMap((x) => x['p_events'] as unknown[]).length).toBe(2);
+    const events = w.prints.flatMap(
+      (x) => x['p_events'] as { kind: string; copies: number; sheets: number }[]
+    );
+    expect(events.map((e) => [e.kind, e.copies])).toEqual([
+      ['task_brief', 28],
+      ['task_staff', 1]
+    ]);
+    expect(events.every((e) => e.sheets >= 1)).toBe(true);
+    expect(w.prints[0]).toMatchObject({ p_org: 'o1', p_class: null });
+    expect(JSON.stringify(w.prints)).not.toMatch(/RFS-|Mokoena/);
 
     await page.locator('summary', { hasText: "Our school's rubrics" }).click();
     await page.getByLabel('Start from').selectOption({ label: 'Robotics project' });

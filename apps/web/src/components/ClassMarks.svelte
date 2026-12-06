@@ -8,6 +8,8 @@
   import { levelKey, type Mark } from '../../../../packages/assess/src/calc';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import { pdfPages } from '../impact/prints';
+  import { countSchoolPrint } from '../impact/school-prints';
   import AdmissionNumbers from './AdmissionNumbers.svelte';
   import {
     classMarks,
@@ -51,6 +53,15 @@
         language: document.documentElement.lang || 'en'
       });
       saveFile(pdf, sheet === 'sa-sams' ? 'sa-sams-sheet.pdf' : 'record-sheet.pdf');
+      // Counted for the school's paper use (PU-1): the class and the pages, never who.
+      countSchoolPrint((fn, args) => client.rpc(fn, args), {
+        item: sheet,
+        kind: sheet === 'sa-sams' ? 'sa_sams_sheet' : 'record_sheet',
+        grades: [],
+        sheets: pdfPages(new Uint8Array(await pdf.arrayBuffer())),
+        copies: 1,
+        class: classId
+      });
     } catch (err) {
       message =
         err instanceof AccountError && err.message === 'recent sign-in needed'

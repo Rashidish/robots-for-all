@@ -128,6 +128,12 @@
 - [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
 - [x] ⏸ **Owner review of the reports**: approved by the owner 2026-12-03 (IR-4 to IR-6). IR-5b above is still to build; no stop after it.
 
+### Paper use (spec `docs/specs/paper-use.md` v0.1, approved in principle by the owner 2026-12-06)
+
+- [x] **PU-1: sheets on every print** (done 2026-12-06, #PRNUMx) (PU-1–PU-3): every counted print carries sheets and copies; formal assessment prints (task copies, teacher file, record and SA-SAMS sheets) counted for the school, never the person; the moderation pack counted anonymously; `paper_sheets` in the report builder.
+- [ ] **PU-2: work on paper and on screen** (PU-4): `work_on_paper` and `work_on_screen` in the daily stats build and the report builder.
+- [ ] **PU-3: estimates, moving online and the school view** (PU-5–PU-8): environmental factors with sources in the back office (off until set), moving-online savings in reports, *Paper and online* for the SMT, totals on `/impact/` through the reviewed snapshot.
+
 ### Teacher professional development (spec `docs/specs/teacher-pd.md` v0.5, approved in principle 2026-11-29)
 
 - [x] **TPD-1: course format and player** (done 2026-12-03, #247) (PD-1, PD-2, PD-4 to PD-6, PD-12 training record): `content/courses`, Teacher courses area, checks, feedback, offline.

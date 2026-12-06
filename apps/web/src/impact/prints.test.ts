@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  estimateSheets,
+  pdfPages,
   type PrintEvent,
   QUEUE_MAX,
   queuePrint,
@@ -8,6 +10,12 @@ import {
   today,
   whoHint
 } from './prints';
+import {
+  readSchoolQueue,
+  SCHOOL_QUEUE_KEY,
+  type SchoolPrint,
+  sendSchoolQueue
+} from './school-prints';
 import { taughtArgs, taughtProblems, type Taught } from './taught';
 
 const memory = () => {
@@ -92,5 +100,64 @@ describe('I taught this', () => {
   it('a signed-in teacher never sends girls and boys', () => {
     expect(taughtArgs(t)).toMatchObject({ p_girls: 14, p_boys: 12, p_grade: 4 });
     expect(taughtArgs({ ...t, signedIn: true })).toMatchObject({ p_girls: null, p_boys: null });
+  });
+});
+
+describe('paper used (paper use PU-1)', () => {
+  it('estimates sheets from text and pictures, 1 to 200', () => {
+    expect(estimateSheets(0)).toBe(1);
+    expect(estimateSheets(2800)).toBe(1);
+    expect(estimateSheets(2801)).toBe(2);
+    expect(estimateSheets(5000, 4)).toBe(3);
+    expect(estimateSheets(10_000_000)).toBe(200);
+  });
+
+  it('reads the pages of a PDF', () => {
+    const pdf = (s: string) => new TextEncoder().encode(s);
+    expect(pdfPages(pdf('<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>'))).toBe(2);
+    expect(pdfPages(pdf('<< /Type /Page >> << /Type /Page >> << /Type /Page >>'))).toBe(3);
+    expect(pdfPages(pdf('compressed, nothing readable'))).toBe(1);
+  });
+
+  it('sends school prints one school or class at a time; failures wait', async () => {
+    const store = memory();
+    const p = (kind: SchoolPrint['kind'], where: Partial<SchoolPrint>): SchoolPrint => ({
+      item: 'formal-task',
+      kind,
+      language: 'en',
+      grades: [4],
+      day: '2026-12-06',
+      sheets: 2,
+      copies: 30,
+      ...where
+    });
+    store.setItem(
+      SCHOOL_QUEUE_KEY,
+      JSON.stringify([
+        p('task_brief', { org: 'o1' }),
+        p('teacher_file', { class: 'c1' }),
+        p('task_staff', { org: 'o1' })
+      ])
+    );
+    const calls: Record<string, unknown>[] = [];
+    let fail = true;
+    const rpc = (_fn: string, args: Record<string, unknown>) => {
+      calls.push(args);
+      return fail ? Promise.reject(new Error('offline')) : Promise.resolve(1);
+    };
+    expect(await sendSchoolQueue(rpc, store)).toBe(0);
+    expect(readSchoolQueue(store)).toHaveLength(3);
+    fail = false;
+    calls.length = 0;
+    expect(await sendSchoolQueue(rpc, store)).toBe(3);
+    expect(readSchoolQueue(store)).toEqual([]);
+    expect(
+      calls.map((c) => [c['p_org'], c['p_class'], (c['p_events'] as unknown[]).length])
+    ).toEqual([
+      ['o1', null, 2],
+      [null, 'c1', 1]
+    ]);
+    // Where it was printed goes in the arguments, not in each event.
+    expect(JSON.stringify(calls[0]?.['p_events'])).not.toContain('o1');
   });
 });

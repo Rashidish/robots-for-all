@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.75 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.76 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -76,7 +76,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
-- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender (female or male) required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`)
+- **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender (female or male) required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`); **paper use**: sheets printed (anonymous, or per school for formal assessment) and work done on paper against on screen, to show the paper saved by moving work online (spec `docs/specs/paper-use.md`)
 
 ---
 
@@ -400,3 +400,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.73 | 2026-12-06 | Owner rule: anything needing the lawyer's input is built behind a back-office legal switch, off until the lawyer's sign-off is recorded (§7) |
 | 0.74 | 2026-12-06 | Logged from the planning chat (#319): §3 front office "Event builder" line (spec `docs/specs/event-builder.md`) |
 | 0.75 | 2026-12-06 | Logged from the planning chat (#322): §10 Don'ts, no "LEGO" in public text, "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`) |
+| 0.76 | 2026-12-06 | Owner request: paper use (spec `docs/specs/paper-use.md`): sheets and copies on every counted print, formal prints counted per school, `paper_sheets` in impact reporting (§3) |

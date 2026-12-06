@@ -39,7 +39,11 @@ const labels = Object.fromEntries(
   <h1>{m.modlink_title()}</h1>
   <p>{m.modlink_intro()}</p>
   {open ? (
-    <div id="moderate" data-labels={JSON.stringify(labels)}>
+    <div
+      id="moderate"
+      data-labels={JSON.stringify(labels)}
+      data-counting={featureOn('counting') ? 'on' : 'off'}
+    >
       <p>{m.modlink_loading()}</p>
     </div>
   ) : (
