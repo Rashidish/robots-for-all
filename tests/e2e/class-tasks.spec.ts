@@ -636,3 +636,112 @@ test('the teacher sees term and year marks to date, offline after one visit', as
   await expect(page.getByText(/Offline: as on \d{4}-\d{2}-\d{2}/)).toBeVisible();
   await expect(page.getByText('Thandi R · Year: 75% · 6 · Meritorious achievement')).toBeVisible();
 });
+
+test('after sign-off the teacher asks the DH to approve a change, with why', async ({ page }) => {
+  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
+    const asked = calls.length > 0;
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([{ ...TASK, allocation_id: 'a1', mode: 'individual', is_open: true }])
+        );
+      case '/db/rest/v1/rpc/task_marking':
+        return route.fulfill(
+          json([
+            {
+              title: 'Crank rhino build',
+              marks: 20,
+              rubric_id: null,
+              school_rubric_kind: null,
+              school_criteria: null,
+              slot_id: 't1-practical',
+              version: 1
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_marks_for':
+        return route.fulfill(
+          json([
+            {
+              learner_id: 'l2',
+              nickname: 'Sipho M',
+              status: 'missing',
+              scores: null,
+              percent: null,
+              reason: null,
+              feedback: null,
+              submission_id: null,
+              version: 1,
+              staff_code: 'RFS-XY12-ZW34-K',
+              marked_at: '2027-02-10T08:00:00Z',
+              released_at: null,
+              hand_in_id: null,
+              hand_in_locked: null
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/task_signoff_state':
+        return route.fulfill(
+          json([{ signed_at: '2027-02-12T08:00:00Z', waiting: asked ? ['l2'] : [] }])
+        );
+      case '/db/rest/v1/rpc/request_mark_change':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        return route.fulfill(json('ch1'));
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 5A' }).click();
+  await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+  await page.locator('summary', { hasText: 'Markbook' }).click();
+  await expect(page.getByText(/Signed off on 2027-02-12/)).toBeVisible();
+  await page.getByRole('button', { name: 'Mark', exact: true }).click();
+  await page.getByLabel('Marked').check();
+  await page.getByLabel('Question 1').fill('12');
+  await page.getByLabel('Why this mark changes').fill('Found the hand-in in the wrong pile.');
+  await page.getByRole('button', { name: 'Ask the DH to approve' }).click();
+  await expect.poll(() => calls.length).toBe(1);
+  expect(calls[0]?.body).toMatchObject({
+    p_allocation: 'a1',
+    p_learner: 'l2',
+    p_base: 1,
+    p_status: 'marked',
+    p_scores: { kind: 'marks', marks: [12] },
+    p_why: 'Found the hand-in in the wrong pile.'
+  });
+  await expect(page.getByText('Sent to the DH for approval.')).toBeVisible();
+  await expect(page.getByText('Sipho M · Missing · change waiting for the DH')).toBeVisible();
+});

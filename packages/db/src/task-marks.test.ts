@@ -366,4 +366,84 @@ describe('marks in the database (ASM-5b)', () => {
       /only the class/
     );
   });
+
+  it('signs off a task once all are marked; then a change needs a reason and another SMT member (ASM-6a)', async () => {
+    const [, k1] = kids as [string, string];
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    await t.as(PRINCIPAL, `select public.touch_adult('Peter Khumalo')`);
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    const sign = (who: string, name: string, opts: { signedInAt?: number } = recent) =>
+      t.as(who, `select public.sign_off_marks($1, $2) as at`, [alloc, name], opts);
+    await expect(sign(TEACHER, 'x')).rejects.toThrow(/only a DH/);
+    await expect(sign(DH, 'Nomsa Dlamini', { signedInAt: now - 86400 })).rejects.toThrow(
+      /recent sign-in/
+    );
+    await expect(sign(DH, 'Nomsa D')).rejects.toThrow(/type your name/);
+    await expect(sign(DH, 'nomsa dlamini ')).rejects.toThrow(/learner\(s\) still to mark/);
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'missing', null);
+    await sign(DH, 'nomsa dlamini ');
+    await expect(sign(DH, 'Nomsa Dlamini')).rejects.toThrow(/already signed off/);
+
+    // Saving as usual is refused; a change needs why and is waiting until approved.
+    await expect(save(alloc, k0, 1, 'marked', marks([18]))).rejects.toThrow(/signed off/);
+    const ask = (why: string) =>
+      t.as<{ id: string }>(
+        TEACHER,
+        `select public.request_mark_change($1, $2, 1, 'marked', $3, null, null, $4) as id`,
+        [alloc, k1, JSON.stringify(marks([12])), why]
+      );
+    await expect(ask('late')).rejects.toThrow(/say why/);
+    const [{ id } = { id: '' }] = await ask('Found the hand-in in the wrong pile.');
+    expect(
+      await t.as(TEACHER, `select waiting from public.task_signoff_state($1)`, [alloc])
+    ).toEqual([{ waiting: [k1] }]);
+    expect(
+      await t.as(
+        DH,
+        `select title, nickname, old_status, percent, why, mine from public.school_mark_changes($1)`,
+        [school]
+      )
+    ).toEqual([
+      {
+        title: 'Crank rhino build',
+        nickname: expect.any(String),
+        old_status: 'missing',
+        percent: 60,
+        why: 'Found the hand-in in the wrong pile.',
+        mine: false
+      }
+    ]);
+    await expect(
+      t.as(DH, `select public.decide_mark_change($1, true)`, [id], { signedInAt: now - 86400 })
+    ).rejects.toThrow(/recent sign-in/);
+    await t.as(PRINCIPAL, `select public.decide_mark_change($1, true)`, [id], recent);
+    expect(
+      await t.owner(
+        `select m.status, m.percent::float8 as percent, m.version,
+            (select h.status from public.task_mark_history h
+              where h.allocation_id = m.allocation_id and h.learner_id = m.learner_id
+              order by h.version desc limit 1) as was
+           from public.task_marks m where m.allocation_id = $1 and m.learner_id = $2`,
+        [alloc, k1]
+      )
+    ).toEqual([{ status: 'marked', percent: 60, version: 2, was: 'missing' }]);
+    await expect(
+      t.as(PRINCIPAL, `select public.decide_mark_change($1, false)`, [id], recent)
+    ).rejects.toThrow(/already decided/);
+    expect(
+      await t.as(
+        DH,
+        `select given, marked, signed_staff is not null as signed from public.school_signoffs($1)`,
+        [school]
+      )
+    ).toEqual([{ given: kids.length, marked: kids.length, signed: true }]);
+    // The audit log keeps no marks.
+    const audit = await t.owner<{ d: string }>(
+      `select coalesce(after::text, '') as d from public.audit_log where action like 'mark.%'`
+    );
+    expect(audit.every((r) => !/percent|scores|wrong pile/.test(r.d))).toBe(true);
+  });
 });
