@@ -27,8 +27,6 @@
 
 - **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links, and the printable moderation pack. To be built behind a `moderator_links` legal switch, off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
 
-- **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links (at most 30 days, revocable), and the printable moderation pack. Built behind the `moderator_links` legal switch (back office → Legal switches), off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
-
 ## Queue
 
 ### Fix first
