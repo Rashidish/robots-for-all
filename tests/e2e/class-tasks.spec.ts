@@ -2,6 +2,7 @@
 // the class in pairs with an opening and a due day, and sets photos instead of notes for one
 // learner; the learner sees the open task's brief and evidence checklist, never the memo.
 // /db/ is faked.
+import { readFileSync } from 'node:fs';
 import { expect, test } from './fixtures';
 
 const SESSION = JSON.stringify({
@@ -498,4 +499,140 @@ test('the teacher marks offline, excuses a learner and releases the marks', asyn
   await expect(page.getByText('2 mark(s) released.')).toBeVisible();
   expect(calls[2]).toEqual({ fn: 'release_marks', body: { p_allocation: 'a1' } });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
+
+test('the teacher sees term and year marks to date, offline after one visit', async ({ page }) => {
+  const pack = JSON.parse(
+    readFileSync('content/assessment-packs/intermediate/2027.json', 'utf8')
+  ) as {
+    phase: string;
+    year: number;
+    version: string;
+    grades: number[];
+    kind: string;
+    reporting: unknown;
+    schemes: {
+      id: string;
+      label: string;
+      default?: boolean;
+      year_mark: unknown;
+      terms: { term: number; slots: { id: string; type: string }[] }[];
+    }[];
+  };
+  const scheme = pack.schemes.find((s) => s.default);
+  if (!scheme) throw new Error('no default scheme');
+  const mark = (
+    id: string,
+    nickname: string,
+    slot: string,
+    status: string,
+    percent: number | null
+  ) => ({
+    learner_id: id,
+    nickname,
+    year: 2027,
+    grade: 5,
+    slot_id: slot,
+    status,
+    percent,
+    released: false
+  });
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/assessment-packs.json', (route) =>
+    route.fulfill(
+      json({
+        rubrics: [],
+        packs: [
+          {
+            phase: pack.phase,
+            year: pack.year,
+            version: pack.version,
+            grades: pack.grades,
+            kind: pack.kind,
+            scheme: scheme.id,
+            label: scheme.label,
+            pending: true,
+            slots: [],
+            reporting: pack.reporting,
+            year_mark: scheme.year_mark,
+            terms: scheme.terms.map((t) => ({
+              term: t.term,
+              slots: t.slots.map((x) => ({ id: x.id, type: x.type }))
+            }))
+          }
+        ]
+      })
+    )
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return route.fulfill(
+          json([
+            {
+              role: 'teacher',
+              organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
+            }
+          ])
+        );
+      case '/db/rest/v1/classes':
+        return route.fulfill(
+          json([
+            {
+              id: 'c1',
+              organisation_id: 'o1',
+              name: 'Grade 5A',
+              grade_band: '5-6',
+              language: 'en',
+              class_code: 'BCDFGH',
+              enrol_token: 'f'.repeat(32)
+            }
+          ])
+        );
+      case '/db/rest/v1/class_learners':
+        return route.fulfill(json([{ class_id: 'c1' }]));
+      case '/db/rest/v1/rpc/class_learner_ids':
+        return route.fulfill(json(KIDS));
+      case '/db/rest/v1/rpc/class_formal_tasks':
+        return route.fulfill(
+          json([{ ...TASK, allocation_id: 'a1', mode: 'individual', is_open: false }])
+        );
+      case '/db/rest/v1/rpc/class_marks':
+        return route.fulfill(
+          json([
+            mark('l1', 'Thandi R', 't1-test', 'marked', 70),
+            mark('l1', 'Thandi R', 't1-practical', 'marked', 80),
+            mark('l2', 'Sipho M', 't1-test', 'missing', null),
+            mark('l2', 'Sipho M', 't1-practical', 'excused', null)
+          ])
+        );
+      default:
+        return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+    }
+  });
+
+  const open = async () => {
+    await page.goto('/account/');
+    await page.locator('summary', { hasText: 'Grade 5A' }).click();
+    await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+    await page.locator('summary', { hasText: 'Term and year marks' }).click();
+  };
+  await open();
+  await expect(page.getByRole('heading', { name: 'Grade 5, 2027' })).toBeVisible();
+  await expect(page.getByText('Thandi R · Year: 75% · 6 · Meritorious achievement')).toBeVisible();
+  await expect(page.getByText('Term 1: 75% · 6').first()).toBeVisible();
+  await expect(page.getByText('Sipho M · Year: 0% · 1 · Not achieved')).toBeVisible();
+  await expect(page.getByText(/1 excused · 1 missing \(counted as 0\)/)).toBeVisible();
+  await expect(page.getByText('A missing task: not yet eligible for the examination.')).toHaveCount(
+    1
+  );
+  await expect(page.getByText('The weighting is still waiting for the district')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+
+  // Offline after one visit: the list comes from the phone.
+  await page.route('**/db/rest/v1/rpc/class_marks', (route) => route.abort());
+  await open();
+  await expect(page.getByText(/Offline: as on \d{4}-\d{2}-\d{2}/)).toBeVisible();
+  await expect(page.getByText('Thandi R · Year: 75% · 6 · Meritorious achievement')).toBeVisible();
 });

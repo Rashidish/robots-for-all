@@ -343,4 +343,27 @@ describe('marks in the database (ASM-5b)', () => {
     await save(alloc, k0, 1, 'marked', marks([17]), null, 'Re-marked.');
     expect(await asLearner(k0, `select percent from public.my_marks()`)).toEqual([{ percent: 85 }]);
   });
+
+  it('gives the class’s staff every mark by slot for term and year marks (ASM-5c2)', async () => {
+    const [, k1] = kids as [string, string];
+    const alloc = await ready();
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    await save(alloc, k1, 0, 'excused', null, 'illness');
+    const rows = await t.as<{ learner_id: string; slot_id: string | null; status: string | null }>(
+      TEACHER,
+      `select learner_id, slot_id, status, percent, released from public.class_marks($1)`,
+      [cls]
+    );
+    expect(rows.find((r) => r.learner_id === k0)).toMatchObject({
+      slot_id: 't1-practical',
+      status: 'marked',
+      percent: 80,
+      released: false
+    });
+    expect(rows.find((r) => r.learner_id === k1)).toMatchObject({ status: 'excused' });
+    expect(rows.length).toBe(kids.length);
+    await expect(t.as(DH, `select * from public.class_marks($1)`, [cls])).rejects.toThrow(
+      /only the class/
+    );
+  });
 });

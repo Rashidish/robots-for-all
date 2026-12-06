@@ -3136,5 +3136,18 @@
   "task_mark_needs_auth": "hand-in not yet authenticated",
   "task_mark_release": "Release marks to learners",
   "task_mark_released": "{n} mark(s) released.",
-  "task_mark_released_short": "released"
+  "task_mark_released_short": "released",
+  "task_marks_title": "Term and year marks",
+  "task_marks_about": "Marks to date from the marks you've saved, worked out as the school's assessment policy says. Tasks not marked yet are left out until they are.",
+  "task_marks_offline": "You're offline. Open the term and year marks once online to keep them on this phone.",
+  "task_marks_saved_at": "Offline: as on {at}.",
+  "task_marks_empty": "No marks yet.",
+  "task_marks_set": "Grade {grade}, {year}",
+  "task_marks_pending_rule": "The weighting is still waiting for the district to confirm it.",
+  "task_marks_year": "Year: {mark}",
+  "task_marks_term": "Term {n}: {mark}",
+  "task_marks_to_mark": "{n} task(s) still to mark",
+  "task_marks_excused": "{n} excused",
+  "task_marks_missing": "{n} missing (counted as 0)",
+  "task_marks_not_eligible": "A missing task: not yet eligible for the examination."
 }

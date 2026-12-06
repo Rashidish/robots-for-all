@@ -69,6 +69,13 @@ export const GET: APIRoute = () => {
         scheme: scheme.id,
         label: scheme.label,
         pending: scheme.source.status === 'pending',
+        // For term and year marks on the phone (ASM-5c2): the engine needs the tree and scale.
+        reporting: p.reporting,
+        year_mark: scheme.year_mark,
+        terms: scheme.terms.map((t) => ({
+          term: t.term,
+          slots: t.slots.map((s) => ({ id: s.id, type: s.type }))
+        })),
         slots: scheme.terms.flatMap((t) =>
           t.slots.map((s) => ({
             id: s.id,
