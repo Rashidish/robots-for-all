@@ -642,7 +642,7 @@ describe('marks in the database (ASM-5b)', () => {
       `select coalesce(after::text, '') as d from public.audit_log where action like 'moderation.%'`
     );
     expect(audit).toHaveLength(3);
-    expect(audit.every((r) => !/70|Memo applied|too high/.test(r.d))).toBe(true);
+    expect(audit.every((r) => !/"percent"|Memo applied|too high/.test(r.d))).toBe(true);
   });
 
   it('gives moderators outside the school an expiring link, by Learner ID, only while moderator_links is on (ASM-6c2)', async () => {
@@ -761,5 +761,104 @@ describe('marks in the database (ASM-5b)', () => {
     await expect(t.anon(`select public.moderation_pack($1)`, [token2])).rejects.toThrow(
       /switched off/
     );
+  });
+
+  it('builds the teacher file by Learner ID, with intervention notes and moderation (ASM-6d)', async () => {
+    const [, k1] = kids as [string, string];
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    await handIn(k0, ID1, alloc);
+    await finish(k0, ID1, 'photo');
+    await t.as(TEACHER, `select public.lock_hand_in($1)`, [ID1]);
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'marked', marks([10]));
+    const [{ id: mod } = { id: '' }] = await t.as<{ id: string }>(
+      DH,
+      `select public.start_moderation($1, $2::uuid[]) as id`,
+      [alloc, [k0]]
+    );
+    await t.as(DH, `select public.save_moderation_mark($1, $2, 78, null)`, [mod, k0]);
+    await t.as(
+      DH,
+      `select public.sign_moderation($1, 'accept', 'Well marked against the memo.', 'Nomsa Dlamini')`,
+      [mod],
+      recent
+    );
+
+    // Intervention notes: the class's teacher only, for the class's learners.
+    const note = (who: string, learner: string, text: string) =>
+      t.as<{ id: string }>(who, `select public.add_intervention_note($1, $2, $3) as id`, [
+        cls,
+        learner,
+        text
+      ]);
+    await expect(note(PARENT, k1, 'Extra practice with gears.')).rejects.toThrow(/class's teacher/);
+    await expect(note(TEACHER, k1, 'ok')).rejects.toThrow(/3 to 500/);
+    const [{ id: n1 } = { id: '' }] = await note(
+      TEACHER,
+      k1,
+      'Extra practice with gears at break.'
+    );
+    expect(
+      await t.as(TEACHER, `select nickname, note, mine from public.class_intervention_notes($1)`, [
+        cls
+      ])
+    ).toEqual([{ nickname: 'Sipho M', note: 'Extra practice with gears at break.', mine: true }]);
+
+    const file = async (who: string) =>
+      (
+        await one(
+          t.as<{ f: Record<string, unknown> }>(who, `select public.teacher_file($1) as f`, [cls])
+        )
+      ).f;
+    await expect(file(PARENT)).rejects.toThrow(/class's teacher or the school's SMT/);
+    const f = await file(TEACHER);
+    // Learner IDs only: no nickname or name anywhere in the file.
+    expect(JSON.stringify(f)).not.toMatch(/Thandi|Sipho|Lindi|Ayanda/);
+    expect(f['school']).toBe('Sizwe Primary');
+    expect((f['learners'] as string[]).length).toBe(4);
+    const [tk] = f['tasks'] as Record<string, unknown>[];
+    expect(tk).toMatchObject({
+      slot_id: 't1-practical',
+      title: 'Crank rhino build',
+      memo: 'Award 2 marks for a working crank.',
+      lesson_id: 'p1-crank-01',
+      version: 1
+    });
+    expect(tk?.['approved_by']).toMatch(/^RFS-/);
+    expect((tk?.['results'] as unknown[]).length).toBe(4);
+    const [m] = tk?.['moderations'] as Record<string, unknown>[];
+    expect(m).toMatchObject({ layer: 'school', outcome: 'accept' });
+    expect(m?.['sample']).toEqual([expect.objectContaining({ percent: 80, moderated: 78 })]);
+    expect(f['interventions']).toEqual([
+      expect.objectContaining({ note: 'Extra practice with gears at break.' })
+    ]);
+    expect(f['opt_in']).toMatchObject({ statement_version: '0.3', formal: true });
+    expect((f['programmes'] as Record<string, unknown>[])[0]).toMatchObject({
+      year: 2027,
+      grade: 5
+    });
+    // The SMT can open it too; the evidence appendix is for the class's teacher.
+    expect(Object.keys(await file(DH))).toContain('tasks');
+    expect(
+      await t.as(TEACHER, `select learner_code, type from public.teacher_file_evidence($1)`, [cls])
+    ).toEqual([
+      expect.objectContaining({ type: 'notes' }),
+      expect.objectContaining({ type: 'photo' })
+    ]);
+    await expect(t.as(DH, `select * from public.teacher_file_evidence($1)`, [cls])).rejects.toThrow(
+      /class's teacher/
+    );
+
+    // Only whoever wrote a note takes it back.
+    await expect(t.as(DH, `select public.delete_intervention_note($1)`, [n1])).rejects.toThrow(
+      /whoever wrote/
+    );
+    await t.as(TEACHER, `select public.delete_intervention_note($1)`, [n1]);
+    expect(
+      await t.as(TEACHER, `select id from public.class_intervention_notes($1)`, [cls])
+    ).toEqual([]);
   });
 });

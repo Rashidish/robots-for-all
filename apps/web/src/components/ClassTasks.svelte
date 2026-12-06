@@ -6,6 +6,7 @@
   // and other evidence, such as photos instead of written notes.
   import type { AccountClient } from '../account/client';
   import ClassMarks from './ClassMarks.svelte';
+  import TeacherFile from './TeacherFile.svelte';
   import Markbook from './Markbook.svelte';
   import TaskHandIns from './TaskHandIns.svelte';
   import {
@@ -328,7 +329,8 @@
       {/if}
     </div>
   {/each}
-  {#if tasks && tasks.some((x) => x.allocation_id)}<ClassMarks {client} {labels} {classId} />{/if}
+  {#if tasks && tasks.some((x) => x.allocation_id)}<ClassMarks {client} {labels} {classId} />
+    <TeacherFile {client} {labels} {classId} {learners} />{/if}
   {#if message}<p role="status">{message}</p>{/if}
 </details>
 
