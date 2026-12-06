@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.72 (draft) · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail
+> **Version:** 0.73 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -238,6 +238,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 - **Secrets** live in environment variables only. Never commit keys. Use least-privilege database roles and row-level security.
 - **Threat model** every feature that touches accounts, payments, uploads or messaging (note it in the spec).
 - **Legal requirements live in `docs/legal/lawyer-review.md`** (owner decision, 2026-12-05). The planning chat (*RFA Brainstorming*) writes every legal requirement there: what the law asks, the wording to check, and which switch waits for the lawyer. Claude Code doesn't draft legal requirements: it builds the feature behind its switch, links the build to its row, and lists any new legal question under *Legal questions for the planning chat* in `docs/next.md`.
+- **Legal switches** (owner rule, 2026-12-06): anything that needs the lawyer's input is built behind a switch managed in the back office (*Legal switches*, migration 0091; a site feature switch as well where pages must hide). It starts off, can be switched on only after the owner records the lawyer's sign-off, and can always be switched off. The server checks it, not only the page.
 - Run dependency and secret scanning in CI. Fix high and critical findings before merging.
 
 ---
@@ -392,3 +393,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.70 | 2026-12-05 | Repo layout: `packages/rerun` (competitions CPT-2b: an entry's program rerun on the competition service or the organiser's device, chosen by a back-office switch) |
 | 0.71 | 2026-12-05 | Lesson format: `evidence` (submissions SUB-1a) and `shot_names` in translations |
 | 0.72 | 2026-12-05 | Owner decision: legal requirements live in `docs/legal/lawyer-review.md`, written by the planning chat (RFA Brainstorming); Claude Code lists new legal questions in `docs/next.md` (§7) |
+| 0.73 | 2026-12-06 | Owner rule: anything needing the lawyer's input is built behind a back-office legal switch, off until the lawyer's sign-off is recorded (§7) |

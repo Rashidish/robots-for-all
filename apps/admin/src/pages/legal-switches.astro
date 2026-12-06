@@ -1,0 +1,112 @@
+---
+// Configuration → Legal switches (owner rule 2026-12-06, CLAUDE.md §7; migration 0091). Every
+// feature that waits for the lawyer is built behind one of these. Each starts off. The owner
+// records what the lawyer signed off (docs/legal/lawyer-review.md), then can switch it on; it can
+// always be switched off, and withdrawing the sign-off switches it off too. The database checks
+// all of this and keeps every change in the audit log.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const key = String(form.get('key') ?? '');
+  const text = String(form.get('text') ?? '').trim();
+  const call =
+    action === 'on' || action === 'off'
+      ? supabase.rpc('set_legal_switch', { p_key: key, p_on: action === 'on' })
+      : action === 'signoff'
+        ? supabase.rpc('record_legal_signoff', { p_key: key, p_note: text })
+        : action === 'withdraw'
+          ? supabase.rpc('record_legal_signoff', { p_key: key, p_note: null })
+          : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'on'
+        ? `“${key}” is on.`
+        : action === 'off'
+          ? `“${key}” is off.`
+          : action === 'withdraw'
+            ? `The sign-off for “${key}” is withdrawn, and it is off.`
+            : 'Saved.';
+}
+
+interface Row {
+  key: string;
+  about: string;
+  review_ref: string;
+  is_on: boolean;
+  updated_at: string;
+  lawyer_signed_off_at: string | null;
+  lawyer_note: string | null;
+}
+const { data, error: readError } = await supabase.rpc('legal_switches_view');
+const rows = (data as Row[] | null) ?? [];
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Legal switches">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Features that wait for the lawyer are built and tested, then left off here. Record what the
+    lawyer signed off (see <code>docs/legal/lawyer-review.md</code>), then switch the feature on.
+    Switching off works at any time and takes effect straight away.
+  </p>
+  {rows.map((r) => (
+    <section>
+      <h2>
+        <code>{r.key}</code>: {r.is_on ? 'on' : 'off'}
+      </h2>
+      <p>{r.about}</p>
+      <p class="muted">
+        Lawyer review: {r.review_ref}. Changed {when(r.updated_at)}.
+      </p>
+      {r.lawyer_signed_off_at ? (
+        <>
+          <p>
+            Signed off {when(r.lawyer_signed_off_at)}: <q>{r.lawyer_note}</q>
+          </p>
+          <form method="post">
+            <input type="hidden" name="key" value={r.key} />
+            <input type="hidden" name="action" value={r.is_on ? 'off' : 'on'} />
+            <button type="submit">{r.is_on ? 'Switch off' : 'Switch on'}</button>
+          </form>
+          <form method="post">
+            <input type="hidden" name="key" value={r.key} />
+            <input type="hidden" name="action" value="withdraw" />
+            <button type="submit">Withdraw the sign-off (switches it off)</button>
+          </form>
+        </>
+      ) : (
+        <form method="post">
+          <input type="hidden" name="key" value={r.key} />
+          <input type="hidden" name="action" value="signoff" />
+          <label>
+            What the lawyer signed off, and when
+            <input type="text" name="text" minlength="10" maxlength="500" required />
+          </label>
+          <button type="submit">Record the sign-off</button>
+        </form>
+      )}
+    </section>
+  ))}
+</Admin>
