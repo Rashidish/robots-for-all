@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LIBRARY, missionSheet } from './blocks';
+import { DEFAULT_INSPECTION, LIBRARY, missionSheet } from './blocks';
 import { dryRun, playsEveryBlock, roundRobin, seedOrder } from './dryrun';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
@@ -193,5 +193,63 @@ describe('dry run with categories and consents (EV-c)', () => {
     expect(r.schedule.filter((l) => l.startsWith('Field set-up round'))).toHaveLength(2);
     expect(r.ranking.length).toBeGreaterThan(0);
     expect(r.ranking[0]?.score).toMatch(/^\d+ points \(rounds \d+, \d+\)$/);
+  });
+
+  it('runs an event day: badges, practice, boards, qualifying and a crossed knockout (EV-e)', () => {
+    const t = read('mission-day');
+    const blocks = t['blocks'] as Record<string, unknown>[];
+    const at = blocks.findIndex((b) => b['block'] === 'inspection');
+    blocks.splice(at, 1, {
+      block: 'inspection',
+      version: 2,
+      settings: { items: DEFAULT_INSPECTION, attempts: 2 },
+      organiser: []
+    });
+    blocks.push(
+      {
+        block: 'accreditation',
+        version: 1,
+        settings: { roles: ['participant', 'coach', 'referee'], per_page: 6, show_team: true },
+        organiser: []
+      },
+      {
+        block: 'practice',
+        version: 1,
+        settings: { boards: 2, slot_minutes: 5, slots_per_team: 1 },
+        organiser: []
+      },
+      {
+        block: 'boards',
+        version: 1,
+        settings: { boards: 4, per_board: 2, pairing: 'random_balanced', rotate: true },
+        organiser: []
+      },
+      {
+        block: 'qualifying',
+        version: 1,
+        settings: {
+          rounds: 3,
+          rank_by: 'best',
+          best_n: 1,
+          tiebreak: ['highest_round', 'total', 'lot']
+        },
+        organiser: []
+      },
+      {
+        block: 'knockout_score',
+        version: 1,
+        settings: { advance: 8, third_place: true },
+        organiser: []
+      }
+    );
+    const r = dryRun(t, { seed: 4 });
+    expect(r.problems).toEqual([]);
+    expect(r.schedule.some((l) => l.startsWith('Badges:'))).toBe(true);
+    expect(r.schedule.some((l) => l.startsWith('Practice:'))).toBe(true);
+    expect(r.schedule.filter((l) => / round \d: \d+ heats on 4 boards/.test(l))).toHaveLength(3);
+    expect(r.matches.filter((m) => m.stage.endsWith('Quarter-final'))).toHaveLength(4);
+    expect(r.matches.filter((m) => m.stage.endsWith('Third place'))).toHaveLength(1);
+    expect(r.ranking.slice(0, 4).map((x) => x.place)).toEqual([1, 2, 3, 4]);
+    expect(r.ranking.slice(0, 4).every((x) => x.score === 'knockout')).toBe(true);
   });
 });
