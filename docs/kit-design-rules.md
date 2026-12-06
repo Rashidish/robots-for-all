@@ -1,6 +1,6 @@
 # Kit design rules (Cardboard to Innovation platform)
 
-> **Version:** 0.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.3 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > From the handover of the *Funder renders* chat (CAD, renders and IP), 2026-12-06. That chat builds 3D models, photo-real funder images and cut files from decisions made here or by the owner; it makes no product decisions. **It also handles marketing and presentations** (owner, 2026-12-06). To hand work to it: send a decision, sketch or template photo; it models and renders it and updates the CAD files, legal notices and the zip.
 
 ## 1. What exists (held by the owner in `Robots_For_All_funder_renders.zip`)
@@ -18,7 +18,7 @@
 | Platform material | Laser-cut **3 mm MDF** |
 | Grid | **4.8 mm holes on an 8 mm brick-compatible grid** |
 | Round base | **168 mm** across; **20 mm centre hole**; a ring of **six M3 standoff holes at r76**; **wheel slots at ±63 mm**; **four diagonal servo slots** |
-| Other shapes | Square, rectangle, triangle and cross keep the same centre hole, ring and grid, so **any shape stacks with any other** |
+| Other shapes | Square, rectangle, triangle, cross and **X** (280 mm span on the diagonals, 88 mm arms over a Ø180 round core, drive-wheel slots in the core, a servo slot near each arm end) keep the same centre hole, ring and grid, so **any shape stacks with any other** |
 | Bases | Stay **full MDF**. Brick parts plug into the base; they never replace it |
 | Standard parts | **Robotbit** board, **TT motors** in aluminium brackets, **acrylic** hubs and servo arms, **MDF wheels with rubber bands**, **SG90 servos** |
 
@@ -50,3 +50,4 @@
 |---|---|---|
 | 0.1 | 2026-12-06 | First version from the Funder renders chat's handover |
 | 0.2 | 2026-12-06 | Owner: the renders chat also does marketing and presentations; the commercial leg on robotsforall.co.za |
+| 0.3 | 2026-12-06 | X shape added (marketing chat's CI v1.1); renders use teal and sunflower gold acrylic, orange optional |
