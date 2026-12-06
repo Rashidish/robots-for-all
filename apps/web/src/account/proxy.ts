@@ -184,6 +184,7 @@ export const RPC = new Set([
   'save_mark',
   'release_marks',
   'task_marks_for',
+  'task_marking',
   'my_marks',
   'lock_hand_in',
   'hand_in_intact',

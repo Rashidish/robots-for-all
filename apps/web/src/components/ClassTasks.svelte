@@ -5,6 +5,7 @@
   // and the opening day has come. Per learner, the kind of attainment assessed (the type only)
   // and other evidence, such as photos instead of written notes.
   import type { AccountClient } from '../account/client';
+  import Markbook from './Markbook.svelte';
   import TaskHandIns from './TaskHandIns.svelte';
   import {
     assignmentFrom,
@@ -274,6 +275,7 @@
 
       {#if x.allocation_id && x.is_open}
         <TaskHandIns {client} {labels} allocationId={x.allocation_id} />
+        <Markbook {client} {labels} allocationId={x.allocation_id} />
       {/if}
       {#if x.allocation_id && editing !== x.task_id}
         <details class="options">

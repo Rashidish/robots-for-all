@@ -115,9 +115,12 @@
     })();
     if (cached) ({ rows, marking, library } = cached);
     try {
-      const s = await client.session();
-      adult = s?.userId ?? '';
-      queue = readQueue(local(), adult).filter((q) => q.allocation === allocationId);
+      adult = (await client.session())?.userId ?? '';
+    } catch {
+      // Offline with an old session: saves wait for the next visit.
+    }
+    queue = adult ? readQueue(local(), adult).filter((q) => q.allocation === allocationId) : [];
+    try {
       const [list, how] = await Promise.all([
         client.rpc<Row[] | null>('task_marks_for', { p_allocation: allocationId }),
         client.rpc<Marking[] | null>('task_marking', { p_allocation: allocationId })
@@ -154,17 +157,15 @@
       return;
     }
     const r = await sendQueue((fn, args) => client.rpc(fn, args), mine);
-    writeQueue(local(), adult, [
-      ...all.filter((q) => q.allocation !== allocationId),
-      ...r.left
-    ]);
+    writeQueue(local(), adult, [...all.filter((q) => q.allocation !== allocationId), ...r.left]);
     queue = r.left;
     if (r.problems.length) message = r.problems.join(' · ');
     else if (r.left.some((q) => q.conflict)) message = t('task_mark_conflict');
     else if (r.sent > 0) message = fill(t('task_mark_sent'), { n: r.sent });
     if (r.sent > 0) {
       try {
-        rows = (await client.rpc<Row[] | null>('task_marks_for', { p_allocation: allocationId })) ?? [];
+        rows =
+          (await client.rpc<Row[] | null>('task_marks_for', { p_allocation: allocationId })) ?? [];
         if (marking) remember({ rows, marking, library });
       } catch {
         // Shown next time.
@@ -250,7 +251,8 @@
     try {
       const n = await client.rpc<number>('release_marks', { p_allocation: allocationId });
       message = fill(t('task_mark_released'), { n });
-      rows = (await client.rpc<Row[] | null>('task_marks_for', { p_allocation: allocationId })) ?? [];
+      rows =
+        (await client.rpc<Row[] | null>('task_marks_for', { p_allocation: allocationId })) ?? [];
     } catch (err) {
       message = err instanceof Error && err.message ? err.message : t('account_error');
     } finally {
@@ -283,7 +285,10 @@
   });
 </script>
 
-<details class="markbook" ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && !rows && load()}>
+<details
+  class="markbook"
+  ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && !rows && load()}
+>
   <summary>{t('task_mark_title')}</summary>
   <p class="muted">{t('task_mark_about')}</p>
   {#if marking && !scoring}<p class="muted">{t('task_mark_no_scoring')}</p>{/if}
@@ -323,7 +328,12 @@
                     </button>
                   </p>
                 {:else if i.type === 'photo' && i.object_key && photos[i.object_key]}
-                  <img src={photos[i.object_key]} alt={i.description ?? ''} width="160" height="120" />
+                  <img
+                    src={photos[i.object_key]}
+                    alt={i.description ?? ''}
+                    width="160"
+                    height="120"
+                  />
                 {/if}
               {/each}
             {/if}
@@ -341,13 +351,17 @@
             {#if status === 'excused'}
               <label for={`reason-${r.learner_id}`}>{t('task_mark_reason')}</label>
               <select id={`reason-${r.learner_id}`} bind:value={reason}>
-                {#each REASONS as x (x)}<option value={x}>{t(`task_handin_reason_${x}`)}</option>{/each}
+                {#each REASONS as x (x)}<option value={x}>
+                    {t(`task_handin_reason_${x}`)}
+                  </option>{/each}
               </select>
             {:else if status === 'marked' && scoring && scores}
               {#if scoring.kind === 'marks' && scores.kind === 'marks'}
                 {@const sc = scores}
                 {#each [...sc.marks.keys()] as q (q)}
-                  <label for={`q-${r.learner_id}-${q}`}>{fill(t('task_mark_question'), { n: q + 1 })}</label>
+                  <label for={`q-${r.learner_id}-${q}`}>
+                    {fill(t('task_mark_question'), { n: q + 1 })}
+                  </label>
                   <input
                     id={`q-${r.learner_id}-${q}`}
                     type="number"
@@ -367,7 +381,12 @@
                     </button>
                   {/if}
                 </p>
-                <p>{fill(t('task_mark_total'), { n: sc.marks.reduce((a, b) => a + (b || 0), 0), of: scoring.total })}</p>
+                <p>
+                  {fill(t('task_mark_total'), {
+                    n: sc.marks.reduce((a, b) => a + (b || 0), 0),
+                    of: scoring.total
+                  })}
+                </p>
               {:else if scoring.kind === 'rubric' && scores.kind === 'rubric'}
                 {@const sc = scores}
                 {#each scoring.criteria as c, k (k)}
@@ -393,9 +412,10 @@
               </p>
             {/if}
             <label for={`fb-${r.learner_id}`}>{t('task_mark_feedback')}</label>
-            <textarea id={`fb-${r.learner_id}`} rows="3" maxlength="1000" bind:value={feedback}></textarea>
+            <textarea id={`fb-${r.learner_id}`} rows="3" maxlength="1000" bind:value={feedback}
+            ></textarea>
             <p class="actions">
-              <button class="button" type="submit" disabled={status === 'marked' && (pct === null)}>
+              <button class="button" type="submit" disabled={status === 'marked' && pct === null}>
                 {t('task_mark_save')}
               </button>
               <button type="button" class="plain" onclick={() => (open = null)}>
