@@ -179,4 +179,41 @@ describe('name key rotation', () => {
     expect(r).toEqual({ rekeyed: 0, unreadable: 0 });
     expect(sent).toEqual([]);
   });
+
+  it('locks admission numbers again, bound to their row (migration 0093)', async () => {
+    const ID = '99999999-9999-4999-8999-999999999999';
+    const old = await lock(1, `admission:${ID}`, '2027/0145');
+    let saved: Record<string, unknown>[] = [];
+    const fetchAdmission = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const fn = /\/rpc\/(\w+)$/.exec(String(input))?.[1] ?? '';
+      if (fn === 'names_to_rekey')
+        return Response.json(
+          saved.length
+            ? []
+            : [
+                {
+                  kind: 'admission',
+                  id: ID,
+                  token_hash: null,
+                  name: old.bytes,
+                  name_key: 1,
+                  contact: null,
+                  contact_key: null,
+                  token: null,
+                  token_key: null
+                }
+              ]
+        );
+      if (fn === 'rekey_names') {
+        saved = (JSON.parse(String(init?.body)) as { p_rows: Record<string, unknown>[] }).p_rows;
+        return Response.json(saved.length);
+      }
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+    const report = await rekeyNames(env, { fetch: fetchAdmission, now: () => 0 }, keys);
+    expect(report).toEqual({ rekeyed: 1, unreadable: 0 });
+    const [row] = saved as [Record<string, unknown>];
+    expect(row).toMatchObject({ kind: 'admission', id: ID, name_key: 2, old_name_key: 1 });
+    expect(await open({ bytes: String(row['name']), key: 2 }, `admission:${ID}`)).toBe('2027/0145');
+  });
 });

@@ -152,7 +152,13 @@ export function accountClient(deps: Deps) {
     /** A certificate or badge-card PDF from the certificate service; never stored by this client. */
     async certPdf(
       path:
-        'certificate' | 'certificates' | 'course' | 'competition' | 'parent-badge' | 'record-sheet',
+        | 'certificate'
+        | 'certificates'
+        | 'course'
+        | 'competition'
+        | 'parent-badge'
+        | 'record-sheet'
+        | 'sa-sams',
       body: Record<string, unknown>
     ): Promise<Blob> {
       const res = await deps.fetch(`/cert/${path}`, json(body, await token()));
@@ -168,7 +174,7 @@ export function accountClient(deps: Deps) {
      * decrypted. What it returns is never stored by this client.
      */
     async cert<T = unknown>(
-      path: 'name' | 'show-names' | 'enrol' | 'pending' | 'confirm' | 'sace',
+      path: 'name' | 'show-names' | 'enrol' | 'pending' | 'confirm' | 'sace' | 'admission',
       body: Record<string, unknown>
     ): Promise<T> {
       return call<T>(deps, path, json(body, await token()), '/cert');

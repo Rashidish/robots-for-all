@@ -3181,7 +3181,21 @@
   "records_excused": "Excused",
   "records_missing": "Missing (0)",
   "task_marks_record_sheet": "Print the record sheet",
-  "task_marks_record_about": "A PDF with each learner's Learner ID, full name and formal task results, for the school's file. It is confidential: every print is logged.",
+  "task_marks_record_about": "PDFs with each learner's Learner ID, full name and formal task results, for the school's file and for capture into SA-SAMS. They are confidential: every print is logged.",
   "task_marks_record_recent": "Sign in again to print names (you signed in more than 12 hours ago).",
-  "task_marks_record_failed": "The record sheet could not be printed. Try again later."
+  "task_marks_record_failed": "The record sheet could not be printed. Try again later.",
+  "records_sa_sams_title": "SA-SAMS capture sheet: Coding and Robotics",
+  "records_admission": "Admission number",
+  "task_marks_sa_sams_sheet": "Print the SA-SAMS capture sheet",
+  "admission_title": "Admission numbers",
+  "admission_about": "Your school keeps admission numbers. Type each learner's number: it is locked as soon as you save it and shows only on the SA-SAMS capture sheet.",
+  "admission_number": "Admission number",
+  "admission_has": "saved",
+  "admission_none": "not saved",
+  "admission_save": "Save",
+  "admission_remove": "Remove",
+  "admission_saved": "Saved.",
+  "admission_removed": "Removed.",
+  "admission_bad": "Use letters, digits, / and - only (at most 20).",
+  "admission_failed": "Not saved. Try again later."
 }

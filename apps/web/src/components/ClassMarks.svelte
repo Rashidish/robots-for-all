@@ -8,6 +8,7 @@
   import { levelKey, type Mark } from '../../../../packages/assess/src/calc';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import AdmissionNumbers from './AdmissionNumbers.svelte';
   import {
     classMarks,
     type ClassMarks,
@@ -41,15 +42,15 @@
   let named = $state(false);
   let printing = $state(false);
 
-  async function printSheet() {
+  async function printSheet(sheet: 'record-sheet' | 'sa-sams') {
     printing = true;
     message = '';
     try {
-      const pdf = await client.certPdf('record-sheet', {
+      const pdf = await client.certPdf(sheet, {
         class: classId,
         language: document.documentElement.lang || 'en'
       });
-      saveFile(pdf, 'record-sheet.pdf');
+      saveFile(pdf, sheet === 'sa-sams' ? 'sa-sams-sheet.pdf' : 'record-sheet.pdf');
     } catch (err) {
       message =
         err instanceof AccountError && err.message === 'recent sign-in needed'
@@ -154,9 +155,15 @@
   {/each}
   {#if named && sets && sets.length > 0}
     <p class="muted">{t('task_marks_record_about')}</p>
-    <button type="button" disabled={printing} onclick={printSheet}>
-      {t('task_marks_record_sheet')}
-    </button>
+    <p class="print">
+      <button type="button" disabled={printing} onclick={() => printSheet('record-sheet')}>
+        {t('task_marks_record_sheet')}
+      </button>
+      <button type="button" disabled={printing} onclick={() => printSheet('sa-sams')}>
+        {t('task_marks_sa_sams_sheet')}
+      </button>
+    </p>
+    <AdmissionNumbers {client} {labels} {classId} />
   {/if}
   {#if message}<p role="status">{message}</p>{/if}
 </details>
@@ -178,6 +185,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-2);
+  }
+  .print {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
   .flag {
     font-weight: 600;
