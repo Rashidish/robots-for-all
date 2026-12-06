@@ -3,9 +3,11 @@
   // marks to date per term and for the year, worked out on the phone with the same engine the
   // server uses, with the %, the code and its description; what is still to be marked; and a
   // flag when a missing task blocks the examination. Kept on the phone from the last visit, so it
-  // opens offline. Nicknames only.
+  // opens offline. Nicknames only here; the record sheet with full names (ASM-6b2, §4.6) is a PDF
+  // from the certificate service, offered only while the `named_records` legal switch is on.
   import { levelKey, type Mark } from '../../../../packages/assess/src/calc';
-  import type { AccountClient } from '../account/client';
+  import { AccountError, type AccountClient } from '../account/client';
+  import { saveFile } from '../account/download';
   import {
     classMarks,
     type ClassMarks,
@@ -36,6 +38,28 @@
   let saved = $state('');
   let message = $state('');
 
+  let named = $state(false);
+  let printing = $state(false);
+
+  async function printSheet() {
+    printing = true;
+    message = '';
+    try {
+      const pdf = await client.certPdf('record-sheet', {
+        class: classId,
+        language: document.documentElement.lang || 'en'
+      });
+      saveFile(pdf, 'record-sheet.pdf');
+    } catch (err) {
+      message =
+        err instanceof AccountError && err.message === 'recent sign-in needed'
+          ? t('task_marks_record_recent')
+          : t('task_marks_record_failed');
+    } finally {
+      printing = false;
+    }
+  }
+
   function show(rows: MarkRow[], packs: PackMarks[]) {
     sets = classMarks(packs, rows);
   }
@@ -54,6 +78,11 @@
     } catch {
       // Nothing kept: needs a connection.
     }
+    // The server checks the switch again when the sheet is printed.
+    client
+      .rpc<boolean>('legal_switch_on', { p_key: 'named_records' })
+      .then((on) => (named = on === true))
+      .catch(() => (named = false));
     try {
       const [rows, packs] = await Promise.all([
         client.rpc<MarkRow[] | null>('class_marks', { p_class: classId }),
@@ -123,6 +152,12 @@
       {/each}
     </ul>
   {/each}
+  {#if named && sets && sets.length > 0}
+    <p class="muted">{t('task_marks_record_about')}</p>
+    <button type="button" disabled={printing} onclick={printSheet}>
+      {t('task_marks_record_sheet')}
+    </button>
+  {/if}
   {#if message}<p role="status">{message}</p>{/if}
 </details>
 

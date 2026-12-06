@@ -446,4 +446,37 @@ describe('marks in the database (ASM-5b)', () => {
     );
     expect(audit.every((r) => !/percent|scores|wrong pile/.test(r.d))).toBe(true);
   });
+
+  it('gives the certificate service the record sheet only while named_records is on; logged (ASM-6b2)', async () => {
+    const alloc = await ready();
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    const rows = (who: string) =>
+      t.service<{ learner_code: string; results: { title: string; percent: number | null }[] }>(
+        `select learner_code, results from public.record_sheet_rows($1, $2)`,
+        [cls, who]
+      );
+    await expect(rows(TEACHER)).rejects.toThrow(/switched off/);
+    await t.as(
+      ROOT,
+      `select public.record_legal_signoff('named_records', 'Signed 2027-01-10 by counsel')`
+    );
+    await t.as(ROOT, `select public.set_legal_switch('named_records', true)`);
+    await expect(rows(PARENT)).rejects.toThrow(/only the class/);
+    const sheet = await rows(TEACHER);
+    expect(sheet).toHaveLength(kids.length);
+    expect(sheet.every((r) => /^RFA-/.test(r.learner_code))).toBe(true);
+    expect(sheet.flatMap((r) => r.results.map((x) => x.title))).toContain('Crank rhino build');
+    expect(await rows(DH)).toHaveLength(kids.length);
+    expect(
+      await t.owner(`select kind, names_printed from public.named_prints order by id`)
+    ).toEqual([
+      { kind: 'record_sheet', names_printed: kids.length },
+      { kind: 'record_sheet', names_printed: kids.length }
+    ]);
+    await expect(
+      t.as(TEACHER, `select * from public.record_sheet_rows($1, $2)`, [cls, TEACHER])
+    ).rejects.toThrow(/permission denied/);
+    await t.as(ROOT, `select public.set_legal_switch('named_records', false)`);
+    await expect(rows(TEACHER)).rejects.toThrow(/switched off/);
+  });
 });

@@ -192,6 +192,8 @@ export const RPC = new Set([
   'decide_mark_change',
   'school_signoffs',
   'school_mark_changes',
+  // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
+  'legal_switch_on',
   'my_marks',
   'lock_hand_in',
   'hand_in_intact',

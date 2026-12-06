@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.24 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.25 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -41,6 +41,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.22 | 2026-12-06 | ASM-5c2 built (§5.5): term and year marks per class on the teacher's phone (migration 0089) |
 | 0.23 | 2026-12-06 | ASM-6 split into 6a–6e; ASM-6a built (§5.4 FR-M5, §5.8 FR-R2): sign-off of a task's marks and changes after it (migration 0090) |
 | 0.24 | 2026-12-06 | ASM-6b split into 6b1–6b3; names and admission numbers on formal records wait behind the `named_records` legal switch (owner rule 2026-12-06); ASM-6b1 built (migration 0091) |
+| 0.25 | 2026-12-06 | ASM-6b2 built: the record sheet (migration 0092, `/cert/record-sheet`), behind `named_records` |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -216,6 +217,8 @@ Organisation roles added to M5 (row-level security, audit log):
 - **FR-M5** A change after sign-off needs a reason and DH approval; both values are kept.
 - **FR-M6** Script scanning (opt-in C only): guided capture, about 150 KB a page, queued offline; stored in the `/files/` store, linked by Learner ID; the name area covered on the device before upload.
 - **FR-M7** **Collect mode** for one-phone classrooms (submissions §4.2), with on-time/late against the due date.
+
+*As built (ASM-6b2, 2026-12-06, migration 0092):* the class's teacher, or a DH or the principal of its school, taps *Print the record sheet* under *Term and year marks*. The button shows only while the `named_records` legal switch is on, and the database checks the switch again on every print. The certificate service (with a sign-in in the last 12 hours) asks the database as the service on the caller's behalf, opens the names in memory and returns an A4 landscape PDF: per learner the Learner ID, full name (blank without the parent's consent for a record name), each formal task's result (rounded %, *Excused* or *Missing (0)*) and an empty column for support comments, 20 learners a page, with a confidential footer. Every print is logged in `named_prints` (who, which class, how many names, never the names) and the audit log. Nothing with names is kept on the phone.
 
 *As built (ASM-6a, 2026-12-06, migration 0090):* a DH or the principal signs off a class's marks for a task (*Sign off marks* on the school's account page) once every learner it is given to is marked, excused or missing. Signing needs a sign-in in the last 12 hours, the name typed as on the account (checked, never stored) and a Staff ID. From then on the database refuses ordinary saves to those marks (FR-R2). The teacher asks for a change with why (10–300 characters, online), and a DH or the principal who didn't ask approves or declines it, with a recent sign-in and their Staff ID (FR-M5). Approving keeps the old mark in the history and the change (old value, new value, why, who asked and who decided) in `mark_changes`. The audit log records who signed and decided, never the marks or why.
 

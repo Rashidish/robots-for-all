@@ -3171,5 +3171,17 @@
   "task_mark_change_why": "Why this mark changes",
   "task_mark_change_ask": "Ask the DH to approve",
   "task_mark_change_sent": "Sent to the DH for approval.",
-  "task_mark_change_waiting": "change waiting for the DH"
+  "task_mark_change_waiting": "change waiting for the DH",
+  "records_title": "Record sheet: Coding and Robotics",
+  "records_head": "{school} · {class} · Grade {grade}",
+  "records_footer": "Printed {date}. Confidential: learners' full names. Keep in the school's file. Page {page} of {of}",
+  "records_learner_id": "Learner ID",
+  "records_name": "Full name",
+  "records_comments": "Support comments",
+  "records_excused": "Excused",
+  "records_missing": "Missing (0)",
+  "task_marks_record_sheet": "Print the record sheet",
+  "task_marks_record_about": "A PDF with each learner's Learner ID, full name and formal task results, for the school's file. It is confidential: every print is logged.",
+  "task_marks_record_recent": "Sign in again to print names (you signed in more than 12 hours ago).",
+  "task_marks_record_failed": "The record sheet could not be printed. Try again later."
 }
