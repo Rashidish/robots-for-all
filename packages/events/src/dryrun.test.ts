@@ -1,0 +1,81 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { LIBRARY } from './blocks';
+import { dryRun, playsEveryBlock, roundRobin, seedOrder } from './dryrun';
+
+const ROOT = join(import.meta.dirname, '../../../content/events');
+const read = (id: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(join(ROOT, id, 'template.json'), 'utf8')) as Record<string, unknown>;
+const ids = readdirSync(ROOT);
+
+describe('dry run (EV-4)', () => {
+  it('plays every block in the library', () => {
+    expect(playsEveryBlock(LIBRARY.map((b) => b.id))).toBe(true);
+  });
+
+  it.each(ids)('plays %s with no problems', (id) => {
+    const r = dryRun(read(id), { seed: 7 });
+    expect(r.problems).toEqual([]);
+    expect(r.teams).toHaveLength(24);
+    expect(r.ranking.length).toBeGreaterThan(0);
+    expect(r.exports.team_list.split('\n')).toHaveLength(25);
+    expect(r.exports.results.split('\n')[0]).toBe('bracket,place,team,score');
+  });
+
+  it('is the same event for the same seed, and another for another', () => {
+    const t = read('robot-matches');
+    expect(dryRun(t, { seed: 3 })).toEqual(dryRun(t, { seed: 3 }));
+    expect(dryRun(t, { seed: 3 }).ranking).not.toEqual(dryRun(t, { seed: 4 }).ranking);
+  });
+
+  it('ranks timed runs by time, did-not-finish last, absent and failed teams out', () => {
+    const r = dryRun(read('timed-run'), { seed: 11 });
+    const playing = r.teams.filter((t) => !t.absent && t.inspection !== 'failed');
+    expect(r.ranking).toHaveLength(playing.length);
+    const dnf = r.ranking.findIndex((x) => x.score === 'did not finish');
+    if (dnf >= 0)
+      expect(r.ranking.slice(dnf).every((x) => x.score === 'did not finish')).toBe(true);
+    expect(r.certificates).toBeGreaterThan(playing.length);
+  });
+
+  it('plays groups then a knockout with a third-place match', () => {
+    const t = read('robot-matches');
+    const blocks = t['blocks'] as { block: string; settings: Record<string, unknown> }[];
+    const m = blocks.find((b) => b.block === 'match_play');
+    if (!m) throw new Error('no match_play');
+    m.settings['groups'] = 4;
+    const r = dryRun(t, { seed: 5 });
+    expect(r.problems).toEqual([]);
+    expect(r.matches.some((x) => x.stage === 'Group 4')).toBe(true);
+    expect(r.matches.filter((x) => x.stage === 'Final')).toHaveLength(1);
+    expect(r.matches.filter((x) => x.stage === 'Third place')).toHaveLength(1);
+    const places = r.ranking.map((x) => x.place);
+    expect(places).toEqual(places.map((_, i) => i + 1));
+  });
+
+  it('lists the rules it could not apply', () => {
+    const t = read('robot-matches');
+    const blocks = t['blocks'] as { block: string; settings: Record<string, unknown> }[];
+    const m = blocks.find((b) => b.block === 'match_play');
+    if (!m) throw new Error('no match_play');
+    m.settings['groups'] = 16;
+    expect(dryRun(t, { seed: 1 }).problems.join('\n')).toMatch(/can't fill 16 groups/);
+    m.settings['groups'] = 6;
+    m.settings['advance'] = 8;
+    expect(dryRun(t, { seed: 1 }).problems.join('\n')).toMatch(/8 go through from a group of only/);
+    expect(dryRun({ id: 'Bad' }).problems.length).toBeGreaterThan(0);
+  });
+});
+
+describe('pairing helpers', () => {
+  it('seeds a knockout with the top seeds apart', () => {
+    expect(seedOrder(8)).toEqual([1, 8, 4, 5, 2, 7, 3, 6]);
+  });
+  it('plays everyone once in a round robin', () => {
+    const rounds = roundRobin(['a', 'b', 'c', 'd', 'e']);
+    const pairs = rounds.flat().map((p) => [...p].sort().join(''));
+    expect(new Set(pairs).size).toBe(10);
+    expect(pairs).toHaveLength(10);
+  });
+});

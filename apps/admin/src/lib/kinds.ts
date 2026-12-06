@@ -35,7 +35,8 @@ export interface ContentKind<T extends Item> {
     | 'course'
     | 'course_module'
     | 'assessment_pack'
-    | 'rubric';
+    | 'rubric'
+    | 'event_template';
   noun: string;
   path(id: string): string;
   /**
