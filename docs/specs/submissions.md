@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.13 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.14 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -127,6 +127,8 @@ The no-device route: a printed answer sheet recorded by its sheet code (M5 step 
 - **Locked evidence** can't be edited or deleted except by the retention job. "Hide existing videos" hides but never deletes locked formal evidence.
 - **Late flag:** recorded against the server clock; the teacher decides what it means unless the policy pack sets a rule.
 
+*As built (SUB-3a, 2026-12-05, migration 0084):* a formal hand-in (`hand_in_task`) belongs to an allocation (assessment ASM-4b2) and must match the evidence asked of that learner (the task's, or the teacher's other evidence for them): notes and an answer-sheet code only where asked, required notes and files there, no more files than asked; at upload, only the kinds of file asked for, one program, photos from the camera only (or Collect), and a full quota doesn't stop formal work. *Late* is set by the server clock against the learner's due date. A second hand-in after the due date needs a second opportunity (`reopen_task`: a reason type from illness, family, school, technical or other, and a new due date; only the type is kept, and the audit log keeps neither). The class's teacher authenticates (`lock_hand_in`) once every file is in: the hand-in locks and the SHA-256 over every item (files by their hash, notes and codes by their words) is kept; `hand_in_intact` checks it later. Locked work can't change; a second opportunity after the lock lets the learner hand in a new version. The screens are SUB-3b.
+
 ---
 
 ## 6. Moderation and AI (by context)
@@ -251,3 +253,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.11 | 2026-12-05 | SUB-1c2 built: the *Photo face blur* switch (lawyer's sign-off recorded by the owner first, justification, audited), enforced by the database; photo thumbnails in the teacher's class view |
 | 0.12 | 2026-12-05 | SUB-2 split into SUB-2a (database: Collect hand-ins for a learner or a team, built and working, the teacher's uploads) and SUB-2b (the Collect screen); SUB-2a built |
 | 0.13 | 2026-12-05 | SUB-2b built: the Collect screen (`/collect/`): class list or Learner ID (phone QR reader or typed), photos with the face check, the phone's program, built and working, the teacher's offline outbox |
+| 0.14 | 2026-12-05 | SUB-3 split into SUB-3a (database: formal hand-ins against the evidence asked, camera only, late, second opportunity, locking and hashing; migration 0084) and SUB-3b (screens) |
