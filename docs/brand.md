@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.0 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -34,13 +34,12 @@
 ### 2.2 Space banners
 | Space | Banner | White text |
 |---|---|---|
-| Home page, public pages, **back office** | Petrol 1 `#2D919C` | 3.7 : 1, large text only |
-| Learner spaces (Learn, Code, Simulate…) | Mint teal `#0F6B58` | 6.2 : 1 |
+| Home page, public pages, **learner spaces** (Learn, Code, Simulate…), **back office** | Petrol 1 `#2D919C` | 3.7 : 1, large text only |
 | Schools and teachers (classes, markbook, teacher courses) | Aqua sky `#0D6477` | 6.8 : 1 |
 | Families and clubs | Sea glass `#0E6F6C` | 6.0 : 1 |
 | `robotsforall.co.za` (commercial) | **Open**: may get its own scheme from the marketing chat | |
 
-*Open point for the owner:* whether learner spaces keep Mint teal or use the petrol banner like the home page.
+Mint teal is not used (owner, 2026-12-06: learners see petrol).
 
 ### 2.3 Small tags
 The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`.
@@ -99,4 +98,5 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-06 | Owner: learner spaces use the petrol 1 banner; mint teal dropped |
 | 1.0 | 2026-12-06 | First CI, chosen by the owner: white background, petrol 1 banner for home, public and back office, space banners (mint, aqua sky, sea glass), white dot grid, sun-yellow chips, contrast rules, look-alike rules |
