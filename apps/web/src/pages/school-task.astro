@@ -1,0 +1,76 @@
+---
+// Hand in a school task (submissions SUB-3b2, assessment FR-T7): /school-task/#a=<allocation>,
+// opened from the learner's page. The task and what it asks for come from the copy the learner's
+// page keeps on the phone, then from the database; the hand-in waits in the outbox when offline.
+// Off on the live site until formal assessment is switched on (after the lawyer, §7).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../i18n';
+import { localLesson } from '../lessons/translations';
+import { getLessons } from '../lessons/load';
+import { starterLink } from '../lessons/programs';
+import { featureOn } from '../site';
+
+const open = (featureOn('accounts') && featureOn('formal_assessment')) || __RFA_SHOW_DRAFTS__;
+const lessons = await getLessons();
+// A task's program is the editor draft of the task's lesson: open the lesson's starter program
+// so the editor keeps the draft under that lesson.
+const editorLinks: Record<string, string> = { '': localHref('/code/') };
+for (const lesson of lessons) {
+  if (!lesson.data.starter_program) continue;
+  const local = await localLesson(lesson, pageLang(), lessons);
+  const link = starterLink(
+    lesson.id,
+    lesson.data.starter_program,
+    lesson.data.world,
+    local.programName,
+    lesson.id
+  );
+  if (link) editorLinks[lesson.id] = localHref(link);
+}
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^submit_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        name: '{name}',
+        used: '{used}',
+        limit: '{limit}',
+        fb: '{fb}',
+        shot: '{shot}',
+        date: '{date}',
+        why: '{why}',
+        title: '{title}'
+      })
+    ])
+);
+const props = {
+  labels,
+  lesson: '',
+  evidence: { code: 'off', notes: 'off', answer_sheet: 'off', photos: null },
+  editorHref: localHref('/code/'),
+  signInHref: localHref('/class/'),
+  task: true,
+  editorLinks
+};
+---
+
+<BaseLayout title={m.submit_task_title()}>
+  <p class="back">
+    <a href={localHref('/me/')}>← {m.submit_task_back()}</a>
+  </p>
+  <h1>{m.submit_task_title()}</h1>
+  {open ? (
+    <div id="hand-in" data-props={JSON.stringify(props)}>
+      <p>{m.submit_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('hand-in');
+  if (target) void import('../submit/start').then(({ start }) => start(target));
+</script>

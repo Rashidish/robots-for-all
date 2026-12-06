@@ -197,6 +197,49 @@ describe('Collect mode (SUB-2b)', () => {
   });
 });
 
+describe('a school task (SUB-3b2)', () => {
+  it('goes to hand_in_task; a refused one stays with its reason and doesn’t hold up the rest', async () => {
+    const task: HandIn = {
+      ...(await handIn()),
+      id: 'task-1',
+      lesson: '',
+      recorded_at: '2026-12-05T09:00:00.000Z',
+      allocation: 'a1'
+    };
+    const store = memoryStore([task, await handIn()]);
+    const calls: { url: string; body: unknown }[] = [];
+    let refuse = true;
+    const doFetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({
+        url: String(url),
+        body: typeof init?.body === 'string' ? JSON.parse(init.body) : null
+      });
+      if (String(url).endsWith('hand_in_task') && refuse)
+        return new Response(
+          JSON.stringify({ message: 'The due date has passed: ask your teacher' }),
+          {
+            status: 400
+          }
+        );
+      return new Response('{}', { status: String(url).includes('files') ? 201 : 200 });
+    }) as typeof fetch;
+    expect(await sendHandIns(store, LEARNER, 'tok', doFetch)).toMatchObject({ sent: 1, left: 1 });
+    expect(calls[0]).toMatchObject({
+      url: '/db/rest/v1/rpc/hand_in_task',
+      body: { p_id: 'task-1', p_allocation: 'a1', p_files: 1 }
+    });
+    expect(calls[0]?.body).not.toHaveProperty('p_lesson');
+    expect(calls.map((c) => c.url).slice(1)).toEqual(['/db/rest/v1/rpc/hand_in', '/files/upload']);
+    expect(store.list).toMatchObject([
+      { id: 'task-1', textSent: false, refused: 'The due date has passed: ask your teacher' }
+    ]);
+    // The teacher gives a second opportunity: it goes next time.
+    refuse = false;
+    expect(await sendHandIns(store, LEARNER, 'tok', doFetch)).toMatchObject({ sent: 1, left: 0 });
+    expect(store.list).toEqual([]);
+  });
+});
+
 describe('a photo with faces after the face blur is back on (SUB-1c2)', () => {
   it('is dropped, not retried for ever; the rest of the hand-in is sent', async () => {
     const h = await handIn();

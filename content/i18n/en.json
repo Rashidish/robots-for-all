@@ -3071,5 +3071,19 @@
   "learner_task_handed_in": "Handed in, on time",
   "learner_task_handed_in_late": "Handed in, late",
   "learner_task_checked": "checked by your teacher",
-  "learner_task_second_chance": "Your teacher gave you another chance: hand it in by the new date."
+  "learner_task_second_chance": "Your teacher gave you another chance: hand it in by the new date.",
+  "submit_task_title": "Hand in a school task",
+  "submit_task_back": "My page",
+  "submit_task_not_here": "This task isn't on this phone yet. Open your page once while online, then try again.",
+  "submit_task_none": "Open a school task from your page to hand it in.",
+  "submit_task_due": "Due {date}",
+  "submit_task_handed_in": "Handed in on time",
+  "submit_task_handed_in_late": "Handed in late",
+  "submit_task_checked": "Checked by your teacher",
+  "submit_task_checked_note": "Your teacher has checked this work. Ask your teacher if you need to hand it in again.",
+  "submit_task_closed": "The due date has passed. Ask your teacher if you need to hand it in again.",
+  "submit_task_late": "The due date has passed. You can still hand it in, but it will show as late.",
+  "submit_task_refused": "Not accepted yet: {why}. It stays on this phone and is tried again next time.",
+  "submit_task_camera": "Photos for a school task come straight from the camera.",
+  "learner_task_hand_in_link": "Hand in this task"
 }

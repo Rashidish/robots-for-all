@@ -2,7 +2,10 @@
 // per-learner outbox of ADR-0014). Each hand-in is sent only with its own learner's session, so
 // work never lands under someone else on a shared phone. Collect mode (§4.2) uses the same
 // outbox under the teacher's own id, sent with the teacher's session. The text items go to the database
-// (hand_in), then each file to the files service; both are safe to repeat.
+// (hand_in), then each file to the files service; both are safe to repeat. A school task
+// (SUB-3b2) goes to hand_in_task against its allocation; one the database refuses (the due date
+// has passed, the teacher has checked it) stays on the phone with the reason, is tried again
+// next time (the teacher may give a second opportunity) and doesn't hold up the others.
 
 export interface NoteItem {
   type: 'notes';
@@ -36,6 +39,11 @@ export interface HandIn {
   /** The learner who handed in; for Collect, the teacher's own user id (whose outbox it is). */
   learner_id: string;
   collect?: Collected;
+  /** A school task's allocation (SUB-3b2): sent to hand_in_task. */
+  allocation?: string;
+  /** Why the database last refused this school task, kept to show the learner. */
+  refused?: string;
+  /** The lesson; empty for a school task without one. */
   lesson: string;
   recorded_at: string;
   items: (NoteItem | SheetItem)[];
@@ -68,6 +76,16 @@ export type SendResult = {
   full: boolean;
 };
 
+/** The database's message from a PostgREST error body, or the body itself. */
+function refusal(body: string): string {
+  try {
+    const m = (JSON.parse(body) as { message?: unknown }).message;
+    return typeof m === 'string' ? m.slice(0, 200) : body.slice(0, 200);
+  } catch {
+    return body.slice(0, 200);
+  }
+}
+
 const json = (token: string) => ({
   authorization: `Bearer ${token}`,
   'content-type': 'application/json'
@@ -95,26 +113,44 @@ export async function sendHandIns(
           p_items: h.items,
           p_files: h.files.length
         };
-        const res = h.collect
-          ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+        const res = h.allocation
+          ? await doFetch('/db/rest/v1/rpc/hand_in_task', {
               method: 'POST',
               headers: json(token),
               body: JSON.stringify({
-                ...common,
-                p_class: h.collect.class_id,
-                p_learners: h.collect.learner_ids,
-                p_built_working: h.collect.built_working
+                p_id: h.id,
+                p_allocation: h.allocation,
+                p_recorded_at: h.recorded_at,
+                p_items: h.items,
+                p_files: h.files.length
               })
             })
-          : await doFetch('/db/rest/v1/rpc/hand_in', {
-              method: 'POST',
-              headers: json(token),
-              body: JSON.stringify(common)
-            });
+          : h.collect
+            ? await doFetch('/db/rest/v1/rpc/collect_hand_in', {
+                method: 'POST',
+                headers: json(token),
+                body: JSON.stringify({
+                  ...common,
+                  p_class: h.collect.class_id,
+                  p_learners: h.collect.learner_ids,
+                  p_built_working: h.collect.built_working
+                })
+              })
+            : await doFetch('/db/rest/v1/rpc/hand_in', {
+                method: 'POST',
+                headers: json(token),
+                body: JSON.stringify(common)
+              });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
+        if (h.allocation && res.status === 400) {
+          h.refused = refusal(await res.text());
+          await store.put(h);
+          continue;
+        }
         if (!res.ok) break;
         h.textSent = true;
+        delete h.refused;
         await store.put(h);
       }
       for (const f of h.files) {

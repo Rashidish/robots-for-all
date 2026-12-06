@@ -5,6 +5,7 @@
   // when there is a connection. No free text is ever recorded (FR-B4). After 10 idle minutes the
   // phone forgets who is using it.
   import { onMount } from 'svelte';
+  import { saveTasks } from '../submit/tasks';
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
   import { browserOutbox, recordId, type SheetRecord, sendOutbox } from '../learner/outbox';
@@ -101,6 +102,7 @@
     late: boolean | null;
     locked: boolean | null;
     reopened: boolean | null;
+    lesson_id: string | null;
   }
   /** Where the learner's hand-in stands (SUB-3b1). */
   const handInLine = (f: FormalTask) =>
@@ -180,6 +182,12 @@
         if (res.ok) {
           const list: unknown = await res.json();
           formalTasks = Array.isArray(list) ? (list as FormalTask[]) : [];
+          // A short copy for the hand-in screen, so it opens offline (SUB-3b2).
+          try {
+            saveTasks(window.localStorage, me.learnerId, formalTasks);
+          } catch {
+            // Storage blocked: the hand-in screen needs a connection.
+          }
         }
       } catch {
         // Offline: shown next time.
@@ -458,6 +466,11 @@
               <ul>
                 {#each checklist(f.evidence) as c (c.key)}<li>{checkLine(c)}</li>{/each}
               </ul>
+              <p>
+                <a class="button" href={`/school-task/#a=${f.allocation_id}`}>
+                  {t('learner_task_hand_in_link')}
+                </a>
+              </p>
             {:else}
               <p>{t('learner_task_paper')}</p>
             {/if}

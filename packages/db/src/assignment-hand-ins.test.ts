@@ -1,5 +1,5 @@
 // Handing in a formal task (submissions S3, FR-S9; assessment FR-M2, FR-M3; SUB-3a, migration
-// 0084): the evidence the task asks for, camera-only photos, late by the server clock, no
+// 0084, 0085): the evidence the task asks for, camera-only photos, late by the server clock, no
 // resubmission after the due date without a second opportunity, and locking with a hash.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
@@ -105,7 +105,7 @@ beforeEach(async () => {
       TEACHER,
       `select public.save_task($1, 't1-practical', 'Crank rhino build', array['R.5'], 'Mechanisms',
          20, 90, 'Build a rhino whose head nods when you turn the crank.',
-         'Award 2 marks for a working crank.', null, null, $2, null, 'en') as id`,
+         'Award 2 marks for a working crank.', null, 'p1-crank-01', $2, null, 'en') as id`,
       [programme, JSON.stringify(EVIDENCE)]
     )
   ));
@@ -193,6 +193,10 @@ describe('handing in a formal task (SUB-3a)', () => {
     await expect(handIn(k0, ID1, alloc, notes, 4)).rejects.toThrow(/files don't match/);
     expect(await handIn(k0, ID1, alloc)).toEqual([{ version: 1, late: false }]);
     expect(await handIn(k0, ID1, alloc)).toEqual([{ version: 1, late: false }]); // sent twice
+    // The task's lesson comes with it, for the program from that lesson's draft (0085).
+    expect(await asLearner(k0, `select lesson_id from public.my_formal_tasks()`)).toEqual([
+      { lesson_id: 'p1-crank-01' }
+    ]);
     await expect(begin(k0, ID1, 'code')).rejects.toThrow(/doesn't ask for this/);
     await expect(begin(k0, ID1, 'photo', 'gallery')).rejects.toThrow(/with the camera/);
     await finish(k0, ID1, 'photo');
