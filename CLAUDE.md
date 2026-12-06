@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.73 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.75 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -62,6 +62,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
+- **Event builder** (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks (registration, categories, inspection, timers, score sheets, ranking, knockouts, branding, exports) and reviewed templates; external organisers run events from published templates; guest teams only behind the `guest_teams` legal switch
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
 - **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, parent badges to show and share, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
@@ -144,6 +145,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
+/packages/events     Event blocks: settings schemas, scoring, ranking, pairing and knockout logic (event builder spec)
 /packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
@@ -162,6 +164,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
 /content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
+/content/events      Event templates: <id>/template.json built from event blocks, plus pictures and printable sheets (reviewed)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
 /content/sheets      Every answer sheet code ever printed (`npm run sheet-codes` after a build; only grows)
@@ -303,6 +306,7 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 - Don't hard-code learner-facing text.
 - Don't add a heavy dependency when a few lines of code will do.
 - Don't collect data "just in case".
+- Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All is the only brand on renders and kit pictures (`docs/kit-design-rules.md`).
 
 ---
 
@@ -394,3 +398,5 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.71 | 2026-12-05 | Lesson format: `evidence` (submissions SUB-1a) and `shot_names` in translations |
 | 0.72 | 2026-12-05 | Owner decision: legal requirements live in `docs/legal/lawyer-review.md`, written by the planning chat (RFA Brainstorming); Claude Code lists new legal questions in `docs/next.md` (§7) |
 | 0.73 | 2026-12-06 | Owner rule: anything needing the lawyer's input is built behind a back-office legal switch, off until the lawyer's sign-off is recorded (§7) |
+| 0.74 | 2026-12-06 | Logged from the planning chat (#319): §3 front office "Event builder" line (spec `docs/specs/event-builder.md`) |
+| 0.75 | 2026-12-06 | Logged from the planning chat (#322): §10 Don'ts, no "LEGO" in public text, "micro:bit" as a word never its logo, Robots For All the only brand on renders (`docs/kit-design-rules.md`) |
