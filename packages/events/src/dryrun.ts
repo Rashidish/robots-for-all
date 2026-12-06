@@ -4,6 +4,17 @@
 // has no problems. Pure and seeded: the same template and seed always give the same event.
 import { BRACKETS, findBlock, type TIEBREAKS } from './blocks';
 import { type CategorySettings, categoryOf, yearsOf } from './registration';
+import {
+  emptyHistory,
+  type BoardSettings,
+  pairRound,
+  playKnockout,
+  practiceSlots,
+  type PracticeSettings,
+  type QualifyingSettings,
+  rankQualifying,
+  seedOrder
+} from './eventday';
 import { random } from './random';
 import {
   clock,
@@ -80,15 +91,7 @@ function place<T>(sorted: T[], same: (a: T, b: T) => boolean): number[] {
   return out;
 }
 
-/** Seeds for a knockout of `n` (a power of two): 1 v n, and so on, top seeds apart. */
-export function seedOrder(n: number): number[] {
-  let order = [1];
-  while (order.length < n) {
-    const size = order.length * 2;
-    order = order.flatMap((s) => [s, size + 1 - s]);
-  }
-  return order;
-}
+export { seedOrder };
 
 /** Round robin pairs by the circle method (null is a bye). */
 export function roundRobin<T>(teams: T[]): [T, T][][] {
@@ -377,6 +380,37 @@ export function dryRun(
   }
   const plays = (x: DryTeam) => x.consented && !x.absent && x.inspection !== 'failed';
 
+  // Badges, practice and boards (EV-13, EV-15, EV-16).
+  const badges = settingsOf<{ roles: string[]; per_page: number }>(t, 'accreditation');
+  if (badges) {
+    const here = out.teams.filter((x) => !x.absent);
+    const count = (role: string) =>
+      role === 'participant'
+        ? here.reduce((s, x) => s + x.members, 0)
+        : role === 'coach'
+          ? here.length
+          : 4;
+    const total = badges.roles.reduce((s, r) => s + count(r), 0);
+    out.schedule.push(
+      `Badges: ${badges.roles.map((r) => `${count(r)} ${r}`).join(', ')}; ${Math.ceil(total / badges.per_page)} pages`
+    );
+  }
+  const practising = settingsOf<PracticeSettings>(t, 'practice');
+  if (practising) {
+    const slots = practiceSlots(
+      out.teams.filter(plays).map((x) => x.name),
+      new Set(),
+      practising
+    );
+    const ends = Math.max(0, ...slots.map((x) => x.start)) + practising.slot_minutes;
+    out.schedule.push(
+      `Practice: ${slots.length} slots of ${practising.slot_minutes} min on ${practising.boards} boards, ${ends} min in all`
+    );
+  }
+  const board = settingsOf<BoardSettings>(t, 'boards');
+  const qual = settingsOf<QualifyingSettings>(t, 'qualifying');
+  const knockout = settingsOf<{ advance: number; third_place: boolean }>(t, 'knockout_score');
+
   // Round timer and field set-up draw (EV-17, EV-23).
   const timer = settingsOf<{ seconds: number; direction: string; reset: string }>(t, 'round_timer');
   if (timer)
@@ -414,35 +448,95 @@ export function dryRun(
     const sheet = sheets ? sheetFor(sheets, bracket) : undefined;
     if (sheets && !sheet) continue;
     if (sheet) {
-      // Two rounds each (qualifying rounds and their ranking come with EV-21); best round counts.
-      const rows = present
-        .map((x) => {
-          const round = () => {
-            const counts: Record<string, number> = {};
-            for (const i of sheet.items) counts[i.id] = Math.floor(rnd() * ((i.max ?? 5) + 1));
-            for (const p of sheet.penalties)
-              counts[p.id] = Math.min(p.max ?? 2, Math.floor(rnd() * 3));
-            const r = scoreSheet(sheet, counts);
-            if (r.problems.length)
-              out.problems.push(...r.problems.map((m) => `mission_sheet: ${m}`));
-            return r.total;
-          };
-          const rounds = [round(), round()];
-          return { team: x.name, best: Math.max(...rounds), rounds };
-        })
-        .sort((a, b) => b.best - a.best);
-      const places = place(rows, (a, b) => a.best === b.best);
-      rows.forEach((r, i) =>
-        out.ranking.push({
+      // Qualifying rounds (two without the qualifying block); about one round in twenty missed.
+      const rounds = qual?.rounds ?? 2;
+      if (board) {
+        const history = emptyHistory();
+        for (let r = 1; r <= rounds; r++) {
+          const heats = pairRound(
+            present.map((x) => x.name),
+            board,
+            opts.seed ?? 1,
+            r,
+            history
+          );
+          const waves = Math.max(...heats.map((h) => h.wave));
+          out.schedule.push(
+            `${bracket} round ${r}: ${heats.length} heats on ${board.boards} boards in ${waves} wave${waves === 1 ? '' : 's'}${board.per_board === 2 ? ` (${heats.filter((h) => h.b === null).length} alone)` : ''}`
+          );
+        }
+      }
+      let penaltyCount = 0;
+      const rows = present.map((x) => {
+        const round = () => {
+          const counts: Record<string, number> = {};
+          for (const i of sheet.items) counts[i.id] = Math.floor(rnd() * ((i.max ?? 5) + 1));
+          for (const p of sheet.penalties) {
+            counts[p.id] = Math.min(p.max ?? 2, Math.floor(rnd() * 3));
+            penaltyCount += counts[p.id] ?? 0;
+          }
+          const r = scoreSheet(sheet, counts);
+          if (r.problems.length) out.problems.push(...r.problems.map((m) => `mission_sheet: ${m}`));
+          return r.total;
+        };
+        penaltyCount = 0;
+        const played = Array.from({ length: rounds }, () => (rnd() < 0.05 ? null : round()));
+        return { team: x.name, rounds: played, penalties: penaltyCount };
+      });
+      const ranked = rankQualifying(
+        rows,
+        qual ?? { rounds, rank_by: 'best', best_n: 1, tiebreak: ['highest_round'] },
+        opts.seed ?? 1
+      );
+      const shown = (r: (typeof rows)[number]) => r.rounds.map((x) => x ?? '–').join(', ');
+      const qualifyingRows: DryRow[] = ranked.map((r) => {
+        const row = rows.find((x) => x.team === r.team);
+        return {
           team: r.team,
           bracket,
-          place: places[i] as number,
-          score: `${r.best} points (rounds ${r.rounds.join(', ')})`
-        })
-      );
+          place: r.place,
+          score: `${r.value} points (rounds ${row ? shown(row) : ''})${r.decidedBy ? `, tie broken by ${r.decidedBy.replace('_', ' ')}` : ''}`
+        };
+      });
       out.schedule.push(
-        `${bracket}: ${rows.length} teams, 2 rounds on the mission sheet (${sheet.items.length} items, ${sheet.bonuses.length} bonuses, ${sheet.penalties.length} penalties)`
+        `${bracket}: ${rows.length} teams, ${rounds} rounds on the mission sheet (${sheet.items.length} items, ${sheet.bonuses.length} bonuses, ${sheet.penalties.length} penalties)${qual ? `, ranked by ${qual.rank_by.replace('_', ' ')}` : ''}`
       );
+      if (knockout && ranked.length < 4)
+        out.problems.push(`knockout_score: ${bracket} has ${ranked.length} teams, fewer than 4`);
+      if (knockout && ranked.length >= 4) {
+        let size = 4;
+        while (size * 2 <= Math.min(knockout.advance, ranked.length)) size *= 2;
+        if (size < knockout.advance)
+          out.schedule.push(`${bracket}: only ${size} advance (${ranked.length} teams)`);
+        const play = (): [number, number] => {
+          const one = () => {
+            const counts: Record<string, number> = {};
+            for (const i of sheet.items) counts[i.id] = Math.floor(rnd() * ((i.max ?? 5) + 1));
+            return scoreSheet(sheet, counts).total;
+          };
+          return [one(), one()];
+        };
+        const k = playKnockout(
+          ranked.map((r) => r.team),
+          { advance: size, third_place: knockout.third_place },
+          play
+        );
+        for (const h of k.heats)
+          out.matches.push({
+            stage: `${bracket} ${h.stage}`,
+            a: h.a,
+            b: h.b,
+            score: `${h.scores[0]}–${h.scores[1]}${h.replay ? ` (replay ${h.replay[0]}–${h.replay[1]})` : ''}${h.by === 'rank' ? ' (better rank)' : ''}`,
+            winner: h.winner
+          });
+        const top = new Set(k.places.map((p) => p.team));
+        out.ranking.push(
+          ...k.places.map((p) => ({ team: p.team, bracket, place: p.place, score: 'knockout' })),
+          ...qualifyingRows
+            .filter((r) => !top.has(r.team))
+            .map((r, i) => ({ ...r, place: k.places.length + i + 1 }))
+        );
+      } else out.ranking.push(...qualifyingRows);
     } else if (sim) {
       const rows = present
         .map((x) => {
@@ -568,7 +662,12 @@ const KNOWN = new Set([
   'consents',
   'round_timer',
   'mission_sheet',
-  'field_draw'
+  'field_draw',
+  'accreditation',
+  'practice',
+  'boards',
+  'qualifying',
+  'knockout_score'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

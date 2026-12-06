@@ -568,3 +568,212 @@ export const fieldDraw = block({
 });
 
 LIBRARY.push(roundTimer, missionSheet, fieldDraw);
+
+/** Roles a badge can carry (EV-13). */
+export const BADGE_ROLES = [
+  'participant',
+  'coach',
+  'referee',
+  'judge',
+  'organiser',
+  'volunteer'
+] as const;
+
+/**
+ * Accreditation (EV-13): check-in plus printable badges per role. A badge carries the event's
+ * name, the role, and a team name or nickname; never a surname, photo or birth year.
+ */
+export const accreditation = block({
+  id: 'accreditation',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Printable badges per role (participant, coach, referee, judge, organiser, volunteer) with the event name, role and team name; no surnames or photos.',
+  screens: ['printed badges'],
+  records: ['badges printed per role (counts only)'],
+  requires: ['check_in'],
+  excludes: [],
+  settings: z
+    .object({
+      roles: z.array(z.enum(BADGE_ROLES)).min(1).refine(unique, 'each role once'),
+      per_page: z.number().int().min(2).max(8),
+      show_team: z.boolean()
+    })
+    .strict()
+});
+
+const inspectionItem = z
+  .object({
+    id: SLUG,
+    label: LABEL,
+    /** Yes or no ("emergency stop"), or a measurement with limits ("width in mm"). */
+    kind: z.enum(['yes_no', 'measure']),
+    unit: z.enum(['mm', 'cm', 'g', 'kg', 's', 'V']).optional(),
+    min: z.number().min(0).max(100000).optional(),
+    max: z.number().min(0).max(100000).optional(),
+    /** Whether a robot fails inspection on this item (otherwise it is a note to fix). */
+    fails: z.boolean()
+  })
+  .strict()
+  .refine((i) => i.kind === 'yes_no' || (i.unit !== undefined && (i.min ?? i.max) !== undefined), {
+    message: 'a measurement needs its unit and a limit',
+    path: ['unit']
+  })
+  .refine((i) => i.min === undefined || i.max === undefined || i.min <= i.max, {
+    message: 'min is more than max',
+    path: ['min']
+  });
+export type InspectionItem = z.infer<typeof inspectionItem>;
+
+/** Today's six items as a version 2 list (all yes or no, all failing a robot). */
+export const DEFAULT_INSPECTION: InspectionItem[] = [
+  { id: 'size', label: 'Fits the size limit', kind: 'yes_no', fails: true },
+  { id: 'battery', label: 'Battery power only', kind: 'yes_no', fails: true },
+  { id: 'no_mains', label: 'Nothing plugs into the wall', kind: 'yes_no', fails: true },
+  { id: 'no_coin_cells', label: 'No coin or button cells', kind: 'yes_no', fails: true },
+  { id: 'safe_edges', label: 'No sharp edges or points', kind: 'yes_no', fails: true },
+  { id: 'own_work', label: 'The team built and coded it', kind: 'yes_no', fails: true }
+];
+
+/**
+ * Inspection checklist (EV-14): any items, yes/no or a measurement with limits; which items fail
+ * a robot; re-inspection after a fix, up to a number of times.
+ */
+export const inspectionV2 = block({
+  id: 'inspection',
+  version: 2,
+  role: 'event_day',
+  about:
+    'Robot inspection before the first run from the template’s checklist: yes/no items and measurements with limits, which fail a robot, and re-inspection after a fix.',
+  screens: ['inspection checklist', 'printed checklist'],
+  records: ['each team’s answers per item, the result and the attempt'],
+  requires: ['check_in'],
+  excludes: [],
+  settings: z
+    .object({
+      items: z
+        .array(inspectionItem)
+        .min(1)
+        .max(30)
+        .refine((xs) => unique(xs.map((x) => x.id)), 'each item once'),
+      attempts: z.number().int().min(1).max(5)
+    })
+    .strict(),
+  examples: { items: DEFAULT_INSPECTION }
+});
+
+/** Practice slots (EV-15): practice boards and slot length; an absent team's slot passes on. */
+export const practice = block({
+  id: 'practice',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Practice slots on practice boards before the rounds; an absent team’s slot passes to the next team.',
+  screens: ['practice schedule', 'big screen: practice'],
+  records: ['each practice slot: board, time and team'],
+  requires: ['check_in'],
+  excludes: [],
+  settings: z
+    .object({
+      boards: z.number().int().min(1).max(20),
+      slot_minutes: z.number().int().min(2).max(30),
+      slots_per_team: z.number().int().min(1).max(5)
+    })
+    .strict()
+});
+
+/**
+ * Boards and pairing (EV-16): boards or tables, one team per board or two on paired halves,
+ * random balanced pairing (no repeat pairs while others are possible, byes shared out), and
+ * rotation between boards.
+ */
+export const boards = block({
+  id: 'boards',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Competition boards: one team at a time, or two on paired halves with random balanced pairing; teams rotate between boards from round to round.',
+  screens: ['round schedule', 'big screen: who plays where'],
+  records: ['each round’s pairs and boards, with the seed'],
+  requires: ['registration'],
+  excludes: ['match_play'],
+  settings: z
+    .object({
+      boards: z.number().int().min(1).max(30),
+      per_board: z.number().int().min(1).max(2),
+      pairing: z.enum(['random_balanced', 'in_order']),
+      rotate: z.boolean()
+    })
+    .strict()
+});
+
+/** Qualifying tie-breakers, in the order the template lists them (EV-21). */
+export const QUALIFYING_TIEBREAKS = [
+  'highest_round',
+  'total',
+  'fewest_absences',
+  'fewest_penalties',
+  'lot'
+] as const;
+
+/**
+ * Qualifying and ranking (EV-21): the number of rounds; ranking by best round, sum, average or
+ * best n; and an ordered list of tie-breakers ending, if chosen, in a draw by lot.
+ */
+export const qualifying = block({
+  id: 'qualifying',
+  version: 1,
+  role: 'results',
+  about:
+    'Qualifying rounds and the ranking: best round, sum, average or best n, then the tie-breakers in order (highest round, total, fewest absences, fewest penalties, draw by lot).',
+  screens: ['ranking', 'big screen: ranking'],
+  records: ['the ranking and the tie-breaker that decided each tie'],
+  // Rounds scored in points; timed runs and showcases keep their own ranking.
+  requires: ['registration', 'mission_sheet'],
+  excludes: ['match_play'],
+  settings: z
+    .object({
+      rounds: z.number().int().min(1).max(10),
+      rank_by: z.enum(['best', 'sum', 'average', 'best_n']),
+      best_n: z.number().int().min(1).max(10),
+      tiebreak: z
+        .array(z.enum(QUALIFYING_TIEBREAKS))
+        .min(1)
+        .max(5)
+        .refine(unique, 'each tie-breaker once')
+    })
+    .strict()
+    .refine((s) => s.rank_by !== 'best_n' || s.best_n <= s.rounds, {
+      message: 'best_n is more than the rounds',
+      path: ['best_n']
+    })
+});
+
+/**
+ * Knockout by score (EV-22): the top 4, 8 or 16 from qualifying, crossed (1 v last); the higher
+ * score wins, a tie is replayed once and then the better qualifying rank wins; a third-place
+ * match if chosen.
+ */
+export const knockoutScore = block({
+  id: 'knockout_score',
+  version: 1,
+  role: 'results',
+  about:
+    'A knockout from the qualifying ranking: top 4, 8 or 16, crossed (1 v last); higher score wins; a tie is replayed, then the better qualifying rank wins; optional third place.',
+  screens: ['knockout bracket', 'big screen: knockout'],
+  records: ['each heat’s scores, replays and winner'],
+  requires: ['qualifying'],
+  excludes: ['match_play'],
+  settings: z
+    .object({
+      advance: z.number().int().min(4).max(16),
+      third_place: z.boolean()
+    })
+    .strict()
+    .refine((s) => [4, 8, 16].includes(s.advance), {
+      message: '4, 8 or 16 teams advance',
+      path: ['advance']
+    })
+});
+
+LIBRARY.push(accreditation, inspectionV2, practice, boards, qualifying, knockoutScore);
