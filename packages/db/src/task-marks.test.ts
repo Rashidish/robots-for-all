@@ -644,4 +644,122 @@ describe('marks in the database (ASM-5b)', () => {
     expect(audit).toHaveLength(3);
     expect(audit.every((r) => !/70|Memo applied|too high/.test(r.d))).toBe(true);
   });
+
+  it('gives moderators outside the school an expiring link, by Learner ID, only while moderator_links is on (ASM-6c2)', async () => {
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    await handIn(k0, ID1, alloc);
+    await finish(k0, ID1, 'photo');
+    await t.as(TEACHER, `select public.lock_hand_in($1)`, [ID1]);
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'marked', marks([10]));
+    const [{ id: mod } = { id: '' }] = await t.as<{ id: string }>(
+      DH,
+      `select public.start_moderation($1, $2::uuid[]) as id`,
+      [alloc, [k0]]
+    );
+    await t.as(DH, `select public.save_moderation_mark($1, $2, 80, null)`, [mod, k0]);
+    await t.as(
+      DH,
+      `select public.sign_moderation($1, 'accept', 'Well marked against the memo.', 'Nomsa Dlamini')`,
+      [mod],
+      recent
+    );
+    const link = (allocs: string[], days = 14) =>
+      t.as<{ token: string }>(
+        DH,
+        `select public.create_moderator_link($1, 'district', $2::uuid[], $3, 'Cluster B') as token`,
+        [school, allocs, days]
+      );
+    await expect(link([alloc])).rejects.toThrow(/switched off/);
+    await t.as(
+      ROOT,
+      `select public.record_legal_signoff('moderator_links', 'Signed 2027-01-10 by counsel')`
+    );
+    await t.as(ROOT, `select public.set_legal_switch('moderator_links', true)`);
+    await expect(link([alloc])).rejects.toThrow(/signed off/);
+    await t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent);
+    await expect(link([alloc], 31)).rejects.toThrow(/1 to 30 days/);
+    await expect(
+      t.as(TEACHER, `select public.create_moderator_link($1, 'district', $2::uuid[], 7, null)`, [
+        school,
+        [alloc]
+      ])
+    ).rejects.toThrow(/only a DH/);
+    const [{ token } = { token: '' }] = await link([alloc]);
+    expect(token).toMatch(/^[\w-]{20,}$/);
+
+    // The moderator's page: Learner IDs and work, never nicknames.
+    const [{ pack } = { pack: {} }] = await t.anon<{ pack: Record<string, unknown> }>(
+      `select public.moderation_pack($1) as pack`,
+      [token]
+    );
+    const text = JSON.stringify(pack);
+    expect(text).not.toMatch(/Thandi|Sipho|Lindi|Ayanda/);
+    const [task1] = pack['tasks'] as {
+      learners: { learner_code: string; items: unknown[] }[];
+      school_moderation: { outcome: string };
+    }[];
+    expect(task1?.learners).toHaveLength(kids.length);
+    expect(task1?.school_moderation.outcome).toBe('accept');
+    const code0 = (
+      await t.owner<{ c: string }>(`select learner_code as c from public.learners where id = $1`, [
+        k0
+      ])
+    )[0]?.c;
+    expect(task1?.learners.find((l) => l.learner_code === code0)?.items).toHaveLength(2);
+    await expect(t.anon(`select public.moderation_pack('nope')`)).rejects.toThrow(/expired/);
+
+    // The district moderates a sample in its own layer and signs with name and title.
+    await t.anon(`select public.link_moderation_mark($1, $2, $3, 75, 'Fair')`, [
+      token,
+      alloc,
+      code0
+    ]);
+    await expect(
+      t.anon(
+        `select public.link_sign_moderation($1, $2, 'accept', 'ok', 'Z Nkosi', 'Subject adviser')`,
+        [token, alloc]
+      )
+    ).rejects.toThrow(/write the report/);
+    await t.anon(
+      `select public.link_sign_moderation($1, $2, 'accept', 'Marking is consistent with the memo.',
+         'Z Nkosi', 'Subject adviser')`,
+      [token, alloc]
+    );
+    // The school sees the district's report; the teacher's marks are untouched.
+    const reports = await t.as<{ layer: string; signer: string }>(
+      TEACHER,
+      `select layer, signer from public.task_moderations($1) order by layer`,
+      [alloc]
+    );
+    expect(reports).toEqual([
+      { layer: 'district', signer: 'Z Nkosi, Subject adviser' },
+      { layer: 'school', signer: null }
+    ]);
+    // The files service may open the sampled work's files for the link.
+    const [{ key } = { key: '' }] = await t.owner<{ key: string }>(
+      `select object_key as key from public.submission_items where submission_id = $1 and object_key is not null`,
+      [ID1]
+    );
+    expect(
+      await t.service(`select * from public.moderation_link_files($1, $2::text[])`, [token, [key]])
+    ).toHaveLength(1);
+    expect(
+      await t.as(DH, `select tasks, signed from public.school_moderator_links($1)`, [school])
+    ).toEqual([{ tasks: 1, signed: 1 }]);
+    // Revoked or switched off: the link stops at once.
+    const [{ id: linkId } = { id: '' }] = await t.owner<{ id: string }>(
+      `select id from public.moderator_links`
+    );
+    await t.as(DH, `select public.revoke_moderator_link($1)`, [linkId]);
+    await expect(t.anon(`select public.moderation_pack($1)`, [token])).rejects.toThrow(/revoked/);
+    const [{ token: token2 } = { token: '' }] = await link([alloc]);
+    await t.as(ROOT, `select public.set_legal_switch('moderator_links', false)`);
+    await expect(t.anon(`select public.moderation_pack($1)`, [token2])).rejects.toThrow(
+      /switched off/
+    );
+  });
 });

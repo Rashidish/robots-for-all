@@ -258,29 +258,38 @@ async function upload(request: Request, env: Env, deps: Deps, token: string) {
   return reply(201, { key, bytes: data.byteLength, sha256: hash });
 }
 
-async function links(request: Request, env: Env, deps: Deps, token: string) {
+/**
+ * Signed links for the files the database allows: the signed-in person's own (token), or, for a
+ * moderator outside the school (assessment ASM-6c2), the files their moderation link opens.
+ */
+async function links(request: Request, env: Env, deps: Deps, token: string | null) {
   let keys: unknown;
+  let link: unknown;
   try {
-    ({ keys } = (await request.json()) as { keys?: unknown });
+    ({ keys, link } = (await request.json()) as { keys?: unknown; link?: unknown });
   } catch {
     return reply(400, { error: 'bad request' });
   }
   if (!Array.isArray(keys) || keys.length === 0 || keys.length > 50) return reply(400);
   if (!keys.every((k) => typeof k === 'string' && KEY.test(k))) return reply(400);
-  const allowed = await rpc<string[] | { files_i_may_see: string }[]>(
+  if (token === null && (typeof link !== 'string' || !/^[\w-]{20,200}$/.test(link))) {
+    return reply(400);
+  }
+  const fn = token === null ? 'moderation_link_files' : 'files_i_may_see';
+  const allowed = await rpc<(string | Record<string, string>)[]>(
     env,
     deps,
-    'files_i_may_see',
-    { p_keys: keys },
-    token
+    fn,
+    token === null ? { p_token: link, p_keys: keys } : { p_keys: keys },
+    token ?? undefined
   );
   if (!allowed.ok) return reply(allowed.status, { error: allowed.message });
   const now = Math.floor((deps.now?.() ?? Date.now()) / 1000);
   const expires = now + LINK_SECONDS;
   const out: Record<string, string> = {};
   for (const row of allowed.body ?? []) {
-    const key = typeof row === 'string' ? row : row.files_i_may_see;
-    out[key] = await signedLink(env, key, expires);
+    const key = typeof row === 'string' ? row : (row[fn] ?? '');
+    if (KEY.test(key)) out[key] = await signedLink(env, key, expires);
   }
   return reply(200, { links: out, expires });
 }
@@ -315,6 +324,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: address })).success)
     return reply(429, { error: 'too many requests' });
+  // A moderator outside the school has no account: the link's secret is the permission.
+  if (url.pathname === '/files/moderation-links') return links(request, env, deps, null);
   const token = /^Bearer ([\w.-]+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!token) return reply(401);
   if (url.pathname === '/files/upload') return upload(request, env, deps, token);

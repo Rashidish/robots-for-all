@@ -1,0 +1,61 @@
+---
+// The moderation page for moderators outside the school (assessment ASM-6c2; FR-Q3, FR-Q5): a
+// cluster, district or provincial moderator opens the link the school gave them
+// (/moderate/#<secret>), sees each task's learners by Learner ID with their marks and locked work
+// and the school's moderation, moderates a sample in their own layer, signs a report, and can
+// print the pack. Shown once "formal_assessment" is on; the database also waits for the
+// "moderator_links" legal switch. The secret never reaches a server log; the page drops it at once.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+
+const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(
+      ([key]) =>
+        /^(modlink|task_moderation_outcome|task_mark_status)_/.test(key) ||
+        ['account_error', 'task_mark_sheet', 'task_mark_runs', 'task_mark_program'].includes(key)
+    )
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        school: '{school}',
+        emis: '{emis}',
+        layer: '{layer}',
+        expires: '{expires}',
+        date: '{date}',
+        mark: '{mark}',
+        name: '{name}',
+        grade: '{grade}',
+        n: '{n}',
+        of: '{of}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.modlink_title()}>
+  <h1>{m.modlink_title()}</h1>
+  <p>{m.modlink_intro()}</p>
+  {open ? (
+    <div id="moderate" data-labels={JSON.stringify(labels)}>
+      <p>{m.modlink_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('moderate');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../components/ModeratorView.svelte')]).then(
+      ([{ mount }, { default: ModeratorView }]) => {
+        target.replaceChildren();
+        mount(ModeratorView, { target, props: { labels } });
+      }
+    );
+  }
+</script>

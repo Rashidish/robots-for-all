@@ -27,7 +27,7 @@
 
 - **ASM-6b names and admission numbers on formal records** (assessment §4.6, FR-F1, FR-R3): printing full names on the record sheet and the SA-SAMS capture sheet, and keeping admission numbers (encrypted like names). Built behind the `named_records` legal switch (back office → Legal switches), off until the lawyer signs off; the review pack needs a row for it to name.
 
-- **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links, and the printable moderation pack. To be built behind a `moderator_links` legal switch, off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
+- **ASM-6c2 moderators outside the school** (assessment §5.7 FR-Q3, FR-Q5): showing learners' locked work (photos, programs, notes, by Learner ID only) and the school's marks to cluster, district and provincial moderators through expiring links (at most 30 days, revocable), and the printable moderation pack. Built behind the `moderator_links` legal switch (back office → Legal switches), off until the lawyer signs off; the review pack needs a row for it to name (what the school's data-processing agreement must allow, and how long a link and its log are kept).
 
 ## Queue
 
@@ -217,7 +217,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **ASM-6b3: admission numbers and the SA-SAMS capture sheet** (2026-12-06, #317): admission numbers kept under the name key, entered and printed only while `named_records` is on.
   - **ASM-6c: moderation by people**, in two parts (split by Claude Code; pre-moderation of tasks, the DH approving, was built with ASM-2):
     - [x] **ASM-6c1: moderation at school** (FR-Q2 without AI, FR-Q4; 2026-12-06, #318): a DH or the principal who doesn't teach the class chooses a sample of marked learners, sees each one's work and the teacher's mark, records their own mark in the moderation layer (never the teacher's marks), and signs a report with developmental feedback and an outcome (accept, adjust, re-mark); sign-off waits while a moderation is open or until the teacher confirms the changes (migration 0094).
-    - [ ] **ASM-6c2: moderators outside the school**: scoped, expiring links for cluster, district and provincial moderators, each moderating in their own layer, and the printable moderation pack (Learner IDs only), behind a `moderator_links` legal switch.
+    - [x] **ASM-6c2: moderators outside the school** (2026-12-06, #PRNUMw): scoped, expiring links for cluster, district and provincial moderators, each moderating in their own layer, and the printable moderation pack (Learner IDs only), behind a `moderator_links` legal switch.
   - [ ] **ASM-6d: the teacher file**: teaching and assessment plans, tasks with memos, record sheet, intervention notes and moderation reports as a PDF (offline except the named sheet), with the optional evidence appendix.
   - [ ] **ASM-6e: irregularities and retention**: the irregularity log for the SMT and committee (the mark held), and retention: formal records kept 5 years then archived to the school, the dormancy deletion skipping them.
 - [ ] ⏸ **Volunteer DH review:** a test school runs a term end to end without AI (owner arranges the DH; add the people check to `docs/test-plan.md`).

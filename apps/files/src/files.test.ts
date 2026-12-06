@@ -231,6 +231,35 @@ describe('seeing files (§7)', () => {
   });
 });
 
+describe('moderation links (assessment ASM-6c2)', () => {
+  it('signs links for a moderator outside the school only for files their link opens', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const d = db({ moderation_link_files: { body: [KEY] } });
+    const post = (body: unknown) =>
+      handle(
+        new Request('https://robotsforall.org.za/files/moderation-links', {
+          method: 'POST',
+          body: JSON.stringify(body)
+        }),
+        envWith(b),
+        { fetch: d.fetch, now: () => Date.UTC(2026, 11, 5, 10) }
+      );
+    expect((await post({ keys: [KEY] })).status).toBe(400);
+    const res = await post({ keys: [KEY], link: 'L'.repeat(32) });
+    const { links } = (await res.json()) as { links: Record<string, string> };
+    expect(Object.keys(links)).toEqual([KEY]);
+    // Asked as the service, with the link's secret for the database to check.
+    expect(d.calls).toEqual([
+      {
+        fn: 'moderation_link_files',
+        args: { p_token: 'L'.repeat(32), p_keys: [KEY] },
+        auth: 'Bearer service'
+      }
+    ]);
+  });
+});
+
 describe('clean-up', () => {
   it('removes deleted work’s files and tells the database', async () => {
     const b = bucket();

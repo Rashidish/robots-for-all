@@ -32,6 +32,7 @@
   }
   interface Mod {
     id: string;
+    layer: string;
     outcome: string | null;
     report: string | null;
     staff_code: string | null;
@@ -59,8 +60,9 @@
   let busy = $state(false);
   let message = $state('');
 
-  const open = $derived(mods?.find((m) => !m.signed_at) ?? null);
-  const last = $derived(mods?.find((m) => m.signed_at) ?? null);
+  // This panel is the school's own moderation; reports from outside show in the markbook.
+  const open = $derived(mods?.find((m) => m.layer === 'school' && !m.signed_at) ?? null);
+  const last = $derived(mods?.find((m) => m.layer === 'school' && m.signed_at) ?? null);
   const suggested = $derived(Math.max(3, Math.ceil(candidates.length / 10)));
 
   const said = (err: unknown) =>
@@ -84,7 +86,7 @@
       ]);
       mods = m ?? [];
       candidates = c ?? [];
-      for (const s of mods.find((x) => !x.signed_at)?.sample ?? []) {
+      for (const s of mods.find((x) => x.layer === 'school' && !x.signed_at)?.sample ?? []) {
         entered[s.learner_id] ??= {
           percent: s.moderated === null ? '' : String(s.moderated),
           note: s.note ?? ''
