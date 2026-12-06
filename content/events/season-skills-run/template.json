@@ -1,0 +1,39 @@
+{
+  "id": "season-skills-run",
+  "version": 1,
+  "title": "Season skills run",
+  "about": "A simulator run over a season's courses, one per grade band; every entry is rerun and checked.",
+  "format": "season_run",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "simulator_entries",
+      "version": 1,
+      "settings": {
+        "world": "season",
+        "max_attempts": 5,
+        "rerun": true
+      },
+      "organiser": ["max_attempts"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}

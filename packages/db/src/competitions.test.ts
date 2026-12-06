@@ -174,6 +174,25 @@ describe('organisers (spec §2)', () => {
   });
 });
 
+describe('event templates (event builder EV-5, EV-6)', () => {
+  const tpl = (id: string) =>
+    t
+      .owner<{ template_id: string | null; template_version: number | null }>(
+        `select template_id, template_version from public.competitions where id = $1`,
+        [id]
+      )
+      .then((r) => r[0]);
+
+  it('links each competition to its format’s template and keeps the version', async () => {
+    const sim = await save(LEAD, { name: 'Template Cup' });
+    expect(await tpl(sim)).toEqual({ template_id: 'simulator-challenge', template_version: 1 });
+    await t.owner(`update public.competitions set template_version = 2 where id = $1`, [sim]);
+    expect((await tpl(sim))?.template_version).toBe(1);
+    await save(LEAD, { id: sim, name: 'Template Cup', format: 'robot_match', world: null });
+    expect(await tpl(sim)).toEqual({ template_id: 'robot-matches', template_version: 1 });
+  });
+});
+
 describe('who sees a competition (spec §3)', () => {
   it('a draft only its organisers; open with "entrants" the organiser’s group; public everyone', async () => {
     await t.owner(

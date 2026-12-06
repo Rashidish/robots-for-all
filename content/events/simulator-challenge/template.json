@@ -1,0 +1,39 @@
+{
+  "id": "simulator-challenge",
+  "version": 1,
+  "title": "Simulator challenge",
+  "about": "Teams solve a world or course in the simulator from anywhere; every entry is rerun and checked before it counts.",
+  "format": "sim_challenge",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "simulator_entries",
+      "version": 1,
+      "settings": {
+        "world": "course",
+        "max_attempts": 5,
+        "rerun": true
+      },
+      "organiser": ["max_attempts"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}

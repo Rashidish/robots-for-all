@@ -1,0 +1,39 @@
+{
+  "id": "surprise-maze-day",
+  "version": 1,
+  "title": "Surprise maze day",
+  "about": "A maze drawn on the day; teams code their way through it in the simulator, and every entry is rerun and checked.",
+  "format": "maze_day",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "simulator_entries",
+      "version": 1,
+      "settings": {
+        "world": "maze",
+        "max_attempts": 5,
+        "rerun": true
+      },
+      "organiser": ["max_attempts"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}

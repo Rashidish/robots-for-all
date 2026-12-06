@@ -1,0 +1,64 @@
+{
+  "id": "robot-matches",
+  "version": 1,
+  "title": "Robot matches",
+  "about": "Real robots head to head: groups (or none), then a knockout with byes for the top seeds and a third-place match.",
+  "format": "robot_match",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "inspection",
+      "version": 1,
+      "settings": {
+        "items": ["size", "battery", "no_mains", "no_coin_cells", "safe_edges", "own_work"]
+      },
+      "organiser": []
+    },
+    {
+      "block": "match_play",
+      "version": 1,
+      "settings": {
+        "groups": 0,
+        "advance": 2,
+        "third_place": true,
+        "tiebreak": ["points", "difference", "scored", "penalties"],
+        "win_points": 3,
+        "draw_points": 1
+      },
+      "organiser": ["groups", "advance", "third_place", "tiebreak", "win_points", "draw_points"]
+    },
+    {
+      "block": "awards",
+      "version": 1,
+      "settings": {
+        "kinds": ["teamwork", "design", "code", "rising_star", "problem_solver", "judges", "own"]
+      },
+      "organiser": ["kinds"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}

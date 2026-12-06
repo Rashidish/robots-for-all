@@ -1,0 +1,11 @@
+{
+  "name": "@robots-for-all/events",
+  "private": true,
+  "description": "Event builder (docs/specs/event-builder.md): the library of event blocks with their settings schemas, the template format and its checks, shared by the site, the judge app, the back office and the database checks",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/template.ts",
+    "./blocks": "./src/blocks.ts"
+  }
+}

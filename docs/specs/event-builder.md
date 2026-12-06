@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.1 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -142,3 +142,4 @@ One PR per step; ⏸ marks a stop for review.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-06 | First version from the owner's decision: event hosting fully configurable in the back office from a library of event blocks; templates and organiser settings; first outside template the ITU Robotics for Good 2026–27 challenge |
+| 0.2 | 2026-12-06 | EV-a built (ADR-0026): the first nine blocks (registration, simulator entries, check-in, inspection, timed run, rubric, match play, awards, certificates) and today's six formats as templates in `content/events/`, checked in CI and compared with today's code and database defaults; competitions store `template_id` and `template_version` (migration 0101). Categories, guest teams and the ITU blocks come in EV-c to EV-f |

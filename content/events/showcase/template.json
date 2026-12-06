@@ -1,0 +1,77 @@
+{
+  "id": "showcase",
+  "version": 1,
+  "title": "Showcase",
+  "about": "Real robots at a venue: check-in, inspection, then judges score each robot with the rubric (works, design, explain, teamwork).",
+  "format": "robot_showcase",
+  "status": "published",
+  "origin": "built_in",
+  "reviewed_by": "built-in format (CPT-1 to CPT-7)",
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 1,
+      "settings": {
+        "team_min": 1,
+        "team_max": 3,
+        "brackets": ["4-6"],
+        "entry": "own"
+      },
+      "organiser": ["team_min", "team_max", "brackets", "entry"]
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "inspection",
+      "version": 1,
+      "settings": {
+        "items": ["size", "battery", "no_mains", "no_coin_cells", "safe_edges", "own_work"]
+      },
+      "organiser": []
+    },
+    {
+      "block": "rubric",
+      "version": 1,
+      "settings": {
+        "criteria": [
+          {
+            "id": "works",
+            "max": 5
+          },
+          {
+            "id": "design",
+            "max": 5
+          },
+          {
+            "id": "explain",
+            "max": 5
+          },
+          {
+            "id": "teamwork",
+            "max": 5
+          }
+        ],
+        "spread_flag": 5
+      },
+      "organiser": []
+    },
+    {
+      "block": "awards",
+      "version": 1,
+      "settings": {
+        "kinds": ["teamwork", "design", "code", "rising_star", "problem_solver", "judges", "own"]
+      },
+      "organiser": ["kinds"]
+    },
+    {
+      "block": "certificates",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    }
+  ]
+}
