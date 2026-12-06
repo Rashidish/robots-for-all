@@ -49,9 +49,15 @@ export class TestDb {
     user: string,
     sql: string,
     params: unknown[] = [],
-    { mfa = true }: { mfa?: boolean } = {}
+    { mfa = true, signedInAt }: { mfa?: boolean; signedInAt?: number } = {}
   ): Promise<T[]> {
-    const claims = JSON.stringify({ sub: user, role: 'authenticated', aal: mfa ? 'aal2' : 'aal1' });
+    // signedInAt (seconds): when the code was entered, as Supabase's "amr" claim records it.
+    const claims = JSON.stringify({
+      sub: user,
+      role: 'authenticated',
+      aal: mfa ? 'aal2' : 'aal1',
+      ...(signedInAt === undefined ? {} : { amr: [{ method: 'otp', timestamp: signedInAt }] })
+    });
     await this.db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
     await this.db.exec('set role authenticated');
     try {

@@ -93,6 +93,10 @@
   let photos = $state<Record<string, string>>({});
   let busy = $state(false);
   let message = $state('');
+  // Signed off by a DH or the principal (ASM-6a): a change then needs why and their approval.
+  let signedAt = $state<string | null>(null);
+  let asked = $state<string[]>([]);
+  let why = $state('');
 
   const scoring = $derived<Scoring | null>(marking ? scoringOf(marking, library) : null);
   const waiting = (id: string) => queue.find((q) => q.learner === id);
@@ -142,6 +146,7 @@
         }));
       }
       remember({ rows, marking, library });
+      await loadSignoff();
       await flush();
     } catch {
       if (!rows) message = t('task_mark_offline');
@@ -215,9 +220,46 @@
     }
   }
 
+  async function loadSignoff() {
+    const [st] =
+      (await client.rpc<{ signed_at: string | null; waiting: string[] }[] | null>(
+        'task_signoff_state',
+        { p_allocation: allocationId }
+      )) ?? [];
+    signedAt = st?.signed_at ?? null;
+    asked = st?.waiting ?? [];
+  }
+
+  /** After sign-off: the change goes to a DH or the principal, with why (online only). */
+  async function askChange(r: Row) {
+    busy = true;
+    message = '';
+    try {
+      await client.rpc('request_mark_change', {
+        p_allocation: allocationId,
+        p_learner: r.learner_id,
+        p_base: r.version ?? 0,
+        p_status: status,
+        p_scores: status === 'marked' ? scores : null,
+        p_reason: status === 'excused' ? reason : null,
+        p_feedback: feedback.trim() || null,
+        p_why: why.trim()
+      });
+      message = t('task_mark_change_sent');
+      open = null;
+      why = '';
+      await loadSignoff();
+    } catch (err) {
+      message = err instanceof Error && err.message ? err.message : t('account_error');
+    } finally {
+      busy = false;
+    }
+  }
+
   async function save(e: SubmitEvent, r: Row) {
     e.preventDefault();
     if (status === 'marked' && (!scores || wrong.length > 0)) return;
+    if (signedAt) return askChange(r);
     const s: MarkSave = {
       allocation: allocationId,
       learner: r.learner_id,
@@ -273,7 +315,8 @@
           : t('task_mark_not_yet'),
       r.hand_in_id && !r.hand_in_locked ? t('task_mark_needs_auth') : '',
       w ? (w.conflict ? t('task_mark_conflict_short') : t('task_mark_waiting')) : '',
-      r.released_at ? t('task_mark_released_short') : ''
+      r.released_at ? t('task_mark_released_short') : '',
+      asked.includes(r.learner_id) ? t('task_mark_change_waiting') : ''
     ];
     return parts.filter(Boolean).join(' · ');
   }
@@ -292,6 +335,9 @@
   <summary>{t('task_mark_title')}</summary>
   <p class="muted">{t('task_mark_about')}</p>
   {#if marking && !scoring}<p class="muted">{t('task_mark_no_scoring')}</p>{/if}
+  {#if signedAt}
+    <p class="muted">{fill(t('task_mark_signed_off'), { date: signedAt.slice(0, 10) })}</p>
+  {/if}
   <ul class="rows">
     {#each rows ?? [] as r (r.learner_id)}
       <li>
@@ -414,9 +460,23 @@
             <label for={`fb-${r.learner_id}`}>{t('task_mark_feedback')}</label>
             <textarea id={`fb-${r.learner_id}`} rows="3" maxlength="1000" bind:value={feedback}
             ></textarea>
+            {#if signedAt}
+              <label for={`why-${r.learner_id}`}>{t('task_mark_change_why')}</label>
+              <textarea
+                id={`why-${r.learner_id}`}
+                rows="2"
+                minlength="10"
+                maxlength="300"
+                required
+                bind:value={why}></textarea>
+            {/if}
             <p class="actions">
-              <button class="button" type="submit" disabled={status === 'marked' && pct === null}>
-                {t('task_mark_save')}
+              <button
+                class="button"
+                type="submit"
+                disabled={busy || (status === 'marked' && pct === null)}
+              >
+                {signedAt ? t('task_mark_change_ask') : t('task_mark_save')}
               </button>
               <button type="button" class="plain" onclick={() => (open = null)}>
                 {t('task_cancel')}

@@ -15,6 +15,7 @@
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
   import ProgrammePanel from './ProgrammePanel.svelte';
+  import SignOffs from './SignOffs.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -724,6 +725,9 @@
               smt={org.role === 'principal' || org.role === 'dh'}
               {languages}
             />
+            {#if org.role === 'principal' || org.role === 'dh'}
+              <SignOffs {client} {labels} orgId={org.id} />
+            {/if}
           {/if}
         {/if}
         <form onsubmit={(e) => makeClass(e, org)}>
