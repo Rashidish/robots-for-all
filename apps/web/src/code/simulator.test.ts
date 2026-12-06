@@ -19,7 +19,8 @@ describe('on-screen micro:bit build', () => {
     for (const part of [
       ...patches,
       read('scripts/build-simulator.sh'),
-      read('scripts/vendor-simulator.mjs')
+      read('scripts/vendor-simulator.mjs'),
+      read('scripts/neutral-logo.mjs')
     ]) {
       hash.update(part);
     }

@@ -29,7 +29,7 @@
 - Branding: **"Robots For All" only**. No other logos on renders.
 - Say **"brick-system compatible"**, never "LEGO".
 - **"micro:bit"** may be used as a word; **never its logo**.
-- (CLAUDE.md §10; a build check is queued so learner-facing content can't say "LEGO".)
+- (CLAUDE.md §10.) The build check `scripts/brand-words.test.ts` (BRAND-1) fails if learner-facing content, translations or site pages say "LEGO", or if a micro:bit logo file is served. The on-screen micro:bit draws a plain touch pad where the real board has its logo (`scripts/neutral-logo.mjs`, applied when the simulator is built; build rfa9).
 
 ## 4. Rights
 

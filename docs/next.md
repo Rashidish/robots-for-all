@@ -30,7 +30,7 @@
 ## Queue
 
 ### Fix first
-- [ ] **BRAND-1: brand words check** (`docs/kit-design-rules.md` §3, CLAUDE.md §10): a build check that fails when learner-facing content or translations (lessons, topics, recipes, courses, catalogue, `content/i18n`, site pages) say "LEGO" (any case; suggest "brick-system compatible"), and a check that no micro:bit logo file is served; fix anything it finds. Planning docs (specs, `docs/`) are exempt.
+- [x] **BRAND-1: brand words check** (done 2026-12-06, #328; nothing said "LEGO"; the on-screen micro:bit's touch logo is now a plain pad, build rfa9) (`docs/kit-design-rules.md` §3, CLAUDE.md §10): a build check that fails when learner-facing content or translations (lessons, topics, recipes, courses, catalogue, `content/i18n`, site pages) say "LEGO" (any case; suggest "brick-system compatible"), and a check that no micro:bit logo file is served; fix anything it finds. Planning docs (specs, `docs/`) are exempt.
 
 - [x] **SEC-1: clear the new npm audit findings** (done 2026-12-02, #216: cross-spawn 7.1.2, ws 8.23.1) (2026-12-02: CI's `npm audit --audit-level=high` now fails on every branch: cross-spawn 7.0.0–7.0.6 critical, GHSA-ghv9-86vm-4v8m; ws 8.0.0–8.22.2 high, GHSA-37g9-w4hg-h9qr, through miniflare, wrangler, @cloudflare/vite-plugin and @astrojs/cloudflare). Update to fixed versions (overrides where a parent hasn't caught up), keep the lockfile committed, record any breaking change in the PR, and keep every check green. CLAUDE.md §7: high and critical findings are fixed before merging.
 

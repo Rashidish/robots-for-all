@@ -28,6 +28,10 @@ Option C. CI builds `microbit-foundation/micropython-microbit-v2-simulator` at t
 2. **Report pin outputs and NeoPixel data** to the editor (upstream ignores them), so learners see
    the motor direction, pin states and RGB LED strips like in MakeCode. These patches are small
    and could be offered upstream.
+3. **No micro:bit logo** (BRAND-1, 2026-12-06): the board drawing's touch logo is drawn as the
+   micro:bit logo mark, which we never show. `scripts/neutral-logo.mjs` replaces it at build time
+   with a plain round touch pad, keeping the `#Logo` element the simulator listens to for touches;
+   it fails if upstream changes that group. A test checks the served build.
 
 ## Security
 `/simulator/*` keeps the site's policy with two changes only: `'wasm-unsafe-eval'` (compiles
