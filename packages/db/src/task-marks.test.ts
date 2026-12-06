@@ -549,4 +549,99 @@ describe('marks in the database (ASM-5b)', () => {
     await t.as(ROOT, `select public.set_legal_switch('named_records', false)`);
     await expect(rows(TEACHER)).rejects.toThrow(/switched off/);
   });
+
+  it('moderates a sample by people, in its own layer; sign-off waits for the changes (ASM-6c1)', async () => {
+    const [, k1] = kids as [string, string];
+    const alloc = await ready();
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    // k0 hands in and is marked on authenticated evidence; the others are marked on paper.
+    await handIn(k0, ID1, alloc);
+    await finish(k0, ID1, 'photo');
+    await t.as(TEACHER, `select public.lock_hand_in($1)`, [ID1]);
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'marked', marks([10]));
+
+    // The class's teacher can't moderate their own marks; a parent can't either.
+    await expect(
+      t.as(TEACHER, `select * from public.moderation_candidates($1)`, [alloc])
+    ).rejects.toThrow(/doesn't teach/);
+    expect(
+      await t.as(DH, `select count(*)::int as n from public.moderation_candidates($1)`, [alloc])
+    ).toEqual([{ n: kids.length }]);
+    // Before moderation the DH doesn't see the hand-in.
+    expect(await t.as(DH, `select id from public.submissions where id = $1`, [ID1])).toEqual([]);
+    const start = (sample: string[]) =>
+      t.as<{ id: string }>(DH, `select public.start_moderation($1, $2::uuid[]) as id`, [
+        alloc,
+        sample
+      ]);
+    await expect(start([])).rejects.toThrow(/choose marked learners/);
+    const [{ id } = { id: '' }] = await start([k0, k1]);
+    await expect(start([k0])).rejects.toThrow(/already open/);
+    // Now the moderator sees the sampled learner's evidence (H-2), and its files.
+    expect(await t.as(DH, `select id from public.submissions where id = $1`, [ID1])).toEqual([
+      { id: ID1 }
+    ]);
+    // Sign-off waits while the moderation is open.
+    await expect(
+      t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent)
+    ).rejects.toThrow(/moderation of this task is open/);
+
+    const mark = (learner: string, percent: number) =>
+      t.as(DH, `select public.save_moderation_mark($1, $2, $3, 'Q2 marked too high')`, [
+        id,
+        learner,
+        percent
+      ]);
+    await expect(mark(kids[2] as string, 50)).rejects.toThrow(/not in the sample/);
+    await mark(k0, 70);
+    const sign = (outcome: string, opts = recent) =>
+      t.as(
+        DH,
+        `select public.sign_moderation($1, $2, 'Memo applied well; check question 2 for everyone.',
+           'Nomsa Dlamini')`,
+        [id, outcome],
+        opts
+      );
+    await expect(sign('adjust')).rejects.toThrow(/every learner in the sample/);
+    await mark(k1, 50);
+    await expect(sign('adjust', { signedInAt: now - 86400 })).rejects.toThrow(/recent sign-in/);
+    await sign('adjust');
+    await expect(mark(k0, 60)).rejects.toThrow(/already signed/);
+
+    // The teacher's marks are untouched (H-1); both are shown side by side.
+    const [mod] = await t.as<{ outcome: string; sample: Record<string, unknown>[] }>(
+      TEACHER,
+      `select outcome, sample from public.task_moderations($1)`,
+      [alloc]
+    );
+    expect(mod?.outcome).toBe('adjust');
+    expect(mod?.sample.find((x) => x['learner_id'] === k0)).toMatchObject({
+      percent: 80,
+      moderated: 70,
+      note: 'Q2 marked too high',
+      hand_in_id: ID1
+    });
+    // Sign-off waits until the teacher confirms the changes.
+    await expect(
+      t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent)
+    ).rejects.toThrow(/hasn't yet made the changes/);
+    expect(await t.as(DH, `select moderation from public.school_signoffs($1)`, [school])).toEqual([
+      { moderation: 'waiting' }
+    ]);
+    await save(alloc, k0, 1, 'marked', marks([14]));
+    await expect(t.as(DH, `select public.moderation_done($1)`, [id])).rejects.toThrow(
+      /class's teacher/
+    );
+    await t.as(TEACHER, `select public.moderation_done($1)`, [id]);
+    await t.as(DH, `select public.sign_off_marks($1, 'Nomsa Dlamini')`, [alloc], recent);
+    // The audit log keeps who and the outcome, never marks or the report.
+    const audit = await t.owner<{ d: string }>(
+      `select coalesce(after::text, '') as d from public.audit_log where action like 'moderation.%'`
+    );
+    expect(audit).toHaveLength(3);
+    expect(audit.every((r) => !/70|Memo applied|too high/.test(r.d))).toBe(true);
+  });
 });

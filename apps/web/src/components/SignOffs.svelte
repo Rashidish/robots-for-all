@@ -4,8 +4,10 @@
   // marked, excused or missing is signed off with a recent sign-in, the name typed as on the
   // account, and the Staff ID. Changes teachers ask for after sign-off wait here, with the old and
   // new values and why; someone other than the one who asked approves or declines them.
-  // Nicknames only.
+  // Moderation by people (ASM-6c1) opens under each task for a DH or principal who doesn't
+  // teach the class. Nicknames only.
   import type { AccountClient } from '../account/client';
+  import Moderation from './Moderation.svelte';
 
   interface Props {
     client: AccountClient;
@@ -25,6 +27,8 @@
     marked: number;
     signed_at: string | null;
     signed_staff: string | null;
+    moderation: 'open' | 'waiting' | 'done' | null;
+    may_moderate: boolean;
   }
   interface Change {
     id: string;
@@ -154,7 +158,11 @@
                 staff: x.signed_staff ?? ''
               })
             : fill(t('task_signoff_progress'), { n: x.marked, of: x.given })}
+          {#if x.moderation}<br />{t(`task_moderation_state_${x.moderation}`)}{/if}
         </p>
+        {#if x.may_moderate && !x.signed_at && x.marked > 0}
+          <Moderation {client} {labels} allocationId={x.allocation_id} onchange={load} />
+        {/if}
         {#if !x.signed_at && x.given > 0 && x.marked >= x.given}
           {#if signing !== x.allocation_id}
             <button type="button" class="plain" onclick={() => (signing = x.allocation_id)}>

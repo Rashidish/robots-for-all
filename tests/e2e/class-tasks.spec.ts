@@ -448,6 +448,34 @@ test('the teacher marks offline, excuses a learner and releases the marks', asyn
         calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
         for (const m of Object.values(marks)) m['released_at'] = '2027-02-10T08:00:00Z';
         return route.fulfill(json(2));
+      case '/db/rest/v1/rpc/task_moderations':
+        return route.fulfill(
+          json([
+            {
+              id: 'm1',
+              outcome: 'adjust',
+              report: 'Check question 2 for everyone.',
+              staff_code: 'RFS-AB12-CD34-E',
+              signed_at: '2027-02-11T08:00:00Z',
+              teacher_done_at: calls.some((c) => c.fn === 'moderation_done')
+                ? '2027-02-12T08:00:00Z'
+                : null,
+              sample: [
+                {
+                  learner_id: 'l1',
+                  nickname: 'Thandi R',
+                  status: 'marked',
+                  percent: 80,
+                  moderated: 70,
+                  note: 'Q2 marked too high'
+                }
+              ]
+            }
+          ])
+        );
+      case '/db/rest/v1/rpc/moderation_done':
+        calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
+        return route.fulfill(json(null));
       default:
         return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
     }
@@ -498,6 +526,13 @@ test('the teacher marks offline, excuses a learner and releases the marks', asyn
   await page.getByRole('button', { name: 'Release marks to learners' }).click();
   await expect(page.getByText('2 mark(s) released.')).toBeVisible();
   expect(calls[2]).toEqual({ fn: 'release_marks', body: { p_allocation: 'a1' } });
+
+  // The school moderation's report: the moderator's mark beside the teacher's (ASM-6c1).
+  await expect(page.getByText('Moderated on 2027-02-11 by RFS-AB12-CD34-E')).toBeVisible();
+  await expect(page.getByText('Thandi R · you: 80% · moderator: 70%')).toBeVisible();
+  await page.getByRole('button', { name: "I've made the changes" }).click();
+  await expect(page.getByText('Thank you. The task can now be signed off.')).toBeVisible();
+  expect(calls[3]).toEqual({ fn: 'moderation_done', body: { p_moderation: 'm1' } });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
