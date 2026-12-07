@@ -162,7 +162,7 @@ describe('competition certificates', () => {
     expect(printable(d, { place: 2, award_kind: null })).toBe(true);
     expect(printable(d, { place: null, award_kind: 'teamwork' })).toBe(false);
     expect(printable({ design: 'ours' }, { place: null, award_kind: null })).toBe(true);
-    design = { design: 'ours', ...d };
+    design = { ...d };
     rows = [
       await row(),
       await row({ award_id: `${AWARD.slice(0, -1)}3`, place: null, code: 'RFA-ABCD-23' })
