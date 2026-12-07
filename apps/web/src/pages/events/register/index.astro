@@ -10,7 +10,10 @@ import { featureOn } from '../../../site';
 const open = (featureOn('accounts') && featureOn('guest_teams')) || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^guest_/.test(key) || /^account_(email|send_code|code|sign_in)$/.test(key))
+    .filter(
+      ([key]) =>
+        /^(guest|comp_terms)_/.test(key) || /^account_(email|send_code|code|sign_in)$/.test(key)
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---

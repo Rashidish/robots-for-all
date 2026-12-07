@@ -1,0 +1,120 @@
+---
+// Configuration → Event terms (event builder EV-f part 3d, owner decision 2026-12-07; migration
+// 0117). Robots For All's terms and conditions for every event, versioned. The owner publishes a
+// new version once the lawyer has signed it off (docs/legal/lawyer-review.md); a published version
+// never changes. Until the first is published, nobody is asked to accept terms. Every adult who
+// registers a team accepts the current version (and the organiser's extra terms) again after a
+// change. The database checks the owner role and keeps every version in the audit log.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+let draft = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  draft = String(form.get('body') ?? '').trim();
+  const note = String(form.get('note') ?? '').trim();
+  const { data, error: e } = await supabase.rpc('publish_event_terms', {
+    p_body: draft,
+    p_note: note
+  });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else {
+    notice = `Version ${String(data)} is published. Teams registered from now on accept it.`;
+    draft = '';
+  }
+}
+
+interface Row {
+  version: number;
+  body: string;
+  lawyer_note: string;
+  published_at: string;
+  accepted: number;
+}
+const { data, error: readError } = await supabase.rpc('event_terms_history');
+const rows = (data as Row[] | null) ?? [];
+const current = rows[0];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Event terms">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    The terms and conditions every adult accepts when they register a team for an event (a teacher's
+    class team, a guest team's coach). An organiser may add its own extra terms to its event.
+    Publish a version only after the lawyer has signed it off (see
+    <code>docs/legal/lawyer-review.md</code>). A published version never changes: publish a new one
+    instead, and everyone registering after that accepts it.
+  </p>
+  {current ? (
+    <p>
+      Version {current.version} is current, published {when(current.published_at)}.
+    </p>
+  ) : (
+    <p>
+      <strong>No version is published yet</strong>, so nobody is asked to accept terms.
+    </p>
+  )}
+  <section>
+    <h2>Publish a new version</h2>
+    <form method="post">
+      <label>
+        The terms, as entrants will read them
+        <textarea
+          name="body"
+          rows="14"
+          minlength="50"
+          maxlength="20000"
+          required
+        >{draft || current?.body || ''}</textarea>
+      </label>
+      <label>
+        What the lawyer signed off, and when
+        <input type="text" name="note" minlength="3" maxlength="500" required />
+      </label>
+      <button type="submit">Publish this version</button>
+    </form>
+  </section>
+  {rows.length > 0 && (
+    <section>
+      <h2>Versions</h2>
+      {rows.map((r) => (
+        <details>
+          <summary>
+            Version {r.version}, published {when(r.published_at)}; accepted {r.accepted} times
+          </summary>
+          <p class="muted">
+            Lawyer: <q>{r.lawyer_note}</q>
+          </p>
+          <p class="terms">{r.body}</p>
+        </details>
+      ))}
+    </section>
+  )}
+</Admin>
+
+<style>
+  .terms {
+    white-space: pre-wrap;
+  }
+  textarea {
+    width: 100%;
+  }
+</style>
