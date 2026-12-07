@@ -126,17 +126,17 @@
     }
   };
 
-  // MakeCode-like workspace colours.
+  // Workspace colours from the brand greys (brand §2.1), laid out like MakeCode.
   const theme = Blockly.Theme.defineTheme('robot-for-all', {
     name: 'robot-for-all',
     base: Blockly.Themes.Classic,
     componentStyles: {
-      workspaceBackgroundColour: '#ecf0f1',
+      workspaceBackgroundColour: '#f6f7f8',
       toolboxBackgroundColour: '#ffffff',
       toolboxForegroundColour: '#000000',
-      flyoutBackgroundColour: '#dde3e5',
+      flyoutBackgroundColour: '#e1e4e6',
       flyoutOpacity: 1,
-      scrollbarColour: '#c2c9cc',
+      scrollbarColour: '#8fa3a6',
       insertionMarkerColour: '#000000'
     }
   });
@@ -1053,16 +1053,16 @@
 </dialog>
 
 <style>
-  /* Layout and colours follow MakeCode for micro:bit (spec §5): grey workspace, Blocks/Python
-     switch at the top, purple Download button on the left on wide screens and under the blocks
-     on phones. */
+  /* Layout follows MakeCode for micro:bit (spec §5), in brand colours: grey workspace,
+     Blocks/Python switch at the top, petrol Download button on the left on wide screens and
+     under the blocks on phones. */
   .editor {
     display: grid;
     grid-template-areas: 'tabs' 'main' 'side';
     grid-template-rows: auto minmax(22rem, 1fr) auto;
     /* Grows on phones so the buttons under the blocks never spill over the page footer. */
     min-block-size: max(32rem, calc(100dvh - 7.5rem));
-    background: #fdfdff;
+    background: #ffffff;
     color: #000;
     color-scheme: light;
   }
@@ -1079,7 +1079,7 @@
       flex-direction: column;
       gap: 0.5rem;
       border-block-start: none !important;
-      border-inline-end: 1px solid #e1e1e1;
+      border-inline-end: 1px solid #e1e4e6;
     }
   }
   .tabs {
@@ -1090,15 +1090,15 @@
     justify-content: center;
     gap: 0.375rem 0.75rem;
     padding: 0.375rem;
-    background: #ecf0f1;
-    border-block-end: 1px solid #d5dbdc;
+    background: #f6f7f8;
+    border-block-end: 1px solid #e1e4e6;
   }
   .tabs button {
     min-block-size: 36px;
     padding-inline: 1.25rem;
-    border: 1px solid #3454d1;
+    border: 1px solid #087e8b;
     background: #fff;
-    color: #3454d1;
+    color: #06606a;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -1110,7 +1110,7 @@
     border-radius: 0 18px 18px 0;
   }
   .tabs button[aria-selected='true'] {
-    background: #3454d1;
+    background: #087e8b;
     color: #fff;
   }
   .main {
@@ -1136,7 +1136,7 @@
     flex: 1;
     min-block-size: 0;
     inline-size: 100%;
-    background: #ecf0f1;
+    background: #f6f7f8;
   }
   /* Search sits in the top bar, beside the Blocks / Python switch, so the blocks can never
      cover it (it used to float over the toolbox). */
@@ -1153,8 +1153,8 @@
     min-block-size: 44px;
     padding-inline: 0.75rem;
     font-weight: 700;
-    color: #fff;
-    background: #2e7d32;
+    color: #3b2e05;
+    background: #f7c11a;
     border-radius: 6px;
     text-decoration: none;
   }
@@ -1165,7 +1165,7 @@
     inline-size: 100%;
     min-block-size: 36px;
     padding-inline: 0.5rem;
-    border: 1px solid #8a8a8a;
+    border: 1px solid #5a6368;
     border-radius: 6px;
     font: inherit;
     font-size: 0.875rem;
@@ -1178,7 +1178,7 @@
     inline-size: 100%;
     block-size: 0.75rem;
     margin-block-start: 0.5rem;
-    accent-color: #6633cc;
+    accent-color: #087e8b;
   }
   .visually-hidden {
     position: absolute;
@@ -1220,7 +1220,7 @@
     gap: 0.5rem;
     margin: 0;
     padding: 0.5rem 1rem;
-    background: #fff8d6;
+    background: #ffe7a3;
     font-size: 0.875rem;
   }
   .code-label {
@@ -1232,7 +1232,7 @@
     inline-size: 100%;
     min-block-size: 18rem;
     padding: 0.75rem;
-    border: 1px solid #8a8a8a;
+    border: 1px solid #5a6368;
     border-radius: 6px;
     font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
     font-size: 0.9rem;
@@ -1256,7 +1256,7 @@
     margin: 0 0 var(--space-4, 1rem);
     padding: var(--space-4, 1rem);
     border-radius: 6px;
-    background: #f5f5f5;
+    background: #f6f7f8;
     overflow: auto;
     font-size: 0.9rem;
     line-height: 1.5;
@@ -1267,7 +1267,7 @@
     min-inline-size: 0;
     max-inline-size: 100vw;
     padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
-    border-block-start: 1px solid #e1e1e1;
+    border-block-start: 1px solid #e1e4e6;
   }
   .talk-tabs {
     display: flex;
@@ -1286,7 +1286,7 @@
   .name input {
     min-block-size: 40px;
     padding-inline: 0.5rem;
-    border: 1px solid #8a8a8a;
+    border: 1px solid #5a6368;
     border-radius: 6px;
     font: inherit;
   }
@@ -1306,31 +1306,32 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .primary,
-  .secondary {
+  .primary {
     border: none;
     color: #fff;
   }
   .primary {
     flex: 1 1 auto;
-    background: #6633cc;
+    background: #087e8b;
   }
   .primary:hover {
-    background: #5c2eb8;
+    background: #06606a;
   }
   .secondary {
-    background: #3454d1;
+    border: 1px solid #087e8b;
+    background: #fff;
+    color: #06606a;
   }
   .secondary:hover {
-    background: #2742ab;
+    background: #f6f7f8;
   }
   .plain,
   .file {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #3454d1;
+    border: 1px solid #087e8b;
     background: #fff;
-    color: #3454d1;
+    color: #06606a;
   }
   .file input {
     position: absolute;
@@ -1380,7 +1381,7 @@
     align-items: center;
     gap: var(--space-2, 0.5rem);
     padding-block: 0.25rem;
-    border-block-end: 1px solid #eee;
+    border-block-end: 1px solid #e1e4e6;
   }
   .list li span {
     flex: 1;
