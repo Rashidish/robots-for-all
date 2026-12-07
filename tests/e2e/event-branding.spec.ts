@@ -104,6 +104,12 @@ test('the organiser brands an event, with a colour that reads on white', async (
 test('a score sheet opened for a branded event carries the outside body at the top of each page', async ({
   page
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
   await page.route('**/db/**', (route) =>
     route.fulfill({
       status: 200,
@@ -131,6 +137,12 @@ test('a score sheet opened for a branded event carries the outside body at the t
 test('a score sheet without an event, or for a pack not on sheets, stays plain', async ({
   page
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
   await page.route('**/db/**', (route) =>
     route.fulfill({
       status: 200,
