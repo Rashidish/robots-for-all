@@ -336,7 +336,7 @@
 
 <style>
   .task {
-    border-block-start: 1px solid var(--color-border, #ccc);
+    border-block-start: 1px solid var(--color-border);
     padding-block: 0.5rem;
   }
   .learners {

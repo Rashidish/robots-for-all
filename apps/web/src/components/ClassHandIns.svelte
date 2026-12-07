@@ -247,7 +247,7 @@
     gap: var(--space-3);
   }
   .list li {
-    border-block-end: 1px solid var(--color-border, #ccc);
+    border-block-end: 1px solid var(--color-border);
     padding-block-end: var(--space-2);
   }
   p {
@@ -267,7 +267,7 @@
     block-size: 7.5rem;
     object-fit: cover;
     border-radius: 4px;
-    background: var(--color-border, #ccc);
+    background: var(--color-border);
   }
   .photo figcaption {
     font-size: 0.875rem;

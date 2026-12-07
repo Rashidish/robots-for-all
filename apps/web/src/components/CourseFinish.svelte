@@ -287,7 +287,7 @@
     font-weight: 600;
   }
   .over {
-    color: var(--color-danger, #a00);
+    color: var(--color-error);
     font-weight: 700;
   }
   .consent {

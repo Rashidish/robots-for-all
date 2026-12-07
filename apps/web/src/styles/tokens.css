@@ -41,6 +41,9 @@
   --color-gold-tint: #ffe7a3;
   --color-on-gold: #3b2e05;
 
+  /* Errors only (brand §2.6: functional, always with words, never decoration). */
+  --color-error: #b3261e;
+
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --text-base: 1.0625rem; /* 17px: easier to read on small screens */
   --text-sm: 0.9375rem;
@@ -52,6 +55,7 @@
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
 
@@ -77,5 +81,6 @@
     --color-accent: #7fc9d0;
     --color-on-accent: #0f1a1c;
     --color-focus: #7fc9d0;
+    --color-error: #f2b8b5;
   }
 }

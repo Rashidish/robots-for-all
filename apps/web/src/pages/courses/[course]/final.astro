@@ -5,6 +5,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m } from '../../../i18n';
 import { getCourses, type LoadedCourse } from '../../../courses/load';
 import { checkLabels } from '../../../courses/labels';
+import '../../../styles/components.css';
 
 export async function getStaticPaths() {
   return (await getCourses()).map((c) => ({ params: { course: c.course.id }, props: c }));
@@ -18,7 +19,9 @@ const { course, bank } = Astro.props;
   <p class="back">
     <a href={localHref(`/courses/${course.id}/`)}>← {course.title}</a>
   </p>
-  <h1>{m.course_final_title()}</h1>
+  <div class="banner schools">
+    <h1>{m.course_final_title()}</h1>
+  </div>
   <p>{m.course_final_about({ count: String(course.final.count) })}</p>
   <div
     data-course-check

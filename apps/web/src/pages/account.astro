@@ -6,6 +6,7 @@ import HelperPanel from '../components/HelperPanel.astro';
 import { m } from '../i18n';
 import { featureOn } from '../site';
 import { siteLanguages } from '../site-languages';
+import '../styles/components.css';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // The AI helper's parent and class controls (M6 step 6) show only when the helper is on.

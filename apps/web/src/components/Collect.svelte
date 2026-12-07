@@ -585,7 +585,7 @@
     font: inherit;
   }
   .button:focus-within {
-    outline: 3px solid var(--color-focus, #1a73e8);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   .reminder {

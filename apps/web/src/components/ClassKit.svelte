@@ -303,7 +303,7 @@
   }
 
   .adult {
-    border-left: 4px solid var(--warning, #b25e09);
+    border-left: 4px solid var(--color-gold);
     padding-left: 0.6rem;
   }
 

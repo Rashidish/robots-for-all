@@ -127,7 +127,7 @@
     font-size: 0.8rem;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
   /* Printing the list prints only the cards, four to a row on A4. */
   @media print {

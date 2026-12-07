@@ -7,6 +7,7 @@ import { localHref, m } from '../../i18n';
 import { getCourses } from '../../courses/load';
 import { gradesText } from '../../lessons/schema';
 import { checkLabels } from '../../courses/labels';
+import '../../styles/components.css';
 
 const courses = await getCourses();
 const courseTitles = Object.fromEntries(courses.map(({ course: c }) => [c.id, c.title]));
@@ -16,7 +17,9 @@ const moduleTitles = Object.fromEntries(
 ---
 
 <BaseLayout title={m.course_list_title()}>
-  <h1>{m.course_list_title()}</h1>
+  <div class="banner schools">
+    <h1>{m.course_list_title()}</h1>
+  </div>
   <p>{m.course_list_intro()}</p>
   {courses.length === 0 ? (
     <p class="muted">{m.course_list_none()}</p>
