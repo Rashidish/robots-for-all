@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.4 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.5 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -71,7 +71,7 @@ The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLA
 
 ## 5b. App screens: layouts and icons (marketing chat, 2026-12-07)
 
-The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): the learner home and the back-office home rebuilt in this CI, with numbered notes on what to keep and fix and a table of every icon. The owner's first mock-ups are kept for comparison in `docs/brand-refs/`; where they differ, **the reference wins**.
+The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): the learner home and the back-office home rebuilt in this CI, with numbered notes on what to keep and fix and a table of every icon. The owner's first mock-ups are kept for comparison in `docs/design/reference/`; where they differ, **the reference wins**.
 
 **Shared screen frame:** header with the **logo file** (never typed text) and search; the banner below it (straight bottom edge, rounded corners, white dot grid, white text 24 px or larger only, so small labels such as "Back office" go in the header, not the banner); content on white; the bottom menu (Home, Learn, Inbox, Profile, Menu; the active item petrol).
 
@@ -124,8 +124,9 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-12-07 | First mock-ups referenced in `docs/design/reference/` (duplicates in `docs/brand-refs/` removed); §5b is the spec for the new home layouts |
 | 1.4 | 2026-12-07 | From the marketing chat: §5b App screens (shared frame, home and back-office order, Lucide the only icon set with an icon map, the six fixes to the first mock-ups); layout reference in `brand/layouts/`, icons in `brand/icons/` |
-| 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/brand-refs/`) |
+| 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/design/reference/`) |
 | 1.2 | 2026-12-06 | From the marketing chat's CI v1.1: sunflower gold `#F7C11A` replaces sun yellow, gold tint, final logo (B3 Separated) with lockups, versions, sizes and files, print values, Poppins only in logo files, no orange |
 | 1.1 | 2026-12-06 | Owner: learner spaces use the petrol 1 banner; mint teal dropped |
 | 1.0 | 2026-12-06 | First CI, chosen by the owner: white background, petrol 1 banner for home, public and back office, space banners (mint, aqua sky, sea glass), white dot grid, sun-yellow chips, contrast rules, look-alike rules |
