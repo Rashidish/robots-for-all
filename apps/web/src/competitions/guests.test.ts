@@ -140,8 +140,8 @@ describe('the coach’s registration form', () => {
     coachName: 'Thandi Mokoena',
     adult: true,
     members: [
-      { name: 'Sipho Dlamini', birthYear: '2013' },
-      { name: 'Ayesha Patel', birthYear: '2014' }
+      { name: 'Sipho Dlamini', birthYear: '2013', gender: 'female' as const },
+      { name: 'Ayesha Patel', birthYear: '2014', gender: 'female' as const }
     ]
   });
 
@@ -153,8 +153,8 @@ describe('the coach’s registration form', () => {
       team: { name: 'Bolt Rhinos', province: 'GP' },
       coach_name: 'Thandi Mokoena',
       members: [
-        { name: 'Sipho Dlamini', birth_year: 2013 },
-        { name: 'Ayesha Patel', birth_year: 2014 }
+        { name: 'Sipho Dlamini', birth_year: 2013, gender: 'female' },
+        { name: 'Ayesha Patel', birth_year: 2014, gender: 'female' }
       ]
     });
     const few = { fields: ['team_name'], team_min: 1, team_max: 8 };
@@ -162,7 +162,8 @@ describe('the coach’s registration form', () => {
       code: 'ABCDEFGH23',
       adult: true,
       team: { name: 'Bolt Rhinos' },
-      members: [{}, {}]
+      // Gender is always sent (EV-f part 3), whatever else the event asks.
+      members: [{ gender: 'female' }, { gender: 'female' }]
     });
   });
 
@@ -171,12 +172,15 @@ describe('the coach’s registration form', () => {
     [{ name: '!' }, 'guest_team_name_bad'],
     [{ province: 'XX' }, 'guest_province_bad'],
     [{ coachName: 'T' }, 'guest_coach_name_bad'],
-    [{ members: [{ name: 'Sipho Dlamini', birthYear: '2013' }] }, 'guest_bad_size'],
+    [
+      { members: [{ name: 'Sipho Dlamini', birthYear: '2013', gender: 'female' as const }] },
+      'guest_bad_size'
+    ],
     [
       {
         members: [
-          { name: 'Sipho 2', birthYear: '2013' },
-          { name: 'Ayesha Patel', birthYear: '2014' }
+          { name: 'Sipho 2', birthYear: '2013', gender: 'female' as const },
+          { name: 'Ayesha Patel', birthYear: '2014', gender: 'female' as const }
         ]
       },
       'guest_member_name_bad'
@@ -184,11 +188,20 @@ describe('the coach’s registration form', () => {
     [
       {
         members: [
-          { name: 'Sipho Dlamini', birthYear: '2025' },
-          { name: 'Ayesha Patel', birthYear: 'x' }
+          { name: 'Sipho Dlamini', birthYear: '2025', gender: 'female' as const },
+          { name: 'Ayesha Patel', birthYear: 'x', gender: 'female' as const }
         ]
       },
       'guest_member_year_bad'
+    ],
+    [
+      {
+        members: [
+          { name: 'Sipho Dlamini', birthYear: '2013', gender: '' as const },
+          { name: 'Ayesha Patel', birthYear: '2014', gender: 'male' as const }
+        ]
+      },
+      'guest_member_gender_bad'
     ]
   ])('finds the problem %#', (over, problem) => {
     expect(teamProblems({ ...good(), ...over }, asked, 2027)).toContain(problem);

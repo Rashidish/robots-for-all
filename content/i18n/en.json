@@ -3662,5 +3662,9 @@
   "learner_nav_label": "Shortcuts",
   "learner_nav_learn": "Learn",
   "learner_nav_profile": "Profile",
-  "learner_nav_menu": "Menu"
+  "learner_nav_menu": "Menu",
+  "guest_field_gender": "Gender",
+  "guest_gender_female": "Female",
+  "guest_gender_male": "Male",
+  "guest_member_gender_bad": "Choose female or male for each member: the organiser reports how many girls and boys took part, never who."
 }
