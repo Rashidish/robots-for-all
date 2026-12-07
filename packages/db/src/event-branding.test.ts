@@ -142,3 +142,84 @@ describe('the branding pack (EV-26, migration 0110)', () => {
     expect(await pack(TEACHER)).toBeNull();
   });
 });
+
+describe('how certificates print (EV-25, migration 0111)', () => {
+  let learner: string;
+  beforeEach(async () => {
+    ({ id: learner } = await one(
+      t.owner<{ id: string }>(
+        `insert into public.learners (nickname, avatar, grade) values ('Ant', 'robot', 5)
+         returning id`
+      )
+    ));
+  });
+  const design = async (certificates: unknown) => {
+    await t.owner(
+      `update public.event_templates set scoring = scoring - 'certificates' || $1::jsonb
+        where id = 'mission-day'`,
+      [JSON.stringify(certificates === undefined ? {} : { certificates })]
+    );
+    await t.owner(`delete from public.competition_awards where competition_id = $1`, [comp]);
+    const { id: award } = await one(
+      t.owner<{ id: string }>(
+        `insert into public.competition_awards (competition_id, learner_id, place, bracket)
+         values ($1, $2, 1, '4-6') returning id`,
+        [comp, learner]
+      )
+    );
+    return (
+      await one(
+        t.service<{ d: Record<string, unknown> }>(
+          `select public.competition_certificate_design($1) as d`,
+          [award]
+        )
+      )
+    ).d;
+  };
+
+  it('keeps our design and every kind when the template says nothing', async () => {
+    expect(await design(undefined)).toEqual({
+      design: 'ours',
+      taking_part: true,
+      places: true,
+      awards: true,
+      branding: null
+    });
+  });
+
+  it('gives the pack with the pack’s design, and only the kinds the template prints', async () => {
+    await set(LEAD, '#00594f');
+    expect(
+      await design({ design: 'branding', taking_part: false, places: true, awards: false })
+    ).toEqual({
+      design: 'branding',
+      taking_part: false,
+      places: true,
+      awards: false,
+      branding: {
+        organiser: 'Sunrise Primary',
+        organiser_logo: PNG,
+        outside_name: 'Robotics for Good',
+        outside_logo: null,
+        colour: '#00594f',
+        runs_on: true
+      }
+    });
+  });
+
+  it('falls back to our design when the pack is not on certificates, and says when they are off', async () => {
+    await t.owner(
+      `update public.event_templates
+          set scoring = jsonb_set(scoring, '{branding,on}', '["event_page"]')
+        where id = 'mission-day'`
+    );
+    expect((await design({ design: 'branding' }))['design']).toBe('ours');
+    expect((await design({ design: 'off' }))['design']).toBe('off');
+  });
+
+  it('is for the certificate service only', async () => {
+    await expect(
+      t.as(LEAD, `select public.competition_certificate_design(gen_random_uuid())`)
+    ).rejects.toThrow(/permission denied/);
+  });
+});

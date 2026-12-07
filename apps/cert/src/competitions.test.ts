@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { about, awardName, medal, rosette } from './competitions';
+import { about, awardName, medal, printable, rosette } from './competitions';
 import { encryptName, loadKeys, toBytea } from './crypto';
 import { type Env, handle } from './handler';
 import { drawableSvg } from './svg';
@@ -13,6 +13,8 @@ const CLASS = '33333333-3333-4333-8333-333333333333';
 const USER = '44444444-4444-4444-8444-444444444444';
 const COMP = '55555555-5555-4555-8555-555555555555';
 const NOW = 1_800_000_000_000;
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const env: Env = {
   SUPABASE_URL: 'https://db.example',
   SUPABASE_ANON_KEY: 'anon',
@@ -32,6 +34,7 @@ const jwt = `${b64url({ alg: 'HS256' })}.${b64url({ sub: USER, amr: [{ timestamp
 let rows: Record<string, unknown>[];
 let asked: Record<string, unknown>[];
 let issued: unknown[];
+let design: Record<string, unknown>;
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
   if (url.endsWith('/auth/v1/user'))
@@ -42,6 +45,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     case 'competition_certificates_for':
       asked.push(body);
       return Response.json(body['p_by'] === USER ? rows : []);
+    case 'competition_certificate_design':
+      return Response.json(design);
     case 'certificate_label':
       return Response.json('Sizwe Primary');
     case 'issue_competition_code':
@@ -90,6 +95,7 @@ beforeEach(() => {
   rows = [];
   asked = [];
   issued = [];
+  design = { design: 'ours', taking_part: true, places: true, awards: true, branding: null };
 });
 
 describe('competition certificates', () => {
@@ -148,5 +154,60 @@ describe('competition certificates', () => {
     expect(await res.text()).not.toMatch(/Thandi/);
     expect((await post({ award: 'nope' })).status).toBe(400);
     expect((await post({ competition: COMP })).status).toBe(400);
+  });
+
+  it('prints only the kinds the event gives (EV-25)', async () => {
+    const d = { design: 'ours' as const, taking_part: false, places: true, awards: false };
+    expect(printable(d, { place: null, award_kind: null })).toBe(false);
+    expect(printable(d, { place: 2, award_kind: null })).toBe(true);
+    expect(printable(d, { place: null, award_kind: 'teamwork' })).toBe(false);
+    expect(printable({ design: 'ours' }, { place: null, award_kind: null })).toBe(true);
+    design = { ...d };
+    rows = [
+      await row(),
+      await row({ award_id: `${AWARD.slice(0, -1)}3`, place: null, code: 'RFA-ABCD-23' })
+    ];
+    const res = await post({ competition: COMP, class: CLASS });
+    expect(res.status).toBe(200);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    rows = [await row({ place: null })];
+    expect((await post({ award: AWARD })).status).toBe(404);
+  });
+
+  it('refuses to print when the outside body issues the certificates', async () => {
+    design = { design: 'off' };
+    rows = [await row()];
+    const res = await post({ award: AWARD });
+    expect(res.status).toBe(409);
+    expect(issued).toEqual([]);
+  });
+
+  it('draws the branding pack’s logos and colour (EV-26)', async () => {
+    const svg = Buffer.from(
+      '<svg viewBox="0 0 20 10"><path d="M0 0 L20 0 L20 10 Z" fill="#00594f"/></svg>'
+    ).toString('base64');
+    design = {
+      design: 'branding',
+      branding: {
+        organiser: 'Sunrise Primary',
+        organiser_logo: PNG,
+        outside_name: 'Robotics for Good',
+        outside_logo: `data:image/svg+xml;base64,${svg}`,
+        colour: '#00594f',
+        runs_on: true
+      }
+    };
+    rows = [await row()];
+    const res = await post({ award: AWARD });
+    expect(res.status).toBe(200);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    // A broken logo is left out, never a failed print.
+    design = {
+      ...design,
+      branding: { organiser: 'Sunrise Primary', organiser_logo: 'data:image/png;base64,AAAA' }
+    };
+    expect((await post({ award: AWARD })).status).toBe(200);
   });
 });

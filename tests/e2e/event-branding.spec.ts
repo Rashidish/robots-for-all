@@ -100,3 +100,70 @@ test('the organiser brands an event, with a colour that reads on white', async (
   expect(String(saved?.['p_organiser_logo'])).toMatch(/^data:image\/svg\+xml;base64,/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('a score sheet opened for a branded event carries the outside body at the top of each page', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  await page.route('**/db/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        on: ['sheets'],
+        runs_on: true,
+        organiser: 'Coastal Robotics League',
+        organiser_logo: null,
+        outside_name: 'Robotics for Good',
+        outside_logo: null,
+        colour: '#00594f',
+        can_edit: false
+      })
+    })
+  );
+  await page.goto(`/competitions/sheet/mission-day/?c=${COMP}`);
+  const bands = page.getByTestId('event-brand');
+  await expect(bands.first()).toContainText('Robotics for Good');
+  await expect(bands.first()).toContainText('Runs on Robots For All');
+  expect(await bands.count()).toBe(await page.locator('section.sheet').count());
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('a score sheet without an event, or for a pack not on sheets, stays plain', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  await page.route('**/db/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        on: ['event_page'],
+        runs_on: true,
+        organiser: 'Coastal Robotics League',
+        organiser_logo: null,
+        outside_name: 'Robotics for Good',
+        outside_logo: null,
+        colour: null,
+        can_edit: false
+      })
+    })
+  );
+  const asked = page.waitForResponse((r) => r.url().includes('/db/'));
+  await page.goto(`/competitions/sheet/mission-day/?c=${COMP}`);
+  await asked;
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('event-brand')).toHaveCount(0);
+  await page.goto('/competitions/sheet/mission-day/');
+  await expect(page.getByTestId('event-brand')).toHaveCount(0);
+});
