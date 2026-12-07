@@ -384,7 +384,7 @@
     padding: 0;
   }
   .tasks > li {
-    border-block-start: 1px solid var(--border, #ccc);
+    border-block-start: 1px solid var(--color-border);
     padding-block: 0.5rem;
   }
   form,
@@ -407,7 +407,7 @@
     font-style: italic;
   }
   .review {
-    border-block-start: 1px solid var(--border, #ccc);
+    border-block-start: 1px solid var(--color-border);
     padding-block: 0.5rem;
   }
 </style>

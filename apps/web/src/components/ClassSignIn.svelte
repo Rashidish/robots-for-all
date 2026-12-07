@@ -218,7 +218,7 @@
     font-size: 0.8rem;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
   /* Printing the cards prints only the cards, six to a row on A4. */
   @media print {

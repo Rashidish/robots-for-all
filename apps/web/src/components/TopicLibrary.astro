@@ -108,25 +108,26 @@ const filterInRecipes = topics.length > 0 && (await getRecipes()).length > 0;
     display: none;
   }
 
-  /* Electronics: each body family has its own colour (EL-1). */
+  /* Electronics: each body family has its own colour (EL-1), from the brand palette (brand §2.1):
+     brain ink on petrol, senses petrol, muscles aqua sky, nerves gold, power petrol 3. */
   .family-brain .card {
-    border-inline-start: 6px solid #7a3e9d;
+    border-inline-start: 6px solid #0b2e33;
   }
 
   .family-senses .card {
-    border-inline-start: 6px solid #1d6fa5;
+    border-inline-start: 6px solid #087e8b;
   }
 
   .family-muscles .card {
-    border-inline-start: 6px solid #b23a1e;
+    border-inline-start: 6px solid #0d6477;
   }
 
   .family-nerves .card {
-    border-inline-start: 6px solid #a86b00;
+    border-inline-start: 6px solid #f7c11a;
   }
 
   .family-power .card {
-    border-inline-start: 6px solid #2e7d32;
+    border-inline-start: 6px solid #74b9bd;
   }
 
   .card {

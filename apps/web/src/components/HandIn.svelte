@@ -654,7 +654,10 @@
     margin: 0;
   }
   .warn {
-    color: var(--color-warning-text, #8a4b00);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
   }
   button {
     min-block-size: 2.75rem;
@@ -696,7 +699,7 @@
     cursor: pointer;
   }
   .button:focus-within {
-    outline: 3px solid var(--color-focus, #1a73e8);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   .visually-hidden {

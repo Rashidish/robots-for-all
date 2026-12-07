@@ -604,6 +604,6 @@
     gap: var(--space-2);
   }
   .problems {
-    color: var(--color-error, #b00020);
+    color: var(--color-error);
   }
 </style>

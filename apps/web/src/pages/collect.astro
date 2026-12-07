@@ -6,6 +6,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { m } from '../i18n';
 import { getLessons } from '../lessons/load';
 import { featureOn } from '../site';
+import '../styles/components.css';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // School tasks in Collect (SUB-3b3), after the lawyer signs off formal assessment.
@@ -41,7 +42,9 @@ const labels = Object.fromEntries(
 ---
 
 <BaseLayout title={m.collect_title()}>
-  <h1>{m.collect_title()}</h1>
+  <div class="banner schools">
+    <h1>{m.collect_title()}</h1>
+  </div>
   <p>{m.collect_intro()}</p>
   {open ? (
     <div

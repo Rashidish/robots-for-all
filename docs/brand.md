@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.8 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.9 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -49,6 +49,11 @@ Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`,
 
 ### 2.5 Print
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
+
+### 2.6 Errors (functional)
+Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words saying what went wrong, never as decoration. It is not a brand colour: the marketing chat may replace it. Warnings use a gold-tint chip with gold-ink text.
+
+**In the product (BRAND-2 part 3b1):** pages for schools and teachers (teacher courses, the programme and tasks, Collect, moderation, the district and school statements) carry an aqua sky banner; family pages (Help at home, the weekly home page) a sea glass one. On *Your account*, each school's name sits in a small aqua sky banner, each club's and event organiser's in sea glass, and *Your children* and *Family group* in sea glass. Banners print as plain ink headings. The Electronics families keep a colour each, from the palette: brain ink on petrol, senses petrol, muscles aqua sky, nerves gold, power petrol 3.
 
 ## 3. Banner
 
@@ -123,6 +128,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.9 | 2026-12-07 | Applied to the remaining screens (BRAND-2 part 3b1): space banners on school and family pages and account sections, error red as a functional colour (§2.6, for the marketing chat to confirm), gold-tint warnings, Electronics family colours from the palette |
 | 1.8 | 2026-12-07 | Learner home built (BRAND-2 part 2b1): seven tiles until Together has a page; the bottom menu has Home, Learn, Profile and Menu, with Inbox added once learners have an inbox (the newsletter's child edition) |
 | 1.7 | 2026-12-07 | Owner (choice B): no orange anywhere. Coding blocks Motors petrol 2 `#0D6477`, Motor driver deep ink `#0B2E33`, Lists ink 2 `#5A6368`; Junior Repeat cards gold with gold-ink pictures, When tapped cards gold ink, the Junior board grey with gold-tint current mission and gold stars. Pictures of real things keep their own colours |
 | 1.6 | 2026-12-07 | The brand files in the repo: icon map is `brand/icons/icons.json`, Lucide licence, how the site uses the logo and icons (BRAND-2 part 2a) |

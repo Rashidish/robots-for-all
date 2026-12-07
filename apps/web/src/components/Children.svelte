@@ -304,7 +304,7 @@
 
 {#if view.length > 0}
   <section class="children" aria-labelledby="children-title">
-    <h2 id="children-title">{t('children_title')}</h2>
+    <h2 id="children-title" class="space-head families">{t('children_title')}</h2>
     {#each view as child (child.id)}
       <article aria-labelledby={`child-${child.id}`}>
         <h3 id={`child-${child.id}`}>
@@ -659,7 +659,7 @@
     border: 1px solid var(--color-border);
   }
   .button.danger {
-    background: var(--color-error, #b3261e);
+    background: var(--color-error);
     color: #fff;
   }
   .button:disabled {
@@ -667,6 +667,6 @@
     cursor: not-allowed;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
 </style>

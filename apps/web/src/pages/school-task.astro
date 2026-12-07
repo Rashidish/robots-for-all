@@ -9,6 +9,7 @@ import { localLesson } from '../lessons/translations';
 import { getLessons } from '../lessons/load';
 import { starterLink } from '../lessons/programs';
 import { featureOn } from '../site';
+import '../styles/components.css';
 
 const open = (featureOn('accounts') && featureOn('formal_assessment')) || __RFA_SHOW_DRAFTS__;
 const lessons = await getLessons();
@@ -60,7 +61,9 @@ const props = {
   <p class="back">
     <a href={localHref('/me/')}>← {m.submit_task_back()}</a>
   </p>
-  <h1>{m.submit_task_title()}</h1>
+  <div class="banner schools">
+    <h1>{m.submit_task_title()}</h1>
+  </div>
   {open ? (
     <div id="hand-in" data-props={JSON.stringify(props)}>
       <p>{m.submit_loading()}</p>

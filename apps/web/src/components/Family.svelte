@@ -151,7 +151,7 @@
 </script>
 
 <section class="family" aria-labelledby="family-title">
-  <h2 id="family-title">{t('family_title')}</h2>
+  <h2 id="family-title" class="space-head families">{t('family_title')}</h2>
   {#if classId === undefined}
     <p>{t('account_loading')}</p>
   {:else if classId === null}
@@ -334,6 +334,6 @@
     cursor: pointer;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
 </style>

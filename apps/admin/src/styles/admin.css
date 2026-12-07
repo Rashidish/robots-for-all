@@ -5,7 +5,7 @@
   --line: #5a6368;
   --brand: #087e8b;
   --link: #06606a;
-  --danger: #a32a1c;
+  --danger: #b3261e;
   --focus: #06606a;
   font-family: system-ui, sans-serif;
   color: var(--ink);
@@ -186,12 +186,12 @@ button.quiet {
 .notice {
   padding: 0.6rem 0.8rem;
   border-left: 4px solid var(--brand);
-  background: #eef5ef;
+  background: #f6f7f8;
 }
 .error {
   padding: 0.6rem 0.8rem;
   border-left: 4px solid var(--danger);
-  background: #fbeeec;
+  background: #ffffff;
 }
 table {
   width: 100%;

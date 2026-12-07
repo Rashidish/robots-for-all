@@ -162,7 +162,7 @@
     padding: 0;
   }
   .rows li {
-    border-block-start: 1px solid var(--color-border, #ccc);
+    border-block-start: 1px solid var(--color-border);
     padding-block: 0.25rem;
   }
   form {

@@ -8,6 +8,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { m } from '../i18n';
 import { featureOn } from '../site';
+import '../styles/components.css';
 
 const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
@@ -36,7 +37,9 @@ const labels = Object.fromEntries(
 ---
 
 <BaseLayout title={m.modlink_title()}>
-  <h1>{m.modlink_title()}</h1>
+  <div class="banner schools">
+    <h1>{m.modlink_title()}</h1>
+  </div>
   <p>{m.modlink_intro()}</p>
   {open ? (
     <div

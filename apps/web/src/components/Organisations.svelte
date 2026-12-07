@@ -452,7 +452,7 @@
     {/if}
     {#each orgs as org (org.id)}
       <article class="org">
-        <h3>{org.name}</h3>
+        <h3 class="space-head {org.kind === 'school' ? 'schools' : 'families'}">{org.name}</h3>
         <p class="muted">
           {org.kind === 'school'
             ? t('account_org_school')
@@ -915,7 +915,7 @@
     align-items: center;
   }
   .danger {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
   .check {
     display: flex;
@@ -978,6 +978,6 @@
     background: #fff;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
 </style>

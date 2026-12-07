@@ -20,6 +20,35 @@
   margin-top: var(--space-2);
 }
 
+/* Space banners (brand §2.2): aqua sky for schools and teachers, sea glass for families and
+   clubs. White on them passes at any size (6.8 and 6.0 : 1), so a section heading may use them. */
+.banner.schools,
+.space-head.schools {
+  background-color: var(--color-banner-schools);
+}
+
+.banner.families,
+.space-head.families {
+  background-color: var(--color-banner-families);
+}
+
+.banner.schools,
+.banner.families {
+  margin-block-end: var(--space-4);
+}
+
+/* A small banner as a section's heading inside a space (an organisation, the family). */
+.space-head {
+  margin-block: var(--space-6) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background-color: var(--color-banner-schools);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.3px);
+  background-size: 12px 12px;
+  color: var(--color-on-banner);
+  line-height: 1.3;
+}
+
 .card {
   padding: var(--space-4);
   border: 1px solid var(--color-border);
@@ -72,4 +101,14 @@
   color: var(--color-on-gold);
   font-size: 0.8125rem;
   font-weight: 700;
+}
+
+/* Printed pages (brand §2.5): banners fade on school printers, so headings print in ink. */
+@media print {
+  .banner,
+  .space-head {
+    padding: 0;
+    background: none;
+    color: #000000;
+  }
 }

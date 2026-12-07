@@ -181,6 +181,6 @@
     cursor: pointer;
   }
   .error {
-    color: var(--color-error, #b3261e);
+    color: var(--color-error);
   }
 </style>

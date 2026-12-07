@@ -47,6 +47,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-soft', 'soft-2', 4.5],
   ['on-gold', 'gold', 4.5],
   ['on-gold', 'gold-tint', 4.5],
+  ['error', 'bg', 4.5],
+  ['error', 'surface', 4.5],
   ['control', 'bg', 3], // form field edges (WCAG 1.4.11)
   ['control', 'surface', 3],
   ['focus', 'bg', 3] // focus indicators need 3:1 (WCAG 2.4.13 / 1.4.11)
@@ -90,11 +92,32 @@ const BRAND = new Set([
   '#7fc9d0',
   '#b4c3c5',
   '#2f4246',
-  '#8fa3a6'
+  '#8fa3a6',
+  // Errors only (brand §2.6), light and dark.
+  '#b3261e',
+  '#f2b8b5'
 ]);
 describe('brand colours', () => {
   it("uses only the corporate identity's colours", () => {
     const used = [...css.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
     expect(used.filter((c) => !BRAND.has(c))).toEqual([]);
+  });
+});
+
+// Every colour token a screen asks for exists, so no screen falls back to a colour of its own.
+const sources = import.meta.glob(['../components/**/*.{svelte,astro}', '../pages/**/*.astro'], {
+  query: '?raw',
+  import: 'default',
+  eager: true
+}) as Record<string, string>;
+describe('colour tokens used by screens', () => {
+  it('are all defined in tokens.css', () => {
+    const missing: string[] = [];
+    for (const [file, text] of Object.entries(sources)) {
+      for (const m of text.matchAll(/var\(--color-([a-z0-9-]+)/g)) {
+        if (!((m[1] as string) in light)) missing.push(`${file}: --color-${m[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });
