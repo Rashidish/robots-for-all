@@ -1084,7 +1084,7 @@
     list-style: none;
   }
   .block.picked {
-    outline: 4px solid #1c5fb8;
+    outline: 4px solid #087e8b;
     outline-offset: 2px;
   }
   .tile {
@@ -1125,13 +1125,13 @@
   }
   .square:focus-visible,
   .square.chosen {
-    outline: 4px solid #1c5fb8;
+    outline: 4px solid #087e8b;
     outline-offset: -6px;
     border-radius: 8px;
   }
   .guess {
     fill: none;
-    stroke: #1c5fb8;
+    stroke: #087e8b;
     stroke-width: 5;
     stroke-dasharray: 8 5;
   }
@@ -1144,7 +1144,7 @@
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border-radius: 12px;
-    background: #e8f0fb;
+    background: #f6f7f8;
     text-align: center;
     font-weight: 700;
   }
@@ -1190,13 +1190,13 @@
     gap: 6px;
     min-height: 56px;
     padding: 6px 8px;
-    border: 3px solid #c9bfae;
+    border: 3px solid #e1e4e6;
     border-radius: 12px;
     background: #fff;
     cursor: pointer;
   }
   .option.picked {
-    border-color: #1c5fb8;
+    border-color: #087e8b;
   }
   .way {
     font-weight: 800;
@@ -1303,7 +1303,7 @@
     cursor: pointer;
   }
   .tool {
-    background: #ece3d3;
+    background: #f6f7f8;
   }
   .tool svg {
     width: 28px;
@@ -1332,7 +1332,7 @@
     cursor: default;
   }
   button:focus-visible {
-    outline: 4px solid #1c5fb8;
+    outline: 4px solid #087e8b;
     outline-offset: 2px;
   }
   .result {

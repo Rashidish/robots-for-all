@@ -579,8 +579,8 @@
       </select>
       <!-- The table above says the same for screen readers. -->
       <svg viewBox="0 0 300 80" aria-hidden="true" preserveAspectRatio="none">
-        <rect x="0" y="0" width="300" height="80" fill="#ffffff" stroke="#8a8a8a" />
-        <polyline points={graphPoints} fill="none" stroke="#0b5394" stroke-width="2" />
+        <rect x="0" y="0" width="300" height="80" fill="#ffffff" stroke="#5a6368" />
+        <polyline points={graphPoints} fill="none" stroke="#087e8b" stroke-width="2" />
       </svg>
       <p class="graph-note">{t('sim_graph_last')}</p>
     </div>
@@ -612,7 +612,7 @@
     gap: 0.6rem;
     align-items: center;
     padding: 0.4rem 0.6rem;
-    border: 1px solid #2c7a3f;
+    border: 1px solid #087e8b;
     border-radius: 6px;
     background: #f6f7f8;
     color: #1e2a2c;
@@ -628,7 +628,7 @@
   }
   .season-state {
     font-weight: 600;
-    color: #1d5a2c;
+    color: #06606a;
   }
   .stage {
     width: 100%;
@@ -636,9 +636,9 @@
   }
   canvas {
     display: block;
-    border: 1px solid #8a8a8a;
+    border: 1px solid #5a6368;
     border-radius: 4px;
-    background: #fbfaf5;
+    background: #ffffff;
   }
   .run-status {
     margin: 0;
@@ -649,10 +649,10 @@
     min-height: 1.5rem;
   }
   .run-status[data-status='done'] .result {
-    color: #1b5e20;
+    color: #06606a;
   }
   .run-status[data-status='failed'] .result {
-    color: #8b1a1a;
+    color: #b3261e;
   }
   .world-controls {
     display: flex;
@@ -694,12 +694,12 @@
     font-size: 0.9rem;
   }
   .missions li[data-done='true'] {
-    color: #1b5e20;
+    color: #06606a;
     font-weight: 600;
   }
   .points {
     font-variant-numeric: tabular-nums;
-    color: #555555;
+    color: #5a6368;
   }
   .print-pages {
     display: none;
@@ -750,7 +750,7 @@
   .monitor td {
     text-align: left;
     padding: 0.2rem 0.25rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e1e4e6;
     font-weight: normal;
   }
   .monitor td {
@@ -776,7 +776,7 @@
   .graph-note {
     grid-column: 1 / -1;
     margin: 0;
-    color: #555555;
+    color: #5a6368;
   }
   .world-controls button {
     min-height: 2.75rem; /* touch target */
@@ -786,5 +786,16 @@
     gap: 0.4rem;
     align-items: center;
     min-height: 2.75rem;
+  }
+  .plain {
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 1px solid #087e8b;
+    border-radius: 6px;
+    background: #fff;
+    color: #06606a;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
   }
 </style>

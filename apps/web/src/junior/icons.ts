@@ -73,7 +73,7 @@ export const THEME: Record<
   'bus-school': {
     robot:
       'M4 5.5h16v11H4zM6 8h5v3.5H6zM13 8h5v3.5h-5zM7.5 16.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6zM16.5 16.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6z',
-    robotColour: '#d9730d',
+    robotColour: '#0d6477',
     target: 'M12 2.5l9 7H3zM5 10.5h14v10H5zM10 14h4v6.5h-4z',
     targetColour: '#7a3fc2'
   }
