@@ -98,6 +98,16 @@ export function checkTemplate(raw: unknown, folder?: string): string[] {
     for (const x of def.excludes)
       if (ids.includes(x)) problems.push(`${at}: can't share a template with ${x}`);
   }
+  // Certificates in the branding pack's design need the pack on certificates (EV-25, EV-26).
+  const cert = t.blocks.find((b) => b.block === 'certificates');
+  const brand = t.blocks.find((b) => b.block === 'branding');
+  if (
+    (cert?.settings as { design?: string } | undefined)?.design === 'branding' &&
+    !((brand?.settings as { on?: string[] } | undefined)?.on ?? []).includes('certificates')
+  )
+    problems.push(
+      "certificates in the branding pack's design need the branding block on certificates"
+    );
   const scoring = t.blocks.filter((b) => findBlock(b.block, b.version)?.role === 'scoring');
   if (scoring.length !== 1)
     problems.push(`needs exactly one scoring block (has ${scoring.length})`);

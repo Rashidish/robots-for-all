@@ -66,7 +66,8 @@ function fieldOf(key: string, s: Introspect, examples: Record<string, unknown>):
           });
         return { key, kind: 'rows', options: [...(id.options ?? [])], columns };
       }
-      if (el?.def.type === 'object' && key in examples)
+      // Lists of objects or words with an example (a mission sheet's items, award names): JSON.
+      if ((el?.def.type === 'object' || el?.def.type === 'string') && key in examples)
         return { key, kind: 'json', example: examples[key] };
       break;
     }

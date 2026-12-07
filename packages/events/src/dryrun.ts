@@ -617,13 +617,26 @@ export function dryRun(
   }
 
   // Awards and certificates.
-  const awards = settingsOf<{ kinds: string[] }>(t, 'awards');
+  const awards = settingsOf<{ kinds: string[]; limit_per_team?: number }>(t, 'awards');
   if (awards) {
     const players = out.teams.filter(plays);
-    for (const kind of awards.kinds)
-      if (players.length) out.awards.push({ kind, team: pick(players).name });
+    // At most limit_per_team awards beyond placings for one team (EV-24; 0 or none: no limit).
+    const limit = awards.limit_per_team ?? 0;
+    const won = new Map<string, number>();
+    for (const kind of awards.kinds) {
+      const open = players.filter((p) => limit === 0 || (won.get(p.name) ?? 0) < limit);
+      if (open.length === 0) {
+        out.problems.push(`awards: no team may win ${kind} within the limit of ${limit} a team`);
+        continue;
+      }
+      const team = pick(open).name;
+      won.set(team, (won.get(team) ?? 0) + 1);
+      out.awards.push({ kind, team });
+    }
   }
-  if (has('certificates')) {
+  const cert = settingsOf<{ design?: string }>(t, 'certificates');
+  if (cert?.design === 'off') out.schedule.push('Certificates: issued by the outside body');
+  else if (has('certificates')) {
     const top = out.ranking.filter((r) => r.place <= 3).length;
     out.certificates = top + out.awards.length + out.teams.filter(plays).length;
     out.schedule.push(`Certificates: ${out.certificates}`);
@@ -667,7 +680,8 @@ const KNOWN = new Set([
   'practice',
   'boards',
   'qualifying',
-  'knockout_score'
+  'knockout_score',
+  'branding'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
