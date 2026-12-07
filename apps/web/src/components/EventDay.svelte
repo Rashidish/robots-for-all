@@ -20,6 +20,7 @@
     keep,
     kept,
     type Slot,
+    teamFrom,
     teamFromQr,
     teamQr,
     venueTime
@@ -72,6 +73,7 @@
       : (['checkin', 'inspect', 'schedule'] as const)
   );
   const teamName = (teamId: string | null) => day?.teams.find((x) => x.id === teamId)?.name ?? '';
+  const from = { walkIn: t('comp_event_walk_in'), guest: t('comp_event_guest') };
   const scanner = typeof window !== 'undefined' && 'BarcodeDetector' in window;
 
   let branding = $state<Branding | null>(null);
@@ -193,7 +195,7 @@
       return {
         name: x.name,
         qr: code.createDataURL(4, 4),
-        line: [x.class, x.members.join(', ')].filter(Boolean).join(': ')
+        line: [teamFrom(x, from), x.members.join(', ')].filter(Boolean).join(': ')
       };
     });
     await Promise.resolve();
@@ -278,9 +280,7 @@
             <li>
               <strong>{x.name}</strong>
               <span class="muted">
-                {x.walk_in ? t('comp_event_walk_in') : x.class}{x.members.length
-                  ? `: ${x.members.join(', ')}`
-                  : ''}
+                {teamFrom(x, from)}{x.members.length ? `: ${x.members.join(', ')}` : ''}
               </span>
               <span>
                 {x.checked_in ? t(`comp_event_${x.checked_in}`) : t('comp_event_not_yet')}

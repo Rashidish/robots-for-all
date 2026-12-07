@@ -2025,6 +2025,7 @@
   "comp_event_scan": "Scan a team card",
   "comp_event_scan_failed": "The camera couldn't read a card. Pick the team from the list.",
   "comp_event_walk_in": "Walk-in team",
+  "comp_event_guest": "Guest team",
   "comp_event_walk_in_name": "Walk-in team's name",
   "comp_event_walk_in_add": "Add the team",
   "comp_event_walk_in_added": "The walk-in team is checked in.",

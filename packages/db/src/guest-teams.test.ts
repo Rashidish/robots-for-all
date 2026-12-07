@@ -347,6 +347,117 @@ describe('guest teams (EV-10, migration 0103)', () => {
     expect(await t.as(LEAD, `select * from public.guest_names($1)`, [comp])).toHaveLength(0);
   });
 
+  it('an approved team joins event day, checked in only with every consent (EV-f part 3b)', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    const id = await register(code, [member('A', 2012), member('B', 2013, 'male')]);
+    await consentAll(id);
+    await t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [id]);
+    const { team: dayTeam } = await one(
+      t.owner<{ team: string }>(
+        `select id as team from public.competition_teams where guest_team_id = $1`,
+        [id]
+      )
+    );
+    // Withdrawn before event day: its event-day team goes too.
+    const early = await register(code, [member('C', 2012), member('D', 2012)], {
+      ...team,
+      name: 'Gear Owls'
+    });
+    await consentAll(early);
+    await t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [early]);
+    await t.as(COACH, `select public.decide_guest_team($1, 'withdrawn', null)`, [early]);
+    expect(
+      await t.owner(`select id from public.competition_teams where guest_team_id = $1`, [early])
+    ).toEqual([]);
+    await t.as(LEAD, `select public.set_event_day($1, true, false, 1, 300)`, [comp]);
+    const day = await one(
+      t.as<{ d: { teams: Record<string, unknown>[] } }>(
+        LEAD,
+        `select public.competition_event_day($1) as d`,
+        [comp]
+      )
+    );
+    expect(day.d.teams).toEqual([
+      expect.objectContaining({
+        id: dayTeam,
+        name: 'Bolt Rhinos',
+        guest: true,
+        school: 'Sunrise Primary',
+        seats: 2,
+        members: []
+      })
+    ]);
+    // Verified and consented first: a consent gone missing stops the check-in.
+    await t.owner(
+      `delete from public.guest_consents where member_id in
+         (select id from public.guest_members where team_id = $1 and seat = 1)`,
+      [id]
+    );
+    await expect(t.as(LEAD, `select public.check_in_team($1, 'here')`, [dayTeam])).rejects.toThrow(
+      /consents are recorded/
+    );
+    await consentAll(id);
+    await t.as(LEAD, `select public.check_in_team($1, 'here')`, [dayTeam]);
+    // Ranked in its own category, from the members' birth years.
+    expect(
+      await t.owner<{ c: string; b: string }>(
+        `select public.team_category($1) as c, public.team_bracket($1) as b`,
+        [dayTeam]
+      )
+    ).toEqual([{ c: 'junior', b: 'junior' }]);
+    const out = await one(
+      t.as<{ e: { team_list: Record<string, unknown>[]; participation: Record<string, unknown> } }>(
+        LEAD,
+        `select public.competition_event_exports($1) as e`,
+        [comp]
+      )
+    );
+    expect(out.e.team_list).toEqual([
+      expect.objectContaining({
+        team: 'Bolt Rhinos',
+        guest: true,
+        school: 'Sunrise Primary',
+        members: 2
+      })
+    ]);
+    expect(out.e.participation).toMatchObject({ teams: 1, teams_arrived: 1, schools: 1 });
+    // A team that has taken part stays on event day.
+    await expect(
+      t.as(COACH, `select public.decide_guest_team($1, 'withdrawn', null)`, [id])
+    ).rejects.toThrow(/already taken part/);
+    // Scored, ranked and placed: the place is kept per team, as guests have no accounts.
+    await t.owner(`update public.competition_teams set inspection = 'passed' where id = $1`, [
+      dayTeam
+    ]);
+    await t.owner(
+      `insert into public.competition_scores (id, competition_id, team_id, judge_id, head, run, time_ms, judged_at)
+       values (gen_random_uuid(), $1, $2, $3, true, 1, 42000, now())`,
+      [comp, dayTeam, LEAD]
+    );
+    await t.owner(
+      `update public.competitions set closes_at = now() - interval '1 hour' where id = $1`,
+      [comp]
+    );
+    await t.as(LEAD, `select public.confirm_competition_results($1)`, [comp]);
+    expect(
+      await t.owner(
+        `select guest_team_id, place, bracket, team_name from public.competition_guest_awards`
+      )
+    ).toEqual([{ guest_team_id: id, place: 1, bracket: 'junior', team_name: 'Bolt Rhinos' }]);
+    const after = await one(
+      t.as<{ e: { winners: Record<string, unknown>[] } }>(
+        LEAD,
+        `select public.competition_event_exports($1) as e`,
+        [comp]
+      )
+    );
+    expect(after.e.winners).toEqual([
+      expect.objectContaining({ category: 'junior', place: 1, team: 'Bolt Rhinos', guest: true })
+    ]);
+  });
+
   it('are deleted 12 months after the event, or 24 if the organiser renews once', async () => {
     await switchOn();
     const { code } = await settings();

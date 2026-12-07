@@ -57,6 +57,20 @@ test('event day: check in, inspect, move a run', async ({ page }) => {
             inspection: null,
             checks: null,
             reason: null
+          },
+          {
+            id: '00000000-0000-4000-8000-0000000000e3',
+            name: 'Rhinos',
+            class: null,
+            walk_in: false,
+            guest: true,
+            school: 'Sunrise Primary',
+            seats: 3,
+            members: [],
+            checked_in: null,
+            inspection: null,
+            checks: null,
+            reason: null
           }
         ],
         schedule: [
@@ -70,6 +84,13 @@ test('event day: check in, inspect, move a run', async ({ page }) => {
   });
   await page.goto(`/competitions/event/?c=${ID}`);
   await expect(page.getByRole('heading', { name: 'Robot Race' })).toBeVisible();
+  // An approved guest team (EV-f part 3b): its school, no names.
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: 'Rhinos' })
+      .getByText('Guest team, Sunrise Primary')
+  ).toBeVisible();
   await page
     .getByRole('listitem')
     .filter({ hasText: 'Bolts' })
