@@ -65,7 +65,7 @@ test('the organiser downloads the exports and prints the post-event report', asy
   const text = await (await file.createReadStream()).toArray();
   const csv = Buffer.concat(text as Buffer[]).toString('utf8');
   expect(csv.split('\r\n')[0]).toBe(
-    'team,category,school,class,members,nicknames,arrived,inspection'
+    'team,category,school,class,guest,members,nicknames,arrived,inspection'
   );
   expect(csv).toContain("'=Bolts");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

@@ -33,6 +33,19 @@ export interface EventTeam {
   reason: string | null;
   /** How many times the robot has been inspected (EV-14). */
   attempt?: number;
+  /** An approved guest team (EV-f part 3b): its school; members' names stay encrypted. */
+  guest?: boolean;
+  school?: string | null;
+}
+
+/** Where a team comes from, for its row and badge: walk-in, guest team (with school) or class. */
+export function teamFrom(
+  x: Pick<EventTeam, 'class' | 'walk_in' | 'guest' | 'school'>,
+  words: { walkIn: string; guest: string }
+): string {
+  if (x.walk_in) return words.walkIn;
+  if (x.guest) return [words.guest, x.school].filter(Boolean).join(', ');
+  return x.class ?? '';
 }
 
 /** The template's event-day rules (EV-13 to EV-16, migration 0108); null when it has none. */

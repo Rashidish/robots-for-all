@@ -2025,6 +2025,7 @@
   "comp_event_scan": "Skena ikhadi lethimba",
   "comp_event_scan_failed": "Ikhamera ayikwazanga ukufunda ikhadi. Khetha ithimba ohlwini.",
   "comp_event_walk_in": "Ithimba elifike ngosuku",
+  "comp_event_guest": "Iqembu lesivakashi",
   "comp_event_walk_in_name": "Igama lethimba elifike ngosuku",
   "comp_event_walk_in_add": "Engeza ithimba",
   "comp_event_walk_in_added": "Ithimba elifike ngosuku libhalisiwe.",

@@ -13,6 +13,7 @@ import {
   ROLES,
   type Slot,
   tableNow,
+  teamFrom,
   teamFromQr,
   teamQr
 } from './eventday';
@@ -161,5 +162,19 @@ describe('knockout heats (EV-22)', () => {
     expect(heatNeeds({ ...heat, score_a: 4, score_b: 3, winner: 'x', decided_by: 'score' })).toBe(
       null
     );
+  });
+});
+
+describe('teamFrom (EV-f part 3b)', () => {
+  const words = { walkIn: 'Walk-in team', guest: 'Guest team' };
+  it('names where a team comes from', () => {
+    expect(teamFrom({ class: null, walk_in: true }, words)).toBe('Walk-in team');
+    expect(teamFrom({ class: null, walk_in: false, guest: true, school: 'Sunrise' }, words)).toBe(
+      'Guest team, Sunrise'
+    );
+    expect(teamFrom({ class: null, walk_in: false, guest: true, school: null }, words)).toBe(
+      'Guest team'
+    );
+    expect(teamFrom({ class: '5B', walk_in: false }, words)).toBe('5B');
   });
 });
