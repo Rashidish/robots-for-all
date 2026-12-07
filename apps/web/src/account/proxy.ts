@@ -260,6 +260,10 @@ export const RPC = new Set([
   'set_competition_branding',
   // EV-f part 2: the organiser's exports.
   'competition_event_exports',
+  // EV-f part 3d: event terms and conditions.
+  'event_terms_for',
+  'accept_event_terms',
+  'set_competition_extra_terms',
   'competitions_to_judge',
   'judge_scores_list',
   'competition_judge_choices',

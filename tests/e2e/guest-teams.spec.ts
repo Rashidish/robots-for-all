@@ -48,6 +48,7 @@ test('a coach registers a guest team and records a parent’s consent', async ({
   const sent: Record<string, unknown>[] = [];
   const dbBodies: string[] = [];
   const consents: unknown[] = [];
+  const accepted: unknown[] = [];
   let registered = false;
   await page.route('**/cert/guest-team', async (route) => {
     sent.push(route.request().postDataJSON() as Record<string, unknown>);
@@ -60,6 +61,19 @@ test('a coach registers a guest team and records a parent’s consent', async ({
     const reply = (body: unknown) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
     if (fn === 'guest_event') return reply([EVENT]);
+    // Event terms (EV-f part 3d): a published version and the organiser's extra terms.
+    if (fn === 'event_terms_for')
+      return reply({
+        version: 3,
+        body: 'Teams play fairly and follow the referees.',
+        extra: 'Photos may be shared by the outside body.',
+        extra_version: 1,
+        accepted: registered
+      });
+    if (fn === 'accept_event_terms') {
+      accepted.push(route.request().postDataJSON());
+      return reply(null);
+    }
     if (fn === 'my_guest_teams')
       return reply(
         registered
@@ -127,9 +141,13 @@ test('a coach registers a guest team and records a parent’s consent', async ({
   const button = page.getByRole('button', { name: 'Register the team' });
   await expect(button).toBeDisabled();
   await page.getByLabel("I am the team's coach and I am 18 or older.").check();
+  await expect(page.getByText('Teams play fairly and follow the referees.')).toBeVisible();
+  await expect(page.getByText('Photos may be shared by the outside body.')).toBeVisible();
+  await page.getByLabel('I have read these terms and accept them for the team I register.').check();
   await button.click();
   await expect(page.getByRole('status')).toContainText('The team is registered');
 
+  expect(accepted).toEqual([{ p_id: EVENT.id, p_version: 3, p_extra: 1 }]);
   expect(sent).toEqual([
     {
       code: CODE,
