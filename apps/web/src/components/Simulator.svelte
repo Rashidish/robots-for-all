@@ -602,7 +602,7 @@
       <div class="pixels" role="img" aria-label={`${t('sim_neopixels')}: ${pixels.length}`}>
         {#each pixels as colour, i (i)}
           <svg viewBox="0 0 10 10" width="18" height="18" aria-hidden="true">
-            <circle cx="5" cy="5" r="4.5" fill={colour} stroke="#555" stroke-width="0.5" />
+            <circle cx="5" cy="5" r="4.5" fill={colour} stroke="#5a6368" stroke-width="0.5" />
           </svg>
         {/each}
       </div>
@@ -628,14 +628,14 @@
   .view {
     flex: 1;
     min-height: 2.75rem;
-    border: 1px solid #5a5a5a;
+    border: 1px solid #5a6368;
     background: #ffffff;
-    color: #1a1a1a;
+    color: #1e2a2c;
     border-radius: 4px;
     font: inherit;
   }
   .view[aria-pressed='true'] {
-    background: #0b5394;
+    background: #087e8b;
     color: #ffffff;
     font-weight: 600;
   }
@@ -651,7 +651,7 @@
     aspect-ratio: 1 / 0.8;
     max-block-size: 15rem;
     border: none;
-    background: #fdfdff;
+    background: #ffffff;
   }
   .received {
     margin: -0.25rem 0 0;
@@ -673,14 +673,14 @@
     cursor: pointer;
   }
   .secondary {
-    border: none;
-    background: #3454d1;
-    color: #fff;
+    border: 1px solid #087e8b;
+    background: #fff;
+    color: #06606a;
   }
   .plain {
-    border: 1px solid #3454d1;
+    border: 1px solid #087e8b;
     background: #fff;
-    color: #3454d1;
+    color: #06606a;
   }
   button:focus-visible,
   select:focus-visible,
@@ -695,6 +695,14 @@
     align-items: center;
     gap: var(--space-2);
     margin: var(--space-2) 0;
+  }
+
+  .sound .plain {
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
   }
 
   .sound-off {
@@ -718,13 +726,13 @@
   .shake {
     padding-inline: 1rem;
     border: none;
-    background: #cf00cf;
+    background: #087e8b;
     color: #fff;
     font-weight: 600;
     cursor: pointer;
   }
   .gestures select {
-    border: 1px solid #8a8a8a;
+    border: 1px solid #5a6368;
     background: #fff;
     padding-inline: 0.25rem;
   }
@@ -754,16 +762,16 @@
     font-size: 0.8rem;
   }
   .tag {
-    color: #555;
+    color: #5a6368;
   }
   .pin {
     padding: 0 0.25rem;
-    border: 1px solid #999;
+    border: 1px solid #5a6368;
     border-radius: 4px;
   }
   .pin.on {
-    background: #b22222;
-    border-color: #b22222;
+    background: #087e8b;
+    border-color: #087e8b;
     color: #fff;
   }
   .pixels {
@@ -777,8 +785,8 @@
     overflow: auto;
     margin: 0.25rem 0 0;
     padding: 0.25rem;
-    background: #222;
-    color: #eee;
+    background: #0b2e33;
+    color: #e8f0f1;
     font-size: 0.75rem;
   }
   .visually-hidden {
