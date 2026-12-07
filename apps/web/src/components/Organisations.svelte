@@ -861,7 +861,7 @@
     font: inherit;
     padding: 0.6rem;
     min-height: 44px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control);
     border-radius: var(--radius);
   }
   .org {
@@ -938,7 +938,7 @@
     font: inherit;
     padding: 0.6rem;
     min-height: 44px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control);
     border-radius: var(--radius);
   }
   .enrol-for summary {

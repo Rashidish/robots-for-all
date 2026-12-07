@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.4 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.5 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -16,15 +16,14 @@
 |---|---|---|---|
 | Page | `#FFFFFF` | Background everywhere | |
 | Grey 50 | `#F6F7F8` | Section backgrounds, the bottom menu bar | |
-| Line | `#E1E4E6` | Tile and card borders (1 px) | |
+| Line | `#E1E4E6` | Tile and card borders (1 px); **progress bar tracks** (owner, 2026-12-07) | |
 | Text | `#1E2A2C` | Body text, headings on white | 14.9 : 1 on white |
-| Text, secondary | `#5A6368` | Supporting text, labels | 6.2 : 1 on white |
+| Text, secondary | `#5A6368` | Supporting text, labels; **form field edges** (they need 3 : 1, which line grey doesn't give) | 6.2 : 1 on white |
 | **Petrol** | `#087E8B` | Brand colour: icons, buttons (white text), progress, selected states | white on it 4.8 : 1 |
 | Petrol, deep | `#06606A` | Links and small coloured text on white | 7.3 : 1 on white |
 | **Banner (petrol 1)** | `#2D919C` | Banner of the home page, public pages and the back office | white text 3.7 : 1, **large text only** |
 | Petrol 2 | `#52A5AE` | Soft fills (selected tile, chart bars) with dark text | `#0B2E33` on it 5.1 : 1 |
 | Petrol 3 | `#74B9BD` | Softer fills, illustrations | `#0B2E33` on it 6.5 : 1 |
-| Petrol tint | `#E0F0F2` | Progress tracks, light highlights | |
 | Ink on petrol | `#0B2E33` | Text on petrol 2 and 3 | |
 | **Sunflower gold** | `#F7C11A` | Chips, the logo's antenna and chest, small highlights | `#3B2E05` on it 8.0 : 1 |
 | Gold ink | `#3B2E05` | The only text colour on gold | |
@@ -46,7 +45,7 @@ Mint teal is not used (owner, 2026-12-06: learners see petrol).
 The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`.
 
 ### 2.4 Dark mode
-Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`; banners use the same hues; links `#7FC9D0`. Every pair still meets AA; tests check it.
+Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
 
 ### 2.5 Print
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
@@ -124,6 +123,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-12-07 | Applied in the product: progress tracks in line grey `#E1E4E6` (petrol tint retired), headings such as *This season* in ink; form field edges in ink 2 and the dark-mode greys, chosen by Claude Code for contrast (BRAND-2 part 1) |
 | 1.4 | 2026-12-07 | From the marketing chat: §5b App screens (shared frame, home and back-office order, Lucide the only icon set with an icon map, the six fixes to the first mock-ups); layout reference in `brand/layouts/`, icons in `brand/icons/` |
 | 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/brand-refs/`) |
 | 1.2 | 2026-12-06 | From the marketing chat's CI v1.1: sunflower gold `#F7C11A` replaces sun yellow, gold tint, final logo (B3 Separated) with lockups, versions, sizes and files, print values, Poppins only in logo files, no orange |

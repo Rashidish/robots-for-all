@@ -34,11 +34,11 @@ export interface SiteCourse {
 
 /** The picture on every course certificate (drawn with the badge shapes, svg.ts). */
 export const COURSE_PICTURE =
-  '<svg viewBox="0 0 120 120"><g fill="#8a4b14"><circle cx="60" cy="60" r="56"/></g>' +
+  '<svg viewBox="0 0 120 120"><g fill="#087e8b"><circle cx="60" cy="60" r="56"/></g>' +
   '<g fill="#fff8ee"><circle cx="60" cy="60" r="49"/></g>' +
-  '<g fill="none" stroke="#8a4b14" stroke-width="5"><rect x="32" y="42" width="56" height="42"/>' +
+  '<g fill="none" stroke="#087e8b" stroke-width="5"><rect x="32" y="42" width="56" height="42"/>' +
   '<path d="M60 26 L60 42"/><path d="M44 84 L44 96"/><path d="M76 84 L76 96"/></g>' +
-  '<g fill="#8a4b14"><circle cx="60" cy="24" r="5"/><circle cx="48" cy="60" r="6"/>' +
+  '<g fill="#087e8b"><circle cx="60" cy="24" r="5"/><circle cx="48" cy="60" r="6"/>' +
   '<circle cx="72" cy="60" r="6"/><rect x="48" y="71" width="24" height="5"/></g></svg>';
 
 const COURSE = /^[a-z]+(-[a-z]+)*$/;

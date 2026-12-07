@@ -1186,7 +1186,7 @@
     max-width: none;
     overflow-y: auto;
     max-height: 100vh;
-    background: #fffaf2;
+    background: #ffffff;
     padding: var(--space-4);
   }
   .stories.big .card {
@@ -1233,9 +1233,9 @@
   }
   .modes button {
     min-height: 48px;
-    border: 3px solid #d8c3a5;
+    border: 3px solid #74b9bd;
     border-radius: 12px;
-    background: #fffaf2;
+    background: #ffffff;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -1287,9 +1287,9 @@
   .strip li {
     position: relative;
     padding: 4px;
-    border: 3px solid #d8c3a5;
+    border: 3px solid #74b9bd;
     border-radius: 12px;
-    background: #fffaf2;
+    background: #ffffff;
   }
   .strip li.done {
     border-color: #2e7d32;
@@ -1381,7 +1381,7 @@
     width: 100%;
     height: auto;
     border-radius: 12px;
-    border: 2px solid #b48a5a;
+    border: 2px solid #74b9bd;
     overflow: hidden;
   }
   .actor {
@@ -1414,9 +1414,9 @@
     width: 56px;
     height: 56px;
     padding: 4px;
-    border: 3px solid #d8c3a5;
+    border: 3px solid #74b9bd;
     border-radius: 12px;
-    background: #fffaf2;
+    background: #ffffff;
     font-size: 2rem;
     line-height: 1;
     cursor: pointer;
@@ -1441,7 +1441,7 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 3px solid #d8c3a5;
+    border: 3px solid #74b9bd;
     background: var(--c, #fff);
     cursor: pointer;
     padding: 4px;
@@ -1623,7 +1623,7 @@
     display: block;
     width: 100%;
     padding: 0;
-    border: 3px solid #d8c3a5;
+    border: 3px solid #74b9bd;
     border-radius: 12px;
     background: none;
     overflow: hidden;
@@ -1643,7 +1643,7 @@
     left: 6px;
     padding: 0 6px;
     border-radius: 8px;
-    background: #fffaf2;
+    background: #ffffff;
     font-weight: 700;
   }
   .drop {

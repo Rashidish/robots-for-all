@@ -1,11 +1,12 @@
-/* Back office: plain, readable, high contrast; works at 360 px. */
+/* Back office: plain, readable, high contrast; works at 360 px. Colours from docs/brand.md. */
 :root {
-  --ink: #1f1a14;
-  --paper: #fbfaf5;
-  --line: #8a8378;
-  --brand: #1d5a2c;
+  --ink: #1e2a2c;
+  --paper: #ffffff;
+  --line: #5a6368;
+  --brand: #087e8b;
+  --link: #06606a;
   --danger: #a32a1c;
-  --focus: #1d5fbf;
+  --focus: #06606a;
   font-family: system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -58,7 +59,7 @@ main {
   padding: 1rem;
 }
 a {
-  color: var(--brand);
+  color: var(--link);
 }
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -122,7 +123,7 @@ td {
   text-align: left;
   vertical-align: top;
   padding: 0.4rem;
-  border-bottom: 1px solid #ddd8ce;
+  border-bottom: 1px solid #e1e4e6;
 }
 .table-wrap {
   overflow-x: auto;
