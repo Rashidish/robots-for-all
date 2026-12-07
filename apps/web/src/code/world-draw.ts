@@ -11,10 +11,12 @@ import {
   WHISKER_SIDE_MM
 } from '../../../../packages/sim/src/index';
 
-/** Colours pass contrast on the light floor (WCAG 2.2 AA, non-text 3:1). */
+/** Colours pass contrast on the white floor (WCAG 2.2 AA, non-text 3:1; world-draw.test.ts).
+ *  The robot and its trail are petrol (brand §2.1, never orange); walls, zones, the pen and
+ *  targets are a picture of a real arena and keep their own colours. */
 export const WORLD_COLOURS = {
-  floor: '#fbfaf5',
-  grid: '#d8d4c6',
+  floor: '#ffffff',
+  grid: '#e1e4e6',
   gridOverlay: '#767676',
   gridLabel: '#333333',
   dark: '#5a5a5a',
@@ -23,8 +25,8 @@ export const WORLD_COLOURS = {
   line: '#111111',
   wall: '#7a4a1e',
   target: '#c0392b',
-  robot: '#0b5394',
-  trail: '#e67e22',
+  robot: '#087e8b',
+  trail: '#2d919c',
   pen: '#6a1b9a',
   sensorOn: '#2e7d32',
   sensorOff: '#9e9e9e'

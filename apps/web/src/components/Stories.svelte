@@ -1584,7 +1584,7 @@
     flex: 1;
     height: 12px;
     border-radius: 6px;
-    background: #f3e5d0;
+    background: #e1e4e6;
     overflow: hidden;
   }
   .bar span {
@@ -1607,7 +1607,7 @@
     gap: var(--space-2);
   }
   .tool.save {
-    background: #1c5fb8;
+    background: #087e8b;
   }
   .shelf {
     display: grid;
