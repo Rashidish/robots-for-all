@@ -4,6 +4,8 @@
   // coaches their team; other roles are blank for a name written by hand. The last event day
   // seen on this phone works offline.
   import { onMount } from 'svelte';
+  import EventBrand from './EventBrand.svelte';
+  import { type Branding, loadBranding, shows } from '../competitions/branding';
   import { AccountError, browserClient } from '../account/client';
   import {
     type Badge,
@@ -30,6 +32,7 @@
   };
 
   let day = $state<EventDay | null>(null);
+  let branding = $state<Branding | null>(null);
   let error = $state('');
   const rules = $derived(
     day?.rules?.accreditation ?? { roles: [...ROLES], per_page: 6, show_team: true }
@@ -42,6 +45,11 @@
       error = t('comp_event_which');
       return;
     }
+    void loadBranding(
+      () => client.rpc<Branding | null>('competition_branding_of', { p_id: id }),
+      store(),
+      id
+    ).then((b) => (branding = b));
     void (async () => {
       try {
         day = await client.rpc<EventDay>('competition_event_day', { p_id: id });
@@ -67,6 +75,9 @@
   <ul role="list" class="badges" style={`--per-row: ${rules.per_page > 4 ? 2 : 1}`}>
     {#each badges as b, i (i)}
       <li class="badge">
+        {#if shows(branding, 'badges')}
+          <EventBrand {branding} {labels} />
+        {/if}
         <span class="event">{day.name}</span>
         <strong class="role">{t(`comp_badge_role_${b.role}`)}</strong>
         <span class="name">{b.name || ' '}</span>

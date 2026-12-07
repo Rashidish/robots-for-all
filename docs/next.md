@@ -180,7 +180,8 @@
   - [x] Part 2b: qualifying ranking with tie-breakers on the server, knockout by score (heats, replays, third place) and their screens (2026-12-06, #344)
 - [ ] **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27): branding pack (organiser and outside body's logos; "Runs on Robots For All"), certificates in the pack's design or off, places per category and extra awards, exports (team list, results, winners, judging panel, participation with gender) and the post-event report pack.
   - [x] Part 1a: the `branding` block, `awards` version 2 (place names, a limit per team) and `certificates` version 2 (ours, branding or off) with the dry run; the branding pack in the database (migration 0110: logos, outside body, a colour that must read on white) (2026-12-07, #346)
-  - [ ] Part 1b: the branding on the event's pages, big screen, badges and sheets, the organiser's branding form, and certificates in the pack's design or off (certificate service)
+  - [x] Part 1b: the organiser's branding form and the branding on the event-day page, big screen and badges (2026-12-07, #348)
+  - [ ] Part 1c: the branding on printed sheets, and certificates in the pack's design or off (certificate service)
   - [ ] Part 2: exports (team list, results, winners, judging panel, participation with gender, at least 10 in a group) and the post-event report pack
 - [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
