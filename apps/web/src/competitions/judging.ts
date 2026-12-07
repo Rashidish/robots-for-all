@@ -13,6 +13,8 @@ export interface JudgeTeam {
   members: string[] | null;
   /** On event day (CPT-4b): the robot's inspection; runs count once it has passed. */
   inspection?: 'passed' | 'fix' | 'failed' | 'none' | null;
+  /** The team's category (migration 0118): which sheet and field draw it plays. */
+  category?: string | null;
 }
 
 export interface JudgeEvent {
@@ -39,7 +41,11 @@ export interface Scoring {
     reset: 'keep_time_and_penalties' | 'restart';
     early_stop: boolean;
   } | null;
-  draw: (FieldDrawSettings & { pieces: { id: string; label: string; count: number }[] }) | null;
+  draw:
+    | (Omit<FieldDrawSettings, 'pieces'> & {
+        pieces: { id: string; label: string; count: number }[];
+      })
+    | null;
 }
 
 /** The same field draw on every referee's phone: a number from the competition's id. */

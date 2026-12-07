@@ -108,6 +108,20 @@ export function checkTemplate(raw: unknown, folder?: string): string[] {
     problems.push(
       "certificates in the branding pack's design need the branding block on certificates"
     );
+  // A field draw for named categories needs those categories (EV-23).
+  const drawn =
+    (
+      t.blocks.find((b) => b.block === 'field_draw')?.settings as
+        { categories?: string[] } | undefined
+    )?.categories ?? [];
+  const cats = (
+    (
+      t.blocks.find((b) => b.block === 'categories')?.settings as
+        { ranges?: { id: string }[] } | undefined
+    )?.ranges ?? []
+  ).map((r) => r.id);
+  for (const c of drawn)
+    if (!cats.includes(c)) problems.push(`field_draw: ${c} is not one of the categories`);
   const scoring = t.blocks.filter((b) => findBlock(b.block, b.version)?.role === 'scoring');
   if (scoring.length !== 1)
     problems.push(`needs exactly one scoring block (has ${scoring.length})`);

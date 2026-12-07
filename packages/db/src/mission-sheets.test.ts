@@ -199,3 +199,43 @@ describe('mission score sheets (EV-18, migration 0107)', () => {
     expect(flagged.flagged).toBe(true);
   });
 });
+
+describe('a sheet per category (EV-18, EV-23; migration 0118)', () => {
+  it("scores each team on its own category's sheet, and tells the phone the category", async () => {
+    const own = (category: string, points: number) => ({
+      category,
+      items: [
+        { id: `${category === 'all' ? 'any' : 'own'}_piece`, label: 'Piece', points, max: 4 }
+      ],
+      bonuses: [],
+      penalties: [{ id: 'touch', label: 'Touched', points: 5 }],
+      floor_zero: false
+    });
+    await t.owner(
+      `insert into public.event_templates (id, version, format, scoring)
+       values ('two-sheets', 1, 'robot_missions', $1::jsonb)`,
+      [JSON.stringify({ sheets: [own('all', 10), own('4-6', 7)], timer: null, draw: null })]
+    );
+    // An event keeps its template (a trigger); this test swaps it in directly.
+    await t.owner(`alter table public.competitions disable trigger user`);
+    await t.owner(`update public.competitions set template_id = 'two-sheets' where id = $1`, [
+      comp
+    ]);
+    await t.owner(`alter table public.competitions enable trigger user`);
+    const { teams } = await one(
+      t.as<{ teams: { category: string }[] }>(
+        REF,
+        `select teams from public.judge_competition($1)`,
+        [comp]
+      )
+    );
+    expect(teams.map((x) => x.category)).toEqual(['4-6']);
+    // The Grade 5 team plays the 4-6 sheet: the sheet for all's lines are refused.
+    await expect(score(REF, { any_piece: 1 })).rejects.toThrow(/within the score sheet/);
+    await score(REF, { own_piece: 3, touch: 5 });
+    const run = await one(
+      t.owner<{ score: number }>(`select score from public.judged_runs($1)`, [comp])
+    );
+    expect(run.score).toBe(21 - 25);
+  });
+});

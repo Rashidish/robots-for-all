@@ -171,3 +171,60 @@ test('a referee scores a mission round from counts; the printed sheet matches', 
   const sheetWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(sheetWidth).toBeLessThanOrEqual(360);
 });
+
+test("each team plays its category's sheet; the draw shows only for the category it names", async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const sheet = (category: string, label: string) => ({
+    category,
+    items: [{ id: 'kit', label, points: 3, max: 10 }],
+    bonuses: [],
+    penalties: [],
+    floor_zero: false
+  });
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/judge_competition')
+      return reply([
+        {
+          ...event,
+          name: 'Health Challenge',
+          format: 'robot_missions',
+          teams: [
+            { id: 'j', name: 'Medics', class: null, members: null, category: 'junior' },
+            { id: 's', name: 'Rescuers', class: null, members: null, category: 'senior' }
+          ]
+        }
+      ]);
+    if (url.pathname === '/db/rest/v1/rpc/competition_scoring')
+      return reply({
+        template: 'rfg-2026-27',
+        sheets: [sheet('junior', 'Junior kit placed'), sheet('senior', 'Senior kit placed')],
+        timer: null,
+        draw: {
+          positions: 12,
+          pieces: [{ id: 'red', label: 'Red patient', count: 4 }],
+          when: 'each_round',
+          mirrored: true,
+          categories: ['senior']
+        }
+      });
+    return route.fulfill({ status: 404, body: '{}' });
+  });
+  await page.goto(`/competitions/judge/?c=${ID}`);
+  await expect(page.getByRole('heading', { name: 'Health Challenge' })).toBeVisible();
+  await page.getByLabel('Team').selectOption('j');
+  await expect(page.getByRole('button', { name: 'One more: Junior kit placed' })).toBeVisible();
+  await expect(page.getByText('Position', { exact: false })).toHaveCount(0);
+  await page.getByLabel('Team').selectOption('s');
+  await expect(page.getByRole('button', { name: 'One more: Senior kit placed' })).toBeVisible();
+  await expect(page.getByText('Position', { exact: false })).toHaveCount(4);
+});

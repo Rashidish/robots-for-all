@@ -567,7 +567,45 @@ export const fieldDraw = block({
   examples: { pieces: [{ id: 'red_block', label: 'Red block', count: 2 }] }
 });
 
-LIBRARY.push(roundTimer, missionSheet, fieldDraw);
+/**
+ * Field set-up draw, version 2 (EV-23): as version 1, for the categories listed only (an outside
+ * rulebook can draw at random for Senior while Junior keeps a fixed layout); an empty list draws
+ * for every team.
+ */
+export const fieldDrawV2 = block({
+  id: 'field_draw',
+  version: 2,
+  role: 'event_day',
+  about:
+    'Random positions for game pieces, drawn each round or once, the same on both halves when mirrored, for every team or only the categories listed; shown to referees and on the big screen.',
+  screens: ['referee: field set-up', 'big screen: field set-up'],
+  records: ['each draw: its seed and the positions'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      positions: z.number().int().min(2).max(30),
+      pieces: z
+        .array(
+          z.object({ id: SLUG, label: LABEL, count: z.number().int().min(1).max(10) }).strict()
+        )
+        .min(1)
+        .max(8)
+        .refine((p) => unique(p.map((x) => x.id)), 'each piece once'),
+      when: z.enum(['each_round', 'once']),
+      mirrored: z.boolean(),
+      /** The categories drawn for (from the categories block); empty: every team. */
+      categories: z.array(z.enum(CATEGORY_IDS)).max(8).refine(unique, 'each category once')
+    })
+    .strict()
+    .refine((s) => s.pieces.reduce((n, p) => n + p.count, 0) <= s.positions, {
+      message: 'more pieces than positions',
+      path: ['pieces']
+    }),
+  examples: { pieces: [{ id: 'red_block', label: 'Red block', count: 2 }] }
+});
+
+LIBRARY.push(roundTimer, missionSheet, fieldDraw, fieldDrawV2);
 
 /** Roles a badge can carry (EV-13). */
 export const BADGE_ROLES = [

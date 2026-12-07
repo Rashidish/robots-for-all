@@ -16,10 +16,11 @@ who checks the template against the printed rulebook (test plan B180). They are 
 
 | Rulebook | Block and setting |
 |---|---|
-| Teams of up to eight members (a) | `registration` v2: `team_max` 8, guest teams and platform teams |
+| Teams of up to eight members (a) | `registration` v2: `team_max` 8, guest teams only |
 | Junior born 2013–2017, Senior born 2009–2012 (h.2, h.3) | `categories`: by birth year; a mixed team goes by its oldest member (our rule, EV-11; the rulebook doesn't say) |
 | Robot rules: start zone, autonomous, stop mechanism, SDG 3 decoration, safety and integrity (e.1 to e.8) | `inspection` v2: one yes/no item each, all failing a robot |
 | Adaptation time before scoring matches (c.1.2) | `practice`: 1 slot of 5 minutes per team on 2 boards (the organiser sets these) |
+| Senior patients placed at random, mirrored on both halves; Junior fixed (h.2.2, h.3.2, d.2.8) | `field_draw` v2: 12 positions, for Senior only |
 | Two teams at once on the two halves of a table; balanced order (i.2.2, i.2.3) | `boards`: 2 per board, random balanced pairing, rotation |
 | 2-minute rounds; timer starts, then teams start robots; a reset keeps time and penalties; a team may stop early (g) | `round_timer` |
 | Scoring tables per category (h.2.1, h.2.2, h.3.1, h.3.2) and penalties (j) | `mission_sheet`: one sheet for Junior, one for Senior |
@@ -53,11 +54,14 @@ Please confirm or correct each one.
    disrespect (i.5, k)** are decided by the refereeing team, so they are not on the sheet. The
    organiser records them as incidents or disqualifications as today.
 8. **General penalties (−20 each)** have no maximum in the rulebook, so the sheet sets none.
-9. **Random layouts (Senior):** the rulebook randomises the sample positions and the patients'
-   positions each match, mirrored on both halves, while Junior stays fixed. Our field draw block
-   can't yet apply to one category only, so **the template leaves it out**: Senior referees set the
-   random layout by hand, as the rulebook expects. A follow-up could give the field draw a
-   per-category setting.
+9. **Random layouts (Senior):** the rulebook randomises the patients' positions each match,
+   mirrored on both halves, while Junior stays fixed. The template's field draw (block version 2)
+   draws the 12 patients (4 red, 4 yellow, 4 green) on the 12 numbered stickers for **Senior only**;
+   a Junior team's referee sees no draw and uses the fixed layout. Number the stickers 1 to 12 the
+   same way on every field (the rulebook's drawing doesn't number them: the organiser decides, left
+   to right and top to bottom is suggested). The **samples** are also placed at random for Senior,
+   but anywhere inside the quarantine zone rather than on numbered spots, so the referee places
+   them by hand.
 10. **Knockout ties:** the rulebook doesn't say what happens when a knockout duel is tied. The
     block replays it once, then the better qualifying rank wins.
 11. **Our safety rules added to inspection:** battery power only (nothing plugs into the wall) and
@@ -69,5 +73,8 @@ Please confirm or correct each one.
     the consolation final).
 14. **Post-event report:** the headings are our standard counts until the organiser guidelines give
     the outside body's own headings.
-15. **Registration fields:** team name, member names, birth year (for the category), school and the
+15. **Guest teams only:** categories go by birth year, which platform accounts don't hold (we
+    collect grades, never birth dates), so the template takes guest teams only; a school's own
+    learners register as a guest team.
+16. **Registration fields:** team name, member names, birth year (for the category), school and the
     coach's name and email; no province or robot name, to collect the minimum.

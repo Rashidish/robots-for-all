@@ -8,6 +8,7 @@
   import {
     clock,
     drawField,
+    drawFor,
     scoreSheet,
     sheetFor,
     timerShows
@@ -17,18 +18,20 @@
     competition: string;
     scoring: Scoring;
     round: number;
+    /** The team's category: its sheet, and the draw when the template draws for it. */
+    category: string | null;
     counts: Record<string, number>;
     labels: Record<string, string>;
   }
-  let { competition, scoring, round, counts = $bindable(), labels }: Props = $props();
+  let { competition, scoring, round, category, counts = $bindable(), labels }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  // Platform teams play the sheet for all (sheets per category come with guest teams' runs).
-  const sheet = $derived(sheetFor(scoring, null));
+  // Each team plays its category's sheet (or the one for all), and gets the field draw only
+  // when the template draws for its category (EV-23); otherwise the rulebook's fixed layout.
+  const sheet = $derived(sheetFor(scoring, category));
   const score = $derived(sheet ? scoreSheet(sheet, counts) : null);
-  const draw = $derived(
-    scoring.draw ? drawField(scoring.draw, drawSeed(competition), round) : null
-  );
+  const ownDraw = $derived(drawFor(scoring.draw, category));
+  const draw = $derived(ownDraw ? drawField(ownDraw, drawSeed(competition), round) : null);
   const pieceName = (id: string) => scoring.draw?.pieces.find((p) => p.id === id)?.label ?? id;
 
   const count = (id: string) => counts[id] ?? 0;
