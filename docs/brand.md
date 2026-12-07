@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.2 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.3 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -69,6 +69,14 @@ The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLA
 - Bottom menu: five items (Home, Learn, Inbox, Profile, Menu); the active one in petrol.
 - Buttons: primary petrol with white text; secondary white with a petrol border and petrol-deep text.
 
+## 5b. Reference layouts (owner, 2026-12-07)
+
+The owner chose these layouts (pictures in `docs/brand-refs/`); build them with the colours, banner shape and logo of this file (the pictures still show an earlier curved banner and FNB-like teal: use the **straight-edged petrol `#2D919C` banner** and the logo instead).
+
+- **Home page** (`layout-home.jpg`): header with the logo; banner with the greeting and tagline; a **Continue** card overlapping the banner (lesson name, step x of y, petrol progress bar on a petrol-tint track); **icon tiles, 4 per row**: Lessons, Code, Simulate, Machines, Electronics, Compete, Together, Badges; a **This season** heading (petrol link colour) with a card and a gold-tint "New" chip; the **bottom menu** (Home, Learn, Inbox, Profile, Menu; the active item in petrol).
+- **Back office home** (`layout-back-office.jpg`): banner with "Back office" and the greeting; **summary cards, 2 per row** (Waiting for review, Legal switches on, Events this month, AI spend this month): label in ink 2, number large in ink; **icon tiles**: Review, Events, Impact, Switches.
+- Other spaces (schools and teachers, families and clubs) use the same pattern with their own banner colour and tiles.
+
 ## 6. Logo (final, from the marketing chat, 2026-12-06)
 
 - **Mark ("B3 Separated"):** a friendly flat robot, arms raised, breaking out of an open-topped ring (the ring is the round MDF base; its dots are the mounting holes). Robot petrol `#087E8B`; details (ring, hands, feet) deep petrol `#0D6477`; antenna ball and chest panel sunflower gold `#F7C11A`. A clear gap always separates the hands from the ring.
@@ -110,6 +118,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/brand-refs/`) |
 | 1.2 | 2026-12-06 | From the marketing chat's CI v1.1: sunflower gold `#F7C11A` replaces sun yellow, gold tint, final logo (B3 Separated) with lockups, versions, sizes and files, print values, Poppins only in logo files, no orange |
 | 1.1 | 2026-12-06 | Owner: learner spaces use the petrol 1 banner; mint teal dropped |
 | 1.0 | 2026-12-06 | First CI, chosen by the owner: white background, petrol 1 banner for home, public and back office, space banners (mint, aqua sky, sea glass), white dot grid, sun-yellow chips, contrast rules, look-alike rules |
