@@ -53,3 +53,44 @@ describe('brand files', () => {
     expect(header).not.toMatch(/<span>\{m\.app_name\(\)\}<\/span>/);
   });
 });
+
+// BRAND-2 part 3b2: badges and season art use the brand's colours (docs/brand.md §2.1), never the
+// old cardboard browns or orange. Badges that picture real cardboard keep its tan.
+const PALETTE = new Set([
+  '#ffffff',
+  '#0b2e33',
+  '#06606a',
+  '#087e8b',
+  '#2d919c',
+  '#52a5ae',
+  '#74b9bd',
+  '#0d6477',
+  '#0e6f6c',
+  '#5a6368',
+  '#e1e4e6',
+  '#f7c11a',
+  '#ffe7a3',
+  '#3b2e05'
+]);
+const CARDBOARD = new Set(['#c8925a', '#d9a066']);
+describe('badge and season pictures', () => {
+  const files = [
+    ...readdirSync(join(root, 'content/badges'))
+      .filter((f) => f.endsWith('.svg'))
+      .map((f) => `content/badges/${f}`),
+    ...readdirSync(join(root, 'content/seasons'))
+      .filter((f) => f.endsWith('.svg'))
+      .map((f) => `content/seasons/${f}`)
+  ];
+  it.each(files)('%s uses only brand colours', (file) => {
+    const used = [
+      ...read(file)
+        .toString()
+        .matchAll(/#[0-9a-f]{6}\b/gi)
+    ].map((m) => m[0].toLowerCase());
+    const allowed = (c: string) =>
+      PALETTE.has(c) ||
+      ((file.includes('cardboard') || file.includes('lever')) && CARDBOARD.has(c));
+    expect(used.filter((c) => !allowed(c))).toEqual([]);
+  });
+});

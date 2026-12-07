@@ -67,14 +67,14 @@ export const BRACKET_WORDS: Record<string, string> = {
   teachers: 'comp_bracket_teachers'
 };
 
-const COLOURS = ['#2e7d6b', '#b8860b', '#7d8590', '#a0522d'];
-/** A medal without words: gold, silver or bronze for a place, green for taking part. */
+const COLOURS = ['#087e8b', '#b8860b', '#7d8590', '#a0522d'];
+/** A medal without words: gold, silver or bronze for a place, petrol for taking part. */
 export function medal(place: number | null): string {
-  const c = COLOURS[place ?? 0] ?? '#2e7d6b';
+  const c = COLOURS[place ?? 0] ?? '#087e8b';
   return (
     `<svg viewBox="0 0 120 120"><g fill="${c}"><path d="M38 6 L58 50 L46 56 L24 12 Z"/>` +
     `<path d="M82 6 L62 50 L74 56 L96 12 Z"/><circle cx="60" cy="80" r="36"/></g>` +
-    `<g fill="#fff8ee"><circle cx="60" cy="80" r="28"/></g>` +
+    `<g fill="#ffffff"><circle cx="60" cy="80" r="28"/></g>` +
     `<g fill="${c}"><path d="M60 60 L66 74 L81 75 L69 85 L73 100 L60 92 L47 100 L51 85 L39 75 L54 74 Z"/></g></svg>`
   );
 }
@@ -88,10 +88,10 @@ export function rosette(): string {
     return `<circle cx="${x}" cy="${y}" r="12"/>`;
   }).join('');
   return (
-    `<svg viewBox="0 0 120 120"><g fill="#6a4c93"><path d="M44 70 L34 116 L50 106 L58 118 L60 74 Z"/>` +
+    `<svg viewBox="0 0 120 120"><g fill="#0d6477"><path d="M44 70 L34 116 L50 106 L58 118 L60 74 Z"/>` +
     `<path d="M76 70 L86 116 L70 106 L62 118 L60 74 Z"/>${petals}</g>` +
-    `<g fill="#fff8ee"><circle cx="60" cy="50" r="26"/></g>` +
-    `<g fill="#6a4c93"><path d="M60 32 L65 45 L79 46 L68 55 L72 69 L60 61 L48 69 L52 55 L41 46 L55 45 Z"/></g></svg>`
+    `<g fill="#ffffff"><circle cx="60" cy="50" r="26"/></g>` +
+    `<g fill="#0d6477"><path d="M60 32 L65 45 L79 46 L68 55 L72 69 L60 61 L48 69 L52 55 L41 46 L55 45 Z"/></g></svg>`
   );
 }
 

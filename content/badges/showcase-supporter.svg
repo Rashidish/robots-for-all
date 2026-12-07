@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img">
-  <path d="M60 150 L40 235 L75 215 L100 240 L100 160 Z" fill="#1f6f69"/>
-  <path d="M140 150 L160 235 L125 215 L100 240 L100 160 Z" fill="#2f8f88"/>
-  <circle cx="100" cy="95" r="88" fill="#8fd3cc" stroke="#1f1a14" stroke-width="6"/>
-  <circle cx="100" cy="95" r="70" fill="#fffaf2" stroke="#1f1a14" stroke-width="4"/>
-  <g fill="#1f6f69" stroke="#1f1a14" stroke-width="3">
+  <path d="M60 150 L40 235 L75 215 L100 240 L100 160 Z" fill="#0e6f6c"/>
+  <path d="M140 150 L160 235 L125 215 L100 240 L100 160 Z" fill="#2d919c"/>
+  <circle cx="100" cy="95" r="88" fill="#74b9bd" stroke="#0b2e33" stroke-width="6"/>
+  <circle cx="100" cy="95" r="70" fill="#ffffff" stroke="#0b2e33" stroke-width="4"/>
+  <g fill="#0e6f6c" stroke="#0b2e33" stroke-width="3">
     <path d="M100 38 L114 72 L150 74 L122 96 L132 132 L100 112 L68 132 L78 96 L50 74 L86 72 Z"/>
     <rect x="70" y="138" width="60" height="10"/>
   </g>
