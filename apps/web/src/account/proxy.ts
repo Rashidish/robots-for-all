@@ -258,6 +258,8 @@ export const RPC = new Set([
   // Event builder EV-f: the branding pack.
   'competition_branding_of',
   'set_competition_branding',
+  // EV-f part 2: the organiser's exports.
+  'competition_event_exports',
   'competitions_to_judge',
   'judge_scores_list',
   'competition_judge_choices',

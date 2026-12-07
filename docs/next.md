@@ -29,6 +29,8 @@
 
 - **ASM-6e2 formal records kept for 5 years** (assessment §5.10 FR-X2, NPA 26 and R17). **Owner decision 2026-12-06:** a parent's deletion request overrides retention: the child's formal records are deleted with the account, and the school keeps what it printed (record sheet, SA-SAMS capture sheet, teacher file). Still for the lawyer: (1) may Robots For All, as the school's operator, keep formal records for 5 years when the parent's account has gone dormant (no deletion request), and then archive them to the school; (2) does the parent notice at enrolment and at deletion need to say that deletion removes the school's digital formal records; (3) who at the school may download the archive. To be built behind a `formal_retention` legal switch; while off, deletion and dormancy work as today.
 
+- **EV-f part 3 terms and conditions** (owner decision 2026-12-07, below): every registration (class teams and guest teams) will ask the entrant to accept the event's terms and conditions, with the version recorded. The planning chat writes the terms text and its lawyer-review row (what the terms must say for children and for parents or guardians, who accepts for a child, and how changes to the terms are handled); Claude Code builds the acceptance step behind the `guest_teams` switch for guests.
+
 ## Queue
 
 ### Fix first
@@ -182,7 +184,8 @@
   - [x] Part 1a: the `branding` block, `awards` version 2 (place names, a limit per team) and `certificates` version 2 (ours, branding or off) with the dry run; the branding pack in the database (migration 0110: logos, outside body, a colour that must read on white) (2026-12-07, #346)
   - [x] Part 1b: the organiser's branding form and the branding on the event-day page, big screen and badges (2026-12-07, #348)
   - [x] Part 1c: the branding on printed sheets, and certificates in the pack's design or off (certificate service) (2026-12-07, #350)
-  - [ ] Part 2: exports (team list, results, winners, judging panel, participation with gender, at least 10 in a group) and the post-event report pack
+  - [x] Part 2: exports (team list, results, winners, judging panel, participation with gender, at least 10 in a group) and the post-event report pack (2026-12-07, #352)
+  - [ ] Part 3 (owner decision 2026-12-07): guest registration records each member's gender (required, female or male) beside name and birth year, and counts it in the exports; the winners' export carries guest members' names for the outside body (decrypted by the certificate service, never stored in the clear); every registration, class or guest, asks for the event's terms and conditions to be accepted, with the version recorded and checked by the server. Guest parts stay behind the `guest_teams` legal switch; the terms text comes from the planning chat.
 - [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 

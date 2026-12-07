@@ -865,4 +865,61 @@ export const certificatesV2 = block({
     })
 });
 
-LIBRARY.push(branding, awardsV2, certificatesV2);
+/** The files the organiser can export after the event (EV-27). */
+export const EXPORT_FILES = [
+  'team_list',
+  'results',
+  'winners',
+  'judging_panel',
+  'participation'
+] as const;
+
+/**
+ * Statistics a post-event report heading can be filled from (EV-27). Counts of people follow the
+ * minimum group size of impact reporting: below it, the report says "fewer than N".
+ */
+export const REPORT_FILLS = [
+  'teams',
+  'participants',
+  'female',
+  'male',
+  'categories',
+  'schools',
+  'teams_arrived',
+  'teams_passed_inspection',
+  'rounds_scored',
+  'judges',
+  'winners'
+] as const;
+
+/**
+ * Exports (EV-27): which files the organiser can download after the event (CSV, and a page to
+ * print), and the outside body's post-event report headings, each filled from one statistic.
+ */
+export const exportsBlock = block({
+  id: 'exports',
+  version: 1,
+  role: 'results',
+  about:
+    "The team list, results, winners, judging panel and participation counts (with gender) for the organiser to download, and a post-event report under the outside body's headings (EV-27).",
+  screens: ['exports (organiser)'],
+  records: ['each export, in the audit log'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      files: z.array(z.enum(EXPORT_FILES)).min(1).refine(unique, 'each file once'),
+      report: z.array(z.object({ heading: LABEL, fill: z.enum(REPORT_FILLS) }).strict()).max(30)
+    })
+    .strict(),
+  examples: {
+    report: [
+      { heading: 'Number of teams', fill: 'teams' },
+      { heading: 'Number of participants', fill: 'participants' },
+      { heading: 'Girls taking part', fill: 'female' },
+      { heading: 'Boys taking part', fill: 'male' }
+    ]
+  }
+});
+
+LIBRARY.push(branding, awardsV2, certificatesV2, exportsBlock);
