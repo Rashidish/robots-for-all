@@ -23,13 +23,14 @@ export const COLUMNS: Record<Exclude<ExportFile, 'participation'>, string[]> = {
     'category',
     'school',
     'class',
+    'guest',
     'members',
     'nicknames',
     'arrived',
     'inspection'
   ],
   results: ['place', 'team', 'category', 'value', 'decided_by'],
-  winners: ['category', 'place', 'place_name', 'award', 'team', 'members'],
+  winners: ['category', 'place', 'place_name', 'award', 'team', 'members', 'guest'],
   judging_panel: ['name', 'roles', 'head', 'panel']
 };
 
