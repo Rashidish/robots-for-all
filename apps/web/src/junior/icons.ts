@@ -91,18 +91,24 @@ export const BLOCK_COLOUR: Record<string, string> = {
   east: '#1c5fb8',
   south: '#1c5fb8',
   west: '#1c5fb8',
-  repeat: '#b85c00',
+  repeat: '#f7c11a', // brand gold, with a gold-ink picture (owner, 2026-12-07)
   wait: '#5d6b75',
   beep: '#ad1457',
   light: '#ad1457',
   stop: '#c62828',
   jump: '#1c5fb8',
-  // Rule cards: dark gold, so white pictures keep their contrast.
-  when_left: '#7a5c00',
-  when_right: '#7a5c00'
+  // Rule cards: gold ink, so white pictures keep their contrast.
+  when_left: '#3b2e05',
+  when_right: '#3b2e05'
 };
 export const colourOf = (b: Block | 'start'): string =>
   BLOCK_COLOUR[b.startsWith('x') ? 'repeat' : b] ?? '#333';
+/** The picture's colour on a card: gold ink on gold (brand §2), white on every other card. */
+export const inkOn = (colour: string): string =>
+  colour.toLowerCase() === '#f7c11a' ? '#3b2e05' : '#fff';
+/** A card's style: its colour and its picture's colour. */
+export const cardStyle = (b: Block | 'start'): string =>
+  `--c:${colourOf(b)};--on:${inkOn(colourOf(b))}`;
 
 /** Story cards (spec S-2) that Junior's blocks don't have; the moves, jump and wait are Junior's. */
 export const STORY_CARD_ICON: Partial<Record<string, string>> = {

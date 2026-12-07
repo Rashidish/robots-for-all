@@ -29,7 +29,7 @@
   import {
     BLOCK_ICON,
     CLEAR_ICON,
-    colourOf,
+    cardStyle,
     PLAY_ICON,
     ROCK_ICON,
     COLLECT_ICON,
@@ -553,7 +553,7 @@
                 type="button"
                 class="block"
                 class:picked={picked === i}
-                style={`--c:${colourOf(b ?? 'start')}`}
+                style={cardStyle(b ?? 'start')}
                 aria-label={`${i + 1}. ${b ? blockName(b) : ''}`}
                 disabled={running}
                 onclick={() => tapOdd(i)}
@@ -565,7 +565,7 @@
             {:else}
               <span
                 class="block"
-                style={`--c:${colourOf(b ?? 'start')}`}
+                style={cardStyle(b ?? 'start')}
                 role="img"
                 aria-label={b ? blockName(b) : ''}
               >
@@ -695,7 +695,7 @@
             />
           </g>
           {#if flash === 'light'}
-            <circle cx="32" cy="32" r="28" fill="none" stroke="#f9a825" stroke-width="6" />
+            <circle cx="32" cy="32" r="28" fill="none" stroke="#f7c11a" stroke-width="6" />
           {/if}
         </g>
       </svg>
@@ -743,7 +743,7 @@
             <span
               class="block small"
               class:lit={picked === i && lit !== null && lit >= c.from && lit <= c.to}
-              style={`--c:${colourOf(c.action ?? 'start')}`}
+              style={cardStyle(c.action ?? 'start')}
               aria-hidden="true"
             >
               <svg viewBox="0 0 24 24">
@@ -763,7 +763,7 @@
       <li>
         <span
           class="block start"
-          style={`--c:${colourOf('start')}`}
+          style={cardStyle('start')}
           role="img"
           aria-label={t('junior_start')}
         >
@@ -780,7 +780,7 @@
               class="block"
               class:kept={c.kept}
               class:lit={lit !== null && lit >= c.from && lit <= c.to}
-              style={`--c:${colourOf(c.action)}`}
+              style={cardStyle(c.action)}
               aria-label={`${cardName(c)}. ${c.kept ? t('junior_kept') : editable ? t('junior_take_out') : ''}`}
               disabled={running || !editable}
               onclick={() => removeCard(c)}
@@ -813,7 +813,7 @@
         <button
           type="button"
           class="block big"
-          style={`--c:${colourOf(b)}`}
+          style={cardStyle(b)}
           aria-label={count === undefined
             ? name
             : `${name}, ${t('junior_left').replace('{n}', String(count))}`}
@@ -1006,7 +1006,7 @@
     border-radius: 14px;
     border: 3px solid #74b9bd;
     background: #fff;
-    color: #3b2a1a;
+    color: #1e2a2c;
     font: inherit;
     font-weight: 800;
     font-size: 1.3rem;
@@ -1015,8 +1015,8 @@
     cursor: pointer;
   }
   .mission[aria-current='true'] {
-    background: #ffe9c7;
-    border-color: #8b4513;
+    background: #ffe7a3;
+    border-color: #087e8b;
   }
   .earned {
     display: flex;
@@ -1028,7 +1028,7 @@
   }
   .earned svg.on,
   .won svg {
-    fill: #f2a900;
+    fill: #f7c11a;
   }
   .title {
     margin: 0;
@@ -1039,7 +1039,7 @@
     display: block;
     width: 100%;
     height: auto;
-    background: #f3ead9;
+    background: #f6f7f8;
     border-radius: 12px;
   }
   .board.bump {
@@ -1088,8 +1088,8 @@
     outline-offset: 2px;
   }
   .tile {
-    fill: #ffd54f;
-    stroke: #7a5c00;
+    fill: #f7c11a;
+    stroke: #3b2e05;
     stroke-width: 2;
   }
   .fire {
@@ -1231,7 +1231,7 @@
     border-radius: 12px;
     border: 0;
     background: var(--c);
-    color: #fff;
+    color: var(--on, #fff);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -1240,13 +1240,13 @@
   .block svg {
     width: 34px;
     height: 34px;
-    fill: #fff;
+    fill: var(--on, #fff);
   }
   .block.start {
     cursor: default;
   }
   .block.lit {
-    outline: 5px solid #f2a900;
+    outline: 5px solid #087e8b;
     outline-offset: 2px;
     transform: scale(1.1);
   }
@@ -1266,7 +1266,7 @@
     min-width: 24px;
     height: 24px;
     border-radius: 12px;
-    border: 2px solid #b85c00;
+    border: 2px solid #3b2e05;
     background: #fff;
     color: #1e2a2c;
     font-weight: 900;
@@ -1308,12 +1308,12 @@
   .tool svg {
     width: 28px;
     height: 28px;
-    fill: #3b2a1a;
-    stroke: #3b2a1a;
+    fill: #1e2a2c;
+    stroke: #1e2a2c;
     stroke-width: 0.5;
   }
   .tool[aria-pressed='true'] {
-    background: #3b2a1a;
+    background: #1e2a2c;
   }
   .tool[aria-pressed='true'] svg {
     fill: #fff;

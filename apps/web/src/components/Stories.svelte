@@ -1241,8 +1241,8 @@
     cursor: pointer;
   }
   .modes button[aria-pressed='true'] {
-    border-color: #8a4b08;
-    background: #fde9cf;
+    border-color: #087e8b;
+    background: #ffe7a3;
   }
   .picker {
     display: grid;
@@ -1250,8 +1250,8 @@
     gap: var(--space-2);
   }
   .who.story.set {
-    border-color: #b85c00;
-    background: #fde9cf;
+    border-color: #087e8b;
+    background: #ffe7a3;
   }
   .who.story {
     position: relative;
@@ -1273,7 +1273,7 @@
     position: absolute;
     bottom: 0;
     right: 4px;
-    color: #b85c00;
+    color: #06606a;
     font-size: 0.8rem;
   }
   .strip {
@@ -1369,7 +1369,7 @@
     cursor: pointer;
   }
   .scene[aria-pressed='true'] {
-    border-color: #8a4b08;
+    border-color: #087e8b;
   }
   .scene svg {
     display: block;
@@ -1393,7 +1393,7 @@
     opacity: 0;
   }
   .actor.chosen {
-    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #8a4b08);
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #087e8b);
   }
   .bubble {
     fill: #fff;
@@ -1422,7 +1422,7 @@
     cursor: pointer;
   }
   .who[aria-pressed='true'] {
-    border-color: #8a4b08;
+    border-color: #087e8b;
   }
   .who svg {
     width: 100%;
@@ -1447,7 +1447,7 @@
     padding: 4px;
   }
   .swatch[aria-pressed='true'] {
-    border-color: #8a4b08;
+    border-color: #087e8b;
   }
   .swatch.hair svg {
     width: 100%;
@@ -1471,7 +1471,7 @@
     border: 0;
     border-radius: 10px;
     background: var(--card, #1c5fb8);
-    color: #fff;
+    color: var(--card-on, #fff);
     cursor: pointer;
     font: inherit;
     font-weight: 700;
@@ -1508,10 +1508,11 @@
     --card: #ad1457;
   }
   .card.repeat {
-    --card: #b85c00;
+    --card: #f7c11a;
+    --card-on: #3b2e05;
   }
   .card.lit {
-    outline: 4px solid #f6c343;
+    outline: 4px solid #087e8b;
     outline-offset: 2px;
   }
   .card:disabled {
@@ -1523,7 +1524,8 @@
     right: -6px;
     min-width: 22px;
     border-radius: 11px;
-    background: #b85c00;
+    background: #f7c11a;
+    color: #3b2e05;
     border: 2px solid #fff;
     font-size: 0.9rem;
     line-height: 18px;
@@ -1573,7 +1575,7 @@
     background: #ad1457;
   }
   .tool.mic.has {
-    outline: 4px solid #f6c343;
+    outline: 4px solid #087e8b;
   }
   .tool.stop {
     background: #c62828;
@@ -1630,7 +1632,7 @@
     cursor: pointer;
   }
   .thumb[aria-pressed='true'] {
-    border-color: #8a4b08;
+    border-color: #087e8b;
   }
   .thumb svg {
     display: block;

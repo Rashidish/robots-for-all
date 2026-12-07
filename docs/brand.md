@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.6 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.7 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -123,6 +123,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.7 | 2026-12-07 | Owner (choice B): no orange anywhere. Coding blocks Motors petrol 2 `#0D6477`, Motor driver deep ink `#0B2E33`, Lists ink 2 `#5A6368`; Junior Repeat cards gold with gold-ink pictures, When tapped cards gold ink, the Junior board grey with gold-tint current mission and gold stars. Pictures of real things keep their own colours |
 | 1.6 | 2026-12-07 | The brand files in the repo: icon map is `brand/icons/icons.json`, Lucide licence, how the site uses the logo and icons (BRAND-2 part 2a) |
 | 1.5 | 2026-12-07 | Applied in the product: progress tracks in line grey `#E1E4E6` (petrol tint retired), headings such as *This season* in ink; form field edges in ink 2 and the dark-mode greys, chosen by Claude Code for contrast (BRAND-2 part 1) |
 | 1.4 | 2026-12-07 | From the marketing chat: §5b App screens (shared frame, home and back-office order, Lucide the only icon set with an icon map, the six fixes to the first mock-ups); layout reference in `brand/layouts/`, icons in `brand/icons/` |

@@ -123,10 +123,11 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
     --c: #6a35b0;
   }
   .k-repeat {
-    --c: #b85c00;
+    --c: #f7c11a;
+    --on: #3b2e05;
   }
   .k-rule {
-    --c: #7a5c00;
+    --c: #3b2e05;
   }
   .card svg,
   .times {
@@ -134,7 +135,8 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
     height: 70%;
     background: var(--c);
     border-radius: 14%;
-    fill: #fff;
+    fill: var(--on, #fff);
+    color: var(--on, #fff);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -145,7 +147,7 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
   .times {
     display: grid;
     place-items: center;
-    color: #fff;
+    color: var(--on, #fff);
     font-weight: 900;
     font-size: clamp(1.5rem, 8vw, 3rem);
   }
