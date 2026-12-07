@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.4 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.5 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -63,18 +63,24 @@ The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLA
 
 ## 5. Icons and tiles
 
-- Outlined line icons (2 px stroke), in petrol `#087E8B`, inside **rounded square tiles** (12 px radius, 1 px `#E1E4E6` border, white), label below in text colour. Four tiles per row on a 360 px phone.
+- Outlined line icons from **Lucide** (2 px stroke, §5b), in petrol `#087E8B`, inside **rounded square tiles** (12 px radius, 1 px `#E1E4E6` border, white), label below in text colour. Four tiles per row on a 360 px phone.
 - Cards: white, 1 px `#E7EAEC` border, 12 px radius, no heavy shadows.
 - Bottom menu: five items (Home, Learn, Inbox, Profile, Menu); the active one in petrol.
 - Buttons: primary petrol with white text; secondary white with a petrol border and petrol-deep text.
 
-## 5b. Reference layouts (owner, 2026-12-07)
+## 5b. App screens: layouts and icons (marketing chat, 2026-12-07)
 
-The owner chose these layouts (pictures in `docs/brand-refs/`); build them with the colours, banner shape and logo of this file (the pictures still show an earlier curved banner and FNB-like teal: use the **straight-edged petrol `#2D919C` banner** and the logo instead).
+The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): the learner home and the back-office home rebuilt in this CI, with numbered notes on what to keep and fix and a table of every icon. The owner's first mock-ups are kept for comparison in `docs/brand-refs/`; where they differ, **the reference wins**.
 
-- **Home page** (`layout-home.jpg`): header with the logo; banner with the greeting and tagline; a **Continue** card overlapping the banner (lesson name, step x of y, petrol progress bar on a line-grey `#E1E4E6` track); **icon tiles, 4 per row**: Lessons, Code, Simulate, Machines, Electronics, Compete, Together, Badges; a **This season** heading (ink, like every heading) with a card and a gold-tint "New" chip; the **bottom menu** (Home, Learn, Inbox, Profile, Menu; the active item in petrol).
-- **Back office home** (`layout-back-office.jpg`): banner with "Back office" and the greeting; **summary cards, 2 per row** (Waiting for review, Legal switches on, Events this month, AI spend this month): label in ink 2, number large in ink; **icon tiles**: Review, Events, Impact, Switches.
-- Other spaces (schools and teachers, families and clubs) use the same pattern with their own banner colour and tiles.
+**Shared screen frame:** header with the **logo file** (never typed text) and search; the banner below it (straight bottom edge, rounded corners, white dot grid, white text 24 px or larger only, so small labels such as "Back office" go in the header, not the banner); content on white; the bottom menu (Home, Learn, Inbox, Profile, Menu; the active item petrol).
+
+**Learner home, in order:** banner with the greeting and a large subtitle; a **Continue** card overlapping the banner (lesson, "Step x of y" in petrol link, a petrol progress bar on a **grey `#E1E4E6` track**); icon tiles 4 per row (Lessons, Code, Simulate, Machines, Electronics, Compete, Together, Badges); the heading **This season in ink** (headings are never petrol) with a card and a **gold-tint chip** ("New", gold ink text); the bottom menu.
+
+**Back-office home, in order:** header with the logo and the label "Back office"; banner with the greeting; summary cards 2 per row (Waiting for review, Legal switches on, Events this month, AI spend this month; label ink 2, number ink); tiles Review, Events, Impact, Switches.
+
+**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icon-map.json` links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 17 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file.
+
+**Fixes the reference makes to the first mock-ups:** straight banner edge (not curved); the logo file instead of typed text; no white text under 24 px on banners (subtitle enlarged, "Back office" moved to the header); progress track grey `#E1E4E6` (the pale teal is not in the palette); "This season" heading in ink, not petrol; the "New" chip in v1.1 gold, not the old pale yellow.
 
 ## 6. Logo (final, from the marketing chat, 2026-12-06)
 
@@ -117,7 +123,8 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
-| 1.4 | 2026-12-07 | Owner's layout reference (brand v1.1 handover): progress tracks in line grey `#E1E4E6` (petrol tint retired), headings such as *This season* in ink; form field edges in ink 2 and the dark-mode greys, chosen by Claude Code for contrast (BRAND-2 part 1) |
+| 1.5 | 2026-12-07 | Applied in the product: progress tracks in line grey `#E1E4E6` (petrol tint retired), headings such as *This season* in ink; form field edges in ink 2 and the dark-mode greys, chosen by Claude Code for contrast (BRAND-2 part 1) |
+| 1.4 | 2026-12-07 | From the marketing chat: §5b App screens (shared frame, home and back-office order, Lucide the only icon set with an icon map, the six fixes to the first mock-ups); layout reference in `brand/layouts/`, icons in `brand/icons/` |
 | 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/brand-refs/`) |
 | 1.2 | 2026-12-06 | From the marketing chat's CI v1.1: sunflower gold `#F7C11A` replaces sun yellow, gold tint, final logo (B3 Separated) with lockups, versions, sizes and files, print values, Poppins only in logo files, no orange |
 | 1.1 | 2026-12-06 | Owner: learner spaces use the petrol 1 banner; mint teal dropped |
