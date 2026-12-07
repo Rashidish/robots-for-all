@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { cell, field, listCsv, participationCsv, reportValue } from './exports';
+import {
+  cell,
+  field,
+  hasGuestWinners,
+  listCsv,
+  participationCsv,
+  reportValue,
+  withGuestNames
+} from './exports';
 
 describe('event exports (EV-27)', () => {
   it('keeps typed text from running as a spreadsheet formula, and quotes when needed', () => {
@@ -39,5 +47,34 @@ describe('event exports (EV-27)', () => {
     ]);
     expect(reportValue(null, 'fewer than 10')).toBe('fewer than 10');
     expect(reportValue(0, 'x')).toBe('0');
+  });
+});
+
+describe('guest winners’ names (EV-f part 3c)', () => {
+  const T = '00000000-0000-4000-8000-0000000000e3';
+  const winners = [
+    { category: 'junior', place: 1, team: 'Rhinos', members: '', guest_team: T, shared: [1, 3] },
+    { category: 'junior', place: 2, team: 'Bolts', members: 'Amo, Zee' }
+  ];
+  const names = [
+    { team: T, seat: 3, name: 'Thandi M' },
+    { team: T, seat: 1, name: 'Ana D' },
+    { team: T, seat: 2, name: 'Sipho N' },
+    { team: 'other', seat: 1, name: 'Nobody' }
+  ];
+  it('names only the shared seats, in seat order, and counts the rest', () => {
+    const out = withGuestNames(winners, names, 'Names not shared');
+    expect(out[0]?.['members']).toBe('Ana D, Thandi M, Names not shared: 1');
+    expect(out[1]).toBe(winners[1]);
+    expect(JSON.stringify(out)).not.toContain('Sipho');
+  });
+  it('shares nothing when no seat may be shared', () => {
+    const out = withGuestNames([{ ...winners[0], shared: [] }], names, 'Names not shared');
+    expect(out[0]?.['members']).toBe('Names not shared: 3');
+  });
+  it('knows when the names must be opened', () => {
+    expect(hasGuestWinners(winners)).toBe(true);
+    expect(hasGuestWinners([winners[1] ?? {}])).toBe(false);
+    expect(hasGuestWinners(null)).toBe(false);
   });
 });

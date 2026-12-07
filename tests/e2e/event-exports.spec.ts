@@ -34,7 +34,19 @@ test('the organiser downloads the exports and prints the post-event report', asy
           }
         ],
         results: null,
-        winners: [],
+        winners: [
+          {
+            category: 'junior',
+            place: 1,
+            place_name: 'Winner',
+            award: null,
+            team: 'Rhinos',
+            members: '',
+            guest: true,
+            guest_team: 'e3e3e3e3-0000-4000-8000-000000000001',
+            shared: [1]
+          }
+        ],
         judging_panel: null,
         participation: {
           teams: 14,
@@ -50,6 +62,21 @@ test('the organiser downloads the exports and prints the post-event report', asy
       })
     })
   );
+  // Guest winners' names (EV-f part 3c): the certificate service opens them; only seat 1 may go
+  // to the outside body.
+  await page.route('**/cert/guest-names', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        names: [
+          { team: 'e3e3e3e3-0000-4000-8000-000000000001', seat: 1, name: 'Ana Dube' },
+          { team: 'e3e3e3e3-0000-4000-8000-000000000001', seat: 2, name: 'Sipho Nkosi' }
+        ],
+        coaches: []
+      })
+    })
+  );
   await page.goto(`/competitions/exports/?c=${COMP}`);
   await expect(page.getByRole('heading', { name: 'Coastal Final' })).toBeVisible();
   const report = page.locator('section', { hasText: 'Post-event report' });
@@ -57,7 +84,6 @@ test('the organiser downloads the exports and prints the post-event report', asy
   await expect(report).toContainText('14');
   await expect(report).toContainText('fewer than 10');
   await expect(page.getByRole('heading', { name: 'Winners' })).toBeVisible();
-  await expect(page.getByText('Nothing yet.')).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download CSV: Registered teams' }).click();
   const file = await download;
@@ -68,6 +94,9 @@ test('the organiser downloads the exports and prints the post-event report', asy
     'team,category,school,class,guest,members,nicknames,arrived,inspection'
   );
   expect(csv).toContain("'=Bolts");
+  const winners = page.locator('section', { hasText: 'Winners' });
+  await expect(winners).toContainText('Ana Dube, Names not shared: 1');
+  await expect(page.getByText('Sipho Nkosi')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 

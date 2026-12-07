@@ -86,3 +86,37 @@ export function participationCsv(p: Record<string, unknown>, fewer: string): str
 /** The report's value in words: a withheld count says "fewer than N". */
 export const reportValue = (v: number | null, fewer: string): string =>
   v === null ? fewer : String(v);
+
+/** A guest member's name as the certificate service opens it for the organiser (EV-f part 3c). */
+export interface GuestName {
+  team: string;
+  seat: number;
+  name: string | null;
+}
+
+/**
+ * The winners with guest members' names filled in: only the seats the database says may go to
+ * the outside body, in seat order; the others are counted as not shared, never named.
+ */
+export function withGuestNames(
+  winners: Record<string, unknown>[],
+  names: GuestName[],
+  notShared: string
+): Record<string, unknown>[] {
+  return winners.map((w) => {
+    const team = w['guest_team'];
+    if (typeof team !== 'string') return w;
+    const shared = new Set(Array.isArray(w['shared']) ? (w['shared'] as number[]) : []);
+    const seats = names.filter((n) => n.team === team).sort((a, b) => a.seat - b.seat);
+    const named = seats.filter((n) => shared.has(n.seat) && n.name).map((n) => n.name as string);
+    const hidden = seats.length - named.length;
+    return {
+      ...w,
+      members: [...named, ...(hidden > 0 ? [`${notShared}: ${hidden}`] : [])].join(', ')
+    };
+  });
+}
+
+/** Whether any winner is a guest team, whose names the certificate service must open. */
+export const hasGuestWinners = (winners: Record<string, unknown>[] | null): boolean =>
+  (winners ?? []).some((w) => typeof w['guest_team'] === 'string');
