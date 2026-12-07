@@ -1,6 +1,5 @@
 ---
 import LanguageSwitch from './LanguageSwitch.astro';
-import Logo from './Logo.astro';
 import { localHref, m } from '../i18n';
 import { basePath } from '../site-languages';
 
@@ -21,8 +20,10 @@ const links = [
 
 <header class="site-header">
   <a class="brand" href={home}>
-    <Logo />
-    <span>{m.app_name()}</span>
+    <picture>
+      <source srcset="/icons/logo-reverse.svg" media="(prefers-color-scheme: dark)" />
+      <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
+    </picture>
   </a>
   <nav aria-label={m.nav_label()}>
     <ul>
@@ -55,14 +56,14 @@ const links = [
     align-items: center;
     gap: var(--space-2);
     min-height: var(--tap);
-    color: var(--color-text);
-    font-weight: 700;
-    font-size: var(--text-lg);
     text-decoration: none;
   }
 
-  .brand svg {
-    color: var(--color-accent);
+  /* The logo file (brand/logo, horizontal lockup without the tagline), never typed text. */
+  .brand img {
+    display: block;
+    width: auto;
+    height: 2.75rem;
   }
 
   ul {

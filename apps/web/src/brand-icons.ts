@@ -1,0 +1,31 @@
+// The brand's icons (docs/brand.md §5b): Lucide (ISC licence) SVGs in brand/icons, chosen by
+// label through brand/icons/icons.json so every screen uses the same icon for the same thing.
+// Drawn inline in the current text colour, so they follow petrol, dark mode and focus.
+import map from '../../../brand/icons/icons.json';
+
+const files = import.meta.glob('../../../brand/icons/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true
+}) as Record<string, string>;
+
+export type IconName = Lowercase<(typeof map.icons)[number]['label']>;
+
+/** The icon's file name in brand/icons for a label such as "lessons". */
+export function iconFile(name: string): string | undefined {
+  return map.icons.find((icon) => icon.label.toLowerCase() === name)?.file;
+}
+
+/** The icon as inline SVG: current colour, no fixed size, hidden from screen readers. */
+export function iconSvg(name: IconName): string {
+  const file = iconFile(name);
+  const raw = file ? files[`../../../brand/icons/${file}`] : undefined;
+  if (!raw) throw new Error(`No brand icon for "${name}"`);
+  const body = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    body +
+    '</svg>'
+  );
+}

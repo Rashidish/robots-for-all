@@ -55,8 +55,9 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --radius: 0.75rem; /* 12 px: tiles and cards (brand §5) */
-  --radius-banner: 1rem;
+  --radius: 0.75rem; /* 12 px: buttons and fields */
+  --radius-card: 1rem; /* 16 px: cards and icon tiles (brand §5b) */
+  --radius-banner: 1.25rem; /* 20 px: banners (brand §5b) */
   --tap: 2.75rem; /* 44px minimum touch target */
   --content-width: 42rem;
 }

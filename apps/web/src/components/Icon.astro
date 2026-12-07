@@ -1,0 +1,13 @@
+---
+// A brand icon (Lucide, docs/brand.md §5b), inline in the current text colour.
+import { iconSvg, type IconName } from '../brand-icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+}
+const { name, size = 24 } = Astro.props;
+const svg = iconSvg(name).replace('<svg ', `<svg width="${size}" height="${size}" `);
+---
+
+<Fragment set:html={svg} />

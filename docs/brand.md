@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.5 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.6 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -78,7 +78,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 
 **Back-office home, in order:** header with the logo and the label "Back office"; banner with the greeting; summary cards 2 per row (Waiting for review, Legal switches on, Events this month, AI spend this month; label ink 2, number ink); tiles Review, Events, Impact, Switches.
 
-**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icon-map.json` links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 17 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file.
+**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 17 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
 
 **Fixes the reference makes to the first mock-ups:** straight banner edge (not curved); the logo file instead of typed text; no white text under 24 px on banners (subtitle enlarged, "Back office" moved to the header); progress track grey `#E1E4E6` (the pale teal is not in the palette); "This season" heading in ink, not petrol; the "New" chip in v1.1 gold, not the old pale yellow.
 
@@ -123,6 +123,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6 | 2026-12-07 | The brand files in the repo: icon map is `brand/icons/icons.json`, Lucide licence, how the site uses the logo and icons (BRAND-2 part 2a) |
 | 1.5 | 2026-12-07 | Applied in the product: progress tracks in line grey `#E1E4E6` (petrol tint retired), headings such as *This season* in ink; form field edges in ink 2 and the dark-mode greys, chosen by Claude Code for contrast (BRAND-2 part 1) |
 | 1.4 | 2026-12-07 | From the marketing chat: §5b App screens (shared frame, home and back-office order, Lucide the only icon set with an icon map, the six fixes to the first mock-ups); layout reference in `brand/layouts/`, icons in `brand/icons/` |
 | 1.3 | 2026-12-07 | Owner: reference layouts for the home page and back office home with icon tiles (§5b, pictures in `docs/brand-refs/`) |
