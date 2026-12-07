@@ -62,6 +62,35 @@ describe('back-office summary', () => {
     expect(typeof s?.ai_budget_cents).toBe('number');
   });
 
+  it('counts competitions and events open this month, leaving out hidden ones', async () => {
+    const at = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
+    const [org] = await t.as<{ id: string }>(
+      TEACHER,
+      `select public.register_organisation('school', 'Sunrise Primary', 'Gauteng', '700111222',
+         null) as id`
+    );
+    await t.owner(
+      `update public.organisations set verified_at = now(), verified_route = 'official_email'
+        where id = $1`,
+      [org?.id]
+    );
+    const save = async (from: number, to: number) => {
+      const [row] = await t.as<{ id: string }>(
+        TEACHER,
+        `select public.save_competition(null, $1, null, 'Mission Day', 'Robot missions.',
+           'robot_missions'::public.competition_format, null, array['4-6'], $2::timestamptz,
+           $3::timestamptz, 1, 3, 'own', 'public'::public.competition_visibility) as id`,
+        [org?.id, at(from), at(to)]
+      );
+      return row?.id;
+    };
+    await save(0, 1);
+    await save(120, 130);
+    const hidden = await save(0, 2);
+    await t.owner(`update public.competitions set hidden_at = now() where id = $1`, [hidden]);
+    expect((await summary(EDITOR))?.events_this_month).toBe(1);
+  });
+
   it('refuses people outside the back office and back-office users without MFA', async () => {
     await expect(summary(TEACHER)).rejects.toThrow(/only back-office users/);
     await expect(summary(EDITOR, false)).rejects.toThrow(/only back-office users/);
