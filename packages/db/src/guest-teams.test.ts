@@ -176,7 +176,8 @@ describe('guest teams (EV-10, migration 0103)', () => {
       register(code, [{ birth_year: 2012, gender: 'male' }, member('B', 2013)])
     ).rejects.toThrow(/exactly the fields/);
     // Gender is always asked, female or male (EV-f part 3, migration 0114).
-    const { gender: _g, ...noGender } = member('A', 2012);
+    const noGender: Record<string, unknown> = { ...member('A', 2012) };
+    delete noGender['gender'];
     await expect(register(code, [noGender, member('B', 2013)])).rejects.toThrow(/female or male/);
     await expect(
       register(code, [{ ...member('A', 2012), gender: 'other' }, member('B', 2013)])
