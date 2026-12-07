@@ -1,6 +1,8 @@
 ---
 // Back-office page frame: English only (admins), accessible, no scripts (ADR-0009).
 import '../styles/admin.css';
+// The logo file (brand §6), inline so the Worker serves no extra file; never typed text.
+import logo from '../../../../brand/logo/RFA_logo_horizontal_color_no-tagline.svg?raw';
 import {
   canConfirmDeletions,
   canBuildEventTemplates,
@@ -81,7 +83,13 @@ const nav = [
     </a>
     <header>
       <p class="brand">
-        Robots For All · <strong>Back office</strong>
+        <span
+          class="logo"
+          role="img"
+          aria-label="Robots For All"
+          set:html={logo.replace(/ width="\d+" height="\d+"/, '')}
+        />
+        <strong>Back office</strong>
       </p>
       {nav.length > 0 && (
         <nav aria-label="Back office">
