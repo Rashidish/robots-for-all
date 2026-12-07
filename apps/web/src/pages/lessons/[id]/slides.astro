@@ -56,7 +56,7 @@ const total = 3 + steps.length + 1;
   </p>
   <p class="muted hint">{m.slides_hint()}</p>
 
-  <div class="deck" tabindex="0" aria-label={data.title} data-deck>
+  <div class="deck" tabindex="0" aria-label={data.title} data-deck data-last-lesson={lesson.id}>
     <section class="slide title-slide" aria-label={m.slides_counter({ current: 1, total })}>
       <h1 lang={textLang}>{data.title}</h1>
       <p class="facts">
@@ -127,6 +127,7 @@ const total = 3 + steps.length + 1;
 </BaseLayout>
 
 <script>
+  import { browserStorage, saveLastLesson } from '../../../lessons/last-lesson';
   const deck = document.querySelector<HTMLElement>('[data-deck]');
   const controls = document.querySelector<HTMLElement>('[data-controls]');
   const counter = document.querySelector<HTMLElement>('[data-counter]');
@@ -140,7 +141,15 @@ const total = 3 + steps.length + 1;
       const target = Math.max(0, Math.min(slides.length - 1, i));
       deck.scrollTo({ left: target * deck.clientWidth, behavior: 'smooth' });
     };
+    const remember = () => {
+      const id = deck.dataset['lastLesson'];
+      if (id) {
+        const title = deck.getAttribute('aria-label') ?? '';
+        saveLastLesson(browserStorage(), { id, title, step: current() + 1, steps: slides.length });
+      }
+    };
     const update = () => {
+      remember();
       counter.textContent = pattern
         .replace('{current}', String(current() + 1))
         .replace('{total}', String(slides.length));

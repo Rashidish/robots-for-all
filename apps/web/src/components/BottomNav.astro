@@ -1,0 +1,139 @@
+---
+// The bottom menu (brand §5b) on a signed-in learner's screens: Home, Learn, Profile and Menu,
+// the current one in petrol. Inbox joins once learners have one (the newsletter's child edition).
+import Icon from './Icon.astro';
+import { localHref, m } from '../i18n';
+
+interface Props {
+  current: 'home' | 'learn' | 'profile';
+}
+const { current } = Astro.props;
+const items = [
+  { id: 'home', icon: 'home', href: localHref('/me/'), label: m.nav_home() },
+  { id: 'learn', icon: 'learn', href: localHref('/lessons/'), label: m.learner_nav_learn() },
+  {
+    id: 'profile',
+    icon: 'profile',
+    href: `${localHref('/me/')}#profile`,
+    label: m.learner_nav_profile()
+  }
+] as const;
+const menu = [
+  { href: localHref('/lessons/'), label: m.nav_lessons() },
+  { href: localHref('/code/'), label: m.tile_code() },
+  { href: localHref('/machines/'), label: m.nav_machines() },
+  { href: localHref('/electronics/'), label: m.nav_electronics() },
+  { href: localHref('/badges/'), label: m.tile_badges() },
+  { href: localHref('/about/'), label: m.nav_about() },
+  { href: localHref('/privacy/'), label: m.nav_privacy() }
+];
+---
+
+<div class="spacer" aria-hidden="true"></div>
+<nav class="bottom" aria-label={m.learner_nav_label()}>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <a href={item.href} aria-current={item.id === current ? 'page' : undefined}>
+          <Icon name={item.icon} />
+          <span>{item.label}</span>
+        </a>
+      </li>
+    ))}
+    <li>
+      <details>
+        <summary>
+          <Icon name="menu" />
+          <span>{m.learner_nav_menu()}</span>
+        </summary>
+        <ul class="sheet">
+          {menu.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .spacer {
+    height: 4.5rem;
+  }
+
+  .bottom {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .bottom > ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bottom a,
+  summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.5rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .bottom a[aria-current='page'],
+  details[open] summary {
+    color: var(--color-accent);
+  }
+
+  details {
+    position: relative;
+  }
+
+  .sheet {
+    position: absolute;
+    right: 0.5rem;
+    bottom: calc(100% + 0.5rem);
+    min-width: 12rem;
+    margin: 0;
+    padding: var(--space-2);
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .sheet a {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    color: var(--color-link);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+</style>

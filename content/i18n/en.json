@@ -3649,5 +3649,18 @@
   "tile_machines": "Machines",
   "tile_electronics": "Electronics",
   "tile_badges": "Badges",
-  "tile_compete": "Compete"
+  "tile_compete": "Compete",
+  "tile_simulate": "Simulate",
+  "learner_home_subtitle": "What will you build today?",
+  "learner_continue": "Continue",
+  "learner_continue_step": "Slide {step} of {steps}",
+  "learner_first_lesson": "Start your first lesson",
+  "learner_tiles_label": "Where to go",
+  "learner_this_season": "This season",
+  "learner_new": "New",
+  "learner_season_starts": "Starts {date}. Practise now.",
+  "learner_nav_label": "Shortcuts",
+  "learner_nav_learn": "Learn",
+  "learner_nav_profile": "Profile",
+  "learner_nav_menu": "Menu"
 }
