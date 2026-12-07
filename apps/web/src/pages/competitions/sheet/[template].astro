@@ -30,11 +30,12 @@ const sheets = settingsOf<{ sheets: Sheet[] }>(template, 'mission_sheet')?.sheet
 const timer = settingsOf<{ seconds: number }>(template, 'round_timer');
 const words = m as unknown as Record<string, () => string>;
 const say = (key: string) => words[key]?.() ?? key;
+const brandLabels = { comp_brand_runs_on: m.comp_brand_runs_on() };
 const boxes = (max: number | undefined) => Array.from({ length: Math.min(max ?? 10, 10) });
 ---
 
 <BaseLayout title={`${m.comp_sheet_title()}: ${template.title}`}>
-  <article class="sheet-page">
+  <article class="sheet-page" data-brand-labels={JSON.stringify(brandLabels)}>
     <h1>
       {m.comp_sheet_title()}: {template.title}
     </h1>
@@ -42,6 +43,7 @@ const boxes = (max: number | undefined) => Array.from({ length: Math.min(max ?? 
     <PrintButton label={m.comp_pack_print()} />
     {sheets.map((s) => (
       <section class="sheet">
+        <div class="sheet-brand" data-sheet-brand />
         <h2>
           {m.comp_sheet_for()}{' '}
           {s.category === 'all' ? m.comp_sheet_all() : say(`guest_category_${s.category}`)}
@@ -153,6 +155,19 @@ const boxes = (max: number | undefined) => Array.from({ length: Math.min(max ?? 
     ))}
   </article>
 </BaseLayout>
+
+<script>
+  // The event's branding on each sheet, only when opened for an event (EV-26).
+  const id = new URLSearchParams(location.search).get('c');
+  const page = document.querySelector<HTMLElement>('[data-brand-labels]');
+  if (id && /^[0-9a-f-]{36}$/.test(id) && page) {
+    const labels = JSON.parse(page.dataset['brandLabels'] ?? '{}') as Record<string, string>;
+    const slots = [...document.querySelectorAll<HTMLElement>('[data-sheet-brand]')];
+    void import('../../../competitions/sheet-brand').then(({ brandSheets }) =>
+      brandSheets(id, slots, labels)
+    );
+  }
+</script>
 
 <style>
   .sheet {

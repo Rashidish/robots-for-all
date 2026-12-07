@@ -166,7 +166,11 @@
     </fieldset>
   {/if}
   <p>{t('comp_judge_total')} <strong>{score?.total ?? 0}</strong></p>
-  <p><a href={`/competitions/sheet/${scoring.template}/`}>{t('comp_mission_print')}</a></p>
+  <p>
+    <a href={`/competitions/sheet/${scoring.template}/?c=${competition}`}>
+      {t('comp_mission_print')}
+    </a>
+  </p>
 {/if}
 
 <style>

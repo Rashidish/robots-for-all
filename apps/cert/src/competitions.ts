@@ -35,6 +35,29 @@ interface Row {
   award_name?: string | null;
 }
 
+/** competition_certificate_design (migration 0111): the event's certificate choices. */
+export interface Design {
+  design: 'ours' | 'branding' | 'off';
+  taking_part?: boolean;
+  places?: boolean;
+  awards?: boolean;
+  branding?: {
+    organiser?: string | null;
+    organiser_logo?: string | null;
+    outside_name?: string | null;
+    outside_logo?: string | null;
+    colour?: string | null;
+    runs_on?: boolean;
+  };
+}
+
+/** Whether the event gives this kind of certificate: taking part, a place, or an award. */
+export function printable(d: Design, r: Pick<Row, 'place' | 'award_kind'>): boolean {
+  if (r.award_kind) return d.awards !== false;
+  if (r.place) return d.places !== false;
+  return d.taking_part !== false;
+}
+
 /** Bracket ids (migration 0049 grade_bracket) to their words. */
 export const BRACKET_WORDS: Record<string, string> = {
   'R-3': 'comp_bracket_r',
@@ -151,7 +174,16 @@ export async function competitionCertificates(
     p_class: single ? null : cls
   });
   if (!found.ok) return fail(found.status, found.message);
-  const rows = found.body ?? [];
+  const first = found.body?.[0];
+  if (!first) return fail(404, single ? 'not yours to print' : 'no certificates yet');
+  // The event's own certificate choices (event builder EV-f, migration 0111).
+  const chosen = await rpc<Design>(env, deps, 'competition_certificate_design', {
+    p_award: first.award_id
+  });
+  if (!chosen.ok || !chosen.body) return fail(502, 'try again');
+  const design = chosen.body;
+  if (design.design === 'off') return fail(409, 'certificates come from the outside body');
+  const rows = (found.body ?? []).filter((r) => printable(design, r));
   if (rows.length === 0) return fail(404, single ? 'not yours to print' : 'no certificates yet');
   if (rows.length > MAX_IN_ONE_PDF) return fail(413, 'too many');
 
@@ -186,6 +218,7 @@ export async function competitionCertificates(
     }
     const lang = language ?? r.language;
     const w = (k: string) => words(lang, k, {});
+    const b = design.design === 'branding' ? design.branding : undefined;
     const award = awardName(lang, r);
     items.push({
       name,
@@ -202,7 +235,17 @@ export async function competitionCertificates(
         awardedByRfa: w('verify_awarded_by_rfa'),
         check: w('cert_check')
       },
-      site
+      site,
+      ...(b
+        ? {
+            brand: {
+              names: [b.organiser, b.outside_name].filter((x): x is string => !!x),
+              logos: [b.organiser_logo, b.outside_logo].filter((x): x is string => !!x),
+              colour: b.colour ?? null,
+              runsOn: b.runs_on ? w('comp_brand_runs_on') : null
+            }
+          }
+        : {})
     });
   }
   return pdfReply(await drawPdf(kind, items, await fonts()));

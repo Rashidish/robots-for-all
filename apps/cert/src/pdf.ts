@@ -3,9 +3,9 @@
 // cached or stored, and the PDF is the only place it appears (FR-24). Fonts: Noto Sans (OFL),
 // subset into each PDF, so every letter of South Africa's languages prints.
 import fontkit from '@pdf-lib/fontkit';
-import { PDFDocument, type PDFFont, type PDFPage, rgb } from 'pdf-lib';
+import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, rgb } from 'pdf-lib';
 import qrcode from 'qrcode-generator';
-import { svgShapes } from './svg';
+import { drawableSvg, svgShapes } from './svg';
 
 export interface CertificateData {
   /** The certificate name, or null for a blank line (no name, or consent b withdrawn: FR-25). */
@@ -26,6 +26,16 @@ export interface CertificateData {
     check: string;
   };
   site: string;
+  /**
+   * An outside organisation's branding (event builder EV-25, EV-26): its name, logos and colour
+   * lead; Robots For All shows small at the foot when `runsOn` is set.
+   */
+  brand?: {
+    names: string[];
+    logos: string[];
+    colour: string | null;
+    runsOn: string | null;
+  };
 }
 
 export interface Fonts {
@@ -34,7 +44,8 @@ export interface Fonts {
 }
 
 const INK = rgb(0.12, 0.1, 0.08);
-const ACCENT = rgb(0.54, 0.29, 0.08);
+const BASE_ACCENT = rgb(0.54, 0.29, 0.08);
+const ACCENT = BASE_ACCENT;
 const hex = (h: string) => {
   const n = parseInt(h.replace('#', ''), 16);
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
@@ -109,14 +120,69 @@ const fit = (text: string, font: PDFFont, size: number, width: number, min = 12)
   return s;
 };
 
+/** A logo ready to draw: an embedded PNG, or an SVG drawn as paths. */
+type Logo = { png: PDFImage } | { svg: string };
+
+const LOGO_HEIGHT = 38;
+const logoWidth = (l: Logo) => {
+  if ('png' in l) return (l.png.width / l.png.height) * LOGO_HEIGHT;
+  const { width, height } = svgShapes(l.svg);
+  return height > 0 ? (width / height) * LOGO_HEIGHT : LOGO_HEIGHT;
+};
+
+/** Logos side by side, centred, their tops at `top`, each at most 200 points wide. */
+function drawLogos(page: PDFPage, logos: Logo[], cx: number, top: number) {
+  const widths = logos.map((l) => Math.min(200, logoWidth(l)));
+  let x = cx - (widths.reduce((a, b) => a + b, 0) + 24 * (logos.length - 1)) / 2;
+  logos.forEach((l, i) => {
+    const w = widths[i] ?? LOGO_HEIGHT;
+    if ('png' in l) {
+      const h = Math.min(LOGO_HEIGHT, (l.png.height / l.png.width) * w);
+      page.drawImage(l.png, { x, y: top - h, width: w, height: h });
+    } else drawBadge(page, l.svg, x, top, w);
+    x += w + 24;
+  });
+}
+
+/** The logos of a data URL list that can be drawn (PNG, or SVG made only of drawable shapes). */
+async function embedLogos(
+  doc: PDFDocument,
+  urls: string[],
+  cache: Map<string, Logo | null>
+): Promise<Logo[]> {
+  const out: Logo[] = [];
+  for (const url of urls) {
+    if (!cache.has(url)) {
+      let logo: Logo | null = null;
+      try {
+        const [head, data] = url.split(',', 2);
+        const bytes = Uint8Array.from(atob(data ?? ''), (ch) => ch.charCodeAt(0));
+        if (head === 'data:image/png;base64') logo = { png: await doc.embedPng(bytes) };
+        else if (head === 'data:image/svg+xml;base64') {
+          const svg = new TextDecoder().decode(bytes);
+          if (drawableSvg(svg)) logo = { svg };
+        }
+      } catch {
+        logo = null;
+      }
+      cache.set(url, logo);
+    }
+    const found = cache.get(url);
+    if (found) out.push(found);
+  }
+  return out;
+}
+
 function certificatePage(
   doc: PDFDocument,
   fonts: { regular: PDFFont; bold: PDFFont },
-  c: CertificateData
+  c: CertificateData,
+  logos: Logo[] = []
 ) {
   const page = doc.addPage([595.28, 841.89]); // A4
   const { width, height } = page.getSize();
   const cx = width / 2;
+  const ACCENT = c.brand?.colour ? hex(c.brand.colour) : BASE_ACCENT;
   page.drawRectangle({
     x: 24,
     y: 24,
@@ -133,7 +199,24 @@ function certificatePage(
     borderColor: ACCENT,
     borderWidth: 1
   });
-  centred(page, 'Robots For All', fonts.bold, 14, cx, height - 80, ACCENT);
+  if (c.brand) {
+    // The outside organisation leads: its logos (or names) at the top; Robots For All small at
+    // the foot as the service provider.
+    if (logos.length > 0) drawLogos(page, logos, cx, height - 44);
+    else {
+      const names = c.brand.names.join(' · ');
+      centred(
+        page,
+        names,
+        fonts.bold,
+        fit(names, fonts.bold, 14, width - 140, 9),
+        cx,
+        height - 80,
+        ACCENT
+      );
+    }
+    if (c.brand.runsOn) centred(page, c.brand.runsOn, fonts.regular, 8, cx, 40, INK);
+  } else centred(page, 'Robots For All', fonts.bold, 14, cx, height - 80, ACCENT);
   centred(page, c.words.title, fonts.bold, 34, cx, height - 125);
   drawBadge(page, c.badgeSvg, cx - 75, height - 160, 150);
   let y = height - 370;
@@ -244,7 +327,10 @@ export async function drawPdf(
   );
   doc.setProducer('Robots For All');
   doc.setCreator('Robots For All');
-  if (kind === 'certificate') for (const c of items) certificatePage(doc, fonts, c);
+  const cache = new Map<string, Logo | null>();
+  if (kind === 'certificate')
+    for (const c of items)
+      certificatePage(doc, fonts, c, c.brand ? await embedLogos(doc, c.brand.logos, cache) : []);
   else for (let i = 0; i < items.length; i += 4) cardsPage(doc, fonts, items.slice(i, i + 4));
   return doc.save();
 }
