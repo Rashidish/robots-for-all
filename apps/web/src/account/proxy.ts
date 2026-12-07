@@ -255,6 +255,9 @@ export const RPC = new Set([
   // Event builder EV-e part 2b: qualifying ranking and knockout.
   'competition_event_results',
   'record_knockout_heat',
+  // Event builder EV-f: the branding pack.
+  'competition_branding_of',
+  'set_competition_branding',
   'competitions_to_judge',
   'judge_scores_list',
   'competition_judge_choices',

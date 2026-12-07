@@ -346,3 +346,69 @@ test('results: the qualifying ranking and a knockout heat with its replay', asyn
   await expect(page.getByRole('status')).toHaveText('Heat saved.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+// Event builder EV-26: an outside organisation's branding leads on its event's screens, with
+// Robots For All smaller as the service provider.
+test("an outside organisation's branding on event day and its badges", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const logo = `data:image/svg+xml;base64,${Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#00594f"/></svg>'
+  ).toString('base64')}`;
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (fn === 'competition_branding_of')
+      return reply({
+        on: ['event_page', 'badges'],
+        runs_on: true,
+        organiser: 'Coastal Robotics League',
+        organiser_logo: logo,
+        outside_name: 'Robotics for Good',
+        outside_logo: null,
+        colour: '#00594f',
+        can_edit: false
+      });
+    if (fn === 'competition_event_day')
+      return reply({
+        id: ID,
+        name: 'Coastal Final',
+        format: 'robot_missions',
+        walk_ins: false,
+        tables: 1,
+        cycle_seconds: 120,
+        organiser: true,
+        items: ITEMS,
+        teams: [
+          {
+            id: BOLTS,
+            name: 'Bolts',
+            class: 'Grade 5A',
+            walk_in: false,
+            members: ['Zee'],
+            checked_in: 'here',
+            inspection: null,
+            checks: null,
+            reason: null
+          }
+        ],
+        schedule: [],
+        rules: { accreditation: { roles: ['participant'], per_page: 6, show_team: true } }
+      });
+    return reply(null);
+  });
+  await page.goto(`/competitions/event/?c=${ID}`);
+  const brand = page.getByTestId('event-brand');
+  await expect(brand.getByRole('img', { name: 'Coastal Robotics League' })).toBeVisible();
+  await expect(brand).toContainText('Robotics for Good');
+  await expect(brand).toContainText('Runs on Robots For All');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.goto(`/competitions/badges/?c=${ID}`);
+  await expect(page.locator('.badge').first().getByTestId('event-brand')).toBeVisible();
+});

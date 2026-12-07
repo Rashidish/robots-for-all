@@ -6,6 +6,8 @@
   // table, large, on a phone beside it. Team names and nicknames only. It asks for news every 20
   // seconds and keeps the last state, so a dropped connection doesn't blank the screen.
   import { onDestroy, onMount } from 'svelte';
+  import EventBrand from './EventBrand.svelte';
+  import { type Branding, loadBranding, shows } from '../competitions/branding';
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
   import Bracket from './Bracket.svelte';
@@ -36,6 +38,7 @@
   };
 
   let id = $state('');
+  let branding = $state<Branding | null>(null);
   let table = $state<number | null>(null);
   let display = $state<Display | null>(null);
   let rows = $state<BoardRow[]>([]);
@@ -74,6 +77,12 @@
   }
   async function refresh() {
     const who = await whoEnters();
+    if (branding === null)
+      void loadBranding(
+        () => ask<Branding | null>('competition_branding_of', who?.token),
+        store(),
+        id
+      ).then((b) => (branding = b));
     try {
       const [d, b, k] = await Promise.all([
         ask<Display | null>('competition_display', who?.token),
@@ -147,6 +156,7 @@
   {#if problem}<p role="alert">{problem}</p>{/if}
   {#if display}
     <header>
+      {#if shows(branding, 'big_screen')}<EventBrand {branding} {labels} big />{/if}
       <h2>{display.name}</h2>
       {#if stale}<p class="stale">{t('comp_screen_stale')}</p>{/if}
     </header>

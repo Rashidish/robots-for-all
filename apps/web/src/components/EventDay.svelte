@@ -9,6 +9,8 @@
   import RoleGate from './RoleGate.svelte';
   import EventPlan from './EventPlan.svelte';
   import EventResults from './EventResults.svelte';
+  import EventBrand from './EventBrand.svelte';
+  import { type Branding, loadBranding, shows } from '../competitions/branding';
   import TemplateChecklist from './TemplateChecklist.svelte';
   import {
     counts,
@@ -72,6 +74,7 @@
   const teamName = (teamId: string | null) => day?.teams.find((x) => x.id === teamId)?.name ?? '';
   const scanner = typeof window !== 'undefined' && 'BarcodeDetector' in window;
 
+  let branding = $state<Branding | null>(null);
   async function load() {
     try {
       const fresh = await client.rpc<EventDay>('competition_event_day', { p_id: id });
@@ -216,8 +219,14 @@
     const hour = Math.ceil(Date.now() / 3_600_000) * 3_600_000;
     const offset = new Date(hour).getTimezoneOffset() * 60_000;
     start = new Date(hour - offset).toISOString().slice(0, 16);
-    if (id) void load();
-    else error = t('comp_event_which');
+    if (id) {
+      void load();
+      void loadBranding(
+        () => client.rpc<Branding | null>('competition_branding_of', { p_id: id }),
+        store(),
+        id
+      ).then((b) => (branding = b));
+    } else error = t('comp_event_which');
   });
 </script>
 
@@ -225,6 +234,7 @@
 {#if message}<p role="status">{message}</p>{/if}
 {#if day}
   <div class="screen-only">
+    {#if shows(branding, 'event_page')}<EventBrand {branding} {labels} />{/if}
     <h2>{day.name}</h2>
     {#if savedAt}
       <p class="muted">{t('comp_event_saved_at')} {new Date(savedAt).toLocaleTimeString()}</p>

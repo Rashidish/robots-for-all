@@ -13,6 +13,7 @@
   import MatchSetup from './MatchSetup.svelte';
   import JudgingSetup from './JudgingSetup.svelte';
   import PrizeSetup from './PrizeSetup.svelte';
+  import BrandSetup from './BrandSetup.svelte';
   import GuestTeams from './GuestTeams.svelte';
   import CompetitionStats from './CompetitionStats.svelte';
   import { countView } from '../competitions/views';
@@ -380,6 +381,9 @@
         {/if}
         {#if isRobot(c.format) && c.status === 'open'}
           <JudgingSetup id={c.id} {labels} {client} />
+        {/if}
+        {#if c.status === 'draft' || c.status === 'open'}
+          <BrandSetup id={c.id} {labels} {client} />
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />
