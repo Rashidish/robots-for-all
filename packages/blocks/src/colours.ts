@@ -9,7 +9,7 @@ export const CATEGORY_COLOURS = {
   math: '#9400D3',
   pins: '#B22222',
   led: '#5C2D91',
-  motors: '#B35400', // ours; MakeCode has no motor blocks in its core set
+  motors: '#0D6477', // ours (brand petrol 2, owner 2026-12-07); MakeCode has no motor blocks in its core set
   music: '#E2281A', // MakeCode #E63022
   radio: '#E0008A', // MakeCode #E3008C
   text: '#966D09', // MakeCode #B8860B
@@ -17,10 +17,10 @@ export const CATEGORY_COLOURS = {
   serial: '#002050',
   control: '#333333',
   neopixel: '#1F7E9D', // extension; MakeCode's NeoPixel #2699BF
-  motordriver: '#A04000', // extension; darker shade of our Motors orange
+  motordriver: '#0B2E33', // extension; brand deep ink (owner 2026-12-07)
   extensions: '#717171',
   advanced: '#333333',
-  arrays: '#B55B00', // MakeCode #FF8000
+  arrays: '#5A6368', // brand ink 2 (owner 2026-12-07; MakeCode #FF8000)
   images: '#7600A8',
   game: '#007A4B'
 } as const;
