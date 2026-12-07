@@ -242,7 +242,8 @@ export function organiserRecord(
   if (!available && !recorded) return null;
   // What the referee's phone, event day and the database run the event with: a mission
   // template's sheets, timer and draw (EV-d), and any template's checklist (inspection version 2),
-  // badges, practice slots, boards, qualifying and knockout (EV-e).
+  // badges, practice slots, boards, qualifying and knockout (EV-e); branding, awards and
+  // certificates (EV-f).
   const of = (id: string, version?: number) =>
     file.blocks.find((b) => b.block === id && (version === undefined || b.version === version))
       ?.settings ?? null;
@@ -259,7 +260,11 @@ export function organiserRecord(
     practice: of('practice'),
     boards: of('boards'),
     qualifying: of('qualifying'),
-    knockout: of('knockout_score')
+    knockout: of('knockout_score'),
+    // Branding, award names and limits, and certificates (EV-f).
+    branding: of('branding'),
+    awards: of('awards', 2),
+    certificates: of('certificates', 2)
   };
   const kept = Object.entries(rules).filter(
     ([k, v]) => v !== null || k === 'timer' || k === 'draw'

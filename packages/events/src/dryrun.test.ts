@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_INSPECTION, LIBRARY, missionSheet } from './blocks';
+import { checkTemplate } from './template';
 import { dryRun, playsEveryBlock, roundRobin, seedOrder } from './dryrun';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
@@ -251,5 +252,58 @@ describe('dry run with categories and consents (EV-c)', () => {
     expect(r.matches.filter((m) => m.stage.endsWith('Third place'))).toHaveLength(1);
     expect(r.ranking.slice(0, 4).map((x) => x.place)).toEqual([1, 2, 3, 4]);
     expect(r.ranking.slice(0, 4).every((x) => x.score === 'knockout')).toBe(true);
+  });
+
+  it('brands an event, names its places, limits awards a team and can leave certificates to the outside body (EV-f)', () => {
+    const t = read('mission-day');
+    const blocks = t['blocks'] as Record<string, unknown>[];
+    const swap = (id: string, b: Record<string, unknown>) =>
+      blocks.splice(
+        blocks.findIndex((x) => x['block'] === id),
+        1,
+        b
+      );
+    swap('awards', {
+      block: 'awards',
+      version: 2,
+      settings: {
+        place_names: ['Winner', 'First runner-up'],
+        kinds: ['teamwork', 'design', 'code'],
+        limit_per_team: 1
+      },
+      organiser: []
+    });
+    swap('certificates', {
+      block: 'certificates',
+      version: 2,
+      settings: { design: 'branding', taking_part: true, places: true, awards: false },
+      organiser: []
+    });
+    blocks.push({
+      block: 'branding',
+      version: 1,
+      settings: { on: ['event_page', 'badges'], runs_on: true },
+      organiser: []
+    });
+    expect(checkTemplate(t)).toEqual([
+      "certificates in the branding pack's design need the branding block on certificates"
+    ]);
+    (blocks.at(-1) as { settings: { on: string[] } }).settings.on.push('certificates');
+    let r = dryRun(t, { seed: 2 });
+    expect(r.problems).toEqual([]);
+    const winners = r.awards.map((a) => a.team);
+    expect(new Set(winners).size).toBe(winners.length);
+    expect(r.certificates).toBeGreaterThan(0);
+
+    swap('certificates', {
+      block: 'certificates',
+      version: 2,
+      settings: { design: 'off', taking_part: false, places: false, awards: false },
+      organiser: []
+    });
+    r = dryRun(t, { seed: 2 });
+    expect(r.problems).toEqual([]);
+    expect(r.certificates).toBe(0);
+    expect(r.schedule).toContain('Certificates: issued by the outside body');
   });
 });

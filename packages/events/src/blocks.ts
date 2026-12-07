@@ -777,3 +777,92 @@ export const knockoutScore = block({
 });
 
 LIBRARY.push(accreditation, inspectionV2, practice, boards, qualifying, knockoutScore);
+
+// --- Branding, awards and certificates (EV-24 to EV-26; EV-f) -------------------------------------
+
+/** Where an outside organisation's branding shows (EV-26). */
+export const BRANDING_PLACES = [
+  'event_page',
+  'big_screen',
+  'badges',
+  'sheets',
+  'certificates'
+] as const;
+
+/**
+ * The branding pack (EV-26): events hosted for an outside organisation carry its logos and colour
+ * (owner decision 2026-12-06; the organiser uploads them for the event, and the colour must pass
+ * WCAG AA contrast on white). Robots For All shows smaller, as "Runs on Robots For All", when
+ * `runs_on` is set.
+ */
+export const branding = block({
+  id: 'branding',
+  version: 1,
+  role: 'results',
+  about:
+    "The organiser's and any outside body's logos and colour on the event's pages, big screen, badges, sheets and certificates, with Robots For All smaller as the service provider.",
+  screens: ['branding (organiser)'],
+  records: ["the event's logos and colour"],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      on: z.array(z.enum(BRANDING_PLACES)).min(1).refine(unique, 'each place once'),
+      runs_on: z.boolean()
+    })
+    .strict()
+});
+
+/**
+ * Awards (EV-24): places per category with their names (Winner, First runner-up…), awards beyond
+ * placings, and at most `limit_per_team` awards beyond placings for one team (0: no limit), when
+ * the outside body sets one.
+ */
+export const awardsV2 = block({
+  id: 'awards',
+  version: 2,
+  role: 'results',
+  about:
+    'Places per category with their names, and awards beyond placings chosen by the judges, with a limit per team when the outside body sets one (EV-24).',
+  screens: ['judging sessions', 'deliberation', 'results'],
+  records: ['places and awards, confirmed by the organiser'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      place_names: z.array(LABEL).min(1).max(10),
+      kinds: z.array(z.enum(AWARD_KINDS)).refine(unique, 'each award once'),
+      limit_per_team: z.number().int().min(0).max(5)
+    })
+    .strict(),
+  examples: { place_names: ['Winner', 'First runner-up', 'Second runner-up'] }
+});
+
+/**
+ * Certificates (EV-25): our design, the branding pack's design, or off when an outside body issues
+ * its own; which kinds are printed.
+ */
+export const certificatesV2 = block({
+  id: 'certificates',
+  version: 2,
+  role: 'results',
+  about:
+    "Certificates for places, awards and taking part, in our design or the branding pack's, or off when an outside body issues its own (EV-25).",
+  screens: ['certificates'],
+  records: ['certificates issued'],
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      design: z.enum(['ours', 'branding', 'off']),
+      taking_part: z.boolean(),
+      places: z.boolean(),
+      awards: z.boolean()
+    })
+    .strict()
+    .refine((s) => s.design === 'off' || s.taking_part || s.places || s.awards, {
+      message: 'choose at least one kind of certificate, or switch certificates off'
+    })
+});
+
+LIBRARY.push(branding, awardsV2, certificatesV2);
