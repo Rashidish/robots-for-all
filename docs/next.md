@@ -371,3 +371,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - Extension folder format: after the front office is complete (CLAUDE.md §4).
 - **Funding model (last, blocks nothing):** project doc `funding-model_v0.1`; the owner's four open questions. Every money value in the specs (kit margins, sponsor slots, prizes, AI above a free cap) is a back-office setting, so no build step waits for it.
+
+### Design reference (owner, 2026-12-07)
+
+- [ ] ⏸ **New home layouts**: the learner home and back-office home layouts and icons in `docs/design/reference/` are kept for reference only. Don't build them until the planning chat sends a spec.
