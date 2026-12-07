@@ -349,7 +349,13 @@ describe('guest teams (EV-10, migration 0103)', () => {
 
   it('an approved team joins event day, checked in only with every consent (EV-f part 3b)', async () => {
     await switchOn();
-    const { code } = await settings();
+    const { code } = await settings({
+      ...SETTINGS,
+      consents: {
+        ...SETTINGS.consents,
+        kinds: [...SETTINGS.consents.kinds, 'names_to_outside_body']
+      }
+    });
     await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
     const id = await register(code, [member('A', 2012), member('B', 2013, 'male')]);
     await consentAll(id);
@@ -454,8 +460,24 @@ describe('guest teams (EV-10, migration 0103)', () => {
       )
     );
     expect(after.e.winners).toEqual([
-      expect.objectContaining({ category: 'junior', place: 1, team: 'Bolt Rhinos', guest: true })
+      expect.objectContaining({
+        category: 'junior',
+        place: 1,
+        team: 'Bolt Rhinos',
+        guest: true,
+        guest_team: id,
+        shared: [1, 2]
+      })
     ]);
+    // Part 3c: a name goes to the outside body only with that member's consent.
+    await t.owner(
+      `delete from public.guest_consents where kind = 'names_to_outside_body' and member_id in
+         (select id from public.guest_members where team_id = $1 and seat = 2)`,
+      [id]
+    );
+    expect(
+      await t.owner<{ s: number[] }>(`select public.guest_shared_seats($1) as s`, [id])
+    ).toEqual([{ s: [1] }]);
   });
 
   it('are deleted 12 months after the event, or 24 if the organiser renews once', async () => {

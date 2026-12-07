@@ -33,6 +33,8 @@
 
 - **EV-f part 3a guest members' gender** (built 2026-12-07): each guest member now gives female or male, required like enrolment (impact reporting). Please add it to the guest teams row in `docs/legal/lawyer-review.md` (the legal basis for recording a guest child's gender for the outside body's report).
 
+- **EV-f part 3c guest winners' names** (built 2026-12-07): a guest member's name goes into the winners' export for the outside body only when the event asks for the `names_to_outside_body` consent and that member's consent (a parent's for a child) is recorded; otherwise it is counted as *Names not shared*. Please confirm this in the guest teams row of `docs/legal/lawyer-review.md`, and whether templates for outside bodies must always ask for that consent.
+
 ## Queue
 
 ### Fix first
@@ -197,7 +199,7 @@
   - [ ] Part 3 (owner decision 2026-12-07): guest registration records each member's gender (required, female or male) beside name and birth year, and counts it in the exports; the winners' export carries guest members' names for the outside body (decrypted by the certificate service, never stored in the clear); every registration, class or guest, asks for the event's terms and conditions to be accepted, with the version recorded and checked by the server. Guest parts stay behind the `guest_teams` legal switch; the terms text comes from the planning chat.
     - [x] Part 3a: each guest member's gender (female or male, required; migration 0114, the certificate service and the coach's form), and approved guest teams and their members counted in the exports (2026-12-07, #361)
     - [x] Part 3b: approved guest teams join event day as teams (check-in only with every consent, inspection, scoring, ranking in their own category, places and awards per team; migration 0115) (2026-12-07, #362)
-    - [ ] Part 3c: the winners' export carries guest members' names, decrypted by the certificate service for the organiser
+    - [x] Part 3c: the winners' export carries guest members' names, decrypted by the certificate service for the organiser, only for members whose `names_to_outside_body` consent is recorded (migration 0116) (2026-12-07, #PRNUMy)
     - [ ] Part 3d: event terms and conditions (owner decision 2026-12-07): one Robots For All event terms document, versioned in the back office and published by the owner after the lawyer; an outside organiser may add its own extra terms to its event, shown and accepted too; every registration records the version accepted and the server checks it. Asked only once a version is published, so today's competitions keep working; guests stay behind `guest_teams`
 - [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.

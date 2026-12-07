@@ -10,9 +10,12 @@
     cell,
     type ExportFile,
     type Exports,
+    type GuestName,
+    hasGuestWinners,
     listCsv,
     participationCsv,
-    reportValue
+    reportValue,
+    withGuestNames
   } from '../competitions/exports';
 
   interface Props {
@@ -24,6 +27,7 @@
 
   let data = $state<Exports | null>(null);
   let error = $state('');
+  let namesNote = $state('');
   const fewer = $derived(data ? `${t('comp_exports_fewer')} ${data.min_group}` : '');
 
   onMount(() => {
@@ -34,7 +38,23 @@
     }
     void (async () => {
       try {
-        data = await client.rpc<Exports>('competition_event_exports', { p_id: id });
+        const d = await client.rpc<Exports>('competition_event_exports', { p_id: id });
+        // Guest winners' names (EV-f part 3c): opened by the certificate service for the
+        // organiser, only for members whose consent lets them go to the outside body.
+        if (hasGuestWinners(d.winners)) {
+          try {
+            const r = await client.cert<{ names: GuestName[] }>('guest-names', {
+              competition: id
+            });
+            d.winners = withGuestNames(d.winners ?? [], r.names, t('comp_exports_not_shared'));
+          } catch (err) {
+            namesNote =
+              err instanceof AccountError && err.status === 401
+                ? t('comp_exports_names_sign_in')
+                : t('comp_exports_names_failed');
+          }
+        }
+        data = d;
       } catch (err) {
         error = err instanceof AccountError ? err.message : t('comp_exports_failed');
       }
@@ -84,6 +104,10 @@
         {/each}
       </dl>
     </section>
+  {/if}
+
+  {#if namesNote}
+    <p role="status">{namesNote}</p>
   {/if}
 
   {#each lists(data) as file (file)}
