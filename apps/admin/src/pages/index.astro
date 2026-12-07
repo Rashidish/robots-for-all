@@ -4,7 +4,18 @@ import Admin from '../layouts/Admin.astro';
 import { githubFromEnv } from '../lib/github-env';
 import { type LanguageRow, readLanguages } from '../lib/languages';
 import { type DueRow, stageOf } from '../lib/privacy';
-import { canConfirmDeletions, canManagePeople, canSeeLanguages, ROLE_LABELS } from '../lib/roles';
+import {
+  canBuildEventTemplates,
+  canConfirmDeletions,
+  canManagePeople,
+  canModerateCompetitions,
+  canRunReports,
+  canSeeLanguages,
+  canSeeLessons,
+  ROLE_LABELS
+} from '../lib/roles';
+import { iconSvg } from '../../../web/src/brand-icons';
+import { summaryCards, type Summary } from '../lib/home';
 
 const { supabase, user, roles } = Astro.locals;
 interface Override {
@@ -45,11 +56,73 @@ if (canConfirmDeletions(roles)) {
     locked: rows.filter((r) => stageOf(r) === 'locked').length
   };
 }
+// Brand §5b: summary cards (2 per row) and icon tiles, only what this person's roles can open.
+const { data: summaryData } = await supabase.rpc('back_office_summary');
+const eventsHref = canModerateCompetitions(roles)
+  ? '/competitions/'
+  : canBuildEventTemplates(roles)
+    ? '/events/'
+    : null;
+const cards = summaryCards((summaryData ?? null) as Summary | null, {
+  review: canSeeLessons(roles) ? '/lessons/' : null,
+  events: eventsHref,
+  switches: canManagePeople(roles) ? '/legal-switches/' : null,
+  helper: canManagePeople(roles) ? '/helper/' : null
+});
+const tiles = [
+  { icon: 'review', label: 'Review', href: canSeeLessons(roles) ? '/lessons/' : null },
+  { icon: 'events', label: 'Events', href: eventsHref },
+  { icon: 'impact', label: 'Impact', href: canRunReports(roles) ? '/reports/' : null },
+  {
+    icon: 'switches',
+    label: 'Switches',
+    href: canManagePeople(roles) ? '/legal-switches/' : null
+  }
+] as const;
+const hour = Number(
+  new Date().toLocaleString('en-ZA', {
+    timeZone: 'Africa/Johannesburg',
+    hour: 'numeric',
+    hour12: false
+  })
+);
+const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 const when = (iso: string) =>
   new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
 ---
 
-<Admin title="Back office">
+<Admin title="Home">
+  <p class="banner">{greeting}</p>
+  {cards.length > 0 && (
+    <ul class="cards" aria-label="This month">
+      {cards.map((c) => (
+        <li>
+          <a href={c.href}>
+            <span class="label">{c.label}</span>
+            <span class="number">{c.value}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {tiles.some((t) => t.href) && (
+    <nav aria-label="Shortcuts">
+      <ul class="tiles">
+        {tiles
+          .filter((t) => t.href)
+          .map((t) => (
+            <li>
+              <a href={t.href}>
+                <Fragment
+                  set:html={iconSvg(t.icon).replace('<svg ', '<svg width="24" height="24" ')}
+                />
+                <span>{t.label}</span>
+              </a>
+            </li>
+          ))}
+      </ul>
+    </nav>
+  )}
   <p>
     Signed in as <strong>{user?.email}</strong>.
   </p>
