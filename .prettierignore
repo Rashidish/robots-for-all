@@ -11,3 +11,5 @@ apps/web/src/paraglide/
 apps/compete/firmware/
 # Third-party model files are kept byte for byte (their hashes are in apps/web/public/models/README.md).
 apps/web/public/models/
+# The owner's brand pack, kept exactly as delivered (a test compares the served copies).
+brand/

@@ -3642,5 +3642,12 @@
   "account_org_organiser_about": "For a league, an NGO or an outside competition's local organiser that runs events, including teams from schools without accounts. Robots For All checks your register number before you can run events. An event organiser doesn't have classes.",
   "account_org_organiser_ready": "Verified: you can run events from the published templates.",
   "account_org_organiser_wait": "Waiting to be verified: you can run events once Robots For All has checked your organisation.",
-  "account_org_organiser_events": "Your events"
+  "account_org_organiser_events": "Your events",
+  "home_tiles_label": "Start here",
+  "tile_lessons": "Lessons",
+  "tile_code": "Code",
+  "tile_machines": "Machines",
+  "tile_electronics": "Electronics",
+  "tile_badges": "Badges",
+  "tile_compete": "Compete"
 }

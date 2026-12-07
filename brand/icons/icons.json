@@ -1,0 +1,159 @@
+{
+  "set": "Lucide (ISC licence), outlined, stroke 2, 24 px grid",
+  "tile": "rounded white tile, 1 px #E1E4E6 border, radius 16 px",
+  "icons": [
+    {
+      "screen": "Learner home - tiles",
+      "label": "Lessons",
+      "lucide": "book-open",
+      "file": "icon_lessons.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Code",
+      "lucide": "code-xml",
+      "file": "icon_code.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Simulate",
+      "lucide": "bot",
+      "file": "icon_simulate.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Machines",
+      "lucide": "bolt",
+      "file": "icon_machines.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Electronics",
+      "lucide": "cpu",
+      "file": "icon_electronics.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Compete",
+      "lucide": "trophy",
+      "file": "icon_compete.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Together",
+      "lucide": "users",
+      "file": "icon_together.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - tiles",
+      "label": "Badges",
+      "lucide": "award",
+      "file": "icon_badges.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - bottom nav",
+      "label": "Home",
+      "lucide": "house",
+      "file": "icon_home.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - bottom nav",
+      "label": "Learn",
+      "lucide": "book-open",
+      "file": "icon_learn.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - bottom nav",
+      "label": "Inbox",
+      "lucide": "message-square-text",
+      "file": "icon_inbox.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - bottom nav",
+      "label": "Profile",
+      "lucide": "circle-user-round",
+      "file": "icon_profile.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Learner home - bottom nav",
+      "label": "Menu",
+      "lucide": "menu",
+      "file": "icon_menu.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Back office - tiles",
+      "label": "Review",
+      "lucide": "file-check",
+      "file": "icon_review.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Back office - tiles",
+      "label": "Events",
+      "lucide": "calendar",
+      "file": "icon_events.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Back office - tiles",
+      "label": "Impact",
+      "lucide": "chart-column",
+      "file": "icon_impact.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Back office - tiles",
+      "label": "Switches",
+      "lucide": "toggle-right",
+      "file": "icon_switches.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    }
+  ]
+}

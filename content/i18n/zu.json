@@ -3642,5 +3642,12 @@
   "account_org_organiser_about": "Okweligi, i-NGO noma umhleli wendawo womncintiswano wangaphandle oqhuba imicimbi, kuhlanganise namaqembu avela ezikoleni ezingenawo ama-akhawunti. I-Robots For All ihlola inombolo yakho yokubhalisa ngaphambi kokuba uqhube imicimbi. Umhleli wemicimbi akanawo amakilasi.",
   "account_org_organiser_ready": "Kuqinisekisiwe: ungaqhuba imicimbi ngezifanekiso ezishicilelwe.",
   "account_org_organiser_wait": "Kulindwe ukuqinisekiswa: ungaqhuba imicimbi uma i-Robots For All isihlolile inhlangano yakho.",
-  "account_org_organiser_events": "Imicimbi yakho"
+  "account_org_organiser_events": "Imicimbi yakho",
+  "home_tiles_label": "Qala lapha",
+  "tile_lessons": "Izifundo",
+  "tile_code": "Ikhodi",
+  "tile_machines": "Imishini",
+  "tile_electronics": "Ugesi",
+  "tile_badges": "Amabheji",
+  "tile_compete": "Incintisana"
 }

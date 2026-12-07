@@ -1,26 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../brand-icons';
 import { localHref, m } from '../i18n';
+import { featureOn } from '../site';
+
+// Brand §5b: the banner with the tagline, then icon tiles, 4 per row. Only places the public
+// site has: Compete needs accounts, so it shows once the owner switches "accounts" on.
+const tiles: { icon: IconName; href: string; label: string }[] = [
+  { icon: 'lessons', href: '/lessons/', label: m.tile_lessons() },
+  { icon: 'code', href: '/code/', label: m.tile_code() },
+  { icon: 'machines', href: '/machines/', label: m.tile_machines() },
+  { icon: 'electronics', href: '/electronics/', label: m.tile_electronics() },
+  { icon: 'badges', href: '/badges/', label: m.tile_badges() },
+  ...(featureOn('accounts') || __RFA_SHOW_DRAFTS__
+    ? [{ icon: 'compete' as const, href: '/competitions/', label: m.tile_compete() }]
+    : [])
+];
 ---
 
 <BaseLayout>
-  <h1>{m.app_tagline()}</h1>
-  <p class="intro">{m.home_intro()}</p>
-  <ul class="points">
-    <li>{m.home_point_free()}</li>
-    <li>{m.home_point_cheap()}</li>
-    <li>{m.home_point_offline()}</li>
-  </ul>
-  <p class="actions">
-    <a class="button" href={localHref('/lessons/')}>
-      {m.home_browse()}
-    </a>
-    <a href={localHref('/about/')}>{m.home_learn_more()}</a>
-  </p>
+  <section class="banner">
+    <h1>{m.app_tagline()}</h1>
+  </section>
+  <nav aria-label={m.home_tiles_label()} class="start">
+    <ul class="tiles">
+      {tiles.map((tile) => (
+        <li>
+          <a class="tile" href={localHref(tile.href)}>
+            <Icon name={tile.icon} />
+            <span>{tile.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="card about">
+    <p class="intro">{m.home_intro()}</p>
+    <ul class="points">
+      <li>{m.home_point_free()}</li>
+      <li>{m.home_point_cheap()}</li>
+      <li>{m.home_point_offline()}</li>
+    </ul>
+    <p class="actions">
+      <a class="button" href={localHref('/lessons/')}>
+        {m.home_browse()}
+      </a>
+      <a href={localHref('/about/')}>{m.home_learn_more()}</a>
+    </p>
+  </div>
 </BaseLayout>
 
 <style>
+  .start {
+    margin: var(--space-4) 0;
+  }
+
   .intro {
+    margin-top: 0;
     font-size: var(--text-lg);
   }
 
@@ -37,5 +74,6 @@ import { localHref, m } from '../i18n';
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4);
+    margin-bottom: 0;
   }
 </style>
