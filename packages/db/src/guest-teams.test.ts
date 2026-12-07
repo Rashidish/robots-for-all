@@ -480,6 +480,20 @@ describe('guest teams (EV-10, migration 0103)', () => {
     ).toEqual([{ s: [1] }]);
   });
 
+  it('a coach accepts the event terms before registering, once published (EV-f part 3d)', async () => {
+    await switchOn();
+    const { code } = await settings();
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    await t.as(ROOT, `select public.publish_event_terms($1, 'Signed off in test.')`, [
+      'Teams play fairly, follow the referees and keep each other safe at the venue.'
+    ]);
+    await expect(register(code, [member('A', 2012), member('B', 2013)])).rejects.toThrow(
+      /terms and conditions first/
+    );
+    await t.as(COACH, `select public.accept_event_terms($1, 1, 0)`, [comp]);
+    await register(code, [member('A', 2012), member('B', 2013)]);
+  });
+
   it('are deleted 12 months after the event, or 24 if the organiser renews once', async () => {
     await switchOn();
     const { code } = await settings();

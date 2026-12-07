@@ -7,6 +7,8 @@
   // Everything waits behind the guest_teams legal switch, which the server checks.
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient, browserClient } from '../account/client';
+  import { acceptShown, type EventTerms as Terms, loadTerms } from '../competitions/terms';
+  import EventTerms from './EventTerms.svelte';
   import {
     type AskedRegistration,
     cleanCode,
@@ -58,6 +60,9 @@
   let otp = $state('');
   let code = $state('');
   let event = $state<GuestEvent | null>(null);
+  // Event terms (EV-f part 3d): shown and accepted before the team is sent.
+  let terms = $state<Terms | null>(null);
+  let agreed = $state(false);
   let form = $state<TeamForm>(emptyTeam(1));
   let mine = $state<MyTeam[]>([]);
   let members = $state<Record<string, GuestMember[]>>({});
@@ -97,6 +102,7 @@
       }
       event = e;
       code = c;
+      terms = client ? await loadTerms(client, e.id) : null;
       form = emptyTeam(e.settings.registration.team_min);
       step = 'form';
     } catch (err) {
@@ -162,6 +168,7 @@
     if (!asked || problems.length > 0) return;
     const body = teamBody(code, form, asked);
     void run(async () => {
+      if (client && event) await acceptShown(client, event.id, terms);
       await client?.cert('guest-team', body);
       // Names leave the page as soon as they are sent.
       form = emptyTeam(asked.team_min);
@@ -325,6 +332,7 @@
         <input type="checkbox" required bind:checked={form.adult} />
         {t('guest_coach_adult')}
       </label>
+      <EventTerms {terms} {t} id="guest-terms" bind:agreed />
       {#each problems.filter((p) => p !== 'guest_coach_adult') as p (p)}
         <p class="muted">{t(p)}</p>
       {/each}

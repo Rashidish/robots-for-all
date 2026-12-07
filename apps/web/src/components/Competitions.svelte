@@ -14,6 +14,7 @@
   import JudgingSetup from './JudgingSetup.svelte';
   import PrizeSetup from './PrizeSetup.svelte';
   import BrandSetup from './BrandSetup.svelte';
+  import ExtraTerms from './ExtraTerms.svelte';
   import GuestTeams from './GuestTeams.svelte';
   import CompetitionStats from './CompetitionStats.svelte';
   import { countView } from '../competitions/views';
@@ -384,6 +385,7 @@
         {/if}
         {#if c.status === 'draft' || c.status === 'open'}
           <BrandSetup id={c.id} {labels} {client} />
+          <ExtraTerms id={c.id} status={c.status} {labels} {client} />
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

@@ -5,6 +5,8 @@
   // (team size, one team per learner, members fixed once the team has entered).
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
+  import { acceptShown, type EventTerms as Terms, loadTerms } from '../competitions/terms';
+  import EventTerms from './EventTerms.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -38,6 +40,9 @@
   let roster = $state<Record<string, { id: string; nickname: string }[]>>({});
   let draftName = $state<Record<string, string>>({});
   let draftMembers = $state<Record<string, string[]>>({});
+  // Event terms (EV-f part 3d): per competition, and whether the teacher ticked to accept them.
+  let terms = $state<Record<string, Terms | null>>({});
+  let agreed = $state<Record<string, boolean>>({});
   let busy = $state(false);
   let error = $state('');
   let message = $state('');
@@ -54,8 +59,10 @@
       draftName[key(s)] ??= '';
       draftMembers[key(s)] ??= [];
     }
-    for (const id of new Set(slots.map((s) => s.id)))
+    for (const id of new Set(slots.map((s) => s.id))) {
       teams[id] = await client.rpc<Team[]>('competition_teams_list', { p_id: id });
+      terms[id] = await loadTerms(client, id);
+    }
     for (const cls of new Set(slots.map((s) => s.class_id))) {
       const rows = await client.select<{
         learner_id: string;
@@ -86,6 +93,7 @@
     e.preventDefault();
     const k = key(s);
     void run(async () => {
+      await acceptShown(client, s.id, terms[s.id] ?? null);
       await client.rpc('save_competition_team', {
         p_team: null,
         p_competition: s.id,
@@ -157,6 +165,7 @@
             </label>
           {/each}
         </fieldset>
+        <EventTerms terms={terms[s.id] ?? null} {t} id={`terms-${k}`} bind:agreed={agreed[s.id]} />
         <div class="actions">
           <button type="submit" disabled={busy}>{t('comp_team_save')}</button>
         </div>
