@@ -2,27 +2,78 @@
 // Learners (M5 step 5a, ADR-0013): the learner's own page on this phone.
 // Off on the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { m } from '../i18n';
+import BottomNav from '../components/BottomNav.astro';
+import '../styles/components.css';
+import { iconSvg, type IconName } from '../brand-icons';
+import { localHref, m } from '../i18n';
 import { featureOn } from '../site';
+import { hidden } from '../withdrawn';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // The school assessment plan link (ASM-4a), after the lawyer signs off formal assessment.
 const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+// The learner's home (brand §5b): tiles for the places a learner uses, then This season.
+// Together comes once Build together has a page.
+const tileList: [IconName, string, string][] = [
+  ['lessons', '/lessons/', m.tile_lessons()],
+  ['code', '/code/', m.tile_code()],
+  ['simulate', '/code/', m.tile_simulate()],
+  ['machines', '/machines/', m.tile_machines()],
+  ['electronics', '/electronics/', m.tile_electronics()],
+  ['compete', '/competitions/', m.tile_compete()],
+  ['badges', '/badges/', m.tile_badges()]
+];
+const tiles = tileList.map(([icon, href, label]) => ({
+  href: localHref(href),
+  label,
+  svg: iconSvg(icon)
+}));
+const seasonFiles = import.meta.glob<{ id: string; from: string; to: string }>(
+  '../../../../content/seasons/*.json',
+  { eager: true, import: 'default' }
+);
+const seasonArt = import.meta.glob<string>('../../../../content/seasons/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+});
+const seasons = !featureOn('seasons')
+  ? []
+  : Object.values(seasonFiles)
+      .filter((s) => !hidden('season', s.id))
+      .map((s) => {
+        const key = `season_${s.id.replace(/-/g, '_')}_`;
+        const text = (k: string) =>
+          ((m as unknown as Record<string, () => string>)[key + k]?.() ?? s.id) as string;
+        return {
+          id: s.id,
+          from: s.from,
+          to: s.to,
+          name: text('name'),
+          about: text('about'),
+          art: seasonArt[`../../../../content/seasons/${s.id}.svg`] ?? ''
+        };
+      });
+const home = { tiles, seasons, lessonsHref: localHref('/lessons/') };
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^learner_|^record_|^badge_|^enrol_avatar_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+// Words with values: kept as patterns, filled in on the phone.
+labels['learner_continue_step'] = m.learner_continue_step({ step: '{step}', steps: '{steps}' });
+labels['learner_season_starts'] = m.learner_season_starts({ date: '{date}' });
 ---
 
 <BaseLayout title={m.learner_me_title()}>
-  <h1>{m.learner_me_title()}</h1>
+  <h1 class="visually-hidden">{m.learner_me_title()}</h1>
   {open ? (
     <div
       id="learner"
       data-which="me"
       data-formal={formal ? 'on' : 'off'}
       data-labels={JSON.stringify(labels)}
+      data-home={JSON.stringify(home)}
     >
       <p>{m.learner_loading()}</p>
     </div>
@@ -34,6 +85,7 @@ const labels = Object.fromEntries(
       </p>
     </>
   )}
+  {open && <BottomNav current="home" />}
 </BaseLayout>
 
 <script>
@@ -42,6 +94,7 @@ const labels = Object.fromEntries(
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const which = target.dataset['which'] === 'me' ? 'me' : 'signin';
     const formal = target.dataset['formal'] === 'on';
-    void import('../learner/start').then(({ start }) => start(target, which, labels, formal));
+    const home = JSON.parse(target.dataset['home'] ?? 'null');
+    void import('../learner/start').then(({ start }) => start(target, which, labels, formal, home));
   }
 </script>

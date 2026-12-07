@@ -136,7 +136,9 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     </p>
   )}
 
-  <h1 lang={textLang}>{data.title}</h1>
+  <h1 lang={textLang} data-last-lesson={lesson.id}>
+    {data.title}
+  </h1>
 
   <ul class="facts">
     <li>{phaseLabel(data.phase)}</li>
@@ -390,6 +392,18 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     count={{ item: lesson.id, kind: 'handbook', grades: data.grades, language: local.lang }}
   />
 </BaseLayout>
+
+<script>
+  // Remembered on this phone for the Continue card on the learner's home (brand §5b).
+  import { browserStorage, saveLastLesson } from '../../lessons/last-lesson';
+  const h1 = document.querySelector<HTMLElement>('[data-last-lesson]');
+  if (h1?.dataset['lastLesson']) {
+    saveLastLesson(browserStorage(), {
+      id: h1.dataset['lastLesson'],
+      title: h1.textContent?.trim() ?? ''
+    });
+  }
+</script>
 
 <style>
   /* Each sheet link and its download link are full touch targets, even when a long

@@ -1,3 +1,12 @@
+<script lang="ts" module>
+  /** The learner's home (brand §5b), built with the page. */
+  export interface LearnerHome {
+    tiles: { href: string; label: string; svg: string }[];
+    seasons: { id: string; from: string; to: string; name: string; about: string; art: string }[];
+    lessonsHref: string;
+  }
+</script>
+
 <script lang="ts">
   // The learner's own page (M5 steps 5a and 5b): who is signed in on this phone, recording an
   // answer sheet from its sheet code (answer-sheets Part B), and their records. Recording works
@@ -20,13 +29,20 @@
     setCurrentLearner
   } from '../learner/sessions';
   import { checklist, type CheckItem, type Evidence } from '../account/allocation';
+  import { browserStorage, readLastLesson } from '../lessons/last-lesson';
+  import { pickSeason } from '../lessons/season-now';
 
   interface Props {
     labels: Record<string, string>;
     /** The school assessment plan link (ASM-4a), with the formal_assessment switch. */
     formal?: boolean;
+    home?: LearnerHome | null;
   }
-  let { labels, formal = false }: Props = $props();
+  let { labels, formal = false, home = null }: Props = $props();
+  // The Continue card: the lesson last opened on this phone, if any.
+  const last = readLastLesson(browserStorage());
+  const today = new Date();
+  const season = $derived(home ? pickSeason(home.seasons, today) : null);
   const t = (key: string) => labels[key] ?? key;
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
   const store = browserStore();
@@ -314,181 +330,312 @@
     <p>{t('learner_who_first')}</p>
     <p><a class="button" href="/class/">{t('learner_sign_in')}</a></p>
   {:else}
-    <h2><span aria-hidden="true">{emoji(me.avatar)}</span> {t('learner_hello')} {me.nickname}</h2>
-
-    <section aria-labelledby="record-title">
-      <h3 id="record-title">{t('record_title')}</h3>
-      {#if !sheet}
-        <form onsubmit={find}>
-          <label for="sheet-code">{t('record_code')}</label>
-          <input
-            id="sheet-code"
-            autocomplete="off"
-            spellcheck="false"
-            autocapitalize="none"
-            required
-            bind:value={code}
-          />
-          <button class="button" type="submit">{t('record_find')}</button>
-        </form>
-      {:else}
-        <form onsubmit={save}>
-          <p><strong>{sheet.title}</strong></p>
-          <p class="muted">{t('record_tick_what_sheet_shows')}</p>
-          {#each sheet.sections as s, i (i)}
-            <fieldset>
-              <legend>
-                <label class="check">
-                  <input type="checkbox" bind:checked={ticks[firstBox(i)]} />
-                  {s.label}
-                </label>
-              </legend>
-              {#if s.steps > 0}
-                <div class="steps">
-                  <span>{t('record_steps_done')}</span>
-                  {#each Array.from({ length: s.steps }, (_, k) => k) as k (k)}
-                    <label class="step">
-                      <input type="checkbox" bind:checked={ticks[firstBox(i) + 1 + k]} />
-                      {k + 1}
-                    </label>
-                  {/each}
-                </div>
-              {/if}
-            </fieldset>
-          {/each}
-          <fieldset>
-            <legend>{t('record_ican')}</legend>
-            {#each sheet.ican as item, i (i)}
-              <div class="ican" role="radiogroup" aria-label={item}>
-                <span>{item}</span>
-                <label class="check">
-                  <input type="radio" name={`ican-${i}`} value="yes" bind:group={ican[i]} />
-                  {t('record_yes')}
-                </label>
-                <label class="check">
-                  <input type="radio" name={`ican-${i}`} value="no" bind:group={ican[i]} />
-                  {t('record_not_yet')}
-                </label>
-              </div>
-            {/each}
-          </fieldset>
-          <label class="check">
-            <input type="checkbox" bind:checked={built} />
-            {t('record_built')}
-          </label>
-          <label class="check">
-            <input type="checkbox" bind:checked={team} />
-            {t('record_team')}
-          </label>
-          <p class="actions">
-            <button class="button" type="submit">{t('record_save')}</button>
-            <button class="plain" type="button" onclick={() => (sheet = null)}>
-              {t('record_cancel')}
-            </button>
-          </p>
-        </form>
-      {/if}
+    <section class="banner hello">
+      <h2><span aria-hidden="true">{emoji(me.avatar)}</span> {t('learner_hello')} {me.nickname}</h2>
+      <p>{t('learner_home_subtitle')}</p>
     </section>
-
-    {#if badges.length > 0}
-      <section aria-labelledby="badges-title">
-        <h3 id="badges-title">{t('badge_mine')}</h3>
-        <ul class="badges">
-          {#each badges as b (b.badge_id)}
+    {#if last}
+      <a
+        class="card continue"
+        href={`/lessons/${last.id}/${last.step ? 'slides/' : ''}`}
+        aria-label={`${t('learner_continue')}: ${last.title}`}
+      >
+        <span class="muted">{t('learner_continue')}</span>
+        <strong>{last.title}</strong>
+        {#if last.step && last.steps}
+          <span class="step">
+            {t('learner_continue_step')
+              .replace('{step}', String(last.step))
+              .replace('{steps}', String(last.steps))}
+          </span>
+          <span class="track" aria-hidden="true">
+            <span style={`width:${Math.round((100 * last.step) / last.steps)}%`}></span>
+          </span>
+        {/if}
+      </a>
+    {:else if home}
+      <a class="card continue" href={home.lessonsHref}>
+        <strong>{t('learner_first_lesson')}</strong>
+      </a>
+    {/if}
+    {#if home}
+      <nav aria-label={t('learner_tiles_label')}>
+        <ul class="tiles">
+          {#each home.tiles as tile, i (i)}
             <li>
-              <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
-              <span>{badgeName(b.badge_id)}</span>
+              <a class="tile" href={tile.href}>
+                <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icons, built with the site -->
+                {@html tile.svg.replace('<svg ', '<svg width="24" height="24" ')}
+                <span>{tile.label}</span>
+              </a>
             </li>
           {/each}
         </ul>
-      </section>
-    {/if}
-
-    {#if grownUp.length > 0}
-      <section aria-labelledby="grown-up-title">
-        <h3 id="grown-up-title">{t('learner_grown_up_badges')}</h3>
-        <ul class="badges">
-          {#each grownUp as b (b.badge_id)}
-            <li>
-              <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
-              <span>{badgeName(b.badge_id)}</span>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-
-    {#if rows.length > 0}
-      <section aria-labelledby="mine-title">
-        <h3 id="mine-title">{t('record_mine')}</h3>
-        <ul class="records">
-          {#each rows as r (r.id)}
-            <li>
-              <span>{r.title}</span>
-              <span class="muted">{new Date(r.recorded_at).toLocaleDateString()}</span>
-              <span>
-                {r.state === 'waiting'
-                  ? t('record_state_waiting')
-                  : r.state === 'checked'
-                    ? t('record_state_checked')
-                    : t('record_state_sent')}
-              </span>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-
-    {#if formalTasks.length > 0}
-      <section aria-labelledby="formal-tasks-title">
-        <h3 id="formal-tasks-title">{t('learner_tasks_title')}</h3>
-        {#each formalTasks as f (f.allocation_id)}
-          <article class="formal-task">
-            <h4>{f.title}</h4>
-            <p class="muted">
-              {f.school} · {f.topic} · {t('learner_task_due')}
-              {new Date(f.due_at).toLocaleDateString()}
-            </p>
-            <p>
-              {f.marks !== null
-                ? `${f.marks} ${t('learner_task_marks')} · `
-                : ''}{f.duration_minutes}
-              {t('learner_task_minutes')}
-            </p>
-            <p class="status">{handInLine(f)}</p>
-            {#if f.reopened}<p>{t('learner_task_second_chance')}</p>{/if}
-            {#if f.partners.length > 0}
-              <p>{t('learner_task_with')} {f.partners.join(', ')}</p>
-            {/if}
-            <p class="brief">{f.brief}</p>
-            {#if checklist(f.evidence).length > 0}
-              <h5>{t('learner_task_hand_in')}</h5>
-              <ul>
-                {#each checklist(f.evidence) as c (c.key)}<li>{checkLine(c)}</li>{/each}
-              </ul>
-              <p>
-                <a class="button" href={`/school-task/#a=${f.allocation_id}`}>
-                  {t('learner_task_hand_in_link')}
-                </a>
+      </nav>
+      {#if season}
+        <section aria-labelledby="season-title">
+          <h2 id="season-title" class="season-heading">{t('learner_this_season')}</h2>
+          <div class="card season">
+            {#if season.season.art}<img
+                src={season.season.art}
+                alt=""
+                width="56"
+                height="56"
+              />{/if}
+            <div>
+              <p class="season-name">
+                <strong>{season.season.name}</strong>
+                {#if season.isNew}<span class="chip">{t('learner_new')}</span>{/if}
               </p>
-            {:else}
-              <p>{t('learner_task_paper')}</p>
-            {/if}
-          </article>
-        {/each}
-      </section>
+              <p class="muted">
+                {season.state === 'upcoming'
+                  ? t('learner_season_starts').replace(
+                      '{date}',
+                      new Date(season.season.from).toLocaleDateString()
+                    )
+                  : season.season.about}
+              </p>
+            </div>
+          </div>
+        </section>
+      {/if}
     {/if}
-    {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
-    <p class="muted">{t('learner_idle_note')}</p>
-    <p class="actions">
-      <button type="button" class="button" onclick={leave}>{t('learner_done')}</button>
-      <button type="button" class="plain" onclick={removeMe}>{t('learner_remove')}</button>
-    </p>
+    <div id="profile">
+      <section aria-labelledby="record-title">
+        <h3 id="record-title">{t('record_title')}</h3>
+        {#if !sheet}
+          <form onsubmit={find}>
+            <label for="sheet-code">{t('record_code')}</label>
+            <input
+              id="sheet-code"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="none"
+              required
+              bind:value={code}
+            />
+            <button class="button" type="submit">{t('record_find')}</button>
+          </form>
+        {:else}
+          <form onsubmit={save}>
+            <p><strong>{sheet.title}</strong></p>
+            <p class="muted">{t('record_tick_what_sheet_shows')}</p>
+            {#each sheet.sections as s, i (i)}
+              <fieldset>
+                <legend>
+                  <label class="check">
+                    <input type="checkbox" bind:checked={ticks[firstBox(i)]} />
+                    {s.label}
+                  </label>
+                </legend>
+                {#if s.steps > 0}
+                  <div class="steps">
+                    <span>{t('record_steps_done')}</span>
+                    {#each Array.from({ length: s.steps }, (_, k) => k) as k (k)}
+                      <label class="step">
+                        <input type="checkbox" bind:checked={ticks[firstBox(i) + 1 + k]} />
+                        {k + 1}
+                      </label>
+                    {/each}
+                  </div>
+                {/if}
+              </fieldset>
+            {/each}
+            <fieldset>
+              <legend>{t('record_ican')}</legend>
+              {#each sheet.ican as item, i (i)}
+                <div class="ican" role="radiogroup" aria-label={item}>
+                  <span>{item}</span>
+                  <label class="check">
+                    <input type="radio" name={`ican-${i}`} value="yes" bind:group={ican[i]} />
+                    {t('record_yes')}
+                  </label>
+                  <label class="check">
+                    <input type="radio" name={`ican-${i}`} value="no" bind:group={ican[i]} />
+                    {t('record_not_yet')}
+                  </label>
+                </div>
+              {/each}
+            </fieldset>
+            <label class="check">
+              <input type="checkbox" bind:checked={built} />
+              {t('record_built')}
+            </label>
+            <label class="check">
+              <input type="checkbox" bind:checked={team} />
+              {t('record_team')}
+            </label>
+            <p class="actions">
+              <button class="button" type="submit">{t('record_save')}</button>
+              <button class="plain" type="button" onclick={() => (sheet = null)}>
+                {t('record_cancel')}
+              </button>
+            </p>
+          </form>
+        {/if}
+      </section>
+
+      {#if badges.length > 0}
+        <section aria-labelledby="badges-title">
+          <h3 id="badges-title">{t('badge_mine')}</h3>
+          <ul class="badges">
+            {#each badges as b (b.badge_id)}
+              <li>
+                <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
+                <span>{badgeName(b.badge_id)}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if grownUp.length > 0}
+        <section aria-labelledby="grown-up-title">
+          <h3 id="grown-up-title">{t('learner_grown_up_badges')}</h3>
+          <ul class="badges">
+            {#each grownUp as b (b.badge_id)}
+              <li>
+                <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
+                <span>{badgeName(b.badge_id)}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if rows.length > 0}
+        <section aria-labelledby="mine-title">
+          <h3 id="mine-title">{t('record_mine')}</h3>
+          <ul class="records">
+            {#each rows as r (r.id)}
+              <li>
+                <span>{r.title}</span>
+                <span class="muted">{new Date(r.recorded_at).toLocaleDateString()}</span>
+                <span>
+                  {r.state === 'waiting'
+                    ? t('record_state_waiting')
+                    : r.state === 'checked'
+                      ? t('record_state_checked')
+                      : t('record_state_sent')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if formalTasks.length > 0}
+        <section aria-labelledby="formal-tasks-title">
+          <h3 id="formal-tasks-title">{t('learner_tasks_title')}</h3>
+          {#each formalTasks as f (f.allocation_id)}
+            <article class="formal-task">
+              <h4>{f.title}</h4>
+              <p class="muted">
+                {f.school} · {f.topic} · {t('learner_task_due')}
+                {new Date(f.due_at).toLocaleDateString()}
+              </p>
+              <p>
+                {f.marks !== null
+                  ? `${f.marks} ${t('learner_task_marks')} · `
+                  : ''}{f.duration_minutes}
+                {t('learner_task_minutes')}
+              </p>
+              <p class="status">{handInLine(f)}</p>
+              {#if f.reopened}<p>{t('learner_task_second_chance')}</p>{/if}
+              {#if f.partners.length > 0}
+                <p>{t('learner_task_with')} {f.partners.join(', ')}</p>
+              {/if}
+              <p class="brief">{f.brief}</p>
+              {#if checklist(f.evidence).length > 0}
+                <h5>{t('learner_task_hand_in')}</h5>
+                <ul>
+                  {#each checklist(f.evidence) as c (c.key)}<li>{checkLine(c)}</li>{/each}
+                </ul>
+                <p>
+                  <a class="button" href={`/school-task/#a=${f.allocation_id}`}>
+                    {t('learner_task_hand_in_link')}
+                  </a>
+                </p>
+              {:else}
+                <p>{t('learner_task_paper')}</p>
+              {/if}
+            </article>
+          {/each}
+        </section>
+      {/if}
+      {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
+      <p class="muted">{t('learner_idle_note')}</p>
+      <p class="actions">
+        <button type="button" class="button" onclick={leave}>{t('learner_done')}</button>
+        <button type="button" class="plain" onclick={removeMe}>{t('learner_remove')}</button>
+      </p>
+    </div>
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}
 </div>
 
 <style>
+  .hello {
+    padding-bottom: 2.5rem;
+  }
+  .hello h2 {
+    font-size: 1.75rem;
+  }
+  .continue {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    margin: -2rem var(--space-3) var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .continue strong {
+    font-size: var(--text-lg);
+  }
+  .step {
+    color: var(--color-link);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .track {
+    display: block;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-track);
+    overflow: hidden;
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-accent);
+  }
+  .season-heading {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--text-lg);
+    color: var(--color-text);
+  }
+  .season {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .season img {
+    flex: none;
+  }
+  .season p {
+    margin: 0 0 var(--space-1);
+  }
+  .season-name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  #profile {
+    scroll-margin-top: var(--space-4);
+  }
+
   .formal-task {
     border-block-start: 1px solid var(--color-border);
     padding-block: var(--space-2);

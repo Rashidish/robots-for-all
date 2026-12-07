@@ -3649,5 +3649,18 @@
   "tile_machines": "Imishini",
   "tile_electronics": "Ugesi",
   "tile_badges": "Amabheji",
-  "tile_compete": "Incintisana"
+  "tile_compete": "Incintisana",
+  "tile_simulate": "Lingisa",
+  "learner_home_subtitle": "Uzokwakha ini namuhla?",
+  "learner_continue": "Qhubeka",
+  "learner_continue_step": "Isilayidi {step} kwezingu-{steps}",
+  "learner_first_lesson": "Qala isifundo sakho sokuqala",
+  "learner_tiles_label": "Lapho ongaya khona",
+  "learner_this_season": "Le sizini",
+  "learner_new": "Okusha",
+  "learner_season_starts": "Iqala ngo-{date}. Zijwayeze manje.",
+  "learner_nav_label": "Izinqamuleli",
+  "learner_nav_learn": "Funda",
+  "learner_nav_profile": "Iphrofayela",
+  "learner_nav_menu": "Imenyu"
 }
