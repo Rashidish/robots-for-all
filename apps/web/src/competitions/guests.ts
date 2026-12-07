@@ -193,7 +193,8 @@ export interface TeamForm {
   province: string;
   robotName: string;
   coachName: string;
-  members: { name: string; birthYear: string }[];
+  /** Gender is always asked, female or male (EV-f part 3; migration 0114). */
+  members: { name: string; birthYear: string; gender: '' | 'female' | 'male' }[];
   adult: boolean;
 }
 export const emptyTeam = (size: number): TeamForm => ({
@@ -202,7 +203,11 @@ export const emptyTeam = (size: number): TeamForm => ({
   province: '',
   robotName: '',
   coachName: '',
-  members: Array.from({ length: Math.max(1, size) }, () => ({ name: '', birthYear: '' })),
+  members: Array.from({ length: Math.max(1, size) }, () => ({
+    name: '',
+    birthYear: '',
+    gender: '' as const
+  })),
   adult: false
 });
 
@@ -238,6 +243,7 @@ export function teamProblems(f: TeamForm, asked: AskedRegistration, year: number
     out.add('guest_bad_size');
   for (const m of f.members) {
     if (has('member_names') && !fullName(m.name)) out.add('guest_member_name_bad');
+    if (m.gender !== 'female' && m.gender !== 'male') out.add('guest_member_gender_bad');
     if (has('birth_year')) {
       const y = Number(m.birthYear);
       if (!Number.isInteger(y) || y < year - 99 || y > year - 3) out.add('guest_member_year_bad');
@@ -260,7 +266,8 @@ export function teamBody(code: string, f: TeamForm, asked: AskedRegistration) {
     ...(has('coach_name') ? { coach_name: tidy(f.coachName) } : {}),
     members: f.members.map((m) => ({
       ...(has('member_names') ? { name: tidy(m.name) } : {}),
-      ...(has('birth_year') ? { birth_year: Number(m.birthYear) } : {})
+      ...(has('birth_year') ? { birth_year: Number(m.birthYear) } : {}),
+      gender: m.gender
     }))
   };
 }

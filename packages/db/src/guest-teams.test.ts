@@ -62,9 +62,10 @@ const settings = (s: unknown = SETTINGS, year = 2027) =>
       year
     ])
   );
-const member = (name: string, year: number) => ({
+const member = (name: string, year: number, gender: 'female' | 'male' = 'female') => ({
   name_enc: Buffer.from(`sealed:${name}`).toString('hex'),
-  birth_year: year
+  birth_year: year,
+  gender
 });
 const team = { name: 'Bolt Rhinos', school: 'Sunrise Primary', province: 'GP' };
 const register = (
@@ -171,9 +172,15 @@ describe('guest teams (EV-10, migration 0103)', () => {
     expect(ev).toMatchObject({ name: 'Robot Sprint', teams: 0, max_teams: 2 });
 
     await expect(register(code, [member('A', 2012)])).rejects.toThrow(/2 to 8 members/);
-    await expect(register(code, [{ birth_year: 2012 }, member('B', 2013)])).rejects.toThrow(
-      /exactly the fields/
-    );
+    await expect(
+      register(code, [{ birth_year: 2012, gender: 'male' }, member('B', 2013)])
+    ).rejects.toThrow(/exactly the fields/);
+    // Gender is always asked, female or male (EV-f part 3, migration 0114).
+    const { gender: _g, ...noGender } = member('A', 2012);
+    await expect(register(code, [noGender, member('B', 2013)])).rejects.toThrow(/female or male/);
+    await expect(
+      register(code, [{ ...member('A', 2012), gender: 'other' }, member('B', 2013)])
+    ).rejects.toThrow(/female or male/);
     await expect(
       register(code, [member('A', 2012), member('B', 2013)], { name: 'X Team' })
     ).rejects.toThrow(/exactly the fields/);
@@ -294,6 +301,28 @@ describe('guest teams (EV-10, migration 0103)', () => {
     ).rejects.toThrow(/consents are recorded/);
     await consentAll(id);
     await t.as(LEAD, `select public.decide_guest_team($1, 'approved', null)`, [id]);
+    // Approved guest teams count in the exports (EV-f part 3, migration 0114): two members, each
+    // with a gender, but fewer than the minimum group, so the people counts are withheld.
+    expect(
+      await t.owner<{ gender: string }>(
+        `select gender from public.guest_members where team_id = $1 order by seat`,
+        [id]
+      )
+    ).toEqual([{ gender: 'female' }, { gender: 'female' }]);
+    const out = await one(
+      t.as<{ e: { participation: Record<string, unknown> } }>(
+        LEAD,
+        `select public.competition_event_exports($1) as e`,
+        [comp]
+      )
+    );
+    expect(out.e.participation).toMatchObject({
+      teams: 1,
+      participants: null,
+      female: null,
+      male: null,
+      schools: 1
+    });
     const names = await t.as<{ name_enc: Uint8Array; coach_name_enc: Uint8Array }>(
       LEAD,
       `select * from public.guest_names($1)`,

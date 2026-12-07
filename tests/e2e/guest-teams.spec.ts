@@ -121,6 +121,9 @@ test('a coach registers a guest team and records a parent’s consent', async ({
   await years.nth(0).fill('2013');
   await names.nth(1).fill('Ayesha Patel');
   await years.nth(1).fill('2014');
+  // Gender is always asked, female or male (EV-f part 3).
+  await page.getByLabel('Male', { exact: true }).nth(0).check();
+  await page.getByLabel('Female', { exact: true }).nth(1).check();
   const button = page.getByRole('button', { name: 'Register the team' });
   await expect(button).toBeDisabled();
   await page.getByLabel("I am the team's coach and I am 18 or older.").check();
@@ -134,8 +137,8 @@ test('a coach registers a guest team and records a parent’s consent', async ({
       team: { name: 'Bolt Rhinos', province: 'GP' },
       coach_name: 'Thandi Mokoena',
       members: [
-        { name: 'Sipho Dlamini', birth_year: 2013 },
-        { name: 'Ayesha Patel', birth_year: 2014 }
+        { name: 'Sipho Dlamini', birth_year: 2013, gender: 'male' },
+        { name: 'Ayesha Patel', birth_year: 2014, gender: 'female' }
       ]
     }
   ]);

@@ -1,7 +1,7 @@
 // Guest teams (event builder EV-10 to EV-12; migrations 0103, 0104): the only place guest members'
 // names and a coach's name are encrypted or opened.
 //   POST /cert/guest-team  {code, team: {name, school?, province?, robot_name?}, coach_name?,
-//                          members: [{name?, birth_year?}], adult: true}
+//                          members: [{name?, birth_year?, gender}], adult: true}
 //                          a signed-in adult registers a team as its coach (18 or over, ticked).
 //                          Names are locked with the current name key, bound to the team's new id
 //                          and the member's seat; the database checks everything else, including
@@ -92,6 +92,10 @@ export async function guestTeam(
         ''
       );
     }
+    // Always asked, female or male (EV-f part 3; migration 0114).
+    if (row['gender'] !== 'female' && row['gender'] !== 'male')
+      return fail(422, `member ${i + 1} gender`);
+    out['gender'] = row['gender'];
     if (row['birth_year'] !== undefined) {
       const y = row['birth_year'];
       if (typeof y !== 'number' || !Number.isInteger(y) || y < 1900 || y > 2100)

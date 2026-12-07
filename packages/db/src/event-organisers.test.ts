@@ -155,7 +155,10 @@ describe('event organisers (EV-30, migration 0105)', () => {
           COACH,
           code,
           JSON.stringify({ name: 'Volt' }),
-          JSON.stringify([{ birth_year: 2014 }, { birth_year: 2008 }]),
+          JSON.stringify([
+            { birth_year: 2014, gender: 'female' },
+            { birth_year: 2008, gender: 'male' }
+          ]),
           Buffer.from('sealed:coach')
         ]
       )

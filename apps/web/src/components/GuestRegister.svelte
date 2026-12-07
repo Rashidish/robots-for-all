@@ -154,7 +154,7 @@
   };
   const resize = (n: number) => {
     const next = form.members.slice(0, n);
-    while (next.length < n) next.push({ name: '', birthYear: '' });
+    while (next.length < n) next.push({ name: '', birthYear: '', gender: '' });
     form.members = next;
   };
   const register = (e: SubmitEvent) => {
@@ -283,7 +283,7 @@
           <option value={n}>{n}</option>
         {/each}
       </select>
-      {#if has('member_names') || has('birth_year')}
+      {#if form.members.length > 0}
         {#each form.members as m, i (i)}
           <fieldset>
             <legend>{t('guest_member')} {i + 1}</legend>
@@ -301,6 +301,23 @@
                 bind:value={m.birthYear}
               />
             {/if}
+            <fieldset class="gender">
+              <legend>{t('guest_field_gender')}</legend>
+              <label class="check">
+                <input
+                  type="radio"
+                  name={`gm-gender-${i}`}
+                  value="female"
+                  required
+                  bind:group={m.gender}
+                />
+                {t('guest_gender_female')}
+              </label>
+              <label class="check">
+                <input type="radio" name={`gm-gender-${i}`} value="male" bind:group={m.gender} />
+                {t('guest_gender_male')}
+              </label>
+            </fieldset>
           </fieldset>
         {/each}
       {/if}

@@ -3662,5 +3662,9 @@
   "learner_nav_label": "Izinqamuleli",
   "learner_nav_learn": "Funda",
   "learner_nav_profile": "Iphrofayela",
-  "learner_nav_menu": "Imenyu"
+  "learner_nav_menu": "Imenyu",
+  "guest_field_gender": "Ubulili",
+  "guest_gender_female": "Owesifazane",
+  "guest_gender_male": "Owesilisa",
+  "guest_member_gender_bad": "Khetha owesifazane noma owesilisa kulowo nalowo welungu: umhleli ubika ukuthi mangaki amantombazane nabafana ababambe iqhaza, hhayi ukuthi ngobani."
 }

@@ -53,8 +53,8 @@ const registration = {
   team: { name: 'Bolt Rhinos', school: 'Sunrise Primary', province: 'GP' },
   coach_name: 'Thabo Nkosi',
   members: [
-    { name: 'Lindiwe Mokoena', birth_year: 2012 },
-    { name: 'Sipho Dlamini', birth_year: 2013 }
+    { name: 'Lindiwe Mokoena', birth_year: 2012, gender: 'female' },
+    { name: 'Sipho Dlamini', birth_year: 2013, gender: 'male' }
   ]
 };
 
@@ -81,7 +81,8 @@ describe('POST /cert/guest-team', () => {
     const key = (await loadKeys(env.NAME_KEYS)).get(1);
     if (!key) throw new Error('no key');
     const team = String(b['p_id']);
-    const members = b['p_members'] as { name_enc: string; birth_year: number }[];
+    const members = b['p_members'] as { name_enc: string; birth_year: number; gender: string }[];
+    expect(members.map((m) => m.gender)).toEqual(['female', 'male']);
     expect(
       await decryptName(key, memberBinding(team, 2), fromBytea(members[1]?.name_enc ?? ''))
     ).toBe('Sipho Dlamini');
@@ -99,9 +100,15 @@ describe('POST /cert/guest-team', () => {
     await post('/cert/guest-team', {
       ...registration,
       coach_name: undefined,
-      members: [{ birth_year: 2012 }, { birth_year: 2014 }]
+      members: [
+        { birth_year: 2012, gender: 'female' },
+        { birth_year: 2014, gender: 'male' }
+      ]
     });
-    expect(sent[0]?.body['p_members']).toEqual([{ birth_year: 2012 }, { birth_year: 2014 }]);
+    expect(sent[0]?.body['p_members']).toEqual([
+      { gender: 'female', birth_year: 2012 },
+      { gender: 'male', birth_year: 2014 }
+    ]);
     expect(sent[0]?.body['p_coach_name_enc']).toBeNull();
     expect((await post('/cert/guest-team', { ...registration, adult: false })).status).toBe(400);
     expect((await post('/cert/guest-team', { ...registration, code: 'short' })).status).toBe(400);
@@ -117,13 +124,28 @@ describe('POST /cert/guest-team', () => {
       ).status
     ).toBe(422);
     expect(
-      (await post('/cert/guest-team', { ...registration, members: [{ birth_year: 1800 }] })).status
+      (
+        await post('/cert/guest-team', {
+          ...registration,
+          members: [{ birth_year: 1800, gender: 'female' }]
+        })
+      ).status
     ).toBe(422);
+    // Gender is always asked, female or male (EV-f part 3).
+    for (const gender of [undefined, 'other', ''])
+      expect(
+        (
+          await post('/cert/guest-team', {
+            ...registration,
+            members: [{ birth_year: 2012, gender }]
+          })
+        ).status
+      ).toBe(422);
     expect(
       (
         await post('/cert/guest-team', {
           ...registration,
-          members: Array(9).fill({ birth_year: 2012 })
+          members: Array(9).fill({ birth_year: 2012, gender: 'male' })
         })
       ).status
     ).toBe(400);
@@ -133,7 +155,10 @@ describe('POST /cert/guest-team', () => {
   it('passes the database’s refusal on, without names', async () => {
     const res = await post('/cert/guest-team', {
       ...registration,
-      members: [...registration.members, { name: 'Third Child', birth_year: 2012 }]
+      members: [
+        ...registration.members,
+        { name: 'Third Child', birth_year: 2012, gender: 'female' }
+      ]
     });
     expect(res.status).toBe(400);
     const text = await res.text();
