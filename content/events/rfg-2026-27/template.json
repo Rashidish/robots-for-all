@@ -1,0 +1,555 @@
+{
+  "id": "rfg-2026-27",
+  "version": 1,
+  "title": "Robotics for Good Youth Challenge 2026–27",
+  "about": "The ITU Robotics for Good Youth Challenge 2026–27 (Health emergencies), run by a local organiser: Junior and Senior by birth year, guest teams of up to 8, 2-minute autonomous rounds on paired halves, best round ranks, then a crossed knockout.",
+  "format": null,
+  "status": "in_review",
+  "origin": "back_office",
+  "reviewed_by": null,
+  "blocks": [
+    {
+      "block": "registration",
+      "version": 2,
+      "settings": {
+        "platform_teams": true,
+        "guest_teams": true,
+        "team_min": 1,
+        "team_max": 8,
+        "fields": [
+          "team_name",
+          "member_names",
+          "birth_year",
+          "school",
+          "coach_name",
+          "coach_email"
+        ],
+        "coach_min_age": 18,
+        "deadline_days": 14,
+        "max_teams": 100,
+        "approval": true
+      },
+      "organiser": ["platform_teams", "team_min", "deadline_days", "max_teams", "approval"]
+    },
+    {
+      "block": "categories",
+      "version": 1,
+      "settings": {
+        "by": "birth_year",
+        "ranges": [
+          {
+            "id": "junior",
+            "from": 2013,
+            "to": 2017
+          },
+          {
+            "id": "senior",
+            "from": 2009,
+            "to": 2012
+          }
+        ]
+      },
+      "organiser": []
+    },
+    {
+      "block": "consents",
+      "version": 1,
+      "settings": {
+        "kinds": [
+          "take_part",
+          "media_organiser",
+          "media_outside_body",
+          "results_public",
+          "names_to_outside_body"
+        ],
+        "wording_version": 1,
+        "parent_for_children": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "check_in",
+      "version": 1,
+      "settings": {},
+      "organiser": []
+    },
+    {
+      "block": "accreditation",
+      "version": 1,
+      "settings": {
+        "roles": ["participant", "coach", "referee", "judge", "organiser", "volunteer"],
+        "per_page": 4,
+        "show_team": true
+      },
+      "organiser": ["roles", "per_page"]
+    },
+    {
+      "block": "inspection",
+      "version": 2,
+      "settings": {
+        "items": [
+          {
+            "id": "start_zone",
+            "label": "Robots and carried pieces fit inside the 480 × 280 mm starting zone",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "autonomous",
+            "label": "Runs fully on its own, with no remote control",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "stop_switch",
+            "label": "Stop switch easy to reach and clearly marked on every robot",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "theme_decoration",
+            "label": "Decorated for health and well-being (SDG 3, health emergencies)",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_sharp_parts",
+            "label": "No cutting or sharp parts, edges or loose parts",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "cables_batteries",
+            "label": "Cables and batteries firmly fixed",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_damage",
+            "label": "Nothing that could damage the field, pieces, other robots or people",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "battery_only",
+            "label": "Battery power only: nothing plugs into the wall",
+            "kind": "yes_no",
+            "fails": true
+          },
+          {
+            "id": "no_coin_cells",
+            "label": "No coin or button cells",
+            "kind": "yes_no",
+            "fails": true
+          }
+        ],
+        "attempts": 3
+      },
+      "organiser": ["attempts"]
+    },
+    {
+      "block": "practice",
+      "version": 1,
+      "settings": {
+        "boards": 2,
+        "slot_minutes": 5,
+        "slots_per_team": 1
+      },
+      "organiser": ["boards", "slot_minutes", "slots_per_team"]
+    },
+    {
+      "block": "boards",
+      "version": 1,
+      "settings": {
+        "boards": 4,
+        "per_board": 2,
+        "pairing": "random_balanced",
+        "rotate": true
+      },
+      "organiser": ["boards"]
+    },
+    {
+      "block": "round_timer",
+      "version": 1,
+      "settings": {
+        "seconds": 120,
+        "direction": "down",
+        "start": "timer_first",
+        "reset": "keep_time_and_penalties",
+        "early_stop": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "mission_sheet",
+      "version": 1,
+      "settings": {
+        "sheets": [
+          {
+            "category": "junior",
+            "items": [
+              {
+                "id": "sample_in_lab",
+                "label": "Sample placed in a laboratory slot",
+                "points": 15,
+                "max": 3
+              },
+              {
+                "id": "beam_placed",
+                "label": "Containment beam in place, upright and standing by itself",
+                "points": 25,
+                "max": 2
+              },
+              {
+                "id": "quarantine_closed",
+                "label": "Quarantine zone closed by both beams and the two fixed walls",
+                "points": 20,
+                "max": 1
+              },
+              {
+                "id": "kit_placed",
+                "label": "Medical kit inside the hospital (H) or a primary care centre (PCC)",
+                "points": 3,
+                "max": 10
+              },
+              {
+                "id": "kits_distributed",
+                "label": "Full kit distribution: 6 in H and 2 in each PCC",
+                "points": 20,
+                "max": 1
+              },
+              {
+                "id": "red_in_hospital",
+                "label": "Red patient in the hospital (H)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "yellow_in_pcc",
+                "label": "Yellow patient in a primary care centre (PCC)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "green_in_recovery",
+                "label": "Green patient in the recovery zone (RZ)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "yellow_split",
+                "label": "Yellow patients split evenly, 2 in each PCC",
+                "points": 8,
+                "max": 1
+              }
+            ],
+            "bonuses": [
+              {
+                "id": "all_samples",
+                "label": "All three samples in the laboratory slots",
+                "points": 5,
+                "all_of": [
+                  {
+                    "item": "sample_in_lab",
+                    "at_least": 3
+                  }
+                ]
+              },
+              {
+                "id": "all_red",
+                "label": "All red patients in the hospital (H)",
+                "points": 6,
+                "all_of": [
+                  {
+                    "item": "red_in_hospital",
+                    "at_least": 4
+                  }
+                ]
+              },
+              {
+                "id": "all_green",
+                "label": "All green patients in the recovery zone (RZ)",
+                "points": 6,
+                "all_of": [
+                  {
+                    "item": "green_in_recovery",
+                    "at_least": 4
+                  }
+                ]
+              }
+            ],
+            "penalties": [
+              {
+                "id": "robot_touched",
+                "label": "Robot touched while the round is running",
+                "points": 20
+              },
+              {
+                "id": "field_handled",
+                "label": "Field or game pieces handled during the round",
+                "points": 20
+              },
+              {
+                "id": "program_restarted",
+                "label": "Robot program restarted or changed during the round",
+                "points": 20
+              },
+              {
+                "id": "left_field",
+                "label": "Robot left the field completely",
+                "points": 20
+              }
+            ],
+            "floor_zero": false
+          },
+          {
+            "category": "senior",
+            "items": [
+              {
+                "id": "sample_in_lab",
+                "label": "Sample placed in a laboratory slot",
+                "points": 15,
+                "max": 3
+              },
+              {
+                "id": "beam_placed",
+                "label": "Containment beam in place, upright and standing by itself",
+                "points": 25,
+                "max": 2
+              },
+              {
+                "id": "quarantine_closed",
+                "label": "Quarantine zone closed by both beams and the two fixed walls",
+                "points": 20,
+                "max": 1
+              },
+              {
+                "id": "kit_placed",
+                "label": "Medical kit inside the hospital (H) or a primary care centre (PCC)",
+                "points": 3,
+                "max": 10
+              },
+              {
+                "id": "kits_distributed",
+                "label": "Full kit distribution: 6 in H and 2 in each PCC",
+                "points": 20,
+                "max": 1
+              },
+              {
+                "id": "red_in_hospital",
+                "label": "Red patient in the hospital (H)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "yellow_in_pcc",
+                "label": "Yellow patient in a primary care centre (PCC)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "green_in_recovery",
+                "label": "Green patient in the recovery zone (RZ)",
+                "points": 5,
+                "max": 4
+              },
+              {
+                "id": "yellow_split",
+                "label": "Yellow patients split evenly, 2 in each PCC",
+                "points": 8,
+                "max": 1
+              }
+            ],
+            "bonuses": [
+              {
+                "id": "all_samples",
+                "label": "All three samples in the laboratory slots",
+                "points": 5,
+                "all_of": [
+                  {
+                    "item": "sample_in_lab",
+                    "at_least": 3
+                  }
+                ]
+              },
+              {
+                "id": "all_red",
+                "label": "All red patients in the hospital (H)",
+                "points": 6,
+                "all_of": [
+                  {
+                    "item": "red_in_hospital",
+                    "at_least": 4
+                  }
+                ]
+              },
+              {
+                "id": "all_green",
+                "label": "All green patients in the recovery zone (RZ)",
+                "points": 6,
+                "all_of": [
+                  {
+                    "item": "green_in_recovery",
+                    "at_least": 4
+                  }
+                ]
+              }
+            ],
+            "penalties": [
+              {
+                "id": "sample_outside",
+                "label": "Sample outside both the quarantine area and the laboratory",
+                "points": 3,
+                "max": 3
+              },
+              {
+                "id": "sample_in_quarantine",
+                "label": "Sample left inside the quarantine area",
+                "points": 5,
+                "max": 3
+              },
+              {
+                "id": "zone_without_kits",
+                "label": "Destination zone (H or a PCC) left with no kits",
+                "points": 10,
+                "max": 3
+              },
+              {
+                "id": "patient_wrong_zone",
+                "label": "Patient in a wrong destination zone",
+                "points": 3,
+                "max": 12
+              },
+              {
+                "id": "robot_touched",
+                "label": "Robot touched while the round is running",
+                "points": 20
+              },
+              {
+                "id": "field_handled",
+                "label": "Field or game pieces handled during the round",
+                "points": 20
+              },
+              {
+                "id": "program_restarted",
+                "label": "Robot program restarted or changed during the round",
+                "points": 20
+              },
+              {
+                "id": "left_field",
+                "label": "Robot left the field completely",
+                "points": 20
+              }
+            ],
+            "floor_zero": false
+          }
+        ]
+      },
+      "organiser": []
+    },
+    {
+      "block": "qualifying",
+      "version": 1,
+      "settings": {
+        "rounds": 2,
+        "rank_by": "best",
+        "best_n": 1,
+        "tiebreak": ["highest_round", "total", "fewest_absences", "fewest_penalties", "lot"]
+      },
+      "organiser": ["rounds"]
+    },
+    {
+      "block": "knockout_score",
+      "version": 1,
+      "settings": {
+        "advance": 8,
+        "third_place": true
+      },
+      "organiser": ["advance"]
+    },
+    {
+      "block": "branding",
+      "version": 1,
+      "settings": {
+        "on": ["event_page", "big_screen", "badges", "sheets", "certificates"],
+        "runs_on": true
+      },
+      "organiser": ["on"]
+    },
+    {
+      "block": "awards",
+      "version": 2,
+      "settings": {
+        "place_names": ["Winner", "First runner-up", "Second runner-up"],
+        "kinds": [],
+        "limit_per_team": 0
+      },
+      "organiser": ["kinds", "limit_per_team"]
+    },
+    {
+      "block": "certificates",
+      "version": 2,
+      "settings": {
+        "design": "branding",
+        "taking_part": true,
+        "places": true,
+        "awards": true
+      },
+      "organiser": ["design", "taking_part", "places", "awards"]
+    },
+    {
+      "block": "exports",
+      "version": 1,
+      "settings": {
+        "files": ["team_list", "results", "winners", "judging_panel", "participation"],
+        "report": [
+          {
+            "heading": "Number of teams",
+            "fill": "teams"
+          },
+          {
+            "heading": "Number of participants",
+            "fill": "participants"
+          },
+          {
+            "heading": "Girls taking part",
+            "fill": "female"
+          },
+          {
+            "heading": "Boys taking part",
+            "fill": "male"
+          },
+          {
+            "heading": "Categories",
+            "fill": "categories"
+          },
+          {
+            "heading": "Schools taking part",
+            "fill": "schools"
+          },
+          {
+            "heading": "Teams that arrived",
+            "fill": "teams_arrived"
+          },
+          {
+            "heading": "Teams that passed inspection",
+            "fill": "teams_passed_inspection"
+          },
+          {
+            "heading": "Rounds scored",
+            "fill": "rounds_scored"
+          },
+          {
+            "heading": "Judges",
+            "fill": "judges"
+          },
+          {
+            "heading": "Winners",
+            "fill": "winners"
+          }
+        ]
+      },
+      "organiser": ["report"]
+    }
+  ]
+}
