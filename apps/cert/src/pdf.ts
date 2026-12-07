@@ -43,8 +43,9 @@ export interface Fonts {
   bold: Uint8Array;
 }
 
-const INK = rgb(0.12, 0.1, 0.08);
-const BASE_ACCENT = rgb(0.54, 0.29, 0.08);
+// Brand colours (docs/brand.md §2.5: certificates print in ink and petrol).
+const INK = rgb(0x1e / 255, 0x2a / 255, 0x2c / 255);
+const BASE_ACCENT = rgb(0x08 / 255, 0x7e / 255, 0x8b / 255);
 const ACCENT = BASE_ACCENT;
 const hex = (h: string) => {
   const n = parseInt(h.replace('#', ''), 16);

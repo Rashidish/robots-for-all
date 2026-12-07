@@ -1,18 +1,45 @@
 /*
- * Design tokens. Colours are checked against WCAG 2.2 AA by tokens.test.ts.
- * "Cardboard" palette: warm paper background, cardboard-brown accent.
+ * Design tokens: corporate identity (docs/brand.md v1.3; owner's brand v1.1, 2026-12-06). White
+ * page, light greys, one strong colour (petrol), gold for chips only, never orange. Every text and
+ * background pair is checked against WCAG 2.2 AA by tokens.test.ts, in light and dark mode.
  */
 :root {
   color-scheme: light dark;
 
-  --color-bg: #fffaf2;
+  /* Page, sections and lines (brand §2.1). */
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-text: #1f1a14;
-  --color-muted: #5b5048;
-  --color-accent: #8a4b14;
+  --color-surface-2: #f6f7f8;
+  --color-border: #e1e4e6;
+  /* Form fields need 3 : 1 against the page (WCAG 1.4.11): ink 2. */
+  --color-control: #5a6368;
+  --color-track: #e1e4e6;
+
+  /* Text. */
+  --color-text: #1e2a2c;
+  --color-muted: #5a6368;
+  --color-link: #06606a;
+
+  /* Brand colour: icons, buttons (white text), progress, selected states. */
+  --color-accent: #087e8b;
   --color-on-accent: #ffffff;
-  --color-border: #d9cbb8;
-  --color-focus: #1d5fbf;
+  --color-focus: #06606a;
+
+  /* Banners (brand §2.2, §3): white text on petrol 1 is large text only (24 px and up). */
+  --color-banner: #2d919c;
+  --color-banner-schools: #0d6477;
+  --color-banner-families: #0e6f6c;
+  --color-on-banner: #ffffff;
+
+  /* Soft fills with dark text. */
+  --color-soft: #52a5ae;
+  --color-soft-2: #74b9bd;
+  --color-on-soft: #0b2e33;
+
+  /* Gold: chips and badges only, always with gold-ink text; never text itself. */
+  --color-gold: #f7c11a;
+  --color-gold-tint: #ffe7a3;
+  --color-on-gold: #3b2e05;
 
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --text-base: 1.0625rem; /* 17px: easier to read on small screens */
@@ -28,20 +55,26 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --radius: 0.5rem;
+  --radius: 0.75rem; /* 12 px: tiles and cards (brand §5) */
+  --radius-banner: 1rem;
   --tap: 2.75rem; /* 44px minimum touch target */
   --content-width: 42rem;
 }
 
+/* Dark mode (brand §2.4): banners keep their hues; links and accents lighten to stay readable. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #17130f;
-    --color-surface: #221c16;
-    --color-text: #f4ede4;
-    --color-muted: #c2b5a6;
-    --color-accent: #f0a85a;
-    --color-on-accent: #17130f;
-    --color-border: #4a3f33;
-    --color-focus: #7fb3ff;
+    --color-bg: #0f1a1c;
+    --color-surface: #172427;
+    --color-surface-2: #172427;
+    --color-border: #2f4246;
+    --color-control: #8fa3a6;
+    --color-track: #2f4246;
+    --color-text: #e8f0f1;
+    --color-muted: #b4c3c5;
+    --color-link: #7fc9d0;
+    --color-accent: #7fc9d0;
+    --color-on-accent: #0f1a1c;
+    --color-focus: #7fc9d0;
   }
 }

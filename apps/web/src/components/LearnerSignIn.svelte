@@ -268,7 +268,7 @@
     text-transform: uppercase;
     padding: 0.6rem;
     min-height: 48px;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control);
     border-radius: var(--radius);
   }
   .button {

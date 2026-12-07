@@ -614,8 +614,8 @@
     padding: 0.4rem 0.6rem;
     border: 1px solid #2c7a3f;
     border-radius: 6px;
-    background: #f4efe3;
-    color: #1f1a14;
+    background: #f6f7f8;
+    color: #1e2a2c;
     font-size: 0.85rem;
   }
   .season img {

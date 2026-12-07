@@ -951,7 +951,7 @@
     /* Full screen shows only this element: let it scroll when there are many missions. */
     overflow-y: auto;
     max-height: 100vh;
-    background: #fffaf2;
+    background: #ffffff;
     padding: var(--space-4);
   }
   .junior.big .block {
@@ -1004,7 +1004,7 @@
     min-width: 56px;
     min-height: 56px;
     border-radius: 14px;
-    border: 3px solid #b48a5a;
+    border: 3px solid #74b9bd;
     background: #fff;
     color: #3b2a1a;
     font: inherit;
@@ -1221,7 +1221,7 @@
     min-height: 68px;
     width: 100%;
     box-sizing: border-box;
-    border: 3px dashed #b48a5a;
+    border: 3px dashed #74b9bd;
     border-radius: 14px;
     background: #fff;
   }
@@ -1268,7 +1268,7 @@
     border-radius: 12px;
     border: 2px solid #b85c00;
     background: #fff;
-    color: #1f1a14;
+    color: #1e2a2c;
     font-weight: 900;
     font-size: 0.95rem;
     line-height: 20px;

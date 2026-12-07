@@ -4,7 +4,7 @@ import css from './tokens.css?raw';
 
 function colours(block: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of block.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})/gi)) {
+  for (const m of block.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)) {
     out[m[1] as string] = m[2] as string;
   }
   return out;
@@ -27,14 +27,28 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+// Brand v1.3 (docs/brand.md): white on petrol 1 is large text only (24 px and up), so 3 : 1.
 const pairs: [fg: string, bg: string, min: number][] = [
   ['text', 'bg', 4.5],
   ['text', 'surface', 4.5],
+  ['text', 'surface-2', 4.5],
   ['muted', 'bg', 4.5],
   ['muted', 'surface', 4.5],
+  ['muted', 'surface-2', 4.5],
+  ['link', 'bg', 4.5],
+  ['link', 'surface', 4.5],
   ['accent', 'bg', 4.5],
   ['accent', 'surface', 4.5],
   ['on-accent', 'accent', 4.5],
+  ['on-banner', 'banner', 3],
+  ['on-banner', 'banner-schools', 4.5],
+  ['on-banner', 'banner-families', 4.5],
+  ['on-soft', 'soft', 4.5],
+  ['on-soft', 'soft-2', 4.5],
+  ['on-gold', 'gold', 4.5],
+  ['on-gold', 'gold-tint', 4.5],
+  ['control', 'bg', 3], // form field edges (WCAG 1.4.11)
+  ['control', 'surface', 3],
   ['focus', 'bg', 3] // focus indicators need 3:1 (WCAG 2.4.13 / 1.4.11)
 ];
 
@@ -48,5 +62,39 @@ describe.each([
     expect(a, `--color-${fg} missing`).toBeDefined();
     expect(b, `--color-${bg} missing`).toBeDefined();
     expect(contrast(a as string, b as string)).toBeGreaterThanOrEqual(min);
+  });
+});
+
+// Only the corporate identity's colours (docs/brand.md §2; CLAUDE.md §10), and never orange.
+const BRAND = new Set([
+  '#ffffff',
+  '#f6f7f8',
+  '#e1e4e6',
+  '#1e2a2c',
+  '#5a6368',
+  '#087e8b',
+  '#06606a',
+  '#2d919c',
+  '#0d6477',
+  '#0e6f6c',
+  '#52a5ae',
+  '#74b9bd',
+  '#0b2e33',
+  '#f7c11a',
+  '#3b2e05',
+  '#ffe7a3',
+  // Dark mode (brand §2.4) and the grey that keeps dark-mode lines and fields visible.
+  '#0f1a1c',
+  '#172427',
+  '#e8f0f1',
+  '#7fc9d0',
+  '#b4c3c5',
+  '#2f4246',
+  '#8fa3a6'
+]);
+describe('brand colours', () => {
+  it("uses only the corporate identity's colours", () => {
+    const used = [...css.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
+    expect(used.filter((c) => !BRAND.has(c))).toEqual([]);
   });
 });
