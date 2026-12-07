@@ -65,7 +65,13 @@ export interface DryRun {
   matches: DryMatch[];
   awards: { kind: string; team: string }[];
   certificates: number;
-  exports: { team_list: string; results: string };
+  exports: {
+    team_list: string;
+    results: string;
+    winners: string;
+    /** The post-event report's headings, filled (EV-27); empty without the exports block. */
+    report: { heading: string; value: string }[];
+  };
   /** Rules the dry run couldn't apply; empty means the template passed. */
   problems: string[];
 }
@@ -308,7 +314,7 @@ export function dryRun(
     matches: [],
     awards: [],
     certificates: 0,
-    exports: { team_list: '', results: '' },
+    exports: { team_list: '', results: '', winners: '', report: [] },
     problems: []
   };
   const found = checkTemplate(raw);
@@ -657,8 +663,49 @@ export function dryRun(
     ['bracket', 'place', 'team', 'score'],
     ...out.ranking.map((r) => [r.bracket, r.place, r.team, r.score])
   ]);
+  out.exports.winners = csv([
+    ['bracket', 'place', 'award', 'team'],
+    ...out.ranking.filter((r) => r.place <= 3).map((r) => [r.bracket, r.place, '', r.team]),
+    ...out.awards.map((a) => ['', '', a.kind, a.team])
+  ]);
+  // The post-event report (EV-27): each heading filled from the event's own counts. People
+  // counts below the minimum group size (10, as impact reporting) show as "fewer than 10".
+  const exp = settingsOf<{ files: string[]; report: { heading: string; fill: string }[] }>(
+    t,
+    'exports'
+  );
+  if (exp) {
+    const came = out.teams.filter((x) => !x.absent);
+    const people = came.reduce((n, x) => n + x.members, 0);
+    const counts: Record<string, number> = {
+      teams: out.teams.length,
+      participants: people,
+      // The dry run has no genders: half and half, near enough, to show the rule.
+      female: Math.floor(people / 2),
+      male: Math.ceil(people / 2),
+      categories: new Set(out.teams.map((x) => x.bracket)).size,
+      schools: Math.ceil(out.teams.length / 3),
+      teams_arrived: came.length,
+      teams_passed_inspection: came.filter((x) => x.inspection !== 'failed').length,
+      rounds_scored: out.ranking.length,
+      judges: 0,
+      winners: out.ranking.filter((r) => r.place <= 3).length + out.awards.length
+    };
+    const PEOPLE = new Set(['participants', 'female', 'male']);
+    out.exports.report = exp.report.map((r) => {
+      const n = counts[r.fill] ?? 0;
+      return {
+        heading: r.heading,
+        value: PEOPLE.has(r.fill) && n < MIN_GROUP ? `fewer than ${MIN_GROUP}` : String(n)
+      };
+    });
+    out.schedule.push(`Exports: ${exp.files.join(', ')}`);
+  }
   return out;
 }
+
+/** The minimum group size for counts of people (impact reporting; report_settings.min_group). */
+const MIN_GROUP = 10;
 
 /** Blocks the dry run knows how to play. A new block joins here with its own play. */
 const KNOWN = new Set([
@@ -681,7 +728,8 @@ const KNOWN = new Set([
   'boards',
   'qualifying',
   'knockout_score',
-  'branding'
+  'branding',
+  'exports'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

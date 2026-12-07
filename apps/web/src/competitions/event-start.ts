@@ -1,17 +1,20 @@
 // Starts the event day page on /competitions/event/, the big screen on /competitions/screen/ and
-// the badges to print on /competitions/badges/ (loaded on demand).
+// the badges to print on /competitions/badges/ and the organiser's exports on
+// /competitions/exports/ (loaded on demand).
 import { mount } from 'svelte';
 import Badges from '../components/Badges.svelte';
 import BigScreen from '../components/BigScreen.svelte';
 import EventDay from '../components/EventDay.svelte';
+import EventExports from '../components/EventExports.svelte';
 
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  page: 'event' | 'screen' | 'badges'
+  page: 'event' | 'screen' | 'badges' | 'exports'
 ): void {
   target.replaceChildren();
   if (page === 'event') mount(EventDay, { target, props: { labels } });
   else if (page === 'badges') mount(Badges, { target, props: { labels } });
+  else if (page === 'exports') mount(EventExports, { target, props: { labels } });
   else mount(BigScreen, { target, props: { labels } });
 }

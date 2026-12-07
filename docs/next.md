@@ -29,6 +29,8 @@
 
 - **ASM-6e2 formal records kept for 5 years** (assessment §5.10 FR-X2, NPA 26 and R17). **Owner decision 2026-12-06:** a parent's deletion request overrides retention: the child's formal records are deleted with the account, and the school keeps what it printed (record sheet, SA-SAMS capture sheet, teacher file). Still for the lawyer: (1) may Robots For All, as the school's operator, keep formal records for 5 years when the parent's account has gone dormant (no deletion request), and then archive them to the school; (2) does the parent notice at enrolment and at deletion need to say that deletion removes the school's digital formal records; (3) who at the school may download the archive. To be built behind a `formal_retention` legal switch; while off, deletion and dormancy work as today.
 
+- **EV-27 gender for guest teams** (event builder EV-10, EV-27; impact reporting §3): the exports count participants by gender from learners' enrolment answers. Guest team members (`guest_members`) record only a name and a birth year, so their gender is not counted, and winners' guest names are not in the exports (they stay with the certificate service behind the `guest_teams` switch). Should guest registration ask for gender (required, as at enrolment) once the lawyer signs off `guest_teams`, and may the winners' export carry guest members' names for the outside body under the `names_to_outside_body` consent?
+
 ## Queue
 
 ### Fix first
@@ -178,11 +180,11 @@
   - [x] Part 1: the six blocks, their logic (`eventday.ts`) and the dry run (2026-12-06, #340)
   - [x] Part 2a: the template's checklist checked by the database (migration 0108), badges to print, practice slots and round boards on the event-day screens (2026-12-06, #341)
   - [x] Part 2b: qualifying ranking with tie-breakers on the server, knockout by score (heats, replays, third place) and their screens (2026-12-06, #344)
-- [ ] **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27): branding pack (organiser and outside body's logos; "Runs on Robots For All"), certificates in the pack's design or off, places per category and extra awards, exports (team list, results, winners, judging panel, participation with gender) and the post-event report pack.
+- [x] **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27): branding pack (organiser and outside body's logos; "Runs on Robots For All"), certificates in the pack's design or off, places per category and extra awards, exports (team list, results, winners, judging panel, participation with gender) and the post-event report pack.
   - [x] Part 1a: the `branding` block, `awards` version 2 (place names, a limit per team) and `certificates` version 2 (ours, branding or off) with the dry run; the branding pack in the database (migration 0110: logos, outside body, a colour that must read on white) (2026-12-07, #346)
   - [x] Part 1b: the organiser's branding form and the branding on the event-day page, big screen and badges (2026-12-07, #348)
   - [x] Part 1c: the branding on printed sheets, and certificates in the pack's design or off (certificate service) (2026-12-07, #350)
-  - [ ] Part 2: exports (team list, results, winners, judging panel, participation with gender, at least 10 in a group) and the post-event report pack
+  - [x] Part 2: exports (team list, results, winners, judging panel, participation with gender, at least 10 in a group) and the post-event report pack (2026-12-07, #PRNUMx)
 - [ ] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`.
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 

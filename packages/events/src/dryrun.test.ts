@@ -306,4 +306,34 @@ describe('dry run with categories and consents (EV-c)', () => {
     expect(r.certificates).toBe(0);
     expect(r.schedule).toContain('Certificates: issued by the outside body');
   });
+
+  it("fills the outside body's report headings, holding back small counts of people (EV-27)", () => {
+    const t = read('mission-day');
+    (t['blocks'] as Record<string, unknown>[]).push({
+      block: 'exports',
+      version: 1,
+      settings: {
+        files: ['team_list', 'winners', 'participation'],
+        report: [
+          { heading: 'Teams registered', fill: 'teams' },
+          { heading: 'Girls', fill: 'female' },
+          { heading: 'Categories', fill: 'categories' }
+        ]
+      },
+      organiser: []
+    });
+    expect(checkTemplate(t)).toEqual([]);
+    let r = dryRun(t, { seed: 5 });
+    expect(r.problems).toEqual([]);
+    expect(r.exports.report.map((x) => x.heading)).toEqual([
+      'Teams registered',
+      'Girls',
+      'Categories'
+    ]);
+    expect(r.exports.report[0]?.value).toBe('24');
+    expect(r.exports.winners.split('\n')[0]).toBe('bracket,place,award,team');
+    expect(r.schedule).toContain('Exports: team_list, winners, participation');
+    r = dryRun(t, { seed: 5, teams: 2 });
+    expect(r.exports.report[1]?.value).toBe('fewer than 10');
+  });
 });

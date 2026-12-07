@@ -248,6 +248,9 @@
     <p>
       <a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·
       <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a>
+      {#if day.organiser}
+        · <a href={`../exports/?c=${day.id}`}>{t('comp_exports_link')}</a>
+      {/if}
     </p>
     <div class="tabs" role="group" aria-label={t('comp_event_title')}>
       {#each tabs as x (x)}
