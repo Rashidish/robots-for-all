@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.6 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.7 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -82,8 +82,8 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 ### 4.4 Everything else
 - **BT-19** Works at 360 px; keyboard and screen reader friendly (changes announced politely, e.g. "Sipho added Move forward"); WCAG 2.2 AA.
 - **BT-20** All words through i18n.
-- **BT-21** Impact reporting counts rooms, members, minutes and voice minutes by circle type, counts only, minimum group size 10.
-- **BT-22** Back office: Build together switch per platform and per organisation; voice switches (adults, family, children) and caps; a monitoring panel (rooms open, minutes, reports, costs).
+- **BT-21** Impact reporting counts rooms, members, minutes and voice minutes by circle type, counts only, minimum group size 10. *Built (BT-A3b):* measures `together_rooms`, `together_members` (each room's most at once), `together_minutes` and `together_voice_minutes`, by circle type (Kind) and the school or club's splits, counted on the day a room closes.
+- **BT-22** Back office: Build together switch per platform and per organisation; voice switches (adults, family, children) and caps; a monitoring panel (rooms open, minutes, reports, costs). *Built (BT-A3b):* Configuration → Build together, owners switch (audited), support sees the monitoring; voice switches and caps come with BT-B and BT-C.
 
 ## 5. Technical architecture
 
@@ -157,3 +157,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.4 | 2026-12-08 | BT-A split into A1 (rooms service), A2 (editor) and A3 (teacher, parent and back-office screens) |
 | 0.5 | 2026-12-08 | BT-A2 built: rooms from the code editor; the program follows as changes (the whole program again if one doesn't apply); Run together has no shared seed yet (BT-10) |
 | 0.6 | 2026-12-08 | BT-A3 split into A3a (teacher, school and parent switches; the rooms service checks them every 20 seconds, so "off works at once" means within 20 seconds for rooms already open) and A3b (back office and impact counts) |
+| 0.7 | 2026-12-08 | BT-A3b built: back-office switches and monitoring; impact measures (BT-21, BT-22). BT-A done |

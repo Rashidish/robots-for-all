@@ -92,6 +92,10 @@ export const withdrawTypesFor = (mine: readonly Role[]): WithdrawType[] =>
 export const canSeeLanguages = (mine: readonly Role[]): boolean =>
   (['owner', 'translator', 'reviewer'] as const).some((r) => hasRole(mine, r));
 
+/** Build together (build together BT-22): owners switch it; support sees the monitoring. */
+export const canMonitorRooms = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'owner') || hasRole(mine, 'support');
+
 /** People → Organisations (M5 spec §7.4): coach verifiers and support verify schools and clubs. */
 export const canVerifyOrganisations = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'coach_verifier') || hasRole(mine, 'support');

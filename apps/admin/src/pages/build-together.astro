@@ -1,0 +1,224 @@
+---
+// Configuration → Build together (build together spec BT-22, BT-A3b): the platform switch, a
+// switch per organisation, and monitoring (rooms open, minutes, reports). Owners switch; support
+// sees the monitoring. The database checks the role and audits every switch (migrations 0120,
+// 0123). Counts only: rooms keep no programs, messages or names (BT-21).
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople, canMonitorRooms } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canMonitorRooms(roles)) return Astro.redirect('/', 303);
+const owner = canManagePeople(roles);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST' && owner) {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const org = String(form.get('organisation') ?? '');
+  const call =
+    action === 'on' || action === 'off'
+      ? supabase.rpc('set_build_together', { p_on: action === 'on' })
+      : action === 'org_off' || action === 'org_on'
+        ? supabase.rpc('admin_set_org_build_together', { p_org: org, p_off: action === 'org_off' })
+        : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'on'
+        ? 'Build together is on. Teachers and parents can still switch it off for their class or child.'
+        : action === 'off'
+          ? 'Build together is off for everyone. Open rooms close within 20 seconds.'
+          : action === 'org_off'
+            ? 'Switched off for this organisation. Its open rooms close within 20 seconds.'
+            : 'Switched back on for this organisation.';
+}
+
+interface Totals {
+  rooms: number;
+  member_minutes: number;
+  reports: number;
+  voice_minutes: number;
+}
+interface Monitor {
+  on: boolean;
+  updated_at: string | null;
+  open_now: Record<string, number>;
+  week: Totals;
+  month: Totals;
+  classes_off: number;
+  learners_off: number;
+  organisations_off: { id: string; name: string }[];
+}
+const { data, error: readError } = await supabase.rpc('rooms_monitor');
+const view = (data as Monitor | null) ?? null;
+
+const q = owner ? (Astro.url.searchParams.get('q') ?? '').trim() : '';
+interface Found {
+  id: string;
+  name: string;
+  kind: string;
+  build_together_off: boolean;
+}
+const found: Found[] =
+  q.length >= 2
+    ? (((await supabase.rpc('rooms_find_organisations', { p_name: q })).data as Found[] | null) ??
+      [])
+    : [];
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+const CIRCLES = [
+  ['class', 'Class rooms'],
+  ['team', 'Team rooms'],
+  ['staff', 'Staff rooms']
+] as const;
+---
+
+<Admin title="Build together">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Learners build one program together on their phones, inside a class, a team or (for adults) a
+    school's staff. Rooms keep no programs, messages or names: only counts and times. Teachers
+    switch it off for a class, a school's admin for the school, a parent for their child.
+  </p>
+  {view && (
+    <>
+      <h2>Switch</h2>
+      <p>
+        <strong>{view.on ? 'On for the platform.' : 'Off for everyone.'}</strong>
+        {view.updated_at && <span class="muted"> Changed {when(view.updated_at)}.</span>}
+      </p>
+      {owner && (
+        <form method="post">
+          <input type="hidden" name="action" value={view.on ? 'off' : 'on'} />
+          <button type="submit">
+            {view.on ? 'Switch Build together off for everyone' : 'Switch Build together on'}
+          </button>
+        </form>
+      )}
+
+      <h2>Now</h2>
+      <table>
+        <tbody>
+          {CIRCLES.map(([kind, label]) => (
+            <tr>
+              <th scope="row">{label} open</th>
+              <td>{view.open_now[kind] ?? 0}</td>
+            </tr>
+          ))}
+          <tr>
+            <th scope="row">Classes switched off by their teacher</th>
+            <td>{view.classes_off}</td>
+          </tr>
+          <tr>
+            <th scope="row">Children switched off by a parent</th>
+            <td>{view.learners_off}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Use</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Last 7 days</th>
+            <th scope="col">Last 30 days</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Rooms</th>
+            <td>{view.week.rooms}</td>
+            <td>{view.month.rooms}</td>
+          </tr>
+          <tr>
+            <th scope="row">Member minutes</th>
+            <td>{view.week.member_minutes}</td>
+            <td>{view.month.member_minutes}</td>
+          </tr>
+          <tr>
+            <th scope="row">Reports</th>
+            <td>{view.week.reports}</td>
+            <td>{view.month.reports}</td>
+          </tr>
+          <tr>
+            <th scope="row">Voice minutes (cost)</th>
+            <td>{view.week.voice_minutes}</td>
+            <td>{view.month.voice_minutes}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        A report tells the adults in the room at once. Voice comes later (BT-B, BT-C); until then
+        rooms cost nothing beyond the Worker's free tier. Counts by circle, school and province are
+        in Reports.
+      </p>
+
+      <h2>Organisations switched off</h2>
+      {view.organisations_off.length === 0 ? (
+        <p class="muted">None.</p>
+      ) : (
+        <ul>
+          {view.organisations_off.map((o) => (
+            <li>
+              {o.name}
+              {owner && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="org_on" />
+                  <input type="hidden" name="organisation" value={o.id} />
+                  <button type="submit">Switch back on</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner && (
+        <>
+          <h2>Switch off for one organisation</h2>
+          <form method="get">
+            <label>
+              Name of the school, club or family group
+              <input type="search" name="q" value={q} minlength="2" maxlength="80" required />
+            </label>
+            <button type="submit">Find</button>
+          </form>
+          {q.length >= 2 && found.length === 0 && <p class="muted">No organisation matches.</p>}
+          {found.length > 0 && (
+            <ul>
+              {found.map((o) => (
+                <li>
+                  {o.name} ({o.kind}) · {o.build_together_off ? 'off' : 'on'}
+                  <form method="post" class="inline">
+                    <input
+                      type="hidden"
+                      name="action"
+                      value={o.build_together_off ? 'org_on' : 'org_off'}
+                    />
+                    <input type="hidden" name="organisation" value={o.id} />
+                    <button type="submit">
+                      {o.build_together_off ? 'Switch back on' : 'Switch off'}
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </>
+  )}
+</Admin>
