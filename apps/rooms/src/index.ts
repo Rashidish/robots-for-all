@@ -3,7 +3,7 @@
 // WebSocket messages in and out, ticks every few seconds, and tells the database when the room
 // closes (counts and times only). Nothing is written to Durable Object storage: a room lives in
 // memory while people are in it and is gone when they leave.
-import { type Env, handle, roomClosed, type Ticket } from './handler';
+import { type Env, handle, roomCheck, roomClosed, type Ticket } from './handler';
 import { Room } from './room';
 
 interface Socket {
@@ -16,12 +16,16 @@ interface Socket {
 declare const WebSocketPair: { new (): { 0: Socket; 1: Socket } };
 
 const TICK_MS = 5000;
+/** The switches are checked every fourth tick (20 seconds), so off ends open rooms (BT-5). */
+const CHECK_EVERY = 4;
 
 export class RoomObject {
   private room: Room | null = null;
   private roomId = '';
   private readonly sockets = new Map<string, Socket>();
   private timer: ReturnType<typeof setInterval> | null = null;
+  private ticks = 0;
+  private checking = false;
 
   private readonly state: { waitUntil?(p: Promise<unknown>): void };
   private readonly env: Env;
@@ -55,6 +59,8 @@ export class RoomObject {
       this.timer = setInterval(() => {
         this.room?.tick();
         this.closeIfEmpty();
+        this.ticks += 1;
+        if (this.ticks % CHECK_EVERY === 0) this.state.waitUntil?.(this.checkSwitches());
       }, TICK_MS);
     }
     const pair = new WebSocketPair();
@@ -87,6 +93,23 @@ export class RoomObject {
       server.addEventListener('error', gone);
     }
     return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+
+  /** Ends the room, or takes a child out, when a switch has been turned off since they joined. */
+  private async checkSwitches(): Promise<void> {
+    if (!this.room || this.checking) return;
+    this.checking = true;
+    try {
+      const result = await roomCheck(this.env, { fetch }, this.roomId, this.room.learnerIds());
+      if (!result || !this.room) return;
+      if (!result.open) this.room.closeAll('off');
+      else for (const id of result.off) this.room.remove(id, 'off');
+      this.closeIfEmpty();
+    } catch {
+      // The database couldn't be reached: try again at the next check.
+    } finally {
+      this.checking = false;
+    }
   }
 
   private closeIfEmpty(): void {

@@ -116,6 +116,9 @@ export const RPC = new Set([
   'room_circle_members',
   'room_invite',
   'my_rooms',
+  'class_rooms',
+  'set_build_together_off',
+  'build_together_on',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
   'record_junior_check',

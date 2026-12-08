@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
+  import ClassRooms from './ClassRooms.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
   import ClassTasks from './ClassTasks.svelte';
@@ -61,6 +62,7 @@
       area: string | null;
       home_questions_off?: boolean;
       parent_notices_ok?: boolean;
+      build_together_off?: boolean;
     } | null;
   }
   interface ClassRow {
@@ -87,6 +89,8 @@
     homeOn: boolean;
     /** Robots For All may send notices to this school's parents (PE-16). */
     noticesOk: boolean;
+    /** Build together for the organisation's classes and staff (build together BT-5, BT-22). */
+    togetherOn: boolean;
   }
   let orgs = $state<OrgView[]>([]);
   /** This adult's Staff ID (assessment §4.6), shown once they belong to a school or club. */
@@ -245,11 +249,25 @@
     }
   }
 
+  /** An organisation's admin switches Build together off (or back on) for everyone in it. */
+  async function setTogether(org: OrgView, on: boolean) {
+    try {
+      await client.rpc('set_build_together_off', {
+        p_kind: 'organisation',
+        p_id: org.id,
+        p_off: !on
+      });
+      org.togetherOn = on;
+    } catch {
+      error = t('account_error');
+    }
+  }
+
   async function load() {
     const [o, c, l, w] = await Promise.all([
       client.select<Org>(
         'organisation_staff',
-        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off,parent_notices_ok)'
+        'role,organisations(id,name,kind,verified_at,province,quintile,area,home_questions_off,parent_notices_ok,build_together_off)'
       ),
       client.select<ClassRow>(
         'classes',
@@ -274,6 +292,7 @@
               role: x.role,
               homeOn: !x.organisations.home_questions_off,
               noticesOk: Boolean(x.organisations.parent_notices_ok),
+              togetherOn: !x.organisations.build_together_off,
               place: {
                 province: x.organisations.province ?? '',
                 quintile: x.organisations.quintile ? String(x.organisations.quintile) : '',
@@ -479,6 +498,14 @@
             />
             {t('parent_notices_school')}
           </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={org.togetherOn}
+              onchange={(e) => setTogether(org, (e.currentTarget as HTMLInputElement).checked)}
+            />
+            {t('account_rooms_org_on')}
+          </label>
           <details class="place">
             <summary>{t('who_place_title')}</summary>
             <p class="muted">{t('who_place_why')}</p>
@@ -569,6 +596,7 @@
             {/if}
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassHandIns {client} {labels} classId={c.id} />
+            <ClassRooms {client} {labels} classId={c.id} />
             <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />

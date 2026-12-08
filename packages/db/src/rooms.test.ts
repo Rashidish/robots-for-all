@@ -308,4 +308,50 @@ describe('Build together rooms (migration 0120)', () => {
     await t.as(OWNER, `select public.set_build_together(false)`);
     expect(await t.as(TEACHER, `select * from public.room_circles()`)).toEqual([]);
   });
+
+  it('a teacher sees the class’s open rooms; the rooms service checks the switches (0122)', async () => {
+    const room = await join(thandi, 'class', cls);
+    expect(
+      await t.as(TEACHER, `select circle_kind, opened_by from public.class_rooms($1)`, [cls])
+    ).toEqual([{ circle_kind: 'class', opened_by: 'Thandi' }]);
+    await expect(
+      t.as(OTHER_TEACHER, `select * from public.class_rooms($1)`, [cls])
+    ).rejects.toThrow(/only the class's teacher/);
+    await expect(asLearner(thandi, `select * from public.class_rooms($1)`, [cls])).rejects.toThrow(
+      /only the class's teacher/
+    );
+
+    const check = async () =>
+      (
+        await one(
+          t.service<{ c: { open: boolean; off: string[] } }>(
+            `select public.room_check($1, $2) as c`,
+            [room.room, [thandi, sipho]]
+          )
+        )
+      ).c;
+    expect(await check()).toEqual({ open: true, off: [] });
+    // Only the service may ask.
+    await expect(
+      t.as(TEACHER, `select public.room_check($1, $2)`, [room.room, [thandi]])
+    ).rejects.toThrow();
+
+    // A parent switches their child off: only that child leaves the room.
+    expect(
+      await t.as(PARENT, `select build_together_off from public.learners where id = $1`, [sipho])
+    ).toEqual([{ build_together_off: false }]);
+    await t.as(PARENT, `select public.set_build_together_off('learner', $1, true)`, [sipho]);
+    expect(await check()).toEqual({ open: true, off: [sipho] });
+
+    // The class, the organisation or the platform switched off closes the whole room.
+    await t.as(TEACHER, `select public.set_build_together_off('class', $1, true)`, [cls]);
+    expect((await check()).open).toBe(false);
+    await t.as(TEACHER, `select public.set_build_together_off('class', $1, false)`, [cls]);
+    await t.as(TEACHER, `select public.set_build_together_off('organisation', $1, true)`, [org]);
+    expect((await check()).open).toBe(false);
+    await t.as(TEACHER, `select public.set_build_together_off('organisation', $1, false)`, [org]);
+    expect((await check()).open).toBe(true);
+    await t.as(OWNER, `select public.set_build_together(false)`);
+    expect((await check()).open).toBe(false);
+  });
 });
