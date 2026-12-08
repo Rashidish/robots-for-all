@@ -986,6 +986,137 @@
       "I can explain why the program has import rfa_robot"
     ]
   },
+  "p2-python-05-de0047": {
+    "lesson": "p2-python-05",
+    "lang": "en",
+    "title": "Edit a night light in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can change the light level the night light switches on at, in Python",
+      "I can add an elif with its own picture",
+      "I can fix a missing colon or a wrong indent from the error message",
+      "I can explain what display.read_light_level() gives back"
+    ]
+  },
+  "p2-python-06-49593b": {
+    "lesson": "p2-python-06",
+    "lang": "en",
+    "title": "A dice in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain what random.randint(1, 6) gives back",
+      "I can explain why the program needs import random",
+      "I can make the dice show its number without scrolling",
+      "I can change the dice to have a different number of sides"
+    ]
+  },
+  "p2-python-07-e7e123": {
+    "lesson": "p2-python-07",
+    "lang": "en",
+    "title": "Edit a line follower in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain what rfa_robot.line(\"left\") gives back",
+      "I can change the speeds and say how the robot changes",
+      "I can rewrite else and if as elif and the robot still works",
+      "I can get the robot to the finish and explain my best change"
+    ]
+  },
+  "p2-python-08-1d9e16": {
+    "lesson": "p2-python-08",
+    "lang": "en",
+    "title": "Make your own function",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make a function with def and call it from two places",
+      "I can give my function a parameter and use it",
+      "I can explain why my program is easier to change with a function"
+    ]
+  },
   "p2-radio-01-1366e4": {
     "lesson": "p2-radio-01",
     "lang": "en",

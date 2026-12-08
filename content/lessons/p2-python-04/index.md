@@ -34,7 +34,7 @@ assessment:
   - I can predict how the square changes when I change a pause
   - I can explain why the program has import rfa_robot
 prerequisites: [p2-python-03, p2-motor-01]
-next: null
+next: p2-python-05
 templates: []
 starter_program: robot-square
 world: art-floor

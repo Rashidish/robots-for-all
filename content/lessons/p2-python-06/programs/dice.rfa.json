@@ -1,0 +1,47 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Dice",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "show_icon",
+            "icon": "SQUARE"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "roll",
+            "value": {
+              "type": "random",
+              "from": {
+                "type": "number",
+                "value": 1
+              },
+              "to": {
+                "type": "number",
+                "value": 6
+              }
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "var",
+              "name": "roll"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
