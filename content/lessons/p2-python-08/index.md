@@ -32,7 +32,7 @@ assessment:
   - I can give my function a parameter and use it
   - I can explain why my program is easier to change with a function
 prerequisites: [p2-python-07]
-next: null
+next: p2-python-09
 templates: []
 starter_program: blink-three-times
 track: python
