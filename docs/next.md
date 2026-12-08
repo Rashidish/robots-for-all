@@ -348,7 +348,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **EL-b2: embedded lab** (2026-12-08, #387) (EL-1): `lab: <circuit id>` in lesson and Electronics topic front matter opens a starting circuit (circuits in `content/circuits`, checked at build).
 - [ ] **EL-c: diagram view, meter, micro:bit** (EL-3, EL-6, EL-7), in four parts:
   - [x] **EL-c1: circuit diagram view** (2026-12-08, #PRD) (EL-3): the same circuit with CAPS symbols, one line per node from + to −, tap a symbol to choose its part.
-  - [ ] **EL-c2: meter** (EL-6): volts between two points, milliamps through a part, Ohm's law note; on for Grade 6+ or when a lesson asks.
+  - [x] **EL-c2: meter** (2026-12-08, #PRE) (EL-6): volts between two points, milliamps through a part, Ohm's law note; on for Grade 6+ or when a lesson asks.
   - [ ] **EL-c3: micro:bit on the breadboard** (EL-7): the micro:bit and motor driver in the tray, the learner's program running in the on-screen micro:bit and driving or reading the circuit.
   - [ ] **EL-c4: building in the diagram view** (EL-3): place parts and join them on the diagram.
 - [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
