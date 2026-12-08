@@ -1,0 +1,10 @@
+{
+  "id": "python-editor",
+  "rule": {
+    "kind": "python_stage",
+    "stage": 2
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

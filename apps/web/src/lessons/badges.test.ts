@@ -10,7 +10,11 @@ const lessons = [
   { id: 'p1-wheel-01', phase: 1, mechanism: 'wheel and axle' },
   { id: 'p2-motor-01', phase: 2, mechanism: 'motor' },
   { id: 'p2-display-01', phase: 2, mechanism: 'display' },
-  { id: 'p2-button-01', phase: 2, mechanism: 'buttons' }
+  { id: 'p2-button-01', phase: 2, mechanism: 'buttons' },
+  { id: 'p2-python-01', phase: 2, mechanism: 'display', stage: 1 },
+  { id: 'p2-python-05', phase: 2, mechanism: 'light', stage: 2 },
+  { id: 'p2-python-09', phase: 2, mechanism: 'loops', stage: 3 },
+  { id: 'p3-python-01', phase: 3, mechanism: 'sensor-control', stage: 4 }
 ];
 
 describe('badge content (M5 FR-17)', () => {

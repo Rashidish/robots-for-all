@@ -79,6 +79,16 @@ describe('progress from answer sheets', () => {
     );
     expect(gridLessons(grid, null)).toEqual(['p1-crank-01', 'p2-motor-01']);
     expect(gridLessons(grid, 2)).toEqual(['p2-motor-01']);
+    const withPython = progressGrid(
+      [
+        rec({}),
+        rec({ id: 'r3', lesson_id: 'p3-python-01', sheet_code: 'unknown' }),
+        rec({ id: 'r4', lesson_id: 'p2-python-03', sheet_code: 'unknown' })
+      ],
+      sheets
+    );
+    expect(gridLessons(withPython, 'python')).toEqual(['p2-python-03', 'p3-python-01']);
+    expect(gridLessons(withPython, 3)).toEqual(['p3-python-01']);
     expect(phaseOf('p3-linemaze-01')).toBe(3);
     expect(lessonTitle('p1-crank-01', sheets, 'zu')).toBe('Ubhejane');
     expect(lessonTitle('p1-crank-01', sheets, 'xh')).toBe('Crank rhino');

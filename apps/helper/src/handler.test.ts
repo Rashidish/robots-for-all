@@ -306,3 +306,26 @@ describe('thumbs', () => {
     expect((await post('/helper/thumb', { up: 'yes' })).status).toBe(400);
   });
 });
+
+describe('the Python pathway rule (python-pathway PY-10)', () => {
+  const base = {
+    id: 'p3-python-04',
+    title: 'A rhino tracker collar in Python',
+    grades: [7, 8, 9],
+    parts: [{ item: 'BBC micro:bit', qty: 2 }],
+    safety: { adult_help: false, notes: ['Never use coin cells.'] },
+    body: '## Predict\nPlan the collar.'
+  };
+  it('in stages 3 and 4 the helper hints but never writes the program', async () => {
+    const { lessonContext, PYTHON_RULE } = await import('./handler.ts');
+    expect(lessonContext({ ...base, stage: 4 })).toContain('stage 4 (Build)');
+    expect(lessonContext({ ...base, stage: 3 })).toContain('stage 3 (Write)');
+    expect(lessonContext({ ...base, stage: 3 })).toContain('Never write the whole program');
+    expect(PYTHON_RULE).toContain('teacher notes');
+  });
+  it('other lessons, and stages 1 and 2, are unchanged', async () => {
+    const { lessonContext } = await import('./handler.ts');
+    expect(lessonContext(base)).not.toContain('Python pathway');
+    expect(lessonContext({ ...base, stage: 2 })).toBe(lessonContext(base));
+  });
+});

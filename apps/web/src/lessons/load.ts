@@ -20,6 +20,14 @@ export type LessonEntry = CollectionEntry<'lessons'>;
  * Read from the build environment (this code only runs at build time, never in the browser). */
 export const showDrafts = process.env['SHOW_DRAFTS'] !== 'false';
 
+/** What the badge rules need to know about a lesson (packages/badges); stage for Python lessons. */
+export const lessonFacts = (l: LessonEntry) => ({
+  id: l.id,
+  phase: l.data.phase,
+  mechanism: l.data.mechanism,
+  ...(l.data.stage ? { stage: l.data.stage } : {})
+});
+
 export async function getLessons(): Promise<LessonEntry[]> {
   const all = await getCollection('lessons');
   const ids = new Set(all.map((l) => l.id));
@@ -112,8 +120,7 @@ export async function getLessons(): Promise<LessonEntry[]> {
     .filter((l) => isVisible(l.data, showDrafts) && !(isOff('lesson', l.id) && !showDrafts))
     .sort((a, b) => a.data.phase - b.data.phase || rank(a) - rank(b) || a.id.localeCompare(b.id));
   // Badges (M5 FR-17): a published badge must be earnable from the lessons that are live.
-  const facts = (list: LessonEntry[]) =>
-    list.map((l) => ({ id: l.id, phase: l.data.phase, mechanism: l.data.mechanism }));
+  const facts = (list: LessonEntry[]) => list.map((l) => lessonFacts(l));
   const live = facts(all.filter((l) => l.data.status === 'published' && !isOff('lesson', l.id)));
   const badgeIssues = badgeProblems(facts(all), live);
   if (badgeIssues.length > 0) throw new Error(`Badge problems:\n- ${badgeIssues.join('\n- ')}`);

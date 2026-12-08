@@ -1,6 +1,6 @@
 # Spec: Python pathway (from blocks to typed code)
 
-> **Version:** 0.9 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
+> **Version:** 0.12 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
 > Depends on: M3 code editor (Python view, "Edit as Python", MicroPython generator; `docs/specs/M3-code.md`), the on-screen micro:bit running real MicroPython (ADR-0006), M4 simulator and robot profiles (ADR-0008), lessons format, badges and certificates, the AI helper, CLAUDE.md §2 and §5.
 
 ---
@@ -90,6 +90,9 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
 | 0.7 | 2026-12-08 | Stage 2 lessons drafted (PY-c2); a number check needs the picture to stand still |
 | 0.8 | 2026-12-08 | Stage 3 lessons drafted (PY-c3): each starter is a near-empty Python file (`python` in the program file, no blocks) with numbered `# 1` hints that the lesson text explains, so the hints are translated with the lesson |
 | 0.9 | 2026-12-08 | Stage 4 lessons drafted (PY-c4): empty files with the imports (two micro:bits for the radio projects), the problem and a plan in the lesson. Code blocks in lessons are plain (no syntax highlighting: it writes inline styles our CSP blocks) |
+| 0.10 | 2026-12-08 | Stage badges (PY-c5a): rule kind `python_stage`, earned when every live lesson of the stage is done; four draft badges |
+| 0.11 | 2026-12-08 | The *Python with micro:bit* certificate (PY-c5b) is a badge, `python-with-microbit` (rule kind `python_track`), printed by the certificate service like every badge certificate |
+| 0.12 | 2026-12-08 | PY-c5c: *Python pathway* in class progress; the helper's no-full-solutions rule for stages 3–4 sits in the lesson context it is given (so every prompt version has it), tested in the safety set (s60, s61); stage 4 teacher notes give a checklist, not a full answer, because lesson pages are public |
 | 0.5 | 2026-12-08 | PY-b2 built: `program_checks` in lesson front matter (runs, goal, number min–max), carried in the editor link and ticked under the simulator; as-built notes |
 | 0.4 | 2026-12-08 | PY-b split into PY-b1 (checks before running and friendly errors, built) and PY-b2 (lesson checks in the simulator); as-built notes for PY-b1 |
 | 0.3 | 2026-12-08 | PY-a2 built: a keyboard bar under the typed Python (indent, un-indent, `:` `()` `=` `""` `#` `[]`, `while True:`, `if :`, `sleep()`), "Finish the word" for `microbit` and robot names from two letters, line numbers, and A− / A+ buttons to zoom the code (buttons rather than pinch, so the page zoom keeps working and one finger is enough); a few KB of script |
