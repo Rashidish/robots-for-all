@@ -1,6 +1,6 @@
 # Spec: Digital electronics lab (build and test circuits on screen)
 
-> **Version:** 0.2 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
+> **Version:** 0.3 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
 > Depends on: the Electronics library (topics, families, maps; `docs/specs/electronics.md`), the parts catalogue (`docs/specs/robot-parts-next.md`), the on-screen micro:bit (ADR-0006) and simulator (ADR-0007, ADR-0008), lessons format, CLAUDE.md §2 and §8 (battery-only, low voltage).
 
 ---
@@ -71,7 +71,7 @@ A Grade 5 learner opens the lesson *Make an LED light up*. The lab opens with a 
 ## 10. Work plan
 
 1. **EL-a:** `packages/circuit` (model, solver, part definitions, tests). *As built (2026-12-08):* nodal analysis with batteries as Norton sources (1.5 V and 0.3 Ω per AA cell); LEDs as a forward voltage by colour plus 15 Ω, burnt above 30 mA; motors (5 Ω, start at 1 V, full at 3 V) and buzzers (150 Ω, sound from 2 V); the LDR (100 kΩ dark to 1 kΩ bright) and potentiometer from a 0–1 level; the micro:bit at 3 V with 50 Ω pins that overload above 10 mA, pins it doesn't set read as inputs; the motor driver's outputs follow IN1 and IN2 from the battery on VM. LED and driver states iterate until they settle. Problems come back as translation keys (`circuit_led_burnt`, `circuit_led_backwards`, `circuit_battery_short`, `circuit_motor_weak`, `circuit_pin_overload`) for EL-b to show. A 30-part circuit solves in well under 10 ms on a laptop. The parts catalogue has no resistor, LED, LDR or buzzer entries yet; the lab's parts link to it once they're added.
-2. **EL-b:** lab page and embedded lab: breadboard view, tap-to-wire, feedback and safe failures, undo.
+2. **EL-b:** lab page and embedded lab: breadboard view, tap-to-wire, feedback and safe failures, undo. *As built, EL-b1 (2026-12-08):* `/electronics/lab/`, linked from the top of the Electronics library. The board stands upright on a phone (rows 1–30 down, holes a–j and the rails across), so it fits 360 px; Bigger and Smaller zoom it. Tap a part in the tray, then a hole: its first leg goes in that hole and its other legs in the rows below (a battery pack plugs into the + and − rails of the tapped row). Wire, then two holes. Choose, then a part: its settings (cells, ohms, colour, switch, button, light, knob), Turn round, Remove. One thing per hole. Undo and redo (50 steps), Start again; each problem shows its explanation with an Undo button. Keyboard users place parts and wires by hole name, and the list "In your circuit" describes every part, where it is and what it's doing. The circuit stays on the phone (`localStorage`). Motors spin with SVG animation (none when motion is reduced); the buzzer shows sound waves but makes no sound yet. The micro:bit and motor driver join the tray with EL-c. *EL-b2:* the embedded lab (`lab:` in front matter).
 3. **EL-c:** circuit diagram view, meter, micro:bit on the breadboard running programs.
 4. **EL-d:** saving, Print wiring, challenges, submissions evidence.
 5. **EL-e:** 10 lab lessons (`in_review`), links from Electronics topics and maps.
@@ -90,3 +90,4 @@ A Grade 5 learner opens the lesson *Make an LED light up*. The lab opens with a 
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.1 | 2026-12-02 | Owner approved with the recommended defaults (status line updated; no other change) |
 | 0.2 | 2026-12-08 | EL-a as built: hand-written file checks instead of Zod, the solver's part values |
+| 0.3 | 2026-12-08 | EL-b1 as built: the lab page; the embedded lab moved to EL-b2 |

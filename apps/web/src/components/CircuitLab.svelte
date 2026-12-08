@@ -1,0 +1,903 @@
+<script lang="ts">
+  // The electronics lab (electronics lab spec EL-1, EL-2, EL-5, EL-8): a breadboard on screen.
+  // Tap a part in the tray, then a hole, to place it; Wire, then two holes, to join them; Choose,
+  // then a part, to change, turn or remove it. The circuit is solved on every change and shows
+  // what happens: LEDs glow (or burn out), motors spin, buzzers buzz, a short makes the battery
+  // hot. Every change can be undone. Keyboard users place parts and wires by hole name, and the
+  // list below the board says what's where for screen readers. The circuit stays on the phone.
+  import { onMount } from 'svelte';
+  import {
+    holeXY,
+    boardHoles,
+    BOARD,
+    fits,
+    placePart,
+    RAILS,
+    TRAY,
+    turnPart,
+    usedHoles,
+    nextId
+  } from '../lab/layout';
+  import { isHole } from '../../../../packages/circuit/src/breadboard';
+  import { type Circuit, circuitProblems, type Part } from '../../../../packages/circuit/src/model';
+  import { LED_VOLTS, type LedColour, type PartKind } from '../../../../packages/circuit/src/parts';
+  import { solve } from '../../../../packages/circuit/src/solve';
+
+  interface Props {
+    labels: Record<string, string>;
+  }
+  let { labels }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+
+  const STORE = 'rfa-lab-circuit';
+  const OHMS = [10, 47, 100, 220, 330, 470, 1_000, 2_200, 4_700, 10_000, 47_000, 100_000];
+  const VOLTS = [1.5, 3, 4.5, 6];
+  const COLOURS = Object.keys(LED_VOLTS) as LedColour[];
+  const HOLES = boardHoles();
+
+  type Tool =
+    { kind: 'choose' } | { kind: 'place'; part: PartKind } | { kind: 'wire'; from: string | null };
+
+  let circuit = $state<Circuit>({ parts: [], wires: [] });
+  let past = $state<Circuit[]>([]);
+  let future = $state<Circuit[]>([]);
+  let tool = $state<Tool>({ kind: 'choose' });
+  let selected = $state<string | null>(null);
+  let notice = $state('');
+  let zoom = $state(1);
+  let keyHole = $state('');
+  let keyFrom = $state('');
+  let keyTo = $state('');
+
+  const result = $derived(solve(circuit));
+  const used = $derived(usedHoles(circuit));
+  const chosenPart = $derived(circuit.parts.find((p) => p.id === selected) ?? null);
+  const chosenWire = $derived(circuit.wires.find((w) => w.id === selected) ?? null);
+  const hint = $derived(
+    tool.kind === 'place'
+      ? t(tool.part === 'battery' ? 'lab_hint_battery' : 'lab_hint_place')
+      : tool.kind === 'wire'
+        ? t(tool.from ? 'lab_hint_wire_to' : 'lab_hint_wire_from')
+        : t('lab_hint_choose')
+  );
+
+  function store(): Storage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  // Motors spin with SMIL (no inline styles under the site's CSP); not when motion is reduced.
+  let still = $state(false);
+
+  onMount(() => {
+    still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try {
+      const saved: unknown = JSON.parse(store()?.getItem(STORE) ?? 'null');
+      if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
+    } catch {
+      // A broken saved circuit is ignored: the lab starts empty.
+    }
+  });
+
+  const copy = (c: Circuit): Circuit => JSON.parse(JSON.stringify(c)) as Circuit;
+
+  /** Every change goes through here, so it can be undone and is kept on the phone. */
+  function change(next: Circuit) {
+    if (circuitProblems(next).length) {
+      notice = t('lab_no_room');
+      return;
+    }
+    past = [...past.slice(-49), copy(circuit)];
+    future = [];
+    circuit = next;
+    notice = '';
+    try {
+      store()?.setItem(STORE, JSON.stringify(next));
+    } catch {
+      // Full or blocked storage: the circuit still works, it just isn't kept.
+    }
+  }
+
+  function undo() {
+    const last = past[past.length - 1];
+    if (!last) return;
+    future = [copy(circuit), ...future];
+    past = past.slice(0, -1);
+    circuit = last;
+    selected = null;
+    keep();
+  }
+
+  function redo() {
+    const next = future[0];
+    if (!next) return;
+    past = [...past, copy(circuit)];
+    future = future.slice(1);
+    circuit = next;
+    selected = null;
+    keep();
+  }
+
+  function keep() {
+    try {
+      store()?.setItem(STORE, JSON.stringify(circuit));
+    } catch {
+      // As above.
+    }
+  }
+
+  function clear() {
+    change({ parts: [], wires: [] });
+    selected = null;
+    tool = { kind: 'choose' };
+  }
+
+  function tapHole(hole: string): boolean {
+    if (tool.kind === 'place') {
+      const part = placePart(tool.part, hole, circuit);
+      if (!part || !fits(part, circuit)) {
+        notice = t('lab_no_room');
+        return false;
+      }
+      change({ ...copy(circuit), parts: [...copy(circuit).parts, part] });
+      selected = part.id;
+      tool = { kind: 'choose' };
+      return true;
+    }
+    if (tool.kind === 'wire') {
+      if (used.has(hole)) {
+        notice = t('lab_no_room');
+        return false;
+      }
+      if (!tool.from) {
+        tool = { kind: 'wire', from: hole };
+        notice = '';
+        return true;
+      }
+      if (tool.from === hole) return false;
+      const id = nextId('wire', circuit);
+      change({
+        ...copy(circuit),
+        wires: [...copy(circuit).wires, { id, from: tool.from, to: hole }]
+      });
+      tool = { kind: 'wire', from: null };
+      return true;
+    }
+    const owner = used.get(hole);
+    selected = owner ?? null;
+    return true;
+  }
+
+  function setProps(part: Part, props: Part['props']) {
+    const next = copy(circuit);
+    next.parts = next.parts.map((p) =>
+      p.id === part.id ? { ...p, props: { ...p.props, ...props } } : p
+    );
+    change(next);
+  }
+
+  function turn(part: Part) {
+    const next = copy(circuit);
+    next.parts = next.parts.map((p) => (p.id === part.id ? turnPart(p) : p));
+    change(next);
+  }
+
+  function remove(id: string) {
+    const next = copy(circuit);
+    next.parts = next.parts.filter((p) => p.id !== id);
+    next.wires = next.wires.filter((w) => w.id !== id);
+    change(next);
+    selected = null;
+  }
+
+  function placeByName(event: SubmitEvent) {
+    event.preventDefault();
+    const hole = keyHole.trim();
+    if (tool.kind !== 'place' || !isHole(hole) || !tapHole(hole))
+      notice = notice || t('lab_bad_hole');
+    else keyHole = '';
+  }
+
+  function wireByName(event: SubmitEvent) {
+    event.preventDefault();
+    const from = keyFrom.trim();
+    const to = keyTo.trim();
+    if (!isHole(from) || !isHole(to) || from === to || used.has(from) || used.has(to)) {
+      notice = t('lab_bad_hole');
+      return;
+    }
+    const id = nextId('wire', circuit);
+    change({ ...copy(circuit), wires: [...copy(circuit).wires, { id, from, to }] });
+    keyFrom = '';
+    keyTo = '';
+  }
+
+  const legs = (p: Part) =>
+    Object.values(p.at)
+      .map((point) => holeXY(point))
+      .filter((xy) => xy !== null);
+
+  /** What a part is doing, in words (for the list and screen readers). */
+  function doing(p: Part): string {
+    const s = result.parts[p.id];
+    if (!s) return '';
+    if (p.kind === 'led')
+      return t(burnt(p.id) ? 'lab_burnt' : s.level > 0.05 ? 'lab_lit' : 'lab_dark');
+    if (p.kind === 'motor')
+      return t(s.level > 0 ? 'lab_spinning' : s.level < 0 ? 'lab_spinning_back' : 'lab_still');
+    if (p.kind === 'buzzer') return t(s.level > 0 ? 'lab_buzzing' : 'lab_quiet');
+    return '';
+  }
+
+  function describe(p: Part): string {
+    const name = t(`lab_part_${p.kind}`);
+    const extra =
+      p.kind === 'battery'
+        ? ` ${String(p.props?.volts ?? 3)} V`
+        : p.kind === 'resistor'
+          ? ` ${String(p.props?.ohms ?? 220)} Ω`
+          : p.kind === 'led'
+            ? ` (${t(`lab_colour_${p.props?.colour ?? 'red'}`)})`
+            : '';
+    const state = doing(p);
+    return `${name}${extra}, ${t('lab_holes')} ${Object.values(p.at).join(', ')}${state ? `: ${state}` : ''}`;
+  }
+
+  const burnt = (id: string) =>
+    result.problems.some((q) => q.part === id && q.key === 'circuit_led_burnt');
+  const hot = (id: string) =>
+    result.problems.some((q) => q.part === id && q.key === 'circuit_battery_short');
+  const LED_FILL: Record<LedColour, string> = {
+    red: '#e53935',
+    yellow: '#fdd835',
+    green: '#43a047',
+    blue: '#1e88e5',
+    white: '#f5f5f5'
+  };
+</script>
+
+<div class="lab">
+  <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
+    <button
+      type="button"
+      aria-pressed={tool.kind === 'choose'}
+      onclick={() => (tool = { kind: 'choose' })}
+    >
+      {t('lab_choose')}
+    </button>
+    <button
+      type="button"
+      aria-pressed={tool.kind === 'wire'}
+      onclick={() => {
+        tool = { kind: 'wire', from: null };
+        selected = null;
+      }}
+    >
+      {t('lab_wire')}
+    </button>
+    {#each TRAY as kind (kind)}
+      <button
+        type="button"
+        aria-pressed={tool.kind === 'place' && tool.part === kind}
+        onclick={() => {
+          tool = { kind: 'place', part: kind };
+          selected = null;
+        }}
+      >
+        {t(`lab_part_${kind}`)}
+      </button>
+    {/each}
+  </div>
+
+  <p class="hint" aria-live="polite">{notice || hint}</p>
+
+  <div class="actions">
+    <button type="button" disabled={!past.length} onclick={undo}>{t('lab_undo')}</button>
+    <button type="button" disabled={!future.length} onclick={redo}>{t('lab_redo')}</button>
+    <button type="button" disabled={zoom >= 2} onclick={() => (zoom = Math.min(2, zoom + 0.5))}>
+      {t('lab_zoom_in')}
+    </button>
+    <button type="button" disabled={zoom <= 1} onclick={() => (zoom = Math.max(1, zoom - 0.5))}>
+      {t('lab_zoom_out')}
+    </button>
+    <button type="button" disabled={!circuit.parts.length && !circuit.wires.length} onclick={clear}>
+      {t('lab_clear')}
+    </button>
+  </div>
+
+  <div class="board-wrap">
+    <svg
+      class="board"
+      viewBox={`0 0 ${String(BOARD.width)} ${String(BOARD.height)}`}
+      width={`${String(zoom * 100)}%`}
+      role="img"
+      aria-label={t('lab_board')}
+    >
+      <rect x="0" y="0" width={BOARD.width} height={BOARD.height} rx="8" class="plastic" />
+      {#each RAILS as rail (rail.name)}
+        <line
+          x1={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
+          x2={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
+          y1="12"
+          y2={BOARD.height - 12}
+          class={rail.plus ? 'rail-plus' : 'rail-minus'}
+        />
+      {/each}
+      {#each HOLES as h (h.hole)}
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <g class="hole" onclick={() => tapHole(h.hole)}>
+          <circle cx={h.x} cy={h.y} r="9" class="hit" />
+          <rect
+            x={h.x - 3}
+            y={h.y - 3}
+            width="6"
+            height="6"
+            class={tool.kind === 'wire' && tool.from === h.hole ? 'pin from' : 'pin'}
+          />
+        </g>
+      {/each}
+
+      {#each circuit.wires as w (w.id)}
+        {@const a = holeXY(w.from)}
+        {@const b = holeXY(w.to)}
+        {#if a && b}
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <g
+            class="wire"
+            class:chosen={selected === w.id}
+            onclick={() => tool.kind === 'choose' && (selected = w.id)}
+          >
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-hit" />
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-line" />
+            <circle cx={a.x} cy={a.y} r="3.5" class="wire-end" />
+            <circle cx={b.x} cy={b.y} r="3.5" class="wire-end" />
+          </g>
+        {/if}
+      {/each}
+
+      {#each circuit.parts as p (p.id)}
+        {@const ls = legs(p)}
+        {@const first = ls[0]}
+        {@const last = ls[ls.length - 1]}
+        {@const s = result.parts[p.id]}
+        {#if first && last}
+          {@const mx = (first.x + last.x) / 2}
+          {@const my = (first.y + last.y) / 2}
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <g
+            class="part"
+            class:chosen={selected === p.id}
+            onclick={() => tool.kind === 'choose' && (selected = p.id)}
+          >
+            {#each ls as leg, k (k)}
+              <line x1={mx} y1={my} x2={leg.x} y2={leg.y} class="leg" />
+            {/each}
+            {#if p.kind === 'battery'}
+              <rect
+                x={mx - 14}
+                y={my - 7}
+                width="28"
+                height="14"
+                rx="3"
+                class={hot(p.id) ? 'battery hot' : 'battery'}
+              />
+              <rect x={mx - 14} y={my - 7} width="9" height="14" rx="2" class="battery-end" />
+            {:else if p.kind === 'resistor'}
+              <rect x={mx - 5} y={my - 16} width="10" height="32" rx="4" class="resistor" />
+              <line x1={mx - 5} x2={mx + 5} y1={my - 6} y2={my - 6} class="band" />
+              <line x1={mx - 5} x2={mx + 5} y1={my + 2} y2={my + 2} class="band" />
+            {:else if p.kind === 'led'}
+              {@const colour = p.props?.colour ?? 'red'}
+              {#if burnt(p.id)}
+                <circle cx={mx + 10} cy={my} r="8" class="burnt" />
+                <path
+                  d={`M${String(mx + 5)} ${String(my - 5)} l10 10 m0 -10 l-10 10`}
+                  class="burnt-x"
+                />
+              {:else}
+                {#if (s?.level ?? 0) > 0}
+                  <circle
+                    cx={mx + 10}
+                    cy={my}
+                    r="16"
+                    fill={LED_FILL[colour]}
+                    opacity={0.15 + 0.45 * (s?.level ?? 0)}
+                  />
+                {/if}
+                <circle
+                  cx={mx + 10}
+                  cy={my}
+                  r="8"
+                  fill={LED_FILL[colour]}
+                  class="led"
+                  opacity={0.55 + 0.45 * (s?.level ?? 0)}
+                />
+              {/if}
+              <line x1={mx} y1={first.y} x2={mx + 10} y2={my} class="leg" />
+            {:else if p.kind === 'switch' || p.kind === 'button'}
+              <rect
+                x={mx - 8}
+                y={my - 12}
+                width="16"
+                height="24"
+                rx={p.kind === 'button' ? 8 : 3}
+                class="switch"
+              />
+              <circle cx={mx} cy={p.props?.on ? my + 5 : my - 5} r="4" class="knob" />
+            {:else if p.kind === 'buzzer'}
+              <circle cx={mx + 10} cy={my} r="10" class="buzzer" />
+              {#if (s?.level ?? 0) > 0}
+                <path
+                  d={`M${String(mx + 24)} ${String(my - 8)} q6 8 0 16 M${String(mx + 30)} ${String(my - 12)} q9 12 0 24`}
+                  class="waves"
+                />
+              {/if}
+            {:else if p.kind === 'motor'}
+              {@const speed = s?.level ?? 0}
+              <circle cx={mx + 12} cy={my} r="12" class="motor" />
+              <line x1={mx + 3} y1={my} x2={mx + 21} y2={my} class="blade">
+                {#if speed !== 0 && !still}
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from={`${speed > 0 ? 0 : 360} ${String(mx + 12)} ${String(my)}`}
+                    to={`${speed > 0 ? 360 : 0} ${String(mx + 12)} ${String(my)}`}
+                    dur={`${(0.25 / Math.abs(speed)).toFixed(2)}s`}
+                    repeatCount="indefinite"
+                  />
+                {/if}
+              </line>
+            {:else if p.kind === 'ldr'}
+              <circle cx={mx + 8} cy={my} r="8" class="ldr" />
+              <path
+                d={`M${String(mx + 3)} ${String(my - 3)} q2.5 3 5 0 t5 0 M${String(mx + 3)} ${String(my + 3)} q2.5 3 5 0 t5 0`}
+                class="ldr-line"
+              />
+            {:else if p.kind === 'potentiometer'}
+              <circle cx={mx + 12} cy={my} r="11" class="pot" />
+              <line
+                x1={mx + 12}
+                y1={my}
+                x2={mx + 12 + 9 * Math.cos(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
+                y2={my + 9 * Math.sin(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
+                class="blade"
+              />
+            {/if}
+          </g>
+        {/if}
+      {/each}
+    </svg>
+  </div>
+
+  {#if chosenPart}
+    <section class="panel" aria-label={t(`lab_part_${chosenPart.kind}`)}>
+      <h2>{describe(chosenPart)}</h2>
+      {#if chosenPart.kind === 'battery'}
+        <label>
+          {t('lab_volts')}
+          <select
+            value={String(chosenPart.props?.volts ?? 3)}
+            onchange={(e) => setProps(chosenPart, { volts: Number(e.currentTarget.value) })}
+          >
+            {#each VOLTS as v (v)}
+              <option value={String(v)}>{v} V ({v / 1.5} {t('lab_cells')})</option>
+            {/each}
+          </select>
+        </label>
+      {:else if chosenPart.kind === 'resistor'}
+        <label>
+          {t('lab_ohms')}
+          <select
+            value={String(chosenPart.props?.ohms ?? 220)}
+            onchange={(e) => setProps(chosenPart, { ohms: Number(e.currentTarget.value) })}
+          >
+            {#each OHMS as o (o)}
+              <option value={String(o)}>{o} Ω</option>
+            {/each}
+          </select>
+        </label>
+      {:else if chosenPart.kind === 'led'}
+        <label>
+          {t('lab_colour')}
+          <select
+            value={chosenPart.props?.colour ?? 'red'}
+            onchange={(e) => setProps(chosenPart, { colour: e.currentTarget.value as LedColour })}
+          >
+            {#each COLOURS as c (c)}
+              <option value={c}>{t(`lab_colour_${c}`)}</option>
+            {/each}
+          </select>
+        </label>
+      {:else if chosenPart.kind === 'switch' || chosenPart.kind === 'button'}
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={chosenPart.props?.on ?? false}
+            onchange={(e) => setProps(chosenPart, { on: e.currentTarget.checked })}
+          />
+          {t(chosenPart.kind === 'switch' ? 'lab_switch_on' : 'lab_button_press')}
+        </label>
+      {:else if chosenPart.kind === 'ldr' || chosenPart.kind === 'potentiometer'}
+        <label>
+          {t(chosenPart.kind === 'ldr' ? 'lab_light' : 'lab_knob')}
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={chosenPart.props?.level ?? 0.5}
+            onchange={(e) => setProps(chosenPart, { level: Number(e.currentTarget.value) })}
+          />
+        </label>
+      {/if}
+      <div class="actions">
+        {#if chosenPart.kind !== 'battery'}
+          <button type="button" onclick={() => turn(chosenPart)}>{t('lab_turn')}</button>
+        {/if}
+        <button type="button" onclick={() => remove(chosenPart.id)}>{t('lab_remove')}</button>
+      </div>
+    </section>
+  {:else if chosenWire}
+    <section class="panel" aria-label={t('lab_wire')}>
+      <h2>{t('lab_wire_between')} {chosenWire.from} {t('lab_to')} {chosenWire.to}</h2>
+      <div class="actions">
+        <button type="button" onclick={() => remove(chosenWire.id)}>{t('lab_remove')}</button>
+      </div>
+    </section>
+  {/if}
+
+  <section class="panel" aria-live="polite" aria-labelledby="lab-problems">
+    <h2 id="lab-problems">{t('lab_problems')}</h2>
+    {#if result.problems.length}
+      <ul class="problems">
+        {#each result.problems as q (`${q.key}:${q.part}`)}
+          <li>
+            <span>{t(q.key)}</span>
+            {#if past.length}
+              <button type="button" onclick={undo}>{t('lab_undo')}</button>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {:else if circuit.parts.length}
+      <p>{t('lab_all_safe')}</p>
+    {:else}
+      <p>{t('lab_empty')}</p>
+    {/if}
+  </section>
+
+  <section class="panel">
+    <h2>{t('lab_list')}</h2>
+    {#if circuit.parts.length || circuit.wires.length}
+      <ul class="list">
+        {#each circuit.parts as p (p.id)}
+          <li>
+            <button
+              type="button"
+              class="link"
+              aria-pressed={selected === p.id}
+              onclick={() => (selected = p.id)}
+            >
+              {describe(p)}
+            </button>
+          </li>
+        {/each}
+        {#each circuit.wires as w (w.id)}
+          <li>
+            <button
+              type="button"
+              class="link"
+              aria-pressed={selected === w.id}
+              onclick={() => (selected = w.id)}
+            >
+              {t('lab_wire_between')}
+              {w.from}
+              {t('lab_to')}
+              {w.to}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p>{t('lab_empty')}</p>
+    {/if}
+  </section>
+
+  <details class="panel">
+    <summary>{t('lab_keyboard')}</summary>
+    <p class="muted">{t('lab_keyboard_about')}</p>
+    <form onsubmit={placeByName}>
+      <label>
+        {t('lab_hole')}
+        <input bind:value={keyHole} autocomplete="off" spellcheck="false" size="5" />
+      </label>
+      <button type="submit" disabled={tool.kind !== 'place'}>{t('lab_place')}</button>
+    </form>
+    <form onsubmit={wireByName}>
+      <label>
+        {t('lab_from')}
+        <input bind:value={keyFrom} autocomplete="off" spellcheck="false" size="5" />
+      </label>
+      <label>
+        {t('lab_to_hole')}
+        <input bind:value={keyTo} autocomplete="off" spellcheck="false" size="5" />
+      </label>
+      <button type="submit">{t('lab_add_wire')}</button>
+    </form>
+  </details>
+
+  <p class="muted">{t('lab_saved_note')}</p>
+  <p class="muted">{t('lab_real_safety')}</p>
+</div>
+
+<style>
+  .lab {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .tray,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* One row that scrolls sideways, so the board stays near the top on a phone. */
+  .tray {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+
+  .tray button {
+    flex: none;
+  }
+
+  button {
+    min-height: var(--tap);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+  }
+
+  button.link {
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    text-align: left;
+    text-decoration: underline;
+  }
+
+  button.link[aria-pressed='true'] {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .hint {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .board-wrap {
+    overflow: auto;
+    max-height: 75vh;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .board {
+    display: block;
+    min-width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+
+  .plastic {
+    fill: #f4f4f0;
+  }
+
+  .rail-plus,
+  .rail-minus {
+    stroke-width: 2;
+  }
+
+  .rail-plus {
+    stroke: var(--color-error);
+  }
+
+  .rail-minus {
+    stroke: var(--color-accent);
+  }
+
+  .hole {
+    cursor: pointer;
+  }
+
+  .hit {
+    fill: transparent;
+  }
+
+  .pin {
+    fill: #b0b0a8;
+  }
+
+  .pin.from {
+    fill: var(--color-focus);
+  }
+
+  .wire-hit {
+    stroke: transparent;
+    stroke-width: 12;
+  }
+
+  .wire-line {
+    stroke: var(--color-accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .wire-end {
+    fill: var(--color-accent);
+  }
+
+  .chosen .wire-line,
+  .chosen .leg {
+    stroke: var(--color-focus);
+  }
+
+  .leg {
+    stroke: #8a8a8a;
+    stroke-width: 2;
+  }
+
+  .battery {
+    fill: #333;
+  }
+
+  .battery.hot {
+    fill: var(--color-error);
+  }
+
+  .battery-end {
+    fill: var(--color-error);
+  }
+
+  .resistor {
+    fill: #d9c7a3;
+    stroke: #8a7a5a;
+  }
+
+  .band {
+    stroke: #6d4c41;
+    stroke-width: 2;
+  }
+
+  .led,
+  .burnt,
+  .buzzer,
+  .motor,
+  .ldr,
+  .pot,
+  .switch {
+    stroke: #555;
+    stroke-width: 1.5;
+  }
+
+  .burnt {
+    fill: #777;
+  }
+
+  .burnt-x,
+  .blade,
+  .waves,
+  .ldr-line {
+    fill: none;
+    stroke: #222;
+    stroke-width: 2;
+  }
+
+  .waves {
+    stroke: var(--color-accent);
+  }
+
+  .buzzer {
+    fill: #333;
+  }
+
+  .motor {
+    fill: #cfd8dc;
+  }
+
+  .ldr {
+    fill: #fff3e0;
+  }
+
+  .ldr-line {
+    stroke: #b71c1c;
+    stroke-width: 1.2;
+  }
+
+  .pot {
+    fill: #90a4ae;
+  }
+
+  .switch {
+    fill: #eceff1;
+  }
+
+  .knob {
+    fill: var(--color-accent);
+  }
+
+  .panel {
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .panel h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-base);
+  }
+
+  .panel label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .problems,
+  .list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .problems li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  input:not([type]) {
+    min-height: var(--tap);
+    padding: 0 var(--space-2);
+    font: inherit;
+  }
+</style>

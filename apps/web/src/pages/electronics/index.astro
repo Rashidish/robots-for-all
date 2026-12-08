@@ -1,12 +1,27 @@
 ---
-// The Electronics library (electronics spec EL-1): the recipes (robot-parts-next §4.2, with the
-// grade filter under their heading, RP-6) and the
-// three maps at the top, then every topic
-// by the five body families.
+// The Electronics library (electronics spec EL-1): the electronics lab (electronics lab EL-1),
+// the recipes (robot-parts-next §4.2, with the grade filter under their heading, RP-6) and the
+// three maps at the top, then every topic by the five body families.
 import ElectronicsMaps from '../../components/ElectronicsMaps.astro';
 import TopicLibrary from '../../components/TopicLibrary.astro';
+import { localHref, m } from '../../i18n';
 ---
 
 <TopicLibrary kind="electronics">
+  <p class="lab-link">
+    <a class="button" href={localHref('/electronics/lab/')}>
+      {m.lab_open()}
+    </a>
+    <span>{m.lab_open_about()}</span>
+  </p>
   <ElectronicsMaps />
 </TopicLibrary>
+
+<style>
+  .lab-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+</style>
