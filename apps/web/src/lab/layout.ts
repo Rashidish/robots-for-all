@@ -3,7 +3,7 @@
 // holes a–e, the gap, holes f–j, then the bottom + and − rails. A part is placed with one tap:
 // its first leg goes in the tapped hole and its other legs in the rows below, in the same letter
 // (so each leg is in its own row of five joined holes, as on a real board).
-import { COLUMNS } from '../../../../packages/circuit/src/breadboard';
+import { COLUMNS, netOf } from '../../../../packages/circuit/src/breadboard';
 import type { Circuit, Part, PartProps } from '../../../../packages/circuit/src/model';
 import { PARTS, type PartKind } from '../../../../packages/circuit/src/parts';
 
@@ -190,4 +190,45 @@ export function usedHoles(circuit: Circuit): Map<string, string> {
 export function fits(part: Part, circuit: Circuit): boolean {
   const used = usedHoles(circuit);
   return Object.values(part.at).every((point) => !used.has(point));
+}
+
+/**
+ * A part placed for the diagram view (EL-c4): the first spot, top to bottom, where every leg
+ * goes into a strip with nothing else in it, so the new part joins nothing until the learner
+ * joins it. A battery pack goes on the top rails, or the bottom ones if the top are in use.
+ * Null when there's no room.
+ */
+export function autoPlace(kind: PartKind, circuit: Circuit): Part | null {
+  const used = usedHoles(circuit);
+  const busy = new Set([...used.keys()].map((h) => netOf(h)));
+  if (kind === 'battery') {
+    for (const side of ['t', 'b'] as const) {
+      if (busy.has(`plus-${side}`) || busy.has(`minus-${side}`)) continue;
+      return placePart(kind, side === 't' ? 'a1' : 'f1', circuit);
+    }
+    return null;
+  }
+  for (let row = 1; row <= COLUMNS; row += 1)
+    for (const letter of ['a', 'f']) {
+      const part = placePart(kind, `${letter}${String(row)}`, circuit);
+      if (part && Object.values(part.at).every((point) => !busy.has(netOf(point)))) return part;
+    }
+  return null;
+}
+
+/**
+ * A free hole on a node (EL-c4): a hole not yet used, in a strip or rail that already belongs
+ * to the node. `nodeOf` gives the node of any point (from the solver's connections). Null when
+ * all of the node's strips are full.
+ */
+export function freeHoleOn(
+  node: number,
+  circuit: Circuit,
+  nodeOf: (point: string) => number
+): string | null {
+  const used = usedHoles(circuit);
+  const nets = new Set(
+    [...used.keys()].filter((point) => nodeOf(point) === node).map((point) => netOf(point))
+  );
+  return boardHoles().find((h) => !used.has(h.hole) && nets.has(netOf(h.hole)))?.hole ?? null;
 }
