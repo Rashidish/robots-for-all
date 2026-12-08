@@ -187,10 +187,8 @@ test('a learner hands in the circuit from a lab lesson (electronics lab EL-d3, E
   await expect(page).toHaveURL(/\/lessons\/p2-lab-01\/hand-in\/$/);
   await expect(page.getByLabel('Circuit to hand in')).toHaveValue('lesson');
   await expect(page.getByText(/2 parts\. Only the parts and wires are handed in/)).toBeVisible();
-  await page.getByLabel('Circuit to hand in').selectOption('');
-  await page.getByRole('button', { name: 'Hand in' }).click();
-  await expect(page.getByText('Choose your circuit.')).toBeVisible();
-  await page.getByLabel('Circuit to hand in').selectOption('lesson');
+  // Needed, so there is no "No circuit" to choose.
+  await expect(page.getByRole('option', { name: 'No circuit' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 10_000 });
 
