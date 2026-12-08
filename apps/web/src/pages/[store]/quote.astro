@@ -1,0 +1,38 @@
+---
+// Kit store KS-a3 (spec KS-4): /store/quote/#<reference>, a quote to print or save as a PDF for a
+// school's finance office. Built only with the store page; the quote is read from the database by
+// the adult who asked for it (the reference after # never reaches a server log). Who it is for is
+// typed on this page for the printout and never stored.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m, pageLang } from '../../i18n';
+import { featureOn } from '../../site';
+
+export function getStaticPaths() {
+  return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { store: 'store' } }] : [];
+}
+
+const holes = Object.fromEntries(['reference', 'days'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(
+      ([key]) => key.startsWith('quote_') || /^store_(subtotal|vat|delivery|total)$/.test(key)
+    )
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+---
+
+<BaseLayout title={m.quote_title()}>
+  <div id="quote" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+    <h1>{m.quote_title()}</h1>
+    <p>{m.quote_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('quote');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const language = target.dataset['language'] ?? 'en';
+    void import('../../store/quote-start').then(({ start }) => start(target, labels, language));
+  }
+</script>

@@ -98,3 +98,67 @@ test('a learner on the phone sees no kits, prices or kit links', async ({ page }
   await expect(page.getByRole('button', { name: 'Add to cart' })).toHaveCount(0);
   expect(calls).toBe(0);
 });
+
+test('a signed-in adult gets a quote priced by the server and prints it', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+    localStorage.setItem('rfa-cart', '{"rhino-kit":2}');
+  });
+  let asked: unknown = null;
+  const QUOTE = {
+    reference: 'Q-2026-7KQ4MZ',
+    created_at: '2026-12-08T10:00:00Z',
+    valid_until: '2027-01-07',
+    lines: [
+      { kit: 'rhino-kit', name: 'Waving rhino kit', qty: 2, price_cents: 10000, vat_cents: 1500 }
+    ],
+    subtotal_cents: 20000,
+    vat_cents: 3000,
+    delivery_cents: 6000,
+    total_cents: 29000,
+    vat_percent: 15,
+    seller: {
+      company_name: 'Robots For All NPC',
+      company_address: '1 Example Road\nDurban',
+      company_email: 'shop@example.org',
+      vat_number: '4123456789',
+      bank_details: 'Example Bank, account 123456789',
+      delivery_days: '5 to 10 working days'
+    }
+  };
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop();
+    if (fn === 'store_kits') return route.fulfill({ json: KITS });
+    if (fn === 'my_quotes') return route.fulfill({ json: [] });
+    if (fn === 'create_quote') {
+      asked = route.request().postDataJSON();
+      return route.fulfill({ json: QUOTE.reference });
+    }
+    if (fn === 'quote_view') return route.fulfill({ json: QUOTE });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/store/');
+  await page.getByRole('button', { name: 'Get a quote' }).click();
+  await expect(page).toHaveURL(/\/store\/quote\/#Q-2026-7KQ4MZ$/);
+  expect(asked).toEqual({ p_items: [{ kit: 'rhino-kit', qty: 2 }] });
+  await expect(page.getByRole('heading', { name: 'Quote Q-2026-7KQ4MZ' })).toBeVisible();
+  await expect(page.getByText('Robots For All NPC')).toBeVisible();
+  await expect(page.locator('.sums')).toContainText(/290[.,]00/);
+  await expect(page.getByText('using the reference Q-2026-7KQ4MZ')).toBeVisible();
+  await page.getByLabel('For (school, club or name)').fill('Sizwe Primary');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden();
+});
+
+test('signed out, the cart offers sign-in for a quote', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-cart', '{"rhino-kit":1}'));
+  await page.route('**/db/rest/v1/rpc/store_kits', (route) => route.fulfill({ json: KITS }));
+  await page.goto('/store/');
+  await expect(
+    page.getByRole('link', { name: 'Sign in to get a quote for your school or club' })
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Get a quote' })).toHaveCount(0);
+});

@@ -1,0 +1,88 @@
+---
+// Shop → Quotes (kit store KS-a3, migration 0128): the latest quotes, to match an EFT payment or
+// a purchase order to its reference. A quote holds no name, address or phone; marking a quote
+// paid comes with payments (KS-b).
+import Admin from '../../layouts/Admin.astro';
+import { centsToRand } from '../../lib/kits';
+import { canManageShop } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+interface Row {
+  reference: string;
+  created_at: string;
+  valid_until: string;
+  total_cents: number;
+  lines: { kit: string; name: string; qty: number }[];
+}
+const find = (Astro.url.searchParams.get('reference') ?? '').trim();
+const { data, error } = await supabase.rpc('shop_quotes_admin', {
+  p_reference: find || null
+});
+const rows = (data as Row[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const today = new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
+---
+
+<Admin title="Shop → Quotes">
+  {error && (
+    <p class="error" role="alert">
+      {error.message}
+    </p>
+  )}
+  <p>
+    Quotes adults asked for from the store, newest first (the last 200). Prices are as they were
+    when each quote was made. <a href="/shop/kits/">Kits →</a>
+  </p>
+  <form method="get" class="find">
+    <label>
+      Reference
+      <input name="reference" value={find} placeholder="Q-2026-7KQ4MZ" />
+    </label>
+    <button type="submit">Find</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Reference</th>
+          <th scope="col">Made</th>
+          <th scope="col">Valid until</th>
+          <th scope="col">Kits</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((q) => (
+          <tr>
+            <td>{q.reference}</td>
+            <td>{when(q.created_at)}</td>
+            <td>
+              {q.valid_until}
+              {today > q.valid_until && <small> · expired</small>}
+            </td>
+            <td>{q.lines.map((l) => `${l.qty} × ${l.name}`).join(', ')}</td>
+            <td>{centsToRand(q.total_cents)}</td>
+          </tr>
+        ))}
+        {rows.length === 0 && (
+          <tr>
+            <td colspan="5">No quotes{find ? ` with reference ${find}` : ''}.</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</Admin>
+
+<style>
+  .find {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+</style>

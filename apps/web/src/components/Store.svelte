@@ -4,6 +4,7 @@
   // ask an adult (the server also returns no kits to a learner's session). Prices are the
   // server's (before VAT, VAT and one delivery per order); nothing is paid here yet.
   import { onMount } from 'svelte';
+  import { AccountError, browserClient } from '../account/client';
   import {
     type Cart,
     cartTotals,
@@ -20,10 +21,12 @@
   interface Props {
     labels: Record<string, string>;
     language: string;
+    /** Accounts are on: signed-in adults can ask for a quote (KS-a3). */
+    accounts: boolean;
     /** Catalogue part names, for the "What's in the box" lists. */
     partNames: Record<string, string>;
   }
-  let { labels, language, partNames }: Props = $props();
+  let { labels, language, partNames, accounts }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
@@ -36,6 +39,10 @@
   let kits = $state<StoreKit[]>([]);
   let cart = $state<Cart>({});
   let only = $state('');
+  let signedIn = $state(false);
+  let asking = $state(false);
+  let quoteError = $state('');
+  let quotes = $state<{ reference: string; created_at: string; total_cents: number }[]>([]);
   const totals = $derived(cartTotals(cart, kits));
   const shown = $derived(only ? kits.filter((k) => k.source === only) : kits);
   const storage = () => {
@@ -71,7 +78,37 @@
     only = m?.[1] ?? '';
     cart = readCart(storage());
     void load();
+    if (accounts) void loadQuotes();
   });
+
+  async function loadQuotes() {
+    try {
+      const client = browserClient();
+      signedIn = (await client.session()) !== null;
+      if (signedIn) quotes = await client.rpc('my_quotes');
+    } catch {
+      quotes = [];
+    }
+  }
+
+  /** KS-a3: the server prices the quote again from the kit ids and numbers only. */
+  async function askForQuote() {
+    asking = true;
+    quoteError = '';
+    try {
+      const items = totals.lines.map((l) => ({ kit: l.kit.id, qty: l.qty }));
+      const reference = await browserClient().rpc<string>('create_quote', { p_items: items });
+      window.location.assign(`${quoteHref}#${reference}`);
+    } catch (err) {
+      quoteError =
+        err instanceof AccountError && err.status === 401
+          ? t('store_quote_sign_in')
+          : t('store_quote_failed');
+      asking = false;
+    }
+  }
+  const quoteHref = language === 'en' ? '/store/quote/' : `/${language}/store/quote/`;
+  const signInHref = language === 'en' ? '/account/' : `/${language}/account/`;
 
   function change(id: string, n: number) {
     cart = setQty(cart, id, n);
@@ -175,9 +212,31 @@
         <dt><strong>{t('store_total')}</strong></dt>
         <dd><strong>{money(totals.total)}</strong></dd>
       </dl>
+      {#if accounts && signedIn}
+        <button type="button" class="button" disabled={asking} onclick={askForQuote}>
+          {t('store_quote_ask')}
+        </button>
+      {:else if accounts}
+        <p><a href={signInHref}>{t('store_quote_sign_in')}</a></p>
+      {/if}
+      {#if quoteError}<p role="alert">{quoteError}</p>{/if}
       <p class="muted">{t('store_pay_soon')}</p>
     {/if}
   </section>
+
+  {#if quotes.length > 0}
+    <section aria-labelledby="quotes-title">
+      <h2 id="quotes-title">{t('store_quotes')}</h2>
+      <ul>
+        {#each quotes as q (q.reference)}
+          <li>
+            <a href={`${quoteHref}#${q.reference}`}>{q.reference}</a>
+            · {new Date(q.created_at).toLocaleDateString(`${language}-ZA`)} · {money(q.total_cents)}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
 {/if}
 
 <style>
