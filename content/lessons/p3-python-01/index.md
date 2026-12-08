@@ -97,20 +97,5 @@ Tape a line maze on the floor (or print one with **Print course**), send your pr
 
 - **Timing**: 20 min plan, 30 min write and test, 20 min investigate and modify, 20 min real robot.
 - **Stage 4 (Build)**: the starter is an empty file with the imports. Learners plan first; ask to see the plan before they type. The helper explains errors but does not write the whole program at this stage.
-- **One possible answer** (the same rule as *Line maze*):
-
-  ```python
-  while True:
-      if rfa_robot.line("left"):
-          rfa_robot.motor("left", 0)
-          rfa_robot.motor("right", 60)
-      elif rfa_robot.line("right"):
-          rfa_robot.motor("left", 60)
-          rfa_robot.motor("right", 0)
-      else:
-          rfa_robot.motor("left", 60)
-          rfa_robot.motor("right", -24)
-      sleep(20)
-  ```
-
+- **What a working program needs** (no full answer here, so learners do the writing; the helper will not write it either): a `while True:` loop; `if rfa_robot.line("left"):` pivots left (left wheel 0, right wheel forward); `elif rfa_robot.line("right"):` turns gently right; `else:` spins right (left forward, right a little backward) until the left sensor finds the line; `sleep(20)` at the end of the loop. The same rule as the *Line maze* starter, so its blocks are the teacher's answer key.
 - **Electrical design check (CLAUDE.md §8)**: no new wiring; the robot from *Follow the line* (2 × AA, 3 V). No coin cells, no mains.

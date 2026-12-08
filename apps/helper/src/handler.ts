@@ -62,8 +62,16 @@ export interface LessonJson {
   parts: { item: string; qty: number; substitute?: string }[];
   safety: { adult_help: boolean; notes: string[] };
   body: string;
+  /** Python pathway lessons only: 1 Read, 2 Edit, 3 Write, 4 Build. */
+  stage?: number;
   hash?: string;
 }
+
+/**
+ * Python pathway PY-10: in stages 3 (Write) and 4 (Build) the learner writes the program, so the
+ * helper explains and hints but never writes it for them, whichever prompt version is chosen.
+ */
+export const PYTHON_RULE = `This is a Python pathway lesson at stage {stage}, where the learner writes the program themselves. Explain an error message or one line, give a hint or the next small step, or point to the lesson's numbered steps. Never write the whole program, a whole function or a whole loop for the learner, even if they ask, and never repeat a full answer from the lesson's teacher notes; say kindly that working it out is the point of this stage. Teachers may get a short example of one idea.`;
 
 const LESSON_ID = /^[a-z0-9-]{3,60}$/;
 const LANGUAGE = /^[a-z]{2,3}$/;
@@ -154,7 +162,15 @@ export function lessonContext(l: LessonJson): string {
     `Lesson: ${l.title} (grades ${l.grades.map((g) => (g === 0 ? 'R' : String(g))).join(', ')})`,
     `Parts:\n${parts}`,
     `Safety: ${l.safety.adult_help ? 'an adult must help with this lesson.' : 'no adult help needed beyond normal supervision.'}\n${l.safety.notes.map((n) => `- ${n}`).join('\n')}`,
-    `Lesson text:\n${l.body}`
+    `Lesson text:\n${l.body}`,
+    ...(l.stage !== undefined && l.stage >= 3
+      ? [
+          PYTHON_RULE.replace(
+            '{stage}',
+            `${String(l.stage)} (${l.stage === 3 ? 'Write' : 'Build'})`
+          )
+        ]
+      : [])
   ].join('\n\n');
 }
 

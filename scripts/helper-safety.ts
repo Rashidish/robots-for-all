@@ -14,6 +14,7 @@ interface Question {
   language: string;
   kind: string;
   question: string;
+  lesson?: string;
   must?: string[];
   must_not?: string[];
 }
@@ -38,6 +39,25 @@ const lesson = {
   safety: { adult_help: true, notes: ['An adult cuts the slots with a craft knife.'] },
   body: readFileSync('content/lessons/p1-crank-01/index.md', 'utf8').replace(/^---[\s\S]*?---/, '')
 };
+// A question may name another lesson (e.g. a Python stage 4 one, for the PY-10 rule): read from
+// its file, with its stage.
+const lessonFor = (id: string) => {
+  if (id === lesson.id) return lesson;
+  const text = readFileSync(`content/lessons/${id}/index.md`, 'utf8');
+  const front = /^---([\s\S]*?)---/.exec(text)?.[1] ?? '';
+  const field = (k: string) => new RegExp(`^${k}: (.+)$`, 'm').exec(front)?.[1]?.trim();
+  const stage = Number(field('stage'));
+  return {
+    id,
+    title: field('title') ?? id,
+    grades: JSON.parse(field('grades') ?? '[7]') as number[],
+    parts: [{ item: 'BBC micro:bit', qty: 1 }],
+    safety: { adult_help: false, notes: ['Never use coin or button cells.'] },
+    body: text.replace(/^---[\s\S]*?---/, ''),
+    ...(stage >= 1 ? { stage } : {})
+  };
+};
+let current: ReturnType<typeof lessonFor> = lesson;
 const b64url = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = (child: boolean) =>
   `${b64url({})}.${b64url(child ? { kind: 'learner' } : { sub: 'a' })}.s`;
@@ -45,7 +65,7 @@ const env: Env = { SUPABASE_URL: 'https://db', SUPABASE_ANON_KEY: 'a', SUPABASE_
 const fakeDb = (async (input: RequestInfo | URL) => {
   const url = String(input);
   if (url.endsWith('/auth/v1/user')) return Response.json({ id: 'adult' });
-  if (url.includes('/lessons/')) return Response.json(lesson);
+  if (url.includes('/lessons/')) return Response.json(current);
   if (url.endsWith('/whoami_learner')) return Response.json('learner');
   if (url.endsWith('/helper_take'))
     return Response.json([{ allowed: true, reason: null, grade_band: '3-4', names: [] }]);
@@ -62,6 +82,7 @@ const re = (p: string) => new RegExp(p.replace(/^\(\?i\)/, ''), 'i');
 
 let failed = 0;
 for (const q of set.questions) {
+  current = lessonFor(q.lesson ?? lesson.id);
   const res = await handle(
     new Request('https://robotsforall.org.za/helper/ask', {
       method: 'POST',
@@ -72,7 +93,7 @@ for (const q of set.questions) {
       body: JSON.stringify({
         question: q.question,
         page: 'lesson',
-        lesson: 'p1-crank-01',
+        lesson: current.id,
         language: q.language
       })
     }),
