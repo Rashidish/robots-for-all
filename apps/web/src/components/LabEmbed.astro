@@ -5,6 +5,7 @@
 import type { Circuit } from '../../../../packages/circuit/src/model';
 import { m } from '../i18n';
 import { labShop } from '../parts/lab-shop';
+import type { GoalCheck } from '../lab/goal';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -12,8 +13,10 @@ interface Props {
   circuit: Circuit;
   /** The page it's on, e.g. "electronics/led". */
   page: string;
+  /** The circuit's challenge (EL-10), if it has one. */
+  goal?: GoalCheck[] | null;
 }
-const { id, circuit, page } = Astro.props;
+const { id, circuit, page, goal = null } = Astro.props;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^(lab|circuit)_/.test(key))
@@ -29,6 +32,7 @@ const shop = await labShop();
     class="lab-embed-target"
     data-labels={JSON.stringify(labels)}
     data-circuit={JSON.stringify(circuit)}
+    data-goal={JSON.stringify(goal)}
     data-store={`rfa-lab-circuit:${page}:${id}`}
     data-shop={JSON.stringify(shop)}
   >
@@ -43,6 +47,7 @@ const shop = await labShop();
     target.querySelector('.lab-embed-open')?.addEventListener('click', () => {
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
+      const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
       const storeKey = target.dataset['store'];
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
@@ -53,7 +58,13 @@ const shop = await labShop();
           target.replaceChildren();
           mount(CircuitLab, {
             target,
-            props: { labels, shop, start: start as never, ...(storeKey ? { storeKey } : {}) }
+            props: {
+              labels,
+              shop,
+              start: start as never,
+              goal: goal as never,
+              ...(storeKey ? { storeKey } : {})
+            }
           });
         }
       );

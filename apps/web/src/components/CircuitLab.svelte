@@ -32,6 +32,7 @@
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { type Outputs, pinInputs, withOutputs } from '../lab/program';
+  import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
 
   interface Props {
     labels: Record<string, string>;
@@ -41,8 +42,16 @@
     storeKey?: string;
     /** Catalogue names and prices for Print wiring (EL-9), from the page. */
     shop?: Shop;
+    /** The starting circuit's challenge (EL-10): checks the solver answers. */
+    goal?: GoalCheck[] | null;
   }
-  let { labels, start = null, storeKey = 'rfa-lab-circuit', shop = {} }: Props = $props();
+  let {
+    labels,
+    start = null,
+    storeKey = 'rfa-lab-circuit',
+    shop = {},
+    goal = null
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   const OHMS = [10, 47, 100, 220, 330, 470, 1_000, 2_200, 4_700, 10_000, 47_000, 100_000];
@@ -82,7 +91,9 @@
   /** The pins the running micro:bit program set (EL-7), or null when no program runs. */
   let pinsOut = $state<Outputs | null>(null);
   const hasMicrobit = $derived(circuit.parts.some((p) => p.kind === 'microbit'));
-  const result = $derived(solve(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit));
+  const shown = $derived(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit);
+  const result = $derived(solve(shown));
+  const met = $derived(goal ? goalMet(shown, goal, result) : []);
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
   // Volts at any hole: the voltage of its node, or null when nothing joins it to the circuit.
@@ -371,6 +382,11 @@
 
   /** A part's name (translation keys use _ where part kinds use -). */
   const partName = (kind: PartKind) => t(`lab_part_${kind.replace('-', '_')}`);
+
+  const goalText = (g: GoalCheck) => {
+    const w = goalWords(g);
+    return w.part ? `${partName(w.part as PartKind)}: ${t(w.key)} ${String(w.ma)} mA` : t(w.key);
+  };
 
   const burnt = (id: string) =>
     result.problems.some((q) => q.part === id && q.key === 'circuit_led_burnt');
@@ -812,6 +828,24 @@
     </section>
   {/if}
 
+  {#if goal?.length}
+    <section class="panel" aria-live="polite" aria-labelledby="lab-goal-title">
+      <h2 id="lab-goal-title">{t('lab_goal_title')}</h2>
+      <ul class="goal">
+        {#each goal as g, i (i)}
+          <li class:met={met[i]}>
+            <span aria-hidden="true">{met[i] ? '✓' : '○'}</span>
+            {goalText(g)}
+            <span class="muted">({met[i] ? t('lab_goal_met') : t('lab_goal_not_yet')})</span>
+          </li>
+        {/each}
+      </ul>
+      {#if met.length && met.every(Boolean)}
+        <p class="done">{t('lab_goal_done')}</p>
+      {/if}
+    </section>
+  {/if}
+
   <section class="panel" aria-live="polite" aria-labelledby="lab-problems">
     <h2 id="lab-problems">{t('lab_problems')}</h2>
     {#if result.problems.length}
@@ -938,6 +972,25 @@
 </div>
 
 <style>
+  .goal {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .goal li {
+    padding: var(--space-1) 0;
+  }
+
+  .goal li.met {
+    font-weight: 600;
+  }
+
+  .done {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
   .saved {
     display: flex;
     flex-wrap: wrap;

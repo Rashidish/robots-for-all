@@ -98,7 +98,7 @@ test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
   });
 });
 
-test.describe('The lab on a topic page (electronics lab EL-b2)', () => {
+test.describe('The lab on a topic page (electronics lab EL-b2, EL-d2)', () => {
   test('the LED topic opens the lab with its starting circuit; Start again goes back to it', async ({
     page
   }) => {
@@ -110,6 +110,14 @@ test.describe('The lab on a topic page (electronics lab EL-b2)', () => {
     const list = section.getByRole('list');
     await expect(list.getByRole('button', { name: /LED \(Red\).*lit/ })).toBeVisible();
     await expect(section.getByText('Everything is safe.')).toBeVisible();
+    // Its challenge (EL-d2): every check met by the starting circuit.
+    const challenge = section.getByRole('region', { name: 'Challenge' });
+    await expect(challenge.getByRole('listitem')).toHaveText([
+      /An LED is lit \(done\)/,
+      /LED: at most 20 mA \(done\)/,
+      /Nothing burns out or gets hot \(done\)/
+    ]);
+    await expect(challenge).toContainText('Challenge done!');
 
     // Change it: without the resistor the LED burns out.
     await list.getByRole('button', { name: /^Resistor/ }).click();
@@ -119,6 +127,8 @@ test.describe('The lab on a topic page (electronics lab EL-b2)', () => {
     await section.getByRole('textbox', { name: 'To', exact: true }).fill('b6');
     await section.getByRole('button', { name: 'Add wire' }).click();
     await expect(section).toContainText('Too much current: the LED burnt out.');
+    await expect(challenge).toContainText('An LED is lit (not yet)');
+    await expect(challenge).not.toContainText('Challenge done!');
 
     // Kept for this page on the phone; Start again restores the starting circuit.
     await page.reload();
