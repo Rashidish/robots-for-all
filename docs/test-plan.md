@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 1.97 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
+> **Version:** 1.98 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
