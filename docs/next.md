@@ -327,7 +327,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [x] **PY-a: format and editor modes** (PY-1 to PY-3): `track: python`, `stage`, Python starter programs, per-stage editor modes, code keyboard bar, autocomplete; no Pyodide. In two parts:
   - [x] **PY-a1: format and editor modes** (2026-12-08, #377): `track` and `stage` in lesson front matter (checked); the lesson's editor link carries the stage and the program keeps it; stage 1 shows the blocks with their Python below, stage 2 types Python with the blocks as a picture, stages 3–4 are Python only.
-  - [x] **PY-a2: code keyboard bar** (PY-3) (2026-12-08, #PR): the keyboard bar on phones, indent and un-indent, autocomplete for `microbit` and robot calls, line numbers, pinch to zoom; under 15 KB.
+  - [x] **PY-a2: code keyboard bar** (PY-3) (2026-12-08, #379): the keyboard bar on phones, indent and un-indent, autocomplete for `microbit` and robot calls, line numbers, pinch to zoom; under 15 KB.
 - [ ] **PY-b: errors and checks** (PY-4, PY-5): syntax check before running, friendly messages for 20 common errors (i18n), lesson checks in the simulator.
 - [ ] **PY-c: lessons and certificate** (PY-6 to PY-10): 16 lessons (`in_review`), stage badges, *Python with micro:bit* certificate, class progress, helper rule (no full solutions in stages 3–4).
 
