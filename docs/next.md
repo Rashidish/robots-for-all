@@ -34,6 +34,8 @@
 
 - **EV-f part 3c guest winners' names** (built 2026-12-07): a guest member's name goes into the winners' export for the outside body only when the event asks for the `names_to_outside_body` consent and that member's consent (a parent's for a child) is recorded; otherwise it is counted as *Names not shared*. Please confirm this in the guest teams row of `docs/legal/lawyer-review.md`, and whether templates for outside bodies must always ask for that consent.
 
+- **NL-a2 newsletter by email and WhatsApp** (newsletter spec NL-1 to NL-3, §6): adults opt in to a monthly newsletter about lessons, events, competitions and results. Under POPIA s69 this is electronic direct marketing, so Claude Code will build it behind a `newsletter_subscriptions` legal switch, off until the lawyer signs off. Please add a row to `docs/legal/lawyer-review.md` with the opt-in wording for email and for WhatsApp (and its version), whether double opt-in by email and a confirming reply button on WhatsApp are enough proof of consent, what every message must carry (sender, unsubscribe), how long consent and the suppression list are kept, and whether an adult may be asked at enrolment.
+
 - **EV-f part 3d event terms** (built 2026-12-07): the owner publishes our event terms from the back office (*Event terms*) with a note of the lawyer's sign-off; nothing is asked until the first version is published. The adult who registers a team (a teacher for a class team, a guest team's coach) accepts the current version and the organiser's extra terms for the whole team, once per event and again after a change. Still needed from the planning chat: the terms text and its lawyer-review row, including whether that adult may accept for the children in the team or a parent must accept too (guest teams already record a parent's consents per child).
 
 ## Queue
@@ -304,7 +306,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### Newsletter (spec `docs/specs/newsletter.md` v0.2, approved 2026-12-02)
 
-- [ ] **NL-a: in-app News and subscriptions** (NL-0 to NL-3): News page and new-issue dot for everyone signed in, child edition for learners (no sponsor or shop), mute; email and WhatsApp for adults only, double opt-in, sections, language and channel, one-tap unsubscribe and suppression, `/newsletter/`, account settings.
+- [ ] **NL-a: in-app News and subscriptions** (NL-0 to NL-3), in two parts:
+  - [x] **NL-a1: in-app News** (2026-12-08, #375): the News page for everyone signed in, the child edition for a learner's session (the database refuses a sponsor or a link off the site in it), the last issues kept on the phone for offline, a new-issue dot in the bottom menu (News with the Inbox icon in the learner's menu; in Menu for others) and a mute (migration 0124). Issues are written from NL-b's editor.
+  - [ ] **NL-a2: email and WhatsApp subscriptions** (NL-1 to NL-3): adults only, double opt-in, sections, language and channel, one-tap unsubscribe and suppression, `/newsletter/`, account settings; behind a `newsletter_subscriptions` legal switch (direct marketing, question below).
 - [ ] **NL-b: issue editor and sending** (NL-4, NL-7, NL-8; needs PE-c): blocks, preview at 360 px and in email, test send, two-person approval, scheduled sending through `apps/notify` with caps.
 - [ ] **NL-c: draft from this month** (NL-5, NL-6, NL-11): facts plus AI wording (labelled until approved), results and rankings from confirmed public results only, sponsor slot (switch off).
 - [ ] **NL-d: archive and statistics** (NL-9, NL-10): `/newsletter/<yyyy-mm>/`, offline, anonymous views, counts into impact reporting.

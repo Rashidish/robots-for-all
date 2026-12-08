@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.2 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.3 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -48,6 +48,8 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 - Tables: `newsletter_subscriber` (account or email, sections, language, channel, consent fields, status), `newsletter_issue` (blocks JSON per language, status, writer, approver, schedule), `newsletter_send` (counts per issue and channel).
 - Email through the provider behind `apps/notify` (the only holder of the keys); a dedicated sending subdomain with SPF, DKIM and DMARC set by the owner.
 - Archive pages built by the site from published issues (static, small).
+- **As built (NL-a1, migration 0124):** `newsletter_issues` holds each edition as `{ "<lang>": { title, blocks } }`; blocks are `headline`, `text`, `items` (title, text, link), `button` (text, link) and, for adults only, `sponsor`. A database check refuses a child edition with any other block or with a link off the site (adults may link to `https://` elsewhere); the News page drops anything else again. `news_issues(lang)` gives the last 12 published issues in the caller's edition (a learner's session: child; an adult: adult), in that language or else English; `news_latest()` feeds the dot. Nothing about who read what is stored.
+- **The dot:** the learner's page and the account page ask `news_latest()` when they open and keep the answer on the phone; every page's bottom menu shows the dot (on News for a learner, on Menu and News in it for others) when that is newer than the issue last opened on this phone, unless muted on the News page. It is per phone, not per person: on a shared phone, opening News as one reader clears it for the next. The last list of issues is kept on the phone per reader, so News opens offline.
 
 ## 6. Privacy and safety (POPIA)
 
@@ -72,7 +74,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 
 ## 9. Work plan
 
-1. **NL-a:** in-app News page and dot with adult and child editions (NL-0); subscriptions, double opt-in, sections, unsubscribe and suppression, account settings, `/newsletter/` page.
+1. **NL-a:** in-app News page and dot with adult and child editions (NL-0); subscriptions, double opt-in, sections, unsubscribe and suppression, account settings, `/newsletter/` page. Built in two parts: **NL-a1** the in-app News (no lawyer needed) and **NL-a2** email and WhatsApp subscriptions, behind a `newsletter_subscriptions` legal switch (direct marketing under POPIA s69; question in `docs/next.md`).
 2. **NL-b:** back-office issue editor, preview, test send, two-person approval, scheduled sending through `apps/notify` (needs PE-c).
 3. **NL-c:** Draft from this month (facts and AI wording), results and rankings blocks, sponsor slot (switch off).
 4. **NL-d:** web archive, statistics into impact reporting.
@@ -92,3 +94,4 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 |---|---|---|
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |
+| 0.3 | 2026-12-08 | NL-a split into NL-a1 (in-app News, built) and NL-a2 (subscriptions behind a legal switch); as-built notes for issues, blocks and the dot (§5) |

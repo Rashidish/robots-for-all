@@ -55,6 +55,7 @@
       const s = await client.session();
       step = s ? 'signed-in' : 'email';
       if (s) {
+        void import('../news/dot').then(({ checkNews }) => checkNews());
         await acceptInvite();
         await acceptGuardian();
         await loadName();

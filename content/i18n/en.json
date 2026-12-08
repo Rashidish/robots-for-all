@@ -3757,5 +3757,19 @@
   "account_rooms_child_about": "Your child can build programs with classmates in their class or team, live on their phones. They see nicknames and send picture messages; there is nothing to type. Their teacher can see and join the rooms. Turning it off takes your child out of any room within a minute.",
   "account_rooms_child_on": "Let my child build together",
   "account_rooms_child_turned_on": "Build together is on for your child.",
-  "account_rooms_child_turned_off": "Build together is off for your child."
+  "account_rooms_child_turned_off": "Build together is off for your child.",
+  "nav_news": "News",
+  "learner_nav_news": "News",
+  "nav_news_new": "New issue",
+  "news_title": "News",
+  "news_intro": "What is happening at Robots For All: new lessons, challenges, competitions and results.",
+  "news_loading": "Loading the news…",
+  "news_empty": "No news yet. The first issue is on its way.",
+  "news_offline": "No connection: this is the news last opened on this phone.",
+  "news_signed_out": "Sign in to read the news.",
+  "news_signin_learner": "Learners: sign in with your class",
+  "news_signin_adult": "Teachers and parents: sign in",
+  "news_special": "Special issue",
+  "news_older": "Earlier issues",
+  "news_mute": "Don't show the new-issue dot on this phone"
 }
