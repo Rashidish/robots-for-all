@@ -412,10 +412,10 @@ How to use this list: add a row whenever a step adds something only a person can
 | 1.65 | 2026-12-07 | B176 Guest members' gender (EV-f part 3a) |
 | 1.66 | 2026-12-07 | B177 Guest teams on event day (EV-f part 3b) |
 | 1.67 | 2026-12-07 | B178 Guest winners' names (EV-f part 3c) |
+| 1.88 | 2026-12-08 | B197: lab numbers against real parts (EL-a) |
 | 1.87 | 2026-12-08 | B196: Python in class progress and the helper rule (PY-c5c) |
 | 1.86 | 2026-12-08 | B195: Python with micro:bit certificate (PY-c5b) |
 | 1.85 | 2026-12-08 | B194: Python stage badges (PY-c5a) |
-| 1.88 | 2026-12-08 | B197: lab numbers against real parts (EL-a) |
 | 1.84 | 2026-12-08 | B193: Python stage 4 lessons (PY-c4) |
 | 1.83 | 2026-12-08 | B192: Python stage 3 lessons (PY-c3) |
 | 1.82 | 2026-12-08 | B191: Python stage 2 lessons (PY-c2) |
