@@ -1,0 +1,178 @@
+---
+// Shop → Store settings (kit store KS-9, migration 0127): VAT, delivery fees by weight band,
+// margin, delivery time, how long a quote is valid, the fulfilment partner and the company
+// details printed on quotes. The store itself is switched on and off on the Legal switches page
+// (kit_store), after the lawyer signs off the checkout wording. Every save is in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import { centsToRand, randToCents } from '../../lib/kits';
+import { canManageShop } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+interface Settings {
+  vat_percent: number;
+  delivery_small_cents: number;
+  delivery_medium_cents: number;
+  delivery_large_cents: number;
+  margin_percent: number;
+  delivery_days: string | null;
+  quote_valid_days: number;
+  partner_name: string | null;
+  company_name: string | null;
+  company_address: string | null;
+  company_email: string | null;
+  vat_number: string | null;
+  bank_details: string | null;
+  updated_at: string;
+  switch_on: boolean;
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const p: Record<string, string | number | null> = {};
+  for (const band of ['small', 'medium', 'large']) {
+    const cents = randToCents(field(`delivery_${band}`) || '0');
+    if (cents === null) error = `Write the ${band} delivery fee in rand, e.g. 95.`;
+    else p[`delivery_${band}_cents`] = cents;
+  }
+  for (const k of ['vat_percent', 'margin_percent', 'quote_valid_days']) {
+    const n = Number(field(k));
+    if (field(k) === '' || !Number.isFinite(n))
+      error = 'Fill in VAT, margin and quote days as numbers.';
+    else p[k] = n;
+  }
+  for (const k of [
+    'delivery_days',
+    'partner_name',
+    'company_name',
+    'company_address',
+    'company_email',
+    'vat_number',
+    'bank_details'
+  ])
+    p[k] = field(k) || null;
+  if (!error) {
+    const { error: e } = await supabase.rpc('save_shop_settings', { p });
+    if (e) error = e.message;
+    else notice = 'Saved.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('shop_settings_view');
+const s = data as Settings | null;
+const rand = (c: number | undefined) => (c === undefined ? '' : (c / 100).toFixed(2));
+---
+
+<Admin title="Shop → Store settings">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {s && (
+    <p>
+      The store is <strong>{s.switch_on ? 'on' : 'off'}</strong>. It is switched on and off on the{' '}
+      <a href="/legal-switches/">Legal switches</a> page (kit store), once the lawyer has signed off
+      the checkout wording. While it is off, no store page, button or link shows anywhere.
+    </p>
+  )}
+  {s && (
+    <form method="post" class="settings">
+      <fieldset>
+        <legend>Prices</legend>
+        <label>
+          VAT (%)
+          <input name="vat_percent" value={s.vat_percent} inputmode="decimal" required />
+        </label>
+        <label>
+          Margin on kits (%), for your own records
+          <input name="margin_percent" value={s.margin_percent} inputmode="decimal" required />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Delivery</legend>
+        <label>
+          Small box (R)
+          <input name="delivery_small" value={rand(s.delivery_small_cents)} inputmode="decimal" />
+        </label>
+        <label>
+          Medium box (R)
+          <input name="delivery_medium" value={rand(s.delivery_medium_cents)} inputmode="decimal" />
+        </label>
+        <label>
+          Large box (R)
+          <input name="delivery_large" value={rand(s.delivery_large_cents)} inputmode="decimal" />
+        </label>
+        <label>
+          Delivery time (shown to buyers, e.g. "5 to 10 working days")
+          <input name="delivery_days" value={s.delivery_days ?? ''} maxlength="40" />
+        </label>
+        <label>
+          Fulfilment partner
+          <input name="partner_name" value={s.partner_name ?? ''} maxlength="80" />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Quotes</legend>
+        <label>
+          A quote is valid for (days)
+          <input name="quote_valid_days" value={s.quote_valid_days} inputmode="numeric" required />
+        </label>
+        <label>
+          Company name
+          <input name="company_name" value={s.company_name ?? ''} maxlength="120" />
+        </label>
+        <label>
+          Company address
+          <textarea
+            name="company_address"
+            rows="3"
+            maxlength="300"
+          >{s.company_address ?? ''}</textarea>
+        </label>
+        <label>
+          Company email
+          <input name="company_email" type="email" value={s.company_email ?? ''} />
+        </label>
+        <label>
+          VAT number (10 digits, starting with 4)
+          <input name="vat_number" value={s.vat_number ?? ''} pattern="4[0-9]{9}" />
+        </label>
+        <label>
+          Bank details for EFT
+          <textarea name="bank_details" rows="3" maxlength="400">{s.bank_details ?? ''}</textarea>
+        </label>
+      </fieldset>
+      <p>
+        <small>
+          Delivery now: small {centsToRand(s.delivery_small_cents)}, medium{' '}
+          {centsToRand(s.delivery_medium_cents)}, large {centsToRand(s.delivery_large_cents)}.
+        </small>
+      </p>
+      <button type="submit">Save settings</button>
+    </form>
+  )}
+</Admin>
+
+<style>
+  .settings {
+    display: grid;
+    gap: 1rem;
+    max-width: 32rem;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>

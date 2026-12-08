@@ -26,7 +26,10 @@ export const FEATURES = [
   'formal_assessment',
   // Event builder EV-c: guest teams without accounts (the registration page and the organiser's
   // guest panel; off until the lawyer signs off, like the guest_teams legal switch the server checks).
-  'guest_teams'
+  'guest_teams',
+  // Kit store KS-a: the store pages, cart and "Get this as a kit" links for adults (off until the
+  // lawyer signs off the checkout wording, like the kit_store legal switch the server checks).
+  'store'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

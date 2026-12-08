@@ -26,7 +26,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   formal_assessment:
     'Formal assessment for schools: the compliance statement and the principal’s opt-ins (ASM-3; after the lawyer signs off the statement)',
   guest_teams:
-    'Guest teams without accounts: the registration page and the organiser’s guest panel (EV-c; the server also needs the guest_teams legal switch)'
+    'Guest teams without accounts: the registration page and the organiser’s guest panel (EV-c; the server also needs the guest_teams legal switch)',
+  store:
+    'Kit store for adults: store pages, cart, quotes and “Get this as a kit” links (KS-a; the server also needs the kit_store legal switch)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */
