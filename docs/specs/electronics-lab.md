@@ -1,6 +1,6 @@
 # Spec: Digital electronics lab (build and test circuits on screen)
 
-> **Version:** 0.9 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
+> **Version:** 0.10 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
 > Depends on: the Electronics library (topics, families, maps; `docs/specs/electronics.md`), the parts catalogue (`docs/specs/robot-parts-next.md`), the on-screen micro:bit (ADR-0006) and simulator (ADR-0007, ADR-0008), lessons format, CLAUDE.md §2 and §8 (battery-only, low voltage).
 
 ---
@@ -97,3 +97,4 @@ A Grade 5 learner opens the lesson *Make an LED light up*. The lab opens with a 
 | 0.7 | 2026-12-08 | EL-c3a as built: the micro:bit and motor driver in the tray; a saved program drives the pins; EL-c3 split in two |
 | 0.8 | 2026-12-08 | EL-c3b as built: the program reads the circuit (simulator patch 0007) |
 | 0.9 | 2026-12-08 | EL-c4 as built: building in the diagram view (parts placed where they join nothing, Join two lines) |
+| 0.10 | 2026-12-08 | EL-d1 built: My circuits (up to 30 saved by name on the phone, each with its chosen program) and Print wiring (an A4 sheet: board with numbered wires, parts, wires, what to buy with catalogue rand ranges; a battery counts as AA cells plus a holder). |

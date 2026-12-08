@@ -20,14 +20,15 @@
     onoutputs: (outputs: Outputs | null) => void;
     /** What the circuit puts on the pins the program doesn't set (EL-c3b), for it to read. */
     inputs?: PinInput[];
+    /** The chosen program's id (kept with a saved circuit, EL-9). */
+    chosen?: string;
   }
-  let { labels, onoutputs, inputs = [] }: Props = $props();
+  let { labels, onoutputs, inputs = [], chosen = $bindable('') }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   const src = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
 
   let programs = $state<ReturnType<typeof labPrograms>>([]);
-  let chosen = $state('');
   let running = $state(false);
   let wanted = $state(false);
   let problem = $state('');
@@ -44,7 +45,7 @@
 
   onMount(() => {
     programs = labPrograms(store());
-    chosen = programs[0]?.id ?? '';
+    if (!programs.some((p) => p.id === chosen)) chosen = programs[0]?.id ?? '';
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('message', onMessage);

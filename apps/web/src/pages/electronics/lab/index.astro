@@ -5,18 +5,20 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/components.css';
 import { m } from '../../../i18n';
+import { labShop } from '../../../parts/lab-shop';
 
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^(lab|circuit)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+const shop = await labShop();
 ---
 
 <BaseLayout title={m.lab_title()} description={m.lab_intro()}>
   <h1>{m.lab_title()}</h1>
   <p>{m.lab_intro()}</p>
-  <div id="lab" data-labels={JSON.stringify(labels)}>
+  <div id="lab" data-labels={JSON.stringify(labels)} data-shop={JSON.stringify(shop)}>
     <p>{m.lab_loading()}</p>
   </div>
 </BaseLayout>
@@ -25,10 +27,14 @@ const labels = Object.fromEntries(
   const target = document.getElementById('lab');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
+      string,
+      { name: string; zar: [number, number] }
+    >;
     void Promise.all([import('svelte'), import('../../../components/CircuitLab.svelte')]).then(
       ([{ mount }, { default: CircuitLab }]) => {
         target.replaceChildren();
-        mount(CircuitLab, { target, props: { labels } });
+        mount(CircuitLab, { target, props: { labels, shop } });
       }
     );
   }

@@ -4,6 +4,7 @@
 // the page stays light; the circuit itself is on the page, so it opens offline once the page is.
 import type { Circuit } from '../../../../packages/circuit/src/model';
 import { m } from '../i18n';
+import { labShop } from '../parts/lab-shop';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -18,6 +19,7 @@ const labels = Object.fromEntries(
     .filter(([key]) => /^(lab|circuit)_/.test(key))
     .map(([key, message]) => [key, (message as () => string)()])
 );
+const shop = await labShop();
 ---
 
 <section class="lab-embed" aria-labelledby="lab-embed-title">
@@ -28,6 +30,7 @@ const labels = Object.fromEntries(
     data-labels={JSON.stringify(labels)}
     data-circuit={JSON.stringify(circuit)}
     data-store={`rfa-lab-circuit:${page}:${id}`}
+    data-shop={JSON.stringify(shop)}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -41,12 +44,16 @@ const labels = Object.fromEntries(
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const storeKey = target.dataset['store'];
+      const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
+        string,
+        { name: string; zar: [number, number] }
+      >;
       void Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
         ([{ mount }, { default: CircuitLab }]) => {
           target.replaceChildren();
           mount(CircuitLab, {
             target,
-            props: { labels, start: start as never, ...(storeKey ? { storeKey } : {}) }
+            props: { labels, shop, start: start as never, ...(storeKey ? { storeKey } : {}) }
           });
         }
       );
