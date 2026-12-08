@@ -336,7 +336,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **PY-c2: stage 2 (Edit) lessons** (2026-12-08, #382): `p2-python-05` to `p2-python-08` (night light, dice, follow the line, blink with `def`), each opening in Edit with run, number or goal checks.
   - [x] **PY-c3: stage 3 (Write) lessons** (2026-12-08, #383): `p2-python-09` to `p2-python-12` (countdown, score keeper, a robot's journey to the box and back, rock paper scissors with a list), from near-empty files with numbered hints explained in the lesson text, so the hints translate.
   - [x] **PY-c4: stage 4 (Build) lessons** (2026-12-08, #383): `p3-python-01` to `p3-python-04` (maze solver, radio messenger, race timer, rhino tracker collar), Python only: an empty file (two for the radio projects) and a problem to plan, write and test; one possible answer in the teacher notes.
-  - [ ] **PY-c5: badges, certificate, class progress, helper rule** (PY-7, PY-10): a badge per stage, the *Python with micro:bit* certificate after stage 4, the track in class progress, and the helper's no-full-solutions rule for stages 3–4.
+  - [ ] **PY-c5: badges, certificate, class progress, helper rule** (PY-7, PY-10). In three parts:
+    - [x] **PY-c5a: a badge per stage** (2026-12-08, #PR): rule kind `python_stage` (every live lesson of the stage done, from answer sheets like every badge); *Python Reader*, *Editor*, *Writer* and *Builder* as drafts; `/badges.json` carries each Python lesson's stage.
+    - [ ] **PY-c5b: the *Python with micro:bit* certificate** after stage 4.
+    - [ ] **PY-c5c: the track in class progress, and the helper's no-full-solutions rule** for stages 3–4.
 
 ### Digital electronics lab (spec `docs/specs/electronics-lab.md` v0.1, approved 2026-12-02)
 

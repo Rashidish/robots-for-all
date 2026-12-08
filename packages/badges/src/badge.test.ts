@@ -5,7 +5,10 @@ const lessons: LessonFacts[] = [
   { id: 'p1-lever-01', phase: 1, mechanism: 'lever' },
   { id: 'p1-lever-02', phase: 1, mechanism: 'lever' },
   { id: 'p1-crank-01', phase: 1, mechanism: 'crank' },
-  { id: 'p2-motor-01', phase: 2, mechanism: 'motor' }
+  { id: 'p2-motor-01', phase: 2, mechanism: 'motor' },
+  { id: 'p2-python-01', phase: 2, mechanism: 'display', stage: 1 },
+  { id: 'p2-python-02', phase: 2, mechanism: 'buttons', stage: 1 },
+  { id: 'p3-python-01', phase: 3, mechanism: 'sensor-control', stage: 4 }
 ];
 const ok = {
   id: 'lever-master',
@@ -72,5 +75,26 @@ describe('badge rules', () => {
 
   it('ignores lessons that are not published', () => {
     expect(earns({ kind: 'lessons_done', count: 1 }, [r('p1-gone-01')], lessons)).toBe(false);
+  });
+});
+
+describe('Python stage badges (python-pathway PY-7)', () => {
+  const stage = (n: number) => ({
+    ...ok,
+    id: 'python-reader',
+    rule: { kind: 'python_stage', stage: n }
+  });
+  it('needs a stage that published Python lessons have', () => {
+    expect(checkBadge(stage(1), lessons)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons).map((p) => p.path);
+    expect(paths(stage(5))).toContain('$.rule.stage');
+    expect(paths(stage(2))).toContain('$.rule.stage');
+  });
+  it('is earned when every lesson of the stage is done, and not before', () => {
+    const rule = { kind: 'python_stage', stage: 1 } as const;
+    expect(earns(rule, [r('p2-python-01')], lessons)).toBe(false);
+    expect(earns(rule, [r('p2-python-01'), r('p2-python-02', false, true)], lessons)).toBe(false);
+    expect(earns(rule, [r('p2-python-01'), r('p2-python-02')], lessons)).toBe(true);
+    expect(earns({ kind: 'python_stage', stage: 4 }, [r('p2-python-01')], lessons)).toBe(false);
   });
 });

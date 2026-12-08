@@ -12,6 +12,8 @@ export type Rule =
   | { kind: 'phase_done'; phase: 1 | 2 | 3; count: number }
   /** Every published lesson of one mechanism done. */
   | { kind: 'mechanism_done'; mechanism: string }
+  /** Every published Python pathway lesson of one stage done (python-pathway PY-7). */
+  | { kind: 'python_stage'; stage: 1 | 2 | 3 | 4 }
   /** A parent badge (parent engagement PE-18): earned in the database (migration 0067), on
    * trust, never from a learner's records. */
   | { kind: 'parent' };
@@ -44,6 +46,8 @@ export interface LessonFacts {
   id: string;
   phase: number;
   mechanism: string;
+  /** Python pathway lessons only: their stage, 1 Read to 4 Build. */
+  stage?: number;
 }
 
 /** One learner's result for one lesson (from their newest record that isn't revoked). */
@@ -119,8 +123,20 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
         err('$.rule.mechanism', 'no published lesson has this mechanism');
       }
       break;
+    case 'python_stage': {
+      const stage = r['stage'];
+      if (stage !== 1 && stage !== 2 && stage !== 3 && stage !== 4) {
+        err('$.rule.stage', 'must be 1, 2, 3 or 4');
+      } else if (!lessons.some((l) => l.stage === stage)) {
+        err('$.rule.stage', 'no published Python lesson has this stage');
+      }
+      break;
+    }
     default:
-      err('$.rule.kind', 'must be lessons_done, all_ican, phase_done or mechanism_done');
+      err(
+        '$.rule.kind',
+        'must be lessons_done, all_ican, phase_done, mechanism_done or python_stage'
+      );
   }
   return out;
 }
@@ -145,8 +161,13 @@ export function earns(
       return done.filter((r) => facts.get(r.lesson)?.phase === rule.phase).length >= rule.count;
     case 'parent':
       return false;
-    case 'mechanism_done': {
-      const need = lessons.filter((l) => l.mechanism === rule.mechanism).map((l) => l.id);
+    case 'mechanism_done':
+    case 'python_stage': {
+      const need = lessons
+        .filter((l) =>
+          rule.kind === 'mechanism_done' ? l.mechanism === rule.mechanism : l.stage === rule.stage
+        )
+        .map((l) => l.id);
       const have = new Set(done.map((r) => r.lesson));
       return need.length > 0 && need.every((id) => have.has(id));
     }
