@@ -307,7 +307,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Newsletter (spec `docs/specs/newsletter.md` v0.2, approved 2026-12-02)
 
 - [ ] **NL-a: in-app News and subscriptions** (NL-0 to NL-3), in two parts:
-  - [x] **NL-a1: in-app News** (2026-12-08, #PR): the News page for everyone signed in, the child edition for a learner's session (the database refuses a sponsor or a link off the site in it), the last issues kept on the phone for offline, a new-issue dot in the bottom menu (News with the Inbox icon in the learner's menu; in Menu for others) and a mute (migration 0124). Issues are written from NL-b's editor.
+  - [x] **NL-a1: in-app News** (2026-12-08, #375): the News page for everyone signed in, the child edition for a learner's session (the database refuses a sponsor or a link off the site in it), the last issues kept on the phone for offline, a new-issue dot in the bottom menu (News with the Inbox icon in the learner's menu; in Menu for others) and a mute (migration 0124). Issues are written from NL-b's editor.
   - [ ] **NL-a2: email and WhatsApp subscriptions** (NL-1 to NL-3): adults only, double opt-in, sections, language and channel, one-tap unsubscribe and suppression, `/newsletter/`, account settings; behind a `newsletter_subscriptions` legal switch (direct marketing, question below).
 - [ ] **NL-b: issue editor and sending** (NL-4, NL-7, NL-8; needs PE-c): blocks, preview at 360 px and in email, test send, two-person approval, scheduled sending through `apps/notify` with caps.
 - [ ] **NL-c: draft from this month** (NL-5, NL-6, NL-11): facts plus AI wording (labelled until approved), results and rankings from confirmed public results only, sponsor slot (switch off).
