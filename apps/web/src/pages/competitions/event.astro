@@ -8,7 +8,8 @@ import { featureOn } from '../../site';
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('comp_'))
+    // Category names (guest_category_*) for results per category (EV-11).
+    .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_category_'))
     .map(([key, message]) => [key, (message as () => string)()])
 );
 ---

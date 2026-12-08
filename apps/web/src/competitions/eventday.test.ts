@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BADGE_ROLES } from '../../../../packages/events/src/blocks';
 import {
+  byCategory,
   arenas,
   badgesFor,
   counts,
@@ -176,5 +177,21 @@ describe('teamFrom (EV-f part 3b)', () => {
       'Guest team'
     );
     expect(teamFrom({ class: '5B', walk_in: false }, words)).toBe('5B');
+  });
+});
+
+describe('results per category (EV-11, migration 0119)', () => {
+  it('groups rows by category in the order given, one group without categories', () => {
+    const rows = [
+      { id: 1, category: 'junior' },
+      { id: 2, category: 'junior' },
+      { id: 3, category: 'senior' }
+    ];
+    expect(byCategory(rows).map((g) => [g.category, g.rows.map((r) => r.id)])).toEqual([
+      ['junior', [1, 2]],
+      ['senior', [3]]
+    ]);
+    const plain: { id: number; category?: string }[] = [{ id: 1 }, { id: 2 }];
+    expect(byCategory(plain)).toEqual([{ category: '', rows: [{ id: 1 }, { id: 2 }] }]);
   });
 });

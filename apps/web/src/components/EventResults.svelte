@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import {
+    byCategory,
     type EventResults,
     heatNeeds,
     keep,
@@ -13,6 +14,7 @@
     type KnockoutRow,
     RESULTS_STORE
   } from '../competitions/eventday';
+  import { BRACKET_KEY, type Bracket } from '../competitions/forms';
 
   interface Props {
     id: string;
@@ -69,7 +71,12 @@
     3: 'comp_ko_stage_third'
   };
   const stageName = (stage: number) => t(STAGES[stage] ?? 'comp_ko_title');
-  const key = (h: KnockoutRow) => `${h.stage}-${h.slot}`;
+  const key = (h: KnockoutRow) => `${h.category ?? ''}-${h.stage}-${h.slot}`;
+  // Each category is ranked and knocked out on its own (EV-11); its name shows when there are two
+  // or more: a grade band's, or an outside event's category (Junior, Senior…).
+  const categoryName = (c: string) => t(BRACKET_KEY[c as Bracket] ?? `guest_category_${c}`);
+  const rankGroups = $derived(results ? byCategory(results.ranking) : []);
+  const heatGroups = $derived(results ? byCategory(results.heats) : []);
   const startEdit = (h: KnockoutRow) => {
     editing = key(h);
     const s = (n: number | null) => (n === null ? '' : String(n));
@@ -88,6 +95,7 @@
     try {
       await client.rpc('record_knockout_heat', {
         p_id: id,
+        p_category: h.category ?? '',
         p_stage: h.stage,
         p_slot: h.slot,
         p_score_a: num(scores.a),
@@ -117,21 +125,23 @@
       <p class="muted">{t(`comp_rank_by_${results.qualifying.rank_by}`)}</p>
       {#if results.ranking.length === 0}
         <p>{t('comp_rank_none')}</p>
-      {:else}
+      {/if}
+      {#each rankGroups as g (g.category)}
+        {#if rankGroups.length > 1}<h4>{categoryName(g.category)}</h4>{/if}
         <div class="scroll">
           <table>
             <thead>
               <tr>
                 <th scope="col">#</th>
                 <th scope="col">{t('comp_sheet_team')}</th>
-                {#each [...(results.ranking[0]?.rounds ?? []).keys()] as r (r)}
+                {#each [...(g.rows[0]?.rounds ?? []).keys()] as r (r)}
                   <th scope="col">{t('comp_sheet_round')} {r + 1}</th>
                 {/each}
                 <th scope="col">{t('comp_rank_value')}</th>
               </tr>
             </thead>
             <tbody>
-              {#each results.ranking as row (row.team)}
+              {#each g.rows as row (row.team)}
                 <tr>
                   <td>{row.place}</td>
                   <td>
@@ -149,81 +159,84 @@
             </tbody>
           </table>
         </div>
-      {/if}
+      {/each}
     </section>
   {/if}
 
   {#if results.heats.length > 0}
     <section>
       <h3>{t('comp_ko_title')}</h3>
-      <ul role="list" class="heats">
-        {#each results.heats as h (key(h))}
-          {@const needs = heatNeeds(h)}
-          <li>
-            <strong>
-              {stageName(h.stage)}{h.stage !== 2 && h.stage !== 3 ? ` ${h.slot}` : ''}
-            </strong>
-            <span>
-              {h.a ? (h.a_name ?? t('comp_rank_unnamed')) : t('comp_ko_to_come')} –
-              {h.b ? (h.b_name ?? t('comp_rank_unnamed')) : t('comp_ko_to_come')}
-            </span>
-            {#if h.score_a !== null}
+      {#each heatGroups as g (g.category)}
+        {#if heatGroups.length > 1}<h4>{categoryName(g.category)}</h4>{/if}
+        <ul role="list" class="heats">
+          {#each g.rows as h (key(h))}
+            {@const needs = heatNeeds(h)}
+            <li>
+              <strong>
+                {stageName(h.stage)}{h.stage !== 2 && h.stage !== 3 ? ` ${h.slot}` : ''}
+              </strong>
               <span>
-                {h.score_a} : {h.score_b}{#if h.replay_a !== null}
-                  · {t('comp_ko_replay')} {h.replay_a} : {h.replay_b}{/if}
+                {h.a ? (h.a_name ?? t('comp_rank_unnamed')) : t('comp_ko_to_come')} –
+                {h.b ? (h.b_name ?? t('comp_rank_unnamed')) : t('comp_ko_to_come')}
               </span>
-            {/if}
-            {#if h.winner}
-              <span>
-                {t('comp_ko_winner')}:
-                <strong>{h.winner === h.a ? h.a_name : h.b_name}</strong>
-                {#if h.decided_by === 'rank'}<small>({t('comp_ko_by_rank')})</small>{/if}
-              </span>
-            {:else if needs === 'replay'}
-              <span class="muted">{t('comp_ko_needs_replay')}</span>
-            {/if}
-            {#if results.records && needs !== 'teams' && !saved}
-              {#if editing === key(h)}
-                <form
-                  class="record"
-                  onsubmit={(e) => {
-                    e.preventDefault();
-                    void record(h);
-                  }}
-                >
-                  <label>
-                    {h.a_name}
-                    <input type="number" inputmode="numeric" bind:value={scores.a} required />
-                  </label>
-                  <label>
-                    {h.b_name}
-                    <input type="number" inputmode="numeric" bind:value={scores.b} required />
-                  </label>
-                  {#if tied}
-                    <p class="muted">{t('comp_ko_tie_replay')}</p>
-                    <label>
-                      {t('comp_ko_replay')}: {h.a_name}
-                      <input type="number" inputmode="numeric" bind:value={scores.ra} />
-                    </label>
-                    <label>
-                      {t('comp_ko_replay')}: {h.b_name}
-                      <input type="number" inputmode="numeric" bind:value={scores.rb} />
-                    </label>
-                  {/if}
-                  <button type="submit" disabled={busy}>{t('comp_ko_save')}</button>
-                  <button type="button" onclick={() => (editing = '')}>
-                    {t('comp_ko_cancel')}
-                  </button>
-                </form>
-              {:else}
-                <button type="button" onclick={() => startEdit(h)}>
-                  {needs === null ? t('comp_ko_correct') : t('comp_ko_record')}
-                </button>
+              {#if h.score_a !== null}
+                <span>
+                  {h.score_a} : {h.score_b}{#if h.replay_a !== null}
+                    · {t('comp_ko_replay')} {h.replay_a} : {h.replay_b}{/if}
+                </span>
               {/if}
-            {/if}
-          </li>
-        {/each}
-      </ul>
+              {#if h.winner}
+                <span>
+                  {t('comp_ko_winner')}:
+                  <strong>{h.winner === h.a ? h.a_name : h.b_name}</strong>
+                  {#if h.decided_by === 'rank'}<small>({t('comp_ko_by_rank')})</small>{/if}
+                </span>
+              {:else if needs === 'replay'}
+                <span class="muted">{t('comp_ko_needs_replay')}</span>
+              {/if}
+              {#if results.records && needs !== 'teams' && !saved}
+                {#if editing === key(h)}
+                  <form
+                    class="record"
+                    onsubmit={(e) => {
+                      e.preventDefault();
+                      void record(h);
+                    }}
+                  >
+                    <label>
+                      {h.a_name}
+                      <input type="number" inputmode="numeric" bind:value={scores.a} required />
+                    </label>
+                    <label>
+                      {h.b_name}
+                      <input type="number" inputmode="numeric" bind:value={scores.b} required />
+                    </label>
+                    {#if tied}
+                      <p class="muted">{t('comp_ko_tie_replay')}</p>
+                      <label>
+                        {t('comp_ko_replay')}: {h.a_name}
+                        <input type="number" inputmode="numeric" bind:value={scores.ra} />
+                      </label>
+                      <label>
+                        {t('comp_ko_replay')}: {h.b_name}
+                        <input type="number" inputmode="numeric" bind:value={scores.rb} />
+                      </label>
+                    {/if}
+                    <button type="submit" disabled={busy}>{t('comp_ko_save')}</button>
+                    <button type="button" onclick={() => (editing = '')}>
+                      {t('comp_ko_cancel')}
+                    </button>
+                  </form>
+                {:else}
+                  <button type="button" onclick={() => startEdit(h)}>
+                    {needs === null ? t('comp_ko_correct') : t('comp_ko_record')}
+                  </button>
+                {/if}
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/each}
     </section>
   {/if}
 {/if}

@@ -324,7 +324,8 @@ test('results: the qualifying ranking and a knockout heat with its replay', asyn
             penalties: 0,
             value: 60,
             place: 1,
-            decided_by: null
+            decided_by: null,
+            category: 'junior'
           },
           {
             team: NUTS,
@@ -333,16 +334,30 @@ test('results: the qualifying ranking and a knockout heat with its replay', asyn
             penalties: 0,
             value: 60,
             place: 2,
-            decided_by: 'total'
+            decided_by: 'total',
+            category: 'junior'
+          },
+          // Each category is ranked on its own (EV-11): Senior's places start at 1 again.
+          {
+            team: 'gears',
+            name: 'Gears',
+            rounds: [45, 50],
+            penalties: 0,
+            value: 50,
+            place: 1,
+            decided_by: null,
+            category: 'senior'
           }
         ],
-        heats: [heat(2, BOLTS, NUTS, ['Bolts', 'Nuts'])]
+        heats: [{ ...heat(2, BOLTS, NUTS, ['Bolts', 'Nuts']), category: 'junior' }]
       });
     return reply(null);
   });
   await page.goto(`/competitions/event/?c=${ID}`);
   await page.getByRole('button', { name: 'Results' }).click();
   await expect(page.getByRole('heading', { name: 'Qualifying ranking' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Junior' })).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Senior' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'Nuts' })).toContainText(
     'tie decided by the total'
   );
@@ -357,6 +372,7 @@ test('results: the qualifying ranking and a knockout heat with its replay', asyn
     .poll(() => calls.find((c) => c.fn === 'record_knockout_heat')?.body)
     .toEqual({
       p_id: ID,
+      p_category: 'junior',
       p_stage: 2,
       p_slot: 1,
       p_score_a: 40,

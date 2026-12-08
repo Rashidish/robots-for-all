@@ -137,6 +137,7 @@ interface Results {
     value: number;
     place: number;
     decided_by: string | null;
+    category: string;
   }[];
   heats: {
     stage: number;
@@ -145,13 +146,14 @@ interface Results {
     b_name: string | null;
     winner: string | null;
     decided_by: string | null;
+    category: string;
   }[];
 }
 const results = async (who: string) =>
   (await one(t.as<{ r: Results }>(who, `select public.competition_event_results($1) as r`, [comp])))
     .r;
 const heat = (stage: number, slot: number, a: number, b: number, ra?: number, rb?: number) =>
-  t.as(LEAD, `select public.record_knockout_heat($1, $2, $3, $4, $5, $6, $7)`, [
+  t.as(LEAD, `select public.record_knockout_heat($1, '4-6', $2, $3, $4, $5, $6, $7)`, [
     comp,
     stage,
     slot,
@@ -235,7 +237,7 @@ describe('the knockout by score (EV-22, migration 0109)', () => {
     ]);
     // Only the head judge or organiser records, and only heats whose teams are known.
     await expect(
-      t.as(REF, `select public.record_knockout_heat($1, 4, 1, 50, 40)`, [comp])
+      t.as(REF, `select public.record_knockout_heat($1, '4-6', 4, 1, 50, 40)`, [comp])
     ).rejects.toThrow(/head judge or organiser/);
     await expect(heat(2, 1, 50, 40)).rejects.toThrow(/aren't known yet/);
     await expect(heat(4, 1, 50, 40, 1, 2)).rejects.toThrow(/only a tied heat/);
@@ -276,5 +278,37 @@ describe('the knockout by score (EV-22, migration 0109)', () => {
     await expect(
       t.as(OUTSIDER, `select public.competition_event_results($1)`, [comp])
     ).rejects.toThrow(/aren't shown to you/);
+  });
+});
+
+describe('ranking and knockout within each category (EV-11, EV-21, EV-22; migration 0119)', () => {
+  it('ranks each category on its own and plays a knockout in each', async () => {
+    // Dots and Eels are Grade 8 teams: they play in 7-9, the others in 4-6.
+    await t.owner(
+      `update public.learners set grade = 8 where nickname in ('Dots-kid', 'Eels-kid')`
+    );
+    await qualify();
+    const r = await results(LEAD);
+    expect(r.ranking.map((x) => [x.category, x.name, x.place])).toEqual([
+      ['4-6', 'Ants', 1],
+      ['4-6', 'Bees', 2],
+      ['4-6', 'Cogs', 3],
+      ['7-9', 'Dots', 1],
+      ['7-9', 'Eels', 2]
+    ]);
+    // Three teams in 4-6 make a final of the top two; two in 7-9 make theirs.
+    expect(r.heats.map((h) => [h.category, h.stage, h.a_name, h.b_name])).toEqual([
+      ['4-6', 2, 'Ants', 'Bees'],
+      ['7-9', 2, 'Dots', 'Eels']
+    ]);
+    await t.as(LEAD, `select public.record_knockout_heat($1, '7-9', 2, 1, 30, 45)`, [comp]);
+    const after = await results(LEAD);
+    expect(after.heats.map((h) => [h.category, h.winner])).toEqual([
+      ['4-6', null],
+      ['7-9', teams['Eels']]
+    ]);
+    await expect(
+      t.as(LEAD, `select public.record_knockout_heat($1, '9-12', 2, 1, 30, 45)`, [comp])
+    ).rejects.toThrow(/aren't known yet/);
   });
 });

@@ -154,6 +154,8 @@ export interface EventResults {
     value: number;
     place: number;
     decided_by: string | null;
+    /** The team's category (migration 0119): places start at 1 within each. */
+    category?: string;
   }[];
   heats: KnockoutRow[];
 }
@@ -171,6 +173,25 @@ export interface KnockoutRow {
   replay_b: number | null;
   winner: string | null;
   decided_by: 'score' | 'replay' | 'rank' | null;
+  /** The category this knockout is in (migration 0119); '' when the event has none. */
+  category?: string;
+}
+
+/**
+ * Rows grouped by category, in the order the database gives them (each category's ranking or
+ * knockout on its own, EV-11). One group when the event has a single category.
+ */
+export function byCategory<T extends { category?: string }>(
+  rows: readonly T[]
+): { category: string; rows: T[] }[] {
+  const out: { category: string; rows: T[] }[] = [];
+  for (const r of rows) {
+    const c = r.category ?? '';
+    const g = out.find((x) => x.category === c);
+    if (g) g.rows.push(r);
+    else out.push({ category: c, rows: [r] });
+  }
+  return out;
 }
 
 /** What a heat waits for: its teams, its scores, a replay after a tie, or nothing (decided). */
