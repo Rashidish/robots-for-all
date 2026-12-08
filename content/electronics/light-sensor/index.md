@@ -9,7 +9,7 @@ picture_alt: "A small board with a light sensor on it (1) facing up at a sun (2)
 stand_ins:
   - { item: "the micro:bit's LED display, which can measure light", note: "no extra part" }
 real_part: "a light-dependent resistor (LDR) or a line-following sensor"
-lessons: [p2-light-01]
+lessons: [p2-light-01, p2-lab-05, p2-lab-09]
 learn_first: [microcontroller]
 related: [led, microcontroller]
 syllabus_links:

@@ -19,7 +19,7 @@ safety:
   adult_help: false
   notes:
     - "Unplug the battery before moving wires, and push the micro:bit in straight so its edge doesn't crack"
-lessons: []
+lessons: [p2-lab-06, p2-lab-07]
 status: in_review
 ai_generated: true
 reviewed_by: null

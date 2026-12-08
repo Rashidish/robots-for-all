@@ -10,7 +10,7 @@ stand_ins:
   - { item: "taking a battery out of its holder", note: "the simplest switch" }
 real_part: "a slide switch, or a battery pack with a switch, and a small fuse"
 voltage: "3–6 V"
-lessons: []
+lessons: [p2-lab-04]
 learn_first: [battery-pack]
 related: [battery-pack, battery-safety]
 syllabus_links:

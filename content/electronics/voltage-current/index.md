@@ -10,7 +10,7 @@ stand_ins:
   - { item: "a bottle of water with a hole, held high and then low", note: "higher means more push" }
 real_part: "a multimeter to measure volts and amps"
 voltage: "3–6 V"
-lessons: []
+lessons: [p2-lab-03, p2-lab-09]
 learn_first: [battery-pack]
 related: [battery-pack, regulator]
 syllabus_links:

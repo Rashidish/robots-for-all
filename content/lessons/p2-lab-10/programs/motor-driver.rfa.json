@@ -1,0 +1,42 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Motor driver",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "digital_write",
+            "pin": 0,
+            "value": 1
+          },
+          {
+            "type": "digital_write",
+            "pin": 1,
+            "value": 0
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "digital_write",
+            "pin": 0,
+            "value": 0
+          },
+          {
+            "type": "digital_write",
+            "pin": 1,
+            "value": 0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@ picture_alt: "A crocodile clip lead (1) clipped to a micro:bit pin (2), and jump
 stand_ins:
   - { item: "kitchen foil strips taped to card", note: "for short, low-voltage links" }
 real_part: "crocodile clip leads, jumper wires and a breadboard"
-lessons: []
+lessons: [p2-lab-03]
 learn_first: []
 related: [talking-parts, battery-pack]
 syllabus_links:

@@ -10,7 +10,7 @@ stand_ins:
   - { item: the on-screen micro:bit in the code editor, note: free and works on any phone }
   - { item: "you, following a list of instructions on a card", note: "a person can act out a program" }
 real_part: a BBC micro:bit, Arduino, ESP32 or Raspberry Pi Pico board
-lessons: [p2-mcu-01]
+lessons: [p2-mcu-01, p2-lab-06]
 learn_first: []
 related: [button, led, buzzer-speaker, battery-pack]
 syllabus_links:
