@@ -349,3 +349,52 @@ test.describe('The micro:bit reads the circuit (electronics lab EL-c3b)', () => 
     });
   });
 });
+
+test.describe('My circuits and Print wiring (electronics lab EL-d1)', () => {
+  test('a circuit is saved by name, opened again after a reload, and prints a wiring sheet', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    const place = async (part: string, at: string) => {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    };
+    await place('Battery pack', 'a1');
+    await place('LED', 'b1');
+    await page.getByRole('textbox', { name: 'From' }).fill('+t3');
+    await page.getByRole('textbox', { name: 'To', exact: true }).fill('e1');
+    await page.getByRole('button', { name: 'Add wire' }).click();
+
+    const mine = page.getByRole('region', { name: 'My circuits' });
+    await expect(mine).toContainText('No saved circuits yet.');
+    await mine.getByRole('textbox', { name: 'Name' }).fill('Night light');
+    await mine.getByRole('button', { name: 'Save' }).click();
+    await expect(mine.getByRole('listitem')).toHaveText(/Night light/);
+
+    // Start again, reload: the saved circuit is still listed and opens with its parts.
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await page.reload();
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
+    await page
+      .getByRole('region', { name: 'My circuits' })
+      .getByRole('button', { name: 'Open', exact: true })
+      .click();
+    await expect(page.getByRole('list').getByRole('button', { name: /LED/ })).toBeVisible();
+
+    // The wiring sheet shows only when printing: parts, numbered wires and what to buy.
+    await expect(page.locator('.lab-sheet')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Print wiring' })).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    const sheet = page.locator('.lab-sheet');
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('Night light');
+    await expect(sheet).toContainText('You will need');
+    await expect(sheet).toContainText('AA battery');
+    await expect(sheet).toContainText('Jumper wire');
+    await expect(sheet).toContainText('+t3 → e1');
+  });
+});

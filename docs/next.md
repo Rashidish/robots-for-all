@@ -353,7 +353,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **EL-c3a: the program drives the circuit** (2026-12-08, #PRF): the micro:bit and motor driver in the tray; a program from the code editor runs in the on-screen micro:bit and the pins it sets (P0–P2) drive the breadboard; both are blocks in the diagram.
     - [x] **EL-c3b: the program reads the circuit** (2026-12-08, #PRG): a simulator patch so `read_digital` and `read_analog` on P0–P2 return the circuit's voltage (a button, an LDR or a potentiometer on a pin); the lab sends each pin's voltage to the on-screen micro:bit.
   - [x] **EL-c4: building in the diagram view** (2026-12-08, #PRH) (EL-3): place parts and join them on the diagram.
-- [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
+- [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10), in three parts:
+  - [x] **EL-d1: My circuits and Print wiring** (2026-12-08, #PRI) (EL-9): circuits saved by name on the phone with their program; Print wiring prints an A4 sheet with the breadboard, numbered wires, the parts and what to buy with catalogue prices.
+  - [ ] **EL-d2: challenges** (EL-10): a lesson sets a goal the solver checks.
+  - [ ] **EL-d3: a circuit as evidence** (EL-9): a saved circuit handed in through the submission kit.
 - [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12).
 
 ### Kit store (spec `docs/specs/kit-store.md` v0.2; money values are settings, nothing waits for the funding model)

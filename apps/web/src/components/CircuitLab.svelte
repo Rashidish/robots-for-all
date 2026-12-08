@@ -28,6 +28,9 @@
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
   import LabMicrobit from './LabMicrobit.svelte';
+  import LabSheet from './LabSheet.svelte';
+  import type { Shop } from '../lab/wiring';
+  import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { type Outputs, pinInputs, withOutputs } from '../lab/program';
 
   interface Props {
@@ -36,8 +39,10 @@
     start?: Circuit | null;
     /** Where the circuit is kept on the phone: one place per lesson or topic, and one for the lab page. */
     storeKey?: string;
+    /** Catalogue names and prices for Print wiring (EL-9), from the page. */
+    shop?: Shop;
   }
-  let { labels, start = null, storeKey = 'rfa-lab-circuit' }: Props = $props();
+  let { labels, start = null, storeKey = 'rfa-lab-circuit', shop = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   const OHMS = [10, 47, 100, 220, 330, 470, 1_000, 2_200, 4_700, 10_000, 47_000, 100_000];
@@ -68,6 +73,11 @@
   let keyHole = $state('');
   let keyFrom = $state('');
   let keyTo = $state('');
+
+  /** My circuits (EL-9): saved on this phone, with the program each runs with. */
+  let saved = $state<SavedCircuit[]>([]);
+  let saveName = $state('');
+  let programId = $state('');
 
   /** The pins the running micro:bit program set (EL-7), or null when no program runs. */
   let pinsOut = $state<Outputs | null>(null);
@@ -110,6 +120,7 @@
 
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    saved = loadCircuits(store() ?? undefined);
     try {
       const saved: unknown = JSON.parse(store()?.getItem(storeKey) ?? 'null');
       if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
@@ -246,6 +257,30 @@
     change({ ...copy(circuit), wires: [...copy(circuit).wires, { id, from, to }] });
     tool = { kind: 'join', from: null };
     notice = `${t('lab_wire_between')} ${from} ${t('lab_to')} ${to}`;
+  }
+
+  function saveAs(event: SubmitEvent) {
+    event.preventDefault();
+    const next = saveCircuit(
+      store() ?? undefined,
+      saveName,
+      circuit,
+      hasMicrobit && programId ? programId : undefined,
+      Date.now()
+    );
+    if (next) {
+      saved = next;
+      notice = `${t('lab_saved_as')} ${saveName.trim()}`;
+    } else notice = t('lab_save_failed');
+  }
+
+  function open(c: SavedCircuit) {
+    change(copy(c.circuit));
+    if (c.program) programId = c.program;
+    saveName = c.name;
+    selected = null;
+    tool = { kind: 'choose' };
+    notice = `${t('lab_opened')} ${c.name}`;
   }
 
   const fmtVolts = (v: number) => `${v.toFixed(2)} V`;
@@ -445,6 +480,9 @@
     </button>
     <button type="button" disabled={!circuit.parts.length && !circuit.wires.length} onclick={clear}>
       {t('lab_clear')}
+    </button>
+    <button type="button" disabled={!circuit.parts.length} onclick={() => window.print()}>
+      {t('lab_print')}
     </button>
   </div>
 
@@ -660,6 +698,7 @@
   {#if hasMicrobit}
     <LabMicrobit
       {labels}
+      bind:chosen={programId}
       onoutputs={(o) => (pinsOut = o)}
       inputs={pinsOut ? pinInputs(circuit, result, pinsOut) : []}
     />
@@ -853,11 +892,63 @@
     </form>
   </details>
 
+  <section class="panel" aria-labelledby="lab-mine-title">
+    <h2 id="lab-mine-title">{t('lab_mine')}</h2>
+    <form class="keys" onsubmit={saveAs}>
+      <label>
+        {t('lab_save_name')}
+        <input bind:value={saveName} maxlength="60" autocomplete="off" />
+      </label>
+      <button type="submit" disabled={!saveName.trim() || !circuit.parts.length}>
+        {t('lab_save')}
+      </button>
+    </form>
+    {#if saved.length}
+      <ul class="list">
+        {#each saved as c (c.id)}
+          <li class="saved">
+            <span>{c.name}</span>
+            <button type="button" onclick={() => open(c)}>{t('lab_open_saved')}</button>
+            <button
+              type="button"
+              aria-label={`${t('lab_remove')} ${c.name}`}
+              onclick={() => (saved = deleteCircuit(store() ?? undefined, c.id))}
+            >
+              {t('lab_remove')}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="muted">{t('lab_mine_none')}</p>
+    {/if}
+  </section>
+
   <p class="muted">{t('lab_saved_note')}</p>
   <p class="muted">{t('lab_real_safety')}</p>
+
+  <LabSheet
+    {circuit}
+    {shop}
+    {labels}
+    title={saveName.trim() || t('lab_sheet_title')}
+    {describe}
+    {partName}
+  />
 </div>
 
 <style>
+  .saved {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .saved span {
+    flex: 1 1 8rem;
+  }
+
   .lab {
     display: grid;
     gap: var(--space-3);
