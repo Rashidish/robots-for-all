@@ -1,0 +1,95 @@
+{
+  "id": "lab-traffic-light",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "mb1",
+        "kind": "microbit",
+        "at": {
+          "3V": "a1",
+          "GND": "a2",
+          "P0": "a3",
+          "P1": "a4",
+          "P2": "a5"
+        }
+      },
+      {
+        "id": "r1",
+        "kind": "resistor",
+        "at": {
+          "a": "c3",
+          "b": "c10"
+        },
+        "props": {
+          "ohms": 220
+        }
+      },
+      {
+        "id": "led1",
+        "kind": "led",
+        "at": {
+          "anode": "d10",
+          "cathode": "d11"
+        },
+        "props": {
+          "colour": "red"
+        }
+      },
+      {
+        "id": "r2",
+        "kind": "resistor",
+        "at": {
+          "a": "c4",
+          "b": "c14"
+        },
+        "props": {
+          "ohms": 220
+        }
+      },
+      {
+        "id": "led2",
+        "kind": "led",
+        "at": {
+          "anode": "d15",
+          "cathode": "d14"
+        },
+        "props": {
+          "colour": "yellow"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "e2",
+        "to": "-t2"
+      },
+      {
+        "id": "w2",
+        "from": "e11",
+        "to": "-t11"
+      },
+      {
+        "id": "w3",
+        "from": "e15",
+        "to": "-t15"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "on",
+      "part": "led"
+    },
+    {
+      "check": "max_ma",
+      "part": "led",
+      "ma": 10
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "lab-button-input",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "mb1",
+        "kind": "microbit",
+        "at": {
+          "3V": "a1",
+          "GND": "a2",
+          "P0": "a3",
+          "P1": "a4",
+          "P2": "a5"
+        }
+      },
+      {
+        "id": "r1",
+        "kind": "resistor",
+        "at": {
+          "a": "c3",
+          "b": "c10"
+        },
+        "props": {
+          "ohms": 220
+        }
+      },
+      {
+        "id": "led1",
+        "kind": "led",
+        "at": {
+          "anode": "d10",
+          "cathode": "d11"
+        },
+        "props": {
+          "colour": "red"
+        }
+      },
+      {
+        "id": "btn1",
+        "kind": "button",
+        "at": {
+          "a": "h1",
+          "b": "h4"
+        },
+        "props": {
+          "on": false
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "e11",
+        "to": "e2"
+      },
+      {
+        "id": "w2",
+        "from": "e1",
+        "to": "f1"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "on",
+      "part": "led"
+    },
+    {
+      "check": "max_ma",
+      "part": "led",
+      "ma": 10
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

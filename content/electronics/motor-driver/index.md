@@ -10,7 +10,7 @@ stand_ins:
   - { item: "none: a motor needs a driver to be controlled by a micro:bit", note: "a switch and a battery pack can turn it on by hand" }
 real_part: "an L9110S two-motor driver board"
 voltage: "3–6 V"
-lessons: [p2-motor-01]
+lessons: [p2-motor-01, p2-lab-10]
 learn_first: [dc-motor]
 related: [dc-motor, microcontroller]
 syllabus_links:

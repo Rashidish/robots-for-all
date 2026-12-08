@@ -10,7 +10,7 @@ stand_ins:
   - { item: buttons A and B on the micro:bit, note: already on the board }
   - { item: two strips of kitchen foil on card that touch when you press them }
 real_part: a tactile push button (switch)
-lessons: [p2-button-01]
+lessons: [p2-button-01, p2-lab-02, p2-lab-08]
 learn_first: [microcontroller]
 related: [led]
 syllabus_links:

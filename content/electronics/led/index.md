@@ -10,7 +10,7 @@ stand_ins:
   - { item: the 25 LEDs on the micro:bit, note: already on the board }
   - { item: a torch from a phone, note: "to act out a light turning on and off" }
 real_part: a 5 mm LED with a resistor
-lessons: [p2-display-01]
+lessons: [p2-display-01, p2-lab-01, p2-lab-06]
 learn_first: [microcontroller]
 related: [buzzer-speaker]
 lab: led-resistor # the starting circuit in the lab on this page (content/circuits)

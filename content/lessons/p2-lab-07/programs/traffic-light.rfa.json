@@ -1,0 +1,71 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Traffic light",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "digital_write",
+            "pin": 0,
+            "value": 1
+          },
+          {
+            "type": "digital_write",
+            "pin": 1,
+            "value": 0
+          },
+          {
+            "type": "digital_write",
+            "pin": 2,
+            "value": 0
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 3000
+            }
+          },
+          {
+            "type": "digital_write",
+            "pin": 0,
+            "value": 0
+          },
+          {
+            "type": "digital_write",
+            "pin": 2,
+            "value": 1
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 3000
+            }
+          },
+          {
+            "type": "digital_write",
+            "pin": 2,
+            "value": 0
+          },
+          {
+            "type": "digital_write",
+            "pin": 1,
+            "value": 1
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 1000
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

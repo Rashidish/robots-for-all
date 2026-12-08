@@ -1,0 +1,51 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Dark detector",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "lt",
+              "a": {
+                "type": "x_analog_read",
+                "pin": "1"
+              },
+              "b": {
+                "type": "number",
+                "value": 300
+              }
+            },
+            "then": [
+              {
+                "type": "digital_write",
+                "pin": 0,
+                "value": 1
+              }
+            ],
+            "else": [
+              {
+                "type": "digital_write",
+                "pin": 0,
+                "value": 0
+              }
+            ]
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 100
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
