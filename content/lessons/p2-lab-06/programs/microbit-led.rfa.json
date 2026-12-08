@@ -1,0 +1,20 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "LED on P0",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "digital_write",
+            "pin": 0,
+            "value": 1
+          }
+        ]
+      }
+    ]
+  }
+}

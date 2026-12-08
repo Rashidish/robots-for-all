@@ -10,7 +10,7 @@ stand_ins:
   - { item: "a toy motor from an old toy car", note: "with a 2 × AA battery pack" }
 real_part: "a 3–6 V TT gear motor"
 voltage: "3–6 V"
-lessons: [p2-motor-01]
+lessons: [p2-motor-01, p2-lab-04]
 learn_first: [battery-pack]
 related: [motor-driver, encoder]
 syllabus_links:

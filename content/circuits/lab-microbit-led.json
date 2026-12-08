@@ -1,0 +1,57 @@
+{
+  "id": "lab-microbit-led",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "mb1",
+        "kind": "microbit",
+        "at": {
+          "3V": "a1",
+          "GND": "a2",
+          "P0": "a3",
+          "P1": "a4",
+          "P2": "a5"
+        }
+      },
+      {
+        "id": "led1",
+        "kind": "led",
+        "at": {
+          "anode": "d10",
+          "cathode": "d11"
+        },
+        "props": {
+          "colour": "red"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "e3",
+        "to": "e10"
+      },
+      {
+        "id": "w2",
+        "from": "e11",
+        "to": "e2"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "on",
+      "part": "led"
+    },
+    {
+      "check": "max_ma",
+      "part": "led",
+      "ma": 10
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

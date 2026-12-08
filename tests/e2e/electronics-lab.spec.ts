@@ -475,3 +475,47 @@ test.describe('The lab lessons (electronics lab EL-e2)', () => {
     await expect(challenge).toContainText('Challenge done!');
   });
 });
+
+test.describe('The micro:bit lab lessons (electronics lab EL-e3)', () => {
+  test('The micro:bit lights an LED: the starter program overloads the pin until a resistor goes in', async ({
+    page
+  }) => {
+    test.setTimeout(90_000);
+    // The starter program opens in the code editor and is kept in My programs.
+    await page.goto('/lessons/p2-lab-06/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await expect(page).toHaveURL(/\/code\//);
+    await expect(page.locator('.blocklySvg').first()).toBeVisible({ timeout: 15_000 });
+
+    await page.goto('/lessons/p2-lab-06/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    const program = section.getByRole('region', { name: 'micro:bit program' });
+    await expect(program.getByRole('combobox', { name: 'Program' })).toContainText('LED on P0');
+    await program.getByRole('button', { name: 'Run' }).click();
+    await expect(section).toContainText('Too much current for the micro:bit pin.', {
+      timeout: 30_000
+    });
+    const challenge = section.getByRole('region', { name: 'Challenge' });
+    await expect(challenge).not.toContainText('Challenge done!');
+
+    // Modify: the wire from P0 out, a 220 Ω resistor from P0's row, and a wire to the LED.
+    await program.getByRole('button', { name: 'Stop' }).click();
+    const list = section.getByRole('list');
+    await list.getByRole('button', { name: /^wire from e3/ }).click();
+    await section.getByRole('button', { name: 'Remove' }).click();
+    await section.getByText('Place by hole name').click();
+    await section
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'Resistor', exact: true })
+      .click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('c3');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await section.getByRole('textbox', { name: 'From' }).fill('e6');
+    await section.getByRole('textbox', { name: 'To', exact: true }).fill('e10');
+    await section.getByRole('button', { name: 'Add wire' }).click();
+    await program.getByRole('button', { name: 'Run' }).click();
+    await expect(challenge).toContainText('Challenge done!', { timeout: 30_000 });
+    await program.getByRole('button', { name: 'Stop' }).click();
+  });
+});

@@ -785,6 +785,167 @@
       "I can use the meter to show how the current changes with light"
     ]
   },
+  "p2-lab-06-bdf074": {
+    "lesson": "p2-lab-06",
+    "lang": "en",
+    "title": "The micro:bit lights an LED",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 4
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make a program switch a pin on and off",
+      "I can explain why the LED needs a resistor when a pin drives it",
+      "I can work out the current through the LED with V = I × R",
+      "I can make the LED blink from my program"
+    ]
+  },
+  "p2-lab-07-2594bc": {
+    "lesson": "p2-lab-07",
+    "lang": "en",
+    "title": "A traffic light",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can wire three LEDs to three pins with a resistor each",
+      "I can find an LED that is the wrong way round and fix it",
+      "I can change the timing of a sequence in my program"
+    ]
+  },
+  "p2-lab-08-8656da": {
+    "lesson": "p2-lab-08",
+    "lang": "en",
+    "title": "A button on a pin",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 2
+      },
+      {
+        "label": "Modify",
+        "steps": 5
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can wire a button so that a pin reads 1 when it is pressed",
+      "I can explain what a pull-down resistor does",
+      "I can write an if-then-else that lights an LED while a button is pressed"
+    ]
+  },
+  "p2-lab-09-c6be26": {
+    "lesson": "p2-lab-09",
+    "lang": "en",
+    "title": "A dark detector with a voltage divider",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 3
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can build a voltage divider and explain how it shares the 3 V",
+      "I can read the light level from an analog pin",
+      "I can choose and test a threshold for a dark detector"
+    ]
+  },
+  "p2-lab-10-f4978e": {
+    "lesson": "p2-lab-10",
+    "lang": "en",
+    "title": "Drive a motor with a motor driver",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 2
+      },
+      {
+        "label": "Modify",
+        "steps": 4
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a pin cannot drive a motor directly",
+      "I can wire a motor driver with its own battery and a shared ground",
+      "I can make the motor go forwards, backwards and stop from my program"
+    ]
+  },
   "p2-light-01-7af5b5": {
     "lesson": "p2-light-01",
     "lang": "en",

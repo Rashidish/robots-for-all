@@ -10,7 +10,7 @@ stand_ins:
   - { item: the USB cable from a phone charger, note: an adult plugs the charger into the wall }
 real_part: a 2 × AA battery holder with a JST plug
 voltage: "3 V (2 × AA)"
-lessons: []
+lessons: [p2-lab-01]
 learn_first: []
 related: [microcontroller]
 syllabus_links:

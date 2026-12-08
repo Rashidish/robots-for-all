@@ -10,7 +10,7 @@ stand_ins:
   - { item: the buzzer on the micro:bit V2, note: "or the phone's speaker with the on-screen micro:bit" }
   - { item: a ruler twanged on the edge of a desk, note: to feel a shaking that makes sound }
 real_part: a piezo buzzer or small speaker
-lessons: []
+lessons: [p2-lab-02]
 learn_first: [microcontroller]
 related: [led, speaker]
 syllabus_links:
