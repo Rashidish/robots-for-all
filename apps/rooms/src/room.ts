@@ -25,6 +25,8 @@ export interface Member extends Person {
   colour: number;
   joinedAt: number;
   lastMessageAt: number;
+  /** Resyncs have their own budget, so asking for the program never eats a picture message. */
+  lastResyncAt: number;
 }
 
 /** Picture messages (BT-9): ids only; the words are in the phone's i18n. */
@@ -127,7 +129,13 @@ export class Room {
     let colour = 0;
     while (used.has(colour)) colour += 1;
     const at = this.now();
-    this.members.set(person.id, { ...person, colour, joinedAt: at, lastMessageAt: 0 });
+    this.members.set(person.id, {
+      ...person,
+      colour,
+      joinedAt: at,
+      lastMessageAt: 0,
+      lastResyncAt: 0
+    });
     this.peak = Math.max(this.peak, this.members.size);
     if (this.driver === null) this.driver = person.id;
     this.sendState();
@@ -190,6 +198,12 @@ export class Room {
         if (!isDriver || typeof msg['program'] !== 'object' || msg['program'] === null) return;
         this.snapshot = msg['program'];
         for (const id of this.members.keys()) if (id !== from) this.sendSnapshotTo(id);
+        return;
+      }
+      case 'resync': {
+        // A member whose copy went wrong (a change that didn't apply) asks for the whole program.
+        if (isDriver || this.driver === null || !this.slowEnough(m, 'lastResyncAt')) return;
+        this.wire.send(this.driver, { t: 'need_snapshot' });
         return;
       }
       case 'point': {
@@ -276,10 +290,13 @@ export class Room {
     this.broadcast({ t: 'driver', id });
   }
 
-  private slowEnough(m: Member): boolean {
+  private slowEnough(
+    m: Member,
+    budget: 'lastMessageAt' | 'lastResyncAt' = 'lastMessageAt'
+  ): boolean {
     const at = this.now();
-    if (at - m.lastMessageAt < SLOW_MS) return false;
-    m.lastMessageAt = at;
+    if (at - m[budget] < SLOW_MS) return false;
+    m[budget] = at;
     return true;
   }
 

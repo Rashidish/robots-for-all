@@ -111,6 +111,11 @@ export const RPC = new Set([
   'mark_taught_on_paper',
   'unmark_taught_on_paper',
   'my_basics_done',
+  // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
+  'room_circles',
+  'room_circle_members',
+  'room_invite',
+  'my_rooms',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
   'record_junior_check',

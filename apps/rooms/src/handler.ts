@@ -1,7 +1,8 @@
 // The rooms service (build together spec §5, ADR-0024), on our own hostname at /rooms/.
 //   POST /rooms/ticket  {kind, circle, room?} or {qr}, with the person's own session (a learner's
 //        or an adult's). The database (room_join) checks the switches and that the person is in
-//        the circle, and opens a room when none is given. The reply is a 60-second ticket.
+//        the circle, and opens a room when none is given. The reply is the room, its circle and
+//        a 60-second ticket.
 //   POST /rooms/qr      {kind, circle, room}, same session: a room QR code that lasts 10 minutes
 //        (BT-2). Scanning it still goes through /rooms/ticket, so only the circle can join.
 //   GET  /rooms/ws/<room>?ticket=…  the WebSocket into the room's Durable Object.
@@ -250,7 +251,13 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       guardianOf: j.guardian_of,
       exp: nowSeconds + TICKET_SECONDS
     };
-    return reply(200, { room: j.room, ticket: await sign(env.ROOM_KEY, 'ticket', ticket) });
+    // The circle too, so a phone that joined by QR code can ask for a new ticket when it reconnects.
+    return reply(200, {
+      room: j.room,
+      kind,
+      circle,
+      ticket: await sign(env.ROOM_KEY, 'ticket', ticket)
+    });
   }
 
   if (url.pathname === '/rooms/qr') {
