@@ -63,11 +63,24 @@ export function progressGrid(
   return grid;
 }
 
-/** The lessons that appear in the grid, in lesson order, optionally of one phase. */
-export function gridLessons(grid: Map<string, Map<string, Cell>>, phase: number | null): string[] {
+/** Python pathway lessons (python-pathway PY-7): p2-python-01 to -12 and p3-python-01 to -04. */
+export const isPython = (lessonId: string) => /^p[23]-python-\d{2}$/.test(lessonId);
+
+/**
+ * The lessons that appear in the grid, in lesson order: all of them, one phase's, or the Python
+ * pathway's (PY-7: teachers see the track in class progress).
+ */
+export function gridLessons(
+  grid: Map<string, Map<string, Cell>>,
+  phase: number | 'python' | null
+): string[] {
   const ids = new Set<string>();
   for (const row of grid.values()) for (const id of row.keys()) ids.add(id);
-  return [...ids].filter((id) => phase === null || phaseOf(id) === phase).sort();
+  return [...ids]
+    .filter((id) =>
+      phase === null ? true : phase === 'python' ? isPython(id) : phaseOf(id) === phase
+    )
+    .sort();
 }
 
 /** A lesson's title from any sheet of it (the class's language first), else its id. */

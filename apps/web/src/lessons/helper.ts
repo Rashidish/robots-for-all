@@ -15,6 +15,8 @@ export interface HelperLesson {
   concepts: string[];
   safety: { adult_help: boolean; notes: string[] };
   body: string;
+  /** Python pathway lessons only (the helper's no-full-solutions rule, PY-10). */
+  stage?: number;
   hash: string;
 }
 
@@ -31,7 +33,9 @@ export function helperLesson(lesson: LessonEntry): HelperLesson {
     outcomes: d.outcomes,
     concepts: d.concepts,
     safety: d.safety,
-    body: lesson.body ?? ''
+    body: lesson.body ?? '',
+    // Only Python lessons carry it, so every other lesson keeps its hash (and its questions).
+    ...(d.stage ? { stage: d.stage } : {})
   };
   const hash = createHash('sha256').update(JSON.stringify(content)).digest('hex').slice(0, 16);
   return { ...content, hash };

@@ -4,7 +4,7 @@
 import type { APIRoute } from 'astro';
 import { audienceOf } from '../../../../packages/badges/src/badge';
 import { liveBadges } from '../lessons/badges';
-import { getLessons, showDrafts } from '../lessons/load';
+import { getLessons, lessonFacts, showDrafts } from '../lessons/load';
 import { sheetBoxes, type SheetSummary } from '../lessons/answers';
 import past from '../../../../content/sheets/codes.json';
 
@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
       badges: liveBadges(showDrafts)
         .filter((b) => audienceOf(b) === 'learner')
         .map((b) => ({ id: b.id, rule: b.rule })),
-      lessons: lessons.map((l) => ({ id: l.id, phase: l.data.phase, mechanism: l.data.mechanism })),
+      lessons: lessons.map((l) => lessonFacts(l)),
       boxes
     }),
     { headers: { 'content-type': 'application/json' } }

@@ -96,18 +96,4 @@ Make the foil gates from *Race timer* and time your robot from Box and back. Run
 - **Timing**: 20 min plan, 40 min write and test, 30 min gates and races.
 - **Stage 4 (Build)**: two empty files. The buttons stand in for the foil gates on screen; with real micro:bits learners can use `pin0.is_touched()` as in *Race timer*.
 - **Accuracy**: the radio message takes a few milliseconds, so times are accurate to about a hundredth of a second, much better than a finger on a stopwatch.
-- **One possible answer** (finish micro:bit):
-
-  ```python
-  radio.on()
-  radio.config(group=21)
-  start = 0
-  while True:
-      if radio.receive() == "go":
-          start = running_time()
-      if button_b.was_pressed() and start > 0:
-          time = running_time() - start
-          start = 0
-          display.scroll(round(time / 1000, 1))
-      sleep(20)
-  ```
+- **What a working program needs** (no full answer here, so learners do the writing; the helper will not write it either): the start micro:bit sends "go"; the finish micro:bit keeps `start = running_time()` when "go" arrives, and on its gate works out `running_time() - start`, sets `start` back to 0 so a second press does nothing, and shows `round(time / 1000, 1)`. The *Race timer* starter (blocks) is the teacher's answer key.

@@ -29,7 +29,7 @@
   let roster = $state<{ id: string; nickname: string }[] | null>(null);
   let records = $state<ProgressRecord[]>([]);
   let sheets = $state<Record<string, SheetSummary>>({});
-  let phase = $state<number | null>(null);
+  let phase = $state<number | 'python' | null>(null);
   let open = $state<{ learner: string; lesson: string } | null>(null);
   // Badges (M5 step 7d, FR-15): "badges need a check" for this class, and each learner's badges
   // with a way to revoke one awarded by mistake.
@@ -214,13 +214,14 @@
       id={`phase-${classId}`}
       onchange={(e) => {
         const v = (e.currentTarget as HTMLSelectElement).value;
-        phase = v ? Number(v) : null;
+        phase = v === 'python' ? 'python' : v ? Number(v) : null;
       }}
     >
       <option value="">{t('progress_all_phases')}</option>
       <option value="1">1</option>
       <option value="2">2</option>
       <option value="3">3</option>
+      <option value="python">{t('progress_python')}</option>
     </select>
     <label class="check">
       <input
