@@ -61,7 +61,16 @@ export function listCsv(
   rows: Record<string, unknown>[]
 ): string {
   const cols = COLUMNS[file];
-  return toCsv([cols, ...rows.map((r) => cols.map((c) => cell(r[c])))]);
+  // Results: places start at 1 in each category (EV-11), so each category's rows stay together.
+  const list =
+    file === 'results'
+      ? [...rows].sort(
+          (a, b) =>
+            String(a['category'] ?? '').localeCompare(String(b['category'] ?? '')) ||
+            Number(a['place'] ?? 0) - Number(b['place'] ?? 0)
+        )
+      : rows;
+  return toCsv([cols, ...list.map((r) => cols.map((c) => cell(r[c])))]);
 }
 
 /** Participation counts as CSV: the totals, then one row per category. */

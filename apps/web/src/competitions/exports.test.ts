@@ -78,3 +78,18 @@ describe('guest winners’ names (EV-f part 3c)', () => {
     expect(hasGuestWinners(null)).toBe(false);
   });
 });
+
+describe('results per category (EV-11)', () => {
+  it('keeps each category together, by place', () => {
+    const csv = listCsv('results', [
+      { place: 1, team: 'Gears', category: 'senior', value: 50, decided_by: null },
+      { place: 2, team: 'Nuts', category: 'junior', value: 60, decided_by: 'total' },
+      { place: 1, team: 'Bolts', category: 'junior', value: 60, decided_by: null }
+    ]);
+    expect(csv.split('\r\n').slice(1, 4)).toEqual([
+      '1,Bolts,junior,60,',
+      '2,Nuts,junior,60,total',
+      '1,Gears,senior,50,'
+    ]);
+  });
+});
