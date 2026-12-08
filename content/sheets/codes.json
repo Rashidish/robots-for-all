@@ -1117,6 +1117,136 @@
       "I can explain why my program is easier to change with a function"
     ]
   },
+  "p2-python-09-64720e": {
+    "lesson": "p2-python-09",
+    "lang": "en",
+    "title": "Write a countdown",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can write a for loop that counts down from 9 to 0",
+      "I can explain what each of the three numbers in range(9, -1, -1) does",
+      "I can find and fix a mistake from the error message"
+    ]
+  },
+  "p2-python-10-a0ee76": {
+    "lesson": "p2-python-10",
+    "lang": "en",
+    "title": "Write a score keeper",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make a variable and change it with += and -=",
+      "I can use button_a.was_pressed() in an if",
+      "I can stop the score going below 0",
+      "I can find and fix a mistake from the error message"
+    ]
+  },
+  "p2-python-11-fd592b": {
+    "lesson": "p2-python-11",
+    "lang": "en",
+    "title": "Write a robot's journey",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make the motor go forward, backward and stop with rfa_robot",
+      "I can turn numbered steps into lines of Python",
+      "I can change a time and test again until the robot reaches its goal"
+    ]
+  },
+  "p2-python-12-874d7d": {
+    "lesson": "p2-python-12",
+    "lang": "en",
+    "title": "Write rock, paper, scissors",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make a list of three pictures",
+      "I can pick a random item from a list with random.choice",
+      "I can draw my own 5 × 5 picture with Image",
+      "I can find and fix a mistake from the error message"
+    ]
+  },
   "p2-radio-01-1366e4": {
     "lesson": "p2-radio-01",
     "lang": "en",

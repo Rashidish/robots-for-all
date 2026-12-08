@@ -183,3 +183,35 @@ test('the dice lesson: a scrolling number is not a shown number (PY-c2)', async 
   await microbit.locator('#ButtonA').click();
   await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 5_000 });
 });
+
+test('a stage 3 lesson starts from a near-empty file and the written robot reaches its goal (PY-c3)', async ({
+  page
+}) => {
+  await page.goto('/lessons/p2-python-11/');
+  const link = page.getByRole('link', { name: 'Open the starter program in the code editor' });
+  await expect(link).toHaveAttribute('href', /&stage=3&checks=runs\.goal$/);
+  await link.click();
+  await expect(page.getByText(/stage 3 \(Write\)/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Blocks' })).toBeHidden();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue('from microbit import *\nimport rfa_robot\n\n# 1\n\n# 2\n\n# 3\n');
+  await code.fill(
+    [
+      'from microbit import *',
+      'import rfa_robot',
+      '',
+      'rfa_robot.motor("left", 100)',
+      'sleep(1000)',
+      'rfa_robot.stop()',
+      'sleep(500)',
+      'rfa_robot.motor("left", -100)',
+      'sleep(1000)',
+      'rfa_robot.stop()',
+      ''
+    ].join('\n')
+  );
+  const checks = page.getByRole('region', { name: 'Checks' });
+  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
+  await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 15_000 });
+});

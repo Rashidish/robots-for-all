@@ -1,0 +1,10 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Rock paper scissors",
+  "program": {
+    "version": 1,
+    "handlers": []
+  },
+  "python": "from microbit import *\nimport random\n\n# 1\n\nwhile True:\n    # 2\n\n    sleep(20)\n"
+}

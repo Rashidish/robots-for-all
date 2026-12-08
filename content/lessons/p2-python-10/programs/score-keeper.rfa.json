@@ -1,0 +1,10 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Score keeper",
+  "program": {
+    "version": 1,
+    "handlers": []
+  },
+  "python": "from microbit import *\n\n# 1\n\nwhile True:\n    # 2\n\n    # 3\n\n    sleep(20)\n"
+}
