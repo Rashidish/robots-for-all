@@ -36,6 +36,7 @@ const labels = Object.fromEntries(
     data-labels={JSON.stringify(labels)}
     data-language={pageLang()}
     data-parts={JSON.stringify(partNames)}
+    data-accounts={String(featureOn('accounts') || __RFA_SHOW_DRAFTS__)}
   >
     <p>{m.store_loading()}</p>
   </div>
@@ -47,6 +48,9 @@ const labels = Object.fromEntries(
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const partNames = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
     const language = target.dataset['language'] ?? 'en';
-    void import('../store/start').then(({ start }) => start(target, labels, language, partNames));
+    const accounts = target.dataset['accounts'] === 'true';
+    void import('../store/start').then(({ start }) =>
+      start(target, labels, language, partNames, accounts)
+    );
   }
 </script>

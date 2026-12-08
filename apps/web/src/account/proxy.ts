@@ -93,6 +93,10 @@ export const RPC = new Set([
   'count_prints',
   // Kit store KS-a2 (migration 0127): the kits on sale (nothing while kit_store is off).
   'store_kits',
+  // Kit store KS-a3 (migration 0128): quotes for signed-in adults.
+  'create_quote',
+  'quote_view',
+  'my_quotes',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',

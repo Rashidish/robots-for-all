@@ -6,8 +6,9 @@ export function start(
   target: HTMLElement,
   labels: Record<string, string>,
   language: string,
-  partNames: Record<string, string>
+  partNames: Record<string, string>,
+  accounts: boolean
 ): void {
   target.replaceChildren();
-  mount(Store, { target, props: { labels, language, partNames } });
+  mount(Store, { target, props: { labels, language, partNames, accounts } });
 }
