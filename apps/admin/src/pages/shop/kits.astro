@@ -1,0 +1,314 @@
+---
+// Shop → Kits (kit store KS-1, migration 0127). A kit is a box of catalogue parts: a robot kit
+// (from a recipe), a class kit (from a lesson, for a number of groups) or a refill pack. Each has
+// a store price before VAT, a weight band for delivery, the partner's SKU and a status. Parts are
+// checked against the parts catalogue (read from GitHub) and the page shows what they cost by the
+// catalogue's rand ranges. The store shows kits only while the kit_store legal switch is on; the
+// database checks every save and writes it to the audit log.
+import Admin from '../../layouts/Admin.astro';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  centsToRand,
+  type KitPart,
+  kitCostRange,
+  kitPartsText,
+  parseKitParts,
+  randToCents
+} from '../../lib/kits';
+import { CATALOGUE_PATH, type Catalogue, ENGLISH_WORDS_PATH, nameKey } from '../../lib/parts';
+import { canManageShop } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+interface Kit {
+  id: string;
+  kind: 'robot' | 'class' | 'refill';
+  name: string;
+  about: string | null;
+  source: string | null;
+  groups: number | null;
+  price_cents: number;
+  weight: 'small' | 'medium' | 'large';
+  partner_sku: string | null;
+  status: 'available' | 'sold_out' | 'coming_soon' | 'retired';
+  parts: KitPart[];
+}
+
+const gh = githubFromEnv();
+let catalogue: Catalogue['parts'] = [];
+let words: Record<string, string> = {};
+let error = '';
+let notice = '';
+try {
+  if (gh) {
+    const [c, w] = await Promise.all([
+      gh.readFile(CATALOGUE_PATH),
+      gh.readFile(ENGLISH_WORDS_PATH)
+    ]);
+    catalogue = (JSON.parse(c.text) as Catalogue).parts;
+    words = JSON.parse(w.text) as Record<string, string>;
+  }
+} catch {
+  error = 'Could not read the parts catalogue from GitHub. Try again in a minute.';
+}
+const known = new Set(catalogue.map((p) => p.id));
+
+const KINDS = { robot: 'Robot kit', class: 'Class kit', refill: 'Refill pack' } as const;
+const STATUSES = {
+  available: 'Available',
+  sold_out: 'Sold out',
+  coming_soon: 'Coming soon',
+  retired: 'Retired'
+} as const;
+const WEIGHTS = { small: 'Small', medium: 'Medium', large: 'Large' } as const;
+
+let draft: Record<string, string> | null = null;
+if (Astro.request.method === 'POST' && catalogue.length > 0) {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  draft = Object.fromEntries(
+    [
+      'id',
+      'kind',
+      'name',
+      'about',
+      'source',
+      'groups',
+      'price',
+      'weight',
+      'sku',
+      'status',
+      'parts'
+    ].map((k) => [k, field(k)])
+  );
+  const { parts, problems } = parseKitParts(field('parts'), known);
+  const price = randToCents(field('price'));
+  if (price === null) problems.push('Write the price in rand, e.g. 149.50.');
+  if (field('kind') === 'class' && !/^\d+$/.test(field('groups')))
+    problems.push('A class kit needs the number of groups it serves.');
+  if (problems.length) error = problems.join('; ');
+  else {
+    const { error: e } = await supabase.rpc('save_kit', {
+      p_id: field('id'),
+      p_kind: field('kind'),
+      p_name: field('name'),
+      p_about: field('about') || null,
+      p_source: field('source') || null,
+      p_groups: field('kind') === 'class' ? Number(field('groups')) : null,
+      p_price_cents: price,
+      p_weight: field('weight'),
+      p_partner_sku: field('sku') || null,
+      p_status: field('status'),
+      p_parts: parts
+    });
+    if (e) error = e.message;
+    else {
+      notice = `Saved “${field('name')}”.`;
+      draft = null;
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('shop_kits_admin');
+const kits = (data as Kit[] | null) ?? [];
+const editId = Astro.url.searchParams.get('edit') ?? '';
+const editing = kits.find((k) => k.id === editId);
+const value =
+  draft ??
+  (editing
+    ? {
+        id: editing.id,
+        kind: editing.kind,
+        name: editing.name,
+        about: editing.about ?? '',
+        source: editing.source ?? '',
+        groups: editing.groups === null ? '' : String(editing.groups),
+        price: (editing.price_cents / 100).toFixed(2),
+        weight: editing.weight,
+        sku: editing.partner_sku ?? '',
+        status: editing.status,
+        parts: kitPartsText(editing.parts)
+      }
+    : {
+        id: '',
+        kind: 'robot',
+        name: '',
+        about: '',
+        source: '',
+        groups: '',
+        price: '',
+        weight: 'small',
+        sku: '',
+        status: 'coming_soon',
+        parts: ''
+      });
+const partName = (id: string) => words[nameKey(id)] ?? id;
+const rand = ([lo, hi]: [number, number]) => (lo === hi ? `R${lo}` : `R${lo}–R${hi}`);
+---
+
+<Admin title="Shop → Kits">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Kits are made from parts in the catalogue. The price is the store price before VAT; VAT and
+    delivery (by weight band) come from <a href="/shop/settings/">Store settings</a>. The store
+    shows kits only while the <a href="/legal-switches/">kit store legal switch</a> is on, and never
+    to learners.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Kit</th>
+          <th scope="col">Price (before VAT)</th>
+          <th scope="col">Parts cost</th>
+          <th scope="col">Status</th>
+          <th scope="col">Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        {kits.map((k) => (
+          <tr>
+            <td>
+              {k.name}
+              <br />
+              <small>
+                {k.id} · {KINDS[k.kind]}
+                {k.groups !== null && ` · ${k.groups} groups`}
+                {k.source && ` · from ${k.source}`}
+                {k.partner_sku && ` · SKU ${k.partner_sku}`}
+              </small>
+            </td>
+            <td>{centsToRand(k.price_cents)}</td>
+            <td>
+              {rand(kitCostRange(k.parts, catalogue))}
+              <br />
+              <small>
+                {k.parts.length} part{k.parts.length === 1 ? '' : 's'}
+              </small>
+            </td>
+            <td>{STATUSES[k.status]}</td>
+            <td>
+              <a href={`/shop/kits/?edit=${encodeURIComponent(k.id)}#kit`}>Edit</a>
+            </td>
+          </tr>
+        ))}
+        {kits.length === 0 && (
+          <tr>
+            <td colspan="5">No kits yet.</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+  <section aria-labelledby="kit">
+    <h2 id="kit">{editing ? `Edit ${editing.name}` : 'Add a kit'}</h2>
+    <form method="post">
+      <label>
+        Kit id (lower case, dashes)
+        <input
+          name="id"
+          value={value.id}
+          required
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          maxlength="60"
+          readonly={Boolean(editing)}
+        />
+      </label>
+      <label>
+        Kind
+        <select name="kind">
+          {Object.entries(KINDS).map(([k, label]) => (
+            <option value={k} selected={value.kind === k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Name
+        <input name="name" value={value.name} required minlength="3" maxlength="80" />
+      </label>
+      <label>
+        About (optional)
+        <textarea name="about" rows="2" maxlength="300">{value.about}</textarea>
+      </label>
+      <label>
+        Made from (recipe or lesson id, optional)
+        <input name="source" value={value.source} pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+      </label>
+      <label>
+        Groups served (class kits only)
+        <input name="groups" value={value.groups} inputmode="numeric" />
+      </label>
+      <label>
+        Price before VAT (R)
+        <input name="price" value={value.price} inputmode="decimal" required />
+      </label>
+      <label>
+        Weight band
+        <select name="weight">
+          {Object.entries(WEIGHTS).map(([k, label]) => (
+            <option value={k} selected={value.weight === k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Partner SKU (optional)
+        <input name="sku" value={value.sku} pattern="[A-Za-z0-9._\-]{1,40}" />
+      </label>
+      <label>
+        Status
+        <select name="status">
+          {Object.entries(STATUSES).map(([k, label]) => (
+            <option value={k} selected={value.status === k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Parts, one per line: <code>part-id number</code>
+        <textarea name="parts" rows="8" required>{value.parts}</textarea>
+      </label>
+      <button type="submit" disabled={catalogue.length === 0}>
+        Save kit
+      </button>
+    </form>
+    <details>
+      <summary>Catalogue part ids</summary>
+      <ul class="ids">
+        {catalogue.map((p) => (
+          <li>
+            <code>{p.id}</code> {partName(p.id)} ({rand(p.zar)})
+          </li>
+        ))}
+      </ul>
+    </details>
+  </section>
+</Admin>
+
+<style>
+  section form {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 28rem;
+  }
+
+  .ids {
+    columns: 16rem;
+  }
+</style>
