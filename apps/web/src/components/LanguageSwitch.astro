@@ -33,21 +33,7 @@ const current = pageLang();
   </nav>
 )}
 
-<script>
-  import { rememberLanguage } from '../language-choice';
-
-  rememberLanguage(
-    document,
-    window.location,
-    (() => {
-      try {
-        return localStorage;
-      } catch {
-        return null;
-      }
-    })()
-  );
-</script>
+<!-- Its script runs from BaseLayout's, one file for every page (the Junior page budget). -->
 
 <style>
   .languages ul {

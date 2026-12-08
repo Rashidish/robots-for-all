@@ -11,41 +11,7 @@ import { m } from '../i18n';
   </button>
 </div>
 
-<script>
-  if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    const notice = document.querySelector<HTMLElement>('[data-update]');
-    const button = document.querySelector<HTMLButtonElement>('[data-update-button]');
-    let updating = false;
-
-    const offer = (worker: ServiceWorker) => {
-      if (!notice || !button) return;
-      notice.hidden = false;
-      button.onclick = () => {
-        updating = true;
-        worker.postMessage({ type: 'SKIP_WAITING' });
-      };
-    };
-
-    navigator.serviceWorker.register('/sw.js').then((reg) => {
-      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
-      reg.addEventListener('updatefound', () => {
-        const incoming = reg.installing;
-        incoming?.addEventListener('statechange', () => {
-          // Only offer an update if a previous version is in control (not on the first visit).
-          if (incoming.state === 'installed' && navigator.serviceWorker.controller) offer(incoming);
-        });
-      });
-    });
-
-    // Reload only after the learner tapped "Update now". On a first visit the worker also takes
-    // control (controllerchange fires), and reloading then would waste data for nothing.
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!updating) return;
-      updating = false;
-      window.location.reload();
-    });
-  }
-</script>
+<!-- Its script runs from BaseLayout's, one file for every page (the Junior page budget). -->
 
 <style>
   .update {

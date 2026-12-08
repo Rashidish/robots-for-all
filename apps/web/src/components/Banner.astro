@@ -35,20 +35,7 @@ const a = site.announcement;
   </div>
 )}
 
-<script>
-  import { setupBanner } from '../banner';
-
-  const banner = document.querySelector<HTMLElement>('[data-banner]');
-  if (banner) {
-    let storage: Storage | null = null;
-    try {
-      storage = localStorage;
-    } catch {
-      // Storage blocked.
-    }
-    setupBanner(banner, new Date(), storage);
-  }
-</script>
+<!-- Its script runs from BaseLayout's, one file for every page (the Junior page budget). -->
 
 <style>
   .banner {

@@ -3,9 +3,8 @@
 // On every page: Home, Lessons, Code, Machines and Menu (the other places and the languages).
 // On a signed-in learner's own page: Home (their page), Learn, Profile and Menu. Inbox joins once
 // learners have one (the newsletter's child edition).
-import Icon from './Icon.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
-import type { IconName } from '../brand-icons';
+import type { NAV_ICONS } from '../brand-icons';
 import { localHref, m } from '../i18n';
 import { featureOn } from '../site';
 import { basePath } from '../site-languages';
@@ -18,7 +17,13 @@ const { current } = Astro.props;
 const learner = current !== undefined;
 const here = basePath(Astro.url.pathname);
 const inSection = (base: string) => (base === '/' ? here === '/' : here.startsWith(base));
-const items: { id: string; icon: IconName; href: string; label: string; here: boolean }[] = learner
+const items: {
+  id: string;
+  icon: (typeof NAV_ICONS)[number];
+  href: string;
+  label: string;
+  here: boolean;
+}[] = learner
   ? [
       {
         id: 'home',
@@ -84,7 +89,7 @@ const menu = [
 ].map((item) => ({ ...item, href: localHref(item.base), here: !learner && inSection(item.base) }));
 ---
 
-<div class="spacer" aria-hidden="true"></div>
+<div class="bottom-spacer" aria-hidden="true"></div>
 <nav
   class:list={['bottom', `slots-${items.length + 1}`]}
   aria-label={learner ? m.learner_nav_label() : m.nav_label()}
@@ -93,7 +98,9 @@ const menu = [
     {items.map((item) => (
       <li>
         <a href={item.href} aria-current={item.here ? 'page' : undefined}>
-          <Icon name={item.icon} />
+          <svg width="24" height="24" aria-hidden="true" focusable="false">
+            <use href={`/icons/nav.svg#${item.icon}`} />
+          </svg>
           <span>{item.label}</span>
         </a>
       </li>
@@ -101,7 +108,9 @@ const menu = [
     <li>
       <details>
         <summary>
-          <Icon name="menu" />
+          <svg width="24" height="24" aria-hidden="true" focusable="false">
+            <use href="/icons/nav.svg#menu" />
+          </svg>
           <span>{m.learner_nav_menu()}</span>
         </summary>
         <div class="sheet">
@@ -121,13 +130,14 @@ const menu = [
   </ul>
 </nav>
 
-<style>
-  .spacer {
+<style is:global>
+  /* Global, under .bottom, so the markup carries no scoping attributes (the Junior page budget). */
+  .bottom-spacer {
     height: 4.5rem;
   }
 
   @media print {
-    .spacer,
+    .bottom-spacer,
     .bottom {
       display: none;
     }
@@ -158,7 +168,7 @@ const menu = [
   }
 
   .bottom a,
-  summary {
+  .bottom summary {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -173,20 +183,28 @@ const menu = [
     list-style: none;
   }
 
-  summary::-webkit-details-marker {
+  .bottom svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .bottom summary::-webkit-details-marker {
     display: none;
   }
 
   .bottom a[aria-current='page'],
-  details[open] summary {
+  .bottom details[open] summary {
     color: var(--color-accent);
   }
 
-  details {
+  .bottom details {
     position: relative;
   }
 
-  .sheet {
+  .bottom .sheet {
     position: absolute;
     max-height: 70vh;
     overflow-y: auto;
@@ -201,23 +219,23 @@ const menu = [
     background: var(--color-surface);
   }
 
-  .sheet ul {
+  .bottom .sheet ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .sheet :global(.languages) {
+  .bottom .sheet .languages {
     margin-top: var(--space-2);
     padding-top: var(--space-2);
     border-top: 1px solid var(--color-border);
   }
 
-  .sheet a[aria-current='page'] {
+  .bottom .sheet a[aria-current='page'] {
     font-weight: 700;
   }
 
-  .sheet a {
+  .bottom .sheet a {
     display: flex;
     flex-direction: row;
     align-items: center;

@@ -62,6 +62,8 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
 <script>
   // Back to the page this one was opened from (owner, 2026-11-29; src/back.ts).
   import { addBottomBack, cameFrom, type NavType, noteLink, setupBack } from '../back';
+  import { setupBanner } from '../banner';
+  import { rememberLanguage } from '../language-choice';
 
   const here = {
     path: location.pathname,
@@ -92,6 +94,68 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       const url = new URL(a.href, location.href);
       if (url.origin === location.origin && url.pathname !== here.path)
         noteLink(tab, here, url.pathname);
+    });
+  }
+
+  // The banner (Banner.astro).
+  {
+    const banner = document.querySelector<HTMLElement>('[data-banner]');
+    if (banner) {
+      let storage: Storage | null = null;
+      try {
+        storage = localStorage;
+      } catch {
+        // Storage blocked.
+      }
+      setupBanner(banner, new Date(), storage);
+    }
+  }
+
+  // The language the person chose (LanguageSwitch.astro).
+  rememberLanguage(
+    document,
+    window.location,
+    (() => {
+      try {
+        return localStorage;
+      } catch {
+        return null;
+      }
+    })()
+  );
+
+  // A new version of the site (UpdateNotice.astro).
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    const notice = document.querySelector<HTMLElement>('[data-update]');
+    const button = document.querySelector<HTMLButtonElement>('[data-update-button]');
+    let updating = false;
+
+    const offer = (worker: ServiceWorker) => {
+      if (!notice || !button) return;
+      notice.hidden = false;
+      button.onclick = () => {
+        updating = true;
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      };
+    };
+
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const incoming = reg.installing;
+        incoming?.addEventListener('statechange', () => {
+          // Only offer an update if a previous version is in control (not on the first visit).
+          if (incoming.state === 'installed' && navigator.serviceWorker.controller) offer(incoming);
+        });
+      });
+    });
+
+    // Reload only after the learner tapped "Update now". On a first visit the worker also takes
+    // control (controllerchange fires), and reloading then would waste data for nothing.
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!updating) return;
+      updating = false;
+      window.location.reload();
     });
   }
 </script>
