@@ -101,12 +101,13 @@
     display: none;
   }
 
+  /* Only when Print wiring asked for it (the body's class): printing a lesson prints the lesson. */
   @media print {
-    :global(body) {
+    :global(body.lab-printing) {
       visibility: hidden;
     }
 
-    .lab-sheet {
+    :global(body.lab-printing) .lab-sheet {
       visibility: visible;
       display: block;
       position: absolute;
