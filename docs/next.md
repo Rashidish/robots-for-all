@@ -355,7 +355,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **EL-c4: building in the diagram view** (2026-12-08, #392) (EL-3): place parts and join them on the diagram.
 - [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10), in three parts:
   - [x] **EL-d1: My circuits and Print wiring** (2026-12-08, #393) (EL-9): circuits saved by name on the phone with their program; Print wiring prints an A4 sheet with the breadboard, numbered wires, the parts and what to buy with catalogue prices.
-  - [ ] **EL-d2: challenges** (EL-10): a lesson sets a goal the solver checks.
+  - [x] **EL-d2: challenges** (2026-12-08, #394) (EL-10): a starting circuit sets a goal (up to 5 checks: a part on, at most N mA, nothing burning out, on only while the button is pressed) and the lab ticks each check.
   - [ ] **EL-d3: a circuit as evidence** (EL-9): a saved circuit handed in through the submission kit.
 - [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12).
 

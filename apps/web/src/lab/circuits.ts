@@ -3,6 +3,7 @@
 // `lab: <id>`; it opens on the page with that circuit. Circuits are facts (no words), reviewed
 // like worlds: the live site shows only published ones.
 import { type Circuit, circuitProblems } from '../../../../packages/circuit/src/model';
+import { type GoalCheck, goalProblems } from './goal';
 
 const files = import.meta.glob<unknown>('../../../../content/circuits/*.json', {
   eager: true,
@@ -15,6 +16,8 @@ export interface CircuitFile {
   id: string;
   status: 'draft' | 'in_review' | 'published';
   circuit: Circuit;
+  /** A challenge the solver checks (EL-10), optional. */
+  goal?: GoalCheck[];
 }
 
 /** Every problem in a starting-circuit file, as "<path>: <message>". */
@@ -24,11 +27,12 @@ export function circuitFileProblems(file: string, spec: unknown): string[] {
   const s = spec as Record<string, unknown>;
   const out: string[] = [];
   for (const k of Object.keys(s))
-    if (!['id', 'status', 'circuit'].includes(k)) out.push(`$.${k}: is not a field`);
+    if (!['id', 'status', 'circuit', 'goal'].includes(k)) out.push(`$.${k}: is not a field`);
   if (`${String(s['id'])}.json` !== file) out.push('$.id: must match the file name');
   if (!STATUSES.includes(String(s['status'])))
     out.push('$.status: is required (draft, in_review or published)');
   out.push(...circuitProblems(s['circuit']).map((p) => p.replace(/^\$/, '$.circuit')));
+  if ('goal' in s) out.push(...goalProblems(s['goal'], '$.goal'));
   return out;
 }
 
@@ -53,4 +57,11 @@ export function startingCircuit(id: string, showDrafts: boolean): Circuit | null
   const file = all().find((c) => c.id === id);
   if (!file || (!showDrafts && file.status !== 'published')) return null;
   return file.circuit;
+}
+
+/** A starting circuit's challenge, if it has one and may be shown on this site. */
+export function startingGoal(id: string, showDrafts: boolean): GoalCheck[] | null {
+  const file = all().find((c) => c.id === id);
+  if (!file || (!showDrafts && file.status !== 'published')) return null;
+  return file.goal ?? null;
 }
