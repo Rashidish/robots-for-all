@@ -155,7 +155,10 @@ test('two phones build one program: the driver’s blocks appear on the other, t
   await expect(panelT.getByText('Sipho is driving.').first()).toBeVisible();
 
   // Leaving keeps the copy on the phone (BT-4).
+  // The list of rooms reloads after leaving; the message stays.
+  const reloaded = sipho.waitForResponse('**/rpc/room_circles');
   await panelS.getByRole('button', { name: 'Leave the room' }).click();
+  await reloaded;
   await expect(
     panelS.getByText('You left the room. Your copy of the program is kept on this phone.')
   ).toBeVisible();

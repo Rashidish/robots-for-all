@@ -115,7 +115,8 @@
     }
     circles = c.value;
     rooms = r.ok ? r.value : [];
-    message = circles.length === 0 ? t('rooms_none') : '';
+    // Keep what the last room said ("You left the room…") until the next Start or Join.
+    if (circles.length === 0) message = t('rooms_none');
   }
 
   async function enter(where: Parameters<typeof ticket>[2]) {
