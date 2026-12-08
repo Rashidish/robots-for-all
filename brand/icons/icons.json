@@ -154,6 +154,24 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Public home - tiles",
+      "label": "About",
+      "lucide": "info",
+      "file": "icon_about.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Public home - tiles",
+      "label": "Language",
+      "lucide": "languages",
+      "file": "icon_language.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

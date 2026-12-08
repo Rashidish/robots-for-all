@@ -19,7 +19,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- §10 Don'ts: no colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (planning chat, 2026-12-06).
 
 ## Legal questions for the planning chat
 

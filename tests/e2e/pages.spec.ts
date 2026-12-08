@@ -6,7 +6,22 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'From Cardboard to Innovation'
     );
+    // No text menu on the home page (owner, 2026-12-08): every place is an icon tile under the
+    // banner, About and the other languages included.
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    const tiles = page.getByRole('navigation', { name: 'Start here' });
+    for (const name of ['Lessons', 'Code', 'Machines', 'Electronics', 'Badges', 'About']) {
+      await expect(tiles.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await expect(tiles.getByRole('link', { name: 'isiZulu' })).toHaveAttribute('href', '/zu/');
+    // The tiles sit below the banner.
+    const banner = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const first = await tiles.getByRole('link', { name: 'Lessons' }).boundingBox();
+    expect(first?.y ?? 0).toBeGreaterThan((banner?.y ?? 0) + (banner?.height ?? 0));
+    // Other pages keep the text menu.
+    await tiles.getByRole('link', { name: 'About', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await page.goto('/');
     await page.getByRole('link', { name: 'See the lessons' }).click();
     await expect(page).toHaveURL(/\/lessons\/$/);
   });
