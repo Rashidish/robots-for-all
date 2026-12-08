@@ -18,7 +18,7 @@ const save = (who: string, id: string | null, lang = 'en', child = ed('For you')
       `select public.newsletter_issue_save($1, '2026-12', 0, $2, $3::jsonb, $4::jsonb) as id`,
       [id, lang, ed('For adults'), child]
     )
-    .then((r) => r[0]!.id);
+    .then((r) => r[0]?.id ?? '');
 const news = () => t.as<{ title: string }>(PARENT, `select title from public.news_issues('en')`);
 
 beforeEach(async () => {

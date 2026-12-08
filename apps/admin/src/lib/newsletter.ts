@@ -85,7 +85,11 @@ export function parseEdition(
       else blocks.push({ type: 'items', items: [item] });
     } else if (button) {
       endPara();
-      blocks.push({ type: 'button', text: button[1]!.trim(), href: link(button[2]!, n) });
+      blocks.push({
+        type: 'button',
+        text: (button[1] ?? '').trim(),
+        href: link(button[2] ?? '', n)
+      });
     } else if (line.startsWith('~ ')) {
       endPara();
       if (child) problems.push(`${name}, line ${n}: no sponsor lines for learners.`);
