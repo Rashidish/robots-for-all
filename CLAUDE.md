@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.78 (draft) · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail
+> **Version:** 0.79 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -405,3 +405,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.76 | 2026-12-06 | Owner request: paper use (spec `docs/specs/paper-use.md`): sheets and copies on every counted print, formal prints counted per school, `paper_sheets` in impact reporting (§3) |
 | 0.77 | 2026-12-06 | Owner rule (§7): verified and consented first. Event organisers are a new kind of organisation (event builder EV-30) |
 | 0.78 | 2026-12-06 | Owner decision: events hosted for an outside organisation carry its branding (logos and colours, WCAG AA contrast), Robots For All smaller as the service provider (§10 exception; event builder EV-26) |
+| 0.79 | 2026-12-08 | Logged from the planning chat (2026-12-06): §10 Don'ts, no colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` |

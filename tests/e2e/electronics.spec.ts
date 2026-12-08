@@ -4,7 +4,7 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
   test('the Electronics tab lists topics by body family', async ({ page }) => {
     await page.goto('/');
     await page
-      .getByRole('navigation', { name: 'Main' })
+      .getByRole('navigation', { name: 'Start here' })
       .getByRole('link', { name: 'Electronics' })
       .click();
     await expect(page).toHaveURL(/\/electronics\/$/);

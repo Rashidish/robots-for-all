@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.10 · **Date:** 2026-12-07 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.11 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -85,7 +85,7 @@ The reference is `brand/layouts/RFA_app_layouts_v1.1.png` (and its HTML page): t
 
 **Back-office home, in order:** header with the logo and the label "Back office"; banner with the greeting; summary cards 2 per row (Waiting for review, Legal switches on, Events this month, AI spend this month; label ink 2, number ink); tiles Review, Events, Impact, Switches.
 
-**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 17 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
+**Icons: Lucide only.** Lucide (open source, ISC licence) is the only icon set allowed; icons are served as our own SVG files in petrol (`brand/icons/`), never from a CDN. `brand/icons/icons.json` (the icon map) links each label to its Lucide name, and the code uses that map so every screen uses the same icon. The 19 icons include Machines = `bolt`, Together = `users`, Switches = `toggle-right`, Simulate = `bot` (a robot head: the closest Lucide has). New icons need a new row in the map and a new version of this file. The licence is in `brand/icons/LICENSE`. In the site, `Icon.astro` draws a mapped icon inline in the current colour (petrol on tiles), and the header shows `logo-color.svg` (`logo-reverse.svg` in dark mode), copies of the no-tagline lockups; the favicon is the colour mark and the app icons are `RFA_app_icon_*` (a test keeps the copies identical).
 
 **Fixes the reference makes to the first mock-ups:** straight banner edge (not curved); the logo file instead of typed text; no white text under 24 px on banners (subtitle enlarged, "Back office" moved to the header); progress track grey `#E1E4E6` (the pale teal is not in the palette); "This season" heading in ink, not petrol; the "New" chip in v1.1 gold, not the old pale yellow.
 
@@ -130,6 +130,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.11 | 2026-12-08 | Owner: the public home page has no text menu; About (`info`) and each other language (`languages`, named in itself) are tiles under the banner with the rest. Other pages keep the text menu |
 | 1.10 | 2026-12-07 | Applied to the code editor, simulator, robot world, badges, season badge and certificates (BRAND-2 part 3b2); BRAND-2 done |
 | 1.9 | 2026-12-07 | Applied to the remaining screens (BRAND-2 part 3b1): space banners on school and family pages and account sections, error red as a functional colour (§2.6, for the marketing chat to confirm), gold-tint warnings, Electronics family colours from the palette |
 | 1.8 | 2026-12-07 | Learner home built (BRAND-2 part 2b1): seven tiles until Together has a page; the bottom menu has Home, Learn, Profile and Menu, with Inbox added once learners have an inbox (the newsletter's child edition) |

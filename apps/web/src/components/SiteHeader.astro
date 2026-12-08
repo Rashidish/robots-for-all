@@ -3,6 +3,11 @@ import LanguageSwitch from './LanguageSwitch.astro';
 import { localHref, m } from '../i18n';
 import { basePath } from '../site-languages';
 
+interface Props {
+  /** The text menu and language links. The home page leaves them out: its icon tiles carry them. */
+  menu?: boolean;
+}
+const { menu = true } = Astro.props;
 const path = Astro.url.pathname;
 // Lesson pages count as being in the Lessons section.
 // Compared without the language prefix: /zu/lessons/ is in the Lessons section too.
@@ -25,18 +30,20 @@ const links = [
       <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
     </picture>
   </a>
-  <nav aria-label={m.nav_label()}>
-    <ul>
-      {links.map((link) => (
-        <li>
-          <a href={link.href} aria-current={isCurrent(link.base) ? 'page' : undefined}>
-            {link.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-  <LanguageSwitch />
+  {menu && (
+    <nav aria-label={m.nav_label()}>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={isCurrent(link.base) ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  {menu && <LanguageSwitch />}
 </header>
 
 <style>

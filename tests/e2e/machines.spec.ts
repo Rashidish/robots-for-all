@@ -7,7 +7,7 @@ test.describe('Machines', () => {
   test('the Machines tab opens the library, grouped by family (FR-1)', async ({ page }) => {
     await page.goto('/');
     await page
-      .getByRole('navigation', { name: 'Main' })
+      .getByRole('navigation', { name: 'Start here' })
       .getByRole('link', { name: 'Machines' })
       .click();
     await expect(page).toHaveURL(/\/machines\/$/);
