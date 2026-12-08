@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.82 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
+> **Version:** 0.83 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -216,7 +216,7 @@ hardware: none           # none | microbit | microbit-motor
 track: blocks            # blocks | python (Python pathway, enrichment beyond CAPS)
 stage: null              # python track only: 1 Read | 2 Edit | 3 Write | 4 Build (sets the editor's mode)
 program_checks: []       # with a starter_program, at most 5, ticked in the editor: { check: runs } | { check: goal } (needs world) | { check: number, min, max }
-evidence: null           # what learners hand in (submissions §3): { code, photos: { min, max, shots }, notes, answer_sheet }; notes off for Junior
+evidence: null           # what learners hand in (submissions §3): { code, photos: { min, max, shots }, notes, answer_sheet, circuit (needs lab) }; notes off for Junior
 junior_missions: []      # Junior only, at least one: missions in content/junior
 junior_check: []         # Junior only, optional: 3–5 other missions the teacher runs before and after (impact reporting IR-5b)
 caps: []                 # Junior: CAPS Foundation Phase codes (docs/caps-foundation-codes.md), checked per grade
@@ -414,3 +414,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.80 | 2026-12-08 | Lesson format: `track` and `stage` (Python pathway PY-a1) |
 | 0.81 | 2026-12-08 | Lesson format: `program_checks` (Python pathway PY-b2: checks ticked in the editor) |
 | 0.82 | 2026-12-08 | Lesson format: `lab` (electronics lab EL-b2: a starting circuit on the page); repo layout `content/circuits` |
+| 0.83 | 2026-12-08 | Lesson format: `evidence.circuit` (electronics lab EL-d3: a circuit from the lesson's lab handed in) |

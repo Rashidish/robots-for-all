@@ -236,7 +236,7 @@ describe('evidence (submissions spec §3, FR-S2)', () => {
   it('is optional, and takes what to hand in with guided shots', () => {
     expect(lessonSchema.parse(valid).evidence).toBeNull();
     const parsed = lessonSchema.parse({ ...valid, evidence, starter_program: 'blink-heart' });
-    expect(parsed.evidence).toEqual({ ...evidence, answer_sheet: 'off' });
+    expect(parsed.evidence).toEqual({ ...evidence, answer_sheet: 'off', circuit: 'off' });
   });
 
   it.each([
@@ -247,8 +247,23 @@ describe('evidence (submissions spec §3, FR-S2)', () => {
     ['a name for a shot it does not use', { notes: 'required', shot_names: { top: 'Top' } }],
     ['the same shot twice', { photos: { min: 1, max: 2, shots: ['whole', 'whole'] } }],
     ['video (step S6)', { video: 'optional', notes: 'required' }],
-    ['code with no starter program to open', { code: 'required' }]
+    ['code with no starter program to open', { code: 'required' }],
+    ['a circuit with no lab (EL-d3)', { circuit: 'required' }]
   ])('rejects %s', (_, e) => {
     expect(lessonSchema.safeParse({ ...valid, evidence: e }).success).toBe(false);
+  });
+
+  it("a circuit from the lesson's lab, with at most 6 files in all (EL-d3)", () => {
+    const withLab = { ...valid, lab: 'led-resistor' };
+    expect(lessonSchema.safeParse({ ...withLab, evidence: { circuit: 'required' } }).success).toBe(
+      true
+    );
+    expect(
+      lessonSchema.safeParse({
+        ...withLab,
+        starter_program: 'blink-heart',
+        evidence: { code: 'required', circuit: 'optional', photos: { min: 1, max: 5 } }
+      }).success
+    ).toBe(false);
   });
 });

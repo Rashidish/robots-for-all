@@ -3,6 +3,7 @@
   // on time or late, the run check, notes and answer-sheet code; the program opens in the code
   // editor. Feedback with buttons and an optional short comment; "Try again" lets the learner
   // hand in again. Row-level security shows only this teacher's own class's work.
+  import { labOpenLink, readCircuitFile } from '../lab/evidence';
   import type { AccountClient } from '../account/client';
 
   interface Props {
@@ -134,6 +135,21 @@
       error = err instanceof Error ? err.message : t('account_error');
     }
   }
+
+  /** Opens a handed-in circuit in the electronics lab (EL-d3), as a program opens in the editor. */
+  async function openCircuit(key: string) {
+    error = '';
+    try {
+      const link = (await client.fileLinks([key]))[key];
+      if (!link) throw new Error(t('progress_handin_no_file'));
+      const circuit = readCircuitFile(await (await fetch(link)).json());
+      if (!circuit) throw new Error(t('progress_handin_not_circuit'));
+      const file = JSON.stringify({ format: 'robot-for-all-circuit', version: 1, circuit });
+      window.open(labOpenLink(file), '_blank', 'noopener');
+    } catch (err) {
+      error = err instanceof Error ? err.message : t('account_error');
+    }
+  }
 </script>
 
 <details class="hand-ins" ontoggle={toggle}>
@@ -168,6 +184,18 @@
               </p>
             {/if}
             {#each r.submission_items as i, n (n)}
+              {#if i.type === 'file' && i.object_key}
+                <p>
+                  {t('progress_handin_circuit')}
+                  <button
+                    type="button"
+                    class="plain"
+                    onclick={() => i.object_key && openCircuit(i.object_key)}
+                  >
+                    {t('progress_handin_open_circuit')}
+                  </button>
+                </p>
+              {/if}
               {#if i.type === 'code' && i.object_key}
                 <p>
                   {i.runs === true

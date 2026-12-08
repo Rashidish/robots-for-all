@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.17 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.18 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -79,6 +79,9 @@ Each lesson, task, challenge or library category declares which evidence it need
 
 ### 3.5 Answer-sheet record
 The no-device route: a printed answer sheet recorded by its sheet code (M5 step 5b, `/me/`), linked to the submission.
+
+### 3.5b Circuit (electronics lab, EL-d3)
+- For lessons with a lab (`evidence.circuit`): the learner chooses the lesson's own lab circuit or one from My circuits. Only the parts and wires go (no names), as a small JSON file stored like a program (a `file` item). The teacher opens it in the electronics lab. Lesson hand-ins only for now; school tasks don't ask for circuits.
 
 ### 3.6 Contributor extras (contributor shares only, later)
 - Parts list (from `content/parts/catalogue.json`), template files (SVG), safety notes, difficulty, phase and grade.
@@ -263,3 +266,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.15 | 2026-12-05 | SUB-3b1 built: the teacher's hand-ins per task (authenticate, second opportunity) and the learner's hand-in status |
 | 0.16 | 2026-12-06 | SUB-3b2 built: handing in a school task from the learner's page (camera only, offline, refused hand-ins kept with the reason); SUB-3b3 is Collect for a task |
 | 0.17 | 2026-12-06 | SUB-3b3 built: Collect for a school task (`collect_task`; late by when the teacher recorded it) |
+| 0.18 | 2026-12-08 | §3.5b: a circuit from the electronics lab as evidence (electronics lab EL-d3) |
