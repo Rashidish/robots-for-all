@@ -343,7 +343,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### Digital electronics lab (spec `docs/specs/electronics-lab.md` v0.1, approved 2026-12-02)
 
-- [ ] **EL-a: `packages/circuit`**: model, DC solver (modified nodal analysis, simple diode model), safe part list capped at 6 V, tests against worked examples.
+- [x] **EL-a: `packages/circuit`** (2026-12-08, #385): model, DC solver (modified nodal analysis, simple diode model), safe part list capped at 6 V, tests against worked examples.
 - [ ] **EL-b: breadboard view** (EL-1, EL-2, EL-5, EL-8): lab page and embedded lab, tap-to-place and tap-to-wire, feedback and safe failures with one-tap undo.
 - [ ] **EL-c: diagram view, meter, micro:bit** (EL-3, EL-6, EL-7).
 - [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
