@@ -60,6 +60,7 @@ const props = {
     code: evidence.code,
     notes: evidence.notes,
     answer_sheet: evidence.answer_sheet,
+    circuit: evidence.circuit,
     photos:
       evidence.photos && evidence.photos.max > 0
         ? {
@@ -77,6 +78,13 @@ const props = {
         : null
   },
   editorHref: localHref(editor),
+  // The lesson's lab circuit (EL-d3): where LabEmbed keeps it, and the lesson page it's on.
+  ...(data.lab
+    ? {
+        labKey: `rfa-lab-circuit:lessons/${lesson.id}:${data.lab}`,
+        labHref: localHref(`/lessons/${lesson.id}/`)
+      }
+    : {}),
   signInHref: localHref('/class/')
 };
 ---

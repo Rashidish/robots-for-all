@@ -21,6 +21,7 @@
   } from '../submit/outbox';
   import { nameWarning, SHEET_CODE } from '../submit/checks';
   import { allocationFrom, readTasks, saveTasks, type TaskCopy, taskState } from '../submit/tasks';
+  import { circuitChoices, circuitFile, type CircuitChoice } from '../lab/evidence';
 
   type Need = 'required' | 'optional' | 'off';
   interface Shot {
@@ -33,6 +34,8 @@
     answer_sheet: 'optional' | 'off';
     /** The guided shots come first; up to max photos in all. */
     photos: { min: number; max: number; shots: Shot[] } | null;
+    /** A circuit from the electronics lab (EL-d3); lessons only. */
+    circuit?: Need;
   }
   interface Props {
     labels: Record<string, string>;
@@ -45,6 +48,10 @@
     task?: boolean;
     /** The editor link per lesson with a starter program, for a school task's program. */
     editorLinks?: Record<string, string>;
+    /** Where the lesson's own lab circuit is kept on the phone (EL-d3). */
+    labKey?: string;
+    /** The lab's own link, for making the circuit. */
+    labHref?: string;
   }
   let {
     labels,
@@ -53,7 +60,9 @@
     editorHref: lessonEditor,
     signInHref,
     task = false,
-    editorLinks = {}
+    editorLinks = {},
+    labKey,
+    labHref = '/electronics/lab/'
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -93,6 +102,12 @@
   let learner = $state<{ id: string; nickname: string; token: string } | null>(null);
   let others = $state<string[]>([]);
   let draft = $state<Draft | null>(null);
+  /** Circuits to choose from (EL-d3) and the chosen one's id. */
+  let circuits = $state<CircuitChoice[]>([]);
+  let circuitId = $state('');
+  const needCircuit = $derived<Need>(task ? 'off' : (evidence.circuit ?? 'off'));
+  const chosenCircuit = $derived(circuits.find((c) => c.id === circuitId) ?? null);
+  const circuitText = $derived(chosenCircuit ? circuitFile(chosenCircuit) : null);
   let notes = $state<Record<string, string>>({ made: '', tested: '', improved: '' });
   let sheet = $state('');
   /** The back-office face blur switch (SUB-1c2): on unless the database says it is off. */
@@ -221,6 +236,7 @@
   const missing = $derived(
     [
       evidence.code === 'required' && !draft ? t('submit_need_code') : '',
+      needCircuit === 'required' && !chosenCircuit ? t('submit_need_circuit') : '',
       evidence.notes === 'required' && PROMPTS.every((p) => !(notes[p] ?? '').trim())
         ? t('submit_need_notes')
         : '',
@@ -303,7 +319,13 @@
 
   onMount(() => {
     if (task) allocation = allocationFrom(window.location.hash);
-    else draft = readDraft(local(), lesson);
+    else {
+      draft = readDraft(local(), lesson);
+      if (needCircuit !== 'off') {
+        circuits = circuitChoices(local(), labKey, t('submit_circuit_lesson'));
+        circuitId = circuits[0]?.id ?? '';
+      }
+    }
     void (async () => {
       try {
         const id = currentLearner(window.sessionStorage, Date.now());
@@ -351,6 +373,14 @@
             }
           ]
         : [];
+    // The circuit (EL-d3) at position 14: a small JSON file, like a program.
+    if (circuitText && chosenCircuit && needCircuit !== 'off')
+      files.push({
+        type: 'file',
+        position: 14,
+        text: circuitText,
+        meta: { source: 'editor', description: t('submit_circuit') }
+      });
     // Photos at positions 9 to 13, in slot order, each with its face check (SUB-1c1).
     slots.forEach((_, i) => {
       const p = photoIn(i);
@@ -437,6 +467,9 @@
       {#if evidence.code !== 'off'}
         <li>{t('submit_code')} · {t(`submit_${evidence.code}`)}</li>
       {/if}
+      {#if needCircuit !== 'off'}
+        <li>{t('submit_circuit')} · {t(`submit_${needCircuit}`)}</li>
+      {/if}
       {#if evidence.photos}
         <li>
           {t('submit_photos')} · {evidence.photos.min > 0
@@ -470,6 +503,33 @@
           <p>{t('submit_no_program')}</p>
         {/if}
         <p><a href={editorHref}>{t('submit_open_editor')}</a></p>
+      </section>
+    {/if}
+
+    {#if needCircuit !== 'off'}
+      <section>
+        <h2>{t('submit_circuit')}</h2>
+        {#if circuits.length}
+          <label>
+            {t('submit_circuit_choose')}
+            <select bind:value={circuitId}>
+              {#if needCircuit === 'optional'}
+                <option value="">{t('submit_circuit_none')}</option>
+              {/if}
+              {#each circuits as c (c.id)}
+                <option value={c.id}>{c.name}</option>
+              {/each}
+            </select>
+          </label>
+          {#if chosenCircuit}
+            <p class="note">
+              {t('submit_circuit_parts').replace('{n}', String(chosenCircuit.circuit.parts.length))}
+            </p>
+          {/if}
+        {:else}
+          <p>{t('submit_no_circuit')}</p>
+        {/if}
+        <p><a href={labHref}>{t('submit_open_lab')}</a></p>
       </section>
     {/if}
 

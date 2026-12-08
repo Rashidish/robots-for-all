@@ -49,6 +49,8 @@ export const evidenceSchema = z
       .default(null),
     notes: need.default('off'),
     answer_sheet: z.enum(['optional', 'off']).default('off'),
+    /** A circuit from the electronics lab (EL-9), for lessons with `lab`. */
+    circuit: need.default('off'),
     /** Names of the lesson's own shots (not in SHOT_IDS), in English. */
     shot_names: z.record(shotId, z.string().min(2).max(60)).default({})
   })
@@ -58,8 +60,13 @@ export const evidenceSchema = z
       e.code !== 'off' ||
       (e.photos !== null && e.photos.max > 0) ||
       e.notes !== 'off' ||
-      e.answer_sheet !== 'off',
+      e.answer_sheet !== 'off' ||
+      e.circuit !== 'off',
     { message: 'evidence asks for at least one thing' }
+  )
+  .refine(
+    (e) => (e.code !== 'off' ? 1 : 0) + (e.photos?.max ?? 0) + (e.circuit !== 'off' ? 1 : 0) <= 6,
+    { message: 'evidence: at most 6 files (a program, photos and a circuit)', path: ['photos'] }
   )
   .refine(
     (e) =>
@@ -285,6 +292,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => !l.evidence || l.evidence.circuit === 'off' || l.lab !== null, {
+    message: 'evidence.circuit needs a lab (the circuit is handed in from it)',
+    path: ['evidence']
+  })
   .refine((l) => !l.evidence || l.evidence.code === 'off' || l.starter_program !== null, {
     message: 'A lesson asking for code to be handed in needs a starter_program to open',
     path: ['evidence']

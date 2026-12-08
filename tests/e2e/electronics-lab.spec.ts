@@ -1,4 +1,6 @@
 import { expect, test, waitForServiceWorker } from './fixtures';
+import { circuitFile, labOpenLink } from '../../apps/web/src/lab/evidence';
+import type { Circuit } from '../../packages/circuit/src/model';
 
 // The electronics lab on a 360 px phone (electronics lab EL-b). Parts and wires go in by hole
 // name here, the keyboard way; tapping holes does the same thing.
@@ -406,5 +408,33 @@ test.describe('My circuits and Print wiring (electronics lab EL-d1)', () => {
     await expect(sheet).toContainText('AA battery');
     await expect(sheet).toContainText('Jumper wire');
     await expect(sheet).toContainText('+t3 → e1');
+  });
+});
+
+test.describe('A handed-in circuit opens in the lab (electronics lab EL-d3)', () => {
+  test("the teacher's link shows the learner's circuit, kept apart from the lab's own", async ({
+    page
+  }) => {
+    const circuit: Circuit = {
+      parts: [
+        { id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 3 } },
+        { id: 'r1', kind: 'resistor', at: { a: 'c3', b: 'c6' }, props: { ohms: 220 } },
+        { id: 'led1', kind: 'led', at: { anode: 'd6', cathode: 'd7' }, props: { colour: 'red' } }
+      ],
+      wires: [
+        { id: 'w1', from: '+t3', to: 'a3' },
+        { id: 'w2', from: 'a7', to: '-t7' }
+      ]
+    };
+    await page.goto(labOpenLink(circuitFile({ id: 'lesson', name: 'x', circuit })));
+    const list = page.getByRole('list');
+    await expect(list.getByRole('button', { name: /LED \(Red\).*lit/ })).toBeVisible();
+    await expect(page.getByText('Everything is safe.')).toBeVisible();
+    // The lab's own circuit is untouched.
+    await page.goto('/electronics/lab/');
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
+    // A broken link opens the lab as usual.
+    await page.goto('/electronics/lab/#open=e30');
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
   });
 });

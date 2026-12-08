@@ -31,11 +31,27 @@ const shop = await labShop();
       string,
       { name: string; zar: [number, number] }
     >;
-    void Promise.all([import('svelte'), import('../../../components/CircuitLab.svelte')]).then(
-      ([{ mount }, { default: CircuitLab }]) => {
-        target.replaceChildren();
-        mount(CircuitLab, { target, props: { labels, shop } });
+    void Promise.all([
+      import('svelte'),
+      import('../../../components/CircuitLab.svelte'),
+      import('../../../lab/evidence')
+    ]).then(([{ mount }, { default: CircuitLab }, { fromLabHash }]) => {
+      target.replaceChildren();
+      // A handed-in circuit opened by the teacher (EL-d3): shown on its own, kept apart from
+      // the lab's own circuit, and replaced by the next one opened.
+      const opened = fromLabHash(window.location.hash);
+      const key = 'rfa-lab-circuit:opened';
+      if (opened) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch {
+          // storage blocked: the circuit still opens
+        }
       }
-    );
+      mount(CircuitLab, {
+        target,
+        props: opened ? { labels, shop, start: opened, storeKey: key } : { labels, shop }
+      });
+    });
   }
 </script>
