@@ -144,3 +144,42 @@ test('a lesson’s checks tick as the program does them (PY-5)', async ({ page }
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await expect(checks.getByRole('listitem').nth(1)).toContainText('not yet');
 });
+
+test('a stage 1 lesson opens the editor in Read with its check (PY-c)', async ({ page }) => {
+  await page.goto('/lessons/p2-python-01/');
+  const link = page.getByRole('link', { name: 'Open the starter program in the code editor' });
+  await expect(link).toHaveAttribute('href', /&stage=1&checks=runs$/);
+  await link.click();
+  await expect(page.getByText(/stage 1 \(Read\)/)).toBeVisible();
+  await expect(page.locator('#panel-python pre')).toContainText('display.scroll("Hi!")');
+  await expect(page.getByRole('region', { name: 'Checks' })).toContainText(
+    'It runs without an error'
+  );
+});
+
+test('the dice lesson: a scrolling number is not a shown number (PY-c2)', async ({ page }) => {
+  await page.goto('/lessons/p2-python-06/');
+  await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+  await expect(page.getByText(/stage 2 \(Edit\)/)).toBeVisible();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue(/display\.scroll\(_number\(roll\)\)/);
+  const checks = page.getByRole('region', { name: 'Checks' });
+  const microbit = page.frameLocator('iframe[title="On-screen micro:bit"]');
+  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
+  await microbit.locator('#ButtonA').click();
+  await page.waitForTimeout(2500);
+  await expect(checks.getByRole('listitem').nth(1)).toContainText('not yet');
+
+  // Shown, not scrolled: the number check ticks.
+  await code.fill(
+    (await code.inputValue()).replace('display.scroll(_number(roll))', 'display.show(roll)')
+  );
+  await page
+    .getByRole('button', { name: /^(Run|Restart)$/ })
+    .first()
+    .click();
+  await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
+  await microbit.locator('#ButtonA').click();
+  await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 5_000 });
+});

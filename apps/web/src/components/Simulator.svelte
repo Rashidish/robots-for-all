@@ -312,15 +312,21 @@
   function watchDisplay() {
     clearInterval(displayTimer);
     if (!onevent) return;
-    let last = '';
+    // A picture counts once it stands still for four looks in a row (at least 0.3 s). A
+    // scrolling number moves on every 0.15 s, so it never passes a check by chance.
+    let seen = '';
+    let same = 0;
+    let sent = '';
     displayTimer = setInterval(() => {
       if (!running) return clearInterval(displayTimer);
-      const picture = displayPicture();
-      if (picture && picture !== last) {
-        last = picture;
+      const picture = displayPicture() ?? '';
+      same = picture === seen ? same + 1 : 1;
+      seen = picture;
+      if (picture && same >= 4 && picture !== sent) {
+        sent = picture;
         onevent?.({ kind: 'display', picture });
       }
-    }, 150);
+    }, 100);
   }
 
   /** Restarts with the latest code, but only once the learner has started the simulator. */

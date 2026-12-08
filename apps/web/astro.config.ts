@@ -21,6 +21,9 @@ const languages = liveLanguages(
 // Static output only (ADR-0001, ADR-0002). Everything is served from one hostname.
 export default defineConfig({
   output: 'static',
+  // Code in lessons (Python pathway) stays plain <pre><code>: highlighting writes inline styles,
+  // which our CSP blocks.
+  markdown: { syntaxHighlight: false },
   i18n: {
     locales: languages,
     defaultLocale: 'en',

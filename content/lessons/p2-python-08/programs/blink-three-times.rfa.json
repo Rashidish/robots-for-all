@@ -1,0 +1,127 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Blink three times",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "clear"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "clear"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "clear"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "show_icon",
+            "icon": "SAD"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "clear"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "SAD"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          },
+          {
+            "type": "clear"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 300
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
