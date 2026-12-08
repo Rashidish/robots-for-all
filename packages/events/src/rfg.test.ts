@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { categoryOf } from './registration';
-import { scoreSheet, sheetFor, sheetMaximum, type SheetSettings } from './scoring';
+import { drawFor, scoreSheet, sheetFor, sheetMaximum, type SheetSettings } from './scoring';
 import { checkTemplate, settingsOf, Template } from './template';
 
 const raw: unknown = JSON.parse(
@@ -33,7 +33,9 @@ describe('Robotics for Good 2026–27 template', () => {
 
   it('has teams of up to 8 and Junior and Senior by birth year (h.2, h.3)', () => {
     const r = need(settingsOf<{ team_max: number; guest_teams: boolean }>(t, 'registration'));
+    // Guest teams only: categories go by birth year, which platform accounts don't hold.
     expect([r.team_max, r.guest_teams]).toEqual([8, true]);
+    expect(settingsOf(t, 'registration')).toMatchObject({ platform_teams: false });
     const c = need(settingsOf<Parameters<typeof categoryOf>[1]>(t, 'categories'));
     expect(categoryOf([2013, 2017], c, 2027)).toBe('junior');
     expect(categoryOf([2009, 2012], c, 2027)).toBe('senior');
@@ -61,6 +63,17 @@ describe('Robotics for Good 2026–27 template', () => {
       tiebreak: ['highest_round', 'total', 'fewest_absences', 'fewest_penalties', 'lot']
     });
     expect(settingsOf(t, 'knockout_score')).toMatchObject({ third_place: true });
+  });
+
+  it('draws the patients at random for Senior only, the same on both halves (h.2.2, h.3.2)', () => {
+    const d = need(settingsOf<Parameters<typeof drawFor>[0] & object>(t, 'field_draw'));
+    expect(d).toMatchObject({ positions: 12, when: 'each_round', mirrored: true });
+    expect(drawFor(d, 'senior')).toBe(d);
+    expect(drawFor(d, 'junior')).toBeNull();
+    const broken = structuredClone(raw) as { blocks: { block: string; settings: object }[] };
+    const b = need(broken.blocks.find((x) => x.block === 'field_draw'));
+    b.settings = { ...b.settings, categories: ['open'] };
+    expect(checkTemplate(broken)).toContain('field_draw: open is not one of the categories');
   });
 
   it('scores a perfect round at 250 in both categories', () => {

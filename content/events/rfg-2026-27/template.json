@@ -12,7 +12,7 @@
       "block": "registration",
       "version": 2,
       "settings": {
-        "platform_teams": true,
+        "platform_teams": false,
         "guest_teams": true,
         "team_min": 1,
         "team_max": 8,
@@ -29,7 +29,7 @@
         "max_teams": 100,
         "approval": true
       },
-      "organiser": ["platform_teams", "team_min", "deadline_days", "max_teams", "approval"]
+      "organiser": ["team_min", "deadline_days", "max_teams", "approval"]
     },
     {
       "block": "categories",
@@ -177,6 +177,34 @@
         "start": "timer_first",
         "reset": "keep_time_and_penalties",
         "early_stop": true
+      },
+      "organiser": []
+    },
+    {
+      "block": "field_draw",
+      "version": 2,
+      "settings": {
+        "positions": 12,
+        "pieces": [
+          {
+            "id": "red",
+            "label": "Red patient (critical)",
+            "count": 4
+          },
+          {
+            "id": "yellow",
+            "label": "Yellow patient (observation)",
+            "count": 4
+          },
+          {
+            "id": "green",
+            "label": "Green patient (recovery)",
+            "count": 4
+          }
+        ],
+        "when": "each_round",
+        "mirrored": true,
+        "categories": ["senior"]
       },
       "organiser": []
     },

@@ -95,6 +95,22 @@ export interface FieldDrawSettings {
   pieces: { id: string; count: number }[];
   when: 'each_round' | 'once';
   mirrored: boolean;
+  /** Version 2: the categories drawn for; empty or absent, every team (EV-23). */
+  categories?: string[];
+}
+
+/**
+ * The draw a team's field gets: the event's draw when it covers the team's category, otherwise
+ * null (the rulebook's fixed layout). A team without a category gets the draw only when it covers
+ * every team.
+ */
+export function drawFor<T extends FieldDrawSettings>(
+  s: T | null | undefined,
+  category: string | null
+): T | null {
+  if (!s) return null;
+  const only = s.categories ?? [];
+  return only.length === 0 || (category !== null && only.includes(category)) ? s : null;
 }
 
 export interface Placement {

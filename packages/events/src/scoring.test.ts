@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { fieldDraw, missionSheet, roundTimer, type Sheet } from './blocks';
+import { fieldDraw, fieldDrawV2, missionSheet, roundTimer, type Sheet } from './blocks';
 import { fieldsOf, parseSettings, readFields } from './forms';
 import {
   clock,
+  drawFor,
   drawField,
   scoreSheet,
   sheetFor,
@@ -178,5 +179,33 @@ describe('round timer (EV-17)', () => {
       'choice',
       'boolean'
     ]);
+  });
+});
+
+describe('field draw per category (EV-23, version 2)', () => {
+  const draw = {
+    positions: 12,
+    pieces: [{ id: 'red', count: 4 }],
+    when: 'each_round' as const,
+    mirrored: true
+  };
+  it('draws for every team when no category is named', () => {
+    expect(drawFor(draw, null)).toBe(draw);
+    expect(drawFor({ ...draw, categories: [] }, 'junior')).not.toBeNull();
+  });
+  it('draws only for the categories named; others keep the fixed layout', () => {
+    const senior = { ...draw, categories: ['senior'] };
+    expect(drawFor(senior, 'senior')).toBe(senior);
+    expect(drawFor(senior, 'junior')).toBeNull();
+    expect(drawFor(senior, null)).toBeNull();
+    expect(drawFor(null, 'senior')).toBeNull();
+  });
+  it('version 2 checks its categories', () => {
+    const s = { ...draw, pieces: [{ id: 'red', label: 'Red', count: 4 }] };
+    expect(fieldDrawV2.settings.safeParse({ ...s, categories: ['senior'] }).success).toBe(true);
+    expect(fieldDrawV2.settings.safeParse({ ...s, categories: ['senior', 'senior'] }).success).toBe(
+      false
+    );
+    expect(fieldDrawV2.settings.safeParse(s).success).toBe(false);
   });
 });

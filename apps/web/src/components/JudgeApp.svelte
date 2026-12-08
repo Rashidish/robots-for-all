@@ -74,6 +74,7 @@
   const typedMs = $derived(typed.trim() ? parseClock(typed) : null);
   const runMs = $derived(typed.trim() ? typedMs : shown);
   const teamName = (tid: string) => event?.teams.find((x) => x.id === tid)?.name ?? '';
+  const teamCategory = (tid: string) => event?.teams.find((x) => x.id === tid)?.category ?? null;
   const mineWaiting = $derived(waiting.filter((s) => s.competition === id));
 
   function refresh() {
@@ -165,8 +166,8 @@
     void send();
   }
 
-  const missionTotal = (c: Record<string, number>) => {
-    const sheet = event?.scoring ? sheetFor(event.scoring, null) : undefined;
+  const missionTotal = (c: Record<string, number>, tid: string) => {
+    const sheet = event?.scoring ? sheetFor(event.scoring, teamCategory(tid)) : undefined;
     return sheet ? scoreSheet(sheet, c).total : '—';
   };
 
@@ -305,6 +306,7 @@
                 competition={event.id}
                 scoring={event.scoring}
                 round={run}
+                category={teamCategory(team)}
                 bind:counts
                 {labels}
               />
@@ -366,7 +368,7 @@
               {teamName(s.team)} · {t('comp_judge_run')}
               {s.run} ·
               {#if s.rubric}{rubricPoints(s.rubric)} / 20
-              {:else if s.counts}{missionTotal(s.counts)}
+              {:else if s.counts}{missionTotal(s.counts, s.team)}
               {:else if s.did_not_finish}{t('comp_board_not_finished')}
               {:else}{clock(timedTotal(s.time_ms ?? 0, s.penalties ?? 0))}{/if}
               {#if waiting.some((w) => w.id === s.id)}· {t('comp_judge_not_sent')}{/if}

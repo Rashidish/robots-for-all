@@ -430,7 +430,7 @@ export function dryRun(
       const show = (xs: { piece: string; position: number }[]) =>
         xs.map((x) => `${x.piece}@${x.position}`).join(' ');
       out.schedule.push(
-        `Field set-up${draw.when === 'once' ? '' : ` round ${round}`}: ${show(d.a)}${draw.mirrored ? ' (both halves)' : `; other half ${show(d.b)}`}`
+        `Field set-up${draw.categories?.length ? ` for ${draw.categories.join(', ')}` : ''}${draw.when === 'once' ? '' : ` round ${round}`}: ${show(d.a)}${draw.mirrored ? ' (both halves)' : `; other half ${show(d.b)}`}`
       );
     }
   const sheets = settingsOf<SheetSettings>(t, 'mission_sheet');
