@@ -52,10 +52,9 @@ export function writeCart(store: Store | null, cart: Cart): void {
 
 /** The cart with this kit set to n (0 removes it). */
 export function setQty(cart: Cart, id: string, n: number): Cart {
-  const next = { ...cart };
   const q = Math.max(0, Math.min(MAX_QTY, Math.floor(n)));
-  if (q === 0) delete next[id];
-  else next[id] = q;
+  const next = Object.fromEntries(Object.entries(cart).filter(([k]) => k !== id));
+  if (q > 0) next[id] = q;
   return next;
 }
 

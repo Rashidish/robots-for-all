@@ -3,11 +3,12 @@
 // this phone. No account code and no request: it only reads the learner marker of this tab.
 import { learnerHere } from './cart';
 
-let tab: Storage | null = null;
-try {
-  tab = window.sessionStorage;
-} catch {
-  tab = null;
+function tab(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
 }
-if (!learnerHere(tab))
+if (!learnerHere(tab()))
   for (const el of document.querySelectorAll<HTMLElement>('[data-kit-link]')) el.hidden = false;

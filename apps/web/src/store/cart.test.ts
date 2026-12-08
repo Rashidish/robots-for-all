@@ -71,7 +71,7 @@ describe('the cart (KS-a2)', () => {
   });
 
   it('writes rand', () => {
-    expect(rand(129950).replace(/\s/g, ' ')).toMatch(/^R1[ , ]?299[.,]50$/);
+    expect(rand(129950).replace(/\s/g, ' ')).toMatch(/^R1 ?299[.,]50$/);
   });
 
   it('knows a learner is signed in on this phone', () => {

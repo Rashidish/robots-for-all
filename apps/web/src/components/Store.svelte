@@ -57,7 +57,7 @@
   }
 
   onMount(() => {
-    let tab: Storage | null = null;
+    let tab: Storage | null;
     try {
       tab = window.sessionStorage;
     } catch {
