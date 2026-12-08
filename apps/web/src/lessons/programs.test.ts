@@ -26,5 +26,9 @@ describe('starter program links', () => {
 
   it('give nothing for a program that does not exist', () => {
     expect(starterLink('p2-art-01', 'no-such-program')).toBeUndefined();
+    // A Python pathway lesson (PY-2) tells the editor its stage.
+    expect(starterLink('p2-art-01', 'draw-a-square', null, undefined, undefined, 3)).toMatch(
+      /&stage=3$/
+    );
   });
 });

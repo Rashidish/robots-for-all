@@ -6,6 +6,9 @@ import type { RunCheck, Version } from '../submit/program';
 
 export const STORAGE_KEY = 'rfa-code-v1';
 
+/** Python pathway stages (python-pathway PY-2): 1 Read, 2 Edit, 3 Write, 4 Build. */
+export type PythonStage = 1 | 2 | 3 | 4;
+
 export interface SavedProgram {
   id: string;
   name: string;
@@ -19,6 +22,8 @@ export interface SavedProgram {
   second?: { workspace: unknown; python?: string };
   /** The lesson it was opened from, when that lesson asks for code to be handed in (SUB-1b). */
   lesson?: string;
+  /** The Python pathway stage of the lesson it came from (PY-2): sets the editor's mode. */
+  stage?: PythonStage;
   /** Its versions with times (submissions §3.1), kept only for a lesson's program. */
   history?: Version[];
   /** The last simulator run check (submissions §3.1). */
