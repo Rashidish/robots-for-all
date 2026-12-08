@@ -24,7 +24,8 @@ export function parseKitParts(
       problems.push(`line ${i + 1}: write a part id and a number, e.g. "hobby-motor 2"`);
       return;
     }
-    const [, part, n] = m;
+    const part = m[1] ?? '';
+    const n = m[2];
     const qty = n === undefined ? 1 : Number(n);
     if (!known.has(part)) problems.push(`line ${i + 1}: "${part}" is not in the parts catalogue`);
     else if (seen.has(part)) problems.push(`line ${i + 1}: "${part}" is listed twice`);
@@ -70,6 +71,6 @@ export function randToCents(text: string): number | null {
 /** Cents as rand, e.g. 129950 → "R1 299.50". */
 export function centsToRand(cents: number): string {
   const r = (cents / 100).toFixed(2);
-  const [whole, part] = r.split('.');
+  const [whole = '0', part = '00'] = r.split('.');
   return `R${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}.${part}`;
 }
