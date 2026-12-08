@@ -3808,5 +3808,12 @@
   "code_err_divide_zero": "This divides by zero, which can't be done. Check the number you divide by.",
   "code_err_index_error": "This asks for an item a list doesn't have. Lists count from 0.",
   "code_err_memory": "The micro:bit ran out of memory. Make the program or its lists smaller.",
-  "code_err_other": "The micro:bit stopped with an error: {n}. Look carefully at this line."
+  "code_err_other": "The micro:bit stopped with an error: {n}. Look carefully at this line.",
+  "code_checks_title": "Checks",
+  "code_check_runs": "It runs without an error",
+  "code_check_goal": "The robot finishes the challenge",
+  "code_check_number": "The display shows a number: {n}",
+  "code_check_passed": "passed",
+  "code_check_not_yet": "not yet",
+  "code_checks_all": "All checks passed!"
 }

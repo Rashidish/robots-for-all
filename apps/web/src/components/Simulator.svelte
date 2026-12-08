@@ -18,6 +18,7 @@
   import { isInput } from '../../../../packages/rerun/src/inputs';
   import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
   import { describe, explainTraceback } from '../code/pyerrors';
+  import type { CheckEvent } from '../code/lesson-checks';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -55,6 +56,8 @@
     files: () => Record<string, string> | null;
     /** Checks before running (python-pathway PY-4): what stops the program, in words, or null. */
     check?: () => string | null;
+    /** What happens on the micro:bit, for a lesson's checks (PY-5): a start, the run check, the world's end, what the display shows. */
+    onevent?: (event: CheckEvent | { kind: 'start' }) => void;
     /** micro:bit 2 (sim-radio spec SR-1): no Robot view, and its own name. */
     second?: boolean;
     /** Each radio packet this micro:bit sends, for the editor to pass on (SR-3). */
@@ -70,6 +73,7 @@
     labels,
     files,
     check,
+    onevent,
     second = false,
     onradio,
     onrun,
@@ -98,6 +102,7 @@
     reported = true;
     clearTimeout(resultTimer);
     onresult?.(ok);
+    onevent?.({ kind: 'runs', ok });
   }
   // micro:bit 2 has no Robot view.
   const robotOn = featureOn('robot_world') && !second;
@@ -281,6 +286,41 @@
       RUNS_AFTER_MS
     );
     robotWorld?.start(current['main.py'] ?? '');
+    onevent?.({ kind: 'start' });
+    watchDisplay();
+  }
+
+  /** The 5 × 5 display as "#." rows joined by "/", read from the on-screen micro:bit's page. */
+  function displayPicture(): string | null {
+    try {
+      const leds = frame?.contentDocument?.querySelectorAll<SVGElement>('#LEDsOn use');
+      if (!leds || leds.length !== 25) return null;
+      const rows: string[] = [];
+      for (let y = 0; y < 5; y++) {
+        let row = '';
+        for (let x = 0; x < 5; x++) row += leds[x * 5 + y]?.style.display === 'inline' ? '#' : '.';
+        rows.push(row);
+      }
+      return rows.join('/');
+    } catch {
+      return null;
+    }
+  }
+
+  let displayTimer: ReturnType<typeof setInterval> | undefined;
+  /** While running, tells a lesson's checks what the display shows each time it changes. */
+  function watchDisplay() {
+    clearInterval(displayTimer);
+    if (!onevent) return;
+    let last = '';
+    displayTimer = setInterval(() => {
+      if (!running) return clearInterval(displayTimer);
+      const picture = displayPicture();
+      if (picture && picture !== last) {
+        last = picture;
+        onevent?.({ kind: 'display', picture });
+      }
+    }, 150);
   }
 
   /** Restarts with the latest code, but only once the learner has started the simulator. */
@@ -489,6 +529,7 @@
         {labels}
         visible={view === 'robot'}
         push={worldPush}
+        onfinish={(done) => onevent?.({ kind: 'goal', done })}
       />
     </div>
   {/if}

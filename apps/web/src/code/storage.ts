@@ -24,6 +24,8 @@ export interface SavedProgram {
   lesson?: string;
   /** The Python pathway stage of the lesson it came from (PY-2): sets the editor's mode. */
   stage?: PythonStage;
+  /** The lesson's checks in the simulator (PY-5), as in the editor link: "runs.goal.number-1-6". */
+  checks?: string;
   /** Its versions with times (submissions §3.1), kept only for a lesson's program. */
   history?: Version[];
   /** The last simulator run check (submissions §3.1). */

@@ -14,6 +14,14 @@
     wordAt
   } from '../code/keys';
   import { checkPython, describe, type PyProblem } from '../code/pyerrors';
+  import {
+    checkKey,
+    decodeChecks,
+    encodeChecks,
+    passes,
+    type CheckEvent,
+    type LessonCheck
+  } from '../code/lesson-checks';
   import { onMount, tick } from 'svelte';
   import * as Blockly from 'blockly/core';
   import * as BlocklyEnglish from 'blockly/msg/en';
@@ -74,6 +82,24 @@
    * started; 3 Write and 4 Build are Python only.
    */
   let stage = $state<0 | PythonStage>(0);
+  /** The lesson's checks in the simulator (PY-5), and those this run has passed. */
+  let checks = $state<LessonCheck[]>([]);
+  let ticked = $state<string[]>([]);
+  const allTicked = $derived(
+    checks.length > 0 && checks.every((c) => ticked.includes(checkKey(c)))
+  );
+  function onCheckEvent(event: CheckEvent | { kind: 'start' }) {
+    if (event.kind === 'start') {
+      ticked = [];
+      return;
+    }
+    const passed = passes(checks, event).map(checkKey);
+    if (passed.some((k) => !ticked.includes(k))) ticked = [...new Set([...ticked, ...passed])];
+  }
+  const checkLabel = (c: LessonCheck) =>
+    c.check === 'number'
+      ? t('code_check_number').replace('{n}', c.min === c.max ? String(c.min) : `${c.min}–${c.max}`)
+      : t(`code_check_${c.check}`);
   const STAGE_NAMES = { 1: 'read', 2: 'edit', 3: 'write', 4: 'build' } as const;
   let typed = $state('');
   let sim: Simulator | undefined = $state();
@@ -347,7 +373,8 @@
       ...(one?.python !== undefined ? { python: one.python } : {}),
       ...(extensions.length ? { extensions: [...extensions] } : {}),
       ...(second ? { second } : {}),
-      ...(stage ? { stage } : {})
+      ...(stage ? { stage } : {}),
+      ...(checks.length ? { checks: encodeChecks(checks) } : {})
     };
     handInLesson = lesson ?? null;
     saveStore(storage(), store);
@@ -393,6 +420,8 @@
     mode = saved?.python === undefined ? 'blocks' : 'python';
     typed = saved?.python ?? '';
     stage = saved?.stage ?? 0;
+    checks = decodeChecks(saved?.checks ?? '');
+    ticked = [];
     if (stage >= 3) tab = 'python';
     refresh();
     scheduleSimulator();
@@ -410,7 +439,8 @@
     pythonText?: string,
     second?: { program: Program; python?: string },
     lesson?: string,
-    programStage?: PythonStage
+    programStage?: PythonStage,
+    programChecks?: string
   ) {
     save();
     pendingLesson = lesson;
@@ -418,6 +448,8 @@
     load(undefined, from);
     name = programName;
     stage = programStage ?? 0;
+    checks = decodeChecks(programChecks ?? '');
+    ticked = [];
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
@@ -880,7 +912,7 @@
    */
   function openFromLink() {
     const match =
-      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?$/.exec(
+      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?$/.exec(
         window.location.hash
       );
     if (!match?.[1]) return;
@@ -898,7 +930,8 @@
         opened.python,
         opened.second,
         match[3],
-        match[4] ? (Number(match[4]) as PythonStage) : undefined
+        match[4] ? (Number(match[4]) as PythonStage) : undefined,
+        match[5]
       );
       status = '';
     } catch {
@@ -1134,11 +1167,30 @@
       {labels}
       files={() => filesOf(1)}
       check={() => blocker(1)}
+      onevent={checks.length ? onCheckEvent : undefined}
       onradio={(d) => relay(1, d)}
       onrun={() => sim2?.flash(true)}
       onstop={() => sim2?.stop()}
       onresult={recordRun}
     />
+    {#if checks.length}
+      <section class="lesson-checks" aria-labelledby="lesson-checks-title">
+        <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
+        <ul>
+          {#each checks as c (checkKey(c))}
+            {@const done = ticked.includes(checkKey(c))}
+            <li data-done={done}>
+              <span aria-hidden="true">{done ? '✓' : '○'}</span>
+              <span>{checkLabel(c)}</span>
+              <span class="visually-hidden">
+                {t(done ? 'code_check_passed' : 'code_check_not_yet')}
+              </span>
+            </li>
+          {/each}
+        </ul>
+        <p role="status">{allTicked ? t('code_checks_all') : ''}</p>
+      </section>
+    {/if}
     {#if two}
       <p class="second-title">{t('code_microbit_n').replace('{n}', '2')}</p>
       <Simulator
@@ -1461,6 +1513,33 @@
     color: #4a5258;
     text-align: end;
     user-select: none;
+  }
+  .lesson-checks h2 {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+  }
+  .lesson-checks ul {
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .lesson-checks li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .lesson-checks li[data-done='true'] {
+    color: var(--color-link);
+    font-weight: 600;
+  }
+  .lesson-checks p {
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+  }
+  .lesson-checks p:empty {
+    display: none;
   }
   .code-problem {
     margin: 0.25rem 0 0;

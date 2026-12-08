@@ -40,6 +40,7 @@ safety:
     - Run the robot on the floor, away from stairs, table edges and water
 starter_program: follow-the-line
 world: follow-the-line
+program_checks: [{ check: runs }, { check: goal }]
 hardware: microbit-motor
 assessment:
   - I can explain how a line sensor sees the difference between dark and light

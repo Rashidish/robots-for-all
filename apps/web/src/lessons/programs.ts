@@ -1,6 +1,7 @@
 // Starter programs for Phase 2 lessons (M3 spec FR-10): content/lessons/<id>/programs/<name>.rfa.json.
 // They are checked at build time like an imported file, and passed to the editor inside the
 // link (#open=...), so "Open in code editor" works offline and needs no extra download.
+import { encodeChecks, type LessonCheck } from '../code/lesson-checks';
 import { fromFile, type ProgramFile, toFile } from '../code/files';
 
 const files = import.meta.glob<string>('../../../../content/lessons/*/programs/*.rfa.json', {
@@ -32,7 +33,9 @@ export function starterLink(
   /** Set when the lesson asks for code to be handed in (submissions §3.1, SUB-1b). */
   handInLesson?: string,
   /** The Python pathway stage (python-pathway PY-2): sets the editor's mode. */
-  stage?: number | null
+  stage?: number | null,
+  /** The lesson's checks in the simulator (PY-5), ticked in the editor. */
+  checks: LessonCheck[] = []
 ): string | undefined {
   const original = source(lesson, name);
   if (original === undefined) return undefined;
@@ -43,5 +46,5 @@ export function starterLink(
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}`;
+  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}`;
 }

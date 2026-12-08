@@ -101,3 +101,46 @@ test('a mistake is found before running, and an error is said in words (PY-4)', 
     { timeout: 20_000 }
   );
 });
+
+test('a lesson’s checks tick as the program does them (PY-5)', async ({ page }) => {
+  await page.goto('/lessons/p2-line-01/');
+  const lessonLink = await page
+    .getByRole('link', { name: 'Open the starter program in the code editor' })
+    .getAttribute('href');
+  expect(lessonLink).toMatch(/&checks=runs\.goal$/);
+
+  // A link with a number check, as a dice lesson would give.
+  await page.goto('/lessons/p2-art-01/');
+  const href = await page
+    .getByRole('link', { name: 'Open the starter program in the code editor' })
+    .getAttribute('href');
+  await page.goto(`${href ?? ''}&stage=3&checks=runs.number-1-6`);
+  const checks = page.getByRole('region', { name: 'Checks' });
+  await expect(checks.getByRole('listitem')).toHaveText([
+    /It runs without an error\s*not yet/,
+    /The display shows a number: 1–6\s*not yet/
+  ]);
+  await page
+    .getByLabel('Your MicroPython program')
+    .fill('from microbit import *\ndisplay.show(4)\n');
+  await page
+    .getByRole('button', { name: /^(Run|Restart)$/ })
+    .first()
+    .click();
+  await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 10_000 });
+  await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
+  await expect(checks.getByRole('status')).toHaveText('All checks passed!');
+  await checks.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/python-checks-360.png' });
+
+  // A number out of range doesn't tick; Run starts the ticks again.
+  await page
+    .getByLabel('Your MicroPython program')
+    .fill('from microbit import *\ndisplay.show(9)\n');
+  await page
+    .getByRole('button', { name: /^(Run|Restart)$/ })
+    .first()
+    .click();
+  await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
+  await expect(checks.getByRole('listitem').nth(1)).toContainText('not yet');
+});

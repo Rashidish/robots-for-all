@@ -1,6 +1,6 @@
 # Spec: Python pathway (from blocks to typed code)
 
-> **Version:** 0.4 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
+> **Version:** 0.5 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
 > Depends on: M3 code editor (Python view, "Edit as Python", MicroPython generator; `docs/specs/M3-code.md`), the on-screen micro:bit running real MicroPython (ADR-0006), M4 simulator and robot profiles (ADR-0008), lessons format, badges and certificates, the AI helper, CLAUDE.md §2 and §5.
 
 ---
@@ -71,6 +71,7 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
    - *As built (PY-a1):* `track: python` and `stage: 1–4` in front matter (only Python lessons have a stage; they are phase 2 or 3 and open a starter program). A Python-only starter program is the existing program file with its `python` set (the editor's typed-Python mode), so no new `mode` field. The lesson's editor link carries `&stage=N`; the program keeps its stage in My programs. Stage 1 shows the blocks above and the read-only Python below, without Edit as Python; stage 2 opens in typed Python made from the starter blocks, with the Blocks tab kept as a picture (no Back to blocks); stages 3 and 4 hide the Blocks tab.
 2. **PY-b:** syntax check before running, friendly error messages (20 errors, i18n), lesson checks in the simulator. Built in two parts: **PY-b1** the checks and messages, and **PY-b2** the lesson checks.
    - *As built (PY-b1):* `apps/web/src/code/pyerrors.ts` scans the text (no Python runs in the page): quotes, brackets, colons, indents (and tabs mixed with spaces), `=` in a condition, `else if`, wrong capitals, names one or two letters from a known one (micro:bit names, our modules, the program's own), missing imports and calls without brackets. The editor shows the first one under the code when typing pauses; Run, Send and Download stop with it. Names it cannot place are left for the micro:bit; its traceback is turned into the same kind of message on the line it gives. Reading a sensor without a loop gives a tip but still runs. Every program the blocks write passes (tested on the samples and every lesson starter).
+   - *As built (PY-b2):* a lesson lists `program_checks` (at most five): `{ check: runs }` (3 s on screen without an error, the submissions run check), `{ check: goal }` (the robot finishes the lesson's world challenge; needs `world`) and `{ check: number, min, max }` (the display shows a digit from min to max). They need a `starter_program`: the lesson's editor link carries them (`&checks=runs.goal.number-1-6`), so the editor needs no lesson data and works offline, and the program keeps them in My programs. The editor lists them under the simulator with ✓ or ○ (and "passed" / "not yet" for screen readers); each Run starts the ticks again, and "All checks passed!" is announced. The display is read from the on-screen micro:bit's page (same origin), and a digit is recognised from the micro:bit's own font, read from the simulator. Checks are words from `content/i18n`, not lesson words, so nothing new to translate per lesson. First used on *Follow the line* (runs and goal).
 3. **PY-c:** 16 lessons (`in_review`), badges per stage, certificate, class progress, helper rule.
 
 ## 10. Acceptance criteria
@@ -84,6 +85,7 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-08 | PY-b2 built: `program_checks` in lesson front matter (runs, goal, number min–max), carried in the editor link and ticked under the simulator; as-built notes |
 | 0.4 | 2026-12-08 | PY-b split into PY-b1 (checks before running and friendly errors, built) and PY-b2 (lesson checks in the simulator); as-built notes for PY-b1 |
 | 0.3 | 2026-12-08 | PY-a2 built: a keyboard bar under the typed Python (indent, un-indent, `:` `()` `=` `""` `#` `[]`, `while True:`, `if :`, `sleep()`), "Finish the word" for `microbit` and robot names from two letters, line numbers, and A− / A+ buttons to zoom the code (buttons rather than pinch, so the page zoom keeps working and one finger is enough); a few KB of script |
 | 0.2 | 2026-12-08 | PY-a split into PY-a1 (format and editor modes, built) and PY-a2 (code keyboard bar, autocomplete, line numbers); as-built notes |
