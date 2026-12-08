@@ -129,6 +129,15 @@
   // Motors spin with SMIL (no inline styles under the site's CSP); not when motion is reduced.
   let still = $state(false);
 
+  /** Print only the wiring sheet: the page is hidden while this class is on the body. */
+  function printWiring(): void {
+    document.body.classList.add('lab-printing');
+    window.addEventListener('afterprint', () => document.body.classList.remove('lab-printing'), {
+      once: true
+    });
+    window.print();
+  }
+
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
@@ -498,7 +507,7 @@
     <button type="button" disabled={!circuit.parts.length && !circuit.wires.length} onclick={clear}>
       {t('lab_clear')}
     </button>
-    <button type="button" disabled={!circuit.parts.length} onclick={() => window.print()}>
+    <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
       {t('lab_print')}
     </button>
   </div>
