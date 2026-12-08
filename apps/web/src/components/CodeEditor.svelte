@@ -13,6 +13,7 @@
     unindent,
     wordAt
   } from '../code/keys';
+  import { checkPython, describe, type PyProblem } from '../code/pyerrors';
   import { onMount, tick } from 'svelte';
   import * as Blockly from 'blockly/core';
   import * as BlocklyEnglish from 'blockly/msg/en';
@@ -98,6 +99,9 @@
   let codeSize = $state(0.9);
   const suggestions = $derived(suggest(caretWord));
   const lines = $derived(lineCount(typed));
+  /** The check of the typed Python (PY-4), made when typing pauses or Run is pressed. */
+  let problem = $state<PyProblem | null>(null);
+  let checkTimer: ReturnType<typeof setTimeout> | undefined;
   const lineNumbers = $derived(Array.from({ length: lines }, (_, i) => i + 1));
   let extensions = $state<Extension[]>([]);
   let search = $state('');
@@ -617,6 +621,11 @@
   async function makeHex(): Promise<string | null> {
     const code = two ? codeFor(target) : currentCode();
     if (code === null) return null;
+    const stop = blocker(two ? target : 1);
+    if (stop) {
+      status = stop;
+      return null;
+    }
     // The .hex builder and firmware load only when a program is downloaded or sent, so the
     // editor itself starts faster on cheap phones.
     const { buildHex, fetchFirmware } = await import('../code/hex');
@@ -730,6 +739,16 @@
   function onTyping() {
     scheduleSave();
     scheduleSimulator();
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => (problem = checkPython(typed)), 1200);
+  }
+
+  /** What stops micro:bit n's program from running, in words (tips don't stop it). */
+  function blocker(n: 1 | 2): string | null {
+    const code = codeFor(n);
+    const found = code === null ? null : checkPython(code);
+    if (n === target || !two) problem = mode === 'python' ? found : null;
+    return found && !found.tip ? describe(found, t) : null;
   }
 
   /** Tab indents, as in other code editors; Esc then Tab leaves the editor (WCAG 2.1.2). */
@@ -1004,8 +1023,11 @@
               if (gutter && codeArea) gutter.scrollTop = codeArea.scrollTop;
             }}
             onkeydown={onCodeKey}
-            aria-describedby="python-keys"></textarea>
+            aria-describedby="python-keys python-problem"></textarea>
         </div>
+        <p id="python-problem" class="code-problem" class:tip={problem?.tip} aria-live="polite">
+          {problem ? describe(problem, t) : ''}
+        </p>
         {#if suggestions.length}
           <div class="code-suggest" role="group" aria-label={t('code_suggestions')}>
             {#each suggestions as name (name)}
@@ -1111,6 +1133,7 @@
       src={simulatorSrc}
       {labels}
       files={() => filesOf(1)}
+      check={() => blocker(1)}
       onradio={(d) => relay(1, d)}
       onrun={() => sim2?.flash(true)}
       onstop={() => sim2?.stop()}
@@ -1124,6 +1147,7 @@
         {labels}
         second
         files={() => filesOf(2)}
+        check={() => blocker(2)}
         onradio={(d) => relay(2, d)}
         onrun={() => sim?.flash(true)}
         onstop={() => sim?.stop()}
@@ -1437,6 +1461,18 @@
     color: #4a5258;
     text-align: end;
     user-select: none;
+  }
+  .code-problem {
+    margin: 0.25rem 0 0;
+    color: var(--color-error);
+    font-weight: 600;
+  }
+  .code-problem:empty {
+    display: none;
+  }
+  .code-problem.tip {
+    color: inherit;
+    font-weight: 400;
   }
   .code-keys,
   .code-suggest {

@@ -73,3 +73,31 @@ test('the code keyboard bar types keys, indents and finishes words (PY-3)', asyn
   expect(overflow).toBe(false);
   await page.screenshot({ path: 'test-results/python-keys-360.png' });
 });
+
+test('a mistake is found before running, and an error is said in words (PY-4)', async ({
+  page
+}) => {
+  await openAt(page, 3);
+  const code = page.getByLabel('Your MicroPython program');
+  await code.fill('from microbit import *\nwhile True\n    display.show(1)\n');
+  // Shown once typing pauses, on the right line.
+  await expect(page.locator('#python-problem')).toHaveText(
+    'Line 2: Lines starting with if, else, while, for or def end with a colon (:).'
+  );
+  // Run doesn't start the program; it says why.
+  await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  await expect(page.locator('.sim-problem').first()).toContainText('Line 2: Lines starting with');
+  await page.screenshot({ path: 'test-results/python-check-360.png' });
+
+  // A mistake only the micro:bit finds comes back in words too.
+  await code.fill('from microbit import *\nx = 1\ndisplay.show(zzz)\n');
+  await expect(page.locator('#python-problem')).toBeEmpty();
+  await page
+    .getByRole('button', { name: /^(Run|Restart)$/ })
+    .first()
+    .click();
+  await expect(page.locator('.sim-problem').first()).toHaveText(
+    "Line 3: Python doesn't know the name zzz. Check its spelling and capitals, and that it is made before this line.",
+    { timeout: 20_000 }
+  );
+});

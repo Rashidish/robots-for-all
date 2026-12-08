@@ -17,6 +17,7 @@
   import { packetFrom, RADIO_OFF, type RadioState, radioFrom } from '../code/radio';
   import { isInput } from '../../../../packages/rerun/src/inputs';
   import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
+  import { describe, explainTraceback } from '../code/pyerrors';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -52,6 +53,8 @@
     labels: Record<string, string>;
     /** The program to run, as MicroPython files; null if the blocks can't be used yet. */
     files: () => Record<string, string> | null;
+    /** Checks before running (python-pathway PY-4): what stops the program, in words, or null. */
+    check?: () => string | null;
     /** micro:bit 2 (sim-radio spec SR-1): no Robot view, and its own name. */
     second?: boolean;
     /** Each radio packet this micro:bit sends, for the editor to pass on (SR-3). */
@@ -62,7 +65,31 @@
     onresult?: (ok: boolean) => void;
     onstop?: () => void;
   }
-  let { src, labels, files, second = false, onradio, onrun, onstop, onresult }: Props = $props();
+  let {
+    src,
+    labels,
+    files,
+    check,
+    second = false,
+    onradio,
+    onrun,
+    onstop,
+    onresult
+  }: Props = $props();
+  /** Why Run did nothing: a mistake found before running. */
+  let blocked = $state<string | null>(null);
+  /** Run from a tap: checked first, then both micro:bits start (SR-4). */
+  function runTapped() {
+    blocked = check?.() ?? null;
+    if (blocked) return;
+    flash(true);
+    onrun?.();
+  }
+  /** A MicroPython error, in friendly words (PY-4). */
+  const explained = $derived.by(() => {
+    const found = explainTraceback(serial);
+    return found ? describe(found, t) : null;
+  });
   let startedAt = 0;
   let reported = true;
   let resultTimer: ReturnType<typeof setTimeout> | undefined;
@@ -488,25 +515,11 @@
       >
         {t('sim_stop')}
       </button>
-      <button
-        type="button"
-        class="plain"
-        onclick={() => {
-          flash(true);
-          onrun?.();
-        }}
-      >
+      <button type="button" class="plain" onclick={runTapped}>
         {t('sim_restart')}
       </button>
     {:else}
-      <button
-        type="button"
-        class="secondary"
-        onclick={() => {
-          flash(true);
-          onrun?.();
-        }}
-      >
+      <button type="button" class="secondary" onclick={runTapped}>
         {t('code_run')}
       </button>
     {/if}
@@ -606,6 +619,11 @@
           </svg>
         {/each}
       </div>
+    {/if}
+    {#if blocked}
+      <p class="sim-problem" role="alert">{blocked}</p>
+    {:else if explained}
+      <p class="sim-problem" role="alert">{explained}</p>
     {/if}
     {#if serial}
       <pre class="serial" aria-label={t('sim_serial')}>{serial}</pre>
@@ -779,6 +797,11 @@
     flex-wrap: wrap;
     gap: 2px;
     margin-block-start: 0.25rem;
+  }
+  .sim-problem {
+    margin: 0.5rem 0 0;
+    color: var(--color-error);
+    font-weight: 600;
   }
   .serial {
     max-block-size: 6rem;
