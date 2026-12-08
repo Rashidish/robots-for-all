@@ -3771,5 +3771,10 @@
   "news_signin_adult": "Teachers and parents: sign in",
   "news_special": "Special issue",
   "news_older": "Earlier issues",
-  "news_mute": "Don't show the new-issue dot on this phone"
+  "news_mute": "Don't show the new-issue dot on this phone",
+  "code_stage_read": "Python pathway, stage 1 (Read): your blocks above, the Python they make below.",
+  "code_stage_edit": "Python pathway, stage 2 (Edit): change the program in Python.",
+  "code_stage_write": "Python pathway, stage 3 (Write): write the program in Python.",
+  "code_stage_build": "Python pathway, stage 4 (Build): build the project in Python.",
+  "code_stage_edit_blocks": "These blocks show the program you started from. Your Python is what runs."
 }

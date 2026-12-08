@@ -30,7 +30,9 @@ export function starterLink(
   world?: string | null,
   programName?: string,
   /** Set when the lesson asks for code to be handed in (submissions §3.1, SUB-1b). */
-  handInLesson?: string
+  handInLesson?: string,
+  /** The Python pathway stage (python-pathway PY-2): sets the editor's mode. */
+  stage?: number | null
 ): string | undefined {
   const original = source(lesson, name);
   if (original === undefined) return undefined;
@@ -41,5 +43,5 @@ export function starterLink(
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}`;
+  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}`;
 }

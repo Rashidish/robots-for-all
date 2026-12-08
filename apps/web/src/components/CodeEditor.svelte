@@ -36,6 +36,7 @@
     newId,
     saveStore,
     type ProgramStore,
+    type PythonStage,
     type SavedProgram
   } from '../code/storage';
 
@@ -55,6 +56,13 @@
   const juniorHref = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/code/junior/`;
   /** 'python' once the learner chooses to type Python instead of using blocks. */
   let mode = $state<'blocks' | 'python'>('blocks');
+  /**
+   * The Python pathway stage of the lesson this program came from (PY-2), or 0: 1 Read shows the
+   * Python beside the blocks; 2 Edit types Python with the blocks kept as a picture of where it
+   * started; 3 Write and 4 Build are Python only.
+   */
+  let stage = $state<0 | PythonStage>(0);
+  const STAGE_NAMES = { 1: 'read', 2: 'edit', 3: 'write', 4: 'build' } as const;
   let typed = $state('');
   let sim: Simulator | undefined = $state();
 
@@ -315,7 +323,8 @@
       workspace: one?.workspace ?? Blockly.serialization.workspaces.save(workspace),
       ...(one?.python !== undefined ? { python: one.python } : {}),
       ...(extensions.length ? { extensions: [...extensions] } : {}),
-      ...(second ? { second } : {})
+      ...(second ? { second } : {}),
+      ...(stage ? { stage } : {})
     };
     handInLesson = lesson ?? null;
     saveStore(storage(), store);
@@ -360,6 +369,8 @@
     );
     mode = saved?.python === undefined ? 'blocks' : 'python';
     typed = saved?.python ?? '';
+    stage = saved?.stage ?? 0;
+    if (stage >= 3) tab = 'python';
     refresh();
     scheduleSimulator();
   }
@@ -375,18 +386,26 @@
     programName = t('code_default_name'),
     pythonText?: string,
     second?: { program: Program; python?: string },
-    lesson?: string
+    lesson?: string,
+    programStage?: PythonStage
   ) {
     save();
     pendingLesson = lesson;
     store.current = newId();
     load(undefined, from);
     name = programName;
+    stage = programStage ?? 0;
     if (pythonText !== undefined) {
       mode = 'python';
       typed = pythonText;
       tab = 'python';
-    }
+    } else if (stage >= 2) {
+      // Edit, Write and Build start in typed Python, from the Python the blocks make.
+      refresh();
+      mode = 'python';
+      typed = python;
+      tab = 'python';
+    } else if (stage === 1) tab = 'blocks';
     // A two-micro:bit file (SR-6, SR-8) opens with both micro:bits ready.
     if (second) {
       two = true;
@@ -553,8 +572,10 @@
   }
 
   async function showTab(next: 'blocks' | 'python') {
-    // The Blocks tab means "use my blocks": leave Python mode first (keeping a copy).
-    if (next === 'blocks' && mode === 'python' && !backToBlocks()) return;
+    // The Blocks tab means "use my blocks": leave Python mode first (keeping a copy). In the
+    // Python pathway's Edit stage the blocks are only a picture of where the program started.
+    if (next === 'blocks' && stage >= 3) return;
+    if (next === 'blocks' && mode === 'python' && stage !== 2 && !backToBlocks()) return;
     tab = next;
     await tick();
     if (next === 'blocks' && workspace) Blockly.svgResize(workspace);
@@ -803,7 +824,7 @@
    */
   function openFromLink() {
     const match =
-      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?$/.exec(
+      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?$/.exec(
         window.location.hash
       );
     if (!match?.[1]) return;
@@ -820,7 +841,8 @@
         uniqueName(opened.name || t('code_default_name')),
         opened.python,
         opened.second,
-        match[3]
+        match[3],
+        match[4] ? (Number(match[4]) as PythonStage) : undefined
       );
       status = '';
     } catch {
@@ -864,6 +886,7 @@
         type="button"
         role="tab"
         id="tab-blocks"
+        hidden={stage >= 3}
         aria-selected={tab === 'blocks'}
         aria-controls="panel-blocks"
         onclick={() => showTab('blocks')}
@@ -883,17 +906,22 @@
     </div>
     <!-- Junior (Grades R–2) is its own page, so this is a link, not a tab (ADR-0019). -->
     <a class="junior-link" href={juniorHref}>{t('code_tab_junior')}</a>
+    {#if stage}
+      <p class="stage-note">{t(`code_stage_${STAGE_NAMES[stage]}`)}</p>
+    {/if}
   </div>
 
-  <div class="main">
+  <div class={['main', stage === 1 && 'side']}>
     <div
       id="panel-blocks"
       class="workspace"
       role="tabpanel"
       aria-labelledby="tab-blocks"
-      hidden={tab !== 'blocks'}
+      hidden={tab !== 'blocks' && stage !== 1}
     >
-      {#if mode === 'python'}
+      {#if mode === 'python' && stage === 2}
+        <p class="notice">{t('code_stage_edit_blocks')}</p>
+      {:else if mode === 'python'}
         <p class="notice">
           {t('code_python_mode_note')}
           <button type="button" class="plain" onclick={() => showTab('blocks')}>
@@ -913,7 +941,7 @@
       class="python"
       role="tabpanel"
       aria-labelledby="tab-python"
-      hidden={tab !== 'python'}
+      hidden={tab !== 'python' && stage !== 1}
     >
       {#if mode === 'python'}
         <label class="code-label" for="python-code">{t('code_python_typing')}</label>
@@ -933,9 +961,11 @@
           <button type="button" class="plain" onclick={clearPython}>
             {t('code_clear_python')}
           </button>
-          <button type="button" class="plain" onclick={() => showTab('blocks')}>
-            {t('code_back_to_blocks')}
-          </button>
+          {#if stage < 2}
+            <button type="button" class="plain" onclick={() => showTab('blocks')}>
+              {t('code_back_to_blocks')}
+            </button>
+          {/if}
         </div>
       {:else}
         <p>{t('code_python_intro')}</p>
@@ -943,9 +973,11 @@
         <pre tabindex="0"><code>{python}</code></pre>
         <div class="actions">
           <button type="button" class="secondary" onclick={copyPython}>{t('code_copy')}</button>
-          <button type="button" class="plain" onclick={editAsPython}>
-            {t('code_edit_python')}
-          </button>
+          {#if stage !== 1}
+            <button type="button" class="plain" onclick={editAsPython}>
+              {t('code_edit_python')}
+            </button>
+          {/if}
         </div>
       {/if}
     </div>
@@ -1161,6 +1193,20 @@
   .python {
     position: absolute;
     inset: 0;
+  }
+  /* Python pathway stage 1 (Read): the blocks above, the Python they make below. */
+  .main.side .workspace {
+    inset: 0 0 45% 0;
+  }
+  .main.side .python {
+    inset: 55% 0 0 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .stage-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.875rem;
+    text-align: center;
   }
   .workspace[hidden],
   .python[hidden] {

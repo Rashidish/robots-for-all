@@ -190,6 +190,16 @@ export const lessonSchema = z
     junior_check: z
       .array(z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'mission ids are file names in content/junior'))
       .default([]),
+    /**
+     * The Python pathway (python-pathway spec PY-1): enrichment beyond CAPS, in four stages that
+     * set the editor's mode (PY-2): 1 Read (blocks with Python beside them), 2 Edit (Python, the
+     * blocks kept as a picture), 3 Write and 4 Build (Python only).
+     */
+    track: z.enum(['blocks', 'python']).default('blocks'),
+    stage: z
+      .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+      .nullable()
+      .default(null),
     /** What a learner needs: every Phase 2 lesson also works on the on-screen micro:bit. */
     hardware: z.enum(['none', 'microbit', 'microbit-motor']).default('none'),
     /** What learners hand in (submissions spec §3): optional; no Submit without it. */
@@ -255,6 +265,14 @@ export const lessonSchema = z
   .refine((l) => !l.junior_check.some((id) => l.junior_missions.includes(id)), {
     message: 'A junior_check uses missions other than the lesson’s own junior_missions',
     path: ['junior_check']
+  })
+  .refine((l) => (l.track === 'python') === (l.stage !== null), {
+    message: 'Python pathway lessons (track: python) have a stage 1 to 4, and only they do',
+    path: ['stage']
+  })
+  .refine((l) => l.track !== 'python' || (l.phase >= 2 && l.starter_program !== null), {
+    message: 'Python pathway lessons are phase 2 or 3 and open a starter_program',
+    path: ['track']
   })
   .refine((l) => l.next !== l.id && !l.prerequisites.includes(l.id), {
     message: 'A lesson cannot link to itself',

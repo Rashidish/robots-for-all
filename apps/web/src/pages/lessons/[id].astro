@@ -65,7 +65,8 @@ const starter = data.starter_program
       data.starter_program,
       world,
       local.programName,
-      data.evidence && data.evidence.code !== 'off' ? lesson.id : undefined
+      data.evidence && data.evidence.code !== 'off' ? lesson.id : undefined,
+      data.stage
     )
   : undefined;
 const withdrawnHere = isOff('lesson', lesson.id);

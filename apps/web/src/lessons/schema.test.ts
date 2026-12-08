@@ -46,6 +46,26 @@ describe('lesson front matter', () => {
     expect(lessonSchema.safeParse({ ...valid, world: '../x' }).success).toBe(false);
   });
 
+  it('takes the Python pathway track and stage (PY-1)', () => {
+    const parsed = lessonSchema.parse(valid);
+    expect(parsed.track).toBe('blocks');
+    expect(parsed.stage).toBeNull();
+    const python = {
+      ...valid,
+      id: 'p2-pyread-01',
+      phase: 2,
+      starter_program: 'hello',
+      track: 'python',
+      stage: 1
+    };
+    expect(lessonSchema.safeParse(python).success).toBe(true);
+    expect(lessonSchema.safeParse({ ...python, stage: null }).success).toBe(false);
+    expect(lessonSchema.safeParse({ ...python, stage: 5 }).success).toBe(false);
+    expect(lessonSchema.safeParse({ ...python, starter_program: null }).success).toBe(false);
+    expect(lessonSchema.safeParse({ ...python, phase: 1 }).success).toBe(false);
+    expect(lessonSchema.safeParse({ ...valid, stage: 2 }).success).toBe(false);
+  });
+
   it('rejects a published lesson nobody reviewed', () => {
     const result = lessonSchema.safeParse({ ...valid, status: 'published' });
     expect(result.success).toBe(false);

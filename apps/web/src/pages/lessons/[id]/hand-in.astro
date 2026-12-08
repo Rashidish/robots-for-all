@@ -33,7 +33,8 @@ const editor =
       data.starter_program,
       data.world,
       local.programName,
-      evidence.code !== 'off' ? lesson.id : undefined
+      evidence.code !== 'off' ? lesson.id : undefined,
+      data.stage
     )) ||
   '/code/';
 const labels = Object.fromEntries(

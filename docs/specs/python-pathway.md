@@ -1,6 +1,6 @@
 # Spec: Python pathway (from blocks to typed code)
 
-> **Version:** 0.1 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
+> **Version:** 0.2 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
 > Depends on: M3 code editor (Python view, "Edit as Python", MicroPython generator; `docs/specs/M3-code.md`), the on-screen micro:bit running real MicroPython (ADR-0006), M4 simulator and robot profiles (ADR-0008), lessons format, badges and certificates, the AI helper, CLAUDE.md §2 and §5.
 
 ---
@@ -67,7 +67,8 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
 
 ## 9. Work plan
 
-1. **PY-a:** lesson format (`track`, `stage`, Python starter programs), editor modes per stage, code keyboard bar, autocomplete.
+1. **PY-a:** lesson format (`track`, `stage`, Python starter programs), editor modes per stage, code keyboard bar, autocomplete. Built in two parts: **PY-a1** the format and the editor modes, and **PY-a2** the code keyboard bar, autocomplete and line numbers.
+   - *As built (PY-a1):* `track: python` and `stage: 1–4` in front matter (only Python lessons have a stage; they are phase 2 or 3 and open a starter program). A Python-only starter program is the existing program file with its `python` set (the editor's typed-Python mode), so no new `mode` field. The lesson's editor link carries `&stage=N`; the program keeps its stage in My programs. Stage 1 shows the blocks above and the read-only Python below, without Edit as Python; stage 2 opens in typed Python made from the starter blocks, with the Blocks tab kept as a picture (no Back to blocks); stages 3 and 4 hide the Blocks tab.
 2. **PY-b:** syntax check before running, friendly error messages (20 errors, i18n), lesson checks in the simulator.
 3. **PY-c:** 16 lessons (`in_review`), badges per stage, certificate, class progress, helper rule.
 
@@ -82,5 +83,6 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-08 | PY-a split into PY-a1 (format and editor modes, built) and PY-a2 (code keyboard bar, autocomplete, line numbers); as-built notes |
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.1 | 2026-12-02 | Owner approved: MicroPython only (status line updated; no other change) |
