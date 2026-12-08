@@ -1,0 +1,346 @@
+---
+// Communications → Newsletter (newsletter NL-4, NL-7): write an issue's adult and child editions,
+// one language at a time, as plain lines (src/lib/newsletter.ts), with a preview at 360 px. Someone
+// other than the last person to save it approves it, now or for a later time, and it shows on the
+// News page (migration 0125). Withdraw takes it off News with a reason. Every step is audited.
+// Sending by email and WhatsApp comes with the subscriptions (NL-a2, behind a legal switch).
+import Admin from '../../layouts/Admin.astro';
+import languageList from '../../../../../content/i18n/languages.json';
+import { canCommunicate } from '../../lib/roles';
+import { type Edition, formatEdition, monthOk, parseEdition } from '../../lib/newsletter';
+
+const { supabase, roles } = Astro.locals;
+if (!canCommunicate(roles)) return Astro.redirect('/', 303);
+const languages = languageList.languages.map((l) => l.code);
+
+interface IssueRow {
+  id: string;
+  month: string;
+  special: number;
+  status: 'draft' | 'in_review' | 'approved' | 'published';
+  adult: Record<string, Edition>;
+  child: Record<string, Edition>;
+  ai_drafted: boolean;
+  mine: boolean;
+  published_at: string | null;
+}
+
+const url = Astro.url;
+let editId = url.searchParams.get('id') ?? '';
+let lang = languages.includes(url.searchParams.get('lang') ?? '')
+  ? (url.searchParams.get('lang') as string)
+  : 'en';
+let notice = '';
+let error = '';
+let problems: string[] = [];
+let typed: {
+  month: string;
+  special: string;
+  adultTitle: string;
+  adultBody: string;
+  childTitle: string;
+  childBody: string;
+} | null = null;
+let preview: { adult: Edition; child: Edition } | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  if (action === 'save' || action === 'preview') {
+    lang = languages.includes(String(form.get('lang'))) ? String(form.get('lang')) : 'en';
+    typed = {
+      month: String(form.get('month') ?? '').trim(),
+      special: String(form.get('special') ?? '0'),
+      adultTitle: String(form.get('adult_title') ?? ''),
+      adultBody: String(form.get('adult_body') ?? ''),
+      childTitle: String(form.get('child_title') ?? ''),
+      childBody: String(form.get('child_body') ?? '')
+    };
+    const adult = parseEdition(typed.adultTitle, typed.adultBody, false);
+    const child = parseEdition(typed.childTitle, typed.childBody, true);
+    problems = [...adult.problems, ...child.problems];
+    if (!monthOk(typed.month)) problems.unshift('Give the month as yyyy-mm, such as 2027-01.');
+    const special = Number(typed.special);
+    if (!Number.isInteger(special) || special < 0 || special > 6)
+      problems.push('Special issue: 0 for the monthly issue, or 1 to 6.');
+    preview = { adult: adult.edition, child: child.edition };
+    editId = id;
+    if (action === 'save' && problems.length === 0) {
+      const { data, error: e } = await supabase.rpc('newsletter_issue_save', {
+        p_id: id || null,
+        p_month: typed.month,
+        p_special: special,
+        p_lang: lang,
+        p_adult: adult.edition,
+        p_child: child.edition
+      });
+      if (e) error = e.message;
+      else {
+        editId = String(data);
+        typed = null;
+        notice = 'Saved as a draft. Someone else approves it before it shows on News.';
+      }
+    }
+  } else if (action === 'publish') {
+    const at = String(form.get('at') ?? '').trim();
+    const { error: e } = await supabase.rpc('newsletter_issue_publish', {
+      p_id: id,
+      p_at: at ? new Date(`${at}:00+02:00`).toISOString() : null
+    });
+    if (e) error = e.message;
+    else
+      notice = at
+        ? `Approved. It shows on News from ${at.replace('T', ' ')}.`
+        : 'Approved. It shows on News now.';
+  } else if (action === 'withdraw') {
+    const { error: e } = await supabase.rpc('newsletter_issue_withdraw', {
+      p_id: id,
+      p_reason: String(form.get('reason') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Withdrawn: off News, back to draft.';
+  } else if (action === 'delete') {
+    const { error: e } = await supabase.rpc('newsletter_issue_delete', { p_id: id });
+    if (e) error = e.message;
+    else {
+      notice = 'Deleted.';
+      editId = '';
+    }
+  }
+  if (problems.length || error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('newsletter_issues_read');
+if (readError) error ||= 'Could not read the issues. Try again in a minute.';
+const rows = (data ?? []) as IssueRow[];
+const editing = rows.find((r) => r.id === editId);
+const now = new Date();
+const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const fields = typed ?? {
+  month: editing?.month ?? thisMonth,
+  special: String(editing?.special ?? 0),
+  adultTitle: editing?.adult[lang]?.title ?? '',
+  adultBody: formatEdition(editing?.adult[lang]),
+  childTitle: editing?.child[lang]?.title ?? '',
+  childBody: formatEdition(editing?.child[lang])
+};
+if (!preview && editing)
+  preview = {
+    adult: editing.adult[lang] ?? { title: '', blocks: [] },
+    child: editing.child[lang] ?? { title: '', blocks: [] }
+  };
+const state = (r: IssueRow) =>
+  r.status !== 'published'
+    ? 'draft'
+    : r.published_at && new Date(r.published_at) > now
+      ? `scheduled for ${r.published_at.slice(0, 16).replace('T', ' ')} UTC`
+      : `on News since ${r.published_at?.slice(0, 10) ?? ''}`;
+---
+
+<Admin title="Newsletter">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || problems.length > 0) && (
+    <div class="error" role="alert">
+      {error && <p>{error}</p>}
+      {problems.length > 0 && (
+        <ul>
+          {problems.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )}
+  <p>
+    <a href="/communications/">← Communications</a>
+  </p>
+  <p>
+    Each issue has an <strong>adult edition</strong> (teachers, coaches, parents) and a
+    <strong>child edition</strong> for learners: new lessons and seasons, challenges, results with
+    nicknames, a "build this" idea. Never a sponsor, a shop link or a request to sign up in the
+    child edition. No children's names or faces. Both editions are needed in English before it can
+    be approved.
+  </p>
+
+  <section aria-labelledby="issues-title">
+    <h2 id="issues-title">Issues</h2>
+    {rows.length === 0 && <p>None yet.</p>}
+    <ul>
+      {rows.map((r) => (
+        <li>
+          <a href={`?id=${r.id}&lang=en`}>
+            {r.month}
+            {r.special > 0 && ` special ${r.special}`}: {r.adult['en']?.title ?? '(no English yet)'}
+          </a>{' '}
+          · {state(r)} · {Object.keys(r.adult).join(', ')}
+          {r.ai_drafted && ' · AI drafted'}
+          {r.mine && ' · saved last by you'}
+        </li>
+      ))}
+    </ul>
+    {editId && (
+      <p>
+        <a href="?">New issue</a>
+      </p>
+    )}
+  </section>
+
+  <form method="post" action={`?${editId ? `id=${editId}&` : ''}lang=${lang}`}>
+    <input type="hidden" name="id" value={editId} />
+    <fieldset>
+      <legend>{editing ? `Edit ${editing.month} (${lang})` : 'New issue'}</legend>
+      <label>
+        Month (yyyy-mm)
+        <input name="month" value={fields.month} required pattern="\d{4}-\d{2}" />
+      </label>
+      <label>
+        Special issue (0 for the monthly issue)
+        <input name="special" type="number" min="0" max="6" value={fields.special} />
+      </label>
+      <label>
+        Language
+        <select name="lang">
+          {languages.map((l) => (
+            <option value={l} selected={l === lang}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </label>
+      {editing &&
+        languages
+          .filter((l) => l !== lang)
+          .map((l) => (
+            <p class="hint">
+              <a href={`?id=${editing.id}&lang=${l}`}>Edit the {l} words</a>
+            </p>
+          ))}
+      <p class="hint">
+        One line per thing: <code># Headline</code>, a paragraph,{' '}
+        <code>- Title | one line | /link</code>, <code>[Button](/link)</code> and, for adults only,{' '}
+        <code>~ Sponsor line</code>. Links stay inside the site (/lessons/…); the adult edition may
+        also link to https:// elsewhere.
+      </p>
+      <label>
+        Adult edition: title
+        <input name="adult_title" value={fields.adultTitle} maxlength="120" />
+      </label>
+      <label>
+        Adult edition
+        <textarea name="adult_body" rows="10">{fields.adultBody}</textarea>
+      </label>
+      <label>
+        Child edition: title
+        <input name="child_title" value={fields.childTitle} maxlength="120" />
+      </label>
+      <label>
+        Child edition
+        <textarea name="child_body" rows="8">{fields.childBody}</textarea>
+      </label>
+      <button type="submit" name="action" value="preview">
+        Preview
+      </button>
+      <button type="submit" name="action" value="save">
+        Save the draft
+      </button>
+    </fieldset>
+  </form>
+
+  {preview && (
+    <section aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview at 360 px</h2>
+      <div class="phones">
+        {(['adult', 'child'] as const).map((which) => (
+          <div class="phone" aria-label={`${which} edition`}>
+            <p class="hint">{which === 'adult' ? 'Adult edition' : 'Child edition'}</p>
+            <h3>{preview[which].title}</h3>
+            {preview[which].blocks.map((b) =>
+              b.type === 'headline' ? (
+                <h4>{b.text}</h4>
+              ) : b.type === 'text' ? (
+                <p>{b.text}</p>
+              ) : b.type === 'items' ? (
+                <ul>
+                  {(b.items ?? []).map((it) => (
+                    <li>
+                      {it.title && <strong>{it.title}</strong>} {it.text}{' '}
+                      {it.href && <span class="hint">({it.href})</span>}
+                    </li>
+                  ))}
+                </ul>
+              ) : b.type === 'button' ? (
+                <p>
+                  <span class="button">{b.text}</span> <span class="hint">({b.href})</span>
+                </p>
+              ) : (
+                <p class="hint">{b.text}</p>
+              )
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {editing && (
+    <section aria-labelledby="approve-title">
+      <h2 id="approve-title">Approve or withdraw</h2>
+      <p>{state(editing)}</p>
+      {editing.status !== 'published' && !editing.mine && (
+        <form method="post">
+          <input type="hidden" name="id" value={editing.id} />
+          <label>
+            Show on News from (South African time; leave empty for now)
+            <input type="datetime-local" name="at" />
+          </label>
+          <button type="submit" name="action" value="publish">
+            Approve
+          </button>
+        </form>
+      )}
+      {editing.status !== 'published' && editing.mine && (
+        <p class="hint">You saved it last, so someone else approves it.</p>
+      )}
+      {editing.status === 'published' && (
+        <form method="post">
+          <input type="hidden" name="id" value={editing.id} />
+          <label>
+            Why it is withdrawn
+            <input name="reason" required />
+          </label>
+          <button type="submit" name="action" value="withdraw">
+            Withdraw from News
+          </button>
+        </form>
+      )}
+      {editing.status !== 'published' && (
+        <form method="post">
+          <input type="hidden" name="id" value={editing.id} />
+          <button type="submit" name="action" value="delete">
+            Delete the draft
+          </button>
+        </form>
+      )}
+    </section>
+  )}
+</Admin>
+
+<style>
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .phone {
+    width: 360px;
+    max-width: 100%;
+    border: 1px solid #e1e4e6;
+    border-radius: 16px;
+    padding: 0.75rem 1rem;
+  }
+</style>

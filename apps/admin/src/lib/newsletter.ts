@@ -1,0 +1,130 @@
+// Newsletter issues in the back office (newsletter NL-4): each edition is typed as plain lines,
+// turned into the blocks the News page shows (migration 0124), and back again for editing.
+//
+//   # A headline
+//   A paragraph. Lines next to each other join into one paragraph; a blank line ends it.
+//   - Item title | one line about it | /link        (title, text and link are each optional)
+//   [Button words](/link)
+//   ~ A sponsor line                                 (adult edition only)
+//
+// Links go inside the site (/lessons/…); the adult edition may also link to https:// elsewhere.
+
+export interface Item {
+  title?: string;
+  text?: string;
+  href?: string;
+}
+export interface Block {
+  type: 'headline' | 'text' | 'items' | 'button' | 'sponsor';
+  text?: string;
+  href?: string;
+  items?: Item[];
+}
+export interface Edition {
+  title: string;
+  blocks: Block[];
+}
+
+export const LIMITS = { title: 120, line: 600, blocks: 30 };
+
+/** As the database checks it: inside the site, or https elsewhere for adults only. */
+export function linkOk(href: string, child: boolean): boolean {
+  return (
+    href === '/' || /^\/[^/\\]/.test(href) || (!child && /^https:\/\/[a-z0-9.-]+(\/|$)/.test(href))
+  );
+}
+
+/** Plain lines to blocks, with what is wrong (line numbers from 1). */
+export function parseEdition(
+  title: string,
+  source: string,
+  child: boolean
+): { edition: Edition; problems: string[] } {
+  const problems: string[] = [];
+  const blocks: Block[] = [];
+  const name = child ? 'Child edition' : 'Adult edition';
+  const t = title.trim();
+  if (!t) problems.push(`${name}: give it a title.`);
+  if (t.length > LIMITS.title)
+    problems.push(`${name}: the title is over ${LIMITS.title} characters.`);
+  let para: string[] = [];
+  const endPara = () => {
+    if (para.length) blocks.push({ type: 'text', text: para.join(' ') });
+    para = [];
+  };
+  const link = (href: string, n: number) => {
+    if (!linkOk(href, child))
+      problems.push(
+        `${name}, line ${n}: "${href}" is not allowed${child ? ' (links stay inside the site for learners)' : ''}.`
+      );
+    return href;
+  };
+  source.split(/\r?\n/).forEach((raw, i) => {
+    const n = i + 1;
+    const line = raw.trim();
+    if (line.length > LIMITS.line)
+      problems.push(`${name}, line ${n}: over ${LIMITS.line} characters.`);
+    if (!line) return endPara();
+    const button = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(line);
+    if (line.startsWith('# ')) {
+      endPara();
+      blocks.push({ type: 'headline', text: line.slice(2).trim() });
+    } else if (line.startsWith('- ')) {
+      endPara();
+      const [title = '', text = '', href = ''] = line
+        .slice(2)
+        .split('|')
+        .map((s) => s.trim());
+      const item: Item = {};
+      if (title) item.title = title;
+      if (text) item.text = text;
+      if (href) item.href = link(href, n);
+      const last = blocks[blocks.length - 1];
+      if (last?.type === 'items' && i > 0 && source.split(/\r?\n/)[i - 1]?.trim().startsWith('- '))
+        last.items?.push(item);
+      else blocks.push({ type: 'items', items: [item] });
+    } else if (button) {
+      endPara();
+      blocks.push({
+        type: 'button',
+        text: (button[1] ?? '').trim(),
+        href: link(button[2] ?? '', n)
+      });
+    } else if (line.startsWith('~ ')) {
+      endPara();
+      if (child) problems.push(`${name}, line ${n}: no sponsor lines for learners.`);
+      blocks.push({ type: 'sponsor', text: line.slice(2).trim() });
+    } else para.push(line);
+  });
+  endPara();
+  if (blocks.length === 0) problems.push(`${name}: write something.`);
+  if (blocks.length > LIMITS.blocks) problems.push(`${name}: at most ${LIMITS.blocks} blocks.`);
+  return { edition: { title: t, blocks }, problems };
+}
+
+/** Blocks back to plain lines, for editing. */
+export function formatEdition(edition: Edition | undefined): string {
+  if (!edition) return '';
+  const out: string[] = [];
+  for (const b of edition.blocks) {
+    if (b.type === 'headline') out.push(`# ${b.text ?? ''}`);
+    else if (b.type === 'text') out.push(b.text ?? '', '');
+    else if (b.type === 'button') out.push(`[${b.text ?? ''}](${b.href ?? '/'})`);
+    else if (b.type === 'sponsor') out.push(`~ ${b.text ?? ''}`);
+    else if (b.type === 'items') {
+      for (const it of b.items ?? []) {
+        const parts = [it.title ?? '', it.text ?? '', it.href ?? ''];
+        while (parts.length > 1 && !parts[parts.length - 1]) parts.pop();
+        out.push(`- ${parts.join(' | ')}`);
+      }
+      out.push('');
+    }
+  }
+  while (out.length && out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+}
+
+/** The month field: yyyy-mm. */
+export function monthOk(month: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(month);
+}
