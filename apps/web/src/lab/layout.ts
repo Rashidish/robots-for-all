@@ -68,7 +68,7 @@ export const RAILS = ACROSS.filter(([n]) => n.length === 2).map(([n, a]) => ({
   x: MARGIN + a * PITCH
 }));
 
-/** The parts in the tray (EL-b: the micro:bit and motor driver come with EL-c). */
+/** The parts in the tray (the micro:bit and motor driver joined with EL-c3). */
 export const TRAY: readonly PartKind[] = [
   'battery',
   'resistor',
@@ -78,7 +78,9 @@ export const TRAY: readonly PartKind[] = [
   'buzzer',
   'motor',
   'ldr',
-  'potentiometer'
+  'potentiometer',
+  'microbit',
+  'motor-driver'
 ];
 
 /** Rows below the first leg for each leg, in pin order. */
@@ -90,7 +92,11 @@ const SPAN: Partial<Record<PartKind, readonly number[]>> = {
   buzzer: [0, 1],
   motor: [0, 2],
   ldr: [0, 1],
-  potentiometer: [0, 1, 2]
+  potentiometer: [0, 1, 2],
+  // A micro:bit on an edge-connector breakout (3V, GND, P0, P1, P2) and the driver's six pins,
+  // one pin per row.
+  microbit: [0, 1, 2, 3, 4],
+  'motor-driver': [0, 1, 2, 3, 4, 5]
 };
 
 /** A new part's starting settings. */

@@ -1,0 +1,148 @@
+<script lang="ts">
+  // The micro:bit in the lab (electronics lab EL-7): choose a program saved in the code editor on
+  // this phone and run it in the on-screen micro:bit (ADR-0006, the same simulator as the
+  // editor). The pins it sets (P0, P1, P2) drive the circuit on the breadboard. The simulator
+  // loads only when Run is pressed, so the lab stays light until then.
+  import { onMount } from 'svelte';
+  import simulatorBuild from '../../simulator.json';
+  import { labPrograms, type Outputs, pinLevel, pinName, programFiles } from '../lab/program';
+
+  interface Props {
+    labels: Record<string, string>;
+    /** The pins the running program set, or null when it stops. */
+    onoutputs: (outputs: Outputs | null) => void;
+  }
+  let { labels, onoutputs }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+
+  const src = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
+
+  let programs = $state<ReturnType<typeof labPrograms>>([]);
+  let chosen = $state('');
+  let running = $state(false);
+  let wanted = $state(false);
+  let problem = $state('');
+  let outputs: Outputs = {};
+  let frame: HTMLIFrameElement | undefined = $state();
+
+  function store(): Storage | undefined {
+    try {
+      return window.localStorage;
+    } catch {
+      return undefined;
+    }
+  }
+
+  onMount(() => {
+    programs = labPrograms(store());
+    chosen = programs[0]?.id ?? '';
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      onoutputs(null);
+    };
+  });
+
+  function post(message: Record<string, unknown>) {
+    frame?.contentWindow?.postMessage(message, window.location.origin);
+  }
+
+  function flash() {
+    const program = programs.find((p) => p.id === chosen)?.program;
+    const files = program ? programFiles(program) : null;
+    if (!files) {
+      problem = t('lab_program_broken');
+      return;
+    }
+    problem = '';
+    const encoder = new TextEncoder();
+    outputs = {};
+    onoutputs({});
+    post({
+      kind: 'flash',
+      filesystem: Object.fromEntries(
+        Object.entries(files).map(([name, text]) => [name, encoder.encode(text)])
+      )
+    });
+    running = true;
+  }
+
+  function run() {
+    // The simulator says when it has loaded ("ready"); the program goes to it then.
+    if (!wanted) {
+      wanted = true;
+      running = true;
+      return;
+    }
+    flash();
+  }
+
+  function stop() {
+    post({ kind: 'stop' });
+    running = false;
+    outputs = {};
+    onoutputs(null);
+  }
+
+  function onMessage(event: MessageEvent) {
+    if (event.source !== frame?.contentWindow || event.origin !== window.location.origin) return;
+    const data = event.data as Record<string, unknown>;
+    if (data['kind'] === 'ready' || data['kind'] === 'request_flash') {
+      if (running) flash();
+    } else if (data['kind'] === 'pin_output' && running) {
+      const name = pinName(Number(data['pin']));
+      if (!name) return;
+      outputs = { ...outputs, [name]: pinLevel(Number(data['value']), Boolean(data['analog'])) };
+      onoutputs(outputs);
+    } else if (data['kind'] === 'internal_error') {
+      running = false;
+      onoutputs(null);
+    }
+  }
+</script>
+
+<section class="panel microbit" aria-labelledby="lab-program-title">
+  <h2 id="lab-program-title">{t('lab_program')}</h2>
+  {#if programs.length}
+    <p>{t('lab_program_about')}</p>
+    <label>
+      {t('lab_program_choose')}
+      <select bind:value={chosen} disabled={running}>
+        {#each programs as p (p.id)}
+          <option value={p.id}>{p.name}</option>
+        {/each}
+      </select>
+    </label>
+    <div class="actions">
+      {#if running}
+        <button type="button" onclick={stop}>{t('lab_program_stop')}</button>
+      {:else}
+        <button type="button" class="primary" onclick={run}>{t('lab_program_run')}</button>
+      {/if}
+    </div>
+    {#if problem}
+      <p class="problem" role="alert">{problem}</p>
+    {/if}
+  {:else}
+    <p>{t('lab_program_none')}</p>
+  {/if}
+  <p><a href="/code/">{t('lab_program_editor')}</a></p>
+  {#if wanted}
+    <iframe bind:this={frame} {src} title={t('lab_part_microbit')} allow="autoplay"></iframe>
+  {/if}
+</section>
+
+<style>
+  iframe {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 1 / 0.8;
+    border: 0;
+    margin-top: var(--space-2, 0.5rem);
+  }
+
+  .problem {
+    color: var(--color-error);
+  }
+</style>

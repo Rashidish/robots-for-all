@@ -26,6 +26,26 @@ describe('the lab breadboard on a phone (EL-2)', () => {
     expect(placePart('led', '+t4', empty)).toBeNull();
   });
 
+  it('places the micro:bit and the motor driver one pin per row (EL-7)', () => {
+    expect(placePart('microbit', 'a1', empty)?.at).toEqual({
+      '3V': 'a1',
+      GND: 'a2',
+      P0: 'a3',
+      P1: 'a4',
+      P2: 'a5'
+    });
+    expect(placePart('motor-driver', 'j10', empty)?.at).toEqual({
+      IN1: 'j10',
+      IN2: 'j11',
+      VM: 'j12',
+      GND: 'j13',
+      OUT1: 'j14',
+      OUT2: 'j15'
+    });
+    expect(placePart('motor-driver', 'j26', empty)).toBeNull();
+    expect(placePart('microbit', 'a1', empty)?.id).toBe('mb1');
+  });
+
   it('plugs a battery pack into the rails on the tapped side', () => {
     expect(placePart('battery', 'c4', empty)?.at).toEqual({ '+': '+t4', '-': '-t4' });
     expect(placePart('battery', 'h4', empty)?.at).toEqual({ '+': '+b4', '-': '-b4' });

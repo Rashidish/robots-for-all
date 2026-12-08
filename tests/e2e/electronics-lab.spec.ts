@@ -189,3 +189,63 @@ test.describe('The meter (electronics lab EL-6)', () => {
     );
   });
 });
+
+test.describe('The micro:bit in the lab (electronics lab EL-7)', () => {
+  test('a program from the code editor sets P0 and lights an LED on the breadboard', async ({
+    page
+  }) => {
+    // A program saved in the code editor on this phone (typed Python, kept as the editor keeps it).
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        'rfa-code-v1',
+        JSON.stringify({
+          current: 'p1',
+          programs: {
+            p1: {
+              id: 'p1',
+              name: 'Light P0',
+              updated: 1,
+              workspace: {},
+              python: 'from microbit import *\npin0.write_digital(1)\nwhile True:\n    sleep(100)\n'
+            }
+          }
+        })
+      );
+    });
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    const place = async (part: string, at: string) => {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    };
+    // The micro:bit's pins in rows 1–5 (3V, GND, P0, P1, P2); P0 → 220 Ω → LED → GND.
+    await place('micro:bit', 'a1');
+    await place('Resistor', 'e3');
+    await place('LED', 'a6');
+    await page.getByRole('textbox', { name: 'From' }).fill('e7');
+    await page.getByRole('textbox', { name: 'To', exact: true }).fill('e2');
+    await page.getByRole('button', { name: 'Add wire' }).click();
+    const list = page.getByRole('list');
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: dark/ })).toBeVisible();
+
+    const program = page.getByRole('region', { name: 'micro:bit program' });
+    await expect(program.getByRole('combobox', { name: 'Program' })).toHaveValue('p1');
+    await program.getByRole('button', { name: 'Run' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: lit/ })).toBeVisible({
+      timeout: 30_000
+    });
+    await expect(list.getByRole('button', { name: /micro:bit.*P0 on \(3 V\)/ })).toBeVisible();
+
+    // The diagram shows the micro:bit as a block with its pins.
+    await page.getByRole('button', { name: 'Circuit diagram' }).click();
+    const diagram = page.getByRole('img', { name: 'Circuit diagram' });
+    await expect(diagram).toContainText('P0');
+    await expect(diagram).toContainText('GND');
+
+    await program.getByRole('button', { name: 'Stop' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: dark/ })).toBeVisible();
+  });
+});
