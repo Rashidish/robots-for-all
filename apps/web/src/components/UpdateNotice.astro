@@ -50,7 +50,8 @@ import { m } from '../i18n';
 <style>
   .update {
     position: fixed;
-    inset: auto var(--space-2) var(--space-2) var(--space-2);
+    /* Above the bottom menu. */
+    inset: auto var(--space-2) calc(4.25rem + env(safe-area-inset-bottom, 0px)) var(--space-2);
     z-index: 20;
     display: flex;
     flex-wrap: wrap;

@@ -1,26 +1,8 @@
 ---
-import LanguageSwitch from './LanguageSwitch.astro';
+// The header: the logo only (owner, 2026-12-08). The menu is the bottom bar (BottomNav).
 import { localHref, m } from '../i18n';
-import { basePath } from '../site-languages';
 
-interface Props {
-  /** The text menu and language links. The home page leaves them out: its icon tiles carry them. */
-  menu?: boolean;
-}
-const { menu = true } = Astro.props;
-const path = Astro.url.pathname;
-// Lesson pages count as being in the Lessons section.
-// Compared without the language prefix: /zu/lessons/ is in the Lessons section too.
-const here = basePath(path);
-const isCurrent = (base: string) => (base === '/' ? here === '/' : here.startsWith(base));
 const home = localHref('/');
-const links = [
-  { base: '/', href: home, label: m.nav_home() },
-  { base: '/lessons/', href: localHref('/lessons/'), label: m.nav_lessons() },
-  { base: '/machines/', href: localHref('/machines/'), label: m.nav_machines() },
-  { base: '/electronics/', href: localHref('/electronics/'), label: m.nav_electronics() },
-  { base: '/about/', href: localHref('/about/'), label: m.nav_about() }
-];
 ---
 
 <header class="site-header">
@@ -30,20 +12,6 @@ const links = [
       <img src="/icons/logo-color.svg" alt={m.app_name()} width="132" height="44" />
     </picture>
   </a>
-  {menu && (
-    <nav aria-label={m.nav_label()}>
-      <ul>
-        {links.map((link) => (
-          <li>
-            <a href={link.href} aria-current={isCurrent(link.base) ? 'page' : undefined}>
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )}
-  {menu && <LanguageSwitch />}
 </header>
 
 <style>
@@ -71,31 +39,5 @@ const links = [
     display: block;
     width: auto;
     height: 2.75rem;
-  }
-
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    padding: 0 var(--space-3);
-    border-radius: var(--radius);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  nav a[aria-current='page'] {
-    color: var(--color-accent);
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
   }
 </style>

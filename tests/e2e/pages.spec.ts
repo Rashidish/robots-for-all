@@ -6,9 +6,9 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'From Cardboard to Innovation'
     );
-    // No text menu on the home page (owner, 2026-12-08): every place is an icon tile under the
-    // banner, About and the other languages included.
-    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    // The header is the logo only; the places are icon tiles under the banner (About and the other
+    // languages included) and the bottom menu on every page (owner, 2026-12-08).
+    await expect(page.locator('header.site-header a')).toHaveCount(1);
     const tiles = page.getByRole('navigation', { name: 'Start here' });
     for (const name of ['Lessons', 'Code', 'Machines', 'Electronics', 'Badges', 'About']) {
       await expect(tiles.getByRole('link', { name, exact: true })).toBeVisible();
@@ -18,9 +18,24 @@ test.describe('pages on a 360 px phone', () => {
     const banner = await page.getByRole('heading', { level: 1 }).boundingBox();
     const first = await tiles.getByRole('link', { name: 'Lessons' }).boundingBox();
     expect(first?.y ?? 0).toBeGreaterThan((banner?.y ?? 0) + (banner?.height ?? 0));
-    // Other pages keep the text menu.
-    await tiles.getByRole('link', { name: 'About', exact: true }).click();
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    // The bottom menu: Home, Lessons, Code, Machines, then Menu with the rest.
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    await expect(menu.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    for (const name of ['Lessons', 'Code', 'Machines']) {
+      await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    await menu.getByText('Menu').click();
+    await menu.getByRole('link', { name: 'About', exact: true }).click();
+    await expect(page).toHaveURL(/\/about\/$/);
+    const about = page.getByRole('navigation', { name: 'Main' });
+    await expect(about).toBeVisible();
+    await about.getByText('Menu').click();
+    await expect(about.getByRole('link', { name: 'About', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
     await page.goto('/');
     await page.getByRole('link', { name: 'See the lessons' }).click();
     await expect(page).toHaveURL(/\/lessons\/$/);
@@ -348,7 +363,7 @@ test.describe('a second language (more content spec §2.5)', () => {
   }) => {
     await page.goto('/zu/lessons/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zu');
-    await expect(page.locator('.site-header a[aria-current="page"]')).toHaveAttribute(
+    await expect(page.locator('nav.bottom a[aria-current="page"]')).toHaveAttribute(
       'href',
       '/zu/lessons/'
     );
@@ -367,7 +382,9 @@ test.describe('a second language (more content spec §2.5)', () => {
   }) => {
     await page.goto('/lessons/');
     // The switch's own label is translated ("Ulimi" in isiZulu); the language names are not.
+    // In the bottom menu's Menu (owner, 2026-12-08).
     const languages = page.locator('nav.languages');
+    await page.locator('nav.bottom summary').click();
     const zulu = languages.getByRole('link', { name: 'isiZulu' });
     await expect(zulu).toHaveAttribute('href', '/zu/lessons/');
     await zulu.click();
@@ -377,6 +394,7 @@ test.describe('a second language (more content spec §2.5)', () => {
     await expect(page).toHaveURL(/\/zu\/about\/$/);
     // Choosing English is remembered too.
     await expect(languages).toHaveAttribute('aria-label', 'Ulimi');
+    await page.locator('nav.bottom summary').click();
     await languages.getByRole('link', { name: 'English' }).click();
     await page.goto('/about/');
     await expect(page).toHaveURL(/\/about\/$/);

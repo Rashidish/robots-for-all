@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.11 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.12 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -130,6 +130,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.12 | 2026-12-08 | Owner: the bottom menu on every page (Home, Lessons, Code, Machines, Menu; Menu holds Electronics, Badges, Compete, About, Privacy and the languages); the header is the logo only. A signed-in learner's own page keeps its bottom menu (Home, Learn, Profile, Menu) |
 | 1.11 | 2026-12-08 | Owner: the public home page has no text menu; About (`info`) and each other language (`languages`, named in itself) are tiles under the banner with the rest. Other pages keep the text menu |
 | 1.10 | 2026-12-07 | Applied to the code editor, simulator, robot world, badges, season badge and certificates (BRAND-2 part 3b2); BRAND-2 done |
 | 1.9 | 2026-12-07 | Applied to the remaining screens (BRAND-2 part 3b1): space banners on school and family pages and account sections, error red as a functional colour (§2.6, for the marketing chat to confirm), gold-tint warnings, Electronics family colours from the palette |
