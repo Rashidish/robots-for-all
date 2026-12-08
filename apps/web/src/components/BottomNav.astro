@@ -86,9 +86,8 @@ const menu = [
 
 <div class="spacer" aria-hidden="true"></div>
 <nav
-  class="bottom"
+  class:list={['bottom', `slots-${items.length + 1}`]}
   aria-label={learner ? m.learner_nav_label() : m.nav_label()}
-  style={`--slots: ${items.length + 1}`}
 >
   <ul>
     {items.map((item) => (
@@ -140,11 +139,15 @@ const menu = [
 
   .bottom > ul {
     display: grid;
-    grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     max-width: var(--content-width);
     margin: 0 auto;
     padding: 0;
     list-style: none;
+  }
+
+  .slots-4 > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .bottom a,
