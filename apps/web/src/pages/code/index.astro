@@ -56,9 +56,10 @@ const labels = Object.fromEntries(
     }
   }
   /* Room for the editor before it loads (the same height it takes), so the footer doesn't jump
-     when it appears: a layout shift that cost the page its Lighthouse score. */
+     when it appears: a layout shift that cost the page its Lighthouse score. A full screen at
+     least, so the footer starts out of sight under the shorter header with the bottom menu. */
   #code-editor {
-    min-block-size: max(32rem, calc(100dvh - 11rem));
+    min-block-size: max(32rem, 100dvh);
   }
   .loading {
     padding: var(--space-4);
