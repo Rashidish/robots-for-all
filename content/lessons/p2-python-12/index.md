@@ -33,7 +33,7 @@ assessment:
   - I can draw my own 5 × 5 picture with Image
   - I can find and fix a mistake from the error message
 prerequisites: [p2-python-11]
-next: null
+next: p3-python-01
 templates: []
 starter_program: rock-paper-scissors
 program_checks: [{ check: runs }]
@@ -92,5 +92,5 @@ Make a **game for two micro:bits or two players**: each player presses their but
 - **Timing**: 10 min predict, 25 min write and run, 15 min investigate and modify, 10 min share.
 - **Stage 3 (Write)**: the editor opens with `random` imported and a loop. The steps under Run say what goes at each numbered hint.
 - **Pictures**: `Image.SCISSORS` is built in; rock and paper use small and large squares until learners draw their own in Modify.
-- **End of stage 3**: next comes stage 4 (Build), where learners build a whole project in Python.
+- **End of stage 3**: next comes stage 4 (Build), where learners build a whole project in Python from a plan.
 - **Answer**: the list before the loop, then `if button_a.was_pressed():` / `display.show(random.choice(hands))`.

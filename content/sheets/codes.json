@@ -1411,5 +1411,137 @@
       "I can make my robot reach the finish of a line maze",
       "I can build a line maze and test it with another team's robot"
     ]
+  },
+  "p3-python-01-031b86": {
+    "lesson": "p3-python-01",
+    "lang": "en",
+    "title": "A maze solver in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can write a plan as numbered steps before I code",
+      "I can write a loop with if, elif and else that reads two sensors",
+      "I can make my robot reach the finish of two different line mazes",
+      "I can explain why the left-hand rule gets out of a joined maze"
+    ]
+  },
+  "p3-python-02-975ef0": {
+    "lesson": "p3-python-02",
+    "lang": "en",
+    "title": "A radio messenger in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make two micro:bits send messages to each other",
+      "I can explain why both need the same radio group",
+      "I can explain why radio.receive() can give back None",
+      "I can test both programs and fix a mistake in either"
+    ]
+  },
+  "p3-python-03-85a5a9": {
+    "lesson": "p3-python-03",
+    "lang": "en",
+    "title": "A race timer in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can use running_time() to measure a time in milliseconds",
+      "I can turn milliseconds into seconds",
+      "I can keep the best time and show it when asked",
+      "I can test the timer and say how accurate it is"
+    ]
+  },
+  "p3-python-04-9efc8d": {
+    "lesson": "p3-python-04",
+    "lang": "en",
+    "title": "A rhino tracker collar in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can plan a project with two micro:bits as numbered steps",
+      "I can send a sensor reading by radio and show it on the other micro:bit",
+      "I can make an alert when a reading is too high or the rhino runs",
+      "I can present my project and say what I would improve"
+    ]
   }
 }

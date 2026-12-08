@@ -1,0 +1,10 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Maze solver",
+  "program": {
+    "version": 1,
+    "handlers": []
+  },
+  "python": "from microbit import *\nimport rfa_robot\n\n"
+}

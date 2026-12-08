@@ -1,0 +1,17 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Radio messenger",
+  "program": {
+    "version": 1,
+    "handlers": []
+  },
+  "python": "from microbit import *\nimport radio\n\n",
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": []
+    },
+    "python": "from microbit import *\nimport radio\n\n"
+  }
+}

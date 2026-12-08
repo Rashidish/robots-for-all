@@ -215,3 +215,19 @@ test('a stage 3 lesson starts from a near-empty file and the written robot reach
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await expect(checks.getByRole('listitem').nth(1)).toContainText('passed', { timeout: 15_000 });
 });
+
+test('a stage 4 lesson opens two empty micro:bit files to build from (PY-c4)', async ({ page }) => {
+  await page.goto('/lessons/p3-python-02/');
+  const link = page.getByRole('link', { name: 'Open the starter program in the code editor' });
+  await expect(link).toHaveAttribute('href', /&stage=4&checks=runs$/);
+  await link.click();
+  await expect(page.getByText(/stage 4 \(Build\)/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Blocks' })).toBeHidden();
+  const code = page.getByLabel('Your MicroPython program');
+  await expect(code).toHaveValue('from microbit import *\nimport radio\n\n');
+  await page.getByRole('button', { name: 'micro:bit 2', exact: true }).click();
+  await expect(code).toHaveValue('from microbit import *\nimport radio\n\n');
+  await expect(page.getByRole('region', { name: 'Checks' })).toContainText(
+    'It runs without an error'
+  );
+});
