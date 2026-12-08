@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.3 · **Date:** 2026-12-02 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.4 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -133,6 +133,7 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | **BT-A** | Rooms service and ADR; rooms inside circles; driver and navigator with Ask for control; pointing; picture messages; Run together; reconnecting; teacher and parent views and off switches; back-office switch and monitoring; impact counts |
 | **BT-B** | Voice for adults and for a parent with their own child: push to talk through the live sessions media server (needs LS-1 and LS-2), data warnings, caps, report |
 | **BT-C** | Voice for children in class and team rooms: teacher switch per room, parent consent, listen-in with 🔴 sign, report, time limits, **behind the children's voice switch (BT-18), off until a lawyer's confirmation is recorded** |
+| | BT-A is built in three parts: **A1** the rooms service and database (circles, switches, tickets, room rules, counts); **A2** the editor's Build together panel; **A3** the teacher, parent and back-office screens, and switching off rooms already open |
 | Owner action | The lawyer reviews children's live voice and the consent wording; the owner records the confirmation and turns the switch on |
 
 ## 11. Acceptance criteria
@@ -153,3 +154,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.1 | 2026-12-02 | First version. Owner: circles only; children's voice switched on by the teacher, after the lawyer review; driver and navigator for everyone, any member can ask for control |
 | 0.2 | 2026-12-02 | Owner: children's voice (BT-C) built now, behind a back-office switch that starts off and needs a recorded lawyer confirmation to turn on (BT-18); the lawyer stop in the roadmap becomes an owner action |
 | 0.3 | 2026-12-02 | Queue audit: voice uses the live sessions media server (ADR-0022) instead of a separate relay, so BT-B follows LS-1 and LS-2; rooms service ADR numbered ADR-0024 |
+| 0.4 | 2026-12-08 | BT-A split into A1 (rooms service), A2 (editor) and A3 (teacher, parent and back-office screens) |

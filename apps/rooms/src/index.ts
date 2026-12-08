@@ -1,0 +1,105 @@
+// Cloudflare Worker entry for the rooms service (route robotsforall.org.za/rooms/*), and the
+// Durable Object that is one room (ADR-0024). The room's rules are in room.ts; this file carries
+// WebSocket messages in and out, ticks every few seconds, and tells the database when the room
+// closes (counts and times only). Nothing is written to Durable Object storage: a room lives in
+// memory while people are in it and is gone when they leave.
+import { type Env, handle, roomClosed, type Ticket } from './handler';
+import { Room } from './room';
+
+interface Socket {
+  accept(): void;
+  send(data: string): void;
+  close(code?: number, reason?: string): void;
+  addEventListener(type: 'message', fn: (event: { data: unknown }) => void): void;
+  addEventListener(type: 'close' | 'error', fn: () => void): void;
+}
+declare const WebSocketPair: { new (): { 0: Socket; 1: Socket } };
+
+const TICK_MS = 5000;
+
+export class RoomObject {
+  private room: Room | null = null;
+  private roomId = '';
+  private readonly sockets = new Map<string, Socket>();
+  private timer: ReturnType<typeof setInterval> | null = null;
+
+  private readonly state: { waitUntil?(p: Promise<unknown>): void };
+  private readonly env: Env;
+
+  constructor(state: { waitUntil?(p: Promise<unknown>): void }, env: Env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  fetch(request: Request): Response {
+    let ticket: Ticket;
+    try {
+      ticket = JSON.parse(request.headers.get('x-rooms-member') ?? '') as Ticket;
+    } catch {
+      return new Response(null, { status: 400 });
+    }
+    if (!this.room) {
+      this.roomId = ticket.room;
+      this.room = new Room(
+        {
+          send: (to, message) => this.sockets.get(to)?.send(JSON.stringify(message)),
+          close: (to, reason) => {
+            const s = this.sockets.get(to);
+            this.sockets.delete(to);
+            s?.close(4000, reason);
+          }
+        },
+        Date.now,
+        ticket.circleKind
+      );
+      this.timer = setInterval(() => {
+        this.room?.tick();
+        this.closeIfEmpty();
+      }, TICK_MS);
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    server.accept();
+    const joined = this.room.join({
+      id: ticket.id,
+      kind: ticket.kind,
+      name: ticket.name,
+      avatar: ticket.avatar,
+      guardianOf: ticket.guardianOf
+    });
+    if (!joined.ok) {
+      server.close(4000, joined.reason);
+      this.closeIfEmpty();
+    } else {
+      // A rejoin replaces the old connection (BT-12).
+      this.sockets.get(ticket.id)?.close(4000, 'replaced');
+      this.sockets.set(ticket.id, server);
+      server.addEventListener('message', (event) => {
+        if (typeof event.data === 'string') this.room?.message(ticket.id, event.data);
+      });
+      const gone = () => {
+        if (this.sockets.get(ticket.id) !== server) return;
+        this.sockets.delete(ticket.id);
+        this.room?.leave(ticket.id);
+        this.closeIfEmpty();
+      };
+      server.addEventListener('close', gone);
+      server.addEventListener('error', gone);
+    }
+    return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+
+  private closeIfEmpty(): void {
+    if (!this.room || !this.room.isEmpty) return;
+    const stats = this.room.stats();
+    this.room = null;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    const done = roomClosed(this.env, { fetch }, this.roomId, stats).catch(() => undefined);
+    this.state.waitUntil?.(done);
+  }
+}
+
+export default {
+  fetch: (request: Request, env: Env) => handle(request, env, { fetch })
+};

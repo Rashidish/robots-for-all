@@ -8,7 +8,8 @@
 //      (step 7b), in case their phone didn't ask straight away;
 //   6. name key rotation: values still locked with an older key are locked again with the
 //      current one (rekey.ts, migration 0027);
-//   7. guest teams (event builder EV-c) are deleted 12 months after their event (migration 0103).
+//   7. guest teams (event builder EV-c) are deleted 12 months after their event (migration 0103);
+//   8. Build together rooms left open past 2 hours are closed (migration 0120).
 // Steps 1, 3 never need email; 2 and 4 run once a provider is set up. Nothing personal is
 // returned or logged: only counts.
 import { checkLearner } from './badges';
@@ -31,6 +32,8 @@ export interface DailyReport {
   unreadable: number;
   /** Rows of impact statistics written (IR-3, ADR-0020): counts only, no one in them. */
   stats: number;
+  /** Build together rooms left open past 2 hours, closed (migration 0120). */
+  staleRooms: number;
   /** Guest teams deleted 12 (or, renewed, 24) months after their event (event builder EV-c). */
   guestTeams: number;
 }
@@ -67,7 +70,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     rekeyed: 0,
     unreadable: 0,
     stats: 0,
-    guestTeams: 0
+    guestTeams: 0,
+    staleRooms: 0
   };
 
   if (mailer) {
@@ -173,6 +177,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   Object.assign(report, await rekeyNames(env, deps, keys));
   // Guest teams past their date go whatever the legal switch says (migration 0103).
   report.guestTeams = await count(env, deps, 'delete_expired_guest_teams');
+  // Build together rooms a stopped service left open past their 2 hours (migration 0120).
+  report.staleRooms = await count(env, deps, 'close_stale_rooms');
   // Impact statistics last, so they include today's changes; raw print events go with this run.
   report.stats = await count(env, deps, 'build_stats');
   return report;
