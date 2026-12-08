@@ -89,9 +89,9 @@
           {@const href = safeHref(item.href, child(issue), prefix)}
           <li>
             {#if item.title}
-              {#if href}<a {href}><strong>{item.title}</strong></a>{:else}<strong
-                  >{item.title}</strong
-                >{/if}
+              {#if href}<a {href}><strong>{item.title}</strong></a>{:else}<strong>
+                  {item.title}
+                </strong>{/if}
             {/if}
             {#if item.text}<span>{item.text}</span>{/if}
           </li>
