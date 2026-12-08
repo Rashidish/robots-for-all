@@ -43,6 +43,9 @@
   let asking = $state(false);
   let quoteError = $state('');
   let quotes = $state<{ reference: string; created_at: string; total_cents: number }[]>([]);
+  let orders = $state<
+    { reference: string; created_at: string; status: string; total_cents: number }[]
+  >([]);
   const totals = $derived(cartTotals(cart, kits));
   const shown = $derived(only ? kits.filter((k) => k.source === only) : kits);
   const storage = () => {
@@ -85,9 +88,12 @@
     try {
       const client = browserClient();
       signedIn = (await client.session()) !== null;
-      if (signedIn) quotes = await client.rpc('my_quotes');
+      if (signedIn) {
+        [quotes, orders] = await Promise.all([client.rpc('my_quotes'), client.rpc('my_orders')]);
+      }
     } catch {
       quotes = [];
+      orders = [];
     }
   }
 
@@ -109,6 +115,8 @@
   }
   const quoteHref = language === 'en' ? '/store/quote/' : `/${language}/store/quote/`;
   const signInHref = language === 'en' ? '/account/' : `/${language}/account/`;
+  const checkoutHref = language === 'en' ? '/store/checkout/' : `/${language}/store/checkout/`;
+  const orderHref = language === 'en' ? '/store/order/' : `/${language}/store/order/`;
 
   function change(id: string, n: number) {
     cart = setQty(cart, id, n);
@@ -213,14 +221,16 @@
         <dd><strong>{money(totals.total)}</strong></dd>
       </dl>
       {#if accounts && signedIn}
-        <button type="button" class="button" disabled={asking} onclick={askForQuote}>
-          {t('store_quote_ask')}
-        </button>
+        <p class="cart-actions">
+          <a class="button" href={checkoutHref}>{t('store_checkout')}</a>
+          <button type="button" class="button" disabled={asking} onclick={askForQuote}>
+            {t('store_quote_ask')}
+          </button>
+        </p>
       {:else if accounts}
         <p><a href={signInHref}>{t('store_quote_sign_in')}</a></p>
       {/if}
       {#if quoteError}<p role="alert">{quoteError}</p>{/if}
-      <p class="muted">{t('store_pay_soon')}</p>
     {/if}
   </section>
 
@@ -232,6 +242,22 @@
           <li>
             <a href={`${quoteHref}#${q.reference}`}>{q.reference}</a>
             · {new Date(q.created_at).toLocaleDateString(`${language}-ZA`)} · {money(q.total_cents)}
+            · <a href={`${checkoutHref}#quote=${q.reference}`}>{t('store_order_quote')}</a>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
+  {#if orders.length > 0}
+    <section aria-labelledby="orders-title">
+      <h2 id="orders-title">{t('store_orders')}</h2>
+      <ul>
+        {#each orders as o (o.reference)}
+          <li>
+            <a href={`${orderHref}#${o.reference}`}>{o.reference}</a>
+            · {new Date(o.created_at).toLocaleDateString(`${language}-ZA`)} · {money(o.total_cents)}
+            · {t(`order_status_${o.status}`)}
           </li>
         {/each}
       </ul>
@@ -306,6 +332,12 @@
 
   .cart {
     margin-top: 1.5rem;
+  }
+
+  .cart-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   button.link {

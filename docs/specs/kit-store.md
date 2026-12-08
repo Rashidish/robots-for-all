@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.6 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.7 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -84,6 +84,8 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 
 **As built (KS-b1, 2026-12-08):** an order (migration 0129) is made by `create_order` for a signed-in adult, from their own quote while it is valid (its prices stand) or from the cart at today's prices; it is paid by card, EFT or purchase order (a PO number required). It keeps a delivery address (checked: South African province, four-digit postal code, phone), which `shop_clear_old_addresses` clears once the keep time in Store settings (default 60 months) runs out; nothing else personal. At most 10 orders a day per adult; an order waiting for payment can be cancelled. Card payments go through `apps/shop` on `/shop/` (ADR-0027), the only holder of the provider's keys: it checks the order as the adult, starts the provider's hosted checkout for the database's amount, records the payment as pending, and marks the order paid only from a webhook whose signature checks out and whose amount matches. Until a provider is chosen, the test adapter (`PAY_PROVIDER=test`) shows a page with Pay and Fail buttons and moves no money; the deploy fails if the live site has that page.
 
+**As built (KS-b2, 2026-12-08):** a signed-in adult taps **Check out** in the cart, or **Order this quote** next to one of their quotes. `/store/checkout/` shows the kits and totals, asks for the delivery address (checked on the phone as the database checks it) and how to pay: card, EFT or purchase order with its number. The browser sends only kit ids and numbers (or the quote's reference); `create_order` prices the order again and the cart is emptied. For a card, the shop service gives the provider's page and the adult pays there; otherwise, and if that page can't open, the adult lands on `/store/order/#<reference>`, which shows the status, the EFT details and the reference to pay with, **Pay by card** for a card order still waiting, and **Cancel this order** while it waits. Once paid, the page is the **invoice** (printed on A4 or saved as a PDF from the browser, like quotes). **Your orders** on the store page lists the adult's orders. A learner on the phone sees no checkout.
+
 ## 10. Acceptance criteria
 
 - With the switch off, no store page, button or link is visible anywhere.
@@ -102,3 +104,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 | 0.4 | 2026-12-08 | As built: KS-a2 (store page, cart on the phone, kit links; nothing for learners) |
 | 0.5 | 2026-12-08 | As built: KS-a3 (quotes priced by the server, printable quote page, Shop → Quotes) |
 | 0.6 | 2026-12-08 | As built: KS-b1 (orders, payments, `apps/shop` with the test adapter; ADR-0027) |
+| 0.7 | 2026-12-08 | As built: KS-b2 (checkout, order page and invoice, Your orders) |

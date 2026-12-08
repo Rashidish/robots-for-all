@@ -19,6 +19,8 @@ const pages = [
   '/courses/',
   '/competitions/',
   '/store/',
+  '/store/checkout/',
+  '/store/order/',
   '/competitions/pack/',
   '/competitions/sheet/mission-day/',
   '/competitions/judge/',
