@@ -224,7 +224,8 @@
   function doing(p: Part): string {
     const s = result.parts[p.id];
     if (!s) return '';
-    if (p.kind === 'led') return t(s.level > 0.05 ? 'lab_lit' : 'lab_dark');
+    if (p.kind === 'led')
+      return t(burnt(p.id) ? 'lab_burnt' : s.level > 0.05 ? 'lab_lit' : 'lab_dark');
     if (p.kind === 'motor')
       return t(s.level > 0 ? 'lab_spinning' : s.level < 0 ? 'lab_spinning_back' : 'lab_still');
     if (p.kind === 'buzzer') return t(s.level > 0 ? 'lab_buzzing' : 'lab_quiet');
@@ -551,8 +552,8 @@
     </section>
   {/if}
 
-  <section class="panel" aria-live="polite">
-    <h2>{t('lab_problems')}</h2>
+  <section class="panel" aria-live="polite" aria-labelledby="lab-problems">
+    <h2 id="lab-problems">{t('lab_problems')}</h2>
     {#if result.problems.length}
       <ul class="problems">
         {#each result.problems as q (`${q.key}:${q.part}`)}
@@ -624,7 +625,7 @@
         <input bind:value={keyFrom} autocomplete="off" spellcheck="false" size="5" />
       </label>
       <label>
-        {t('lab_to')}
+        {t('lab_to_hole')}
         <input bind:value={keyTo} autocomplete="off" spellcheck="false" size="5" />
       </label>
       <button type="submit">{t('lab_add_wire')}</button>
@@ -646,6 +647,17 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  /* One row that scrolls sideways, so the board stays near the top on a phone. */
+  .tray {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+  }
+
+  .tray button {
+    flex: none;
   }
 
   button {

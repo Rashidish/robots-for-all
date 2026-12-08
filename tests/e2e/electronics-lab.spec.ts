@@ -27,15 +27,16 @@ test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
       await page.getByRole('button', { name: 'Add wire' }).click();
     };
 
-    // A 3 V pack in the rails at row 1, an LED straight across: too much current.
+    // A 3 V pack in the rails at row 1 (the rails run the whole board), an LED straight across:
+    // too much current.
     await place('Battery pack', 'a1');
     await place('LED', 'b1');
-    await wire('+t1', 'e1');
-    await wire('e2', '-t2');
+    await wire('+t3', 'e1');
+    await wire('e2', '-t4');
     const problems = page.getByRole('region', { name: "What's happening" });
     await expect(problems).toContainText('Too much current: the LED burnt out.');
     await expect(
-      page.getByRole('list').getByRole('button', { name: /LED \(Red\).*dark/ })
+      page.getByRole('list').getByRole('button', { name: /LED \(Red\).*burnt out/ })
     ).toBeVisible();
 
     // One tap undoes the last change; then rebuild with a 220 Ω resistor in line.
@@ -78,16 +79,11 @@ test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
     const tray = page.getByRole('toolbar', { name: 'Parts' });
     await tray.getByRole('button', { name: 'Battery pack', exact: true }).click();
     await expect(page.getByText('Tap a row to plug the battery pack')).toBeVisible();
-    // Tap the hole a3 on the board.
-    const box = await page.locator('svg.board').boundingBox();
-    const a3 = await page.evaluate(() => {
-      const svg = document.querySelector('svg.board') as SVGSVGElement;
-      const r = svg.getBoundingClientRect();
-      const scale = r.width / svg.viewBox.baseVal.width;
-      // a is 2.5 pitches across, row 3 is 2 pitches down (pitch 20, margin 24).
-      return { x: (24 + 2.5 * 20) * scale, y: (24 + 2 * 20) * scale };
-    });
-    await page.mouse.click((box?.x ?? 0) + a3.x, (box?.y ?? 0) + a3.y);
+    // Tap the hole a3 on the board: holes go row by row, 14 across (a is the third).
+    await page
+      .locator('svg.board g.hole')
+      .nth(2 * 14 + 2)
+      .click();
     await expect(
       page.getByRole('list').getByRole('button', { name: /Battery pack 3 V, holes \+t3, -t3/ })
     ).toBeVisible();
