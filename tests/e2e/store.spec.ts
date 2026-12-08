@@ -206,7 +206,11 @@ test('an adult checks out the cart and pays by card on the provider’s page', a
       'rfa-session',
       JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
     );
-    localStorage.setItem('rfa-cart', '{"rhino-kit":1}');
+    // Only on the first page: the cart is emptied once the order is placed.
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('rfa-cart', '{"rhino-kit":1}');
+    }
   });
   let placed: Record<string, unknown> | null = null;
   let shopAuth = '';
@@ -257,7 +261,7 @@ test('an adult checks out the cart and pays by card on the provider’s page', a
     p_po_number: null
   });
   expect(shopAuth).toBe('Bearer a1');
-  expect(await page.evaluate(() => localStorage.getItem('rfa-cart'))).toBe('{}');
+  expect(await page.evaluate(() => localStorage.getItem('rfa-cart'))).toBeNull();
 });
 
 test('an EFT order shows the bank details, cancels, and prints as an invoice once paid', async ({
