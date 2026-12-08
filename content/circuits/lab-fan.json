@@ -1,0 +1,49 @@
+{
+  "id": "lab-fan",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "bat1",
+        "kind": "battery",
+        "at": {
+          "+": "+t1",
+          "-": "-t1"
+        },
+        "props": {
+          "volts": 3
+        }
+      },
+      {
+        "id": "m1",
+        "kind": "motor",
+        "at": {
+          "a": "d5",
+          "b": "d8"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "+t5",
+        "to": "a5"
+      },
+      {
+        "id": "w2",
+        "from": "a8",
+        "to": "-t8"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "only_when_pressed",
+      "part": "motor"
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

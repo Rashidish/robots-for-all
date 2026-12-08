@@ -1,0 +1,57 @@
+{
+  "id": "lab-first-light",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "bat1",
+        "kind": "battery",
+        "at": {
+          "+": "+t1",
+          "-": "-t1"
+        },
+        "props": {
+          "volts": 4.5
+        }
+      },
+      {
+        "id": "led1",
+        "kind": "led",
+        "at": {
+          "anode": "d6",
+          "cathode": "d7"
+        },
+        "props": {
+          "colour": "red"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "+t6",
+        "to": "a6"
+      },
+      {
+        "id": "w2",
+        "from": "a7",
+        "to": "-t7"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "on",
+      "part": "led"
+    },
+    {
+      "check": "max_ma",
+      "part": "led",
+      "ma": 20
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

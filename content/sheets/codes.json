@@ -624,6 +624,167 @@
       "I can show my own picture blinking on the micro:bit"
     ]
   },
+  "p2-lab-01-0c529d": {
+    "lesson": "p2-lab-01",
+    "lang": "en",
+    "title": "Light an LED safely",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can build a complete circuit that lights an LED",
+      "I can explain why the LED burnt out without a resistor",
+      "I can measure the current through the LED with the meter",
+      "I can say which way round an LED must go"
+    ]
+  },
+  "p2-lab-02-47c394": {
+    "lesson": "p2-lab-02",
+    "lang": "en",
+    "title": "Build a doorbell",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain what an open circuit and a closed circuit are",
+      "I can build a doorbell that sounds only while the button is pressed",
+      "I can find the button and buzzer in a circuit diagram"
+    ]
+  },
+  "p2-lab-03-af7ebb": {
+    "lesson": "p2-lab-03",
+    "lang": "en",
+    "title": "Two lights from one battery",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can build two LEDs that both light from one battery pack",
+      "I can explain the difference between series and parallel",
+      "I can say what happens to the other LED when one is removed, in series and in parallel"
+    ]
+  },
+  "p2-lab-04-ed13a8": {
+    "lesson": "p2-lab-04",
+    "lang": "en",
+    "title": "A fan with a switch",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can build a circuit where a switch turns a motor on and off",
+      "I can explain what energy change happens in a motor",
+      "I can make the motor turn the other way"
+    ]
+  },
+  "p2-lab-05-dde02e": {
+    "lesson": "p2-lab-05",
+    "lang": "en",
+    "title": "A light that senses light",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 3
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain what happens to an LDR's resistance in the dark and in bright light",
+      "I can build a circuit where light controls an LED",
+      "I can use the meter to show how the current changes with light"
+    ]
+  },
   "p2-light-01-7af5b5": {
     "lesson": "p2-light-01",
     "lang": "en",
