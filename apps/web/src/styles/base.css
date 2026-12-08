@@ -10,6 +10,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The bottom menu is fixed on every page: anything scrolled to or focused stays above it
+     (WCAG 2.2, 2.4.11 Focus not obscured). */
+  scroll-padding-bottom: 5rem;
 }
 
 body {

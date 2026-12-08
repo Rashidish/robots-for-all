@@ -1,40 +1,98 @@
 ---
-// The bottom menu (brand §5b) on a signed-in learner's screens: Home, Learn, Profile and Menu,
-// the current one in petrol. Inbox joins once learners have one (the newsletter's child edition).
+// The bottom menu (brand §5b) on every page (owner, 2026-12-08), the current one in petrol.
+// On every page: Home, Lessons, Code, Machines and Menu (the other places and the languages).
+// On a signed-in learner's own page: Home (their page), Learn, Profile and Menu. Inbox joins once
+// learners have one (the newsletter's child edition).
 import Icon from './Icon.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+import type { IconName } from '../brand-icons';
 import { localHref, m } from '../i18n';
+import { featureOn } from '../site';
+import { basePath } from '../site-languages';
 
 interface Props {
-  current: 'home' | 'learn' | 'profile';
+  /** The learner's own page; leave out on the other pages. */
+  current?: 'home' | 'learn' | 'profile';
 }
 const { current } = Astro.props;
-const items = [
-  { id: 'home', icon: 'home', href: localHref('/me/'), label: m.nav_home() },
-  { id: 'learn', icon: 'learn', href: localHref('/lessons/'), label: m.learner_nav_learn() },
-  {
-    id: 'profile',
-    icon: 'profile',
-    href: `${localHref('/me/')}#profile`,
-    label: m.learner_nav_profile()
-  }
-] as const;
+const learner = current !== undefined;
+const here = basePath(Astro.url.pathname);
+const inSection = (base: string) => (base === '/' ? here === '/' : here.startsWith(base));
+const items: { id: string; icon: IconName; href: string; label: string; here: boolean }[] = learner
+  ? [
+      {
+        id: 'home',
+        icon: 'home',
+        href: localHref('/me/'),
+        label: m.nav_home(),
+        here: current === 'home'
+      },
+      {
+        id: 'learn',
+        icon: 'learn',
+        href: localHref('/lessons/'),
+        label: m.learner_nav_learn(),
+        here: current === 'learn'
+      },
+      {
+        id: 'profile',
+        icon: 'profile',
+        href: `${localHref('/me/')}#profile`,
+        label: m.learner_nav_profile(),
+        here: current === 'profile'
+      }
+    ]
+  : [
+      { id: 'home', icon: 'home', href: localHref('/'), label: m.nav_home(), here: inSection('/') },
+      {
+        id: 'lessons',
+        icon: 'lessons',
+        href: localHref('/lessons/'),
+        label: m.nav_lessons(),
+        here: inSection('/lessons/')
+      },
+      {
+        id: 'code',
+        icon: 'code',
+        href: localHref('/code/'),
+        label: m.tile_code(),
+        here: inSection('/code/')
+      },
+      {
+        id: 'machines',
+        icon: 'machines',
+        href: localHref('/machines/'),
+        label: m.nav_machines(),
+        here: inSection('/machines/')
+      }
+    ];
 const menu = [
-  { href: localHref('/lessons/'), label: m.nav_lessons() },
-  { href: localHref('/code/'), label: m.tile_code() },
-  { href: localHref('/machines/'), label: m.nav_machines() },
-  { href: localHref('/electronics/'), label: m.nav_electronics() },
-  { href: localHref('/badges/'), label: m.tile_badges() },
-  { href: localHref('/about/'), label: m.nav_about() },
-  { href: localHref('/privacy/'), label: m.nav_privacy() }
-];
+  ...(learner
+    ? [
+        { base: '/lessons/', label: m.nav_lessons() },
+        { base: '/code/', label: m.tile_code() },
+        { base: '/machines/', label: m.nav_machines() }
+      ]
+    : []),
+  { base: '/electronics/', label: m.nav_electronics() },
+  { base: '/badges/', label: m.tile_badges() },
+  ...(featureOn('accounts') || __RFA_SHOW_DRAFTS__
+    ? [{ base: '/competitions/', label: m.tile_compete() }]
+    : []),
+  { base: '/about/', label: m.nav_about() },
+  { base: '/privacy/', label: m.nav_privacy() }
+].map((item) => ({ ...item, href: localHref(item.base), here: !learner && inSection(item.base) }));
 ---
 
 <div class="spacer" aria-hidden="true"></div>
-<nav class="bottom" aria-label={m.learner_nav_label()}>
+<nav
+  class:list={['bottom', `slots-${items.length + 1}`]}
+  aria-label={learner ? m.learner_nav_label() : m.nav_label()}
+>
   <ul>
     {items.map((item) => (
       <li>
-        <a href={item.href} aria-current={item.id === current ? 'page' : undefined}>
+        <a href={item.href} aria-current={item.here ? 'page' : undefined}>
           <Icon name={item.icon} />
           <span>{item.label}</span>
         </a>
@@ -46,13 +104,18 @@ const menu = [
           <Icon name="menu" />
           <span>{m.learner_nav_menu()}</span>
         </summary>
-        <ul class="sheet">
-          {menu.map((item) => (
-            <li>
-              <a href={item.href}>{item.label}</a>
-            </li>
-          ))}
-        </ul>
+        <div class="sheet">
+          <ul>
+            {menu.map((item) => (
+              <li>
+                <a href={item.href} aria-current={item.here ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <LanguageSwitch />
+        </div>
       </details>
     </li>
   </ul>
@@ -61,6 +124,13 @@ const menu = [
 <style>
   .spacer {
     height: 4.5rem;
+  }
+
+  @media print {
+    .spacer,
+    .bottom {
+      display: none;
+    }
   }
 
   .bottom {
@@ -76,11 +146,15 @@ const menu = [
 
   .bottom > ul {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     max-width: var(--content-width);
     margin: 0 auto;
     padding: 0;
     list-style: none;
+  }
+
+  .slots-4 > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .bottom a,
@@ -114,6 +188,8 @@ const menu = [
 
   .sheet {
     position: absolute;
+    max-height: 70vh;
+    overflow-y: auto;
     right: 0.5rem;
     bottom: calc(100% + 0.5rem);
     min-width: 12rem;
@@ -123,6 +199,22 @@ const menu = [
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
+  }
+
+  .sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet :global(.languages) {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sheet a[aria-current='page'] {
+    font-weight: 700;
   }
 
   .sheet a {

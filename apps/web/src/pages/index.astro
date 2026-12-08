@@ -9,8 +9,8 @@ import { siteLanguages } from '../site-languages';
 
 // Brand §5b: the banner with the tagline, then icon tiles, 4 per row. Only places the public
 // site has: Compete needs accounts, so it shows once the owner switches "accounts" on.
-// The header has no text menu here (owner, 2026-12-08): About and the other languages are tiles
-// too, each language named in itself; tapping one is remembered on this device.
+// About and the other languages are tiles too (owner, 2026-12-08), each language named in itself;
+// tapping one is remembered on this device (the language switch in the bottom menu's script).
 const tiles: { icon: IconName; href: string; label: string }[] = [
   { icon: 'lessons', href: '/lessons/', label: m.tile_lessons() },
   { icon: 'code', href: '/code/', label: m.tile_code() },
@@ -26,15 +26,11 @@ const current = pageLang();
 const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code !== current) : [];
 ---
 
-<BaseLayout headerMenu={false}>
+<BaseLayout>
   <section class="banner">
     <h1>{m.app_tagline()}</h1>
   </section>
-  <nav
-    aria-label={m.home_tiles_label()}
-    class="start"
-    data-languages={languages.length ? siteLanguages.map((l) => l.code).join(' ') : undefined}
-  >
+  <nav aria-label={m.home_tiles_label()} class="start">
     <ul class="tiles">
       {tiles.map((tile) => (
         <li>
@@ -75,22 +71,6 @@ const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code 
     </p>
   </div>
 </BaseLayout>
-
-<script>
-  import { rememberLanguage } from '../language-choice';
-
-  rememberLanguage(
-    document,
-    window.location,
-    (() => {
-      try {
-        return localStorage;
-      } catch {
-        return null;
-      }
-    })()
-  );
-</script>
 
 <style>
   .start {
