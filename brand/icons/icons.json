@@ -172,6 +172,60 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Thumbs up",
+      "lucide": "thumbs-up",
+      "file": "icon_thumbs_up.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Your turn",
+      "lucide": "repeat-2",
+      "file": "icon_your_turn.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Look here",
+      "lucide": "eye",
+      "file": "icon_look_here.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Help",
+      "lucide": "hand",
+      "file": "icon_help.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Try it",
+      "lucide": "play",
+      "file": "icon_try_it.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Build together - picture messages",
+      "label": "Well done",
+      "lucide": "star",
+      "file": "icon_well_done.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

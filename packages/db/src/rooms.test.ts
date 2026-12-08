@@ -275,4 +275,37 @@ describe('Build together rooms (migration 0120)', () => {
     expect(await t.service(`select public.close_stale_rooms() as n`)).toEqual([{ n: 1 }]);
     expect(await t.as(TEACHER, `select * from public.my_rooms()`)).toEqual([]);
   });
+
+  it('lists the circles a person can build in, and who to invite: nicknames and first names', async () => {
+    expect(await asLearner(thandi, `select kind, name from public.room_circles()`)).toEqual([
+      { kind: 'class', name: 'Grade 5' }
+    ]);
+    expect(await t.as(TEACHER, `select kind, name from public.room_circles()`)).toEqual([
+      { kind: 'class', name: 'Grade 5' },
+      { kind: 'staff', name: 'Sizwe Primary' }
+    ]);
+    const members = await asLearner(
+      thandi,
+      `select kind, name from public.room_circle_members('class', $1)`,
+      [cls]
+    );
+    expect(members).toContainEqual({ kind: 'learner', name: 'Sipho' });
+    expect(members).not.toContainEqual({ kind: 'learner', name: 'Thandi' });
+    expect(members).not.toContainEqual({ kind: 'learner', name: 'Zola' });
+    expect(members.filter((m) => m['kind'] === 'adult').length).toBeGreaterThan(0);
+    await expect(
+      asLearner(stranger, `select * from public.room_circle_members('class', $1)`, [cls])
+    ).rejects.toThrow(/not in this group/);
+
+    // A learner switched off isn't offered; a class switched off isn't listed; nor anything when
+    // Build together is off.
+    await t.owner(`update public.learners set build_together_off = true where id = $1`, [sipho]);
+    expect(
+      await asLearner(thandi, `select name from public.room_circle_members('class', $1)`, [cls])
+    ).not.toContainEqual({ name: 'Sipho' });
+    await t.owner(`update public.classes set build_together_off = true where id = $1`, [cls]);
+    expect(await asLearner(thandi, `select * from public.room_circles()`)).toEqual([]);
+    await t.as(OWNER, `select public.set_build_together(false)`);
+    expect(await t.as(TEACHER, `select * from public.room_circles()`)).toEqual([]);
+  });
 });

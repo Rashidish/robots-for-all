@@ -44,7 +44,7 @@ const say = (room: Room, from: string, m: object) => room.message(from, JSON.str
 
 describe('a Build together room', () => {
   it('the first in drives; only the driver’s changes go to the others', () => {
-    const { room, to } = setUp();
+    const { room, to, advance } = setUp();
     expect(room.join(learner('thandi'))).toEqual({ ok: true });
     expect(room.join(learner('sipho'))).toEqual({ ok: true });
     expect(room.driver).toBe('thandi');
@@ -58,6 +58,13 @@ describe('a Build together room', () => {
     // A navigator's changes are dropped.
     say(room, 'sipho', { t: 'ops', ops: [{ type: 'delete' }] });
     expect(to('thandi', 'ops')).toHaveLength(0);
+    // A navigator whose copy went wrong asks for the whole program again.
+    advance(1000);
+    say(room, 'sipho', { t: 'resync' });
+    expect(to('thandi', 'need_snapshot')).toHaveLength(2);
+    // Asking for the program doesn't use up the picture message budget.
+    say(room, 'sipho', { t: 'msg', id: 'look' });
+    expect(to('thandi', 'msg')).toEqual([{ t: 'msg', by: 'sipho', id: 'look' }]);
   });
 
   it('Ask for control: the driver passes, says Not now, or control passes after 30 seconds', () => {
@@ -223,7 +230,8 @@ describe('the rooms service', () => {
       fetch: fetcher
     });
     expect(res.status).toBe(200);
-    const { ticket } = (await res.json()) as { ticket: string };
+    const { ticket, ...rest } = (await res.json()) as { ticket: string };
+    expect(rest).toEqual({ room: ROOM, kind: 'class', circle: CIRCLE });
     expect(seen[0]?.headers.get('authorization')).toBe(`Bearer ${SESSION}`);
     expect(await seen[0]?.json()).toEqual({ p_kind: 'class', p_circle: CIRCLE, p_room: null });
     const value = await verify<{ exp: number; name: string }>(e.ROOM_KEY, 'ticket', ticket, 0);
@@ -255,7 +263,10 @@ describe('the rooms service', () => {
     const { qr } = (await made.json()) as { qr: string };
     const scan = (at: number) =>
       handle(post('/rooms/ticket', { qr }), e, { fetch: fetcher, now: () => at });
-    expect((await scan(t0 + 9 * 60_000)).status).toBe(200);
+    const scanned = await scan(t0 + 9 * 60_000);
+    expect(scanned.status).toBe(200);
+    // The phone learns the circle, to ask for a new ticket when it reconnects.
+    expect(await scanned.json()).toMatchObject({ room: ROOM, kind: 'class', circle: CIRCLE });
     expect(await seen.at(-1)?.json()).toEqual({ p_kind: 'class', p_circle: CIRCLE, p_room: ROOM });
     expect((await scan(t0 + 10 * 60_000)).status).toBe(403);
     // A QR code isn't a ticket, and a ticket isn't a QR code.

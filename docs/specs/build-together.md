@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.4 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.5 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -53,7 +53,7 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 - **BT-7** **Ask for control:** any member can ask; the driver sees the request with **Pass the controls** and **Not now**. If the driver doesn't answer within 30 seconds or leaves, control passes to the asker. A teacher can take control at any time.
 - **BT-8** **Point:** any member can tap a block to make it glow on every screen for 3 seconds, with their colour and picture.
 - **BT-9** **Picture messages** (no typing, no free text): 👍, "Your turn", "Look here", "Help", "Try it", "Well done". Shown as a picture and spoken by the screen reader; words through i18n.
-- **BT-10** **Run together:** ▶ in the simulator plays the same run on every phone (same world, same seed). Flashing a micro:bit stays on the phone that has it.
+- **BT-10** **Run together:** ▶ in the simulator plays the same run on every phone (same world, same seed). Flashing a micro:bit stays on the phone that has it. *Built (BT-A2):* every phone starts the same program in the same world at the same moment; the simulator still picks its own seed, so worlds with random parts can differ until the simulator takes a seed from the room (a later step).
 - **BT-11** **Undo** belongs to the driver; every change is kept in the program's version history (submissions §3.1), so the team can step back.
 - **BT-12** If the connection drops, the member sees "Reconnecting…"; the driver can keep working offline and the room catches up when they return. A member who rejoins gets the current program.
 
@@ -155,3 +155,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.2 | 2026-12-02 | Owner: children's voice (BT-C) built now, behind a back-office switch that starts off and needs a recorded lawyer confirmation to turn on (BT-18); the lawyer stop in the roadmap becomes an owner action |
 | 0.3 | 2026-12-02 | Queue audit: voice uses the live sessions media server (ADR-0022) instead of a separate relay, so BT-B follows LS-1 and LS-2; rooms service ADR numbered ADR-0024 |
 | 0.4 | 2026-12-08 | BT-A split into A1 (rooms service), A2 (editor) and A3 (teacher, parent and back-office screens) |
+| 0.5 | 2026-12-08 | BT-A2 built: rooms from the code editor; the program follows as changes (the whole program again if one doesn't apply); Run together has no shared seed yet (BT-10) |

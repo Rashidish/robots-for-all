@@ -399,6 +399,16 @@
     closeDialog();
   }
 
+  // Build together (BT-A2): with accounts on, a room for a class, team or staff; the panel's
+  // code loads only when it is opened, or when a room QR code opened this page (?room=).
+  const canBuildTogether = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+  let together = $state<typeof import('./BuildTogether.svelte').default | null>(null);
+  let roomQr = $state<string | null>(null);
+  function openTogether(qr: string | null = null) {
+    roomQr = qr;
+    void import('./BuildTogether.svelte').then((m) => (together = m.default));
+  }
+
   /**
    * Starting the editor is split into steps with a pause between them, so a cheap phone stays
    * responsive while Blockly starts (one long block of work hurt Lighthouse on /code/).
@@ -490,6 +500,12 @@
     load(store.current ? store.programs[store.current] : undefined);
     if (!store.current) save();
     openFromLink();
+    // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address.
+    const room = new URLSearchParams(window.location.search).get('room');
+    if (room && canBuildTogether) {
+      history.replaceState(null, '', window.location.pathname);
+      openTogether(room);
+    }
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
       if (event.isUiEvent) return;
       refresh();
@@ -1010,6 +1026,26 @@
         <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
       {/if}
     </div>
+    {#if together}
+      {@const Panel = together}
+      <Panel
+        {labels}
+        workspace={() => workspace}
+        newCopy={() => newProgram(NEW_PROGRAM, t('rooms_copy_name'))}
+        run={() => sim?.flash(true)}
+        changed={() => {
+          refresh();
+          scheduleSave();
+          scheduleSimulator();
+        }}
+        qr={roomQr}
+        onclose={() => (together = null)}
+      />
+    {:else if canBuildTogether}
+      <button type="button" class="secondary together-open" onclick={() => openTogether()}>
+        {t('rooms_title')}
+      </button>
+    {/if}
     {#if !hasUsb}
       <p class="note">{t('code_no_usb')}</p>
     {/if}
