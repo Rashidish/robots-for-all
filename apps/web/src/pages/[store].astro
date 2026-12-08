@@ -1,0 +1,52 @@
+---
+// Kit store KS-a2 (spec KS-1, KS-2, KS-10): /store/, the kits on sale and a cart for adults.
+// The page is built only while the "store" site feature is on (or on the drafts preview), so with
+// the switch off there is no store page at all; the server also returns no kits while the
+// kit_store legal switch is off, and none to a learner's session. Prices come from the server.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { getCatalogue } from '../parts/load';
+import { featureOn } from '../site';
+
+export function getStaticPaths() {
+  return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { store: 'store' } }] : [];
+}
+
+const words = m as unknown as Record<string, () => string>;
+const catalogue = await getCatalogue();
+const partNames = Object.fromEntries(
+  [...catalogue.values()].map((p) => [
+    p.id,
+    words[`part_${p.id.replace(/-/g, '_')}_name`]?.() ?? p.id
+  ])
+);
+// Placeholders kept as {n}, {groups}, {kit} for the island to fill in.
+const holes = Object.fromEntries(['n', 'groups', 'kit'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('store_'))
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+---
+
+<BaseLayout title={m.store_title()}>
+  <h1>{m.store_title()}</h1>
+  <div
+    id="store"
+    data-labels={JSON.stringify(labels)}
+    data-language={pageLang()}
+    data-parts={JSON.stringify(partNames)}
+  >
+    <p>{m.store_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('store');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const partNames = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
+    const language = target.dataset['language'] ?? 'en';
+    void import('../store/start').then(({ start }) => start(target, labels, language, partNames));
+  }
+</script>
