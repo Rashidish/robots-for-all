@@ -438,3 +438,32 @@ test.describe('A handed-in circuit opens in the lab (electronics lab EL-d3)', ()
     await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
   });
 });
+
+test.describe('The lab lessons (electronics lab EL-e2)', () => {
+  test('Light an LED safely: the burnt LED is fixed with a resistor and the challenge is done', async ({
+    page
+  }) => {
+    await page.goto('/lessons/p2-lab-01/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await expect(section).toContainText('Too much current: the LED burnt out.');
+    const challenge = section.getByRole('region', { name: 'Challenge' });
+    await expect(challenge).toContainText('An LED is lit (not yet)');
+
+    // Modify: take out the wire from the + rail and put a 220 Ω resistor in its place.
+    const list = section.getByRole('list');
+    await list.getByRole('button', { name: /^wire from \+t6/ }).click();
+    await section.getByRole('button', { name: 'Remove' }).click();
+    await section.getByText('Place by hole name').click();
+    await section
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'Resistor', exact: true })
+      .click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('c3');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await section.getByRole('textbox', { name: 'From' }).fill('+t3');
+    await section.getByRole('textbox', { name: 'To', exact: true }).fill('a3');
+    await section.getByRole('button', { name: 'Add wire' }).click();
+    await expect(challenge).toContainText('Challenge done!');
+  });
+});

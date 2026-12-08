@@ -16,7 +16,8 @@ const STATUS_LINE = /^\s*"(status|reviewed_by)":/;
 
 const GOAL_WORDS: Record<string, string> = {
   on: 'is on (lit, sounding or turning)',
-  only_when_pressed: 'is on only while the button is pressed'
+  only_when_pressed: 'is on only while the switch is on or the button is pressed',
+  only_when_light: 'is on only when light shines on the light sensor'
 };
 
 /** A challenge check in plain words, for the reviewer. */
@@ -28,6 +29,10 @@ export function describeCheck(c: unknown): string {
     case 'max_ma':
       return `At most ${String(g['ma'])} mA through every ${String(g['part'])}`;
     case 'on':
+      return Number(g['count'] ?? 1) > 1
+        ? `${String(g['count'])} of the ${String(g['part'])}s are on`
+        : `A ${String(g['part'])} ${GOAL_WORDS['on'] ?? ''}`;
+    case 'only_when_light':
     case 'only_when_pressed':
       return `A ${String(g['part'])} ${GOAL_WORDS[g['check']] ?? ''}`;
     default:

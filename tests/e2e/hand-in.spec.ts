@@ -121,6 +121,93 @@ test('a learner hands in their program and notes offline; sent when back online'
   expect(width).toBeLessThanOrEqual(360);
 });
 
+test('a learner hands in the circuit from a lab lesson (electronics lab EL-d3, EL-e2)', async ({
+  page
+}) => {
+  const uploads: { auth: string | null; body: string; upload: string }[] = [];
+  let handIn = '';
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const req = route.request();
+    if (req.url().endsWith('/hand_in')) handIn = req.postData() ?? '';
+    const body = req.url().endsWith('/my_storage')
+      ? [{ used_bytes: 0, limit_bytes: 52428800, warn: false, full_now: false }]
+      : 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+  });
+  await page.route('**/files/upload', async (route) => {
+    const req = route.request();
+    uploads.push({
+      auth: req.headers()['authorization'] ?? null,
+      body: req.postData() ?? '',
+      upload: req.headers()['x-rfa-upload'] ?? ''
+    });
+    return route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+  });
+  await page.goto('/class/');
+  await page.evaluate(
+    async ({ id, token }) => {
+      await new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('rfa-learners', 1);
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('sessions', 'readwrite');
+          tx.objectStore('sessions').put({
+            learnerId: id,
+            nickname: 'Thandi R',
+            avatar: 'rocket',
+            token,
+            expiresAt: Math.floor(Date.now() / 1000) + 86400
+          });
+          tx.oncomplete = () => resolve();
+        };
+      });
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id, at: Date.now() }));
+    },
+    { id: LEARNER, token: TOKEN }
+  );
+
+  // The learner works on the lesson's lab: one wire out, so the circuit is kept on the phone.
+  await page.goto('/lessons/p2-lab-01/');
+  const section = page.getByRole('region', { name: 'Try it in the lab' });
+  await section.getByRole('button', { name: 'Open the lab here' }).click();
+  await section
+    .getByRole('list')
+    .getByRole('button', { name: /^wire from \+t6/ })
+    .click();
+  await section.getByRole('button', { name: 'Remove' }).click();
+  await expect(section).not.toContainText('Too much current');
+
+  await page.getByRole('link', { name: 'Hand in your work' }).click();
+  await expect(page).toHaveURL(/\/lessons\/p2-lab-01\/hand-in\/$/);
+  await expect(page.getByLabel('Circuit to hand in')).toHaveValue('lesson');
+  await expect(page.getByText(/2 parts\. Only the parts and wires are handed in/)).toBeVisible();
+  await page.getByLabel('Circuit to hand in').selectOption('');
+  await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect(page.getByText('Choose your circuit.')).toBeVisible();
+  await page.getByLabel('Circuit to hand in').selectOption('lesson');
+  await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 10_000 });
+
+  expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 1 });
+  expect(uploads).toHaveLength(1);
+  expect(uploads[0]?.auth).toBe(`Bearer ${TOKEN}`);
+  expect(JSON.parse(uploads[0]?.upload ?? '{}')).toMatchObject({ type: 'file', position: 14 });
+  const file = JSON.parse(uploads[0]?.body ?? '{}') as {
+    format: string;
+    circuit: { parts: unknown[]; wires: unknown[] };
+  };
+  expect(file.format).toBe('robot-for-all-circuit');
+  expect(file.circuit.parts).toHaveLength(2);
+  expect(file.circuit.wires).toHaveLength(1);
+  expect(file).not.toHaveProperty('name');
+});
+
 test('signed out, the hand-in screen asks the learner to sign in', async ({ page }) => {
   await page.goto('/lessons/p2-display-01/hand-in/');
   await expect(page.getByText('Sign in with your class code to hand in your work.')).toBeVisible();

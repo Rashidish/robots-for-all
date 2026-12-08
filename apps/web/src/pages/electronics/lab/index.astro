@@ -10,7 +10,11 @@ import { labShop } from '../../../parts/lab-shop';
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^(lab|circuit)_/.test(key))
-    .map(([key, message]) => [key, (message as () => string)()])
+    // "{n}" stays a placeholder the lab fills in (e.g. "{n} LEDs are lit").
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+    ])
 );
 const shop = await labShop();
 ---
