@@ -86,6 +86,18 @@ export default defineConfig({
                   id.includes('preload-helper')
               },
               {
+                // The program core (no Blockly): Python from a saved program and the robot
+                // profile. The electronics lab runs programs with it and stays small (EL-12).
+                name: 'program-core',
+                priority: 15,
+                test: (id: string) =>
+                  /[\\/]packages[\\/]blocks[\\/]src[\\/](python|program|extra|modules|icons|colours|blockly[\\/]serialization)\.ts$/.test(
+                    id
+                  ) ||
+                  /[\\/]src[\\/]code[\\/](robot|storage)\.ts$/.test(id) ||
+                  /[\\/]apps[\\/]web[\\/]simulator\.json$/.test(id)
+              },
+              {
                 name: 'editor-vendor',
                 priority: 10,
                 test: (id: string) =>

@@ -171,7 +171,8 @@ export function pullsFor(
     | 'course_module'
     | 'assessment_pack'
     | 'rubric'
-    | 'event_template',
+    | 'event_template'
+    | 'circuit',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();
