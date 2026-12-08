@@ -1,0 +1,55 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Buttons and if",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "button_pressed",
+              "button": "A"
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "HAPPY"
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "button_pressed",
+                  "button": "B"
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "SAD"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "clear"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 50
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

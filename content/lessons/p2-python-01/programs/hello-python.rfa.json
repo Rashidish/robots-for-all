@@ -1,0 +1,49 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Hello, Python",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "show_text",
+            "value": {
+              "type": "text",
+              "value": "Hi!"
+            }
+          }
+        ]
+      },
+      {
+        "type": "forever",
+        "body": [
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 500
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HAPPY"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 500
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

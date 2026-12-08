@@ -144,3 +144,15 @@ test('a lesson’s checks tick as the program does them (PY-5)', async ({ page }
   await expect(checks.getByRole('listitem').nth(0)).toContainText('passed', { timeout: 10_000 });
   await expect(checks.getByRole('listitem').nth(1)).toContainText('not yet');
 });
+
+test('a stage 1 lesson opens the editor in Read with its check (PY-c)', async ({ page }) => {
+  await page.goto('/lessons/p2-python-01/');
+  const link = page.getByRole('link', { name: 'Open the starter program in the code editor' });
+  await expect(link).toHaveAttribute('href', /&stage=1&checks=runs$/);
+  await link.click();
+  await expect(page.getByText(/stage 1 \(Read\)/)).toBeVisible();
+  await expect(page.locator('#panel-python pre')).toContainText('display.scroll("Hi!")');
+  await expect(page.getByRole('region', { name: 'Checks' })).toContainText(
+    'It runs without an error'
+  );
+});

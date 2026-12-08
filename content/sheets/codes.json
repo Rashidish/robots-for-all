@@ -854,6 +854,138 @@
       "I can change the speeds and say what changed"
     ]
   },
+  "p2-python-01-794411": {
+    "lesson": "p2-python-01",
+    "lang": "en",
+    "title": "Hello, Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the Python line that each block makes",
+      "I can explain what display.scroll and sleep do",
+      "I can predict what the program shows before I run it",
+      "I can change a word or number in the Python and say what will change"
+    ]
+  },
+  "p2-python-02-80174f": {
+    "lesson": "p2-python-02",
+    "lang": "en",
+    "title": "Buttons and if in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can read an if and else in Python and say which lines run",
+      "I can explain what button_a.is_pressed() gives back",
+      "I can predict what the display shows for each button",
+      "I can explain why some lines are moved in further than others"
+    ]
+  },
+  "p2-python-03-5da585": {
+    "lesson": "p2-python-03",
+    "lang": "en",
+    "title": "Variables in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can find where the program makes a variable and gives it a value",
+      "I can explain what count += 1 does",
+      "I can say what the display will show after three presses of A",
+      "I can explain the difference between = and =="
+    ]
+  },
+  "p2-python-04-2ef69f": {
+    "lesson": "p2-python-04",
+    "lang": "en",
+    "title": "Robot moves in Python",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can find the Python line that makes the robot go forward",
+      "I can explain what \"left\" and the speed inside rfa_robot.motor(...) mean",
+      "I can predict how the square changes when I change a pause",
+      "I can explain why the program has import rfa_robot"
+    ]
+  },
   "p2-radio-01-1366e4": {
     "lesson": "p2-radio-01",
     "lang": "en",
