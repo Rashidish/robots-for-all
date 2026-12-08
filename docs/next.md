@@ -366,7 +366,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [ ] **KS-a: kits, store pages, quotes, switch** (KS-1, KS-2, KS-9, KS-10): kits from catalogue parts, adult-only store pages and cart, quote PDFs, store switch off by default, in three parts:
   - [x] **KS-a1: kits, store settings and the switches** (2026-12-08, #398): Shop → Kits (kits from catalogue parts, with the parts' catalogue cost) and Shop → Store settings (VAT, delivery by weight band, quotes, company details), migration 0127; the `kit_store` legal switch (the server returns no kits while it is off, and none to learners) and the `store` site feature, both off.
-  - [ ] **KS-a2: store pages and cart for adults**: `/store/` from `store_kits` through `/db/`, a cart on the device, "Get this as a kit" links; hidden while `store` is off, never on learner screens.
+  - [x] **KS-a2: store pages and cart for adults** (2026-12-08, #400): `/store/` from `store_kits` through `/db/`, a cart on the device, "Get this as a kit" links; hidden while `store` is off, never on learner screens.
   - [ ] **KS-a3: quotes**: a quote priced on the server, with a reference, a printable quote page and its valid days.
 - [ ] **KS-b: payments** (KS-3, KS-4): `apps/shop` on `/shop/` with a provider-neutral hosted-checkout interface and a test adapter (provider chosen later), signed webhooks (ADR-0025), My orders, invoices, EFT and purchase orders.
 - [ ] **KS-d: sponsor a kit** (KS-6, KS-8): school requests, sponsors, delivery confirmations, statistics.

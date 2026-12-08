@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.3 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.4 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -78,6 +78,8 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 
 **As built (KS-a1, 2026-12-08):** kits live in the database (migration 0127: `kits`, `kit_parts`, one `shop_settings` row), edited in Shop → Kits and Shop → Store settings by shop managers and owners, every save in the audit log. A kit's parts are catalogue ids, checked against the catalogue, and the page shows their catalogue cost range next to the store price (before VAT). `store_kits()` gives the store its prices (before VAT, VAT and delivery by weight band) and returns nothing while the `kit_store` legal switch is off or to a learner's session; the `store` site feature hides the pages as well. Both start off.
 
+**As built (KS-a2, 2026-12-08):** `/store/` is built only while the `store` feature is on (or on the drafts preview): with it off there is no store page and no kit link. The page reads `store_kits` signed out through `/db/` and shows each kit with its price including VAT, what's in the box and its status; the cart lives on the phone (kit ids and numbers only) and adds up at the server's prices, with one delivery per order (the largest box's fee). "Get the parts as a kit" on lesson and recipe pages opens the store at that lesson's or recipe's kits. A learner signed in on the phone sees no kits, prices, cart or kit links, and the page asks them to talk to an adult; the server returns no kits to a learner's session either.
+
 ## 10. Acceptance criteria
 
 - With the switch off, no store page, button or link is visible anywhere.
@@ -93,3 +95,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 | 0.1 | 2026-12-02 | Owner skipped the stock-model choice: KS-c waits for it; the rest approved to build (status line updated; no other change) |
 | 0.2 | 2026-12-03 | Owner: payment provider decided later; build against a provider-neutral interface with a test adapter |
 | 0.3 | 2026-12-08 | As built: KS-a1 (kits, store settings, the `kit_store` legal switch and the `store` feature) |
+| 0.4 | 2026-12-08 | As built: KS-a2 (store page, cart on the phone, kit links; nothing for learners) |

@@ -18,6 +18,7 @@ const pages = [
   '/impact/',
   '/courses/',
   '/competitions/',
+  '/store/',
   '/competitions/pack/',
   '/competitions/sheet/mission-day/',
   '/competitions/judge/',

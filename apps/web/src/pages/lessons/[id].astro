@@ -30,6 +30,7 @@ import { getLessons, type LessonEntry } from '../../lessons/load';
 import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
+import { featureOn } from '../../site';
 
 export async function getStaticPaths() {
   const lessons = await getLessons();
@@ -114,6 +115,8 @@ const lineCost = (n: NeedLine) =>
 const basicsTitle = titles[BASICS_LESSON];
 const basicsNote = basicsTitle && needsBasics(lesson.data);
 const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
+// Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
+const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={data.title}>
@@ -298,6 +301,11 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     <p class="kit-link">
       <a href={localHref(`/kit/?lessons=${lesson.id}`)}>{m.kit_make()}</a>
     </p>
+    {storeOpen && (
+      <p class="kit-link" data-kit-link hidden>
+        <a href={localHref(`/store/#for=${lesson.id}`)}>{m.store_kit_link()}</a>
+      </p>
+    )}
   </section>
 
   {sheets.length > 0 && (
@@ -403,6 +411,10 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
     count={{ item: lesson.id, kind: 'handbook', grades: data.grades, language: local.lang }}
   />
 </BaseLayout>
+
+<script>
+  import '../../store/kit-link';
+</script>
 
 <script>
   // Remembered on this phone for the Continue card on the learner's home (brand §5b).

@@ -23,6 +23,7 @@ import type { Recipe } from '../../recipes/schema';
 import { cardKey, getTopics, KINDS } from '../../topics/load';
 import { gradeRange } from '../../topics/schema';
 import { localTopic } from '../../topics/translations';
+import { featureOn } from '../../site';
 import { familyEmoji } from '../../topics/words';
 import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
 
@@ -80,6 +81,8 @@ const lineCost = (n: NeedLine) =>
   n.part
     ? randRange([n.part.zar[0] * n.qty, n.part.zar[1] * n.qty].map(Math.round) as [number, number])
     : null;
+// Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
+const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={name}>
@@ -170,6 +173,11 @@ const lineCost = (n: NeedLine) =>
         <a href={localHref(`/kit/?lessons=${builds.join(',')}`)}>{m.kit_make()}</a>
       </p>
     )}
+    {storeOpen && (
+      <p class="kit-link" data-kit-link hidden>
+        <a href={localHref(`/store/#for=${recipe.id}`)}>{m.store_kit_link()}</a>
+      </p>
+    )}
   </section>
 
   <section class="swap" aria-labelledby="recipe-swap-title">
@@ -177,6 +185,10 @@ const lineCost = (n: NeedLine) =>
     <p>{recipeSwap(recipe.id)}</p>
   </section>
 </BaseLayout>
+
+<script>
+  import '../../store/kit-link';
+</script>
 
 <style>
   .back {
