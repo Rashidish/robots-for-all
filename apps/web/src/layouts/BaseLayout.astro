@@ -111,6 +111,22 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     }
   }
 
+  // The new-issue dot in the bottom menu (BottomNav.astro, newsletter NL-0): what this phone
+  // knows only, no request. The keys are those of src/news/news.ts.
+  try {
+    const s = localStorage;
+    const latest = s.getItem('rfa-news-latest');
+    if (
+      document.querySelector('[data-news-dot]') &&
+      latest &&
+      latest > (s.getItem('rfa-news-seen') ?? '') &&
+      !s.getItem('rfa-news-mute')
+    )
+      document.documentElement.dataset['news'] = 'new';
+  } catch {
+    // Storage blocked: no dot.
+  }
+
   // The language the person chose (LanguageSwitch.astro).
   rememberLanguage(
     document,

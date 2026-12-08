@@ -38,7 +38,8 @@ export const NAV_ICONS = [
   'machines',
   'menu',
   'learn',
-  'profile'
+  'profile',
+  'inbox'
 ] as const satisfies readonly IconName[];
 
 /** One SVG sprite of the bottom menu's icons, each a <symbol> in the current text colour. */

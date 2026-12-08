@@ -1,0 +1,41 @@
+---
+// The in-app newsletter (newsletter spec NL-0): News for everyone signed in, the child edition
+// for learners. Off on the live site until "accounts" is switched on. Cached for offline once
+// opened; the issues themselves are kept on the phone by the island.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import { m, pageLang } from '../i18n';
+import { featureOn } from '../site';
+
+const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^news_/.test(key))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.news_title()} description={m.news_intro()}>
+  <h1>{m.news_title()}</h1>
+  {open ? (
+    <div id="news" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+      <p>{m.news_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('news');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lang = target.dataset['lang'] ?? 'en';
+    void Promise.all([import('svelte'), import('../components/News.svelte')]).then(
+      ([{ mount }, { default: News }]) => {
+        target.replaceChildren();
+        mount(News, { target, props: { labels, lang } });
+      }
+    );
+  }
+</script>
