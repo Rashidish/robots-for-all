@@ -206,7 +206,7 @@
 - [x] **EV-g: the Robotics for Good 2026–27 template** (`content/events/rfg-2026-27/`) from the rulebook V11 and the Local Chapter Organizer guidelines: Junior and Senior by birth year, teams up to 8, inspection items, 2-minute rounds on paired halves, the mission sheet (Missions 1 and 2, per category), best-round ranking and tie-breakers, top 4/8/16 crossed knockout, awards, ITU branding, exports; note rulebook ambiguities (the Senior wrong-zone penalty); `in_review`. ✅ 2026-12-07, #365 (from the rulebook file named V6, the one supplied; the organiser guidelines weren't supplied, so awards beyond placings and report headings are placeholders; choices and ambiguities in `content/events/rfg-2026-27/rulebook-notes.md`; the field draw left out until it can apply to Senior only)
 - [x] **EV-g2: categories on event day** (owner request 2026-12-07, after EV-g): the field draw for chosen categories only, and each category played and ranked on its own. ✅ 2026-12-08
   - [x] Part 1: field draw per category (`field_draw` version 2) and each team scored on its own category's sheet on the referee's phone and in the database (migration 0118) (2026-12-07, #366)
-  - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #PRNUMz)
+  - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 
 ### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)
