@@ -98,3 +98,25 @@ describe('Python stage badges (python-pathway PY-7)', () => {
     expect(earns({ kind: 'python_stage', stage: 4 }, [r('p2-python-01')], lessons)).toBe(false);
   });
 });
+
+describe('the Python with micro:bit certificate (python-pathway PY-7)', () => {
+  const rule = { kind: 'python_track' } as const;
+  it('needs published Python lessons and nothing but its kind', () => {
+    const track = { ...ok, id: 'python-with-microbit', rule };
+    expect(checkBadge(track, lessons)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons).map((p) => p.path);
+    expect(paths({ ...track, rule: { kind: 'python_track', stage: 4 } })).toContain('$.rule');
+    expect(paths(track).length).toBe(0);
+    expect(
+      checkBadge(
+        track,
+        lessons.filter((l) => l.stage === undefined)
+      ).map((p) => p.path)
+    ).toContain('$.rule.kind');
+  });
+  it('is earned only when every Python lesson of every stage is done', () => {
+    const python = [r('p2-python-01'), r('p2-python-02')];
+    expect(earns(rule, python, lessons)).toBe(false);
+    expect(earns(rule, [...python, r('p3-python-01')], lessons)).toBe(true);
+  });
+});

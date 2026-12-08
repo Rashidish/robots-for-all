@@ -805,6 +805,8 @@
   "badge_python_writer_about": "Finished every stage 3 Python lesson: wrote small programs from a nearly empty file.",
   "badge_python_builder_name": "Python Builder",
   "badge_python_builder_about": "Finished every stage 4 Python lesson: planned, built and tested whole projects in Python.",
+  "badge_python_with_microbit_name": "Python with micro:bit",
+  "badge_python_with_microbit_about": "Finished the Python pathway: read, changed, wrote and built micro:bit programs in typed Python, through all four stages.",
   "badges_title": "Badges",
   "badges_intro": "Learners earn badges by finishing lessons and recording their answer sheets: every step done, every “I can” a Yes, and the build working. “Not yet” is fine: it shows what to work on next, but it doesn’t count towards a badge.",
   "badges_none": "Badges are coming soon.",

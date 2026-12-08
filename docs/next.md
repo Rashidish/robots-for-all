@@ -338,7 +338,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **PY-c4: stage 4 (Build) lessons** (2026-12-08, #383): `p3-python-01` to `p3-python-04` (maze solver, radio messenger, race timer, rhino tracker collar), Python only: an empty file (two for the radio projects) and a problem to plan, write and test; one possible answer in the teacher notes.
   - [ ] **PY-c5: badges, certificate, class progress, helper rule** (PY-7, PY-10). In three parts:
     - [x] **PY-c5a: a badge per stage** (2026-12-08, #PR): rule kind `python_stage` (every live lesson of the stage done, from answer sheets like every badge); *Python Reader*, *Editor*, *Writer* and *Builder* as drafts; `/badges.json` carries each Python lesson's stage.
-    - [ ] **PY-c5b: the *Python with micro:bit* certificate** after stage 4.
+    - [x] **PY-c5b: the *Python with micro:bit* certificate** after stage 4 (2026-12-08, #PR): a badge, `python-with-microbit` (rule kind `python_track`: every live Python lesson done), so its certificate prints through the certificate service like every badge's, with the learner's name only where M5 allows it.
     - [ ] **PY-c5c: the track in class progress, and the helper's no-full-solutions rule** for stages 3–4.
 
 ### Digital electronics lab (spec `docs/specs/electronics-lab.md` v0.1, approved 2026-12-02)
