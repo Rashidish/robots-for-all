@@ -20,7 +20,8 @@ describe('the code keyboard bar (PY-3)', () => {
   it('suggests micro:bit and robot names for the word being typed', () => {
     expect(wordAt('x = display.sc', 14)).toBe('display.sc');
     expect(suggest('display.sc')).toEqual(['display.scroll()']);
-    expect(suggest('rob')).toContain('robot.motor()');
+    expect(suggest('rfa')).toContain('rfa_robot.motor()');
+    expect(suggest('imp')).toEqual(['import rfa_robot']);
     expect(suggest('d')).toEqual([]);
     expect(suggest('BUTTON_A.W')).toEqual(['button_a.was_pressed()']);
   });
