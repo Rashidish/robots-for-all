@@ -6,7 +6,7 @@
   import type { Part } from '../../../../packages/circuit/src/model';
   import type { Solution } from '../../../../packages/circuit/src/solve';
   import type { Diagram, DiagramRow } from '../lab/diagram';
-  import { DIAGRAM } from '../lab/diagram';
+  import { DIAGRAM, pinLabels } from '../lab/diagram';
 
   interface Props {
     diagram: Diagram;
@@ -72,116 +72,126 @@
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <g class="symbol" class:chosen={selected === r.part.id} onclick={() => onchoose(r.part.id)}>
-      <line x1={s.a} x2={s.b} y1={r.y} y2={r.y} class="conductor" />
-      {#if s.loop}
-        <path
-          d={`M${String(s.b)} ${String(r.y)} v14 H${String(s.a)} V${String(r.y)}`}
-          class="conductor open"
-        />
-      {/if}
-      <rect x={cx - 26} y={r.y - 16} width="52" height="32" class="hit" />
-      <g transform={flip ? `rotate(180 ${String(cx)} ${String(r.y)})` : undefined}>
-        {#if r.part.kind === 'battery'}
-          {@const n = cells(r.part)}
-          <rect x={cx - 4 - n * 8} y={r.y - 14} width={n * 16 + 8} height="28" class="mask" />
-          {#each Array.from({ length: n }, (_, k) => k) as k (k)}
-            {@const bx = cx - n * 8 + k * 16 + 4}
+      {#if r.pins}
+        <!-- A block (micro:bit, motor driver): a box over its pins' lines, each pin named. -->
+        {@const left = Math.min(r.x1, r.x2) - 22}
+        {@const right = Math.max(r.x1, r.x2, left + 60) + 22}
+        <rect x={left} y={r.y - 14} width={right - left} height="28" rx="4" class="body" />
+        {#each pinLabels(r) as q (q.x)}
+          <text x={q.x} y={r.y + 4} class="pin-name">{q.names}</text>
+        {/each}
+      {:else}
+        <line x1={s.a} x2={s.b} y1={r.y} y2={r.y} class="conductor" />
+        {#if s.loop}
+          <path
+            d={`M${String(s.b)} ${String(r.y)} v14 H${String(s.a)} V${String(r.y)}`}
+            class="conductor open"
+          />
+        {/if}
+        <rect x={cx - 26} y={r.y - 16} width="52" height="32" class="hit" />
+        <g transform={flip ? `rotate(180 ${String(cx)} ${String(r.y)})` : undefined}>
+          {#if r.part.kind === 'battery'}
+            {@const n = cells(r.part)}
+            <rect x={cx - 4 - n * 8} y={r.y - 14} width={n * 16 + 8} height="28" class="mask" />
+            {#each Array.from({ length: n }, (_, k) => k) as k (k)}
+              {@const bx = cx - n * 8 + k * 16 + 4}
+              <line
+                x1={bx}
+                x2={bx}
+                y1={r.y - 13}
+                y2={r.y + 13}
+                class="plate"
+                class:hot={hot(r.part.id)}
+              />
+              <line
+                x1={bx + 7}
+                x2={bx + 7}
+                y1={r.y - 6}
+                y2={r.y + 6}
+                class="plate thick"
+                class:hot={hot(r.part.id)}
+              />
+            {/each}
+          {:else if r.part.kind === 'resistor' || r.part.kind === 'potentiometer'}
+            <rect x={cx - 16} y={r.y - 6} width="32" height="12" class="body" />
+          {:else if r.part.kind === 'ldr'}
+            <circle {cx} cy={r.y} r="17" class="mask outline" />
+            <rect x={cx - 11} y={r.y - 5} width="22" height="10" class="body" />
+            <path
+              d={`M${String(cx - 16)} ${String(r.y - 22)} l9 9 m0 0 l-4 0 m4 0 l0 -4 M${String(cx - 6)} ${String(r.y - 25)} l9 9 m0 0 l-4 0 m4 0 l0 -4`}
+              class="arrow"
+            />
+          {:else if r.part.kind === 'led'}
+            <rect x={cx - 12} y={r.y - 12} width="24" height="24" class="mask" />
+            <path
+              d={`M${String(cx - 9)} ${String(r.y - 9)} L${String(cx + 7)} ${String(r.y)} L${String(cx - 9)} ${String(r.y + 9)} Z`}
+              class="triangle"
+              fill={burnt(r.part.id)
+                ? '#777'
+                : (state?.level ?? 0) > 0.05
+                  ? LED_FILL[r.part.props?.colour ?? 'red']
+                  : 'var(--color-bg)'}
+            />
+            <line x1={cx + 7} x2={cx + 7} y1={r.y - 9} y2={r.y + 9} class="plate" />
+            <path
+              d={`M${String(cx)} ${String(r.y - 12)} l7 -9 m0 0 l-4 1 m4 -1 l-1 4 M${String(cx + 7)} ${String(r.y - 10)} l7 -9 m0 0 l-4 1 m4 -1 l-1 4`}
+              class="arrow"
+            />
+          {:else if r.part.kind === 'switch'}
+            <rect x={cx - 14} y={r.y - 12} width="28" height="18" class="mask" />
+            <circle cx={cx - 12} cy={r.y} r="2.5" class="dot" />
+            <circle cx={cx + 12} cy={r.y} r="2.5" class="dot" />
             <line
-              x1={bx}
-              x2={bx}
-              y1={r.y - 13}
-              y2={r.y + 13}
+              x1={cx - 12}
+              y1={r.y}
+              x2={cx + 12}
+              y2={r.part.props?.on ? r.y : r.y - 11}
               class="plate"
-              class:hot={hot(r.part.id)}
             />
-            <line
-              x1={bx + 7}
-              x2={bx + 7}
-              y1={r.y - 6}
-              y2={r.y + 6}
-              class="plate thick"
-              class:hot={hot(r.part.id)}
+          {:else if r.part.kind === 'button'}
+            {@const down = r.part.props?.on ? 0 : -6}
+            <rect x={cx - 14} y={r.y - 18} width="28" height="22" class="mask" />
+            <circle cx={cx - 12} cy={r.y} r="2.5" class="dot" />
+            <circle cx={cx + 12} cy={r.y} r="2.5" class="dot" />
+            <line x1={cx - 13} x2={cx + 13} y1={r.y - 2 + down} y2={r.y - 2 + down} class="plate" />
+            <line x1={cx} x2={cx} y1={r.y - 2 + down} y2={r.y - 14 + down} class="plate" />
+          {:else if r.part.kind === 'buzzer'}
+            <rect x={cx - 12} y={r.y - 14} width="24" height="20" class="mask" />
+            <path
+              d={`M${String(cx - 10)} ${String(r.y)} A10 10 0 0 1 ${String(cx + 10)} ${String(r.y)} Z`}
+              class="body"
             />
-          {/each}
-        {:else if r.part.kind === 'resistor' || r.part.kind === 'potentiometer'}
-          <rect x={cx - 16} y={r.y - 6} width="32" height="12" class="body" />
-        {:else if r.part.kind === 'ldr'}
-          <circle {cx} cy={r.y} r="17" class="mask outline" />
-          <rect x={cx - 11} y={r.y - 5} width="22" height="10" class="body" />
-          <path
-            d={`M${String(cx - 16)} ${String(r.y - 22)} l9 9 m0 0 l-4 0 m4 0 l0 -4 M${String(cx - 6)} ${String(r.y - 25)} l9 9 m0 0 l-4 0 m4 0 l0 -4`}
-            class="arrow"
-          />
-        {:else if r.part.kind === 'led'}
-          <rect x={cx - 12} y={r.y - 12} width="24" height="24" class="mask" />
-          <path
-            d={`M${String(cx - 9)} ${String(r.y - 9)} L${String(cx + 7)} ${String(r.y)} L${String(cx - 9)} ${String(r.y + 9)} Z`}
-            class="triangle"
-            fill={burnt(r.part.id)
-              ? '#777'
-              : (state?.level ?? 0) > 0.05
-                ? LED_FILL[r.part.props?.colour ?? 'red']
-                : 'var(--color-bg)'}
-          />
-          <line x1={cx + 7} x2={cx + 7} y1={r.y - 9} y2={r.y + 9} class="plate" />
-          <path
-            d={`M${String(cx)} ${String(r.y - 12)} l7 -9 m0 0 l-4 1 m4 -1 l-1 4 M${String(cx + 7)} ${String(r.y - 10)} l7 -9 m0 0 l-4 1 m4 -1 l-1 4`}
-            class="arrow"
-          />
-        {:else if r.part.kind === 'switch'}
-          <rect x={cx - 14} y={r.y - 12} width="28" height="18" class="mask" />
-          <circle cx={cx - 12} cy={r.y} r="2.5" class="dot" />
-          <circle cx={cx + 12} cy={r.y} r="2.5" class="dot" />
-          <line
-            x1={cx - 12}
-            y1={r.y}
-            x2={cx + 12}
-            y2={r.part.props?.on ? r.y : r.y - 11}
-            class="plate"
-          />
-        {:else if r.part.kind === 'button'}
-          {@const down = r.part.props?.on ? 0 : -6}
-          <rect x={cx - 14} y={r.y - 18} width="28" height="22" class="mask" />
-          <circle cx={cx - 12} cy={r.y} r="2.5" class="dot" />
-          <circle cx={cx + 12} cy={r.y} r="2.5" class="dot" />
-          <line x1={cx - 13} x2={cx + 13} y1={r.y - 2 + down} y2={r.y - 2 + down} class="plate" />
-          <line x1={cx} x2={cx} y1={r.y - 2 + down} y2={r.y - 14 + down} class="plate" />
-        {:else if r.part.kind === 'buzzer'}
-          <rect x={cx - 12} y={r.y - 14} width="24" height="20" class="mask" />
-          <path
-            d={`M${String(cx - 10)} ${String(r.y)} A10 10 0 0 1 ${String(cx + 10)} ${String(r.y)} Z`}
-            class="body"
-          />
-          {#if (state?.level ?? 0) > 0}
-            <path d={`M${String(cx - 8)} ${String(r.y - 16)} q8 -6 16 0`} class="arrow" />
+            {#if (state?.level ?? 0) > 0}
+              <path d={`M${String(cx - 8)} ${String(r.y - 16)} q8 -6 16 0`} class="arrow" />
+            {/if}
+          {:else if r.part.kind === 'motor'}
+            <circle {cx} cy={r.y} r="13" class="mask outline" />
+            <text
+              x={cx}
+              y={r.y + 5}
+              class="letter"
+              transform={flip ? `rotate(180 ${String(cx)} ${String(r.y)})` : undefined}
+            >
+              M
+            </text>
           {/if}
-        {:else if r.part.kind === 'motor'}
-          <circle {cx} cy={r.y} r="13" class="mask outline" />
-          <text
-            x={cx}
-            y={r.y + 5}
-            class="letter"
-            transform={flip ? `rotate(180 ${String(cx)} ${String(r.y)})` : undefined}
-          >
-            M
+        </g>
+        {#if r.part.kind === 'potentiometer' && r.wiperX !== undefined}
+          {@const wy = r.y + DIAGRAM.row * 0.75}
+          <path
+            d={`M${String(r.wiperX)} ${String(wy)} H${String(cx)} V${String(r.y + 8)}`}
+            class="conductor"
+          />
+          <path
+            d={`M${String(cx - 4)} ${String(r.y + 14)} L${String(cx)} ${String(r.y + 7)} L${String(cx + 4)} ${String(r.y + 14)}`}
+            class="arrow"
+          />
+        {/if}
+        {#if value(r.part)}
+          <text x={cx} y={r.part.kind === 'potentiometer' ? r.y - 12 : r.y + 30} class="value">
+            {value(r.part)}
           </text>
         {/if}
-      </g>
-      {#if r.part.kind === 'potentiometer' && r.wiperX !== undefined}
-        {@const wy = r.y + DIAGRAM.row * 0.75}
-        <path
-          d={`M${String(r.wiperX)} ${String(wy)} H${String(cx)} V${String(r.y + 8)}`}
-          class="conductor"
-        />
-        <path
-          d={`M${String(cx - 4)} ${String(r.y + 14)} L${String(cx)} ${String(r.y + 7)} L${String(cx + 4)} ${String(r.y + 14)}`}
-          class="arrow"
-        />
-      {/if}
-      {#if value(r.part)}
-        <text x={cx} y={r.part.kind === 'potentiometer' ? r.y - 12 : r.y + 30} class="value">
-          {value(r.part)}
-        </text>
       {/if}
     </g>
   {/each}
@@ -266,6 +276,12 @@
   .letter {
     fill: var(--color-text);
     font-size: 12px;
+    text-anchor: middle;
+  }
+
+  .pin-name {
+    fill: var(--color-text);
+    font-size: 10px;
     text-anchor: middle;
   }
 

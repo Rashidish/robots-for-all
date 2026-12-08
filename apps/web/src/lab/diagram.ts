@@ -3,7 +3,8 @@
 // becomes one upright line, ordered from the highest voltage on the left to the lowest on the
 // right, so current flows left to right. Each part sits on its own row between the lines of its
 // legs, drawn from its first leg to its second. Wires disappear into the lines, as in a real
-// circuit diagram. The micro:bit and motor driver join with EL-c3.
+// circuit diagram. The micro:bit and the motor driver are blocks (EL-c3): a labelled box joined
+// to the line of each pin that is connected to something.
 import type { Circuit, Part } from '../../../../packages/circuit/src/model';
 import { connections, type Solution } from '../../../../packages/circuit/src/solve';
 
@@ -17,6 +18,8 @@ export interface DiagramRow {
   y: number;
   /** For a potentiometer: the wiper's node line. */
   wiperX?: number;
+  /** For a block (micro:bit, motor driver): its connected pins and their node lines. */
+  pins?: Array<{ name: string; x: number }>;
 }
 
 export interface DiagramLine {
@@ -46,10 +49,20 @@ const TWO_LEG: ReadonlySet<string> = new Set([
   'potentiometer'
 ]);
 
+const BLOCK: ReadonlySet<string> = new Set(['microbit', 'motor-driver']);
+
 /** Lays the circuit out as a diagram, using the solver's voltages to order the node lines. */
 export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {
   const node = connections(circuit);
   const parts = circuit.parts.filter((p) => TWO_LEG.has(p.kind));
+  const blocks = circuit.parts.filter((p) => BLOCK.has(p.kind));
+  // A block's pin is drawn only when it joins something else: an unused pin has no line.
+  const count = new Map<number, number>();
+  for (const p of circuit.parts)
+    for (const point of Object.values(p.at))
+      count.set(node(point), (count.get(node(point)) ?? 0) + 1);
+  const joined = (p: Part) =>
+    Object.entries(p.at).filter(([, point]) => (count.get(node(point)) ?? 0) > 1);
   const legs = (p: Part) => {
     const pins = Object.keys(p.at);
     const first = p.at[pins[0] ?? ''] ?? '';
@@ -73,6 +86,7 @@ export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {
     see(last);
     if (wiper) see(wiper);
   }
+  for (const b of blocks) for (const [, point] of joined(b)) see(point);
   // Highest voltage on the left; nearly equal voltages keep their order.
   const order = [...seen].sort((a, b) => {
     const d = (volts.get(b) ?? 0) - (volts.get(a) ?? 0);
@@ -93,12 +107,20 @@ export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {
     rows.push({ part: p, x1: x(first), x2: x(last), y, ...(wiper ? { wiperX: x(wiper) } : {}) });
     y += p.kind === 'potentiometer' ? DIAGRAM.row * 1.5 : DIAGRAM.row;
   }
+  for (const b of blocks) {
+    const pins = joined(b).map(([name, point]) => ({ name, x: x(point) }));
+    const xs = pins.map((q) => q.x);
+    const x1 = xs.length ? Math.min(...xs) : DIAGRAM.margin;
+    const x2 = xs.length ? Math.max(...xs) : DIAGRAM.margin;
+    rows.push({ part: b, x1, x2, y, pins });
+    y += DIAGRAM.row;
+  }
 
   const lines: DiagramLine[] = order.map((n) => {
     const lx = xOf.get(n) ?? 0;
     const joins = rows.flatMap((r) => {
       const ys: number[] = [];
-      if (r.x1 === lx || r.x2 === lx) ys.push(r.y);
+      if (r.pins ? r.pins.some((q) => q.x === lx) : r.x1 === lx || r.x2 === lx) ys.push(r.y);
       if (r.wiperX === lx) ys.push(r.y + DIAGRAM.row * 0.75);
       return ys;
     });
@@ -116,4 +138,11 @@ export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {
     lines,
     rows
   };
+}
+
+/** A block's pin names at each line it joins (two pins on one line share it, as "3V/P0"). */
+export function pinLabels(r: DiagramRow): Array<{ x: number; names: string }> {
+  const at = new Map<number, string[]>();
+  for (const q of r.pins ?? []) at.set(q.x, [...(at.get(q.x) ?? []), q.name]);
+  return [...at].map(([x, names]) => ({ x, names: names.join('/') }));
 }

@@ -25,6 +25,8 @@
   import { voltsAt } from '../lab/meter';
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
+  import LabMicrobit from './LabMicrobit.svelte';
+  import { type Outputs, withOutputs } from '../lab/program';
 
   interface Props {
     labels: Record<string, string>;
@@ -64,7 +66,10 @@
   let keyFrom = $state('');
   let keyTo = $state('');
 
-  const result = $derived(solve(circuit));
+  /** The pins the running micro:bit program set (EL-7), or null when no program runs. */
+  let pinsOut = $state<Outputs | null>(null);
+  const hasMicrobit = $derived(circuit.parts.some((p) => p.kind === 'microbit'));
+  const result = $derived(solve(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit));
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
   // Volts at any hole: the voltage of its node, or null when nothing joins it to the circuit.
@@ -265,11 +270,19 @@
     if (p.kind === 'motor')
       return t(s.level > 0 ? 'lab_spinning' : s.level < 0 ? 'lab_spinning_back' : 'lab_still');
     if (p.kind === 'buzzer') return t(s.level > 0 ? 'lab_buzzing' : 'lab_quiet');
+    if (p.kind === 'microbit' && pinsOut) {
+      const set = (['P0', 'P1', 'P2'] as const).filter((pin) => pinsOut?.[pin] !== undefined);
+      return set
+        .map((pin) => `${pin} ${t(pinsOut?.[pin] ? 'lab_pin_on' : 'lab_pin_off')}`)
+        .join(', ');
+    }
+    if (p.kind === 'motor-driver')
+      return t(s.level === 1 || s.level === -1 ? 'lab_driving' : 'lab_still');
     return '';
   }
 
   function describe(p: Part): string {
-    const name = t(`lab_part_${p.kind}`);
+    const name = partName(p.kind);
     const extra =
       p.kind === 'battery'
         ? ` ${String(p.props?.volts ?? 3)} V`
@@ -281,6 +294,9 @@
     const state = doing(p);
     return `${name}${extra}, ${t('lab_holes')} ${Object.values(p.at).join(', ')}${state ? `: ${state}` : ''}`;
   }
+
+  /** A part's name (translation keys use _ where part kinds use -). */
+  const partName = (kind: PartKind) => t(`lab_part_${kind.replace('-', '_')}`);
 
   const burnt = (id: string) =>
     result.problems.some((q) => q.part === id && q.key === 'circuit_led_burnt');
@@ -337,7 +353,7 @@
           selected = null;
         }}
       >
-        {t(`lab_part_${kind}`)}
+        {partName(kind)}
       </button>
     {/each}
   </div>
@@ -558,6 +574,22 @@
                   d={`M${String(mx + 3)} ${String(my - 3)} q2.5 3 5 0 t5 0 M${String(mx + 3)} ${String(my + 3)} q2.5 3 5 0 t5 0`}
                   class="ldr-line"
                 />
+              {:else if p.kind === 'microbit' || p.kind === 'motor-driver'}
+                <!-- A board on a breakout: a narrow body over its own column, each pin named. -->
+                <rect
+                  x={first.x - 7}
+                  y={first.y - 9}
+                  width="14"
+                  height={last.y - first.y + 18}
+                  rx="3"
+                  class={p.kind === 'microbit' ? 'chip microbit' : 'chip'}
+                />
+                {#each Object.entries(p.at) as [pin, point] (pin)}
+                  {@const xy = holeXY(point)}
+                  {#if xy}
+                    <text x={xy.x + 10} y={xy.y + 3} class="pin-name">{pin}</text>
+                  {/if}
+                {/each}
               {:else if p.kind === 'potentiometer'}
                 <circle cx={mx + 12} cy={my} r="11" class="pot" />
                 <line
@@ -573,6 +605,10 @@
         {/each}
       </svg>
     </div>
+  {/if}
+
+  {#if hasMicrobit}
+    <LabMicrobit {labels} onoutputs={(o) => (pinsOut = o)} />
   {/if}
 
   {#if tool.kind === 'meter' && tool.red}
@@ -593,7 +629,7 @@
   {/if}
 
   {#if chosenPart}
-    <section class="panel" aria-label={t(`lab_part_${chosenPart.kind}`)}>
+    <section class="panel" aria-label={partName(chosenPart.kind)}>
       <h2>{describe(chosenPart)}</h2>
       {#if meter && result.parts[chosenPart.id]}
         {@const st = result.parts[chosenPart.id]}
@@ -668,7 +704,7 @@
         </label>
       {/if}
       <div class="actions">
-        {#if chosenPart.kind !== 'battery'}
+        {#if chosenPart.kind !== 'battery' && chosenPart.kind !== 'microbit' && chosenPart.kind !== 'motor-driver'}
           <button type="button" onclick={() => turn(chosenPart)}>{t('lab_turn')}</button>
         {/if}
         <button type="button" onclick={() => remove(chosenPart.id)}>{t('lab_remove')}</button>
@@ -992,6 +1028,20 @@
 
   .pot {
     fill: #90a4ae;
+  }
+
+  .chip {
+    fill: #263238;
+  }
+
+  .chip.microbit {
+    fill: var(--color-accent);
+  }
+
+  .pin-name {
+    fill: var(--color-text);
+    font-size: 8px;
+    pointer-events: none;
   }
 
   .switch {
