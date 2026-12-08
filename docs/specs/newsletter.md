@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.3 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.4 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -75,7 +75,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 ## 9. Work plan
 
 1. **NL-a:** in-app News page and dot with adult and child editions (NL-0); subscriptions, double opt-in, sections, unsubscribe and suppression, account settings, `/newsletter/` page. Built in two parts: **NL-a1** the in-app News (no lawyer needed) and **NL-a2** email and WhatsApp subscriptions, behind a `newsletter_subscriptions` legal switch (direct marketing under POPIA s69; question in `docs/next.md`).
-2. **NL-b:** back-office issue editor, preview, test send, two-person approval, scheduled sending through `apps/notify` (needs PE-c).
+2. **NL-b:** back-office issue editor, preview, test send, two-person approval, scheduled sending through `apps/notify` (needs PE-c). Built in two parts: **NL-b1** the editor (Communications → Newsletter: both editions typed as plain lines per language, preview at 360 px, approval by someone other than whoever saved it last, now or at a set time, withdraw with a reason, delete a draft; migration 0125) publishing to the in-app News; **NL-b2** the email version (preview, plain text, test send) and scheduled sending to subscribers through `apps/notify`, after NL-a2.
 3. **NL-c:** Draft from this month (facts and AI wording), results and rankings blocks, sponsor slot (switch off).
 4. **NL-d:** web archive, statistics into impact reporting.
 
@@ -94,4 +94,5 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 |---|---|---|
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |
+| 0.4 | 2026-12-08 | NL-b split into NL-b1 (editor and in-app publishing, built) and NL-b2 (email version and sending, after NL-a2) |
 | 0.3 | 2026-12-08 | NL-a split into NL-a1 (in-app News, built) and NL-a2 (subscriptions behind a legal switch); as-built notes for issues, blocks and the dot (§5) |
