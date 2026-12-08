@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/circuit",
+  "private": true,
+  "description": "Digital electronics lab (docs/specs/electronics-lab.md): the circuit model, breadboard, safe part list and a small DC solver (nodal analysis with a piecewise-linear diode model), shared by the lab pages",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
