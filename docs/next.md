@@ -357,7 +357,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **EL-d1: My circuits and Print wiring** (2026-12-08, #PRI) (EL-9): circuits saved by name on the phone with their program; Print wiring prints an A4 sheet with the breadboard, numbered wires, the parts and what to buy with catalogue prices.
   - [x] **EL-d2: challenges** (2026-12-08, #PRJ) (EL-10): a starting circuit sets a goal (up to 5 checks: a part on, at most N mA, nothing burning out, on only while the button is pressed) and the lab ticks each check.
   - [x] **EL-d3: a circuit as evidence** (2026-12-08, #PRK) (EL-9): lessons with a lab can ask for `evidence.circuit`; the hand-in screen offers the lesson's lab circuit and My circuits (parts and wires only, never its name), sent as a JSON file; the teacher opens it in the lab (`/electronics/lab/#open=`). No lesson asks for it yet: EL-e's lessons do, with a hand-in end-to-end test.
-- [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12). Lessons that build a circuit ask for `evidence.circuit` (EL-d3), with an end-to-end test handing one in.
+- [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12), in three parts:
+  - [x] **EL-e1: lab circuits in the back office, and the lab's size** (2026-12-08, #PRL): Content → Lab circuits (review like badges, no build test; migration 0126), withdraw a circuit; the lab page measured in CI under 120 KB (it was 344 KB: the micro:bit panel pulled in the block editor's chunk; now about 70 KB).
+  - [ ] **EL-e2: five lab lessons for Grades 4–6** (power, muscles, senses; circuits only), with their circuits and challenges; lessons that build a circuit ask for `evidence.circuit` (EL-d3), with an end-to-end test handing one in.
+  - [ ] **EL-e3: five lab lessons for Grades 7–9** (nerves and brain: the micro:bit on the breadboard), links from Electronics topics and maps.
 
 ### Kit store (spec `docs/specs/kit-store.md` v0.2; money values are settings, nothing waits for the funding model)
 

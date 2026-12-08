@@ -1,6 +1,7 @@
 {
   "id": "led-resistor",
   "status": "in_review",
+  "reviewed_by": null,
   "circuit": {
     "parts": [
       {

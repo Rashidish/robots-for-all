@@ -16,6 +16,7 @@ import type { GitHub } from './github';
 import { WITHDRAWN_PATH } from './merge';
 import { ELECTRONICS, ELECTRONICS_MAP } from './electronics';
 import { MACHINE } from './machines';
+import { CIRCUIT } from './circuits';
 import { readItems, readLessons } from './review';
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
@@ -26,7 +27,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   language: 'Language',
   machine: 'Machines topic',
   electronics: 'Electronics topic',
-  electronics_map: 'Electronics map'
+  electronics_map: 'Electronics map',
+  circuit: 'Lab circuit'
 };
 
 export interface LiveItem {
@@ -42,16 +44,18 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
- * seasons, published Machines and Electronics topics, and published Electronics maps.
+ * seasons, published Machines and Electronics topics, published Electronics maps and published
+ * lab circuits.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
-  const [lessons, worlds, seasons, machines, electronics, maps] = await Promise.all([
+  const [lessons, worlds, seasons, machines, electronics, maps, circuits] = await Promise.all([
     readLessons(gh),
     gh.listDir('content/worlds'),
     gh.listDir('content/seasons'),
     readItems(gh, MACHINE),
     readItems(gh, ELECTRONICS),
-    readItems(gh, ELECTRONICS_MAP)
+    readItems(gh, ELECTRONICS_MAP),
+    readItems(gh, CIRCUIT)
   ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
@@ -73,6 +77,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'electronics', id: t.id, label: `${t.title} (${t.id})` });
   for (const m of maps.filter((x) => x.status === 'published'))
     out.push({ type: 'electronics_map', id: m.id, label: `${m.title} (${m.id})` });
+  for (const c of circuits.filter((x) => x.status === 'published'))
+    out.push({ type: 'circuit', id: c.id, label: c.id });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }

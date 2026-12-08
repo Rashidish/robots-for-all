@@ -23,8 +23,19 @@ describe('starting circuits (electronics lab EL-b2)', () => {
       '$.extra: is not a field',
       '$.id: must match the file name',
       '$.status: is required (draft, in_review or published)',
+      "$.reviewed_by: is required (null, or the reviewer's name)",
       '$.circuit.parts[0].props.volts: must be 1.5, 3, 4.5 or 6 (AA cells only)'
     ]);
+  });
+
+  it('a published circuit names its reviewer (EL-e1)', () => {
+    const circuit = { parts: [], wires: [] };
+    expect(
+      circuitFileProblems('a.json', { id: 'a', status: 'published', reviewed_by: null, circuit })
+    ).toEqual(['$.reviewed_by: a published circuit names its reviewer']);
+    expect(
+      circuitFileProblems('a.json', { id: 'a', status: 'published', reviewed_by: 'R', circuit })
+    ).toEqual([]);
   });
 
   it('the live site shows only published circuits', () => {
