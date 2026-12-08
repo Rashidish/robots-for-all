@@ -1,0 +1,22 @@
+// The shop service (kit store spec §6, §9; ADR-0027): the only holder of the payment provider's keys.
+// Card payments go through the provider's hosted checkout; this Worker starts a checkout for an order
+// the database says the adult may pay, and records the result from the provider's signed webhook.
+// Deployed by .github/workflows/deploy.yml from main only, once the owner has set it up
+// (docs/deploy.md §14). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY,
+// PAY_PROVIDER, TEST_WEBHOOK_SECRET or the provider's keys) are set with `wrangler secret put`,
+// never written here. Logs are off.
+{
+  "name": "robots-for-all-shop",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "robotsforall.org.za/shop/*", "zone_name": "robotsforall.org.za" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  // Daily: delivery addresses whose keep time is up are cleared (KS-9).
+  "triggers": { "crons": ["23 1 * * *"] },
+  // 20 checkouts a minute per address.
+  "ratelimits": [
+    { "name": "BY_ADDRESS", "namespace_id": "1301", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.5 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.6 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -82,6 +82,8 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 
 **As built (KS-a3, 2026-12-08):** a signed-in adult (never a learner's session) taps **Get a quote** in the cart. The browser sends only kit ids and numbers; `create_quote` (migration 0128) prices them from the kits and the store settings, gives a reference (`Q-2026-7KQ4MZ`), sets the last valid day from the quote days, and keeps a copy of the seller's details, so the quote reads the same later. A quote holds no name, address or phone: who it is for is typed on the quote page for the printout and never stored; quotes go with the adult's account. The quote page (`/store/quote/#<reference>`) prints on A4 or saves as a PDF from the browser's print dialog, instead of a PDF drawn by a Worker (the same result for no server cost); it shows the EFT details and the reference to pay with. At most 20 quotes a day per adult. Shop → Quotes lists the latest quotes to match a payment or purchase order to its reference; marking paid comes with KS-b.
 
+**As built (KS-b1, 2026-12-08):** an order (migration 0129) is made by `create_order` for a signed-in adult, from their own quote while it is valid (its prices stand) or from the cart at today's prices; it is paid by card, EFT or purchase order (a PO number required). It keeps a delivery address (checked: South African province, four-digit postal code, phone), which `shop_clear_old_addresses` clears once the keep time in Store settings (default 60 months) runs out; nothing else personal. At most 10 orders a day per adult; an order waiting for payment can be cancelled. Card payments go through `apps/shop` on `/shop/` (ADR-0027), the only holder of the provider's keys: it checks the order as the adult, starts the provider's hosted checkout for the database's amount, records the payment as pending, and marks the order paid only from a webhook whose signature checks out and whose amount matches. Until a provider is chosen, the test adapter (`PAY_PROVIDER=test`) shows a page with Pay and Fail buttons and moves no money; the deploy fails if the live site has that page.
+
 ## 10. Acceptance criteria
 
 - With the switch off, no store page, button or link is visible anywhere.
@@ -99,3 +101,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 | 0.3 | 2026-12-08 | As built: KS-a1 (kits, store settings, the `kit_store` legal switch and the `store` feature) |
 | 0.4 | 2026-12-08 | As built: KS-a2 (store page, cart on the phone, kit links; nothing for learners) |
 | 0.5 | 2026-12-08 | As built: KS-a3 (quotes priced by the server, printable quote page, Shop → Quotes) |
+| 0.6 | 2026-12-08 | As built: KS-b1 (orders, payments, `apps/shop` with the test adapter; ADR-0027) |

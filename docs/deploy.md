@@ -389,6 +389,29 @@ Do these once:
 Costs (ADR-0024): each room is a Durable Object that is awake only while people are connected; edits are
 small WebSocket messages. Logs are off.
 
+### 14. The shop service (kit store KS-b1, ADR-0027)
+A small **Cloudflare Worker** (`robots-for-all-shop`, `apps/shop`) answers `robotsforall.org.za/shop/*`. It is
+the only holder of the payment provider's keys: it starts the provider's hosted checkout for an order the
+database says the adult may pay, and records the result from the provider's signed webhook. Card numbers
+never reach Robots For All. Every day it clears delivery addresses whose keep time is up. Do these once,
+after the owner has chosen a payment provider (until then, only on a test copy):
+
+1. **Worker secrets** (from `apps/shop`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put PAY_PROVIDER
+   ```
+   plus the chosen provider's keys. `PAY_PROVIDER=test` (with `TEST_WEBHOOK_SECRET`, a long random secret,
+   for example `openssl rand -hex 32`) is for test copies only: its page marks orders paid without money.
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `SHOP_DEPLOY` = `true`. The deploy fails if the live site shows the test payment page.
+3. **Switch the store on** only after the lawyer's sign-off is recorded for the `kit_store` legal switch,
+   then the `store` site feature. Both start off.
+
+Logs are off.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.
