@@ -1,0 +1,16 @@
+// The rooms service (build together spec §5, ADR-0024): Build together rooms, one Durable Object
+// per room, holding nothing once the room is empty. Deployed by .github/workflows/deploy.yml from
+// main only, once the owner has set it up (docs/deploy.md §13). Secrets (SUPABASE_URL,
+// SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, ROOM_KEY) are set with `wrangler secret put`, never
+// written here. Logs are off.
+{
+  "name": "robots-for-all-rooms",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "robotsforall.org.za/rooms/*", "zone_name": "robotsforall.org.za" }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomObject"] }]
+}

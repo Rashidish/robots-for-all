@@ -364,6 +364,31 @@ Every hour the Worker removes the files of deleted work from the bucket. Costs (
 covers 10 GB and a million uploads a month; after that about US$0.015 per GB a month, with no charge for
 downloads. Logs are off.
 
+### 13. The rooms service (Build together BT-A, ADR-0024)
+A small **Cloudflare Worker** (`robots-for-all-rooms`, `apps/rooms`) answers `robotsforall.org.za/rooms/*`,
+with one **Durable Object** per Build together room. The database decides who may join each room; the room
+keeps the people in it and the program in memory only, and when it empties it records counts and times.
+Do these once:
+
+1. **Durable Objects** come with the Workers paid plan (already needed for the other services). The first
+   deploy creates the `RoomObject` class; nothing else to set up.
+2. **Worker secrets** (from `apps/rooms`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put ROOM_KEY
+   ```
+   `ROOM_KEY` is a long random secret (for example `openssl rand -hex 32`) that signs join tickets and room
+   QR codes; changing it ends every ticket and QR code at once (people in rooms stay connected).
+3. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `ROOMS_DEPLOY` = `true`. The deploy checks that the live service refuses a ticket without a sign-in.
+4. **Switch Build together on** in the back office when the editor side is ready (BT-A2 and BT-A3). It
+   starts off.
+
+Costs (ADR-0024): each room is a Durable Object that is awake only while people are connected; edits are
+small WebSocket messages. Logs are off.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.
