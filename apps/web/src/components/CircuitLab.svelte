@@ -26,7 +26,7 @@
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
   import LabMicrobit from './LabMicrobit.svelte';
-  import { type Outputs, withOutputs } from '../lab/program';
+  import { type Outputs, pinInputs, withOutputs } from '../lab/program';
 
   interface Props {
     labels: Record<string, string>;
@@ -608,7 +608,11 @@
   {/if}
 
   {#if hasMicrobit}
-    <LabMicrobit {labels} onoutputs={(o) => (pinsOut = o)} />
+    <LabMicrobit
+      {labels}
+      onoutputs={(o) => (pinsOut = o)}
+      inputs={pinsOut ? pinInputs(circuit, result, pinsOut) : []}
+    />
   {/if}
 
   {#if tool.kind === 'meter' && tool.red}

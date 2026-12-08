@@ -1,0 +1,103 @@
+# Robots For All (electronics lab EL-c3b): read_digital and read_analog on P0-P2 return what a
+# circuit on the embedding page puts on the pin (a pin_input message), instead of always 0.
+diff --git a/src/board/index.ts b/src/board/index.ts
+index e679671..f101767 100644
+--- a/src/board/index.ts
++++ b/src/board/index.ts
+@@ -105,6 +105,8 @@ export class Board {
+   display: Display;
+   buttons: Button[];
+   pins: Pin[];
++  // Robot For All: pin inputs from a circuit on the embedding page (the electronics lab).
++  rfaPinInputs: Array<{ digital: number; analog: number } | undefined> = [];
+   audio: Audio;
+   temperature: RangeSensor;
+   microphone: Microphone;
+@@ -927,6 +929,23 @@ export const createMessageListener = (board: Board) => (e: MessageEvent) => {
+         }
+         break;
+       }
++      case "pin_input": {
++        // Robot For All: a circuit puts a voltage on a pin (digital 0 or 1, analog 0 to 1023).
++        const { pin, digital, analog } = data;
++        if (
++          typeof pin !== "number" ||
++          !Number.isInteger(pin) ||
++          pin < 0 ||
++          pin > 2 ||
++          (digital !== 0 && digital !== 1) ||
++          typeof analog !== "number" ||
++          !(analog >= 0 && analog <= 1023)
++        ) {
++          throw new Error("Invalid pin_input message.");
++        }
++        board.rfaPinInputs[pin] = { digital, analog: Math.round(analog) };
++        break;
++      }
+       case "set_value": {
+         const { id, value } = data;
+         if (typeof id !== "string") {
+diff --git a/src/jshal.h b/src/jshal.h
+index 1ef1bf5..9d596eb 100644
+--- a/src/jshal.h
++++ b/src/jshal.h
+@@ -51,6 +51,8 @@ int mp_js_hal_button_get_presses(int button);
+ bool mp_js_hal_button_is_pressed(int button);
+ 
+ bool mp_js_hal_pin_is_touched(int pin);
++int mp_js_hal_pin_read(int pin);
++int mp_js_hal_pin_read_analog(int pin);
+ int mp_js_hal_pin_get_analog_period_us(int pin);
+ int mp_js_hal_pin_set_analog_period_us(int pin, int period);
+ void mp_js_hal_pin_output(int pin, int value, int analog);
+diff --git a/src/jshal.js b/src/jshal.js
+index 4686058..76c8694 100644
+--- a/src/jshal.js
++++ b/src/jshal.js
+@@ -140,6 +140,20 @@ mergeInto(LibraryManager.library, {
+     return Module.board.buttons[button].isPressed();
+   },
+ 
++  // Robot For All: what a circuit on the embedding page puts on a pin (the electronics lab),
++  // or 0 when nothing does, as before.
++  mp_js_hal_pin_read: function (/** @type {number} */ pin) {
++    const inputs = Module.board.rfaPinInputs;
++    const input = inputs ? inputs[pin] : undefined;
++    return input ? input.digital : 0;
++  },
++
++  mp_js_hal_pin_read_analog: function (/** @type {number} */ pin) {
++    const inputs = Module.board.rfaPinInputs;
++    const input = inputs ? inputs[pin] : undefined;
++    return input ? input.analog : 0;
++  },
++
+   mp_js_hal_pin_is_touched: function (/** @type {number} */ pin) {
+     return Module.board.pins[pin].isTouched();
+   },
+diff --git a/src/microbithal_js.c b/src/microbithal_js.c
+index 1386a48..597bac9 100644
+--- a/src/microbithal_js.c
++++ b/src/microbithal_js.c
+@@ -133,8 +133,8 @@ void microbit_hal_pin_set_touch_mode(int pin, int mode) {
+ }
+ 
+ int microbit_hal_pin_read(int pin) {
+-    //return pin_obj[pin]->getDigitalValue();
+-    return 0;
++    // Robot For All: the voltage a circuit puts on the pin (the electronics lab).
++    return mp_js_hal_pin_read(pin);
+ }
+ 
+ void microbit_hal_pin_write(int pin, int value) {
+@@ -143,8 +143,8 @@ void microbit_hal_pin_write(int pin, int value) {
+ }
+ 
+ int microbit_hal_pin_read_analog_u10(int pin) {
+-    //return pin_obj[pin]->getAnalogValue();
+-    return 0;
++    // Robot For All: as above, 0 to 1023 for 0 to 3 V.
++    return mp_js_hal_pin_read_analog(pin);
+ }
+ 
+ void microbit_hal_pin_write_analog_u10(int pin, int value) {
