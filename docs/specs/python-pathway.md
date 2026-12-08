@@ -1,6 +1,6 @@
 # Spec: Python pathway (from blocks to typed code)
 
-> **Version:** 0.2 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
+> **Version:** 0.3 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: MicroPython only, no Pyodide; other defaults as recommended)
 > Depends on: M3 code editor (Python view, "Edit as Python", MicroPython generator; `docs/specs/M3-code.md`), the on-screen micro:bit running real MicroPython (ADR-0006), M4 simulator and robot profiles (ADR-0008), lessons format, badges and certificates, the AI helper, CLAUDE.md §2 and §5.
 
 ---
@@ -83,6 +83,7 @@ A Grade 8 learner who finished the Phase 2 lessons sees "Ready for typed code? T
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-08 | PY-a2 built: a keyboard bar under the typed Python (indent, un-indent, `:` `()` `=` `""` `#` `[]`, `while True:`, `if :`, `sleep()`), "Finish the word" for `microbit` and robot names from two letters, line numbers, and A− / A+ buttons to zoom the code (buttons rather than pinch, so the page zoom keeps working and one finger is enough); a few KB of script |
 | 0.2 | 2026-12-08 | PY-a split into PY-a1 (format and editor modes, built) and PY-a2 (code keyboard bar, autocomplete, line numbers); as-built notes |
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.1 | 2026-12-02 | Owner approved: MicroPython only (status line updated; no other change) |

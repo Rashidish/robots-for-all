@@ -2,6 +2,17 @@
   // The block editor (M3 spec FR-1–FR-12), laid out like MakeCode for micro:bit (spec §5).
   // Blocks are stored as Blockly workspace JSON for editing, and turned into our program JSON
   // for Python, the .hex file and (step 4) the virtual micro:bit.
+  import {
+    complete,
+    type Edit,
+    indent,
+    KEYS,
+    lineCount,
+    suggest,
+    typeKey,
+    unindent,
+    wordAt
+  } from '../code/keys';
   import { onMount, tick } from 'svelte';
   import * as Blockly from 'blockly/core';
   import * as BlocklyEnglish from 'blockly/msg/en';
@@ -80,6 +91,14 @@
   let target = $state<1 | 2>(1);
   let simTimer: ReturnType<typeof setTimeout> | undefined;
   let escapePressed = false;
+  // The code keyboard bar (python-pathway PY-3): keys, suggestions, line numbers and code size.
+  let codeArea: HTMLTextAreaElement | undefined = $state();
+  let gutter: HTMLDivElement | undefined = $state();
+  let caretWord = $state('');
+  let codeSize = $state(0.9);
+  const suggestions = $derived(suggest(caretWord));
+  const lines = $derived(lineCount(typed));
+  const lineNumbers = $derived(Array.from({ length: lines }, (_, i) => i + 1));
   let extensions = $state<Extension[]>([]);
   let search = $state('');
   let progress = $state<number | null>(null);
@@ -729,6 +748,24 @@
     escapePressed = false;
   }
 
+  /** Notes the word before the caret, for suggestions. */
+  function noteCaret() {
+    if (codeArea) caretWord = wordAt(codeArea.value, codeArea.selectionStart);
+  }
+
+  /** Applies a key-bar edit and keeps the phone keyboard open on the code. */
+  function applyEdit(edit: Edit) {
+    typed = edit.value;
+    onTyping();
+    void tick().then(() => {
+      codeArea?.focus();
+      codeArea?.setSelectionRange(edit.caret, edit.caret);
+      noteCaret();
+    });
+  }
+  const selection = () =>
+    [codeArea?.selectionStart ?? typed.length, codeArea?.selectionEnd ?? typed.length] as const;
+
   async function copyPython() {
     try {
       await navigator.clipboard.writeText(mode === 'python' ? typed : python);
@@ -945,16 +982,84 @@
     >
       {#if mode === 'python'}
         <label class="code-label" for="python-code">{t('code_python_typing')}</label>
-        <textarea
-          id="python-code"
-          class="code"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          bind:value={typed}
-          oninput={onTyping}
-          onkeydown={onCodeKey}
-          aria-describedby="python-keys"></textarea>
+        <div class="code-wrap" style:font-size={`${codeSize}rem`}>
+          <div class="gutter" aria-hidden="true" bind:this={gutter}>
+            {#each lineNumbers as n (n)}<span>{n}</span>{/each}
+          </div>
+          <textarea
+            id="python-code"
+            class="code"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            bind:this={codeArea}
+            bind:value={typed}
+            oninput={() => {
+              onTyping();
+              noteCaret();
+            }}
+            onkeyup={noteCaret}
+            onclick={noteCaret}
+            onscroll={() => {
+              if (gutter && codeArea) gutter.scrollTop = codeArea.scrollTop;
+            }}
+            onkeydown={onCodeKey}
+            aria-describedby="python-keys"></textarea>
+        </div>
+        {#if suggestions.length}
+          <div class="code-suggest" role="group" aria-label={t('code_suggestions')}>
+            {#each suggestions as name (name)}
+              <button
+                type="button"
+                onmousedown={(e) => e.preventDefault()}
+                onclick={() => applyEdit(complete(typed, selection()[0], name))}
+              >
+                {name}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        <div class="code-keys" role="toolbar" aria-label={t('code_keys_label')}>
+          <button
+            type="button"
+            aria-label={t('code_key_unindent')}
+            onmousedown={(e) => e.preventDefault()}
+            onclick={() => applyEdit(unindent(typed, ...selection()))}
+          >
+            ⇤
+          </button>
+          <button
+            type="button"
+            aria-label={t('code_key_indent')}
+            onmousedown={(e) => e.preventDefault()}
+            onclick={() => applyEdit(indent(typed, ...selection()))}
+          >
+            ⇥
+          </button>
+          {#each KEYS as key (key.text)}
+            <button
+              type="button"
+              onmousedown={(e) => e.preventDefault()}
+              onclick={() => applyEdit(typeKey(typed, ...selection(), key))}
+            >
+              {key.text.trim()}
+            </button>
+          {/each}
+          <button
+            type="button"
+            aria-label={t('code_key_smaller')}
+            onclick={() => (codeSize = Math.max(0.75, codeSize - 0.15))}
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            aria-label={t('code_key_bigger')}
+            onclick={() => (codeSize = Math.min(1.5, codeSize + 0.15))}
+          >
+            A+
+          </button>
+        </div>
         <p id="python-keys" class="note">{t('code_python_keys')}</p>
         <div class="actions">
           <button type="button" class="secondary" onclick={copyPython}>{t('code_copy')}</button>
@@ -1312,14 +1417,58 @@
     margin-block-end: 0.25rem;
     font-weight: 600;
   }
-  .code {
-    inline-size: 100%;
-    min-block-size: 18rem;
-    padding: 0.75rem;
+  .code-wrap {
+    display: flex;
     border: 1px solid #5a6368;
     border-radius: 6px;
     font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
-    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .gutter {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    min-inline-size: 2.25em;
+    max-block-size: 18rem;
+    overflow: hidden;
+    padding: 0.75rem 0.375rem;
+    border-inline-end: 1px solid #d0d5d8;
+    background: #f6f7f8;
+    color: #4a5258;
+    text-align: end;
+    user-select: none;
+  }
+  .code-keys,
+  .code-suggest {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-block: 0.375rem;
+  }
+  .code-keys button,
+  .code-suggest button {
+    flex: none;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 0.5rem;
+    border: 1px solid #5a6368;
+    border-radius: 6px;
+    background: #fff;
+    color: #000;
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 1rem;
+    white-space: pre;
+  }
+  .code {
+    flex: 1;
+    min-inline-size: 0;
+    inline-size: 100%;
+    block-size: 18rem;
+    min-block-size: 18rem;
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 0 6px 6px 0;
+    font: inherit;
     line-height: 1.5;
     tab-size: 4;
     white-space: pre;

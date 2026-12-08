@@ -3776,5 +3776,11 @@
   "code_stage_edit": "Python pathway, stage 2 (Edit): change the program in Python.",
   "code_stage_write": "Python pathway, stage 3 (Write): write the program in Python.",
   "code_stage_build": "Python pathway, stage 4 (Build): build the project in Python.",
-  "code_stage_edit_blocks": "These blocks show the program you started from. Your Python is what runs."
+  "code_stage_edit_blocks": "These blocks show the program you started from. Your Python is what runs.",
+  "code_keys_label": "Code keys",
+  "code_key_indent": "Indent",
+  "code_key_unindent": "Un-indent",
+  "code_key_smaller": "Smaller code",
+  "code_key_bigger": "Bigger code",
+  "code_suggestions": "Finish the word"
 }
