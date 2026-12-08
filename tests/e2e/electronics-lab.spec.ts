@@ -97,3 +97,40 @@ test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
     await page.getByRole('button', { name: 'Start again' }).click();
   });
 });
+
+test.describe('The lab on a topic page (electronics lab EL-b2)', () => {
+  test('the LED topic opens the lab with its starting circuit; Start again goes back to it', async ({
+    page
+  }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    // The lab's script loads only when asked for.
+    await expect(section.getByRole('toolbar', { name: 'Parts' })).toHaveCount(0);
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    const list = section.getByRole('list');
+    await expect(list.getByRole('button', { name: /LED \(Red\).*lit/ })).toBeVisible();
+    await expect(section.getByText('Everything is safe.')).toBeVisible();
+
+    // Change it: without the resistor the LED burns out.
+    await list.getByRole('button', { name: /^Resistor/ }).click();
+    await section.getByRole('button', { name: 'Remove' }).click();
+    await section.getByText('Place by hole name').click();
+    await section.getByRole('textbox', { name: 'From' }).fill('b3');
+    await section.getByRole('textbox', { name: 'To', exact: true }).fill('b6');
+    await section.getByRole('button', { name: 'Add wire' }).click();
+    await expect(section).toContainText('Too much current: the LED burnt out.');
+
+    // Kept for this page on the phone; Start again restores the starting circuit.
+    await page.reload();
+    await page
+      .getByRole('region', { name: 'Try it in the lab' })
+      .getByRole('button', { name: 'Open the lab here' })
+      .click();
+    await expect(section).toContainText('Too much current: the LED burnt out.');
+    await section.getByRole('button', { name: 'Start again' }).click();
+    await expect(section.getByText('Everything is safe.')).toBeVisible();
+    // The lab page keeps its own circuit, apart from this one.
+    await page.goto('/electronics/lab/');
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
+  });
+});

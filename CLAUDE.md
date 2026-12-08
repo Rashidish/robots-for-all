@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.81 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
+> **Version:** 0.82 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -157,6 +157,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/lessons     Lessons as Markdown + front matter (one folder per lesson)
 /content/projects    Project data, parts lists, templates (SVG)
 /content/worlds      Robot worlds and courses for the simulator (JSON, checked)
+/content/circuits    Starting circuits for the electronics lab (JSON, checked; reviewed like worlds)
 /content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
@@ -210,6 +211,7 @@ next: p1-cam-01          # lesson id or null
 templates: [rhino-parts]   # sheets in content/projects/<id>/templates/<name>.ts
 starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson folder
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
+lab: null                # electronics lab on the page with this starting circuit: content/circuits/<id>.json
 hardware: none           # none | microbit | microbit-motor
 track: blocks            # blocks | python (Python pathway, enrichment beyond CAPS)
 stage: null              # python track only: 1 Read | 2 Edit | 3 Write | 4 Build (sets the editor's mode)
@@ -411,3 +413,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.79 | 2026-12-08 | Logged from the planning chat (2026-12-06): §10 Don'ts, no colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` |
 | 0.80 | 2026-12-08 | Lesson format: `track` and `stage` (Python pathway PY-a1) |
 | 0.81 | 2026-12-08 | Lesson format: `program_checks` (Python pathway PY-b2: checks ticked in the editor) |
+| 0.82 | 2026-12-08 | Lesson format: `lab` (electronics lab EL-b2: a starting circuit on the page); repo layout `content/circuits` |

@@ -6,6 +6,7 @@ import { showDrafts } from '../lessons/load';
 import { isVisible } from '../lessons/schema';
 import { hidden } from '../withdrawn';
 import { ELECTRONICS_FAMILIES } from '../electronics/schema';
+import { circuitIds } from '../lab/circuits';
 import { MACHINE_FAMILIES } from '../machines/schema';
 import { checkSections, linkProblems } from './schema';
 import { getTopicTranslations } from './translations';
@@ -75,6 +76,9 @@ async function load(kind: TopicKind): Promise<TopicEntry[]> {
       problems.push(`${topic.id}: front matter id "${topic.data.id}" must match the folder name`);
     }
     for (const p of checkSections(topic.body ?? '')) problems.push(`${topic.id}: ${p}`);
+    const lab = 'lab' in topic.data ? topic.data.lab : null;
+    if (lab && !circuitIds().has(lab))
+      problems.push(`${topic.id}: lab circuit "${lab}" not found in content/circuits/`);
     if (!topicPicture(kind, topic.id)) {
       problems.push(`${topic.id}: picture.svg not found in content/${kind}/${topic.id}/`);
     }

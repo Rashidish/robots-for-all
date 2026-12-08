@@ -345,7 +345,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [x] **EL-a: `packages/circuit`** (2026-12-08, #385): model, DC solver (modified nodal analysis, simple diode model), safe part list capped at 6 V, tests against worked examples.
 - [x] **EL-b1: breadboard view** (2026-12-08, #386) (EL-1, EL-2, EL-5, EL-8): the lab page `/electronics/lab/`, tap-to-place and tap-to-wire, feedback and safe failures with one-tap undo.
-- [ ] **EL-b2: embedded lab** (EL-1): `lab: <circuit id>` in lesson and Electronics topic front matter opens a starting circuit (circuits in `content/circuits`, checked at build).
+- [x] **EL-b2: embedded lab** (2026-12-08, #PRC) (EL-1): `lab: <circuit id>` in lesson and Electronics topic front matter opens a starting circuit (circuits in `content/circuits`, checked at build).
 - [ ] **EL-c: diagram view, meter, micro:bit** (EL-3, EL-6, EL-7).
 - [ ] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10).
 - [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12).

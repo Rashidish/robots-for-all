@@ -13,6 +13,7 @@ real_part: a 5 mm LED with a resistor
 lessons: [p2-display-01]
 learn_first: [microcontroller]
 related: [buzzer-speaker]
+lab: led-resistor # the starting circuit in the lab on this page (content/circuits)
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: RS.4.1 LED output (2021 draft, to confirm)

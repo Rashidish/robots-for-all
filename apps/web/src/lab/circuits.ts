@@ -1,0 +1,56 @@
+// Starting circuits for the embedded lab (electronics lab EL-1, EL-b2): content/circuits/<id>.json,
+// checked when the site is built like robot worlds. A lesson or Electronics topic names one with
+// `lab: <id>`; it opens on the page with that circuit. Circuits are facts (no words), reviewed
+// like worlds: the live site shows only published ones.
+import { type Circuit, circuitProblems } from '../../../../packages/circuit/src/model';
+
+const files = import.meta.glob<unknown>('../../../../content/circuits/*.json', {
+  eager: true,
+  import: 'default'
+});
+
+const STATUSES = ['draft', 'in_review', 'published'];
+
+export interface CircuitFile {
+  id: string;
+  status: 'draft' | 'in_review' | 'published';
+  circuit: Circuit;
+}
+
+/** Every problem in a starting-circuit file, as "<path>: <message>". */
+export function circuitFileProblems(file: string, spec: unknown): string[] {
+  if (typeof spec !== 'object' || spec === null || Array.isArray(spec))
+    return ['$: must be an object'];
+  const s = spec as Record<string, unknown>;
+  const out: string[] = [];
+  for (const k of Object.keys(s))
+    if (!['id', 'status', 'circuit'].includes(k)) out.push(`$.${k}: is not a field`);
+  if (`${String(s['id'])}.json` !== file) out.push('$.id: must match the file name');
+  if (!STATUSES.includes(String(s['status'])))
+    out.push('$.status: is required (draft, in_review or published)');
+  out.push(...circuitProblems(s['circuit']).map((p) => p.replace(/^\$/, '$.circuit')));
+  return out;
+}
+
+/** Every problem in every circuit file, for the build. */
+export function circuitsProblems(): string[] {
+  return Object.entries(files).flatMap(([path, spec]) => {
+    const file = path.split('/').pop() ?? path;
+    return circuitFileProblems(file, spec).map((p) => `content/circuits/${file}: ${p}`);
+  });
+}
+
+const all = (): CircuitFile[] =>
+  Object.entries(files).flatMap(([path, spec]) =>
+    circuitFileProblems(path.split('/').pop() ?? path, spec).length ? [] : [spec as CircuitFile]
+  );
+
+/** The ids of all circuits, for checking `lab:` fields. */
+export const circuitIds = (): Set<string> => new Set(all().map((c) => c.id));
+
+/** A starting circuit, if it may be shown on this site (published, or any on the drafts site). */
+export function startingCircuit(id: string, showDrafts: boolean): Circuit | null {
+  const file = all().find((c) => c.id === id);
+  if (!file || (!showDrafts && file.status !== 'published')) return null;
+  return file.circuit;
+}
