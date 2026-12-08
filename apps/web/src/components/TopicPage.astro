@@ -17,6 +17,8 @@ import { isOff } from '../withdrawn';
 import { getRecipes, recipeName } from '../recipes/load';
 import { recipesUsing } from '../recipes/schema';
 import HistoryFact from './HistoryFact.astro';
+import LabEmbed from './LabEmbed.astro';
+import { startingCircuit } from '../lab/circuits';
 
 interface Props {
   kind: TopicKind;
@@ -32,6 +34,9 @@ const { data } = local;
 const electronics = 'boards' in data ? data : null;
 const boxFirst = electronics !== null && safetyFirst(electronics);
 const textLang = local.lang === pageLang() ? undefined : local.lang;
+// The electronics lab with this topic's starting circuit (electronics lab EL-b2), when reviewed.
+const labId = 'lab' in topic.data ? topic.data.lab : null;
+const labCircuit = labId ? startingCircuit(labId, __RFA_SHOW_DRAFTS__) : null;
 const { Content } = await render(local.entry);
 const withdrawnHere = isOff(KINDS[kind].withdrawn, topic.id);
 
@@ -210,6 +215,10 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
         </table>
       </div>
     </section>
+  )}
+
+  {labId && labCircuit && (
+    <LabEmbed id={labId} circuit={labCircuit} page={`${route}/${topic.id}`} />
   )}
 
   {topicLessons.length > 0 && (

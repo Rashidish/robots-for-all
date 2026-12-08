@@ -9,6 +9,8 @@ import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
+import LabEmbed from '../../components/LabEmbed.astro';
+import { startingCircuit } from '../../lab/circuits';
 import { getCatalogue, whereToBuy } from '../../parts/load';
 import WhereToBuy from '../../components/WhereToBuy.astro';
 import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
@@ -59,6 +61,8 @@ const world =
   data.world && !hidden('world', data.world) && (__RFA_SHOW_DRAFTS__ || worldPublished(data.world))
     ? data.world
     : null;
+// The electronics lab with the lesson's starting circuit (electronics lab EL-b2), when reviewed.
+const labCircuit = data.lab ? startingCircuit(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const starter = data.starter_program
   ? starterLink(
       lesson.id,
@@ -341,6 +345,10 @@ const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
   </section>
 
   <HelperPanel lesson={lesson.id} />
+
+  {data.lab && labCircuit && (
+    <LabEmbed id={data.lab} circuit={labCircuit} page={`lessons/${lesson.id}`} />
+  )}
 
   {starter && (
     <section class="code-start" aria-labelledby="code-start-title">

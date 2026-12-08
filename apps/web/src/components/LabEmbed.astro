@@ -1,0 +1,67 @@
+---
+// The electronics lab on a lesson or Electronics topic page (electronics lab EL-1, EL-b2): the
+// page's starting circuit, opened on the page with one tap. The lab's script loads only then, so
+// the page stays light; the circuit itself is on the page, so it opens offline once the page is.
+import type { Circuit } from '../../../../packages/circuit/src/model';
+import { m } from '../i18n';
+
+interface Props {
+  /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
+  id: string;
+  circuit: Circuit;
+  /** The page it's on, e.g. "electronics/led". */
+  page: string;
+}
+const { id, circuit, page } = Astro.props;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^(lab|circuit)_/.test(key))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<section class="lab-embed" aria-labelledby="lab-embed-title">
+  <h2 id="lab-embed-title">{m.lab_embed_title()}</h2>
+  <p>{m.lab_embed_about()}</p>
+  <div
+    class="lab-embed-target"
+    data-labels={JSON.stringify(labels)}
+    data-circuit={JSON.stringify(circuit)}
+    data-store={`rfa-lab-circuit:${page}:${id}`}
+  >
+    <button type="button" class="button lab-embed-open">
+      {m.lab_embed_open()}
+    </button>
+  </div>
+</section>
+
+<script>
+  for (const target of document.querySelectorAll<HTMLElement>('.lab-embed-target')) {
+    target.querySelector('.lab-embed-open')?.addEventListener('click', () => {
+      const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+      const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
+      const storeKey = target.dataset['store'];
+      void Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
+        ([{ mount }, { default: CircuitLab }]) => {
+          target.replaceChildren();
+          mount(CircuitLab, {
+            target,
+            props: { labels, start: start as never, ...(storeKey ? { storeKey } : {}) }
+          });
+        }
+      );
+    });
+  }
+</script>
+
+<style>
+  .lab-embed {
+    margin: var(--space-4) 0;
+  }
+
+  .lab-embed-open {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

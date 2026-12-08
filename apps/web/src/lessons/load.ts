@@ -11,6 +11,7 @@ import { languageProblems } from './languages';
 import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
+import { circuitIds, circuitsProblems } from '../lab/circuits';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
 
@@ -68,6 +69,7 @@ export async function getLessons(): Promise<LessonEntry[]> {
   // fails the build (M4 spec FR-4, FR-8).
   problems.push(
     ...worldProblems(),
+    ...circuitsProblems(),
     ...seasonProblems(),
     ...languageProblems(),
     ...juniorProblems(),
@@ -88,12 +90,17 @@ export async function getLessons(): Promise<LessonEntry[]> {
     ).problems.map((p) => `content/home/questions.json: ${p}`)
   );
   const worlds = worldIds();
+  const circuits = circuitIds();
   const missions = new Set(juniorMissions().map((j) => j.id));
   for (const lesson of all) {
     for (const id of [...lesson.data.junior_missions, ...lesson.data.junior_check]) {
       if (!missions.has(id))
         problems.push(`${lesson.id}: mission "${id}" not found in content/junior/`);
     }
+    if (lesson.data.lab && !circuits.has(lesson.data.lab))
+      problems.push(
+        `${lesson.id}: lab circuit "${lesson.data.lab}" not found in content/circuits/`
+      );
     const world = lesson.data.world;
     if (world && !worlds.has(world)) {
       problems.push(`${lesson.id}: world "${world}" not found in content/worlds/`);

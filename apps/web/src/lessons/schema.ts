@@ -173,6 +173,15 @@ export const lessonSchema = z
       .regex(/^[a-z]+(-[a-z]+)*$/, 'world ids are file names in content/worlds without .json')
       .nullable()
       .default(null),
+    /** A starting circuit for the electronics lab on the page (EL-1): content/circuits/<id>.json. */
+    lab: z
+      .string()
+      .regex(
+        /^[a-z0-9]+(-[a-z0-9]+)*$/,
+        'circuit ids are file names in content/circuits without .json'
+      )
+      .nullable()
+      .default(null),
     /**
      * Junior: the CAPS Coding and Robotics codes the lesson covers (docs/caps-foundation-codes.md),
      * checked against its grades.

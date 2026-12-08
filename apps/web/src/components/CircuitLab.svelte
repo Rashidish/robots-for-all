@@ -25,11 +25,14 @@
 
   interface Props {
     labels: Record<string, string>;
+    /** The embedded lab's starting circuit (EL-b2); Start again goes back to it. */
+    start?: Circuit | null;
+    /** Where the circuit is kept on the phone: one place per lesson or topic, and one for the lab page. */
+    storeKey?: string;
   }
-  let { labels }: Props = $props();
+  let { labels, start = null, storeKey = 'rfa-lab-circuit' }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
-  const STORE = 'rfa-lab-circuit';
   const OHMS = [10, 47, 100, 220, 330, 470, 1_000, 2_200, 4_700, 10_000, 47_000, 100_000];
   const VOLTS = [1.5, 3, 4.5, 6];
   const COLOURS = Object.keys(LED_VOLTS) as LedColour[];
@@ -38,7 +41,9 @@
   type Tool =
     { kind: 'choose' } | { kind: 'place'; part: PartKind } | { kind: 'wire'; from: string | null };
 
-  let circuit = $state<Circuit>({ parts: [], wires: [] });
+  const fresh = (): Circuit =>
+    start ? (JSON.parse(JSON.stringify(start)) as Circuit) : { parts: [], wires: [] };
+  let circuit = $state<Circuit>(fresh());
   let past = $state<Circuit[]>([]);
   let future = $state<Circuit[]>([]);
   let tool = $state<Tool>({ kind: 'choose' });
@@ -75,10 +80,10 @@
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     try {
-      const saved: unknown = JSON.parse(store()?.getItem(STORE) ?? 'null');
+      const saved: unknown = JSON.parse(store()?.getItem(storeKey) ?? 'null');
       if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
     } catch {
-      // A broken saved circuit is ignored: the lab starts empty.
+      // A broken saved circuit is ignored: the lab starts afresh.
     }
   });
 
@@ -95,7 +100,7 @@
     circuit = next;
     notice = '';
     try {
-      store()?.setItem(STORE, JSON.stringify(next));
+      store()?.setItem(storeKey, JSON.stringify(next));
     } catch {
       // Full or blocked storage: the circuit still works, it just isn't kept.
     }
@@ -123,14 +128,14 @@
 
   function keep() {
     try {
-      store()?.setItem(STORE, JSON.stringify(circuit));
+      store()?.setItem(storeKey, JSON.stringify(circuit));
     } catch {
       // As above.
     }
   }
 
   function clear() {
-    change({ parts: [], wires: [] });
+    change(fresh());
     selected = null;
     tool = { kind: 'choose' };
   }

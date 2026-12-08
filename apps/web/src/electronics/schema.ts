@@ -65,7 +65,16 @@ export const electronicsSchema = topicRules(
       })
       .optional(),
     /** The microcontroller topic's board comparison (EL-8). */
-    boards: z.array(board).default([])
+    boards: z.array(board).default([]),
+    /** A starting circuit for the electronics lab on the page (lab EL-1): content/circuits/<id>.json. */
+    lab: z
+      .string()
+      .regex(
+        /^[a-z0-9]+(-[a-z0-9]+)*$/,
+        'circuit ids are file names in content/circuits without .json'
+      )
+      .nullable()
+      .default(null)
   })
 ).refine((t) => t.family !== 'power' || t.voltage !== undefined, {
   message: 'Power topics give their voltage (shown in the safety box)',
