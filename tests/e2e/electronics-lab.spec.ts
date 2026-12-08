@@ -134,3 +134,27 @@ test.describe('The lab on a topic page (electronics lab EL-b2)', () => {
     await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
   });
 });
+
+test.describe('The circuit diagram view (electronics lab EL-3)', () => {
+  test('the same circuit as CAPS symbols; tap a symbol to choose its part', async ({ page }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await section.getByRole('button', { name: 'Circuit diagram' }).click();
+    const diagram = section.getByRole('img', { name: 'Circuit diagram' });
+    await expect(diagram).toBeVisible();
+    await expect(section.getByRole('img', { name: 'Breadboard' })).toHaveCount(0);
+    // Battery, resistor and LED: three symbols, with their values.
+    await expect(diagram.locator('g.symbol')).toHaveCount(3);
+    await expect(diagram).toContainText('4.5 V');
+    await expect(diagram).toContainText('220 Ω');
+    await diagram.locator('g.symbol').nth(1).click();
+    await expect(section.getByRole('heading', { level: 2, name: /^Resistor 220 Ω/ })).toBeVisible();
+    // Choosing a part to place goes back to the breadboard.
+    await section
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'LED' })
+      .click();
+    await expect(section.getByRole('img', { name: 'Breadboard' })).toBeVisible();
+  });
+});

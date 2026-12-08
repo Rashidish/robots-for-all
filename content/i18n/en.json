@@ -3853,6 +3853,8 @@
   "lab_zoom_in": "Bigger",
   "lab_zoom_out": "Smaller",
   "lab_board": "Breadboard",
+  "lab_diagram": "Circuit diagram",
+  "lab_view": "View",
   "lab_hint_place": "Tap a hole for the first leg. The other legs go in the rows below.",
   "lab_hint_battery": "Tap a row to plug the battery pack into the + and − rails.",
   "lab_hint_wire_from": "Tap the hole where the wire starts.",
