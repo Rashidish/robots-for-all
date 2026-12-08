@@ -2,6 +2,7 @@
 // runs in the on-screen micro:bit, and the pins it sets drive the circuit on the breadboard.
 // The program comes from "My programs" on this phone (the editor's store); nothing is uploaded.
 import type { Circuit } from '../../../../packages/circuit/src/model';
+import type { Solution } from '../../../../packages/circuit/src/solve';
 import { filesFor, toPython } from '../../../../packages/blocks/src/python';
 import { fromBlockly } from '../../../../packages/blocks/src/blockly/serialization';
 import { parseProgram } from '../../../../packages/blocks/src/program';
@@ -59,4 +60,33 @@ export function withOutputs(circuit: Circuit, outputs: Outputs): Circuit {
       p.kind === 'microbit' ? { ...p, props: { ...p.props, outputs: { ...outputs } } } : p
     )
   };
+}
+
+/** What the circuit puts on a pin the program doesn't set: high or low, and 0–1023 for 0–3 V. */
+export interface PinInput {
+  pin: 0 | 1 | 2;
+  digital: 0 | 1;
+  analog: number;
+}
+
+/**
+ * The micro:bit's input pins as its program reads them (EL-c3b): read_digital is high above
+ * 1.5 V, read_analog gives 0 to 1023 for 0 to 3 V from its GND. The first micro:bit only (the
+ * lab runs one program). A pin the program set is an output and isn't read here.
+ */
+export function pinInputs(circuit: Circuit, solution: Solution, outputs: Outputs): PinInput[] {
+  const mb = circuit.parts.find((p) => p.kind === 'microbit');
+  if (!mb) return [];
+  const gnd = solution.volts[mb.at['GND'] ?? ''] ?? 0;
+  const out: PinInput[] = [];
+  (['P0', 'P1', 'P2'] as const).forEach((name, pin) => {
+    if (outputs[name] !== undefined) return;
+    const volts = (solution.volts[mb.at[name] ?? ''] ?? gnd) - gnd;
+    out.push({
+      pin: pin as 0 | 1 | 2,
+      digital: solution.reads[`${mb.id}.${name}`] ?? 0,
+      analog: Math.max(0, Math.min(1023, Math.round((volts / 3) * 1023)))
+    });
+  });
+  return out;
 }

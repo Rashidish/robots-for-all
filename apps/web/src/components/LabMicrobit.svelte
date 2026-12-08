@@ -5,14 +5,23 @@
   // loads only when Run is pressed, so the lab stays light until then.
   import { onMount } from 'svelte';
   import simulatorBuild from '../../simulator.json';
-  import { labPrograms, type Outputs, pinLevel, pinName, programFiles } from '../lab/program';
+  import {
+    labPrograms,
+    type Outputs,
+    type PinInput,
+    pinLevel,
+    pinName,
+    programFiles
+  } from '../lab/program';
 
   interface Props {
     labels: Record<string, string>;
     /** The pins the running program set, or null when it stops. */
     onoutputs: (outputs: Outputs | null) => void;
+    /** What the circuit puts on the pins the program doesn't set (EL-c3b), for it to read. */
+    inputs?: PinInput[];
   }
-  let { labels, onoutputs }: Props = $props();
+  let { labels, onoutputs, inputs = [] }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   const src = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
@@ -47,6 +56,16 @@
     frame?.contentWindow?.postMessage(message, window.location.origin);
   }
 
+  /** Puts the circuit's voltage on each input pin, so read_digital and read_analog see it. */
+  function sendInputs() {
+    for (const q of inputs) post({ kind: 'pin_input', ...q });
+  }
+
+  // Whenever the circuit changes while a program runs (a button pressed, the light changed).
+  $effect(() => {
+    if (running) sendInputs();
+  });
+
   function flash() {
     const program = programs.find((p) => p.id === chosen)?.program;
     const files = program ? programFiles(program) : null;
@@ -58,6 +77,7 @@
     const encoder = new TextEncoder();
     outputs = {};
     onoutputs({});
+    sendInputs();
     post({
       kind: 'flash',
       filesystem: Object.fromEntries(

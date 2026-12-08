@@ -32,6 +32,10 @@ Option C. CI builds `microbit-foundation/micropython-microbit-v2-simulator` at t
    micro:bit logo mark, which we never show. `scripts/neutral-logo.mjs` replaces it at build time
    with a plain round touch pad, keeping the `#Logo` element the simulator listens to for touches;
    it fails if upstream changes that group. A test checks the served build.
+4. **Pin inputs from a circuit** (electronics lab EL-c3b, 2026-12-08): upstream's `read_digital`
+   and `read_analog` always return 0. They now return what the embedding page puts on P0–P2 with
+   a `pin_input` message (checked: pins 0–2, digital 0 or 1, analog 0–1023), or 0 as before when
+   it sends none. The electronics lab sends the voltage its circuit puts on each input pin.
 
 ## Security
 `/simulator/*` keeps the site's policy with two changes only: `'wasm-unsafe-eval'` (compiles

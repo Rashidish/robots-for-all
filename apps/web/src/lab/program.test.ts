@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Circuit } from '../../../../packages/circuit/src/model';
 import { solve } from '../../../../packages/circuit/src/solve';
 import { STORAGE_KEY } from '../code/storage';
-import { labPrograms, pinLevel, pinName, programFiles, withOutputs } from './program';
+import { labPrograms, pinInputs, pinLevel, pinName, programFiles, withOutputs } from './program';
 
 const storage = (value: unknown) => ({
   getItem: (key: string) => (key === STORAGE_KEY ? JSON.stringify(value) : null)
@@ -63,5 +63,50 @@ describe('the micro:bit in the lab (EL-7)', () => {
     expect(solve(withOutputs(c, { P0: 0 })).parts['led1']?.level ?? 0).toBe(0);
     // The circuit itself is left as it was.
     expect(c.parts[0]?.props).toBeUndefined();
+  });
+});
+
+describe('the micro:bit reads the circuit (EL-c3b)', () => {
+  // A potentiometer from 3V to GND with its wiper on P1, and a push button from 3V to P2.
+  const c: Circuit = {
+    parts: [
+      { id: 'mb1', kind: 'microbit', at: { '3V': 'a1', GND: 'a2', P0: 'a3', P1: 'a4', P2: 'a5' } },
+      {
+        id: 'pot1',
+        kind: 'potentiometer',
+        at: { a: 'g1', w: 'g4', b: 'g2' },
+        props: { ohms: 10_000, level: 0.5 }
+      },
+      { id: 'btn1', kind: 'button', at: { a: 'h1', b: 'h5' }, props: { on: false } },
+      // A pull-down, as on a real board: without it an open button leaves P2 floating.
+      { id: 'r1', kind: 'resistor', at: { a: 'i2', b: 'i5' }, props: { ohms: 10_000 } }
+    ],
+    wires: [
+      { id: 'w1', from: 'e1', to: 'f1' },
+      { id: 'w2', from: 'e2', to: 'f2' },
+      { id: 'w3', from: 'e4', to: 'f4' },
+      { id: 'w4', from: 'e5', to: 'f5' }
+    ]
+  };
+
+  it('gives each input pin its voltage, high or low and 0 to 1023', () => {
+    const inputs = pinInputs(c, solve(c), {});
+    const p1 = inputs.find((q) => q.pin === 1);
+    const p2 = inputs.find((q) => q.pin === 2);
+    expect(p1?.analog).toBeGreaterThan(400);
+    expect(p1?.analog).toBeLessThan(620);
+    expect(p2).toEqual({ pin: 2, digital: 0, analog: 0 });
+    const pressed: Circuit = {
+      ...c,
+      parts: c.parts.map((p) => (p.id === 'btn1' ? { ...p, props: { on: true } } : p))
+    };
+    const q2 = pinInputs(pressed, solve(pressed), {}).find((q) => q.pin === 2);
+    expect(q2?.digital).toBe(1);
+    expect(q2?.analog).toBeGreaterThan(1000);
+  });
+
+  it('leaves out the pins the program set, and circuits with no micro:bit', () => {
+    expect(pinInputs(c, solve(c), { P0: 1 }).map((q) => q.pin)).toEqual([1, 2]);
+    expect(pinInputs({ parts: [], wires: [] }, solve({ parts: [], wires: [] }), {})).toEqual([]);
   });
 });
