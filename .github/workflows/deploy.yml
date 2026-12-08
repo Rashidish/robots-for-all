@@ -290,6 +290,33 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://robotsforall.org.za/files/upload)
           case "$code" in 401) echo "Refused without a sign-in ($code).";; *) echo "::error::Got $code"; exit 1;; esac
 
+  deploy-shop:
+    name: Deploy the shop service (Cloudflare Worker)
+    runs-on: ubuntu-latest
+    # Only from main, and only once the owner has set it up (docs/deploy.md §14): the repository
+    # variable SHOP_DEPLOY=true plus the Worker's secrets. Pull requests never deploy it.
+    if: github.event_name == 'push' && vars.SHOP_DEPLOY == 'true'
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Publish the Worker (robotsforall.org.za/shop/*)
+        working-directory: apps/shop
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: The live service has no test payment page
+        run: |
+          sleep 15
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://robotsforall.org.za/shop/test-pay)
+          case "$code" in 404) echo "No test payment page ($code).";; *) echo "::error::Got $code: PAY_PROVIDER must not be test on the live site"; exit 1;; esac
+
   deploy-notify:
     name: Deploy the parent messaging service (Cloudflare Worker)
     runs-on: ubuntu-latest

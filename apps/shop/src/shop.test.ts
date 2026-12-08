@@ -1,0 +1,204 @@
+// The shop service (kit store KS-b1, ADR-0027): checkouts only for the adult's own card order,
+// webhooks only with a good signature, the test page only in test mode.
+import { describe, expect, it } from 'vitest';
+import { clearAddresses, type Env, handle, provider } from './handler';
+import { hmac, TEST_SIGNATURE } from './providers';
+
+const SECRET = 's'.repeat(40);
+const REF = 'O-2026-ABC234';
+const TOKEN = 'aaa.bbb.ccc';
+const ID = '11111111-1111-4111-8111-111111111111';
+
+const env = (over: Partial<Env> = {}): Env => ({
+  SUPABASE_URL: 'https://db.example',
+  SUPABASE_ANON_KEY: 'anon',
+  SUPABASE_SERVICE_KEY: 'service',
+  PAY_PROVIDER: 'test',
+  TEST_WEBHOOK_SECRET: SECRET,
+  ...over
+});
+
+type Answer = { status?: number; body: unknown };
+
+/** A database stand-in: records the calls, answers by function name. */
+function db(answers: Record<string, Answer>) {
+  const calls: { fn: string; args: Record<string, unknown>; auth: string }[] = [];
+  const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const auth = new Headers(init?.headers).get('authorization') ?? '';
+    if (url.endsWith('/auth/v1/user'))
+      return auth === `Bearer ${TOKEN}`
+        ? Response.json({ id: 'adult-1' })
+        : new Response('{}', { status: 401 });
+    const fn = url.split('/rpc/')[1] ?? '';
+    const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+    calls.push({ fn, args, auth });
+    const a = answers[fn] ?? { body: null };
+    return new Response(JSON.stringify(a.body), { status: a.status ?? 200 });
+  }) as typeof fetch;
+  return { calls, deps: { fetch: f, newId: () => ID } };
+}
+
+const order = {
+  reference: REF,
+  status: 'awaiting_payment',
+  pay_method: 'card',
+  total_cents: 45000
+};
+
+const post = (path: string, body: unknown, auth = true) =>
+  new Request(`https://robotsforall.org.za${path}`, {
+    method: 'POST',
+    headers: auth ? { authorization: `Bearer ${TOKEN}` } : {},
+    body: JSON.stringify(body)
+  });
+
+describe('checkout', () => {
+  it('starts a test checkout for the adult’s own card order and records it pending', async () => {
+    const { calls, deps } = db({
+      order_view: { body: order },
+      shop_payment_start: { body: 45000 }
+    });
+    const res = await handle(post('/shop/checkout', { reference: REF }), env(), deps);
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    expect(url).toMatch(/^\/shop\/test-pay\?/);
+    expect(calls[0]).toMatchObject({ fn: 'order_view', auth: `Bearer ${TOKEN}` });
+    expect(calls[1]).toMatchObject({
+      fn: 'shop_payment_start',
+      auth: 'Bearer service',
+      args: {
+        p_reference: REF,
+        p_adult: 'adult-1',
+        p_provider: 'test',
+        p_provider_ref: `test_${ID}`
+      }
+    });
+  });
+
+  it('refuses without a sign-in, a bad reference, or someone else’s or a paid order', async () => {
+    const { deps } = db({ order_view: { body: null } });
+    expect(
+      (await handle(post('/shop/checkout', { reference: REF }, false), env(), deps)).status
+    ).toBe(401);
+    expect((await handle(post('/shop/checkout', { reference: 'nope' }), env(), deps)).status).toBe(
+      400
+    );
+    expect((await handle(post('/shop/checkout', { reference: REF }), env(), deps)).status).toBe(
+      404
+    );
+    const paid = db({ order_view: { body: { ...order, status: 'paid' } } });
+    expect(
+      (await handle(post('/shop/checkout', { reference: REF }), env(), paid.deps)).status
+    ).toBe(409);
+    const eft = db({ order_view: { body: { ...order, pay_method: 'eft' } } });
+    expect((await handle(post('/shop/checkout', { reference: REF }), env(), eft.deps)).status).toBe(
+      409
+    );
+  });
+
+  it('says card payments are not set up without a provider', async () => {
+    const { deps } = db({});
+    const res = await handle(
+      post('/shop/checkout', { reference: REF }),
+      env({ PAY_PROVIDER: '' }),
+      deps
+    );
+    expect(res.status).toBe(503);
+    expect(provider(env({ TEST_WEBHOOK_SECRET: 'short' }), deps)).toBeNull();
+  });
+});
+
+describe('webhook', () => {
+  const hook = async (body: string, sig?: string) =>
+    new Request('https://robotsforall.org.za/shop/webhook/test', {
+      method: 'POST',
+      headers: { [TEST_SIGNATURE]: sig ?? (await hmac(SECRET, `hook|${body}`)) },
+      body
+    });
+  const body = JSON.stringify({ session: `test_${ID}`, succeeded: true, amount_cents: 45000 });
+
+  it('records a signed result', async () => {
+    const { calls, deps } = db({ shop_payment_result: { body: 'paid' } });
+    const res = await handle(await hook(body), env(), deps);
+    expect(res.status).toBe(200);
+    expect(calls[0]).toMatchObject({
+      fn: 'shop_payment_result',
+      auth: 'Bearer service',
+      args: {
+        p_provider: 'test',
+        p_provider_ref: `test_${ID}`,
+        p_succeeded: true,
+        p_amount_cents: 45000
+      }
+    });
+  });
+
+  it('refuses a bad signature and an unknown provider', async () => {
+    const { calls, deps } = db({});
+    expect((await handle(await hook(body, 'f'.repeat(64)), env(), deps)).status).toBe(400);
+    const other = new Request('https://robotsforall.org.za/shop/webhook/other', {
+      method: 'POST',
+      body
+    });
+    expect((await handle(other, env(), deps)).status).toBe(404);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('test payment page', () => {
+  const page = async (deps: ReturnType<typeof db>['deps']) => {
+    const start = db({ order_view: { body: order }, shop_payment_start: { body: 45000 } });
+    const res = await handle(post('/shop/checkout', { reference: REF }), env(), start.deps);
+    const { url } = (await res.json()) as { url: string };
+    return { url, deps };
+  };
+
+  it('shows Pay and Fail, and Pay records a signed success then returns to the order', async () => {
+    const { calls, deps } = db({ shop_payment_result: { body: 'paid' } });
+    const { url } = await page(deps);
+    const get = await handle(new Request(`https://robotsforall.org.za${url}`), env(), deps);
+    expect(get.status).toBe(200);
+    const html = await get.text();
+    expect(html).toContain('value="pay"');
+    expect(html).not.toContain('<script');
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const res = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe(`/store/order/#${REF}`);
+    expect(calls[0]).toMatchObject({
+      fn: 'shop_payment_result',
+      args: { p_succeeded: true, p_amount_cents: 45000 }
+    });
+  });
+
+  it('refuses a changed amount and is gone outside test mode', async () => {
+    const { deps } = db({});
+    const { url } = await page(deps);
+    const changed = url.replace('a=45000', 'a=1');
+    expect(
+      (await handle(new Request(`https://robotsforall.org.za${changed}`), env(), deps)).status
+    ).toBe(400);
+    const live = env({ PAY_PROVIDER: 'payfast' });
+    expect(
+      (await handle(new Request(`https://robotsforall.org.za${url}`), live, deps)).status
+    ).toBe(404);
+  });
+});
+
+describe('daily clean-up', () => {
+  it('asks the database to clear old addresses', async () => {
+    const { calls, deps } = db({ shop_clear_old_addresses: { body: 3 } });
+    const out = await clearAddresses(env(), deps);
+    expect(out).toEqual({ ok: true, body: 3 });
+    expect(calls[0]?.fn).toBe('shop_clear_old_addresses');
+  });
+});
