@@ -1,5 +1,5 @@
 // The in-app newsletter (newsletter NL-0) on a 360 px phone: a learner sees the new-issue dot on
-// News, opens the child edition, and the dot goes; an adult reads the adult edition with earlier
+// Inbox, opens the child edition, and the dot goes; an adult reads the adult edition with earlier
 // issues folded, and a link off the site never shows for a learner. /db/ is faked.
 import { expect, test } from '@playwright/test';
 
@@ -88,8 +88,8 @@ test('a learner sees the dot, reads the child edition and the dot goes', async (
   }, LEARNER);
   await page.goto('/me/');
   const menu = page.getByRole('navigation', { name: 'Shortcuts' });
-  const news = menu.getByRole('link', { name: /^News/ });
-  await expect(news).toHaveAccessibleName('News New issue');
+  const news = menu.getByRole('link', { name: /^Inbox/ });
+  await expect(news).toHaveAccessibleName('Inbox New issue');
   await page.screenshot({ path: 'test-results/news-dot-360.png' });
 
   await news.click();
@@ -104,7 +104,7 @@ test('a learner sees the dot, reads the child edition and the dot goes', async (
 
   // Back on the learner's page the dot has gone; offline the issue still opens.
   await page.goto('/me/');
-  await expect(menu.getByRole('link', { name: /^News/ })).toHaveAccessibleName('News');
+  await expect(menu.getByRole('link', { name: /^Inbox/ })).toHaveAccessibleName('Inbox');
   await page.route('**/db/**', (route) => route.abort());
   await page.goto('/news/');
   await expect(page.getByText('No connection: this is the news last opened')).toBeVisible();
