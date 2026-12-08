@@ -1,0 +1,49 @@
+{
+  "id": "lab-doorbell",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "bat1",
+        "kind": "battery",
+        "at": {
+          "+": "+t1",
+          "-": "-t1"
+        },
+        "props": {
+          "volts": 4.5
+        }
+      },
+      {
+        "id": "z1",
+        "kind": "buzzer",
+        "at": {
+          "+": "d5",
+          "-": "d8"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "+t5",
+        "to": "a5"
+      },
+      {
+        "id": "w2",
+        "from": "a8",
+        "to": "-t8"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "only_when_pressed",
+      "part": "buzzer"
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}

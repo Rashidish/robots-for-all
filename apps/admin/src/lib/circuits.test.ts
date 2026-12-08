@@ -28,7 +28,11 @@ describe('lab circuits in the back office (electronics lab EL-e1)', () => {
       'Nothing burns out or gets hot'
     ]);
     expect(describeCheck({ check: 'only_when_pressed', part: 'buzzer' })).toBe(
-      'A buzzer is on only while the button is pressed'
+      'A buzzer is on only while the switch is on or the button is pressed'
+    );
+    expect(describeCheck({ check: 'on', part: 'led', count: 2 })).toBe('2 of the leds are on');
+    expect(describeCheck({ check: 'only_when_light', part: 'led' })).toBe(
+      'A led is on only when light shines on the light sensor'
     );
     // No build test is offered.
     expect(possibleDecisions(c)).toEqual(['approved', 'changes_requested']);

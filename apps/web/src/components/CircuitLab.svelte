@@ -394,7 +394,8 @@
 
   const goalText = (g: GoalCheck) => {
     const w = goalWords(g);
-    return w.part ? `${partName(w.part as PartKind)}: ${t(w.key)} ${String(w.ma)} mA` : t(w.key);
+    if (w.part) return `${partName(w.part as PartKind)}: ${t(w.key)} ${String(w.ma)} mA`;
+    return w.count ? t(w.key).replace('{n}', String(w.count)) : t(w.key);
   };
 
   const burnt = (id: string) =>

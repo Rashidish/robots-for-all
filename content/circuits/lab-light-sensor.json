@@ -1,0 +1,63 @@
+{
+  "id": "lab-light-sensor",
+  "status": "in_review",
+  "reviewed_by": null,
+  "circuit": {
+    "parts": [
+      {
+        "id": "bat1",
+        "kind": "battery",
+        "at": {
+          "+": "+t1",
+          "-": "-t1"
+        },
+        "props": {
+          "volts": 4.5
+        }
+      },
+      {
+        "id": "r1",
+        "kind": "resistor",
+        "at": {
+          "a": "c3",
+          "b": "c6"
+        },
+        "props": {
+          "ohms": 220
+        }
+      },
+      {
+        "id": "led1",
+        "kind": "led",
+        "at": {
+          "anode": "d6",
+          "cathode": "d7"
+        },
+        "props": {
+          "colour": "red"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "+t3",
+        "to": "a3"
+      },
+      {
+        "id": "w2",
+        "from": "a7",
+        "to": "-t7"
+      }
+    ]
+  },
+  "goal": [
+    {
+      "check": "only_when_light",
+      "part": "led"
+    },
+    {
+      "check": "safe"
+    }
+  ]
+}
