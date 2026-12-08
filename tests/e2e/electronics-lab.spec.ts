@@ -158,3 +158,34 @@ test.describe('The circuit diagram view (electronics lab EL-3)', () => {
     await expect(section.getByRole('img', { name: 'Breadboard' })).toBeVisible();
   });
 });
+
+test.describe('The meter (electronics lab EL-6)', () => {
+  test('volts between two holes, and a part’s current with Ohm’s law', async ({ page }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    const tray = section.getByRole('toolbar', { name: 'Parts' });
+    await expect(tray.getByRole('button', { name: 'Measure volts' })).toHaveCount(0);
+    await section.getByRole('button', { name: 'Meter', exact: true }).click();
+
+    // The resistor: about 11 mA, and V = I × R.
+    await section
+      .getByRole('list')
+      .getByRole('button', { name: /^Resistor/ })
+      .click();
+    await expect(section.getByText(/Current: 11\.\d mA/)).toBeVisible();
+    await expect(
+      section.getByText(/Ohm's law, V = I × R:\s+2\.\d\d V\s+=\s+11\.\d mA\s+×\s+220 Ω/)
+    ).toBeVisible();
+
+    // Probes across the battery's rails: nearly 4.5 V.
+    await tray.getByRole('button', { name: 'Measure volts' }).click();
+    const holes = section.locator('svg.board g.hole');
+    // Row 10: the + rail is second across, the − rail first.
+    await holes.nth(9 * 14 + 1).click();
+    await holes.nth(9 * 14).click();
+    await expect(section.getByRole('region', { name: 'Meter' })).toContainText(
+      /Volts between\s+\+t10\s+and\s+-t10:\s+4\.4\d V/
+    );
+  });
+});

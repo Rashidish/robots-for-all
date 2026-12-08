@@ -22,6 +22,7 @@
   import { type Circuit, circuitProblems, type Part } from '../../../../packages/circuit/src/model';
   import { LED_VOLTS, type LedColour, type PartKind } from '../../../../packages/circuit/src/parts';
   import { solve } from '../../../../packages/circuit/src/solve';
+  import { voltsAt } from '../lab/meter';
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
 
@@ -41,7 +42,10 @@
   const HOLES = boardHoles();
 
   type Tool =
-    { kind: 'choose' } | { kind: 'place'; part: PartKind } | { kind: 'wire'; from: string | null };
+    | { kind: 'choose' }
+    | { kind: 'place'; part: PartKind }
+    | { kind: 'wire'; from: string | null }
+    | { kind: 'meter'; red: string | null; black: string | null };
 
   const fresh = (): Circuit =>
     start ? (JSON.parse(JSON.stringify(start)) as Circuit) : { parts: [], wires: [] };
@@ -54,6 +58,8 @@
   let zoom = $state(1);
   /** Breadboard or circuit diagram (EL-3): two views of the same circuit. */
   let view = $state<'board' | 'diagram'>('board');
+  /** The meter (EL-6): probes for volts, and each part's current and voltage. Off at first. */
+  let meter = $state(false);
   let keyHole = $state('');
   let keyFrom = $state('');
   let keyTo = $state('');
@@ -61,6 +67,14 @@
   const result = $derived(solve(circuit));
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
+  // Volts at any hole: the voltage of its node, or null when nothing joins it to the circuit.
+  const nodeVolts = $derived(voltsAt(circuit, result));
+  const reading = $derived.by(() => {
+    if (tool.kind !== 'meter' || !tool.red || !tool.black) return null;
+    const a = nodeVolts(tool.red);
+    const b = nodeVolts(tool.black);
+    return a === null || b === null ? null : a - b;
+  });
   const chosenPart = $derived(circuit.parts.find((p) => p.id === selected) ?? null);
   const chosenWire = $derived(circuit.wires.find((w) => w.id === selected) ?? null);
   const hint = $derived(
@@ -68,7 +82,9 @@
       ? t(tool.part === 'battery' ? 'lab_hint_battery' : 'lab_hint_place')
       : tool.kind === 'wire'
         ? t(tool.from ? 'lab_hint_wire_to' : 'lab_hint_wire_from')
-        : t('lab_hint_choose')
+        : tool.kind === 'meter'
+          ? t(tool.red && !tool.black ? 'lab_hint_meter_black' : 'lab_hint_meter_red')
+          : t('lab_hint_choose')
   );
 
   function store(): Storage | null {
@@ -176,10 +192,20 @@
       tool = { kind: 'wire', from: null };
       return true;
     }
+    if (tool.kind === 'meter') {
+      tool =
+        tool.red && !tool.black
+          ? { kind: 'meter', red: tool.red, black: hole }
+          : { kind: 'meter', red: hole, black: null };
+      return true;
+    }
     const owner = used.get(hole);
     selected = owner ?? null;
     return true;
   }
+
+  const fmtVolts = (v: number) => `${v.toFixed(2)} V`;
+  const fmtAmps = (a: number) => `${(a * 1000).toFixed(1)} mA`;
 
   function setProps(part: Part, props: Part['props']) {
     const next = copy(circuit);
@@ -288,6 +314,19 @@
     >
       {t('lab_wire')}
     </button>
+    {#if meter}
+      <button
+        type="button"
+        aria-pressed={tool.kind === 'meter'}
+        onclick={() => {
+          tool = { kind: 'meter', red: null, black: null };
+          view = 'board';
+          selected = null;
+        }}
+      >
+        {t('lab_meter_probes')}
+      </button>
+    {/if}
     {#each TRAY as kind (kind)}
       <button
         type="button"
@@ -329,6 +368,16 @@
     </button>
     <button type="button" disabled={zoom <= 1} onclick={() => (zoom = Math.max(1, zoom - 0.5))}>
       {t('lab_zoom_out')}
+    </button>
+    <button
+      type="button"
+      aria-pressed={meter}
+      onclick={() => {
+        meter = !meter;
+        if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
+      }}
+    >
+      {t('lab_meter')}
     </button>
     <button type="button" disabled={!circuit.parts.length && !circuit.wires.length} onclick={clear}>
       {t('lab_clear')}
@@ -400,6 +449,15 @@
             </g>
           {/if}
         {/each}
+
+        {#if tool.kind === 'meter'}
+          {#each [tool.red, tool.black] as probe, k (k)}
+            {@const xy = probe ? holeXY(probe) : null}
+            {#if xy}
+              <circle cx={xy.x} cy={xy.y} r="7" class={k === 0 ? 'probe red' : 'probe black'} />
+            {/if}
+          {/each}
+        {/if}
 
         {#each circuit.parts as p (p.id)}
           {@const ls = legs(p)}
@@ -517,9 +575,40 @@
     </div>
   {/if}
 
+  {#if tool.kind === 'meter' && tool.red}
+    <section class="panel" aria-live="polite" aria-labelledby="lab-meter-title">
+      <h2 id="lab-meter-title">{t('lab_meter')}</h2>
+      {#if tool.black}
+        <p class="reading">
+          {t('lab_meter_volts')}
+          {tool.red}
+          {t('lab_meter_and')}
+          {tool.black}:
+          <strong>{reading === null ? t('lab_meter_floating') : fmtVolts(reading)}</strong>
+        </p>
+      {:else}
+        <p>{t('lab_hint_meter_black')}</p>
+      {/if}
+    </section>
+  {/if}
+
   {#if chosenPart}
     <section class="panel" aria-label={t(`lab_part_${chosenPart.kind}`)}>
       <h2>{describe(chosenPart)}</h2>
+      {#if meter && result.parts[chosenPart.id]}
+        {@const st = result.parts[chosenPart.id]}
+        <p class="reading">
+          {t('lab_current')}: <strong>{fmtAmps(Math.abs(st?.amps ?? 0))}</strong> ·
+          {t('lab_across')}: <strong>{fmtVolts(Math.abs(st?.volts ?? 0))}</strong>
+        </p>
+        {#if chosenPart.kind === 'resistor'}
+          <p class="muted">
+            {t('lab_ohms_law')}
+            {fmtVolts(Math.abs(st?.volts ?? 0))} = {fmtAmps(Math.abs(st?.amps ?? 0))} × {chosenPart
+              .props?.ohms ?? 220} Ω
+          </p>
+        {/if}
+      {/if}
       {#if chosenPart.kind === 'battery'}
         <label>
           {t('lab_volts')}
@@ -786,6 +875,23 @@
 
   .pin {
     fill: #b0b0a8;
+  }
+
+  .probe {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .probe.red {
+    stroke: var(--color-error);
+  }
+
+  .probe.black {
+    stroke: var(--color-text);
+  }
+
+  .reading {
+    margin: 0 0 var(--space-2);
   }
 
   .pin.from {
