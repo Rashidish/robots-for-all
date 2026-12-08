@@ -47,6 +47,12 @@ const labels = Object.fromEntries(
       (message as (inputs: Record<string, string>) => string)({ n: '{n}', cell: '{cell}' })
     ])
 );
+// The data in single-quoted attributes: Astro writes every " in an attribute as &quot;, which
+// costs the page about 220 bytes compressed (its size budget, spec §NFR).
+const attr = (value: unknown) =>
+  `'${JSON.stringify(value).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;')}'`;
+const escapeText = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
 
 <BaseLayout title={m.junior_title()}>
@@ -61,14 +67,9 @@ const labels = Object.fromEntries(
   <p class="for-teachers">
     <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
   </p>
-  <div
-    id="junior"
-    data-labels={JSON.stringify(labels)}
-    data-missions={JSON.stringify(missionsForPage)}
-    data-language={pageLang()}
-  >
-    <p>{m.junior_loading()}</p>
-  </div>
+  <Fragment
+    set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())}><p>${escapeText(m.junior_loading())}</p></div>`}
+  />
   {partCards && (
     <p class="for-parts">
       <a href={localHref('/code/junior/parts/')}>

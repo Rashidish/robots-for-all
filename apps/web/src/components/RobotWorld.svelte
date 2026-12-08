@@ -105,6 +105,9 @@
   let programOn = false;
   let seed: number | undefined;
   let inputs: RunInput[] = [];
+  // Each button and pin's last value: the micro:bit picture sometimes reports them all again
+  // unchanged (for example when the page scrolls), and only real changes are kept.
+  let held: Partial<Record<string, number | string>> = {};
   let startTimer: ReturnType<typeof setTimeout> | undefined;
   const PROGRAM_WAIT_MS = 3000;
 
@@ -156,6 +159,7 @@
     programOn = false;
     seed = undefined;
     inputs = [];
+    held = {};
     clearTimeout(startTimer);
     startTimer = setTimeout(() => (programOn = true), PROGRAM_WAIT_MS);
     trail = [{ x: world.start.x, y: world.start.y }];
@@ -191,6 +195,10 @@
   export function input(id: InputId, value: number | string): void {
     if (!link || status !== 'running' || inputs.length >= MAX_INPUTS) return;
     if (!isInput(id, value)) return;
+    if (/^(button|pin)/.test(id)) {
+      if ((held[id] ?? 0) === value) return;
+      held[id] = value;
+    }
     const at = link.sim.timeMs;
     const prev = inputs.at(-1);
     // A slider dragged within one step keeps only where it ended up.

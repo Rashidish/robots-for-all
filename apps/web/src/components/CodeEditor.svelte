@@ -1061,7 +1061,7 @@
     grid-template-areas: 'tabs' 'main' 'side';
     grid-template-rows: auto minmax(22rem, 1fr) auto;
     /* Grows on phones so the buttons under the blocks never spill over the page footer. */
-    min-block-size: max(32rem, calc(100dvh - 7.5rem));
+    min-block-size: max(32rem, calc(100dvh - 11rem));
     background: #ffffff;
     color: #000;
     color-scheme: light;
@@ -1071,7 +1071,7 @@
       grid-template-areas: 'side tabs' 'side main';
       grid-template-columns: 19rem 1fr;
       grid-template-rows: auto 1fr;
-      block-size: max(32rem, calc(100dvh - 7.5rem));
+      block-size: max(32rem, calc(100dvh - 11rem));
     }
     .side {
       overflow-y: auto;

@@ -29,3 +29,25 @@ export function iconSvg(name: IconName): string {
     '</svg>'
   );
 }
+
+/** The bottom menu's icons (BottomNav), drawn from /icons/nav.svg#<name>. */
+export const NAV_ICONS = [
+  'home',
+  'lessons',
+  'code',
+  'machines',
+  'menu',
+  'learn',
+  'profile'
+] as const satisfies readonly IconName[];
+
+/** One SVG sprite of the bottom menu's icons, each a <symbol> in the current text colour. */
+export function navSprite(): string {
+  const symbols = NAV_ICONS.map((name) =>
+    iconSvg(name)
+      .replace(/^<svg[^>]*>/, `<symbol id="${name}" viewBox="0 0 24 24">`)
+      .replace(/<\/svg>$/, '</symbol>')
+  ).join('');
+  // Stroke and fill come from BottomNav's CSS: a <use> copy inherits from the page, not the sprite.
+  return `<svg xmlns="http://www.w3.org/2000/svg">${symbols}</svg>`;
+}
