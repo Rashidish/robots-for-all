@@ -388,8 +388,16 @@ test.describe('My circuits and Print wiring (electronics lab EL-d1)', () => {
     // The wiring sheet shows only when printing: parts, numbered wires and what to buy.
     await expect(page.locator('.lab-sheet')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Print wiring' })).toBeVisible();
+    // Printing the page some other way prints no sheet.
     await page.emulateMedia({ media: 'print' });
     const sheet = page.locator('.lab-sheet');
+    await expect(sheet).toBeHidden();
+    await page.evaluate(() => {
+      window.print = () => undefined;
+    });
+    await page.emulateMedia({ media: 'screen' });
+    await page.getByRole('button', { name: 'Print wiring' }).click();
+    await page.emulateMedia({ media: 'print' });
     await expect(sheet).toBeVisible();
     await expect(sheet).toContainText('Night light');
     await expect(sheet).toContainText('You will need');
