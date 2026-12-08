@@ -23,6 +23,8 @@ export interface DiagramRow {
 }
 
 export interface DiagramLine {
+  /** The node it stands for (from the solver's connections), for joining lines (EL-c4). */
+  node: number;
   x: number;
   top: number;
   bottom: number;
@@ -124,10 +126,14 @@ export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {
       if (r.wiperX === lx) ys.push(r.y + DIAGRAM.row * 0.75);
       return ys;
     });
+    // A line with one part on it still gets some length, so it can be tapped to join it.
+    const top = Math.min(...joins);
+    const bottom = Math.max(...joins);
     return {
+      node: n,
       x: lx,
-      top: Math.min(...joins),
-      bottom: Math.max(...joins),
+      top: bottom - top < 1 ? top - 14 : top,
+      bottom: bottom - top < 1 ? bottom + 14 : bottom,
       joins
     };
   });

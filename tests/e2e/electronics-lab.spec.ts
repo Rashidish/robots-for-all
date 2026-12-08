@@ -150,12 +150,41 @@ test.describe('The circuit diagram view (electronics lab EL-3)', () => {
     await expect(diagram).toContainText('220 Ω');
     await diagram.locator('g.symbol').nth(1).click();
     await expect(section.getByRole('heading', { level: 2, name: /^Resistor 220 Ω/ })).toBeVisible();
-    // Choosing a part to place goes back to the breadboard.
-    await section
-      .getByRole('toolbar', { name: 'Parts' })
-      .getByRole('button', { name: 'LED' })
-      .click();
+    // Back to the breadboard.
+    await section.getByRole('button', { name: 'Breadboard' }).click();
     await expect(section.getByRole('img', { name: 'Breadboard' })).toBeVisible();
+  });
+});
+
+test.describe('Building in the diagram view (electronics lab EL-c4)', () => {
+  test('add parts from the tray and join lines: the wires go on the breadboard', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Circuit diagram' }).click();
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    const diagram = page.getByRole('img', { name: 'Circuit diagram' });
+    await tray.getByRole('button', { name: 'Battery pack', exact: true }).click();
+    await tray.getByRole('button', { name: 'Resistor', exact: true }).click();
+    await tray.getByRole('button', { name: 'LED', exact: true }).click();
+    // Three parts, joined to nothing: each leg on its own line.
+    await expect(diagram.locator('g.symbol')).toHaveCount(3);
+    await expect(diagram.locator('g.node')).toHaveCount(0);
+    const list = page.getByRole('list');
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: dark/ })).toBeVisible();
+
+    // Join two lines: a wire goes on the breadboard between free holes on them.
+    await tray.getByRole('button', { name: 'Join' }).click();
+    const join = async (a: number, b: number) => {
+      const lines = diagram.locator('g.node');
+      await lines.nth(a).dispatchEvent('click');
+      await lines.nth(b).dispatchEvent('click');
+    };
+    // Six lines, one per leg; joining two makes them one.
+    await expect(diagram.locator('g.node')).toHaveCount(6);
+    await join(0, 2);
+    await expect(diagram.locator('g.node')).toHaveCount(5);
+    await expect(page.getByRole('list').getByRole('button', { name: /^wire from/ })).toHaveCount(1);
   });
 });
 

@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { solve } from '../../../../packages/circuit/src/solve';
 import type { Circuit } from '../../../../packages/circuit/src/model';
-import { boardHoles, fits, holeXY, nextId, placePart, turnPart } from './layout';
+import { connections } from '../../../../packages/circuit/src/solve';
+import {
+  autoPlace,
+  boardHoles,
+  fits,
+  freeHoleOn,
+  holeXY,
+  nextId,
+  placePart,
+  turnPart
+} from './layout';
 
 const empty: Circuit = { parts: [], wires: [] };
+const must = <T>(value: T | null): T => {
+  if (value === null) throw new Error('expected a value');
+  return value;
+};
 
 describe('the lab breadboard on a phone (EL-2)', () => {
   it('stands the board upright: rows down, letters across, rails outside', () => {
@@ -82,5 +96,26 @@ describe('the lab breadboard on a phone (EL-2)', () => {
     const back = solve({ parts: [bat, r, turnPart(led)], wires });
     expect(back.parts['led1']?.level).toBe(0);
     expect(back.problems.map((p) => p.key)).toEqual(['circuit_led_backwards']);
+  });
+
+  it('places a part from the diagram view where it joins nothing (EL-c4)', () => {
+    expect(autoPlace('resistor', empty)?.at).toEqual({ a: 'a1', b: 'a4' });
+    const one: Circuit = { parts: [must(autoPlace('resistor', empty))], wires: [] };
+    // Rows 1 and 4 of the top half are taken: the next resistor starts lower or on the other half.
+    const next = autoPlace('led', one);
+    expect(next?.at).toEqual({ anode: 'f1', cathode: 'f2' });
+    expect(autoPlace('battery', empty)?.at).toEqual({ '+': '+t1', '-': '-t1' });
+    const withBattery: Circuit = { parts: [must(autoPlace('battery', empty))], wires: [] };
+    expect(autoPlace('battery', withBattery)?.at).toEqual({ '+': '+b1', '-': '-b1' });
+  });
+
+  it('finds a free hole on a node, in a strip it already uses (EL-c4)', () => {
+    const c: Circuit = {
+      parts: [{ id: 'r1', kind: 'resistor', at: { a: 'a1', b: 'a4' }, props: { ohms: 220 } }],
+      wires: []
+    };
+    const node = connections(c);
+    expect(freeHoleOn(node('a1'), c, node)).toBe('b1');
+    expect(freeHoleOn(node('a4'), c, node)).toBe('b4');
   });
 });

@@ -16,12 +16,14 @@
     TRAY,
     turnPart,
     usedHoles,
-    nextId
+    nextId,
+    autoPlace,
+    freeHoleOn
   } from '../lab/layout';
   import { isHole } from '../../../../packages/circuit/src/breadboard';
   import { type Circuit, circuitProblems, type Part } from '../../../../packages/circuit/src/model';
   import { LED_VOLTS, type LedColour, type PartKind } from '../../../../packages/circuit/src/parts';
-  import { solve } from '../../../../packages/circuit/src/solve';
+  import { connections, solve } from '../../../../packages/circuit/src/solve';
   import { voltsAt } from '../lab/meter';
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
@@ -47,7 +49,8 @@
     | { kind: 'choose' }
     | { kind: 'place'; part: PartKind }
     | { kind: 'wire'; from: string | null }
-    | { kind: 'meter'; red: string | null; black: string | null };
+    | { kind: 'meter'; red: string | null; black: string | null }
+    | { kind: 'join'; from: number | null };
 
   const fresh = (): Circuit =>
     start ? (JSON.parse(JSON.stringify(start)) as Circuit) : { parts: [], wires: [] };
@@ -89,7 +92,9 @@
         ? t(tool.from ? 'lab_hint_wire_to' : 'lab_hint_wire_from')
         : tool.kind === 'meter'
           ? t(tool.red && !tool.black ? 'lab_hint_meter_black' : 'lab_hint_meter_red')
-          : t('lab_hint_choose')
+          : tool.kind === 'join'
+            ? t(tool.from === null ? 'lab_hint_join_from' : 'lab_hint_join_to')
+            : t(view === 'diagram' ? 'lab_hint_diagram' : 'lab_hint_choose')
   );
 
   function store(): Storage | null {
@@ -209,6 +214,40 @@
     return true;
   }
 
+  /** From the diagram view (EL-c4): the part goes on the breadboard where it joins nothing. */
+  function placeFromDiagram(kind: PartKind) {
+    const part = autoPlace(kind, circuit);
+    if (!part) {
+      notice = t('lab_no_room');
+      return;
+    }
+    change({ ...copy(circuit), parts: [...copy(circuit).parts, part] });
+    selected = part.id;
+    tool = { kind: 'choose' };
+    notice = `${partName(kind)}: ${t('lab_holes')} ${Object.values(part.at).join(', ')}`;
+  }
+
+  /** Joining two lines of the diagram (EL-c4) adds a wire between free holes on their nodes. */
+  function joinLines(node: number) {
+    if (tool.kind !== 'join') return;
+    if (tool.from === null || tool.from === node) {
+      tool = { kind: 'join', from: tool.from === node ? null : node };
+      return;
+    }
+    const nodeOf = connections(circuit);
+    const from = freeHoleOn(tool.from, circuit, nodeOf);
+    const to = freeHoleOn(node, circuit, nodeOf);
+    if (!from || !to) {
+      notice = t('lab_no_room');
+      tool = { kind: 'join', from: null };
+      return;
+    }
+    const id = nextId('wire', circuit);
+    change({ ...copy(circuit), wires: [...copy(circuit).wires, { id, from, to }] });
+    tool = { kind: 'join', from: null };
+    notice = `${t('lab_wire_between')} ${from} ${t('lab_to')} ${to}`;
+  }
+
   const fmtVolts = (v: number) => `${v.toFixed(2)} V`;
   const fmtAmps = (a: number) => `${(a * 1000).toFixed(1)} mA`;
 
@@ -322,13 +361,15 @@
     </button>
     <button
       type="button"
-      aria-pressed={tool.kind === 'wire'}
+      aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
       onclick={() => {
-        tool = { kind: 'wire', from: null };
+        // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard.
+        tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
         selected = null;
+        notice = '';
       }}
     >
-      {t('lab_wire')}
+      {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
     </button>
     {#if meter}
       <button
@@ -348,9 +389,9 @@
         type="button"
         aria-pressed={tool.kind === 'place' && tool.part === kind}
         onclick={() => {
-          tool = { kind: 'place', part: kind };
-          view = 'board';
           selected = null;
+          if (view === 'diagram') placeFromDiagram(kind);
+          else tool = { kind: 'place', part: kind };
         }}
       >
         {partName(kind)}
@@ -361,7 +402,14 @@
   <p class="hint" aria-live="polite">{notice || hint}</p>
 
   <div class="views" role="group" aria-label={t('lab_view')}>
-    <button type="button" aria-pressed={view === 'board'} onclick={() => (view = 'board')}>
+    <button
+      type="button"
+      aria-pressed={view === 'board'}
+      onclick={() => {
+        view = 'board';
+        if (tool.kind === 'join') tool = { kind: 'choose' };
+      }}
+    >
       {t('lab_board')}
     </button>
     <button
@@ -408,6 +456,8 @@
         {selected}
         label={t('lab_diagram')}
         onchoose={(id) => (selected = id)}
+        joinFrom={tool.kind === 'join' ? tool.from : null}
+        onjoin={tool.kind === 'join' ? joinLines : null}
       />
     </div>
     {#if !circuit.parts.length}

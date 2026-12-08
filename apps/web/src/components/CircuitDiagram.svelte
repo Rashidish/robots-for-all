@@ -14,8 +14,19 @@
     selected: string | null;
     label: string;
     onchoose: (id: string) => void;
+    /** Joining (EL-c4): the line tapped first, and what happens when a line is tapped. */
+    joinFrom?: number | null;
+    onjoin?: ((node: number) => void) | null;
   }
-  let { diagram, result, selected, label, onchoose }: Props = $props();
+  let {
+    diagram,
+    result,
+    selected,
+    label,
+    onchoose,
+    joinFrom = null,
+    onjoin = null
+  }: Props = $props();
 
   const LED_FILL: Record<string, string> = {
     red: '#e53935',
@@ -56,7 +67,21 @@
 >
   <rect x="0" y="0" width={diagram.width} height={diagram.height} class="paper" />
   {#each diagram.lines as line (line.x)}
-    <line x1={line.x} x2={line.x} y1={line.top} y2={line.bottom} class="conductor" />
+    {#if onjoin}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <g class="node" class:from={joinFrom === line.node} onclick={() => onjoin?.(line.node)}>
+        <line x1={line.x} x2={line.x} y1={line.top} y2={line.bottom} class="node-hit" />
+      </g>
+    {/if}
+    <line
+      x1={line.x}
+      x2={line.x}
+      y1={line.top}
+      y2={line.bottom}
+      class="conductor"
+      class:joining={joinFrom === line.node}
+    />
     {#if line.joins.length > 2}
       {#each line.joins.slice(1, -1) as y (y)}
         <circle cx={line.x} cy={y} r="3" class="dot" />
@@ -260,8 +285,23 @@
     fill: transparent;
   }
 
-  .symbol {
+  .symbol,
+  .node {
     cursor: pointer;
+  }
+
+  .node-hit {
+    stroke: transparent;
+    stroke-width: 22;
+  }
+
+  .node.from .node-hit {
+    stroke: var(--color-gold-tint);
+  }
+
+  .conductor.joining {
+    stroke: var(--color-focus);
+    stroke-width: 4;
   }
 
   .chosen .conductor,
