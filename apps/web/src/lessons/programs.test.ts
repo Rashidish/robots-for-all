@@ -30,5 +30,12 @@ describe('starter program links', () => {
     expect(starterLink('p2-art-01', 'draw-a-square', null, undefined, undefined, 3)).toMatch(
       /&stage=3$/
     );
+    // Lesson checks (PY-5) come last, for the editor to tick.
+    expect(
+      starterLink('p2-art-01', 'draw-a-square', null, undefined, undefined, null, [
+        { check: 'runs' },
+        { check: 'number', min: 1, max: 6 }
+      ])
+    ).toMatch(/&checks=runs\.number-1-6$/);
   });
 });

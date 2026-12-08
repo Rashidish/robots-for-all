@@ -200,6 +200,28 @@ export const lessonSchema = z
       .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
       .nullable()
       .default(null),
+    /**
+     * Checks the learner's program must pass on the on-screen micro:bit (python-pathway PY-5),
+     * ticked in the editor: it runs without an error, the robot finishes the world's challenge,
+     * or the display shows a number from min to max.
+     */
+    program_checks: z
+      .array(
+        z.discriminatedUnion('check', [
+          z.object({ check: z.literal('runs') }).strict(),
+          z.object({ check: z.literal('goal') }).strict(),
+          z
+            .object({
+              check: z.literal('number'),
+              min: z.number().int().min(0).max(9),
+              max: z.number().int().min(0).max(9)
+            })
+            .strict()
+            .refine((c) => c.min <= c.max, 'min is not more than max')
+        ])
+      )
+      .max(5)
+      .default([]),
     /** What a learner needs: every Phase 2 lesson also works on the on-screen micro:bit. */
     hardware: z.enum(['none', 'microbit', 'microbit-motor']).default('none'),
     /** What learners hand in (submissions spec §3): optional; no Submit without it. */
@@ -273,6 +295,14 @@ export const lessonSchema = z
   .refine((l) => l.track !== 'python' || (l.phase >= 2 && l.starter_program !== null), {
     message: 'Python pathway lessons are phase 2 or 3 and open a starter_program',
     path: ['track']
+  })
+  .refine((l) => l.program_checks.length === 0 || l.starter_program !== null, {
+    message: 'program_checks need a starter_program (the editor shows them with it)',
+    path: ['program_checks']
+  })
+  .refine((l) => !l.program_checks.some((c) => c.check === 'goal') || l.world !== null, {
+    message: 'A goal check needs the lesson’s world',
+    path: ['program_checks']
   })
   .refine((l) => l.next !== l.id && !l.prerequisites.includes(l.id), {
     message: 'A lesson cannot link to itself',

@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.80 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
+> **Version:** 0.81 (draft) · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -213,6 +213,7 @@ world: null              # Phase 2+: robot world it opens in: content/worlds/<id
 hardware: none           # none | microbit | microbit-motor
 track: blocks            # blocks | python (Python pathway, enrichment beyond CAPS)
 stage: null              # python track only: 1 Read | 2 Edit | 3 Write | 4 Build (sets the editor's mode)
+program_checks: []       # with a starter_program, at most 5, ticked in the editor: { check: runs } | { check: goal } (needs world) | { check: number, min, max }
 evidence: null           # what learners hand in (submissions §3): { code, photos: { min, max, shots }, notes, answer_sheet }; notes off for Junior
 junior_missions: []      # Junior only, at least one: missions in content/junior
 junior_check: []         # Junior only, optional: 3–5 other missions the teacher runs before and after (impact reporting IR-5b)
@@ -409,3 +410,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.78 | 2026-12-06 | Owner decision: events hosted for an outside organisation carry its branding (logos and colours, WCAG AA contrast), Robots For All smaller as the service provider (§10 exception; event builder EV-26) |
 | 0.79 | 2026-12-08 | Logged from the planning chat (2026-12-06): §10 Don'ts, no colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` |
 | 0.80 | 2026-12-08 | Lesson format: `track` and `stage` (Python pathway PY-a1) |
+| 0.81 | 2026-12-08 | Lesson format: `program_checks` (Python pathway PY-b2: checks ticked in the editor) |

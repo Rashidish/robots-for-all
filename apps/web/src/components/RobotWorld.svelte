@@ -61,8 +61,10 @@
     visible: boolean;
     /** Sends the world's sensor answers into the on-screen micro:bit. */
     push: (pushes: Pushes) => void;
+    /** How a run ended: true when the challenge was done (lesson checks, PY-5). */
+    onfinish?: (done: boolean) => void;
   }
-  let { worlds, seasons, specs, labels, visible, push }: Props = $props();
+  let { worlds, seasons, specs, labels, visible, push, onfinish }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const key = (id: string) => id.replaceAll('-', '_');
 
@@ -289,6 +291,7 @@
     saveReport(safeStorage(), report);
     keepRun();
     status = report.status === 'done' ? 'done' : 'failed';
+    onfinish?.(status === 'done');
     reason = report.reason ?? null;
     score = report.score ?? null;
     announce = message();
