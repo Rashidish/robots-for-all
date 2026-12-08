@@ -46,3 +46,30 @@ test('stage 3 (Write): Python only, kept when the program is opened again', asyn
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
 });
+
+test('the code keyboard bar types keys, indents and finishes words (PY-3)', async ({ page }) => {
+  await openAt(page, 3);
+  const code = page.getByLabel('Your MicroPython program');
+  await code.fill('from microbit import *\n');
+  await code.press('End');
+  await page.keyboard.press('Control+End');
+  const keys = page.getByRole('toolbar', { name: 'Code keys' });
+  await keys.getByRole('button', { name: 'while True:' }).click();
+  await page.keyboard.type('disp');
+  await page
+    .getByRole('group', { name: 'Finish the word' })
+    .getByRole('button', { name: 'display.scroll()' })
+    .click();
+  await keys.getByRole('button', { name: '""' }).click();
+  await page.keyboard.type('Hi');
+  await expect(code).toHaveValue('from microbit import *\nwhile True:\n    display.scroll("Hi")');
+  await keys.getByRole('button', { name: 'Un-indent' }).click();
+  await expect(code).toHaveValue('from microbit import *\nwhile True:\ndisplay.scroll("Hi")');
+  await keys.getByRole('button', { name: 'Indent', exact: true }).click();
+  await expect(code).toHaveValue('from microbit import *\nwhile True:\n    display.scroll("Hi")');
+  // Line numbers beside the code; the bar scrolls sideways, never the page.
+  await expect(page.locator('.gutter span')).toHaveCount(3);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+  await page.screenshot({ path: 'test-results/python-keys-360.png' });
+});
