@@ -354,4 +354,53 @@ describe('Build together rooms (migration 0120)', () => {
     await t.as(OWNER, `select public.set_build_together(false)`);
     expect((await check()).open).toBe(false);
   });
+
+  it('the back office monitors rooms, switches an organisation, and counts rooms for impact (0123)', async () => {
+    const room = await join(thandi, 'class', cls);
+    await expect(t.as(TEACHER, `select public.rooms_monitor()`)).rejects.toThrow(/only owners/);
+    const monitor = async () =>
+      (await one(t.as<{ m: Record<string, unknown> }>(OWNER, `select public.rooms_monitor() as m`)))
+        .m;
+    expect(await monitor()).toMatchObject({
+      on: true,
+      open_now: { class: 1 },
+      week: { rooms: 1, reports: 0 },
+      organisations_off: []
+    });
+
+    // An owner finds the school by name and switches it off: audited, and listed as off.
+    await expect(
+      t.as(TEACHER, `select * from public.rooms_find_organisations('Sizwe')`)
+    ).rejects.toThrow(/only an owner/);
+    expect(
+      await t.as(
+        OWNER,
+        `select name, build_together_off from public.rooms_find_organisations('sizwe')`
+      )
+    ).toEqual([{ name: 'Sizwe Primary', build_together_off: false }]);
+    expect(await t.as(OWNER, `select * from public.rooms_find_organisations('%')`)).toEqual([]);
+    await expect(
+      t.as(TEACHER, `select public.admin_set_org_build_together($1, true)`, [org])
+    ).rejects.toThrow(/only an owner/);
+    await t.as(OWNER, `select public.admin_set_org_build_together($1, true)`, [org]);
+    expect((await monitor())['organisations_off']).toEqual([{ id: org, name: 'Sizwe Primary' }]);
+    expect(
+      await t.owner(`select action, target from public.audit_log where action = 'rooms.org_switch'`)
+    ).toEqual([{ action: 'rooms.org_switch', target: org }]);
+    await expect(join(sipho, 'class', cls)).rejects.toThrow(/switched off for this group/);
+
+    // Closed rooms are counted by circle type: rooms, members, minutes.
+    await t.service(`select public.room_closed($1, 2, 30, 0)`, [room.room]);
+    await t.service(`select public.build_stats()`);
+    expect(
+      await t.owner(
+        `select measure, kind, value::int from public.stats_daily where measure like 'together_%' order by measure`
+      )
+    ).toEqual([
+      { measure: 'together_members', kind: 'class', value: 2 },
+      { measure: 'together_minutes', kind: 'class', value: 30 },
+      { measure: 'together_rooms', kind: 'class', value: 1 },
+      { measure: 'together_voice_minutes', kind: 'class', value: 0 }
+    ]);
+  });
 });

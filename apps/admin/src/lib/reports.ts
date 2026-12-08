@@ -213,6 +213,38 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'together_rooms',
+    label: 'Build together rooms',
+    definition:
+      'Build together rooms that closed, by circle (Kind: class, team or staff) and their school or club.',
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'together_members',
+    label: 'Build together members',
+    definition:
+      'People in Build together rooms, counting each room’s most at once, by circle (Kind) and their school or club.',
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'together_minutes',
+    label: 'Build together minutes',
+    definition:
+      'Minutes people spent in Build together rooms (each member’s minutes added up), by circle (Kind) and their school or club.',
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'together_voice_minutes',
+    label: 'Build together voice minutes',
+    definition:
+      'Minutes of voice in Build together rooms, by circle (Kind) and their school or club. Zero until voice is built (BT-B, BT-C).',
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'sum'
+  },
+  {
     id: 'competition_attempts',
     label: 'Competition simulator attempts',
     definition:

@@ -7,6 +7,7 @@ import { decide, type Facts, SECURITY_HEADERS } from './guard';
 import {
   canEditSeasons,
   canManagePeople,
+  canMonitorRooms,
   canWithdraw,
   grantableRoles,
   hasRole,
@@ -185,6 +186,9 @@ describe('roles in the pages (the database enforces them too)', () => {
     expect(hasRole(['reviewer'], 'judge')).toBe(false);
     expect(canManagePeople(['owner'])).toBe(true);
     expect(canManagePeople(['content_editor'])).toBe(false);
+    expect(canMonitorRooms(['support'])).toBe(true);
+    expect(canMonitorRooms(['owner'])).toBe(true);
+    expect(canMonitorRooms(['reports'])).toBe(false);
     expect(canEditSeasons(['competition_manager'])).toBe(true);
     expect(canEditSeasons(['owner'])).toBe(true);
     expect(canEditSeasons(['super_admin'])).toBe(true);
