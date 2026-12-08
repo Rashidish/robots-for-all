@@ -1,8 +1,10 @@
 ---
 // The bottom menu (brand §5b) on every page (owner, 2026-12-08), the current one in petrol.
 // On every page: Home, Lessons, Code, Machines and Menu (the other places and the languages).
-// On a signed-in learner's own page: Home (their page), Learn, Profile and Menu. Inbox joins once
-// learners have one (the newsletter's child edition).
+// On a signed-in learner's own page: Home (their page), Learn, News (the newsletter's child
+// edition, with the inbox icon), Profile and Menu. Elsewhere News is in Menu, for people signed in.
+// A dot shows on News (and on Menu) when a newer issue came out than the one last opened on this
+// phone (newsletter NL-0); signed-in pages ask the database, this menu only reads the phone.
 import LanguageSwitch from './LanguageSwitch.astro';
 import type { NAV_ICONS } from '../brand-icons';
 import { localHref, m } from '../i18n';
@@ -15,6 +17,7 @@ interface Props {
 }
 const { current } = Astro.props;
 const learner = current !== undefined;
+const news = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 const here = basePath(Astro.url.pathname);
 const inSection = (base: string) => (base === '/' ? here === '/' : here.startsWith(base));
 const items: {
@@ -38,6 +41,13 @@ const items: {
         href: localHref('/lessons/'),
         label: m.learner_nav_learn(),
         here: current === 'learn'
+      },
+      {
+        id: 'news',
+        icon: 'inbox',
+        href: localHref('/news/'),
+        label: m.learner_nav_news(),
+        here: false
       },
       {
         id: 'profile',
@@ -72,6 +82,7 @@ const items: {
       }
     ];
 const menu = [
+  ...(news && !learner ? [{ base: '/news/', label: m.nav_news() }] : []),
   ...(learner
     ? [
         { base: '/lessons/', label: m.nav_lessons() },
@@ -91,6 +102,7 @@ const menu = [
 
 <div class="bottom-spacer" aria-hidden="true"></div>
 <nav
+  data-news-dot={news ? '' : undefined}
   class:list={['bottom', `slots-${items.length + 1}`]}
   aria-label={learner ? m.learner_nav_label() : m.nav_label()}
 >
@@ -102,6 +114,7 @@ const menu = [
             <use href={`/icons/nav.svg#${item.icon}`} />
           </svg>
           <span>{item.label}</span>
+          {item.id === 'news' && <span class="news-dot">{m.nav_news_new()}</span>}
         </a>
       </li>
     ))}
@@ -112,6 +125,7 @@ const menu = [
             <use href="/icons/nav.svg#menu" />
           </svg>
           <span>{m.learner_nav_menu()}</span>
+          {news && !learner && <span class="news-dot">{m.nav_news_new()}</span>}
         </summary>
         <div class="sheet">
           <ul>
@@ -119,6 +133,7 @@ const menu = [
               <li>
                 <a href={item.href} aria-current={item.here ? 'page' : undefined}>
                   {item.label}
+                  {item.base === '/news/' && <span class="news-dot">{m.nav_news_new()}</span>}
                 </a>
               </li>
             ))}
@@ -181,6 +196,31 @@ const menu = [
     text-decoration: none;
     cursor: pointer;
     list-style: none;
+  }
+
+  /* The new-issue dot: a petrol dot; its words are read out only while it shows. */
+  .bottom .news-dot {
+    display: none;
+  }
+  [data-news='new'] .bottom .news-dot {
+    display: inline-block;
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: 0 0 0 1.25rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: transparent;
+    font-size: 0;
+  }
+  .bottom .sheet .news-dot {
+    position: static;
+    margin-left: 0.5rem;
+  }
+  .bottom a,
+  .bottom summary {
+    position: relative;
   }
 
   .bottom svg {

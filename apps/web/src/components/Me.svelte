@@ -225,6 +225,7 @@
     void (async () => {
       const id = currentLearner(sessionStorage, Date.now());
       me = (await liveSessions(store, Date.now() / 1000)).find((s) => s.learnerId === id) ?? null;
+      if (me) void import('../news/dot').then(({ checkNews }) => checkNews());
       try {
         const res = await fetch('/sheets.json');
         if (res.ok) sheets = ((await res.json()) as { sheets: typeof sheets }).sheets;

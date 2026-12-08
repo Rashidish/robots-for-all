@@ -119,6 +119,9 @@ export const RPC = new Set([
   'class_rooms',
   'set_build_together_off',
   'build_together_on',
+  // The in-app newsletter (newsletter NL-0, migration 0124).
+  'news_issues',
+  'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
   'record_junior_check',
