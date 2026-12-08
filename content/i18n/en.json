@@ -766,6 +766,7 @@
   "progress_title": "Progress",
   "progress_phase": "Phase",
   "progress_all_phases": "All phases",
+  "progress_python": "Python pathway",
   "progress_legend": "✓ done · ✔ done and checked · ◐ “Not yet” answers (how many) · … started · tap a mark to see it",
   "progress_no_records": "No answer sheets recorded yet.",
   "progress_learner": "Learner",

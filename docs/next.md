@@ -331,15 +331,15 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **PY-b: errors and checks** (PY-4, PY-5): syntax check before running, friendly messages for 20 common errors (i18n), lesson checks in the simulator. In two parts:
   - [x] **PY-b1: checks before running and friendly errors** (PY-4) (2026-12-08, #380): a check of typed Python when typing pauses and before Run, Send or Download (brackets, quotes, colons, indents, `=` for `==`, `else if`, capitals, misspelt names, imports, missing brackets, and a tip when sensors are read without a loop); errors the micro:bit prints said in words on their line; 24 messages in `content/i18n`.
   - [x] **PY-b2: lesson checks in the simulator** (PY-5) (2026-12-08, #381): a lesson defines checks the program must pass on screen (e.g. the robot reaches the flag, the display shows a number 1–6), shown as ticks.
-- [ ] **PY-c: lessons and certificate** (PY-6 to PY-10): 16 lessons (`in_review`), stage badges, *Python with micro:bit* certificate, class progress, helper rule (no full solutions in stages 3–4). In five parts:
+- [x] **PY-c: lessons and certificate** (PY-6 to PY-10): 16 lessons (`in_review`), stage badges, *Python with micro:bit* certificate, class progress, helper rule (no full solutions in stages 3–4). In five parts:
   - [x] **PY-c1: stage 1 (Read) lessons** (2026-12-08, #382): `p2-python-01` to `p2-python-04` (Hello Python, buttons and if, variables, robot moves), Grades 7–9, `in_review`, each with its starter program and a run check.
   - [x] **PY-c2: stage 2 (Edit) lessons** (2026-12-08, #382): `p2-python-05` to `p2-python-08` (night light, dice, follow the line, blink with `def`), each opening in Edit with run, number or goal checks.
   - [x] **PY-c3: stage 3 (Write) lessons** (2026-12-08, #383): `p2-python-09` to `p2-python-12` (countdown, score keeper, a robot's journey to the box and back, rock paper scissors with a list), from near-empty files with numbered hints explained in the lesson text, so the hints translate.
   - [x] **PY-c4: stage 4 (Build) lessons** (2026-12-08, #383): `p3-python-01` to `p3-python-04` (maze solver, radio messenger, race timer, rhino tracker collar), Python only: an empty file (two for the radio projects) and a problem to plan, write and test; one possible answer in the teacher notes.
-  - [ ] **PY-c5: badges, certificate, class progress, helper rule** (PY-7, PY-10). In three parts:
+  - [x] **PY-c5: badges, certificate, class progress, helper rule** (PY-7, PY-10). In three parts:
     - [x] **PY-c5a: a badge per stage** (2026-12-08, #PR): rule kind `python_stage` (every live lesson of the stage done, from answer sheets like every badge); *Python Reader*, *Editor*, *Writer* and *Builder* as drafts; `/badges.json` carries each Python lesson's stage.
     - [x] **PY-c5b: the *Python with micro:bit* certificate** after stage 4 (2026-12-08, #PR): a badge, `python-with-microbit` (rule kind `python_track`: every live Python lesson done), so its certificate prints through the certificate service like every badge's, with the learner's name only where M5 allows it.
-    - [ ] **PY-c5c: the track in class progress, and the helper's no-full-solutions rule** for stages 3–4.
+    - [x] **PY-c5c: the track in class progress, and the helper's no-full-solutions rule** for stages 3–4 (2026-12-08, #PR): a *Python pathway* choice in class progress; the helper's lesson context carries the rule for stages 3–4 (whichever prompt version is chosen), with two new questions in the safety set; stage 4 teacher notes list what a working program needs instead of a full answer, since the lesson page is public.
 
 ### Digital electronics lab (spec `docs/specs/electronics-lab.md` v0.1, approved 2026-12-02)
 
