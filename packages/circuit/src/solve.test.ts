@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { netOf } from './breadboard';
 import type { Circuit, Part } from './model';
-import { solve } from './solve';
+import { connections, solve } from './solve';
 
 // Hand-worked examples. A pack of n AA cells is n × 1.5 V behind n × 0.3 Ω.
 const battery = (volts: number, plus = '+t1', minus = '-t1'): Part => ({
@@ -331,5 +331,17 @@ describe('speed (EL-4: under 50 ms for 30 parts on a low-end phone)', () => {
     expect(each).toBeLessThan(10);
     const s = solve({ parts, wires });
     expect(s.parts['l0']?.amps).toBeGreaterThan(0.005);
+  });
+});
+
+describe('connections (for the circuit diagram, EL-3)', () => {
+  it('joins points by wires and breadboard strips, and nothing else', () => {
+    const node = connections({
+      parts: [{ id: 'r', kind: 'resistor', at: { a: 'a1', b: 'a5' }, props: { ohms: 220 } }],
+      wires: [{ id: 'w', from: 'e5', to: '+t9' }]
+    });
+    expect(node('a1')).toBe(node('e1'));
+    expect(node('a5')).toBe(node('+t1'));
+    expect(node('a1')).not.toBe(node('a5'));
   });
 });

@@ -89,6 +89,14 @@ function nodesOf(circuit: Circuit) {
   return { node, size: () => index.size };
 }
 
+/**
+ * Which points are joined (by wires and the breadboard's strips): a function giving each point's
+ * node number, the same number for joined points. The circuit diagram (EL-3) draws one line per node.
+ */
+export function connections(circuit: Circuit): (point: string) => number {
+  return nodesOf(circuit).node;
+}
+
 /** A value from an array, 0 if missing. */
 const at = (a: ArrayLike<number>, k: number) => a[k] ?? 0;
 

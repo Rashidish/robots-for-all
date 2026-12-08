@@ -22,6 +22,8 @@
   import { type Circuit, circuitProblems, type Part } from '../../../../packages/circuit/src/model';
   import { LED_VOLTS, type LedColour, type PartKind } from '../../../../packages/circuit/src/parts';
   import { solve } from '../../../../packages/circuit/src/solve';
+  import { layoutDiagram } from '../lab/diagram';
+  import CircuitDiagram from './CircuitDiagram.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -50,12 +52,15 @@
   let selected = $state<string | null>(null);
   let notice = $state('');
   let zoom = $state(1);
+  /** Breadboard or circuit diagram (EL-3): two views of the same circuit. */
+  let view = $state<'board' | 'diagram'>('board');
   let keyHole = $state('');
   let keyFrom = $state('');
   let keyTo = $state('');
 
   const result = $derived(solve(circuit));
   const used = $derived(usedHoles(circuit));
+  const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
   const chosenPart = $derived(circuit.parts.find((p) => p.id === selected) ?? null);
   const chosenWire = $derived(circuit.wires.find((w) => w.id === selected) ?? null);
   const hint = $derived(
@@ -289,6 +294,7 @@
         aria-pressed={tool.kind === 'place' && tool.part === kind}
         onclick={() => {
           tool = { kind: 'place', part: kind };
+          view = 'board';
           selected = null;
         }}
       >
@@ -298,6 +304,22 @@
   </div>
 
   <p class="hint" aria-live="polite">{notice || hint}</p>
+
+  <div class="views" role="group" aria-label={t('lab_view')}>
+    <button type="button" aria-pressed={view === 'board'} onclick={() => (view = 'board')}>
+      {t('lab_board')}
+    </button>
+    <button
+      type="button"
+      aria-pressed={view === 'diagram'}
+      onclick={() => {
+        view = 'diagram';
+        tool = { kind: 'choose' };
+      }}
+    >
+      {t('lab_diagram')}
+    </button>
+  </div>
 
   <div class="actions">
     <button type="button" disabled={!past.length} onclick={undo}>{t('lab_undo')}</button>
@@ -313,172 +335,187 @@
     </button>
   </div>
 
-  <div class="board-wrap">
-    <svg
-      class="board"
-      viewBox={`0 0 ${String(BOARD.width)} ${String(BOARD.height)}`}
-      width={`${String(zoom * 100)}%`}
-      role="img"
-      aria-label={t('lab_board')}
-    >
-      <rect x="0" y="0" width={BOARD.width} height={BOARD.height} rx="8" class="plastic" />
-      {#each RAILS as rail (rail.name)}
-        <line
-          x1={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
-          x2={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
-          y1="12"
-          y2={BOARD.height - 12}
-          class={rail.plus ? 'rail-plus' : 'rail-minus'}
-        />
-      {/each}
-      {#each HOLES as h (h.hole)}
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <g class="hole" onclick={() => tapHole(h.hole)}>
-          <circle cx={h.x} cy={h.y} r="9" class="hit" />
-          <rect
-            x={h.x - 3}
-            y={h.y - 3}
-            width="6"
-            height="6"
-            class={tool.kind === 'wire' && tool.from === h.hole ? 'pin from' : 'pin'}
+  {#if diagram}
+    <div class="board-wrap diagram-wrap">
+      <CircuitDiagram
+        {diagram}
+        {result}
+        {selected}
+        label={t('lab_diagram')}
+        onchoose={(id) => (selected = id)}
+      />
+    </div>
+    {#if !circuit.parts.length}
+      <p class="muted">{t('lab_empty')}</p>
+    {/if}
+  {:else}
+    <div class="board-wrap">
+      <svg
+        class="board"
+        viewBox={`0 0 ${String(BOARD.width)} ${String(BOARD.height)}`}
+        width={`${String(zoom * 100)}%`}
+        role="img"
+        aria-label={t('lab_board')}
+      >
+        <rect x="0" y="0" width={BOARD.width} height={BOARD.height} rx="8" class="plastic" />
+        {#each RAILS as rail (rail.name)}
+          <line
+            x1={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
+            x2={rail.x + (rail.name.endsWith('t') === rail.plus ? 9 : -9)}
+            y1="12"
+            y2={BOARD.height - 12}
+            class={rail.plus ? 'rail-plus' : 'rail-minus'}
           />
-        </g>
-      {/each}
-
-      {#each circuit.wires as w (w.id)}
-        {@const a = holeXY(w.from)}
-        {@const b = holeXY(w.to)}
-        {#if a && b}
+        {/each}
+        {#each HOLES as h (h.hole)}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <g
-            class="wire"
-            class:chosen={selected === w.id}
-            onclick={() => tool.kind === 'choose' && (selected = w.id)}
-          >
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-hit" />
-            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-line" />
-            <circle cx={a.x} cy={a.y} r="3.5" class="wire-end" />
-            <circle cx={b.x} cy={b.y} r="3.5" class="wire-end" />
+          <g class="hole" onclick={() => tapHole(h.hole)}>
+            <circle cx={h.x} cy={h.y} r="9" class="hit" />
+            <rect
+              x={h.x - 3}
+              y={h.y - 3}
+              width="6"
+              height="6"
+              class={tool.kind === 'wire' && tool.from === h.hole ? 'pin from' : 'pin'}
+            />
           </g>
-        {/if}
-      {/each}
+        {/each}
 
-      {#each circuit.parts as p (p.id)}
-        {@const ls = legs(p)}
-        {@const first = ls[0]}
-        {@const last = ls[ls.length - 1]}
-        {@const s = result.parts[p.id]}
-        {#if first && last}
-          {@const mx = (first.x + last.x) / 2}
-          {@const my = (first.y + last.y) / 2}
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <g
-            class="part"
-            class:chosen={selected === p.id}
-            onclick={() => tool.kind === 'choose' && (selected = p.id)}
-          >
-            {#each ls as leg, k (k)}
-              <line x1={mx} y1={my} x2={leg.x} y2={leg.y} class="leg" />
-            {/each}
-            {#if p.kind === 'battery'}
-              <rect
-                x={mx - 14}
-                y={my - 7}
-                width="28"
-                height="14"
-                rx="3"
-                class={hot(p.id) ? 'battery hot' : 'battery'}
-              />
-              <rect x={mx - 14} y={my - 7} width="9" height="14" rx="2" class="battery-end" />
-            {:else if p.kind === 'resistor'}
-              <rect x={mx - 5} y={my - 16} width="10" height="32" rx="4" class="resistor" />
-              <line x1={mx - 5} x2={mx + 5} y1={my - 6} y2={my - 6} class="band" />
-              <line x1={mx - 5} x2={mx + 5} y1={my + 2} y2={my + 2} class="band" />
-            {:else if p.kind === 'led'}
-              {@const colour = p.props?.colour ?? 'red'}
-              {#if burnt(p.id)}
-                <circle cx={mx + 10} cy={my} r="8" class="burnt" />
-                <path
-                  d={`M${String(mx + 5)} ${String(my - 5)} l10 10 m0 -10 l-10 10`}
-                  class="burnt-x"
+        {#each circuit.wires as w (w.id)}
+          {@const a = holeXY(w.from)}
+          {@const b = holeXY(w.to)}
+          {#if a && b}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <g
+              class="wire"
+              class:chosen={selected === w.id}
+              onclick={() => tool.kind === 'choose' && (selected = w.id)}
+            >
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-hit" />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class="wire-line" />
+              <circle cx={a.x} cy={a.y} r="3.5" class="wire-end" />
+              <circle cx={b.x} cy={b.y} r="3.5" class="wire-end" />
+            </g>
+          {/if}
+        {/each}
+
+        {#each circuit.parts as p (p.id)}
+          {@const ls = legs(p)}
+          {@const first = ls[0]}
+          {@const last = ls[ls.length - 1]}
+          {@const s = result.parts[p.id]}
+          {#if first && last}
+            {@const mx = (first.x + last.x) / 2}
+            {@const my = (first.y + last.y) / 2}
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <g
+              class="part"
+              class:chosen={selected === p.id}
+              onclick={() => tool.kind === 'choose' && (selected = p.id)}
+            >
+              {#each ls as leg, k (k)}
+                <line x1={mx} y1={my} x2={leg.x} y2={leg.y} class="leg" />
+              {/each}
+              {#if p.kind === 'battery'}
+                <rect
+                  x={mx - 14}
+                  y={my - 7}
+                  width="28"
+                  height="14"
+                  rx="3"
+                  class={hot(p.id) ? 'battery hot' : 'battery'}
                 />
-              {:else}
-                {#if (s?.level ?? 0) > 0}
+                <rect x={mx - 14} y={my - 7} width="9" height="14" rx="2" class="battery-end" />
+              {:else if p.kind === 'resistor'}
+                <rect x={mx - 5} y={my - 16} width="10" height="32" rx="4" class="resistor" />
+                <line x1={mx - 5} x2={mx + 5} y1={my - 6} y2={my - 6} class="band" />
+                <line x1={mx - 5} x2={mx + 5} y1={my + 2} y2={my + 2} class="band" />
+              {:else if p.kind === 'led'}
+                {@const colour = p.props?.colour ?? 'red'}
+                {#if burnt(p.id)}
+                  <circle cx={mx + 10} cy={my} r="8" class="burnt" />
+                  <path
+                    d={`M${String(mx + 5)} ${String(my - 5)} l10 10 m0 -10 l-10 10`}
+                    class="burnt-x"
+                  />
+                {:else}
+                  {#if (s?.level ?? 0) > 0}
+                    <circle
+                      cx={mx + 10}
+                      cy={my}
+                      r="16"
+                      fill={LED_FILL[colour]}
+                      opacity={0.15 + 0.45 * (s?.level ?? 0)}
+                    />
+                  {/if}
                   <circle
                     cx={mx + 10}
                     cy={my}
-                    r="16"
+                    r="8"
                     fill={LED_FILL[colour]}
-                    opacity={0.15 + 0.45 * (s?.level ?? 0)}
+                    class="led"
+                    opacity={0.55 + 0.45 * (s?.level ?? 0)}
                   />
                 {/if}
-                <circle
-                  cx={mx + 10}
-                  cy={my}
-                  r="8"
-                  fill={LED_FILL[colour]}
-                  class="led"
-                  opacity={0.55 + 0.45 * (s?.level ?? 0)}
+                <line x1={mx} y1={first.y} x2={mx + 10} y2={my} class="leg" />
+              {:else if p.kind === 'switch' || p.kind === 'button'}
+                <rect
+                  x={mx - 8}
+                  y={my - 12}
+                  width="16"
+                  height="24"
+                  rx={p.kind === 'button' ? 8 : 3}
+                  class="switch"
                 />
-              {/if}
-              <line x1={mx} y1={first.y} x2={mx + 10} y2={my} class="leg" />
-            {:else if p.kind === 'switch' || p.kind === 'button'}
-              <rect
-                x={mx - 8}
-                y={my - 12}
-                width="16"
-                height="24"
-                rx={p.kind === 'button' ? 8 : 3}
-                class="switch"
-              />
-              <circle cx={mx} cy={p.props?.on ? my + 5 : my - 5} r="4" class="knob" />
-            {:else if p.kind === 'buzzer'}
-              <circle cx={mx + 10} cy={my} r="10" class="buzzer" />
-              {#if (s?.level ?? 0) > 0}
+                <circle cx={mx} cy={p.props?.on ? my + 5 : my - 5} r="4" class="knob" />
+              {:else if p.kind === 'buzzer'}
+                <circle cx={mx + 10} cy={my} r="10" class="buzzer" />
+                {#if (s?.level ?? 0) > 0}
+                  <path
+                    d={`M${String(mx + 24)} ${String(my - 8)} q6 8 0 16 M${String(mx + 30)} ${String(my - 12)} q9 12 0 24`}
+                    class="waves"
+                  />
+                {/if}
+              {:else if p.kind === 'motor'}
+                {@const speed = s?.level ?? 0}
+                <circle cx={mx + 12} cy={my} r="12" class="motor" />
+                <line x1={mx + 3} y1={my} x2={mx + 21} y2={my} class="blade">
+                  {#if speed !== 0 && !still}
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from={`${speed > 0 ? 0 : 360} ${String(mx + 12)} ${String(my)}`}
+                      to={`${speed > 0 ? 360 : 0} ${String(mx + 12)} ${String(my)}`}
+                      dur={`${(0.25 / Math.abs(speed)).toFixed(2)}s`}
+                      repeatCount="indefinite"
+                    />
+                  {/if}
+                </line>
+              {:else if p.kind === 'ldr'}
+                <circle cx={mx + 8} cy={my} r="8" class="ldr" />
                 <path
-                  d={`M${String(mx + 24)} ${String(my - 8)} q6 8 0 16 M${String(mx + 30)} ${String(my - 12)} q9 12 0 24`}
-                  class="waves"
+                  d={`M${String(mx + 3)} ${String(my - 3)} q2.5 3 5 0 t5 0 M${String(mx + 3)} ${String(my + 3)} q2.5 3 5 0 t5 0`}
+                  class="ldr-line"
+                />
+              {:else if p.kind === 'potentiometer'}
+                <circle cx={mx + 12} cy={my} r="11" class="pot" />
+                <line
+                  x1={mx + 12}
+                  y1={my}
+                  x2={mx + 12 + 9 * Math.cos(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
+                  y2={my + 9 * Math.sin(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
+                  class="blade"
                 />
               {/if}
-            {:else if p.kind === 'motor'}
-              {@const speed = s?.level ?? 0}
-              <circle cx={mx + 12} cy={my} r="12" class="motor" />
-              <line x1={mx + 3} y1={my} x2={mx + 21} y2={my} class="blade">
-                {#if speed !== 0 && !still}
-                  <animateTransform
-                    attributeName="transform"
-                    type="rotate"
-                    from={`${speed > 0 ? 0 : 360} ${String(mx + 12)} ${String(my)}`}
-                    to={`${speed > 0 ? 360 : 0} ${String(mx + 12)} ${String(my)}`}
-                    dur={`${(0.25 / Math.abs(speed)).toFixed(2)}s`}
-                    repeatCount="indefinite"
-                  />
-                {/if}
-              </line>
-            {:else if p.kind === 'ldr'}
-              <circle cx={mx + 8} cy={my} r="8" class="ldr" />
-              <path
-                d={`M${String(mx + 3)} ${String(my - 3)} q2.5 3 5 0 t5 0 M${String(mx + 3)} ${String(my + 3)} q2.5 3 5 0 t5 0`}
-                class="ldr-line"
-              />
-            {:else if p.kind === 'potentiometer'}
-              <circle cx={mx + 12} cy={my} r="11" class="pot" />
-              <line
-                x1={mx + 12}
-                y1={my}
-                x2={mx + 12 + 9 * Math.cos(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
-                y2={my + 9 * Math.sin(Math.PI * (0.75 + 1.5 * (p.props?.level ?? 0.5)))}
-                class="blade"
-              />
-            {/if}
-          </g>
-        {/if}
-      {/each}
-    </svg>
-  </div>
+            </g>
+          {/if}
+        {/each}
+      </svg>
+    </div>
+  {/if}
 
   {#if chosenPart}
     <section class="panel" aria-label={t(`lab_part_${chosenPart.kind}`)}>
@@ -648,6 +685,7 @@
   }
 
   .tray,
+  .views,
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -708,6 +746,10 @@
     max-height: 75vh;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+  }
+
+  .diagram-wrap {
+    padding: var(--space-2);
   }
 
   .board {
