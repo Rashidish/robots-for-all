@@ -356,7 +356,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **EL-d: save, print wiring, challenges, evidence** (EL-9, EL-10), in three parts:
   - [x] **EL-d1: My circuits and Print wiring** (2026-12-08, #393) (EL-9): circuits saved by name on the phone with their program; Print wiring prints an A4 sheet with the breadboard, numbered wires, the parts and what to buy with catalogue prices.
   - [x] **EL-d2: challenges** (2026-12-08, #394) (EL-10): a starting circuit sets a goal (up to 5 checks: a part on, at most N mA, nothing burning out, on only while the button is pressed) and the lab ticks each check.
-  - [x] **EL-d3: a circuit as evidence** (2026-12-08, #PRK) (EL-9): lessons with a lab can ask for `evidence.circuit`; the hand-in screen offers the lesson's lab circuit and My circuits (parts and wires only, never its name), sent as a JSON file; the teacher opens it in the lab (`/electronics/lab/#open=`). No lesson asks for it yet: EL-e's lessons do, with a hand-in end-to-end test.
+  - [x] **EL-d3: a circuit as evidence** (2026-12-08, #395) (EL-9): lessons with a lab can ask for `evidence.circuit`; the hand-in screen offers the lesson's lab circuit and My circuits (parts and wires only, never its name), sent as a JSON file; the teacher opens it in the lab (`/electronics/lab/#open=`). No lesson asks for it yet: EL-e's lessons do, with a hand-in end-to-end test.
 - [ ] **EL-e: 10 lab lessons** (EL-11, `in_review`), links from Electronics topics and maps; lab under 120 KB (EL-12). Lessons that build a circuit ask for `evidence.circuit` (EL-d3), with an end-to-end test handing one in.
 
 ### Kit store (spec `docs/specs/kit-store.md` v0.2; money values are settings, nothing waits for the funding model)
