@@ -10,6 +10,8 @@ export interface Child {
   created_at: string;
   /** Competitions CPT-3: the parent hid the nickname on wide leaderboards. */
   leaderboard_hidden?: boolean;
+  /** Build together switched off by a parent (build together BT-5). */
+  build_together_off?: boolean;
 }
 export interface ChildClass {
   learner_id: string;

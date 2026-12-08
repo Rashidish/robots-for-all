@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.5 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.6 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -46,7 +46,7 @@ The teacher turns **voice** on for a team room. The children see a 🎙 button (
 - **BT-2** Invitations: pick from the circle's list (nicknames, or first name + initial for staff with Show names), or scan a room QR code that works only for members of the same circle and expires after 10 minutes.
 - **BT-3** Up to **4 members** in a room (5 with a teacher or coach); a teacher or coach in the circle can join any of its rooms.
 - **BT-4** A room lasts while anyone is in it, and at most 2 hours; the program is never stored in the room after it closes. Every member keeps their own copy on the phone (offline, like any program).
-- **BT-5** The teacher can see a class's open rooms (who, how long), join any of them, and switch Build together off for the class. A parent can switch it off for their child.
+- **BT-5** The teacher can see a class's open rooms (who, how long), join any of them, and switch Build together off for the class. A parent can switch it off for their child. *Built (BT-A3a):* a school's admin can switch it off for the whole school too; rooms already open end within 20 seconds (only the child leaves when a parent switches theirs off).
 
 ### 4.2 Editing: driver and navigator
 - **BT-6** One driver at a time. The driver's block changes appear on every member's screen within about a second (Blockly change events relayed by the room).
@@ -156,3 +156,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.3 | 2026-12-02 | Queue audit: voice uses the live sessions media server (ADR-0022) instead of a separate relay, so BT-B follows LS-1 and LS-2; rooms service ADR numbered ADR-0024 |
 | 0.4 | 2026-12-08 | BT-A split into A1 (rooms service), A2 (editor) and A3 (teacher, parent and back-office screens) |
 | 0.5 | 2026-12-08 | BT-A2 built: rooms from the code editor; the program follows as changes (the whole program again if one doesn't apply); Run together has no shared seed yet (BT-10) |
+| 0.6 | 2026-12-08 | BT-A3 split into A3a (teacher, school and parent switches; the rooms service checks them every 20 seconds, so "off works at once" means within 20 seconds for rooms already open) and A3b (back office and impact counts) |

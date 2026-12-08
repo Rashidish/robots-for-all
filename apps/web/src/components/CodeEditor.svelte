@@ -500,9 +500,11 @@
     load(store.current ? store.programs[store.current] : undefined);
     if (!store.current) save();
     openFromLink();
-    // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address.
-    const room = new URLSearchParams(window.location.search).get('room');
-    if (room && canBuildTogether) {
+    // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
+    // teacher's class page links with ?together to open the panel and its list of rooms (BT-5).
+    const query = new URLSearchParams(window.location.search);
+    const room = query.get('room');
+    if ((room || query.has('together')) && canBuildTogether) {
       history.replaceState(null, '', window.location.pathname);
       openTogether(room);
     }

@@ -1,6 +1,6 @@
 // The rooms service (build together spec BT-A): the room's rules and the tickets.
 import { describe, expect, it } from 'vitest';
-import { type Env, handle, sign, verify } from './handler';
+import { type Env, handle, roomCheck, sign, verify } from './handler';
 import { ASK_MS, type Outgoing, type Person, ROOM_MS, Room } from './room';
 
 const learner = (id: string, name = id): Person => ({
@@ -177,6 +177,21 @@ describe('a Build together room', () => {
     expect(closed).toEqual([{ to: 'thandi', reason: 'time' }]);
     expect(room.join(learner('sipho'))).toEqual({ ok: false, reason: 'closed' });
   });
+
+  it('a switched-off child is taken out; the room carries on, safe (BT-5)', () => {
+    const { room, closed } = setUp();
+    room.join(learner('thandi'));
+    room.join(learner('sipho'));
+    room.join(adult('teacher'));
+    expect(room.learnerIds()).toEqual(['thandi', 'sipho']);
+    room.remove('sipho', 'off');
+    expect(closed).toContainEqual({ to: 'sipho', reason: 'off' });
+    // A teacher alone with one child who isn't theirs is moved out too.
+    expect(closed).toContainEqual({ to: 'teacher', reason: 'one_to_one' });
+    expect([...room.members.keys()]).toEqual(['thandi']);
+    room.remove('nobody', 'off');
+    expect(closed).toHaveLength(2);
+  });
 });
 
 const ROOM = '11111111-1111-4111-8111-111111111111';
@@ -298,5 +313,21 @@ describe('the rooms service', () => {
     expect((await ws(ROOM, stale)).status).toBe(403);
     const forged = await sign('x'.repeat(48), 'ticket', { room: ROOM, id: 'teacher', exp: 1060 });
     expect((await ws(ROOM, forged)).status).toBe(403);
+  });
+
+  it('asks the database, as the service, whether a room is still allowed', async () => {
+    const seen: Request[] = [];
+    const { e, fetcher } = env({ status: 200, body: { open: true, off: ['sipho'] } }, seen);
+    expect(await roomCheck(e, { fetch: fetcher }, ROOM, ['thandi', 'sipho'])).toEqual({
+      open: true,
+      off: ['sipho']
+    });
+    expect(seen[0]?.url).toBe('https://db.example/rest/v1/rpc/room_check');
+    expect(seen[0]?.headers.get('authorization')).toBe('Bearer service');
+    expect(await seen[0]?.json()).toEqual({ p_room: ROOM, p_learners: ['thandi', 'sipho'] });
+    const down = env({ status: 500, body: {} });
+    expect(await roomCheck(down.e, { fetch: down.fetcher }, ROOM, [])).toBeNull();
+    const odd = env({ status: 200, body: { off: [1, 'a'] } });
+    expect(await roomCheck(odd.e, { fetch: odd.fetcher }, ROOM, [])).toBeNull();
   });
 });

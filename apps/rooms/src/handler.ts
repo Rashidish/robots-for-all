@@ -179,6 +179,35 @@ export async function roomClosed(
   });
 }
 
+/**
+ * Is the room still allowed (BT-5, BT-22)? open is false when Build together was switched off for
+ * the platform, the organisation or the class; off lists the learners whose parent switched it off.
+ * null when the database can't be reached: the room carries on, and joins are still checked.
+ */
+export async function roomCheck(
+  env: Env,
+  deps: Deps,
+  room: string,
+  learners: string[]
+): Promise<{ open: boolean; off: string[] } | null> {
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/room_check`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_SERVICE_KEY,
+      authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({ p_room: room, p_learners: learners })
+  });
+  if (!res.ok) return null;
+  const body = (await res.json()) as { open?: unknown; off?: unknown } | null;
+  if (typeof body?.open !== 'boolean') return null;
+  return {
+    open: body.open,
+    off: Array.isArray(body.off) ? body.off.filter((x): x is string => typeof x === 'string') : []
+  };
+}
+
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
   if (Number(request.headers.get('content-length') ?? '0') > 8192) return null;
   try {

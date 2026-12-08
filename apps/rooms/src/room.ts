@@ -275,6 +275,18 @@ export class Room {
     if (at - this.openedAt >= ROOM_MS) this.closeAll('time');
   }
 
+  /** The learners in the room, for the rooms service's switch check (BT-5). */
+  learnerIds(): string[] {
+    return this.learners().map((m) => m.id);
+  }
+
+  /** Takes one person out of the room: their parent switched Build together off (BT-5). */
+  remove(id: string, reason: string): void {
+    if (!this.members.has(id)) return;
+    this.wire.close(id, reason);
+    this.leave(id);
+  }
+
   /** Ends the room for everyone (time limit, or Build together switched off). */
   closeAll(reason: string): void {
     this.closed = true;
