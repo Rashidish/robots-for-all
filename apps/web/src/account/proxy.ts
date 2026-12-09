@@ -162,6 +162,9 @@ export const RPC = new Set([
   // Published projects for anyone (PL-b1, migration 0147).
   'library_public_list',
   'library_public_project',
+  // Reactions on published projects (PL-c1, migration 0148).
+  'library_reactions_of',
+  'library_react',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',

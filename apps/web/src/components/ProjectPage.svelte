@@ -16,6 +16,7 @@
     randRange
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
+  import ProjectReactions from './ProjectReactions.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -41,6 +42,15 @@
   let gone = $state(false);
   let offline = $state(false);
   let opening = $state(false);
+  let picking = $state(false);
+  let hold: ReturnType<typeof setTimeout> | undefined;
+
+  // Press and hold the photos for the reaction row, as on WhatsApp (§4a); 🙂 does the same.
+  const holdStart = () => {
+    clearTimeout(hold);
+    hold = setTimeout(() => (picking = true), 500);
+  };
+  const holdEnd = () => clearTimeout(hold);
   let openFailed = $state(false);
 
   let range = $derived(project ? cost(project.parts, prices) : ([0, 0] as [number, number]));
@@ -126,7 +136,14 @@
     </p>
 
     {#if project.photos.length > 0}
-      <ul class="photos">
+      <ul
+        class="photos"
+        onpointerdown={holdStart}
+        onpointerup={holdEnd}
+        onpointerleave={holdEnd}
+        onpointercancel={holdEnd}
+        oncontextmenu={(e) => e.preventDefault()}
+      >
         {#each project.photos as photo, i (photo)}
           <li>
             <img
@@ -141,6 +158,8 @@
         {/each}
       </ul>
     {/if}
+
+    <ProjectReactions project={project.id} {t} bind:picking />
 
     {#if project.description}
       <p class="description">{project.description}</p>

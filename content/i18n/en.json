@@ -4340,5 +4340,18 @@
   "library_licence": "You may copy, change and share this project if you say who made it. The designs, photos and steps are under CC BY-SA 4.0, and the program under the MIT licence.",
   "library_gone": "This project isn't here. Its maker may have taken it down.",
   "library_back": "All community projects",
-  "library_see": "See what other makers built: community projects"
+  "library_see": "See what other makers built: community projects",
+  "library_react": "React",
+  "library_react_mine": "Your reaction: {emoji}. Change it",
+  "library_react_counts": "{n} reactions: see each",
+  "library_react_like": "Like",
+  "library_react_love": "Love it",
+  "library_react_idea": "Clever idea",
+  "library_react_wow": "Wow",
+  "library_react_built": "I built this",
+  "library_react_signin": "Sign in to react.",
+  "library_react_own": "This is your project: others react to it.",
+  "library_react_closed": "Reactions aren't open to learners yet.",
+  "library_react_busy": "That's a lot of reactions. Try again later.",
+  "library_react_failed": "That didn't work. Try again when you have a signal."
 }

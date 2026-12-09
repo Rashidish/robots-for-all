@@ -128,3 +128,77 @@ test('a project that is not published says so', async ({ page }) => {
   await expect(page.getByText('Its maker may have taken it down.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'All community projects' })).toBeVisible();
 });
+
+test('a signed-in adult reacts like on WhatsApp: one emoji, changed or removed, counts only', async ({
+  page
+}) => {
+  const SESSION = JSON.stringify({
+    accessToken: 'a1',
+    refreshToken: 'r1',
+    expiresAt: 4102444800,
+    userId: 'u1'
+  });
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  let mine: string | null = null;
+  const others = { wow: 2 };
+  const state = () => ({
+    counts: mine
+      ? { ...others, [mine]: ((others as Record<string, number>)[mine] ?? 0) + 1 }
+      : others,
+    mine,
+    can_react: true,
+    own: false
+  });
+  const sent: unknown[] = [];
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project')) return route.fulfill({ json: car });
+    if (path.endsWith('/library_reactions_of')) return route.fulfill({ json: state() });
+    if (path.endsWith('/library_react')) {
+      const body = route.request().postDataJSON() as { p_kind: string | null };
+      sent.push(body);
+      mine = body.p_kind === mine ? null : body.p_kind;
+      return route.fulfill({ json: state() });
+    }
+    return route.fulfill({ json: [] });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await expect(page.getByRole('button', { name: '2 reactions: see each' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'React', exact: true }).click();
+  await page.getByRole('button', { name: 'I built this' }).click();
+  await expect(page.getByRole('button', { name: '3 reactions: see each' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Your reaction: 🛠️. Change it' })).toBeVisible();
+
+  // Tapping the same one again removes it.
+  await page.getByRole('button', { name: 'Your reaction: 🛠️. Change it' }).click();
+  await page.getByRole('button', { name: 'I built this' }).click();
+  await expect(page.getByRole('button', { name: '2 reactions: see each' })).toBeVisible();
+  expect(sent).toEqual([
+    { p_project: CAR, p_kind: 'built' },
+    { p_project: CAR, p_kind: 'built' }
+  ]);
+
+  // The bubble shows counts per emoji, never names.
+  await page.getByRole('button', { name: '2 reactions: see each' }).click();
+  await expect(page.getByText('Wow: 2')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('signed out, reacting asks you to sign in', async ({ page }) => {
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project')) return route.fulfill({ json: car });
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await page.getByRole('button', { name: 'React', exact: true }).click();
+  await expect(page.getByText('Sign in to react.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Like' })).toHaveCount(0);
+});
