@@ -151,6 +151,55 @@ test('an adult shares directly and gives a name to show', async ({ page }) => {
   expect(sent.p_project).toMatchObject({ credit_name: 'Mr Dube', grades: [5], photo_items: [] });
 });
 
+test('an adult shares a remix: the original’s parts come along and the credit is saved', async ({
+  page
+}) => {
+  const ORIGINAL = 'c'.repeat(32);
+  const shared: Record<string, unknown>[] = [];
+  const marked: Record<string, unknown>[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: false, paused_until: null }]);
+    if (path.endsWith('/rpc/library_public_project'))
+      return ok({
+        id: ORIGINAL,
+        title: 'Motor car',
+        credit_name: 'Thandi',
+        parts: [{ part: 'wooden-skewer', qty: 2 }]
+      });
+    if (path.endsWith('/rpc/library_share')) {
+      shared.push(route.request().postDataJSON() as Record<string, unknown>);
+      return ok('judging');
+    }
+    if (path.endsWith('/rpc/library_mark_remix')) {
+      marked.push(route.request().postDataJSON() as Record<string, unknown>);
+      return route.fulfill({ status: 204, body: '' });
+    }
+    return ok([]);
+  });
+  await page.goto(`/projects/mine/?remix=${ORIGINAL}`);
+  await expect(
+    page.getByText('Your project will say it is a remix of Motor car by Thandi.')
+  ).toBeVisible();
+  await page.getByLabel('Name of your project').fill('Racing car');
+  await page.getByLabel('What does it do?').fill('A faster car with bigger wheels and a crank.');
+  await page.getByRole('group', { name: 'Grades' }).getByLabel('6', { exact: true }).check();
+  await page.getByLabel('Safety notes 1').fill('Keep fingers clear of the wheels.');
+  await page.getByLabel('Step 1').fill('Swap the wheels for bigger ones.');
+  await page.getByLabel('Name to show (a first name or a nickname)').fill('Lebo');
+  await page.getByLabel('I made this and I agree').check();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByText("Sent! We're checking it now.")).toBeVisible();
+  const sent = shared[0] as { p_id: string; p_project: Record<string, unknown> };
+  expect(sent.p_project).toMatchObject({ parts: [{ part: 'wooden-skewer', qty: 2 }] });
+  expect(marked).toEqual([{ p_id: sent.p_id, p_original: ORIGINAL }]);
+  await expect(page).toHaveURL(/\/projects\/mine\/$/);
+});
+
 test('a parent says yes to their child’s share on Your account', async ({ page }) => {
   const decided: Record<string, unknown>[] = [];
   let waiting = true;

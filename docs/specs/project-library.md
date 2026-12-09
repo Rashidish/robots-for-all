@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.13 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.14 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -215,3 +215,4 @@ The owner's decision: **no human reviewer.** Every share is reviewed by the **AI
 | 0.11 | 2026-12-09 | PL-b2 built: `/projects/` with the lessons' filter bar and "Parts I have" (also added to `/lessons/`; the ticks stay on the phone and are never sent), and each project at `/project/<id>/` (singular, so the address can't clash with `/projects/mine/`), read in the browser and kept on the phone for offline reading; photos kept by the service worker once seen |
 | 0.12 | 2026-12-09 | PL-c1 built: reactions (migration 0148). The reaction keeps a sha256 of the account, so doubles are stopped and PL-e's fairness rules can run, but the account isn't stored. Learners react only while `community_projects_children` is on; at most 100 taps an hour per account. PL-c is split into reactions, report and hide, remix, featured |
 | 0.13 | 2026-12-09 | PL-c2 built: the Report button and the back office's Reports section (migration 0149). Learners see "tell your teacher or a parent" instead of a Report button, since reports are for adults (§4b) |
+| 0.14 | 2026-12-09 | PL-c3 built: remixes (migration 0150). *Make your own version* on a project page copies the program into the editor as "My version of …" and opens My projects with the original's parts; the share is marked as a remix only before it is first published, so a credit can't be moved later. A published remix links to the original while that stays public, and the original lists its published remixes |

@@ -24,6 +24,7 @@
     reasonHint,
     reasonKey
   } from '../projects/share';
+  import { remixFrom } from '../projects/library';
 
   interface LessonInfo {
     title: string;
@@ -68,6 +69,13 @@
   let error = $state('');
   let notice = $state('');
   let addPart = $state('');
+  /** The published project this share remixes (PL-7: ?remix=<id>), credited once it is shared. */
+  let remix = $state<{
+    id: string;
+    title: string;
+    credit_name: string;
+    parts: { part: string; qty: number }[];
+  } | null>(null);
 
   const call = async <T,>(fn: string, body: Record<string, unknown> = {}): Promise<T> => {
     if (!who) throw new Error('signed out');
@@ -112,7 +120,34 @@
       return;
     }
     await load();
+    const remixId = remixFrom(window.location.search);
+    if (remixId) await startRemix(remixId);
   });
+
+  /** Make my own version: a new share with the original's parts, credited to it. */
+  async function startRemix(id: string) {
+    try {
+      const p = await call<{
+        id: string;
+        title: string;
+        credit_name: string;
+        parts: { part: string; qty: number }[];
+      } | null>('library_public_project', { p_id: id });
+      if (!p) {
+        notice = t('project_remix_gone');
+        return;
+      }
+      remix = {
+        id: p.id,
+        title: p.title,
+        credit_name: p.credit_name,
+        parts: p.parts.filter((x) => parts.some((y) => y.id === x.part))
+      };
+      if (canShare && !paused && !(learner && handIns.length === 0)) startNew();
+    } catch {
+      notice = t('project_remix_gone');
+    }
+  }
 
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString(lang === 'en' ? 'en-ZA' : lang, {
@@ -125,6 +160,7 @@
 
   function startNew() {
     draft = emptyDraft();
+    if (remix) draft.parts = remix.parts.map((x) => ({ ...x }));
     topics = { machines: [], electronics: [] };
     licence = false;
     missing = [];
@@ -196,6 +232,15 @@
         p_licence: licence
       });
       notice = t(`project_sent_${status}`);
+      if (remix) {
+        try {
+          await call('library_mark_remix', { p_id: editing.id, p_original: remix.id });
+          remix = null;
+          history.replaceState(null, '', window.location.pathname);
+        } catch {
+          error = t('project_remix_failed');
+        }
+      }
       editing = null;
       await load();
     } catch (err) {
@@ -241,6 +286,15 @@
 {:else if editing}
   <form onsubmit={send} novalidate>
     <h2>{t('project_form_title')}</h2>
+    {#if remix}
+      <p>
+        <strong>
+          {t('project_remix_note')
+            .replace('{title}', remix.title)
+            .replace('{name}', remix.credit_name)}
+        </strong>
+      </p>
+    {/if}
     {#if learner}
       <fieldset>
         <legend>{t('project_handin')}</legend>
