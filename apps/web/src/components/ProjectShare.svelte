@@ -92,8 +92,12 @@
         await call<{ open: boolean; paused_until: string | null }[]>('library_can_share');
       canShare = can?.open ?? false;
       paused = can?.paused_until ?? null;
-      mine = await call<Mine[]>('my_library_projects');
-      if (learner) handIns = await call<HandInChoice[]>('my_library_handins');
+      const list = await call<Mine[] | null>('my_library_projects');
+      mine = Array.isArray(list) ? list : [];
+      if (learner) {
+        const rows = await call<HandInChoice[] | null>('my_library_handins');
+        handIns = Array.isArray(rows) ? rows : [];
+      }
       offline = false;
     } catch {
       offline = true;

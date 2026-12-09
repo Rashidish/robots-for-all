@@ -27,7 +27,8 @@
 
   async function load() {
     try {
-      waiting = await client.rpc<Waiting[]>('library_awaiting_approval');
+      const rows = await client.rpc<Waiting[] | null>('library_awaiting_approval');
+      waiting = Array.isArray(rows) ? rows : [];
     } catch {
       // Offline or an older database: nothing to approve shows.
       waiting = [];
