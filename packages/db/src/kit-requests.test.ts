@@ -132,3 +132,66 @@ describe('kit requests (migration 0131)', () => {
     expect(audit).toHaveLength(1);
   });
 });
+
+describe('sponsors pay for a request (migration 0132)', () => {
+  const SPONSOR = TEACHER;
+  const openRequest = async () => {
+    const [r] = await ask(LEAD, school, 2);
+    await t.as(SHOP, `select public.shop_review_kit_request($1, true, null)`, [r?.id]);
+    return r?.id ?? '';
+  };
+  const sponsor = (id: string, method = 'eft', anonymous = false) =>
+    t.as<{ ref: string }>(
+      SPONSOR,
+      `select public.create_sponsor_order($1, $2::public.pay_method, null, $3) as ref`,
+      [id, method, anonymous]
+    );
+
+  it('prices the order from the kit, sends it to the school, and hides the address', async () => {
+    const id = await openRequest();
+    const [o] = await sponsor(id, 'eft', true);
+    const [v] = await t.as<{ v: Record<string, unknown> }>(
+      SPONSOR,
+      `select public.order_view($1) as v`,
+      [o?.ref]
+    );
+    expect(v?.v).toMatchObject({
+      total_cents: 2 * 11500 + 6000,
+      ship_to: null,
+      sponsored_school: 'Sunrise Primary',
+      sponsor_anonymous: true
+    });
+    const [shop] = await t.as<{ v: { ship_to: { line1: string } } }>(
+      SHOP,
+      `select public.order_view($1) as v`,
+      [o?.ref]
+    );
+    expect(shop?.v.ship_to.line1).toBe('4 Main Road');
+  });
+
+  it('holds the request while one sponsor pays; sponsored once paid; open again if cancelled', async () => {
+    const id = await openRequest();
+    const [first] = await sponsor(id);
+    expect(await t.anon(`select * from public.open_kit_requests()`)).toEqual([]);
+    await expect(sponsor(id)).rejects.toThrow(/another sponsor/);
+    await t.as(SPONSOR, `select public.cancel_my_order($1)`, [first?.ref]);
+    expect(await t.anon(`select id from public.open_kit_requests()`)).toEqual([{ id }]);
+    const [second] = await sponsor(id);
+    await t.as(SHOP, `select public.shop_mark_paid($1, 29000, 'FNB 9876')`, [second?.ref]);
+    const [r] = await t.owner<{ status: string }>(
+      `select status from public.kit_requests where id = $1`,
+      [id]
+    );
+    expect(r?.status).toBe('sponsored');
+    await expect(sponsor(id)).rejects.toThrow(/not waiting for a sponsor/);
+    const audit = await t.service<{ action: string }>(
+      `select action from public.audit_log where action = 'shop.kit_request_sponsored'`
+    );
+    expect(audit).toHaveLength(1);
+  });
+
+  it('refuses a request still in review', async () => {
+    const [r] = await ask(LEAD, school);
+    await expect(sponsor(r?.id ?? '')).rejects.toThrow(/not waiting for a sponsor/);
+  });
+});

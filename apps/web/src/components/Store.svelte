@@ -139,6 +139,11 @@
   <button type="button" class="button" onclick={load}>{t('store_try_again')}</button>
 {:else}
   <p class="store-note">{t('store_free_note')}</p>
+  <p>
+    <a href={language === 'en' ? '/sponsor/kits/' : `/${language}/sponsor/kits/`}>
+      {t('store_sponsor_link')}
+    </a>
+  </p>
   {#if only}
     <p>
       {t('store_for_lesson')}

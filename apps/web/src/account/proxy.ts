@@ -107,6 +107,8 @@ export const RPC = new Set([
   'request_kits',
   'withdraw_kit_request',
   'open_kit_requests',
+  // Kit store KS-d2 (migration 0132): a sponsor pays for a school's request.
+  'create_sponsor_order',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',

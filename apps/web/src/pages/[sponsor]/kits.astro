@@ -1,0 +1,36 @@
+---
+// Kit store KS-d2 (spec KS-6): /sponsor/kits/, no-fee schools' requests for kits that sponsors
+// pay for. Built only with the store page (the `store` feature); the server returns nothing while
+// the kit_store legal switch is off. The list never shows a school's address or who asked.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m, pageLang } from '../../i18n';
+import { featureOn } from '../../site';
+
+export function getStaticPaths() {
+  return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { sponsor: 'sponsor' } }] : [];
+}
+
+const holes = Object.fromEntries(['q', 'reason'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^(sponsor|checkout)_/.test(key) || /^store_(learner|try_again)$/.test(key))
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+---
+
+<BaseLayout title={m.sponsor_title()}>
+  <h1>{m.sponsor_title()}</h1>
+  <p>{m.sponsor_intro()}</p>
+  <div id="sponsor" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+    <p>{m.sponsor_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('sponsor');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const language = target.dataset['language'] ?? 'en';
+    void import('../../store/sponsor-start').then(({ start }) => start(target, labels, language));
+  }
+</script>

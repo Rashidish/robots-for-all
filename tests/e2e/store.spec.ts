@@ -364,3 +364,75 @@ test('a no-fee school’s admin asks for kits with a reason and the school’s a
   expect(asked).toMatchObject({ p_org: 'org-1', p_kit: 'rhino-kit', p_qty: 3 });
   await expect(page.getByText('Being checked')).toBeVisible();
 });
+
+// Kit store KS-d2 (spec KS-6): a sponsor chooses a school's request and pays for it.
+test('a sponsor picks a school’s request by province and pays by EFT, staying anonymous', async ({
+  page
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    )
+  );
+  const REQUESTS = [
+    {
+      id: 'req-1',
+      school: 'Sunrise Primary',
+      province: 'Gauteng',
+      quintile: 2,
+      kit: 'rhino-kit',
+      kit_name: 'Waving rhino kit',
+      qty: 3,
+      each_cents: 11500,
+      reason: 'For our Grade 5 robotics club',
+      created_at: '2026-12-09T08:00:00Z'
+    },
+    {
+      id: 'req-2',
+      school: 'Ocean View Primary',
+      province: 'Western Cape',
+      quintile: 1,
+      kit: 'rhino-kit',
+      kit_name: 'Waving rhino kit',
+      qty: 1,
+      each_cents: 11500,
+      reason: 'For the Grade 4 class',
+      created_at: '2026-12-09T09:00:00Z'
+    }
+  ];
+  let sponsored: Record<string, unknown> | null = null;
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop();
+    if (fn === 'open_kit_requests') {
+      expect(route.request().headers()['authorization']).toBeUndefined();
+      return route.fulfill({ json: REQUESTS });
+    }
+    if (fn === 'create_sponsor_order') {
+      sponsored = route.request().postDataJSON() as Record<string, unknown>;
+      return route.fulfill({ json: 'O-2026-ABC234' });
+    }
+    if (fn === 'order_view')
+      return route.fulfill({
+        json: { ...ORDER, ship_to: null, sponsored_school: 'Sunrise Primary' }
+      });
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/sponsor/kits/');
+  await expect(page.getByRole('heading', { name: 'Sunrise Primary' })).toBeVisible();
+  await page.getByLabel('Province').selectOption('Gauteng');
+  await expect(page.getByRole('heading', { name: 'Ocean View Primary' })).toHaveCount(0);
+  await expect(page.getByText('No-fee school (quintile 2)')).toBeVisible();
+  await page.getByRole('button', { name: 'Sponsor these kits' }).click();
+  await page.getByLabel('EFT (bank transfer)').check();
+  await page.getByLabel("Don't show my name when we thank sponsors").check();
+  await page.getByRole('button', { name: 'Place the order', exact: true }).click();
+  await expect(page).toHaveURL(/\/store\/order\/#O-2026-ABC234$/);
+  expect(sponsored).toEqual({
+    p_request: 'req-1',
+    p_method: 'eft',
+    p_po_number: null,
+    p_anonymous: true
+  });
+  await expect(page.getByText('Kits sponsored for Sunrise Primary. Thank you!')).toBeVisible();
+});
