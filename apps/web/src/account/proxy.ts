@@ -112,6 +112,7 @@ export const RPC = new Set([
   'create_sponsor_order',
   // Newsletter NL-a2a (migration 0135): email subscriptions with double opt-in.
   'newsletter_subscribe',
+  'newsletter_subscribe_whatsapp',
   'newsletter_confirm',
   'newsletter_unsubscribe',
   'my_newsletter',

@@ -8,15 +8,23 @@ import {
   sendDistrictMail,
   sendDue,
   sendNewsletterConfirmations,
+  sendNewsletterWhatsApp,
   sendSponsorMail,
   type Template,
   whatsappTemplate
 } from './handler';
 import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
-import { confirmEmail } from './newsletter';
+import { confirmEmail, whatsappConfirmBody } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
-import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
+import {
+  newsletterYes,
+  readPayload,
+  readWebhook,
+  replyPayload,
+  signatureOk,
+  whatsappBody
+} from './whatsapp';
 
 // Midday in South Africa: outside quiet hours.
 const NOON = new Date('2027-01-16T10:00:00Z');
@@ -308,7 +316,12 @@ describe('the WhatsApp webhook', () => {
       url: 'https://db.test/rest/v1/rpc/notify_stop',
       body: { p_phone: '+27821234567', p_channel: 'whatsapp' }
     });
-    expect(JSON.stringify(calls[1]?.body)).toContain('any more');
+    // Any newsletter on that number stops too (NL-a2b).
+    expect(calls[1]).toEqual({
+      url: 'https://db.test/rest/v1/rpc/newsletter_stop_whatsapp',
+      body: { p_phone: '+27821234567' }
+    });
+    expect(JSON.stringify(calls[2]?.body)).toContain('any more');
     const other = fake([]);
     await handle(
       await webhook(incoming({ type: 'text', text: { body: 'My child is Bee Dlamini' } })),
@@ -482,5 +495,68 @@ describe('newsletter confirmation emails (NL-a2a)', () => {
     });
     expect(n).toBe(1);
     expect(calls.at(-1)).toEqual({ fn: 'newsletter_confirm_mailed', body: { p_id: 'n1' } });
+  });
+});
+
+describe('newsletter on WhatsApp (NL-a2b)', () => {
+  const token = 'f'.repeat(32);
+  const row = { id: 'w1', phone: '+27821234567', language: 'zu', token };
+  const wa = {
+    ...env,
+    WHATSAPP_TOKEN: 'test',
+    WHATSAPP_PHONE_ID: '123',
+    WHATSAPP_NEWSLETTER_TEMPLATE: 'newsletter_confirm',
+    WHATSAPP_NEWSLETTER_LANGUAGES: 'en'
+  };
+
+  it('sends the template with one "Yes, subscribe" button, in English until approved in zu', () => {
+    const body = whatsappConfirmBody(row, 'newsletter_confirm', ['en'], newsletterYes(token));
+    expect(body.to).toBe('27821234567');
+    expect(body.template.language.code).toBe('en');
+    expect(body.template.components).toEqual([
+      {
+        type: 'button',
+        sub_type: 'quick_reply',
+        index: '0',
+        parameters: [{ type: 'payload', payload: `n:yes:${token}` }]
+      }
+    ]);
+    expect(
+      whatsappConfirmBody(row, 'newsletter_confirm', ['en', 'zu'], 'x').template.language.code
+    ).toBe('zu');
+  });
+
+  it('sends nothing until the template is set up; marks a sent one', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      if (fn === 'newsletter_whatsapp_due') return new Response(JSON.stringify([row]));
+      if (new URL(String(url)).hostname === 'graph.facebook.com')
+        return new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }));
+      return new Response('');
+    }) as typeof globalThis.fetch;
+    expect(await sendNewsletterWhatsApp(env, { fetch })).toBe(0);
+    expect(calls).toEqual([]);
+    expect(await sendNewsletterWhatsApp(wa, { fetch })).toBe(1);
+    expect(calls.map((c) => c.url.split('/').pop())).toEqual([
+      'newsletter_whatsapp_due',
+      'messages',
+      'newsletter_confirm_mailed'
+    ]);
+  });
+
+  it('reads the button and STOP from the webhook', () => {
+    const hook = (message: Record<string, unknown>) =>
+      readWebhook({ entry: [{ changes: [{ value: { messages: [message] } }] }] });
+    expect(hook({ from: '27821234567', button: { payload: `n:yes:${token}` } })).toEqual([
+      { kind: 'newsletter', phone: '+27821234567', token }
+    ]);
+    expect(hook({ from: '27821234567', button: { payload: 'n:yes:nope' } })).toEqual([
+      { kind: 'other', phone: '+27821234567' }
+    ]);
+    expect(hook({ from: '27821234567', text: { body: 'STOP' } })).toEqual([
+      { kind: 'stop', phone: '+27821234567' }
+    ]);
   });
 });

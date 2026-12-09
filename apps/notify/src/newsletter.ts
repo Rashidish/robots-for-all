@@ -32,3 +32,41 @@ export function confirmEmail(
     ].join('\n\n')
   };
 }
+
+export interface NewsletterWhatsAppDue {
+  id: string;
+  phone: string;
+  language: string;
+  token: string;
+}
+
+/**
+ * The WhatsApp confirmation (NL-a2b): the newsletter's own approved template (its fixed wording
+ * is in docs/specs/newsletter.md §9) with one quick-reply button, "Yes, subscribe", whose payload
+ * carries the confirmation token. In the subscriber's language when Meta approved the template in
+ * it (`languages`), else English.
+ */
+export function whatsappConfirmBody(
+  d: NewsletterWhatsAppDue,
+  template: string,
+  languages: string[],
+  payload: string
+) {
+  return {
+    messaging_product: 'whatsapp',
+    to: d.phone.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: languages.includes(d.language) ? d.language : 'en' },
+      components: [
+        {
+          type: 'button',
+          sub_type: 'quick_reply',
+          index: '0',
+          parameters: [{ type: 'payload', payload }]
+        }
+      ]
+    }
+  };
+}

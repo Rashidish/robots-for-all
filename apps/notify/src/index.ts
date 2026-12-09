@@ -5,6 +5,7 @@ import {
   sendDistrictMail,
   sendDue,
   sendNewsletterConfirmations,
+  sendNewsletterWhatsApp,
   sendSponsorMail,
   writeWeek
 } from './handler';
@@ -23,7 +24,8 @@ export default {
           : sendDue(env, deps),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
-        sendNewsletterConfirmations(env, deps)
+        sendNewsletterConfirmations(env, deps),
+        sendNewsletterWhatsApp(env, deps)
       ])
     );
   }

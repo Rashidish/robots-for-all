@@ -87,8 +87,20 @@ export async function sendWhatsApp(
     return { ok: false, final: true, error: 'not set up' };
   if (!m.template) return { ok: false, final: true, error: 'no template' };
   if (!m.phone) return { ok: false, final: true, error: 'no number' };
+  return postTemplate(env, fetcher, m.phone, whatsappBody(m));
+}
+
+/** Sends one template message body to a number (only to test recipients while on the test number). */
+export async function postTemplate(
+  env: WhatsAppEnv,
+  fetcher: typeof fetch,
+  phone: string,
+  body: unknown
+): Promise<SendResult> {
+  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID)
+    return { ok: false, final: true, error: 'not set up' };
   const testers = list(env.WHATSAPP_TEST_RECIPIENTS);
-  if (testers.length > 0 && !testers.includes(m.phone))
+  if (testers.length > 0 && !testers.includes(phone))
     return { ok: false, final: true, error: 'not a test recipient' };
   let res: Response;
   try {
@@ -98,7 +110,7 @@ export async function sendWhatsApp(
         authorization: `Bearer ${env.WHATSAPP_TOKEN}`,
         'content-type': 'application/json'
       },
-      body: JSON.stringify(whatsappBody(m))
+      body: JSON.stringify(body)
     });
   } catch {
     return { ok: false, final: false, error: 'network' };
@@ -139,8 +151,13 @@ export async function signatureOk(secret: string, raw: string, header: string | 
 export type Incoming =
   | { kind: 'status'; providerId: string; status: string; error: string | null }
   | { kind: 'reply'; phone: string; reply: Reply; messageId: string }
+  | { kind: 'newsletter'; phone: string; token: string }
   | { kind: 'stop'; phone: string }
   | { kind: 'other'; phone: string };
+
+/** The newsletter's "Yes, subscribe" button (NL-a2b): `n:yes:<confirmation token>`. */
+export const newsletterYes = (token: string) => `n:yes:${token}`;
+const NEWSLETTER_YES = /^n:yes:([0-9a-f]{32})$/;
 
 /** Words that stop messages (spec §6), in the languages we write in. */
 export const STOP_WORDS = new Set(['stop', 'unsubscribe', 'yima', 'misa']);
@@ -169,8 +186,10 @@ export function readWebhook(body: unknown): Incoming[] {
           (m['button'] as { payload?: string } | undefined)?.payload ??
           (m['interactive'] as { button_reply?: { id?: string } } | undefined)?.button_reply?.id;
         const read = typeof payload === 'string' ? readPayload(payload) : null;
+        const yes = typeof payload === 'string' ? NEWSLETTER_YES.exec(payload)?.[1] : undefined;
         const text = (m['text'] as { body?: string } | undefined)?.body;
         if (read) out.push({ kind: 'reply', phone, ...read });
+        else if (yes) out.push({ kind: 'newsletter', phone, token: yes });
         else if (typeof text === 'string' && STOP_WORDS.has(text.trim().toLowerCase()))
           out.push({ kind: 'stop', phone });
         else out.push({ kind: 'other', phone });
