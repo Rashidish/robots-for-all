@@ -117,6 +117,8 @@ export const RPC = new Set([
   'newsletter_unsubscribe',
   'my_newsletter',
   'newsletter_update_mine',
+  // NL-d1: the public archive (migration 0140), anyone signed in or not.
+  'newsletter_archive',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',

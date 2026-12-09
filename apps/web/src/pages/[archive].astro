@@ -1,0 +1,44 @@
+---
+// Newsletter NL-d1 (spec NL-9): the public archive. Cloudflare Pages serves /newsletter/<yyyy-mm>/
+// from this page (public/_redirects), and the island reads the month from the address (or ?m=).
+// Anyone can read it, signed in or not. Built only while the "newsletter" site feature is on (or
+// on the drafts preview). Kept for offline once opened, like every page; the month's issues are
+// kept on the phone by the island.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import { m, pageLang } from '../i18n';
+import { featureOn } from '../site';
+
+export function getStaticPaths() {
+  return featureOn('newsletter') || __RFA_SHOW_DRAFTS__
+    ? [{ params: { archive: 'newsletter-issue' } }]
+    : [];
+}
+
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('newsletter_archive_') || key === 'news_special')
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.newsletter_archive_title()} description={m.newsletter_archive_intro()}>
+  <h1>{m.newsletter_archive_title()}</h1>
+  <div id="archive" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+    <p>{m.newsletter_archive_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('archive');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const lang = target.dataset['lang'] ?? 'en';
+    void Promise.all([import('svelte'), import('../components/NewsletterArchive.svelte')]).then(
+      ([{ mount }, { default: NewsletterArchive }]) => {
+        target.replaceChildren();
+        mount(NewsletterArchive, { target, props: { labels, lang } });
+      }
+    );
+  }
+</script>
