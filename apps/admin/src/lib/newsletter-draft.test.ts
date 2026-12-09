@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseEdition } from './newsletter';
-import { draftFromFacts, type Facts, placeName } from './newsletter-draft';
+import {
+  aiFacts,
+  draftFromFacts,
+  type Facts,
+  placeName,
+  withOpenings,
+  wordingHash
+} from './newsletter-draft';
 
 const facts: Facts = {
   month: '2026-12',
@@ -56,5 +63,34 @@ describe('Draft from this month (NL-c1)', () => {
     );
     expect(parseEdition(d.adultTitle, d.adultBody, false).problems).toEqual([]);
     expect(parseEdition(d.childTitle, d.childBody, true).problems).toEqual([]);
+  });
+});
+
+describe('AI wording (NL-c2)', () => {
+  it('sends titles and names of competitions, never who placed', () => {
+    const f = aiFacts(facts, lessons);
+    expect(f).toEqual({
+      month: 'December 2026',
+      lessons: ['Crank rhino'],
+      competitions: ['Rhino Run Cup'],
+      results: 1
+    });
+    expect(JSON.stringify(f)).not.toMatch(/Rhinos|Ocean View|Sunrise/);
+  });
+
+  it('puts the openings first, still lines the editor accepts', () => {
+    const d = withOpenings(draftFromFacts(facts, lessons, false), {
+      adult: 'A busy month.\nNew lessons and a cup.',
+      child: 'Build a rhino!'
+    });
+    expect(d.adultBody.split('\n')[0]).toBe('A busy month. New lessons and a cup.');
+    expect(d.childBody.split('\n')[0]).toBe('Build a rhino!');
+    expect(parseEdition(d.childTitle, d.childBody, true).problems).toEqual([]);
+  });
+
+  it('tells edited wording from the AI draft', async () => {
+    const a = await wordingHash('Hi\r\nthere', 'Kids');
+    expect(await wordingHash('Hi\nthere\n', 'Kids')).toBe(a);
+    expect(await wordingHash('Hi there', 'Kids')).not.toBe(a);
   });
 });

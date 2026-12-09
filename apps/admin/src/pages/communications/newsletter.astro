@@ -6,14 +6,25 @@
 // NL-b2: an approved issue also goes by email to subscribers at its publish time (the notify
 // service, in batches within the email channel's monthly cap; migration 0137). The email is
 // previewed here as the plain text subscribers get, and can be sent to yourself as a test first.
+// NL-c: "Draft from this month" fills both editions from the month's facts (migration 0138); "with
+// AI wording" also asks the helper service for a short opening per edition, from lesson titles and
+// competition names only. Saved unchanged, the issue is "AI drafted" and can't be approved until a
+// person edits it (migration 0139). The owner switches the sponsor slot (off at first).
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
-import { canCommunicate } from '../../lib/roles';
+import { canCommunicate, hasRole } from '../../lib/roles';
 import { type Edition, formatEdition, monthOk, parseEdition } from '../../lib/newsletter';
 import en from '../../../../../content/i18n/en.json';
 import impactFile from '../../../../../content/site/impact.json';
 import { SITE_URL } from 'astro:env/server';
-import { draftFromFacts, type Facts, type SiteLesson } from '../../lib/newsletter-draft';
+import {
+  aiFacts,
+  draftFromFacts,
+  type Facts,
+  type SiteLesson,
+  withOpenings,
+  wordingHash
+} from '../../lib/newsletter-draft';
 import { issueEmail, unsubscribeLink } from '../../../../../packages/settings/src/newsletter-email';
 
 const { supabase, roles } = Astro.locals;
@@ -49,6 +60,18 @@ let typed: {
   childBody: string;
 } | null = null;
 let preview: { adult: Edition; child: Edition } | null = null;
+/** The fingerprint of AI wording in the form, carried to the save (NL-c2). */
+let aiHash = '';
+const isOwner = hasRole(roles, 'owner');
+const AI_REASONS: Record<string, string> = {
+  off: 'The AI helper is switched off (AI helper settings).',
+  daily_cap: 'You have used your AI questions for today.',
+  month_cap: 'The AI helper has reached this month’s question limit.',
+  budget: 'The AI helper has reached this month’s budget.',
+  refused: 'The AI would not write this one.',
+  blocked: 'The AI wording failed the safety checks, so it was left out.',
+  not_allowed: 'Only the owner or communications can ask for AI wording.'
+};
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -73,6 +96,8 @@ if (Astro.request.method === 'POST') {
       problems.push('Special issue: 0 for the monthly issue, or 1 to 6.');
     preview = { adult: adult.edition, child: child.edition };
     editId = id;
+    // Kept through a preview or a refused save; after a save it comes from the issue again.
+    aiHash = String(form.get('ai_hash') ?? '');
     if (action === 'save' && problems.length === 0) {
       const { data, error: e } = await supabase.rpc('newsletter_issue_save', {
         p_id: id || null,
@@ -87,9 +112,27 @@ if (Astro.request.method === 'POST') {
         editId = String(data);
         typed = null;
         notice = 'Saved as a draft. Someone else approves it before it shows on News.';
+        // AI wording saved as the AI wrote it stays "AI drafted" until a person changes it.
+        const was = aiHash;
+        aiHash = '';
+        if (was) {
+          const same =
+            (await wordingHash(
+              String(form.get('adult_body') ?? ''),
+              String(form.get('child_body') ?? '')
+            )) === was;
+          const { error: m } = await supabase.rpc('newsletter_issue_mark_ai', {
+            p_id: editId,
+            p_ai: same
+          });
+          if (m) error = m.message;
+          else if (same)
+            notice =
+              'Saved as a draft, marked AI drafted: change the AI wording before anyone can approve it.';
+        }
       }
     }
-  } else if (action === 'draft') {
+  } else if (action === 'draft' || action === 'draft_ai') {
     // Draft from this month (NL-c1): facts into the form, nothing saved until Save.
     const month = String(form.get('month') ?? '').trim();
     if (!monthOk(month)) error = 'Choose the month (YYYY-MM) first.';
@@ -106,7 +149,34 @@ if (Astro.request.method === 'POST') {
       }
       if (e) error = e.message;
       else {
-        const d = draftFromFacts(facts as Facts, siteLessons, impactFile.snapshot !== null);
+        let d = draftFromFacts(facts as Facts, siteLessons, impactFile.snapshot !== null);
+        let aiNote = '';
+        if (action === 'draft_ai') {
+          const token = (await supabase.auth.getSession()).data.session?.access_token;
+          let status = 'unavailable';
+          try {
+            const res = await fetch(`${SITE_URL}/helper/newsletter`, {
+              method: 'POST',
+              headers: {
+                'content-type': 'application/json',
+                ...(token ? { authorization: `Bearer ${token}` } : {})
+              },
+              body: JSON.stringify({ ...aiFacts(facts as Facts, siteLessons), language: lang })
+            });
+            const out = (await res.json()) as { status: string; adult?: string; child?: string };
+            status = out.status;
+            if (out.status === 'ok' && out.adult && out.child) {
+              d = withOpenings(d, { adult: out.adult, child: out.child });
+              aiHash = await wordingHash(d.adultBody, d.childBody);
+            }
+          } catch {
+            // The helper service did not answer: the facts draft stands alone.
+          }
+          aiNote =
+            status === 'ok'
+              ? ' The first line of each edition is AI wording: read it against the facts.'
+              : ` No AI wording: ${AI_REASONS[status] ?? 'the AI helper did not answer.'}`;
+        }
         typed = {
           month,
           special: String(form.get('special') ?? '0'),
@@ -115,8 +185,7 @@ if (Astro.request.method === 'POST') {
           childTitle: d.childTitle,
           childBody: d.childBody
         };
-        notice =
-          'Drafted from this month’s facts. Change the words, preview, then save. Nothing is saved yet.';
+        notice = `Drafted from this month’s facts. Change the words, preview, then save. Nothing is saved yet.${aiNote}`;
       }
     }
   } else if (action === 'test') {
@@ -146,6 +215,16 @@ if (Astro.request.method === 'POST') {
     });
     if (e) error = e.message;
     else notice = 'Withdrawn: off News, back to draft.';
+  } else if (action === 'sponsor') {
+    const { error: e } = await supabase.rpc('newsletter_sponsor_switch', {
+      p_on: form.get('on') === 'yes'
+    });
+    if (e) error = e.message;
+    else
+      notice =
+        form.get('on') === 'yes'
+          ? 'Sponsor slot on: adult editions may carry one sponsor line.'
+          : 'Sponsor slot off: sponsor lines were taken out of every issue.';
   } else if (action === 'delete') {
     const { error: e } = await supabase.rpc('newsletter_issue_delete', { p_id: id });
     if (e) error = e.message;
@@ -173,6 +252,8 @@ const emailWords = {
   sponsor: en.newsletter_email_sponsor
 };
 const editing = rows.find((r) => r.id === editId);
+const { data: settingsData } = await supabase.rpc('newsletter_settings_read');
+const sponsorOn = ((settingsData ?? []) as { sponsor_slot: boolean }[])[0]?.sponsor_slot === true;
 const now = new Date();
 const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 const fields = typed ?? {
@@ -183,6 +264,9 @@ const fields = typed ?? {
   childTitle: editing?.child[lang]?.title ?? '',
   childBody: formatEdition(editing?.child[lang])
 };
+// An issue still marked AI drafted keeps its mark if saved again unchanged.
+if (!aiHash && typed === null && editing?.ai_drafted)
+  aiHash = await wordingHash(fields.adultBody, fields.childBody);
 if (!preview && editing)
   preview = {
     adult: editing.adult[lang] ?? { title: '', blocks: [] },
@@ -258,6 +342,7 @@ const state = (r: IssueRow) =>
 
   <form method="post" action={`?${editId ? `id=${editId}&` : ''}lang=${lang}`}>
     <input type="hidden" name="id" value={editId} />
+    <input type="hidden" name="ai_hash" value={aiHash} />
     <fieldset>
       <legend>{editing ? `Edit ${editing.month} (${lang})` : 'New issue'}</legend>
       <label>
@@ -289,8 +374,8 @@ const state = (r: IssueRow) =>
       <p class="hint">
         One line per thing: <code># Headline</code>, a paragraph,{' '}
         <code>- Title | one line | /link</code>, <code>[Button](/link)</code> and, for adults only,{' '}
-        <code>~ Sponsor line</code>. Links stay inside the site (/lessons/…); the adult edition may
-        also link to https:// elsewhere.
+        <code>~ Sponsor line</code> (while the sponsor slot is on). Links stay inside the site
+        (/lessons/…); the adult edition may also link to https:// elsewhere.
       </p>
       <label>
         Adult edition: title
@@ -310,6 +395,9 @@ const state = (r: IssueRow) =>
       </label>
       <button type="submit" name="action" value="draft" formnovalidate>
         Draft from this month
+      </button>
+      <button type="submit" name="action" value="draft_ai" formnovalidate>
+        Draft from this month, with AI wording
       </button>
       <button type="submit" name="action" value="preview">
         Preview
@@ -374,6 +462,11 @@ const state = (r: IssueRow) =>
     <section aria-labelledby="approve-title">
       <h2 id="approve-title">Approve or withdraw</h2>
       <p>{state(editing)}</p>
+      {editing.ai_drafted && (
+        <p class="hint">
+          AI drafted: a person changes the AI wording and saves before it can be approved.
+        </p>
+      )}
       {editing.status !== 'published' && !editing.mine && (
         <form method="post">
           <input type="hidden" name="id" value={editing.id} />
@@ -415,6 +508,28 @@ const state = (r: IssueRow) =>
       )}
     </section>
   )}
+
+  <section aria-labelledby="sponsor-title">
+    <h2 id="sponsor-title">Sponsor slot</h2>
+    <p>
+      {sponsorOn
+        ? 'On: an adult edition may carry one sponsor line for a sponsored competition or season. Never in the child edition, and the same for every reader.'
+        : 'Off: no issue may carry a sponsor line.'}
+    </p>
+    {isOwner ? (
+      <form method="post">
+        <input type="hidden" name="on" value={sponsorOn ? 'no' : 'yes'} />
+        <button type="submit" name="action" value="sponsor">
+          {sponsorOn ? 'Switch the sponsor slot off' : 'Switch the sponsor slot on'}
+        </button>
+        {sponsorOn && (
+          <p class="hint">Switching it off takes every sponsor line out of every issue.</p>
+        )}
+      </form>
+    ) : (
+      <p class="hint">Only the owner switches it.</p>
+    )}
+  </section>
 </Admin>
 
 <style>

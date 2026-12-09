@@ -6,10 +6,13 @@
 //   POST /helper/thumb  {audience, up}   👍 or 👎 on an answer: a count only
 //   GET  /helper/faq/<lesson>?lang=zu   a lesson's Common questions (public, cacheable)
 //   POST /helper/faq-down {lesson, language, item}   👎 on a Common question; 3 hide it
+//   POST /helper/newsletter {month, lessons, competitions, results, language}   the back office's
+//        newsletter writer (owner or communications) gets two short openings (newsletter NL-c2)
 // Every reply is no-store JSON: {status, answer?}. A status other than "ok" is a reason the page
 // shows in the person's language (off, daily_cap, refused, blocked, safety, ...).
 import { checkAnswer, soundsUnsafe } from './check.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
+import { NEWSLETTER_PROMPT, factsText, parseOpenings, readFacts } from './newsletter.ts';
 import { promptFor } from './prompts.ts';
 import { anthropicProvider } from './providers/anthropic.ts';
 import { ALLOWED, costCents, modelFor } from './providers/models.ts';
@@ -42,6 +45,7 @@ type Audience = 'adult' | 'child';
 interface Asker {
   audience: Audience;
   id: string;
+  token: string;
 }
 interface Config {
   adult_model: string;
@@ -130,14 +134,14 @@ async function asker(request: Request, env: Env, deps: Deps): Promise<Asker | nu
   }
   if (kind === 'learner') {
     const id = await rpc<string | null>(env, deps, 'whoami_learner', {}, token);
-    return id ? { audience: 'child', id } : null;
+    return id ? { audience: 'child', id, token } : null;
   }
   const res = await deps.fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` }
   });
   if (!res.ok) return null;
   const user = (await res.json()) as { id?: string };
-  return user.id ? { audience: 'adult', id: user.id } : null;
+  return user.id ? { audience: 'adult', id: user.id, token } : null;
 }
 
 // The lesson as built by the site (/lessons/<id>.json), kept for 10 minutes per Worker.
@@ -207,7 +211,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return res;
   }
   if (request.method !== 'POST') return reply(405, { status: 'post_only' });
-  if (!['/helper/ask', '/helper/thumb', '/helper/faq-down'].includes(pathname)) {
+  if (
+    !['/helper/ask', '/helper/thumb', '/helper/faq-down', '/helper/newsletter'].includes(pathname)
+  ) {
     return reply(404, { status: 'not_found' });
   }
   let body: Record<string, unknown>;
@@ -256,6 +262,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     }
     return reply(200, { status: 'ok', hidden: hidden === true });
   }
+
+  if (pathname === '/helper/newsletter') return newsletter(who, body, env, deps);
 
   if (pathname === '/helper/thumb') {
     if (typeof body['up'] !== 'boolean') return reply(400, { status: 'bad_request' });
@@ -376,4 +384,71 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     p_cost_cents: cents
   });
   return checked.blocked ? answer('blocked') : answer('ok', checked.text);
+}
+
+/**
+ * Newsletter NL-c2: two short openings for a month's issue, for the back office's writer. The
+ * database checks the writer's role and counts it like an adult question (newsletter_ai_take);
+ * its cost goes into the month's spend. Only titles and names of lessons and competitions come in.
+ */
+async function newsletter(
+  who: Asker,
+  body: Record<string, unknown>,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  if (who.audience !== 'adult') return reply(403, { status: 'not_allowed' });
+  const facts = readFacts(body);
+  const language =
+    typeof body['language'] === 'string' && LANGUAGE.test(body['language'])
+      ? body['language']
+      : 'en';
+  if (!facts) return reply(400, { status: 'bad_request' });
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/newsletter_ai_take`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${who.token}`,
+      'content-type': 'application/json'
+    },
+    body: '{}'
+  });
+  const text = await res.text();
+  // The database refuses anyone but the owner or communications (42501).
+  if (!res.ok) {
+    return res.status === 401 || res.status === 403 || text.includes('42501')
+      ? reply(403, { status: 'not_allowed' })
+      : answer('unavailable');
+  }
+  const reason = (text ? JSON.parse(text) : null) as string | null;
+  if (reason) return answer(reason);
+  const config = await rpc<Config>(env, deps, 'helper_config', {});
+  if (!config) return answer('unavailable');
+  const model = modelFor(config.adult_model, 'adult');
+  const providerFor = deps.provider ?? (() => anthropicProvider(env.ANTHROPIC_API_KEY ?? ''));
+  let out;
+  try {
+    out = await providerFor(model).ask({
+      model,
+      system: NEWSLETTER_PROMPT,
+      context: factsText(facts),
+      turns: [
+        { role: 'user', text: `Write both openings in ${LANGUAGE_NAMES[language] ?? 'English'}.` }
+      ],
+      maxTokens: 600
+    });
+  } catch {
+    return answer('unavailable');
+  }
+  const cents = ALLOWED[model] ? costCents(model, out.usage, Number(env.ZAR_PER_USD ?? '18')) : 0;
+  const openings = out.refused ? null : parseOpenings(out.text);
+  await rpc(env, deps, 'helper_record', {
+    p_subject: who.id,
+    p_audience: 'adult',
+    p_refused: out.refused,
+    p_blocked: !out.refused && openings === null,
+    p_cost_cents: cents
+  });
+  if (!openings) return answer(out.refused ? 'refused' : 'blocked');
+  return reply(200, { status: 'ok', ...openings });
 }
