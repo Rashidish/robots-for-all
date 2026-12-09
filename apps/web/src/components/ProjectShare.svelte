@@ -43,6 +43,8 @@
   const t = (key: string) => labels[key] ?? key;
   const prefix = lang === 'en' ? '' : `/${lang}`;
   const GRADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const DIFFICULTY = ['easy', 'medium', 'hard'];
+  const PHASES = ['junior', 'build', 'control', 'integrate'];
 
   let who = $state<Entrant | null>(null);
   let signedOut = $state(false);
@@ -296,14 +298,16 @@
       {#each [1, 2, 3] as d (d)}
         <label class="choice">
           <input type="radio" name="difficulty" value={d} bind:group={draft.difficulty} />
-          {t(`project_difficulty_${d}`)}
+          {t(`project_difficulty_${DIFFICULTY[d - 1]}`)}
         </label>
       {/each}
     </fieldset>
 
     <label for="p-phase">{t('project_phase')}</label>
     <select id="p-phase" bind:value={draft.phase}>
-      {#each [0, 1, 2, 3] as ph (ph)}<option value={ph}>{t(`project_phase_${ph}`)}</option>{/each}
+      {#each [0, 1, 2, 3] as ph (ph)}<option value={ph}>
+          {t(`project_phase_${PHASES[ph]}`)}
+        </option>{/each}
     </select>
 
     <fieldset>

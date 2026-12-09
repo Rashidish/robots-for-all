@@ -29,7 +29,8 @@ describe('Configuration → Site', () => {
             'feature_formal_assessment',
             'feature_guest_teams',
             'feature_store',
-            'feature_newsletter'
+            'feature_newsletter',
+            'feature_projects'
           ].includes(k)
       )
     );
