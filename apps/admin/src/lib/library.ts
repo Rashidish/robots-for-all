@@ -104,6 +104,21 @@ export function thresholdsFromForm(
   return { confidence: Math.round(confidence * 100) / 100, minQuality };
 }
 
+/** The featured shelf's settings from the form (PL-c4a): places 3 to 30, kept places no more. */
+export function featuredFromForm(
+  form: FormData
+): { places: number; noFee: number } | { problem: string } {
+  const places = Number(form.get('places'));
+  const noFee = Number(form.get('no_fee'));
+  if (!Number.isInteger(places) || places < 3 || places > 30)
+    return { problem: 'The shelf has 3 to 30 places.' };
+  if (!Number.isInteger(noFee) || noFee < 0 || noFee > places)
+    return {
+      problem: 'Places kept for no-fee schools are a whole number, no more than the places.'
+    };
+  return { places, noFee };
+}
+
 /** The month for the accuracy sample: "YYYY-MM" from the form, else this month. */
 export function sampleMonth(value: string | null, now = new Date()): string {
   return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : now.toISOString().slice(0, 7);

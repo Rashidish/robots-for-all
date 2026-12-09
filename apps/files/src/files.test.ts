@@ -6,6 +6,7 @@ import {
   type Bucket,
   checkUpload,
   cleanUp,
+  featureShelf,
   type Env,
   handle,
   hasMetadata,
@@ -268,6 +269,15 @@ describe('clean-up', () => {
     expect(await cleanUp(envWith(b), d)).toBe(1);
     expect(b.files.size).toBe(0);
     expect(d.calls.at(-1)).toMatchObject({ fn: 'files_removed', args: { p_keys: [KEY] } });
+  });
+});
+
+describe('the featured shelf (project library PL-c4a)', () => {
+  it('asks the database to choose this month’s shelf', async () => {
+    const d = db({ library_feature_month: { body: 12 } });
+    expect(await featureShelf(envWith(bucket()), d)).toBe(12);
+    expect(d.calls).toEqual([{ fn: 'library_feature_month', args: {}, auth: 'Bearer service' }]);
+    expect(await featureShelf(envWith(bucket()), db({}))).toBe(0);
   });
 });
 

@@ -420,6 +420,14 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 }
 
 /** Removes the files of deleted work from the bucket (scheduled). */
+/** The community project library's featured shelf (PL-c4a, migration 0151): chosen once a
+ * month, so the hourly run picks a new month's shelf within the hour and otherwise does nothing.
+ * Returns how many projects were chosen. */
+export async function featureShelf(env: Env, deps: Deps): Promise<number> {
+  const res = await rpc<number>(env, deps, 'library_feature_month', {});
+  return res.ok && typeof res.body === 'number' ? res.body : 0;
+}
+
 export async function cleanUp(env: Env, deps: Deps): Promise<number> {
   const due = await rpc<(string | { files_to_remove: string })[]>(env, deps, 'files_to_remove', {
     p_limit: 500
