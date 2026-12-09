@@ -250,6 +250,8 @@ export const RPC = new Set([
   'delete_intervention_note',
   // The irregularity log (ASM-6e1, migration 0097): teachers record, the SMT reads and decides.
   'record_irregularity',
+  // Formal records kept 5 years (ASM-6e2, migration 0134): the principal's archive.
+  'formal_archive',
   'decide_irregularity',
   'school_irregularities',
   'held_marks',

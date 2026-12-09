@@ -542,3 +542,49 @@ test('the SMT sees the school’s paper and what moving online saves (paper use 
   await expect(page.getByText(/litres|CO₂/)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('the principal downloads formal records over 5 years old as CSV (ASM-6e2b)', async ({
+  page
+}) => {
+  const org = { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: '2026-11-01' };
+  await page.addInitScript(session);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    switch (url.pathname) {
+      case '/db/rest/v1/organisation_staff':
+        return reply([{ role: 'principal', organisations: org }]);
+      case '/db/rest/v1/rpc/formal_status':
+        return reply([{ active: true, current_version: '0.3', i_am_principal: true }]);
+      case '/db/rest/v1/rpc/formal_archive':
+        return reply([
+          {
+            task: 'Crank rhino build',
+            class: 'Grade 5A',
+            due_at: '2021-03-01T10:00:00Z',
+            delete_after: '2026-05-30',
+            learner_id: 'RFA-V0GK-G2VX-4',
+            status: 'marked',
+            percent: 85.5,
+            marked_at: '2021-03-05T09:00:00Z',
+            hand_in_locked: true
+          }
+        ]);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Sign off marks' }).click();
+  await page.locator('summary', { hasText: 'Formal records over 5 years old' }).click();
+  await expect(
+    page.getByText('1 records to archive. The first are deleted after 2026-05-30.')
+  ).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download the archive (CSV)' }).click()
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^formal-records-archive-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
