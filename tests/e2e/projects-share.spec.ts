@@ -200,6 +200,37 @@ test('an adult shares a remix: the original’s parts come along and the credit 
   await expect(page).toHaveURL(/\/projects\/mine\/$/);
 });
 
+test('a featured project shows its Featured Maker badge on My projects', async ({ page }) => {
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: false, paused_until: null }]);
+    if (path.endsWith('/rpc/my_library_badges'))
+      return ok([
+        {
+          badge: 'featured-maker',
+          project_id: '1'.repeat(32),
+          title: 'Crank fan',
+          month: '2026-12-01'
+        }
+      ]);
+    return ok([]);
+  });
+  await page.goto('/projects/mine/');
+  await expect(page.getByRole('heading', { name: 'Your badges' })).toBeVisible();
+  await expect(
+    page.getByText('Featured Maker: Crank fan was on the featured shelf in December 2026.')
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'All badges and how to earn them' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.goto('/badges/');
+  await expect(page.getByRole('heading', { name: 'Badges for makers' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Featured Maker' })).toBeVisible();
+});
+
 test('a parent says yes to their child’s share on Your account', async ({ page }) => {
   const decided: Record<string, unknown>[] = [];
   let waiting = true;

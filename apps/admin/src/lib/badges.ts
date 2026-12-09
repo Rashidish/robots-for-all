@@ -23,6 +23,14 @@ export function describeRule(rule: unknown): string {
       return `Finish ${n} Phase ${String(r['phase'])} lesson${n === 1 ? '' : 's'}`;
     case 'mechanism_done':
       return `Finish every live ${String(r['mechanism'])} lesson`;
+    case 'python_stage':
+      return `Finish every live Python stage ${String(r['stage'])} lesson`;
+    case 'python_track':
+      return 'Finish every live Python lesson';
+    case 'parent':
+      return 'A parent badge, awarded by the database';
+    case 'maker':
+      return 'A project on the community library’s featured shelf';
     default:
       return 'Unknown rule';
   }

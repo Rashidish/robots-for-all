@@ -47,6 +47,17 @@ describe('badge files', () => {
     expect(paths({ ...ok, rule: { kind: 'parent' } })).toContain('$.rule.kind');
     expect(earns({ kind: 'parent' }, [r('p1-lever-01')], lessons)).toBe(false);
   });
+
+  it('maker badges: one the database awards from the project library, with the rule kind maker', () => {
+    const maker = { ...ok, id: 'featured-maker', audience: 'maker', rule: { kind: 'maker' } };
+    expect(checkBadge(maker, lessons)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons).map((p) => p.path);
+    expect(paths({ ...maker, id: 'super-maker' })).toContain('$.id');
+    expect(paths({ ...maker, rule: { kind: 'parent' } })).toContain('$.rule.kind');
+    expect(paths({ ...maker, rule: { kind: 'maker', count: 1 } })).toContain('$.rule');
+    expect(paths({ ...ok, rule: { kind: 'maker' } })).toContain('$.rule.kind');
+    expect(earns({ kind: 'maker' }, [r('p1-lever-01')], lessons)).toBe(false);
+  });
 });
 
 describe('badge rules', () => {

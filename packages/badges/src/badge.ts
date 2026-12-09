@@ -18,7 +18,10 @@ export type Rule =
   | { kind: 'python_track' }
   /** A parent badge (parent engagement PE-18): earned in the database (migration 0067), on
    * trust, never from a learner's records. */
-  | { kind: 'parent' };
+  | { kind: 'parent' }
+  /** A maker badge (project library PL-8): earned in the database from the community project
+   * library (migration 0152), by learners and adults alike, never from a learner's records. */
+  | { kind: 'maker' };
 
 /** The parent badges the database awards (migration 0067); a parent badge file must be one. */
 export const PARENT_BADGES = [
@@ -28,10 +31,13 @@ export const PARENT_BADGES = [
   'steady-supporter'
 ] as const;
 
+/** The maker badges the database awards (migration 0152); a maker badge file must be one. */
+export const MAKER_BADGES = ['featured-maker'] as const;
+
 export interface Badge {
   id: string;
-  /** Who earns it: learners (the default) or parents. */
-  audience?: 'learner' | 'parent';
+  /** Who earns it: learners (the default), parents, or makers in the project library. */
+  audience?: 'learner' | 'parent' | 'maker';
   rule: Rule;
   status: 'draft' | 'in_review' | 'published';
   ai_generated: boolean;
@@ -84,8 +90,8 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
     err('$.reviewed_by', 'must be a name or null');
   if (b['status'] === 'published' && !reviewed) err('$.reviewed_by', 'is required to publish');
   const audience = b['audience'] ?? 'learner';
-  if (audience !== 'learner' && audience !== 'parent') {
-    err('$.audience', 'must be learner or parent');
+  if (audience !== 'learner' && audience !== 'parent' && audience !== 'maker') {
+    err('$.audience', 'must be learner, parent or maker');
   }
   const r = b['rule'] as Record<string, unknown> | null;
   if (!r || typeof r !== 'object') {
@@ -101,6 +107,17 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
       err('$.id', `a parent badge must be one of ${PARENT_BADGES.join(', ')}`);
     }
     if (Object.keys(r).length !== 1) err('$.rule', 'a parent rule has only its kind');
+    return out;
+  }
+  if ((audience === 'maker') !== (r['kind'] === 'maker')) {
+    err('$.rule.kind', 'maker badges, and only they, have the rule kind maker');
+    return out;
+  }
+  if (audience === 'maker') {
+    if (!(MAKER_BADGES as readonly unknown[]).includes(b['id'])) {
+      err('$.id', `a maker badge must be one of ${MAKER_BADGES.join(', ')}`);
+    }
+    if (Object.keys(r).length !== 1) err('$.rule', 'a maker rule has only its kind');
     return out;
   }
   const count = r['count'];
@@ -152,7 +169,8 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
 /** Who earns a badge. */
 export const audienceOf = (b: Pick<Badge, 'audience'>) => b.audience ?? 'learner';
 
-/** True when the results earn the badge (never for a parent badge: the database awards those). */
+/** True when the results earn the badge (never for a parent or maker badge: the database awards
+ * those). */
 export function earns(
   rule: Rule,
   results: readonly LessonResult[],
@@ -168,6 +186,7 @@ export function earns(
     case 'phase_done':
       return done.filter((r) => facts.get(r.lesson)?.phase === rule.phase).length >= rule.count;
     case 'parent':
+    case 'maker':
       return false;
     case 'mechanism_done':
     case 'python_stage':

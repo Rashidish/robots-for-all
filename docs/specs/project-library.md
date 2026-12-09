@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.15 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.16 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -217,3 +217,4 @@ The owner's decision: **no human reviewer.** Every share is reviewed by the **AI
 | 0.13 | 2026-12-09 | PL-c2 built: the Report button and the back office's Reports section (migration 0149). Learners see "tell your teacher or a parent" instead of a Report button, since reports are for adults (§4b) |
 | 0.14 | 2026-12-09 | PL-c3 built: remixes (migration 0150). *Make your own version* on a project page copies the program into the editor as "My version of …" and opens My projects with the original's parts; the share is marked as a remix only before it is first published, so a credit can't be moved later. A published remix links to the original while that stays public, and the original lists its published remixes |
 | 0.15 | 2026-12-09 | PL-c4a built: the featured shelf (migration 0151). On the first of each month the files service's hourly job chooses it: the judge's latest quality score × 10 plus reactions at their point weights, one project per maker, nothing featured in the three months before, and places kept for no-fee schools (quintiles 1 to 3). 12 places and 4 kept places by default, set by owners in the back office (audited). It shows first on /projects/ and as "Featured in <month>" on the project page, only while a project stays public. PL-c4 is split into the shelf and the featured badge (PL-c4b) |
+| 0.16 | 2026-12-09 | PL-c4b built: the Featured Maker badge (`content/badges/featured-maker.json`, a new badge audience "maker" with the rule kind `maker`, awarded in the database; migration 0152). A maker earns it for each project on a month's shelf, learner or adult, and keeps it if they withdraw the project, but not once a moderator removed it. Shown on My projects and in a *Badges for makers* group on /badges/. The badge is AI-drafted and waits for review like other badges |

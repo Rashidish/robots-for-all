@@ -24,7 +24,7 @@
     reasonHint,
     reasonKey
   } from '../projects/share';
-  import { remixFrom } from '../projects/library';
+  import { monthName, remixFrom } from '../projects/library';
 
   interface LessonInfo {
     title: string;
@@ -55,6 +55,8 @@
   let mine = $state<Mine[] | null>(null);
   let handIns = $state<HandInChoice[]>([]);
   let offline = $state(false);
+  /** Featured Maker badges (PL-8, migration 0152): one per featured project. */
+  let badges = $state<{ badge: string; project_id: string; title: string; month: string }[]>([]);
 
   /** The form: null while the list shows. */
   let editing = $state<{ id: string; submission: string | null } | null>(null);
@@ -107,6 +109,12 @@
         handIns = Array.isArray(rows) ? rows : [];
       }
       offline = false;
+      try {
+        const got = await call<typeof badges | null>('my_library_badges');
+        badges = Array.isArray(got) ? got : [];
+      } catch {
+        // Badges can wait for a signal.
+      }
     } catch {
       offline = true;
       mine ??= [];
@@ -501,6 +509,23 @@
     <p><button class="button" type="button" onclick={startNew}>{t('project_new')}</button></p>
   {/if}
 
+  {#if badges.length > 0}
+    <h2>{t('project_badges_title')}</h2>
+    <ul class="badges">
+      {#each badges as b (b.project_id + b.month)}
+        <li>
+          <img src={`/badges/${b.badge}.svg`} alt="" width="48" height="58" />
+          <span>
+            {t('project_badge_featured')
+              .replace('{title}', b.title)
+              .replace('{month}', monthName(b.month, lang))}
+          </span>
+        </li>
+      {/each}
+    </ul>
+    <p><a href={`${prefix}/badges/`}>{t('project_badges_all')}</a></p>
+  {/if}
+
   <h2>{t('project_list_title')}</h2>
   {#if mine.length === 0}
     <p class="muted">{t('project_list_empty')}</p>
@@ -554,6 +579,24 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
+  .badges {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badges li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .badges img {
+    flex: none;
+  }
+
   .choice {
     display: flex;
     gap: var(--space-2);
