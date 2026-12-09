@@ -9,6 +9,7 @@ import {
   sendDue,
   sendNewsletterConfirmations,
   sendNewsletterIssues,
+  sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
   sendSponsorMail,
   type Template,
@@ -16,7 +17,13 @@ import {
 } from './handler';
 import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
-import { confirmEmail, subscriberEmail, testEmail, whatsappConfirmBody } from './newsletter';
+import {
+  confirmEmail,
+  subscriberEmail,
+  testEmail,
+  whatsappConfirmBody,
+  whatsappIssueBody
+} from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import {
   newsletterYes,
@@ -617,5 +624,64 @@ describe('the newsletter by email (NL-b2)', () => {
       { p_issue: 'i1', p_subscriber: 's1', p_ok: false },
       { p_issue: 'i1', p_subscriber: 's2', p_ok: true }
     ]);
+  });
+});
+
+describe('newsletter issues on WhatsApp (NL-d3)', () => {
+  const row = {
+    issue: 'i1',
+    subscriber: 's1',
+    phone: '+27821234567',
+    language: 'zu',
+    month: '2026-12',
+    title: 'Izindaba  zikaDisemba'
+  };
+
+  it('sends only the title and the archive link, in an approved language', () => {
+    const body = whatsappIssueBody(row, 'rfa_newsletter_issue', ['en', 'zu'], env.SITE_URL ?? '');
+    expect(body.to).toBe('27821234567');
+    expect(body.template.language.code).toBe('zu');
+    expect(body.template.components[0]?.parameters).toEqual([
+      { type: 'text', text: 'Izindaba zikaDisemba' },
+      { type: 'text', text: 'https://robotsforall.org.za/zu/newsletter/2026-12/' }
+    ]);
+    const en = whatsappIssueBody(row, 'rfa_newsletter_issue', ['en'], env.SITE_URL ?? '');
+    expect(en.template.language.code).toBe('en');
+    expect(en.template.components[0]?.parameters[1]?.text).toBe(
+      'https://robotsforall.org.za/newsletter/2026-12/'
+    );
+  });
+
+  it('waits for the template; records sends and refusals; leaves test-list numbers alone', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    let reply = () => new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }));
+    const fetch = (async (url: string, init?: RequestInit) => {
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
+      if (String(url).endsWith('newsletter_whatsapp_send_due'))
+        return new Response(JSON.stringify([row]));
+      if (String(url).endsWith('/messages')) return reply();
+      return new Response('');
+    }) as typeof globalThis.fetch;
+    expect(await sendNewsletterIssuesWhatsApp(env, { fetch })).toBe(0);
+    expect(calls).toEqual([]);
+    const wa = { ...env, WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE: 'rfa_newsletter_issue' };
+    expect(await sendNewsletterIssuesWhatsApp(wa, { fetch })).toBe(1);
+    expect(calls.at(-1)?.body).toEqual({ p_issue: 'i1', p_subscriber: 's1', p_ok: true });
+
+    calls.length = 0;
+    reply = () =>
+      new Response(JSON.stringify({ error: { code: 131026, message: 'undeliverable' } }), {
+        status: 400
+      });
+    await sendNewsletterIssuesWhatsApp(wa, { fetch });
+    const recorded = calls.filter((c) => c.url.endsWith('newsletter_sent'));
+    expect(recorded.map((c) => c.body)).toEqual([
+      { p_issue: 'i1', p_subscriber: 's1', p_ok: false }
+    ]);
+
+    calls.length = 0;
+    const testing = { ...wa, WHATSAPP_TEST_RECIPIENTS: '+27830000000' };
+    expect(await sendNewsletterIssuesWhatsApp(testing, { fetch })).toBe(0);
+    expect(calls.map((c) => c.url.split('/').pop())).toEqual(['newsletter_whatsapp_send_due']);
   });
 });
