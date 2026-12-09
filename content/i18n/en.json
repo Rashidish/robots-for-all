@@ -4189,5 +4189,13 @@
   "newsletter_email_issue_footer": "You get this because you subscribed to the Robots For All newsletter. Change what you get at {link}. We don't track who opens it.",
   "newsletter_email_unsubscribe": "Unsubscribe with one tap: {link}",
   "newsletter_email_sponsor": "With thanks to our sponsor: {text}",
-  "newsletter_email_test_subject": "[Test] {title}"
+  "newsletter_email_test_subject": "[Test] {title}",
+  "newsletter_archive_title": "Newsletter archive",
+  "newsletter_archive_intro": "Past issues of the Robots For All newsletter: new lessons, competitions and results.",
+  "newsletter_archive_loading": "Loading this month's newsletter…",
+  "newsletter_archive_offline": "No connection: this is the copy last opened on this phone.",
+  "newsletter_archive_empty": "There is no newsletter for this month yet.",
+  "newsletter_archive_missing": "We couldn't find that newsletter. Check the address, or try again when you have a connection.",
+  "newsletter_archive_months": "Other months",
+  "newsletter_archive_subscribe": "Get the newsletter by email or WhatsApp"
 }

@@ -81,3 +81,55 @@ test('NL-a2b: an adult subscribes on WhatsApp', async ({ page }) => {
     p_wording: '0.1'
   });
 });
+
+test('NL-d1: anyone reads a month in the archive, and again with no signal', async ({
+  page,
+  context
+}) => {
+  let asked: unknown = null;
+  await page.route('**/db/rest/v1/rpc/newsletter_archive', async (route) => {
+    asked = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        month: '2026-12',
+        issues: [
+          {
+            special: 0,
+            title: 'Robots For All news: December 2026',
+            published_at: '2026-12-01T08:00:00Z',
+            blocks: [
+              { type: 'headline', text: 'New lessons' },
+              {
+                type: 'items',
+                items: [{ title: 'Crank rhino', text: 'Grades 3–4', href: '/lessons/p1-crank-01/' }]
+              },
+              { type: 'button', text: 'Off the site', href: 'javascript:alert(1)' }
+            ]
+          }
+        ],
+        months: ['2026-12', '2026-11']
+      }
+    });
+  });
+  await page.goto('/newsletter-issue/?m=2026-12');
+  await expect(
+    page.getByRole('heading', { name: 'Robots For All news: December 2026' })
+  ).toBeVisible();
+  expect(asked).toEqual({ p_month: '2026-12', p_lang: 'en' });
+  await expect(page.getByRole('link', { name: 'Crank rhino' })).toHaveAttribute(
+    'href',
+    '/lessons/p1-crank-01/'
+  );
+  await expect(page.getByRole('link', { name: 'Off the site' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'November 2026' })).toHaveAttribute(
+    'href',
+    '/newsletter/2026-11/'
+  );
+
+  await page.unroute('**/db/rest/v1/rpc/newsletter_archive');
+  await page.route('**/db/rest/v1/rpc/newsletter_archive', (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText('this is the copy last opened on this phone')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Crank rhino' })).toBeVisible();
+  await context.clearCookies();
+});

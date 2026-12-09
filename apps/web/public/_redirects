@@ -1,0 +1,5 @@
+# Cloudflare Pages rewrites (200: the address stays as typed). Checked by
+# apps/web/src/security/redirects.test.ts.
+# Newsletter NL-d1: each month of the public archive is one page that reads the month itself.
+/newsletter/:month/ /newsletter-issue/ 200
+/:lang/newsletter/:month/ /:lang/newsletter-issue/ 200
