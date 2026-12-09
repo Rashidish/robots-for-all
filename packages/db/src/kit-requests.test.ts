@@ -1,0 +1,134 @@
+// Kit store KS-d1 (migration 0131): verified no-fee schools ask for kits; a shop manager reviews
+// each request before sponsors see it; the public list never shows the address or who asked.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TestDb } from './test-db';
+
+const ROOT = '00000000-0000-4000-8000-000000000001';
+const SHOP = '00000000-0000-4000-8000-000000000002';
+const LEAD = '00000000-0000-4000-8000-000000000003';
+const TEACHER = '00000000-0000-4000-8000-000000000004';
+let t: TestDb;
+let school = '';
+let rich = '';
+
+const ADDRESS = {
+  name: 'Sunrise Primary',
+  line1: '4 Main Road',
+  town: 'Soweto',
+  province: 'GP',
+  postal_code: '1804',
+  phone: '011 123 4567'
+};
+const ask = (user: string, org: string, qty = 2, reason = 'For our Grade 5 robotics club') =>
+  t.as<{ id: string }>(user, `select public.request_kits($1, 'rhino-kit', $2, $3, $4) as id`, [
+    org,
+    qty,
+    reason,
+    JSON.stringify(ADDRESS)
+  ]);
+
+const registerSchool = async (name: string, emis: string, quintile: number) => {
+  const [row] = await t.as<{ id: string }>(
+    LEAD,
+    `select public.register_organisation('school', $1, 'Gauteng', $2, null) as id`,
+    [name, emis]
+  );
+  await t.owner(
+    `update public.organisations set verified_at = now(), verified_route = 'official_email',
+       quintile = $2 where id = $1`,
+    [row?.id, quintile]
+  );
+  return row?.id ?? '';
+};
+
+beforeEach(async () => {
+  t = await TestDb.create({
+    [ROOT]: 'root@example.org',
+    [SHOP]: 'shop@example.org',
+    [LEAD]: 'lead@example.org',
+    [TEACHER]: 'teacher@example.org'
+  });
+  await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+  await t.as(ROOT, `select public.grant_role($1, 'shop_manager')`, [SHOP]);
+  for (const u of [LEAD, TEACHER]) await t.as(u, `select public.touch_adult()`);
+  school = await registerSchool('Sunrise Primary', '700111222', 2);
+  rich = await registerSchool('Hilltop College', '700333444', 5);
+  await t.as(LEAD, `select public.add_staff($1, $2, 'teacher')`, [school, TEACHER]);
+  await t.as(SHOP, `select public.save_shop_settings($1)`, [
+    JSON.stringify({ vat_percent: 15, delivery_small_cents: 6000 })
+  ]);
+  await t.as(
+    SHOP,
+    `select public.save_kit('rhino-kit', 'robot', 'Rhino kit', null, null, null, 10000, 'small',
+       null, 'available', '[{"part":"microbit","qty":1}]')`
+  );
+  await t.as(ROOT, `select public.record_legal_signoff('kit_store', $1)`, [
+    'Checkout wording signed off on 2026-12-08'
+  ]);
+  await t.as(ROOT, `select public.set_legal_switch('kit_store', true)`);
+});
+
+describe('kit requests (migration 0131)', () => {
+  it('only the admin of a verified no-fee school asks, within the limits', async () => {
+    await expect(ask(TEACHER, school)).rejects.toThrow(/school's admin/);
+    await expect(ask(LEAD, rich)).rejects.toThrow(/no-fee/);
+    await expect(ask(LEAD, school, 21)).rejects.toThrow(/1 to 20/);
+    await expect(ask(LEAD, school, 2, 'short')).rejects.toThrow(/10 to 300/);
+    for (let i = 0; i < 3; i++) await ask(LEAD, school);
+    await expect(ask(LEAD, school)).rejects.toThrow(/at most 3/);
+    const mine = await t.as<{ name: string; requests: unknown[] }>(
+      LEAD,
+      `select name, requests from public.my_kit_request_schools()`
+    );
+    expect(mine).toHaveLength(1);
+    expect(mine[0]?.name).toBe('Sunrise Primary');
+    expect(mine[0]?.requests).toHaveLength(3);
+    expect(await t.as(TEACHER, `select * from public.my_kit_request_schools()`)).toEqual([]);
+    await expect(t.as(LEAD, `select * from public.kit_requests`)).rejects.toThrow();
+  });
+
+  it('is public only once reviewed, without the address or who asked', async () => {
+    const [r] = await ask(LEAD, school);
+    expect(await t.anon(`select * from public.open_kit_requests()`)).toEqual([]);
+    await expect(
+      t.as(LEAD, `select public.shop_review_kit_request($1, true, null)`, [r?.id])
+    ).rejects.toThrow(/shop manager/);
+    await t.as(SHOP, `select public.shop_review_kit_request($1, true, null)`, [r?.id]);
+    const list = await t.anon<Record<string, unknown>>(`select * from public.open_kit_requests()`);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      school: 'Sunrise Primary',
+      quintile: 2,
+      kit_name: 'Rhino kit',
+      qty: 2,
+      each_cents: 11500,
+      reason: 'For our Grade 5 robotics club'
+    });
+    expect(Object.keys(list[0] ?? {})).not.toContain('ship_to');
+    await t.as(ROOT, `select public.set_legal_switch('kit_store', false)`);
+    expect(await t.anon(`select * from public.open_kit_requests()`)).toEqual([]);
+  });
+
+  it('declines with a note the school sees, and the address goes; withdraw likewise', async () => {
+    const [a] = await ask(LEAD, school);
+    const [b] = await ask(LEAD, school);
+    await expect(
+      t.as(SHOP, `select public.shop_review_kit_request($1, false, '')`, [a?.id])
+    ).rejects.toThrow(/say why/);
+    await t.as(SHOP, `select public.shop_review_kit_request($1, false, 'Please name the grade')`, [
+      a?.id
+    ]);
+    await t.as(LEAD, `select public.withdraw_kit_request($1)`, [b?.id]);
+    const rows = await t.owner<{ status: string; ship_to: unknown; review_note: string | null }>(
+      `select status, ship_to, review_note from public.kit_requests order by created_at`
+    );
+    expect(rows).toEqual([
+      { status: 'declined', ship_to: null, review_note: 'Please name the grade' },
+      { status: 'withdrawn', ship_to: null, review_note: null }
+    ]);
+    const audit = await t.service<{ action: string }>(
+      `select action from public.audit_log where action = 'shop.kit_request_reviewed'`
+    );
+    expect(audit).toHaveLength(1);
+  });
+});

@@ -307,3 +307,60 @@ test('a learner on the phone sees no checkout', async ({ page }) => {
   await expect(page.getByText('The kit store is for adults.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Place the order/ })).toHaveCount(0);
 });
+
+// Kit store KS-d1 (spec KS-6): an admin of a verified no-fee school asks sponsors for kits.
+test('a no-fee school’s admin asks for kits with a reason and the school’s address', async ({
+  page
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    )
+  );
+  let asked: Record<string, unknown> | null = null;
+  let requests: unknown[] = [];
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop();
+    if (fn === 'store_kits') return route.fulfill({ json: KITS });
+    if (fn === 'my_quotes' || fn === 'my_orders') return route.fulfill({ json: [] });
+    if (fn === 'my_kit_request_schools')
+      return route.fulfill({
+        json: [{ organisation_id: 'org-1', name: 'Sunrise Primary', quintile: 2, requests }]
+      });
+    if (fn === 'request_kits') {
+      asked = route.request().postDataJSON() as Record<string, unknown>;
+      requests = [
+        {
+          id: 'r1',
+          kit_name: 'Waving rhino kit',
+          qty: 3,
+          reason: 'For our Grade 5 robotics club',
+          status: 'in_review',
+          created_at: '2026-12-09T08:00:00Z',
+          review_note: null
+        }
+      ];
+      return route.fulfill({ json: 'r1' });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/store/');
+  await expect(
+    page.getByRole('heading', { name: 'Ask sponsors for kits for your school' })
+  ).toBeVisible();
+  const form = page.locator('.kitreq form');
+  await form.getByLabel(/^Kit/).selectOption('rhino-kit');
+  await form.getByLabel('How many').fill('3');
+  await form.getByLabel('What the kits are for').fill('For our Grade 5 robotics club');
+  await form.getByLabel('Name of the person or school').fill('Sunrise Primary');
+  await form.getByLabel('Street address').fill('4 Main Road');
+  await form.getByLabel('Town or city').fill('Soweto');
+  await form.getByLabel('Province').selectOption('GP');
+  await form.getByLabel('Postal code').fill('1804');
+  await form.getByLabel('Phone number for the courier').fill('011 123 4567');
+  await form.getByRole('button', { name: 'Send the request' }).click();
+  await expect(page.getByText('Your request is sent.')).toBeVisible();
+  expect(asked).toMatchObject({ p_org: 'org-1', p_kit: 'rhino-kit', p_qty: 3 });
+  await expect(page.getByText('Being checked')).toBeVisible();
+});

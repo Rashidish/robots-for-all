@@ -102,6 +102,11 @@ export const RPC = new Set([
   'order_view',
   'my_orders',
   'cancel_my_order',
+  // Kit store KS-d1 (migration 0131): no-fee schools ask for kits; sponsors see the open ones.
+  'my_kit_request_schools',
+  'request_kits',
+  'withdraw_kit_request',
+  'open_kit_requests',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',
