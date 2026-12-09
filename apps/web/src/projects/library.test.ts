@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARDS,
+  boardWindow,
   cost,
   editorLink,
   fileHref,
   filterable,
   LIST_KEY,
+  loadBoards,
   loadList,
   levelKey,
   loadProject,
@@ -161,5 +164,44 @@ describe('maker levels and titles (PL-13, PL-15)', () => {
     expect(titleKey(0)).toBe('project_title_spark');
     expect(titleKey(4)).toBe('project_title_legend');
     expect(titleKey(9)).toBe('project_title_legend');
+  });
+});
+
+describe('top makers boards (PL-16)', () => {
+  const seasons = [
+    { id: 'one', from: '2027-01-13', to: '2027-12-08' },
+    { id: 'two', from: '2028-01-12', to: '2028-12-06' }
+  ];
+  it('shows the season running, else the last one ended, else the calendar year', () => {
+    expect(boardWindow(seasons, '2027-06-01')).toEqual({
+      season: 'one',
+      from: '2027-01-13',
+      to: '2027-12-08'
+    });
+    expect(boardWindow(seasons, '2027-12-20').season).toBe('one');
+    expect(boardWindow(seasons, '2029-03-01').season).toBe('two');
+    expect(boardWindow(seasons, '2026-12-09')).toEqual({
+      season: null,
+      from: '2026-01-01',
+      to: '2026-12-31'
+    });
+    expect(BOARDS).toHaveLength(6);
+  });
+
+  it('asks for the dates and keeps the boards for offline reading', async () => {
+    const kept = new Map<string, string>();
+    const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: kept.set.bind(kept) };
+    const bodies: string[] = [];
+    const ok = (async (_url: string, init?: RequestInit) => {
+      bodies.push(String(init?.body));
+      return new Response(JSON.stringify({ adults: [] }));
+    }) as typeof fetch;
+    const window = { from: '2027-01-13', to: '2027-12-08' };
+    expect(await loadBoards(ok, store, window)).toEqual({ data: { adults: [] }, offline: false });
+    expect(bodies).toEqual(['{"p_from":"2027-01-13","p_to":"2027-12-08"}']);
+    const down = (async () => {
+      throw new Error('offline');
+    }) as typeof fetch;
+    expect(await loadBoards(down, store, window)).toEqual({ data: { adults: [] }, offline: true });
   });
 });

@@ -316,3 +316,46 @@ test('a parent says yes to their child’s share on Your account', async ({ page
   await expect(box.getByText("Thank you. It's being checked now.")).toBeVisible();
   expect(decided).toEqual([{ p_project: '3'.repeat(32), p_approve: true }]);
 });
+
+test('a parent keeps their child off the top makers boards, and shows them again', async ({
+  page
+}) => {
+  const asked: Record<string, unknown>[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/my_parent_settings'))
+      return ok({
+        is_parent: true,
+        saved: true,
+        channels: ['inbox'],
+        send_day: 6,
+        show_nickname: false,
+        phone: null,
+        consents: {}
+      });
+    if (path.endsWith('/rpc/my_children_boards'))
+      return ok([{ learner: LEARNER, nickname: 'Bee', hidden: false }]);
+    if (path.endsWith('/rpc/library_board_hide')) {
+      asked.push(route.request().postDataJSON() as Record<string, unknown>);
+      return ok(null);
+    }
+    if (path.endsWith('/adults')) return ok([{ display_name: 'Ma Dube' }]);
+    return ok(path.includes('/rpc/') ? null : []);
+  });
+  await page.goto('/account/');
+  const box = page.getByRole('region', { name: 'Top makers boards' });
+  const bee = box.getByRole('checkbox', { name: 'Bee' });
+  await expect(bee).toBeChecked();
+  await bee.uncheck();
+  await expect(bee).not.toBeChecked();
+  await bee.check();
+  await expect
+    .poll(() => asked)
+    .toEqual([
+      { p_learner: LEARNER, p_hidden: true },
+      { p_learner: LEARNER, p_hidden: false }
+    ]);
+});
