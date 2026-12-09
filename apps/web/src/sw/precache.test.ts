@@ -61,6 +61,8 @@ describe('service worker', () => {
     expect(template).toMatch(/pathname\.startsWith\('\/signin\/'\)\) return;/);
     // Learners' code and photos (submissions §7): never kept in the offline cache.
     expect(template).toMatch(/pathname\.startsWith\('\/files\/'\)\) return;/);
+    // Kit store payments (ADR-0027): the shop service answers, never the offline cache.
+    expect(template).toMatch(/pathname\.startsWith\('\/shop\/'\)\) return;/);
   });
 
   it('only handles same-origin GET requests', () => {

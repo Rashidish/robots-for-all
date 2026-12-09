@@ -79,6 +79,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/cert/')) return;
   if (url.pathname.startsWith('/signin/')) return;
   if (url.pathname.startsWith('/files/')) return;
+  // Kit store payments (ADR-0027): checkout links, webhooks and the test page go to the shop service.
+  if (url.pathname.startsWith('/shop/')) return;
   // The helper's Common questions (M6 FR-18): fresh when online (a hidden answer must go), the
   // saved copy when offline. Asking (POST) never comes here.
   if (url.pathname.startsWith('/helper/faq/')) {
