@@ -49,6 +49,12 @@ export default defineConfig({
         access: 'public',
         default: 'https://robotsforall.org.za'
       }),
+      // The public site, for "Draft from this month" (its lesson list; newsletter NL-c1).
+      SITE_URL: envField.string({
+        context: 'server',
+        access: 'public',
+        default: 'https://robotsforall.org.za'
+      }),
       GITHUB_REPO: envField.string({
         context: 'server',
         access: 'public',
