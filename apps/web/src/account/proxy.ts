@@ -149,6 +149,16 @@ export const RPC = new Set([
   'build_together_on',
   // The in-app newsletter (newsletter NL-0, migration 0124).
   'news_issues',
+  // The community project library's share screens (PL-a3, migrations 0143 and 0145).
+  'library_can_share',
+  'my_library_handins',
+  'my_library_project',
+  'library_share',
+  'my_library_projects',
+  'library_awaiting_approval',
+  'library_parent_decide',
+  'library_withdraw',
+  'library_appeal',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',

@@ -85,7 +85,11 @@ const props = {
         labHref: localHref(`/lessons/${lesson.id}/`)
       }
     : {}),
-  signInHref: localHref('/class/')
+  signInHref: localHref('/class/'),
+  // Share to the project library (PL-a3), once the share screens are switched on.
+  ...(featureOn('projects') || __RFA_SHOW_DRAFTS__
+    ? { shareHref: localHref('/projects/mine/') }
+    : {})
 };
 ---
 

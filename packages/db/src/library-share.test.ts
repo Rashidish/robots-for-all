@@ -437,3 +437,52 @@ describe('files for the judge (PL-a2, migration 0144)', () => {
     expect(await t.service(`select * from public.library_run_keys($1)`, [run?.run_id])).toEqual([]);
   });
 });
+
+describe('share screens (PL-a3, migration 0145)', () => {
+  it('says whether sharing is open: learners only with the legal switch on', async () => {
+    const open = () =>
+      asLearner<{ open: boolean; learner: boolean }>(
+        learner,
+        `select open, learner from public.library_can_share()`
+      ).then((r) => r[0]);
+    expect(await open()).toEqual({ open: false, learner: true });
+    await switchChildrenOn();
+    expect(await open()).toEqual({ open: true, learner: true });
+    expect(
+      await one(t.as<{ open: boolean }>(MAKER, `select open from public.library_can_share()`))
+    ).toEqual({ open: true });
+  });
+
+  it('lists the learner’s hand-ins with checked photos and a program that ran', async () => {
+    const rows = await asLearner<{
+      id: string;
+      lesson: string;
+      photos: unknown;
+      code_item: string;
+    }>(learner, `select id, lesson, photos, code_item from public.my_library_handins()`);
+    expect(rows).toEqual([
+      {
+        id: SUB,
+        lesson: 'p1-crank-01',
+        photos: [{ id: PHOTO, description: 'The rhino', shot: null }],
+        code_item: CODE
+      }
+    ]);
+    expect(await t.as(MAKER, `select * from public.my_library_handins()`)).toEqual([]);
+  });
+
+  it('opens a project again for its maker only', async () => {
+    await switchChildrenOn();
+    await shareAsLearner();
+    const mine = await asLearner<{ p: { title: string; steps: unknown[] } | null }>(
+      learner,
+      `select public.my_library_project($1) as p`,
+      [P1]
+    );
+    expect(mine[0]?.p?.title).toBe('Waving rhino');
+    expect(mine[0]?.p?.steps).toEqual([{ body: 'Cut out the rhino parts.', photo_item: PHOTO }]);
+    expect(
+      await one(t.as<{ p: unknown }>(READER, `select public.my_library_project($1) as p`, [P1]))
+    ).toEqual({ p: null });
+  });
+});

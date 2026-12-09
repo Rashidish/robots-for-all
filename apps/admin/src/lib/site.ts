@@ -30,7 +30,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   store:
     'Kit store for adults: store pages, cart, quotes and “Get this as a kit” links (KS-a; the server also needs the kit_store legal switch)',
   newsletter:
-    'Newsletter sign-up for adults by email on /newsletter/ (NL-a2a; the server also needs the newsletter_subscriptions legal switch)'
+    'Newsletter sign-up for adults by email on /newsletter/ (NL-a2a; the server also needs the newsletter_subscriptions legal switch)',
+  projects:
+    'Community project library share screens on /projects/mine/ (PL-a3; learners also need the community_projects_children legal switch)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */

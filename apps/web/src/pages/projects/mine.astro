@@ -1,0 +1,92 @@
+---
+// My projects (project library spec §3, PL-1, PL-2, PL-9, PL-a3): share a project to the
+// community project library, see what happened to each share and why, change it and share it
+// again, ask for another look, or withdraw it. Learners share from one of their hand-ins; adults
+// share directly. Off on the live site until "projects" is switched on; learners also need the
+// community_projects_children legal switch, which the database checks.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { iconSvg } from '../../brand-icons';
+import { m, pageLang } from '../../i18n';
+import { getLessons } from '../../lessons/load';
+import { localTitles } from '../../lessons/translations';
+import { getCatalogue } from '../../parts/load';
+import { featureOn } from '../../site';
+import { hidden } from '../../withdrawn';
+import { shareablePart } from '../../../../../packages/settings/src/parts';
+
+const open = (featureOn('projects') && featureOn('accounts')) || __RFA_SHOW_DRAFTS__;
+const words = m as unknown as Record<string, () => string>;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^project_/.test(key))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+const lessons = (await getLessons()).filter((l) => !hidden('lesson', l.id));
+const titles = await localTitles(lessons, pageLang());
+// What a hand-in's lesson fills in for the learner: its title, phase, grades and topics.
+const lessonInfo = Object.fromEntries(
+  lessons.map((l) => [
+    l.id,
+    {
+      title: titles[l.id] ?? l.data.title,
+      phase: l.data.phase,
+      grades: l.data.grades,
+      machines: l.data.machines,
+      electronics: l.data.electronics
+    }
+  ])
+);
+// Only parts the library accepts (PL-18: nothing over 6 V, no coin, button or lithium cells).
+const parts = [...(await getCatalogue()).values()]
+  .filter(shareablePart)
+  .map((p) => ({ id: p.id, name: words[`part_${p.id.replace(/-/g, '_')}_name`]?.() ?? p.id }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const hints = {
+  'look here': iconSvg('look here'),
+  'your turn': iconSvg('your turn'),
+  help: iconSvg('help'),
+  review: iconSvg('review')
+};
+---
+
+<BaseLayout title={m.project_mine_title()} description={m.project_mine_intro()}>
+  <h1>{m.project_mine_title()}</h1>
+  <p>{m.project_mine_intro()}</p>
+  {open ? (
+    <div
+      id="projects"
+      data-labels={JSON.stringify(labels)}
+      data-lang={pageLang()}
+      data-lessons={JSON.stringify(lessonInfo)}
+      data-parts={JSON.stringify(parts)}
+      data-hints={JSON.stringify(hints)}
+    >
+      <p>{m.project_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.project_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('projects');
+  if (target) {
+    const json = (k: string) => JSON.parse(target.dataset[k] ?? '{}') as never;
+    void Promise.all([import('svelte'), import('../../components/ProjectShare.svelte')]).then(
+      ([{ mount }, { default: ProjectShare }]) => {
+        target.replaceChildren();
+        mount(ProjectShare, {
+          target,
+          props: {
+            labels: json('labels'),
+            lang: target.dataset['lang'] ?? 'en',
+            lessons: json('lessons'),
+            parts: json('parts'),
+            hints: json('hints')
+          }
+        });
+      }
+    );
+  }
+</script>

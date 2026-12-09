@@ -1,0 +1,203 @@
+// The community project library's share screens (PL-a3) on a 360 px phone: a learner sees why a
+// share came back, shares a new project from a hand-in (sent to their parent); an adult shares
+// directly and is asked for a name to show; a parent says yes on Your account. /db/ is faked.
+import { expect, test } from './fixtures';
+
+const LEARNER = '00000000-0000-4000-8000-0000000000b2';
+const SESSION = JSON.stringify({
+  accessToken: 'a1',
+  refreshToken: 'r1',
+  expiresAt: 4102444800,
+  userId: 'u1'
+});
+const PHOTO = '00000000-0000-4000-8000-0000000000a1';
+const CODE = '00000000-0000-4000-8000-0000000000c1';
+const back = {
+  id: '1'.repeat(32),
+  title: 'Nodding rhino',
+  status: 'changes_requested',
+  version: 1,
+  reasons: ['face'],
+  shared_at: '2026-12-08T10:00:00Z',
+  published_at: null,
+  appeal_used: false
+};
+
+test('a learner sees why a share came back and shares a new one from a hand-in', async ({
+  page
+}) => {
+  const shared: Record<string, unknown>[] = [];
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: true, paused_until: null }]);
+    if (path.endsWith('/rpc/my_library_projects')) return ok([back]);
+    if (path.endsWith('/rpc/my_library_handins'))
+      return ok([
+        {
+          id: 'a'.repeat(64),
+          lesson: 'p1-crank-01',
+          handed_in_at: '2026-12-07T10:00:00Z',
+          photos: [{ id: PHOTO, description: 'The rhino from the side', shot: null }],
+          code_item: CODE
+        }
+      ]);
+    if (path.endsWith('/rpc/library_share')) {
+      shared.push(route.request().postDataJSON() as Record<string, unknown>);
+      return ok('awaiting_parent');
+    }
+    return ok([]);
+  });
+  await page.route('**/cert/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{"awarded":[]}' })
+  );
+  await page.goto('/class/');
+  await page.evaluate(async (id) => {
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('rfa-learners', 1);
+      req.onupgradeneeded = () =>
+        req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('sessions', 'readwrite');
+        tx.objectStore('sessions').put({
+          learnerId: id,
+          nickname: 'Thandi R',
+          avatar: 'rocket',
+          token: 'learner.token.sig',
+          expiresAt: Math.floor(Date.now() / 1000) + 86400
+        });
+        tx.oncomplete = () => resolve();
+      };
+    });
+    sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id, at: Date.now() }));
+  }, LEARNER);
+
+  await page.goto('/projects/mine/');
+  await expect(page.getByRole('heading', { name: 'Nodding rhino' })).toBeVisible();
+  await expect(page.getByText('Please change something')).toBeVisible();
+  await expect(
+    page.getByText('A face can be seen in a photo. Choose another photo.')
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask for another look' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/projects-mine-360.png', fullPage: true });
+
+  await page.getByRole('button', { name: 'Share a project' }).click();
+  await expect(page.getByLabel('The rhino from the side')).toBeChecked();
+  await page.getByRole('button', { name: 'Send to my parent' }).click();
+  await expect(page.getByText('Give it a name (3 to 60 letters).')).toBeVisible();
+
+  await page.getByLabel('Name of your project').fill('Waving rhino');
+  await page.getByLabel('What does it do?').fill('A cardboard rhino that waves when you turn it.');
+  await page.getByLabel('Choose a part').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+  await page.getByLabel('Safety notes 1').fill('Ask an adult to cut the slots.');
+  await page.getByLabel('Step 1').fill('Cut out the rhino parts.');
+  await page.getByLabel('I made this and I agree').check();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+  await page.screenshot({ path: 'test-results/projects-share-360.png', fullPage: true });
+  await page.getByRole('button', { name: 'Send to my parent' }).click();
+  await expect(page.getByText('Sent! Your parent will look at it and say yes.')).toBeVisible();
+
+  const sent = shared[0] as { p_submission: string; p_project: Record<string, unknown> };
+  expect(sent.p_submission).toBe('a'.repeat(64));
+  expect(sent.p_project).toMatchObject({
+    title: 'Waving rhino',
+    phase: 1,
+    photo_items: [PHOTO],
+    code_item: CODE,
+    steps: [{ body: 'Cut out the rhino parts.', photo_item: null }]
+  });
+  expect(sent.p_project).not.toHaveProperty('credit_name');
+});
+
+test('an adult shares directly and gives a name to show', async ({ page }) => {
+  const shared: Record<string, unknown>[] = [];
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: false, paused_until: null }]);
+    if (path.endsWith('/rpc/library_share')) {
+      shared.push(route.request().postDataJSON() as Record<string, unknown>);
+      return ok('judging');
+    }
+    return ok([]);
+  });
+  await page.goto('/projects/mine/');
+  await expect(page.getByText("You haven't shared a project yet.")).toBeVisible();
+  await page.getByRole('button', { name: 'Share a project' }).click();
+  await expect(page.getByText('Which hand-in?')).toHaveCount(0);
+  await page.getByLabel('Name of your project').fill('Crank fan');
+  await page.getByLabel('What does it do?').fill('A paper fan that spins when you turn a crank.');
+  await page.getByRole('group', { name: 'Grades' }).getByLabel('5', { exact: true }).check();
+  await page.getByLabel('Choose a part').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+  await page.getByLabel('Safety notes 1').fill('Keep fingers clear of the blades.');
+  await page.getByLabel('Step 1').fill('Fold the paper fan.');
+  await page.getByLabel('I made this and I agree').check();
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByText('Give a name to show.')).toBeVisible();
+  await page.getByLabel('Name to show (a first name or a nickname)').fill('Mr Dube');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByText("Sent! We're checking it now.")).toBeVisible();
+  const sent = shared[0] as { p_submission: unknown; p_project: Record<string, unknown> };
+  expect(sent.p_submission).toBeNull();
+  expect(sent.p_project).toMatchObject({ credit_name: 'Mr Dube', grades: [5], photo_items: [] });
+});
+
+test('a parent says yes to their child’s share on Your account', async ({ page }) => {
+  const decided: Record<string, unknown>[] = [];
+  let waiting = true;
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/my_parent_settings'))
+      return ok({
+        is_parent: true,
+        saved: true,
+        channels: ['inbox'],
+        send_day: 6,
+        show_nickname: false,
+        phone: null,
+        consents: {}
+      });
+    if (path.endsWith('/rpc/library_awaiting_approval'))
+      return ok(
+        waiting
+          ? [
+              {
+                id: '3'.repeat(32),
+                learner_id: LEARNER,
+                nickname: 'Bee',
+                title: 'Waving rhino',
+                description: 'A cardboard rhino that waves.',
+                steps: ['Cut out the parts.'],
+                shared_at: '2026-12-09T08:00:00Z'
+              }
+            ]
+          : []
+      );
+    if (path.endsWith('/rpc/library_parent_decide')) {
+      decided.push(route.request().postDataJSON() as Record<string, unknown>);
+      waiting = false;
+      return ok('judging');
+    }
+    if (path.endsWith('/adults')) return ok([{ display_name: 'Ma Dube' }]);
+    return ok(path.includes('/rpc/') ? null : []);
+  });
+  await page.goto('/account/');
+  const box = page.getByRole('region', { name: 'Projects to say yes to' });
+  await expect(box.getByRole('heading', { name: 'Waving rhino' })).toBeVisible();
+  await expect(box.getByText('Cut out the parts.')).toBeVisible();
+  await box.getByRole('button', { name: 'Yes, share it' }).click();
+  await expect(box.getByText("Thank you. It's being checked now.")).toBeVisible();
+  expect(decided).toEqual([{ p_project: '3'.repeat(32), p_approve: true }]);
+});

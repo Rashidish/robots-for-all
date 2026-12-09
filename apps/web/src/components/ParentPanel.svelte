@@ -1,12 +1,14 @@
 <script lang="ts">
-  // The parent's part of their account (parent engagement PE-b): the in-app inbox, badges (PE-f) and
-  // how to get the weekly question. Shown only to parents and guardians; at enrolment, only the choices.
+  // The parent's part of their account (parent engagement PE-b): project shares waiting for their
+  // yes (project library PL-2), the in-app inbox, badges (PE-f) and how to get the weekly question.
+  // Shown only to parents and guardians; at enrolment, only the choices.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import type { ParentSettings } from '../account/parent';
   import ParentBadges from './ParentBadges.svelte';
   import ParentChannels from './ParentChannels.svelte';
   import ParentInbox from './ParentInbox.svelte';
+  import ParentProjects from './ParentProjects.svelte';
 
   interface Props {
     client: AccountClient;
@@ -32,6 +34,7 @@
 
 {#if settings?.is_parent}
   {#if inbox}
+    <ParentProjects {client} {labels} />
     <ParentInbox {client} {labels} {lang} />
     <ParentBadges {client} {labels} {lang} />
   {/if}
