@@ -41,6 +41,9 @@ export interface Order {
   ship_to: Partial<ShipTo> | null;
   paid_at: string | null;
   payment: 'pending' | 'succeeded' | 'failed' | null;
+  /** KS-d2: the school a sponsor paid for (its address is not shown to the sponsor). */
+  sponsored_school?: string | null;
+  sponsor_anonymous?: boolean;
 }
 
 export const emptyAddress = (): ShipTo => ({

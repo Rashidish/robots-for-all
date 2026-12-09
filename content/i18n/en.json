@@ -4095,6 +4095,7 @@
   "store_checkout_sign_in": "Sign in to order",
   "store_orders": "Your orders",
   "store_order_quote": "Order this quote",
+  "store_sponsor_link": "Sponsor kits for a no-fee school",
   "kitreq_title": "Ask sponsors for kits for your school",
   "kitreq_intro": "No-fee schools can ask for kits. Once we have checked your request, sponsors see your school's name, province, the kits and your reason, and can pay for them. Your address is never shown.",
   "kitreq_school": "School",
@@ -4113,5 +4114,17 @@
   "kitreq_status_sponsored": "Sponsored",
   "kitreq_status_delivered": "Delivered",
   "kitreq_status_declined": "Not accepted",
-  "kitreq_status_withdrawn": "Withdrawn"
+  "kitreq_status_withdrawn": "Withdrawn",
+  "sponsor_title": "Sponsor kits for a school",
+  "sponsor_intro": "These no-fee schools asked for kits for their learners. Choose one and pay for its kits: we send them to the school, and the school tells us when they arrive.",
+  "sponsor_loading": "Loading the schools' requests…",
+  "sponsor_offline": "The requests couldn't load. Check your connection and try again.",
+  "sponsor_all_provinces": "All provinces",
+  "sponsor_none": "No school is waiting for kits right now. Please come back later.",
+  "sponsor_quintile": "No-fee school (quintile {q})",
+  "sponsor_choose": "Sponsor these kits",
+  "sponsor_sign_in": "Sign in to sponsor these kits",
+  "sponsor_anonymous": "Don't show my name when we thank sponsors",
+  "sponsor_delivery_note": "We deliver to the school. Its address isn't shown to you.",
+  "order_sponsored_for": "Kits sponsored for {school}. Thank you!"
 }

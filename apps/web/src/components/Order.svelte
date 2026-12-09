@@ -87,6 +87,9 @@
 {:else}
   <h1>{order.status === 'paid' ? t('order_invoice') : t('order_title')} {order.reference}</h1>
   <p class={`status status-${order.status}`}>{t(`order_status_${order.status}`)}</p>
+  {#if order.sponsored_school}
+    <p>{t('order_sponsored_for', { school: order.sponsored_school })}</p>
+  {/if}
   {#if step === 'pay_card'}
     <div class="no-print next">
       {#if order.payment === 'pending'}

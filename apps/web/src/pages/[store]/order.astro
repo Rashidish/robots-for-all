@@ -10,7 +10,7 @@ export function getStaticPaths() {
   return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { store: 'store' } }] : [];
 }
 
-const holes = Object.fromEntries(['reference', 'po', 'days'].map((v) => [v, `{${v}}`]));
+const holes = Object.fromEntries(['reference', 'po', 'days', 'school'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
