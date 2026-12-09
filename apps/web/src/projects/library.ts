@@ -32,12 +32,23 @@ export interface PublicStep {
   photo: string | null;
 }
 
+/** Another project as a remix credit shows it (PL-7). */
+export interface Credit {
+  id: string;
+  title: string;
+  credit_name: string;
+}
+
 export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program'> {
   safety_notes: string[];
   photos: string[];
   program: string | null;
   version: number;
   steps: PublicStep[];
+  /** What it is a remix of, while that is public (migration 0150; absent in older kept copies). */
+  remix_of?: Credit | null;
+  /** Its published remixes, newest first. */
+  remixes?: Credit[];
 }
 
 /** A catalogue part's low and high price in rand (robot-parts-next §2.1). */
@@ -51,6 +62,16 @@ export function projectIdFrom(pathname: string, search: string): string | null {
   const id = fromPath ?? new URLSearchParams(search).get('id') ?? '';
   return ID.test(id) ? id : null;
 }
+
+/** The project a share is a remix of: My projects opened with ?remix=<id> (PL-7). */
+export function remixFrom(search: string): string | null {
+  const id = new URLSearchParams(search).get('remix') ?? '';
+  return ID.test(id) ? id : null;
+}
+
+/** My projects, ready to share a remix of a project. */
+export const remixShareHref = (id: string, lang: string) =>
+  `${lang === 'en' ? '' : `/${lang}`}/projects/mine/?remix=${id}`;
 
 /** A project's page, in the page's language. */
 export const projectHref = (id: string, lang: string) =>
@@ -144,4 +165,16 @@ export function editorLink(text: string, lang: string): string {
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return `${lang === 'en' ? '' : `/${lang}`}/code/#open=${open}`;
+}
+
+/** The program file renamed as the remixer's own copy ("My version of …", at most 60 characters,
+ * as the editor keeps); left as it is when it isn't a program file the page can read. */
+export function remixProgram(text: string, name: string): string {
+  try {
+    const file: unknown = JSON.parse(text);
+    if (typeof file !== 'object' || file === null || Array.isArray(file)) return text;
+    return JSON.stringify({ ...file, name: name.slice(0, 60) });
+  } catch {
+    return text;
+  }
 }

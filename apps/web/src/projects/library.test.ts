@@ -11,7 +11,10 @@ import {
   projectIdFrom,
   projectKey,
   type PublicCard,
-  randRange
+  randRange,
+  remixFrom,
+  remixProgram,
+  remixShareHref
 } from './library';
 
 const ID = 'a'.repeat(32);
@@ -113,5 +116,28 @@ describe('Open in the code editor', () => {
     const bytes = Uint8Array.from(atob(open), (c) => c.charCodeAt(0));
     expect(new TextDecoder().decode(bytes)).toBe(text);
     expect(editorLink(text, 'zu')).toMatch(/^\/zu\/code\/#open=/);
+  });
+});
+
+describe('Make my own version (PL-7)', () => {
+  it('renames the program as the remixer’s copy, keeping everything else', () => {
+    const text = '{"format":"robot-for-all-program","version":1,"name":"Rhino","blocks":{"a":1}}';
+    expect(JSON.parse(remixProgram(text, 'My version of Rhino'))).toEqual({
+      format: 'robot-for-all-program',
+      version: 1,
+      name: 'My version of Rhino',
+      blocks: { a: 1 }
+    });
+    expect(JSON.parse(remixProgram(text, 'x'.repeat(80))).name).toHaveLength(60);
+    expect(remixProgram('not json', 'Mine')).toBe('not json');
+    expect(remixProgram('[1]', 'Mine')).toBe('[1]');
+  });
+
+  it('reads the project to remix from My projects’ link', () => {
+    expect(remixShareHref(ID, 'en')).toBe(`/projects/mine/?remix=${ID}`);
+    expect(remixShareHref(ID, 'zu')).toBe(`/zu/projects/mine/?remix=${ID}`);
+    expect(remixFrom(`?remix=${ID}`)).toBe(ID);
+    expect(remixFrom('?remix=../x')).toBeNull();
+    expect(remixFrom('')).toBeNull();
   });
 });

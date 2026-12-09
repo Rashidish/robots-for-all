@@ -4299,6 +4299,9 @@
   "project_send_learner": "Send to my parent",
   "project_send_adult": "Share",
   "project_cancel": "Cancel",
+  "project_remix_note": "Your project will say it is a remix of {title} by {name}.",
+  "project_remix_gone": "The project you wanted to remix isn't in the library any more. You can still share your own.",
+  "project_remix_failed": "Your project was shared, but the remix credit didn't save. Share it again to add it.",
   "parent_project_title": "Projects to say yes to",
   "parent_project_intro": "Your child wants to share a project to the project library. Look at it first: it is checked again before anyone else sees it.",
   "parent_project_licence": "If you say yes, anyone may build, change and share it for free, crediting your child's nickname.",
@@ -4369,5 +4372,12 @@
   "library_report_done": "Thank you. The project is hidden while it is checked again.",
   "library_report_failed": "The report didn't send. Try again when you have a signal.",
   "library_report_signin": "Sign in as a parent, teacher or other adult to report a project.",
-  "library_report_learner": "If something here worries you, tell your teacher or a parent."
+  "library_report_learner": "If something here worries you, tell your teacher or a parent.",
+  "library_remix_title": "Make your own version",
+  "library_remix_about": "Copy the program into the code editor, change it and build your own. When you share it, it says it is a remix of this project by {name}.",
+  "library_remix_copy": "Copy the program to change",
+  "library_remix_share": "Share my version",
+  "library_remix_name": "My version of {title}",
+  "library_remix_of": "A remix of:",
+  "library_remixes": "Remixes of this project"
 }

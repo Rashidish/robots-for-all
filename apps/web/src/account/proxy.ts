@@ -167,6 +167,8 @@ export const RPC = new Set([
   'library_react',
   // Reports from signed-in adults (PL-c2; library_report, migration 0143).
   'library_report',
+  // Remixes credit the original (PL-c3, migration 0150).
+  'library_mark_remix',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',

@@ -17,10 +17,12 @@ import { shareablePart } from '../../../../../packages/settings/src/parts';
 
 const open = (featureOn('projects') && featureOn('accounts')) || __RFA_SHOW_DRAFTS__;
 const words = m as unknown as Record<string, () => string>;
+// Messages with {placeholders} keep them, filled in on the phone (the remix note).
+const keep = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^project_/.test(key))
-    .map(([key, message]) => [key, (message as () => string)()])
+    .map(([key, message]) => [key, (message as (i: unknown) => string)(keep)])
 );
 const lessons = (await getLessons()).filter((l) => !hidden('lesson', l.id));
 const titles = await localTitles(lessons, pageLang());

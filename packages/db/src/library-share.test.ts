@@ -678,3 +678,66 @@ describe('reports in the back office (PL-c2, migration 0149)', () => {
     expect(await status(P2)).toEqual({ status: 'removed', reasons: ['moderator'] });
   });
 });
+
+describe('remixes (PL-c3, migration 0150)', () => {
+  const P3 = '3'.repeat(32);
+  const publishNext = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const shareAs = (who: string, id: string, credit: string) =>
+    t.as(who, `select public.library_share($1, null, $2::jsonb, true)`, [
+      id,
+      project({ photo_items: [], code_item: null, steps: [], credit_name: credit })
+    ]);
+  const mark = (who: string, id: string, original: string) =>
+    t.as(who, `select public.library_mark_remix($1, $2)`, [id, original]);
+  const publicProject = (id: string) =>
+    t
+      .anon<{ p: Record<string, unknown> | null }>(
+        `select public.library_public_project($1) as p`,
+        [id]
+      )
+      .then((r) => r[0]?.p);
+
+  it('a published remix credits the original, which lists it', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    await publishNext();
+    await shareAs(READER, P3, 'Ms Reader');
+    await mark(READER, P3, P2);
+    await mark(READER, P3, P2); // again: harmless
+    await publishNext();
+    expect(await publicProject(P3)).toMatchObject({
+      remix_of: { id: P2, title: 'Waving rhino', credit_name: 'Mr Maker' },
+      remixes: []
+    });
+    expect(await publicProject(P2)).toMatchObject({
+      remix_of: null,
+      remixes: [{ id: P3, title: 'Waving rhino', credit_name: 'Ms Reader' }]
+    });
+    // Once published, the credit can't be moved.
+    await t.as(TEACHER, `select public.library_share($1, null, $2::jsonb, true)`, [
+      P1,
+      project({ photo_items: [], code_item: null, steps: [], credit_name: 'Teacher' })
+    ]);
+    await publishNext();
+    await expect(mark(READER, P3, P1)).rejects.toThrow(/published project/);
+    // A remix that isn't public isn't listed; an original that goes leaves no link behind.
+    await t.as(READER, `select public.library_withdraw($1)`, [P3]);
+    expect(await publicProject(P2)).toMatchObject({ remixes: [] });
+  });
+
+  it('only your own share, of someone else’s published project', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    await shareAs(READER, P3, 'Ms Reader');
+    // The original isn't published yet.
+    await expect(mark(READER, P3, P2)).rejects.toThrow(/no such project/);
+    await publishNext();
+    await expect(mark(PARENT, P3, P2)).rejects.toThrow(/not your project/);
+    await expect(t.anon(`select public.library_mark_remix($1, $2)`, [P3, P2])).rejects.toThrow();
+    await shareAs(MAKER, P1, 'Mr Maker');
+    await expect(mark(MAKER, P1, P2)).rejects.toThrow(/someone else/);
+  });
+});

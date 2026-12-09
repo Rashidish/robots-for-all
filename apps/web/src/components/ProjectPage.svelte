@@ -11,9 +11,12 @@
     fileHref,
     loadProject,
     type Prices,
+    projectHref,
     projectIdFrom,
     type PublicProject,
-    randRange
+    randRange,
+    remixProgram,
+    remixShareHref
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
   import ProjectReactions from './ProjectReactions.svelte';
@@ -98,7 +101,8 @@
     });
   });
 
-  async function openInEditor() {
+  /** Open the program in the editor: as it is, or as the reader's own copy (PL-7). */
+  async function openInEditor(remix = false) {
     if (!project?.program) return;
     opening = true;
     openFailed = false;
@@ -107,7 +111,8 @@
       if (!res.ok) throw new Error(`program ${res.status}`);
       const text = await res.text();
       if (text.length > MAX_PROGRAM) throw new Error('program too big');
-      window.location.href = editorLink(text, lang);
+      const name = t('library_remix_name', { title: project.title });
+      window.location.href = editorLink(remix ? remixProgram(text, name) : text, lang);
     } catch {
       openFailed = true;
       opening = false;
@@ -135,6 +140,13 @@
         ? ` · ${project.credit_org}`
         : ''}
     </p>
+    {#if project.remix_of}
+      <p class="meta">
+        {t('library_remix_of')}
+        <a href={projectHref(project.remix_of.id, lang)}>{project.remix_of.title}</a>
+        · {t('library_by', { name: project.remix_of.credit_name })}
+      </p>
+    {/if}
 
     {#if project.photos.length > 0}
       <ul
@@ -168,7 +180,7 @@
 
     <div class="actions no-print">
       {#if project.program}
-        <button type="button" class="button" disabled={opening} onclick={openInEditor}>
+        <button type="button" class="button" disabled={opening} onclick={() => openInEditor()}>
           {t('library_open')}
         </button>
       {/if}
@@ -238,6 +250,37 @@
       </ol>
     {/if}
 
+    <section class="remix no-print" aria-labelledby="remix-title">
+      <h2 id="remix-title">{t('library_remix_title')}</h2>
+      <p>{t('library_remix_about', { name: project.credit_name })}</p>
+      <div class="actions">
+        {#if project.program}
+          <button
+            type="button"
+            class="button secondary"
+            disabled={opening}
+            onclick={() => openInEditor(true)}
+          >
+            {t('library_remix_copy')}
+          </button>
+        {/if}
+        <a class="button secondary" href={remixShareHref(project.id, lang)}>
+          {t('library_remix_share')}
+        </a>
+      </div>
+      {#if (project.remixes ?? []).length > 0}
+        <h3>{t('library_remixes')}</h3>
+        <ul>
+          {#each project.remixes ?? [] as r (r.id)}
+            <li>
+              <a href={projectHref(r.id, lang)}>{r.title}</a>
+              · {t('library_by', { name: r.credit_name })}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+
     <h2>{t('library_licence_title')}</h2>
     <p class="meta">{t('library_licence')}</p>
     <ProjectReport project={project.id} {t} />
@@ -285,7 +328,8 @@
     margin: var(--space-4) 0;
   }
 
-  .actions button {
+  .actions button,
+  .actions a {
     min-height: var(--tap);
     border: 2px solid var(--color-accent);
     font: inherit;

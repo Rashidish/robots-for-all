@@ -246,3 +246,53 @@ test('signed out, the report asks for an adult to sign in', async ({ page }) => 
   await expect(page.getByText('Sign in as a parent, teacher or other adult')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Report this project' })).toHaveCount(0);
 });
+
+test('Make my own version: the program copied as your own, and remixes linked both ways', async ({
+  page,
+  context
+}) => {
+  const ORIGINAL = 'c'.repeat(32);
+  const REMIX = 'd'.repeat(32);
+  await context.route('**/files/library/**', (route) =>
+    route.request().url().endsWith(CODE)
+      ? route.fulfill({ contentType: 'application/json', body: PROGRAM })
+      : route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project'))
+      return route.fulfill({
+        json: {
+          ...car,
+          remix_of: { id: ORIGINAL, title: 'First car', credit_name: 'Sipho' },
+          remixes: [{ id: REMIX, title: 'Racing car', credit_name: 'Lebo' }]
+        }
+      });
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await expect(page.getByRole('link', { name: 'First car' })).toHaveAttribute(
+    'href',
+    `/project/${ORIGINAL}/`
+  );
+  await expect(page.getByText('Shared by Sipho')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Remixes of this project' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Racing car' })).toHaveAttribute(
+    'href',
+    `/project/${REMIX}/`
+  );
+  await expect(page.getByRole('link', { name: 'Share my version' })).toHaveAttribute(
+    'href',
+    `/projects/mine/?remix=${CAR}`
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.getByRole('button', { name: 'Copy the program to change' }).click();
+  await expect(page).toHaveURL(/\/code\/#open=/);
+  const open = new URL(page.url()).hash.slice('#open='.length);
+  const bytes = Buffer.from(open.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({
+    format: 'robot-for-all-program',
+    name: 'My version of Motor car'
+  });
+});
