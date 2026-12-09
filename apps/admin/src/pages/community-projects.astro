@@ -11,6 +11,7 @@ import {
   calibrationLine,
   checklistLines,
   featuredFromForm,
+  rewardsFromForm,
   reasonWords,
   reportWords,
   sampleMonth,
@@ -50,6 +51,21 @@ if (Astro.request.method === 'POST') {
     else {
       call = supabase.rpc('library_featured_settings', { p_places: f.places, p_no_fee: f.noFee });
       notice = 'Featured shelf settings saved. They apply from next month’s shelf.';
+    }
+  } else if (owner && action === 'rewards') {
+    const r = rewardsFromForm(form);
+    if ('problem' in r) error = r.problem;
+    else {
+      call = supabase.rpc('library_reward_settings_set', {
+        p_weights: r.weights,
+        p_remix_points: r.remixPoints,
+        p_levels: r.levels,
+        p_level_bonus: r.levelBonus,
+        p_titles: r.titles,
+        p_min_account_days: r.minAccountDays,
+        p_daily_point_reactions: r.dailyPointReactions
+      });
+      notice = 'Rewards saved. Every maker card shows them at once.';
     }
   } else if (action === 'hide') {
     call = supabase.rpc('library_moderator_hide', {
@@ -140,9 +156,26 @@ interface Featured {
   }[];
 }
 const featuredRes = await supabase.rpc('library_featured_read');
+// Maker levels, points and titles (PL-e1, migration 0153).
+interface Rewards {
+  weights: number[];
+  remix_points: number;
+  levels: number[];
+  level_bonus: number[];
+  titles: number[];
+  min_account_days: number;
+  daily_point_reactions: number;
+}
+const rewardsRes = await supabase.rpc('library_reward_settings_read');
+const rewards = (rewardsRes.data as Rewards | null) ?? null;
 const featured = ((featuredRes.data as Featured[] | null) ?? [])[0] ?? null;
 const readError =
-  settingsRes.error ?? logRes.error ?? sampleRes.error ?? reportsRes.error ?? featuredRes.error;
+  settingsRes.error ??
+  logRes.error ??
+  sampleRes.error ??
+  reportsRes.error ??
+  featuredRes.error ??
+  rewardsRes.error;
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
@@ -400,6 +433,72 @@ for (const d of log)
       )}
     </>
   )}
+
+  <h2>Maker rewards</h2>
+  <p>
+    Levels come from published projects (Tinkerer, Builder, Maker, Engineer, Inventor), each with
+    bonus points. Points also come from reactions and from published remixes by others; the title
+    comes from the points (Spark, then Trailblazer, Pioneer, Visionary, Legend). A reaction gives
+    points only from an account old enough, and only up to the day's number of reactions. Maker
+    cards are worked out when read, so a change shows for everyone at once.
+  </p>
+  {rewards &&
+    (owner ? (
+      <form method="post">
+        <input type="hidden" name="action" value="rewards" />
+        <label for="weights">Reaction weights: 👍, ❤️, 💡, 🤩, 🛠️</label>
+        <input id="weights" name="weights" value={rewards.weights.join(', ')} required />
+        <label for="remix_points">Points for each published remix</label>
+        <input
+          id="remix_points"
+          name="remix_points"
+          type="number"
+          min="0"
+          max="100"
+          value={rewards.remix_points}
+          required
+        />
+        <label for="levels">Published projects for each level</label>
+        <input id="levels" name="levels" value={rewards.levels.join(', ')} required />
+        <label for="level_bonus">Bonus points for each level</label>
+        <input
+          id="level_bonus"
+          name="level_bonus"
+          value={rewards.level_bonus.join(', ')}
+          required
+        />
+        <label for="titles">Points for Trailblazer, Pioneer, Visionary and Legend</label>
+        <input id="titles" name="titles" value={rewards.titles.join(', ')} required />
+        <label for="min_account_days">Days before a new account's reactions give points</label>
+        <input
+          id="min_account_days"
+          name="min_account_days"
+          type="number"
+          min="0"
+          max="60"
+          value={rewards.min_account_days}
+          required
+        />
+        <label for="daily_point_reactions">
+          Reactions giving points per account, each 24 hours
+        </label>
+        <input
+          id="daily_point_reactions"
+          name="daily_point_reactions"
+          type="number"
+          min="1"
+          max="200"
+          value={rewards.daily_point_reactions}
+          required
+        />
+        <button type="submit">Save the rewards</button>
+      </form>
+    ) : (
+      <p>
+        Weights {rewards.weights.join(', ')} · remix {rewards.remix_points} · levels{' '}
+        {rewards.levels.join(', ')} · titles {rewards.titles.join(', ')}
+      </p>
+    ))}
 
   <h2>Reports</h2>
   <p>

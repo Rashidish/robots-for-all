@@ -6,6 +6,7 @@ import {
   filterable,
   LIST_KEY,
   loadList,
+  levelKey,
   loadProject,
   monthName,
   projectHref,
@@ -15,7 +16,8 @@ import {
   randRange,
   remixFrom,
   remixProgram,
-  remixShareHref
+  remixShareHref,
+  titleKey
 } from './library';
 
 const ID = 'a'.repeat(32);
@@ -147,5 +149,17 @@ describe('the featured shelf (PL-8)', () => {
   it('names the month a project was featured', () => {
     expect(monthName('2026-12-01', 'en')).toBe('December 2026');
     expect(monthName('nonsense', 'en')).toBe('');
+  });
+});
+
+describe('maker levels and titles (PL-13, PL-15)', () => {
+  it('names levels 1 to 5 and titles 0 to 4', () => {
+    expect(levelKey(0)).toBeNull();
+    expect(levelKey(1)).toBe('project_level_tinkerer');
+    expect(levelKey(5)).toBe('project_level_inventor');
+    expect(levelKey(6)).toBeNull();
+    expect(titleKey(0)).toBe('project_title_spark');
+    expect(titleKey(4)).toBe('project_title_legend');
+    expect(titleKey(9)).toBe('project_title_legend');
   });
 });

@@ -24,7 +24,7 @@
     reasonHint,
     reasonKey
   } from '../projects/share';
-  import { monthName, remixFrom } from '../projects/library';
+  import { levelKey, type MakerCard, monthName, remixFrom, titleKey } from '../projects/library';
 
   interface LessonInfo {
     title: string;
@@ -42,6 +42,8 @@
   }
   let { labels, lang, lessons, parts, hints }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  const fill = (key: string, vars: Record<string, string | number>) =>
+    Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const prefix = lang === 'en' ? '' : `/${lang}`;
   const GRADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const DIFFICULTY = ['easy', 'medium', 'hard'];
@@ -55,8 +57,12 @@
   let mine = $state<Mine[] | null>(null);
   let handIns = $state<HandInChoice[]>([]);
   let offline = $state(false);
+  /** The maker's level, points and title (PL-13 to PL-15, migration 0153). */
+  let card = $state<MakerCard | null>(null);
   /** Featured Maker badges (PL-8, migration 0152): one per featured project. */
-  let badges = $state<{ badge: string; project_id: string; title: string; month: string }[]>([]);
+  let badges = $state<
+    { badge: string; project_id: string | null; title: string | null; month: string | null }[]
+  >([]);
 
   /** The form: null while the list shows. */
   let editing = $state<{ id: string; submission: string | null } | null>(null);
@@ -112,6 +118,7 @@
       try {
         const got = await call<typeof badges | null>('my_library_badges');
         badges = Array.isArray(got) ? got : [];
+        card = await call<MakerCard | null>('my_maker_card');
       } catch {
         // Badges can wait for a signal.
       }
@@ -509,16 +516,53 @@
     <p><button class="button" type="button" onclick={startNew}>{t('project_new')}</button></p>
   {/if}
 
+  {#if card && card.published > 0}
+    {@const level = levelKey(card.level)}
+    {@const nextLevel = levelKey(card.level + 1)}
+    <section class="maker-card" aria-labelledby="card-title">
+      <h2 id="card-title">{t('project_card_title')}</h2>
+      <p class="big">
+        <strong>
+          {[level ? t(level) : '', t(titleKey(card.title))].filter(Boolean).join(' · ')}
+        </strong>
+      </p>
+      <p>{fill('project_card_points', { points: card.points })}</p>
+      <p>{fill('project_card_published', { count: card.published })}</p>
+      {#if card.next_level_at !== null && nextLevel}
+        <p>
+          {fill('project_card_next_level', {
+            count: card.next_level_at - card.published,
+            level: t(nextLevel)
+          })}
+        </p>
+      {:else}
+        <p>{t('project_card_top')}</p>
+      {/if}
+      {#if card.next_title_at !== null}
+        <p>
+          {fill('project_card_next_title', {
+            points: card.next_title_at - card.points,
+            title: t(titleKey(card.title + 1))
+          })}
+        </p>
+      {/if}
+      <p class="muted">{t('project_card_how')}</p>
+    </section>
+  {/if}
+
   {#if badges.length > 0}
     <h2>{t('project_badges_title')}</h2>
     <ul class="badges">
-      {#each badges as b (b.project_id + b.month)}
+      {#each badges as b (`${b.badge}:${b.project_id ?? ''}:${b.month ?? ''}`)}
         <li>
           <img src={`/badges/${b.badge}.svg`} alt="" width="48" height="58" />
           <span>
-            {t('project_badge_featured')
-              .replace('{title}', b.title)
-              .replace('{month}', monthName(b.month, lang))}
+            {b.badge === 'featured-maker'
+              ? fill('project_badge_featured', {
+                  title: b.title ?? '',
+                  month: b.month ? monthName(b.month, lang) : ''
+                })
+              : t(`project_level_${b.badge.replace('level-', '')}`)}
           </span>
         </li>
       {/each}
@@ -579,6 +623,21 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
+  .maker-card {
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+  }
+
+  .maker-card p {
+    margin: 0 0 var(--space-1);
+  }
+
+  .maker-card .big {
+    font-size: 1.25rem;
+  }
+
   .badges {
     display: grid;
     gap: var(--space-2);

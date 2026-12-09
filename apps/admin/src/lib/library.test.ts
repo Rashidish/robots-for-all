@@ -6,7 +6,8 @@ import {
   reportWords,
   sampleMonth,
   thresholdsFromForm,
-  featuredFromForm
+  featuredFromForm,
+  rewardsFromForm
 } from './library';
 import { canSeeLibrary } from './roles';
 
@@ -58,6 +59,35 @@ describe('Community projects in the back office (PL-a4)', () => {
         passed: false
       })
     ).toBe('320 shares · critical caught 119/120 (99%) · quality agreed 92%');
+  });
+
+  it('checks the maker rewards', () => {
+    const good = {
+      weights: '1, 2, 3, 4, 5',
+      remix_points: '8',
+      levels: '3,7,11,16,21',
+      level_bonus: '50 100 150 250 400',
+      titles: '100, 400, 1000, 2500',
+      min_account_days: '7',
+      daily_point_reactions: '20'
+    };
+    expect(rewardsFromForm(form(good))).toEqual({
+      weights: [1, 2, 3, 4, 5],
+      remixPoints: 8,
+      levels: [3, 7, 11, 16, 21],
+      levelBonus: [50, 100, 150, 250, 400],
+      titles: [100, 400, 1000, 2500],
+      minAccountDays: 7,
+      dailyPointReactions: 20
+    });
+    expect(rewardsFromForm(form({ ...good, weights: '1,2,3' }))).toHaveProperty('problem');
+    expect(rewardsFromForm(form({ ...good, levels: '3,3,11,16,21' }))).toHaveProperty('problem');
+    expect(rewardsFromForm(form({ ...good, titles: '400,100,1000,2500' }))).toHaveProperty(
+      'problem'
+    );
+    expect(rewardsFromForm(form({ ...good, daily_point_reactions: '0' }))).toHaveProperty(
+      'problem'
+    );
   });
 
   it('checks the featured shelf settings', () => {

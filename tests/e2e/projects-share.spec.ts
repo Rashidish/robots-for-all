@@ -231,6 +231,41 @@ test('a featured project shows its Featured Maker badge on My projects', async (
   await expect(page.getByRole('heading', { name: 'Featured Maker' })).toBeVisible();
 });
 
+test('the maker card shows the level, title, points and what comes next', async ({ page }) => {
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: false, paused_until: null }]);
+    if (path.endsWith('/rpc/my_maker_card'))
+      return ok({
+        published: 3,
+        level: 1,
+        next_level_at: 7,
+        bonus: 50,
+        reaction_points: 5,
+        remixes: 1,
+        remix_points: 8,
+        points: 63,
+        title: 0,
+        next_title_at: 100
+      });
+    if (path.endsWith('/rpc/my_library_badges'))
+      return ok([{ badge: 'level-tinkerer', project_id: null, title: null, month: null }]);
+    return ok([]);
+  });
+  await page.goto('/projects/mine/');
+  const card = page.getByRole('region', { name: 'Your maker card' });
+  await expect(card.getByRole('paragraph').first()).toHaveText('Tinkerer · Spark');
+  await expect(card.getByText('63 maker points')).toBeVisible();
+  await expect(card.getByText('4 more published projects to Builder.')).toBeVisible();
+  await expect(card.getByText('37 more points to Trailblazer.')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Tinkerer' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
 test('a parent says yes to their child’s share on Your account', async ({ page }) => {
   const decided: Record<string, unknown>[] = [];
   let waiting = true;

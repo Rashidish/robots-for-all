@@ -31,8 +31,15 @@ export const PARENT_BADGES = [
   'steady-supporter'
 ] as const;
 
-/** The maker badges the database awards (migration 0152); a maker badge file must be one. */
-export const MAKER_BADGES = ['featured-maker'] as const;
+/** The maker badges the database awards (migrations 0152, 0153); a maker badge file must be one. */
+export const MAKER_BADGES = [
+  'featured-maker',
+  'level-tinkerer',
+  'level-builder',
+  'level-maker',
+  'level-engineer',
+  'level-inventor'
+] as const;
 
 export interface Badge {
   id: string;

@@ -878,3 +878,135 @@ describe('maker badges (PL-c4b, migration 0152)', () => {
     expect(await badges(MAKER)).toEqual([]);
   });
 });
+
+describe('maker levels, points and titles (PL-e1, migration 0153)', () => {
+  const P3 = '3'.repeat(32);
+  const P4 = '4'.repeat(32);
+  const P5 = '5'.repeat(32);
+  type Card = Record<string, number | null>;
+  const publish = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const shareAs = (who: string, id: string, credit: string) =>
+    t.as(who, `select public.library_share($1, null, $2::jsonb, true)`, [
+      id,
+      project({ photo_items: [], code_item: null, steps: [], credit_name: credit })
+    ]);
+  const card = (who: string) =>
+    one(t.as<{ c: Card }>(who, `select public.my_maker_card() as c`)).then((r) => r.c);
+  const react = (who: string, id: string, kind: string) =>
+    t.as(who, `select public.library_react($1, $2)`, [id, kind]);
+  const age = (who: string, days: number) =>
+    t.owner(
+      `update public.adults set created_at = now() - make_interval(days => $2) where user_id = $1`,
+      [who, days]
+    );
+  const settings = (over: Record<string, unknown> = {}) => {
+    const s = {
+      weights: [1, 2, 3, 4, 5],
+      remix: 8,
+      levels: [3, 7, 11, 16, 21],
+      bonus: [50, 100, 150, 250, 400],
+      titles: [100, 400, 1000, 2500],
+      days: 7,
+      daily: 20,
+      ...over
+    };
+    return t.as(ROOT, `select public.library_reward_settings_set($1, $2, $3, $4, $5, $6, $7)`, [
+      s.weights,
+      s.remix,
+      s.levels,
+      s.bonus,
+      s.titles,
+      s.days,
+      s.daily
+    ]);
+  };
+
+  beforeEach(async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    await publish();
+    await shareAs(MAKER, P4, 'Mr Maker');
+    await publish();
+  });
+
+  it('three published projects make a Tinkerer; reactions and remixes add points', async () => {
+    expect(await card(MAKER)).toMatchObject({ published: 2, level: 0, points: 0, title: 0 });
+    await shareAs(MAKER, P5, 'Mr Maker');
+    await publish();
+    // A new account's reaction gives no points; an older one's does.
+    await react(PARENT, P2, 'love');
+    await age(READER, 8);
+    await react(READER, P2, 'built');
+    // Changing a reaction moves its points (none stay none).
+    await age(PARENT, 8);
+    await react(PARENT, P2, 'wow');
+    // A published remix by someone else: 8 points.
+    await shareAs(READER, P3, 'Ms Reader');
+    await t.as(READER, `select public.library_mark_remix($1, $2)`, [P3, P2]);
+    await publish();
+    expect(await card(MAKER)).toEqual({
+      published: 3,
+      level: 1,
+      next_level_at: 7,
+      bonus: 50,
+      reaction_points: 5,
+      remixes: 1,
+      remix_points: 8,
+      points: 63,
+      title: 0,
+      next_title_at: 100
+    });
+    const badges = await t.as<{ badge: string }>(
+      MAKER,
+      `select badge from public.my_library_badges()`
+    );
+    expect(badges.map((b) => b.badge)).toEqual(['level-tinkerer']);
+    const page = await t.anon<{ m: unknown }>(
+      `select public.library_public_project($1) -> 'maker' as m`,
+      [P2]
+    );
+    expect(page[0]?.m).toEqual({ level: 1, title: 0 });
+    // A withdrawn project still counts; a removed one doesn't.
+    await t.as(MAKER, `select public.library_withdraw($1)`, [P5]);
+    expect(await card(MAKER)).toMatchObject({ published: 3, level: 1 });
+    await t.owner(`update public.library_projects set status = 'removed' where id = $1`, [P5]);
+    expect(await card(MAKER)).toMatchObject({ published: 2, level: 0, bonus: 0 });
+    // Settings change everyone's card at once.
+    await settings({ titles: [10, 400, 1000, 2500] });
+    expect(await card(MAKER)).toMatchObject({ points: 13, title: 1, next_title_at: 400 });
+  });
+
+  it('at most the daily number of reactions give points; settings are for owners', async () => {
+    await age(READER, 8);
+    await settings({ daily: 1 });
+    await react(READER, P2, 'built');
+    await react(READER, P4, 'built');
+    expect(await card(MAKER)).toMatchObject({ reaction_points: 5 });
+    const flags = await t.owner<{ points: boolean }>(
+      `select points from public.library_reactions order by project`
+    );
+    expect(flags.map((f) => f.points)).toEqual([true, false]);
+    await expect(
+      t.as(
+        READER,
+        `select public.library_reward_settings_set('{1,2,3,4,5}', 8, '{3,7,11,16,21}',
+        '{50,100,150,250,400}', '{100,400,1000,2500}', 7, 20)`
+      )
+    ).rejects.toThrow(/only an owner/);
+    await expect(settings({ levels: [3, 3, 11, 16, 21] })).rejects.toThrow();
+    await expect(settings({ weights: [1, 2, 3] })).rejects.toThrow();
+    await expect(t.as(READER, `select public.library_reward_settings_read()`)).rejects.toThrow(
+      /back office/
+    );
+    const [read] = await t.as<{ s: { daily_point_reactions: number } }>(
+      ROOT,
+      `select public.library_reward_settings_read() as s`
+    );
+    expect(read?.s.daily_point_reactions).toBe(1);
+    expect(await t.anon(`select public.my_maker_card()`).catch(() => 'refused')).toBe('refused');
+    expect(await card(READER)).toMatchObject({ published: 0, level: 0, points: 0 });
+  });
+});
