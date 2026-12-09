@@ -17,6 +17,7 @@
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
   import ProjectReactions from './ProjectReactions.svelte';
+  import ProjectReport from './ProjectReport.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -239,6 +240,7 @@
 
     <h2>{t('library_licence_title')}</h2>
     <p class="meta">{t('library_licence')}</p>
+    <ProjectReport project={project.id} {t} />
     <p class="no-print"><a href={`${prefix}/projects/`}>{t('library_back')}</a></p>
   </article>
 {/if}

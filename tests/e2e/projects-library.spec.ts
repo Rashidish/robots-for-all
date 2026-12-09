@@ -202,3 +202,47 @@ test('signed out, reacting asks you to sign in', async ({ page }) => {
   await expect(page.getByText('Sign in to react.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Like' })).toHaveCount(0);
 });
+
+test('a signed-in adult reports a project: hidden at once, never who', async ({ page }) => {
+  await page.addInitScript(
+    (s) => localStorage.setItem('rfa-session', s),
+    JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+  );
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  const reported: unknown[] = [];
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project')) return route.fulfill({ json: car });
+    if (path.endsWith('/library_report')) {
+      reported.push(route.request().postDataJSON());
+      return route.fulfill({ status: 204, body: '' });
+    }
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: true, own: false } });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await page.getByRole('button', { name: 'Report this project' }).click();
+  await expect(page.getByRole('button', { name: 'Report it' })).toBeDisabled();
+  await page.getByRole('radio', { name: /isn't safe/ }).check();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole('button', { name: 'Report it' }).click();
+  await expect(page.getByText('The project is hidden while it is checked again.')).toBeVisible();
+  expect(reported).toEqual([{ p_project: CAR, p_reason: 'unsafe' }]);
+  // No longer kept on this phone.
+  expect(await page.evaluate((id) => localStorage.getItem(`rfa-project-v1:${id}`), CAR)).toBeNull();
+});
+
+test('signed out, the report asks for an adult to sign in', async ({ page }) => {
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project')) return route.fulfill({ json: car });
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await expect(page.getByText('Sign in as a parent, teacher or other adult')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Report this project' })).toHaveCount(0);
+});

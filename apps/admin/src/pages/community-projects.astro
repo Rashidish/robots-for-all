@@ -11,6 +11,7 @@ import {
   calibrationLine,
   checklistLines,
   reasonWords,
+  reportWords,
   sampleMonth,
   thresholdsFromForm
 } from '../lib/library';
@@ -105,7 +106,18 @@ const log = (logRes.data as Decision[] | null) ?? [];
 const month = sampleMonth(Astro.url.searchParams.get('month'));
 const sampleRes = await supabase.rpc('library_accuracy_sample', { p_month: `${month}-01` });
 const sample = (sampleRes.data as Sampled[] | null) ?? [];
-const readError = settingsRes.error ?? logRes.error ?? sampleRes.error;
+// Reported projects (PL-c2, migration 0149): how often and why, never who.
+interface Reported {
+  project_id: string;
+  title: string;
+  status: string;
+  reports: Record<string, number> | null;
+  total: number;
+  last_reported_at: string;
+}
+const reportsRes = await supabase.rpc('library_reports_queue', { p_limit: 100 });
+const reported = (reportsRes.data as Reported[] | null) ?? [];
+const readError = settingsRes.error ?? logRes.error ?? sampleRes.error ?? reportsRes.error;
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
@@ -286,6 +298,63 @@ for (const d of log)
                 {checklistLines(s.checklist)
                   .map((l) => `${l.label}: ${l.result}${l.confidence ? ` ${l.confidence}` : ''}`)
                   .join('; ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Reports</h2>
+  <p>
+    A report from a signed-in adult hides a project at once and sends it back to the AI judge under
+    the strict rules; three reports keep it hidden. Who reported is never kept. Hide a project for
+    good here if the report is right and the judge would miss it.
+  </p>
+  {reported.length === 0 ? (
+    <p>No reports.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Project</th>
+            <th scope="col">Now</th>
+            <th scope="col">Reported for</th>
+            <th scope="col">Last report</th>
+            <th scope="col">Hide</th>
+          </tr>
+        </thead>
+        <tbody>
+          {reported.map((r) => (
+            <tr>
+              <th scope="row">{r.title}</th>
+              <td>{r.status === 'judging' ? 'Hidden, being judged again' : r.status}</td>
+              <td>
+                {reportWords(r.reports)} ({r.total})
+              </td>
+              <td>{when(r.last_reported_at)}</td>
+              <td>
+                {r.status === 'published' || r.status === 'judging' ? (
+                  <form method="post">
+                    <input type="hidden" name="action" value="hide" />
+                    <input type="hidden" name="project" value={r.project_id} />
+                    <label for={`report-reason-${r.project_id}`}>
+                      Why hide it? (kept in the audit log)
+                    </label>
+                    <input
+                      id={`report-reason-${r.project_id}`}
+                      name="reason"
+                      minlength="5"
+                      maxlength="200"
+                      required
+                    />
+                    <button type="submit">Hide this project now</button>
+                  </form>
+                ) : (
+                  'Hidden'
+                )}
               </td>
             </tr>
           ))}

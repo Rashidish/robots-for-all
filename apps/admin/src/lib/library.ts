@@ -108,3 +108,21 @@ export function thresholdsFromForm(
 export function sampleMonth(value: string | null, now = new Date()): string {
   return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : now.toISOString().slice(0, 7);
 }
+
+/** What a report says is wrong (PL-c2; library_reports.reason), in the back office's words. */
+const REPORT_WORDS: Record<string, string> = {
+  person: 'a person in a photo',
+  name: 'a name, school or home',
+  unsafe: 'not safe',
+  copied: 'someone else’s work',
+  unkind: 'unkind or not for children',
+  other: 'something else'
+};
+
+/** "a person in a photo ×2, not safe ×1", most reported first. */
+export function reportWords(reports: Record<string, number> | null): string {
+  return Object.entries(reports ?? {})
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([r, n]) => `${REPORT_WORDS[r] ?? r} ×${n}`)
+    .join(', ');
+}
