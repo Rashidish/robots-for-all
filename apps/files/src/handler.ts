@@ -8,6 +8,9 @@
 //   POST /files/links   {"keys": [...]} with the caller's session: signed links, 10 minutes,
 //        for the files the database says they may see.
 //   GET  /files/get/<key>?e=<expiry>&s=<signature>: the file, private and never cached publicly.
+//   POST /files/judge   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the photos
+//        and program of one community project being judged (project library PL-19), base64,
+//        only the files the database lists for that run, and only while the run is fresh.
 // Clean-up (scheduled): files of deleted work are removed from the bucket.
 
 export interface RateLimiter {
@@ -36,6 +39,8 @@ export interface Env {
   LINK_KEY: string;
   EVIDENCE: Bucket;
   BY_ADDRESS?: RateLimiter;
+  /** Shared with the helper service for the AI judge (`wrangler secret put JUDGE_KEY`). */
+  JUDGE_KEY?: string;
 }
 
 export interface Deps {
@@ -115,7 +120,7 @@ export async function signedLink(env: Env, key: string, expires: number): Promis
   return `/files/get/${key}?e=${expires}&s=${s}`;
 }
 
-/** Constant-time comparison of two hex strings. */
+/** Constant-time comparison of two strings (hex signatures, the judge's key). */
 function sameHex(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -316,11 +321,59 @@ async function download(url: URL, env: Env, deps: Deps) {
   });
 }
 
+const RUN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function base64(data: ArrayBuffer): string {
+  const bytes = new Uint8Array(data);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(text);
+}
+
+async function bodyBytes(body: ReadableStream | ArrayBuffer): Promise<ArrayBuffer> {
+  return body instanceof ArrayBuffer ? body : new Response(body).arrayBuffer();
+}
+
+/** The files of one run of the AI judge, for the helper service (project library PL-19). */
+async function judgeFiles(request: Request, env: Env, deps: Deps) {
+  const given = request.headers.get('x-rfa-judge') ?? '';
+  if (!env.JUDGE_KEY || env.JUDGE_KEY.length < 32 || !sameHex(given, env.JUDGE_KEY)) {
+    return reply(404);
+  }
+  let run: unknown;
+  try {
+    ({ run } = (await request.json()) as { run?: unknown });
+  } catch {
+    return reply(400);
+  }
+  if (typeof run !== 'string' || !RUN.test(run)) return reply(400);
+  const keys = await rpc<(string | { library_run_keys: string })[]>(env, deps, 'library_run_keys', {
+    p_run: run
+  });
+  if (!keys.ok) return reply(keys.status, { error: keys.message });
+  const files: { key: string; type: string; data: string }[] = [];
+  for (const row of keys.body ?? []) {
+    const key = typeof row === 'string' ? row : row.library_run_keys;
+    if (!KEY.test(key)) continue;
+    const object = await env.EVIDENCE.get(key);
+    if (!object?.body) continue;
+    files.push({
+      key,
+      type: object.httpMetadata?.contentType ?? 'application/octet-stream',
+      data: base64(await bodyBytes(object.body))
+    });
+  }
+  return reply(200, { files });
+}
+
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname.startsWith('/files/get/'))
     return download(url, env, deps);
   if (request.method !== 'POST') return reply(405);
+  if (url.pathname === '/files/judge') return judgeFiles(request, env, deps);
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: address })).success)
     return reply(429, { error: 'too many requests' });

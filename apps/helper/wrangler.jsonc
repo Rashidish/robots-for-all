@@ -1,7 +1,8 @@
 // The AI helper (ADR-0018, M6 spec): the only holder of AI provider keys. Deployed by
 // .github/workflows/deploy.yml from main only, once the owner has set it up (docs/deploy.md §9).
 // Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, ANTHROPIC_API_KEY) are set with
-// `wrangler secret put`, never written here. Logs are off: nothing anyone types may be kept.
+// `wrangler secret put`, never written here; JUDGE_KEY too, for the project library's judge.
+// Logs are off: nothing anyone types may be kept.
 {
   "name": "robots-for-all-helper",
   "main": "src/index.ts",
@@ -15,7 +16,9 @@
     { "name": "BY_ADDRESS", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } }
   ],
   // The daily job (src/daily.ts): 02:43 UTC, 04:43 in South Africa, after the certificate service's.
-  "triggers": { "crons": ["43 2 * * *"] },
+  // Every five minutes: the community project library's AI judge (src/judge.ts), which needs the
+  // JUDGE_KEY secret shared with the files service; without it the judge does nothing.
+  "triggers": { "crons": ["43 2 * * *", "*/5 * * * *"] },
   "vars": {
     "SITE_URL": "https://robotsforall.org.za",
     "ADMIN_URL": "https://admin.robotsforall.org.za",

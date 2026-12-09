@@ -258,6 +258,12 @@ models and instruction versions are set too; the Site switch "AI helper panel" s
    `HELPER_DEPLOY` = `true`. The deploy checks that the live service refuses a request without a sign-in.
 6. **Budget notices:** `npx wrangler secret put HELPER_NOTICE_EMAIL` (your address) and, once an email
    provider is chosen, `EMAIL_PROVIDER` and its key, as for the certificate service.
+7. **The project library's AI judge** (project library PL-a2): make one long random secret
+   (`openssl rand -hex 32`) and put it on both the helper and the files service as `JUDGE_KEY`
+   (`npx wrangler secret put JUDGE_KEY` from `apps/helper` and from `apps/files`). Every five minutes
+   the helper takes shares waiting to be judged and asks the files service for that run's photos and
+   program; without the key on both, shares simply wait. Nothing is published until an owner switches
+   auto-publishing on in the back office, which needs a passed calibration first.
 
 **The daily job** runs at 04:43 South African time: it deletes per-person usage older than 31 days,
 emails you at 80% and 100% of the month's questions or budget, and drafts the Common questions for
@@ -357,6 +363,9 @@ through a signed link that works for 10 minutes. Do these once:
    ```
    `LINK_KEY` is a long random secret (for example `openssl rand -hex 32`) that signs download links;
    changing it ends every link at once.
+   `JUDGE_KEY` (the same secret as the helper's, see the AI helper's step 7) lets the helper service
+   read the photos and program of a community project while the AI judge looks at it; leave it unset
+   and that route stays closed.
 3. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `FILES_DEPLOY` = `true`. The deploy checks that the live service refuses an upload without a sign-in.
 

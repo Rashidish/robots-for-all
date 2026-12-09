@@ -415,3 +415,25 @@ describe('after a decision (PL-9, PL-21)', () => {
     expect(await asLearner(learner, `select id from public.my_library_projects()`)).toEqual([]);
   });
 });
+
+describe('files for the judge (PL-a2, migration 0144)', () => {
+  it('lists a fresh run’s photo and program, and nothing once it is decided', async () => {
+    await autoOn();
+    await switchChildrenOn();
+    await shareAsLearner();
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    const [run] = await take();
+    const keys = await t.service<{ k: string }>(
+      `select k from public.library_run_keys($1) k order by 1`,
+      [run?.run_id]
+    );
+    expect(keys.map((r) => r.k).sort()).toEqual(
+      [`sub/${SUB}/${PHOTO}`, `sub/${SUB}/${CODE}`].sort()
+    );
+    await expect(
+      t.as(MAKER, `select public.library_run_keys($1)`, [run?.run_id])
+    ).rejects.toThrow();
+    await record(run?.run_id ?? '');
+    expect(await t.service(`select * from public.library_run_keys($1)`, [run?.run_id])).toEqual([]);
+  });
+});
