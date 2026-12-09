@@ -270,3 +270,41 @@ describe('clean-up', () => {
     expect(d.calls.at(-1)).toMatchObject({ fn: 'files_removed', args: { p_keys: [KEY] } });
   });
 });
+
+describe('files for the AI judge (project library PL-19)', () => {
+  const RUN = '22222222-2222-4222-8222-222222222222';
+  const JUDGE = 'j'.repeat(40);
+  const judgeRequest = (key: string | null, run: unknown = RUN) =>
+    new Request('https://robotsforall.org.za/files/judge', {
+      method: 'POST',
+      headers: key === null ? {} : { 'x-rfa-judge': key },
+      body: JSON.stringify({ run })
+    });
+
+  it('serves only the run’s files, and only to the helper service', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    b.files.set(`sub/${SUB}/33333333-3333-4333-8333-333333333333`, webp().buffer);
+    const env = { ...envWith(b), JUDGE_KEY: JUDGE };
+    const d = db({ library_run_keys: { body: [KEY] } });
+    expect((await handle(judgeRequest(null), env, d)).status).toBe(404);
+    expect((await handle(judgeRequest('x'.repeat(40)), env, d)).status).toBe(404);
+    expect((await handle(judgeRequest(JUDGE, 'not-a-run'), env, d)).status).toBe(400);
+    expect(d.calls).toEqual([]);
+    const res = await handle(judgeRequest(JUDGE), env, d);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { files: { key: string; type: string; data: string }[] };
+    expect(body.files).toHaveLength(1);
+    expect(body.files[0]?.key).toBe(KEY);
+    expect(body.files[0]?.type).toBe('image/webp');
+    expect(atob(body.files[0]?.data ?? '').slice(0, 4)).toBe('RIFF');
+    expect(d.calls).toEqual([
+      { fn: 'library_run_keys', args: { p_run: RUN }, auth: 'Bearer service' }
+    ]);
+  });
+
+  it('is closed while no judge key is set', async () => {
+    const d = db({});
+    expect((await handle(judgeRequest(JUDGE), envWith(), d)).status).toBe(404);
+  });
+});
