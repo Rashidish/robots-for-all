@@ -308,3 +308,39 @@ describe('files for the AI judge (project library PL-19)', () => {
     expect((await handle(judgeRequest(JUDGE), envWith(), d)).status).toBe(404);
   });
 });
+
+describe('a published project’s files (project library PL-b1)', () => {
+  const PROJECT = '1'.repeat(32);
+  const get = (path: string) => new Request(`https://robotsforall.org.za${path}`);
+
+  it('serves a file the database lists for the project, publicly and briefly cached', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const d = db({ library_public_file: { body: KEY } });
+    const res = await handle(get(`/files/library/${PROJECT}/${TICKET}`), envWith(b), d);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(res.headers.get('content-type')).toBe('image/webp');
+    expect(d.calls).toEqual([
+      {
+        fn: 'library_public_file',
+        args: { p_project: PROJECT, p_item: TICKET },
+        auth: 'Bearer service'
+      }
+    ]);
+  });
+
+  it('is a 404 for anything else', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const none = db({ library_public_file: { body: null } });
+    expect(
+      (await handle(get(`/files/library/${PROJECT}/${TICKET}`), envWith(b), none)).status
+    ).toBe(404);
+    expect((await handle(get(`/files/library/x/${TICKET}`), envWith(b), none)).status).toBe(404);
+    expect((await handle(get(`/files/library/${PROJECT}/../get`), envWith(b), none)).status).toBe(
+      404
+    );
+    expect(none.calls).toHaveLength(1);
+  });
+});

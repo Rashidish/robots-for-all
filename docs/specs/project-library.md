@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.9 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.10 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -211,3 +211,4 @@ The owner's decision: **no human reviewer.** Every share is reviewed by the **AI
 | 0.7 | 2026-12-09 | PL-a2 built: the AI judge runs in the helper service every five minutes (Claude Haiku 5.5, prompt `judge-1`, answers constrained to the checklist's JSON schema); the service's own gate checks (catalogue parts, file kinds and sizes, personal data in the words) come first; photos reach it from the files service for one run only. Calibration test set and runner as PL-a5 |
 | 0.8 | 2026-12-09 | PL-a3 built: My projects on `/projects/mine/` behind the `projects` site switch; learners share from a hand-in, adults directly; the parent's yes on Your account; the share form offers only the catalogue's safe parts. The parent's inbox and WhatsApp message as PL-a3b |
 | 0.9 | 2026-12-09 | PL-a4 built: Content → Community projects (owners and moderators); a moderator or owner hides a published project at once, the maker seeing "taken out" and sharing a new version (migration 0146) |
+| 0.10 | 2026-12-09 | PL-b1 built: public reads of published projects and their files (migration 0147; files served from the hand-in's store through `/files/library/`, cached five minutes, rather than copied to a public path). Project pages as a static shell the address is rewritten to (PL-b2), like the newsletter archive, rather than a Worker route |

@@ -11,6 +11,9 @@
 //   POST /files/judge   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the photos
 //        and program of one community project being judged (project library PL-19), base64,
 //        only the files the database lists for that run, and only while the run is fresh.
+//   GET  /files/library/<project>/<item>: a photo or the program of a published community project
+//        (project library PL-4, PL-b1), public and cached for five minutes; anything the
+//        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
 // Clean-up (scheduled): files of deleted work are removed from the bucket.
 
 export interface RateLimiter {
@@ -368,10 +371,40 @@ async function judgeFiles(request: Request, env: Env, deps: Deps) {
   return reply(200, { files });
 }
 
+const LIBRARY =
+  /^\/files\/library\/([0-9a-f]{32})\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+/** A published project's photo or program, for anyone (project library PL-4). */
+async function libraryFile(url: URL, env: Env, deps: Deps) {
+  const [, project, item] = LIBRARY.exec(url.pathname) ?? [];
+  if (!project || !item) return reply(404);
+  const found = await rpc<string | null>(env, deps, 'library_public_file', {
+    p_project: project,
+    p_item: item
+  });
+  const key = found.ok ? found.body : null;
+  if (typeof key !== 'string' || !KEY.test(key)) return reply(404);
+  const object = await env.EVIDENCE.get(key);
+  if (!object?.body) return reply(404);
+  return new Response(object.body, {
+    status: 200,
+    headers: {
+      ...headers,
+      // Short, so a withdrawn or hidden project's files leave the edge within minutes.
+      'cache-control': 'public, max-age=300',
+      'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      'content-security-policy': "default-src 'none'; sandbox",
+      'cross-origin-resource-policy': 'same-origin'
+    }
+  });
+}
+
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname.startsWith('/files/get/'))
     return download(url, env, deps);
+  if (request.method === 'GET' && url.pathname.startsWith('/files/library/'))
+    return libraryFile(url, env, deps);
   if (request.method !== 'POST') return reply(405);
   if (url.pathname === '/files/judge') return judgeFiles(request, env, deps);
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
