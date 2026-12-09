@@ -31,6 +31,9 @@ describe('Configuration → Badges', () => {
       'Finish 3 Phase 2 lessons'
     );
     expect(describeRule({ kind: 'all_ican', count: 2 })).toBe('Every “I can” Yes on 2 lessons');
+    expect(describeRule({ kind: 'maker' })).toBe(
+      'A project on the community library’s featured shelf'
+    );
   });
 
   it('a decision changes only the status lines, and the merge check accepts only that', () => {

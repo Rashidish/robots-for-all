@@ -11,6 +11,8 @@ const all = liveBadges(showDrafts);
 const badges = all.filter((b) => audienceOf(b) === 'learner');
 // Parent engagement PE-18: badges for grown-ups, listed after the learners' ones.
 const parents = all.filter((b) => audienceOf(b) === 'parent');
+// Project library PL-8: badges for anyone who shares to the community project library.
+const makers = all.filter((b) => audienceOf(b) === 'maker');
 const words = m as unknown as Record<string, () => string>;
 const word = (id: string, part: 'name' | 'about') =>
   words[`badge_${badgeKey(id)}_${part}`]?.() ?? id;
@@ -40,6 +42,23 @@ const word = (id: string, part: 'name' | 'about') =>
       <p>{m.badges_parents_intro()}</p>
       <ul class="badges">
         {parents.map((b) => (
+          <li>
+            <img src={`/badges/${b.id}.svg`} alt="" width="96" height="115" loading="lazy" />
+            <div>
+              <h3>{word(b.id, 'name')}</h3>
+              <p>{word(b.id, 'about')}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {makers.length > 0 && (
+    <>
+      <h2 class="group">{m.badges_makers_title()}</h2>
+      <p>{m.badges_makers_intro()}</p>
+      <ul class="badges">
+        {makers.map((b) => (
           <li>
             <img src={`/badges/${b.id}.svg`} alt="" width="96" height="115" loading="lazy" />
             <div>

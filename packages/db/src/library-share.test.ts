@@ -851,3 +851,30 @@ describe('the featured shelf (PL-c4a, migration 0151)', () => {
     expect(read?.shelf.map((s) => s.public)).toEqual([false, true, true]);
   });
 });
+
+describe('maker badges (PL-c4b, migration 0152)', () => {
+  it('a featured project earns its maker the Featured Maker badge, kept if withdrawn', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 4)).toBe('published');
+    const badges = (who: string) =>
+      t.as<{ badge: string; project_id: string; title: string }>(
+        who,
+        `select badge, project_id, title from public.my_library_badges()`
+      );
+    expect(await badges(MAKER)).toEqual([]);
+    await t.service(`select public.library_feature_month()`);
+    expect(await badges(MAKER)).toEqual([
+      { badge: 'featured-maker', project_id: P2, title: 'Waving rhino' }
+    ]);
+    expect(await badges(READER)).toEqual([]);
+    expect(await asLearner(learner, `select * from public.my_library_badges()`)).toEqual([]);
+    await expect(t.anon(`select * from public.my_library_badges()`)).rejects.toThrow();
+    await t.as(MAKER, `select public.library_withdraw($1)`, [P2]);
+    expect(await badges(MAKER)).toHaveLength(1);
+    // Not once a moderator has removed it.
+    await t.owner(`update public.library_projects set status = 'removed' where id = $1`, [P2]);
+    expect(await badges(MAKER)).toEqual([]);
+  });
+});
