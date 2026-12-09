@@ -352,8 +352,10 @@ test('a parent keeps their child off the top makers boards, and shows them again
   await bee.uncheck();
   await expect(bee).not.toBeChecked();
   await bee.check();
-  await expect.poll(() => asked).toEqual([
-    { p_learner: LEARNER, p_hidden: true },
-    { p_learner: LEARNER, p_hidden: false }
-  ]);
+  await expect
+    .poll(() => asked)
+    .toEqual([
+      { p_learner: LEARNER, p_hidden: true },
+      { p_learner: LEARNER, p_hidden: false }
+    ]);
 });
