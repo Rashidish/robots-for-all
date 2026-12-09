@@ -1,0 +1,39 @@
+---
+// Kit store KS-b2 (spec KS-2, KS-3): /store/checkout/, checkout for a signed-in adult from the cart
+// on this phone or from a quote (#quote=<reference>). Built only with the store page. Card
+// payments go to the provider's page through the shop service (ADR-0027).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m, pageLang } from '../../i18n';
+import { featureOn } from '../../site';
+
+export function getStaticPaths() {
+  return featureOn('store') || __RFA_SHOW_DRAFTS__ ? [{ params: { store: 'store' } }] : [];
+}
+
+const holes = Object.fromEntries(['reference', 'reason'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(
+      ([key]) =>
+        /^(checkout|quote)_/.test(key) ||
+        /^store_(subtotal|vat|delivery|total|cart|cart_empty|learner)$/.test(key)
+    )
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+---
+
+<BaseLayout title={m.checkout_title()}>
+  <div id="checkout" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+    <h1>{m.checkout_title()}</h1>
+    <p>{m.checkout_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('checkout');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const language = target.dataset['language'] ?? 'en';
+    void import('../../store/checkout-start').then(({ start }) => start(target, labels, language));
+  }
+</script>

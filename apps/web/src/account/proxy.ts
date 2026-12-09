@@ -97,6 +97,11 @@ export const RPC = new Set([
   'create_quote',
   'quote_view',
   'my_quotes',
+  // Kit store KS-b1/b2 (migration 0129): orders for signed-in adults.
+  'create_order',
+  'order_view',
+  'my_orders',
+  'cancel_my_order',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',

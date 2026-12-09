@@ -24,7 +24,7 @@ const partNames = Object.fromEntries(
 const holes = Object.fromEntries(['n', 'groups', 'kit'].map((v) => [v, `{${v}}`]));
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('store_'))
+    .filter(([key]) => key.startsWith('store_') || key.startsWith('order_status_'))
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
 ---
