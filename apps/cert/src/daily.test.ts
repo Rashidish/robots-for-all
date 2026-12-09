@@ -60,7 +60,8 @@ beforeEach(async () => {
     job_due: true,
     build_stats: 7,
     delete_expired_guest_teams: 2,
-    close_stale_rooms: 1
+    close_stale_rooms: 1,
+    expire_formal_records: 4
   };
 });
 
@@ -81,7 +82,8 @@ describe('the daily job', () => {
       unreadable: 0,
       stats: 7,
       guestTeams: 2,
-      staleRooms: 1
+      staleRooms: 1,
+      formalExpired: 4
     });
     expect(calls).not.toContain('pending_reminders_due');
     expect(calls).not.toContain('dormancy_warnings_due');

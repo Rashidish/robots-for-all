@@ -36,6 +36,8 @@ export interface DailyReport {
   staleRooms: number;
   /** Guest teams deleted 12 (or, renewed, 24) months after their event (event builder EV-c). */
   guestTeams: number;
+  /** Formal tasks deleted 5 years and 90 days after they were due (ASM-6e2a; switch on only). */
+  formalExpired: number;
 }
 
 interface ReminderRow {
@@ -71,7 +73,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     unreadable: 0,
     stats: 0,
     guestTeams: 0,
-    staleRooms: 0
+    staleRooms: 0,
+    formalExpired: 0
   };
 
   if (mailer) {
@@ -179,6 +182,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   report.guestTeams = await count(env, deps, 'delete_expired_guest_teams');
   // Build together rooms a stopped service left open past their 2 hours (migration 0120).
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
+  // Formal records past their 5 years and the archive window (migration 0134; 0 while off).
+  report.formalExpired = await count(env, deps, 'expire_formal_records');
   // Impact statistics last, so they include today's changes; raw print events go with this run.
   report.stats = await count(env, deps, 'build_stats');
   return report;
