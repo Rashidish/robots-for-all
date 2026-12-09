@@ -22,6 +22,7 @@ import {
 } from './whatsapp';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
+import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
 export interface Env extends WhatsAppEnv {
@@ -210,6 +211,24 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
     const r = await send({ to: d.email, ...districtEmail(d, site, en) });
     if (!r.ok) continue;
     await rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * The sponsors' thank-you emails (kit store KS-d3), once a school confirms delivery. One not sent
+ * stays queued for the next run. Returns how many were sent.
+ */
+export async function sendSponsorMail(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<SponsorDue[]>(env, deps, 'sponsor_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await send({ to: d.email, ...sponsorEmail(d, site, en) });
+    if (!r.ok) continue;
+    await rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id });
     sent++;
   }
   return sent;

@@ -113,6 +113,22 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'kits_delivered',
+    label: 'Sponsored kits delivered',
+    definition:
+      "Kits sponsors paid for that a no-fee school (quintile 1 to 3) confirmed as delivered, counted on the day the school confirmed, for the school's province, quintile and area. Item is the kit.",
+    splits: ['item', 'province', 'quintile', 'area'],
+    counting: 'sum'
+  },
+  {
+    id: 'sponsored_learners',
+    label: 'Learners reached by sponsored kits',
+    definition:
+      "The number of learners the school said would use the sponsored kits when it confirmed delivery. The school's own estimate; a learner may be counted for more than one delivery.",
+    splits: ['item', 'province', 'quintile', 'area'],
+    counting: 'sum'
+  },
+  {
     id: 'work_on_paper',
     label: 'Work done on paper',
     definition:

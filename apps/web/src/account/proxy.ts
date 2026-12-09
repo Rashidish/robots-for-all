@@ -106,6 +106,7 @@ export const RPC = new Set([
   'my_kit_request_schools',
   'request_kits',
   'withdraw_kit_request',
+  'confirm_kit_delivery',
   'open_kit_requests',
   // Kit store KS-d2 (migration 0132): a sponsor pays for a school's request.
   'create_sponsor_order',
