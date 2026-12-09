@@ -3,11 +3,15 @@
 // one language at a time, as plain lines (src/lib/newsletter.ts), with a preview at 360 px. Someone
 // other than the last person to save it approves it, now or for a later time, and it shows on the
 // News page (migration 0125). Withdraw takes it off News with a reason. Every step is audited.
-// Sending by email and WhatsApp comes with the subscriptions (NL-a2, behind a legal switch).
+// NL-b2: an approved issue also goes by email to subscribers at its publish time (the notify
+// service, in batches within the email channel's monthly cap; migration 0137). The email is
+// previewed here as the plain text subscribers get, and can be sent to yourself as a test first.
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate } from '../../lib/roles';
 import { type Edition, formatEdition, monthOk, parseEdition } from '../../lib/newsletter';
+import en from '../../../../../content/i18n/en.json';
+import { issueEmail, unsubscribeLink } from '../../../../../packages/settings/src/newsletter-email';
 
 const { supabase, roles } = Astro.locals;
 if (!canCommunicate(roles)) return Astro.redirect('/', 303);
@@ -82,6 +86,15 @@ if (Astro.request.method === 'POST') {
         notice = 'Saved as a draft. Someone else approves it before it shows on News.';
       }
     }
+  } else if (action === 'test') {
+    const { error: e } = await supabase.rpc('newsletter_issue_test', {
+      p_id: id,
+      p_lang: lang
+    });
+    if (e) error = e.message;
+    else
+      notice =
+        'Test email queued to your own account email. It goes within 5 minutes once email sending is set up.';
   } else if (action === 'publish') {
     const at = String(form.get('at') ?? '').trim();
     const { error: e } = await supabase.rpc('newsletter_issue_publish', {
@@ -114,6 +127,18 @@ if (Astro.request.method === 'POST') {
 const { data, error: readError } = await supabase.rpc('newsletter_issues_read');
 if (readError) error ||= 'Could not read the issues. Try again in a minute.';
 const rows = (data ?? []) as IssueRow[];
+const { data: countData } = await supabase.rpc('newsletter_send_counts');
+const sends = new Map(
+  ((countData ?? []) as { issue: string; sent: number; refused: number; waiting: number }[]).map(
+    (c) => [c.issue, c]
+  )
+);
+const site = 'https://robotsforall.org.za';
+const emailWords = {
+  footer: en.newsletter_email_issue_footer,
+  unsubscribe: en.newsletter_email_unsubscribe,
+  sponsor: en.newsletter_email_sponsor
+};
 const editing = rows.find((r) => r.id === editId);
 const now = new Date();
 const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -130,6 +155,12 @@ if (!preview && editing)
     adult: editing.adult[lang] ?? { title: '', blocks: [] },
     child: editing.child[lang] ?? { title: '', blocks: [] }
   };
+const emailPreview = preview
+  ? (() => {
+      const m = issueEmail(preview.adult, site, unsubscribeLink(site, '…'), emailWords);
+      return `Subject: ${m.subject}\n\n${m.text}`;
+    })()
+  : '';
 const state = (r: IssueRow) =>
   r.status !== 'published'
     ? 'draft'
@@ -180,6 +211,8 @@ const state = (r: IssueRow) =>
           · {state(r)} · {Object.keys(r.adult).join(', ')}
           {r.ai_drafted && ' · AI drafted'}
           {r.mine && ' · saved last by you'}
+          {sends.has(r.id) &&
+            ` · emailed ${sends.get(r.id)?.sent ?? 0}, refused ${sends.get(r.id)?.refused ?? 0}, to go ${sends.get(r.id)?.waiting ?? 0}`}
         </li>
       ))}
     </ul>
@@ -284,6 +317,20 @@ const state = (r: IssueRow) =>
           </div>
         ))}
       </div>
+      <h3>Email (adult edition, as subscribers get it)</h3>
+      <p class="hint">
+        Plain text, no pictures and no tracking. Each subscriber's own unsubscribe link goes at the
+        end, and in the List-Unsubscribe header.
+      </p>
+      <pre class="email">{emailPreview}</pre>
+      {editing && (
+        <form method="post" action={`?id=${editing.id}&lang=${lang}`}>
+          <input type="hidden" name="id" value={editing.id} />
+          <button type="submit" name="action" value="test">
+            Send a test email to myself ({lang})
+          </button>
+        </form>
+      )}
     </section>
   )}
 
@@ -298,6 +345,10 @@ const state = (r: IssueRow) =>
             Show on News from (South African time; leave empty for now)
             <input type="datetime-local" name="at" />
           </label>
+          <p class="hint">
+            Approving also emails the adult edition to newsletter subscribers at that time (while
+            the newsletter legal switch and the email channel are on).
+          </p>
           <button type="submit" name="action" value="publish">
             Approve
           </button>
@@ -331,6 +382,12 @@ const state = (r: IssueRow) =>
 </Admin>
 
 <style>
+  .email {
+    white-space: pre-wrap;
+    max-width: 40rem;
+    border: 1px solid #e1e4e6;
+    padding: 0.75rem;
+  }
   .phones {
     display: flex;
     flex-wrap: wrap;

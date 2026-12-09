@@ -13,6 +13,8 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  /** Extra headers, e.g. List-Unsubscribe on every newsletter (NL-3). */
+  headers?: Record<string, string>;
 }
 
 /** Sends one email. Not built yet: always "not set up" (retried on the next run). */
