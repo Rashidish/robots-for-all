@@ -2,7 +2,8 @@
   // Kit store KS-d1 (spec KS-6): an admin of a verified no-fee school (quintile 1 to 3) asks for
   // kits for sponsors to pay for, with a short reason (shown to sponsors once a shop manager has
   // reviewed it) and the school's delivery address (never shown). Shown on the store page only
-  // to adults the database lists such schools for.
+  // to adults the database lists such schools for. KS-d3: once sponsored kits arrive, the admin
+  // confirms delivery with the number of learners who will use them; the sponsor is emailed.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import type { StoreKit } from '../store/cart';
@@ -16,6 +17,7 @@
     status: string;
     created_at: string;
     review_note: string | null;
+    learners?: number | null;
   }
   interface School {
     organisation_id: string;
@@ -40,6 +42,7 @@
   let error = $state('');
   let notice = $state('');
   let sending = $state(false);
+  let learners = $state<Record<string, number>>({});
   const available = $derived(kits.filter((k) => k.status === 'available'));
 
   async function load() {
@@ -91,6 +94,22 @@
       error = t('kitreq_failed');
     }
   }
+  async function confirm(id: string) {
+    error = '';
+    notice = '';
+    const n = learners[id] ?? 0;
+    if (!Number.isInteger(n) || n < 1 || n > 5000) {
+      error = t('kitreq_fix_learners');
+      return;
+    }
+    try {
+      await browserClient().rpc('confirm_kit_delivery', { p_id: id, p_learners: n });
+      notice = t('kitreq_thanks');
+      await load();
+    } catch {
+      error = t('kitreq_failed');
+    }
+  }
   const date = (iso: string) => new Date(iso).toLocaleDateString(`${language}-ZA`);
 </script>
 
@@ -110,6 +129,27 @@
                 <button type="button" class="link" onclick={() => withdraw(r.id)}>
                   {t('kitreq_withdraw')}
                 </button>
+              {/if}
+              {#if r.status === 'delivered' && r.learners}
+                <br /><small>{t('kitreq_delivered_learners', { n: r.learners })}</small>
+              {/if}
+              {#if r.status === 'sponsored'}
+                <div class="arrived">
+                  <small>{t('kitreq_arrived')}</small>
+                  <label>
+                    {t('kitreq_learners')}
+                    <input
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      max="5000"
+                      bind:value={learners[r.id]}
+                    />
+                  </label>
+                  <button type="button" class="button" onclick={() => confirm(r.id)}>
+                    {t('kitreq_confirm')}
+                  </button>
+                </div>
               {/if}
             </li>
           {/each}
@@ -223,6 +263,12 @@
   input,
   select {
     min-height: 2.75rem;
+  }
+
+  .arrived {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0.75rem;
   }
 
   button.link {

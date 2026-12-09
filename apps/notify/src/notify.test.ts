@@ -7,11 +7,13 @@ import {
   messageBody,
   sendDistrictMail,
   sendDue,
+  sendSponsorMail,
   type Template,
   whatsappTemplate
 } from './handler';
 import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
+import { type SponsorDue, sponsorEmail } from './sponsor';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
 // Midday in South Africa: outside quiet hours.
@@ -398,5 +400,54 @@ describe("the district's emails (ASM-3b)", () => {
       fn: 'district_mail_sent',
       body: { p_id: 'r1', p_kind: 'request' }
     });
+  });
+});
+
+describe("the sponsor's thank-you (KS-d3)", () => {
+  const row: SponsorDue = {
+    id: 'k1',
+    email: 'sponsor@example.org',
+    school: 'Sunrise Primary',
+    kit: 'Rhino kit',
+    qty: 3,
+    learners: 90,
+    reference: 'O-2026-ABCDEF',
+    delivered_at: '2026-12-09T10:00:00Z'
+  };
+
+  it('names the school, kits, learners and order in plain text', () => {
+    const m = sponsorEmail(row, 'https://robotsforall.org.za/', en);
+    expect(m.subject).toContain('Sunrise Primary');
+    expect(m.text).toContain('3 × Rhino kit');
+    expect(m.text).toContain('90 learners');
+    expect(m.text).toContain('O-2026-ABCDEF');
+    expect(m.text).toContain('https://robotsforall.org.za/sponsor/kits/');
+    expect(m.text).not.toMatch(/<|\{/);
+  });
+
+  it('marks a sponsor told only once the email went', async () => {
+    const calls: { fn: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      return new Response(fn === 'sponsor_mail_due' ? JSON.stringify([row]) : '', { status: 200 });
+    }) as typeof globalThis.fetch;
+    const failed = await sendSponsorMail(env, {
+      fetch,
+      email: () => Promise.resolve({ ok: false, error: 'down', final: false })
+    });
+    expect(failed).toBe(0);
+    expect(calls.map((c) => c.fn)).toEqual(['sponsor_mail_due']);
+    const sent: string[] = [];
+    const n = await sendSponsorMail(env, {
+      fetch,
+      email: (m) => {
+        sent.push(m.to);
+        return Promise.resolve({ ok: true, providerId: null });
+      }
+    });
+    expect(n).toBe(1);
+    expect(sent).toEqual(['sponsor@example.org']);
+    expect(calls.at(-1)).toEqual({ fn: 'sponsor_mail_sent', body: { p_id: 'k1' } });
   });
 });

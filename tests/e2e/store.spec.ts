@@ -365,6 +365,56 @@ test('a no-fee school’s admin asks for kits with a reason and the school’s a
   await expect(page.getByText('Being checked')).toBeVisible();
 });
 
+// Kit store KS-d3 (spec KS-6): the school confirms sponsored kits arrived.
+test('a school confirms sponsored kits arrived with the learners who will use them', async ({
+  page
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    )
+  );
+  let confirmed: Record<string, unknown> | null = null;
+  const request = {
+    id: 'r1',
+    kit_name: 'Waving rhino kit',
+    qty: 3,
+    reason: 'For our Grade 5 robotics club',
+    status: 'sponsored',
+    created_at: '2026-12-09T08:00:00Z',
+    review_note: null,
+    learners: null as number | null
+  };
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop();
+    if (fn === 'store_kits') return route.fulfill({ json: KITS });
+    if (fn === 'my_quotes' || fn === 'my_orders') return route.fulfill({ json: [] });
+    if (fn === 'my_kit_request_schools')
+      return route.fulfill({
+        json: [
+          { organisation_id: 'org-1', name: 'Sunrise Primary', quintile: 2, requests: [request] }
+        ]
+      });
+    if (fn === 'confirm_kit_delivery') {
+      confirmed = route.request().postDataJSON() as Record<string, unknown>;
+      request.status = 'delivered';
+      request.learners = 90;
+      return route.fulfill({ json: null });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/store/');
+  await expect(page.getByText(/Sponsored/)).toBeVisible();
+  await page.getByRole('button', { name: 'The kits arrived' }).click();
+  await expect(page.getByText('Give the number of learners')).toBeVisible();
+  await page.getByLabel('Learners who will use the kits').fill('90');
+  await page.getByRole('button', { name: 'The kits arrived' }).click();
+  await expect(page.getByText('We have let the sponsor know.')).toBeVisible();
+  expect(confirmed).toEqual({ p_id: 'r1', p_learners: 90 });
+  await expect(page.getByText('90 learners use these kits.')).toBeVisible();
+});
+
 // Kit store KS-d2 (spec KS-6): a sponsor chooses a school's request and pays for it.
 test('a sponsor picks a school’s request by province and pays by EFT, staying anonymous', async ({
   page

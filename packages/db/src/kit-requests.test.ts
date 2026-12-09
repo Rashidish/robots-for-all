@@ -195,3 +195,70 @@ describe('sponsors pay for a request (migration 0132)', () => {
     await expect(sponsor(r?.id ?? '')).rejects.toThrow(/not waiting for a sponsor/);
   });
 });
+
+describe('the school confirms delivery (migration 0133)', () => {
+  const sponsored = async () => {
+    const [r] = await ask(LEAD, school, 3);
+    const id = r?.id ?? '';
+    await t.as(SHOP, `select public.shop_review_kit_request($1, true, null)`, [id]);
+    const [o] = await t.as<{ ref: string }>(
+      TEACHER,
+      `select public.create_sponsor_order($1, 'eft', null, false) as ref`,
+      [id]
+    );
+    await t.as(SHOP, `select public.shop_mark_paid($1, 40500, 'FNB 1234')`, [o?.ref]);
+    return { id, ref: o?.ref ?? '' };
+  };
+  const confirm = (user: string, id: string, learners: number) =>
+    t.as(user, `select public.confirm_kit_delivery($1, $2)`, [id, learners]);
+
+  it('only the admin confirms a sponsored request; the address goes; counts go to reports', async () => {
+    const [early] = await ask(LEAD, school);
+    await expect(confirm(LEAD, early?.id ?? '', 30)).rejects.toThrow(/only sponsored/);
+    const { id } = await sponsored();
+    await expect(confirm(TEACHER, id, 30)).rejects.toThrow(/school's admin/);
+    await expect(confirm(LEAD, id, 0)).rejects.toThrow(/how many learners/);
+    await confirm(LEAD, id, 90);
+    const [r] = await t.owner<{ status: string; ship_to: unknown; learners: number }>(
+      `select status, ship_to, learners from public.kit_requests where id = $1`,
+      [id]
+    );
+    expect(r).toEqual({ status: 'delivered', ship_to: null, learners: 90 });
+    await expect(confirm(LEAD, id, 90)).rejects.toThrow(/only sponsored/);
+    const stats = await t.owner<{ measure: string; value: string; province: string }>(
+      `select measure, value::text, province from public.stats_daily
+        where measure in ('kits_delivered', 'sponsored_learners') order by measure`
+    );
+    expect(stats).toEqual([
+      { measure: 'kits_delivered', value: '3', province: 'Gauteng' },
+      { measure: 'sponsored_learners', value: '90', province: 'Gauteng' }
+    ]);
+    const [s] = await t.as<{ requests: { status: string; learners: number }[] }>(
+      LEAD,
+      `select requests from public.my_kit_request_schools()`
+    );
+    expect(s?.requests[0]).toMatchObject({ status: 'delivered', learners: 90 });
+  });
+
+  it('tells the sponsor once, by email, through the notify service only', async () => {
+    const { id, ref } = await sponsored();
+    expect(await t.service(`select * from public.sponsor_mail_due()`)).toEqual([]);
+    await confirm(LEAD, id, 40);
+    await expect(t.as(LEAD, `select * from public.sponsor_mail_due()`)).rejects.toThrow();
+    const due = await t.service<Record<string, unknown>>(
+      `select email, school, kit, qty, learners, reference from public.sponsor_mail_due()`
+    );
+    expect(due).toEqual([
+      {
+        email: 'teacher@example.org',
+        school: 'Sunrise Primary',
+        kit: 'Rhino kit',
+        qty: 3,
+        learners: 40,
+        reference: ref
+      }
+    ]);
+    await t.service(`select public.sponsor_mail_sent($1)`, [id]);
+    expect(await t.service(`select * from public.sponsor_mail_due()`)).toEqual([]);
+  });
+});

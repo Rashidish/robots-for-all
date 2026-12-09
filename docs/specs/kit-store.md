@@ -1,6 +1,6 @@
 # Spec: Kit store (kits and supplies ordering)
 
-> **Version:** 0.10 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
+> **Version:** 0.11 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Draft: approved to build except the stock model, which the owner hasn't chosen (fulfilment partner or own stock); KS-c waits for that choice
 > Depends on: the parts catalogue, class kits and Where to buy (`docs/specs/robot-parts-next.md`), M5 accounts and verified organisations, back office (Shop → Price list), impact reporting, CLAUDE.md §2 (free at the core), §7 (POPIA, payments threat model).
 > The funding model (margins, who subsidises what) is **not** a blocker: every money setting here is a back-office value the owner sets later.
 
@@ -92,6 +92,8 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 
 **As built (KS-d2, 2026-12-09):** `/sponsor/kits/` (built with the store page; linked from it) lists the open requests, filtered by province, with the school's name, province and quintile, the kits, their price including VAT and the reason. A signed-in adult taps **Sponsor these kits**, chooses card, EFT or purchase order and whether to be named when sponsors are thanked, and pays like any order: `create_sponsor_order` (migration 0132) prices it from the kit and delivers it to the school's address, which the sponsor's order page never shows (it says which school the kits are for). While a sponsor's order waits for payment the request is held for them for 3 days and leaves the public list; when the order is paid (by the provider's webhook or marked in Shop → Orders) the request is **sponsored** and the audit log records it; if the order is cancelled the request opens again. Sponsors are signed-in adults so that no extra personal data is kept for them; paying without an account would need a guest checkout (not built).
 
+**As built (KS-d3, 2026-12-09):** on the store page the school's admin sees each sponsored request with **The kits arrived** and the number of learners who will use them (1 to 5000); `confirm_kit_delivery` (migration 0133) marks the request **delivered**, deletes the school's address from it and writes two counts into impact reporting for the school's province, quintile and area (school type): `kits_delivered` (the number of kits) and `sponsored_learners` (the school's own number), both in back office → Reports. The notify service (`apps/notify`, on its existing schedule) emails the sponsor once, in plain text with no tracking: the school, the kits, the learners and the order's reference, plus a link to the other open requests. It reads the sponsor's address from their account through `sponsor_mail_due` and keeps nothing; an email that fails stays queued. Not yet: thanking sponsors by name on the site (the `sponsor_anonymous` choice is kept for it) and the school's impact numbers later (KS-6), which need the school's classes to use the kits.
+
 ## 10. Acceptance criteria
 
 - With the switch off, no store page, button or link is visible anywhere.
@@ -114,3 +116,4 @@ Schools, clubs and families need the parts to build the robots in our lessons. T
 | 0.8 | 2026-12-08 | As built: KS-b3 (Shop → Orders: mark EFT and purchase-order payments, cancel) |
 | 0.9 | 2026-12-09 | As built: KS-d1 (no-fee schools ask for kits; reviewed before sponsors see them) |
 | 0.10 | 2026-12-09 | As built: KS-d2 (sponsors pay for a school's request; address hidden from the sponsor) |
+| 0.11 | 2026-12-09 | As built: KS-d3 (school confirms delivery, sponsor emailed, counts into impact reporting) |
