@@ -533,7 +533,7 @@ describe('newsletter on WhatsApp (NL-a2b)', () => {
       calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? '{}')) });
       const fn = String(url).split('/rpc/')[1] ?? '';
       if (fn === 'newsletter_whatsapp_due') return new Response(JSON.stringify([row]));
-      if (String(url).includes('graph.facebook.com'))
+      if (new URL(String(url)).hostname === 'graph.facebook.com')
         return new Response(JSON.stringify({ messages: [{ id: 'wamid.1' }] }));
       return new Response('');
     }) as typeof globalThis.fetch;
