@@ -121,3 +121,41 @@ export function draftFromFacts(facts: Facts, lessons: SiteLesson[], impact: bool
     childBody: child.join('\n').trim()
   };
 }
+
+/**
+ * NL-c2: what the helper service gets to write the openings: the month's name, lesson titles,
+ * competition names and how many competitions have results. Never who placed (names, nicknames
+ * or schools): those stay in the facts lines only.
+ */
+export function aiFacts(
+  facts: Facts,
+  lessons: SiteLesson[]
+): { month: string; lessons: string[]; competitions: string[]; results: number } {
+  const [year, m] = facts.month.split('-');
+  const byId = new Map(lessons.map((l) => [l.id, l]));
+  return {
+    month: `${MONTHS[Number(m) - 1] ?? ''} ${year ?? ''}`.trim(),
+    lessons: facts.lessons
+      .map((id) => byId.get(id)?.title)
+      .filter((t): t is string => !!t)
+      .map(clean)
+      .slice(0, 20),
+    competitions: facts.competitions.map((c) => clean(c.name)).slice(0, 10),
+    results: facts.results.length
+  };
+}
+
+/** The draft with an AI opening as the first text line of each edition. */
+export function withOpenings(d: Draft, o: { adult: string; child: string }): Draft {
+  const add = (opening: string, body: string) =>
+    [clean(opening), body].filter((s) => s.trim()).join('\n');
+  return { ...d, adultBody: add(o.adult, d.adultBody), childBody: add(o.child, d.childBody) };
+}
+
+/** A fingerprint of both bodies, to tell on save whether anyone changed the AI wording. */
+export async function wordingHash(adultBody: string, childBody: string): Promise<string> {
+  const norm = (s: string) => s.replace(/\r\n/g, '\n').trim();
+  const bytes = new TextEncoder().encode(`${norm(adultBody)}\u0000${norm(childBody)}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

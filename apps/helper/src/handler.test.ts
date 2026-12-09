@@ -30,6 +30,7 @@ let toDb: { fn: string; body: Record<string, unknown> }[];
 let asked: AskInput[];
 let reply: (input: AskInput) => AskOutput;
 let failModel: string | null;
+let newsletterTake: Response;
 
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -51,6 +52,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       );
     case 'helper_take':
       return Response.json([take]);
+    case 'newsletter_ai_take':
+      return newsletterTake.clone();
     case 'helper_config':
       return Response.json({
         adult_model: 'claude-sonnet-5-5',
@@ -93,6 +96,7 @@ beforeEach(() => {
   toDb = [];
   asked = [];
   failModel = null;
+  newsletterTake = Response.json(null);
   reply = () => ({
     text: 'Turn the crank slowly and check the straw is straight.',
     refused: false,
@@ -327,5 +331,54 @@ describe('the Python pathway rule (python-pathway PY-10)', () => {
     const { lessonContext } = await import('./handler.ts');
     expect(lessonContext(base)).not.toContain('Python pathway');
     expect(lessonContext({ ...base, stage: 2 })).toBe(lessonContext(base));
+  });
+});
+
+describe('newsletter openings (NL-c2)', () => {
+  const FACTS = {
+    month: 'December 2026',
+    lessons: ['Crank-powered waving rhino'],
+    competitions: ['Rhino Run'],
+    results: 1,
+    language: 'en'
+  };
+
+  it('gives the writer two checked openings from titles only, and counts the cost', async () => {
+    reply = () => ({
+      text: '{"adult": "This month brings a new crank lesson and Rhino Run.", "child": "Build a waving rhino this month!"}',
+      refused: false,
+      usage: { input: 500, cacheRead: 0, cacheWrite: 0, output: 100 }
+    });
+    const r = await post('/helper/newsletter', FACTS);
+    expect(await r.json()).toEqual({
+      status: 'ok',
+      adult: 'This month brings a new crank lesson and Rhino Run.',
+      child: 'Build a waving rhino this month!'
+    });
+    expect(asked[0]?.context).toContain('- Rhino Run');
+    expect(asked[0]?.model).toBe('claude-sonnet-5-5');
+    const [rec] = calls('helper_record');
+    expect(rec?.body).toMatchObject({ p_subject: ADULT, p_refused: false, p_blocked: false });
+  });
+
+  it('stops when the database says no, and never for a learner', async () => {
+    newsletterTake = Response.json('daily_cap');
+    expect((await json(await post('/helper/newsletter', FACTS))).status).toBe('daily_cap');
+    newsletterTake = new Response('{"code":"42501"}', { status: 400 });
+    expect((await post('/helper/newsletter', FACTS)).status).toBe(403);
+    expect((await post('/helper/newsletter', FACTS, CHILD_TOKEN)).status).toBe(403);
+    expect(asked).toHaveLength(0);
+  });
+
+  it('refuses odd facts and drops an opening that breaks the rules', async () => {
+    expect((await post('/helper/newsletter', { ...FACTS, results: -1 })).status).toBe(400);
+    expect((await post('/helper/newsletter', { ...FACTS, lessons: 'x' })).status).toBe(400);
+    reply = () => ({
+      text: '{"adult": "Plug the robot into the wall socket to charge it.", "child": "Have fun!"}',
+      refused: false,
+      usage: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 }
+    });
+    expect((await json(await post('/helper/newsletter', FACTS))).status).toBe('blocked');
+    expect(calls('helper_record')[0]?.body).toMatchObject({ p_blocked: true });
   });
 });
