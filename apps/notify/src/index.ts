@@ -1,5 +1,13 @@
 // Cloudflare Worker entry for the parent messaging service (route robotsforall.org.za/notify/*).
-import { type Env, handle, sendDistrictMail, sendDue, sendSponsorMail, writeWeek } from './handler';
+import {
+  type Env,
+  handle,
+  sendDistrictMail,
+  sendDue,
+  sendNewsletterConfirmations,
+  sendSponsorMail,
+  writeWeek
+} from './handler';
 
 /** The daily weekly-question job (wrangler.jsonc): 15:00 UTC is 17:00 in South Africa. */
 export const WEEKLY_CRON = '0 15 * * *';
@@ -14,7 +22,8 @@ export default {
           ? writeWeek(env, deps).then(() => sendDue(env, deps))
           : sendDue(env, deps),
         sendDistrictMail(env, deps),
-        sendSponsorMail(env, deps)
+        sendSponsorMail(env, deps),
+        sendNewsletterConfirmations(env, deps)
       ])
     );
   }

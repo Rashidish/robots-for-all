@@ -110,6 +110,12 @@ export const RPC = new Set([
   'open_kit_requests',
   // Kit store KS-d2 (migration 0132): a sponsor pays for a school's request.
   'create_sponsor_order',
+  // Newsletter NL-a2a (migration 0135): email subscriptions with double opt-in.
+  'newsletter_subscribe',
+  'newsletter_confirm',
+  'newsletter_unsubscribe',
+  'my_newsletter',
+  'newsletter_update_mine',
   'count_school_prints',
   // Paper use PU-3: the SMT's paper and online view, and the estimate factors (0100).
   'school_paper',

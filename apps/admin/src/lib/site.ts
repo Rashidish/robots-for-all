@@ -28,7 +28,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   guest_teams:
     'Guest teams without accounts: the registration page and the organiser’s guest panel (EV-c; the server also needs the guest_teams legal switch)',
   store:
-    'Kit store for adults: store pages, cart, quotes and “Get this as a kit” links (KS-a; the server also needs the kit_store legal switch)'
+    'Kit store for adults: store pages, cart, quotes and “Get this as a kit” links (KS-a; the server also needs the kit_store legal switch)',
+  newsletter:
+    'Newsletter sign-up for adults by email on /newsletter/ (NL-a2a; the server also needs the newsletter_subscriptions legal switch)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */

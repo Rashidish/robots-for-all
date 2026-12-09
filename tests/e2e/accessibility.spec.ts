@@ -22,6 +22,7 @@ const pages = [
   '/store/checkout/',
   '/store/order/',
   '/sponsor/kits/',
+  '/newsletter/',
   '/competitions/pack/',
   '/competitions/sheet/mission-day/',
   '/competitions/judge/',

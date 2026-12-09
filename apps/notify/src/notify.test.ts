@@ -7,12 +7,14 @@ import {
   messageBody,
   sendDistrictMail,
   sendDue,
+  sendNewsletterConfirmations,
   sendSponsorMail,
   type Template,
   whatsappTemplate
 } from './handler';
 import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
+import { confirmEmail } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { readPayload, readWebhook, replyPayload, signatureOk, whatsappBody } from './whatsapp';
 
@@ -449,5 +451,36 @@ describe("the sponsor's thank-you (KS-d3)", () => {
     expect(n).toBe(1);
     expect(sent).toEqual(['sponsor@example.org']);
     expect(calls.at(-1)).toEqual({ fn: 'sponsor_mail_sent', body: { p_id: 'k1' } });
+  });
+});
+
+describe('newsletter confirmation emails (NL-a2a)', () => {
+  const row = { id: 'n1', email: 'teacher@example.org', language: 'en', token: 'abc123' };
+
+  it('carries the one confirmation link, in plain text', () => {
+    const m = confirmEmail(row, 'https://robotsforall.org.za/', { en });
+    expect(m.text).toContain('https://robotsforall.org.za/newsletter/#confirm=abc123');
+    expect(m.text).not.toMatch(/<|\{/);
+    const other = confirmEmail({ ...row, language: 'xh' }, 'https://x.test', { en });
+    expect(other.subject).toBe(m.subject);
+  });
+
+  it('marks an email sent only once it went', async () => {
+    const calls: { fn: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      return new Response(fn === 'newsletter_confirm_due' ? JSON.stringify([row]) : '', {
+        status: 200
+      });
+    }) as typeof globalThis.fetch;
+    expect(await sendNewsletterConfirmations(env, { fetch })).toBe(0);
+    expect(calls.map((c) => c.fn)).toEqual(['newsletter_confirm_due']);
+    const n = await sendNewsletterConfirmations(env, {
+      fetch,
+      email: () => Promise.resolve({ ok: true, providerId: null })
+    });
+    expect(n).toBe(1);
+    expect(calls.at(-1)).toEqual({ fn: 'newsletter_confirm_mailed', body: { p_id: 'n1' } });
   });
 });

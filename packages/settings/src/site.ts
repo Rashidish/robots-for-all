@@ -29,7 +29,10 @@ export const FEATURES = [
   'guest_teams',
   // Kit store KS-a: the store pages, cart and "Get this as a kit" links for adults (off until the
   // lawyer signs off the checkout wording, like the kit_store legal switch the server checks).
-  'store'
+  'store',
+  // Newsletter NL-a2a: the /newsletter/ sign-up page for adults (off until the lawyer signs off the
+  // opt-in wording, like the newsletter_subscriptions legal switch the server checks).
+  'newsletter'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

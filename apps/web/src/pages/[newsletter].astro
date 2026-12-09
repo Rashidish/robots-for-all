@@ -1,0 +1,52 @@
+---
+// Newsletter NL-a2a (spec NL-1 to NL-3): /newsletter/, where adults subscribe to the newsletter by
+// email (double opt-in), change their sections and language, and land from the confirmation and
+// unsubscribe links. Built only while the "newsletter" site feature is on (or on the drafts
+// preview); the server also refuses while the newsletter_subscriptions legal switch is off.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { featureOn } from '../site';
+import { siteLanguages } from '../site-languages';
+
+export function getStaticPaths() {
+  return featureOn('newsletter') || __RFA_SHOW_DRAFTS__
+    ? [{ params: { newsletter: 'newsletter' } }]
+    : [];
+}
+
+const holes = Object.fromEntries(['reason', 'date'].map((v) => [v, `{${v}}`]));
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('newsletter_sub_'))
+    .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
+);
+const languages = siteLanguages.map((l) => ({ code: l.code, native: l.native }));
+---
+
+<BaseLayout title={m.newsletter_title()}>
+  <h1>{m.newsletter_title()}</h1>
+  <p>{m.newsletter_sub_intro()}</p>
+  <div
+    id="newsletter"
+    data-labels={JSON.stringify(labels)}
+    data-language={pageLang()}
+    data-languages={JSON.stringify(languages)}
+  >
+    <p>{m.newsletter_sub_loading()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('newsletter');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const languages = JSON.parse(target.dataset['languages'] ?? '[]') as {
+      code: string;
+      native: string;
+    }[];
+    const language = target.dataset['language'] ?? 'en';
+    void import('../newsletter/start').then(({ start }) =>
+      start(target, labels, language, languages)
+    );
+  }
+</script>
