@@ -513,3 +513,57 @@ describe('back office (PL-a4, migration 0146)', () => {
     ).rejects.toThrow(/only a published/);
   });
 });
+
+describe('public reads (PL-b1, migration 0147)', () => {
+  const publish = async (id: string, learnerShare: boolean) => {
+    if (learnerShare) {
+      await shareAsLearner(id, { show_org: true });
+      await t.as(PARENT, `select public.library_parent_decide($1, true)`, [id]);
+    } else await shareAsAdult(id);
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+
+  it('shows published projects to anyone, without owners or under-13 schools', async () => {
+    await switchChildrenOn();
+    await autoOn();
+    await publish(P1, true);
+    await publish(P2, false);
+    const list = await t.anon<{ id: string; credit_name: string; credit_org: string | null }>(
+      `select id, credit_name, credit_org from public.library_public_list(10) order by id`
+    );
+    expect(list).toEqual([
+      { id: P1, credit_name: 'Zola', credit_org: null },
+      { id: P2, credit_name: 'Mr Maker', credit_org: null }
+    ]);
+    const one = await t.anon<{ p: Record<string, unknown> }>(
+      `select public.library_public_project($1) as p`,
+      [P1]
+    );
+    expect(one[0]?.p).toMatchObject({ title: 'Waving rhino', photos: [PHOTO], program: CODE });
+    expect(Object.keys(one[0]?.p ?? {})).not.toContain('owner_learner');
+    expect(JSON.stringify(one[0]?.p)).not.toContain(learner);
+  });
+
+  it('serves only a published project’s own files, and hides learners when the switch goes off', async () => {
+    await switchChildrenOn();
+    await autoOn();
+    await publish(P1, true);
+    const key = (item: string) =>
+      t
+        .service<{ k: string | null }>(`select public.library_public_file($1, $2::uuid) as k`, [
+          P1,
+          item
+        ])
+        .then((r) => r[0]?.k);
+    expect(await key(PHOTO)).toBe(`sub/${SUB}/${PHOTO}`);
+    expect(await key(CODE)).toBe(`sub/${SUB}/${CODE}`);
+    expect(await key('00000000-0000-4000-8000-0000000000ff')).toBeNull();
+    await expect(
+      t.anon(`select public.library_public_file($1, $2::uuid)`, [P1, PHOTO])
+    ).rejects.toThrow();
+    await t.as(ROOT, `select public.set_legal_switch('community_projects_children', false)`);
+    expect(await t.anon(`select * from public.library_public_list(10)`)).toEqual([]);
+    expect(await key(PHOTO)).toBeNull();
+  });
+});

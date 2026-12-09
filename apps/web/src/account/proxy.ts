@@ -159,6 +159,9 @@ export const RPC = new Set([
   'library_parent_decide',
   'library_withdraw',
   'library_appeal',
+  // Published projects for anyone (PL-b1, migration 0147).
+  'library_public_list',
+  'library_public_project',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
