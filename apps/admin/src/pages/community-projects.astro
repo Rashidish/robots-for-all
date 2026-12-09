@@ -1,0 +1,365 @@
+---
+// Content → Community projects (project library spec §4b, PL-3, PL-9, PL-22; PL-a4): the AI
+// judge's work, which nobody has to act on. Owners switch auto-publishing (the kill switch: on only
+// after a passed calibration of the same prompt and model) and set the thresholds; owners and
+// moderators read the decision log and the month's accuracy sample and can hide a project at once.
+// The database checks every role and audits every change (migrations 0143, 0146). No names,
+// nicknames or Learner IDs reach this page.
+import Admin from '../layouts/Admin.astro';
+import {
+  type Calibration,
+  calibrationLine,
+  checklistLines,
+  reasonWords,
+  sampleMonth,
+  thresholdsFromForm
+} from '../lib/library';
+import { canManagePeople, canSeeLibrary } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeLibrary(roles)) return Astro.redirect('/', 303);
+const owner = canManagePeople(roles);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let call: PromiseLike<{ error: { message: string } | null }> | null = null;
+  if (owner && (action === 'auto_on' || action === 'auto_off')) {
+    call = supabase.rpc('library_auto_publish', { p_on: action === 'auto_on' });
+    notice =
+      action === 'auto_on'
+        ? 'Auto-publishing is on: the judge publishes shares that pass its rules.'
+        : 'Auto-publishing is off: shares wait in “judging paused” until it is on again.';
+  } else if (owner && action === 'thresholds') {
+    const t = thresholdsFromForm(form);
+    if ('problem' in t) error = t.problem;
+    else {
+      call = supabase.rpc('library_thresholds', {
+        p_confidence: t.confidence,
+        p_min_quality: t.minQuality
+      });
+      notice = 'Thresholds saved. They apply to the next decisions.';
+    }
+  } else if (action === 'hide') {
+    call = supabase.rpc('library_moderator_hide', {
+      p_project: String(form.get('project') ?? ''),
+      p_reason: String(form.get('reason') ?? '')
+    });
+    notice = 'Hidden. It has left the library; the maker is asked to share a new version.';
+  } else if (!error) error = 'Unknown action.';
+  if (call) {
+    const { error: e } = await call;
+    if (e) {
+      error = e.message;
+      notice = '';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+interface Settings {
+  auto_publish: boolean;
+  calibrated_prompt: string | null;
+  calibrated_model: string | null;
+  confidence: number;
+  min_quality: number;
+  children_switch: boolean;
+  waiting: number;
+  calibrations: Calibration[];
+}
+interface Decision {
+  id: number;
+  project_id: string;
+  title: string;
+  version: number;
+  kind: string;
+  outcome: string;
+  reasons: string[];
+  checklist: unknown;
+  second_checklist: unknown;
+  quality: number | null;
+  model: string | null;
+  prompt_version: string | null;
+  strict_rules: boolean;
+  under_13: boolean;
+  decided_at: string;
+}
+interface Sampled {
+  id: number;
+  project_id: string;
+  title: string;
+  outcome: string;
+  reasons: string[];
+  checklist: unknown;
+  quality: number | null;
+  decided_at: string;
+}
+const [settingsRes, logRes] = await Promise.all([
+  supabase.rpc('library_settings_read'),
+  supabase.rpc('library_decision_log', { p_limit: 100 })
+]);
+const settings = ((settingsRes.data as Settings[] | null) ?? [])[0] ?? null;
+const log = (logRes.data as Decision[] | null) ?? [];
+const month = sampleMonth(Astro.url.searchParams.get('month'));
+const sampleRes = await supabase.rpc('library_accuracy_sample', { p_month: `${month}-01` });
+const sample = (sampleRes.data as Sampled[] | null) ?? [];
+const readError = settingsRes.error ?? logRes.error ?? sampleRes.error;
+
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+const OUTCOMES: Record<string, string> = {
+  published: 'Published',
+  changes_requested: 'Changes asked for',
+  declined: 'Declined'
+};
+const KINDS: Record<string, string> = {
+  gate: 'Gate check',
+  judge: 'AI judge',
+  appeal: 'Appeal (two prompts)',
+  parent: 'Parent'
+};
+// The newest decision per project decides whether it can still be hidden here.
+const latest = new Set<number>();
+const seen = new Set<string>();
+for (const d of log)
+  if (!seen.has(d.project_id)) {
+    seen.add(d.project_id);
+    latest.add(d.id);
+  }
+---
+
+<Admin title="Community projects">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Every share to the community project library is checked by the AI judge and published, sent back
+    with changes asked for, or declined. Nobody has to act on this page: it shows what the judge
+    decided and why, so you can see how it is doing. Titles are the makers' own words; no names,
+    nicknames or Learner IDs are shown.
+  </p>
+
+  {settings && (
+    <>
+      <h2>Auto-publishing</h2>
+      <p>
+        <strong>{settings.auto_publish ? 'On.' : 'Off: shares wait in “judging paused”.'}</strong>{' '}
+        {settings.waiting} {settings.waiting === 1 ? 'share is' : 'shares are'} waiting to be
+        judged.
+      </p>
+      <p>
+        Calibrated:{' '}
+        {settings.calibrated_prompt
+          ? `prompt ${settings.calibrated_prompt} on ${settings.calibrated_model}`
+          : 'not yet. Auto-publishing stays off until the judge passes the 300-share test set.'}
+      </p>
+      <p>
+        Learners' shares:{' '}
+        {settings.children_switch
+          ? 'open (the community_projects_children legal switch is on).'
+          : 'closed until the lawyer signs off the community_projects_children legal switch.'}
+      </p>
+      {owner && (
+        <form method="post">
+          <input
+            type="hidden"
+            name="action"
+            value={settings.auto_publish ? 'auto_off' : 'auto_on'}
+          />
+          <button type="submit">
+            {settings.auto_publish ? 'Switch auto-publishing off now' : 'Switch auto-publishing on'}
+          </button>
+        </form>
+      )}
+
+      <h2>Thresholds</h2>
+      {owner ? (
+        <form method="post">
+          <input type="hidden" name="action" value="thresholds" />
+          <label for="confidence">
+            Confidence threshold (0.50 to 0.99): below it, an item asks for changes
+          </label>
+          <input
+            id="confidence"
+            name="confidence"
+            inputmode="decimal"
+            value={settings.confidence.toFixed(2)}
+            required
+          />
+          <label for="min_quality">Minimum quality (1 to 5) to publish</label>
+          <input
+            id="min_quality"
+            name="min_quality"
+            type="number"
+            min="1"
+            max="5"
+            value={settings.min_quality}
+            required
+          />
+          <button type="submit">Save thresholds</button>
+        </form>
+      ) : (
+        <p>
+          Confidence {settings.confidence.toFixed(2)} · minimum quality {settings.min_quality}
+        </p>
+      )}
+
+      <h2>Calibration runs</h2>
+      <p>
+        Each run is the judge on the test set: it must catch every face, name and unsafe part and
+        agree on quality at least 90% of the time. A failed run of the calibrated prompt switches
+        auto-publishing off.
+      </p>
+      {settings.calibrations.length === 0 ? (
+        <p>No runs yet.</p>
+      ) : (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Prompt and model</th>
+                <th scope="col">Result</th>
+                <th scope="col">Passed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {settings.calibrations.map((c) => (
+                <tr>
+                  <td>{when(c.run_at)}</td>
+                  <td>
+                    {c.prompt_version} · {c.model}
+                  </td>
+                  <td>{calibrationLine(c)}</td>
+                  <td>{c.passed ? 'Yes' : 'No'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  )}
+
+  <h2>This month's accuracy sample</h2>
+  <form method="get" class="inline">
+    <label for="month">Month</label>
+    <input id="month" name="month" type="month" value={month} />
+    <button type="submit">Show</button>
+  </form>
+  <p>
+    20 published and 20 declined shares at random, to see how the judge is doing. It never holds a
+    project back.
+  </p>
+  {sample.length === 0 ? (
+    <p>No published or declined shares this month.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Project</th>
+            <th scope="col">Decision</th>
+            <th scope="col">Quality</th>
+            <th scope="col">Checklist</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sample.map((s) => (
+            <tr>
+              <td>{s.title}</td>
+              <td>
+                {OUTCOMES[s.outcome] ?? s.outcome}
+                {s.reasons.length > 0 && <span> ({reasonWords(s.reasons)})</span>}
+              </td>
+              <td>{s.quality ?? ''}</td>
+              <td>
+                {checklistLines(s.checklist)
+                  .map((l) => `${l.label}: ${l.result}${l.confidence ? ` ${l.confidence}` : ''}`)
+                  .join('; ')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Decision log</h2>
+  <p>The last 100 decisions, newest first.</p>
+  {log.length === 0 ? (
+    <p>No decisions yet.</p>
+  ) : (
+    log.map((d) => (
+      <details>
+        <summary>
+          {when(d.decided_at)} · <strong>{d.title}</strong> (version {d.version}) ·{' '}
+          {KINDS[d.kind] ?? d.kind}: {OUTCOMES[d.outcome] ?? d.outcome}
+        </summary>
+        {d.reasons.length > 0 && <p>Reasons: {reasonWords(d.reasons)}</p>}
+        <p>
+          {d.model ? `${d.model} · prompt ${d.prompt_version ?? '–'} · ` : ''}
+          quality {d.quality ?? '–'}
+          {d.strict_rules ? ' · strict rules' : ''}
+          {d.under_13 ? ' · under 13' : ''}
+        </p>
+        {d.checklist !== null && (
+          <table>
+            <caption>Checklist</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Result</th>
+                <th scope="col">Confidence</th>
+                <th scope="col">Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {checklistLines(d.checklist).map((l) => (
+                <tr>
+                  <th scope="row">{l.label}</th>
+                  <td>{l.result}</td>
+                  <td>{l.confidence}</td>
+                  <td>{l.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {d.second_checklist !== null && (
+          <table>
+            <caption>Second look (appeal)</caption>
+            <tbody>
+              {checklistLines(d.second_checklist).map((l) => (
+                <tr>
+                  <th scope="row">{l.label}</th>
+                  <td>{l.result}</td>
+                  <td>{l.confidence}</td>
+                  <td>{l.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {latest.has(d.id) && d.outcome === 'published' && (
+          <form method="post">
+            <input type="hidden" name="action" value="hide" />
+            <input type="hidden" name="project" value={d.project_id} />
+            <label for={`reason-${d.id}`}>Why hide it? (kept in the audit log)</label>
+            <input id={`reason-${d.id}`} name="reason" minlength="5" maxlength="200" required />
+            <button type="submit">Hide this project now</button>
+          </form>
+        )}
+      </details>
+    ))
+  )}
+</Admin>

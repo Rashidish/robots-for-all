@@ -4246,6 +4246,7 @@
   "project_reason_copied": "This looks like someone else's work. Share only what you made.",
   "project_reason_unkind": "Some words or pictures aren't kind. Please change them.",
   "project_reason_reported": "Someone reported this project, so it's being checked again.",
+  "project_reason_moderator": "We took this project out of the library. You can change it and share a new version.",
   "project_reason_other": "Something needs changing. Check your photos, words and parts.",
   "project_form_title": "Share a project",
   "project_handin": "Which hand-in?",
