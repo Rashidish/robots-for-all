@@ -5,6 +5,7 @@
   // server's (before VAT, VAT and one delivery per order); nothing is paid here yet.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import KitRequests from './KitRequests.svelte';
   import {
     type Cart,
     cartTotals,
@@ -247,6 +248,10 @@
         {/each}
       </ul>
     </section>
+  {/if}
+
+  {#if accounts && signedIn}
+    <KitRequests {t} {kits} {language} />
   {/if}
 
   {#if orders.length > 0}

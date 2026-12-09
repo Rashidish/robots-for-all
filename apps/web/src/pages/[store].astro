@@ -21,10 +21,12 @@ const partNames = Object.fromEntries(
   ])
 );
 // Placeholders kept as {n}, {groups}, {kit} for the island to fill in.
-const holes = Object.fromEntries(['n', 'groups', 'kit'].map((v) => [v, `{${v}}`]));
+const holes = Object.fromEntries(
+  ['n', 'groups', 'kit', 'reference', 'reason'].map((v) => [v, `{${v}}`])
+);
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('store_') || key.startsWith('order_status_'))
+    .filter(([key]) => /^(store|kitreq|checkout)_|^order_status_/.test(key))
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
 ---

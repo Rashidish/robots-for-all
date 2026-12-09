@@ -1,0 +1,149 @@
+---
+// Shop → Kit requests (kit store KS-d1, migration 0131): no-fee schools' requests for kits. A shop
+// manager checks each one before sponsors see it: the reason is public text, so it must name no
+// learner or staff member and fit the kit. Open shows it to sponsors; decline needs a note the
+// school sees (the delivery address is then deleted). Every review is in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import { canManageShop } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+type Status = 'in_review' | 'open' | 'sponsored' | 'delivered' | 'declined' | 'withdrawn';
+const STATUS: Record<Status, string> = {
+  in_review: 'Waiting for review',
+  open: 'Shown to sponsors',
+  sponsored: 'Sponsored',
+  delivered: 'Delivered',
+  declined: 'Declined',
+  withdrawn: 'Withdrawn'
+};
+interface Row {
+  id: string;
+  school: string;
+  province: string | null;
+  quintile: number | null;
+  emis: string | null;
+  kit_name: string;
+  qty: number;
+  reason: string;
+  status: Status;
+  created_at: string;
+  review_note: string | null;
+}
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const open = form.get('decision') === 'open';
+  const { error: e } = await supabase.rpc('shop_review_kit_request', {
+    p_id: String(form.get('id') ?? ''),
+    p_open: open,
+    p_note: String(form.get('note') ?? '')
+  });
+  if (e) error = e.message;
+  else notice = open ? 'The request is shown to sponsors.' : 'The request is declined.';
+}
+
+const param = Astro.url.searchParams.get('status') ?? 'in_review';
+const status: Status = param in STATUS ? (param as Status) : 'in_review';
+const { data, error: listError } = await supabase.rpc('shop_kit_requests_admin', {
+  p_status: status
+});
+if (listError) error = listError.message;
+const rows = (data as Row[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Shop → Kit requests">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  <p>
+    Verified no-fee schools (quintile 1 to 3) ask for kits for sponsors to pay for. Check each
+    reason before it is public: no names of learners or staff, and it fits the kit. Addresses are
+    never shown here or to sponsors. <a href="/shop/orders/">Orders →</a>
+  </p>
+  <form method="get" class="find">
+    <label>
+      Status
+      <select name="status">
+        {Object.entries(STATUS).map(([v, label]) => (
+          <option value={v} selected={v === status}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {rows.length === 0 && <p>No requests here.</p>}
+  <ul class="requests">
+    {rows.map((r) => (
+      <li>
+        <h2>
+          {r.qty} × {r.kit_name} for {r.school}
+        </h2>
+        <p>
+          {r.province ?? 'Province not set'} · quintile {r.quintile ?? '?'} · EMIS {r.emis ?? '—'} ·
+          asked {when(r.created_at)}
+        </p>
+        <blockquote>{r.reason}</blockquote>
+        {r.review_note && <p>Note: {r.review_note}</p>}
+        {r.status === 'in_review' && (
+          <form method="post" class="act">
+            <input type="hidden" name="id" value={r.id} />
+            <label>
+              Note for the school (needed to decline)
+              <input name="note" maxlength="300" />
+            </label>
+            <button type="submit" name="decision" value="open">
+              Show to sponsors
+            </button>
+            <button type="submit" name="decision" value="decline">
+              Decline
+            </button>
+          </form>
+        )}
+      </li>
+    ))}
+  </ul>
+</Admin>
+
+<style>
+  .find,
+  .act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .requests {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .requests li {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .requests h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.25rem;
+  }
+</style>
