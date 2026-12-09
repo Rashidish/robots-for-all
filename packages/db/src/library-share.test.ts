@@ -567,3 +567,79 @@ describe('public reads (PL-b1, migration 0147)', () => {
     expect(await key(PHOTO)).toBeNull();
   });
 });
+
+describe('reactions (PL-c1, migration 0148)', () => {
+  const publishAdult = async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  type Reactions = { counts: Record<string, number>; mine: string | null; own: boolean };
+  const react = (who: string, kind: string | null) =>
+    t
+      .as<{ r: Reactions }>(who, `select public.library_react($1, $2) as r`, [P2, kind])
+      .then((r) => r[0]?.r);
+
+  it('one reaction per person: change it, or tap it again to remove it; counts without names', async () => {
+    await publishAdult();
+    expect(await react(READER, 'wow')).toMatchObject({ counts: { wow: 1 }, mine: 'wow' });
+    expect(await react(PARENT, 'wow')).toMatchObject({ counts: { wow: 2 }, mine: 'wow' });
+    // Changing moves the reaction; tapping the same one again removes it.
+    expect(await react(READER, 'like')).toMatchObject({
+      counts: { wow: 1, like: 1 },
+      mine: 'like'
+    });
+    expect(await react(READER, 'like')).toMatchObject({ counts: { wow: 1 }, mine: null });
+    const seen = await t.anon<{ r: Reactions }>(`select public.library_reactions_of($1) as r`, [
+      P2
+    ]);
+    expect(seen[0]?.r).toMatchObject({ counts: { wow: 1 }, mine: null });
+    // Nothing about who reacted can be read.
+    expect(JSON.stringify(seen[0]?.r)).not.toContain(PARENT);
+    await expect(t.as(READER, `select * from public.library_reactions`)).rejects.toThrow();
+    const stored = await t.owner<{ reactor: string }>(
+      `select reactor from public.library_reactions`
+    );
+    expect(stored[0]?.reactor).toMatch(/^[0-9a-f]{64}$/);
+    expect(stored[0]?.reactor).not.toContain(PARENT);
+  });
+
+  it('refuses your own project, strangers, unknown emoji, and learners while the switch is off', async () => {
+    await publishAdult();
+    await expect(react(MAKER, 'love')).rejects.toThrow(/own project/);
+    expect(
+      (await t.as<{ r: Reactions }>(MAKER, `select public.library_reactions_of($1) as r`, [P2]))[0]
+        ?.r.own
+    ).toBe(true);
+    await expect(react(READER, 'laugh')).rejects.toThrow(/not a reaction/);
+    await expect(t.anon(`select public.library_react($1, 'like')`, [P2])).rejects.toThrow();
+    await expect(
+      asLearner(learner, `select public.library_react($1, 'like')`, [P2])
+    ).rejects.toThrow(/not open to learners/);
+    await switchChildrenOn();
+    expect(
+      (
+        await asLearner<{ r: Reactions }>(
+          learner,
+          `select public.library_react($1, 'built') as r`,
+          [P2]
+        )
+      )[0]?.r
+    ).toMatchObject({ counts: { built: 1 }, mine: 'built' });
+    // A project that isn't public has no reactions to read or give.
+    await t.as(MAKER, `select public.library_withdraw($1)`, [P2]);
+    expect(
+      (await t.anon<{ r: unknown }>(`select public.library_reactions_of($1) as r`, [P2]))[0]?.r
+    ).toBeNull();
+    await expect(react(READER, 'like')).rejects.toThrow(/no such project/);
+  });
+
+  it('limits taps to 100 an hour per account', async () => {
+    await publishAdult();
+    for (let i = 0; i < 100; i++) await react(READER, i % 2 ? 'like' : 'love');
+    await expect(react(READER, 'idea')).rejects.toThrow(/too many/);
+    await t.owner(`update public.library_reaction_taps set tapped_at = now() - interval '2 hours'`);
+    expect(await react(READER, 'idea')).toMatchObject({ mine: 'idea' });
+  });
+});
