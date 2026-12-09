@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { learnerHere } from '../store/cart';
-  import { readLink, SECTIONS, WORDING_VERSION } from '../newsletter/link';
+  import { goodPhone, readLink, SECTIONS, WORDING_VERSION } from '../newsletter/link';
 
   interface Mine {
     status: 'pending' | 'active';
@@ -28,6 +28,8 @@
   let notice = $state('');
   let noticeBad = $state(false);
   let email = $state('');
+  let channel = $state<'email' | 'whatsapp'>('email');
+  let phone = $state('');
   let chosen = $state<string[]>([]);
   let lang = $state('en');
   let adult = $state(false);
@@ -103,19 +105,23 @@
   async function subscribe(e: SubmitEvent) {
     e.preventDefault();
     error = '';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) || chosen.length === 0 || !adult) {
-      error = t('newsletter_sub_fix');
+    const whatsapp = channel === 'whatsapp';
+    const address = whatsapp ? goodPhone(phone) : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+    if (!address || chosen.length === 0 || !adult) {
+      error = t(whatsapp ? 'newsletter_sub_fix_whatsapp' : 'newsletter_sub_fix');
       return;
     }
     sending = true;
+    const common = {
+      p_sections: chosen,
+      p_language: lang,
+      p_adult: adult,
+      p_wording: WORDING_VERSION
+    };
     try {
-      const res = await publicRpc('newsletter_subscribe', {
-        p_email: email.trim(),
-        p_sections: chosen,
-        p_language: lang,
-        p_adult: adult,
-        p_wording: WORDING_VERSION
-      });
+      const res = whatsapp
+        ? await publicRpc('newsletter_subscribe_whatsapp', { p_phone: phone.trim(), ...common })
+        : await publicRpc('newsletter_subscribe', { p_email: email.trim(), ...common });
       if (res.ok) sent = true;
       else if (res.status < 500) {
         const body = (await res.json().catch(() => ({}))) as { message?: string };
@@ -210,19 +216,41 @@
     </div>
   </section>
 {:else if sent}
-  <p class="note" role="status">{t('newsletter_sub_sent')}</p>
+  <p class="note" role="status">
+    {t(channel === 'whatsapp' ? 'newsletter_sub_sent_whatsapp' : 'newsletter_sub_sent')}
+  </p>
 {:else}
   <form onsubmit={subscribe} novalidate>
-    <label class="field">
-      {t('newsletter_sub_email')}
-      <input type="email" autocomplete="email" maxlength="254" required bind:value={email} />
-    </label>
+    <fieldset>
+      <legend>{t('newsletter_sub_channel')}</legend>
+      <label class="choice">
+        <input type="radio" bind:group={channel} value="email" />
+        {t('newsletter_sub_channel_email')}
+      </label>
+      <label class="choice">
+        <input type="radio" bind:group={channel} value="whatsapp" />
+        {t('newsletter_sub_channel_whatsapp')}
+      </label>
+    </fieldset>
+    {#if channel === 'email'}
+      <label class="field">
+        {t('newsletter_sub_email')}
+        <input type="email" autocomplete="email" maxlength="254" required bind:value={email} />
+      </label>
+    {:else}
+      <label class="field">
+        {t('newsletter_sub_phone')}
+        <input type="tel" autocomplete="tel" maxlength="20" required bind:value={phone} />
+      </label>
+    {/if}
     {@render choices()}
     <label class="choice">
       <input type="checkbox" bind:checked={adult} />
       {t('newsletter_sub_adult')}
     </label>
-    <p class="muted">{t('newsletter_sub_consent')}</p>
+    <p class="muted">
+      {t(channel === 'whatsapp' ? 'newsletter_sub_consent_whatsapp' : 'newsletter_sub_consent')}
+    </p>
     {#if error}<p role="alert">{error}</p>{/if}
     <button type="submit" class="button" disabled={sending}>{t('newsletter_sub_send')}</button>
   </form>

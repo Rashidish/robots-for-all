@@ -21,6 +21,10 @@
     "WHATSAPP_PHONE_ID": "",
     // While on the test number: the only numbers sent to (at most 5, comma-separated, +27…).
     "WHATSAPP_TEST_RECIPIENTS": "",
+    // The newsletter's confirmation template once Meta approves it (NL-a2b; empty sends nothing),
+    // and the languages it was approved in.
+    "WHATSAPP_NEWSLETTER_TEMPLATE": "",
+    "WHATSAPP_NEWSLETTER_LANGUAGES": "en",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }

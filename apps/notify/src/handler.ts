@@ -5,14 +5,17 @@
 //   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
 //   GET  /notify/whatsapp  Meta's webhook check (hub.verify_token).
 //   POST /notify/whatsapp  Meta's webhook, signed with the app secret: delivery statuses, the
-//        three reply buttons, and STOP (that channel stops at once). Other words get a short
+//        three reply buttons, the newsletter's "Yes, subscribe" button (NL-a2b), and STOP (that
+//        channel and any newsletter on that number stop at once). Other words get a short
 //        "please use the buttons" and are never stored.
 // SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
 // which falls back at once, so nothing waits on them.
 import en from '../../../content/i18n/en.json';
 import zu from '../../../content/i18n/zu.json';
 import {
+  newsletterYes,
   type Outgoing,
+  postTemplate,
   readWebhook,
   type SendResult,
   sendWhatsApp,
@@ -22,7 +25,12 @@ import {
 } from './whatsapp';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
-import { type NewsletterConfirmDue, confirmEmail } from './newsletter';
+import {
+  type NewsletterConfirmDue,
+  type NewsletterWhatsAppDue,
+  confirmEmail,
+  whatsappConfirmBody
+} from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
@@ -34,6 +42,10 @@ export interface Env extends WhatsAppEnv {
   SMS_PROVIDER?: string;
   EMAIL_PROVIDER?: string;
   SITE_URL?: string;
+  /** The newsletter's confirmation template on WhatsApp, once Meta approved it (NL-a2b). */
+  WHATSAPP_NEWSLETTER_TEMPLATE?: string;
+  /** The languages Meta approved that template in, comma-separated (English when unset). */
+  WHATSAPP_NEWSLETTER_LANGUAGES?: string;
 }
 
 export interface Deps {
@@ -254,6 +266,27 @@ export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise
 }
 
 /**
+ * The newsletter's WhatsApp confirmations (NL-a2b): one template with a "Yes, subscribe" button
+ * per new subscriber, sent only once the template is set up; one not sent stays queued (until its
+ * request expires after 7 days). Returns how many were sent.
+ */
+export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<number> {
+  const template = env.WHATSAPP_NEWSLETTER_TEMPLATE;
+  if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
+  const due = await rpc<NewsletterWhatsAppDue[]>(env, deps, 'newsletter_whatsapp_due', {});
+  let sent = 0;
+  for (const d of due ?? []) {
+    const body = whatsappConfirmBody(d, template, languages, newsletterYes(d.token));
+    const r = await postTemplate(env, deps.fetch, d.phone, body);
+    if (!r.ok) continue;
+    await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
+    sent++;
+  }
+  return sent;
+}
+
+/**
  * The daily job at 17:00 South African time (PE-2, PE-5): one weekly question for each parent
  * whose day it is, from the site's own lesson words (`/home-questions.json`, built with the site,
  * so a withdrawn lesson is never asked about). Returns how many questions were written.
@@ -308,8 +341,21 @@ async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
         p_phone: e.phone,
         p_reply: e.reply
       });
+    } else if (e.kind === 'newsletter') {
+      const language = await rpc<string | null>(env, deps, 'newsletter_confirm_whatsapp', {
+        p_token: e.token,
+        p_phone: e.phone
+      });
+      if (language)
+        await sendWhatsAppText(
+          env,
+          deps.fetch,
+          e.phone,
+          words(language, 'newsletter_whatsapp_confirmed')
+        );
     } else if (e.kind === 'stop') {
       await rpc(env, deps, 'notify_stop', { p_phone: e.phone, p_channel: 'whatsapp' });
+      await rpc(env, deps, 'newsletter_stop_whatsapp', { p_phone: e.phone });
       await sendWhatsAppText(env, deps.fetch, e.phone, words('en', 'notify_stopped'));
     } else {
       await sendWhatsAppText(env, deps.fetch, e.phone, words('en', 'notify_use_buttons'));

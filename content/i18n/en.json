@@ -4177,5 +4177,13 @@
   "newsletter_email_confirm_intro": "Someone (we hope it was you) asked for the Robots For All newsletter at this email address.",
   "newsletter_email_confirm_link": "To start it, open this link within 7 days: {link}",
   "newsletter_email_confirm_ignore": "If it wasn't you, ignore this email. We won't write again.",
-  "newsletter_email_footer": "Robots For All, robotsforall.org.za. Every newsletter has a link to unsubscribe at once."
+  "newsletter_email_footer": "Robots For All, robotsforall.org.za. Every newsletter has a link to unsubscribe at once.",
+  "newsletter_whatsapp_confirmed": "Thank you: you'll get the Robots For All newsletter here once a month. Reply STOP at any time to stop it.",
+  "newsletter_sub_channel": "How would you like it?",
+  "newsletter_sub_channel_email": "By email",
+  "newsletter_sub_channel_whatsapp": "On WhatsApp",
+  "newsletter_sub_phone": "Your WhatsApp number",
+  "newsletter_sub_consent_whatsapp": "I agree to get the Robots For All newsletter on WhatsApp. I can reply STOP at any time to stop it.",
+  "newsletter_sub_sent_whatsapp": "Check WhatsApp: we sent you a message. The newsletter starts only once you tap Yes, subscribe.",
+  "newsletter_sub_fix_whatsapp": "Enter your WhatsApp number, choose at least one section and confirm you are 18 or older."
 }

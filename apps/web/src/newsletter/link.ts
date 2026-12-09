@@ -13,3 +13,12 @@ export const SECTIONS = ['teachers', 'parents', 'schools', 'partners'] as const;
 
 /** The opt-in wording's version, recorded with each consent (newsletter_sub_consent). */
 export const WORDING_VERSION = '0.1';
+
+/**
+ * A WhatsApp number the database will take (newsletter_phone in migration 0136): 0821234567,
+ * +27 82 123 4567, 27821234567 or 00<country>… Spaces, brackets, dots and dashes are ignored.
+ */
+export function goodPhone(phone: string): boolean {
+  const v = phone.replace(/[\s().-]/g, '');
+  return /^(0[1-9][0-9]{8}|\+[1-9][0-9]{7,14}|00[1-9][0-9]{7,14}|27[1-9][0-9]{8})$/.test(v);
+}

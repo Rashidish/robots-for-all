@@ -54,3 +54,30 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
   await expect(page.getByText("You're unsubscribed.")).toBeVisible();
   expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_unsubscribe' });
 });
+
+test('NL-a2b: an adult subscribes on WhatsApp', async ({ page }) => {
+  let body: unknown = null;
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.split('/').pop();
+    if (fn === 'newsletter_subscribe_whatsapp') body = route.request().postDataJSON();
+    return route.fulfill({ status: 204, body: '' });
+  });
+  await page.goto('/newsletter/');
+  await page.getByLabel('On WhatsApp').check();
+  await page.getByLabel('Your WhatsApp number').fill('12345');
+  await page.getByLabel('Parents and families').check();
+  await page.getByLabel('I am 18 or older').check();
+  await expect(page.getByText('reply STOP at any time')).toBeVisible();
+  await page.getByRole('button', { name: 'Subscribe' }).click();
+  await expect(page.getByText('Enter your WhatsApp number')).toBeVisible();
+  await page.getByLabel('Your WhatsApp number').fill('082 123 4567');
+  await page.getByRole('button', { name: 'Subscribe' }).click();
+  await expect(page.getByText('Check WhatsApp: we sent you a message.')).toBeVisible();
+  expect(body).toEqual({
+    p_phone: '082 123 4567',
+    p_sections: ['parents'],
+    p_language: 'en',
+    p_adult: true,
+    p_wording: '0.1'
+  });
+});

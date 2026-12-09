@@ -105,7 +105,7 @@ describe('newsletter subscriptions (NL-a2a)', () => {
       `select * from public.newsletter_subscriber_counts()`
     );
     expect(counts).toEqual([
-      { status: 'pending', section: 'parents', language: 'en', subscribers: 1 }
+      { channel: 'email', status: 'pending', section: 'parents', language: 'en', subscribers: 1 }
     ]);
     await expect(
       t.as(ADULT, `select * from public.newsletter_subscriber_counts()`)
