@@ -428,6 +428,14 @@ export async function featureShelf(env: Env, deps: Deps): Promise<number> {
   return res.ok && typeof res.body === 'number' ? res.body : 0;
 }
 
+/** Maker badges newly reached in the community project library (PL-e3a, migration 0155):
+ * recorded once, as news for the maker, a learner's certificate and a note to their parents.
+ * Run after the shelf so a new Featured Maker is picked up in the same hour. */
+export async function makerSweep(env: Env, deps: Deps): Promise<number> {
+  const res = await rpc<number>(env, deps, 'library_maker_sweep', {});
+  return res.ok && typeof res.body === 'number' ? res.body : 0;
+}
+
 export async function cleanUp(env: Env, deps: Deps): Promise<number> {
   const due = await rpc<(string | { files_to_remove: string })[]>(env, deps, 'files_to_remove', {
     p_limit: 500

@@ -7,6 +7,7 @@ import {
   checkUpload,
   cleanUp,
   featureShelf,
+  makerSweep,
   type Env,
   handle,
   hasMetadata,
@@ -278,6 +279,15 @@ describe('the featured shelf (project library PL-c4a)', () => {
     expect(await featureShelf(envWith(bucket()), d)).toBe(12);
     expect(d.calls).toEqual([{ fn: 'library_feature_month', args: {}, auth: 'Bearer service' }]);
     expect(await featureShelf(envWith(bucket()), db({}))).toBe(0);
+  });
+});
+
+describe('maker badges (project library PL-e3a)', () => {
+  it('asks the database to record the badges makers newly reached', async () => {
+    const d = db({ library_maker_sweep: { body: 3 } });
+    expect(await makerSweep(envWith(bucket()), d)).toBe(3);
+    expect(d.calls).toEqual([{ fn: 'library_maker_sweep', args: {}, auth: 'Bearer service' }]);
+    expect(await makerSweep(envWith(bucket()), db({}))).toBe(0);
   });
 });
 

@@ -63,6 +63,23 @@
   let badges = $state<
     { badge: string; project_id: string | null; title: string | null; month: string | null }[]
   >([]);
+  /** Badges newly reached, until the maker closes them (PL-e3a, migration 0155). */
+  let news = $state<{ badge: string; reached_at: string }[]>([]);
+  /** A maker badge's name: its level or title word, or Featured Maker. */
+  const badgeName = (id: string) =>
+    id.startsWith('level-')
+      ? t(`project_level_${id.slice(6)}`)
+      : id.startsWith('title-')
+        ? t(`project_title_${id.slice(6)}`)
+        : t('project_badge_featured_name');
+  async function closeNews() {
+    try {
+      await call('my_maker_news_seen');
+      news = [];
+    } catch {
+      // Shown again next time.
+    }
+  }
 
   /** The form: null while the list shows. */
   let editing = $state<{ id: string; submission: string | null } | null>(null);
@@ -119,6 +136,8 @@
         const got = await call<typeof badges | null>('my_library_badges');
         badges = Array.isArray(got) ? got : [];
         card = await call<MakerCard | null>('my_maker_card');
+        const fresh = await call<typeof news | null>('my_maker_news');
+        news = Array.isArray(fresh) ? fresh : [];
       } catch {
         // Badges can wait for a signal.
       }
@@ -516,6 +535,24 @@
     <p><button class="button" type="button" onclick={startNew}>{t('project_new')}</button></p>
   {/if}
 
+  {#if news.length > 0}
+    <section class="news" aria-labelledby="news-title">
+      <h2 id="news-title">{t('project_news_title')}</h2>
+      <ul class="badges">
+        {#each news as n (n.badge)}
+          <li>
+            <img src={`/badges/${n.badge}.svg`} alt="" width="48" height="58" />
+            <span>{fill('project_news_badge', { name: badgeName(n.badge) })}</span>
+          </li>
+        {/each}
+      </ul>
+      {#if learner}<p>{t('project_news_certificate')}</p>{/if}
+      <p>
+        <button type="button" class="button" onclick={closeNews}>{t('project_news_close')}</button>
+      </p>
+    </section>
+  {/if}
+
   {#if card && card.published > 0}
     {@const level = levelKey(card.level)}
     {@const nextLevel = levelKey(card.level + 1)}
@@ -562,7 +599,7 @@
                   title: b.title ?? '',
                   month: b.month ? monthName(b.month, lang) : ''
                 })
-              : t(`project_level_${b.badge.replace('level-', '')}`)}
+              : badgeName(b.badge)}
           </span>
         </li>
       {/each}
@@ -623,6 +660,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
+  .news,
   .maker-card {
     margin-bottom: var(--space-4);
     padding: var(--space-4);

@@ -359,3 +359,39 @@ test('a parent keeps their child off the top makers boards, and shows them again
       { p_learner: LEARNER, p_hidden: false }
     ]);
 });
+
+test('a new maker badge shows as news on My projects until it is closed', async ({ page }) => {
+  let seen = 0;
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (path.endsWith('/rpc/library_can_share'))
+      return ok([{ open: true, learner: false, paused_until: null }]);
+    if (path.endsWith('/rpc/my_maker_news'))
+      return ok(
+        seen
+          ? []
+          : [
+              { badge: 'title-trailblazer', reached_at: '2026-12-09T10:00:00Z' },
+              { badge: 'level-tinkerer', reached_at: '2026-12-09T10:00:00Z' }
+            ]
+      );
+    if (path.endsWith('/rpc/my_maker_news_seen')) {
+      seen += 1;
+      return ok(null);
+    }
+    return ok([]);
+  });
+  await page.goto('/projects/mine/');
+  const news = page.getByRole('region', { name: 'New for you' });
+  await expect(news.getByRole('listitem')).toHaveText([
+    'You earned a badge: Trailblazer',
+    'You earned a badge: Tinkerer'
+  ]);
+  await expect(news.getByText('print its certificate')).toHaveCount(0);
+  await news.getByRole('button', { name: 'Got it' }).click();
+  await expect(news).toHaveCount(0);
+  expect(seen).toBe(1);
+});

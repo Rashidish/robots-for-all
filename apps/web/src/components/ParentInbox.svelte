@@ -79,10 +79,15 @@
           {msg.nickname ? `${date(msg.created_at)} · ${msg.nickname}` : date(msg.created_at)}
         </p>
         {#if msg.kind === 'badge'}
-          <!-- PE-18: the body is the badge's id; its name comes from the parent's language. -->
+          <!-- PE-18: the body is the badge's id; its name comes from the parent's language. A child's
+               maker badge (project library PL-e3a) says so. -->
           <p class="body badge">
             <img src={`/badges/${msg.body}.svg`} alt="" width="40" height="48" />
-            {t('parent_badge_message')}
+            {t(
+              /^(level|title)-[a-z]+$|^featured-maker$/.test(msg.body)
+                ? 'parent_child_badge_message'
+                : 'parent_badge_message'
+            )}
             {t(`badge_${msg.body.replace(/-/g, '_')}_name`)}
           </p>
         {:else if msg.kind === 'plan'}
