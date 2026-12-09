@@ -3,3 +3,6 @@
 # Newsletter NL-d1: each month of the public archive is one page that reads the month itself.
 /newsletter/:month/ /newsletter-issue/ 200
 /:lang/newsletter/:month/ /:lang/newsletter-issue/ 200
+# Project library PL-b2: each community project is one page that reads the project itself.
+/project/:id/ /project-page/ 200
+/:lang/project/:id/ /:lang/project-page/ 200

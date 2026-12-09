@@ -1,0 +1,57 @@
+---
+// A community project's page (project library PL-4; PL-b2). Cloudflare Pages serves
+// /project/<id>/ from this page (public/_redirects), and the island reads the project from the
+// address (or ?id=). Anyone can read a published project, signed in or not. Built only while the
+// "projects" site feature is on (or on the drafts preview). Kept for offline once opened, like
+// every page; the project's words are kept on the phone by the island.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import { m, pageLang } from '../i18n';
+import { libraryData } from '../projects/page-data';
+import { featureOn } from '../site';
+
+export function getStaticPaths() {
+  return featureOn('projects') || __RFA_SHOW_DRAFTS__
+    ? [{ params: { projectpage: 'project-page' } }]
+    : [];
+}
+
+const data = await libraryData();
+---
+
+<BaseLayout title={m.library_page_title()} description={m.library_intro()}>
+  <div
+    id="project"
+    data-labels={JSON.stringify(data.labels)}
+    data-lang={pageLang()}
+    data-prices={JSON.stringify(data.prices)}
+    data-parts={JSON.stringify(data.partNames)}
+    data-machines={JSON.stringify(data.machines)}
+    data-electronics={JSON.stringify(data.electronics)}
+  >
+    <p>{m.library_loading_one()}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('project');
+  if (target) {
+    const json = (k: string) => JSON.parse(target.dataset[k] ?? '{}') as never;
+    void Promise.all([import('svelte'), import('../components/ProjectPage.svelte')]).then(
+      ([{ mount }, { default: ProjectPage }]) => {
+        target.replaceChildren();
+        mount(ProjectPage, {
+          target,
+          props: {
+            labels: json('labels'),
+            lang: target.dataset['lang'] ?? 'en',
+            prices: json('prices'),
+            partNames: json('parts'),
+            machines: json('machines'),
+            electronics: json('electronics')
+          }
+        });
+      }
+    );
+  }
+</script>

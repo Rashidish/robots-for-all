@@ -1,0 +1,147 @@
+// The public community project library (project library PL-4, PL-5, PL-b2): the list at /projects/
+// and each project's page at /project/<id>/. Anyone reads published projects (migration 0147);
+// the last copy of the list and of each project opened is kept on the phone for offline reading.
+// Photos and programs come from the files service (/files/library/<project>/<item>).
+import type { Filterable } from '../lessons/filter';
+
+export interface PartLine {
+  part: string;
+  qty: number;
+}
+
+export interface PublicCard {
+  id: string;
+  title: string;
+  description: string;
+  difficulty: number;
+  phase: number;
+  grades: number[];
+  machines: string[];
+  electronics: string[];
+  parts: PartLine[];
+  adult_help: boolean;
+  photo: string | null;
+  has_program: boolean;
+  credit_name: string;
+  credit_org: string | null;
+  published_at: string;
+}
+
+export interface PublicStep {
+  body: string;
+  photo: string | null;
+}
+
+export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program'> {
+  safety_notes: string[];
+  photos: string[];
+  program: string | null;
+  version: number;
+  steps: PublicStep[];
+}
+
+/** A catalogue part's low and high price in rand (robot-parts-next §2.1). */
+export type Prices = Record<string, [number, number]>;
+
+const ID = /^[0-9a-f]{32}$/;
+
+/** The project a page is for: /project/<id>/ (any language prefix), or ?id=<id>. */
+export function projectIdFrom(pathname: string, search: string): string | null {
+  const fromPath = /\/project\/([0-9a-f]{32})\/?$/.exec(pathname)?.[1];
+  const id = fromPath ?? new URLSearchParams(search).get('id') ?? '';
+  return ID.test(id) ? id : null;
+}
+
+/** A project's page, in the page's language. */
+export const projectHref = (id: string, lang: string) =>
+  `${lang === 'en' ? '' : `/${lang}`}/project/${id}/`;
+
+/** A published project's photo or program, from the files service. */
+export const fileHref = (project: string, item: string) => `/files/library/${project}/${item}`;
+
+export const LIST_KEY = 'rfa-projects-list-v1';
+export const projectKey = (id: string) => `rfa-project-v1:${id}`;
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+
+async function load<T>(
+  fetcher: typeof fetch,
+  store: Store | null,
+  key: string,
+  rpc: string,
+  body: Record<string, unknown>,
+  ok: (got: unknown) => got is T
+): Promise<{ data: T; offline: boolean } | null> {
+  try {
+    const res = await fetcher(`/db/rest/v1/rpc/${rpc}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(`${rpc} ${res.status}`);
+    const got: unknown = await res.json();
+    if (!ok(got)) return null;
+    try {
+      store?.setItem(key, JSON.stringify(got));
+    } catch {
+      // A full phone: still shown, just not kept.
+    }
+    return { data: got, offline: false };
+  } catch {
+    try {
+      const kept = store?.getItem(key);
+      const data: unknown = kept ? JSON.parse(kept) : null;
+      return ok(data) ? { data, offline: true } : null;
+    } catch {
+      return null;
+    }
+  }
+}
+
+const isList = (x: unknown): x is PublicCard[] => Array.isArray(x);
+const isProject = (x: unknown): x is PublicProject =>
+  typeof x === 'object' && x !== null && typeof (x as { id?: unknown }).id === 'string';
+
+/** Every published project, newest first; the kept copy when there is no signal. */
+export const loadList = (fetcher: typeof fetch, store: Store | null) =>
+  load(fetcher, store, LIST_KEY, 'library_public_list', {}, isList);
+
+/** One published project (null when it isn't published, or was withdrawn or hidden). */
+export const loadProject = (fetcher: typeof fetch, store: Store | null, id: string) =>
+  load(fetcher, store, projectKey(id), 'library_public_project', { p_id: id }, isProject);
+
+/** What the parts cost together, low and high, from the catalogue (unknown parts left out). */
+export function cost(parts: readonly PartLine[], prices: Prices): [number, number] {
+  let lo = 0;
+  let hi = 0;
+  for (const p of parts) {
+    const price = prices[p.part];
+    if (!price) continue;
+    lo += price[0] * p.qty;
+    hi += price[1] * p.qty;
+  }
+  return [Math.round(lo), Math.round(hi)];
+}
+
+/** "R10–R25", or "R15" when low and high are the same. */
+export const randRange = ([lo, hi]: [number, number]) => (lo === hi ? `R${lo}` : `R${lo}–R${hi}`);
+
+/** A project as the shared filter bar sees it (PL-5): its cheapest cost counts. */
+export function filterable(p: PublicCard, prices: Prices): Filterable {
+  return {
+    grades: p.grades,
+    mechanism: '',
+    cost: cost(p.parts, prices)[0],
+    machines: p.machines,
+    parts: p.parts.map((x) => x.part)
+  };
+}
+
+/** The editor link that opens a program file (as lessons' starter programs do: #open=, base64url).
+ * The editor checks the file before loading it. */
+export function editorLink(text: string, lang: string): string {
+  const bytes = new TextEncoder().encode(text);
+  const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+  const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${lang === 'en' ? '' : `/${lang}`}/code/#open=${open}`;
+}

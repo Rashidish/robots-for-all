@@ -6,6 +6,7 @@ import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
 import { getMachines } from '../../machines/load';
+import { featureOn } from '../../site';
 
 const lessons = await getLessons();
 const machines = (await getMachines()).map((t) => ({ id: t.id, title: t.data.title }));
@@ -19,6 +20,11 @@ const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), le
   <p>
     <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
   </p>
+  {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+    <p>
+      <a href={localHref('/projects/')}>{m.library_see()}</a>
+    </p>
+  )}
   {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
   {lessons.length === 0 ? (
     <p class="muted">{m.lessons_empty()}</p>

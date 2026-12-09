@@ -78,6 +78,18 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/db/')) return;
   if (url.pathname.startsWith('/cert/')) return;
   if (url.pathname.startsWith('/signin/')) return;
+  // A published community project's photos and program (project library PL-4): fresh when online
+  // (a withdrawn project's files must go), the saved copy when offline, so a project page opened
+  // once still shows its photos with no signal.
+  if (url.pathname.startsWith('/files/library/')) {
+    event.respondWith(
+      fromNetworkAndStore(request, PAGES_CACHE).catch(async () => {
+        const cached = await caches.match(request);
+        return cached || Response.error();
+      })
+    );
+    return;
+  }
   if (url.pathname.startsWith('/files/')) return;
   // Kit store payments (ADR-0027): checkout links, webhooks and the test page go to the shop service.
   if (url.pathname.startsWith('/shop/')) return;
