@@ -1,6 +1,6 @@
 # Spec: Community project library (share, find, remix)
 
-> **Version:** 0.8 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
+> **Version:** 0.9 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: reactions only, no comments; other defaults as recommended)
 > Depends on: the submission kit and its contributor share (`docs/specs/submissions.md` §3.6, §4.3, S5), parts catalogue and recipes (`docs/specs/robot-parts-next.md`), Machines and Electronics topics, the code editor and simulator, M5 accounts and parent consent, back office review flow, impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -210,3 +210,4 @@ The owner's decision: **no human reviewer.** Every share is reviewed by the **AI
 | 0.6 | 2026-12-09 | PL-a1 built (migration 0143): learners share only while the `community_projects_children` legal switch is on (lawyer review §3.2); the share is gate-checked in the database and decided by fixed rules from the judge's checklist (published, changes requested, declined); a report re-judges with the under-13 rules; an appeal is judged by the first and a second prompt, the stricter standing; auto-publishing only after a passed calibration of the same prompt and model. PL-a in four parts (database, judge, share screens, back office) |
 | 0.7 | 2026-12-09 | PL-a2 built: the AI judge runs in the helper service every five minutes (Claude Haiku 5.5, prompt `judge-1`, answers constrained to the checklist's JSON schema); the service's own gate checks (catalogue parts, file kinds and sizes, personal data in the words) come first; photos reach it from the files service for one run only. Calibration test set and runner as PL-a5 |
 | 0.8 | 2026-12-09 | PL-a3 built: My projects on `/projects/mine/` behind the `projects` site switch; learners share from a hand-in, adults directly; the parent's yes on Your account; the share form offers only the catalogue's safe parts. The parent's inbox and WhatsApp message as PL-a3b |
+| 0.9 | 2026-12-09 | PL-a4 built: Content → Community projects (owners and moderators); a moderator or owner hides a published project at once, the maker seeing "taken out" and sharing a new version (migration 0146) |

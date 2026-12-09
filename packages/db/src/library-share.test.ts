@@ -486,3 +486,30 @@ describe('share screens (PL-a3, migration 0145)', () => {
     ).toEqual({ p: null });
   });
 });
+
+describe('back office (PL-a4, migration 0146)', () => {
+  it('a moderator hides a published project at once, with a reason in the audit log', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+    await expect(
+      t.as(READER, `select public.library_moderator_hide($1, 'Shows a phone number')`, [P2])
+    ).rejects.toThrow(/moderator or an owner/);
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [TEACHER]);
+    await expect(
+      t.as(TEACHER, `select public.library_moderator_hide($1, 'no')`, [P2])
+    ).rejects.toThrow(/say why/);
+    await t.as(TEACHER, `select public.library_moderator_hide($1, 'Shows a phone number')`, [P2]);
+    expect(await status(P2)).toEqual({ status: 'removed', reasons: ['moderator'] });
+    const audit = await t.owner<{ reason: string }>(
+      `select after ->> 'reason' as reason from public.audit_log
+        where action = 'library.hide' and target = $1`,
+      [P2]
+    );
+    expect(audit).toEqual([{ reason: 'Shows a phone number' }]);
+    await expect(
+      t.as(TEACHER, `select public.library_moderator_hide($1, 'Again, twice')`, [P2])
+    ).rejects.toThrow(/only a published/);
+  });
+});

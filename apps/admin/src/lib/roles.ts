@@ -96,6 +96,11 @@ export const canSeeLanguages = (mine: readonly Role[]): boolean =>
 export const canMonitorRooms = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'owner') || hasRole(mine, 'support');
 
+/** Content → Community projects (project library PL-a4): owners and moderators see the judge's
+ * decisions and hide a project at once; only owners switch auto-publishing and the thresholds. */
+export const canSeeLibrary = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'owner') || hasRole(mine, 'moderator');
+
 /** People → Organisations (M5 spec §7.4): coach verifiers and support verify schools and clubs. */
 export const canVerifyOrganisations = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'coach_verifier') || hasRole(mine, 'support');

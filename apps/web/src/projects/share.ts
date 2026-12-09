@@ -160,7 +160,8 @@ export const REASONS = [
   'adult_help',
   'copied',
   'unkind',
-  'reported'
+  'reported',
+  'moderator'
 ] as const;
 
 /** The label key for a reason; an unknown one gets the general words. */
