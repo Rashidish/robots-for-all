@@ -28,7 +28,8 @@ describe('site settings (back-office spec §6.7)', () => {
       formal_assessment: false,
       guest_teams: false,
       store: false,
-      newsletter: false
+      newsletter: false,
+      projects: false
     });
   });
 

@@ -32,7 +32,10 @@ export const FEATURES = [
   'store',
   // Newsletter NL-a2a: the /newsletter/ sign-up page for adults (off until the lawyer signs off the
   // opt-in wording, like the newsletter_subscriptions legal switch the server checks).
-  'newsletter'
+  'newsletter',
+  // Community project library PL-a3: the share screens on /projects/mine/ (learners also need the
+  // community_projects_children legal switch, which the server checks).
+  'projects'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

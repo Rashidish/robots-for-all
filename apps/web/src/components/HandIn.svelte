@@ -52,6 +52,8 @@
     labKey?: string;
     /** The lab's own link, for making the circuit. */
     labHref?: string;
+    /** My projects (PL-a3): share a handed-in lesson build to the project library. */
+    shareHref?: string;
   }
   let {
     labels,
@@ -62,7 +64,8 @@
     task = false,
     editorLinks = {},
     labKey,
-    labHref = '/electronics/lab/'
+    labHref = '/electronics/lab/',
+    shareHref
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -671,6 +674,9 @@
             </li>
           {/each}
         </ul>
+        {#if shareHref && !task}
+          <p><a href={shareHref}>{t('submit_share_project')}</a></p>
+        {/if}
       </section>
     {/if}
     {#if storage}

@@ -14,6 +14,7 @@
     "formal_assessment": false,
     "guest_teams": false,
     "store": false,
-    "newsletter": false
+    "newsletter": false,
+    "projects": false
   }
 }

@@ -144,3 +144,13 @@ export function totals(lines: readonly NeedLine[]): {
 /** "R0–R10", or "R15" when low and high are the same. */
 export const randRange = ([lo, hi]: [number, number]): string =>
   lo === hi ? `R${lo}` : `R${lo}–R${hi}`;
+
+/**
+ * A part the community project library accepts (project library spec §4b, PL-18): nothing over
+ * 6 V and no coin, button or lithium cells. The share form offers only these; the AI judge's gate
+ * checks the same rule again on the service.
+ */
+export function shareablePart(part: Pick<Part, 'voltage' | 'battery'>): boolean {
+  if (part.battery && ['coin', 'button', 'lipo'].includes(part.battery)) return false;
+  return !part.voltage || volts(part.voltage).every((v) => v <= MAX_VOLTS);
+}

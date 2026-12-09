@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { storesProblems } from './stores';
-import { catalogueProblems, randRange, totals, volts } from './parts';
+import { catalogueProblems, randRange, shareablePart, totals, volts } from './parts';
 
 const part = (over: Record<string, unknown> = {}) => ({
   id: 'hobby-motor',
@@ -95,5 +95,15 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
     expect(randRange([0, 10])).toBe('R0–R10');
     expect(randRange([5, 5])).toBe('R5');
     expect(volts('4.5 V (3 × AA)')).toEqual([4.5]);
+  });
+});
+
+describe('parts the project library accepts (PL-18)', () => {
+  it('takes low-voltage parts and refuses coin, button and lithium cells', () => {
+    expect(shareablePart({})).toBe(true);
+    expect(shareablePart({ voltage: '3–6 V', battery: 'aa' })).toBe(true);
+    expect(shareablePart({ voltage: '9 V' })).toBe(false);
+    expect(shareablePart({ voltage: '3 V', battery: 'coin' })).toBe(false);
+    expect(shareablePart({ voltage: '3.7 V', battery: 'lipo' })).toBe(false);
   });
 });
