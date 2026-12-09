@@ -2,6 +2,10 @@
 // links. The database is mocked; the page is on the drafts preview while the feature is off.
 import { expect, test } from './fixtures';
 
+// Made-up link tokens (32 characters, like the database's).
+const CONFIRM = 'c'.repeat(32);
+const LEAVE = 'u'.repeat(32);
+
 test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) => {
   const calls: { fn: string; body: unknown; auth: string | undefined }[] = [];
   await page.route('**/db/rest/v1/rpc/**', async (route) => {
@@ -38,15 +42,15 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
     }
   ]);
 
-  await page.goto('/newsletter/#confirm=0123456789abcdef0123456789abcdef');
+  await page.goto(`/newsletter/#confirm=${CONFIRM}`);
   await expect(page.getByText('your newsletter is confirmed')).toBeVisible();
   expect(new URL(page.url()).hash).toBe('');
   expect(calls.at(-1)).toMatchObject({
     fn: 'newsletter_confirm',
-    body: { p_token: '0123456789abcdef0123456789abcdef' }
+    body: { p_token: CONFIRM }
   });
 
-  await page.goto('/newsletter/#unsubscribe=fedcba9876543210fedcba9876543210');
+  await page.goto(`/newsletter/#unsubscribe=${LEAVE}`);
   await expect(page.getByText("You're unsubscribed.")).toBeVisible();
   expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_unsubscribe' });
 });
