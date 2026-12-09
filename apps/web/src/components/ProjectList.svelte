@@ -147,7 +147,7 @@
       </select>
     </label>
     {#if usedParts.length > 0}
-      <details class="have" bind:open={haveOpen}>
+      <details class="have" open={haveOpen}>
         <summary>{t('lessons_filter_have')}</summary>
         <fieldset>
           <legend>{t('lessons_filter_have_hint')}</legend>
