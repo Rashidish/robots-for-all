@@ -1,0 +1,60 @@
+---
+// Community projects (project library PL-4, PL-5; PL-b2): every published project, with the same
+// filter bar as the lessons list. Projects are read in the browser (they change after the build);
+// the last list is kept for offline reading. Off on the live site until "projects" is switched on.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { localHref, m, pageLang } from '../../i18n';
+import { libraryData } from '../../projects/page-data';
+import { featureOn } from '../../site';
+
+const open = featureOn('projects') || __RFA_SHOW_DRAFTS__;
+const data = open ? await libraryData() : null;
+---
+
+<BaseLayout title={m.library_title()} description={m.library_intro()}>
+  <h1>{m.library_title()}</h1>
+  <p>{m.library_intro()}</p>
+  {open && data ? (
+    <>
+      <p>
+        <a href={localHref('/projects/mine/')}>{m.library_share()}</a> ·{' '}
+        <a href={localHref('/lessons/')}>{m.library_lessons()}</a>
+      </p>
+      <div
+        id="library"
+        data-labels={JSON.stringify(data.labels)}
+        data-lang={pageLang()}
+        data-prices={JSON.stringify(data.prices)}
+        data-parts={JSON.stringify(data.partNames)}
+        data-machines={JSON.stringify(data.machines)}
+      >
+        <p>{m.library_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.library_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('library');
+  if (target) {
+    const json = (k: string) => JSON.parse(target.dataset[k] ?? '{}') as never;
+    void Promise.all([import('svelte'), import('../../components/ProjectList.svelte')]).then(
+      ([{ mount }, { default: ProjectList }]) => {
+        target.replaceChildren();
+        mount(ProjectList, {
+          target,
+          props: {
+            labels: json('labels'),
+            lang: target.dataset['lang'] ?? 'en',
+            prices: json('prices'),
+            partNames: json('parts'),
+            machines: json('machines')
+          }
+        });
+      }
+    );
+  }
+</script>

@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cost,
+  editorLink,
+  fileHref,
+  filterable,
+  LIST_KEY,
+  loadList,
+  loadProject,
+  projectHref,
+  projectIdFrom,
+  projectKey,
+  type PublicCard,
+  randRange
+} from './library';
+
+const ID = 'a'.repeat(32);
+const prices = { 'hobby-motor': [15, 25] as [number, number], skewer: [1, 1] as [number, number] };
+const card: PublicCard = {
+  id: ID,
+  title: 'Nodding rhino',
+  description: '',
+  difficulty: 1,
+  phase: 1,
+  grades: [3, 4],
+  machines: ['crank'],
+  electronics: [],
+  parts: [
+    { part: 'hobby-motor', qty: 1 },
+    { part: 'skewer', qty: 3 },
+    { part: 'not-in-catalogue', qty: 2 }
+  ],
+  adult_help: false,
+  photo: null,
+  has_program: false,
+  credit_name: 'Thandi',
+  credit_org: null,
+  published_at: '2026-12-09T10:00:00Z'
+};
+
+function memory() {
+  const kept = new Map<string, string>();
+  return {
+    kept,
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v)
+  };
+}
+
+const answer = (body: unknown, status = 200) =>
+  (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+const noSignal = (async () => {
+  throw new TypeError('offline');
+}) as unknown as typeof fetch;
+
+describe('community project addresses (PL-b2)', () => {
+  it('reads the project from /project/<id>/ or ?id=, and nothing else', () => {
+    expect(projectIdFrom(`/project/${ID}/`, '')).toBe(ID);
+    expect(projectIdFrom(`/zu/project/${ID}/`, '')).toBe(ID);
+    expect(projectIdFrom('/project-page/', `?id=${ID}`)).toBe(ID);
+    expect(projectIdFrom('/project/../etc/', '')).toBeNull();
+    expect(projectIdFrom('/project-page/', '?id=<script>')).toBeNull();
+    expect(projectHref(ID, 'en')).toBe(`/project/${ID}/`);
+    expect(projectHref(ID, 'zu')).toBe(`/zu/project/${ID}/`);
+    expect(fileHref(ID, 'b1')).toBe(`/files/library/${ID}/b1`);
+  });
+});
+
+describe('cost and the shared filter bar (PL-5)', () => {
+  it('adds catalogue prices, leaving unknown parts out', () => {
+    expect(cost(card.parts, prices)).toEqual([18, 28]);
+    expect(randRange([18, 28])).toBe('R18–R28');
+    expect(randRange([5, 5])).toBe('R5');
+  });
+
+  it('gives the filter bar the cheapest cost, topics and parts', () => {
+    expect(filterable(card, prices)).toEqual({
+      grades: [3, 4],
+      mechanism: '',
+      cost: 18,
+      machines: ['crank'],
+      parts: ['hobby-motor', 'skewer', 'not-in-catalogue']
+    });
+  });
+});
+
+describe('reading and keeping projects (offline once opened)', () => {
+  it('keeps the list and shows the kept copy with no signal', async () => {
+    const store = memory();
+    expect(await loadList(answer([card]), store)).toEqual({ data: [card], offline: false });
+    expect(store.kept.has(LIST_KEY)).toBe(true);
+    expect(await loadList(noSignal, store)).toEqual({ data: [card], offline: true });
+    expect(await loadList(noSignal, memory())).toBeNull();
+  });
+
+  it('keeps each project opened; a project that is not published is null', async () => {
+    const store = memory();
+    const project = { ...card, photos: [], program: null, safety_notes: [], version: 1, steps: [] };
+    expect((await loadProject(answer(project), store, ID))?.data.title).toBe('Nodding rhino');
+    expect(store.kept.has(projectKey(ID))).toBe(true);
+    expect((await loadProject(noSignal, store, ID))?.offline).toBe(true);
+    expect(await loadProject(answer(null), memory(), ID)).toBeNull();
+    expect(await loadProject(answer({ message: 'no' }, 500), memory(), ID)).toBeNull();
+  });
+});
+
+describe('Open in the code editor', () => {
+  it('passes the program inside the link, as starter programs do', () => {
+    const text = '{"format":"robot-for-all-program","name":"Rhino ü"}';
+    const link = editorLink(text, 'en');
+    expect(link).toMatch(/^\/code\/#open=[A-Za-z0-9_-]+$/);
+    const open = link.slice('/code/#open='.length).replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(open), (c) => c.charCodeAt(0));
+    expect(new TextDecoder().decode(bytes)).toBe(text);
+    expect(editorLink(text, 'zu')).toMatch(/^\/zu\/code\/#open=/);
+  });
+});

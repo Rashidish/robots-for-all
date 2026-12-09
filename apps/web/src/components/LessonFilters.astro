@@ -15,6 +15,12 @@ const used = new Set(lessons.flatMap((l) => l.data.machines));
 const parts = machines.filter((t) => used.has(t.id));
 const grades = [...new Set(lessons.flatMap((l) => l.data.grades))].sort((a, b) => a - b);
 const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
+// "Parts I have" (project library PL-5): every catalogue part a lesson names.
+const words = m as unknown as Record<string, () => string>;
+const partName = (id: string) => words[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const have = [...new Set(lessons.flatMap((l) => l.data.parts.flatMap((p) => p.part ?? [])))]
+  .map((id) => ({ id, name: partName(id) }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 ---
 
 <form class="filters" data-filters hidden aria-label={m.lessons_filter_label()}>
@@ -57,6 +63,20 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
       <option value="30">{m.lessons_filter_cost_mid()}</option>
     </select>
   </label>
+  {have.length > 0 && (
+    <details class="have">
+      <summary>{m.lessons_filter_have()}</summary>
+      <fieldset>
+        <legend>{m.lessons_filter_have_hint()}</legend>
+        {have.map((p) => (
+          <label class="tick">
+            <input type="checkbox" name="have" value={p.id} />
+            {p.name}
+          </label>
+        ))}
+      </fieldset>
+    </details>
+  )}
 </form>
 <p class="muted" data-filter-none role="status" hidden>
   {m.lessons_filter_none()}
@@ -64,7 +84,8 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
 </p>
 
 <script>
-  import { fromQuery, matches, toQuery, type Filters } from '../lessons/filter';
+  import { fromQuery, matches, partsFrom, toQuery, type Filters } from '../lessons/filter';
+  import { loadHave, phoneStore, saveHave } from '../parts/have';
 
   const form = document.querySelector<HTMLFormElement>('[data-filters]');
   const none = document.querySelector<HTMLElement>('[data-filter-none]');
@@ -78,7 +99,8 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
           grades: (card.dataset['grades'] ?? '').split(' ').map(Number),
           mechanism: card.dataset['mechanism'] ?? '',
           cost: Number(card.dataset['cost']),
-          machines: (card.dataset['machines'] ?? '').split(' ').filter(Boolean)
+          machines: (card.dataset['machines'] ?? '').split(' ').filter(Boolean),
+          parts: (card.dataset['parts'] ?? '').split(' ').filter(Boolean)
         },
         f
       );
@@ -90,7 +112,10 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
 
   if (form) {
     form.hidden = false;
-    const initial = fromQuery(new URLSearchParams(window.location.search));
+    const store = phoneStore();
+    const query = fromQuery(new URLSearchParams(window.location.search));
+    // The parts ticked on this phone (here or on the projects list) unless the address says.
+    const initial: Filters = { ...query, have: query.have ?? loadHave(store) };
     const set = (name: string, value: number | string | null) => {
       const select = form.elements.namedItem(name);
       if (select instanceof HTMLSelectElement) select.value = value === null ? '' : String(value);
@@ -99,13 +124,21 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
     set('mechanism', initial.mechanism);
     set('cost', initial.maxCost);
     set('machine', initial.machine);
+    for (const box of form.querySelectorAll<HTMLInputElement>('input[name="have"]'))
+      box.checked = initial.have?.includes(box.value) ?? false;
+    const details = form.querySelector('details');
+    if (details && initial.have) details.open = true;
     apply(initial);
 
     form.addEventListener('change', () => {
       const params = new URLSearchParams();
-      for (const [key, value] of new FormData(form)) {
-        if (typeof value === 'string' && value) params.set(key, value);
+      const data = new FormData(form);
+      for (const [key, value] of data) {
+        if (key !== 'have' && typeof value === 'string' && value) params.set(key, value);
       }
+      const ticked = partsFrom(data.getAll('have').join(','));
+      if (ticked) params.set('have', ticked.join(','));
+      saveHave(store, ticked);
       const f = fromQuery(params);
       apply(f);
       history.replaceState(null, '', `${window.location.pathname}${toQuery(f)}`);
@@ -119,6 +152,48 @@ const mechanisms = [...new Set(lessons.map((l) => l.data.mechanism))].sort();
     flex-wrap: wrap;
     gap: var(--space-3) var(--space-4);
     margin-bottom: var(--space-4);
+  }
+
+  .have {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .have summary {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .have fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-2) 0 0;
+    border: 0;
+  }
+
+  .have legend {
+    padding: 0;
+    font-size: var(--text-sm);
+  }
+
+  label.tick {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    font-weight: 400;
+  }
+
+  .tick input {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .filters[hidden],

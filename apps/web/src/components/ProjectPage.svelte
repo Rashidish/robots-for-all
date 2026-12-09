@@ -1,0 +1,313 @@
+<script lang="ts">
+  // A community project's page (project library PL-4; PL-b2): photos (loaded as they scroll into
+  // view), what it does, who shared it, the parts with catalogue prices, safety, the how-to steps,
+  // the licence, Print the how-to and Open in the code editor. The last copy opened is kept on
+  // this phone, so the page still reads with no signal. Nothing here says who the maker is beyond
+  // the credit they chose (never a Learner ID).
+  import { onMount } from 'svelte';
+  import {
+    cost,
+    editorLink,
+    fileHref,
+    loadProject,
+    type Prices,
+    projectIdFrom,
+    type PublicProject,
+    randRange
+  } from '../projects/library';
+  import { phoneStore } from '../parts/have';
+
+  interface Props {
+    labels: Record<string, string>;
+    lang: string;
+    prices: Prices;
+    partNames: Record<string, string>;
+    machines: Record<string, string>;
+    electronics: Record<string, string>;
+  }
+  let { labels, lang, prices, partNames, machines, electronics }: Props = $props();
+  const t = (key: string, vars: Record<string, string | number> = {}) =>
+    Object.entries(vars).reduce(
+      (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
+      labels[key] ?? key
+    );
+  const prefix = lang === 'en' ? '' : `/${lang}`;
+  const DIFFICULTY = ['easy', 'medium', 'hard'];
+  const PHASES = ['junior', 'build', 'control', 'integrate'];
+  const MAX_PROGRAM = 100_000;
+  const grade = (g: number) => (g === 0 ? 'R' : String(g));
+
+  let project = $state<PublicProject | null>(null);
+  let gone = $state(false);
+  let offline = $state(false);
+  let opening = $state(false);
+  let openFailed = $state(false);
+
+  let range = $derived(project ? cost(project.parts, prices) : ([0, 0] as [number, number]));
+  let topics = $derived(
+    project
+      ? [
+          ...project.machines.flatMap((id) =>
+            machines[id] ? [{ href: `${prefix}/machines/${id}/`, title: machines[id] }] : []
+          ),
+          ...project.electronics.flatMap((id) =>
+            electronics[id]
+              ? [{ href: `${prefix}/electronics/${id}/`, title: electronics[id] }]
+              : []
+          )
+        ]
+      : []
+  );
+
+  const gradesText = (gs: number[]) => {
+    const sorted = [...gs].sort((a, b) => a - b);
+    const first = sorted[0];
+    const last = sorted.at(-1);
+    if (first === undefined || last === undefined) return '';
+    if (sorted.length === 1) return t('library_grade', { grade: grade(first) });
+    const runs = last - first === sorted.length - 1;
+    return t('library_grades', {
+      grades: runs ? `${grade(first)}–${grade(last)}` : sorted.map(grade).join(', ')
+    });
+  };
+
+  onMount(() => {
+    const id = projectIdFrom(window.location.pathname, window.location.search);
+    if (!id) {
+      gone = true;
+      return;
+    }
+    void loadProject(fetch, phoneStore(), id).then((got) => {
+      if (!got) gone = true;
+      else {
+        project = got.data;
+        offline = got.offline;
+        document.title = `${got.data.title} · ${document.title}`;
+      }
+    });
+  });
+
+  async function openInEditor() {
+    if (!project?.program) return;
+    opening = true;
+    openFailed = false;
+    try {
+      const res = await fetch(fileHref(project.id, project.program));
+      if (!res.ok) throw new Error(`program ${res.status}`);
+      const text = await res.text();
+      if (text.length > MAX_PROGRAM) throw new Error('program too big');
+      window.location.href = editorLink(text, lang);
+    } catch {
+      openFailed = true;
+      opening = false;
+    }
+  }
+</script>
+
+{#if gone}
+  <p>{t('library_gone')}</p>
+  <p><a href={`${prefix}/projects/`}>{t('library_back')}</a></p>
+{:else if project === null}
+  <p role="status">{t('library_loading_one')}</p>
+{:else}
+  <article class="project">
+    <h1>{project.title}</h1>
+    {#if offline}
+      <p class="notice no-print" role="status">{t('library_offline')}</p>
+    {/if}
+    <p class="meta">
+      {t(`project_phase_${PHASES[project.phase] ?? 'build'}`)} · {gradesText(project.grades)} ·
+      {t(`project_difficulty_${DIFFICULTY[project.difficulty - 1] ?? 'easy'}`)}
+    </p>
+    <p class="meta">
+      {t('library_by', { name: project.credit_name })}{project.credit_org
+        ? ` · ${project.credit_org}`
+        : ''}
+    </p>
+
+    {#if project.photos.length > 0}
+      <ul class="photos">
+        {#each project.photos as photo, i (photo)}
+          <li>
+            <img
+              src={fileHref(project.id, photo)}
+              alt={t('library_photo', { n: i + 1, title: project.title })}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              width="640"
+              height="480"
+            />
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    {#if project.description}
+      <p class="description">{project.description}</p>
+    {/if}
+
+    <div class="actions no-print">
+      {#if project.program}
+        <button type="button" class="button" disabled={opening} onclick={openInEditor}>
+          {t('library_open')}
+        </button>
+      {/if}
+      <button type="button" class="button secondary" onclick={() => window.print()}>
+        {t('library_print')}
+      </button>
+    </div>
+    {#if openFailed}
+      <p role="alert">{t('library_open_failed')}</p>
+    {/if}
+
+    {#if project.parts.length > 0}
+      <h2>{t('library_parts')}</h2>
+      <ul>
+        {#each project.parts as p (p.part)}
+          <li>
+            {p.qty} × {partNames[p.part] ?? p.part}
+            {#if prices[p.part]}
+              <span class="price">({randRange(cost([{ part: p.part, qty: p.qty }], prices))})</span>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      {#if range[1] > 0}
+        <p class="meta">{t('library_cost', { cost: randRange(range) })}</p>
+      {/if}
+    {/if}
+
+    {#if topics.length > 0}
+      <h2>{t('library_topics')}</h2>
+      <ul>
+        {#each topics as topic (topic.href)}
+          <li><a href={topic.href} lang="en">{topic.title}</a></li>
+        {/each}
+      </ul>
+    {/if}
+
+    <h2>{t('library_safety')}</h2>
+    {#if project.adult_help}
+      <p class="adult"><strong>{t('library_adult_help')}</strong></p>
+    {/if}
+    <ul>
+      {#each project.safety_notes as note, i (i)}
+        <li>{note}</li>
+      {/each}
+      <li>{t('library_safety_always')}</li>
+    </ul>
+
+    {#if project.steps.length > 0}
+      <h2>{t('library_steps')}</h2>
+      <ol class="steps">
+        {#each project.steps as step, i (i)}
+          <li>
+            {#if step.photo}
+              <img
+                src={fileHref(project.id, step.photo)}
+                alt={t('library_step_photo', { n: i + 1 })}
+                loading="lazy"
+                decoding="async"
+                width="640"
+                height="480"
+              />
+            {/if}
+            <p>{step.body}</p>
+          </li>
+        {/each}
+      </ol>
+    {/if}
+
+    <h2>{t('library_licence_title')}</h2>
+    <p class="meta">{t('library_licence')}</p>
+    <p class="no-print"><a href={`${prefix}/projects/`}>{t('library_back')}</a></p>
+  </article>
+{/if}
+
+<style>
+  .project {
+    min-width: 0;
+  }
+
+  .meta {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--color-surface-2);
+  }
+
+  .description {
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+  }
+
+  .actions button {
+    min-height: var(--tap);
+    border: 2px solid var(--color-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .actions .secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .price {
+    font-size: var(--text-sm);
+  }
+
+  .steps {
+    padding-left: var(--space-5, 1.5rem);
+  }
+
+  .steps li {
+    margin-bottom: var(--space-4);
+  }
+
+  .steps img {
+    margin-bottom: var(--space-2);
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .photos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps li {
+      break-inside: avoid;
+    }
+
+    .steps img {
+      max-width: 60%;
+    }
+  }
+</style>

@@ -8,7 +8,7 @@ const gears = {
   cost: 10,
   machines: ['gear-train', 'bushing']
 };
-const any = { grade: null, mechanism: null, maxCost: null, machine: null };
+const any = { grade: null, mechanism: null, maxCost: null, machine: null, have: null };
 
 describe('lesson filters', () => {
   it('shows everything with no filters', () => {
@@ -34,14 +34,30 @@ describe('lesson filters', () => {
       grade: 4,
       mechanism: 'gear',
       maxCost: 10,
-      machine: 'gear-train'
+      machine: 'gear-train',
+      have: null
     });
     expect(
       fromQuery(new URLSearchParams('grade=four&mechanism=<script>&cost=-1&machine=x"y'))
     ).toEqual(any);
-    expect(toQuery({ grade: 5, mechanism: null, maxCost: 30, machine: 'crank' })).toBe(
+    expect(toQuery({ grade: 5, mechanism: null, maxCost: 30, machine: 'crank', have: null })).toBe(
       '?grade=5&cost=30&machine=crank'
     );
     expect(toQuery(any)).toBe('');
+  });
+
+  it('keeps only what can be built from the parts I have (project library PL-5)', () => {
+    const motor = { ...crocodile, parts: ['hobby-motor', 'aa-battery-holder'] };
+    const have = ['hobby-motor', 'aa-battery-holder', 'skewer'];
+    expect(matches(motor, { ...any, have })).toBe(true);
+    expect(matches(motor, { ...any, have: ['hobby-motor'] })).toBe(false);
+    // Household things only (no catalogue parts): always buildable.
+    expect(matches(crocodile, { ...any, have: ['skewer'] })).toBe(true);
+    expect(fromQuery(new URLSearchParams('have=hobby-motor,bad id,skewer,skewer')).have).toEqual([
+      'hobby-motor',
+      'skewer'
+    ]);
+    expect(fromQuery(new URLSearchParams('have=')).have).toBeNull();
+    expect(toQuery({ ...any, have: ['hobby-motor', 'skewer'] })).toBe('?have=hobby-motor%2Cskewer');
   });
 });
