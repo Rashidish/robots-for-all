@@ -9,6 +9,7 @@
     cost,
     editorLink,
     fileHref,
+    levelKey,
     loadProject,
     monthName,
     type Prices,
@@ -17,7 +18,8 @@
     type PublicProject,
     randRange,
     remixProgram,
-    remixShareHref
+    remixShareHref,
+    titleKey
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
   import ProjectReactions from './ProjectReactions.svelte';
@@ -141,6 +143,14 @@
         ? ` · ${project.credit_org}`
         : ''}
     </p>
+    {#if project.maker && levelKey(project.maker.level)}
+      <p class="meta">
+        {t('library_maker_level', {
+          level: t(levelKey(project.maker.level) ?? ''),
+          title: t(titleKey(project.maker.title))
+        })}
+      </p>
+    {/if}
     {#if project.featured}
       <p class="featured">
         {t('library_featured_in', { month: monthName(project.featured, lang) })}

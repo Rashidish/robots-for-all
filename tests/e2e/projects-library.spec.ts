@@ -311,7 +311,9 @@ test('the featured shelf comes first, in its order, and the project page says wh
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/library_public_list')) return route.fulfill({ json: shelf });
     if (path.endsWith('/library_public_project'))
-      return route.fulfill({ json: { ...car, featured: '2026-12-01' } });
+      return route.fulfill({
+        json: { ...car, featured: '2026-12-01', maker: { level: 2, title: 1 } }
+      });
     return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
   });
   await page.goto('/projects/');
@@ -325,4 +327,5 @@ test('the featured shelf comes first, in its order, and the project page says wh
 
   await page.goto(`/project-page/?id=${CAR}`);
   await expect(page.getByText('Featured in December 2026')).toBeVisible();
+  await expect(page.getByText('Builder · Trailblazer')).toBeVisible();
 });

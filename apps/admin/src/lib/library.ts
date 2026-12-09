@@ -119,6 +119,49 @@ export function featuredFromForm(
   return { places, noFee };
 }
 
+export interface RewardSettings {
+  weights: number[];
+  remixPoints: number;
+  levels: number[];
+  levelBonus: number[];
+  titles: number[];
+  minAccountDays: number;
+  dailyPointReactions: number;
+}
+
+const numbers = (value: FormDataEntryValue | null) =>
+  String(value ?? '')
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map(Number);
+const rising = (v: number[]) => v.every((n, i) => i === 0 || n > (v[i - 1] ?? 0));
+const whole = (v: number[], lo: number, hi: number) =>
+  v.every((n) => Number.isInteger(n) && n >= lo && n <= hi);
+
+/** The maker rewards from the form (PL-e1): lists as "1, 2, 3", checked as the database does. */
+export function rewardsFromForm(form: FormData): RewardSettings | { problem: string } {
+  const weights = numbers(form.get('weights'));
+  const levels = numbers(form.get('levels'));
+  const levelBonus = numbers(form.get('level_bonus'));
+  const titles = numbers(form.get('titles'));
+  const remixPoints = Number(form.get('remix_points'));
+  const minAccountDays = Number(form.get('min_account_days'));
+  const dailyPointReactions = Number(form.get('daily_point_reactions'));
+  if (weights.length !== 5 || !whole(weights, 0, 50))
+    return { problem: 'Give five reaction weights from 0 to 50 (👍, ❤️, 💡, 🤩, 🛠️).' };
+  if (!whole([remixPoints], 0, 100)) return { problem: 'Remix points are 0 to 100.' };
+  if (levels.length !== 5 || !whole(levels, 1, 500) || !rising(levels))
+    return { problem: 'Give five rising numbers of published projects for the levels.' };
+  if (levelBonus.length !== 5 || !whole(levelBonus, 0, 5000))
+    return { problem: 'Give five level bonuses from 0 to 5 000.' };
+  if (titles.length !== 4 || !whole(titles, 1, 1_000_000) || !rising(titles))
+    return { problem: 'Give four rising points for Trailblazer, Pioneer, Visionary and Legend.' };
+  if (!whole([minAccountDays], 0, 60)) return { problem: 'Account age is 0 to 60 days.' };
+  if (!whole([dailyPointReactions], 1, 200))
+    return { problem: 'Reactions giving points each day are 1 to 200.' };
+  return { weights, remixPoints, levels, levelBonus, titles, minAccountDays, dailyPointReactions };
+}
+
 /** The month for the accuracy sample: "YYYY-MM" from the form, else this month. */
 export function sampleMonth(value: string | null, now = new Date()): string {
   return value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : now.toISOString().slice(0, 7);

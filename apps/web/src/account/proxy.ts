@@ -171,6 +171,8 @@ export const RPC = new Set([
   'library_mark_remix',
   // Featured Maker badges (PL-c4b, migration 0152).
   'my_library_badges',
+  // Maker levels, points and titles (PL-e1, migration 0153).
+  'my_maker_card',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',

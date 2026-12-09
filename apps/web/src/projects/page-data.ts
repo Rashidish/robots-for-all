@@ -6,7 +6,8 @@ import { getCatalogue } from '../parts/load';
 import { getTopics } from '../topics/load';
 import type { Prices } from './library';
 
-const KEYS = /^(library_|project_phase_|project_difficulty_|lessons_filter_)/;
+const KEYS =
+  /^(library_|project_phase_|project_difficulty_|project_level_|project_title_(?!label)|lessons_filter_)/;
 
 // Messages with {placeholders} keep them, filled in on the phone.
 const keep = new Proxy({}, { get: (_, key) => `{${String(key)}}` });

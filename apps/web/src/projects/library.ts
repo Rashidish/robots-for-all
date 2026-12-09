@@ -53,6 +53,8 @@ export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program' 
   remixes?: Credit[];
   /** The newest month it was on the featured shelf ("2026-12-01"), or null. */
   featured?: string | null;
+  /** Its maker's level (0 to 5) and title (0 to 4), from migration 0153. */
+  maker?: { level: number; title: number };
 }
 
 /** A catalogue part's low and high price in rand (robot-parts-next §2.1). */
@@ -193,3 +195,23 @@ export function monthName(month: string, lang: string): string {
     timeZone: 'UTC'
   });
 }
+
+/** Maker levels (PL-13) and titles (PL-15), in order: words project_level_<id>, project_title_<id>. */
+export const LEVELS = ['tinkerer', 'builder', 'maker', 'engineer', 'inventor'] as const;
+export const TITLES = ['spark', 'trailblazer', 'pioneer', 'visionary', 'legend'] as const;
+
+/** A maker's card (migration 0153: my_maker_card). */
+export interface MakerCard {
+  published: number;
+  level: number;
+  next_level_at: number | null;
+  points: number;
+  title: number;
+  next_title_at: number | null;
+}
+
+/** The word keys for a level (1 to 5; none below Tinkerer) and a title (0 Spark to 4 Legend). */
+export const levelKey = (level: number) =>
+  level >= 1 && level <= LEVELS.length ? `project_level_${LEVELS[level - 1] ?? ''}` : null;
+export const titleKey = (title: number) =>
+  `project_title_${TITLES[Math.min(Math.max(title, 0), TITLES.length - 1)] ?? 'spark'}`;

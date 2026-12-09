@@ -1,0 +1,10 @@
+{
+  "id": "level-engineer",
+  "audience": "maker",
+  "rule": {
+    "kind": "maker"
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}
