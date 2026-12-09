@@ -30,10 +30,12 @@ import {
   type NewsletterConfirmDue,
   type NewsletterWhatsAppDue,
   type TestDue,
+  type WhatsAppIssueDue,
   confirmEmail,
   subscriberEmail,
   testEmail,
-  whatsappConfirmBody
+  whatsappConfirmBody,
+  whatsappIssueBody
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
@@ -50,6 +52,8 @@ export interface Env extends WhatsAppEnv {
   WHATSAPP_NEWSLETTER_TEMPLATE?: string;
   /** The languages Meta approved that template in, comma-separated (English when unset). */
   WHATSAPP_NEWSLETTER_LANGUAGES?: string;
+  /** The newsletter's issue template on WhatsApp (NL-d3); empty until Meta approves it. */
+  WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE?: string;
 }
 
 export interface Deps {
@@ -322,6 +326,40 @@ export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<numb
     if (!r.ok) continue;
     await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
     sent++;
+  }
+  return sent;
+}
+
+/**
+ * Issues on WhatsApp (NL-d3): one template message per active WhatsApp subscriber for each issue,
+ * within the WhatsApp channel's cap, only once the issue template is set up. A number refused for
+ * good is recorded (the third time removes it); a failure worth another try stops the batch, and
+ * a number outside a test list is left alone, so testing never counts against a subscriber.
+ */
+export async function sendNewsletterIssuesWhatsApp(env: Env, deps: Deps): Promise<number> {
+  const template = env.WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE;
+  if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
+  const due = await rpc<WhatsAppIssueDue[]>(env, deps, 'newsletter_whatsapp_send_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await postTemplate(
+      env,
+      deps.fetch,
+      d.phone,
+      whatsappIssueBody(d, template, languages, site)
+    );
+    if (!r.ok && (r.error === 'not set up' || r.error === 'not a test recipient')) continue;
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_sent', {
+      p_issue: d.issue,
+      p_subscriber: d.subscriber,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
   }
   return sent;
 }

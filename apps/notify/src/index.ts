@@ -6,6 +6,7 @@ import {
   sendDue,
   sendNewsletterConfirmations,
   sendNewsletterIssues,
+  sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
   sendSponsorMail,
   writeWeek
@@ -27,7 +28,8 @@ export default {
         sendSponsorMail(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
-        sendNewsletterIssues(env, deps)
+        sendNewsletterIssues(env, deps),
+        sendNewsletterIssuesWhatsApp(env, deps)
       ])
     );
   }

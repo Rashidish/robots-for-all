@@ -25,6 +25,7 @@
     // and the languages it was approved in.
     "WHATSAPP_NEWSLETTER_TEMPLATE": "",
     "WHATSAPP_NEWSLETTER_LANGUAGES": "en",
+    "WHATSAPP_NEWSLETTER_ISSUE_TEMPLATE": "",
     "SITE_URL": "https://robotsforall.org.za"
   }
 }
