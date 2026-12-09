@@ -46,3 +46,15 @@ export function seasonIds(): string[] {
     .filter((id): id is string => typeof id === 'string')
     .sort();
 }
+
+/** Each season's dates (the top makers boards reset each season, project library PL-16). */
+export function seasonDates(): { id: string; from: string; to: string }[] {
+  return Object.values(files)
+    .map((s) => s as { id?: unknown; from?: unknown; to?: unknown })
+    .filter(
+      (s): s is { id: string; from: string; to: string } =>
+        typeof s.id === 'string' && typeof s.from === 'string' && typeof s.to === 'string'
+    )
+    .map(({ id, from, to }) => ({ id, from, to }))
+    .sort((a, b) => a.from.localeCompare(b.from));
+}

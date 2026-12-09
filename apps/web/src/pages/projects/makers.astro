@@ -1,0 +1,59 @@
+---
+// Top makers boards (project library PL-16; PL-e2): the 10 makers with the most points this
+// season per grade band and adults, plus no-fee schools. Read in the browser (points change after
+// the build); the season's dates come from content/seasons. Off on the live site until "projects"
+// is switched on.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
+import { localHref, m } from '../../i18n';
+import { seasonDates } from '../../lessons/seasons';
+import { libraryData } from '../../projects/page-data';
+import { featureOn } from '../../site';
+
+const open = featureOn('projects') || __RFA_SHOW_DRAFTS__;
+const data = open ? await libraryData() : null;
+const seasons = seasonDates();
+const words = m as unknown as Record<string, () => string>;
+const seasonNames = Object.fromEntries(
+  seasons.map((s) => [s.id, words[`season_${s.id.replace(/-/g, '_')}_name`]?.() ?? s.id])
+);
+---
+
+<BaseLayout title={m.library_makers_title()} description={m.library_makers_intro()}>
+  <h1>{m.library_makers_title()}</h1>
+  <p>{m.library_makers_intro()}</p>
+  {open && data ? (
+    <>
+      <p>
+        <a href={localHref('/projects/')}>{m.library_title()}</a> ·{' '}
+        <a href={localHref('/projects/mine/')}>{m.library_share()}</a>
+      </p>
+      <div
+        id="makers"
+        data-labels={JSON.stringify(data.labels)}
+        data-seasons={JSON.stringify(seasons)}
+        data-names={JSON.stringify(seasonNames)}
+      >
+        <p>{m.library_makers_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.library_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('makers');
+  if (target) {
+    const json = (k: string) => JSON.parse(target.dataset[k] ?? '{}') as never;
+    void Promise.all([import('svelte'), import('../../components/MakerBoards.svelte')]).then(
+      ([{ mount }, { default: MakerBoards }]) => {
+        target.replaceChildren();
+        mount(MakerBoards, {
+          target,
+          props: { labels: json('labels'), seasons: json('seasons'), seasonNames: json('names') }
+        });
+      }
+    );
+  }
+</script>

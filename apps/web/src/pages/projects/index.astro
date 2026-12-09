@@ -19,6 +19,7 @@ const data = open ? await libraryData() : null;
     <>
       <p>
         <a href={localHref('/projects/mine/')}>{m.library_share()}</a> ·{' '}
+        <a href={localHref('/projects/makers/')}>{m.library_makers_link()}</a> ·{' '}
         <a href={localHref('/lessons/')}>{m.library_lessons()}</a>
       </p>
       <div

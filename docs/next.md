@@ -346,7 +346,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **PL-c4b: featured badge** (2026-12-09, #428): a maker badge for a featured project (badge rules in `content/badges`), shown on My projects and the badges page (PL-8).
 - [ ] **PL-e: rewards** (§4a, PL-13 to PL-17), in three parts:
   - [x] **PL-e1: levels, points and titles** (2026-12-09, #429): maker levels at 3, 7, 11, 16 and 21 published projects (Tinkerer, Builder, Maker, Engineer, Inventor) with bonus points and level badges; reaction points (👍 1, ❤️ 2, 💡 3, 🤩 4, 🛠️ 5) plus 8 for each published remix, with the fairness rules (accounts at least 7 days old, 20 point-giving reactions a day); maker points and titles (Spark, Trailblazer, Pioneer, Visionary, Legend); all as back-office settings; the maker card on My projects and the level on project pages (PL-13 to PL-15).
-  - [ ] **PL-e2: top makers boards**: the 10 makers with the most points this season per grade band (R–3, 4–6, 7–9, 10–12, adults) plus a no-fee-school board; boards reset each season; a parent can hide their child from the boards (PL-16).
+  - [x] **PL-e2: top makers boards** (2026-12-09, #PRx): the 10 makers with the most points this season per grade band (R–3, 4–6, 7–9, 10–12, adults) plus a no-fee-school board; boards reset each season; a parent can hide their child from the boards (PL-16).
   - [ ] **PL-e3: certificates, notices, flags and statistics**: a certificate and a notice (child and parent) on a new level or title; swapping-ring flags for review and removing reactions; statistics into impact reporting (PL-15, PL-14, PL-17).
 - [ ] **PL-d: project to lesson, translations, statistics** (PL-10 to PL-12), kit link (switch off).
 

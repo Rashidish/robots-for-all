@@ -215,3 +215,65 @@ export const levelKey = (level: number) =>
   level >= 1 && level <= LEVELS.length ? `project_level_${LEVELS[level - 1] ?? ''}` : null;
 export const titleKey = (title: number) =>
   `project_title_${TITLES[Math.min(Math.max(title, 0), TITLES.length - 1)] ?? 'spark'}`;
+
+/** Top makers boards (PL-16, migration 0154), in the order they show. */
+export const BOARDS = ['R-3', '4-6', '7-9', '10-12', 'adults', 'no_fee'] as const;
+export type Board = (typeof BOARDS)[number];
+/** The word key for each board's heading (school phases: keys have no digits). */
+export const BOARD_KEYS: Record<Board, string> = {
+  'R-3': 'library_board_foundation',
+  '4-6': 'library_board_intermediate',
+  '7-9': 'library_board_senior',
+  '10-12': 'library_board_fet',
+  adults: 'library_board_adults',
+  no_fee: 'library_board_no_fee'
+};
+
+export interface BoardRow {
+  name: string;
+  org: string | null;
+  points: number;
+  level: number;
+  title: number;
+}
+export type Boards = Partial<Record<Board, BoardRow[]>>;
+
+export interface Season {
+  id: string;
+  from: string;
+  to: string;
+}
+/**
+ * The dates the boards are for on a day (YYYY-MM-DD): the season running then, else the season
+ * that ended last, else the calendar year. Boards reset each season.
+ */
+export function boardWindow(
+  seasons: readonly Season[],
+  today: string
+): { season: string | null; from: string; to: string } {
+  const now = seasons.find((s) => s.from <= today && today <= s.to);
+  const past = seasons.filter((s) => s.to < today).sort((a, b) => b.to.localeCompare(a.to))[0];
+  const s = now ?? past;
+  if (s) return { season: s.id, from: s.from, to: s.to };
+  const year = today.slice(0, 4);
+  return { season: null, from: `${year}-01-01`, to: `${year}-12-31` };
+}
+
+const isBoards = (x: unknown): x is Boards =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+export const BOARDS_KEY = 'rfa-makers-boards-v1';
+
+/** The boards for some dates; the kept copy when there is no signal. */
+export const loadBoards = (
+  fetcher: typeof fetch,
+  store: Store | null,
+  window: { from: string; to: string }
+) =>
+  load(
+    fetcher,
+    store,
+    `${BOARDS_KEY}:${window.from}`,
+    'library_boards',
+    { p_from: window.from, p_to: window.to },
+    isBoards
+  );
