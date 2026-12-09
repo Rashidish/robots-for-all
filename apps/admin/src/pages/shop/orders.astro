@@ -1,0 +1,243 @@
+---
+// Shop → Orders (kit store KS-b3, migration 0130): the latest orders, filtered by status or found
+// by reference. Card orders are marked paid only by the shop service from the provider's signed
+// webhook; here a shop manager marks an EFT or purchase-order payment received (the amount must be
+// the order's total, with the bank's reference) or cancels an order that won't be paid. The full
+// delivery address shows only for one order found by its reference. Every change is in the audit
+// log. Dispatch, tracking, refunds and returns come with fulfilment (KS-c).
+import Admin from '../../layouts/Admin.astro';
+import { centsToRand, randToCents } from '../../lib/kits';
+import { canManageShop } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManageShop(roles)) return Astro.redirect('/', 303);
+
+type Status = 'awaiting_payment' | 'paid' | 'cancelled';
+interface Row {
+  reference: string;
+  created_at: string;
+  status: Status;
+  pay_method: 'card' | 'eft' | 'po';
+  po_number: string | null;
+  quote_reference: string | null;
+  total_cents: number;
+  lines: { kit: string; name: string; qty: number }[];
+  place: string | null;
+  ship_to: Record<string, string> | null;
+  paid_at: string | null;
+  payment: 'pending' | 'succeeded' | 'failed' | null;
+  payment_by: string | null;
+}
+const STATUS: Record<Status, string> = {
+  awaiting_payment: 'Waiting for payment',
+  paid: 'Paid',
+  cancelled: 'Cancelled'
+};
+const METHOD = { card: 'Card', eft: 'EFT', po: 'Purchase order' } as const;
+
+let error = '';
+let notice = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const reference = field('reference');
+  if (field('action') === 'paid') {
+    const amount = randToCents(field('amount'));
+    if (amount === null) error = 'Write the amount received in rand, e.g. 175.00.';
+    else {
+      const { error: e } = await supabase.rpc('shop_mark_paid', {
+        p_reference: reference,
+        p_amount_cents: amount,
+        p_bank_ref: field('bank_ref')
+      });
+      if (e) error = e.message;
+      else notice = `${reference} is marked paid.`;
+    }
+  } else if (field('action') === 'cancel') {
+    const { error: e } = await supabase.rpc('shop_cancel_order', {
+      p_reference: reference,
+      p_reason: field('reason')
+    });
+    if (e) error = e.message;
+    else notice = `${reference} is cancelled.`;
+  }
+}
+
+const find = (Astro.url.searchParams.get('reference') ?? '').trim();
+const statusParam = Astro.url.searchParams.get('status') ?? '';
+const status = statusParam in STATUS ? (statusParam as Status) : null;
+const { data, error: listError } = await supabase.rpc('shop_orders_admin', {
+  p_reference: find || null,
+  p_status: status
+});
+if (listError) error = listError.message;
+const rows = (data as Row[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const one = find && rows.length === 1 ? rows[0] : undefined;
+const address = (a: Record<string, string>) =>
+  ['name', 'line1', 'line2', 'town', 'province', 'postal_code', 'phone']
+    .map((k) => a[k])
+    .filter(Boolean)
+    .join('\n');
+---
+
+<Admin title="Shop → Orders">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  <p>
+    Orders from the store, newest first (the last 200). Card orders are marked paid by the payment
+    provider; mark EFT and purchase-order payments here once the money is in the bank.
+    <a href="/shop/quotes/">Quotes →</a>
+  </p>
+  <form method="get" class="find">
+    <label>
+      Reference
+      <input name="reference" value={find} placeholder="O-2026-7KQ4MZ" />
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        {Object.entries(STATUS).map(([v, label]) => (
+          <option value={v} selected={v === status}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Find</button>
+  </form>
+
+  {one && (
+    <section class="one">
+      <h2>{one.reference}</h2>
+      <dl>
+        <dt>Status</dt>
+        <dd>{STATUS[one.status]}</dd>
+        <dt>Payment</dt>
+        <dd>
+          {METHOD[one.pay_method]}
+          {one.po_number && ` · PO ${one.po_number}`}
+          {one.payment && ` · ${one.payment}`}
+          {one.paid_at && ` · paid ${when(one.paid_at)}`}
+        </dd>
+        {one.quote_reference && (
+          <>
+            <dt>Quote</dt>
+            <dd>{one.quote_reference}</dd>
+          </>
+        )}
+        <dt>Total</dt>
+        <dd>{centsToRand(one.total_cents)}</dd>
+        <dt>Delivery address</dt>
+        <dd class="address">{one.ship_to ? address(one.ship_to) : 'Cleared (keep time over)'}</dd>
+      </dl>
+      {one.status === 'awaiting_payment' && one.pay_method !== 'card' && (
+        <form method="post" class="act">
+          <input type="hidden" name="action" value="paid" />
+          <input type="hidden" name="reference" value={one.reference} />
+          <label>
+            Amount received (rand)
+            <input name="amount" inputmode="decimal" required />
+          </label>
+          <label>
+            Bank's reference
+            <input name="bank_ref" minlength="4" maxlength="60" required />
+          </label>
+          <button type="submit">Mark paid</button>
+        </form>
+      )}
+      {one.status === 'awaiting_payment' && (
+        <form method="post" class="act">
+          <input type="hidden" name="action" value="cancel" />
+          <input type="hidden" name="reference" value={one.reference} />
+          <label>
+            Reason
+            <input name="reason" minlength="3" maxlength="300" required />
+          </label>
+          <button type="submit">Cancel the order</button>
+        </form>
+      )}
+    </section>
+  )}
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Reference</th>
+          <th scope="col">Placed</th>
+          <th scope="col">Status</th>
+          <th scope="col">Payment</th>
+          <th scope="col">Kits</th>
+          <th scope="col">To</th>
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((o) => (
+          <tr>
+            <td>
+              <a href={`/shop/orders/?reference=${o.reference}`}>{o.reference}</a>
+            </td>
+            <td>{when(o.created_at)}</td>
+            <td>{STATUS[o.status]}</td>
+            <td>
+              {METHOD[o.pay_method]}
+              {o.payment && <small> · {o.payment}</small>}
+            </td>
+            <td>{o.lines.map((l) => `${l.qty} × ${l.name}`).join(', ')}</td>
+            <td>{o.place ?? '—'}</td>
+            <td>{centsToRand(o.total_cents)}</td>
+          </tr>
+        ))}
+        {rows.length === 0 && (
+          <tr>
+            <td colspan="7">No orders{find ? ` with reference ${find}` : ''}.</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</Admin>
+
+<style>
+  .find,
+  .act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+  }
+
+  .one {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .one dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+  }
+
+  .one dd {
+    margin: 0;
+  }
+
+  .address {
+    white-space: pre-line;
+  }
+</style>
