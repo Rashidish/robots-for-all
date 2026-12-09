@@ -7,6 +7,7 @@
 import {
   type EmailEdition,
   type EmailWords,
+  archiveLink,
   issueEmail,
   unsubscribeLink
 } from '../../../packages/settings/src/newsletter-email';
@@ -139,4 +140,46 @@ export function testEmail(
     language: d.language
   });
   return { to: d.email, subject: w.test.replace('{title}', m.subject), text: m.text };
+}
+
+export interface WhatsAppIssueDue {
+  issue: string;
+  subscriber: string;
+  phone: string;
+  language: string;
+  month: string;
+  title: string;
+}
+
+/**
+ * One issue on WhatsApp (NL-d3): the newsletter's approved marketing template (its fixed wording
+ * is in docs/specs/newsletter.md §9) with two body values, the issue's title and its link in the
+ * public archive, in the subscriber's language where Meta approved the template in it, else
+ * English (and the English link). Nothing else from the issue goes on WhatsApp.
+ */
+export function whatsappIssueBody(
+  d: WhatsAppIssueDue,
+  template: string,
+  languages: string[],
+  site: string
+) {
+  const language = languages.includes(d.language) ? d.language : 'en';
+  return {
+    messaging_product: 'whatsapp',
+    to: d.phone.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: template,
+      language: { code: language },
+      components: [
+        {
+          type: 'body',
+          parameters: [
+            { type: 'text', text: d.title.replace(/\s+/g, ' ').trim().slice(0, 120) },
+            { type: 'text', text: archiveLink(site, d.month, language) }
+          ]
+        }
+      ]
+    }
+  };
 }
