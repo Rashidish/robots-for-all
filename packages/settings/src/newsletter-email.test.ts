@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailLink, issueEmail, unsubscribeLink } from './newsletter-email';
+import { archiveLink, emailLink, issueEmail, unsubscribeLink } from './newsletter-email';
 
 const words = {
   footer: 'You subscribed at {link}.',
@@ -48,5 +48,27 @@ describe('the newsletter as a plain-text email (NL-b2)', () => {
     expect(emailLink('//evil.example', site)).toBeNull();
     expect(emailLink('http://example.org', site)).toBeNull();
     expect(emailLink('/', site)).toBe('https://robotsforall.org.za/');
+  });
+});
+
+describe('the link to the archive (NL-d2)', () => {
+  it("opens the email with the issue in the reader's language, when the words have it", () => {
+    expect(archiveLink(site, '2026-12')).toBe('https://robotsforall.org.za/newsletter/2026-12/');
+    expect(archiveLink(site, '2026-12', 'zu')).toBe(
+      'https://robotsforall.org.za/zu/newsletter/2026-12/'
+    );
+    const edition = { title: 'December news', blocks: [] };
+    const leave = unsubscribeLink(site, 'u'.repeat(32));
+    const online = { ...words, online: 'Read it on the site: {link}' };
+    const withLink = issueEmail(edition, site, leave, online, { month: '2026-12', language: 'en' });
+    expect(withLink.text.split('\n\n')[2]).toBe(
+      'Read it on the site: https://robotsforall.org.za/newsletter/2026-12/'
+    );
+    expect(
+      issueEmail(edition, site, leave, words, { month: '2026-12', language: 'en' }).text
+    ).not.toContain('Read it');
+    expect(
+      issueEmail(edition, site, leave, online, { month: 'x', language: 'en' }).text
+    ).not.toContain('Read it');
   });
 });

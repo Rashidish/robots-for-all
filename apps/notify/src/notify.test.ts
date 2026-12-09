@@ -580,6 +580,9 @@ describe('the newsletter by email (NL-b2)', () => {
     expect(m.headers['List-Unsubscribe']).toBe(`<${leave}>`);
     expect(m.text).toContain(leave);
     expect(m.subject).toBe('December news');
+    expect(m.text).toContain(
+      'Read it on the site: https://robotsforall.org.za/xh/newsletter/2026-12/'
+    );
     const test = testEmail(
       { id: 't1', email: 'me@example.org', language: 'en', month: '2026-12', edition },
       'https://robotsforall.org.za',

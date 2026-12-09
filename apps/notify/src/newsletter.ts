@@ -105,6 +105,7 @@ export function emailWords(
     footer: w('newsletter_email_issue_footer'),
     unsubscribe: w('newsletter_email_unsubscribe'),
     sponsor: w('newsletter_email_sponsor'),
+    online: w('newsletter_email_online'),
     test: w('newsletter_email_test_subject')
   };
 }
@@ -118,7 +119,10 @@ export function subscriberEmail(
   const leave = unsubscribeLink(site, d.unsubscribe_token);
   return {
     to: d.email,
-    ...issueEmail(d.edition, site, leave, emailWords(words, d.language)),
+    ...issueEmail(d.edition, site, leave, emailWords(words, d.language), {
+      month: d.month,
+      language: d.language
+    }),
     headers: { 'List-Unsubscribe': `<${leave}>` }
   };
 }
@@ -130,6 +134,9 @@ export function testEmail(
   words: Record<string, Record<string, string>>
 ): { to: string; subject: string; text: string } {
   const w = emailWords(words, d.language);
-  const m = issueEmail(d.edition, site, unsubscribeLink(site, '0'.repeat(32)), w);
+  const m = issueEmail(d.edition, site, unsubscribeLink(site, '0'.repeat(32)), w, {
+    month: d.month,
+    language: d.language
+  });
   return { to: d.email, subject: w.test.replace('{title}', m.subject), text: m.text };
 }
