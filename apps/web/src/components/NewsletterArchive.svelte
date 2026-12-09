@@ -24,7 +24,7 @@
       failed = true;
       return;
     }
-    let store: Storage | null = null;
+    let store: Storage | null;
     try {
       store = window.localStorage;
     } catch {
