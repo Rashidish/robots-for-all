@@ -173,6 +173,10 @@ export const RPC = new Set([
   'my_library_badges',
   // Maker levels, points and titles (PL-e1, migration 0153).
   'my_maker_card',
+  // Top makers boards and a parent's hide (PL-e2, migration 0154).
+  'library_boards',
+  'my_children_boards',
+  'library_board_hide',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',

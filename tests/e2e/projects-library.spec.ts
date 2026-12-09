@@ -329,3 +329,57 @@ test('the featured shelf comes first, in its order, and the project page says wh
   await expect(page.getByText('Featured in December 2026')).toBeVisible();
   await expect(page.getByText('Builder · Trailblazer')).toBeVisible();
 });
+
+test('the top makers boards show each grade band and no-fee schools, also with no signal', async ({
+  page
+}) => {
+  const asked: Record<string, unknown>[] = [];
+  const row = (name: string, points: number, level = 1, title = 1, org: string | null = null) => ({
+    name,
+    org,
+    points,
+    level,
+    title
+  });
+  await page.route('**/db/rest/v1/rpc/library_boards', (route) => {
+    asked.push(route.request().postDataJSON() as Record<string, unknown>);
+    return route.fulfill({
+      json: {
+        '4-6': [row('Thandi', 120, 1, 1, 'Soweto Robotics Club'), row('Sipho', 40, 0, 0)],
+        adults: [row('Mr Maker', 400, 2, 2)],
+        no_fee: [row('Sipho', 40, 0, 0)]
+      }
+    });
+  });
+  await page.goto('/projects/makers/');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Grades 4–6',
+    'Adults',
+    'No-fee schools'
+  ]);
+  const band = page.getByRole('region', { name: 'Grades 4–6' });
+  await expect(band.getByRole('listitem')).toHaveCount(2);
+  await expect(band.getByRole('listitem').first()).toContainText('Thandi');
+  await expect(band.getByRole('listitem').first()).toContainText('Soweto Robotics Club');
+  await expect(band.getByRole('listitem').first()).toContainText('Tinkerer · Trailblazer');
+  await expect(band.getByRole('listitem').first()).toContainText('120 points');
+  await expect(band.getByRole('listitem').nth(1)).toContainText('Spark');
+  const dates = asked[0] ?? {};
+  expect(String(dates['p_from'])).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(String(dates['p_to']) >= String(dates['p_from'])).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.unroute('**/db/rest/v1/rpc/library_boards');
+  await page.route('**/db/rest/v1/rpc/library_boards', (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText('No signal: this is the copy kept on this phone.')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Adults' })).toContainText('Mr Maker');
+});
+
+test('with nobody on the boards yet, the page says so', async ({ page }) => {
+  await page.route('**/db/rest/v1/rpc/library_boards', (route) => route.fulfill({ json: {} }));
+  await page.goto('/projects/makers/');
+  await expect(
+    page.getByText('Nobody has points yet this season. Share a project to be the first!')
+  ).toBeVisible();
+});

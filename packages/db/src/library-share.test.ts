@@ -1010,3 +1010,75 @@ describe('maker levels, points and titles (PL-e1, migration 0153)', () => {
     expect(await card(READER)).toMatchObject({ published: 0, level: 0, points: 0 });
   });
 });
+
+describe('top makers boards (PL-e2, migration 0154)', () => {
+  type Row = { name: string; org: string | null; points: number; level: number; title: number };
+  const publish = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const boards = (from = `current_date - 30`, to = `current_date + 30`) =>
+    one(
+      t.anon<{ b: Record<string, Row[]> }>(`select public.library_boards(${from}, ${to}) as b`)
+    ).then((r) => r.b);
+  const react = (who: string, id: string, kind: string) =>
+    t.as(who, `select public.library_react($1, $2)`, [id, kind]);
+
+  beforeEach(async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    await publish();
+    await t.owner(`update public.adults set created_at = now() - interval '8 days'`);
+  });
+
+  it('ranks makers by the points they earned in the season, per grade band', async () => {
+    expect(await boards()).toEqual({});
+    await react(READER, P2, 'built');
+    expect(await boards()).toEqual({
+      adults: [{ name: 'Mr Maker', org: null, points: 5, level: 0, title: 0 }]
+    });
+    // Points from before the season don't count; a window is at most 400 days.
+    expect(await boards(`current_date + 1`, `current_date + 30`)).toEqual({});
+    await expect(boards(`current_date - 401`, `current_date`)).rejects.toThrow(/400 days/);
+    // A level reached in the season adds its bonus.
+    await t.as(ROOT, `select public.library_reward_settings_set($1, 8, $2, $3, $4, 7, 20)`, [
+      [1, 2, 3, 4, 5],
+      [1, 7, 11, 16, 21],
+      [50, 100, 150, 250, 400],
+      [100, 400, 1000, 2500]
+    ]);
+    expect((await boards())['adults']).toEqual([
+      { name: 'Mr Maker', org: null, points: 55, level: 1, title: 0 }
+    ]);
+
+    // Children show in their grade band (and on the no-fee board) once their projects are public.
+    await switchChildrenOn();
+    expect(await shareAsLearner()).toBe('awaiting_parent');
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    await publish();
+    await react(READER, P1, 'love');
+    await t.owner(`update public.organisations set quintile = 2`);
+    const all = await boards();
+    expect(all['4-6']).toEqual([{ name: 'Zola', org: null, points: 52, level: 1, title: 0 }]);
+    expect(all['no_fee']).toEqual(all['4-6']);
+
+    // A parent can hide their child; nobody else can.
+    const [kids] = await t.as<{ k: { nickname: string; hidden: boolean }[] }>(
+      PARENT,
+      `select public.my_children_boards() as k`
+    );
+    expect(kids?.k).toMatchObject([{ nickname: 'Zola', hidden: false }]);
+    await expect(
+      t.as(READER, `select public.library_board_hide($1, true)`, [learner])
+    ).rejects.toThrow(/parent or guardian/);
+    await t.as(PARENT, `select public.library_board_hide($1, true)`, [learner]);
+    expect(Object.keys(await boards())).toEqual(['adults']);
+    const [again] = await t.as<{ k: { hidden: boolean }[] }>(
+      PARENT,
+      `select public.my_children_boards() as k`
+    );
+    expect(again?.k[0]?.hidden).toBe(true);
+    await t.as(PARENT, `select public.library_board_hide($1, false)`, [learner]);
+    expect(Object.keys(await boards()).sort()).toEqual(['4-6', 'adults', 'no_fee']);
+  });
+});
