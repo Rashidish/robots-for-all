@@ -372,6 +372,10 @@ describe('badge notes (PE-18)', () => {
       'Umakhi Wasekhaya'
     );
     expect(messageBody({ kind: 'question', body: 'Why?', language: 'en' })).toBe('Why?');
+    // A child's maker badge (project library PL-e3a).
+    expect(messageBody({ kind: 'badge', body: 'level-builder', language: 'en' })).toBe(
+      'Well done! Your child earned a badge: Builder'
+    );
   });
 });
 

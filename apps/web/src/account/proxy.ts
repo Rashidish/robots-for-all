@@ -177,6 +177,9 @@ export const RPC = new Set([
   'library_boards',
   'my_children_boards',
   'library_board_hide',
+  // Maker badge news (PL-e3a, migration 0155).
+  'my_maker_news',
+  'my_maker_news_seen',
   'news_latest',
   // Junior teacher observations (junior spec FR-15, migration 0031).
   'record_observation',
