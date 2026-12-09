@@ -82,9 +82,13 @@ describe('gate checks (PL-18)', () => {
   it('checks the files and the words', () => {
     expect(filesGate(run(), files())).toEqual([]);
     expect(filesGate(run(), files().slice(1))).toEqual(['file_rules']);
-    expect(filesGate(run(), [{ ...files()[0]!, type: 'image/png' }, files()[1]!])).toEqual([
-      'file_rules'
-    ]);
+    const [photo, code] = files();
+    expect(
+      filesGate(run(), [
+        { key: PHOTO, data: photo?.data ?? '', type: 'image/png' },
+        ...(code ? [code] : [])
+      ])
+    ).toEqual(['file_rules']);
     expect(wordsGate(run())).toEqual([]);
     expect(wordsGate(run({ steps: ['Call me on 082 123 4567 for help.'] }))).toEqual(['name']);
     expect(wordsGate(run({ description: 'My name is Thandi and this is my rhino.' }))).toEqual([
