@@ -245,11 +245,17 @@ const sends = new Map(
     (c) => [c.issue, c]
   )
 );
+// NL-d2: views of each month in the public archive (anonymous counts, migration 0140).
+const { data: viewData } = await supabase.rpc('newsletter_archive_views');
+const views = new Map(
+  ((viewData ?? []) as { month: string; views: number }[]).map((v) => [v.month, Number(v.views)])
+);
 const site = 'https://robotsforall.org.za';
 const emailWords = {
   footer: en.newsletter_email_issue_footer,
   unsubscribe: en.newsletter_email_unsubscribe,
-  sponsor: en.newsletter_email_sponsor
+  sponsor: en.newsletter_email_sponsor,
+  online: en.newsletter_email_online
 };
 const editing = rows.find((r) => r.id === editId);
 const { data: settingsData } = await supabase.rpc('newsletter_settings_read');
@@ -274,7 +280,10 @@ if (!preview && editing)
   };
 const emailPreview = preview
   ? (() => {
-      const m = issueEmail(preview.adult, site, unsubscribeLink(site, '…'), emailWords);
+      const m = issueEmail(preview.adult, site, unsubscribeLink(site, '…'), emailWords, {
+        month: fields.month,
+        language: lang
+      });
       return `Subject: ${m.subject}\n\n${m.text}`;
     })()
   : '';
@@ -330,6 +339,9 @@ const state = (r: IssueRow) =>
           {r.mine && ' · saved last by you'}
           {sends.has(r.id) &&
             ` · emailed ${sends.get(r.id)?.sent ?? 0}, refused ${sends.get(r.id)?.refused ?? 0}, to go ${sends.get(r.id)?.waiting ?? 0}`}
+          {r.special === 0 &&
+            views.has(r.month) &&
+            ` · ${views.get(r.month) ?? 0} archive views (${r.month})`}
         </li>
       ))}
     </ul>

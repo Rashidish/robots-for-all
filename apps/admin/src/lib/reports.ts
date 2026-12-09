@@ -391,6 +391,39 @@ export const MEASURES: readonly Measure[] = [
       'What messages sent in the month cost, in cents, by channel (Kind), at each channel’s estimated price. Divide by Parents reached for the cost per parent reached.',
     splits: ['kind'],
     counting: 'month'
+  },
+  // Newsletter NL-10 (migration 0141). Subscribers carry no province, gender or age band: they are
+  // counted by channel, section and language only.
+  {
+    id: 'newsletter_subscribers',
+    label: 'Newsletter subscribers',
+    definition:
+      'Confirmed subscribers on the last day of the period, by channel (Kind: email or WhatsApp) and section (Lesson: teachers, parents, schools, partners). Someone in two sections counts in each.',
+    splits: ['kind', 'item', 'language'],
+    counting: 'snapshot'
+  },
+  {
+    id: 'newsletter_sends',
+    label: 'Newsletter emails',
+    definition:
+      'Issue emails sent, or refused for good by the receiving server (Kind), by the subscriber’s language. Opens are never counted.',
+    splits: ['kind', 'language'],
+    counting: 'sum'
+  },
+  {
+    id: 'newsletter_leaving',
+    label: 'Newsletter unsubscribes and bounces',
+    definition: 'Addresses that unsubscribed, or were removed after their third bounce (Kind).',
+    splits: ['kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'newsletter_views',
+    label: 'Newsletter archive views',
+    definition:
+      'Views of the public newsletter archive, by the issue’s month (Lesson). Anonymous: no account, cookie or IP address.',
+    splits: ['item'],
+    counting: 'sum'
   }
 ];
 

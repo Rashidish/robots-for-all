@@ -27,6 +27,8 @@ export interface EmailWords {
   unsubscribe: string;
   /** "Sponsor: {text}" (adult edition only). */
   sponsor: string;
+  /** "Read it on the site: {link}", the issue in the public archive (NL-d2). */
+  online?: string;
 }
 
 const fill = (s: string, v: Record<string, string>) =>
@@ -45,14 +47,25 @@ export function emailLink(href: string | undefined, site: string): string | null
 export const unsubscribeLink = (site: string, token: string) =>
   `${site.replace(/\/$/, '')}/newsletter/#unsubscribe=${token}`;
 
-/** One issue as { subject, text }, for one subscriber's unsubscribe link. */
+/** The issue's month in the public archive (NL-9), in the reader's language. */
+export function archiveLink(site: string, month: string, language = 'en'): string {
+  return `${site.replace(/\/$/, '')}${language === 'en' ? '' : `/${language}`}/newsletter/${month}/`;
+}
+
+/**
+ * One issue as { subject, text }, for one subscriber's unsubscribe link. With the issue's month
+ * (and the "online" words) it opens with the link to the issue in the public archive.
+ */
 export function issueEmail(
   edition: EmailEdition,
   site: string,
   unsubscribe: string,
-  words: EmailWords
+  words: EmailWords,
+  archive?: { month: string; language: string }
 ): { subject: string; text: string } {
   const parts: string[] = [edition.title, '='.repeat(Math.min(edition.title.length, 60))];
+  if (archive && words.online && /^[0-9]{4}-[0-9]{2}$/.test(archive.month))
+    parts.push(fill(words.online, { link: archiveLink(site, archive.month, archive.language) }));
   for (const b of edition.blocks) {
     const link = emailLink(b.href, site);
     if (b.type === 'headline' && b.text)

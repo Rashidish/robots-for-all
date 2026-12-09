@@ -4197,5 +4197,6 @@
   "newsletter_archive_empty": "There is no newsletter for this month yet.",
   "newsletter_archive_missing": "We couldn't find that newsletter. Check the address, or try again when you have a connection.",
   "newsletter_archive_months": "Other months",
-  "newsletter_archive_subscribe": "Get the newsletter by email or WhatsApp"
+  "newsletter_archive_subscribe": "Get the newsletter by email or WhatsApp",
+  "newsletter_email_online": "Read it on the site: {link}"
 }
