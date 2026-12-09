@@ -4379,5 +4379,10 @@
   "library_remix_share": "Share my version",
   "library_remix_name": "My version of {title}",
   "library_remix_of": "A remix of:",
-  "library_remixes": "Remixes of this project"
+  "library_remixes": "Remixes of this project",
+  "library_featured_title": "Featured this month",
+  "library_featured_about": "Chosen each month from how well the projects are made and how people react to them, with places kept for no-fee schools.",
+  "library_featured_tag": "Featured this month",
+  "library_featured_in": "Featured in {month}",
+  "library_all_title": "All projects"
 }

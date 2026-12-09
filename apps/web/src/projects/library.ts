@@ -25,6 +25,8 @@ export interface PublicCard {
   credit_name: string;
   credit_org: string | null;
   published_at: string;
+  /** Its place on this month's featured shelf (PL-8; migration 0151), or null. */
+  featured?: number | null;
 }
 
 export interface PublicStep {
@@ -39,7 +41,7 @@ export interface Credit {
   credit_name: string;
 }
 
-export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program'> {
+export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program' | 'featured'> {
   safety_notes: string[];
   photos: string[];
   program: string | null;
@@ -49,6 +51,8 @@ export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program'>
   remix_of?: Credit | null;
   /** Its published remixes, newest first. */
   remixes?: Credit[];
+  /** The newest month it was on the featured shelf ("2026-12-01"), or null. */
+  featured?: string | null;
 }
 
 /** A catalogue part's low and high price in rand (robot-parts-next §2.1). */
@@ -177,4 +181,15 @@ export function remixProgram(text: string, name: string): string {
   } catch {
     return text;
   }
+}
+
+/** "December 2026" for a featured month ("2026-12-01"), in the page's language. */
+export function monthName(month: string, lang: string): string {
+  const d = new Date(`${month.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(lang === 'en' ? 'en-ZA' : lang, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
 }

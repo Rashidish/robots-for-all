@@ -50,6 +50,12 @@
     machine: machineF || null,
     have: have.length ? have : null
   });
+  /** This month's featured shelf (PL-8), in its order. */
+  let shelf = $derived(
+    (cards ?? [])
+      .filter((c) => typeof c.featured === 'number')
+      .sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0))
+  );
   let shown = $derived((cards ?? []).filter((c) => matches(filterable(c, prices), filters)));
   let grades = $derived([...new Set((cards ?? []).flatMap((c) => c.grades))].sort((a, b) => a - b));
   let usedMachines = $derived(
@@ -107,6 +113,38 @@
   }
 </script>
 
+{#snippet card(c: PublicCard, heading: 'h2' | 'h3')}
+  {@const range = cost(c.parts, prices)}
+  {#if c.photo}
+    <img
+      src={fileHref(c.id, c.photo)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width="320"
+      height="240"
+    />
+  {/if}
+  {#if heading === 'h3'}
+    <h3><a href={projectHref(c.id, lang)}>{c.title}</a></h3>
+  {:else}
+    <h2><a href={projectHref(c.id, lang)}>{c.title}</a></h2>
+  {/if}
+  {#if heading === 'h2' && typeof c.featured === 'number'}
+    <p class="featured">{t('library_featured_tag')}</p>
+  {/if}
+  <p class="meta">
+    {t(`project_phase_${PHASES[c.phase] ?? 'build'}`)} · {gradesText(c.grades)} ·
+    {t(`project_difficulty_${DIFFICULTY[c.difficulty - 1] ?? 'easy'}`)}
+  </p>
+  {#if range[1] > 0}
+    <p class="meta">{t('library_cost', { cost: randRange(range) })}</p>
+  {/if}
+  <p class="meta">
+    {t('library_by', { name: c.credit_name })}{c.credit_org ? ` · ${c.credit_org}` : ''}
+  </p>
+{/snippet}
+
 {#if failed}
   <p role="status">{t('library_failed')}</p>
 {:else if cards === null}
@@ -116,6 +154,18 @@
 {:else}
   {#if offline}
     <p class="notice" role="status">{t('library_offline')}</p>
+  {/if}
+  {#if shelf.length > 0}
+    <section class="shelf" aria-labelledby="shelf-title">
+      <h2 id="shelf-title">{t('library_featured_title')}</h2>
+      <p class="meta">{t('library_featured_about')}</p>
+      <ul class="list">
+        {#each shelf as c (c.id)}
+          <li class="card">{@render card(c, 'h3')}</li>
+        {/each}
+      </ul>
+    </section>
+    <h2>{t('library_all_title')}</h2>
   {/if}
   <form class="filters" aria-label={t('library_filter_label')} onchange={changed}>
     <label>
@@ -170,30 +220,7 @@
   {/if}
   <ul class="list">
     {#each shown as c (c.id)}
-      {@const range = cost(c.parts, prices)}
-      <li class="card">
-        {#if c.photo}
-          <img
-            src={fileHref(c.id, c.photo)}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            width="320"
-            height="240"
-          />
-        {/if}
-        <h2><a href={projectHref(c.id, lang)}>{c.title}</a></h2>
-        <p class="meta">
-          {t(`project_phase_${PHASES[c.phase] ?? 'build'}`)} · {gradesText(c.grades)} ·
-          {t(`project_difficulty_${DIFFICULTY[c.difficulty - 1] ?? 'easy'}`)}
-        </p>
-        {#if range[1] > 0}
-          <p class="meta">{t('library_cost', { cost: randRange(range) })}</p>
-        {/if}
-        <p class="meta">
-          {t('library_by', { name: c.credit_name })}{c.credit_org ? ` · ${c.credit_org}` : ''}
-        </p>
-      </li>
+      <li class="card">{@render card(c, 'h2')}</li>
     {/each}
   </ul>
 {/if}
@@ -297,9 +324,25 @@
     background: var(--color-surface-2);
   }
 
-  h2 {
+  .card h2,
+  .card h3 {
     margin: 0 0 var(--space-1);
     font-size: 1.125rem;
+  }
+
+  .shelf {
+    margin-bottom: var(--space-6, 2rem);
+  }
+
+  .shelf > .meta {
+    margin-bottom: var(--space-4);
+  }
+
+  .featured {
+    margin: 0 0 var(--space-1);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
 
   .meta {

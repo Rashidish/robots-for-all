@@ -5,7 +5,8 @@ import {
   reasonWords,
   reportWords,
   sampleMonth,
-  thresholdsFromForm
+  thresholdsFromForm,
+  featuredFromForm
 } from './library';
 import { canSeeLibrary } from './roles';
 
@@ -57,6 +58,13 @@ describe('Community projects in the back office (PL-a4)', () => {
         passed: false
       })
     ).toBe('320 shares · critical caught 119/120 (99%) · quality agreed 92%');
+  });
+
+  it('checks the featured shelf settings', () => {
+    expect(featuredFromForm(form({ places: '12', no_fee: '4' }))).toEqual({ places: 12, noFee: 4 });
+    expect(featuredFromForm(form({ places: '2', no_fee: '0' }))).toHaveProperty('problem');
+    expect(featuredFromForm(form({ places: '5', no_fee: '6' }))).toHaveProperty('problem');
+    expect(featuredFromForm(form({ places: '5', no_fee: '1.5' }))).toHaveProperty('problem');
   });
 
   it('checks the thresholds and the sample month', () => {

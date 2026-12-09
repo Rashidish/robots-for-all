@@ -7,6 +7,7 @@ import {
   LIST_KEY,
   loadList,
   loadProject,
+  monthName,
   projectHref,
   projectIdFrom,
   projectKey,
@@ -139,5 +140,12 @@ describe('Make my own version (PL-7)', () => {
     expect(remixFrom(`?remix=${ID}`)).toBe(ID);
     expect(remixFrom('?remix=../x')).toBeNull();
     expect(remixFrom('')).toBeNull();
+  });
+});
+
+describe('the featured shelf (PL-8)', () => {
+  it('names the month a project was featured', () => {
+    expect(monthName('2026-12-01', 'en')).toBe('December 2026');
+    expect(monthName('nonsense', 'en')).toBe('');
   });
 });

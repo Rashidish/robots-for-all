@@ -10,6 +10,7 @@
     editorLink,
     fileHref,
     loadProject,
+    monthName,
     type Prices,
     projectHref,
     projectIdFrom,
@@ -140,6 +141,11 @@
         ? ` · ${project.credit_org}`
         : ''}
     </p>
+    {#if project.featured}
+      <p class="featured">
+        {t('library_featured_in', { month: monthName(project.featured, lang) })}
+      </p>
+    {/if}
     {#if project.remix_of}
       <p class="meta">
         {t('library_remix_of')}
@@ -315,6 +321,13 @@
     object-fit: cover;
     border-radius: var(--radius);
     background: var(--color-surface-2);
+  }
+
+  .featured {
+    margin: 0 0 var(--space-1);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
 
   .description {

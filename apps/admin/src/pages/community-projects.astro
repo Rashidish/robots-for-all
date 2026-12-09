@@ -10,6 +10,7 @@ import {
   type Calibration,
   calibrationLine,
   checklistLines,
+  featuredFromForm,
   reasonWords,
   reportWords,
   sampleMonth,
@@ -42,6 +43,13 @@ if (Astro.request.method === 'POST') {
         p_min_quality: t.minQuality
       });
       notice = 'Thresholds saved. They apply to the next decisions.';
+    }
+  } else if (owner && action === 'featured') {
+    const f = featuredFromForm(form);
+    if ('problem' in f) error = f.problem;
+    else {
+      call = supabase.rpc('library_featured_settings', { p_places: f.places, p_no_fee: f.noFee });
+      notice = 'Featured shelf settings saved. They apply from next month’s shelf.';
     }
   } else if (action === 'hide') {
     call = supabase.rpc('library_moderator_hide', {
@@ -117,7 +125,24 @@ interface Reported {
 }
 const reportsRes = await supabase.rpc('library_reports_queue', { p_limit: 100 });
 const reported = (reportsRes.data as Reported[] | null) ?? [];
-const readError = settingsRes.error ?? logRes.error ?? sampleRes.error ?? reportsRes.error;
+// The featured shelf (PL-c4a, migration 0151): chosen each month by the files service.
+interface Featured {
+  places: number;
+  no_fee: number;
+  month: string | null;
+  shelf: {
+    project_id: string;
+    title: string;
+    place: number;
+    kept_place: boolean;
+    score: number;
+    public: boolean;
+  }[];
+}
+const featuredRes = await supabase.rpc('library_featured_read');
+const featured = ((featuredRes.data as Featured[] | null) ?? [])[0] ?? null;
+const readError =
+  settingsRes.error ?? logRes.error ?? sampleRes.error ?? reportsRes.error ?? featuredRes.error;
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
@@ -304,6 +329,76 @@ for (const d of log)
         </tbody>
       </table>
     </div>
+  )}
+
+  <h2>Featured shelf</h2>
+  <p>
+    Chosen automatically on the first of each month: the AI judge's latest quality score × 10 plus
+    the reactions (👍 1, ❤️ 2, 💡 3, 🤩 4, 🛠️ 5). One project per maker, nothing featured in the
+    three months before, and some places kept for no-fee schools (quintiles 1 to 3).
+  </p>
+  {featured && (
+    <>
+      {owner ? (
+        <form method="post">
+          <input type="hidden" name="action" value="featured" />
+          <label for="places">Places on the shelf (3 to 30)</label>
+          <input
+            id="places"
+            name="places"
+            type="number"
+            min="3"
+            max="30"
+            value={featured.places}
+            required
+          />
+          <label for="no_fee">Places kept for no-fee schools</label>
+          <input
+            id="no_fee"
+            name="no_fee"
+            type="number"
+            min="0"
+            max="30"
+            value={featured.no_fee}
+            required
+          />
+          <button type="submit">Save the featured shelf</button>
+        </form>
+      ) : (
+        <p>
+          {featured.places} places · {featured.no_fee} kept for no-fee schools
+        </p>
+      )}
+      {featured.shelf.length === 0 ? (
+        <p>No shelf chosen yet.</p>
+      ) : (
+        <div class="table-wrap">
+          <table>
+            <caption>Shelf for {featured.month?.slice(0, 7)}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col">Project</th>
+                <th scope="col">Score</th>
+                <th scope="col">Kept place</th>
+                <th scope="col">Shown</th>
+              </tr>
+            </thead>
+            <tbody>
+              {featured.shelf.map((f) => (
+                <tr>
+                  <td>{f.place}</td>
+                  <td>{f.title}</td>
+                  <td>{f.score}</td>
+                  <td>{f.kept_place ? 'Yes' : ''}</td>
+                  <td>{f.public ? 'Yes' : 'No (no longer public)'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
   )}
 
   <h2>Reports</h2>

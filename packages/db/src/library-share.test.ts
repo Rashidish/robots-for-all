@@ -741,3 +741,113 @@ describe('remixes (PL-c3, migration 0150)', () => {
     await expect(mark(MAKER, P1, P2)).rejects.toThrow(/someone else/);
   });
 });
+
+describe('the featured shelf (PL-c4a, migration 0151)', () => {
+  const P3 = '3'.repeat(32);
+  const P4 = '4'.repeat(32);
+  const P5 = '5'.repeat(32);
+  const publish = async (quality: number) => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, quality)).toBe('published');
+  };
+  const shareAs = (who: string, id: string, credit: string) =>
+    t.as(who, `select public.library_share($1, null, $2::jsonb, true)`, [
+      id,
+      project({ photo_items: [], code_item: null, steps: [], credit_name: credit })
+    ]);
+  const feature = (month: string | null = null) =>
+    one(
+      t.service<{ n: number }>(`select public.library_feature_month($1::date) as n`, [month])
+    ).then((r) => r.n);
+  const shelf = (month: string) =>
+    t.owner<{ project_id: string; place: number; kept_place: boolean; score: number }>(
+      `select project_id, place, kept_place, score from public.library_featured
+        where month = $1::date order by place`,
+      [month]
+    );
+  const thisMonth = () => {
+    const d = new Date();
+    return `${String(d.getUTCFullYear())}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`;
+  };
+
+  beforeEach(async () => {
+    await switchChildrenOn();
+    await autoOn();
+    // The learner's school is a no-fee school (quintile 2).
+    await t.owner(`update public.organisations set quintile = 2 where kind = 'school'`);
+    await t.as(ROOT, `select public.library_featured_settings(3, 1)`);
+    await shareAsLearner(P1, { show_org: true });
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    await publish(3); // 30, a no-fee school
+    await shareAsAdult(P2);
+    await publish(5); // 50
+    await shareAs(MAKER, P5, 'Mr Maker');
+    await publish(4); // 40, but the same maker as P2
+    await shareAs(READER, P3, 'Ms Reader');
+    await publish(4); // 40
+    await shareAs(TEACHER, P4, 'Teacher');
+    await publish(2); // 20, and 5 for an "I built this"
+    await t.as(READER, `select public.library_react($1, 'built')`, [P4]);
+  });
+
+  it('chooses one project per maker by score, keeping places for no-fee schools', async () => {
+    expect(await feature()).toBe(3);
+    expect(await shelf(thisMonth())).toEqual([
+      { project_id: P2, place: 1, kept_place: false, score: 50 },
+      { project_id: P3, place: 2, kept_place: false, score: 40 },
+      { project_id: P1, place: 3, kept_place: true, score: 30 }
+    ]);
+    // Once a month: the hourly job does nothing more.
+    expect(await feature()).toBe(0);
+    const list = await t.anon<{ id: string; featured: number | null }>(
+      `select id, featured from public.library_public_list(10) order by id`
+    );
+    expect(list).toEqual([
+      { id: P1, featured: 3 },
+      { id: P2, featured: 1 },
+      { id: P3, featured: 2 },
+      { id: P4, featured: null },
+      { id: P5, featured: null }
+    ]);
+    const page = await t.anon<{ f: string | null }>(
+      `select public.library_public_project($1) ->> 'featured' as f`,
+      [P2]
+    );
+    expect(page[0]?.f).toBe(thisMonth());
+    // Next month: nothing featured in the three months before comes back.
+    const next = new Date(`${thisMonth()}T00:00:00Z`);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const nextMonth = next.toISOString().slice(0, 10);
+    expect(await feature(nextMonth)).toBe(2);
+    expect(await shelf(nextMonth)).toEqual([
+      { project_id: P5, place: 1, kept_place: false, score: 40 },
+      { project_id: P4, place: 2, kept_place: false, score: 25 }
+    ]);
+  });
+
+  it('shows only projects still public; settings are for owners', async () => {
+    await feature();
+    await t.as(MAKER, `select public.library_withdraw($1)`, [P2]);
+    const list = await t.anon<{ id: string }>(
+      `select id from public.library_public_list(10) where featured is not null order by featured`
+    );
+    expect(list.map((r) => r.id)).toEqual([P3, P1]);
+    await expect(t.anon(`select public.library_feature_month()`)).rejects.toThrow();
+    await expect(t.as(READER, `select public.library_feature_month()`)).rejects.toThrow();
+    await expect(t.as(READER, `select public.library_featured_settings(5, 2)`)).rejects.toThrow(
+      /only an owner/
+    );
+    await expect(t.as(ROOT, `select public.library_featured_settings(5, 6)`)).rejects.toThrow(
+      /kept places/
+    );
+    await expect(t.as(READER, `select * from public.library_featured_read()`)).rejects.toThrow(
+      /back office/
+    );
+    const [read] = await t.as<{ places: number; no_fee: number; shelf: { public: boolean }[] }>(
+      ROOT,
+      `select places, no_fee, shelf from public.library_featured_read()`
+    );
+    expect(read).toMatchObject({ places: 3, no_fee: 1 });
+    expect(read?.shelf.map((s) => s.public)).toEqual([false, true, true]);
+  });
+});

@@ -296,3 +296,33 @@ test('Make my own version: the program copied as your own, and remixes linked bo
     name: 'My version of Motor car'
   });
 });
+
+test('the featured shelf comes first, in its order, and the project page says when', async ({
+  page
+}) => {
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  const shelf = [
+    { ...list[0], featured: 2 },
+    { ...list[1], featured: 1 }
+  ];
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_list')) return route.fulfill({ json: shelf });
+    if (path.endsWith('/library_public_project'))
+      return route.fulfill({ json: { ...car, featured: '2026-12-01' } });
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
+  });
+  await page.goto('/projects/');
+  const featured = page.getByRole('region', { name: 'Featured this month' });
+  await expect(featured.getByRole('heading', { level: 3 })).toHaveText([
+    'Motor car',
+    'Nodding rhino'
+  ]);
+  await expect(page.getByRole('heading', { name: 'All projects' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.goto(`/project-page/?id=${CAR}`);
+  await expect(page.getByText('Featured in December 2026')).toBeVisible();
+});
