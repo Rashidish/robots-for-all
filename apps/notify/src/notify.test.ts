@@ -8,6 +8,7 @@ import {
   sendDistrictMail,
   sendDue,
   sendNewsletterConfirmations,
+  sendNewsletterIssues,
   sendNewsletterWhatsApp,
   sendSponsorMail,
   type Template,
@@ -15,7 +16,7 @@ import {
 } from './handler';
 import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
-import { confirmEmail, whatsappConfirmBody } from './newsletter';
+import { confirmEmail, subscriberEmail, testEmail, whatsappConfirmBody } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import {
   newsletterYes,
@@ -557,6 +558,61 @@ describe('newsletter on WhatsApp (NL-a2b)', () => {
     ]);
     expect(hook({ from: '27821234567', text: { body: 'STOP' } })).toEqual([
       { kind: 'stop', phone: '+27821234567' }
+    ]);
+  });
+});
+
+describe('the newsletter by email (NL-b2)', () => {
+  const edition = { title: 'December news', blocks: [{ type: 'text' as const, text: 'Hi' }] };
+  const issueRow = {
+    issue: 'i1',
+    subscriber: 's1',
+    email: 'teacher@example.org',
+    language: 'xh',
+    unsubscribe_token: 'u'.repeat(32),
+    month: '2026-12',
+    edition
+  };
+
+  it('carries the unsubscribe link in the text and the List-Unsubscribe header', () => {
+    const m = subscriberEmail(issueRow, 'https://robotsforall.org.za', { en });
+    const leave = `https://robotsforall.org.za/newsletter/#unsubscribe=${'u'.repeat(32)}`;
+    expect(m.headers['List-Unsubscribe']).toBe(`<${leave}>`);
+    expect(m.text).toContain(leave);
+    expect(m.subject).toBe('December news');
+    const test = testEmail(
+      { id: 't1', email: 'me@example.org', language: 'en', month: '2026-12', edition },
+      'https://robotsforall.org.za',
+      { en }
+    );
+    expect(test.subject).toBe('[Test] December news');
+  });
+
+  it('sends tests, then the batch; a bounce is recorded, "not set up" waits', async () => {
+    const calls: { fn: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      if (fn === 'newsletter_tests_due') return new Response('[]');
+      if (fn === 'newsletter_send_due')
+        return new Response(JSON.stringify([issueRow, { ...issueRow, subscriber: 's2' }]));
+      return new Response('');
+    }) as typeof globalThis.fetch;
+    expect(await sendNewsletterIssues(env, { fetch })).toBe(0);
+    expect(calls.map((c) => c.fn)).toEqual(['newsletter_tests_due', 'newsletter_send_due']);
+    calls.length = 0;
+    const results = [
+      { ok: false as const, final: true, error: 'http 550' },
+      { ok: true as const, providerId: null }
+    ];
+    const n = await sendNewsletterIssues(env, {
+      fetch,
+      email: () => Promise.resolve(results.shift() ?? { ok: true, providerId: null })
+    });
+    expect(n).toBe(1);
+    expect(calls.filter((c) => c.fn === 'newsletter_sent').map((c) => c.body)).toEqual([
+      { p_issue: 'i1', p_subscriber: 's1', p_ok: false },
+      { p_issue: 'i1', p_subscriber: 's2', p_ok: true }
     ]);
   });
 });

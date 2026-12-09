@@ -4,6 +4,13 @@
 // tracking, in the language they chose when the site has its words, else English. Nothing is sent
 // while the newsletter_subscriptions legal switch is off: the database gives no rows.
 
+import {
+  type EmailEdition,
+  type EmailWords,
+  issueEmail,
+  unsubscribeLink
+} from '../../../packages/settings/src/newsletter-email';
+
 export interface NewsletterConfirmDue {
   id: string;
   email: string;
@@ -69,4 +76,60 @@ export function whatsappConfirmBody(
       ]
     }
   };
+}
+
+export interface IssueDue {
+  issue: string;
+  subscriber: string;
+  email: string;
+  language: string;
+  unsubscribe_token: string;
+  month: string;
+  edition: EmailEdition;
+}
+export interface TestDue {
+  id: string;
+  email: string;
+  language: string;
+  month: string;
+  edition: EmailEdition;
+}
+
+/** The email words in a language (English where it has none yet). */
+export function emailWords(
+  words: Record<string, Record<string, string>>,
+  language: string
+): EmailWords & { test: string } {
+  const w = (k: string) => words[language]?.[k] ?? words['en']?.[k] ?? k;
+  return {
+    footer: w('newsletter_email_issue_footer'),
+    unsubscribe: w('newsletter_email_unsubscribe'),
+    sponsor: w('newsletter_email_sponsor'),
+    test: w('newsletter_email_test_subject')
+  };
+}
+
+/** One issue for one subscriber, with List-Unsubscribe (NL-3). */
+export function subscriberEmail(
+  d: IssueDue,
+  site: string,
+  words: Record<string, Record<string, string>>
+): { to: string; subject: string; text: string; headers: Record<string, string> } {
+  const leave = unsubscribeLink(site, d.unsubscribe_token);
+  return {
+    to: d.email,
+    ...issueEmail(d.edition, site, leave, emailWords(words, d.language)),
+    headers: { 'List-Unsubscribe': `<${leave}>` }
+  };
+}
+
+/** A test send to the writer: the subject says so; the unsubscribe link goes nowhere. */
+export function testEmail(
+  d: TestDue,
+  site: string,
+  words: Record<string, Record<string, string>>
+): { to: string; subject: string; text: string } {
+  const w = emailWords(words, d.language);
+  const m = issueEmail(d.edition, site, unsubscribeLink(site, '0'.repeat(32)), w);
+  return { to: d.email, subject: w.test.replace('{title}', m.subject), text: m.text };
 }

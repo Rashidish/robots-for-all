@@ -26,9 +26,13 @@ import {
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import {
+  type IssueDue,
   type NewsletterConfirmDue,
   type NewsletterWhatsAppDue,
+  type TestDue,
   confirmEmail,
+  subscriberEmail,
+  testEmail,
   whatsappConfirmBody
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
@@ -261,6 +265,42 @@ export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise
     if (!r.ok) continue;
     await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
     sent++;
+  }
+  return sent;
+}
+
+/** How many newsletter emails one run sends at most (the monthly cap is the database's). */
+export const NEWSLETTER_BATCH = 50;
+
+/**
+ * The newsletter by email (NL-b2): test sends first, then the next batch of an issue to its
+ * subscribers. A refusal for good is recorded (a bounce); anything else ends the run, and what is
+ * left goes on the next one. Returns how many were sent.
+ */
+export async function sendNewsletterIssues(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const send = deps.email ?? (() => sendEmail(env));
+  const words = { en, zu };
+  let sent = 0;
+  const tests = await rpc<TestDue[]>(env, deps, 'newsletter_tests_due', {});
+  for (const d of tests ?? []) {
+    const r = await send(testEmail(d, site, words));
+    if (!r.ok) return sent;
+    await rpc(env, deps, 'newsletter_test_sent', { p_id: d.id });
+    sent++;
+  }
+  const due = await rpc<IssueDue[]>(env, deps, 'newsletter_send_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  for (const d of due ?? []) {
+    const r = await send(subscriberEmail(d, site, words));
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_sent', {
+      p_issue: d.issue,
+      p_subscriber: d.subscriber,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
   }
   return sent;
 }

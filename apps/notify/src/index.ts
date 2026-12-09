@@ -5,6 +5,7 @@ import {
   sendDistrictMail,
   sendDue,
   sendNewsletterConfirmations,
+  sendNewsletterIssues,
   sendNewsletterWhatsApp,
   sendSponsorMail,
   writeWeek
@@ -25,7 +26,8 @@ export default {
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         sendNewsletterConfirmations(env, deps),
-        sendNewsletterWhatsApp(env, deps)
+        sendNewsletterWhatsApp(env, deps),
+        sendNewsletterIssues(env, deps)
       ])
     );
   }

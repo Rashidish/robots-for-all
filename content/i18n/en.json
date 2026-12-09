@@ -4185,5 +4185,9 @@
   "newsletter_sub_phone": "Your WhatsApp number",
   "newsletter_sub_consent_whatsapp": "I agree to get the Robots For All newsletter on WhatsApp. I can reply STOP at any time to stop it.",
   "newsletter_sub_sent_whatsapp": "Check WhatsApp: we sent you a message. The newsletter starts only once you tap Yes, subscribe.",
-  "newsletter_sub_fix_whatsapp": "Enter your WhatsApp number, choose at least one section and confirm you are 18 or older."
+  "newsletter_sub_fix_whatsapp": "Enter your WhatsApp number, choose at least one section and confirm you are 18 or older.",
+  "newsletter_email_issue_footer": "You get this because you subscribed to the Robots For All newsletter. Change what you get at {link}. We don't track who opens it.",
+  "newsletter_email_unsubscribe": "Unsubscribe with one tap: {link}",
+  "newsletter_email_sponsor": "With thanks to our sponsor: {text}",
+  "newsletter_email_test_subject": "[Test] {title}"
 }
