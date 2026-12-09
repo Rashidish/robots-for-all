@@ -4353,5 +4353,21 @@
   "library_react_own": "This is your project: others react to it.",
   "library_react_closed": "Reactions aren't open to learners yet.",
   "library_react_busy": "That's a lot of reactions. Try again later.",
-  "library_react_failed": "That didn't work. Try again when you have a signal."
+  "library_react_failed": "That didn't work. Try again when you have a signal.",
+  "library_report_title": "Something wrong?",
+  "library_report_button": "Report this project",
+  "library_report_why": "What is wrong with it?",
+  "library_report_person": "A person can be seen in a photo",
+  "library_report_name": "It shows someone's name, school or where they live",
+  "library_report_unsafe": "It isn't safe (the plug in the wall, coin cells, sharp tools without an adult)",
+  "library_report_copied": "It's someone else's work",
+  "library_report_unkind": "It's unkind or not right for children",
+  "library_report_other": "Something else is wrong",
+  "library_report_hint": "The project is hidden at once and checked again. The maker isn't told who reported it.",
+  "library_report_send": "Report it",
+  "library_report_cancel": "Cancel",
+  "library_report_done": "Thank you. The project is hidden while it is checked again.",
+  "library_report_failed": "The report didn't send. Try again when you have a signal.",
+  "library_report_signin": "Sign in as a parent, teacher or other adult to report a project.",
+  "library_report_learner": "If something here worries you, tell your teacher or a parent."
 }

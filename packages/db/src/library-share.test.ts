@@ -643,3 +643,38 @@ describe('reactions (PL-c1, migration 0148)', () => {
     expect(await react(READER, 'idea')).toMatchObject({ mine: 'idea' });
   });
 });
+
+describe('reports in the back office (PL-c2, migration 0149)', () => {
+  it('shows moderators how often and why a project was reported, never who', async () => {
+    await autoOn();
+    await shareAsAdult(P2);
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+    await t.as(READER, `select public.library_report($1, 'person')`, [P2]);
+    // Hidden at once and back with the judge, under the strict rules.
+    expect(await status(P2)).toEqual({ status: 'judging', reasons: ['reported'] });
+    expect(await t.anon(`select * from public.library_public_list(10)`)).toEqual([]);
+
+    await expect(t.as(READER, `select * from public.library_reports_queue()`)).rejects.toThrow(
+      /moderator or an owner/
+    );
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [TEACHER]);
+    const queue = await t.as<Record<string, unknown>>(
+      TEACHER,
+      `select * from public.library_reports_queue()`
+    );
+    expect(queue).toEqual([
+      expect.objectContaining({
+        project_id: P2,
+        title: 'Waving rhino',
+        status: 'judging',
+        reports: { person: 1 },
+        total: 1
+      })
+    ]);
+    expect(JSON.stringify(queue)).not.toContain(READER);
+    // The moderator can hide it for good from here.
+    await t.as(TEACHER, `select public.library_moderator_hide($1, 'A face in photo 2')`, [P2]);
+    expect(await status(P2)).toEqual({ status: 'removed', reasons: ['moderator'] });
+  });
+});

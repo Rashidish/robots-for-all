@@ -3,6 +3,7 @@ import {
   calibrationLine,
   checklistLines,
   reasonWords,
+  reportWords,
   sampleMonth,
   thresholdsFromForm
 } from './library';
@@ -72,5 +73,14 @@ describe('Community projects in the back office (PL-a4)', () => {
     expect(sampleMonth('2026-11')).toBe('2026-11');
     expect(sampleMonth('2026-13', new Date('2026-12-09T00:00:00Z'))).toBe('2026-12');
     expect(sampleMonth(null, new Date('2026-12-09T00:00:00Z'))).toBe('2026-12');
+  });
+});
+
+describe('reports in the back office (PL-c2)', () => {
+  it('says what was reported and how often, most first', () => {
+    expect(reportWords({ unsafe: 1, person: 2, zz: 1 })).toBe(
+      'a person in a photo ×2, not safe ×1, zz ×1'
+    );
+    expect(reportWords(null)).toBe('');
   });
 });
