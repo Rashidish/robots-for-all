@@ -484,13 +484,16 @@
 <style>
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   fieldset {
+    min-width: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     padding: var(--space-2) var(--space-3);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
   .choice {
@@ -522,6 +525,15 @@
   select {
     min-height: 44px;
     max-width: 100%;
+    min-width: 0;
+  }
+  select,
+  textarea {
+    width: 100%;
+  }
+  .row select {
+    flex: 1 1 10rem;
+    width: auto;
   }
   button {
     min-height: 44px;
