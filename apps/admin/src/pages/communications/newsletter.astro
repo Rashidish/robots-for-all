@@ -11,6 +11,9 @@ import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate } from '../../lib/roles';
 import { type Edition, formatEdition, monthOk, parseEdition } from '../../lib/newsletter';
 import en from '../../../../../content/i18n/en.json';
+import impactFile from '../../../../../content/site/impact.json';
+import { SITE_URL } from 'astro:env/server';
+import { draftFromFacts, type Facts, type SiteLesson } from '../../lib/newsletter-draft';
 import { issueEmail, unsubscribeLink } from '../../../../../packages/settings/src/newsletter-email';
 
 const { supabase, roles } = Astro.locals;
@@ -84,6 +87,36 @@ if (Astro.request.method === 'POST') {
         editId = String(data);
         typed = null;
         notice = 'Saved as a draft. Someone else approves it before it shows on News.';
+      }
+    }
+  } else if (action === 'draft') {
+    // Draft from this month (NL-c1): facts into the form, nothing saved until Save.
+    const month = String(form.get('month') ?? '').trim();
+    if (!monthOk(month)) error = 'Choose the month (YYYY-MM) first.';
+    else {
+      const { data: facts, error: e } = await supabase.rpc('newsletter_month_facts', {
+        p_month: month
+      });
+      let siteLessons: SiteLesson[] = [];
+      try {
+        const res = await fetch(`${SITE_URL}/newsletter-lessons.json`);
+        if (res.ok) siteLessons = (await res.json()) as SiteLesson[];
+      } catch {
+        // Without the site's list, approved lessons are left out of the draft.
+      }
+      if (e) error = e.message;
+      else {
+        const d = draftFromFacts(facts as Facts, siteLessons, impactFile.snapshot !== null);
+        typed = {
+          month,
+          special: String(form.get('special') ?? '0'),
+          adultTitle: d.adultTitle,
+          adultBody: d.adultBody,
+          childTitle: d.childTitle,
+          childBody: d.childBody
+        };
+        notice =
+          'Drafted from this month’s facts. Change the words, preview, then save. Nothing is saved yet.';
       }
     }
   } else if (action === 'test') {
@@ -275,6 +308,9 @@ const state = (r: IssueRow) =>
         Child edition
         <textarea name="child_body" rows="8">{fields.childBody}</textarea>
       </label>
+      <button type="submit" name="action" value="draft" formnovalidate>
+        Draft from this month
+      </button>
       <button type="submit" name="action" value="preview">
         Preview
       </button>

@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.7 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.8 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -78,7 +78,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 
    The template to submit to Meta (name `newsletter_confirm`, no variables, one quick-reply button **Yes, subscribe**): *"Hello from Robots For All. Someone (we hope it was you) asked for our monthly newsletter on this WhatsApp number. Tap Yes, subscribe to start it. If it wasn't you, ignore this message: we won't write again."*
 2. **NL-b:** back-office issue editor, preview, test send, two-person approval, scheduled sending through `apps/notify` (needs PE-c). Built in two parts: **NL-b1** the editor (Communications → Newsletter: both editions typed as plain lines per language, preview at 360 px, approval by someone other than whoever saved it last, now or at a set time, withdraw with a reason, delete a draft; migration 0125) publishing to the in-app News; **NL-b2** the email version (preview, plain text, test send) and scheduled sending to subscribers through `apps/notify`, after NL-a2. As built (NL-b2, migration 0137): approving an issue also emails its adult edition at the publish time to active email subscribers who confirmed by then (never an old issue to someone who joined later), in their language where the issue has it, else English; the child edition stays in the app. One renderer (`packages/settings/src/newsletter-email.ts`) makes the plain text for both the back office's preview and the notify service: headline, text, items and button lines with full links, a sponsor line, then why you get it and the unsubscribe link (also as List-Unsubscribe). No pictures, no tracking pixel, no tracked links; only "sent" is recorded per subscriber and issue. The notify service sends 50 per run (every 5 minutes) within the email channel's monthly cap, which parent emails share, and only while the `newsletter_subscriptions` switch and the email channel are on; an issue withdrawn from News stops going out, and nothing goes after 7 days. A refusal for good counts as a bounce; at the third the address is removed and its hash suppressed. Test sends go to the writer's own account email (5 an hour, audited). Sending issues on WhatsApp waits for NL-d: a marketing template with the public archive link.
-3. **NL-c:** Draft from this month (facts and AI wording), results and rankings blocks, sponsor slot (switch off).
+3. **NL-c:** Draft from this month (facts and AI wording), results and rankings blocks, sponsor slot (switch off). Built in two parts: **NL-c1** the facts draft (as built: a **Draft from this month** button fills both editions in the editor from `newsletter_month_facts` (migration 0138): lessons a reviewer approved in the month, named from the site's `/newsletter-lessons.json`; official and public community competitions open now or in the next 60 days; results confirmed in the month for those competitions, places 1 to 3 per bracket from the leaderboard itself, so names follow its rules and a hidden nickname is written "Learner from <school>", nothing provisional or flagged; a link to `/impact/` once the public snapshot has figures. Nothing is saved until the writer saves) and **NL-c2** AI wording from the same facts and the sponsor slot.
 4. **NL-d:** web archive, statistics into impact reporting.
 
 ## 10. Acceptance criteria
@@ -97,6 +97,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |
 | 0.4 | 2026-12-08 | NL-b split into NL-b1 (editor and in-app publishing, built) and NL-b2 (email version and sending, after NL-a2) |
+| 0.8 | 2026-12-09 | NL-c split: NL-c1 (facts draft and results, built) and NL-c2 (AI wording, sponsor slot) (§9) |
 | 0.7 | 2026-12-09 | NL-b2 (email version and sending) built (§9) |
 | 0.6 | 2026-12-09 | NL-a2b (WhatsApp subscriptions) built; the confirmation template's wording for Meta (§9) |
 | 0.5 | 2026-12-09 | NL-a2 split into NL-a2a (email subscriptions, built) and NL-a2b (WhatsApp); as-built notes (§9) |
