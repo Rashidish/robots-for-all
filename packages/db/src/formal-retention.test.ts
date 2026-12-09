@@ -26,22 +26,6 @@ const one = async <T>(p: Promise<T[]>): Promise<T> => {
   return row;
 };
 
-async function asLearner<T = Record<string, unknown>>(
-  who: string,
-  sql: string,
-  params: unknown[] = []
-) {
-  const claims = JSON.stringify({ role: 'authenticated', kind: 'learner', learner_id: who, sv: 1 });
-  await t.db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
-  await t.db.exec('set role authenticated');
-  try {
-    return (await t.db.query<T>(sql, params)).rows;
-  } finally {
-    await t.db.exec('reset role');
-    await t.db.query(`select set_config('request.jwt.claims', '', false)`);
-  }
-}
-
 const SLOTS = [
   { id: 't1-practical', term: 1, type: 'practical', share: 7.5, title: 'Crank rhino', week: 8 }
 ];
