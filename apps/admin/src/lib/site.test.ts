@@ -28,7 +28,8 @@ describe('Configuration → Site', () => {
             'feature_parent_channels',
             'feature_formal_assessment',
             'feature_guest_teams',
-            'feature_store'
+            'feature_store',
+            'feature_newsletter'
           ].includes(k)
       )
     );

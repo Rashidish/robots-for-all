@@ -27,7 +27,8 @@ describe('site settings (back-office spec §6.7)', () => {
       parent_channels: false,
       formal_assessment: false,
       guest_teams: false,
-      store: false
+      store: false,
+      newsletter: false
     });
   });
 

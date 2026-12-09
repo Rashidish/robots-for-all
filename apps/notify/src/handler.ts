@@ -22,6 +22,7 @@ import {
 } from './whatsapp';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
+import { type NewsletterConfirmDue, confirmEmail } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
@@ -229,6 +230,24 @@ export async function sendSponsorMail(env: Env, deps: Deps): Promise<number> {
     const r = await send({ to: d.email, ...sponsorEmail(d, site, en) });
     if (!r.ok) continue;
     await rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * The newsletter's confirmation emails (NL-a2a): one per new subscriber, sent at any hour; one not
+ * sent stays queued. Returns how many were sent.
+ */
+export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const due = await rpc<NewsletterConfirmDue[]>(env, deps, 'newsletter_confirm_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await send({ to: d.email, ...confirmEmail(d, site, { en, zu }) });
+    if (!r.ok) continue;
+    await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
     sent++;
   }
   return sent;

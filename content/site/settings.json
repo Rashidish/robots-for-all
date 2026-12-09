@@ -13,6 +13,7 @@
     "parent_channels": false,
     "formal_assessment": false,
     "guest_teams": false,
-    "store": false
+    "store": false,
+    "newsletter": false
   }
 }
