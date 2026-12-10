@@ -187,6 +187,8 @@ export const lessonSchema = z
      * lessons. Read with its grades in the build's CAPS report (apps/web/src/caps/report.ts).
      */
     caps: z.array(z.string().regex(CAPS_CODE, CAPS_CODE_HINT)).default([]),
+    /** `ai` when the back office saved codes an AI suggested (caps-reference spec §4, CR-5). */
+    caps_suggested_by: z.enum(['ai']).nullable().default(null),
     /** Junior: the missions the lesson opens, in content/junior (spec junior.md §9 step 8). */
     junior_missions: z
       .array(z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'mission ids are file names in content/junior'))

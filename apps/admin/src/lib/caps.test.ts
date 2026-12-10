@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { capsBranch, capsOf, choicesFor, notOffered, withCaps } from './caps';
+import {
+  capsBranch,
+  capsOf,
+  choicesFor,
+  fromAi,
+  lessonWords,
+  notOffered,
+  withCaps,
+  WORDS_MAX,
+  type Suggestion
+} from './caps';
 
 const lesson = `---
 id: p1-crank-01
@@ -47,5 +57,29 @@ describe('the CAPS code picker (caps-reference CR-5)', () => {
     expect(capsBranch('p1-crank-01', new Date('2026-12-10T08:09:10Z'))).toBe(
       'admin/caps-p1-crank-01-20261210-080910'
     );
+  });
+
+  it('marks codes that came from the AI, and reads the lesson words', () => {
+    const order = choicesFor([3, 4]).map((c) => c.code);
+    const ai = withCaps(lesson, ['C.1'], order, true);
+    expect(ai).toContain('caps: [C.1]\ncaps_suggested_by: ai\n');
+    // Saving again by hand drops the mark; no codes never carry it.
+    expect(withCaps(ai, ['C.1'], order)).not.toContain('caps_suggested_by');
+    expect(withCaps(lesson, [], order, true)).not.toContain('caps_suggested_by');
+    const done: Suggestion = {
+      id: 'x',
+      lesson_id: 'p1-crank-01',
+      status: 'done',
+      codes: [{ code: 'C.1', reason: 'r' }],
+      created_at: '',
+      batch: null
+    };
+    expect(fromAi(['R.5', 'C.1'], done)).toBe(true);
+    expect(fromAi(['R.5'], done)).toBe(false);
+    expect(fromAi(['C.1'], { ...done, status: 'failed' })).toBe(false);
+    expect(fromAi(['C.1'], null)).toBe(false);
+    const words = lessonWords(lesson);
+    expect(words.length).toBeLessThanOrEqual(WORDS_MAX);
+    expect(words).not.toContain('caps:');
   });
 });

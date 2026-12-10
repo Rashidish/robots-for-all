@@ -39,7 +39,8 @@ const counts = (s: keyof typeof STATUS_LABELS) => lessons.filter((l) => l.status
   {canStartLessonFromProject(roles) && (
     <p>
       <a href="/lessons/from-project/">Start a lesson from a community project</a> ·{' '}
-      <a href="/lessons/caps/">Pick a lesson's CAPS codes</a>
+      <a href="/lessons/caps/">Pick a lesson's CAPS codes</a> ·{' '}
+      <a href="/lessons/caps-batch/">CAPS suggestions for lessons without codes</a>
     </p>
   )}
   <nav aria-label="Filter by status">
