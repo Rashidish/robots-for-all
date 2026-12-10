@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CART_KEY,
   cartTotals,
+  coveringKits,
+  kitsFromHash,
+  kitsHash,
   learnerHere,
   loadKits,
   rand,
@@ -92,5 +95,34 @@ describe('the cart (KS-a2)', () => {
     expect(new Headers(seen?.headers).has('authorization')).toBe(false);
     const fail = (async () => new Response('', { status: 503 })) as unknown as typeof fetch;
     await expect(loadKits(fail)).rejects.toThrow('store 503');
+  });
+});
+
+describe('kits for a community project (PL-d4)', () => {
+  const parts = [
+    { part: 'hobby-motor', qty: 1 },
+    { part: 'wooden-skewer', qty: 3 }
+  ];
+  const all = [
+    kit('big', { price_cents: 30000, parts: [...parts, { part: 'aa-battery', qty: 2 }] }),
+    kit('small', { price_cents: 20000, parts: [{ part: 'hobby-motor', qty: 1 }] }),
+    kit('short', {
+      parts: [
+        { part: 'hobby-motor', qty: 1 },
+        { part: 'wooden-skewer', qty: 2 }
+      ]
+    }),
+    kit('cheap', { price_cents: 15000, parts }),
+    kit('gone', { price_cents: 100, status: 'sold_out', parts })
+  ];
+  it('lists kits on sale with every part, enough of each, cheapest first', () => {
+    expect(coveringKits(parts, all).map((k) => k.id)).toEqual(['cheap', 'big']);
+    expect(coveringKits([], all)).toEqual([]);
+  });
+  it('carries the kit ids in the store address', () => {
+    expect(kitsHash(['cheap', 'big'])).toBe('#kits=cheap,big');
+    expect(kitsFromHash('#kits=cheap,big')).toEqual(['cheap', 'big']);
+    expect(kitsFromHash('#for=p1-crank-01')).toBeNull();
+    expect(kitsFromHash('#kits=Bad Id')).toBeNull();
   });
 });

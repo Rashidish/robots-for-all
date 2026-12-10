@@ -383,3 +383,36 @@ test('with nobody on the boards yet, the page says so', async ({ page }) => {
     page.getByText('Nobody has points yet this season. Share a project to be the first!')
   ).toBeVisible();
 });
+
+test('Get the parts as a kit: shown when a kit holds every part, and opens the store on it', async ({
+  page
+}) => {
+  const kit = (id: string, parts: { part: string; qty: number }[], price = 25000) => ({
+    id,
+    kind: 'robot',
+    name: id,
+    about: null,
+    source: null,
+    groups: null,
+    status: 'available',
+    price_cents: price,
+    vat_cents: 0,
+    delivery_cents: 0,
+    parts
+  });
+  await page.route('**/files/library/**', (route) =>
+    route.fulfill({ body: PNG, contentType: 'image/png' })
+  );
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const rpc = new URL(route.request().url()).pathname.split('/').pop();
+    if (rpc === 'library_public_project') return route.fulfill({ json: car });
+    if (rpc === 'store_kits')
+      return route.fulfill({
+        json: [kit('car-kit', [{ part: 'hobby-motor', qty: 2 }]), kit('other', [])]
+      });
+    return route.fulfill({ json: null });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  const link = page.getByRole('link', { name: 'Get the parts as a kit' });
+  await expect(link).toHaveAttribute('href', '/store/#kits=car-kit');
+});
