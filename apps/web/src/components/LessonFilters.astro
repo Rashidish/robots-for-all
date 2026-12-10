@@ -3,6 +3,8 @@
 import { localHref, m } from '../i18n';
 import type { LessonEntry } from '../lessons/load';
 import { gradesText } from '../lessons/schema';
+import { usedCodes } from '../caps/page';
+import { CAPS_PHASES } from '../../../../packages/settings/src/caps-data';
 
 interface Props {
   lessons: LessonEntry[];
@@ -21,6 +23,11 @@ const partName = (id: string) => words[`part_${id.replace(/-/g, '_')}_name`]?.()
 const have = [...new Set(lessons.flatMap((l) => l.data.parts.flatMap((p) => p.part ?? [])))]
   .map((id) => ({ id, name: partName(id) }))
   .sort((a, b) => a.name.localeCompare(b.name));
+// CAPS codes the lessons cover (caps-reference CR-4), in reference order.
+const codes = usedCodes(
+  CAPS_PHASES,
+  lessons.map((l) => l.data)
+);
 ---
 
 <form class="filters" data-filters hidden aria-label={m.lessons_filter_label()}>
@@ -51,6 +58,17 @@ const have = [...new Set(lessons.flatMap((l) => l.data.parts.flatMap((p) => p.pa
           <option value={t.id} lang="en">
             {t.title}
           </option>
+        ))}
+      </select>
+    </label>
+  )}
+  {codes.length > 0 && (
+    <label>
+      {m.lessons_filter_caps()}
+      <select name="caps">
+        <option value="">{m.lessons_filter_any()}</option>
+        {codes.map((c) => (
+          <option value={c}>{c}</option>
         ))}
       </select>
     </label>
@@ -100,7 +118,8 @@ const have = [...new Set(lessons.flatMap((l) => l.data.parts.flatMap((p) => p.pa
           mechanism: card.dataset['mechanism'] ?? '',
           cost: Number(card.dataset['cost']),
           machines: (card.dataset['machines'] ?? '').split(' ').filter(Boolean),
-          parts: (card.dataset['parts'] ?? '').split(' ').filter(Boolean)
+          parts: (card.dataset['parts'] ?? '').split(' ').filter(Boolean),
+          caps: (card.dataset['caps'] ?? '').split(' ').filter(Boolean)
         },
         f
       );
@@ -124,6 +143,7 @@ const have = [...new Set(lessons.flatMap((l) => l.data.parts.flatMap((p) => p.pa
     set('mechanism', initial.mechanism);
     set('cost', initial.maxCost);
     set('machine', initial.machine);
+    set('caps', initial.caps ?? null);
     for (const box of form.querySelectorAll<HTMLInputElement>('input[name="have"]'))
       box.checked = initial.have?.includes(box.value) ?? false;
     const details = form.querySelector('details');

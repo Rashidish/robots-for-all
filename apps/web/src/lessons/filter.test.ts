@@ -8,7 +8,14 @@ const gears = {
   cost: 10,
   machines: ['gear-train', 'bushing']
 };
-const any = { grade: null, mechanism: null, maxCost: null, machine: null, have: null };
+const any = {
+  grade: null,
+  mechanism: null,
+  maxCost: null,
+  machine: null,
+  have: null,
+  caps: null
+};
 
 describe('lesson filters', () => {
   it('shows everything with no filters', () => {
@@ -35,7 +42,8 @@ describe('lesson filters', () => {
       mechanism: 'gear',
       maxCost: 10,
       machine: 'gear-train',
-      have: null
+      have: null,
+      caps: null
     });
     expect(
       fromQuery(new URLSearchParams('grade=four&mechanism=<script>&cost=-1&machine=x"y'))
@@ -44,6 +52,19 @@ describe('lesson filters', () => {
       '?grade=5&cost=30&machine=crank'
     );
     expect(toQuery(any)).toBe('');
+  });
+
+  it('filters by a CAPS code the lesson covers (caps-reference CR-4)', () => {
+    const tagged = { ...gears, caps: ['R.5', 'C.3'] };
+    expect(matches(tagged, { ...any, caps: 'R.5' })).toBe(true);
+    expect(matches(tagged, { ...any, caps: 'D.1' })).toBe(false);
+    expect(matches(crocodile, { ...any, caps: 'R.5' })).toBe(false);
+    // The community project list leaves the CAPS filter out.
+    const projects = { grade: null, mechanism: null, maxCost: null, machine: null, have: null };
+    expect(matches(crocodile, projects)).toBe(true);
+    expect(fromQuery(new URLSearchParams('caps=RS.6.3')).caps).toBe('RS.6.3');
+    expect(fromQuery(new URLSearchParams('caps=R.99')).caps).toBeNull();
+    expect(toQuery({ ...any, grade: 6, caps: 'RS.6.3' })).toBe('?grade=6&caps=RS.6.3');
   });
 
   it('keeps only what can be built from the parts I have (project library PL-5)', () => {

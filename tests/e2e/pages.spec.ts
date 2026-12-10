@@ -208,6 +208,26 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByText('No lessons match these filters.')).toBeVisible();
   });
 
+  test('the CAPS reference lists the codes of each grade and the lessons that cover them (CR-4)', async ({
+    page
+  }) => {
+    await page.goto('/caps/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('CAPS reference');
+    await expect(page.getByRole('heading', { name: /Intermediate Phase/ })).toBeVisible();
+    await expect(page.getByText(/2021 draft CAPS/)).toBeVisible();
+    await page.locator('#grade-1 summary').click();
+    const robotModel = page.locator('#grade-1').getByRole('link', { name: 'Build a robot model' });
+    await expect(robotModel.first()).toBeVisible();
+
+    // The Lessons list filters by a code, with the grade.
+    await page.goto('/lessons/?grade=1&caps=R.5');
+    await expect(page.getByLabel('CAPS code')).toHaveValue('R.5');
+    await expect(page.getByRole('link', { name: 'Build a robot model' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Crank-powered waving rhino' })).toBeHidden();
+    await page.getByRole('link', { name: 'What the CAPS codes mean' }).click();
+    await expect(page).toHaveURL(/\/caps\/$/);
+  });
+
   test('lessons link forward along the learning path', async ({ page }) => {
     await page.goto('/lessons/p1-lever-01/');
     await page.getByRole('link', { name: 'Rolling cardboard cart' }).click();
