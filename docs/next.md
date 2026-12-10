@@ -453,6 +453,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **2026-11-29, JS-5:** sets are stored per class (`class_story_sets`, migration 0033); a parent's sets go on their family group, which is a class. A learner's phone asks `my_story_sets` with their own session and remembers the answer offline. Also fixed in this PR (JS-4): a very quick tap on Stop now still records 0.4 s, so the phone no longer says it can't record.
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
+- **2026-12-10, live check after deploy:** the on-screen micro:bit check on `robotsforall.org.za` fails because Cloudflare Web Analytics is switched on and injects `static.cloudflareinsights.com/beacon.min.js` (blocked by our security policy, so nothing is tracked). The owner switches it off (Owner actions, *Web Analytics off*; `docs/deploy.md` §4 step 6) and the check passes again. Also: a markbook database test could fail when a random staff code contained "77"; it now looks for the mark itself.
+
 ## Owner actions (not for Claude Code)
 
 *(Things only the owner can do. The planning chat keeps this list current.)*

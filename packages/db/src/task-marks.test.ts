@@ -256,7 +256,8 @@ describe('marks in the database (ASM-5b)', () => {
       `select after from public.audit_log where action = 'mark.save'`
     );
     expect(audit).toHaveLength(3);
-    expect(JSON.stringify(audit)).not.toMatch(/77|illness/);
+    // Random staff codes can contain "77", so look for the mark itself (77.5) and its keys.
+    expect(JSON.stringify(audit)).not.toMatch(/77\.5|"percent"|"reason"|illness/);
   });
 
   it('keeps every version and never overwrites a newer mark saved offline elsewhere', async () => {
