@@ -409,7 +409,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
-- [ ] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2).
+- [x] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2). (2026-12-10, #PRx)
 - [ ] **CR-b:** `caps` on lessons, projects, topics, missions and stories, with build checks and the update report (CR-3, CR-6).
 - [ ] **CR-c:** back-office code picker and AI-suggested codes, plus a batch run to tag existing lessons (CR-5).
 - [ ] **CR-d:** teachers' reference page and CAPS filter (CR-4). ⏸ Owner review.
@@ -432,6 +432,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
 
+- **2026-12-10, CR-a go-live check:** production deploys run on every push to `main`, so failing the production build while Grades 4–6 are draft would stop every deploy until the gazetted PDF arrives. Instead every build warns, and the build fails only with `CAPS_GO_LIVE=true` or `npm run go-live-check` (run it before go-live). The planning chat may want to make the go-live check a named launch step. The checker reads a code in the phase of each of the item's grades: Foundation and Senior codes must be taught in every grade of that phase (CAPS's N/A cells); the Grades 4–6 draft codes name one grade, so the item needs that grade (`grade_rule` in each file).
 - **2026-12-04, owner decision (competitions CP-8):** one judge is enough, since venues often have only one. A second judge is asked for, not required: one judge's score stands, two are averaged with big differences going to a head judge, and official events can turn the second judge off (migration 0060, spec v0.18).
 - **2026-11-28, J-8a waited:** the owner chose to rewrite the six Grade R–2 lessons around robots and digital concepts (spec step 8: R.1–R.5, D.1–D.9), which needed the CAPS code list (now `docs/caps-foundation-codes.md`). J-4 was built first, with the owner's go-ahead.
 - **2026-11-28, J-4:** the Junior page is at 39.8 KB of its 40 KB budget.

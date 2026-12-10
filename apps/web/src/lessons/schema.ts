@@ -1,21 +1,14 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
-import { capsProblems } from '../../../../packages/sim/src/junior';
+import { capsProblems } from '../../../../packages/settings/src/caps-data';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
+import { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
 
-export const PRIMM_STEPS = ['Predict', 'Run', 'Investigate', 'Modify', 'Make'] as const;
-/** Junior lessons (Grades R–2, spec docs/specs/junior.md): PRIMM simplified to four steps. */
-export const JUNIOR_STEPS = ['Predict', 'Run', 'Try', 'Make'] as const;
-/** Phase 0 is Junior (Grades R–2); phases 1–3 are Build, Control, Integrate. */
-export const JUNIOR_PHASE = 0;
-/** The `##` steps a lesson of this phase has, in order. */
-export const stepsFor = (phase: number): readonly string[] =>
-  phase === JUNIOR_PHASE ? JUNIOR_STEPS : PRIMM_STEPS;
+/** The lesson steps live in ./steps (pages' scripts use them without the schema). */
+export { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
 
-/** The optional section for families (parent engagement PE-1), after the lesson's steps. */
-export const HOME_STEP = 'Try at home';
 const homeQuestion = z
   .string()
   .min(10)

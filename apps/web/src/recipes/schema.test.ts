@@ -93,8 +93,10 @@ describe('robot recipes (robot-parts-next §4)', () => {
     expect(recipeProblems(recipe, { ...known, folder: 'rhino' })).toEqual([
       'recipe "rhino": id "waving-rhino" must match the folder name'
     ]);
-    expect(recipeProblems({ ...recipe, caps: ['R.5'] }, known)).toEqual([
-      'recipe "waving-rhino": caps: R.5 is a Senior Phase code (Grades 7–9): the topic has none of them'
+    // R.5 is a Foundation code in Grade 3; D.10 isn't taught in Grades R–3; RS.6.3 is Grade 6's.
+    expect(recipeProblems({ ...recipe, caps: ['R.5', 'D.10', 'RS.6.3'] }, known)).toEqual([
+      'recipe "waving-rhino": caps: D.10 isn\'t taught in Grade 3 (CAPS: N/A)',
+      'recipe "waving-rhino": caps: RS.6.3 is a Grade 6 code: add Grade 6 or remove it'
     ]);
     expect(recipeProblems({ ...recipe, id: 'rhino-2' }, known)[0]).toContain('no numbers');
   });
