@@ -5,7 +5,7 @@ import Admin from '../../layouts/Admin.astro';
 import { githubFromEnv } from '../../lib/github-env';
 import type { LessonSummary } from '../../lib/lessons';
 import { pullsByLesson, readLessons } from '../../lib/review';
-import { canSeeLessons } from '../../lib/roles';
+import { canSeeLessons, canStartLessonFromProject } from '../../lib/roles';
 import type { Pull } from '../../lib/github';
 
 const { roles } = Astro.locals;
@@ -36,6 +36,11 @@ const counts = (s: keyof typeof STATUS_LABELS) => lessons.filter((l) => l.status
     </p>
   )}
   {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  {canStartLessonFromProject(roles) && (
+    <p>
+      <a href="/lessons/from-project/">Start a lesson from a community project</a>
+    </p>
+  )}
   <nav aria-label="Filter by status">
     <ul class="filters">
       <li>
