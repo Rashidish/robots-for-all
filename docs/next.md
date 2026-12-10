@@ -344,13 +344,17 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **PL-c3: remix** (2026-12-09, #426): Make my own version copies the program and parts with a credit line; a published remix links to the original and the original lists its remixes (PL-7).
   - [x] **PL-c4a: featured shelf** (2026-12-09, #427): chosen each month by the files service from the judge's quality score and reactions, one project per maker, places kept for no-fee schools; on /projects/ and the project page; places set in the back office (PL-8).
   - [x] **PL-c4b: featured badge** (2026-12-09, #428): a maker badge for a featured project (badge rules in `content/badges`), shown on My projects and the badges page (PL-8).
-- [ ] **PL-e: rewards** (§4a, PL-13 to PL-17), in three parts:
+- [x] **PL-e: rewards** (§4a, PL-13 to PL-17), in three parts:
   - [x] **PL-e1: levels, points and titles** (2026-12-09, #429): maker levels at 3, 7, 11, 16 and 21 published projects (Tinkerer, Builder, Maker, Engineer, Inventor) with bonus points and level badges; reaction points (👍 1, ❤️ 2, 💡 3, 🤩 4, 🛠️ 5) plus 8 for each published remix, with the fairness rules (accounts at least 7 days old, 20 point-giving reactions a day); maker points and titles (Spark, Trailblazer, Pioneer, Visionary, Legend); all as back-office settings; the maker card on My projects and the level on project pages (PL-13 to PL-15).
   - [x] **PL-e2: top makers boards** (2026-12-09, #430): the 10 makers with the most points this season per grade band (R–3, 4–6, 7–9, 10–12, adults) plus a no-fee-school board; boards reset each season; a parent can hide their child from the boards (PL-16).
   - [x] **PL-e3a: certificates and notices** (2026-12-09, #431): title badges; maker badges newly reached recorded once by the files service's hourly job: news on My projects, a learner's badge award (certificate) and a note to their parents (PL-15).
   - [x] **PL-e3b: swapping-ring flags** (2026-12-10, #432): flag groups of accounts that mostly react to each other for review, and let a moderator remove their reactions (PL-14).
   - [x] **PL-e3c: statistics** (2026-12-10, #433): makers per level and title, time to each level, published projects per maker, reactions by kind, remixes, split by grade band, gender, province and quintile, into impact reporting (minimum group size 10) (PL-17).
-- [ ] **PL-d: project to lesson, translations, statistics** (PL-10 to PL-12), kit link (switch off).
+- [x] **PL-d: project to lesson, translations, statistics** (PL-10 to PL-12), kit link (switch off) (2026-12-10, #PRx), in four parts in one pull request:
+  - [x] **PL-d1: project to lesson** (PL-10): Lessons → Start a lesson from a community project (content editors and owners) opens a pull request with a new lesson file from a published project: its title, phase, grades, topics, catalogue parts and cost, safety notes and the maker's steps; `status: draft`, every line a person writes marked "To write", the maker credited in the Teacher notes. No photos copied; Junior projects are started by hand.
+  - [x] **PL-d2: translations** (PL-12): Languages → Community projects: a translator who reads the language writes a project's title and description, another reviewer who reads it publishes them (migration 0158); /projects/ and project pages show them in the reader's language (kept offline); a new version of the project hides the old translation.
+  - [x] **PL-d3: statistics** (PL-11): projects shared and published by phase (original or remix, with the maker's facts) and built (🛠️, by phase) into impact reporting (migration 0159).
+  - [x] **PL-d4: kit link** (§6 Revenue): "Get the parts as a kit" on a project's page when an available kit holds every part, opening the store on those kits; behind the new `project_kits` site switch (off) and the store switch, never for a learner on the phone.
 
 ### Python pathway (spec `docs/specs/python-pathway.md` v0.1, approved 2026-12-02)
 
