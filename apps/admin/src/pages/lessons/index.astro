@@ -38,7 +38,8 @@ const counts = (s: keyof typeof STATUS_LABELS) => lessons.filter((l) => l.status
   {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
   {canStartLessonFromProject(roles) && (
     <p>
-      <a href="/lessons/from-project/">Start a lesson from a community project</a>
+      <a href="/lessons/from-project/">Start a lesson from a community project</a> ·{' '}
+      <a href="/lessons/caps/">Pick a lesson's CAPS codes</a>
     </p>
   )}
   <nav aria-label="Filter by status">
