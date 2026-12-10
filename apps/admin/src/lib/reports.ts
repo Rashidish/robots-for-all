@@ -455,8 +455,24 @@ export const MEASURES: readonly Measure[] = [
     id: 'library_published',
     label: 'Community projects published',
     definition:
-      'Projects published in the community library, on the day first published, original or remix (Kind). Projects a moderator removed are left out.',
-    splits: ['kind', ...LEARNER_SPLITS],
+      'Projects published in the community library, on the day first published, original or remix (Kind), by phase (Lesson: junior, build, control, integrate). Projects a moderator removed are left out.',
+    splits: ['kind', 'item', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'library_shared',
+    label: 'Community projects shared',
+    definition:
+      'Projects shared to the community library, on the day of the newest share (a new version moves it), original or remix (Kind), by phase (Lesson). Split by quintile and area for the school type.',
+    splits: ['kind', 'item', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'library_built',
+    label: 'Community projects built',
+    definition:
+      'The 🛠️ “I built it” reaction on community projects, by the project’s phase (Lesson). Who built it is never kept, so nothing else splits it.',
+    splits: ['item'],
     counting: 'sum'
   },
   {

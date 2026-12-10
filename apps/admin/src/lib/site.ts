@@ -32,7 +32,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   newsletter:
     'Newsletter sign-up for adults by email on /newsletter/ (NL-a2a; the server also needs the newsletter_subscriptions legal switch)',
   projects:
-    'Community project library share screens on /projects/mine/ (PL-a3; learners also need the community_projects_children legal switch)'
+    'Community project library share screens on /projects/mine/ (PL-a3; learners also need the community_projects_children legal switch)',
+  project_kits:
+    'Community projects: “Get the parts as a kit” when every part of a project is in a kit (PL-d4; shows only while the kit store is on too)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */

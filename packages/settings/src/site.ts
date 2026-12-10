@@ -35,7 +35,10 @@ export const FEATURES = [
   'newsletter',
   // Community project library PL-a3: the share screens on /projects/mine/ (learners also need the
   // community_projects_children legal switch, which the server checks).
-  'projects'
+  'projects',
+  // Project library PL-d4: "Get the parts as a kit" on a project's page when every part is in a kit
+  // (revenue; off). Shows only while the store is on too (the server's kit_store legal switch).
+  'project_kits'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

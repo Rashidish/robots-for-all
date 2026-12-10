@@ -10,7 +10,9 @@
     cost,
     fileHref,
     filterable,
+    inLanguage,
     loadList,
+    loadWords,
     type Prices,
     projectHref,
     type PublicCard,
@@ -89,13 +91,15 @@
     costF = query.maxCost === null ? '' : String(query.maxCost);
     have = query.have ?? loadHave(store) ?? [];
     haveOpen = have.length > 0;
-    void loadList(fetch, store).then((got) => {
-      if (!got) failed = true;
-      else {
-        cards = got.data;
-        offline = got.offline;
+    void Promise.all([loadList(fetch, store), loadWords(fetch, store, lang)]).then(
+      ([got, words]) => {
+        if (!got) failed = true;
+        else {
+          cards = got.data.map((c) => inLanguage(c, words, lang));
+          offline = got.offline;
+        }
       }
-    });
+    );
   });
 
   function changed() {
@@ -126,9 +130,9 @@
     />
   {/if}
   {#if heading === 'h3'}
-    <h3><a href={projectHref(c.id, lang)}>{c.title}</a></h3>
+    <h3><a href={projectHref(c.id, lang)} lang={c.wordsLang}>{c.title}</a></h3>
   {:else}
-    <h2><a href={projectHref(c.id, lang)}>{c.title}</a></h2>
+    <h2><a href={projectHref(c.id, lang)} lang={c.wordsLang}>{c.title}</a></h2>
   {/if}
   {#if heading === 'h2' && typeof c.featured === 'number'}
     <p class="featured">{t('library_featured_tag')}</p>

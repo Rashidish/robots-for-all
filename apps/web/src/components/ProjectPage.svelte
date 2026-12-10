@@ -10,7 +10,9 @@
     editorLink,
     fileHref,
     levelKey,
+    inLanguage,
     loadProject,
+    loadWords,
     monthName,
     type Prices,
     projectHref,
@@ -22,6 +24,7 @@
     titleKey
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
+  import { coveringKits, kitsHash, learnerHere, loadKits } from '../store/cart';
   import ProjectReactions from './ProjectReactions.svelte';
   import ProjectReport from './ProjectReport.svelte';
 
@@ -32,8 +35,10 @@
     partNames: Record<string, string>;
     machines: Record<string, string>;
     electronics: Record<string, string>;
+    /** PL-d4: look for kits holding every part (the project_kits and store switches are on). */
+    kitLink?: boolean;
   }
-  let { labels, lang, prices, partNames, machines, electronics }: Props = $props();
+  let { labels, lang, prices, partNames, machines, electronics, kitLink = false }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
@@ -46,6 +51,8 @@
   const grade = (g: number) => (g === 0 ? 'R' : String(g));
 
   let project = $state<PublicProject | null>(null);
+  /** Kits that hold every part (PL-d4), cheapest first; never for a learner on this phone. */
+  let kits = $state<string[]>([]);
   let gone = $state(false);
   let offline = $state(false);
   let opening = $state(false);
@@ -94,15 +101,34 @@
       gone = true;
       return;
     }
-    void loadProject(fetch, phoneStore(), id).then((got) => {
-      if (!got) gone = true;
-      else {
-        project = got.data;
-        offline = got.offline;
-        document.title = `${got.data.title} · ${document.title}`;
+    const store = phoneStore();
+    void Promise.all([loadProject(fetch, store, id), loadWords(fetch, store, lang)]).then(
+      ([got, words]) => {
+        if (!got) gone = true;
+        else {
+          project = inLanguage(got.data, words, lang);
+          offline = got.offline;
+          document.title = `${project.title} · ${document.title}`;
+          if (kitLink) void findKits(got.data.parts);
+        }
       }
-    });
+    );
   });
+
+  async function findKits(parts: PublicProject['parts']) {
+    let tab: Storage | null;
+    try {
+      tab = window.sessionStorage;
+    } catch {
+      tab = null;
+    }
+    if (learnerHere(tab) || parts.length === 0) return;
+    try {
+      kits = coveringKits(parts, await loadKits(fetch)).map((k) => k.id);
+    } catch {
+      kits = [];
+    }
+  }
 
   /** Open the program in the editor: as it is, or as the reader's own copy (PL-7). */
   async function openInEditor(remix = false) {
@@ -130,7 +156,7 @@
   <p role="status">{t('library_loading_one')}</p>
 {:else}
   <article class="project">
-    <h1>{project.title}</h1>
+    <h1 lang={project.wordsLang}>{project.title}</h1>
     {#if offline}
       <p class="notice no-print" role="status">{t('library_offline')}</p>
     {/if}
@@ -191,7 +217,7 @@
     <ProjectReactions project={project.id} {t} bind:picking />
 
     {#if project.description}
-      <p class="description">{project.description}</p>
+      <p class="description" lang={project.wordsLang}>{project.description}</p>
     {/if}
 
     <div class="actions no-print">
@@ -222,6 +248,11 @@
       </ul>
       {#if range[1] > 0}
         <p class="meta">{t('library_cost', { cost: randRange(range) })}</p>
+      {/if}
+      {#if kits.length > 0}
+        <p class="no-print">
+          <a href={`${prefix}/store/${kitsHash(kits)}`}>{t('library_kit_link')}</a>
+        </p>
       {/if}
     {/if}
 

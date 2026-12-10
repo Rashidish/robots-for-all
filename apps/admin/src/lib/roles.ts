@@ -76,6 +76,10 @@ export const canEditSeasons = (mine: readonly Role[]): boolean =>
 export const canSeeLessons = (mine: readonly Role[]): boolean =>
   (['content_editor', 'reviewer', 'build_tester', 'owner'] as const).some((r) => hasRole(mine, r));
 
+/** Lessons → Start from a project (project library PL-10): content editors and owners. */
+export const canStartLessonFromProject = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'content_editor') || hasRole(mine, 'owner');
+
 /** Withdraw and restore (more content spec §2.4): owners, reviewers, competition managers. */
 export const canWithdraw = (mine: readonly Role[]): boolean =>
   (['owner', 'reviewer', 'competition_manager'] as const).some((r) => hasRole(mine, r));
