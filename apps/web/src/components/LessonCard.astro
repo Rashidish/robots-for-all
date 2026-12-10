@@ -23,6 +23,7 @@ const { title = data.title, titleLang } = Astro.props;
   data-machines={data.machines.join(' ')}
   data-cost={data.cost_estimate_zar}
   data-parts={data.parts.flatMap((p) => p.part ?? []).join(' ')}
+  data-caps={data.caps.join(' ')}
 >
   <h2>
     <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>

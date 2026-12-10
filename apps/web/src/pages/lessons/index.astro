@@ -20,6 +20,9 @@ const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), le
   <p>
     <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
   </p>
+  <p>
+    <a href={localHref('/caps/')}>{m.lessons_caps_link()}</a>
+  </p>
   {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
     <p>
       <a href={localHref('/projects/')}>{m.library_see()}</a>

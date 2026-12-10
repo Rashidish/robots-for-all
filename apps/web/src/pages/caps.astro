@@ -1,0 +1,160 @@
+---
+// The teachers' CAPS reference (caps-reference spec CR-4): every Coding and Robotics code from
+// content/caps, grouped by phase, grade and area, with the lessons that cover it in that grade.
+// Static and offline like the lessons list; the summaries are reference data in English.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../i18n';
+import { capsPage } from '../caps/page';
+import { gradesLabel } from '../lessons/labels';
+import { getLessons } from '../lessons/load';
+import { localLesson } from '../lessons/translations';
+import { CAPS_PHASES } from '../../../../packages/settings/src/caps-data';
+
+const lessons = await getLessons();
+const lang = pageLang();
+const local = await Promise.all(lessons.map((l) => localLesson(l, lang, lessons)));
+const phases = capsPage(
+  CAPS_PHASES,
+  lessons.map((l, i) => ({
+    id: l.id,
+    title: local[i]?.data.title ?? l.data.title,
+    grades: l.data.grades,
+    caps: l.data.caps
+  }))
+);
+// Reference data is written in English: mark it so screen readers read it right on other pages.
+const dataLang = lang === 'en' ? undefined : 'en';
+const words = m as unknown as Record<string, (inputs?: Record<string, string>) => string>;
+const phaseName = (p: string) => words[`caps_phase_${p}`]?.() ?? p;
+const areaName = (a: string) => words[`caps_area_${a}`]?.() ?? a;
+const day = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-ZA' : lang, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+const lessonsFor = (grade: number, code: string) =>
+  localHref(`/lessons/?grade=${grade}&caps=${encodeURIComponent(code)}`);
+---
+
+<BaseLayout title={m.caps_title()} space="schools">
+  <h1>{m.caps_title()}</h1>
+  <p>{m.caps_intro()}</p>
+  <p class="muted">{m.caps_own_words()}</p>
+  {phases.map((p) => (
+    <section class="phase" aria-labelledby={`phase-${p.phase}`}>
+      <h2 id={`phase-${p.phase}`}>
+        {phaseName(p.phase)} ({gradesLabel([p.grades[0] ?? 0, p.grades.at(-1) ?? 0])})
+      </h2>
+      {p.draft && <p class="draft">{m.caps_draft()}</p>}
+      <p class="muted small">
+        <span lang={dataLang}>{m.caps_source({ source: p.source, date: day(p.updated) })}</span>
+      </p>
+      {p.grades.map((g) => (
+        <details class="grade" id={`grade-${g.grade}`}>
+          <summary>
+            <span class="grade-name">{gradesLabel([g.grade])}</span>
+            <span class="muted small">
+              {m.caps_grade_counts({ codes: String(g.codes), lessons: String(g.covered) })}
+            </span>
+          </summary>
+          {g.areas.map((a) => (
+            <>
+              <h3>{areaName(a.area)}</h3>
+              <ul class="codes">
+                {a.rows.map((r) => (
+                  <li>
+                    <p>
+                      <strong class="code">{r.code}</strong>{' '}
+                      <span lang={dataLang}>{r.summary}</span>
+                    </p>
+                    {r.terms.length > 0 && (
+                      <p class="muted small">{m.caps_terms({ terms: r.terms.join(', ') })}</p>
+                    )}
+                    {r.lessons.length > 0 ? (
+                      <p class="small">
+                        {m.caps_lessons()}{' '}
+                        {r.lessons.map((l, i) => (
+                          <>
+                            {i > 0 && ', '}
+                            <a href={localHref(`/lessons/${l.id}/`)}>{l.title}</a>
+                          </>
+                        ))}
+                        {r.lessons.length > 1 && (
+                          <>
+                            {' · '}
+                            <a href={lessonsFor(g.grade, r.code)}>{m.caps_all_lessons()}</a>
+                          </>
+                        )}
+                      </p>
+                    ) : (
+                      <p class="muted small">{m.caps_no_lessons()}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </details>
+      ))}
+    </section>
+  ))}
+</BaseLayout>
+
+<style>
+  .phase {
+    margin-block: var(--space-5);
+  }
+
+  .draft {
+    padding: var(--space-3);
+    border-left: 4px solid var(--color-gold);
+    background: var(--color-gold-tint);
+  }
+
+  .small {
+    font-size: var(--text-sm);
+  }
+
+  .grade {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .grade summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    cursor: pointer;
+  }
+
+  .grade-name {
+    font-weight: 700;
+  }
+
+  .codes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .codes li {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .codes p {
+    margin: 0;
+  }
+
+  .code {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    margin-block: var(--space-4) var(--space-2);
+  }
+</style>
