@@ -409,7 +409,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **KS-d1: school requests** (2026-12-09, #405): an admin of a verified no-fee school (quintile 1 to 3) asks for kits on the store page with a reason and the school's delivery address (migration 0131); Shop → Kit requests to show each to sponsors or decline it with a note; the public list `open_kit_requests` shows the school, province, quintile, kit and reason, never the address or who asked.
   - [x] **KS-d2: sponsors pay** (2026-12-09, #406): `/sponsor/kits/`, the open requests by province; a sponsor (a signed-in adult) pays by card, EFT or purchase order for a request (migration 0132); the order goes to the school's address, which the sponsor never sees; the request is held for 3 days while the sponsor pays and is sponsored once paid; the sponsor can choose not to be named.
   - [x] **KS-d3: delivery and statistics** (2026-12-09, #407): the school confirms delivery with the learners who will use the kits (migration 0133); the sponsor gets one email from the notify service; `kits_delivered` and `sponsored_learners` in impact reporting by province, quintile and area.
-- [ ] ⏸ **Owner review and lawyer check** of the checkout wording before the store switch goes on.
+- [ ] ⏸ **Owner review and lawyer check** of the checkout wording before the store switch goes on. Owner review done (2026-12-10: "Checkout wording all good"); the lawyer check remains (`docs/legal/lawyer-review.md` §3.2), and the cooling-off, returns and refunds wording comes with KS-c.
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
