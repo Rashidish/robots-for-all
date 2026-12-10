@@ -1082,3 +1082,74 @@ describe('top makers boards (PL-e2, migration 0154)', () => {
     expect(Object.keys(await boards()).sort()).toEqual(['4-6', 'adults', 'no_fee']);
   });
 });
+
+describe('maker certificates and notices (PL-e3a, migration 0155)', () => {
+  const publish = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const sweep = () =>
+    one(t.service<{ n: number }>(`select public.library_maker_sweep() as n`)).then((r) => r.n);
+
+  it('records each new badge once: news for the maker, a badge award and a parent note', async () => {
+    await autoOn();
+    await t.as(ROOT, `select public.library_reward_settings_set($1, 8, $2, $3, $4, 7, 20)`, [
+      [1, 2, 3, 4, 5],
+      [1, 7, 11, 16, 21],
+      [50, 100, 150, 250, 400],
+      [10, 400, 1000, 2500]
+    ]);
+    await switchChildrenOn();
+    expect(await shareAsLearner()).toBe('awaiting_parent');
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    await publish();
+    await shareAsAdult(P2);
+    await publish();
+
+    // Level 1 (bonus 50) makes both Tinkerers and Trailblazers.
+    expect(await sweep()).toBe(4);
+    expect(await sweep()).toBe(0);
+    const news = await asLearner<{ badge: string }>(
+      learner,
+      `select badge from public.my_maker_news()`
+    );
+    expect(news.map((n) => n.badge).sort()).toEqual(['level-tinkerer', 'title-trailblazer']);
+    const awards = await t.owner<{ badge_id: string }>(
+      `select badge_id from public.badge_awards where learner_id = $1 order by badge_id`,
+      [learner]
+    );
+    expect(awards.map((a) => a.badge_id)).toEqual(['level-tinkerer', 'title-trailblazer']);
+    const notes = await t.owner<{ body: string; learner_id: string }>(
+      `select body, learner_id from public.parent_messages
+        where user_id = $1 and kind = 'badge' order by body`,
+      [PARENT]
+    );
+    expect(notes).toEqual([
+      { body: 'level-tinkerer', learner_id: learner },
+      { body: 'title-trailblazer', learner_id: learner }
+    ]);
+    // An adult maker gets news only.
+    const adult = await t.as<{ badge: string }>(MAKER, `select badge from public.my_maker_news()`);
+    expect(adult).toHaveLength(2);
+    const badges = await t.as<{ badge: string }>(
+      MAKER,
+      `select badge from public.my_library_badges()`
+    );
+    expect(badges.map((b) => b.badge)).toEqual(['title-trailblazer', 'level-tinkerer']);
+
+    // Closing the news; a title lost later is never announced again or taken away.
+    await asLearner(learner, `select public.my_maker_news_seen()`);
+    expect(await asLearner(learner, `select badge from public.my_maker_news()`)).toEqual([]);
+    await t.as(ROOT, `select public.library_reward_settings_set($1, 8, $2, $3, $4, 7, 20)`, [
+      [1, 2, 3, 4, 5],
+      [1, 7, 11, 16, 21],
+      [50, 100, 150, 250, 400],
+      [100, 400, 1000, 2500]
+    ]);
+    expect(await sweep()).toBe(0);
+    expect(
+      await t.owner(`select 1 from public.badge_awards where badge_id = 'title-trailblazer'`)
+    ).toHaveLength(1);
+    await expect(t.as(MAKER, `select public.library_maker_sweep()`)).rejects.toThrow();
+  });
+});

@@ -107,12 +107,17 @@ const WORDS: Record<string, Record<string, string>> = { en, zu };
 export const words = (language: string, key: string) =>
   WORDS[language]?.[key] ?? WORDS['en']?.[key] ?? key;
 
-/** What the message says. A badge note holds only the badge's id (migration 0067); its words
- * come from the parent's language here. */
+/** A child's maker badge from the community project library (migration 0155), not the parent's. */
+export const isMakerBadge = (id: string) =>
+  /^(level|title)-[a-z]+$/.test(id) || id === 'featured-maker';
+
+/** What the message says. A badge note holds only the badge's id (migrations 0067, 0155); its
+ * words come from the parent's language here. */
 export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string {
   if (d.kind !== 'badge') return d.body;
   const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
-  return `${words(d.language, 'parent_badge_message')} ${name}`;
+  const lead = isMakerBadge(d.body) ? 'parent_child_badge_message' : 'parent_badge_message';
+  return `${words(d.language, lead)} ${name}`;
 }
 
 /** The back office's channel settings (Communications → Channels, migration 0065). */

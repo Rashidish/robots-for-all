@@ -38,7 +38,11 @@ export const MAKER_BADGES = [
   'level-builder',
   'level-maker',
   'level-engineer',
-  'level-inventor'
+  'level-inventor',
+  'title-trailblazer',
+  'title-pioneer',
+  'title-visionary',
+  'title-legend'
 ] as const;
 
 export interface Badge {
