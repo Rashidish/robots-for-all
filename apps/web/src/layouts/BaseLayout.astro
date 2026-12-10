@@ -16,9 +16,17 @@ interface Props {
   wide?: boolean;
   /** Leave out the bottom menu (a page that shows its own, such as the learner's page). */
   bottomNav?: boolean;
+  /** The space the page belongs to, which colours its title banner (brand §2.2). */
+  space?: 'schools' | 'families';
 }
 
-const { title, description = m.app_description(), wide = false, bottomNav = true } = Astro.props;
+const {
+  title,
+  description = m.app_description(),
+  wide = false,
+  bottomNav = true,
+  space
+} = Astro.props;
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
 
@@ -50,7 +58,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     </a>
     <SiteHeader />
     <Banner />
-    <main id="main" tabindex="-1" class:list={[{ wide }]}>
+    <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>
       <slot />
     </main>
     <SiteFooter />

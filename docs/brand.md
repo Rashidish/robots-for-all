@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.15 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.16 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -54,6 +54,8 @@ Certificates, sheets and cut templates print in black and white or in petrol `#0
 Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words saying what went wrong, never as decoration. It is not a brand colour: the marketing chat may replace it. Warnings use a gold-tint chip with gold-ink text.
 
 **In the product (BRAND-2 part 3b1):** pages for schools and teachers (teacher courses, the programme and tasks, Collect, moderation, the district and school statements) carry an aqua sky banner; family pages (Help at home, the weekly home page) a sea glass one. On *Your account*, each school's name sits in a small aqua sky banner, each club's and event organiser's in sea glass, and *Your children* and *Family group* in sea glass. Banners print as plain ink headings. The Electronics families keep a colour each, from the palette: brain ink on petrol, senses petrol, muscles aqua sky, nerves gold, power petrol 3.
+
+**Page titles (2026-12-10, owner: pages without the CI):** every page's title is a banner in its space's colour (petrol 1 by default; aqua sky on teacher pages such as Junior for teachers; sea glass for families), set once in the site's base styles and the back office's, so a new page gets it without extra code. Titles already inside a banner, hidden titles and slide titles are left as they are; printed pages show the title as plain ink. On the back-office home the greeting banner takes the title's place.
 
 **Code editor, simulator, badges and certificates (BRAND-2 part 3b2):** the editor's frame is petrol: the top bar, the Blocks/Python switch and the Download button. Other buttons are white with a petrol edge, the Junior link is a gold chip, and the workspace uses the brand greys. The coding blocks keep their MakeCode-style category colours (owner decision 2026-11-22; orange replaced in v1.7). In the robot world the robot is petrol, its trail petrol 1 and the floor white. Walls, zones, the pen line and targets picture a real arena and keep their colours, each 3 : 1 on the floor. Badges and the season badge use the palette (deep ink outlines, petrol and sea glass ribbons, gold or petrol rings); the tan of real cardboard stays only where a badge pictures cardboard. On certificates, the taking-part medal and special awards are petrol and aqua sky, and gold, silver and bronze stay as real medal colours. Printed sheets stay black and grey, apart from the Junior picture cards (v1.7). Junior's and Stories' red record button, green start card and play buttons are unchanged.
 
@@ -130,6 +132,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 
 | Version | Date | Change |
 |---|---|---|
+| 1.16 | 2026-12-10 | Every page title is a banner in its space colour (site and back office), after the owner found pages without the CI |
 | 1.15 | 2026-12-08 | Owner: the learner's fifth bottom-menu item reads **Inbox** (not News), as in §5b; it still opens the newsletter's child edition |
 | 1.14 | 2026-12-08 | The learner's bottom menu gets its fifth item: News (the newsletter's child edition) with the Inbox icon, between Learn and Profile; elsewhere News is in Menu for people signed in. A petrol dot marks a new issue (newsletter NL-a1) |
 | 1.13 | 2026-12-08 | Six icons for Build together's picture messages (BT-A2): Thumbs up = `thumbs-up`, Your turn = `repeat-2`, Look here = `eye`, Help = `hand`, Try it = `play`, Well done = `star`; 25 icons |
