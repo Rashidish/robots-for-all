@@ -1,6 +1,8 @@
 // The shared topic engine (machines spec §6, electronics spec §6): Machines and Electronics topics
 // use one format, checks and pages; each content kind has its own families, folder and route.
 import { z } from 'astro/zod';
+import { CAPS_CODE } from '../../../../packages/settings/src/caps';
+import { capsProblems } from '../../../../packages/settings/src/caps-data';
 
 /** The most words a card may have: it opens inside a lesson on a small phone (machines FR-3). */
 export const CARD_MAX_WORDS = 40;
@@ -25,27 +27,16 @@ export const topicIdSchema = (what: string) =>
     .string()
     .regex(/^[a-z]+(-[a-z]+)*$/, `${what} ids are lower-case words joined by "-", like gear-train`);
 
-/**
- * A CAPS Coding and Robotics code: the 2021 draft's `<strand>.<grade>.<term>` for Grades 4–6
- * (docs/caps-intermediate-senior-codes.md), or the gazetted C.1–C.7, R.1–R.7, D.1–D.10 for
- * Grades 7–9 (docs/caps-senior-codes.md).
- */
-export const CAPS_CODE = /^((AC|RS|IE|AS|PAT)\.[4-6]\.[1-4]|C\.[1-7]|R\.[1-7]|D\.([1-9]|10))$/;
+/** A CAPS Coding and Robotics code's form (content/caps; spec docs/specs/caps-reference.md). */
+export { CAPS_CODE };
 
-/** Problems with a topic's CAPS codes read with its grades: each code must fit one of them. */
+/** Problems with a topic's CAPS codes read with its grades, against the CAPS reference (CR-2). */
 export function capsGradeProblems(caps: readonly string[], grades: readonly number[]): string[] {
-  const problems: string[] = [];
-  for (const code of caps) {
-    if (!CAPS_CODE.test(code)) continue; // the code's form is checked on its own
-    const draft = /^[A-Z]+\.(\d)\.\d$/.exec(code);
-    if (draft) {
-      if (!grades.includes(Number(draft[1])))
-        problems.push(`${code} is a Grade ${draft[1]} code: add Grade ${draft[1]} or remove it`);
-    } else if (!grades.some((g) => g >= 7 && g <= 9)) {
-      problems.push(`${code} is a Senior Phase code (Grades 7–9): the topic has none of them`);
-    }
-  }
-  return problems;
+  // A code's form is checked on its own (CAPS_CODE in the schema).
+  return capsProblems(
+    caps.filter((code) => CAPS_CODE.test(code)),
+    grades
+  );
 }
 
 const lessonId = z.string().regex(/^p[1-3]-[a-z]+-\d{2}$/, 'lesson ids look like p1-crank-01');

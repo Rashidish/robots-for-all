@@ -174,7 +174,7 @@ describe('missions', () => {
   it('a mission says its grades, term, CAPS codes, kind and way of moving (FR-9, FR-10)', () => {
     expect(missionProblems(slide, 'bee')).toEqual([]);
     expect(missionProblems({ ...water, caps: ['C.9', 'R.6'] }, 'rhino-to-water')).toEqual([
-      'rhino-to-water: "C.9" is not a Foundation Phase CAPS code (C.1–7, R.1–7, D.1–10)'
+      'rhino-to-water: "C.9" is not a CAPS code (C.1–7, R.1–7, D.1–10; Grades 4–6: AC, RS, IE, AS or PAT.<grade>.<term>)'
     ]);
     expect(missionProblems({ ...water, caps: [] }, 'rhino-to-water')).toHaveLength(1);
     expect(missionProblems({ ...water, grades: [7] }, 'rhino-to-water')).toHaveLength(1);
@@ -319,8 +319,9 @@ describe('CAPS codes per grade (docs/caps-foundation-codes.md)', () => {
     expect(capsProblems(['D.5'], [1, 2])).toEqual(["D.5 isn't taught in Grade 1 (CAPS: N/A)"]);
     expect(capsProblems(['D.10'], [2])).toEqual(["D.10 isn't taught in Grade 2 (CAPS: N/A)"]);
     expect(capsProblems(['X.1'], [1])).toEqual([
-      '"X.1" is not a Foundation Phase CAPS code (C.1–7, R.1–7, D.1–10)'
+      '"X.1" is not a CAPS code (C.1–7, R.1–7, D.1–10; Grades 4–6: AC, RS, IE, AS or PAT.<grade>.<term>)'
     ]);
+    expect(capsProblems(['RS.4.1'], [1])).toEqual(["RS.4.1 isn't a CAPS code for Grade 1"]);
   });
 });
 

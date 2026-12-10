@@ -1,0 +1,551 @@
+{
+  "phase": "intermediate",
+  "grades": [4, 5, 6],
+  "status": "draft",
+  "grade_rule": "one",
+  "source": "DBE draft CAPS Coding and Robotics, Grades 4–6 (published for comment 19 March 2021), §3 annual teaching plans; our own <strand>.<grade>.<term> codes",
+  "version": "2021-draft",
+  "updated": "2026-12-10",
+  "codes": [
+    {
+      "code": "AC.4.1",
+      "area": "coding",
+      "summary": "Text variables (create, name, delete, store input, output); join and ask blocks; number variables",
+      "grades": [4],
+      "terms": {
+        "4": [1]
+      }
+    },
+    {
+      "code": "AC.4.2",
+      "area": "coding",
+      "summary": "Add and subtract operators; multiply and divide operators",
+      "grades": [4],
+      "terms": {
+        "4": [2]
+      }
+    },
+    {
+      "code": "AC.4.3",
+      "area": "coding",
+      "summary": "Greater-than and less-than operators; if-then",
+      "grades": [4],
+      "terms": {
+        "4": [3]
+      }
+    },
+    {
+      "code": "AC.4.4",
+      "area": "coding",
+      "summary": "Repeat; if-then with more than one condition",
+      "grades": [4],
+      "terms": {
+        "4": [4]
+      }
+    },
+    {
+      "code": "AC.5.1",
+      "area": "coding",
+      "summary": "Join, ask, number variables; if-then-else; hide/show variables; set x and y; random; AND/OR; nested ifs",
+      "grades": [5],
+      "terms": {
+        "5": [1]
+      }
+    },
+    {
+      "code": "AC.5.2",
+      "area": "coding",
+      "summary": "Repeat-until; random",
+      "grades": [5],
+      "terms": {
+        "5": [2]
+      }
+    },
+    {
+      "code": "AC.5.3",
+      "area": "coding",
+      "summary": "Touching block; go to (x, y); broadcasting and wait",
+      "grades": [5],
+      "terms": {
+        "5": [3]
+      }
+    },
+    {
+      "code": "AC.5.4",
+      "area": "coding",
+      "summary": "Change x/y by; repeat; if-then; revision project",
+      "grades": [5],
+      "terms": {
+        "5": [4]
+      }
+    },
+    {
+      "code": "AC.6.1",
+      "area": "coding",
+      "summary": "Random; AND/OR operators; nested if statements",
+      "grades": [6],
+      "terms": {
+        "6": [1]
+      }
+    },
+    {
+      "code": "AC.6.2",
+      "area": "coding",
+      "summary": "If-then, if-then-else; repeat and nested repeats; pen block; number variables",
+      "grades": [6],
+      "terms": {
+        "6": [2]
+      }
+    },
+    {
+      "code": "AC.6.3",
+      "area": "coding",
+      "summary": "Lists: insert, add, delete, check whether an item exists",
+      "grades": [6],
+      "terms": {
+        "6": [3]
+      }
+    },
+    {
+      "code": "AC.6.4",
+      "area": "coding",
+      "summary": "Lists (up to two): count items, get an item by position; timer block; revision project",
+      "grades": [6],
+      "terms": {
+        "6": [4]
+      }
+    },
+    {
+      "code": "RS.4.1",
+      "area": "robotics",
+      "summary": "Microcontrollers; input, process, output; block programming interface; LED and buzzer output",
+      "grades": [4],
+      "terms": {
+        "4": [1]
+      }
+    },
+    {
+      "code": "RS.4.2",
+      "area": "robotics",
+      "summary": "Microcontroller layout; LED and buzzer; several LEDs",
+      "grades": [4],
+      "terms": {
+        "4": [2]
+      }
+    },
+    {
+      "code": "RS.4.3",
+      "area": "robotics",
+      "summary": "Several LEDs in sequence; structures; mechanical fasteners",
+      "grades": [4],
+      "terms": {
+        "4": [3]
+      }
+    },
+    {
+      "code": "RS.4.4",
+      "area": "robotics",
+      "summary": "Structures and fastening methods; several input devices; DC motor",
+      "grades": [4],
+      "terms": {
+        "4": [4]
+      }
+    },
+    {
+      "code": "RS.5.1",
+      "area": "robotics",
+      "summary": "LED and buzzer output; wired digital input (buttons, keypad)",
+      "grades": [5],
+      "terms": {
+        "5": [1]
+      }
+    },
+    {
+      "code": "RS.5.2",
+      "area": "robotics",
+      "summary": "Output sequences; button and keypad input; introduction to DC motors",
+      "grades": [5],
+      "terms": {
+        "5": [2]
+      }
+    },
+    {
+      "code": "RS.5.3",
+      "area": "robotics",
+      "summary": "DC motors and changing direction; input devices; structures; pulleys (two)",
+      "grades": [5],
+      "terms": {
+        "5": [3]
+      }
+    },
+    {
+      "code": "RS.5.4",
+      "area": "robotics",
+      "summary": "Structures; pulleys (three); several inputs; sensors; DC motor",
+      "grades": [5],
+      "terms": {
+        "5": [4]
+      }
+    },
+    {
+      "code": "RS.6.1",
+      "area": "robotics",
+      "summary": "Input sensors: temperature, light (LDR), humidity",
+      "grades": [6],
+      "terms": {
+        "6": [1]
+      }
+    },
+    {
+      "code": "RS.6.2",
+      "area": "robotics",
+      "summary": "Motion, temperature, light and humidity sensors; LED and buzzer; number variables; DC motors",
+      "grades": [6],
+      "terms": {
+        "6": [2]
+      }
+    },
+    {
+      "code": "RS.6.3",
+      "area": "robotics",
+      "summary": "Several input devices and sensors; DC motor; structures; gears (two); linkages (two)",
+      "grades": [6],
+      "terms": {
+        "6": [3]
+      }
+    },
+    {
+      "code": "RS.6.4",
+      "area": "robotics",
+      "summary": "Structures; gears (two); linkages (two)",
+      "grades": [6],
+      "terms": {
+        "6": [4]
+      }
+    },
+    {
+      "code": "IE.4.1",
+      "area": "internet",
+      "summary": "Input, output and processing parts of phones and tablets",
+      "grades": [4],
+      "terms": {
+        "4": [1]
+      }
+    },
+    {
+      "code": "IE.4.2",
+      "area": "internet",
+      "summary": "Parts of laptops and desktops: storage, processor",
+      "grades": [4],
+      "terms": {
+        "4": [2]
+      }
+    },
+    {
+      "code": "IE.4.3",
+      "area": "internet",
+      "summary": "How communication developed, including indigenous methods; technology's effect on communication",
+      "grades": [4],
+      "terms": {
+        "4": [3]
+      }
+    },
+    {
+      "code": "IE.4.4",
+      "area": "internet",
+      "summary": "Advantages of the internet; risks: overuse, screen time, fake news",
+      "grades": [4],
+      "terms": {
+        "4": [4]
+      }
+    },
+    {
+      "code": "IE.5.1",
+      "area": "internet",
+      "summary": "Using the internet appropriately",
+      "grades": [5],
+      "terms": {
+        "5": [1]
+      }
+    },
+    {
+      "code": "IE.5.2",
+      "area": "internet",
+      "summary": "Online crime: piracy, plagiarism and copyright, identity theft",
+      "grades": [5],
+      "terms": {
+        "5": [2]
+      }
+    },
+    {
+      "code": "IE.5.3",
+      "area": "internet",
+      "summary": "Web browsers and home pages; searching for images well",
+      "grades": [5],
+      "terms": {
+        "5": [3]
+      }
+    },
+    {
+      "code": "IE.5.4",
+      "area": "internet",
+      "summary": "Digital citizenship: digital footprint, privacy, reputation and respect, cyberbullying, netiquette",
+      "grades": [5],
+      "terms": {
+        "5": [4]
+      }
+    },
+    {
+      "code": "IE.6.1",
+      "area": "internet",
+      "summary": "Internet of Things: how devices connect; wired and wireless networks; Bluetooth; Wi-Fi",
+      "grades": [6],
+      "terms": {
+        "6": [1]
+      }
+    },
+    {
+      "code": "IE.6.2",
+      "area": "internet",
+      "summary": "Devices that send and receive information; how inputs create data",
+      "grades": [6],
+      "terms": {
+        "6": [2]
+      }
+    },
+    {
+      "code": "IE.6.3",
+      "area": "internet",
+      "summary": "Cloud computing: how data is stored and reached",
+      "grades": [6],
+      "terms": {
+        "6": [3]
+      }
+    },
+    {
+      "code": "IE.6.4",
+      "area": "internet",
+      "summary": "Automation and the Internet of Things",
+      "grades": [6],
+      "terms": {
+        "6": [4]
+      }
+    },
+    {
+      "code": "AS.4.1",
+      "area": "applications",
+      "summary": "Text editing: basic formatting, pictures, headings; CAD: interface, new drawing, saving, line tool",
+      "grades": [4],
+      "terms": {
+        "4": [1]
+      }
+    },
+    {
+      "code": "AS.4.2",
+      "area": "applications",
+      "summary": "Spreadsheets: rows, columns, cells, formatting, add/subtract formulas, bar charts; CAD: line, circle, rectangle",
+      "grades": [4],
+      "terms": {
+        "4": [2]
+      }
+    },
+    {
+      "code": "AS.4.3",
+      "area": "applications",
+      "summary": "Presentations: interface and slide layout; CAD: rectangle with lines and circles",
+      "grades": [4],
+      "terms": {
+        "4": [3]
+      }
+    },
+    {
+      "code": "AS.4.4",
+      "area": "applications",
+      "summary": "Presentations with images; video: recording, uploading, title screen",
+      "grades": [4],
+      "terms": {
+        "4": [4]
+      }
+    },
+    {
+      "code": "AS.5.1",
+      "area": "applications",
+      "summary": "Text editing: bulleted and numbered lists; CAD: dimension and round tools",
+      "grades": [5],
+      "terms": {
+        "5": [1]
+      }
+    },
+    {
+      "code": "AS.5.2",
+      "area": "applications",
+      "summary": "Spreadsheets: pie charts, AutoSum, multiply/divide formulas, a cost sheet; CAD: dimensions, curve tool",
+      "grades": [5],
+      "terms": {
+        "5": [2]
+      }
+    },
+    {
+      "code": "AS.5.3",
+      "area": "applications",
+      "summary": "Presentations: slide order, copy and paste, animation, video; CAD: trim and offset",
+      "grades": [5],
+      "terms": {
+        "5": [3]
+      }
+    },
+    {
+      "code": "AS.5.4",
+      "area": "applications",
+      "summary": "Presentations with images; video: text, colour, transitions, sound effects",
+      "grades": [5],
+      "terms": {
+        "5": [4]
+      }
+    },
+    {
+      "code": "AS.6.1",
+      "area": "applications",
+      "summary": "Text editing: tables, shading, line spacing; CAD: extrude and round for 3D",
+      "grades": [6],
+      "terms": {
+        "6": [1]
+      }
+    },
+    {
+      "code": "AS.6.2",
+      "area": "applications",
+      "summary": "Spreadsheets: filter and sort, SUM/AVERAGE/MAX/MIN/ROUND, line charts; CAD: 3D cut",
+      "grades": [6],
+      "terms": {
+        "6": [2]
+      }
+    },
+    {
+      "code": "AS.6.3",
+      "area": "applications",
+      "summary": "Presentations: pictures, video, graphs, flowcharts, object animation; CAD: 3D revolve",
+      "grades": [6],
+      "terms": {
+        "6": [3]
+      }
+    },
+    {
+      "code": "AS.6.4",
+      "area": "applications",
+      "summary": "Presentations with video; video: trimming and joining clips",
+      "grades": [6],
+      "terms": {
+        "6": [4]
+      }
+    },
+    {
+      "code": "PAT.4.1",
+      "area": "pat",
+      "summary": "Builds towards the Grade 4 Term 1 practical assessment task (week 9)",
+      "grades": [4],
+      "terms": {
+        "4": [1]
+      }
+    },
+    {
+      "code": "PAT.4.2",
+      "area": "pat",
+      "summary": "Builds towards the Grade 4 Term 2 practical assessment task (week 9)",
+      "grades": [4],
+      "terms": {
+        "4": [2]
+      }
+    },
+    {
+      "code": "PAT.4.3",
+      "area": "pat",
+      "summary": "Builds towards the Grade 4 Term 3 practical assessment task (week 9)",
+      "grades": [4],
+      "terms": {
+        "4": [3]
+      }
+    },
+    {
+      "code": "PAT.4.4",
+      "area": "pat",
+      "summary": "Builds towards the Grade 4 Term 4 practical assessment task (week 9)",
+      "grades": [4],
+      "terms": {
+        "4": [4]
+      }
+    },
+    {
+      "code": "PAT.5.1",
+      "area": "pat",
+      "summary": "Builds towards the Grade 5 Term 1 practical assessment task (week 9)",
+      "grades": [5],
+      "terms": {
+        "5": [1]
+      }
+    },
+    {
+      "code": "PAT.5.2",
+      "area": "pat",
+      "summary": "Builds towards the Grade 5 Term 2 practical assessment task (week 9)",
+      "grades": [5],
+      "terms": {
+        "5": [2]
+      }
+    },
+    {
+      "code": "PAT.5.3",
+      "area": "pat",
+      "summary": "Builds towards the Grade 5 Term 3 practical assessment task (week 9)",
+      "grades": [5],
+      "terms": {
+        "5": [3]
+      }
+    },
+    {
+      "code": "PAT.5.4",
+      "area": "pat",
+      "summary": "Builds towards the Grade 5 Term 4 practical assessment task (week 9)",
+      "grades": [5],
+      "terms": {
+        "5": [4]
+      }
+    },
+    {
+      "code": "PAT.6.1",
+      "area": "pat",
+      "summary": "Builds towards the Grade 6 Term 1 practical assessment task (week 9)",
+      "grades": [6],
+      "terms": {
+        "6": [1]
+      }
+    },
+    {
+      "code": "PAT.6.2",
+      "area": "pat",
+      "summary": "Builds towards the Grade 6 Term 2 practical assessment task (week 9)",
+      "grades": [6],
+      "terms": {
+        "6": [2]
+      }
+    },
+    {
+      "code": "PAT.6.3",
+      "area": "pat",
+      "summary": "Builds towards the Grade 6 Term 3 practical assessment task (week 9)",
+      "grades": [6],
+      "terms": {
+        "6": [3]
+      }
+    },
+    {
+      "code": "PAT.6.4",
+      "area": "pat",
+      "summary": "Builds towards the Grade 6 Term 4 practical assessment task (week 9)",
+      "grades": [6],
+      "terms": {
+        "6": [4]
+      }
+    }
+  ]
+}

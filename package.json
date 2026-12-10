@@ -28,6 +28,7 @@
     "build:admin": "npm run build -w apps/admin",
     "sheet-codes": "node scripts/sheet-codes.mjs",
     "translation-hash": "node --experimental-strip-types scripts/translation-hash.ts",
+    "go-live-check": "node --experimental-strip-types scripts/go-live-check.ts",
     "helper-safety": "node --experimental-strip-types scripts/helper-safety.ts"
   },
   "devDependencies": {

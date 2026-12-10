@@ -8,6 +8,8 @@
 // - turns (CAPS Grade 2): forward, back, turn left, turn right, turn around.
 // The same program becomes robot calls for the real cart (FR-5): one square is SQUARE_MM.
 
+import { capsProblems } from '../../settings/src/caps-data';
+
 /** Direction arrows (CAPS Grades R–1): the robot faces the arrow, then moves. */
 export const ARROWS = ['north', 'east', 'south', 'west'] as const;
 export type Arrow = (typeof ARROWS)[number];
@@ -97,34 +99,11 @@ export const KINDS = [
 export const PATTERN_TASKS = ['copy', 'complete', 'error', 'make'] as const;
 export type PatternTask = (typeof PATTERN_TASKS)[number];
 export type Kind = (typeof KINDS)[number];
-/** CAPS Foundation Phase codes: C.1–C.7 coding, R.1–R.7 robotics, D.1–D.10 digital concepts. */
-export const CAPS_CODE = /^(C\.[1-7]|R\.[1-7]|D\.([1-9]|10))$/;
 /**
- * Codes CAPS doesn't teach in a grade (docs/caps-foundation-codes.md, "N/A"): tagging an item for
- * that grade with one of them is a mistake. Grade R is 0.
+ * Problems with an item's CAPS codes for its grades (unknown codes, or N/A in a grade), from the
+ * shared CAPS reference (content/caps, spec docs/specs/caps-reference.md CR-2).
  */
-const CAPS_NOT_IN: Record<number, readonly string[]> = {
-  0: ['C.7', 'R.3', 'D.4', 'D.5', 'D.6', 'D.10'],
-  1: ['D.5', 'D.6', 'D.10'],
-  2: ['D.10'],
-  3: ['D.10']
-};
-/** Problems with an item's CAPS codes for its grades (unknown codes, or N/A in a grade). */
-export function capsProblems(codes: readonly string[], grades: readonly number[]): string[] {
-  const out: string[] = [];
-  for (const code of codes) {
-    if (!CAPS_CODE.test(code)) {
-      out.push(`"${code}" is not a Foundation Phase CAPS code (C.1–7, R.1–7, D.1–10)`);
-      continue;
-    }
-    const off = grades.filter((g) => CAPS_NOT_IN[g]?.includes(code));
-    if (off.length)
-      out.push(
-        `${code} isn't taught in Grade ${off.map((g) => (g === 0 ? 'R' : String(g))).join(', ')} (CAPS: N/A)`
-      );
-  }
-  return out;
-}
+export { capsProblems };
 /** One square on the floor (spec §2: like classroom floor robots). */
 export const SQUARE_MM = 150;
 

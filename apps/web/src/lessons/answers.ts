@@ -2,7 +2,7 @@
 // the tables they fill in and the steps they tick off, taken from the lesson's own PRIMM text so a
 // sheet never drifts from its lesson. The filled-in sheet is the record a teacher later enters in
 // the app for a learner or team.
-import { PRIMM_STEPS } from './schema';
+import { PRIMM_STEPS } from './steps';
 
 export type SheetItem =
   | { kind: 'question'; text: string }

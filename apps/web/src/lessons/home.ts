@@ -1,7 +1,7 @@
 // Try at home (parent engagement PE-1, PE-3): the lesson's `## Try at home` section, for the
 // family page /home/<lesson>/. Sections are matched by position against the English headings, so
 // a translation's translated heading works too.
-import { HOME_STEP } from './schema';
+import { HOME_STEP } from './steps';
 import { splitSections } from './slides';
 
 const ENTITIES: Record<string, string> = {

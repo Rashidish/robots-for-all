@@ -1,6 +1,6 @@
 # Spec: CAPS reference and AI-suggested CAPS links
 
-> **Version:** 0.3 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
+> **Version:** 0.4 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
 > Depends on: lesson format (ADR-0004), back office review flow (`docs/specs/back-office.md`, `docs/specs/back-office-content-review.md`), Junior missions (`docs/specs/junior.md` FR-9), Machines topics. Seed lists: `docs/caps-foundation-codes.md` (R–3), `docs/caps-senior-codes.md` (7–9, gazetted), `docs/caps-intermediate-senior-codes.md` (4–6, 2021 draft).
 
 ## 1. Purpose
@@ -41,7 +41,8 @@ One file per phase in `content/caps/`, checked at build:
 - `senior.json` (7–9) comes from `docs/caps-senior-codes.md` (gazetted 2024, `"status": "gazetted"`): codes C.1–C.7, R.1–R.7, D.1–D.10, each with a summary **per grade** (`by_grade`), the **terms** each code is taught in per grade (`terms`), and the hardware and micro:bit blocks per grade as notes for editors.
 - `intermediate.json` (4–6) comes from the Intermediate half of `docs/caps-intermediate-senior-codes.md`, built from the 2021 draft, marked `"status": "draft"` until the gazetted PDF arrives (owner action, before go-live). The draft doesn't number its topics, so it keeps our codes **`<strand>.<grade>.<term>`**, e.g. `RS.6.3` (strands AC, RS, IE, AS, plus PAT). The gazetted Intermediate CAPS very likely uses C/R/D like the other phases; if so, every Grade 4–6 tag is re-mapped then.
 - **A code means something different in each phase** (C.2 in Grade R is arrows; in Grade 9 it is block code with conditions), so the checker always reads a code with the item's grades. An item spanning two phases (e.g. Grades 6–7) must use codes valid in both, or list them per phase.
-- **Go-live check:** the production build fails while any phase is still `"status": "draft"` (it warns in previews). That way the gazetted update can't be forgotten.
+- **Go-live check:** every build warns while any phase is still `"status": "draft"`; the go-live build (`CAPS_GO_LIVE=true`) and `npm run go-live-check` fail. That way the gazetted update can't be forgotten. (Production deploys on every push to `main`, so failing it now would stop every deploy until the gazetted PDF arrives.)
+- **`grade_rule`** in each file says how a code fits an item's grades inside the phase: `every` (Foundation, Senior: taught in each of the item's grades in that phase) or `one` (the Grades 4–6 draft codes, which name one grade: the item needs that grade). Codes are checked in the phase of each grade, so an item spanning two phases may mix codes.
 - Each entry has: the code, its content area, a short summary in our own words, and the grades it applies to (CAPS's N/A cells are left out).
 
 ## 3. Where it's used
@@ -91,7 +92,7 @@ One file per phase in `content/caps/`, checked at build:
 
 Spec approved by the owner (2026-11-28).
 
-1. **CR-1, CR-2:** the reference format, `foundation.json` from `docs/caps-foundation-codes.md`, `senior.json` from `docs/caps-senior-codes.md` (gazetted), and `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (draft status, go-live check); the shared checker; Junior switches to it.
+1. **CR-1, CR-2** *(built 2026-12-10)*: the reference format, `foundation.json` from `docs/caps-foundation-codes.md`, `senior.json` from `docs/caps-senior-codes.md` (gazetted), and `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (draft status, go-live check); the shared checker; Junior switches to it.
 2. **Gazetted update** *(before go-live)*: Grades 7–9 done (2026-11-29). The owner uploads the gazetted Grades 4–6 PDF; the planning chat updates the list; Claude Code updates the data and fixes the lessons the build reports.
 3. **CR-3, CR-6:** the `caps` field on all content kinds, the build checks and the update report.
 4. **CR-5:** the back-office picker, AI suggestions and the batch run (tag the existing lessons).
@@ -104,3 +105,4 @@ Spec approved by the owner (2026-11-28).
 | 0.1 | 2026-11-28 | First draft: one CAPS reference for Grades R–9 as data, checked everywhere; AI suggests links from the list, a person confirms |
 | 0.2 | 2026-11-28 | Approved; Grades 4–9 from the 2021 drafts with strand.grade.term codes; production build blocked until the gazetted versions replace the drafts |
 | 0.3 | 2026-11-29 | Senior Phase gazetted (2024): same C/R/D codes as the Foundation Phase, per-grade summaries and terms; `senior.json` from `docs/caps-senior-codes.md`; only Grades 4–6 remain draft |
+| 0.4 | 2026-12-10 | CR-1, CR-2 built: `content/caps/*.json`, the shared checker in `packages/settings/src/caps.ts`; go-live check as a warning plus `CAPS_GO_LIVE=true` and `npm run go-live-check`; `grade_rule` per phase |

@@ -1,0 +1,155 @@
+{
+  "phase": "foundation",
+  "grades": [0, 1, 2, 3],
+  "status": "gazetted",
+  "grade_rule": "every",
+  "source": "DBE CAPS Coding and Robotics, Foundation Phase, §2.12 Tables 2.2–2.4 (gazetted 2024)",
+  "version": "2024",
+  "updated": "2026-12-10",
+  "codes": [
+    {
+      "code": "C.1",
+      "area": "coding",
+      "summary": "Develop instructions to solve a problem (sequence picture stories, plan a route)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.2",
+      "area": "coding",
+      "summary": "Present a solution with symbols (arrows; repeats from Grade 1; turns and IF in Grade 2)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.3",
+      "area": "coding",
+      "summary": "Interpret and carry out given instructions (act out code)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.4",
+      "area": "coding",
+      "summary": "Debug: find and fix errors",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.5",
+      "area": "coding",
+      "summary": "Evaluate: compare solutions, make them shorter or better",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.6",
+      "area": "coding",
+      "summary": "Identify, recognise and copy patterns",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "C.7",
+      "area": "coding",
+      "summary": "Create or complete a pattern (extend, create, explain)",
+      "grades": [1, 2, 3]
+    },
+    {
+      "code": "R.1",
+      "area": "robotics",
+      "summary": "Explain what a robot is in simple terms: its purpose; from Grade 2, how it works (moving and sensing parts)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "R.2",
+      "area": "robotics",
+      "summary": "Identify different kinds of robots and what they do (Grade 2: factory robots and service robots)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "R.3",
+      "area": "robotics",
+      "summary": "Outline that a robot is made of parts, each with a purpose (moving parts, sensors; Grade 2 adds power source and motors)",
+      "grades": [1, 2, 3]
+    },
+    {
+      "code": "R.4",
+      "area": "robotics",
+      "summary": "Explain how robots affect the world: what they are used for (Grade 1: specific tasks; Grade 2: dangerous and repetitive jobs)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "R.5",
+      "area": "robotics",
+      "summary": "Design a simple artefact to a specification: build a robot model from craft materials (straws, sticks, pipe cleaners), then talk about what it can do",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "R.6",
+      "area": "robotics",
+      "summary": "Mimic a robot's operations from given instructions: in person, with a tool or on paper (links C.1–C.5)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "R.7",
+      "area": "robotics",
+      "summary": "Create, test and run a set of robot instructions to do a task (links C.1–C.5; can be done as R.6)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.1",
+      "area": "digital",
+      "summary": "What technology is: point out examples, relate it to everyday life, technology as a tool",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.2",
+      "area": "digital",
+      "summary": "Living in a digital world: use devices safely and in moderation; Grade 1 adds online dangers and cyberbullying; Grade 2 passwords and a digital footprint",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.3",
+      "area": "digital",
+      "summary": "What a computing device is: point out examples. From Grade 1: it follows and interprets instructions",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.4",
+      "area": "digital",
+      "summary": "Common uses of ICT in the real world: name IT devices and what they're used for",
+      "grades": [1, 2, 3]
+    },
+    {
+      "code": "D.5",
+      "area": "digital",
+      "summary": "Hardware (touchable) versus software (\"apps\")",
+      "grades": [2, 3]
+    },
+    {
+      "code": "D.6",
+      "area": "digital",
+      "summary": "How technology changed the way we live and work",
+      "grades": [2, 3]
+    },
+    {
+      "code": "D.7",
+      "area": "digital",
+      "summary": "Input → processing → output: an input causes an output; different inputs give different actions",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.8",
+      "area": "digital",
+      "summary": "Interpret (decode) a pattern into a message or image (Grade 1–2: a picture or a few words)",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.9",
+      "area": "digital",
+      "summary": "Create (encode) a pattern to show a message or image",
+      "grades": [0, 1, 2, 3]
+    },
+    {
+      "code": "D.10",
+      "area": "digital",
+      "summary": "Basic proficiency in digital skills",
+      "grades": []
+    }
+  ]
+}

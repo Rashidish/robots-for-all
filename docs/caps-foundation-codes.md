@@ -1,7 +1,7 @@
 # CAPS Foundation Phase codes: Coding and Robotics (Grades R–3)
 
 > **Version:** 0.1 · **Date:** 2026-11-28 · Source: DBE, *CAPS Coding and Robotics, Foundation Phase*, §2.12, Tables 2.2–2.4 (owner's copy in the project files). Short summaries in our own words for tagging lessons and Junior missions. Check the CAPS document itself for the full wording.
-> Used by: Junior missions (`caps` field), Junior lessons (J-8a), Junior stories. The build accepts C.1–C.7, R.1–R.7 and D.1–D.10 (`CAPS_CODE` in `packages/sim/src/junior.ts`).
+> Used by: Junior missions (`caps` field), Junior lessons (J-8a), Junior stories. The build reads the codes from `content/caps/foundation.json` (spec `docs/specs/caps-reference.md`); change both together.
 
 Levels per grade: Grade R **rudimentary**, Grade 1 **rudimentary/elementary**, Grade 2 **elementary**, Grade 3 **foundational**. **N/A** means CAPS doesn't teach that code in that grade, so don't tag it.
 

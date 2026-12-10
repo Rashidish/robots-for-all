@@ -68,7 +68,7 @@ describe('electronics topics', () => {
   it('reads CAPS codes with the grades', () => {
     expect(problems({ ...valid, grades: [6, 7], caps: ['RS.6.1', 'R.3', 'D.7'] })).toEqual([]);
     expect(problems({ ...valid, caps: ['R.3'] })).toEqual([
-      'R.3 is a Senior Phase code (Grades 7–9): the topic has none of them'
+      "R.3 isn't a CAPS code for Grade 4, 5, 6"
     ]);
     expect(problems({ ...valid, caps: ['RS.6.1'] })).toEqual([]);
     expect(problems({ ...valid, grades: [4], caps: ['RS.6.1'] })).toEqual([
