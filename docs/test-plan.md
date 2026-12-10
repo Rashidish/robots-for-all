@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.34 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
+> **Version:** 2.35 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -282,6 +282,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B245 | **CAPS reference data** (CR-a): check `content/caps/foundation.json` and `senior.json` against the gazetted CAPS PDFs: the codes, the grades each is taught in (Foundation N/A cells: C.7, R.3, D.4 not in Grade R; D.5, D.6 from Grade 2; D.10 in none), the Senior per-grade summaries and the terms per grade (read by machine from the §3 headings). Are the summaries fair in our own words? `intermediate.json` stays draft until the gazetted Grades 4–6 PDF arrives. |  |
 | B246 | **CAPS code picker and AI suggestions** (CR-c): in Content → Lessons → CAPS codes, open a Grade 3–4 lesson and a Junior lesson. Are only codes for their grades offered? Ask the AI to suggest codes; within about five minutes, do the suggestions fit the lesson, and are the reasons sensible and short? Save: does the pull request change only the `caps` lines, with `caps_suggested_by: ai`? |  |
 | B247 | **CAPS batch** (CR-c): run CAPS suggestions for lessons without codes. Does the page show progress, and does one pull request carry every lesson's codes? Spot-check five lessons' codes against what they teach. |  |
+| B248 | **Live sessions on the test server** (LS-1, ADR-0022), once the owner has set it up: a coach on a laptop and on an Android tablet publishes two real cameras (does the tablet allow both at once?), and iPad Safari is tried; learners join on low-end phones over 3G/4G and school Wi-Fi. Run the 30-minute script in tests A–D and compare data per learner with ADR-0022's table; try Audio + code only with a real voice (target ≤ 10 MB); join from behind a school firewall that blocks UDP (TURN over TLS on 443); check the picture reaches learners in under a second. |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
 | B237 | **Top makers boards** (PL-e2): with test makers in several grade bands and one from a quintile 2 school, open /projects/makers/ at 360 px: are the boards clear to a child, and does nothing on them make a learner feel they are falling behind? Check a learner shows on the no-fee board and their band, and not after their parent unticks them on Your account (their projects still show). Check the season line names the running season, and that points from before the season don't count. |  |
@@ -497,6 +498,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.25 | 2026-12-09 | B234: Featured shelf (PL-c4a) |
 | 2.26 | 2026-12-09 | B235: Featured Maker badge (PL-c4b) |
 | 2.31 | 2026-12-10 | B240: Library statistics (PL-e3c) |
+| 2.35 | 2026-12-10 | B248: live sessions on the test server (LS-1) |
 | 2.34 | 2026-12-10 | B246–B247: CAPS picker, AI suggestions and batch (CR-c) |
 | 2.33 | 2026-12-10 | B245: CAPS reference data (CR-a) |
 | 2.32 | 2026-12-10 | B241–B244: lesson from a project, project translations, more library statistics, kit link (PL-d) |

@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.86 (draft) · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
+> **Version:** 0.87 (draft) · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -146,6 +146,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
 /packages/events     Event blocks: settings schemas, scoring, ranking, pairing and knockout logic (event builder spec)
+/packages/live       Live sessions: the streaming switches and limits, what cameras send and learners receive, media server join tokens (ADR-0022)
 /packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
@@ -420,3 +421,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.84 | 2026-12-10 | Repo layout: `content/caps`, the CAPS reference for Grades R–9 (caps-reference CR-1, CR-2); `npm run go-live-check` |
 | 0.85 | 2026-12-10 | Lesson format: `caps` on every lesson, read with its grades in the build's CAPS report (caps-reference CR-3, CR-6) |
 | 0.86 | 2026-12-10 | Lesson format: `caps_suggested_by` (caps-reference CR-5: back-office picker, AI suggestions answered by the helper service, batch run) |
+| 0.87 | 2026-12-10 | Repo layout: `packages/live` (live sessions LS-1); ADR-0022 proposed (self-hosted LiveKit) |
