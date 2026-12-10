@@ -30,7 +30,8 @@ describe('Configuration → Site', () => {
             'feature_guest_teams',
             'feature_store',
             'feature_newsletter',
-            'feature_projects'
+            'feature_projects',
+            'feature_project_kits'
           ].includes(k)
       )
     );
