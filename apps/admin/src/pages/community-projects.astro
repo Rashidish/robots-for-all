@@ -73,6 +73,20 @@ if (Astro.request.method === 'POST') {
       p_reason: String(form.get('reason') ?? '')
     });
     notice = 'Hidden. It has left the library; the maker is asked to share a new version.';
+  } else if (action === 'ring_remove' || action === 'ring_fine') {
+    const reason = String(form.get('reason') ?? '');
+    const res = await supabase.rpc('library_ring_decide', {
+      p_a: String(form.get('a') ?? ''),
+      p_b: String(form.get('b') ?? ''),
+      p_remove: action === 'ring_remove',
+      p_reason: reason
+    });
+    if (res.error) error = res.error.message;
+    else
+      notice =
+        action === 'ring_remove'
+          ? `Removed ${String(res.data)} reactions between them. Their maker cards changed at once.`
+          : 'Marked as fine. The pair shows again only with newer reactions.';
   } else if (!error) error = 'Unknown action.';
   if (call) {
     const { error: e } = await call;
@@ -140,6 +154,19 @@ interface Reported {
   last_reported_at: string;
 }
 const reportsRes = await supabase.rpc('library_reports_queue', { p_limit: 100 });
+// Swapping-ring flags (PL-e3b, migration 0156): pairs who mostly react to each other.
+interface Ring {
+  a: string;
+  b: string;
+  a_name: string | null;
+  b_name: string | null;
+  a_to_b: number;
+  b_to_a: number;
+  a_share: number;
+  b_share: number;
+}
+const ringsRes = await supabase.rpc('library_ring_flags', { p_days: 30, p_min: 5 });
+const rings = (ringsRes.data as Ring[] | null) ?? [];
 const reported = (reportsRes.data as Reported[] | null) ?? [];
 // The featured shelf (PL-c4a, migration 0151): chosen each month by the files service.
 interface Featured {
@@ -174,6 +201,7 @@ const readError =
   logRes.error ??
   sampleRes.error ??
   reportsRes.error ??
+  ringsRes.error ??
   featuredRes.error ??
   rewardsRes.error;
 
@@ -549,6 +577,65 @@ for (const d of log)
                 ) : (
                   'Hidden'
                 )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Swapping rings</h2>
+  <p>
+    Two makers who gave each other at least 5 point-giving reactions each in the last 30 days, when
+    those are at least half of the reactions each gave. Remove the reactions between them (both
+    ways, with their points) or mark them as fine; nobody is told, and your reason goes in the audit
+    log.
+  </p>
+  {rings.length === 0 ? (
+    <p>No pairs flagged.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Makers</th>
+            <th scope="col">Reactions to each other</th>
+            <th scope="col">Share of all they gave</th>
+            <th scope="col">Decide</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rings.map((r) => (
+            <tr>
+              <th scope="row">
+                {r.a_name ?? 'A maker'} and {r.b_name ?? 'a maker'}
+              </th>
+              <td>
+                {r.a_to_b} and {r.b_to_a}
+              </td>
+              <td>
+                {r.a_share}% and {r.b_share}%
+              </td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="a" value={r.a} />
+                  <input type="hidden" name="b" value={r.b} />
+                  <label for={`ring-reason-${r.a}-${r.b}`}>Why? (kept in the audit log)</label>
+                  <input
+                    id={`ring-reason-${r.a}-${r.b}`}
+                    name="reason"
+                    minlength="5"
+                    maxlength="200"
+                    required
+                  />
+                  <button type="submit" name="action" value="ring_remove">
+                    Remove their reactions
+                  </button>
+                  <button type="submit" name="action" value="ring_fine">
+                    Mark as fine
+                  </button>
+                </form>
               </td>
             </tr>
           ))}

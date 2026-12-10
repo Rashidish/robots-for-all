@@ -1153,3 +1153,104 @@ describe('maker certificates and notices (PL-e3a, migration 0155)', () => {
     await expect(t.as(MAKER, `select public.library_maker_sweep()`)).rejects.toThrow();
   });
 });
+
+describe('swapping-ring flags (PL-e3b, migration 0156)', () => {
+  const P3 = '3'.repeat(32);
+  const P4 = '4'.repeat(32);
+  const P5 = '5'.repeat(32);
+  const publish = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const shareAs = (who: string, id: string, credit: string) =>
+    t.as(who, `select public.library_share($1, null, $2::jsonb, true)`, [
+      id,
+      project({ photo_items: [], code_item: null, steps: [], credit_name: credit })
+    ]);
+  const react = (who: string, id: string, kind: string) =>
+    t.as(who, `select public.library_react($1, $2)`, [id, kind]);
+  type Flag = { a: string; b: string; a_name: string; b_name: string; a_to_b: number };
+  const flags = () =>
+    t.as<Flag>(
+      ROOT,
+      `select a, b, a_name, b_name, a_to_b, b_to_a from public.library_ring_flags(30, 2)`
+    );
+  const card = (who: string) =>
+    one(t.as<{ c: { reaction_points: number } }>(who, `select public.my_maker_card() as c`)).then(
+      (r) => r.c
+    );
+
+  it('flags two makers who mostly react to each other; a moderator removes their reactions', async () => {
+    await autoOn();
+    for (const [who, id, name] of [
+      [MAKER, P2, 'Mr Maker'],
+      [MAKER, P4, 'Mr Maker'],
+      [READER, P3, 'Ms Reader'],
+      [READER, P5, 'Ms Reader']
+    ] as const) {
+      await shareAs(who, id, name);
+      await publish();
+    }
+    await t.owner(`update public.adults set created_at = now() - interval '8 days'`);
+    await react(MAKER, P3, 'built');
+    await react(MAKER, P5, 'built');
+    await react(READER, P2, 'built');
+    expect(await flags()).toEqual([]);
+    await react(READER, P4, 'built');
+    const [flag] = await flags();
+    expect(flag).toMatchObject({ a_to_b: 2, b_to_a: 2 });
+    expect([flag?.a_name, flag?.b_name].sort()).toEqual(['Mr Maker', 'Ms Reader']);
+    // A parent's reaction to one of them doesn't make it a ring.
+    await react(PARENT, P2, 'like');
+    expect(await flags()).toHaveLength(1);
+
+    await expect(t.as(READER, `select public.library_ring_flags()`)).rejects.toThrow(/moderator/);
+    await expect(
+      t.as(ROOT, `select public.library_ring_decide($1, $2, true, '')`, [flag?.a, flag?.b])
+    ).rejects.toThrow(/reason/);
+    expect(await card(MAKER)).toMatchObject({ reaction_points: 11 });
+    const [removed] = await t.as<{ n: number }>(
+      ROOT,
+      `select public.library_ring_decide($1, $2, true, 'Swapping reactions') as n`,
+      [flag?.b, flag?.a]
+    );
+    expect(removed?.n).toBe(4);
+    expect(await flags()).toEqual([]);
+    expect(await card(MAKER)).toMatchObject({ reaction_points: 1 });
+    expect(
+      await t.owner(`select 1 from public.library_reactions where project = $1`, [P2])
+    ).toHaveLength(1);
+    expect(
+      await t.owner(`select 1 from public.audit_log where action = 'library.ring'`)
+    ).toHaveLength(1);
+  });
+
+  it('a pair marked fine shows again only with newer reactions', async () => {
+    await autoOn();
+    for (const [who, id, name] of [
+      [MAKER, P2, 'Mr Maker'],
+      [MAKER, P4, 'Mr Maker'],
+      [READER, P3, 'Ms Reader'],
+      [READER, P5, 'Ms Reader']
+    ] as const) {
+      await shareAs(who, id, name);
+      await publish();
+    }
+    await t.owner(`update public.adults set created_at = now() - interval '8 days'`);
+    for (const [who, id] of [
+      [MAKER, P3],
+      [MAKER, P5],
+      [READER, P2],
+      [READER, P4]
+    ] as const)
+      await react(who, id, 'like');
+    const [flag] = await flags();
+    await t.as(ROOT, `select public.library_ring_decide($1, $2, false, 'Twin siblings, fine')`, [
+      flag?.a,
+      flag?.b
+    ]);
+    expect(await flags()).toEqual([]);
+    await react(MAKER, P3, 'wow');
+    expect(await flags()).toHaveLength(1);
+  });
+});
