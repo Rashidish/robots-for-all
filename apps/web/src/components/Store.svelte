@@ -10,6 +10,7 @@
     type Cart,
     cartTotals,
     learnerHere,
+    kitsFromHash,
     loadKits,
     MAX_QTY,
     rand,
@@ -40,6 +41,8 @@
   let kits = $state<StoreKit[]>([]);
   let cart = $state<Cart>({});
   let only = $state('');
+  /** Kits picked for a community project (PL-d4): /store/#kits=a,b. */
+  let onlyKits = $state<string[] | null>(null);
   let signedIn = $state(false);
   let asking = $state(false);
   let quoteError = $state('');
@@ -48,7 +51,13 @@
     { reference: string; created_at: string; status: string; total_cents: number }[]
   >([]);
   const totals = $derived(cartTotals(cart, kits));
-  const shown = $derived(only ? kits.filter((k) => k.source === only) : kits);
+  const shown = $derived(
+    onlyKits
+      ? kits.filter((k) => onlyKits?.includes(k.id))
+      : only
+        ? kits.filter((k) => k.source === only)
+        : kits
+  );
   const storage = () => {
     try {
       return window.localStorage;
@@ -80,6 +89,7 @@
     }
     const m = /^#for=([a-z0-9-]{1,60})$/.exec(window.location.hash);
     only = m?.[1] ?? '';
+    onlyKits = kitsFromHash(window.location.hash);
     cart = readCart(storage());
     void load();
     if (accounts) void loadQuotes();
@@ -144,7 +154,14 @@
       {t('store_sponsor_link')}
     </a>
   </p>
-  {#if only}
+  {#if onlyKits}
+    <p>
+      {t('store_for_project')}
+      <button type="button" class="link" onclick={() => (onlyKits = null)}>
+        {t('store_show_all')}
+      </button>
+    </p>
+  {:else if only}
     <p>
       {t('store_for_lesson')}
       <button type="button" class="link" onclick={() => (only = '')}>{t('store_show_all')}</button>

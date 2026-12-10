@@ -17,6 +17,8 @@ export function getStaticPaths() {
 }
 
 const data = await libraryData();
+// PL-d4: "Get the parts as a kit" (revenue, off) needs the kit store on as well.
+const kitLink = (featureOn('project_kits') && featureOn('store')) || __RFA_SHOW_DRAFTS__;
 ---
 
 <BaseLayout title={m.library_page_title()} description={m.library_intro()}>
@@ -28,6 +30,7 @@ const data = await libraryData();
     data-parts={JSON.stringify(data.partNames)}
     data-machines={JSON.stringify(data.machines)}
     data-electronics={JSON.stringify(data.electronics)}
+    data-kits={kitLink ? 'on' : undefined}
   >
     <p>{m.library_loading_one()}</p>
   </div>
@@ -48,7 +51,8 @@ const data = await libraryData();
             prices: json('prices'),
             partNames: json('parts'),
             machines: json('machines'),
-            electronics: json('electronics')
+            electronics: json('electronics'),
+            kitLink: target.dataset['kits'] === 'on'
           }
         });
       }

@@ -24,6 +24,7 @@
     titleKey
   } from '../projects/library';
   import { phoneStore } from '../parts/have';
+  import { coveringKits, kitsHash, learnerHere, loadKits } from '../store/cart';
   import ProjectReactions from './ProjectReactions.svelte';
   import ProjectReport from './ProjectReport.svelte';
 
@@ -34,8 +35,10 @@
     partNames: Record<string, string>;
     machines: Record<string, string>;
     electronics: Record<string, string>;
+    /** PL-d4: look for kits holding every part (the project_kits and store switches are on). */
+    kitLink?: boolean;
   }
-  let { labels, lang, prices, partNames, machines, electronics }: Props = $props();
+  let { labels, lang, prices, partNames, machines, electronics, kitLink = false }: Props = $props();
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
       (s, [k, v]) => s.replaceAll(`{${k}}`, String(v)),
@@ -48,6 +51,8 @@
   const grade = (g: number) => (g === 0 ? 'R' : String(g));
 
   let project = $state<PublicProject | null>(null);
+  /** Kits that hold every part (PL-d4), cheapest first; never for a learner on this phone. */
+  let kits = $state<string[]>([]);
   let gone = $state(false);
   let offline = $state(false);
   let opening = $state(false);
@@ -104,10 +109,26 @@
           project = inLanguage(got.data, words, lang);
           offline = got.offline;
           document.title = `${project.title} · ${document.title}`;
+          if (kitLink) void findKits(got.data.parts);
         }
       }
     );
   });
+
+  async function findKits(parts: PublicProject['parts']) {
+    let tab: Storage | null;
+    try {
+      tab = window.sessionStorage;
+    } catch {
+      tab = null;
+    }
+    if (learnerHere(tab) || parts.length === 0) return;
+    try {
+      kits = coveringKits(parts, await loadKits(fetch)).map((k) => k.id);
+    } catch {
+      kits = [];
+    }
+  }
 
   /** Open the program in the editor: as it is, or as the reader's own copy (PL-7). */
   async function openInEditor(remix = false) {
@@ -227,6 +248,11 @@
       </ul>
       {#if range[1] > 0}
         <p class="meta">{t('library_cost', { cost: randRange(range) })}</p>
+      {/if}
+      {#if kits.length > 0}
+        <p class="no-print">
+          <a href={`${prefix}/store/${kitsHash(kits)}`}>{t('library_kit_link')}</a>
+        </p>
       {/if}
     {/if}
 

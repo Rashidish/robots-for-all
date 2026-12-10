@@ -107,6 +107,33 @@ export function learnerHere(session: Pick<Storage, 'getItem'> | null): boolean {
 }
 
 /** The kits on sale, read signed out (the /db/ proxy adds only the public key). */
+/**
+ * Kits that hold every part of a list, enough of each (project library PL-d4): only kits on sale
+ * now, cheapest first. A list with no parts has no kit.
+ */
+export function coveringKits(
+  parts: readonly { part: string; qty: number }[],
+  kits: readonly StoreKit[]
+): StoreKit[] {
+  if (parts.length === 0) return [];
+  return kits
+    .filter(
+      (k) =>
+        k.status === 'available' &&
+        parts.every((p) => k.parts.some((x) => x.part === p.part && x.qty >= p.qty))
+    )
+    .sort((a, b) => a.price_cents - b.price_cents);
+}
+
+/** The store showing only some kits: /store/#kits=a,b (PL-d4). */
+export const kitsHash = (ids: readonly string[]) => `#kits=${ids.join(',')}`;
+
+/** Kit ids from a #kits= address, or null. */
+export function kitsFromHash(hash: string): string[] | null {
+  const m = /^#kits=([a-z0-9-]{1,60}(?:,[a-z0-9-]{1,60}){0,9})$/.exec(hash);
+  return m?.[1] ? m[1].split(',') : null;
+}
+
 export async function loadKits(post: typeof fetch): Promise<StoreKit[]> {
   const r = await post('/db/rest/v1/rpc/store_kits', {
     method: 'POST',
