@@ -39,6 +39,9 @@ export interface CapsPhase {
 
 /** The form of every code in the reference: C/R/D (Grades R–3 and 7–9) or the Grades 4–6 draft's. */
 export const CAPS_CODE = /^((AC|RS|IE|AS|PAT)\.[4-6]\.[1-4]|C\.[1-7]|R\.[1-7]|D\.([1-9]|10))$/;
+/** What a code of the right form looks like, for messages. */
+export const CAPS_CODE_HINT =
+  'CAPS codes look like C.1, R.5 or D.10 (Grades R–3 and 7–9) or RS.4.1 (Grades 4–6)';
 
 const AREAS: Record<string, readonly string[]> = {
   foundation: ['coding', 'robotics', 'digital'],
@@ -191,4 +194,27 @@ export function goLiveProblem(phases: readonly CapsPhase[]): string | null {
     .join(
       ', '
     )} still comes from a draft CAPS. Replace it with the gazetted version before go-live (docs/specs/caps-reference.md §2).`;
+}
+
+/** One item with CAPS codes, for the build's report: where it lives, its codes and its grades. */
+export interface CapsItem {
+  where: string;
+  codes: readonly string[];
+  grades: readonly number[];
+}
+
+/**
+ * The CAPS report (CR-6): every item whose codes don't fit the reference, in one list, so an
+ * update to the reference shows editors everything to fix at once. Empty when all fit.
+ */
+export function capsReport(phases: readonly CapsPhase[], items: readonly CapsItem[]): string[] {
+  const lines = items.flatMap((item) =>
+    capsCodeProblems(phases, item.codes, item.grades).map((p) => `${item.where}: caps: ${p}`)
+  );
+  if (!lines.length) return [];
+  const versions = phases.map((p) => `${p.phase} ${p.version} (${p.updated})`).join(', ');
+  return [
+    `CAPS codes that don't fit the reference (${versions}); fix each item or the reference:`,
+    ...lines
+  ];
 }

@@ -58,11 +58,10 @@ describe('Machines topic front matter', () => {
     ).toBe(false);
   });
 
-  it('carries CAPS codes that fit its grades', () => {
+  it('carries CAPS codes of a known form (the build report reads them with its grades)', () => {
     expect(machineSchema.parse(valid).caps).toEqual([]);
-    expect(machineSchema.safeParse({ ...valid, caps: ['RS.6.3'] }).success).toBe(true);
-    expect(machineSchema.safeParse({ ...valid, caps: ['R.5'] }).success).toBe(false);
-    expect(machineSchema.safeParse({ ...valid, grades: [6, 7], caps: ['R.5'] }).success).toBe(true);
+    expect(machineSchema.safeParse({ ...valid, caps: ['RS.6.3', 'R.5'] }).success).toBe(true);
+    expect(machineSchema.safeParse({ ...valid, caps: ['R.9'] }).success).toBe(false);
   });
 });
 
