@@ -27,6 +27,8 @@ export interface PublicCard {
   published_at: string;
   /** Its place on this month's featured shelf (PL-8; migration 0151), or null. */
   featured?: number | null;
+  /** On the phone only: the language of its title and description (see inLanguage). */
+  wordsLang?: string;
 }
 
 export interface PublicStep {
@@ -136,6 +138,46 @@ export const loadList = (fetcher: typeof fetch, store: Store | null) =>
 /** One published project (null when it isn't published, or was withdrawn or hidden). */
 export const loadProject = (fetcher: typeof fetch, store: Store | null, id: string) =>
   load(fetcher, store, projectKey(id), 'library_public_project', { p_id: id }, isProject);
+
+/** Reviewed translations of projects' titles and descriptions in one language (PL-12). */
+export type Words = Record<string, { title: string; description: string }>;
+export const wordsKey = (lang: string) => `rfa-project-words-v1:${lang}`;
+const isWords = (x: unknown): x is Words =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** The translated words for a language (migration 0158); none for English, the makers' own. */
+export const loadWords = async (
+  fetcher: typeof fetch,
+  store: Store | null,
+  lang: string
+): Promise<Words | null> =>
+  lang === 'en'
+    ? null
+    : ((
+        await load(
+          fetcher,
+          store,
+          wordsKey(lang),
+          'library_public_words',
+          { p_lang: lang },
+          isWords
+        )
+      )?.data ?? null);
+
+/**
+ * A project with its title and description in the reader's language when a reviewer published
+ * them, and `wordsLang` saying which language its words are in (for the lang attribute).
+ */
+export function inLanguage<T extends { id: string; title: string; description: string }>(
+  p: T,
+  words: Words | null,
+  lang: string
+): T & { wordsLang: string } {
+  const w = words?.[p.id];
+  return w
+    ? { ...p, title: w.title, description: w.description, wordsLang: lang }
+    : { ...p, wordsLang: 'en' };
+}
 
 /** What the parts cost together, low and high, from the catalogue (unknown parts left out). */
 export function cost(parts: readonly PartLine[], prices: Prices): [number, number] {

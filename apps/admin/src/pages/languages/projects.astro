@@ -1,0 +1,179 @@
+---
+// Content → Languages → Community projects (project library PL-12; PL-d2, migration 0158): a
+// published project's title and description in another language. A translator who reads the
+// language writes them (a draft); a second person, a reviewer who reads it, publishes them. A new
+// version of a project hides its old translation until it is translated again. The database
+// checks every role and language and audits every change.
+import Admin from '../../layouts/Admin.astro';
+import { canSeeLanguages } from '../../lib/roles';
+import { SA_LANGUAGES } from '../../../../../packages/settings/src/languages';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeLanguages(roles)) return Astro.redirect('/', 303);
+
+const asked = Astro.url.searchParams.get('lang') ?? '';
+const lang = SA_LANGUAGES.find((l) => l.code === asked) ?? null;
+
+let notice = '';
+let error = '';
+if (lang && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const project = String(form.get('project') ?? '');
+  const call =
+    action === 'save'
+      ? supabase.rpc('library_translation_save', {
+          p_project: project,
+          p_lang: lang.code,
+          p_title: String(form.get('title') ?? ''),
+          p_description: String(form.get('description') ?? '')
+        })
+      : action === 'publish'
+        ? supabase.rpc('library_translation_publish', { p_project: project, p_lang: lang.code })
+        : action === 'unpublish'
+          ? supabase.rpc('library_translation_unpublish', { p_project: project, p_lang: lang.code })
+          : null;
+  if (!call) error = 'Unknown action.';
+  else {
+    const { error: e } = await call;
+    if (e) error = e.message;
+    else
+      notice =
+        action === 'save'
+          ? 'Saved as a draft. Another reviewer who reads the language publishes it.'
+          : action === 'publish'
+            ? 'Published: the project shows these words in this language.'
+            : 'Taken off the site. The words are kept as a draft.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+interface Row {
+  project_id: string;
+  title: string;
+  description: string;
+  version: number;
+  t_title: string | null;
+  t_description: string | null;
+  t_status: 'draft' | 'published' | null;
+  t_version: number | null;
+  t_reviewed_by: string | null;
+}
+let rows: Row[] = [];
+let canWrite = false;
+let canReview = false;
+if (lang) {
+  const [queue, w, r] = await Promise.all([
+    supabase.rpc('library_translation_queue', { p_lang: lang.code }),
+    supabase.rpc('library_can_translate', { p_lang: lang.code }),
+    supabase.rpc('library_can_review_translation', { p_lang: lang.code })
+  ]);
+  if (queue.error && !error)
+    error = 'Only translators and reviewers who read this language (set on your profile) see it.';
+  rows = (queue.data as Row[] | null) ?? [];
+  canWrite = w.data === true;
+  canReview = r.data === true;
+}
+const state = (row: Row): string =>
+  row.t_status === null
+    ? 'Not translated'
+    : row.t_version !== row.version
+      ? 'Out of date: the maker shared a new version'
+      : row.t_status === 'published'
+        ? `Live (reviewed by ${row.t_reviewed_by ?? '—'})`
+        : 'Draft: waiting for review';
+---
+
+<Admin title="Community projects in other languages">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    A published community project's title and description, translated. The maker's own words stay in
+    English; the project page shows these in the reader's language once a reviewer publishes them.
+    Write only what the maker wrote: no new facts.
+  </p>
+  <nav aria-label="Language">
+    <ul class="filters">
+      {SA_LANGUAGES.map((l) => (
+        <li>
+          <a
+            href={`/languages/projects/?lang=${l.code}`}
+            aria-current={lang?.code === l.code ? 'page' : undefined}
+          >
+            {l.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  {lang && rows.length === 0 && !error && <p>No published projects yet.</p>}
+  {rows.map((row) => (
+    <section aria-labelledby={`p-${row.project_id}`}>
+      <h2 id={`p-${row.project_id}`} lang="en">
+        {row.title}
+      </h2>
+      <p lang="en">{row.description}</p>
+      <p>
+        <strong>{state(row)}</strong>
+      </p>
+      {canWrite && (
+        <form method="post">
+          <input type="hidden" name="action" value="save" />
+          <input type="hidden" name="project" value={row.project_id} />
+          <label for={`t-${row.project_id}`}>Title in {lang?.name}</label>
+          <input
+            id={`t-${row.project_id}`}
+            name="title"
+            lang={lang?.code}
+            value={row.t_title ?? ''}
+            minlength="3"
+            maxlength="80"
+            required
+          />
+          <label for={`d-${row.project_id}`}>Description in {lang?.name}</label>
+          <textarea
+            id={`d-${row.project_id}`}
+            name="description"
+            lang={lang?.code}
+            minlength="10"
+            maxlength="600"
+            rows="3"
+            required
+          >{row.t_description ?? ''}</textarea>
+          <div class="actions">
+            <button type="submit">Save as a draft</button>
+          </div>
+        </form>
+      )}
+      {canReview && row.t_status === 'draft' && row.t_version === row.version && (
+        <form method="post">
+          <input type="hidden" name="action" value="publish" />
+          <input type="hidden" name="project" value={row.project_id} />
+          <p lang={lang?.code}>
+            <strong>{row.t_title}</strong>: {row.t_description}
+          </p>
+          <div class="actions">
+            <button type="submit">Publish this translation</button>
+          </div>
+        </form>
+      )}
+      {canReview && row.t_status === 'published' && (
+        <form method="post">
+          <input type="hidden" name="action" value="unpublish" />
+          <input type="hidden" name="project" value={row.project_id} />
+          <div class="actions">
+            <button type="submit">Take it off the site</button>
+          </div>
+        </form>
+      )}
+    </section>
+  ))}
+</Admin>

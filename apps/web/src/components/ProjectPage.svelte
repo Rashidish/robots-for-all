@@ -10,7 +10,9 @@
     editorLink,
     fileHref,
     levelKey,
+    inLanguage,
     loadProject,
+    loadWords,
     monthName,
     type Prices,
     projectHref,
@@ -94,14 +96,17 @@
       gone = true;
       return;
     }
-    void loadProject(fetch, phoneStore(), id).then((got) => {
-      if (!got) gone = true;
-      else {
-        project = got.data;
-        offline = got.offline;
-        document.title = `${got.data.title} · ${document.title}`;
+    const store = phoneStore();
+    void Promise.all([loadProject(fetch, store, id), loadWords(fetch, store, lang)]).then(
+      ([got, words]) => {
+        if (!got) gone = true;
+        else {
+          project = inLanguage(got.data, words, lang);
+          offline = got.offline;
+          document.title = `${project.title} · ${document.title}`;
+        }
       }
-    });
+    );
   });
 
   /** Open the program in the editor: as it is, or as the reader's own copy (PL-7). */
@@ -130,7 +135,7 @@
   <p role="status">{t('library_loading_one')}</p>
 {:else}
   <article class="project">
-    <h1>{project.title}</h1>
+    <h1 lang={project.wordsLang}>{project.title}</h1>
     {#if offline}
       <p class="notice no-print" role="status">{t('library_offline')}</p>
     {/if}
@@ -191,7 +196,7 @@
     <ProjectReactions project={project.id} {t} bind:picking />
 
     {#if project.description}
-      <p class="description">{project.description}</p>
+      <p class="description" lang={project.wordsLang}>{project.description}</p>
     {/if}
 
     <div class="actions no-print">

@@ -162,6 +162,8 @@ export const RPC = new Set([
   // Published projects for anyone (PL-b1, migration 0147).
   'library_public_list',
   'library_public_project',
+  // Reviewed translations of titles and descriptions (PL-d2, migration 0158).
+  'library_public_words',
   // Reactions on published projects (PL-c1, migration 0148).
   'library_reactions_of',
   'library_react',
