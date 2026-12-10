@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.30 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
+> **Version:** 2.31 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -274,6 +274,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B233 | **Remixes** (PL-c3): on a phone at 360 px, open a published project and tap *Copy the program to change*: does the editor open a copy called "My version of …"? Change it, hand it in (learner) or save it (adult), then *Share my version*: is the credit line clear, and are the original's parts there? Once the judge publishes it, check the remix says *A remix of:* with a link to the original, and the original lists it under *Remixes of this project*. |  |
 | B234 | **Featured shelf** (PL-c4a): with test projects from a no-fee school and others, wait for the first of the month (or run the files service's hourly job on the 1st) and open /projects/ at 360 px: does *Featured this month* come first, does it read well on a phone, and is it clear why projects were chosen? Does the project page say *Featured in <month>*? As an owner, change the places under Community projects → Featured shelf and find the change in the audit log. |  |
 | B235 | **Featured Maker badge** (PL-c4b): review the badge's picture and words (Content → Badges) at 360 px: is the star on a shelf clear without words? With a featured test project, open My projects as its maker: is *Your badges* easy to understand, for a learner and for an adult? Check the *Badges for makers* group on /badges/. |  |
+| B240 | **Library statistics** (PL-e3c): with test makers in a test environment, run the daily statistics and build a report in the back office with *Makers by level*, *Makers by title* and *Maker levels reached*, split by quintile and gender: do the numbers match what you made, and are groups under 10 hidden? Check *Reactions on community projects* splits by kind only. |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
 | B237 | **Top makers boards** (PL-e2): with test makers in several grade bands and one from a quintile 2 school, open /projects/makers/ at 360 px: are the boards clear to a child, and does nothing on them make a learner feel they are falling behind? Check a learner shows on the no-fee board and their band, and not after their parent unticks them on Your account (their projects still show). Check the season line names the running season, and that points from before the season don't count. |  |
@@ -488,6 +489,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.24 | 2026-12-09 | B233: Remixes (PL-c3) |
 | 2.25 | 2026-12-09 | B234: Featured shelf (PL-c4a) |
 | 2.26 | 2026-12-09 | B235: Featured Maker badge (PL-c4b) |
+| 2.31 | 2026-12-10 | B240: Library statistics (PL-e3c) |
 | 2.30 | 2026-12-10 | B239: Swapping rings (PL-e3b) |
 | 2.29 | 2026-12-09 | B238: Maker certificates and notices (PL-e3a) |
 | 2.28 | 2026-12-09 | B237: Top makers boards (PL-e2) |

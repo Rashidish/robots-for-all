@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.16 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.17 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -89,6 +89,7 @@ Each measure has an id, a definition, its source and the splits it allows. The c
 - Parent engagement (built with PE-f3, parent engagement spec PE-20, §18): `parents_opted_in` (snapshot, by channel), `parent_messages`, `parent_deliveries` (by channel and status), `parent_replies` (*We did it*, *Not yet*, *Help*, in the app or WhatsApp), `home_views` (Try at home pages opened, anonymous), `parent_badges`, `parent_showcases`, `parent_opt_outs`, `parents_reached` (monthly) and `parent_spend_cents` (monthly, for the cost per parent reached).
 - `competition_entries` (built with competitions CPT-6: `competition_entrants`, `competition_returning`, `competition_teams`, `competition_attempts`, `competition_runs`, `competition_certificates`, `competition_appeals`, `competition_judges`, `competition_views` (anonymous) and `competition_learning_after`; competitions spec §4.5).
 - Newsletter (built with newsletter NL-d2, newsletter spec NL-10): `newsletter_subscribers` (snapshot, by channel, section and language; subscribers carry no province, gender or age band), `newsletter_sends` (sent or refused for good, by language), `newsletter_leaving` (unsubscribed or removed after bouncing) and `newsletter_views` (public archive views, anonymous, by the issue's month).
+- Community project library (built with project library PL-e3c, PL-17): `library_makers_level`, `library_makers_title` and `library_makers_projects` (snapshots of makers with a published project, by level, title, and projects published), `library_published` (original or remix), `library_reactions` (by kind only: who reacted is a hash) and `library_levels_reached` (by level and time since the maker's first published project). Learners carry their facts; adults their own province, gender and age band. The share of Legends and Inventors from no-fee schools comes from the quintile split.
 
 **Trust**
 - `content_reviewed` (published items with `reviewed_by`).
@@ -283,3 +284,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.14 | 2026-12-04 | Competition measures built (competitions CPT-6, §3 Engagement): ten measures in the catalogue, anonymous competition view counts |
 | 0.16 | 2026-12-09 | Newsletter measures built (newsletter NL-d2, §3 Engagement): four measures, anonymous archive view counts |
 | 0.15 | 2026-12-05 | Parent measures built (parent engagement PE-f3, §3 Engagement), replacing `whatsapp_replies`: ten measures, anonymous Try at home page counts |
+| 0.17 | 2026-12-10 | Community project library measures built (project library PL-e3c, §3 Engagement): six measures |

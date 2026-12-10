@@ -424,6 +424,56 @@ export const MEASURES: readonly Measure[] = [
       'Views of the public newsletter archive, by the issue’s month (Lesson). Anonymous: no account, cookie or IP address.',
     splits: ['item'],
     counting: 'sum'
+  },
+  // Community project library PL-17 (migration 0157). Makers carry their facts (learners) or their
+  // own province, gender and age band (adults, user type "adult"); reactions are counted by kind.
+  {
+    id: 'library_makers_level',
+    label: 'Makers by level',
+    definition:
+      'Makers with a published community project on the last day of the period, by maker level (Kind: starter below Tinkerer, then Tinkerer to Inventor). Split by quintile for makers from no-fee schools.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'snapshot'
+  },
+  {
+    id: 'library_makers_title',
+    label: 'Makers by title',
+    definition:
+      'Makers with a published community project on the last day of the period, by title (Kind: Spark to Legend).',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'snapshot'
+  },
+  {
+    id: 'library_makers_projects',
+    label: 'Makers by projects published',
+    definition:
+      'Makers with a published community project on the last day of the period, by how many they have published (Kind: one, two to three, four to six, seven or more).',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'snapshot'
+  },
+  {
+    id: 'library_published',
+    label: 'Community projects published',
+    definition:
+      'Projects published in the community library, on the day first published, original or remix (Kind). Projects a moderator removed are left out.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'library_reactions',
+    label: 'Reactions on community projects',
+    definition:
+      'Reactions given, by kind (like, love, idea, wow, built). Who reacted is never kept, so nothing else splits them.',
+    splits: ['kind'],
+    counting: 'sum'
+  },
+  {
+    id: 'library_levels_reached',
+    label: 'Maker levels reached',
+    definition:
+      'Levels reached (Kind), by how long after the maker’s first published project (Lesson: 0-1m, 1-3m, 3-6m, 6-12m, 12m+).',
+    splits: ['kind', 'item', ...LEARNER_SPLITS],
+    counting: 'sum'
   }
 ];
 
