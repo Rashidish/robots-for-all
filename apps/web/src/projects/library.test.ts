@@ -6,11 +6,13 @@ import {
   editorLink,
   fileHref,
   filterable,
+  inLanguage,
   LIST_KEY,
   loadBoards,
   loadList,
   levelKey,
   loadProject,
+  loadWords,
   monthName,
   projectHref,
   projectIdFrom,
@@ -20,7 +22,8 @@ import {
   remixFrom,
   remixProgram,
   remixShareHref,
-  titleKey
+  titleKey,
+  wordsKey
 } from './library';
 
 const ID = 'a'.repeat(32);
@@ -203,5 +206,29 @@ describe('top makers boards (PL-16)', () => {
       throw new Error('offline');
     }) as typeof fetch;
     expect(await loadBoards(down, store, window)).toEqual({ data: { adults: [] }, offline: true });
+  });
+});
+
+describe('translated titles and descriptions (PL-d2)', () => {
+  const words = { [ID]: { title: 'Ubhejane onikizayo', description: 'Incazelo' } };
+  it('uses reviewed words in the reader’s language and says which language they are', () => {
+    expect(inLanguage(card, words, 'zu')).toMatchObject({
+      title: 'Ubhejane onikizayo',
+      description: 'Incazelo',
+      wordsLang: 'zu'
+    });
+    expect(inLanguage({ ...card, id: 'b'.repeat(32) }, words, 'zu')).toMatchObject({
+      title: 'Nodding rhino',
+      wordsLang: 'en'
+    });
+    expect(inLanguage(card, null, 'en').wordsLang).toBe('en');
+  });
+  it('loads them once per language, keeps them offline, and never for English', async () => {
+    const store = memory();
+    expect(await loadWords(answer(words), store, 'en')).toBeNull();
+    expect(await loadWords(answer(words), store, 'zu')).toEqual(words);
+    expect(store.kept.has(wordsKey('zu'))).toBe(true);
+    expect(await loadWords(noSignal, store, 'zu')).toEqual(words);
+    expect(await loadWords(noSignal, memory(), 'zu')).toBeNull();
   });
 });

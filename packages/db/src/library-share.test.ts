@@ -1321,3 +1321,76 @@ describe('library statistics (PL-e3c, migration 0157)', () => {
     expect((await stat('library_published')).map((r) => r.value)).toEqual([1, 1]);
   });
 });
+
+describe('project translations (PL-d2, migration 0158)', () => {
+  const words = (lang: string) =>
+    one(
+      t.anon<{ w: Record<string, { title: string }> }>(
+        `select public.library_public_words($1) as w`,
+        [lang]
+      )
+    ).then((r) => r.w);
+  const save = (who: string, title: string) =>
+    t.as(who, `select public.library_translation_save($1, 'zu', $2, $3)`, [
+      P2,
+      title,
+      'Incazelo yephrojekthi enhle'
+    ]);
+  const setUp = async () => {
+    await autoOn();
+    await shareAsAdult();
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+    // TEACHER translates isiZulu; READER reviews it.
+    await t.as(ROOT, `select public.grant_role($1, 'translator')`, [TEACHER]);
+    await t.as(ROOT, `select public.grant_role($1, 'reviewer')`, [READER]);
+    for (const [u, name] of [
+      [TEACHER, 'Translator 1'],
+      [READER, 'Reviewer 2']
+    ] as const) {
+      await t.as(u, `select public.set_reviewer_name($1)`, [name]);
+      await t.as(u, `select public.set_reviewer_languages(array['zu'])`);
+    }
+  };
+
+  it('a translator drafts, another reviewer publishes, and the public reads it', async () => {
+    await setUp();
+    await expect(save(READER, 'Isihloko')).rejects.toThrow(/translators/);
+    await save(TEACHER, 'Indlulamithi enikizayo');
+    expect(await words('zu')).toEqual({});
+    const queue = await t.as<{ project_id: string; t_status: string }>(
+      READER,
+      `select project_id, t_status from public.library_translation_queue('zu')`
+    );
+    expect(queue).toEqual([{ project_id: P2, t_status: 'draft' }]);
+    // The translator can't publish their own words.
+    await t.as(ROOT, `select public.grant_role($1, 'reviewer')`, [TEACHER]);
+    await expect(
+      t.as(TEACHER, `select public.library_translation_publish($1, 'zu')`, [P2])
+    ).rejects.toThrow(/other than the translator/);
+    await t.as(READER, `select public.library_translation_publish($1, 'zu')`, [P2]);
+    expect(await words('zu')).toEqual({
+      [P2]: { title: 'Indlulamithi enikizayo', description: 'Incazelo yephrojekthi enhle' }
+    });
+    expect(await words('xh')).toEqual({});
+    // Unpublish takes it off at once.
+    await t.as(READER, `select public.library_translation_unpublish($1, 'zu')`, [P2]);
+    expect(await words('zu')).toEqual({});
+  });
+
+  it('a new version of the project hides the old translation; a language not read is refused', async () => {
+    await setUp();
+    await save(TEACHER, 'Indlulamithi enikizayo');
+    await t.as(READER, `select public.library_translation_publish($1, 'zu')`, [P2]);
+    await t.owner(`update public.library_projects set version = version + 1 where id = $1`, [P2]);
+    expect(await words('zu')).toEqual({});
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.library_translation_save($1, 'xh', 'Isihloko', 'Inkcazo ende')`,
+        [P2]
+      )
+    ).rejects.toThrow(/translators/);
+    await expect(t.anon(`select * from public.library_translation_queue('zu')`)).rejects.toThrow();
+  });
+});
