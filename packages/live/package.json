@@ -1,0 +1,11 @@
+{
+  "name": "@robots-for-all/live",
+  "private": true,
+  "description": "Live help sessions (docs/specs/live-sessions.md): the streaming switches and limits (§4a), what a coach publishes and what each learner receives, and the media server's join tokens (ADR-0022)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/policy.ts",
+    "./token": "./src/token.ts"
+  }
+}

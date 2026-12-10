@@ -1,0 +1,24 @@
+# LiveKit on the test server (ADR-0022, LS-1): a template, no secrets. The API key and secret come
+# from the LIVEKIT_KEYS environment variable ("key: secret"), set on the server only; the same pair
+# is a secret of the session service (LS-2), the only issuer of join tokens.
+#
+# Everything on our own domain (spec §5, zero-rating): media on live.robotsforall.org.za, the relay
+# on turn.robotsforall.org.za, TLS on port 443 for school networks that block everything else.
+port: 7880 # signalling, behind the TLS proxy on live.robotsforall.org.za:443
+rtc:
+  tcp_port: 7881 # media over TCP when UDP is blocked
+  port_range_start: 50000 # media over UDP
+  port_range_end: 60000
+  use_external_ip: true
+turn:
+  enabled: true
+  domain: turn.robotsforall.org.za
+  tls_port: 443 # TURN over TLS on 443: looks like web traffic to a school firewall
+  udp_port: 3478
+  cert_file: /etc/livekit/turn.crt
+  key_file: /etc/livekit/turn.key
+room:
+  max_participants: 60 # 50 learner connections (spec §5) plus coach, co-host, cameras, observers
+  empty_timeout: 300
+logging:
+  level: info # never logs media; participant names are nicknames (FR-23)

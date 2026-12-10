@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run i18n && npm run typecheck -w apps/web && npm run typecheck -w apps/admin && tsc -p packages/blocks && tsc -p packages/sim && tsc -p packages/rerun && tsc -p packages/robots && tsc -p packages/db && tsc -p packages/settings && tsc -p packages/assess && tsc -p packages/events && tsc -p packages/circuit && tsc -p packages/badges && tsc -p apps/cert && tsc -p apps/signin && tsc -p apps/helper && tsc -p apps/compete && tsc -p apps/rooms && tsc -p apps/files && tsc -p apps/notify && tsc -p apps/shop",
+    "typecheck": "npm run i18n && npm run typecheck -w apps/web && npm run typecheck -w apps/admin && tsc -p packages/blocks && tsc -p packages/sim && tsc -p packages/rerun && tsc -p packages/robots && tsc -p packages/db && tsc -p packages/settings && tsc -p packages/assess && tsc -p packages/events && tsc -p packages/live && tsc -p packages/circuit && tsc -p packages/badges && tsc -p apps/cert && tsc -p apps/signin && tsc -p apps/helper && tsc -p apps/compete && tsc -p apps/rooms && tsc -p apps/files && tsc -p apps/notify && tsc -p apps/shop",
     "test": "npm run i18n && vitest run",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "e2e": "playwright test",
@@ -29,6 +29,7 @@
     "sheet-codes": "node scripts/sheet-codes.mjs",
     "translation-hash": "node --experimental-strip-types scripts/translation-hash.ts",
     "go-live-check": "node --experimental-strip-types scripts/go-live-check.ts",
+    "live-spike": "node --experimental-strip-types scripts/live-spike/run.ts",
     "helper-safety": "node --experimental-strip-types scripts/helper-safety.ts"
   },
   "devDependencies": {
@@ -46,6 +47,7 @@
     "eslint-plugin-astro": "^3.2.1",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.14.0",
+    "livekit-client": "2.26.3",
     "pdf-lib": "1.17.1",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",

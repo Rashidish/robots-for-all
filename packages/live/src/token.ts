@@ -1,0 +1,100 @@
+// Join tokens for the media server (ADR-0022, spec FR-4): a short-lived HS256 JWT in the shape
+// LiveKit reads, signed with Web Crypto so the session service (a Worker) can issue them without a
+// library. The permissions are set by role: learners and observers never publish, a phone camera
+// publishes video only, and only the coach and co-host may send data (code changes, FR-11).
+
+export type LiveRole = 'coach' | 'cohost' | 'learner' | 'observer' | 'phone';
+
+export interface VideoGrant {
+  room: string;
+  roomJoin: true;
+  canPublish: boolean;
+  canSubscribe: boolean;
+  canPublishData: boolean;
+  /** Which sources it may publish (camera, microphone). */
+  canPublishSources?: ('camera' | 'microphone')[];
+  hidden?: boolean;
+}
+
+/** The grant for each role (FR-4, FR-6, FR-21). */
+export function grantFor(role: LiveRole, room: string): VideoGrant {
+  switch (role) {
+    case 'coach':
+    case 'cohost':
+      return {
+        room,
+        roomJoin: true,
+        canPublish: true,
+        canSubscribe: true,
+        canPublishData: true,
+        canPublishSources: ['camera', 'microphone']
+      };
+    case 'phone':
+      return {
+        room,
+        roomJoin: true,
+        canPublish: true,
+        canSubscribe: false,
+        canPublishData: false,
+        canPublishSources: ['camera']
+      };
+    case 'observer':
+      return {
+        room,
+        roomJoin: true,
+        canPublish: false,
+        canSubscribe: true,
+        canPublishData: false,
+        hidden: true
+      };
+    default:
+      // A learner's mic is off until the coach allows it; that comes from the session service
+      // updating the learner's permission, never from the learner's own token.
+      return { room, roomJoin: true, canPublish: false, canSubscribe: true, canPublishData: false };
+  }
+}
+
+const b64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+const text = (s: string) => new TextEncoder().encode(s);
+
+/**
+ * A signed join token. `identity` is a random id from the session service, never a name;
+ * `name` is the nickname shown to others. Lives `ttlSeconds` (default 10 minutes: enough to
+ * join; a session keeps its connection after the token expires).
+ */
+export async function joinToken(opts: {
+  apiKey: string;
+  apiSecret: string;
+  identity: string;
+  name: string;
+  role: LiveRole;
+  room: string;
+  now?: number;
+  ttlSeconds?: number;
+}): Promise<string> {
+  const now = Math.floor((opts.now ?? Date.now()) / 1000);
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const payload = {
+    iss: opts.apiKey,
+    sub: opts.identity,
+    name: opts.name,
+    nbf: now,
+    exp: now + (opts.ttlSeconds ?? 600),
+    video: grantFor(opts.role, opts.room),
+    metadata: JSON.stringify({ role: opts.role })
+  };
+  const body = `${b64url(text(JSON.stringify(header)))}.${b64url(text(JSON.stringify(payload)))}`;
+  const key = await crypto.subtle.importKey(
+    'raw',
+    text(opts.apiSecret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, text(body)));
+  return `${body}.${b64url(sig)}`;
+}
