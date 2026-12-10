@@ -413,7 +413,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### CAPS reference (spec `docs/specs/caps-reference.md` v0.3, approved 2026-11-28; Senior Phase gazetted 2026-11-29)
 
-- [x] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2). (2026-12-10, #PRx)
+- [x] **CR-a:** reference format; `content/caps/foundation.json` from `docs/caps-foundation-codes.md`; `senior.json` from `docs/caps-senior-codes.md` (gazetted: C/R/D codes with per-grade summaries and terms); `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (Grades 4–6, status draft, production go-live check); shared checker; Junior uses it (CR-1, CR-2). (2026-12-10, #435)
 - [ ] **CR-b:** `caps` on lessons, projects, topics, missions and stories, with build checks and the update report (CR-3, CR-6).
 - [ ] **CR-c:** back-office code picker and AI-suggested codes, plus a batch run to tag existing lessons (CR-5).
 - [ ] **CR-d:** teachers' reference page and CAPS filter (CR-4). ⏸ Owner review.
