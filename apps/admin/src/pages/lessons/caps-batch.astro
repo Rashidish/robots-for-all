@@ -1,0 +1,211 @@
+---
+// Content → Lessons → CAPS suggestions for every lesson without codes (caps-reference spec §4,
+// CR-5). One button asks the AI for every lesson whose `caps` line is empty; the helper service
+// answers within a few minutes. When the batch is done, one pull request writes each lesson's
+// suggested codes with `caps_suggested_by: ai`; the normal review checks every lesson.
+import Admin from '../../layouts/Admin.astro';
+import { capsOf, choicesFor, lessonWords, withCaps, type Suggestion } from '../../lib/caps';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { summarise, type LessonSummary } from '../../lib/lessons';
+import { canStartLessonFromProject } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canStartLessonFromProject(roles)) return Astro.redirect('/', 303);
+
+const gh = githubFromEnv();
+const post = Astro.request.method === 'POST';
+const form = post ? await Astro.request.formData() : null;
+const action = String(form?.get('action') ?? '');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+let batch = String(form?.get('batch') ?? Astro.url.searchParams.get('batch') ?? '');
+if (!UUID.test(batch)) batch = '';
+let error = '';
+let notice: { text: string; url?: string } | null = null;
+
+interface Lesson {
+  summary: LessonSummary;
+  text: string;
+  sha: string;
+}
+async function lessons(): Promise<Lesson[]> {
+  if (!gh) return [];
+  const ids = await gh.listDirs('content/lessons');
+  const all = await Promise.all(
+    ids.map(async (id) => {
+      const { text, sha } = await gh.readFile(`content/lessons/${id}/index.md`);
+      return { summary: summarise(id, text), text, sha };
+    })
+  );
+  return all.sort((a, b) => a.summary.id.localeCompare(b.summary.id));
+}
+
+let without: Lesson[] = [];
+let rows: Pick<Suggestion, 'lesson_id' | 'status' | 'codes'>[] = [];
+try {
+  without = (await lessons()).filter((l) => capsOf(l.text).length === 0);
+} catch {
+  error = 'GitHub could not be reached. Try again in a minute.';
+}
+
+if (post && gh && !error && action === 'start') {
+  batch = crypto.randomUUID();
+  let asked = 0;
+  for (const l of without) {
+    const choices = choicesFor(l.summary.grades);
+    if (!choices.length) continue;
+    const { error: err } = await supabase.rpc('caps_suggest_request', {
+      p_lesson: l.summary.id,
+      p_grades: l.summary.grades,
+      p_words: lessonWords(l.text),
+      p_offered: choices.map((c) => c.code),
+      p_batch: batch
+    });
+    if (err) {
+      error = err.message.includes('daily limit')
+        ? `The daily limit was reached after ${asked} lessons. The rest can be asked for tomorrow.`
+        : `Asking stopped after ${asked} lessons: the database refused. Try again in a minute.`;
+      break;
+    }
+    asked++;
+  }
+  if (asked) notice = { text: `Suggestions asked for ${asked} lessons. Keep this page's link.` };
+}
+
+if (batch) {
+  const { data } = await supabase.rpc('caps_batch', { p_batch: batch });
+  rows = (data ?? []) as typeof rows;
+}
+const done = rows.filter((r) => r.status === 'done' && r.codes?.length);
+const pending = rows.filter((r) => r.status === 'waiting' || r.status === 'taken');
+
+if (post && gh && action === 'pull' && batch && !pending.length && done.length) {
+  try {
+    const byId = new Map(without.map((l) => [l.summary.id, l]));
+    const files = done.flatMap((r) => {
+      const l = byId.get(r.lesson_id);
+      if (!l) return []; // given codes since the batch started: leave it alone
+      const order = choicesFor(l.summary.grades).map((c) => c.code);
+      const codes = (r.codes ?? []).map((c) => c.code).filter((c) => order.includes(c));
+      if (!codes.length) return [];
+      return [
+        {
+          path: `content/lessons/${r.lesson_id}/index.md`,
+          text: withCaps(l.text, codes, order, true),
+          sha: l.sha
+        }
+      ];
+    });
+    if (!files.length) error = 'Every lesson in this batch has codes already: nothing to save.';
+    else {
+      const title = `CAPS codes suggested by AI for ${files.length} lessons`;
+      const url = await gh.proposeChanges({
+        branch: `admin/caps-batch-${batch.slice(0, 8)}-${Date.now()}`,
+        files,
+        message: `${title} (back office)`,
+        title,
+        body:
+          `Suggested by AI from each lesson's words and the CAPS reference (content/caps), only ` +
+          `from codes that fit each lesson's grades. Each lesson is marked ` +
+          `\`caps_suggested_by: ai\`. Written by AI. AI can be wrong: check every lesson's codes ` +
+          `against what it teaches before merging, and untick in the back office what doesn't fit.`
+      });
+      await supabase.rpc('log_action', {
+        p_action: 'lesson.caps_batch',
+        p_target: batch,
+        p_before: null,
+        p_after: { lessons: files.length, pull_request: url }
+      });
+      notice = { text: `Saved ${files.length} lessons as one pull request.`, url };
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? 'A lesson changed on GitHub meanwhile. Open this page again and save once more.'
+        : err instanceof Error && err.message.includes('list like')
+          ? 'A lesson writes caps as a block list. Change it to caps: [] by hand first.'
+          : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+  }
+}
+if (error && post) Astro.response.status = 400;
+const STATUS: Record<string, string> = {
+  waiting: 'waiting',
+  taken: 'being read',
+  done: 'done',
+  failed: 'failed'
+};
+---
+
+<Admin title="CAPS suggestions for lessons without codes">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text}{' '}
+      {notice.url && (
+        <>
+          <a href={notice.url}>Open the pull request</a>; it goes through the normal review.
+        </>
+      )}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    {without.length} lessons on main have no CAPS codes. The AI suggests codes for each from the
+    lesson's words, choosing only codes that fit its grades. When every suggestion is in, one pull
+    request writes them, marked as suggested by AI. Written by AI. AI can be wrong: the review
+    checks every lesson.
+  </p>
+  {!batch && (
+    <form method="post">
+      <input type="hidden" name="action" value="start" />
+      <div class="actions">
+        <button type="submit" disabled={!gh || !without.length}>
+          Ask for suggestions for all {without.length}
+        </button>
+      </div>
+    </form>
+  )}
+  {batch && (
+    <section aria-labelledby="batch">
+      <h2 id="batch">This batch</h2>
+      <p>
+        {rows.length} lessons: {done.length} with codes, {pending.length} still waiting,{' '}
+        {rows.filter((r) => r.status === 'failed').length} failed.{' '}
+        {pending.length > 0 && <a href={`?batch=${batch}`}>Check again</a>}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Lesson</th>
+            <th scope="col">Status</th>
+            <th scope="col">Suggested codes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td>
+                <a href={`/lessons/caps/?lesson=${r.lesson_id}`}>{r.lesson_id}</a>
+              </td>
+              <td>{STATUS[r.status] ?? r.status}</td>
+              <td>{(r.codes ?? []).map((c) => c.code).join(', ') || '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <form method="post">
+        <input type="hidden" name="action" value="pull" />
+        <input type="hidden" name="batch" value={batch} />
+        <div class="actions">
+          <button type="submit" disabled={!gh || pending.length > 0 || !done.length}>
+            Open one pull request with the suggestions
+          </button>
+        </div>
+      </form>
+    </section>
+  )}
+</Admin>

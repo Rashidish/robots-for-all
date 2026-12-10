@@ -1,0 +1,240 @@
+---
+// Content → Lessons → CAPS codes (caps-reference spec §4, CR-5): pick a lesson's CAPS Coding and
+// Robotics codes from the reference (content/caps), offered only for the lesson's grades. An editor
+// can ask the AI to suggest codes (answered by the helper service within a few minutes); each
+// suggestion shows its reason and nothing is saved until the editor picks. Saving opens a pull
+// request that changes only the lesson's `caps` lines; the normal review applies.
+import Admin from '../../layouts/Admin.astro';
+import {
+  AREA_LABELS,
+  capsBranch,
+  capsOf,
+  choicesFor,
+  fromAi,
+  lessonWords,
+  notOffered,
+  PHASE_LABELS,
+  withCaps,
+  type CapsChoice,
+  type Suggestion
+} from '../../lib/caps';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { summarise, type LessonSummary } from '../../lib/lessons';
+import { canStartLessonFromProject } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+// The same people who start lessons: content editors and owners.
+if (!canStartLessonFromProject(roles)) return Astro.redirect('/', 303);
+
+const gh = githubFromEnv();
+const post = Astro.request.method === 'POST';
+const form = post ? await Astro.request.formData() : null;
+const id = String(form?.get('lesson') ?? Astro.url.searchParams.get('lesson') ?? '').trim();
+let lesson: LessonSummary | null = null;
+let text = '';
+let sha = '';
+let current: string[] = [];
+let choices: CapsChoice[] = [];
+let error = '';
+let notice: { text: string; url?: string } | null = null;
+let suggestion: Suggestion | null = null;
+const action = String(form?.get('action') ?? 'save');
+
+if (id && !/^(p[1-3]|j)-[a-z]+-\d{2}$/.test(id)) error = 'Lesson ids look like p1-crank-01.';
+else if (id && gh) {
+  try {
+    ({ text, sha } = await gh.readFile(`content/lessons/${id}/index.md`));
+    lesson = summarise(id, text);
+    current = capsOf(text);
+    choices = choicesFor(lesson.grades);
+  } catch {
+    error = 'No lesson with this id on main (or GitHub could not be reached).';
+  }
+}
+
+async function latest(): Promise<Suggestion | null> {
+  const { data } = await supabase.rpc('caps_suggestions_for', { p_lessons: [id] });
+  return ((data ?? []) as Suggestion[])[0] ?? null;
+}
+
+if (post && gh && lesson && !error && action === 'suggest') {
+  const { error: err } = await supabase.rpc('caps_suggest_request', {
+    p_lesson: id,
+    p_grades: lesson.grades,
+    p_words: lessonWords(text),
+    p_offered: choices.map((c) => c.code)
+  });
+  if (err)
+    error = err.message.includes('daily limit')
+      ? 'The daily limit for CAPS suggestions is reached. Try again tomorrow, or pick by hand.'
+      : 'The suggestion could not be asked for. Try again in a minute.';
+  else
+    notice = {
+      text: 'Suggestions asked for. They usually arrive within five minutes: open the lesson again to see them.'
+    };
+} else if (post && gh && lesson && !error) {
+  const picked = form?.getAll('code').map(String) ?? [];
+  const bad = notOffered(picked, choices);
+  if (bad.length) error = `Not a code for this lesson's grades: ${bad.join(', ')}.`;
+  else if (lesson.phase === 0 && picked.length === 0)
+    error = 'Junior lessons need at least one CAPS code.';
+  else {
+    try {
+      const byAi = fromAi(picked, await latest());
+      const next = withCaps(
+        text,
+        picked,
+        choices.map((c) => c.code),
+        byAi
+      );
+      if (next === text) error = 'These are already the lesson’s codes: nothing to save.';
+      else {
+        const title = `CAPS codes for ${id}`;
+        const url = await gh.proposeChanges({
+          branch: capsBranch(id, new Date()),
+          files: [{ path: `content/lessons/${id}/index.md`, text: next, sha }],
+          message: `${title} (back office)`,
+          title,
+          body:
+            `Chosen in the back office from the CAPS reference (content/caps) for grades ` +
+            `${lesson.grades.join(', ')}: ${picked.join(', ') || 'none'}. Only the \`caps\` ` +
+            `line changes.` +
+            (byAi ? ' Some codes came from an AI suggestion (`caps_suggested_by: ai`).' : '') +
+            ` Check the codes fit what the lesson teaches before merging.`
+        });
+        await supabase.rpc('log_action', {
+          p_action: 'lesson.caps',
+          p_target: id,
+          p_before: { caps: current },
+          p_after: { caps: picked, by_ai: byAi, pull_request: url }
+        });
+        notice = { text: `Saved as a pull request for ${id}.`, url };
+        current = capsOf(next);
+      }
+    } catch (err) {
+      error =
+        err instanceof GitHubError && err.status === 409
+          ? 'The lesson changed on GitHub while you chose. Open it again and pick once more.'
+          : err instanceof Error && err.message.includes('list like')
+            ? 'This lesson writes caps as a block list. Change it to caps: [C.1, R.5] by hand first.'
+            : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+    }
+  }
+}
+if (error && post) Astro.response.status = 400;
+if (lesson && !error) suggestion = await latest();
+const reasons = new Map(
+  (suggestion?.status === 'done' ? (suggestion.codes ?? []) : []).map((c) => [c.code, c.reason])
+);
+// With no codes yet, the AI's codes start ticked; the editor unticks what doesn't fit.
+const ticked = current.length ? current : [...reasons.keys()];
+
+const groups = Object.keys(PHASE_LABELS).flatMap((phase) =>
+  Object.keys(AREA_LABELS)
+    .map((area) => ({
+      phase,
+      area,
+      codes: choices.filter((c) => c.phase === phase && c.area === area)
+    }))
+    .filter((g) => g.codes.length)
+);
+---
+
+<Admin title="CAPS codes for a lesson">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text}{' '}
+      {notice.url && (
+        <>
+          <a href={notice.url}>Open the pull request</a>; it goes through the normal review.
+        </>
+      )}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    Pick the CAPS Coding and Robotics codes a lesson covers. Only codes that fit the lesson's grades
+    are offered, from the CAPS reference. Grades 4–6 still use the 2021 draft codes until the
+    gazetted CAPS arrives.
+  </p>
+  <form method="get">
+    <label for="lesson">Lesson id</label>
+    <input id="lesson" name="lesson" value={id} pattern="(p[1-3]|j)-[a-z]+-[0-9]{2}" required />
+    <div class="actions">
+      <button type="submit">Open the lesson</button>
+    </div>
+  </form>
+  {lesson && (
+    <section aria-labelledby="codes">
+      <h2 id="codes">{lesson.title}</h2>
+      <p>
+        {id} · phase {lesson.phase} · grades{' '}
+        {lesson.grades.map((g) => (g === 0 ? 'R' : g)).join(', ')} · now:{' '}
+        {current.length ? current.join(', ') : 'no codes'}
+      </p>
+      <form method="post">
+        <input type="hidden" name="lesson" value={id} />
+        <input type="hidden" name="action" value="suggest" />
+        <p>
+          {suggestion?.status === 'done' &&
+            (reasons.size
+              ? `The AI suggested ${[...reasons.keys()].join(', ')}. Its reasons are shown under each code. Written by AI. AI can be wrong: check each one.`
+              : 'The AI found no code that fits this lesson.')}
+          {(suggestion?.status === 'waiting' || suggestion?.status === 'taken') &&
+            'Suggestions are on their way. Open the lesson again in a few minutes.'}
+          {suggestion?.status === 'failed' &&
+            'The last suggestion failed (the AI did not answer, or its budget is used up). Ask again or pick by hand.'}
+        </p>
+        <div class="actions">
+          <button
+            type="submit"
+            disabled={!gh || suggestion?.status === 'waiting' || suggestion?.status === 'taken'}
+          >
+            Ask the AI to suggest codes
+          </button>
+        </div>
+      </form>
+      <form method="post">
+        <input type="hidden" name="lesson" value={id} />
+        {groups.map((g) => (
+          <fieldset>
+            <legend>
+              {PHASE_LABELS[g.phase]}: {AREA_LABELS[g.area]}
+            </legend>
+            {g.codes.map((c) => (
+              <label class="check">
+                <input
+                  type="checkbox"
+                  name="code"
+                  value={c.code}
+                  checked={ticked.includes(c.code)}
+                />
+                <span>
+                  <strong>{c.code}</strong> {c.summary}
+                  {c.grades && ` (Grade ${c.grades})`}
+                  {reasons.has(c.code) && (
+                    <>
+                      <br />
+                      <em>AI suggests: {reasons.get(c.code)}</em>
+                    </>
+                  )}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <div class="actions">
+          <button type="submit" disabled={!gh}>
+            Save as a pull request
+          </button>
+        </div>
+      </form>
+    </section>
+  )}
+</Admin>

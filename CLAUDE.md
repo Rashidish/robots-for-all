@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.85 (draft) · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
+> **Version:** 0.86 (draft) · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -221,6 +221,7 @@ evidence: null           # what learners hand in (submissions §3): { code, phot
 junior_missions: []      # Junior only, at least one: missions in content/junior
 junior_check: []         # Junior only, optional: 3–5 other missions the teacher runs before and after (impact reporting IR-5b)
 caps: []                 # CAPS codes from content/caps (required on Junior), read with the grades in the build's CAPS report
+caps_suggested_by: null  # ai when the back office saved codes an AI suggested (caps-reference CR-5)
 status: draft            # draft | in_review | published
 ai_generated: true
 reviewed_by: null        # required to publish
@@ -418,3 +419,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.83 | 2026-12-08 | Lesson format: `evidence.circuit` (electronics lab EL-d3: a circuit from the lesson's lab handed in) |
 | 0.84 | 2026-12-10 | Repo layout: `content/caps`, the CAPS reference for Grades R–9 (caps-reference CR-1, CR-2); `npm run go-live-check` |
 | 0.85 | 2026-12-10 | Lesson format: `caps` on every lesson, read with its grades in the build's CAPS report (caps-reference CR-3, CR-6) |
+| 0.86 | 2026-12-10 | Lesson format: `caps_suggested_by` (caps-reference CR-5: back-office picker, AI suggestions answered by the helper service, batch run) |
