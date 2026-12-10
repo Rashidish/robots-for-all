@@ -1303,9 +1303,17 @@ describe('library statistics (PL-e3c, migration 0157)', () => {
       ['spark', 1]
     ]);
     expect((await stat('library_makers_projects')).map((r) => r.kind)).toEqual(['one', 'one']);
-    expect((await stat('library_published')).map((r) => [r.kind, r.value])).toEqual([
-      ['original', 1],
-      ['original', 1]
+    expect((await stat('library_published')).map((r) => [r.kind, r.item, r.value])).toEqual([
+      ['original', 'build', 1],
+      ['original', 'build', 1]
+    ]);
+    // PL-d3 (migration 0159): shared, and built by readers, by phase.
+    expect((await stat('library_shared')).map((r) => [r.user_type, r.kind, r.item])).toEqual([
+      ['adult', 'original', 'build'],
+      ['school', 'original', 'build']
+    ]);
+    expect((await stat('library_built')).map((r) => [r.kind, r.item, r.value])).toEqual([
+      ['built', 'build', 1]
     ]);
     expect((await stat('library_reactions')).map((r) => [r.kind, r.value]).sort()).toEqual([
       ['built', 1],
@@ -1319,5 +1327,6 @@ describe('library statistics (PL-e3c, migration 0157)', () => {
     await t.service(`select public.build_stats()`);
     expect(await stat('library_makers_level')).toHaveLength(2);
     expect((await stat('library_published')).map((r) => r.value)).toEqual([1, 1]);
+    expect((await stat('library_built')).map((r) => r.value)).toEqual([1]);
   });
 });
