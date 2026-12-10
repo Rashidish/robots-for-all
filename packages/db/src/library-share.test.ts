@@ -1254,3 +1254,70 @@ describe('swapping-ring flags (PL-e3b, migration 0156)', () => {
     expect(await flags()).toHaveLength(1);
   });
 });
+
+describe('library statistics (PL-e3c, migration 0157)', () => {
+  const publish = async () => {
+    const [run] = await take();
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+  };
+  const stat = (measure: string) =>
+    t.owner<{
+      kind: string;
+      item: string | null;
+      grade: number | null;
+      user_type: string;
+      value: number;
+    }>(
+      `select kind, item, grade, user_type, value::int as value from public.stats_daily
+        where measure = $1 order by user_type, kind`,
+      [measure]
+    );
+
+  it('counts makers by level, title and projects, publishing, reactions and levels reached', async () => {
+    await autoOn();
+    await t.as(ROOT, `select public.library_reward_settings_set($1, 8, $2, $3, $4, 7, 20)`, [
+      [1, 2, 3, 4, 5],
+      [1, 7, 11, 16, 21],
+      [50, 100, 150, 250, 400],
+      [100, 400, 1000, 2500]
+    ]);
+    await switchChildrenOn();
+    expect(await shareAsLearner()).toBe('awaiting_parent');
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    await publish();
+    await shareAsAdult(P2);
+    await publish();
+    await t.owner(`update public.adults set created_at = now() - interval '8 days'`);
+    await t.as(READER, `select public.library_react($1, 'love')`, [P1]);
+    await t.as(READER, `select public.library_react($1, 'built')`, [P2]);
+    await t.service(`select public.library_maker_sweep()`);
+
+    await t.service(`select public.build_stats()`);
+    const level = await stat('library_makers_level');
+    expect(level.map((r) => [r.user_type, r.kind, r.grade, r.value])).toEqual([
+      ['adult', 'tinkerer', null, 1],
+      ['school', 'tinkerer', 4, 1]
+    ]);
+    expect((await stat('library_makers_title')).map((r) => [r.kind, r.value])).toEqual([
+      ['spark', 1],
+      ['spark', 1]
+    ]);
+    expect((await stat('library_makers_projects')).map((r) => r.kind)).toEqual(['one', 'one']);
+    expect((await stat('library_published')).map((r) => [r.kind, r.value])).toEqual([
+      ['original', 1],
+      ['original', 1]
+    ]);
+    expect((await stat('library_reactions')).map((r) => [r.kind, r.value]).sort()).toEqual([
+      ['built', 1],
+      ['love', 1]
+    ]);
+    expect((await stat('library_levels_reached')).map((r) => [r.kind, r.item])).toEqual([
+      ['tinkerer', '0-1m'],
+      ['tinkerer', '0-1m']
+    ]);
+    // Built again the same day: nothing counted twice.
+    await t.service(`select public.build_stats()`);
+    expect(await stat('library_makers_level')).toHaveLength(2);
+    expect((await stat('library_published')).map((r) => r.value)).toEqual([1, 1]);
+  });
+});
