@@ -72,9 +72,9 @@ describe('lesson draft from a project (PL-10)', () => {
   });
 
   it('lists the maker’s steps without headings, HTML or links', () => {
-    expect(body).toContain('1. Cut out the neck');
     expect(body).toContain('2. Push the \\[skewer\\](x) through');
     expect(body).not.toMatch(/<b>|\n## Cut/);
+    expect(body).toContain('1. Cut out &lt;b&gt;the&lt;/b&gt; neck');
     expect(body).toContain('A giraffe whose neck nods when you turn the handle. Made from');
   });
 

@@ -51,14 +51,15 @@ export function lessonIdProblem(
 /** A YAML scalar for any text: JSON strings are valid YAML, so quotes and colons stay safe. */
 const y = (text: string): string => JSON.stringify(text.replace(/\s+/g, ' ').trim());
 
-/** Learner text in the Markdown body: one line, no headings, HTML or links that render. */
+/** Learner text in the Markdown body: one line; headings, HTML and links show as plain text. */
 const md = (text: string): string =>
   text
     .replace(/\s+/g, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/[<>]/g, '')
     .replace(/^#+\s*/, '')
-    .replace(/([[\]`*_])/g, '\\$1')
+    .replace(/([\\[\]`*_])/g, '\\$1')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
     .trim();
 
 /** About how long the lesson takes, from the project's difficulty (a reviewer changes it). */
