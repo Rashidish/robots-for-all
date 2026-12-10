@@ -47,7 +47,7 @@ const kindName = (x: (typeof missions)[number]) =>
       )[x.kind]?.() ?? x.kind);
 ---
 
-<BaseLayout title={m.teacher_title()}>
+<BaseLayout title={m.teacher_title()} space="schools">
   <p class="back">
     <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
   </p>
