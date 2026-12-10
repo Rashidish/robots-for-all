@@ -4,7 +4,7 @@
 // part's job and the "change one part" question) are i18n keys in content/i18n, so they translate
 // like the rest of the site. Pure checks: the build and the tests use the same ones.
 import { z } from 'astro/zod';
-import { capsGradeProblems, CAPS_CODE } from '../topics/schema';
+import { CAPS_CODE, CAPS_CODE_HINT } from '../topics/schema';
 
 /** Letters only, joined by "-": a recipe's words are keys like recipe_waving_rhino_name. */
 export const RECIPE_ID = /^[a-z]+(-[a-z]+)*$/;
@@ -26,9 +26,7 @@ export const recipeSchema = z
     id: z.string().regex(RECIPE_ID, 'recipe ids are lower-case words joined by "-", no numbers'),
     phase: z.number().int().min(1).max(3),
     grades: z.array(z.number().int().min(1).max(12)).min(1),
-    caps: z
-      .array(z.string().regex(CAPS_CODE, 'CAPS codes look like RS.4.1 (Grades 4–6) or R.3 (7–9)'))
-      .default([]),
+    caps: z.array(z.string().regex(CAPS_CODE, CAPS_CODE_HINT)).default([]),
     parts: z.array(recipePartSchema).min(2),
     /** The lessons that build it, in order. */
     lessons: z.array(z.string().regex(/^p[1-3]-[a-z]+-\d{2}$/)).min(1),
@@ -86,7 +84,6 @@ export function recipeProblems(raw: unknown, known: RecipeKnown): string[] {
   if (r.id !== known.folder) problems.push(`${at}: id "${r.id}" must match the folder name`);
   if (r.status === 'published' && r.reviewed_by === null)
     problems.push(`${at}: a published recipe needs reviewed_by (a person must review it first)`);
-  for (const p of capsGradeProblems(r.caps, r.grades)) problems.push(`${at}: caps: ${p}`);
   const topics = new Set<string>();
   const numbers = new Set<number>();
   for (const p of r.parts) {

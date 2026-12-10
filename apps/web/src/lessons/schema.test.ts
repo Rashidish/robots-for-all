@@ -160,7 +160,6 @@ describe('Junior lessons (Grades R–2, spec junior.md §9 step 3)', () => {
     ['a Junior lesson with no mission', { ...junior, junior_missions: [] }],
     ['missions on a Phase 1 lesson', { ...valid, junior_missions: ['bee-first-steps'] }],
     ['a Junior lesson with no CAPS codes', { ...junior, caps: [] }],
-    ['a code CAPS does not teach in Grade R', { ...junior, caps: ['R.3'] }],
     ['an unknown code', { ...junior, caps: ['R.9'] }],
     ['a Junior lesson asking for typed notes', { ...junior, evidence: { notes: 'optional' } }],
     [

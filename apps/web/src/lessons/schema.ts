@@ -1,6 +1,6 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
-import { capsProblems } from '../../../../packages/settings/src/caps-data';
+import { CAPS_CODE, CAPS_CODE_HINT } from '../../../../packages/settings/src/caps';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
@@ -183,10 +183,10 @@ export const lessonSchema = z
       .nullable()
       .default(null),
     /**
-     * Junior: the CAPS Coding and Robotics codes the lesson covers (docs/caps-foundation-codes.md),
-     * checked against its grades.
+     * The CAPS Coding and Robotics codes the lesson covers (content/caps); required on Junior
+     * lessons. Read with its grades in the build's CAPS report (apps/web/src/caps/report.ts).
      */
-    caps: z.array(z.string()).default([]),
+    caps: z.array(z.string().regex(CAPS_CODE, CAPS_CODE_HINT)).default([]),
     /** Junior: the missions the lesson opens, in content/junior (spec junior.md §9 step 8). */
     junior_missions: z
       .array(z.string().regex(/^[a-z]+(-[a-z]+)*$/, 'mission ids are file names in content/junior'))
@@ -264,10 +264,6 @@ export const lessonSchema = z
   .refine((l) => l.phase !== JUNIOR_PHASE || l.caps.length > 0, {
     message: 'Junior lessons list the CAPS codes they cover in caps',
     path: ['caps']
-  })
-  .superRefine((l, ctx) => {
-    for (const message of capsProblems(l.caps, l.grades))
-      ctx.addIssue({ code: 'custom', message, path: ['caps'] });
   })
   .refine((l) => (l.phase === JUNIOR_PHASE) === l.junior_missions.length > 0, {
     message: 'Junior lessons name at least one mission in junior_missions, and only they do',

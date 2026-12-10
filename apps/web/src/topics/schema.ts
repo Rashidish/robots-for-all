@@ -1,8 +1,7 @@
 // The shared topic engine (machines spec §6, electronics spec §6): Machines and Electronics topics
 // use one format, checks and pages; each content kind has its own families, folder and route.
 import { z } from 'astro/zod';
-import { CAPS_CODE } from '../../../../packages/settings/src/caps';
-import { capsProblems } from '../../../../packages/settings/src/caps-data';
+import { CAPS_CODE, CAPS_CODE_HINT } from '../../../../packages/settings/src/caps';
 
 /** The most words a card may have: it opens inside a lesson on a small phone (machines FR-3). */
 export const CARD_MAX_WORDS = 40;
@@ -28,16 +27,7 @@ export const topicIdSchema = (what: string) =>
     .regex(/^[a-z]+(-[a-z]+)*$/, `${what} ids are lower-case words joined by "-", like gear-train`);
 
 /** A CAPS Coding and Robotics code's form (content/caps; spec docs/specs/caps-reference.md). */
-export { CAPS_CODE };
-
-/** Problems with a topic's CAPS codes read with its grades, against the CAPS reference (CR-2). */
-export function capsGradeProblems(caps: readonly string[], grades: readonly number[]): string[] {
-  // A code's form is checked on its own (CAPS_CODE in the schema).
-  return capsProblems(
-    caps.filter((code) => CAPS_CODE.test(code)),
-    grades
-  );
-}
+export { CAPS_CODE, CAPS_CODE_HINT };
 
 const lessonId = z.string().regex(/^p[1-3]-[a-z]+-\d{2}$/, 'lesson ids look like p1-crank-01');
 
@@ -86,9 +76,7 @@ export function topicFields<F extends readonly [string, ...string[]]>(
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),
     /** CAPS codes for its grades: RS.6.3 (Grades 4–6, 2021 draft) or R.3, D.7 (Grades 7–9). */
-    caps: z
-      .array(z.string().regex(CAPS_CODE, 'CAPS codes look like RS.4.1 (Grades 4–6) or R.3 (7–9)'))
-      .default([]),
+    caps: z.array(z.string().regex(CAPS_CODE, CAPS_CODE_HINT)).default([]),
     safety: z.object({
       adult_help: z.boolean(),
       notes: z.array(z.string().min(5)).min(1)
@@ -112,10 +100,6 @@ export function topicRules<
   }
 >(schema: z.ZodType<T>) {
   return schema
-    .superRefine((t, ctx) => {
-      for (const message of capsGradeProblems(t.caps, t.grades))
-        ctx.addIssue({ code: 'custom', message, path: ['caps'] });
-    })
     .refine((t) => t.status !== 'published' || t.reviewed_by !== null, {
       message: 'A published topic needs reviewed_by (a person must review it first)',
       path: ['reviewed_by']

@@ -14,6 +14,7 @@ import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
+import { capsReportLines } from '../caps/report';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -73,7 +74,9 @@ export async function getLessons(): Promise<LessonEntry[]> {
     ...seasonProblems(),
     ...languageProblems(),
     ...juniorProblems(),
-    ...storyContentProblems()
+    ...storyContentProblems(),
+    // CAPS codes of every lesson, topic and recipe read against the reference (CR-6).
+    ...(await capsReportLines(all))
   );
   // National weekly questions for parents (parent engagement PE-2): each lesson they point to has
   // a Try at home section and fits the band.

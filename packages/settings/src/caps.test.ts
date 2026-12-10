@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   capsCodeProblems,
+  capsReport,
   capsReferenceProblems,
   draftPhases,
   goLiveProblem,
@@ -131,5 +132,22 @@ describe('go-live check (spec §2)', () => {
     expect(draftPhases(CAPS_PHASES).map((p) => p.phase)).toEqual(['intermediate']);
     expect(goLiveProblem(CAPS_PHASES)).toContain('intermediate (Grades 4, 5, 6, 2021-draft)');
     expect(goLiveProblem(CAPS_PHASES.filter((p) => p.status !== 'draft'))).toBeNull();
+  });
+});
+
+describe('the CAPS report (CR-6)', () => {
+  it('lists every item whose codes no longer fit, under the reference versions', () => {
+    const items = [
+      { where: 'content/lessons/j-robot-01', codes: ['R.1', 'R.3'], grades: [0] },
+      { where: 'content/machines/gear', codes: ['RS.6.3'], grades: [6] },
+      { where: 'content/recipes/rhino', codes: ['D.10', 'RS.6.3'], grades: [3, 4] }
+    ];
+    expect(capsReport(CAPS_PHASES, items)).toEqual([
+      "CAPS codes that don't fit the reference (foundation 2024 (2026-12-10), intermediate 2021-draft (2026-12-10), senior 2024 (2026-12-10)); fix each item or the reference:",
+      "content/lessons/j-robot-01: caps: R.3 isn't taught in Grade R (CAPS: N/A)",
+      "content/recipes/rhino: caps: D.10 isn't taught in Grade 3 (CAPS: N/A)",
+      'content/recipes/rhino: caps: RS.6.3 is a Grade 6 code: add Grade 6 or remove it'
+    ]);
+    expect(capsReport(CAPS_PHASES, items.slice(1, 2))).toEqual([]);
   });
 });

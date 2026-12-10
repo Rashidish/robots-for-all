@@ -1,6 +1,6 @@
 # Spec: CAPS reference and AI-suggested CAPS links
 
-> **Version:** 0.4 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
+> **Version:** 0.5 · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28)
 > Depends on: lesson format (ADR-0004), back office review flow (`docs/specs/back-office.md`, `docs/specs/back-office-content-review.md`), Junior missions (`docs/specs/junior.md` FR-9), Machines topics. Seed lists: `docs/caps-foundation-codes.md` (R–3), `docs/caps-senior-codes.md` (7–9, gazetted), `docs/caps-intermediate-senior-codes.md` (4–6, 2021 draft).
 
 ## 1. Purpose
@@ -54,7 +54,7 @@ One file per phase in `content/caps/`, checked at build:
 | Machines topics | `caps` (new, optional) | Same check |
 
 - **Not applicable to the grade:** the build fails, e.g. R.3 on a Grade R lesson, D.10 in Grades R–3.
-- **When CAPS changes:** the reference is updated (new `version` and `updated` date). The build lists every item whose codes no longer exist or no longer apply, so editors can fix them.
+- **When CAPS changes:** the reference is updated (new `version` and `updated` date). The build lists every item whose codes no longer exist or no longer apply, so editors can fix them: the schemas check only a code's form, and one CAPS report (`apps/web/src/caps/report.ts`) reads every lesson's, topic's and recipe's codes with its grades, under the reference versions; Junior missions and stories list theirs in the same build error.
 
 ## 4. AI-suggested links (back office)
 
@@ -94,7 +94,7 @@ Spec approved by the owner (2026-11-28).
 
 1. **CR-1, CR-2** *(built 2026-12-10)*: the reference format, `foundation.json` from `docs/caps-foundation-codes.md`, `senior.json` from `docs/caps-senior-codes.md` (gazetted), and `intermediate.json` from `docs/caps-intermediate-senior-codes.md` (draft status, go-live check); the shared checker; Junior switches to it.
 2. **Gazetted update** *(before go-live)*: Grades 7–9 done (2026-11-29). The owner uploads the gazetted Grades 4–6 PDF; the planning chat updates the list; Claude Code updates the data and fixes the lessons the build reports.
-3. **CR-3, CR-6:** the `caps` field on all content kinds, the build checks and the update report.
+3. **CR-3, CR-6** *(built 2026-12-10)*: the `caps` field on all content kinds, the build checks and the update report.
 4. **CR-5:** the back-office picker, AI suggestions and the batch run (tag the existing lessons).
 5. **CR-4:** the teachers' reference page and the CAPS filter. ⏸ Owner review.
 
@@ -106,3 +106,4 @@ Spec approved by the owner (2026-11-28).
 | 0.2 | 2026-11-28 | Approved; Grades 4–9 from the 2021 drafts with strand.grade.term codes; production build blocked until the gazetted versions replace the drafts |
 | 0.3 | 2026-11-29 | Senior Phase gazetted (2024): same C/R/D codes as the Foundation Phase, per-grade summaries and terms; `senior.json` from `docs/caps-senior-codes.md`; only Grades 4–6 remain draft |
 | 0.4 | 2026-12-10 | CR-1, CR-2 built: `content/caps/*.json`, the shared checker in `packages/settings/src/caps.ts`; go-live check as a warning plus `CAPS_GO_LIVE=true` and `npm run go-live-check`; `grade_rule` per phase |
+| 0.5 | 2026-12-10 | CR-3, CR-6 built: one CAPS report in the build for lessons, topics and recipes (missions and stories alongside); "projects" means the lesson projects |
