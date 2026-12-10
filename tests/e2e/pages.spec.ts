@@ -208,7 +208,7 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByText('No lessons match these filters.')).toBeVisible();
   });
 
-  test('the CAPS reference lists each grade's codes and the lessons that cover them (CR-4)', async ({
+  test('the CAPS reference lists the codes of each grade and the lessons that cover them (CR-4)', async ({
     page
   }) => {
     await page.goto('/caps/');

@@ -45,7 +45,7 @@ const lessonsFor = (grade: number, code: string) =>
   {phases.map((p) => (
     <section class="phase" aria-labelledby={`phase-${p.phase}`}>
       <h2 id={`phase-${p.phase}`}>
-        {phaseName(p.phase)} ({gradesLabel([p.grades[0] ?? 0, p.grades.at(-1) ?? 0])})
+        {phaseName(p.phase)} ({gradesLabel([p.grades[0]?.grade ?? 0, p.grades.at(-1)?.grade ?? 0])})
       </h2>
       {p.draft && <p class="draft">{m.caps_draft()}</p>}
       <p class="muted small">
