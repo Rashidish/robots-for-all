@@ -36,11 +36,12 @@ const labels = Object.fromEntries(
   const target = document.getElementById('flesson');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
-    void Promise.all([import('svelte'), import('../../components/FoundationLessonPage.svelte')]).then(
-      ([{ mount }, { default: FoundationLessonPage }]) => {
-        target.replaceChildren();
-        mount(FoundationLessonPage, { target, props: { labels } });
-      }
-    );
+    void Promise.all([
+      import('svelte'),
+      import('../../components/FoundationLessonPage.svelte')
+    ]).then(([{ mount }, { default: FoundationLessonPage }]) => {
+      target.replaceChildren();
+      mount(FoundationLessonPage, { target, props: { labels } });
+    });
   }
 </script>
