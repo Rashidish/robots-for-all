@@ -41,6 +41,12 @@ export const RPC = new Set([
   'move_centre_class',
   'set_foundation_branding',
   'foundation_brand',
+  // Foundations FO-b1 (migration 0162): programmes.
+  'save_foundation_programme',
+  'set_programme_lessons',
+  'assign_programme',
+  'unassign_programme',
+  'remove_foundation_programme',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
@@ -433,6 +439,9 @@ export const RPC = new Set([
 export const TABLES = new Set([
   'adults',
   'foundation_centres',
+  'foundation_programmes',
+  'foundation_programme_lessons',
+  'foundation_programme_assignments',
   'organisations',
   'organisation_staff',
   'classes',

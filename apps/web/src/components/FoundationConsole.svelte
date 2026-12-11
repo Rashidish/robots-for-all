@@ -8,6 +8,7 @@
   import { GRADE_BANDS, inviteLink, PROVINCES } from '../account/classes';
   import { AREAS } from '../account/who';
   import { logoProblem, logoUrl } from '../competitions/branding';
+  import FoundationProgrammes from './FoundationProgrammes.svelte';
   import {
     auditKey,
     colourProblems,
@@ -408,6 +409,17 @@
           </form>
         {/if}
       </section>
+
+      {#key chosen}
+        <FoundationProgrammes
+          {client}
+          {labels}
+          org={chosen}
+          admin={stage === 'admin'}
+          {centres}
+          {classes}
+        />
+      {/key}
 
       {#if stage === 'admin'}
         <section aria-labelledby="fo-staff">

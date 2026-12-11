@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.38 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
+> **Version:** 2.39 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -286,6 +286,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B249 | **CAPS reference page** (CR-d): a Foundation, an Intermediate and a Senior Phase teacher open `/caps/` on a phone, find their grade and a code they teach, and say whether the summaries, terms and lessons listed are right and useful; then filter Lessons by that code. A screen reader reads the English summaries on the isiZulu page. |  |
 | B250 | **Foundation workspaces, database** (foundations FO-a1): once the `foundations` legal switch is on, an admin marks a test organisation as a foundation, verifies it (register or official contact details), and its admin, with an authenticator app, adds a centre, invites a content editor and a facilitator by link, sets a logo and colours, and reads every one of those steps in the foundation's audit log; a colour too light on white is refused. |  |
 | B251 | **Foundation console** (FO-a2): on a low-end Android phone, a foundation admin registers on `/foundation/`, sets up Google Authenticator or Aegis by scanning the QR code (and once by typing the key), signs in again the next day with a code, adds a centre and a class, sends a facilitator the invitation link by WhatsApp, and the facilitator (no authenticator app) joins and makes a class. A screen reader reads the forms and the audit log. |  |
+| B252 | **Foundation programmes** (FO-b1): a foundation admin builds a year's programme on a phone (about 20 lessons, planned per term with notes), checks the CAPS coverage against what a facilitator expects, gives it to one centre and to one class, and a facilitator reads it with the notes. The owner withdraws one lesson in the back office and the admin sees it flagged *No longer available*. |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
 | B237 | **Top makers boards** (PL-e2): with test makers in several grade bands and one from a quintile 2 school, open /projects/makers/ at 360 px: are the boards clear to a child, and does nothing on them make a learner feel they are falling behind? Check a learner shows on the no-fee board and their band, and not after their parent unticks them on Your account (their projects still show). Check the season line names the running season, and that points from before the season don't count. |  |
@@ -504,6 +505,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.36 | 2026-12-10 | B249: CAPS reference page (CR-d) |
 | 2.37 | 2026-12-11 | B250: foundation workspaces, database (FO-a1) |
 | 2.38 | 2026-12-11 | B251: Foundation console and authenticator sign-in (FO-a2) |
+| 2.39 | 2026-12-11 | B252: foundation programmes (FO-b1) |
 | 2.35 | 2026-12-10 | B248: live sessions on the test server (LS-1) |
 | 2.34 | 2026-12-10 | B246–B247: CAPS picker, AI suggestions and batch (CR-c) |
 | 2.33 | 2026-12-10 | B245: CAPS reference data (CR-a) |
