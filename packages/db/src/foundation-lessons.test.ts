@@ -694,3 +694,124 @@ describe('licence record and switches (FO-e1, migration 0169)', () => {
     expect(await asLearner(`select * from public.foundation_lesson_for_me($1)`, [id])).toEqual([]);
   });
 });
+
+describe('release to the public library and end of agreement (FO-e2, migration 0170)', () => {
+  const PR = 'https://github.com/example/robots/pull/7';
+  const switches = (org: string, release: string, months: number | null, onEnd = 'withdraw') =>
+    t.as(
+      ROOT,
+      `select public.set_foundation_licence_switches($1, true, false, $2, $3, $4,
+         case when $4 = 'keep_for_members_until' then current_date + 30 end, 'Clause 6 says so.')`,
+      [org, release, months, onEnd]
+    );
+  const due = () =>
+    t.as<{ id: string; release_pr: string | null; override_state: string | null }>(
+      ROOT,
+      `select id, release_pr, override_state from public.foundation_releases_for_back_office()`
+    );
+
+  it('releases nothing while ring-fenced; an approved early release makes a lesson due', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    expect(await due()).toEqual([]);
+    await expect(
+      t.as(ROOT, `select public.record_foundation_lesson_release($1, $2)`, [id, PR])
+    ).rejects.toThrow(/not due for release/);
+
+    // The admin asks; editors can't; an owner decides with a reason.
+    await expect(
+      t.as(EDITOR, `select public.ask_foundation_lesson_override($1, 'early', null)`, [id])
+    ).rejects.toThrow(/admin/);
+    await t.as(LEAD, `select public.ask_foundation_lesson_override($1, 'early', 'Term 3 launch')`, [
+      id
+    ]);
+    expect(await due()).toEqual([{ id, release_pr: null, override_state: 'asked' }]);
+    await expect(
+      t.as(MODERATOR, `select public.decide_foundation_lesson_override($1, true, 'Clause 6')`, [id])
+    ).rejects.toThrow(/only an owner/);
+    await t.as(
+      ROOT,
+      `select public.decide_foundation_lesson_override($1, true, 'Clause 6 allows')`,
+      [id]
+    );
+    const [state] = await t.as<{ due_at: string | null; override_state: string }>(
+      LEAD,
+      `select due_at, override_state from public.foundation_lesson_release_state($1)`,
+      [org]
+    );
+    expect(state?.override_state).toBe('approved');
+    expect(state?.due_at).not.toBeNull();
+
+    await t.as(ROOT, `select public.record_foundation_lesson_release($1, $2)`, [id, PR]);
+    expect(await due()).toEqual([{ id, release_pr: PR, override_state: 'approved' }]);
+    // Released once only.
+    await expect(
+      t.as(ROOT, `select public.record_foundation_lesson_release($1, $2)`, [id, PR])
+    ).rejects.toThrow(/not due/);
+    const audit = await t.as<{ action: string }>(
+      LEAD,
+      `select action from public.foundation_audit($1) order by at`,
+      [org]
+    );
+    expect(audit.map((a) => a.action)).toEqual(
+      expect.arrayContaining([
+        'foundation.release_override_asked',
+        'foundation.release_override_decided',
+        'foundation.lesson_released'
+      ])
+    );
+  });
+
+  it('follows the release mode, and keeps a lesson back when asked', async () => {
+    const { org } = await setUp();
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [MODERATOR]);
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    await switches(org, 'after_duration', 6);
+    expect(await due()).toEqual([]);
+    // Seven months on (set straight in the database, as no function moves time).
+    await t.db.query(
+      `update public.foundation_lessons set first_published_at = now() - interval '7 months'`
+    );
+    expect((await due()).map((d) => d.id)).toEqual([id]);
+    await t.as(LEAD, `select public.ask_foundation_lesson_override($1, 'keep_back', null)`, [id]);
+    await t.as(ROOT, `select public.decide_foundation_lesson_override($1, true, 'Clause 6.2')`, [
+      id
+    ]);
+    expect(await due()).toEqual([]);
+    await switches(org, 'public_now', null);
+    expect(await due()).toEqual([]);
+    // A taken-down lesson is never due.
+    await t.as(LEAD, `select public.ask_foundation_lesson_override($1, null, null)`, [id]);
+    expect((await due()).map((d) => d.id)).toEqual([id]);
+    await t.as(MODERATOR, `select public.take_down_foundation_lesson($1, 'Unsafe step 2')`, [id]);
+    expect(await due()).toEqual([]);
+  });
+
+  it('at the end of the agreement withdraws, keeps for members until a date, or releases', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    const endAgreement = () =>
+      t.as(
+        ROOT,
+        `select public.record_foundation_licence($1, current_date - 400, 'v1.0',
+           current_date - 400, current_date - 1)`,
+        [org]
+      );
+    await switches(org, 'ring_fenced', null, 'keep_for_members_until');
+    await endAgreement();
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([{ id }]);
+    await expect(
+      t.as(LEAD, `select public.begin_foundation_lesson_save($1, null)`, [org])
+    ).rejects.toThrow(/licence/);
+
+    await switches(org, 'ring_fenced', null, 'withdraw');
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([]);
+    expect(await due()).toEqual([]);
+
+    await switches(org, 'ring_fenced', null, 'public');
+    expect((await due()).map((d) => d.id)).toEqual([id]);
+  });
+});

@@ -61,6 +61,9 @@ export const RPC = new Set([
   'report_foundation_lesson',
   'foundation_lesson_reports_for_admin',
   'close_foundation_lesson_report',
+  // Foundations FO-e2 (migration 0170): release requests and each lesson's release state.
+  'ask_foundation_lesson_override',
+  'foundation_lesson_release_state',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
