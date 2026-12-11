@@ -405,7 +405,7 @@
             .replace('{all}', String(programme.total))}
         </p>
         {#if programme.next}
-          <a class="button" href={`/lessons/${programme.next.id}/`}>
+          <a class="button" href={programme.next.href}>
             {t('learner_programme_next')}: {programme.next.title}
           </a>
         {:else}

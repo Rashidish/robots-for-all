@@ -9,8 +9,10 @@
   import {
     addable,
     capsCoverage,
+    foundationIndex,
     type IndexCode,
     type IndexLesson,
+    lessonHref,
     missingLessons,
     move,
     type ProgrammeItem
@@ -129,6 +131,13 @@
       } catch {
         // Offline: lesson ids show instead of titles.
       }
+      // The foundation's own published lessons can join its programmes too (FO-c3).
+      const own = await client.select<Parameters<typeof foundationIndex>[0][number]>(
+        'foundation_lessons',
+        'id,title,phase,grades,front',
+        `organisation_id=eq.${org}&status=eq.published&order=title`
+      );
+      index = [...foundationIndex(own), ...index];
       await load();
     });
   });
@@ -231,7 +240,7 @@
             {#if missing.includes(item.lesson_id)}
               <strong>{item.lesson_id}</strong> <span>{t('foundation_programme_gone')}</span>
             {:else}
-              <a href={`/lessons/${item.lesson_id}/`}>{title(item.lesson_id)}</a>
+              <a href={lessonHref(item.lesson_id)}>{title(item.lesson_id)}</a>
             {/if}
             {#if admin}
               <label for={`fo-slot-${i}`}>{t('foundation_programme_when')}</label>

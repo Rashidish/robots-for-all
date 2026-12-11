@@ -83,6 +83,31 @@ export const addable = (items: ProgrammeItem[], band: string, index: IndexLesson
   );
 };
 
+/** A foundation's own lesson id (migration 0164): f- and ten letters or digits. */
+export const isFoundationLesson = (id: string) => /^f-[a-z0-9]{10}$/.test(id);
+
+/** Where a lesson opens: ours on its page, a foundation's on the members' lesson page (FO-c3). */
+export const lessonHref = (id: string) =>
+  isFoundationLesson(id) ? `/foundation/lesson/?id=${id}` : `/lessons/${id}/`;
+
+/** The foundation's published lessons as index entries, so programmes can list them (FO-c3). */
+export const foundationIndex = (
+  lessons: {
+    id: string;
+    title: string;
+    phase: number;
+    grades: number[];
+    front: { caps?: unknown };
+  }[]
+): IndexLesson[] =>
+  lessons.map((l) => ({
+    id: l.id,
+    title: l.title,
+    phase: l.phase,
+    grades: l.grades,
+    caps: Array.isArray(l.front.caps) ? l.front.caps.map(String) : []
+  }));
+
 /** A row of my_foundation_programme() (migration 0163): the learner's programme, one per lesson. */
 export interface LearnerRow {
   foundation: string;
@@ -94,6 +119,8 @@ export interface LearnerRow {
   lesson_id: string;
   slot: number | null;
   done: boolean;
+  /** A foundation lesson's title when it is published (migration 0165), else null. */
+  title?: string | null;
 }
 
 export interface LearnerProgramme {
@@ -104,7 +131,13 @@ export interface LearnerProgramme {
   total: number;
   done: number;
   /** The first lesson on the site the learner hasn't sent a sheet for, or null when all are done. */
-  next: { id: string; title: string; slot: number | null; pacing: 'terms' | 'weeks' } | null;
+  next: {
+    id: string;
+    title: string;
+    href: string;
+    slot: number | null;
+    pacing: 'terms' | 'weeks';
+  } | null;
 }
 
 /** What the learner's home page shows of their programme (FO-7), or null without one. */
@@ -116,8 +149,17 @@ export function learnerProgramme(
   if (!first) return null;
   const live = [...rows]
     .sort((a, b) => a.step - b.step)
-    .map((r) => ({ r, lesson: index.find((l) => l.id === r.lesson_id) }))
-    .filter((x): x is { r: LearnerRow; lesson: IndexLesson } => x.lesson !== undefined);
+    .map((r) => ({
+      r,
+      lesson:
+        index.find((l) => l.id === r.lesson_id) ??
+        (isFoundationLesson(r.lesson_id) && r.title
+          ? { id: r.lesson_id, title: r.title }
+          : undefined)
+    }))
+    .filter(
+      (x): x is { r: LearnerRow; lesson: { id: string; title: string } } => x.lesson !== undefined
+    );
   const next = live.find((x) => !x.r.done);
   return {
     foundation: first.foundation,
@@ -126,7 +168,13 @@ export function learnerProgramme(
     total: live.length,
     done: live.filter((x) => x.r.done).length,
     next: next
-      ? { id: next.lesson.id, title: next.lesson.title, slot: next.r.slot, pacing: next.r.pacing }
+      ? {
+          id: next.lesson.id,
+          title: next.lesson.title,
+          href: lessonHref(next.lesson.id),
+          slot: next.r.slot,
+          pacing: next.r.pacing
+        }
       : null
   };
 }
