@@ -68,6 +68,8 @@ export const RPC = new Set([
   'ask_foundation_draft',
   'my_foundation_drafts',
   'foundation_drafting_usage',
+  // Foundations FO-g1 (migration 0172): the foundation's own impact report.
+  'foundation_impact_cells',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
