@@ -8,6 +8,22 @@ describe('the /db/ proxy forwards only what the account pages need (ADR-0017)', 
     expect(allowedPath('GET', 'auth/v1/user')).toBe('auth/v1/user');
     expect(allowedPath('GET', 'auth/v1/otp')).toBeNull();
     expect(allowedPath('POST', 'auth/v1/admin/users')).toBeNull();
+    // Authenticator apps (foundations FO-a2): set up, challenge, verify, remove; nothing else.
+    const id = '0b5c1f7e-1111-4222-8333-944455556666';
+    expect(allowedPath('POST', 'auth/v1/factors')).toBe('auth/v1/factors');
+    expect(allowedPath('GET', 'auth/v1/factors')).toBeNull();
+    expect(allowedPath('POST', `auth/v1/factors/${id}/challenge`)).toBe(
+      `auth/v1/factors/${id}/challenge`
+    );
+    expect(allowedPath('POST', `auth/v1/factors/${id}/verify`)).toBe(
+      `auth/v1/factors/${id}/verify`
+    );
+    expect(allowedPath('DELETE', `auth/v1/factors/${id}`)).toBe(`auth/v1/factors/${id}`);
+    expect(allowedPath('DELETE', 'auth/v1/factors/not-a-uuid')).toBeNull();
+    expect(allowedPath('POST', `auth/v1/factors/${id}/other`)).toBeNull();
+    expect(allowedPath('POST', `auth/v1/factors/${id}/verify/more`)).toBeNull();
+    expect(allowedPath('GET', `auth/v1/factors/${id}/verify`)).toBeNull();
+    expect(allowedPath('DELETE', 'rest/v1/classes')).toBeNull();
   });
 
   it('only listed database functions, by POST', () => {

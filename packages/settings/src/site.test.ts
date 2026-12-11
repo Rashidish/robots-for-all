@@ -30,7 +30,8 @@ describe('site settings (back-office spec §6.7)', () => {
       store: false,
       newsletter: false,
       projects: false,
-      project_kits: false
+      project_kits: false,
+      foundations: false
     });
   });
 

@@ -34,7 +34,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   projects:
     'Community project library share screens on /projects/mine/ (PL-a3; learners also need the community_projects_children legal switch)',
   project_kits:
-    'Community projects: “Get the parts as a kit” when every part of a project is in a kit (PL-d4; shows only while the kit store is on too)'
+    'Community projects: “Get the parts as a kit” when every part of a project is in a kit (PL-d4; shows only while the kit store is on too)',
+  foundations:
+    'Foundation console on /foundation/ for foundations and NGOs (FO-a2; the server also needs the foundations legal switch)'
 };
 
 /** The settings file from the form's fields; problems are listed, nothing is thrown. */
