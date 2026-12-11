@@ -8,6 +8,7 @@
   import { browserClient } from '../account/client';
   import {
     browserCopies,
+    inLanguage,
     openLesson,
     type Opened,
     pictureSources,
@@ -17,6 +18,7 @@
   import { isFoundationLesson } from '../foundation/programmes';
   import { renderMarkdown } from '../foundation/markdown';
   import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
+  import languages from '../../../../content/i18n/languages.json';
 
   interface Props {
     labels: Record<string, string>;
@@ -30,9 +32,17 @@
   let learner = $state<{ id: string; token: string } | null>(null);
   let finished = $state('');
   let pictures = $state<Record<string, string>>({});
+  /** The page's own language first, when the lesson has it (FO-15); else English. */
+  let chosen = $state(document.documentElement.lang || 'en');
 
   const lesson = $derived(state.kind === 'lesson' ? state.lesson : null);
-  const front = $derived((lesson?.front ?? {}) as Record<string, unknown>);
+  const shown = $derived(lesson ? inLanguage(lesson, chosen) : null);
+  const front = $derived(shown?.front ?? {});
+  const lessonLang = $derived(shown?.lang ?? 'en');
+  const choices = $derived(
+    lesson?.translations?.length ? ['en', ...lesson.translations.map((tr) => tr.lang)] : []
+  );
+  const native = (code: string) => languages.languages.find((l) => l.code === code)?.native ?? code;
   const parts = $derived(
     (Array.isArray(front['parts']) ? front['parts'] : []) as {
       item: string;
@@ -51,7 +61,7 @@
       .map((g) => (g === 0 ? 'R' : String(g)))
       .join('–')
   );
-  const html = $derived(lesson ? renderMarkdown(lesson.body, pictures) : '');
+  const html = $derived(shown ? renderMarkdown(shown.body, pictures) : '');
 
   /** The adult's session; offline, the saved one (only its id is needed to find the copy). */
   async function adult(): Promise<{ id: string; token: string } | null> {
@@ -131,7 +141,23 @@
   <p>{t('foundation_lesson_offline_none')}</p>
 {:else if lesson}
   <article class="flesson">
-    <h1>{String(front['title'] ?? '')}</h1>
+    {#if choices.length}
+      <div class="actions noprint" role="group" aria-label={t('foundation_lesson_read_in')}>
+        {#each choices as code (code)}
+          <button
+            type="button"
+            class="button"
+            lang={code}
+            aria-pressed={(shown?.lang ?? 'en') === code}
+            onclick={() => (chosen = code)}
+          >
+            {native(code)}
+          </button>
+        {/each}
+      </div>
+    {/if}
+    <h1 lang={lessonLang}>{String(front['title'] ?? '')}</h1>
+    {#if shown?.stale}<p class="by">{t('foundation_lesson_stale_note')}</p>{/if}
     <p class="by">{fill(t('foundation_lesson_by'), { foundation: lesson.foundation })}</p>
     <p>
       {fill(t('foundation_lesson_meta'), {
@@ -146,17 +172,17 @@
       <h2>{t('foundation_lesson_you_need')}</h2>
       <ul>
         {#each parts as p, i (i)}
-          <li>{p.qty} × {p.item}{p.substitute ? ` (${p.substitute})` : ''}</li>
+          <li lang={lessonLang}>{p.qty} × {p.item}{p.substitute ? ` (${p.substitute})` : ''}</li>
         {/each}
       </ul>
     {/if}
     <h2>{t('foundation_lesson_safety_title')}</h2>
     <ul>
       {#if safety.adult_help}<li><strong>{t('foundation_lesson_adult_needed')}</strong></li>{/if}
-      {#each safety.notes as n, i (i)}<li>{n}</li>{/each}
+      {#each safety.notes as n, i (i)}<li lang={lessonLang}>{n}</li>{/each}
     </ul>
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by our own renderer (markdown.ts) -->
-    {@html html}
+    <div lang={lessonLang}>{@html html}</div>
     <p class="actions noprint">
       {#if learner}
         <button type="button" class="button" onclick={() => finish(lesson)}>
@@ -194,6 +220,9 @@
   }
   .actions :global(.button) {
     min-height: 44px;
+  }
+  [aria-pressed='true'] {
+    outline: 3px solid var(--color-focus);
   }
   @media print {
     .noprint {

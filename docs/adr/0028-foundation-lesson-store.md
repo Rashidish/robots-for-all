@@ -57,6 +57,11 @@ row-level security, low data, everything from our own domain, no heavy dependenc
   the pictures of a lesson the database lets them see (members of a published lesson; staff, drafts too).
   An `<img>` sends no session, which is why links are signed. Removed pictures are queued by the database
   and deleted from the bucket by the Worker every hour.
+- **Translations** (FO-c4b, migration 0167): `foundation_lesson_translations`, words and text only, saved
+  through `/lesson-store/translate` with a save ticket after the Worker checks them against the English
+  lesson the editor reads (our translation format, the same list lengths, sections and pictures).
+  `translated_from` is the English lesson's checked hash, so a translation made before the English
+  changed shows as out of date. A checker who is not the last editor signs each one off.
 - **Offline:** an opened lesson is kept in IndexedDB on that phone, per member, never in the service
   worker's shared cache, with its pictures (shown as data, which the site's content policy allows). At each connection the page asks the Worker which lessons the member may still
   open (`/lesson-store/mine`) and deletes the rest.

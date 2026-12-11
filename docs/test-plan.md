@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.43 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
+> **Version:** 2.44 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -291,6 +291,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B254 | **Writing a foundation lesson** (FO-c2): a content editor at a foundation writes a real lesson on a phone and on a laptop (facts, parts, safety, the five steps), fixes what the checks point out, and reads the phone page, slides and print previews; a content checker signs it off. Is the form clear to someone who has never seen our lesson format? Does the print preview fit on A4? |  |
 | B255 | **Opening a foundation lesson** (FO-c3): a learner in a foundation's class opens the programme's foundation lesson on a cheap phone, prints it, turns on flight mode and opens it again, then taps *I finished this lesson*; a second learner on the same phone can't see the first one's copy; after the checker takes the lesson back, it is gone from the phone at the next connection. Is the "Not reviewed by Robots For All" label clear on screen and on paper? |  |
 | B256 | **Pictures in a foundation lesson** (FO-c4a): a content editor adds three photos from a cheap phone's camera (one with a child's face), puts them in the lesson text and has it signed off; a learner opens the lesson, then opens it again in flight mode. Are faces blurred well enough? Do the pictures load quickly on a slow connection, and print? Is the line to paste into the lesson text easy to understand? |  |
+| B257 | **Translating a foundation lesson** (FO-c4b): a content editor who speaks isiZulu translates a foundation lesson on a phone, and a checker who reads isiZulu signs it off; a learner on an isiZulu phone opens it in isiZulu, switches to English and back. Then the English changes: does the learner see that the translation is older? Is the form clear about what to translate and what stays? |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
 | B237 | **Top makers boards** (PL-e2): with test makers in several grade bands and one from a quintile 2 school, open /projects/makers/ at 360 px: are the boards clear to a child, and does nothing on them make a learner feel they are falling behind? Check a learner shows on the no-fee board and their band, and not after their parent unticks them on Your account (their projects still show). Check the season line names the running season, and that points from before the season don't count. |  |
@@ -514,6 +515,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.41 | 2026-12-11 | B254: writing a foundation lesson (FO-c2) |
 | 2.42 | 2026-12-11 | B255: opening a foundation lesson (FO-c3) |
 | 2.43 | 2026-12-11 | B256: pictures in a foundation lesson (FO-c4a) |
+| 2.44 | 2026-12-11 | B257: translating a foundation lesson (FO-c4b) |
 | 2.35 | 2026-12-10 | B248: live sessions on the test server (LS-1) |
 | 2.34 | 2026-12-10 | B246–B247: CAPS picker, AI suggestions and batch (CR-c) |
 | 2.33 | 2026-12-10 | B245: CAPS reference data (CR-a) |

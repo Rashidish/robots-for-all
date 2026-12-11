@@ -12,7 +12,10 @@
 //   GET  /lesson-store/pictures/<lesson>   signed links to the lesson's pictures, for those the
 //        database lets see them (members of a published lesson; staff, drafts too).
 //   GET  /lesson-store/picture/<key>?e=&s=   one picture by its signed link.
+//   POST /lesson-store/translate  {org, lesson, lang, words, body, ai_generated?}  a translation
+//        (FO-15), checked against the English lesson the editor can read, then stored with a ticket.
 import { checkLesson, lessonHash, MAX_BODY } from './check';
+import { checkTranslation, translationHash } from './translate';
 import {
   type Bucket,
   LINK_SECONDS,
@@ -197,6 +200,57 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return reply(200, { id: stored.body, hash });
   }
 
+  if (route === '/translate') {
+    if (request.method !== 'POST') return reply(405, { message: 'POST only' });
+    const body = await readJson(request);
+    if (!body) return reply(400, { message: 'not JSON, or too big' });
+    const org = body['org'];
+    const lesson = body['lesson'];
+    if (typeof org !== 'string' || !UUID.test(org))
+      return reply(400, { message: 'which foundation?' });
+    if (typeof lesson !== 'string' || !LESSON_ID.test(lesson)) {
+      return reply(400, { message: 'which lesson?' });
+    }
+    // The English, as the editor reads it (staff only, by row-level security).
+    const res = await deps.fetch(
+      `${env.SUPABASE_URL}/rest/v1/foundation_lessons?id=eq.${lesson}&organisation_id=eq.${org}&select=front,body,checked_hash`,
+      { headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` } }
+    );
+    if (res.status === 401) return reply(401, { message: 'sign in first' });
+    const [english] = res.ok
+      ? ((await res.json()) as {
+          front: Record<string, unknown>;
+          body: string;
+          checked_hash: string;
+        }[])
+      : [];
+    if (!english) return reply(404, { message: 'not found' });
+    const checked = checkTranslation(body['lang'], body['words'], body['body'], english);
+    if (!checked.ok) return reply(422, { problems: checked.problems });
+    const text = body['body'] as string;
+    const hash = await translationHash(checked.words, text);
+    if (body['check_only'] === true) return reply(200, { problems: [], hash });
+    const ticket = await rpc<string>(
+      env,
+      deps,
+      'begin_foundation_lesson_save',
+      { p_org: org, p_lesson: lesson },
+      token
+    );
+    if (!ticket.ok) return reply(ticket.status, { message: ticket.message });
+    const stored = await rpc(env, deps, 'store_foundation_translation', {
+      p_ticket: ticket.body,
+      p_lang: body['lang'],
+      p_words: checked.words,
+      p_body: text,
+      p_from: english.checked_hash,
+      p_hash: hash,
+      p_ai_generated: body['ai_generated'] === true
+    });
+    if (!stored.ok) return reply(stored.status, { message: stored.message });
+    return reply(200, { problems: [], hash });
+  }
+
   const picture = /^\/picture\/(f-[a-z0-9]{10})\/([^/]+)$/.exec(route);
   if (picture && (request.method === 'PUT' || request.method === 'DELETE')) {
     const [, lesson = '', name = ''] = picture;
@@ -285,7 +339,18 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     const [lesson] = found.body;
     if (!lesson) return reply(404, { message: 'not found' });
     const pictures = (await pictureLinks(env, deps, id, token)) ?? [];
-    return reply(200, { ...(lesson as Record<string, unknown>), pictures });
+    const translations = await rpc<unknown[]>(
+      env,
+      deps,
+      'foundation_translations_for_me',
+      { p_lesson: id },
+      token
+    );
+    return reply(200, {
+      ...(lesson as Record<string, unknown>),
+      pictures,
+      translations: translations.ok ? translations.body : []
+    });
   }
   return reply(404, { message: 'not found' });
 }

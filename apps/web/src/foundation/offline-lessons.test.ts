@@ -2,6 +2,7 @@
 // (FO-12, FO-13; ADR-0028).
 import { describe, expect, it } from 'vitest';
 import {
+  inLanguage,
   memoryCopies,
   openLesson,
   pictureSources,
@@ -112,5 +113,37 @@ describe('foundation lessons offline', () => {
     expect(await pictureSources({ 'a.webp': new Blob(['RIFF']) })).toEqual({
       'a.webp': 'data:image/webp;base64,UklGRg=='
     });
+  });
+
+  it('shows a lesson in a translation, keeping the English facts (FO-c4b)', () => {
+    const lesson: StoredLesson = {
+      ...LESSON,
+      front: {
+        title: 'Wind-up turtle',
+        grades: [4],
+        parts: [{ item: 'straw', qty: 3, substitute: 'paper roll' }],
+        safety: { adult_help: true, notes: ['Careful'] }
+      },
+      translations: [
+        {
+          lang: 'zu',
+          words: { title: 'Ufudu', parts: [{ item: 'utshani' }], safety_notes: ['Qaphela'] },
+          body: '## Bikezela',
+          stale: true
+        }
+      ]
+    };
+    expect(inLanguage(lesson, 'zu')).toEqual({
+      front: {
+        title: 'Ufudu',
+        grades: [4],
+        parts: [{ item: 'utshani', qty: 3 }],
+        safety: { adult_help: true, notes: ['Qaphela'] }
+      },
+      body: '## Bikezela',
+      lang: 'zu',
+      stale: true
+    });
+    expect(inLanguage(lesson, 'xh')).toMatchObject({ lang: 'en', body: LESSON.body });
   });
 });

@@ -20,6 +20,14 @@ const LESSON = {
   body: '## Predict\n\nWhat will the wheels do?\n\n![Four bottle tops on two skewers](picture:wheels.webp)\n\n## Run\n\nRoll the car.',
   pictures: [
     { name: 'wheels.webp', url: '/lesson-store/picture/o/f-abcde12345/wheels.webp?e=1&s=a' }
+  ],
+  translations: [
+    {
+      lang: 'zu',
+      words: { title: 'Amasondo ezivalo zamabhodlela' },
+      body: '## Bikezela\n\nAmasondo azokwenzani?\n\n![Iziqongo ezine zamabhodlela](picture:wheels.webp)\n\n## Qalisa\n\nGingqa imoto.',
+      stale: false
+    }
   ]
 };
 // The smallest WebP: one white pixel.
@@ -84,6 +92,15 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
   const picture = page.getByRole('img', { name: 'Four bottle tops on two skewers' });
   await expect(picture).toHaveAttribute('src', /^data:image\/webp;base64,/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // The lesson in isiZulu, its pictures too, and back.
+  await page.getByRole('button', { name: 'isiZulu' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Amasondo ezivalo zamabhodlela' })
+  ).toHaveAttribute('lang', 'zu');
+  await expect(page.getByRole('img', { name: 'Iziqongo ezine zamabhodlela' })).toBeVisible();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bottle-top wheels' })).toBeVisible();
 
   await page.getByRole('button', { name: 'I finished this lesson' }).click();
   await expect(page.getByRole('status')).toContainText('Well done!');

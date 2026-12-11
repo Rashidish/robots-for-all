@@ -1,6 +1,15 @@
 // The lesson editor's fields become our lesson front matter and back (foundations FO-c2).
 import { describe, expect, it } from 'vitest';
-import { bodyTemplate, emptyForm, formFrom, frontFrom, partFrom } from './lesson-form';
+import {
+  bodyTemplate,
+  emptyForm,
+  englishWords,
+  formFrom,
+  frontFrom,
+  partFrom,
+  translationFormFrom,
+  wordsFrom
+} from './lesson-form';
 
 describe('lesson form', () => {
   it('turns the fields into front matter', () => {
@@ -59,5 +68,33 @@ describe('lesson form', () => {
       '## Predict\n\n## Run\n\n## Investigate\n\n## Modify\n\n## Make\n\n'
     );
     expect(bodyTemplate(0)).toBe('## Predict\n\n## Run\n\n## Try\n\n## Make\n\n');
+  });
+});
+
+describe('translation form (FO-c4b)', () => {
+  it('turns fields into words and back, without the facts', () => {
+    const form = {
+      title: 'Ufudu',
+      history: '',
+      outcomes: 'Chaza\nYakha',
+      concepts: 'i-crank, i-axle',
+      parts: 'ikhadibhodi | ibhokisi',
+      safety: 'Umuntu omdala usiza.',
+      assessment: 'Ngiyakwazi',
+      homeQuestion: ''
+    };
+    const words = wordsFrom(form);
+    expect(words).toEqual({
+      title: 'Ufudu',
+      outcomes: ['Chaza', 'Yakha'],
+      concepts: ['i-crank', 'i-axle'],
+      parts: [{ item: 'ikhadibhodi', substitute: 'ibhokisi' }],
+      safety_notes: ['Umuntu omdala usiza.'],
+      assessment: ['Ngiyakwazi']
+    });
+    expect(translationFormFrom(words)).toEqual(form);
+    expect(
+      englishWords({ parts: [{ item: 'straw', qty: 3 }], safety: { notes: ['Careful'] } })
+    ).toMatchObject({ parts: 'straw', safety: 'Careful' });
   });
 });
