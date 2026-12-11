@@ -23,6 +23,12 @@ describe('People → Organisations', () => {
       'principal_letter'
     ]);
     expect(routesFor('club', true)).toContain('register');
+    expect(routesFor('foundation', false)).toEqual([
+      'register',
+      'official_email',
+      'official_phone',
+      'vouched'
+    ]);
     expect(routesFor('club', false)).toEqual(['vouched', 'references', 'call_and_reference']);
     expect(routesFor('club', false)).not.toContain('register');
     // Event organisers (EV-30) are checked like clubs: their register number first.

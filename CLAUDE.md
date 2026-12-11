@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.87 (draft) · **Date:** 2026-12-10 · **Owner:** Rashid Ishmail
+> **Version:** 0.88 (draft) · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -425,3 +425,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.85 | 2026-12-10 | Lesson format: `caps` on every lesson, read with its grades in the build's CAPS report (caps-reference CR-3, CR-6) |
 | 0.86 | 2026-12-10 | Lesson format: `caps_suggested_by` (caps-reference CR-5: back-office picker, AI suggestions answered by the helper service, batch run) |
 | 0.87 | 2026-12-10 | Repo layout: `packages/live` (live sessions LS-1); ADR-0022 proposed (self-hosted LiveKit) |
+| 0.88 | 2026-12-11 | Logged from the planning chat (#444): §3 front office "Foundation workspaces" line (spec `docs/specs/foundations.md`); §7 foundation lessons are the foundation's responsibility under its licence (own checker, automatic checks, takedown, our review before public release); §8 AI drafting for foundations behind a switch; §10 the branding exception extends to foundations |

@@ -84,9 +84,11 @@ const when = (iso: string) =>
               ? 'school'
               : o.kind === 'organiser'
                 ? 'event organiser: runs events with guest teams once verified'
-                : o.registered
-                  ? 'registered club'
-                  : 'unregistered club'}
+                : o.kind === 'foundation'
+                  ? 'foundation: its own centres, staff and classes once verified (foundations FO-1)'
+                  : o.registered
+                    ? 'registered club'
+                    : 'unregistered club'}
             )
           </small>
         </h2>

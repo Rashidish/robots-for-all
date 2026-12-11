@@ -141,6 +141,19 @@ describe('Principal and DH roles (§5.1)', () => {
   it('exist as organisation roles', async () => {
     expect(
       await t.owner<{ r: string[] }>(`select enum_range(null::public.staff_role)::text[] as r`)
-    ).toEqual([{ r: ['admin', 'teacher', 'coach', 'principal', 'dh'] }]);
+    ).toEqual([
+      {
+        r: [
+          'admin',
+          'teacher',
+          'coach',
+          'principal',
+          'dh',
+          'content_editor',
+          'content_checker',
+          'facilitator'
+        ]
+      }
+    ]);
   });
 });
