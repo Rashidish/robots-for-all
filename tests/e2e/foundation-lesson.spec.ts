@@ -55,6 +55,11 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
       });
     return route.fulfill({ status: 404, body: '' });
   });
+  let reported = '';
+  await page.route('**/db/rest/v1/rpc/report_foundation_lesson', (route) => {
+    reported = route.request().postData() ?? '';
+    return route.fulfill({ status: 204, body: '' });
+  });
   await page.route('**/db/rest/v1/rpc/finish_foundation_lesson', (route) => {
     finished = route.request().postData() ?? '';
     return route.fulfill({ status: 204, body: '' });
@@ -105,6 +110,14 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
   await page.getByRole('button', { name: 'I finished this lesson' }).click();
   await expect(page.getByRole('status')).toContainText('Well done!');
   expect(JSON.parse(finished)).toEqual({ p_lesson: ID });
+
+  // Report a problem (FO-19): a learner picks a reason and writes nothing of their own.
+  await page.getByText('Report a problem').click();
+  await expect(page.getByLabel('Tell us more (optional)')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Something is unsafe' }).check();
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.getByText('Thank you. Your report was sent.')).toBeVisible();
+  expect(JSON.parse(reported)).toEqual({ p_lesson: ID, p_reason: 'unsafe', p_note: null });
 
   // The connection drops: the copy on this phone opens.
   online = false;

@@ -37,6 +37,8 @@
     body: string;
     checked_hash: string;
     ai_generated: boolean;
+    /** Set when Robots For All took the lesson down (FO-18), with why. */
+    taken_down_reason: string | null;
   }
 
   const canEdit = $derived(role === 'admin' || role === 'content_editor');
@@ -88,7 +90,7 @@
   async function load() {
     lessons = await client.select<Stored>(
       'foundation_lessons',
-      'id,title,status,front,body,checked_hash,ai_generated',
+      'id,title,status,front,body,checked_hash,ai_generated,taken_down_reason',
       `organisation_id=eq.${org}&order=title`
     );
   }
@@ -253,9 +255,11 @@
         <button type="button" class="linkish" onclick={() => show(l)}>{l.title}</button>
         <span class="tag">
           {t(
-            l.status === 'published'
-              ? 'foundation_lesson_status_published'
-              : 'foundation_lesson_status_draft'
+            l.taken_down_reason
+              ? 'foundation_lesson_status_taken_down'
+              : l.status === 'published'
+                ? 'foundation_lesson_status_published'
+                : 'foundation_lesson_status_draft'
           )}
         </span>
       </li>
@@ -271,6 +275,14 @@
     <article class="card" aria-labelledby="fo-lesson-title">
       <h3 id="fo-lesson-title">{form.title || t('foundation_lesson_untitled')}</h3>
 
+      {#if stored?.taken_down_reason}
+        <div class="taken" role="alert">
+          <p><strong>{t('foundation_lesson_taken_down')}</strong></p>
+          <p>
+            {fill(t('foundation_lesson_taken_down_reason'), { reason: stored.taken_down_reason })}
+          </p>
+        </div>
+      {/if}
       {#if stored}
         <div class="actions">
           {#if canEdit && !editing}
@@ -278,7 +290,7 @@
               {t('foundation_lesson_edit')}
             </button>
           {/if}
-          {#if canSign && stored.status === 'draft' && !dirty}
+          {#if canSign && stored.status === 'draft' && !dirty && !stored.taken_down_reason}
             <button type="button" class="button" disabled={busy} onclick={() => signOff(stored)}>
               {t('foundation_lesson_sign_off')}
             </button>
@@ -294,7 +306,7 @@
             </button>
           {/if}
         </div>
-        {#if canSign && stored.status === 'draft'}<p>
+        {#if canSign && stored.status === 'draft' && !stored.taken_down_reason}<p>
             {t('foundation_lesson_sign_off_about')}
           </p>{/if}
       {/if}
@@ -493,6 +505,15 @@
 </section>
 
 <style>
+  .flessons .taken {
+    border: 2px solid var(--color-error);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+    margin-block: var(--space-2);
+  }
+  .flessons .taken p {
+    margin: 0;
+  }
   .flessons .editor {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

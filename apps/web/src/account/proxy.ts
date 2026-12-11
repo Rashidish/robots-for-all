@@ -57,6 +57,10 @@ export const RPC = new Set([
   'sign_off_foundation_translation',
   'unpublish_foundation_translation',
   'remove_foundation_translation',
+  // Foundations FO-d2 (migration 0168): problem reports, to the foundation admin and to us.
+  'report_foundation_lesson',
+  'foundation_lesson_reports_for_admin',
+  'close_foundation_lesson_report',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',

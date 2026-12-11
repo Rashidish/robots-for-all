@@ -53,7 +53,8 @@ beforeEach(async () => {
     [TEACHER]: 'teacher@example.org',
     [PARENT]: 'parent@example.org',
     [CHECKER]: 'checker@example.org',
-    [OUTSIDER]: 'outsider@example.org'
+    [OUTSIDER]: 'outsider@example.org',
+    [MODERATOR]: 'moderator@example.org'
   });
   await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
   await t.as(ROOT, `select public.grant_role($1, 'coach_verifier')`, [VERIFIER]);
@@ -64,6 +65,7 @@ beforeEach(async () => {
 let learner = '';
 const CHECKER = '00000000-0000-4000-8000-000000000037';
 const OUTSIDER = '00000000-0000-4000-8000-000000000038';
+const MODERATOR = '00000000-0000-4000-8000-000000000039';
 async function asLearner<T = Record<string, unknown>>(sql: string, params: unknown[] = []) {
   const claims = JSON.stringify({
     role: 'authenticated',
@@ -431,5 +433,127 @@ describe('foundation lessons (FO-c1, migration 0164)', () => {
     ).toEqual([]);
     await t.as(EDITOR, `select public.remove_foundation_translation($1, 'zu')`, [id]);
     expect(await t.as(LEAD, `select lang from public.foundation_lesson_translations`)).toEqual([]);
+  });
+});
+
+describe('takedown and problem reports (FO-d2, migration 0168)', () => {
+  it('lets our moderators take any lesson down at once, with a reason the foundation sees', async () => {
+    const { org } = await setUp();
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [MODERATOR]);
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([{ id }]);
+
+    // Only our moderators and owners, and only with a reason.
+    await expect(
+      t.as(LEAD, `select public.take_down_foundation_lesson($1, 'Unsafe step')`, [id])
+    ).rejects.toThrow(/moderator or an owner/);
+    await expect(
+      t.as(MODERATOR, `select public.take_down_foundation_lesson($1, 'no')`, [id])
+    ).rejects.toThrow(/say why/);
+    await t.as(MODERATOR, `select public.take_down_foundation_lesson($1, $2)`, [
+      id,
+      'Step 3 uses a 9 V battery.'
+    ]);
+
+    // Gone from members at once; the foundation's staff see why.
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([]);
+    expect(await asLearner(`select * from public.foundation_lesson_for_me($1)`, [id])).toEqual([]);
+    const [mine] = await t.as<{ status: string; taken_down_reason: string }>(
+      LEAD,
+      `select status, taken_down_reason from public.foundation_lessons where id = $1`,
+      [id]
+    );
+    expect(mine).toEqual({ status: 'draft', taken_down_reason: 'Step 3 uses a 9 V battery.' });
+
+    // The foundation can fix it but not sign it off until we let it back.
+    await save(EDITOR, org, id, 'Wind-up turtle, fixed');
+    await expect(
+      t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH])
+    ).rejects.toThrow(/took this lesson down/);
+    await t.as(MODERATOR, `select public.restore_foundation_lesson($1)`, [id]);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([{ id }]);
+
+    const audit = await t.as<{ action: string }>(
+      LEAD,
+      `select action from public.foundation_audit($1) order by at`,
+      [org]
+    );
+    expect(audit.map((a) => a.action)).toEqual(
+      expect.arrayContaining(['foundation.lesson_taken_down', 'foundation.lesson_restored'])
+    );
+  });
+
+  it('takes reports from members to the foundation admin and to us', async () => {
+    const { org } = await setUp();
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [MODERATOR]);
+    const id = await save(EDITOR, org, null);
+    // A draft can't be reported: nobody can open it.
+    await expect(
+      asLearner(`select public.report_foundation_lesson($1, 'unsafe', null)`, [id])
+    ).rejects.toThrow(/no such lesson/);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+
+    // A learner's note is never kept; an adult's is.
+    await asLearner(`select public.report_foundation_lesson($1, 'unsafe', 'my name is Thandi')`, [
+      id
+    ]);
+    await t.as(EDITOR, `select public.report_foundation_lesson($1, 'wrong', 'Step 2 is missing')`, [
+      id
+    ]);
+    await expect(
+      t.as(OUTSIDER, `select public.report_foundation_lesson($1, 'wrong', null)`, [id])
+    ).rejects.toThrow(/no such lesson/);
+    await expect(
+      asLearner(`select public.report_foundation_lesson($1, 'boring', null)`, [id])
+    ).rejects.toThrow(/check/);
+
+    const reports = await t.as<{
+      id: string;
+      reason: string;
+      note: string | null;
+      by_learner: boolean;
+    }>(
+      LEAD,
+      `select id, reason, note, by_learner from public.foundation_lesson_reports_for_admin($1)
+        order by reason`,
+      [org]
+    );
+    expect(reports.map(({ reason, note, by_learner }) => ({ reason, note, by_learner }))).toEqual([
+      { reason: 'unsafe', note: null, by_learner: true },
+      { reason: 'wrong', note: 'Step 2 is missing', by_learner: false }
+    ]);
+    await expect(
+      t.as(EDITOR, `select * from public.foundation_lesson_reports_for_admin($1)`, [org])
+    ).rejects.toThrow(/admin/);
+
+    // We see them too, with the lesson's text, and either side closes them.
+    const [row] = await t.as<{ open_reports: number }>(
+      MODERATOR,
+      `select open_reports from public.foundation_lessons_for_back_office() where id = $1`,
+      [id]
+    );
+    expect(row?.open_reports).toBe(2);
+    const [one_] = await t.as<{ body: string; reports: unknown[] }>(
+      MODERATOR,
+      `select body, reports from public.foundation_lesson_for_back_office($1)`,
+      [id]
+    );
+    expect(one_?.reports).toHaveLength(2);
+    await expect(
+      t.as(LEAD, `select * from public.foundation_lessons_for_back_office()`)
+    ).rejects.toThrow(/moderator or an owner/);
+    await t.as(LEAD, `select public.close_foundation_lesson_report($1)`, [reports[0]?.id]);
+    await t.as(MODERATOR, `select public.close_foundation_lesson_report($1)`, [reports[1]?.id]);
+    await expect(
+      t.as(OUTSIDER, `select public.close_foundation_lesson_report($1)`, [reports[1]?.id])
+    ).rejects.toThrow(/admin/);
+    const [after] = await t.as<{ open_reports: number }>(
+      MODERATOR,
+      `select open_reports from public.foundation_lessons_for_back_office() where id = $1`,
+      [id]
+    );
+    expect(after?.open_reports).toBe(0);
   });
 });

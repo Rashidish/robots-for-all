@@ -1,0 +1,228 @@
+---
+// Content → Foundation lessons (foundations spec FO-18, FO-19; migration 0168). Moderators and
+// owners see every foundation's own lessons with their open problem reports, read a lesson's
+// text, take it down at once with a reason its foundation sees, let it back, and close reports.
+// The database checks every rule and keeps each step in the foundation's audit log.
+import Admin from '../layouts/Admin.astro';
+import { canSeeLibrary } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeLibrary(roles)) return Astro.redirect('/', 303);
+
+const id = Astro.url.searchParams.get('id') ?? '';
+const LESSON = /^f-[a-z0-9]{10}$/;
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const lesson = String(form.get('lesson') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  const report = String(form.get('report') ?? '');
+  const call =
+    action === 'take_down' && LESSON.test(lesson)
+      ? supabase.rpc('take_down_foundation_lesson', { p_lesson: lesson, p_reason: reason })
+      : action === 'restore' && LESSON.test(lesson)
+        ? supabase.rpc('restore_foundation_lesson', { p_lesson: lesson })
+        : action === 'close' && report
+          ? supabase.rpc('close_foundation_lesson_report', { p_report: report })
+          : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'take_down'
+        ? 'Taken down. Members can no longer open it, and the foundation sees why.'
+        : action === 'restore'
+          ? 'Let back. It stays a draft until the foundation’s checker signs it off again.'
+          : 'Report closed.';
+}
+
+interface Row {
+  id: string;
+  foundation: string;
+  title: string;
+  status: string;
+  updated_at: string;
+  taken_down_at: string | null;
+  taken_down_reason: string | null;
+  open_reports: number;
+}
+interface Report {
+  id: string;
+  reason: string;
+  note: string | null;
+  by_learner: boolean;
+  created_at: string;
+  closed_at: string | null;
+}
+interface One {
+  id: string;
+  foundation: string;
+  title: string;
+  status: string;
+  front: Record<string, unknown>;
+  body: string;
+  taken_down_reason: string | null;
+  reports: Report[];
+}
+
+const REASONS: Record<string, string> = {
+  unsafe: 'Something is unsafe',
+  wrong: 'Something is wrong or missing',
+  hurtful: 'Something is unkind or hurtful',
+  broken: 'The page or a picture doesn’t work',
+  other: 'Something else'
+};
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+
+const read = LESSON.test(id)
+  ? await supabase.rpc('foundation_lesson_for_back_office', { p_lesson: id })
+  : await supabase.rpc('foundation_lessons_for_back_office');
+const one: One | null = LESSON.test(id) ? (((read.data as One[] | null) ?? [])[0] ?? null) : null;
+const rows: Row[] = LESSON.test(id) ? [] : ((read.data as Row[] | null) ?? []);
+const readError = read.error?.message ?? '';
+const safety = (one?.front['safety'] ?? { adult_help: false, notes: [] }) as {
+  adult_help: boolean;
+  notes: string[];
+};
+---
+
+<Admin title="Foundation lessons">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError}
+    </p>
+  )}
+  {one ? (
+    <>
+      <p>
+        <a href="/foundation-lessons/">All foundation lessons</a>
+      </p>
+      <h2>{one.title}</h2>
+      <p>
+        By {one.foundation}. Status:{' '}
+        <strong>{one.taken_down_reason ? 'taken down' : one.status}</strong>.
+      </p>
+      {one.taken_down_reason ? (
+        <>
+          <p>
+            Why it was taken down: <q>{one.taken_down_reason}</q>
+          </p>
+          <form method="post">
+            <input type="hidden" name="lesson" value={one.id} />
+            <button name="action" value="restore">
+              Let it back (it stays a draft until the foundation signs it off)
+            </button>
+          </form>
+        </>
+      ) : (
+        <form method="post" class="stack">
+          <input type="hidden" name="lesson" value={one.id} />
+          <label>
+            Why take it down? The foundation’s staff see this.
+            <textarea name="reason" required minlength="5" maxlength="500" rows="3" />
+          </label>
+          <button name="action" value="take_down">
+            Take it down now
+          </button>
+        </form>
+      )}
+
+      <h3>Problem reports</h3>
+      {one.reports.length === 0 && <p>No reports.</p>}
+      <ul>
+        {one.reports.map((r) => (
+          <li>
+            <strong>{REASONS[r.reason] ?? r.reason}</strong> ·{' '}
+            {r.by_learner ? 'from a learner' : 'from an adult'} · {when(r.created_at)}
+            {r.note && (
+              <>
+                : <q>{r.note}</q>
+              </>
+            )}
+            {r.closed_at ? (
+              <span class="muted"> (closed {when(r.closed_at)})</span>
+            ) : (
+              <form method="post" class="inline">
+                <input type="hidden" name="report" value={r.id} />
+                <button name="action" value="close">
+                  Close
+                </button>
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <h3>Safety notes</h3>
+      <ul>
+        {safety.adult_help && <li>An adult helps with this lesson.</li>}
+        {safety.notes.map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+      <h3>Lesson text (as written)</h3>
+      <pre class="text">{one.body}</pre>
+    </>
+  ) : (
+    <>
+      <p>
+        Lessons foundations wrote for their own members. Each was signed off by the foundation’s own
+        checker after our automatic safety checks. Take any of them down at once if it is unsafe or
+        wrong; the foundation sees your reason. Lessons with open problem reports come first.
+      </p>
+      {rows.length === 0 && !readError && <p>No foundation lessons yet.</p>}
+      {rows.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Lesson</th>
+              <th scope="col">Foundation</th>
+              <th scope="col">Status</th>
+              <th scope="col">Open reports</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td>
+                  <a href={`/foundation-lessons/?id=${r.id}`}>{r.title}</a>
+                </td>
+                <td>{r.foundation}</td>
+                <td>{r.taken_down_at ? 'taken down' : r.status}</td>
+                <td>{r.open_reports}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )}
+</Admin>
+
+<style>
+  .text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--line);
+    padding: 0.75rem;
+  }
+  .inline {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+  .stack {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 32rem;
+  }
+</style>
