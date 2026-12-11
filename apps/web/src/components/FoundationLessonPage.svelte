@@ -31,6 +31,12 @@
   let state = $state<Opened | { kind: 'loading' } | { kind: 'bad_link' }>({ kind: 'loading' });
   let learner = $state<{ id: string; token: string } | null>(null);
   let finished = $state('');
+  /** Whoever reads the lesson now, for a report (FO-19). */
+  let reader = $state<{ id: string; token: string } | null>(null);
+  let reason = $state('');
+  let note = $state('');
+  let reported = $state('');
+  const REASONS = ['unsafe', 'wrong', 'hurtful', 'broken', 'other'] as const;
   let pictures = $state<Record<string, string>>({});
   /** The page's own language first, when the lesson has it (FO-15); else English. */
   let chosen = $state(document.documentElement.lang || 'en');
@@ -91,20 +97,49 @@
         (s) => s.learnerId === now
       );
       learner = session ? { id: session.learnerId, token: session.token } : null;
-      const reader = learner ?? (await adult());
-      if (!reader) {
+      const who = learner ?? (await adult());
+      if (!who) {
         state = { kind: 'signed_out' };
         return;
       }
+      reader = who;
       const store = browserCopies();
-      state = await openLesson(id, reader.id, reader.token, store, fetch);
+      state = await openLesson(id, who.id, who.token, store, fetch);
       if (state.kind === 'lesson') pictures = await pictureSources(state.pictures);
       if (state.kind === 'lesson' && !state.offline) {
         // Copies this member may no longer open leave the phone (FO-13).
-        void prune(reader.id, reader.token, store, fetch);
+        void prune(who.id, who.token, store, fetch);
       }
     })();
   });
+
+  /** Report a problem (FO-19): to the foundation's admin and to Robots For All. */
+  async function report(e: SubmitEvent, l: StoredLesson) {
+    e.preventDefault();
+    if (!reader || !reason) return;
+    try {
+      const res = await fetch('/db/rest/v1/rpc/report_foundation_lesson', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${reader.token}`,
+          'content-type': 'application/json'
+        },
+        // A learner's report carries a reason only (we keep no words of a child's own).
+        body: JSON.stringify({
+          p_lesson: l.id,
+          p_reason: reason,
+          p_note: learner ? null : note.trim() || null
+        })
+      });
+      reported = t(res.ok ? 'foundation_lesson_report_sent' : 'account_error');
+      if (res.ok) {
+        reason = '';
+        note = '';
+      }
+    } catch {
+      reported = t('foundation_lesson_report_offline');
+    }
+  }
 
   async function finish(l: StoredLesson) {
     if (!learner) return;
@@ -194,6 +229,29 @@
       </button>
     </p>
     {#if finished}<p role="status">{finished}</p>{/if}
+    <details class="report noprint">
+      <summary>{t('foundation_lesson_report')}</summary>
+      <form onsubmit={(e) => report(e, lesson)}>
+        <fieldset>
+          <legend>{t('foundation_lesson_report_what')}</legend>
+          {#each REASONS as r (r)}
+            <label class="choice">
+              <input type="radio" name="reason" value={r} bind:group={reason} required />
+              {t(`foundation_lesson_report_reason_${r}`)}
+            </label>
+          {/each}
+        </fieldset>
+        {#if !learner}
+          <label class="note">
+            {t('foundation_lesson_report_note')}
+            <textarea bind:value={note} maxlength="500" rows="3"></textarea>
+          </label>
+        {/if}
+        <p class="by">{t('foundation_lesson_report_who')}</p>
+        <button type="submit" class="button">{t('foundation_lesson_report_send')}</button>
+      </form>
+      {#if reported}<p role="status">{reported}</p>{/if}
+    </details>
   </article>
 {/if}
 
@@ -220,6 +278,37 @@
   }
   .actions :global(.button) {
     min-height: 44px;
+  }
+  .report {
+    margin-top: var(--space-3);
+  }
+  .report summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .report fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .report .choice {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  .report .note {
+    display: grid;
+    gap: var(--space-1);
+    margin-block: var(--space-2);
+  }
+  .report textarea {
+    font: inherit;
+    max-width: 100%;
+    padding: 0.6rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius);
   }
   [aria-pressed='true'] {
     outline: 3px solid var(--color-focus);

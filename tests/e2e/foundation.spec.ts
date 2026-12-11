@@ -369,3 +369,84 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
   await expect(page.getByText('Published to your members.')).toBeVisible();
   expect(signed).toEqual([{ p_lesson: 'f-abcdef1234', p_hash: 'a'.repeat(64) }]);
 });
+
+// Foundations FO-d2: a lesson Robots For All took down, and a member's problem report, as the
+// foundation's admin sees them. The database is faked; its own tests cover the rules.
+test('a foundation admin sees a takedown with its reason and closes a problem report', async ({
+  page
+}) => {
+  let closed = '';
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_lessons':
+        return reply([
+          {
+            id: 'f-abcdefghij',
+            title: 'Wind-up turtle',
+            status: 'draft',
+            front: { title: 'Wind-up turtle', phase: 1, grades: [4], duration_minutes: 45 },
+            body: '## Predict\nWhat will it do?',
+            checked_hash: 'a'.repeat(64),
+            ai_generated: false,
+            taken_down_reason: 'Step 3 uses a 9 V battery.'
+          }
+        ]);
+      case '/db/rest/v1/rpc/foundation_lesson_reports_for_admin':
+        return reply(
+          closed
+            ? []
+            : [
+                {
+                  id: 'r1',
+                  lesson_id: 'f-abcdefghij',
+                  title: 'Wind-up turtle',
+                  reason: 'unsafe',
+                  note: null,
+                  by_learner: true,
+                  created_at: '2026-12-11T10:00:00Z',
+                  closed_at: null
+                }
+              ]
+        );
+      case '/db/rest/v1/rpc/close_foundation_lesson_report':
+        closed = route.request().postData() ?? '';
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  await expect(page.getByText('Taken down', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Wind-up turtle' }).click();
+  await expect(page.getByRole('alert')).toContainText('Step 3 uses a 9 V battery.');
+  // Nobody signs it off again until Robots For All lets it back.
+  await expect(page.getByRole('button', { name: /sign/i })).toHaveCount(0);
+
+  const reports = page.getByRole('region', { name: 'Problem reports' });
+  await expect(reports.getByText('Something is unsafe')).toBeVisible();
+  await expect(reports.getByText(/From a learner/)).toBeVisible();
+  await reports.getByRole('button', { name: 'Close this report' }).click();
+  await expect.poll(() => closed).toContain('r1');
+  await expect(reports.getByText('No open reports.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

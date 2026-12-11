@@ -9,7 +9,7 @@ Foundations write their own lessons in our format (`docs/specs/foundations.md` F
 we review one for the public library, it lives **outside the repo** (FO-11). It is **locked**: only
 signed-in members of that foundation may open it, checked by the server on every request (FO-12). It
 can be read offline after the first opening, and is removed from the phone when the member leaves or
-the lesson is withdrawn (FO-13). Every save runs the same checks as our lessons (FO-16, in FO-d).
+the lesson is withdrawn (FO-13). Every save runs the same checks as our lessons (FO-16, `apps/lessonstore/src/safety.ts`), and Robots For All can take any lesson down at once from the back office (FO-18, migration 0168).
 
 Our lessons are Markdown files checked at build time by the Zod schema in
 `apps/web/src/lessons/schema.ts` (ADR-0004) and built into static pages. None of that runs for a lesson

@@ -9,6 +9,7 @@
   import { AREAS } from '../account/who';
   import { logoProblem, logoUrl } from '../competitions/branding';
   import FoundationLessons from './FoundationLessons.svelte';
+  import FoundationReports from './FoundationReports.svelte';
   import FoundationProgrammes from './FoundationProgrammes.svelte';
   import {
     auditKey,
@@ -440,6 +441,7 @@
             foundation={current.name}
             role="admin"
           />
+          <FoundationReports {client} {labels} org={chosen} />
         {/if}
       {/key}
 

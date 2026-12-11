@@ -1,8 +1,9 @@
 // The checks a foundation lesson passes before it is stored (foundations spec FO-10, ADR-0028):
 // our own lesson schema and body checks (apps/web/src/lessons/schema.ts), so a foundation lesson
-// is our lesson format, plus what foundation lessons can't use yet. The full safety checks
-// (FO-16: no coin cells, no mains, voltages, valid links, pictures without words) join in FO-d.
+// is our lesson format, plus what foundation lessons can't use yet, plus the automatic safety
+// checks (FO-16, ./safety.ts).
 import { checkHome, checkPrimm, lessonSchema } from '../../web/src/lessons/schema';
+import { safetyProblems } from './safety';
 
 /** Longest lesson body kept (the database agrees). */
 export const MAX_BODY = 60_000;
@@ -67,6 +68,7 @@ export function checkLesson(front: unknown, body: unknown, aiGenerated: boolean)
   problems.push(...checkPrimm(body, parsed.data.phase));
   problems.push(...checkHome(body, parsed.data.phase, parsed.data.home_question));
   problems.push(...checkPictures(body));
+  problems.push(...safetyProblems(parsed.data, body));
   if (problems.length) return { ok: false, problems };
   const clean: Front = Object.fromEntries(
     Object.entries(parsed.data).filter(([k]) => !(OWNED as readonly string[]).includes(k))
