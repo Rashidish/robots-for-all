@@ -15,6 +15,7 @@
     type LessonForm
   } from '../foundation/lesson-form';
   import { renderMarkdown } from '../foundation/markdown';
+  import FoundationTranslations from './FoundationTranslations.svelte';
 
   interface Props {
     client: AccountClient;
@@ -408,6 +409,12 @@
         </div>
       {:else if checked && editing}
         <p role="status">{t('foundation_lesson_checks_pass')}</p>
+      {/if}
+
+      {#if stored && !dirty}
+        {#key stored.checked_hash}
+          <FoundationTranslations {client} {labels} {org} lesson={stored} {canEdit} {canSign} />
+        {/key}
       {/if}
 
       <h4>{t('foundation_lesson_preview')}</h4>

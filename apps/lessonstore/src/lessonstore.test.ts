@@ -2,6 +2,7 @@
 // stored; the database is asked as the person; members read locked lessons, nobody else does.
 import { describe, expect, it, vi } from 'vitest';
 import { checkLesson, checkPictures, lessonHash } from './check';
+import { checkTranslation } from './translate';
 import { cleanUp, type Env, handle } from './handler';
 import { type Bucket, linkGood, pictureProblem } from './pictures';
 
@@ -227,7 +228,8 @@ describe('the lesson store', () => {
     expect(no.status).toBe(404);
     const odd = await handle(call('/lesson/p1-crank-01', { token: 'member' }), env, deps);
     expect(odd.status).toBe(404);
-    expect(fetch).toHaveBeenCalledTimes(3);
+    // The lesson, its pictures and its translations, for the member; the lesson for the outsider.
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
   it('checks pictures are what they say, and keeps no camera details', () => {
@@ -307,5 +309,80 @@ describe('the lesson store', () => {
 
     expect(await cleanUp(env, deps)).toBe(1);
     expect(store.objects.size).toBe(0);
+  });
+
+  it('checks a translation against the English and stores it with a ticket (FO-c4b)', async () => {
+    const english = { front: FRONT, body: BODY };
+    const WORDS = {
+      title: 'Ufudu olushayelwayo',
+      history: 'Amathoyizi ayeshayelwa ngokhiye kudala ngaphambi kwamabhethri.',
+      outcomes: ['Chaza ukuthi i-crank iphenduka kanjani', 'Yakha ufudu oluhambayo'],
+      parts: [{ item: 'ikhadibhodi A4' }],
+      safety_notes: ['Umuntu omdala wenza izimbobo.'],
+      assessment: ['Ngiyakwazi ukuphendula', 'Ngiyakwazi ukuqamba', 'Ngiyakwazi ukulungisa']
+    };
+    const ZU_BODY = BODY.replace('Predict', 'Bikezela');
+    expect(checkTranslation('zu', WORDS, ZU_BODY, english)).toMatchObject({ ok: true });
+    const bad = checkTranslation(
+      'zu',
+      { ...WORDS, assessment: ['Ngiyakwazi'], templates: { a: {} }, grades: [4] },
+      '## Bikezela\n',
+      english
+    );
+    expect(!bad.ok && bad.problems).toEqual(
+      expect.arrayContaining([
+        "templates: not part of a foundation lesson's translation",
+        "grades: not part of a foundation lesson's translation"
+      ])
+    );
+    const short = checkTranslation(
+      'zu',
+      { ...WORDS, assessment: ['Ngiyakwazi ukuphendula'] },
+      '## Bikezela\n',
+      english
+    );
+    expect(!short.ok && short.problems).toEqual(
+      expect.arrayContaining([
+        'assessment: the English lesson has 3, this has 1',
+        expect.stringMatching(/has 1 sections/)
+      ])
+    );
+    expect(checkTranslation('en', WORDS, ZU_BODY, english).ok).toBe(false);
+    expect(checkTranslation('xx', WORDS, ZU_BODY, english).ok).toBe(false);
+
+    const calls: string[] = [];
+    const fetch = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const u = String(url);
+      calls.push(u.split('/').pop()?.split('?')[0] ?? '');
+      if (u.includes('/rest/v1/foundation_lessons?')) {
+        expect(new Headers(init?.headers).get('authorization')).toBe('Bearer user-token');
+        return json(200, [{ front: FRONT, body: BODY, checked_hash: 'a'.repeat(64) }]);
+      }
+      if (u.endsWith('/begin_foundation_lesson_save'))
+        return json(200, '44444444-4444-4444-8444-444444444444');
+      const args = JSON.parse(String(init?.body)) as Record<string, unknown>;
+      expect(args).toMatchObject({ p_lang: 'zu', p_from: 'a'.repeat(64) });
+      return json(200, null);
+    });
+    const res = await handle(
+      call('/translate', {
+        method: 'POST',
+        body: JSON.stringify({
+          org: ORG,
+          lesson: 'f-abcdef1234',
+          lang: 'zu',
+          words: WORDS,
+          body: ZU_BODY
+        })
+      }),
+      env,
+      { fetch: fetch as typeof globalThis.fetch }
+    );
+    expect(res.status).toBe(200);
+    expect(calls).toEqual([
+      'foundation_lessons',
+      'begin_foundation_lesson_save',
+      'store_foundation_translation'
+    ]);
   });
 });

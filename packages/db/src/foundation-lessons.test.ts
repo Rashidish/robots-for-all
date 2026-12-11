@@ -357,4 +357,79 @@ describe('foundation lessons (FO-c1, migration 0164)', () => {
       /permission denied/
     );
   });
+
+  it('keeps translations, signed off by another person, for members (FO-c4b)', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    const translate = async (user: string, hash: string, from = HASH) => {
+      const { ticket } = await one(
+        t.as<{ ticket: string }>(
+          user,
+          `select public.begin_foundation_lesson_save($1, $2) as ticket`,
+          [org, id]
+        )
+      );
+      await t.service(
+        `select public.store_foundation_translation($1, 'zu', $2::jsonb, $3, $4, $5, false)`,
+        [ticket, JSON.stringify({ title: 'Ufudu' }), '## Bikezela\nKuzokwenzekani?', from, hash]
+      );
+    };
+    await translate(EDITOR, 'd'.repeat(64));
+    // A draft translation isn't served; the editor doesn't sign off their own.
+    expect(
+      await asLearner(`select lang from public.foundation_translations_for_me($1)`, [id])
+    ).toEqual([]);
+    await expect(
+      t.as(EDITOR, `select public.sign_off_foundation_translation($1, 'zu', $2)`, [
+        id,
+        'd'.repeat(64)
+      ])
+    ).rejects.toThrow(/content checker/);
+    await expect(
+      t.as(CHECKER, `select public.sign_off_foundation_translation($1, 'zu', $2)`, [
+        id,
+        'e'.repeat(64)
+      ])
+    ).rejects.toThrow(/changed since you read it/);
+    await t.as(CHECKER, `select public.sign_off_foundation_translation($1, 'zu', $2)`, [
+      id,
+      'd'.repeat(64)
+    ]);
+    expect(
+      await asLearner(`select lang, words, stale from public.foundation_translations_for_me($1)`, [
+        id
+      ])
+    ).toEqual([{ lang: 'zu', words: { title: 'Ufudu' }, stale: false }]);
+    expect(
+      await t.as(OUTSIDER, `select lang from public.foundation_translations_for_me($1)`, [id])
+    ).toEqual([]);
+
+    // The English changes and is signed off again: the translation shows as out of date.
+    const { ticket } = await one(
+      t.as<{ ticket: string }>(
+        EDITOR,
+        `select public.begin_foundation_lesson_save($1, $2) as ticket`,
+        [org, id]
+      )
+    );
+    await t.service(`select public.store_foundation_lesson($1, $2::jsonb, $3, $4, false)`, [
+      ticket,
+      JSON.stringify(FRONT),
+      '## Predict\nWhat now?',
+      'f'.repeat(64)
+    ]);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, 'f'.repeat(64)]);
+    expect(
+      await asLearner(`select stale from public.foundation_translations_for_me($1)`, [id])
+    ).toEqual([{ stale: true }]);
+
+    // A change makes it a draft again; the editor removes it.
+    await translate(EDITOR, 'd'.repeat(64), 'f'.repeat(64));
+    expect(
+      await asLearner(`select lang from public.foundation_translations_for_me($1)`, [id])
+    ).toEqual([]);
+    await t.as(EDITOR, `select public.remove_foundation_translation($1, 'zu')`, [id]);
+    expect(await t.as(LEAD, `select lang from public.foundation_lesson_translations`)).toEqual([]);
+  });
 });

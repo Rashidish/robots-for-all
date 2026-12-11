@@ -12,6 +12,43 @@ export interface StoredLesson {
   updated_at: string;
   /** Signed links to the lesson's pictures, good for an hour (FO-c4a). */
   pictures?: { name: string; url: string }[];
+  /** Its published translations (FO-c4b): the words and text, and whether the English changed. */
+  translations?: { lang: string; words: Record<string, unknown>; body: string; stale: boolean }[];
+}
+
+/**
+ * The lesson in one of its languages: the translation's words over the English facts (parts keep
+ * their quantities), or the English when there is no such translation.
+ */
+export function inLanguage(
+  lesson: StoredLesson,
+  lang: string
+): { front: Record<string, unknown>; body: string; lang: string; stale: boolean } {
+  const tr = lesson.translations?.find((t) => t.lang === lang);
+  if (!tr) return { front: lesson.front, body: lesson.body, lang: 'en', stale: false };
+  const w = tr.words;
+  const front: Record<string, unknown> = { ...lesson.front };
+  for (const key of ['title', 'history', 'outcomes', 'concepts', 'assessment', 'home_question']) {
+    if (w[key] !== undefined) front[key] = w[key];
+  }
+  const parts = Array.isArray(lesson.front['parts'])
+    ? (lesson.front['parts'] as Record<string, unknown>[])
+    : [];
+  const words = Array.isArray(w['parts']) ? (w['parts'] as Record<string, unknown>[]) : [];
+  front['parts'] = parts.map((p, i) => {
+    const t = words[i];
+    if (!t) return p;
+    const { substitute, ...rest } = p;
+    void substitute;
+    return {
+      ...rest,
+      item: t['item'] ?? p['item'],
+      ...(t['substitute'] ? { substitute: t['substitute'] } : {})
+    };
+  });
+  const safety = (lesson.front['safety'] ?? {}) as Record<string, unknown>;
+  if (Array.isArray(w['safety_notes'])) front['safety'] = { ...safety, notes: w['safety_notes'] };
+  return { front, body: tr.body, lang, stale: tr.stale };
 }
 
 export interface Copy {

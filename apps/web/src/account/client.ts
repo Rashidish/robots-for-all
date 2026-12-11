@@ -244,7 +244,7 @@ export function accountClient(deps: Deps) {
      * that fails our checks comes back with its problems (not an error).
      */
     async lessonStore(
-      path: 'check' | 'save',
+      path: 'check' | 'save' | 'translate',
       body: Record<string, unknown>
     ): Promise<{ problems: string[]; hash?: string; id?: string }> {
       const res = await deps.fetch(`/lesson-store/${path}`, json(body, await token()));

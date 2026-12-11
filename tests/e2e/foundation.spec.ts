@@ -355,6 +355,8 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
   // Saved once, the lesson takes pictures, made safe on this device first.
   await expect(page.getByRole('heading', { name: 'Pictures' })).toBeVisible();
   await expect(page.getByLabel('Add a picture')).toBeVisible();
+  // …and translations, once saved.
+  await expect(page.getByRole('heading', { name: 'Translations' })).toBeVisible();
   expect(saved[0]).toMatchObject({ org: 'f1', lesson: null });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 

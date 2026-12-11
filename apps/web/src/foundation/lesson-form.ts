@@ -147,3 +147,75 @@ export const bodyTemplate = (phase: number): string =>
 
 /** Junior lessons (Grades R–2) are phase 0. */
 export const isJunior = (phase: number) => phase === JUNIOR_PHASE;
+
+/**
+ * A translation's words as plain fields (foundations FO-c4b, FO-15): the same lists as the
+ * English lesson, one a line; parts as "item | substitute" without quantities (a fact).
+ */
+export interface TranslationForm {
+  title: string;
+  history: string;
+  outcomes: string;
+  /** Comma-separated words. */
+  concepts: string;
+  parts: string;
+  safety: string;
+  assessment: string;
+  homeQuestion: string;
+}
+
+const textList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : '')) : [];
+
+/** The form from saved words (an empty form for a new translation). */
+export function translationFormFrom(words: Record<string, unknown> = {}): TranslationForm {
+  const parts = Array.isArray(words['parts'])
+    ? (words['parts'] as { item?: string; substitute?: string }[])
+    : [];
+  return {
+    title: typeof words['title'] === 'string' ? words['title'] : '',
+    history: typeof words['history'] === 'string' ? words['history'] : '',
+    outcomes: textList(words['outcomes']).join('\n'),
+    concepts: textList(words['concepts']).join(', '),
+    parts: parts
+      .map((p) => (p.substitute ? `${p.item ?? ''} | ${p.substitute}` : (p.item ?? '')))
+      .join('\n'),
+    safety: textList(words['safety_notes']).join('\n'),
+    assessment: textList(words['assessment']).join('\n'),
+    homeQuestion: typeof words['home_question'] === 'string' ? words['home_question'] : ''
+  };
+}
+
+/** The form as a translation's words (only what is filled in), for the lesson store. */
+export function wordsFrom(f: TranslationForm): Record<string, unknown> {
+  const words: Record<string, unknown> = { title: f.title.trim() };
+  if (f.history.trim()) words['history'] = f.history.trim();
+  const add = (key: string, value: unknown[]) => {
+    if (value.length) words[key] = value;
+  };
+  add('outcomes', lines(f.outcomes));
+  add('concepts', list(f.concepts));
+  add(
+    'parts',
+    lines(f.parts).map((l) => {
+      const [item = '', substitute = ''] = l.split('|').map((s) => s.trim());
+      return substitute ? { item, substitute } : { item };
+    })
+  );
+  add('safety_notes', lines(f.safety));
+  add('assessment', lines(f.assessment));
+  if (f.homeQuestion.trim()) words['home_question'] = f.homeQuestion.trim();
+  return words;
+}
+
+/** The English lesson's words, for the translator to see beside each field. */
+export function englishWords(front: Record<string, unknown>): TranslationForm {
+  const parts = Array.isArray(front['parts'])
+    ? (front['parts'] as { item?: string; substitute?: string }[])
+    : [];
+  return translationFormFrom({
+    ...front,
+    parts: parts.map((p) => ({ item: p.item, substitute: p.substitute })),
+    safety_notes: (front['safety'] as { notes?: unknown } | undefined)?.notes
+  });
+}
