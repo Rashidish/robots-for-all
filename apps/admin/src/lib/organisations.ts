@@ -2,8 +2,9 @@
 // (verify_organisation, migration 0010) enforces who may verify and which routes fit; this file
 // decides what the page offers, so verifiers aren't shown choices that would fail.
 
-/** 'organiser': an event organiser (event builder EV-30, migration 0105). */
-export type OrganisationKind = 'school' | 'club' | 'organiser';
+/** 'organiser': an event organiser (event builder EV-30, migration 0105); 'foundation': a
+ * foundation or NGO workspace (foundations FO-1, migration 0161). */
+export type OrganisationKind = 'school' | 'club' | 'organiser' | 'foundation';
 export type VerificationRoute =
   | 'official_email'
   | 'official_phone'
@@ -27,6 +28,7 @@ export const ROUTE_LABELS: Record<VerificationRoute, string> = {
 /** The routes that fit an organisation (spec §7.4), in the order to try them. */
 export function routesFor(kind: OrganisationKind, registered: boolean): VerificationRoute[] {
   if (kind === 'school') return ['official_email', 'official_phone', 'principal_letter'];
+  if (kind === 'foundation') return ['register', 'official_email', 'official_phone', 'vouched'];
   if (registered) return ['register', 'official_email', 'official_phone', 'vouched'];
   return ['vouched', 'references', 'call_and_reference'];
 }

@@ -19,7 +19,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-12-11 (planning chat): §3 front office "Foundation workspaces" line (spec `docs/specs/foundations.md`); §7 foundation lessons are the foundation's responsibility under its licence (own checker, automatic checks, takedown; our review before public release); §8 AI drafting for foundations behind a switch; §10 the branding exception extends to foundations. Claude Code adds the §6 repo layout entry for the service FO-c chooses.
 
 
 ## Legal questions for the planning chat
@@ -428,6 +427,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Foundations (spec `docs/specs/foundations.md` v0.1, approved in principle 2026-12-11)
 
 - [ ] **FO-a: workspace** (FO-1 to FO-5): the `foundation` kind of organisation behind the legal switch `foundations`, verification in the back office, centres, staff roles (admin, content editor, content checker, facilitator) with MFA, branding with contrast checks, the Foundation console shell on the main site, audit log.
+  - [x] **FO-a1: the database** (2026-12-11, #PRx): the `foundation` kind behind the `foundations` legal switch, verified (register, official contact details or a voucher) before centres, staff or classes; centres, each class in one; staff roles `content_editor`, `content_checker`, `facilitator` beside `admin`, MFA for admins, editors and checkers; branding (logo and two colours readable on white); every staff action in the foundation's audit log (migration 0161); foundations in the back office's Organisations.
+  - [ ] **FO-a2: the console and MFA on the site**: sign-in with an authenticator app for foundation admins, editors and checkers on the main site (enrol, challenge, the `/db/` allow-list), and the Foundation console shell (`/foundation/`, behind a site switch): register, centres, staff invitations, branding with the contrast check, classes per centre, the audit log.
 - [ ] **FO-b: programmes** (FO-6 to FO-9): public and foundation lessons in order, pacing, assigned to centres and classes, CAPS coverage, missing lessons flagged.
 - [ ] **FO-c: foundation lessons** (FO-10 to FO-15): lessons in our format stored outside the repo, editor and preview, locked to signed-in members (server-checked), offline cache and removal, labels, translations. An ADR for the service that holds the store.
 - [ ] **FO-d: safeguards** (FO-16 to FO-19): the same automatic safety checks as our lessons, sign-off by a different checker, takedown from the back office, *Report a problem*.
@@ -469,6 +470,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **2026-11-28, J-8a:** built on #143's format, with the six lessons rewritten around R.1–R.5 and D codes. A build check now rejects CAPS codes that are N/A in an item's grades (lessons and missions). #143 is superseded and can be closed.
 
 - **2026-12-10, live check after deploy:** the on-screen micro:bit check on `robotsforall.org.za` fails because Cloudflare Web Analytics is switched on and injects `static.cloudflareinsights.com/beacon.min.js` (blocked by our security policy, so nothing is tracked). The owner switches it off (Owner actions, *Web Analytics off*; `docs/deploy.md` §4 step 6) and the check passes again. Also: a markbook database test could fail when a random staff code contained "77"; it now looks for the mark itself.
+
+- **2026-12-11, foundations FO-a1:** staff are invited the M5 way: the admin makes a one-time link and sends it by email or WhatsApp themselves; we store no invitee email (spec FO-3 says "invited by email"). Foundation admins, editors and checkers need an authenticator app on the main site, which FO-a2 adds (until now only the back office had MFA).
 
 ## Owner actions (not for Claude Code)
 

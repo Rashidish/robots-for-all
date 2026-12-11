@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.1 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -161,7 +161,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 
 ## 10. Work plan (queued in `docs/next.md`)
 
-- **FO-a** workspace: the `foundation` kind behind `foundations`, verification, centres, staff roles, branding, the console shell, audit log (FO-1 to FO-5).
+- **FO-a** workspace: the `foundation` kind behind `foundations`, verification, centres, staff roles, branding, the console shell, audit log (FO-1 to FO-5). In two parts: **FO-a1** the database *(built 2026-12-11, migration 0161)*; **FO-a2** MFA on the main site and the console shell.
 - **FO-b** programmes (FO-6 to FO-9).
 - **FO-c** foundation lessons: store, editor and preview, locked serving, offline (FO-10 to FO-15). Claude Code decides the service (an ADR, like other Workers that hold a binding).
 - **FO-d** safeguards: checks, sign-off, takedown, problem reports, labels (FO-16 to FO-19).
@@ -176,3 +176,4 @@ The licence template and its terms: accountability and indemnity for foundation 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-11 | First draft from the planning chat (owner decisions 2026-12-11) |
+| 0.2 | 2026-12-11 | FO-a1 built (migration 0161): staff invited by a one-time link the admin sends (no invitee email stored, as M5) |
