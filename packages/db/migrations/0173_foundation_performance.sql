@@ -23,7 +23,8 @@ language sql immutable as $$
               else round(100.0 * least(p_part, p_whole) / p_whole)::int end
 $$;
 
-create function public.foundation_performance(p_org uuid, p_from date, p_to date,
+/** The report's numbers (no checks): the checked call below and the monthly job (FO-33). */
+create function public.foundation_performance_for(p_org uuid, p_from date, p_to date,
   p_centre uuid default null, p_programme uuid default null)
 returns jsonb
 language plpgsql security definer
@@ -35,25 +36,6 @@ declare
   v jsonb := '{}';
   v_part jsonb;
 begin
-  if not public.has_role('owner') then
-    perform public.foundation_admin_check(p_org);
-  end if;
-  if not public.is_foundation_org(p_org) then
-    raise exception 'not a foundation' using errcode = '22023';
-  end if;
-  if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 400 then
-    raise exception 'choose a period of at most 400 days' using errcode = '22023';
-  end if;
-  if p_centre is not null and not exists (
-      select 1 from public.foundation_centres where id = p_centre and organisation_id = p_org) then
-    raise exception 'not one of your centres' using errcode = '22023';
-  end if;
-  if p_programme is not null and not exists (
-      select 1 from public.foundation_programmes where id = p_programme and organisation_id = p_org)
-  then
-    raise exception 'not one of your programmes' using errcode = '22023';
-  end if;
-
   drop table if exists fp_classes, fp_learners, fp_active;
   create temporary table fp_classes on commit drop as
     select c.id, c.centre_id from public.classes c
@@ -187,14 +169,48 @@ begin
            and r.reviewed_at >= v_from and r.reviewed_at < v_to)),
     'whole_foundation', p_centre is null and p_programme is null);
 
-  perform public.write_audit('foundation.performance_run', 'foundation:' || p_org, null,
-    jsonb_build_object('from', p_from, 'to', p_to, 'centre', p_centre, 'programme', p_programme),
-    null);
   return v;
 end
 $$;
 
+/** The performance report on demand (FO-32): the foundation's admin, or an owner. */
+create function public.foundation_performance(p_org uuid, p_from date, p_to date,
+  p_centre uuid default null, p_programme uuid default null)
+returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if not public.has_role('owner') then
+    perform public.foundation_admin_check(p_org);
+  end if;
+  if not public.is_foundation_org(p_org) then
+    raise exception 'not a foundation' using errcode = '22023';
+  end if;
+  if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 400 then
+    raise exception 'choose a period of at most 400 days' using errcode = '22023';
+  end if;
+  if p_centre is not null and not exists (
+      select 1 from public.foundation_centres where id = p_centre and organisation_id = p_org) then
+    raise exception 'not one of your centres' using errcode = '22023';
+  end if;
+  if p_programme is not null and not exists (
+      select 1 from public.foundation_programmes where id = p_programme and organisation_id = p_org)
+  then
+    raise exception 'not one of your programmes' using errcode = '22023';
+  end if;
+
+  perform public.write_audit('foundation.performance_run', 'foundation:' || p_org, null,
+    jsonb_build_object('from', p_from, 'to', p_to, 'centre', p_centre, 'programme', p_programme),
+    null);
+  return public.foundation_performance_for(p_org, p_from, p_to, p_centre, p_programme);
+end
+$$;
+
 revoke all on function public.foundation_small(numeric), public.foundation_pct(bigint, bigint),
+  public.foundation_performance_for(uuid, date, date, uuid, uuid),
   public.foundation_performance(uuid, date, date, uuid, uuid) from public, anon;
+revoke all on function public.foundation_performance_for(uuid, date, date, uuid, uuid)
+  from authenticated;
 grant execute on function public.foundation_performance(uuid, date, date, uuid, uuid)
   to authenticated;
