@@ -1,0 +1,210 @@
+---
+// People → Foundations (foundations spec FO-20, FO-21; migration 0169). An owner records each
+// foundation's signed licence, then sets the switches the licence allows: its own lessons, AI
+// drafting, how its lessons are released to the public library, and what happens when the
+// agreement ends. Everything starts off; the database checks every rule and keeps each change,
+// with the reason, in the audit log the foundation sees.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const date = (v: unknown) => {
+  const s = String(v ?? '');
+  return DATE.test(s) ? s : null;
+};
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const org = String(form.get('org') ?? '');
+  const call = !UUID.test(org)
+    ? null
+    : action === 'licence'
+      ? supabase.rpc('record_foundation_licence', {
+          p_org: org,
+          p_signed_on: date(form.get('signed_on')),
+          p_version: String(form.get('version') ?? '').trim(),
+          p_starts_on: date(form.get('starts_on')),
+          p_ends_on: date(form.get('ends_on'))
+        })
+      : action === 'switches'
+        ? supabase.rpc('set_foundation_licence_switches', {
+            p_org: org,
+            p_private_lessons: form.get('private_lessons') === 'on',
+            p_ai_drafting: form.get('ai_drafting') === 'on',
+            p_release_mode: String(form.get('release_mode') ?? 'ring_fenced'),
+            p_release_after_months: Number(form.get('release_after_months')) || null,
+            p_on_end: String(form.get('on_end') ?? 'withdraw'),
+            p_keep_until: date(form.get('keep_until')),
+            p_reason: String(form.get('reason') ?? '').trim()
+          })
+        : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = action === 'licence' ? 'Licence recorded.' : 'Switches saved.';
+}
+
+interface Row {
+  organisation_id: string;
+  foundation: string;
+  verified: boolean;
+  signed_on: string | null;
+  version: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  private_lessons: boolean;
+  ai_drafting: boolean;
+  release_mode: string;
+  release_after_months: number | null;
+  on_end: string;
+  keep_until: string | null;
+  in_force: boolean;
+}
+const read = await supabase.rpc('foundation_licences_for_back_office');
+const rows = (read.data as Row[] | null) ?? [];
+const RELEASE: Record<string, string> = {
+  ring_fenced: 'Ring-fenced: members only',
+  after_duration: 'Released after a number of months (each lesson, from its first publication)',
+  public_now: 'Released to the public library now'
+};
+const ON_END: Record<string, string> = {
+  withdraw: 'Withdraw the lessons',
+  keep_for_members_until: 'Keep them for members until a date',
+  public: 'Release them to the public library'
+};
+---
+
+<Admin title="Foundations">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || read.error) && (
+    <p class="error" role="alert">
+      {error || read.error?.message}
+    </p>
+  )}
+  <p>
+    Each foundation works under its signed licence. Record the licence first; then set only the
+    switches it allows. Everything starts off. Releases to the public library always go through our
+    own review.
+  </p>
+  {rows.length === 0 && !read.error && <p>No foundations yet.</p>}
+  {rows.map((r) => (
+    <section class="foundation" aria-labelledby={`f-${r.organisation_id}`}>
+      <h2 id={`f-${r.organisation_id}`}>{r.foundation}</h2>
+      <p>
+        {r.verified ? 'Verified.' : 'Not verified yet.'}{' '}
+        {r.signed_on
+          ? `Licence ${r.version}, signed ${r.signed_on}, from ${r.starts_on}${r.ends_on ? ` to ${r.ends_on}` : ''}. ${r.in_force ? 'In force.' : 'Not in force today.'}`
+          : 'No licence recorded: every switch is off.'}
+      </p>
+      <details>
+        <summary>
+          {r.signed_on ? 'Correct the licence record' : 'Record the signed licence'}
+        </summary>
+        <form method="post" class="stack">
+          <input type="hidden" name="org" value={r.organisation_id} />
+          <label>
+            Signed on <input type="date" name="signed_on" required value={r.signed_on ?? ''} />
+          </label>
+          <label>
+            Licence version <input name="version" required maxlength="20" value={r.version ?? ''} />
+          </label>
+          <label>
+            Starts on <input type="date" name="starts_on" required value={r.starts_on ?? ''} />
+          </label>
+          <label>
+            Ends on (leave empty if it has no end date){' '}
+            <input type="date" name="ends_on" value={r.ends_on ?? ''} />
+          </label>
+          <button name="action" value="licence">
+            Record the licence
+          </button>
+        </form>
+      </details>
+      {r.signed_on && (
+        <form method="post" class="stack">
+          <input type="hidden" name="org" value={r.organisation_id} />
+          <label class="check">
+            <input type="checkbox" name="private_lessons" checked={r.private_lessons} /> Its own
+            lessons, locked to its members
+          </label>
+          <label class="check">
+            <input type="checkbox" name="ai_drafting" checked={r.ai_drafting} /> AI drafting of its
+            lessons
+          </label>
+          <label>
+            Release to the public library
+            <select name="release_mode">
+              {Object.entries(RELEASE).map(([v, label]) => (
+                <option value={v} selected={r.release_mode === v}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Months before release (for release after a number of months){' '}
+            <input
+              type="number"
+              name="release_after_months"
+              min="1"
+              max="120"
+              value={r.release_after_months ?? ''}
+            />
+          </label>
+          <label>
+            When the agreement ends
+            <select name="on_end">
+              {Object.entries(ON_END).map(([v, label]) => (
+                <option value={v} selected={r.on_end === v}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Keep for members until (for keep until a date){' '}
+            <input type="date" name="keep_until" value={r.keep_until ?? ''} />
+          </label>
+          <label>
+            What in the licence allows this? (kept in the audit log)
+            <input name="reason" required minlength="5" maxlength="300" />
+          </label>
+          <button name="action" value="switches">
+            Save the switches
+          </button>
+        </form>
+      )}
+    </section>
+  ))}
+</Admin>
+
+<style>
+  .foundation {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    margin-top: 1rem;
+  }
+  .stack {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 32rem;
+    margin-block: 0.75rem;
+  }
+  .check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+</style>

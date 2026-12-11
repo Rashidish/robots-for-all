@@ -71,6 +71,7 @@ const nav = [
   { href: '/communications/terms/', label: 'School terms', show: canCommunicate(roles) },
   { href: '/people/', label: 'People', show: canManagePeople(roles) },
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
+  { href: '/foundations/', label: 'Foundations', show: canManagePeople(roles) },
   { href: '/privacy/', label: 'Privacy', show: canConfirmDeletions(roles) },
   { href: '/reports/', label: 'Reports', show: canRunReports(roles) },
   { href: '/profile/', label: 'Profile', show: roles.length > 0 }

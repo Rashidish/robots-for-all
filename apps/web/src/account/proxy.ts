@@ -458,6 +458,8 @@ export const TABLES = new Set([
   'foundation_programme_assignments',
   'foundation_lessons',
   'foundation_lesson_translations',
+  // Foundations FO-e1 (migration 0169): the foundation's staff read their licence and switches.
+  'foundation_licences',
   'organisations',
   'organisation_staff',
   'classes',

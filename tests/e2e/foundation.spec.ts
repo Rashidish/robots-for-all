@@ -273,6 +273,17 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
     switch (url.pathname) {
       case '/db/rest/v1/rpc/my_foundations':
         return reply([signedIn(role)]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: false,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: null
+          }
+        ]);
       case '/db/rest/v1/foundation_lessons':
         return reply(stored);
       case '/db/rest/v1/rpc/sign_off_foundation_lesson':
@@ -397,6 +408,17 @@ test('a foundation admin sees a takedown with its reason and closes a problem re
     switch (url.pathname) {
       case '/db/rest/v1/rpc/my_foundations':
         return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: false,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: null
+          }
+        ]);
       case '/db/rest/v1/foundation_lessons':
         return reply([
           {

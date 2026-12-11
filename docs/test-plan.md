@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.46 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
+> **Version:** 2.47 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -294,6 +294,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B257 | **Translating a foundation lesson** (FO-c4b): a content editor who speaks isiZulu translates a foundation lesson on a phone, and a checker who reads isiZulu signs it off; a learner on an isiZulu phone opens it in isiZulu, switches to English and back. Then the English changes: does the learner see that the translation is older? Is the form clear about what to translate and what stays? |  |
 | B258 | **Foundation lesson safety checks** (FO-d1): a foundation content editor writes a lesson that mentions a 9 V battery, a coin cell and a craft knife without an adult, then fixes each problem the console lists. Are the messages clear enough to fix without help? A checker signs off a lesson with photos: does the checklist remind them to look for words, faces and anything unsafe in the photos? |  |
 | B259 | **Takedown and problem reports** (FO-d2): a learner on a cheap phone reports a problem with a foundation lesson: can they find *Report a problem* and choose a reason without help? The foundation admin sees and closes it. A moderator takes the lesson down from the back office: does it leave the learner's phone at its next connection, and does the foundation's admin understand the reason and what to do next? |  |
+| B260 | **Licence switches** (FO-e1): the owner records a signed foundation licence in the back office and switches on its own lessons. Does the foundation admin's console show the licence's release mode, and is it clear why writing lessons is unavailable before the switch is on? Switch it off again: do members lose the lessons at their next connection? |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
 | B237 | **Top makers boards** (PL-e2): with test makers in several grade bands and one from a quintile 2 school, open /projects/makers/ at 360 px: are the boards clear to a child, and does nothing on them make a learner feel they are falling behind? Check a learner shows on the no-fee board and their band, and not after their parent unticks them on Your account (their projects still show). Check the season line names the running season, and that points from before the season don't count. |  |
@@ -520,6 +521,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.44 | 2026-12-11 | B257: translating a foundation lesson (FO-c4b) |
 | 2.45 | 2026-12-11 | B258: foundation lesson safety checks (FO-d1) |
 | 2.46 | 2026-12-11 | B259: takedown and problem reports (FO-d2) |
+| 2.47 | 2026-12-11 | B260: licence switches (FO-e1) |
 | 2.35 | 2026-12-10 | B248: live sessions on the test server (LS-1) |
 | 2.34 | 2026-12-10 | B246–B247: CAPS picker, AI suggestions and batch (CR-c) |
 | 2.33 | 2026-12-10 | B245: CAPS reference data (CR-a) |

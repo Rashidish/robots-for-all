@@ -82,10 +82,27 @@ async function asLearner<T = Record<string, unknown>>(sql: string, params: unkno
   }
 }
 
+/** The licence, signed and in force, with the foundation's own lessons switched on (FO-e1). */
+const license = async (org: string, privateLessons = true) => {
+  await t.as(
+    ROOT,
+    `select public.record_foundation_licence($1, current_date - 30, 'v1.0',
+    current_date - 30, null)`,
+    [org]
+  );
+  await t.as(
+    ROOT,
+    `select public.set_foundation_licence_switches($1, $2, false, 'ring_fenced', null,
+       'withdraw', null, 'Licence clause 4 allows own lessons.')`,
+    [org, privateLessons]
+  );
+};
+
 async function setUp() {
   await switchOn();
   const org = await register();
   await verify(org);
+  await license(org);
   for (const [user, role] of [
     [EDITOR, 'content_editor'],
     [CHECKER, 'content_checker']
@@ -555,5 +572,125 @@ describe('takedown and problem reports (FO-d2, migration 0168)', () => {
       [id]
     );
     expect(after?.open_reports).toBe(0);
+  });
+});
+
+describe('licence record and switches (FO-e1, migration 0169)', () => {
+  it('starts with everything off, set only by owners once the licence is recorded', async () => {
+    await switchOn();
+    const org = await register();
+    await verify(org);
+    await t.as(ROOT, `select public.grant_role($1, 'moderator')`, [MODERATOR]);
+
+    // No licence: no switches, and no own lessons.
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_foundation_licence_switches($1, true, false, 'ring_fenced', null,
+           'withdraw', null, 'Clause 4 allows it.')`,
+        [org]
+      )
+    ).rejects.toThrow(/record the signed licence first/);
+    await expect(
+      t.as(LEAD, `select public.begin_foundation_lesson_save($1, null)`, [org])
+    ).rejects.toThrow(/licence doesn't include your own lessons/);
+
+    // Only owners record it, and only once signed.
+    await expect(
+      t.as(
+        MODERATOR,
+        `select public.record_foundation_licence($1, current_date, 'v1.0', current_date, null)`,
+        [org]
+      )
+    ).rejects.toThrow(/only an owner/);
+    await expect(
+      t.as(
+        ROOT,
+        `select public.record_foundation_licence($1, current_date + 1, 'v1.0', current_date, null)`,
+        [org]
+      )
+    ).rejects.toThrow(/once it is signed/);
+    await t.as(
+      ROOT,
+      `select public.record_foundation_licence($1, current_date, 'v1.0', current_date, null)`,
+      [org]
+    );
+    const [fresh] = await t.as<Record<string, unknown>>(
+      LEAD,
+      `select private_lessons, ai_drafting, release_mode, on_end from public.foundation_licences`
+    );
+    expect(fresh).toEqual({
+      private_lessons: false,
+      ai_drafting: false,
+      release_mode: 'ring_fenced',
+      on_end: 'withdraw'
+    });
+
+    // The switches need a reason and consistent settings.
+    await expect(
+      t.as(
+        ROOT,
+        `select public.set_foundation_licence_switches($1, true, false, 'after_duration', null,
+           'withdraw', null, 'Clause 4 allows it.')`,
+        [org]
+      )
+    ).rejects.toThrow(/check/);
+    await t.as(
+      ROOT,
+      `select public.set_foundation_licence_switches($1, true, false, 'after_duration', 24,
+         'keep_for_members_until', current_date + 400, 'Clause 4 allows it.')`,
+      [org]
+    );
+    const { ticket } = await one(
+      t.as<{ ticket: string }>(
+        LEAD,
+        `select public.begin_foundation_lesson_save($1, null) as ticket`,
+        [org]
+      )
+    );
+    expect(ticket).toMatch(/^[0-9a-f-]{36}$/);
+
+    // A licence not yet started switches nothing on.
+    await t.as(
+      ROOT,
+      `select public.record_foundation_licence($1, current_date, 'v1.1', current_date + 10, null)`,
+      [org]
+    );
+    await expect(
+      t.as(LEAD, `select public.begin_foundation_lesson_save($1, null)`, [org])
+    ).rejects.toThrow(/licence doesn't include/);
+
+    const [row] = await t.as<{
+      foundation: string;
+      in_force: boolean;
+      release_after_months: number;
+    }>(
+      ROOT,
+      `select foundation, in_force, release_after_months
+         from public.foundation_licences_for_back_office()`
+    );
+    expect(row).toEqual({
+      foundation: 'Ubuntu Robotics Trust',
+      in_force: false,
+      release_after_months: 24
+    });
+    const audit = await t.as<{ action: string }>(
+      LEAD,
+      `select action from public.foundation_audit($1) order by at`,
+      [org]
+    );
+    expect(audit.map((a) => a.action)).toEqual(
+      expect.arrayContaining(['foundation.licence_recorded', 'foundation.licence_switches'])
+    );
+  });
+
+  it('hides published lessons from members when own lessons are switched off', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([{ id }]);
+    await license(org, false);
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([]);
+    expect(await asLearner(`select * from public.foundation_lesson_for_me($1)`, [id])).toEqual([]);
   });
 });

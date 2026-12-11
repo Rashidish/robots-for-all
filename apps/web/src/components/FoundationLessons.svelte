@@ -41,7 +41,24 @@
     taken_down_reason: string | null;
   }
 
-  const canEdit = $derived(role === 'admin' || role === 'content_editor');
+  /** The foundation's licence (FO-20): its own lessons are written only while it allows them. */
+  interface Licence {
+    private_lessons: boolean;
+    ai_drafting: boolean;
+    release_mode: 'ring_fenced' | 'after_duration' | 'public_now';
+    release_after_months: number | null;
+    starts_on: string;
+    ends_on: string | null;
+  }
+  let licence = $state<Licence | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
+  const ownLessons = $derived(
+    !!licence &&
+      licence.private_lessons &&
+      licence.starts_on <= today &&
+      (licence.ends_on === null || licence.ends_on >= today)
+  );
+  const canEdit = $derived((role === 'admin' || role === 'content_editor') && ownLessons);
   const canSign = $derived(role === 'admin' || role === 'content_checker');
   const PHASES = [0, 1, 2, 3] as const;
 
@@ -88,6 +105,12 @@
   }
 
   async function load() {
+    const [l] = await client.select<Licence>(
+      'foundation_licences',
+      'private_lessons,ai_drafting,release_mode,release_after_months,starts_on,ends_on',
+      `organisation_id=eq.${org}`
+    );
+    licence = l ?? null;
     lessons = await client.select<Stored>(
       'foundation_lessons',
       'id,title,status,front,body,checked_hash,ai_generated,taken_down_reason',
@@ -247,6 +270,15 @@
 <section aria-labelledby="fo-lessons" class="flessons">
   <h2 id="fo-lessons">{t('foundation_lessons')}</h2>
   <p>{t('foundation_lessons_about')}</p>
+  {#if !ownLessons}
+    <p role="status">{t('foundation_lessons_licence_off')}</p>
+  {:else if licence}
+    <p>
+      {licence.release_mode === 'after_duration'
+        ? fill(t('foundation_lessons_release_after'), { n: licence.release_after_months ?? 0 })
+        : t(`foundation_lessons_release_${licence.release_mode}`)}
+    </p>
+  {/if}
 
   {#if lessons.length === 0}<p>{t('foundation_lessons_none')}</p>{/if}
   <ul class="list">
