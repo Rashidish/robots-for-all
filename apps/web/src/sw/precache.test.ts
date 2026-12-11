@@ -63,6 +63,8 @@ describe('service worker', () => {
     expect(template).toMatch(/pathname\.startsWith\('\/files\/'\)\) return;/);
     // Kit store payments (ADR-0027): the shop service answers, never the offline cache.
     expect(template).toMatch(/pathname\.startsWith\('\/shop\/'\)\) return;/);
+    // Foundation lessons (ADR-0028): locked to members, never in the shared cache.
+    expect(template).toMatch(/pathname\.startsWith\('\/lesson-store\/'\)\) return;/);
   });
 
   it('only handles same-origin GET requests', () => {
