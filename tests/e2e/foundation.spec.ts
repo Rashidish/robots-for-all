@@ -273,6 +273,17 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
     switch (url.pathname) {
       case '/db/rest/v1/rpc/my_foundations':
         return reply([signedIn(role)]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: false,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: null
+          }
+        ]);
       case '/db/rest/v1/foundation_lessons':
         return reply(stored);
       case '/db/rest/v1/rpc/sign_off_foundation_lesson':
@@ -397,6 +408,17 @@ test('a foundation admin sees a takedown with its reason and closes a problem re
     switch (url.pathname) {
       case '/db/rest/v1/rpc/my_foundations':
         return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: false,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: null
+          }
+        ]);
       case '/db/rest/v1/foundation_lessons':
         return reply([
           {
@@ -448,5 +470,89 @@ test('a foundation admin sees a takedown with its reason and closes a problem re
   await reports.getByRole('button', { name: 'Close this report' }).click();
   await expect.poll(() => closed).toContain('r1');
   await expect(reports.getByText('No open reports.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+// Foundations FO-e2: the admin asks to release a published lesson early (after the warning that
+// released lessons can be kept by anyone), and sees that the licence ends soon.
+test('a foundation admin asks to release a lesson early and is told the licence ends soon', async ({
+  page
+}) => {
+  let asked = '';
+  const ends = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: false,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: ends
+          }
+        ]);
+      case '/db/rest/v1/foundation_lessons':
+        return reply([
+          {
+            id: 'f-abcdefghij',
+            title: 'Wind-up turtle',
+            status: 'published',
+            front: { title: 'Wind-up turtle', phase: 1, grades: [4], duration_minutes: 45 },
+            body: '## Predict\nWhat will it do?',
+            checked_hash: 'a'.repeat(64),
+            ai_generated: false,
+            taken_down_reason: null
+          }
+        ]);
+      case '/db/rest/v1/rpc/foundation_lesson_release_state':
+        return reply([
+          {
+            id: 'f-abcdefghij',
+            due_at: null,
+            release_override: asked ? 'early' : null,
+            override_state: asked ? 'asked' : null,
+            released_at: null
+          }
+        ]);
+      case '/db/rest/v1/rpc/ask_foundation_lesson_override':
+        asked = route.request().postData() ?? '';
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  await expect(page.getByText(/Your licence ends in 10 days/)).toBeVisible();
+  await page.getByRole('button', { name: 'Wind-up turtle' }).click();
+  page.once('dialog', (d) => {
+    expect(d.message()).toContain('Anyone can then print them');
+    void d.accept();
+  });
+  await page.getByRole('button', { name: 'Ask to release it early' }).click();
+  await expect.poll(() => asked).toContain('"p_kind":"early"');
+  await expect(page.getByText(/You asked to release this lesson early/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Withdraw the request' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
