@@ -66,6 +66,7 @@ export function checkLesson(front: unknown, body: unknown, aiGenerated: boolean)
   }
   problems.push(...checkPrimm(body, parsed.data.phase));
   problems.push(...checkHome(body, parsed.data.phase, parsed.data.home_question));
+  problems.push(...checkPictures(body));
   if (problems.length) return { ok: false, problems };
   const clean: Front = Object.fromEntries(
     Object.entries(parsed.data).filter(([k]) => !(OWNED as readonly string[]).includes(k))
@@ -78,4 +79,25 @@ export async function lessonHash(front: Front, body: string): Promise<string> {
   const bytes = new TextEncoder().encode(`${JSON.stringify(front)}\n${body}`);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Pictures (FO-c4a): each on a line of its own, `![what it shows](picture:name.webp)`, saying in
+ * words what it shows for those who can't see it (WCAG 1.1.1). No pictures from other sites.
+ */
+export function checkPictures(body: string): string[] {
+  const problems: string[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    const text = line.trim();
+    if (!text.includes('![')) continue;
+    const m = /^!\[([^\]]*)\]\(picture:([a-z0-9][a-z0-9-]{0,38}\.(?:webp|jpg))\)$/.exec(text);
+    if (!m) {
+      problems.push(
+        `A picture goes on a line of its own as ![what it shows](picture:name): ${text.slice(0, 60)}`
+      );
+    } else if ((m[1] ?? '').trim().length < 3) {
+      problems.push(`Say in words what the picture ${m[2] ?? ''} shows`);
+    }
+  }
+  return problems;
 }

@@ -10,12 +10,16 @@ export interface StoredLesson {
   front: Record<string, unknown>;
   body: string;
   updated_at: string;
+  /** Signed links to the lesson's pictures, good for an hour (FO-c4a). */
+  pictures?: { name: string; url: string }[];
 }
 
 export interface Copy {
   member: string;
   id: string;
   lesson: StoredLesson;
+  /** The lesson's pictures, kept with it so it opens offline whole. */
+  pictures?: Record<string, Blob>;
 }
 
 export interface CopyStore {
@@ -83,7 +87,7 @@ export function browserCopies(): CopyStore {
 }
 
 export type Opened =
-  | { kind: 'lesson'; lesson: StoredLesson; offline: boolean }
+  | { kind: 'lesson'; lesson: StoredLesson; pictures: Record<string, Blob>; offline: boolean }
   | { kind: 'not_found' }
   | { kind: 'offline' }
   | { kind: 'signed_out' };
@@ -105,8 +109,7 @@ export async function openLesson(
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' }
     });
   } catch {
-    const copy = await store.get(member, id);
-    return copy ? { kind: 'lesson', lesson: copy.lesson, offline: true } : { kind: 'offline' };
+    return fromCopy(await store.get(member, id));
   }
   if (res.status === 401) return { kind: 'signed_out' };
   if (res.status === 404) {
@@ -114,13 +117,29 @@ export async function openLesson(
     return { kind: 'not_found' };
   }
   if (!res.ok) {
-    const copy = await store.get(member, id);
-    return copy ? { kind: 'lesson', lesson: copy.lesson, offline: true } : { kind: 'offline' };
+    return fromCopy(await store.get(member, id));
   }
   const lesson = (await res.json()) as StoredLesson;
-  await store.put({ member, id, lesson });
-  return { kind: 'lesson', lesson, offline: false };
+  const before = (await store.get(member, id))?.pictures ?? {};
+  const pictures: Record<string, Blob> = {};
+  for (const p of lesson.pictures ?? []) {
+    try {
+      const got = await fetcher(p.url);
+      if (got.ok) pictures[p.name] = await got.blob();
+    } catch {
+      // Kept from before, when there was a copy; else shown as its words until next time.
+    }
+    const kept = before[p.name];
+    if (!pictures[p.name] && kept) pictures[p.name] = kept;
+  }
+  await store.put({ member, id, lesson, pictures });
+  return { kind: 'lesson', lesson, pictures, offline: false };
 }
+
+const fromCopy = (copy: Copy | undefined): Opened =>
+  copy
+    ? { kind: 'lesson', lesson: copy.lesson, pictures: copy.pictures ?? {}, offline: true }
+    : { kind: 'offline' };
 
 /** Deletes the member's copies the lesson store no longer lists for them (FO-13). */
 export async function prune(
@@ -142,4 +161,21 @@ export async function prune(
   const gone = (await store.all(member)).filter((c) => !mine.has(c.id));
   for (const c of gone) await store.remove(member, c.id);
   return gone.length;
+}
+
+/** The pictures as data, for the page (the site's content policy allows data, not blob: links). */
+export async function pictureSources(
+  pictures: Record<string, Blob>
+): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const [name, blob] of Object.entries(pictures)) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    const type = name.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+    out[name] = `data:${type};base64,${btoa(text)}`;
+  }
+  return out;
 }

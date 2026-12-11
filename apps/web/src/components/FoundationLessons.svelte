@@ -54,9 +54,13 @@
   let slide = $state(0);
   let busy = $state(false);
   let message = $state('');
+  let pictures = $state<{ name: string; url: string }[]>([]);
+  let pictureProblems = $state<string[]>([]);
 
   const stored = $derived(lessons.find((l) => l.id === open) ?? null);
-  const html = $derived(renderMarkdown(body));
+  const html = $derived(
+    renderMarkdown(body, Object.fromEntries(pictures.map((p) => [p.name, p.url])))
+  );
   const slides = $derived(splitSections(html));
   const front = $derived(frontFrom(form));
   const parts = $derived(
@@ -99,7 +103,73 @@
     checked = true;
     problems = [];
     slide = 0;
+    pictures = [];
+    pictureProblems = [];
+    void loadPictures(l.id);
   }
+
+  async function loadPictures(lesson: string) {
+    try {
+      pictures = await client.lessonPictures(lesson);
+    } catch {
+      pictures = [];
+    }
+  }
+
+  /** A picture's name from its file name: words a lesson's text can carry, and its kind. */
+  const pictureName = (file: string, type: string) =>
+    `${
+      file
+        .toLowerCase()
+        .replace(/\.[a-z0-9]+$/, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 30) || 'picture'
+    }.${type === 'image/webp' ? 'webp' : 'jpg'}`;
+
+  /** Adds a picture: made safe on this phone first (shrunk, faces blurred, saved again). */
+  async function addPicture(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !open) return;
+    const lesson = open;
+    let added = '';
+    await run(async () => {
+      const { preparePhoto } = await import('../submit/photo');
+      let find;
+      try {
+        find = await (await import('../submit/faces')).loadFaceFinder();
+      } catch {
+        throw new AccountError(t('foundation_lesson_picture_offline'), 400);
+      }
+      const made = await preparePhoto(file, find);
+      if (made.faceCheck === 'off') return;
+      const name = pictureName(file.name, made.type);
+      pictureProblems = await client.putLessonPicture(org, lesson, name, {
+        bytes: made.bytes,
+        type: made.type,
+        faceCheck: made.faceCheck
+      });
+      if (pictureProblems.length) return;
+      await loadPictures(lesson);
+      await load();
+      added = name;
+    });
+    if (added) {
+      message = fill(t('foundation_lesson_picture_added'), { line: `![…](picture:${added})` });
+    }
+  }
+
+  const removePicture = (name: string) => {
+    if (!open || !confirm(t('foundation_lesson_picture_remove_confirm'))) return;
+    const lesson = open;
+    void run(async () => {
+      await client.removeLessonPicture(lesson, name);
+      await loadPictures(lesson);
+      await load();
+    }, t('foundation_lesson_picture_removed'));
+  };
 
   function start() {
     open = null;
@@ -110,6 +180,8 @@
     checked = false;
     problems = [];
     slide = 0;
+    pictures = [];
+    pictureProblems = [];
   }
 
   function changed() {
@@ -284,6 +356,49 @@
         </form>
       {/if}
 
+      {#if editing && canEdit}
+        <h4 id="fl-pictures">{t('foundation_lesson_pictures')}</h4>
+        {#if !open}
+          <p class="hint">{t('foundation_lesson_pictures_save_first')}</p>
+        {:else}
+          <p class="hint">{t('foundation_lesson_pictures_about')}</p>
+          {#if pictures.length}
+            <ul class="list pictures">
+              {#each pictures as p (p.name)}
+                <li>
+                  <img src={p.url} alt="" width="64" height="64" />
+                  <code>![…](picture:{p.name})</code>
+                  <button
+                    type="button"
+                    class="button"
+                    disabled={busy}
+                    aria-label={fill(t('foundation_lesson_picture_remove'), { name: p.name })}
+                    onclick={() => removePicture(p.name)}
+                  >
+                    {t('foundation_lesson_picture_remove_button')}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          <label for="fl-picture">{t('foundation_lesson_picture_add')}</label>
+          <input
+            id="fl-picture"
+            type="file"
+            accept="image/*"
+            disabled={busy || pictures.length >= 20}
+            onchange={addPicture}
+          />
+          {#if pictureProblems.length}
+            <div role="alert" class="problems">
+              <ul>
+                {#each pictureProblems as p (p)}<li>{p}</li>{/each}
+              </ul>
+            </div>
+          {/if}
+        {/if}
+      {/if}
+
       {#if problems.length}
         <div role="alert" class="problems">
           <p>{t('foundation_lesson_problems')}</p>
@@ -427,6 +542,21 @@
     padding: 0 var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+  }
+  .pictures img {
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+  }
+  .pictures code {
+    overflow-wrap: anywhere;
+  }
+  .preview :global(figure) {
+    margin: var(--space-3) 0;
+  }
+  .preview :global(figure img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
   }
   .problems {
     border-inline-start: 4px solid var(--color-error);

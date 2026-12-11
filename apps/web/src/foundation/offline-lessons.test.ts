@@ -1,7 +1,13 @@
 // Foundation lessons kept per member on the phone and removed when they may no longer open them
 // (FO-12, FO-13; ADR-0028).
 import { describe, expect, it } from 'vitest';
-import { memoryCopies, openLesson, prune, type StoredLesson } from './offline-lessons';
+import {
+  memoryCopies,
+  openLesson,
+  pictureSources,
+  prune,
+  type StoredLesson
+} from './offline-lessons';
 
 const LESSON: StoredLesson = {
   id: 'f-abcdef1234',
@@ -20,10 +26,11 @@ describe('foundation lessons offline', () => {
     const opened = await openLesson('f-abcdef1234', 'learner-a', 't', store, () =>
       answer(200, LESSON)
     );
-    expect(opened).toEqual({ kind: 'lesson', lesson: LESSON, offline: false });
+    expect(opened).toEqual({ kind: 'lesson', lesson: LESSON, pictures: {}, offline: false });
     expect(await openLesson('f-abcdef1234', 'learner-a', 't', store, offline)).toEqual({
       kind: 'lesson',
       lesson: LESSON,
+      pictures: {},
       offline: true
     });
     expect(await openLesson('f-abcdef1234', 'learner-b', 't', store, offline)).toEqual({
@@ -65,5 +72,45 @@ describe('foundation lessons offline', () => {
     expect(
       await openLesson('f-abcdef1234', 'learner-a', 't', memoryCopies(), () => answer(401, {}))
     ).toEqual({ kind: 'signed_out' });
+  });
+
+  it('keeps the pictures with the copy, and an older one when a link fails (FO-c4a)', async () => {
+    const store = memoryCopies();
+    const withPictures = {
+      ...LESSON,
+      pictures: [
+        { name: 'shell.webp', url: '/lesson-store/picture/k/shell.webp?e=1&s=a' },
+        { name: 'crank.jpg', url: '/lesson-store/picture/k/crank.jpg?e=1&s=b' }
+      ]
+    };
+    const opened = await openLesson('f-abcdef1234', 'learner-a', 't', store, (url) =>
+      String(url).startsWith('/lesson-store/lesson/')
+        ? answer(200, withPictures)
+        : Promise.resolve(new Response(new Blob(['pixels of ' + String(url).slice(-16)])))
+    );
+    expect(opened.kind === 'lesson' && Object.keys(opened.pictures)).toEqual([
+      'shell.webp',
+      'crank.jpg'
+    ]);
+    // Next time one link fails: the picture kept before is used.
+    const again = await openLesson('f-abcdef1234', 'learner-a', 't', store, (url) =>
+      String(url).startsWith('/lesson-store/lesson/')
+        ? answer(200, withPictures)
+        : String(url).includes('crank')
+          ? offline()
+          : Promise.resolve(new Response(new Blob(['new'])))
+    );
+    expect(again.kind === 'lesson' && Object.keys(again.pictures).sort()).toEqual([
+      'crank.jpg',
+      'shell.webp'
+    ]);
+    const copy = await openLesson('f-abcdef1234', 'learner-a', 't', store, offline);
+    expect(copy.kind === 'lesson' && (await copy.pictures['shell.webp']?.text())).toBe('new');
+  });
+
+  it('gives the page its pictures as data', async () => {
+    expect(await pictureSources({ 'a.webp': new Blob(['RIFF']) })).toEqual({
+      'a.webp': 'data:image/webp;base64,UklGRg=='
+    });
   });
 });

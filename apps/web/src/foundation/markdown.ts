@@ -1,7 +1,8 @@
 // Our own small Markdown renderer for foundation lessons (ADR-0028): only the Markdown our
 // lessons use. Every character of the lesson is escaped first, so no HTML from a lesson ever
 // reaches a page; then headings, paragraphs, lists, quotes, bold, italics, code, and links to
-// our own pages are made from the escaped text. Pictures come with FO-c4.
+// our own pages are made from the escaped text. A picture is a line of its own,
+// `![what it shows](picture:name.webp)`, shown only from the lesson's own pictures (FO-c4a).
 
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -34,8 +35,18 @@ function inline(raw: string): string {
   return s.replace(/<c(\d+)>/g, (_, n: string) => codes[Number(n)] ?? '');
 }
 
-/** Turns a lesson body into HTML. Headings get ids from their words, for links within a page. */
-export function renderMarkdown(md: string): string {
+/** A picture line: `![what it shows](picture:name.webp)`. */
+export const PICTURE_LINE = /^!\[([^\]]*)\]\(picture:([a-z0-9][a-z0-9-]{0,38}\.(?:webp|jpg))\)$/;
+/** Where a lesson's pictures may come from: the lesson store's signed links or the phone's copy
+ * (as data, which the site's content policy allows, where it allows no blob: links). */
+const PICTURE_SRC =
+  /^(\/lesson-store\/picture\/[A-Za-z0-9/_\-.?=&]+|data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/=]+)$/;
+
+/**
+ * Turns a lesson body into HTML. Headings get ids from their words, for links within a page.
+ * `pictures` maps a picture's name to where to load it from; a picture not there shows its words.
+ */
+export function renderMarkdown(md: string, pictures: Record<string, string> = {}): string {
   const out: string[] = [];
   let para: string[] = [];
   let list: { tag: 'ul' | 'ol'; items: string[] } | null = null;
@@ -60,8 +71,18 @@ export function renderMarkdown(md: string): string {
     const bullet = /^[-*]\s+(.+)$/.exec(text);
     const numbered = /^\d{1,3}[.)]\s+(.+)$/.exec(text);
     const quoted = /^>\s?(.*)$/.exec(text);
+    const picture = PICTURE_LINE.exec(text);
     if (text === '') {
       flush();
+    } else if (picture) {
+      flush();
+      const alt = escapeHtml(picture[1] ?? '');
+      const src = pictures[picture[2] ?? ''];
+      out.push(
+        src && PICTURE_SRC.test(src)
+          ? `<figure><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy"></figure>`
+          : `<p>${alt}</p>`
+      );
     } else if (heading) {
       flush();
       const level = heading[1]?.length === 2 ? 'h2' : 'h3';

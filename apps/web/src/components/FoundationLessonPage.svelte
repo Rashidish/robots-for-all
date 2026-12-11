@@ -10,6 +10,7 @@
     browserCopies,
     openLesson,
     type Opened,
+    pictureSources,
     prune,
     type StoredLesson
   } from '../foundation/offline-lessons';
@@ -28,6 +29,7 @@
   let state = $state<Opened | { kind: 'loading' } | { kind: 'bad_link' }>({ kind: 'loading' });
   let learner = $state<{ id: string; token: string } | null>(null);
   let finished = $state('');
+  let pictures = $state<Record<string, string>>({});
 
   const lesson = $derived(state.kind === 'lesson' ? state.lesson : null);
   const front = $derived((lesson?.front ?? {}) as Record<string, unknown>);
@@ -49,7 +51,7 @@
       .map((g) => (g === 0 ? 'R' : String(g)))
       .join('–')
   );
-  const html = $derived(lesson ? renderMarkdown(lesson.body) : '');
+  const html = $derived(lesson ? renderMarkdown(lesson.body, pictures) : '');
 
   /** The adult's session; offline, the saved one (only its id is needed to find the copy). */
   async function adult(): Promise<{ id: string; token: string } | null> {
@@ -86,6 +88,7 @@
       }
       const store = browserCopies();
       state = await openLesson(id, reader.id, reader.token, store, fetch);
+      if (state.kind === 'lesson') pictures = await pictureSources(state.pictures);
       if (state.kind === 'lesson' && !state.offline) {
         // Copies this member may no longer open leave the phone (FO-13).
         void prune(reader.id, reader.token, store, fetch);
@@ -174,6 +177,15 @@
   }
   .by {
     color: var(--color-muted);
+  }
+  .flesson :global(figure) {
+    margin: var(--space-3) 0;
+  }
+  .flesson :global(figure img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
   }
   .actions {
     display: flex;
