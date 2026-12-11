@@ -38,7 +38,10 @@ export const FEATURES = [
   'projects',
   // Project library PL-d4: "Get the parts as a kit" on a project's page when every part is in a kit
   // (revenue; off). Shows only while the store is on too (the server's kit_store legal switch).
-  'project_kits'
+  'project_kits',
+  // Foundations FO-a2: the Foundation console on /foundation/ (off until the lawyer signs off the
+  // licence template, like the foundations legal switch the server checks).
+  'foundations'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

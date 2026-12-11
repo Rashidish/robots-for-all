@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AccountError, accountClient, type Deps } from './client';
+import { AccountError, accountClient, signInLevel, type Deps } from './client';
 
 function fakeDeps(replies: Record<string, { status?: number; body: unknown }>) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -30,7 +30,52 @@ const tokens = (access: string) => ({
   user: { id: 'user-1' }
 });
 
+const jwt = (claims: Record<string, unknown>) =>
+  `h.${btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.s`;
+
 describe('account client', () => {
+  it('sets up an authenticator app and signs in at level aal2 (foundations FO-a2)', async () => {
+    const id = '0b5c1f7e-1111-4222-8333-944455556666';
+    const f = fakeDeps({
+      '/db/auth/v1/verify': { body: tokens(jwt({ aal: 'aal1' })) },
+      '/db/auth/v1/user': {
+        body: {
+          factors: [
+            { id, status: 'unverified', factor_type: 'totp' },
+            { id: 'p', status: 'verified', factor_type: 'phone' }
+          ]
+        }
+      },
+      [`/db/auth/v1/factors/${id}/challenge`]: { body: { id: 'challenge-1' } },
+      [`/db/auth/v1/factors/${id}/verify`]: { body: tokens(jwt({ aal: 'aal2' })) },
+      '/db/auth/v1/factors': {
+        body: { id, totp: { qr_code: 'data:image/svg+xml;utf-8,<svg/>', secret: 'ABC' } }
+      }
+    });
+    const c = accountClient(f.deps);
+    await c.verifyCode('lead@example.org', '111111');
+    expect(await c.mfa.level()).toBe('aal1');
+    expect(await c.mfa.factors()).toEqual([{ id, status: 'unverified', factor_type: 'totp' }]);
+    expect(await c.mfa.enrol('Foundation console')).toEqual({
+      id,
+      qr: 'data:image/svg+xml;utf-8,<svg/>',
+      secret: 'ABC'
+    });
+    await c.mfa.verify(id, '123 456');
+    expect(JSON.parse(String(f.calls.at(-1)?.init.body))).toEqual({
+      challenge_id: 'challenge-1',
+      code: '123456'
+    });
+    expect(await c.mfa.level()).toBe('aal2');
+    expect(f.calls.every((x) => x.url.startsWith('/db/'))).toBe(true);
+  });
+
+  it('reads the sign-in level from a token, aal1 when unreadable', () => {
+    expect(signInLevel(jwt({ aal: 'aal2' }))).toBe('aal2');
+    expect(signInLevel(jwt({}))).toBe('aal1');
+    expect(signInLevel('not a token')).toBe('aal1');
+  });
+
   it('signs in with an emailed code, through /db/ only', async () => {
     const f = fakeDeps({
       '/db/auth/v1/otp': { body: {} },

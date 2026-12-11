@@ -55,6 +55,31 @@ interface TokenReply {
   user: { id: string };
 }
 
+/** A set-up or finished authenticator app (Supabase MFA, TOTP). */
+export interface Factor {
+  id: string;
+  status: 'verified' | 'unverified';
+  factor_type: string;
+}
+
+/** A new authenticator app to scan: the QR code (an SVG data URL) and the key to type instead. */
+export interface Enrolment {
+  id: string;
+  qr: string;
+  secret: string;
+}
+
+/** The session's sign-in level from its token: "aal2" once an authenticator code was checked. */
+export function signInLevel(accessToken: string): 'aal1' | 'aal2' {
+  try {
+    const part = accessToken.split('.')[1] ?? '';
+    const text = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    return (JSON.parse(text) as { aal?: string }).aal === 'aal2' ? 'aal2' : 'aal1';
+  } catch {
+    return 'aal1';
+  }
+}
+
 export function accountClient(deps: Deps) {
   const save = (s: Session | null) => {
     try {
@@ -119,6 +144,51 @@ export function accountClient(deps: Deps) {
       const s = fromReply(r);
       current = save(s);
       return s;
+    },
+    /**
+     * Authenticator app (foundations FO-a2): admins, content editors and checkers sign in with a
+     * code from an app as well as their email code. All through /db/ (proxy allow-list).
+     */
+    mfa: {
+      async factors(): Promise<Factor[]> {
+        const user = await call<{ factors?: Factor[] | null }>(deps, 'auth/v1/user', {
+          method: 'GET',
+          headers: { authorization: `Bearer ${await token()}`, accept: 'application/json' }
+        });
+        return (user.factors ?? []).filter((f) => f.factor_type === 'totp');
+      },
+      async enrol(name: string): Promise<Enrolment> {
+        const r = await call<{ id: string; totp: { qr_code: string; secret: string } }>(
+          deps,
+          'auth/v1/factors',
+          json({ factor_type: 'totp', friendly_name: name }, await token())
+        );
+        return { id: r.id, qr: r.totp.qr_code, secret: r.totp.secret };
+      },
+      async remove(id: string): Promise<void> {
+        await call(deps, `auth/v1/factors/${id}`, {
+          method: 'DELETE',
+          headers: { authorization: `Bearer ${await token()}` }
+        });
+      },
+      /** Asks for a challenge and checks the code; the new session has level aal2. */
+      async verify(id: string, code: string): Promise<Session> {
+        const t = await token();
+        const c = await call<{ id: string }>(deps, `auth/v1/factors/${id}/challenge`, json({}, t));
+        const r = await call<TokenReply>(
+          deps,
+          `auth/v1/factors/${id}/verify`,
+          json({ challenge_id: c.id, code: code.replace(/\s/g, '') }, t)
+        );
+        const s = fromReply(r);
+        current = save(s);
+        return s;
+      },
+      /** The current session's level, or null when signed out. */
+      async level(): Promise<'aal1' | 'aal2' | null> {
+        const s = await session();
+        return s ? signInLevel(s.accessToken) : null;
+      }
     },
     async signOut(): Promise<void> {
       const s = current;

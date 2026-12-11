@@ -11,9 +11,36 @@ const AUTH: Record<string, readonly string[]> = {
   user: ['GET']
 };
 
+/**
+ * Authenticator-app sign-in (foundations FO-a2): set up an app (POST factors), ask for a code and
+ * check it (POST factors/<id>/challenge, factors/<id>/verify), or remove an unfinished set-up
+ * (DELETE factors/<id>). The id must be a UUID; nothing else under factors/ goes through.
+ */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function mfaPath(method: string, parts: string[]): string | null {
+  const [service, version, factors, id, step, ...more] = parts;
+  if (service !== 'auth' || version !== 'v1' || factors !== 'factors' || more.length > 0)
+    return null;
+  if (id === undefined) return method === 'POST' ? 'auth/v1/factors' : null;
+  if (!UUID.test(id)) return null;
+  if (step === undefined) return method === 'DELETE' ? `auth/v1/factors/${id}` : null;
+  if ((step === 'challenge' || step === 'verify') && method === 'POST')
+    return `auth/v1/factors/${id}/${step}`;
+  return null;
+}
+
 /** Database functions an adult or learner session may call; each checks its own rules (0010). */
 export const RPC = new Set([
   'touch_adult',
+  // Foundations FO-a2 (migration 0161): the Foundation console.
+  'my_foundations',
+  'foundation_audit',
+  'save_foundation_centre',
+  'remove_foundation_centre',
+  'create_centre_class',
+  'move_centre_class',
+  'set_foundation_branding',
+  'foundation_brand',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
@@ -405,6 +432,7 @@ export const RPC = new Set([
 /** Tables the account pages read (row-level security decides which rows). */
 export const TABLES = new Set([
   'adults',
+  'foundation_centres',
   'organisations',
   'organisation_staff',
   'classes',
@@ -440,6 +468,8 @@ const WRITABLE = new Set(['sheet_records']);
 export function allowedPath(method: string, path: string): string | null {
   const parts = path.split('/').filter(Boolean);
   if (parts.some((p) => p === '..' || p.includes('%'))) return null;
+  const mfa = mfaPath(method, parts);
+  if (mfa) return mfa;
   const [service, version, first, second, ...more] = parts;
   if (version !== 'v1' || more.length > 0) return null;
   if (service === 'auth' && first && second === undefined) {
