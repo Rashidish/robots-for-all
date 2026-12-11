@@ -556,3 +556,104 @@ test('a foundation admin asks to release a lesson early and is told the licence 
   await expect(page.getByRole('button', { name: 'Withdraw the request' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('a content editor asks for an AI draft and starts a lesson from it', async ({ page }) => {
+  let asked = '';
+  let saved = '';
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', async (route) => {
+    if (route.request().url().endsWith('/save')) saved = route.request().postData() ?? '';
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ problems: ['history: Required'] })
+    });
+  });
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('content_editor')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply([
+          {
+            private_lessons: true,
+            ai_drafting: true,
+            release_mode: 'ring_fenced',
+            release_after_months: null,
+            starts_on: '2026-01-01',
+            ends_on: null
+          }
+        ]);
+      case '/db/rest/v1/rpc/foundation_drafting_usage':
+        return reply([{ day_cap: 5, month_cap: 60, today: 1, month: 4, month_cents: 120 }]);
+      case '/db/rest/v1/rpc/ask_foundation_draft':
+        asked = route.request().postData() ?? '';
+        return reply('77777777-7777-4777-8777-777777777777');
+      case '/db/rest/v1/rpc/my_foundation_drafts':
+        return reply([
+          {
+            id: '66666666-6666-4666-8666-666666666666',
+            phase: 1,
+            grades: [4, 5],
+            topic: 'A crank that lifts a bucket',
+            status: 'done',
+            failure: null,
+            created_at: '2026-12-11T08:00:00Z',
+            draft: {
+              front: {
+                title: 'Bucket-lifting crank',
+                phase: 1,
+                grades: [4, 5],
+                duration_minutes: 45,
+                safety: { adult_help: true, notes: ['An adult cuts the card.'] }
+              },
+              body: '## Predict\n\nWhat will the cup do?\n'
+            }
+          },
+          {
+            id: '88888888-8888-4888-8888-888888888888',
+            phase: 1,
+            grades: [4],
+            topic: 'A lever catapult',
+            status: 'failed',
+            failure: 'unsafe',
+            created_at: '2026-12-11T07:00:00Z',
+            draft: null
+          }
+        ]);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  await expect(page.getByRole('heading', { name: 'Draft a lesson with AI' })).toBeVisible();
+  await expect(page.getByText(/1 of 5 today, 4 of 60 this month/)).toBeVisible();
+  await expect(page.getByText(/accountable for every lesson it publishes/)).toBeVisible();
+  // Cost is for the admin.
+  await expect(page.getByText(/Cost this month/)).toHaveCount(0);
+  await expect(page.getByText(/broke a safety rule/)).toBeVisible();
+  await page.getByLabel('Grades (for example 4, 5)').fill('4, 5');
+  await page.getByLabel(/^Topic/).fill('A crank that lifts a bucket');
+  await page.getByRole('button', { name: 'Ask for a draft' }).click();
+  await expect.poll(() => asked).toContain('"p_grades":[4,5]');
+  await page.getByRole('button', { name: 'Use this draft' }).click();
+  await expect(page.getByRole('heading', { name: 'Bucket-lifting crank', level: 3 })).toBeVisible();
+  await expect(page.getByText(/Written with AI/)).toBeVisible();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect.poll(() => saved).toContain('"ai_generated":true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

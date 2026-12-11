@@ -15,6 +15,7 @@
     type LessonForm
   } from '../foundation/lesson-form';
   import { renderMarkdown } from '../foundation/markdown';
+  import FoundationDrafts from './FoundationDrafts.svelte';
   import FoundationTranslations from './FoundationTranslations.svelte';
 
   interface Props {
@@ -93,6 +94,8 @@
   let message = $state('');
   let pictures = $state<{ name: string; url: string }[]>([]);
   let pictureProblems = $state<string[]>([]);
+  /** The lesson being written came from an AI draft (FO-28): it is saved as AI-generated. */
+  let aiDraft = $state(false);
 
   const stored = $derived(lessons.find((l) => l.id === open) ?? null);
   const html = $derived(
@@ -151,6 +154,7 @@
     slide = 0;
     pictures = [];
     pictureProblems = [];
+    aiDraft = false;
     void loadPictures(l.id);
   }
 
@@ -228,6 +232,15 @@
     slide = 0;
     pictures = [];
     pictureProblems = [];
+    aiDraft = false;
+  }
+
+  /** Start a new lesson from an AI draft (FO-27): the editor fills in; nothing is saved yet. */
+  function useDraft(d: { front: Record<string, unknown>; body: string }) {
+    start();
+    form = formFrom(d.front);
+    body = d.body;
+    aiDraft = true;
   }
 
   function changed() {
@@ -243,14 +256,20 @@
 
   const check = () =>
     run(async () => {
-      const r = await client.lessonStore('check', { front, body });
+      const r = await client.lessonStore('check', { front, body, ai_generated: aiDraft });
       problems = r.problems;
       checked = r.problems.length === 0;
     }, '');
 
   const save = () =>
     run(async () => {
-      const r = await client.lessonStore('save', { org, lesson: open, front, body });
+      const r = await client.lessonStore('save', {
+        org,
+        lesson: open,
+        front,
+        body,
+        ai_generated: aiDraft
+      });
       problems = r.problems;
       if (r.problems.length || !r.id) return;
       await load();
@@ -341,11 +360,17 @@
     <button type="button" class="button" disabled={busy} onclick={start}>
       {t('foundation_lesson_new')}
     </button>
+    {#if licence?.ai_drafting}
+      <FoundationDrafts {client} {labels} {org} {role} onuse={useDraft} />
+    {/if}
   {/if}
 
   {#if open || editing}
     <article class="card" aria-labelledby="fo-lesson-title">
       <h3 id="fo-lesson-title">{form.title || t('foundation_lesson_untitled')}</h3>
+      {#if aiDraft || stored?.ai_generated}
+        <p class="ai">{t('foundation_lesson_ai_written')}</p>
+      {/if}
 
       {#if stored?.taken_down_reason}
         <div class="taken" role="alert">

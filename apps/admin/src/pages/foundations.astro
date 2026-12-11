@@ -3,7 +3,8 @@
 // foundation's signed licence, then sets the switches the licence allows: its own lessons, AI
 // drafting, how its lessons are released to the public library, and what happens when the
 // agreement ends. Everything starts off; the database checks every rule and keeps each change,
-// with the reason, in the audit log the foundation sees.
+// with the reason, in the audit log the foundation sees. AI drafting caps per day and per month,
+// with each foundation's use and cost this month (FO-29; migration 0171).
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople } from '../lib/roles';
 
@@ -44,12 +45,24 @@ if (Astro.request.method === 'POST') {
             p_keep_until: date(form.get('keep_until')),
             p_reason: String(form.get('reason') ?? '').trim()
           })
-        : null;
+        : action === 'caps'
+          ? supabase.rpc('set_foundation_drafting_caps', {
+              p_org: org,
+              p_day: Number(form.get('day_cap')),
+              p_month: Number(form.get('month_cap'))
+            })
+          : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
     Astro.response.status = 400;
-  } else notice = action === 'licence' ? 'Licence recorded.' : 'Switches saved.';
+  } else
+    notice =
+      action === 'licence'
+        ? 'Licence recorded.'
+        : action === 'caps'
+          ? 'AI drafting caps saved.'
+          : 'Switches saved.';
 }
 
 interface Row {
@@ -70,6 +83,20 @@ interface Row {
 }
 const read = await supabase.rpc('foundation_licences_for_back_office');
 const rows = (read.data as Row[] | null) ?? [];
+interface Drafting {
+  organisation_id: string;
+  day_cap: number;
+  month_cap: number;
+  today: number;
+  month: number;
+  month_cents: number;
+}
+const drafting = new Map(
+  (
+    ((await supabase.rpc('foundation_drafting_for_back_office')).data as Drafting[] | null) ?? []
+  ).map((d) => [d.organisation_id, d])
+);
+const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
 const RELEASE: Record<string, string> = {
   ring_fenced: 'Ring-fenced: members only',
   after_duration: 'Released after a number of months (each lesson, from its first publication)',
@@ -186,6 +213,39 @@ const ON_END: Record<string, string> = {
           </button>
         </form>
       )}
+      {r.signed_on &&
+        (() => {
+          const d = drafting.get(r.organisation_id);
+          return d ? (
+            <form method="post" class="stack">
+              <h3>AI drafting</h3>
+              <p>
+                {r.ai_drafting ? 'Switched on.' : 'Switched off.'} Used {d.today} of {d.day_cap}{' '}
+                today and {d.month} of {d.month_cap} this month; cost this month{' '}
+                {rand(d.month_cents)}. The licence says who pays beyond its free allowance.
+              </p>
+              <input type="hidden" name="org" value={r.organisation_id} />
+              <label>
+                Drafts a day{' '}
+                <input type="number" name="day_cap" min="0" max="100" required value={d.day_cap} />
+              </label>
+              <label>
+                Drafts a month{' '}
+                <input
+                  type="number"
+                  name="month_cap"
+                  min="0"
+                  max="2000"
+                  required
+                  value={d.month_cap}
+                />
+              </label>
+              <button name="action" value="caps">
+                Save the caps
+              </button>
+            </form>
+          ) : null;
+        })()}
     </section>
   ))}
 </Admin>
