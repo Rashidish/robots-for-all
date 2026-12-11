@@ -64,6 +64,10 @@ export const RPC = new Set([
   // Foundations FO-e2 (migration 0170): release requests and each lesson's release state.
   'ask_foundation_lesson_override',
   'foundation_lesson_release_state',
+  // Foundations FO-f (migration 0171): AI drafts, behind the licence's switch, within caps.
+  'ask_foundation_draft',
+  'my_foundation_drafts',
+  'foundation_drafting_usage',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',

@@ -1,8 +1,10 @@
 // Cloudflare Worker entry for the AI helper (route robotsforall.org.za/helper/*), its daily job
 // and, every five minutes, the community project library's AI judge (project library PL-a2) and
-// the back office's CAPS code suggestions (caps-reference CR-5).
+// the back office's CAPS code suggestions (caps-reference CR-5) and foundations' AI lesson
+// drafts (foundations FO-26 to FO-29).
 import { CAPS_SCHEMA, runCapsSuggest } from './caps.ts';
 import { type DailyEnv, runDaily } from './daily.ts';
+import { DRAFT_SCHEMA, runFoundationDrafts } from './draft.ts';
 import { handle } from './handler.ts';
 import { CHECKLIST_SCHEMA, type JudgeEnv, runJudge } from './judge.ts';
 import { anthropicJudge } from './providers/anthropic.ts';
@@ -26,6 +28,16 @@ export default {
         : undefined;
       ctx.waitUntil(
         runCapsSuggest(env, { fetch, now: Date.now, ...(caps ? { judge: caps } : {}) })
+      );
+      const drafter = env.ANTHROPIC_API_KEY
+        ? anthropicJudge(env.ANTHROPIC_API_KEY, DRAFT_SCHEMA)
+        : undefined;
+      ctx.waitUntil(
+        runFoundationDrafts(env, {
+          fetch,
+          now: Date.now,
+          ...(drafter ? { judge: drafter } : {})
+        })
       );
       return;
     }
