@@ -1,0 +1,47 @@
+---
+// A foundation's own lesson, for its members only (foundations FO-c3; ADR-0028). The page is the
+// same for every lesson; the lesson comes from the lesson store after sign-in, so no lesson is
+// ever in the built site, the sitemap or search.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { featureOn } from '../../site';
+import '../../styles/components.css';
+
+const open = featureOn('foundations') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^foundation_lesson_/.test(key) || key === 'account_error')
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        foundation: '{foundation}',
+        grades: '{grades}',
+        minutes: '{minutes}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.foundation_lesson_page_title()}>
+  {open ? (
+    <div id="flesson" data-labels={JSON.stringify(labels)}>
+      <p>{m.foundation_lesson_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.foundation_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('flesson');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([
+      import('svelte'),
+      import('../../components/FoundationLessonPage.svelte')
+    ]).then(([{ mount }, { default: FoundationLessonPage }]) => {
+      target.replaceChildren();
+      mount(FoundationLessonPage, { target, props: { labels } });
+    });
+  }
+</script>

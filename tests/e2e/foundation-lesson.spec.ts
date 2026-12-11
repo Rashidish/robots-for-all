@@ -1,0 +1,97 @@
+// A foundation's own lesson for its members (foundations FO-c3; FO-12 to FO-14): a learner opens
+// it through the lesson store, marks it finished, and still has it on the phone when the
+// connection drops. Signed out, the page asks the reader to sign in.
+import { expect, test } from '@playwright/test';
+
+const LEARNER = '00000000-0000-4000-8000-0000000000c3';
+const ID = 'f-abcde12345';
+const LESSON = {
+  id: ID,
+  foundation: 'Ubuntu Robotics Trust',
+  updated_at: '2026-12-11T08:00:00Z',
+  front: {
+    title: 'Bottle-top wheels',
+    phase: 1,
+    grades: [4, 5],
+    duration_minutes: 40,
+    parts: [{ item: 'bottle tops', qty: 4, substitute: 'card circles' }],
+    safety: { adult_help: true, notes: ['Ask an adult to make the holes.'] }
+  },
+  body: '## Predict\n\nWhat will the wheels do?\n\n## Run\n\nRoll the car.'
+};
+
+test('a learner opens a foundation lesson, finishes it and keeps it offline', async ({ page }) => {
+  let online = true;
+  let finished = '';
+  await page.route('**/lesson-store/**', (route) => {
+    if (!online) return route.abort();
+    const path = new URL(route.request().url()).pathname;
+    if (path === `/lesson-store/lesson/${ID}`)
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(LESSON)
+      });
+    if (path === '/lesson-store/mine')
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([{ id: ID }])
+      });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  await page.route('**/db/rest/v1/rpc/finish_foundation_lesson', (route) => {
+    finished = route.request().postData() ?? '';
+    return route.fulfill({ status: 204, body: '' });
+  });
+  await page.goto('/class/');
+  await page.evaluate(async (id) => {
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('rfa-learners', 1);
+      req.onupgradeneeded = () =>
+        req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const tx = req.result.transaction('sessions', 'readwrite');
+        tx.objectStore('sessions').put({
+          learnerId: id,
+          nickname: 'Thandi R',
+          avatar: 'rocket',
+          token: 'learner.token.sig',
+          expiresAt: Math.floor(Date.now() / 1000) + 86400
+        });
+        tx.oncomplete = () => resolve();
+      };
+    });
+    sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id, at: Date.now() }));
+  }, LEARNER);
+
+  await page.goto(`/foundation/lesson/?id=${ID}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Bottle-top wheels' })).toBeVisible();
+  await expect(
+    page.getByText('By Ubuntu Robotics Trust. Not reviewed by Robots For All.')
+  ).toBeVisible();
+  await expect(page.getByText('Grades 4–5 · 40 minutes')).toBeVisible();
+  await expect(page.getByText('An adult must help with this lesson.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Predict' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  await page.getByRole('button', { name: 'I finished this lesson' }).click();
+  await expect(page.getByRole('status')).toContainText('Well done!');
+  expect(JSON.parse(finished)).toEqual({ p_lesson: ID });
+
+  // The connection drops: the copy on this phone opens.
+  online = false;
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bottle-top wheels' })).toBeVisible();
+  await expect(
+    page.getByText("You're offline. This is the copy saved on this phone.")
+  ).toBeVisible();
+});
+
+test('signed out, the page asks the reader to sign in', async ({ page }) => {
+  await page.goto(`/foundation/lesson/?id=${ID}`);
+  await expect(page.getByText('Sign in to open this lesson.', { exact: false })).toBeVisible();
+  await page.goto('/foundation/lesson/?id=nope');
+  await expect(page.getByText("This lesson can't be opened.", { exact: false })).toBeVisible();
+});

@@ -31,6 +31,7 @@
   import { checklist, type CheckItem, type Evidence } from '../account/allocation';
   import { browserStorage, readLastLesson } from '../lessons/last-lesson';
   import { pickSeason } from '../lessons/season-now';
+  import { browserCopies, prune } from '../foundation/offline-lessons';
   import {
     learnerProgramme,
     type IndexLesson,
@@ -210,6 +211,8 @@
           : [];
         programme = learnerProgramme(rows as LearnerRow[], lessons);
       } else programme = null;
+      // Copies of foundation lessons this learner may no longer open leave the phone (FO-13).
+      if (res.ok) void prune(me.learnerId, me.token, browserCopies(), fetch).catch(() => 0);
     } catch {
       // Offline: the programme shows next time.
     }
@@ -405,7 +408,7 @@
             .replace('{all}', String(programme.total))}
         </p>
         {#if programme.next}
-          <a class="button" href={`/lessons/${programme.next.id}/`}>
+          <a class="button" href={programme.next.href}>
             {t('learner_programme_next')}: {programme.next.title}
           </a>
         {:else}

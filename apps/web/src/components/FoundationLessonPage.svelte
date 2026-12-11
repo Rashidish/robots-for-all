@@ -1,0 +1,191 @@
+<script lang="ts">
+  // A foundation's own lesson for its members (foundations FO-c3; FO-7, FO-12 to FO-14;
+  // ADR-0028). The reader is the learner using the phone now, else the signed-in adult; the lesson
+  // store decides whether they may open it. The copy kept on the phone is this member's only, and
+  // copies they may no longer open are deleted at each connection. The lesson's text is rendered by
+  // our own Markdown renderer, which escapes everything first.
+  import { onMount } from 'svelte';
+  import { browserClient } from '../account/client';
+  import {
+    browserCopies,
+    openLesson,
+    type Opened,
+    prune,
+    type StoredLesson
+  } from '../foundation/offline-lessons';
+  import { isFoundationLesson } from '../foundation/programmes';
+  import { renderMarkdown } from '../foundation/markdown';
+  import { browserStore, currentLearner, liveSessions } from '../learner/sessions';
+
+  interface Props {
+    labels: Record<string, string>;
+  }
+  let { labels }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const fill = (s: string, v: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+  let state = $state<Opened | { kind: 'loading' } | { kind: 'bad_link' }>({ kind: 'loading' });
+  let learner = $state<{ id: string; token: string } | null>(null);
+  let finished = $state('');
+
+  const lesson = $derived(state.kind === 'lesson' ? state.lesson : null);
+  const front = $derived((lesson?.front ?? {}) as Record<string, unknown>);
+  const parts = $derived(
+    (Array.isArray(front['parts']) ? front['parts'] : []) as {
+      item: string;
+      qty: number;
+      substitute?: string;
+    }[]
+  );
+  const safety = $derived(
+    (front['safety'] ?? { adult_help: false, notes: [] }) as {
+      adult_help: boolean;
+      notes: string[];
+    }
+  );
+  const grades = $derived(
+    (Array.isArray(front['grades']) ? (front['grades'] as number[]) : [])
+      .map((g) => (g === 0 ? 'R' : String(g)))
+      .join('–')
+  );
+  const html = $derived(lesson ? renderMarkdown(lesson.body) : '');
+
+  /** The adult's session; offline, the saved one (only its id is needed to find the copy). */
+  async function adult(): Promise<{ id: string; token: string } | null> {
+    try {
+      const s = await browserClient().session();
+      return s ? { id: s.userId, token: s.accessToken } : null;
+    } catch {
+      try {
+        const raw = localStorage.getItem('rfa-session');
+        const s = raw ? (JSON.parse(raw) as { userId?: string; accessToken?: string }) : null;
+        return s?.userId && s.accessToken ? { id: s.userId, token: s.accessToken } : null;
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  onMount(() => {
+    void (async () => {
+      const id = new URLSearchParams(location.search).get('id') ?? '';
+      if (!isFoundationLesson(id)) {
+        state = { kind: 'bad_link' };
+        return;
+      }
+      const now = currentLearner(sessionStorage, Date.now());
+      const session = (await liveSessions(browserStore(), Date.now() / 1000)).find(
+        (s) => s.learnerId === now
+      );
+      learner = session ? { id: session.learnerId, token: session.token } : null;
+      const reader = learner ?? (await adult());
+      if (!reader) {
+        state = { kind: 'signed_out' };
+        return;
+      }
+      const store = browserCopies();
+      state = await openLesson(id, reader.id, reader.token, store, fetch);
+      if (state.kind === 'lesson' && !state.offline) {
+        // Copies this member may no longer open leave the phone (FO-13).
+        void prune(reader.id, reader.token, store, fetch);
+      }
+    })();
+  });
+
+  async function finish(l: StoredLesson) {
+    if (!learner) return;
+    try {
+      const res = await fetch('/db/rest/v1/rpc/finish_foundation_lesson', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${learner.token}`,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ p_lesson: l.id })
+      });
+      finished = t(res.ok ? 'foundation_lesson_finished_done' : 'account_error');
+    } catch {
+      finished = t('foundation_lesson_finished_offline');
+    }
+  }
+</script>
+
+{#if state.kind === 'loading'}
+  <p>{t('foundation_lesson_loading')}</p>
+{:else if state.kind === 'bad_link' || state.kind === 'not_found'}
+  <h1>{t('foundation_lesson_page_title')}</h1>
+  <p>{t('foundation_lesson_not_found')}</p>
+{:else if state.kind === 'signed_out'}
+  <h1>{t('foundation_lesson_page_title')}</h1>
+  <p>{t('foundation_lesson_signin')}</p>
+  <p class="actions">
+    <a class="button" href="/class/">{t('foundation_lesson_signin_learner')}</a>
+    <a class="button" href="/account/">{t('foundation_lesson_signin_adult')}</a>
+  </p>
+{:else if state.kind === 'offline'}
+  <h1>{t('foundation_lesson_page_title')}</h1>
+  <p>{t('foundation_lesson_offline_none')}</p>
+{:else if lesson}
+  <article class="flesson">
+    <h1>{String(front['title'] ?? '')}</h1>
+    <p class="by">{fill(t('foundation_lesson_by'), { foundation: lesson.foundation })}</p>
+    <p>
+      {fill(t('foundation_lesson_meta'), {
+        grades,
+        minutes: Number(front['duration_minutes'] ?? 0)
+      })}
+    </p>
+    {#if state.kind === 'lesson' && state.offline}
+      <p role="status">{t('foundation_lesson_offline_copy')}</p>
+    {/if}
+    {#if parts.length}
+      <h2>{t('foundation_lesson_you_need')}</h2>
+      <ul>
+        {#each parts as p, i (i)}
+          <li>{p.qty} × {p.item}{p.substitute ? ` (${p.substitute})` : ''}</li>
+        {/each}
+      </ul>
+    {/if}
+    <h2>{t('foundation_lesson_safety_title')}</h2>
+    <ul>
+      {#if safety.adult_help}<li><strong>{t('foundation_lesson_adult_needed')}</strong></li>{/if}
+      {#each safety.notes as n, i (i)}<li>{n}</li>{/each}
+    </ul>
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- escaped by our own renderer (markdown.ts) -->
+    {@html html}
+    <p class="actions noprint">
+      {#if learner}
+        <button type="button" class="button" onclick={() => finish(lesson)}>
+          {t('foundation_lesson_finished')}
+        </button>
+      {/if}
+      <button type="button" class="button" onclick={() => window.print()}>
+        {t('foundation_lesson_print')}
+      </button>
+    </p>
+    {#if finished}<p role="status">{finished}</p>{/if}
+  </article>
+{/if}
+
+<style>
+  .flesson {
+    overflow-wrap: anywhere;
+  }
+  .by {
+    color: var(--color-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .actions :global(.button) {
+    min-height: 44px;
+  }
+  @media print {
+    .noprint {
+      display: none;
+    }
+  }
+</style>

@@ -139,7 +139,8 @@ describe('learners follow the programme (FO-b2, migration 0163)', () => {
         step: 1,
         lesson_id: 'p1-crank-01',
         slot: 1,
-        done: true
+        done: true,
+        title: null
       },
       {
         foundation: 'Ubuntu Robotics Trust',
@@ -150,7 +151,8 @@ describe('learners follow the programme (FO-b2, migration 0163)', () => {
         step: 2,
         lesson_id: 'p1-gear-01',
         slot: 2,
-        done: false
+        done: false,
+        title: null
       }
     ]);
   });

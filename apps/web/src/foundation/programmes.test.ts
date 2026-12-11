@@ -78,12 +78,34 @@ describe("the learner's programme (FO-b2)", () => {
       programme: 'Robotics Year 1',
       total: 2,
       done: 1,
-      next: { id: 'p1-gear-01', title: 'Gears', slot: 3, pacing: 'terms' }
+      next: {
+        id: 'p1-gear-01',
+        title: 'Gears',
+        href: '/lessons/p1-gear-01/',
+        slot: 3,
+        pacing: 'terms'
+      }
     });
   });
 
   it('says when everything is done, and nothing without a programme', () => {
     expect(learnerProgramme([row(1, 'p1-crank-01', true)], index)?.next).toBeNull();
     expect(learnerProgramme([], index)).toBeNull();
+  });
+
+  it("counts the foundation's own published lessons and opens them on the members' page (FO-c3)", () => {
+    const view = learnerProgramme(
+      [
+        row(1, 'p1-crank-01', true),
+        { ...row(2, 'f-abcdef1234', false), title: 'Wind-up turtle' },
+        { ...row(3, 'f-0000000000', false), title: null }
+      ],
+      index
+    );
+    expect(view?.total).toBe(2);
+    expect(view?.next).toMatchObject({
+      title: 'Wind-up turtle',
+      href: '/foundation/lesson/?id=f-abcdef1234'
+    });
   });
 });

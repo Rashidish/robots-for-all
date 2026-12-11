@@ -244,4 +244,44 @@ describe('foundation lessons (FO-c1, migration 0164)', () => {
     await t.as(LEAD, `select public.remove_foundation_lesson($1)`, [id]);
     expect(await t.as(LEAD, `select id from public.foundation_lessons`)).toEqual([]);
   });
+
+  it('puts a published foundation lesson in a programme, and the learner finishes it (FO-c3)', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    const [c] = await t.as<{ id: string }>(LEAD, `select id from public.classes limit 1`);
+    const { id: p } = await one(
+      t.as<{ id: string }>(
+        LEAD,
+        `select public.save_foundation_programme($1, null, 'Robotics Year 1', '3-4', 'terms', 4) as id`,
+        [org]
+      )
+    );
+    await t.as(LEAD, `select public.set_programme_lessons($1, $2::jsonb)`, [
+      p,
+      JSON.stringify([{ lesson_id: id }, { lesson_id: 'p1-crank-01' }])
+    ]);
+    await t.as(LEAD, `select public.assign_programme($1, null, $2)`, [p, c?.id]);
+
+    // A draft has no title for learners and can't be finished.
+    let rows = await asLearner<{ lesson_id: string; title: string | null; done: boolean }>(
+      `select lesson_id, title, done from public.my_foundation_programme()`
+    );
+    expect(rows[0]).toEqual({ lesson_id: id, title: null, done: false });
+    await expect(asLearner(`select public.finish_foundation_lesson($1)`, [id])).rejects.toThrow(
+      /no such lesson/
+    );
+
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    await asLearner(`select public.finish_foundation_lesson($1)`, [id]);
+    await asLearner(`select public.finish_foundation_lesson($1)`, [id]);
+    rows = await asLearner(`select lesson_id, title, done from public.my_foundation_programme()`);
+    expect(rows).toEqual([
+      { lesson_id: id, title: 'Wind-up turtle', done: true },
+      { lesson_id: 'p1-crank-01', title: null, done: false }
+    ]);
+    // Adults don't finish lessons for learners.
+    await expect(t.as(LEAD, `select public.finish_foundation_lesson($1)`, [id])).rejects.toThrow(
+      /only a learner/
+    );
+  });
 });
