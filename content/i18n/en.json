@@ -4590,5 +4590,10 @@
   "foundation_audit_programme_assigned": "Programme given to a centre or class",
   "foundation_audit_programme_unassigned": "Programme stopped for a centre or class",
   "foundation_audit_programme_removed": "Programme removed",
-  "foundation_programme_band": "Grades for the programme"
+  "foundation_programme_band": "Grades for the programme",
+  "learner_programme_by": "With {foundation}, run with Robots For All",
+  "learner_programme_logo": "{foundation} logo",
+  "learner_programme_progress": "{done} of {all} lessons done",
+  "learner_programme_next": "Next lesson",
+  "learner_programme_finished": "You have done every lesson in your programme. Well done!"
 }

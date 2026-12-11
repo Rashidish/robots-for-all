@@ -63,6 +63,12 @@ const labels = Object.fromEntries(
 // Words with values: kept as patterns, filled in on the phone.
 labels['learner_continue_step'] = m.learner_continue_step({ step: '{step}', steps: '{steps}' });
 labels['learner_season_starts'] = m.learner_season_starts({ date: '{date}' });
+labels['learner_programme_by'] = m.learner_programme_by({ foundation: '{foundation}' });
+labels['learner_programme_logo'] = m.learner_programme_logo({ foundation: '{foundation}' });
+labels['learner_programme_progress'] = m.learner_programme_progress({
+  done: '{done}',
+  all: '{all}'
+});
 ---
 
 <BaseLayout title={m.learner_me_title()} bottomNav={!open}>
