@@ -45,12 +45,13 @@ const RULES: Rule[] = [
   }
 ];
 
-function breaks(rule: Rule, sentence: string): boolean {
+function breaks(rule: Rule, sentence: string, warning?: RegExp): boolean {
   const m = rule.pattern.exec(sentence);
   if (!m) return false;
   const before = sentence.slice(0, m.index);
   const after = sentence.slice(m.index);
   if (NEG_BEFORE.test(before) || DANGER_AFTER.test(after)) return false;
+  if (warning?.test(before)) return false;
   if (rule.adultOk && ADULT.test(sentence)) return false;
   return true;
 }
@@ -66,6 +67,26 @@ export interface Checked {
 }
 
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|\n+/).filter((s) => s.trim());
+
+/**
+ * The first sentence of a text that mentions something we never advise without warning against
+ * it, and the rule it breaks. Foundation lessons pass the same check (foundations spec FO-16);
+ * a lesson that says an adult helps (`adultHelp`) may name blades and hot glue anywhere, and
+ * `warning` adds the ways a lesson's safety notes warn (a longer list, "away from").
+ */
+export function unsafeSentence(
+  text: string,
+  adultHelp = false,
+  warning?: RegExp
+): { rule: string; sentence: string } | undefined {
+  for (const sentence of sentences(text)) {
+    for (const rule of RULES) {
+      if (rule.adultOk && adultHelp) continue;
+      if (breaks(rule, sentence, warning)) return { rule: rule.name, sentence: sentence.trim() };
+    }
+  }
+  return undefined;
+}
 
 /** Checks an answer; maxChars cuts it at the last full sentence that fits. */
 export function checkAnswer(text: string, maxChars: number): Checked {

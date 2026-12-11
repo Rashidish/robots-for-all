@@ -7,6 +7,7 @@
 import languages from '../../../content/i18n/languages.json';
 import { translationSchema } from '../../web/src/lessons/schema';
 import { checkPictures } from './check';
+import { wordProblems } from './safety';
 
 export type Words = Record<string, unknown>;
 export type CheckedTranslation = { ok: true; words: Words } | { ok: false; problems: string[] };
@@ -100,6 +101,21 @@ export function checkTranslation(
     problems.push('The lesson text must show the same pictures as the English');
   }
   problems.push(...checkPictures(body));
+  // FO-16 on the translated words too (the warning words cover English and some isiZulu).
+  const d = parsed.data;
+  const texts = [
+    d.title ?? '',
+    d.history ?? '',
+    ...(d.outcomes ?? []),
+    ...(d.concepts ?? []),
+    ...(d.parts ?? []).flatMap((p) => [p.item ?? '', p.substitute ?? '']),
+    ...(d.safety_notes ?? []),
+    ...(d.assessment ?? []),
+    d.home_question ?? '',
+    body
+  ].filter(Boolean);
+  const adultHelp = (en['safety'] as { adult_help?: unknown } | undefined)?.adult_help === true;
+  problems.push(...wordProblems(texts, adultHelp));
   if (problems.length) return { ok: false, problems };
   // Only the words given, without the format's own fields or its empty defaults.
   const clean = Object.entries(parsed.data).filter(
