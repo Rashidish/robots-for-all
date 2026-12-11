@@ -49,6 +49,10 @@ export const RPC = new Set([
   'remove_foundation_programme',
   // FO-b2 (migration 0163): the learner's programme on their home page.
   'my_foundation_programme',
+  // Foundations FO-c2 (migration 0164): sign off, take back, remove a foundation lesson.
+  'sign_off_foundation_lesson',
+  'unpublish_foundation_lesson',
+  'remove_foundation_lesson',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
@@ -444,6 +448,7 @@ export const TABLES = new Set([
   'foundation_programmes',
   'foundation_programme_lessons',
   'foundation_programme_assignments',
+  'foundation_lessons',
   'organisations',
   'organisation_staff',
   'classes',

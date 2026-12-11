@@ -8,6 +8,7 @@
   import { GRADE_BANDS, inviteLink, PROVINCES } from '../account/classes';
   import { AREAS } from '../account/who';
   import { logoProblem, logoUrl } from '../competitions/branding';
+  import FoundationLessons from './FoundationLessons.svelte';
   import FoundationProgrammes from './FoundationProgrammes.svelte';
   import {
     auditKey,
@@ -321,7 +322,19 @@
     {:else if stage === 'unverified'}
       <p>{t('foundation_unverified')}</p>
     {:else if stage === 'staff'}
-      <p>{t('foundation_staff_later')}</p>
+      {#if current && (current.role === 'content_editor' || current.role === 'content_checker')}
+        {#key chosen}
+          <FoundationLessons
+            {client}
+            {labels}
+            org={chosen}
+            foundation={current.name}
+            role={current.role}
+          />
+        {/key}
+      {:else}
+        <p>{t('foundation_staff_later')}</p>
+      {/if}
     {:else if stage === 'admin' || stage === 'facilitator'}
       <section aria-labelledby="fo-centres">
         <h2 id="fo-centres">{t('foundation_centres')}</h2>
@@ -419,6 +432,15 @@
           {centres}
           {classes}
         />
+        {#if stage === 'admin' && current}
+          <FoundationLessons
+            {client}
+            {labels}
+            org={chosen}
+            foundation={current.name}
+            role="admin"
+          />
+        {/if}
       {/key}
 
       {#if stage === 'admin'}

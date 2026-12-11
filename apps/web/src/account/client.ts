@@ -240,6 +240,26 @@ export function accountClient(deps: Deps) {
       return res.blob();
     },
     /**
+     * The lesson store (/lesson-store/, ADR-0028): checks or saves a foundation lesson. A lesson
+     * that fails our checks comes back with its problems (not an error).
+     */
+    async lessonStore(
+      path: 'check' | 'save',
+      body: Record<string, unknown>
+    ): Promise<{ problems: string[]; hash?: string; id?: string }> {
+      const res = await deps.fetch(`/lesson-store/${path}`, json(body, await token()));
+      const text = await res.text();
+      const b = (text ? JSON.parse(text) : {}) as {
+        problems?: string[];
+        message?: string;
+        hash?: string;
+        id?: string;
+      };
+      if (res.status === 422) return { problems: b.problems ?? [] };
+      if (!res.ok) throw new AccountError(b.message ?? res.statusText, res.status);
+      return { problems: [], ...(b.hash ? { hash: b.hash } : {}), ...(b.id ? { id: b.id } : {}) };
+    },
+    /**
      * Calls the certificate service (/cert/, ADR-0015), the only place names are encrypted or
      * decrypted. What it returns is never stored by this client.
      */

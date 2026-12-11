@@ -234,3 +234,130 @@ test('a foundation admin builds a programme and gives it to a centre', async ({ 
   await expect.poll(() => assigned).toEqual([{ p_programme: 'p1', p_centre: 'c1', p_class: null }]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+// Foundations FO-c2: a content editor writes a lesson, checked by the lesson store as they go,
+// previews it, and a content checker signs it off. The lesson store and database are faked;
+// their own tests cover the checks and the rules.
+const signedIn = (role: string) => ({
+  id: 'f1',
+  name: 'Ubuntu Robotics Trust',
+  role,
+  verified: true,
+  mfa_needed: false,
+  centres: 1,
+  classes: 0,
+  staff: 3
+});
+
+test('a content editor writes a lesson and a checker publishes it', async ({ page }) => {
+  let role = 'content_editor';
+  let stored: Record<string, unknown>[] = [];
+  const saved: Record<string, unknown>[] = [];
+  const signed: unknown[] = [];
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const body: unknown = route.request().postData() ? route.request().postDataJSON() : null;
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn(role)]);
+      case '/db/rest/v1/foundation_lessons':
+        return reply(stored);
+      case '/db/rest/v1/rpc/sign_off_foundation_lesson':
+        signed.push(body);
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+  await page.route('**/lesson-store/**', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    const front = body['front'] as Record<string, unknown>;
+    const steps = String(body['body']).match(/^## /gm)?.length ?? 0;
+    if (!front['history'] || steps < 5) {
+      return route.fulfill({
+        status: 422,
+        contentType: 'application/json',
+        body: JSON.stringify({ problems: ['history: Required'] })
+      });
+    }
+    if (route.request().url().endsWith('/save')) {
+      saved.push(body);
+      stored = [
+        {
+          id: 'f-abcdef1234',
+          title: front['title'],
+          status: 'draft',
+          front,
+          body: body['body'],
+          checked_hash: 'a'.repeat(64),
+          ai_generated: false
+        }
+      ];
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'f-abcdef1234', hash: 'a'.repeat(64) })
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ problems: [], hash: 'a'.repeat(64) })
+    });
+  });
+
+  await page.goto('/foundation/');
+  await page.getByRole('button', { name: 'Write a new lesson' }).click();
+  await page.getByLabel('Title').fill('Wind-up turtle');
+  await page.getByLabel(/^Grades/).fill('4, 5');
+  await page.getByLabel(/^What you need/).fill('2 x cardboard A4 | cereal-box card');
+  await page.getByLabel(/^Safety notes/).fill('An adult makes the holes.');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByRole('alert')).toContainText('history: Required');
+
+  await page.getByLabel(/^One fact from history/).fill('Clockwork toys were wound with a key.');
+  const text = page.getByLabel('Lesson text');
+  await text.fill(
+    '## Predict\nWhat will the **turtle** do?\n\n## Run\nWind it.\n\n## Investigate\nWhy?\n\n## Modify\nChange it.\n\n## Make\nMake one.\n<script>alert(1)</script>'
+  );
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('The checks pass.')).toBeVisible();
+
+  // The preview: the phone page with the foundation's label, never the lesson's own HTML.
+  const preview = page.locator('.preview');
+  await expect(preview).toContainText('By Ubuntu Robotics Trust. Not reviewed by Robots For All.');
+  await expect(preview).toContainText('2 × cardboard A4 (cereal-box card)');
+  await expect(preview.locator('strong')).toHaveText('turtle');
+  await expect(preview).toContainText('<script>alert(1)</script>');
+  await page.getByRole('button', { name: 'Slides' }).click();
+  await expect(page.getByText('1 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('.slide h2')).toHaveText('Run');
+
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText(/Saved as a draft/)).toBeVisible();
+  expect(saved[0]).toMatchObject({ org: 'f1', lesson: null });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // A checker reads it and signs off exactly what was checked.
+  role = 'content_checker';
+  await page.reload();
+  await page.getByRole('button', { name: 'Wind-up turtle' }).click();
+  await expect(page.getByLabel('Title')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign off and publish to members' }).click();
+  await expect(page.getByText('Published to your members.')).toBeVisible();
+  expect(signed).toEqual([{ p_lesson: 'f-abcdef1234', p_hash: 'a'.repeat(64) }]);
+});
