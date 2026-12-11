@@ -48,7 +48,12 @@ describe('Foundation console (FO-a2)', () => {
       'foundation.programme_lessons',
       'foundation.programme_assigned',
       'foundation.programme_unassigned',
-      'foundation.programme_removed'
+      'foundation.programme_removed',
+      // FO-c1 (migration 0164)
+      'foundation.lesson_saved',
+      'foundation.lesson_signed_off',
+      'foundation.lesson_unpublished',
+      'foundation.lesson_removed'
     ])
       expect(words[auditKey(action)], action).toBeTruthy();
   });

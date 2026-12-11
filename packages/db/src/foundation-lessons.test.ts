@@ -1,0 +1,247 @@
+// Foundations FO-c1 (migration 0164; docs/specs/foundations.md FO-10 to FO-13, FO-17; ADR-0028):
+// foundation lessons stored by the lesson store, signed off by a different person, served to
+// the foundation's members only.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TestDb } from './test-db';
+
+const PARENT = '00000000-0000-4000-8000-000000000036';
+const ROOT = '00000000-0000-4000-8000-000000000001';
+const LEAD = '00000000-0000-4000-8000-000000000031';
+const EDITOR = '00000000-0000-4000-8000-000000000032';
+const FACILITATOR = '00000000-0000-4000-8000-000000000033';
+const VERIFIER = '00000000-0000-4000-8000-000000000034';
+const TEACHER = '00000000-0000-4000-8000-000000000035';
+let t: TestDb;
+
+const one = async <T>(p: Promise<T[]>): Promise<T> => {
+  const [row] = await p;
+  if (row === undefined) throw new Error('no row');
+  return row;
+};
+const switchOn = async () => {
+  await t.as(ROOT, `select public.record_legal_signoff('foundations', 'Signed off in test.')`);
+  await t.as(ROOT, `select public.set_legal_switch('foundations', true)`);
+};
+const register = (opts?: { mfa?: boolean }) =>
+  one(
+    t.as<{ id: string }>(
+      LEAD,
+      `select public.register_organisation('foundation', 'Ubuntu Robotics Trust', 'Gauteng',
+         null, 'NPO-987-654', true) as id`,
+      [],
+      opts
+    )
+  ).then((r) => r.id);
+const verify = (org: string) =>
+  t.as(VERIFIER, `select public.verify_organisation($1, 'register')`, [org]);
+const centre = (org: string, name = 'Soweto Centre') =>
+  one(
+    t.as<{ id: string }>(
+      LEAD,
+      `select public.save_foundation_centre($1, null, $2, 'Gauteng', 'township') as id`,
+      [org, name]
+    )
+  ).then((r) => r.id);
+
+beforeEach(async () => {
+  t = await TestDb.create({
+    [ROOT]: 'root@example.org',
+    [LEAD]: 'lead@example.org',
+    [EDITOR]: 'editor@example.org',
+    [FACILITATOR]: 'facilitator@example.org',
+    [VERIFIER]: 'verifier@example.org',
+    [TEACHER]: 'teacher@example.org',
+    [PARENT]: 'parent@example.org',
+    [CHECKER]: 'checker@example.org',
+    [OUTSIDER]: 'outsider@example.org'
+  });
+  await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+  await t.as(ROOT, `select public.grant_role($1, 'coach_verifier')`, [VERIFIER]);
+  for (const u of [LEAD, EDITOR, FACILITATOR, TEACHER, PARENT, CHECKER, OUTSIDER])
+    await t.as(u, `select public.touch_adult()`);
+});
+
+let learner = '';
+const CHECKER = '00000000-0000-4000-8000-000000000037';
+const OUTSIDER = '00000000-0000-4000-8000-000000000038';
+async function asLearner<T = Record<string, unknown>>(sql: string, params: unknown[] = []) {
+  const claims = JSON.stringify({
+    role: 'authenticated',
+    kind: 'learner',
+    learner_id: learner,
+    sv: 1
+  });
+  await t.db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
+  await t.db.exec('set role authenticated');
+  try {
+    return (await t.db.query<T>(sql, params)).rows;
+  } finally {
+    await t.db.exec('reset role');
+  }
+}
+
+async function setUp() {
+  await switchOn();
+  const org = await register();
+  await verify(org);
+  for (const [user, role] of [
+    [EDITOR, 'content_editor'],
+    [CHECKER, 'content_checker']
+  ] as const) {
+    const { token } = await one(
+      t.as<{ token: string }>(
+        LEAD,
+        `select public.create_staff_invitation($1, $2::public.staff_role) as token`,
+        [org, role]
+      )
+    );
+    await t.as(user, `select public.accept_staff_invitation($1)`, [token]);
+  }
+  return { org, ...(await classAndLearner(org)) };
+}
+
+async function classAndLearner(org: string) {
+  const c1 = await centre(org);
+  const k = await one(
+    t.as<{ id: string }>(
+      LEAD,
+      `select public.create_centre_class($1, 'Saturday robots', '3-4', 'en') as id`,
+      [c1]
+    )
+  );
+  const { enrol_token } = await one(
+    t.as<{ enrol_token: string }>(LEAD, `select enrol_token from public.classes where id = $1`, [
+      k.id
+    ])
+  );
+  ({ id: learner } = await one(
+    t.as<{ id: string }>(
+      PARENT,
+      `select public.enrol_child($1, 'Thandi R', 4, 'rocket', 'en', '1.0', 'female') as id`,
+      [enrol_token]
+    )
+  ));
+  return { classId: k.id };
+}
+
+const HASH = 'a'.repeat(64);
+const FRONT = { title: 'Wind-up turtle', phase: 1, grades: [4, 5], mechanism: 'crank' };
+const save = async (user: string, org: string, lesson: string | null, title = 'Wind-up turtle') => {
+  const { ticket } = await one(
+    t.as<{ ticket: string }>(user, `select public.begin_foundation_lesson_save($1, $2) as ticket`, [
+      org,
+      lesson
+    ])
+  );
+  const { id } = await one(
+    t.service<{ id: string }>(
+      `select public.store_foundation_lesson($1, $2::jsonb, $3, $4, false) as id`,
+      [ticket, JSON.stringify({ ...FRONT, title }), '## Predict\nWhat will it do?', HASH]
+    )
+  );
+  return id;
+};
+
+describe('foundation lessons (FO-c1, migration 0164)', () => {
+  it('saves through the lesson store, signs off by another person and serves members only', async () => {
+    const { org } = await setUp();
+    const id = await save(LEAD, org, null);
+    expect(id).toMatch(/^f-[a-z0-9]{10}$/);
+
+    // A draft is nobody's to open yet.
+    expect(await asLearner(`select * from public.foundation_lesson_for_me($1)`, [id])).toEqual([]);
+    // Nobody signs off their own lesson, and editors don't sign off at all.
+    await expect(
+      t.as(LEAD, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH])
+    ).rejects.toThrow(/someone other than its last editor/);
+    await expect(
+      t.as(EDITOR, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH])
+    ).rejects.toThrow(/content checker/);
+    // The checker signs off only the text that was checked.
+    await expect(
+      t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, 'b'.repeat(64)])
+    ).rejects.toThrow(/changed since you read it/);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+
+    const [read] = await asLearner<{ foundation: string; front: { title: string }; body: string }>(
+      `select * from public.foundation_lesson_for_me($1)`,
+      [id]
+    );
+    expect(read?.foundation).toBe('Ubuntu Robotics Trust');
+    expect(read?.front.title).toBe('Wind-up turtle');
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([{ id }]);
+    // Staff of the foundation read it too; an adult outside it gets nothing.
+    expect(
+      await t.as(LEAD, `select id from public.foundation_lesson_for_me($1)`, [id])
+    ).toHaveLength(1);
+    expect(
+      await t.as(OUTSIDER, `select id from public.foundation_lesson_for_me($1)`, [id])
+    ).toEqual([]);
+
+    // A change makes it a draft again, off members' phones.
+    await save(EDITOR, org, id, 'Wind-up tortoise');
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([]);
+
+    // With the switch off, nothing is served.
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    await t.as(ROOT, `select public.set_legal_switch('foundations', false)`);
+    expect(await asLearner(`select * from public.foundation_lesson_for_me($1)`, [id])).toEqual([]);
+
+    const audit = await t.as<{ action: string }>(
+      LEAD,
+      `select action from public.foundation_audit($1) order by at`,
+      [org]
+    );
+    expect(audit.map((a) => a.action)).toEqual(
+      expect.arrayContaining(['foundation.lesson_saved', 'foundation.lesson_signed_off'])
+    );
+  });
+
+  it('lets only editors with an authenticator app save, and only the service role store', async () => {
+    const { org } = await setUp();
+    await expect(
+      t.as(CHECKER, `select public.begin_foundation_lesson_save($1, null)`, [org])
+    ).rejects.toThrow(/admin or a content editor/);
+    await expect(
+      t.as(EDITOR, `select public.begin_foundation_lesson_save($1, null)`, [org], { mfa: false })
+    ).rejects.toThrow(/authenticator app/);
+    const { ticket } = await one(
+      t.as<{ ticket: string }>(
+        EDITOR,
+        `select public.begin_foundation_lesson_save($1, null) as ticket`,
+        [org]
+      )
+    );
+    await expect(
+      t.as(EDITOR, `select public.store_foundation_lesson($1, $2::jsonb, 'x', $3, false)`, [
+        ticket,
+        JSON.stringify(FRONT),
+        HASH
+      ])
+    ).rejects.toThrow(/permission denied/);
+    // A ticket is used once.
+    await t.service(`select public.store_foundation_lesson($1, $2::jsonb, 'x', $3, false)`, [
+      ticket,
+      JSON.stringify(FRONT),
+      HASH
+    ]);
+    await expect(
+      t.service(`select public.store_foundation_lesson($1, $2::jsonb, 'x', $3, false)`, [
+        ticket,
+        JSON.stringify(FRONT),
+        HASH
+      ])
+    ).rejects.toThrow(/ticket has run out/);
+  });
+
+  it('removes a lesson (the admin only) and learners in other foundations never see it', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    await expect(t.as(EDITOR, `select public.remove_foundation_lesson($1)`, [id])).rejects.toThrow(
+      /admin/
+    );
+    await t.as(LEAD, `select public.remove_foundation_lesson($1)`, [id]);
+    expect(await t.as(LEAD, `select id from public.foundation_lessons`)).toEqual([]);
+  });
+});

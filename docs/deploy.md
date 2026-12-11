@@ -421,6 +421,24 @@ after the owner has chosen a payment provider (until then, only on a test copy):
 
 Logs are off.
 
+### 15. The lesson store (foundations FO-c, ADR-0028)
+A small **Cloudflare Worker** (`robots-for-all-lessonstore`, `apps/lessonstore`) answers
+`robotsforall.org.za/lesson-store/*`. It is the only writer of foundations' own lessons: it runs our lesson
+checks on every save and stores the lesson once the database says the editor may write it. Members of a
+foundation read its lessons through it; nobody else gets them. Do these once, before the `foundations`
+switches go on:
+
+1. **Worker secrets** (from `apps/lessonstore`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put SUPABASE_SERVICE_KEY
+   ```
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `LESSONSTORE_DEPLOY` = `true`. The deploy checks the live service refuses a request without a sign-in.
+
+Logs are off.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.
