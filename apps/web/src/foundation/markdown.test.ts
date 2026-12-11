@@ -26,7 +26,10 @@ describe('renderMarkdown', () => {
     const html = renderMarkdown(
       '## Run <img src=x onerror=alert(1)>\n<script>alert(1)</script>\n[click](javascript:alert(1)) [away](https://example.com) [far](//example.com)\n`<b>`'
     );
-    expect(html).not.toMatch(/<script|<img|<b>|href="javascript|href="https|href="\/\//);
+    // Only the renderer's own tags, in any letter case.
+    const tags = [...html.matchAll(/<\/?([a-z0-9]+)/gi)].map((m) => (m[1] ?? '').toLowerCase());
+    expect(tags.every((t) => ['h2', 'p', 'code'].includes(t))).toBe(true);
+    expect(html).not.toMatch(/href=/i);
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<a ');
     expect(html).toContain('away far');
