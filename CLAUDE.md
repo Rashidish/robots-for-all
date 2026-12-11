@@ -64,6 +64,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
 - **Event builder** (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks (registration, categories, inspection, timers, score sheets, ranking, knockouts, branding, exports) and reviewed templates; external organisers run events from published templates; guest teams only behind the `guest_teams` legal switch
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
+- **Foundation workspaces** (spec `docs/specs/foundations.md`): foundations and NGOs get their own workspace (centres, staff, branding) managed in a Foundation console, programmes built from our lessons and their own, their own lessons locked to their members and released to the public library only as their licence allows and after our review, AI drafting behind a switch, and impact and monthly performance reports
 - Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
 - **Parent engagement** (spec `docs/specs/parent-engagement.md`): a weekly question about the child's class with a Try at home activity, parent badges to show and share, buttons-only replies; channels WhatsApp, in-app inbox, email and SMS, each switched on or off and capped in the back office
 - Newsletter: events, competitions, results, rankings (spec `docs/specs/newsletter.md`): in the app for everyone, with a child edition for learners; email and WhatsApp for adults who opt in; no tracking
@@ -246,6 +247,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 - **Build together voice** follows `docs/specs/build-together.md` §6: never recorded; children only when the teacher switches it on and a parent consents.
 - **Full names** appear only where a spec says so: badges, certificates and the teacher's console (M5), and the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
 - **User-generated content** (projects, challenge entries, comments) is moderated before it's public (community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b).
+- **Foundation lessons** (owner decision 2026-12-11; `docs/specs/foundations.md`): the foundation is accountable for its own lessons under its licence. They are locked to its members, signed off by its own content checker, and pass the same automatic safety checks as our lessons; Robots For All can take any of them down at once, and reviews every one before it enters the public library. Everything is behind the `foundations` legal switch and per-foundation switches set from the licence.
 - **Secrets** live in environment variables only. Never commit keys. Use least-privilege database roles and row-level security.
 - **Threat model** every feature that touches accounts, payments, uploads or messaging (note it in the spec).
 - **Legal requirements live in `docs/legal/lawyer-review.md`** (owner decision, 2026-12-05). The planning chat (*RFA Brainstorming*) writes every legal requirement there: what the law asks, the wording to check, and which switch waits for the lawyer. Claude Code doesn't draft legal requirements: it builds the feature behind its switch, links the build to its row, and lists any new legal question under *Legal questions for the planning chat* in `docs/next.md`.
@@ -268,6 +270,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 **Back office (generation)**
 - Generates designs, templates, wiring diagrams, documents, parts lists, CAPS links and translations.
 - **Nothing AI-generated is published without human review** (`status: in_review` → `published`, `reviewed_by` set), except the helper's Common questions (front office, above).
+- **AI drafting for foundations** (owner decision 2026-12-11): behind a switch per foundation, set from its licence; drafts go through our helper service with caps, pass the automatic safety checks and need the foundation's own sign-off. Accountability stays with the foundation.
 - Electrical designs must be checked for safe voltages and current (battery-only, low voltage).
 
 ---
@@ -315,7 +318,7 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 - Don't hard-code learner-facing text.
 - Don't add a heavy dependency when a few lines of code will do.
 - Don't collect data "just in case".
-- Don't use colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (white background, petrol, space banners, contrast rules). **Exception (owner decision, 2026-12-06):** events hosted for an outside organisation (event builder EV-26) carry that organisation's branding (its logos and colours, which must pass WCAG AA contrast) on the event's pages, big screen, badges, sheets and certificates; Robots For All appears smaller, as the service provider. Fonts and assets still come from our own domain.
+- Don't use colours, fonts, icons or banners outside the corporate identity in `docs/brand.md` (white background, petrol, space banners, contrast rules). **Exception (owner decision, 2026-12-06):** events hosted for an outside organisation (event builder EV-26) carry that organisation's branding (its logos and colours, which must pass WCAG AA contrast) on the event's pages, big screen, badges, sheets and certificates; Robots For All appears smaller, as the service provider. The same applies to a foundation's own programme pages, certificates, badges and reports (`docs/specs/foundations.md` FO-4). Fonts and assets still come from our own domain.
 - Don't write "LEGO" in public text: say "brick-system compatible". Use "micro:bit" as a word, never its logo. Robots For All is the only brand on renders and kit pictures (`docs/kit-design-rules.md`).
 
 ---

@@ -1,0 +1,178 @@
+# Spec: Foundation workspaces, programmes and lessons
+
+> **Version:** 0.1 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
+
+## 1. Purpose
+
+Foundations, NGOs and similar organisations run their own coding and robotics programmes. They need:
+
+- **their own workspace**, like a school or club, with their own name and branding;
+- **their own programmes**, built from our lessons and their own;
+- **their own lessons**, which only their members see, released to the public library only when their licence says so;
+- **reports**: their learners count in our impact reporting and in theirs, and we send them **performance reports** monthly or when asked.
+
+The licence agreement with each foundation decides what they may do, and every choice is a switch in the back office. This keeps us flexible: one platform, different terms per foundation.
+
+## 2. Owner decisions (2026-12-11)
+
+1. A foundation gets its own workspace, managed in a **Foundation console** on the main site (not our back office).
+2. **Programmes** are built from public lessons and the foundation's own lessons.
+3. The foundation's own lessons are **locked**: only signed-in members of that foundation can open them, checked by the server.
+4. **Release to the public library** is a switch per foundation (and per lesson), set from the licence: stay ring-fenced, release after a set time, or public now. When an agreement ends, the licence decides whether the lessons are withdrawn or become public.
+5. **No Robots For All review of ring-fenced foundation lessons.** The foundation is accountable for its content, as the licence states. Safeguards stay (§6).
+6. **Robots For All reviews every foundation lesson before it enters the public library.**
+7. **AI help to draft lessons** sits behind a switch per foundation, set from the licence. All accountability for the content stays with the foundation.
+8. Foundation learners count in **our impact reporting** and in the **foundation's own reports**.
+9. We give each foundation **performance reports monthly, or on demand**.
+
+## 3. Scope
+
+In: the `foundation` kind of organisation; the Foundation console; centres; staff roles; programmes; locked foundation lessons (write, check, publish, serve, offline); automatic safety checks; the takedown switch; the licence switches; release to the public library through our review; AI drafting; impact and performance reports; the end of an agreement.
+
+Out (for now): foundations charging their own learners; selling foundation lessons; foundation lessons in other foundations' programmes (unless public); a foundation editing our lessons; changes to the extension folder format (CLAUDE.md §4 reminder), which this spec doesn't depend on.
+
+## 4. Roles
+
+| Role | Who | Can |
+|---|---|---|
+| **Foundation admin** | Named by the foundation, verified by us | Everything in the console for that foundation: staff, centres, branding, programmes, reports, data export |
+| **Content editor** | Foundation staff | Write and change the foundation's lessons; use AI drafting when switched on |
+| **Content checker** | Foundation staff, a different person from the lesson's editor | Sign off a lesson (`reviewed_by`) so it publishes to the foundation's members |
+| **Facilitator** | Foundation staff at a centre | The teacher console for their classes (M5), as a teacher in a school |
+| **Learner** | Child or adult, joined through the M5 consent flow | Their foundation's programme, including locked lessons |
+| **Robots For All** (back office) | Our staff | Verify the foundation; set its switches; review lessons for public release; take down any lesson; read reports |
+
+Admins, editors and checkers sign in with an authenticator app (MFA).
+
+## 5. Journeys
+
+- **Joining.** A foundation registers; we verify it (as for event organisers, CLAUDE.md §7: verified and consented first). We record its signed licence in the back office and set its switches. Its admin invites staff and adds centres.
+- **A programme.** The admin builds *Robotics Year 1*: picks public lessons and the foundation's own, sets the order and the pacing per term, and assigns it to centres and classes. Learners see it on their home page with the foundation's name and logo.
+- **A lesson.** An editor writes a lesson in our format, with a preview as phone page, slides and print. The automatic safety checks run. A checker signs it off and it publishes to the foundation's members only.
+- **AI drafting (switched on).** The editor asks for a draft from an outline. The draft is marked AI-generated, passes the same checks and needs a checker's sign-off.
+- **Release.** When the licence's date comes, or the admin asks and the licence allows it, the lesson goes to our review. Once we approve, it joins the public library with the foundation's credit.
+- **Reports.** On the 1st of each month the admin gets the performance report for last month; any time, they can make one for a chosen period, centre or programme.
+- **Agreement ends.** The licence's end setting applies: the lessons are withdrawn, stay as they are for existing members until a date, or become public through our review. The foundation can export its data first.
+
+## 6. Requirements
+
+### 6.1 Workspace
+
+| ID | Requirement |
+|---|---|
+| FO-1 | A new kind of organisation, **`foundation`**, registered behind the legal switch **`foundations`** (off until the lawyer signs off the licence template, §9) and verified in the back office before anyone can use it. |
+| FO-2 | **Centres**: a foundation has one or more centres (name, province, area; no street address needed). Classes belong to a centre. |
+| FO-3 | **Staff roles** of §4, invited by email, removed by the admin; every staff action goes to an audit log the admin can read. |
+| FO-4 | **Branding**: logo and up to two colours, checked for WCAG AA contrast (as event builder EV-26); shown on the foundation's programme pages, certificates, badges and reports, with Robots For All smaller as the service provider (CLAUDE.md §10 exception, extended to foundations). Files served from our domain. |
+| FO-5 | The **Foundation console** lives on the main site, behind sign-in, with row-level security; it never reaches the back office's tools. |
+
+### 6.2 Programmes
+
+| ID | Requirement |
+|---|---|
+| FO-6 | A **programme**: name, grade band, terms or weeks, an ordered list of lessons (public lessons and the foundation's own), optional notes per lesson for facilitators. |
+| FO-7 | Programmes are assigned to centres and classes; learners see the programme's next lesson on their home page. |
+| FO-8 | A **CAPS coverage** view per programme from the lessons' `caps` codes (caps-reference). |
+| FO-9 | A withdrawn or taken-down lesson in a programme shows *No longer available* to everyone and is flagged to the admin. |
+
+### 6.3 Foundation lessons
+
+| ID | Requirement |
+|---|---|
+| FO-10 | Same **lesson format** as ours (CLAUDE.md §6): front matter, PRIMM sections, templates, parts, safety, assessment. Extra facts: `organisation` (the foundation's id) and `visibility` (`organisation` or `public`). |
+| FO-11 | Stored in the database and a file store, **not** in the repo, until released (§6.5). |
+| FO-12 | **Locked**: served only to signed-in members of that foundation (learners in its classes, its staff), checked by the server on every request. Not listed in the public library, search, sitemap or any public count. |
+| FO-13 | **Offline**: once opened by a member, the lesson is cached on that device as other lessons are, and removed from the cache when the member leaves the foundation or the lesson is withdrawn (checked at the next connection). |
+| FO-14 | Lessons are marked *By <foundation>. Not reviewed by Robots For All.* on screen and in print, until our review for public release. |
+| FO-15 | **Translations** follow our rules (`index.<lang>.md`, `translated_from`), signed off by the foundation's checker. |
+
+### 6.4 Safeguards (no Robots For All review while ring-fenced)
+
+| ID | Requirement |
+|---|---|
+| FO-16 | **Automatic safety checks**, the same as for our lessons, run on every save and before publishing: the schema; at least one safety note; no coin or button cells; no mains; batteries and voltages within our limits (6 V); links valid; pictures without words. A lesson that fails cannot publish. |
+| FO-17 | **Sign-off**: a content checker who is not the lesson's last editor fills `reviewed_by`; AI-drafted lessons (`ai_generated: true`) need it too. |
+| FO-18 | **Takedown**: Robots For All can hide any foundation lesson at once from the back office (reason recorded), whatever the licence says; the foundation admin is told and sees the reason. |
+| FO-19 | **Reporting a problem**: a *Report a problem* link on every foundation lesson goes to the foundation's admin and to us. |
+
+### 6.5 Licence switches and release
+
+| ID | Requirement |
+|---|---|
+| FO-20 | Back office → *Foundations* → a foundation: the **licence record** (signed date, licence version, start and end dates, the person who recorded it) and its switches: `private_lessons` (on or off), `ai_drafting` (on or off), **release mode** (`ring_fenced`, `after_duration` with a duration in months from each lesson's first publication, or `public_now`), **on agreement end** (`withdraw`, `keep_for_members_until` a date, or `public`). |
+| FO-21 | Every switch starts **off / ring-fenced** and can be set only after the licence is recorded; every change is in the audit log. Switches are checked by the server, not only by pages. |
+| FO-22 | **Per-lesson override**: the foundation admin can ask to release a lesson early or keep one back; the back office approves if the licence allows it. |
+| FO-23 | **Release to the public library** always goes through **our review**: the lesson becomes a pull request into `content/lessons/<id>/` through the back office's GitHub App (ADR-0011) with `status: in_review`, credited to the foundation, and follows our normal publish rules (`reviewed_by`, `build_tested_by`). Until we approve, it stays ring-fenced. |
+| FO-24 | **Release is final in practice**: the console tells the admin before release that public lessons can be printed and kept offline by anyone. |
+| FO-25 | **End of agreement**: the *on agreement end* setting runs on the end date; the admin gets 30 days' notice and a data export (FO-36). |
+
+### 6.6 AI drafting
+
+| ID | Requirement |
+|---|---|
+| FO-26 | Behind `ai_drafting` per foundation, off by default. Runs through our helper service (ADR-0018); keys never reach the browser. |
+| FO-27 | The editor gives an outline (grade, mechanism or topic, parts, time); the helper returns a draft in the lesson format. Names and personal data are stripped before the call; prompts are logged without personal data. |
+| FO-28 | Drafts are `ai_generated: true`, pass FO-16 and need FO-17's sign-off. The console says the foundation is accountable for the content. |
+| FO-29 | **Caps** per foundation per day and per month (back-office settings); usage and cost shown to the foundation admin and to us. The licence says who pays beyond a free allowance. |
+
+### 6.7 Impact data and reports
+
+| ID | Requirement |
+|---|---|
+| FO-30 | Foundation activity feeds **our impact reporting** like schools and clubs (counts only, minimum group size 10, the same measures, including gender and age band once, paper use). Reports can be filtered by organisation kind `foundation`. |
+| FO-31 | The **foundation's impact report** in the console: the same report builder scoped to its own organisation (learners reached, by centre, grade band, gender, age band; lessons started and completed; badges; before-and-after checks; paper use), counts only, minimum group 10. Exports as PDF and CSV. |
+| FO-32 | **Performance report** per foundation, made on the 1st of each month for the month before and **on demand** for any period, centre or programme: active learners and classes per centre; programme progress (lessons completed against the plan, per class); attendance where facilitators record it; before-and-after check gains; badges and certificates; facilitator activity (classes run, lessons taught); use of the foundation's own lessons; problems reported and takedowns; AI drafting use and cost; paper use; kits requested and received. Counts and percentages only, no learner names; groups under 10 are shown as *fewer than 10*. |
+| FO-33 | Monthly reports go to the foundation admins by in-app inbox and by email through the notify service (PE channels), as a PDF on our domain; the back office keeps a copy and can resend or make one for any foundation. |
+| FO-34 | Facilitators keep their normal per-learner view of their own classes (M5). Leadership reports above class level never show individual learners. |
+| FO-35 | Our back office sees every foundation's performance report and a comparison across foundations (counts only). |
+
+### 6.8 Data
+
+| ID | Requirement |
+|---|---|
+| FO-36 | **Export**: the admin can export the foundation's lessons (in our lesson format), programmes and reports at any time. Learner data follows M5's rules and the licence's data terms. |
+| FO-37 | **Who is responsible for learners' data** (responsible party and operator under POPIA) is set by the licence and the data-processing agreement (§9); until signed off, the `foundations` switch stays off. |
+
+## 7. Threat notes
+
+- **Locked lessons leaking:** every request checked by the server (membership, foundation switch, lesson status); short-lived signed links for images and templates; no lesson text in public caches, the sitemap or the public service worker's shared cache.
+- **A foundation publishing unsafe content:** FO-16 checks, FO-17 sign-off, FO-18 takedown, FO-19 reports; public release always reviewed by us.
+- **Staff accounts:** MFA for admins, editors and checkers; least-privilege row-level security per foundation; audit log.
+- **AI drafting abuse or cost:** switch, caps, no personal data, logs without personal data.
+- **Children's data in reports:** counts only above class level, minimum group 10.
+- **Branding misuse:** contrast checks; logos reviewed at verification; Robots For All shown as the service provider.
+
+## 8. Acceptance criteria
+
+1. A verified foundation can add centres, staff and classes, and learners join through the consent flow.
+2. A programme mixing public and foundation lessons shows to its classes in the right order with the foundation's branding.
+3. A foundation lesson that fails a safety check cannot publish; one signed off by a checker publishes to members only.
+4. A signed-in non-member, a signed-out visitor and a member of another foundation all get *not found* for a locked lesson; a member can open it offline after first opening it.
+5. With release mode `after_duration`, the lesson goes to our review on the right date and only joins the public library after our approval.
+6. Takedown hides a lesson everywhere within a minute and tells the foundation.
+7. With `ai_drafting` off, no drafting control appears and the server refuses drafting calls.
+8. The monthly performance report arrives on the 1st, shows no names and no groups under 10, and matches the on-demand report for the same month.
+9. Foundation learners appear in our impact reports and in the foundation's, with the same counts.
+
+## 9. Legal (the lawyer review pack, `docs/legal/lawyer-review.md` §3.2)
+
+The licence template and its terms: accountability and indemnity for foundation content; the platform's liability as host; durations and release; what happens at the end; the content licence for released lessons (for example Creative Commons with credit); AI-drafted content; the data-processing agreement (responsible party and operator); performance reports. The `foundations` legal switch stays off until the lawyer signs off.
+
+## 10. Work plan (queued in `docs/next.md`)
+
+- **FO-a** workspace: the `foundation` kind behind `foundations`, verification, centres, staff roles, branding, the console shell, audit log (FO-1 to FO-5).
+- **FO-b** programmes (FO-6 to FO-9).
+- **FO-c** foundation lessons: store, editor and preview, locked serving, offline (FO-10 to FO-15). Claude Code decides the service (an ADR, like other Workers that hold a binding).
+- **FO-d** safeguards: checks, sign-off, takedown, problem reports, labels (FO-16 to FO-19).
+- **FO-e** licence switches and release through our review, end of agreement (FO-20 to FO-25).
+- **FO-f** AI drafting (FO-26 to FO-29).
+- **FO-g** impact and performance reports, monthly and on demand (FO-30 to FO-35).
+- **FO-h** export and data (FO-36, FO-37).
+- ⏸ Owner review on the drafts preview, then a pilot with one foundation once the lawyer signs off.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-11 | First draft from the planning chat (owner decisions 2026-12-11) |

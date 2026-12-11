@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-11 (planning chat): §3 front office "Foundation workspaces" line (spec `docs/specs/foundations.md`); §7 foundation lessons are the foundation's responsibility under its licence (own checker, automatic checks, takedown; our review before public release); §8 AI drafting for foundations behind a switch; §10 the branding exception extends to foundations. Claude Code adds the §6 repo layout entry for the service FO-c chooses.
+
 
 ## Legal questions for the planning chat
 
@@ -422,6 +424,18 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **CR-e: Senior Phase gap check** (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example sound level, logo touch, PIR, moisture, relay, NeoPixel; radio is covered by the On-screen radio section), and queue small fixes as notes for the planning chat. No new features in this item.
 - [x] **Gazetted Grades 7–9 CAPS** uploaded by the owner and turned into `docs/caps-senior-codes.md` (2026-11-29).
 - [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 CAPS; the planning chat updates the list; then update the data.
+
+### Foundations (spec `docs/specs/foundations.md` v0.1, approved in principle 2026-12-11)
+
+- [ ] **FO-a: workspace** (FO-1 to FO-5): the `foundation` kind of organisation behind the legal switch `foundations`, verification in the back office, centres, staff roles (admin, content editor, content checker, facilitator) with MFA, branding with contrast checks, the Foundation console shell on the main site, audit log.
+- [ ] **FO-b: programmes** (FO-6 to FO-9): public and foundation lessons in order, pacing, assigned to centres and classes, CAPS coverage, missing lessons flagged.
+- [ ] **FO-c: foundation lessons** (FO-10 to FO-15): lessons in our format stored outside the repo, editor and preview, locked to signed-in members (server-checked), offline cache and removal, labels, translations. An ADR for the service that holds the store.
+- [ ] **FO-d: safeguards** (FO-16 to FO-19): the same automatic safety checks as our lessons, sign-off by a different checker, takedown from the back office, *Report a problem*.
+- [ ] **FO-e: licence switches and release** (FO-20 to FO-25): licence record, `private_lessons`, release mode and duration, per-lesson override, release only through our review as a pull request into `content/lessons`, end of agreement.
+- [ ] **FO-f: AI drafting** (FO-26 to FO-29): behind `ai_drafting` per foundation, through the helper service, caps and cost per foundation.
+- [ ] **FO-g: reports** (FO-30 to FO-35): foundation learners in our impact reporting, the foundation's own impact report, the monthly and on-demand performance report (inbox and email, PDF), back-office comparison.
+- [ ] **FO-h: export and data** (FO-36, FO-37).
+- [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
 ### Last: kit store stock and fulfilment
 

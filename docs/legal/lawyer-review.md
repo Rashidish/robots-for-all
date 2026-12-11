@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.30 · **Date:** 2026-12-06 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.31 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -155,6 +155,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Formal assessment: enrolment documents (ASM-3) | The school compliance statement the principal accepts; the **data-processing agreement** (school as responsible party, Robots For All as operator; not written yet); the **district agreement** by signed email link (who at a district may agree, how long the record is kept); **admission numbers** (lawful basis, encrypted like names, only on the SA-SAMS capture sheet); the opt-in record and withdrawal; the **parent notice** in the school assessment plan; the email provider's data-processing terms (ADR-0021) and keeping the district official's work email while the link is in use and with the agreement. Built (ASM-3a, ASM-3b) behind `formal_assessment` | `docs/specs/assessment.md` §5.11, `docs/school-compliance-statement.md` |
 | Full names and admission numbers on formal records (ASM-6b) | Printing learners' full names on the record sheet and the SA-SAMS capture sheet, and keeping admission numbers encrypted like names. Built behind the **`named_records`** switch | `docs/specs/assessment.md` §4.6, FR-F1, FR-R3 |
 | Event builder: guest teams and external organisers | Guest teams register children without accounts (full names and birth years, school, province, coach name and email) for an outside competition; the **external organiser as responsible party** and Robots For All as operator (an operator agreement); **media consent** per participant for an outside body (for example ITU) to publish images, with a parent's consent; keeping names 12 months after the event, then deleting; exports of names to the organiser. Behind the **`guest_teams`** switch | `docs/specs/event-builder.md` §7 |
+| Foundation workspaces and lessons | The **licence template** per foundation: accountability and indemnity for the foundation's own lessons (no Robots For All review while ring-fenced), the platform's liability as host, durations and release to the public library, what happens when the agreement ends, the content licence for released lessons (e.g. Creative Commons with credit), AI-drafted lessons; the **data-processing agreement** (who is responsible party and operator for the foundation's learners); monthly performance reports. Built behind the **`foundations`** switch | `docs/specs/foundations.md` §9 |
 
 ## 4. Outcomes (filled in after the review)
 
@@ -209,3 +210,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.28 | 2026-12-06 | §3.2: formal assessment enrolment documents (ASM-3) and full names on formal records (ASM-6b), moved from `docs/next.md`; event builder guest teams and external organisers (`guest_teams`) |
 | 0.29 | 2026-12-06 | §3.1: kit designs and brand (design registration, trade mark search, kit licensing, third-party wording, the rhino cut file) |
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
+| 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
