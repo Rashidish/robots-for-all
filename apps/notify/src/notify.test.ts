@@ -7,6 +7,7 @@ import {
   messageBody,
   sendDistrictMail,
   sendDue,
+  sendFoundationReportMail,
   sendNewsletterConfirmations,
   sendNewsletterIssues,
   sendNewsletterIssuesWhatsApp,
@@ -25,6 +26,7 @@ import {
   whatsappIssueBody
 } from './newsletter';
 import { type SponsorDue, sponsorEmail } from './sponsor';
+import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   newsletterYes,
   readPayload,
@@ -687,5 +689,52 @@ describe('newsletter issues on WhatsApp (NL-d3)', () => {
     const testing = { ...wa, WHATSAPP_TEST_RECIPIENTS: '+27830000000' };
     expect(await sendNewsletterIssuesWhatsApp(testing, { fetch })).toBe(0);
     expect(calls.map((c) => c.url.split('/').pop())).toEqual(['newsletter_whatsapp_send_due']);
+  });
+});
+
+describe("a foundation's monthly report (FO-33)", () => {
+  const row: FoundationReportDue = {
+    id: 'm1',
+    email: 'admin@example.org',
+    foundation: 'Ubuntu Robotics Trust',
+    month: '2026-11-01'
+  };
+
+  it('names the foundation and month and links to the console, without numbers', () => {
+    const m = foundationReportEmail(row, 'https://robotsforall.org.za/', en);
+    expect(m.subject).toContain('Ubuntu Robotics Trust');
+    expect(m.text).toContain('2026-11');
+    expect(m.text).toContain('https://robotsforall.org.za/foundation/#monthly');
+    expect(m.text).not.toMatch(/<|\{/);
+  });
+
+  it('makes the reports first and marks an email sent only once it went', async () => {
+    const calls: { fn: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      return new Response(fn === 'foundation_report_mail_due' ? JSON.stringify([row]) : '', {
+        status: 200
+      });
+    }) as typeof globalThis.fetch;
+    const now = new Date('2026-12-01T06:00:00Z');
+    const failed = await sendFoundationReportMail(
+      env,
+      { fetch, email: () => Promise.resolve({ ok: false, error: 'down', final: false }) },
+      now
+    );
+    expect(failed).toBe(0);
+    expect(calls.map((c) => c.fn)).toEqual([
+      'foundation_monthly_make',
+      'foundation_report_mail_due'
+    ]);
+    expect(calls[0]?.body).toEqual({ p_now: now.toISOString() });
+    const n = await sendFoundationReportMail(
+      env,
+      { fetch, email: () => Promise.resolve({ ok: true, providerId: null }) },
+      now
+    );
+    expect(n).toBe(1);
+    expect(calls.at(-1)).toEqual({ fn: 'foundation_report_mail_sent', body: { p_id: 'm1' } });
   });
 });

@@ -6,6 +6,13 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import {
+    type Count,
+    type PerformanceReport as Report,
+    countText,
+    pctText,
+    reportLines
+  } from '../account/foundation-report';
 
   interface Props {
     client: AccountClient;
@@ -15,32 +22,6 @@
   }
   let { client, labels, org, foundation }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
-
-  type Count = number | null;
-  interface Report {
-    totals: { classes: number; learners: Count; active: Count };
-    centres: { centre: string; classes: number; learners: Count; active: Count }[];
-    programmes: {
-      programme: string;
-      class: string;
-      planned: number;
-      learners: Count;
-      done_pct: number | null;
-    }[];
-    learning: { improved: Count; badges: number; certificates: number };
-    facilitators: { facilitators: number; classes_run: number; lessons_taught: number };
-    own_lessons: {
-      published: number;
-      lessons_used: number;
-      times_done: Count;
-      problems_reported: number;
-      taken_down: number;
-    };
-    ai_drafting: { drafts: number; cost_cents: number };
-    paper: { on_paper: Count; on_screen: Count };
-    kits: { requested: number; received: number };
-    whole_foundation: boolean;
-  }
 
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const now = new Date();
@@ -72,10 +53,8 @@
     }
   });
 
-  const n = (v: Count) => (v === null ? t('foundation_impact_fewer') : String(v));
-  const pct = (v: number | null) =>
-    v === null ? t('foundation_performance_no_pct') : `${String(v)}%`;
-  const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
+  const n = (v: Count) => countText(t, v);
+  const pct = (v: number | null) => pctText(t, v);
 
   async function run(e: SubmitEvent) {
     e.preventDefault();
@@ -101,33 +80,7 @@
     }
   }
 
-  /** The report's lines, for the page's summary list and the CSV. */
-  const lines = (r: Report): [string, string][] => {
-    // Checks and paper use are counted for the whole foundation only (nightly counts).
-    const whole = (v: Count) => (r.whole_foundation ? n(v) : '—');
-    return [
-      [t('foundation_performance_classes'), String(r.totals.classes)],
-      [t('foundation_performance_learners'), n(r.totals.learners)],
-      [t('foundation_performance_active'), n(r.totals.active)],
-      [t('foundation_performance_improved'), whole(r.learning.improved)],
-      [t('foundation_performance_badges'), String(r.learning.badges)],
-      [t('foundation_performance_certificates'), String(r.learning.certificates)],
-      [t('foundation_performance_facilitators'), String(r.facilitators.facilitators)],
-      [t('foundation_performance_classes_run'), String(r.facilitators.classes_run)],
-      [t('foundation_performance_lessons_taught'), String(r.facilitators.lessons_taught)],
-      [t('foundation_performance_own_published'), String(r.own_lessons.published)],
-      [t('foundation_performance_own_used'), String(r.own_lessons.lessons_used)],
-      [t('foundation_performance_own_done'), n(r.own_lessons.times_done)],
-      [t('foundation_performance_problems'), String(r.own_lessons.problems_reported)],
-      [t('foundation_performance_taken_down'), String(r.own_lessons.taken_down)],
-      [t('foundation_performance_drafts'), String(r.ai_drafting.drafts)],
-      [t('foundation_performance_drafts_cost'), rand(r.ai_drafting.cost_cents)],
-      [t('foundation_performance_on_paper'), whole(r.paper.on_paper)],
-      [t('foundation_performance_on_screen'), whole(r.paper.on_screen)],
-      [t('foundation_performance_kits_requested'), String(r.kits.requested)],
-      [t('foundation_performance_kits_received'), String(r.kits.received)]
-    ];
-  };
+  const lines = (r: Report) => reportLines(r, t);
 
   const quote = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
   function csv() {

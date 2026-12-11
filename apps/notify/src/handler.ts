@@ -25,6 +25,7 @@ import {
 } from './whatsapp';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
+import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
   type IssueDue,
   type NewsletterConfirmDue,
@@ -255,6 +256,30 @@ export async function sendSponsorMail(env: Env, deps: Deps): Promise<number> {
     const r = await send({ to: d.email, ...sponsorEmail(d, site, en) });
     if (!r.ok) continue;
     await rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * Foundations' monthly reports (FO-33): make last month's reports (once, from the 1st), then email
+ * each admin a link to the console. One not sent stays queued for the next run. Returns how many
+ * were sent.
+ */
+export async function sendFoundationReportMail(
+  env: Env,
+  deps: Deps,
+  now = new Date()
+): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  await rpc(env, deps, 'foundation_monthly_make', { p_now: now.toISOString() });
+  const due = await rpc<FoundationReportDue[]>(env, deps, 'foundation_report_mail_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  for (const d of due ?? []) {
+    const r = await send({ to: d.email, ...foundationReportEmail(d, site, en) });
+    if (!r.ok) continue;
+    await rpc(env, deps, 'foundation_report_mail_sent', { p_id: d.id });
     sent++;
   }
   return sent;
