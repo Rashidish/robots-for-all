@@ -162,7 +162,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 ## 10. Work plan (queued in `docs/next.md`)
 
 - **FO-a** workspace: the `foundation` kind behind `foundations`, verification, centres, staff roles, branding, the console shell, audit log (FO-1 to FO-5). In two parts: **FO-a1** the database *(built 2026-12-11, migration 0161)*; **FO-a2** MFA on the main site and the console shell *(built 2026-12-11: `/foundation/` behind the `foundations` site switch; authenticator apps through the `/db/` allow-list)*.
-- **FO-b** programmes (FO-6 to FO-9).
+- **FO-b** programmes (FO-6 to FO-9). In two parts: **FO-b1** building programmes *(built 2026-12-11, migration 0162)*; **FO-b2** the learner's next lesson and class progress.
 - **FO-c** foundation lessons: store, editor and preview, locked serving, offline (FO-10 to FO-15). Claude Code decides the service (an ADR, like other Workers that hold a binding).
 - **FO-d** safeguards: checks, sign-off, takedown, problem reports, labels (FO-16 to FO-19).
 - **FO-e** licence switches and release through our review, end of agreement (FO-20 to FO-25).
@@ -178,3 +178,4 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.1 | 2026-12-11 | First draft from the planning chat (owner decisions 2026-12-11) |
 | 0.2 | 2026-12-11 | FO-a1 built (migration 0161): staff invited by a one-time link the admin sends (no invitee email stored, as M5) |
 | 0.3 | 2026-12-11 | FO-a2 built: the Foundation console on `/foundation/` and authenticator-app sign-in on the main site |
+| 0.4 | 2026-12-11 | FO-b1 built (migration 0162): one programme per centre and per class, a class's own first; CAPS coverage against the CAPS reference for the band |

@@ -42,7 +42,13 @@ describe('Foundation console (FO-a2)', () => {
       'foundation.staff_invited',
       'foundation.staff_insert',
       'foundation.staff_update',
-      'foundation.staff_delete'
+      'foundation.staff_delete',
+      // FO-b1 (migration 0162)
+      'foundation.programme_saved',
+      'foundation.programme_lessons',
+      'foundation.programme_assigned',
+      'foundation.programme_unassigned',
+      'foundation.programme_removed'
     ])
       expect(words[auditKey(action)], action).toBeTruthy();
   });

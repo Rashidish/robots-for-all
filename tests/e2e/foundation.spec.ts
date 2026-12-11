@@ -126,7 +126,7 @@ test('a foundation admin signs in with an authenticator app and sets up a centre
   await expect(page.getByText('Centre saved · Ms Dlamini')).toBeVisible();
 
   await page.getByLabel('New class name').fill('Saturday robots');
-  await page.getByLabel('Grades').selectOption('5-6');
+  await page.getByLabel('Grades', { exact: true }).selectOption('5-6');
   await page.getByRole('button', { name: 'Make the class' }).click();
   await expect(page.getByText('Saturday robots (5-6)')).toBeVisible();
 
@@ -142,5 +142,95 @@ test('a foundation admin signs in with an authenticator app and sets up a centre
   await page.getByLabel('Main colour (like #005f73)').fill('#005f73');
   await expect(page.getByRole('button', { name: 'Save the branding' })).toBeEnabled();
   // Fits a 360 px phone: no sideways scrolling, even with the long invitation link.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+// Programmes (FO-b1): the admin puts lessons in order with a term and a note, sees CAPS coverage
+// and a lesson that is no longer available, and gives the programme to a centre.
+test('a foundation admin builds a programme and gives it to a centre', async ({ page }) => {
+  let items = [
+    { lesson_id: 'j-robot-01', slot: 1, note: null },
+    { lesson_id: 'p1-retired-01', slot: null, note: null }
+  ];
+  const assigned: unknown[] = [];
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const body: unknown = route.request().postData() ? route.request().postDataJSON() : null;
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([
+          {
+            id: 'f1',
+            name: 'Ubuntu Robotics Trust',
+            role: 'admin',
+            verified: true,
+            mfa_needed: false,
+            centres: 1,
+            classes: 0,
+            staff: 1
+          }
+        ]);
+      case '/db/rest/v1/foundation_centres':
+        return reply([{ id: 'c1', name: 'Soweto Centre', province: 'Gauteng', area: null }]);
+      case '/db/rest/v1/foundation_programmes':
+        return reply([
+          { id: 'p1', name: 'Little robots', grade_band: 'R-2', pacing: 'terms', length: 4 }
+        ]);
+      case '/db/rest/v1/foundation_programme_lessons':
+        return reply(items);
+      case '/db/rest/v1/foundation_programme_assignments':
+        return reply(
+          assigned.length ? [{ id: 'a1', programme_id: 'p1', centre_id: 'c1', class_id: null }] : []
+        );
+      case '/db/rest/v1/rpc/set_programme_lessons':
+        items = (body as { p_items: typeof items }).p_items;
+        return reply(null);
+      case '/db/rest/v1/rpc/assign_programme':
+        assigned.push(body);
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  await page.getByRole('button', { name: 'Little robots' }).click();
+  await expect(page.getByRole('link', { name: 'What is a robot?' })).toBeVisible();
+  await expect(page.getByText('No longer available', { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Lessons no longer available');
+
+  // Take the retired lesson out, add another, plan it for Term 2 with a note.
+  await page.getByRole('button', { name: 'Take out' }).nth(1).click();
+  await page.getByLabel('Add a lesson').selectOption({ label: 'Robots that help us' });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByLabel('When').nth(1).selectOption({ label: 'Term 2' });
+  await page.getByLabel('Note for facilitators').nth(1).fill('Use the picture cards.');
+  await page.getByRole('button', { name: 'Move Robots that help us up' }).click();
+  await page.getByRole('button', { name: 'Save the lessons' }).click();
+  await expect.poll(() => items.map((i) => i.lesson_id)).toEqual(['j-helpers-01', 'j-robot-01']);
+  expect(items[0]).toEqual({ lesson_id: 'j-helpers-01', slot: 2, note: 'Use the picture cards.' });
+
+  // CAPS coverage for Grades R–2 from the lessons' codes.
+  await page.getByText(/CAPS coverage: \d+ of \d+ topics/).click();
+  await expect(page.getByText('Taught by this programme')).toBeVisible();
+
+  await page.getByLabel('Give it to a centre or a class').selectOption({
+    label: 'Every class at Soweto Centre'
+  });
+  await page.getByRole('button', { name: 'Give the programme' }).click();
+  await expect.poll(() => assigned).toEqual([{ p_programme: 'p1', p_centre: 'c1', p_class: null }]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
