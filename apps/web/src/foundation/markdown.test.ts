@@ -47,4 +47,21 @@ describe('renderMarkdown', () => {
       '<p>use motor_left and 2 * 3 = 6</p>'
     );
   });
+
+  it("shows a lesson's own pictures only, from its own links (FO-c4a)", () => {
+    const md =
+      '![A turtle with a crank](picture:turtle.webp)\n\n![Gone](picture:gone.jpg)\n\n![x](picture:evil.webp)';
+    const html = renderMarkdown(md, {
+      'turtle.webp': '/lesson-store/picture/o/f-abcde12345/turtle.webp?e=1&s=ab',
+      'evil.webp': 'https://example.com/x.webp'
+    });
+    expect(html).toContain(
+      '<figure><img src="/lesson-store/picture/o/f-abcde12345/turtle.webp?e=1&amp;s=ab" alt="A turtle with a crank" loading="lazy"></figure>'
+    );
+    expect(html).toContain('<p>Gone</p>');
+    expect(html).not.toContain('example.com');
+    expect(
+      renderMarkdown('![x](picture:a.webp)', { 'a.webp': 'data:image/webp;base64,UklGRg==' })
+    ).toContain('src="data:image/webp;base64,UklGRg=="');
+  });
 });

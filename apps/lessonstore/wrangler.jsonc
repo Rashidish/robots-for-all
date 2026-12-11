@@ -1,7 +1,7 @@
 // The lesson store (foundations spec FO-10 to FO-13; ADR-0028): the only writer of foundation
 // lessons, which members read through it. Deployed by .github/workflows/deploy.yml from main
 // only, once the owner has set it up (docs/deploy.md §15). Secrets (SUPABASE_URL,
-// SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY) are set with `wrangler secret put`, never written
+// SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, LINK_KEY) are set with `wrangler secret put`, never written
 // here. Logs are off.
 {
   "name": "robots-for-all-lessonstore",
@@ -13,6 +13,10 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false },
+  // Foundation lesson pictures (FO-c4a): private, read only through this service's signed links.
+  "r2_buckets": [{ "binding": "PICTURES", "bucket_name": "robots-for-all-foundation-pictures" }],
+  // Clean-up: pictures gone from the database are deleted from the bucket every hour.
+  "triggers": { "crons": ["23 * * * *"] },
   // 60 requests a minute per address: a class on one school connection opening a lesson.
   "ratelimits": [
     { "name": "BY_ADDRESS", "namespace_id": "1401", "simple": { "limit": 60, "period": 60 } }

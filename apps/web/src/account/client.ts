@@ -259,6 +259,52 @@ export function accountClient(deps: Deps) {
       if (!res.ok) throw new AccountError(b.message ?? res.statusText, res.status);
       return { problems: [], ...(b.hash ? { hash: b.hash } : {}), ...(b.id ? { id: b.id } : {}) };
     },
+    /** The lesson's pictures, with signed links (FO-c4a); staff see a draft's too. */
+    async lessonPictures(lesson: string): Promise<{ name: string; url: string }[]> {
+      const res = await deps.fetch(`/lesson-store/pictures/${lesson}`, {
+        headers: { authorization: `Bearer ${await token()}`, accept: 'application/json' }
+      });
+      if (!res.ok) throw new AccountError(res.statusText, res.status);
+      return (await res.json()) as { name: string; url: string }[];
+    },
+    /**
+     * Adds or replaces a picture, already made safe on the phone (faces blurred, saved again).
+     * Returns the lesson store's problems with the file, if any.
+     */
+    async putLessonPicture(
+      org: string,
+      lesson: string,
+      name: string,
+      picture: { bytes: Uint8Array; type: string; faceCheck: 'passed' | 'blurred' }
+    ): Promise<string[]> {
+      const res = await deps.fetch(
+        `/lesson-store/picture/${lesson}/${name}?org=${encodeURIComponent(org)}`,
+        {
+          method: 'PUT',
+          headers: {
+            authorization: `Bearer ${await token()}`,
+            'content-type': picture.type,
+            'x-face-check': picture.faceCheck
+          },
+          body: new Blob([picture.bytes as Uint8Array<ArrayBuffer>], { type: picture.type })
+        }
+      );
+      const text = await res.text();
+      const b = (text ? JSON.parse(text) : {}) as { problems?: string[]; message?: string };
+      if (res.status === 422) return b.problems ?? [];
+      if (!res.ok) throw new AccountError(b.message ?? res.statusText, res.status);
+      return [];
+    },
+    async removeLessonPicture(lesson: string, name: string): Promise<void> {
+      const res = await deps.fetch(`/lesson-store/picture/${lesson}/${name}`, {
+        method: 'DELETE',
+        headers: { authorization: `Bearer ${await token()}` }
+      });
+      if (!res.ok) {
+        const b = (await res.json().catch(() => ({}))) as { message?: string };
+        throw new AccountError(b.message ?? res.statusText, res.status);
+      }
+    },
     /**
      * Calls the certificate service (/cert/, ADR-0015), the only place names are encrypted or
      * decrypted. What it returns is never stored by this client.

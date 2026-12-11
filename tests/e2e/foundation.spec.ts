@@ -283,6 +283,9 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
     }
   });
   await page.route('**/lesson-store/**', async (route) => {
+    if (route.request().url().includes('/lesson-store/pictures/')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
     const body = route.request().postDataJSON() as Record<string, unknown>;
     const front = body['front'] as Record<string, unknown>;
     const steps = String(body['body']).match(/^## /gm)?.length ?? 0;
@@ -349,6 +352,9 @@ test('a content editor writes a lesson and a checker publishes it', async ({ pag
 
   await page.getByRole('button', { name: 'Save draft' }).click();
   await expect(page.getByText(/Saved as a draft/)).toBeVisible();
+  // Saved once, the lesson takes pictures, made safe on this device first.
+  await expect(page.getByRole('heading', { name: 'Pictures' })).toBeVisible();
+  await expect(page.getByLabel('Add a picture')).toBeVisible();
   expect(saved[0]).toMatchObject({ org: 'f1', lesson: null });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 

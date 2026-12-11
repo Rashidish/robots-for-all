@@ -428,16 +428,24 @@ checks on every save and stores the lesson once the database says the editor may
 foundation read its lessons through it; nobody else gets them. Do these once, before the `foundations`
 switches go on:
 
-1. **Worker secrets** (from `apps/lessonstore`):
+1. **The pictures bucket** (FO-c4a): Cloudflare dashboard → **R2** → **Create bucket** →
+   `robots-for-all-foundation-pictures`, location Africa if offered, **no public access** and no custom
+   domain. Only this Worker reads it, through signed links that last an hour.
+2. **Worker secrets** (from `apps/lessonstore`):
    ```
    npx wrangler secret put SUPABASE_URL
    npx wrangler secret put SUPABASE_ANON_KEY
    npx wrangler secret put SUPABASE_SERVICE_KEY
+   npx wrangler secret put LINK_KEY
    ```
-2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `LINK_KEY` signs picture links: a long random secret of its own (`openssl rand -hex 32`), not the
+   files service's.
+3. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
    `LESSONSTORE_DEPLOY` = `true`. The deploy checks the live service refuses a request without a sign-in.
 
-Logs are off.
+Every hour (Cron Trigger in `apps/lessonstore/wrangler.jsonc`) the Worker deletes from the bucket the
+pictures the database no longer has: removed pictures and lessons, and those of a foundation that is
+gone. Logs are off.
 
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.

@@ -48,8 +48,17 @@ row-level security, low data, everything from our own domain, no heavy dependenc
 - **Rendering** happens on the phone, from the Markdown, by a small renderer of our own that allows only
   the Markdown our lessons use (headings, paragraphs, lists, bold, italics, links to our own pages,
   pictures from the lesson) and escapes everything else. No HTML from a lesson ever reaches a page.
+- **Pictures** (FO-c4a, migration 0166): kept in the private bucket `robots-for-all-foundation-pictures`
+  (the bucket named above was renamed before it was made), under `<foundation>/<lesson>/<name>`. The
+  phone makes a picture safe before it is sent, as for submissions: shrunk, faces blurred, saved again so
+  the camera's details are gone. The Worker checks the file is the WebP or JPEG it says, refuses a JPEG
+  that still has camera (Exif) details, and stores it with an editor's save ticket; a changed picture
+  makes the lesson a draft again. Readers get links signed with `LINK_KEY` that last an hour, only for
+  the pictures of a lesson the database lets them see (members of a published lesson; staff, drafts too).
+  An `<img>` sends no session, which is why links are signed. Removed pictures are queued by the database
+  and deleted from the bucket by the Worker every hour.
 - **Offline:** an opened lesson is kept in IndexedDB on that phone, per member, never in the service
-  worker's shared cache. At each connection the page asks the Worker which lessons the member may still
+  worker's shared cache, with its pictures (shown as data, which the site's content policy allows). At each connection the page asks the Worker which lessons the member may still
   open (`/lesson-store/mine`) and deletes the rest.
 
 ## Consequences
@@ -58,5 +67,5 @@ row-level security, low data, everything from our own domain, no heavy dependenc
   request of the same Markdown.
 - Harder: foundation lessons can't use templates, starter programs, worlds or labs until a later step
   stores those too; the first opening needs a connection.
-- One more Worker to deploy (docs/deploy.md §15) holding the Supabase service key, and later an R2
-  bucket.
+- One more Worker to deploy (docs/deploy.md §15) holding the Supabase service key, an R2 bucket and the
+  picture link key.

@@ -17,8 +17,13 @@ const LESSON = {
     parts: [{ item: 'bottle tops', qty: 4, substitute: 'card circles' }],
     safety: { adult_help: true, notes: ['Ask an adult to make the holes.'] }
   },
-  body: '## Predict\n\nWhat will the wheels do?\n\n## Run\n\nRoll the car.'
+  body: '## Predict\n\nWhat will the wheels do?\n\n![Four bottle tops on two skewers](picture:wheels.webp)\n\n## Run\n\nRoll the car.',
+  pictures: [
+    { name: 'wheels.webp', url: '/lesson-store/picture/o/f-abcde12345/wheels.webp?e=1&s=a' }
+  ]
 };
+// The smallest WebP: one white pixel.
+const WEBP = Buffer.from('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=', 'base64');
 
 test('a learner opens a foundation lesson, finishes it and keeps it offline', async ({ page }) => {
   let online = true;
@@ -26,6 +31,8 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
   await page.route('**/lesson-store/**', (route) => {
     if (!online) return route.abort();
     const path = new URL(route.request().url()).pathname;
+    if (path.startsWith('/lesson-store/picture/'))
+      return route.fulfill({ status: 200, contentType: 'image/webp', body: WEBP });
     if (path === `/lesson-store/lesson/${ID}`)
       return route.fulfill({
         status: 200,
@@ -74,6 +81,8 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
   await expect(page.getByText('Grades 4–5 · 40 minutes')).toBeVisible();
   await expect(page.getByText('An adult must help with this lesson.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Predict' })).toBeVisible();
+  const picture = page.getByRole('img', { name: 'Four bottle tops on two skewers' });
+  await expect(picture).toHaveAttribute('src', /^data:image\/webp;base64,/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 
   await page.getByRole('button', { name: 'I finished this lesson' }).click();
@@ -87,6 +96,8 @@ test('a learner opens a foundation lesson, finishes it and keeps it offline', as
   await expect(
     page.getByText("You're offline. This is the copy saved on this phone.")
   ).toBeVisible();
+  // The picture came with the copy.
+  await expect(picture).toHaveAttribute('src', /^data:image\/webp;base64,/);
 });
 
 test('signed out, the page asks the reader to sign in', async ({ page }) => {

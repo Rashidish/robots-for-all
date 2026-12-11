@@ -7,7 +7,23 @@
 //   GET  /lesson-store/lesson/<id>   with a member's session (learner or staff): the lesson, or
 //        "not found" for anyone else, the same as for a lesson that doesn't exist.
 //   GET  /lesson-store/mine          the lessons this member may still keep offline (FO-13).
+//   PUT  /lesson-store/picture/<lesson>/<name>?org=<id>   a picture, made safe on the phone, with
+//        an editor's save ticket (FO-c4a). DELETE removes it (the bucket is cleaned up hourly).
+//   GET  /lesson-store/pictures/<lesson>   signed links to the lesson's pictures, for those the
+//        database lets see them (members of a published lesson; staff, drafts too).
+//   GET  /lesson-store/picture/<key>?e=&s=   one picture by its signed link.
 import { checkLesson, lessonHash, MAX_BODY } from './check';
+import {
+  type Bucket,
+  LINK_SECONDS,
+  linkGood,
+  MAX_PICTURE,
+  PICTURE_NAME,
+  pictureProblem,
+  pictureType,
+  sha256,
+  signedLink
+} from './pictures';
 
 export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -18,6 +34,10 @@ export interface Env {
   /** The public key, to ask the database as the person. */
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_KEY: string;
+  /** Signs picture links (a long random secret, `wrangler secret put LINK_KEY`). */
+  LINK_KEY: string;
+  /** The private bucket of lesson pictures (wrangler.jsonc). */
+  PICTURES: Bucket;
   /** Workers rate limiting binding (wrangler.jsonc); absent in tests and local runs. */
   BY_ADDRESS?: RateLimiter;
 }
@@ -81,9 +101,57 @@ async function readJson(request: Request): Promise<Record<string, unknown> | nul
   }
 }
 
+/** Signed links to the pictures the caller may see of one lesson; null when the database says no. */
+async function pictureLinks(env: Env, deps: Deps, lesson: string, token: string) {
+  const rows = await rpc<{ name: string; key: string }[]>(
+    env,
+    deps,
+    'foundation_pictures_for_me',
+    { p_lesson: lesson },
+    token
+  );
+  if (!rows.ok) return null;
+  const expires = Math.floor(Date.now() / 1000) + LINK_SECONDS;
+  return Promise.all(
+    rows.body.map(async (r) => ({
+      name: r.name,
+      url: await signedLink(env.LINK_KEY, r.key, expires)
+    }))
+  );
+}
+
+const PICTURE_KEY =
+  /^\/picture\/([0-9a-f-]{36}\/f-[a-z0-9]{10}\/[a-z0-9][a-z0-9-]{0,38}\.(?:webp|jpg))$/;
+
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
-  const { pathname } = new URL(request.url);
-  const route = pathname.replace(/^\/lesson-store/, '');
+  const url = new URL(request.url);
+  const route = url.pathname.replace(/^\/lesson-store/, '');
+
+  // A picture by its signed link: no session (an <img> sends none), and not counted against the
+  // address, as a class on one connection opens many pictures at once.
+  const key = request.method === 'GET' ? PICTURE_KEY.exec(route)?.[1] : undefined;
+  if (key) {
+    const now = Math.floor(Date.now() / 1000);
+    const good = await linkGood(
+      env.LINK_KEY,
+      key,
+      url.searchParams.get('e'),
+      url.searchParams.get('s'),
+      now
+    );
+    const object = good ? await env.PICTURES.get(key) : null;
+    if (!object?.body) return reply(404, { message: 'not found' });
+    return new Response(object.body, {
+      headers: {
+        'content-type': pictureType(key),
+        'cache-control': 'private, max-age=3600',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'no-referrer',
+        'content-security-policy': "default-src 'none'; sandbox"
+      }
+    });
+  }
+
   const address = request.headers.get('cf-connecting-ip') ?? 'local';
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: address })).success) {
     return reply(429, { message: 'too many requests: try again in a minute' });
@@ -129,7 +197,67 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return reply(200, { id: stored.body, hash });
   }
 
+  const picture = /^\/picture\/(f-[a-z0-9]{10})\/([^/]+)$/.exec(route);
+  if (picture && (request.method === 'PUT' || request.method === 'DELETE')) {
+    const [, lesson = '', name = ''] = picture;
+    if (!PICTURE_NAME.test(name)) return reply(400, { message: 'which picture?' });
+    if (request.method === 'DELETE') {
+      const removed = await rpc(
+        env,
+        deps,
+        'remove_foundation_picture',
+        { p_lesson: lesson, p_name: name },
+        token
+      );
+      return removed.ok ? reply(200, {}) : reply(removed.status, { message: removed.message });
+    }
+    const org = url.searchParams.get('org') ?? '';
+    if (!UUID.test(org)) return reply(400, { message: 'which foundation?' });
+    const face = request.headers.get('x-face-check');
+    if (face !== 'passed' && face !== 'blurred') {
+      return reply(400, { message: 'pictures are checked for faces on the phone first' });
+    }
+    if (Number(request.headers.get('content-length') ?? '0') > MAX_PICTURE) {
+      return reply(413, { message: 'a picture is at most 200 KB' });
+    }
+    const bytes = new Uint8Array(await request.arrayBuffer());
+    const problem = pictureProblem(name, bytes);
+    if (problem) return reply(422, { problems: [problem] });
+    // As the editor: may they change this lesson?
+    const ticket = await rpc<string>(
+      env,
+      deps,
+      'begin_foundation_lesson_save',
+      { p_org: org, p_lesson: lesson },
+      token
+    );
+    if (!ticket.ok) return reply(ticket.status, { message: ticket.message });
+    const before = await pictureLinks(env, deps, lesson, token);
+    const objectKey = `${org}/${lesson}/${name}`;
+    await env.PICTURES.put(objectKey, bytes.buffer, {
+      httpMetadata: { contentType: pictureType(name) }
+    });
+    const stored = await rpc<string>(env, deps, 'store_foundation_picture', {
+      p_ticket: ticket.body,
+      p_name: name,
+      p_bytes: bytes.length,
+      p_sha256: await sha256(bytes.buffer),
+      p_face_check: face
+    });
+    if (!stored.ok) {
+      // Never keep a picture the database doesn't know; one it already had stays.
+      if (!before?.some((p) => p.name === name)) await env.PICTURES.delete(objectKey);
+      return reply(stored.status, { message: stored.message });
+    }
+    return reply(200, { name });
+  }
+
   if (request.method !== 'GET') return reply(405, { message: 'GET only' });
+  const list = /^\/pictures\/(f-[a-z0-9]{10})$/.exec(route)?.[1];
+  if (list) {
+    const links = await pictureLinks(env, deps, list, token);
+    return links ? reply(200, links) : reply(404, { message: 'not found' });
+  }
   if (route === '/mine') {
     const mine = await rpc<{ id: string; updated_at: string }[]>(
       env,
@@ -155,7 +283,18 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     );
     if (!found.ok) return reply(found.status, { message: found.message });
     const [lesson] = found.body;
-    return lesson ? reply(200, lesson) : reply(404, { message: 'not found' });
+    if (!lesson) return reply(404, { message: 'not found' });
+    const pictures = (await pictureLinks(env, deps, id, token)) ?? [];
+    return reply(200, { ...(lesson as Record<string, unknown>), pictures });
   }
   return reply(404, { message: 'not found' });
+}
+
+/** Deletes from the bucket the pictures the database no longer has (scheduled, hourly). */
+export async function cleanUp(env: Env, deps: Deps): Promise<number> {
+  const due = await rpc<string[]>(env, deps, 'foundation_pictures_to_remove', { p_limit: 500 });
+  if (!due.ok || !due.body?.length) return 0;
+  await env.PICTURES.delete(due.body);
+  await rpc(env, deps, 'foundation_pictures_removed', { p_keys: due.body });
+  return due.body.length;
 }

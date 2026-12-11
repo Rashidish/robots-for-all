@@ -284,4 +284,77 @@ describe('foundation lessons (FO-c1, migration 0164)', () => {
       /only a learner/
     );
   });
+
+  it('keeps pictures with a ticket, shows them to members and queues removed ones (FO-c4a)', async () => {
+    const { org } = await setUp();
+    const id = await save(EDITOR, org, null);
+    const picture = async (user: string, name: string) => {
+      const { ticket } = await one(
+        t.as<{ ticket: string }>(
+          user,
+          `select public.begin_foundation_lesson_save($1, $2) as ticket`,
+          [org, id]
+        )
+      );
+      return one(
+        t.service<{ key: string }>(
+          `select public.store_foundation_picture($1, $2, 1000, $3, 'passed') as key`,
+          [ticket, name, 'c'.repeat(64)]
+        )
+      ).then((r) => r.key);
+    };
+    expect(await picture(EDITOR, 'turtle-shell.webp')).toBe(`${org}/${id}/turtle-shell.webp`);
+    await picture(EDITOR, 'crank.jpg');
+    // A new lesson's ticket has no lesson to hang a picture on.
+    const { ticket } = await one(
+      t.as<{ ticket: string }>(
+        EDITOR,
+        `select public.begin_foundation_lesson_save($1, null) as ticket`,
+        [org]
+      )
+    );
+    await expect(
+      t.service(`select public.store_foundation_picture($1, 'a.jpg', 10, $2, 'passed')`, [
+        ticket,
+        'c'.repeat(64)
+      ])
+    ).rejects.toThrow(/save the lesson before/);
+
+    // Staff see a draft's pictures, to preview; learners only once it's published.
+    expect(
+      await t.as(LEAD, `select name from public.foundation_pictures_for_me($1)`, [id])
+    ).toEqual([{ name: 'crank.jpg' }, { name: 'turtle-shell.webp' }]);
+    expect(await asLearner(`select name from public.foundation_pictures_for_me($1)`, [id])).toEqual(
+      []
+    );
+    await t.as(CHECKER, `select public.sign_off_foundation_lesson($1, $2)`, [id, HASH]);
+    expect(
+      await asLearner(`select name from public.foundation_pictures_for_me($1)`, [id])
+    ).toHaveLength(2);
+    expect(
+      await t.as(OUTSIDER, `select name from public.foundation_pictures_for_me($1)`, [id])
+    ).toEqual([]);
+
+    // A changed picture makes the lesson a draft again.
+    await picture(EDITOR, 'crank.jpg');
+    expect(await asLearner(`select id from public.my_foundation_lessons()`)).toEqual([]);
+
+    // Removed pictures, and those of a removed lesson, wait for the bucket clean-up.
+    await expect(
+      t.as(CHECKER, `select public.remove_foundation_picture($1, 'crank.jpg')`, [id])
+    ).rejects.toThrow(/content editor/);
+    await t.as(EDITOR, `select public.remove_foundation_picture($1, 'crank.jpg')`, [id]);
+    await t.as(LEAD, `select public.remove_foundation_lesson($1)`, [id]);
+    const gone = await t.service<{ key: string }>(
+      `select public.foundation_pictures_to_remove(10) as key`
+    );
+    expect(gone.map((g) => g.key).sort()).toEqual(
+      [`${org}/${id}/crank.jpg`, `${org}/${id}/turtle-shell.webp`].sort()
+    );
+    await t.service(`select public.foundation_pictures_removed($1)`, [gone.map((g) => g.key)]);
+    expect(await t.service(`select public.foundation_pictures_to_remove(10)`)).toEqual([]);
+    await expect(t.as(EDITOR, `select public.foundation_pictures_to_remove(10)`)).rejects.toThrow(
+      /permission denied/
+    );
+  });
 });
