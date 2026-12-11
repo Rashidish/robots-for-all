@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addable,
+  learnerProgramme,
   bandGrades,
   capsCoverage,
   type IndexCode,
@@ -50,5 +51,39 @@ describe('foundation programmes (FO-b1)', () => {
 
   it('offers lessons for the band that are not in the programme yet', () => {
     expect(addable([item('p1-crank-01')], '5-6', index).map((l) => l.id)).toEqual(['p1-gear-01']);
+  });
+});
+
+describe("the learner's programme (FO-b2)", () => {
+  const row = (step: number, lesson_id: string, done: boolean) => ({
+    foundation: 'Ubuntu Robotics Trust',
+    logo: null,
+    colour: null,
+    programme: 'Robotics Year 1',
+    pacing: 'terms' as const,
+    step,
+    lesson_id,
+    slot: step,
+    done
+  });
+
+  it('shows the next lesson not done, skipping lessons no longer available', () => {
+    const view = learnerProgramme(
+      [row(2, 'p1-old-01', false), row(1, 'p1-crank-01', true), row(3, 'p1-gear-01', false)],
+      index
+    );
+    expect(view).toEqual({
+      foundation: 'Ubuntu Robotics Trust',
+      logo: null,
+      programme: 'Robotics Year 1',
+      total: 2,
+      done: 1,
+      next: { id: 'p1-gear-01', title: 'Gears', slot: 3, pacing: 'terms' }
+    });
+  });
+
+  it('says when everything is done, and nothing without a programme', () => {
+    expect(learnerProgramme([row(1, 'p1-crank-01', true)], index)?.next).toBeNull();
+    expect(learnerProgramme([], index)).toBeNull();
   });
 });

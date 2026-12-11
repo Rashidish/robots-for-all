@@ -31,6 +31,12 @@
   import { checklist, type CheckItem, type Evidence } from '../account/allocation';
   import { browserStorage, readLastLesson } from '../lessons/last-lesson';
   import { pickSeason } from '../lessons/season-now';
+  import {
+    learnerProgramme,
+    type IndexLesson,
+    type LearnerProgramme,
+    type LearnerRow
+  } from '../foundation/programmes';
 
   interface Props {
     labels: Record<string, string>;
@@ -97,6 +103,8 @@
   let badges = $state<{ badge_id: string; awarded_at: string }[]>([]);
   // PE-18a: the badges their grown-ups earned for helping them (never who, never a name).
   let grownUp = $state<{ badge_id: string; awarded_at: string }[]>([]);
+  // The foundation programme the learner's class follows (foundations FO-b2), if any.
+  let programme = $state<LearnerProgramme | null>(null);
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
 
   // Formal tasks (ASM-4b2): open tasks allocated to this learner, with the brief and the evidence
@@ -183,6 +191,27 @@
       }
     } catch {
       // Offline: shown next time.
+    }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_foundation_programme', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${me.token}`,
+          'content-type': 'application/json',
+          accept: 'application/json'
+        },
+        body: '{}'
+      });
+      const rows: unknown = res.ok ? await res.json() : [];
+      if (Array.isArray(rows) && rows.length > 0) {
+        const index = await fetch('/programme-lessons.json');
+        const lessons = index.ok
+          ? ((await index.json()) as { lessons: IndexLesson[] }).lessons
+          : [];
+        programme = learnerProgramme(rows as LearnerRow[], lessons);
+      } else programme = null;
+    } catch {
+      // Offline: the programme shows next time.
     }
     if (formal) {
       try {
@@ -358,6 +387,31 @@
       <a class="card continue" href={home.lessonsHref}>
         <strong>{t('learner_first_lesson')}</strong>
       </a>
+    {/if}
+    {#if programme}
+      <section class="card programme" aria-labelledby="programme-title">
+        <h2 id="programme-title">{programme.programme}</h2>
+        <p class="by">
+          {#if programme.logo}<img
+              src={programme.logo}
+              alt={t('learner_programme_logo').replace('{foundation}', programme.foundation)}
+              height="40"
+            />{/if}
+          <span>{t('learner_programme_by').replace('{foundation}', programme.foundation)}</span>
+        </p>
+        <p class="muted">
+          {t('learner_programme_progress')
+            .replace('{done}', String(programme.done))
+            .replace('{all}', String(programme.total))}
+        </p>
+        {#if programme.next}
+          <a class="button" href={`/lessons/${programme.next.id}/`}>
+            {t('learner_programme_next')}: {programme.next.title}
+          </a>
+        {:else}
+          <p>{t('learner_programme_finished')}</p>
+        {/if}
+      </section>
     {/if}
     {#if home}
       <nav aria-label={t('learner_tiles_label')}>
@@ -576,6 +630,26 @@
 </div>
 
 <style>
+  .programme {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+  }
+  .programme .by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .programme img {
+    max-width: 100%;
+    width: auto;
+    height: 40px;
+  }
+  .programme .button {
+    justify-self: start;
+    overflow-wrap: anywhere;
+  }
   .hello {
     padding-bottom: 2.5rem;
   }

@@ -179,3 +179,4 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.2 | 2026-12-11 | FO-a1 built (migration 0161): staff invited by a one-time link the admin sends (no invitee email stored, as M5) |
 | 0.3 | 2026-12-11 | FO-a2 built: the Foundation console on `/foundation/` and authenticator-app sign-in on the main site |
 | 0.4 | 2026-12-11 | FO-b1 built (migration 0162): one programme per centre and per class, a class's own first; CAPS coverage against the CAPS reference for the band |
+| 0.5 | 2026-12-11 | FO-b2 built (migration 0163): the learner's home page shows the class programme's next lesson from their answer-sheet records, with the foundation's name and logo; facilitators' notes are never sent to learners |

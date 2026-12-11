@@ -47,6 +47,8 @@ export const RPC = new Set([
   'assign_programme',
   'unassign_programme',
   'remove_foundation_programme',
+  // FO-b2 (migration 0163): the learner's programme on their home page.
+  'my_foundation_programme',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',

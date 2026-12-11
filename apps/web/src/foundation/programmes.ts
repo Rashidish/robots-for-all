@@ -82,3 +82,51 @@ export const addable = (items: ProgrammeItem[], band: string, index: IndexLesson
     (l) => !items.some((i) => i.lesson_id === l.id) && l.grades.some((g) => grades.includes(g))
   );
 };
+
+/** A row of my_foundation_programme() (migration 0163): the learner's programme, one per lesson. */
+export interface LearnerRow {
+  foundation: string;
+  logo: string | null;
+  colour: string | null;
+  programme: string;
+  pacing: 'terms' | 'weeks';
+  step: number;
+  lesson_id: string;
+  slot: number | null;
+  done: boolean;
+}
+
+export interface LearnerProgramme {
+  foundation: string;
+  logo: string | null;
+  programme: string;
+  /** Lessons still on the site; one no longer available is left out (FO-9). */
+  total: number;
+  done: number;
+  /** The first lesson on the site the learner hasn't sent a sheet for, or null when all are done. */
+  next: { id: string; title: string; slot: number | null; pacing: 'terms' | 'weeks' } | null;
+}
+
+/** What the learner's home page shows of their programme (FO-7), or null without one. */
+export function learnerProgramme(
+  rows: LearnerRow[],
+  index: IndexLesson[]
+): LearnerProgramme | null {
+  const first = rows[0];
+  if (!first) return null;
+  const live = [...rows]
+    .sort((a, b) => a.step - b.step)
+    .map((r) => ({ r, lesson: index.find((l) => l.id === r.lesson_id) }))
+    .filter((x): x is { r: LearnerRow; lesson: IndexLesson } => x.lesson !== undefined);
+  const next = live.find((x) => !x.r.done);
+  return {
+    foundation: first.foundation,
+    logo: first.logo,
+    programme: first.programme,
+    total: live.length,
+    done: live.filter((x) => x.r.done).length,
+    next: next
+      ? { id: next.lesson.id, title: next.lesson.title, slot: next.r.slot, pacing: next.r.pacing }
+      : null
+  };
+}
