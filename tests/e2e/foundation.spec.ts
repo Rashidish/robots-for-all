@@ -861,3 +861,89 @@ test('a foundation admin opens a monthly report and saves it as a PDF', async ({
   expect((await download).suggestedFilename()).toBe('monthly-report-2026-11.pdf');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('a foundation admin sees who is responsible for its data and exports everything', async ({
+  page
+}) => {
+  let recorded = '';
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    const select = url.searchParams.get('select') ?? '';
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply(
+          select.includes('dpa_version')
+            ? [
+                {
+                  dpa_signed_on: '2026-10-01',
+                  dpa_version: 'DPA 1',
+                  responsible_party: 'foundation'
+                }
+              ]
+            : []
+        );
+      case '/db/rest/v1/foundation_lessons':
+        return reply(
+          select.includes('front')
+            ? [
+                {
+                  id: 'f-abc1234567',
+                  title: 'Crank fan',
+                  status: 'published',
+                  front: { title: 'Crank fan', phase: 1, grades: [4] },
+                  body: '## Predict\n\nWhat will it do?',
+                  ai_generated: false
+                }
+              ]
+            : []
+        );
+      case '/db/rest/v1/foundation_programmes':
+        return reply([
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            name: 'Term robots',
+            grade_band: '3-4',
+            pacing: 'terms',
+            length: 1
+          }
+        ]);
+      case '/db/rest/v1/rpc/record_foundation_export':
+        recorded = route.request().postData() ?? '';
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  const section = page.getByRole('region', { name: 'Export and data' });
+  await expect(section.getByText(/DPA 1, signed 2026-10-01/)).toBeVisible();
+  await expect(section.getByText(/is the responsible party/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await section.getByRole('button', { name: 'Export everything' }).click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^foundation-export-\d{4}-\d{2}-\d{2}\.zip$/
+  );
+  expect(recorded).toContain('"p_lessons":1');
+  expect(recorded).toContain('"p_programmes":1');
+  await expect(section.getByRole('status')).toContainText('1 lessons, 1 programmes');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
