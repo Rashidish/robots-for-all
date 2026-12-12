@@ -72,6 +72,8 @@ export const RPC = new Set([
   'foundation_impact_cells',
   // Foundations FO-g2 (migration 0173): the performance report on demand.
   'foundation_performance',
+  'my_foundation_monthly_reports',
+  'read_foundation_monthly_report',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',

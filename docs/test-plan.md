@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.51 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
+> **Version:** 2.52 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -298,6 +298,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B261 | **Releasing a foundation lesson** (FO-e2): the admin asks to release a lesson early: is the warning clear that anyone can then keep it? An owner approves in the back office, a content editor opens the pull request: is the lesson file right (facts, credit, "To add" pictures) and does it pass our checks once pictures are added? Set a licence's end date 10 days away: does the console warn the admin? |  |
 | B262 | **AI drafts for a foundation** (FO-f): with AI drafting on in the licence, a content editor asks for a draft from an outline: does it arrive within a few minutes, read well for the grades, and use cheap things? Is the "accountable" wording clear? Does *Use this draft* fill the editor, and does the saved lesson show it was written with AI? Set the caps to 1 a day: is the second ask refused clearly? Turn AI drafting off: does the form disappear? |  |
 | B263 | **A foundation's impact report** (FO-g1): with a foundation of 30 or more learners, the admin runs each measure for last month, then split by gender and by grade: do the counts match our own report builder scoped to that foundation? Are small groups shown as *fewer than 10*? Open the CSV in a spreadsheet and print the report to PDF on a phone: readable, with nothing cut off? |  |
+| B265 | **A foundation's monthly report** (FO-g3): with a test foundation in force last month, wait for the 1st (or make it in Foundation reports): does each admin get the email, and does its link open *Monthly reports*? Is the report marked new, then not after opening? Save it as PDF on a phone and a laptop: is it readable, on one or two A4 pages, and do the numbers match the performance report for the same month? In the back office, send it again and compare two foundations for a period. |  |
 | B264 | **A foundation's performance report** (FO-g2): with two centres and a programme, run the report for last month, then for one centre and for the programme: do the numbers match what the facilitators see in their classes? Is a class of fewer than 10 shown without a percentage? Is every label clear to a foundation's leadership? Print it on a phone and open the CSV. |  |
 | B239 | **Swapping rings** (PL-e3b): with two test makers who each react to five of the other's projects (accounts at least 7 days old), open Community projects → Swapping rings as a moderator: is the pair shown with sensible numbers? Remove their reactions and check both maker cards and the project pages; find the decision in the audit log. Mark another pair as fine and check it comes back only after a new reaction between them. |  |
 | B238 | **Maker certificates and notices** (PL-e3a): review the four title badges (stars, no words) and their words. With a test learner reaching Tinkerer, wait for the hourly job: does *New for you* show on My projects at 360 px, and is it gone after *Got it*? As their parent, check the inbox note says *Your child earned a badge* (and the WhatsApp, SMS or email copy if a channel is on), and print the certificate from the child's badges. Change a title setting so the learner drops a title: the badge and certificate stay, and nothing new is sent. |  |
@@ -529,6 +530,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.48 | 2026-12-11 | B261: releasing a foundation lesson (FO-e2) |
 | 2.49 | 2026-12-11 | B262: AI drafts for a foundation (FO-f) |
 | 2.50 | 2026-12-11 | B263: a foundation's impact report (FO-g1) |
+| 2.52 | 2026-12-11 | B265: a foundation's monthly report (FO-g3) |
 | 2.51 | 2026-12-11 | B264: a foundation's performance report (FO-g2) |
 | 2.35 | 2026-12-10 | B248: live sessions on the test server (LS-1) |
 | 2.34 | 2026-12-10 | B246–B247: CAPS picker, AI suggestions and batch (CR-c) |

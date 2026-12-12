@@ -78,6 +78,11 @@ const nav = [
   { href: '/people/', label: 'People', show: canManagePeople(roles) },
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
   { href: '/foundations/', label: 'Foundations', show: canManagePeople(roles) },
+  {
+    href: '/foundation-reports/',
+    label: 'Foundation reports',
+    show: canManagePeople(roles)
+  },
   { href: '/privacy/', label: 'Privacy', show: canConfirmDeletions(roles) },
   { href: '/reports/', label: 'Reports', show: canRunReports(roles) },
   { href: '/profile/', label: 'Profile', show: roles.length > 0 }

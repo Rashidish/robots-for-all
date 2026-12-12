@@ -789,3 +789,75 @@ test('a foundation admin runs a performance report for one centre', async ({ pag
   expect((await download).suggestedFilename()).toMatch(/^performance-.*\.csv$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('a foundation admin opens a monthly report and saves it as a PDF', async ({ page }) => {
+  let read = '';
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/rpc/my_foundation_monthly_reports':
+        return reply([
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            month: '2026-11-01',
+            made_at: '2026-12-01T04:00:00Z',
+            new: true,
+            report: {
+              totals: { classes: 2, learners: 24, active: null },
+              centres: [{ centre: 'Soweto Centre', classes: 2, learners: 24, active: null }],
+              programmes: [],
+              learning: { improved: 11, badges: 12, certificates: 3 },
+              facilitators: { facilitators: 2, classes_run: 2, lessons_taught: 9 },
+              own_lessons: {
+                published: 1,
+                lessons_used: 1,
+                times_done: 15,
+                problems_reported: 0,
+                taken_down: 0
+              },
+              ai_drafting: { drafts: 2, cost_cents: 150 },
+              paper: { on_paper: 30, on_screen: 40 },
+              kits: { requested: 3, received: 1 },
+              whole_foundation: true
+            }
+          }
+        ]);
+      case '/db/rest/v1/rpc/read_foundation_monthly_report':
+        read = route.request().postData() ?? '';
+        return reply(null);
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  const monthly = page.getByRole('region', { name: 'Monthly reports' });
+  const open = monthly.getByRole('button', { name: /2026-11/ });
+  await expect(open).toContainText('New');
+  await open.click();
+  await expect.poll(() => read).toContain('44444444-4444-4444-8444-444444444444');
+  await expect(open).not.toContainText('New');
+  await expect(monthly.getByText('Learners enrolled')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await monthly.getByRole('button', { name: 'Save as PDF' }).click();
+  expect((await download).suggestedFilename()).toBe('monthly-report-2026-11.pdf');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

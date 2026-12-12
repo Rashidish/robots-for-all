@@ -1,0 +1,260 @@
+---
+// People → Foundation reports (foundations spec FO-33, FO-35; migration 0174). Every foundation's
+// monthly performance report, as its admins got it: see one, send it again, or make one for any
+// foundation and month that is over. Below, foundations side by side for any period: counts only,
+// learner counts of 1 to 9 left empty, as in each foundation's own report.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH = /^\d{4}-\d{2}$/;
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('id') ?? '');
+  const org = String(form.get('org') ?? '');
+  const month = String(form.get('month') ?? '');
+  const call =
+    action === 'resend' && UUID.test(id)
+      ? supabase.rpc('resend_foundation_monthly_report', { p_id: id })
+      : action === 'make' && UUID.test(org) && MONTH.test(month)
+        ? supabase.rpc('make_foundation_monthly_report', { p_org: org, p_month: `${month}-01` })
+        : null;
+  const { error: e } = call ? await call : { error: { message: 'Choose a foundation and month.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'resend'
+        ? 'Queued for the admins again.'
+        : 'Report made and queued for the admins.';
+}
+
+type Count = number | null;
+interface Monthly {
+  id: string;
+  organisation_id: string;
+  foundation: string;
+  month: string;
+  made_at: string;
+  made_by_owner: boolean;
+  report: {
+    totals: { classes: number; learners: Count; active: Count };
+    learning: { badges: number; certificates: number };
+  };
+  mails: number;
+  mails_sent: number;
+}
+const list = await supabase.rpc('foundation_monthly_reports_for_back_office');
+const reports = (list.data as Monthly[] | null) ?? [];
+interface Licence {
+  organisation_id: string;
+  foundation: string;
+}
+const foundations =
+  ((await supabase.rpc('foundation_licences_for_back_office')).data as Licence[] | null) ?? [];
+
+const now = new Date();
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const qFrom = Astro.url.searchParams.get('from') ?? '';
+const qTo = Astro.url.searchParams.get('to') ?? '';
+const from = DATE.test(qFrom)
+  ? qFrom
+  : iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)));
+const to = DATE.test(qTo)
+  ? qTo
+  : iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0)));
+interface Compared {
+  organisation_id: string;
+  foundation: string;
+  centres: number;
+  classes: Count;
+  learners: Count;
+  active: Count;
+  badges: Count;
+  certificates: Count;
+  facilitators: Count;
+  lessons_taught: Count;
+  own_lessons_published: Count;
+  own_lessons_done: Count;
+  drafts: Count;
+  kits_received: Count;
+}
+const compare = Astro.url.searchParams.has('from')
+  ? await supabase.rpc('foundation_comparison', { p_from: from, p_to: to })
+  : null;
+const compared = (compare?.data as Compared[] | null) ?? [];
+const n = (v: Count) => (v === null ? 'fewer than 10' : String(v));
+const lastMonth = from.slice(0, 7);
+---
+
+<Admin title="Foundation reports">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || list.error || compare?.error) && (
+    <p class="error" role="alert">
+      {error || list.error?.message || compare?.error?.message}
+    </p>
+  )}
+  <p>
+    On the 1st of each month every foundation in force gets last month's performance report: kept in
+    its Foundation console and emailed to each of its admins. Counts only, never a learner's name.
+  </p>
+
+  <h2>Make a monthly report</h2>
+  <form method="post" class="stack">
+    <label>
+      Foundation{' '}
+      <select name="org" required>
+        {foundations.map((f) => (
+          <option value={f.organisation_id}>{f.foundation}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Month <input type="month" name="month" required value={lastMonth} />
+    </label>
+    <button name="action" value="make">
+      Make it and send it
+    </button>
+  </form>
+
+  <h2>Monthly reports</h2>
+  {reports.length === 0 && !list.error && <p>No monthly reports yet.</p>}
+  {reports.length > 0 && (
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Foundation</th>
+            <th scope="col">Month</th>
+            <th scope="col">Learners</th>
+            <th scope="col">Active</th>
+            <th scope="col">Badges</th>
+            <th scope="col">Emails sent</th>
+            <th scope="col">Made</th>
+            <th scope="col">
+              <span class="visually-hidden">Send again</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {reports.map((r) => (
+            <tr>
+              <th scope="row">{r.foundation}</th>
+              <td>{r.month.slice(0, 7)}</td>
+              <td>{n(r.report.totals.learners)}</td>
+              <td>{n(r.report.totals.active)}</td>
+              <td>{r.report.learning.badges}</td>
+              <td>
+                {r.mails_sent} of {r.mails}
+              </td>
+              <td>
+                {r.made_at.slice(0, 10)}
+                {r.made_by_owner ? ' (back office)' : ''}
+              </td>
+              <td>
+                <form method="post">
+                  <input type="hidden" name="id" value={r.id} />
+                  <button name="action" value="resend">
+                    Send again
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Compare foundations</h2>
+  <form method="get" class="stack">
+    <label>
+      From <input type="date" name="from" required value={from} />
+    </label>
+    <label>
+      To <input type="date" name="to" required value={to} />
+    </label>
+    <button>Compare</button>
+  </form>
+  {compare && !compare.error && compared.length === 0 && <p>No verified foundations yet.</p>}
+  {compared.length > 0 && (
+    <div class="scroll">
+      <table>
+        <caption>
+          Foundations, {from} to {to}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Foundation</th>
+            <th scope="col">Centres</th>
+            <th scope="col">Classes</th>
+            <th scope="col">Learners</th>
+            <th scope="col">Active</th>
+            <th scope="col">Badges</th>
+            <th scope="col">Certificates</th>
+            <th scope="col">Facilitators</th>
+            <th scope="col">Lessons taught</th>
+            <th scope="col">Own lessons</th>
+            <th scope="col">Own lessons done</th>
+            <th scope="col">AI drafts</th>
+            <th scope="col">Kits received</th>
+          </tr>
+        </thead>
+        <tbody>
+          {compared.map((c) => (
+            <tr>
+              <th scope="row">{c.foundation}</th>
+              <td>{c.centres}</td>
+              <td>{n(c.classes)}</td>
+              <td>{n(c.learners)}</td>
+              <td>{n(c.active)}</td>
+              <td>{n(c.badges)}</td>
+              <td>{n(c.certificates)}</td>
+              <td>{n(c.facilitators)}</td>
+              <td>{n(c.lessons_taught)}</td>
+              <td>{n(c.own_lessons_published)}</td>
+              <td>{n(c.own_lessons_done)}</td>
+              <td>{n(c.drafts)}</td>
+              <td>{n(c.kits_received)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>
+
+<style>
+  .stack {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 32rem;
+    margin-block: 0.75rem;
+  }
+  .scroll {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  table {
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+  }
+</style>
