@@ -10,6 +10,7 @@
   import { logoProblem, logoUrl } from '../competitions/branding';
   import FoundationLessons from './FoundationLessons.svelte';
   import FoundationImpact from './FoundationImpact.svelte';
+  import FoundationCompetitions from './FoundationCompetitions.svelte';
   import FoundationExport from './FoundationExport.svelte';
   import FoundationMonthly from './FoundationMonthly.svelte';
   import FoundationPerformance from './FoundationPerformance.svelte';
@@ -449,6 +450,7 @@
           <FoundationImpact {client} {labels} org={chosen} foundation={current.name} />
           <FoundationPerformance {client} {labels} org={chosen} foundation={current.name} />
           <FoundationMonthly {client} {labels} org={chosen} foundation={current.name} />
+          <FoundationCompetitions {client} {labels} org={chosen} />
           <FoundationExport {client} {labels} org={chosen} foundation={current.name} />
         {/if}
       {/key}

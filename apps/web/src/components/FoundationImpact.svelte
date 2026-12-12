@@ -23,7 +23,8 @@
     'submissions',
     'teacher_observations',
     'work_on_paper',
-    'work_on_screen'
+    'work_on_screen',
+    'competition_entrants'
   ] as const;
   const SPLITS = ['gender', 'age_band', 'grade', 'language'] as const;
 
