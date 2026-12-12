@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.89 (draft) · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail
+> **Version:** 0.90 (draft) · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -61,8 +61,8 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Teacher, coach and parent portal: classes, progress, badges
 - **Teacher courses**: free, self-paced, SACE-endorsed professional development (four courses: Coding and Robotics with CAPS for the Foundation, Intermediate and Senior Phases, and AI and robotics with CAPS), with certificates and PD points reported to SACE (spec `docs/specs/teacher-pd.md`)
 - AI helper for teachers, coaches, parents and adult learners, and for children on lesson pages with a parent's consent (advice and troubleshooting, ring-fenced to STEM education)
-- **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting
-- **Event builder** (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks (registration, categories, inspection, timers, score sheets, ranking, knockouts, branding, exports) and reviewed templates; external organisers run events from published templates; guest teams only behind the `guest_teams` legal switch
+- **Competitions** (spec `docs/specs/competitions.md`): community competitions run by schools, clubs, teachers and classes (organiser chooses who sees the leaderboard) and official Robots For All competitions (public leaderboards); simulator challenges and real-robot events with an offline judge app; nicknames only; full statistics, including anonymous public view counts, into impact reporting; every kind of competition, who may organise and each organisation behind on/off switches in the back office (§4.7)
+- **Event builder** (spec `docs/specs/event-builder.md`): any event built from a back-office library of event blocks (registration, categories, inspection, timers, score sheets, ranking, knockouts, branding, exports) and reviewed templates; external organisers run events from published templates; guest teams only behind the `guest_teams` legal switch; hosted events behind their own switch (EV-32)
 - Live group help sessions (virtual classroom) run by verified volunteer coaches on a laptop or tablet (spec `docs/specs/live-sessions.md`, approved; Later milestone)
 - **Foundation workspaces** (spec `docs/specs/foundations.md`): foundations and NGOs get their own workspace (centres, staff, branding) managed in a Foundation console, programmes built from our lessons and their own, their own lessons locked to their members and released to the public library only as their licence allows and after our review, AI drafting behind a switch, and impact and monthly performance reports
 - Kit and supplies ordering (spec `docs/specs/kit-store.md`): an adult-only store behind a switch, hosted checkout, sponsor a kit
@@ -428,3 +428,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.87 | 2026-12-10 | Repo layout: `packages/live` (live sessions LS-1); ADR-0022 proposed (self-hosted LiveKit) |
 | 0.88 | 2026-12-11 | Logged from the planning chat (#444): §3 front office "Foundation workspaces" line (spec `docs/specs/foundations.md`); §7 foundation lessons are the foundation's responsibility under its licence (own checker, automatic checks, takedown, our review before public release); §8 AI drafting for foundations behind a switch; §10 the branding exception extends to foundations |
 | 0.89 | 2026-12-11 | Repo layout: `apps/lessonstore`, the foundation lesson store (foundations FO-c1, ADR-0028) |
+| 0.90 | 2026-12-12 | Logged from the planning chat: §3 "Competitions" and "Event builder" lines, every kind of competition and hosted event behind on/off switches (competitions §4.7, event builder EV-32), including foundations |

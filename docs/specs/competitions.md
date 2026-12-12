@@ -1,6 +1,6 @@
 # Spec: Competitions (simulator and real-robot events)
 
-> **Version:** 0.22 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
+> **Version:** 0.23 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-11-30); prizes and sponsors are built now behind switches (§4.6); money values are settings, so nothing waits for the funding model
 > Depends on: M4 simulator, worlds, courses and seasons (`content/worlds`, `content/seasons`), M5 accounts, classes, clubs, family groups and bulk certificates (`docs/specs/M5-teach.md`), back office (`docs/specs/back-office.md` §3 Competition manager, §5 Competitions), impact reporting (`docs/specs/impact-reporting.md`), submissions and assessment (`docs/specs/submissions.md`, `docs/specs/assessment.md`: AI scoring with people confirming top places).
 
 ## 1. Purpose
@@ -155,6 +155,16 @@ Every competition records, from the moment it opens:
 | CP-34 | **Sponsor report:** for each sponsored competition, a report from impact reporting (entrants, schools, provinces, no-fee bracket, views, certificates) with the minimum group size of 10, exportable as PDF. |
 | CP-35 | Sponsor and prize settings and every change are in the back office with an audit log; the sponsor list is checked against a short rule list (no alcohol, gambling, tobacco, weapons, political parties, or products aimed at children's data). |
 
+### 4.7 Switches for every kind of competition (owner, 2026-12-12: "all competitions must be behind an on/off switch; this gives flexibility")
+
+| ID | Requirement |
+|---|---|
+| CP-36 | **Master switch** `competitions` (site feature switch, back office): off hides every competition page, leaderboard, entry form and the judge app, and the server refuses every competition call. |
+| CP-37 | **A switch per kind**, each also needing the master: `community_competitions`, `official_competitions`, `simulator_challenges`, `real_robot_events`, `match_play`; `sponsors` and `prizes` (CP-32, CP-33) stay as they are; hosted events have their own (event builder EV-32). |
+| CP-38 | **Who may organise:** a switch per kind of organiser (school, club, family, foundation, event organiser) and for teachers and classes; and an **override per organisation** in the back office (switch one organisation off, with a reason). A foundation also needs its licence switch (foundations FO-38). |
+| CP-39 | **Switching off while a competition runs:** entries, judging and new competitions stop; entrants and organisers still see results read-only; certificates already issued stay valid; nothing is deleted, and switching back on carries on where it stopped. The organiser is told. |
+| CP-40 | Every switch is checked by the server, not only by pages; every change is in the audit log with who, when and why. **Defaults:** off on the live site until the owner switches them on; the drafts preview may have them on for review. |
+
 ## 5. Non-functional requirements
 
 - **Low data:** leaderboards are small pages (under 30 KB), cached offline; results update without reloading the whole page.
@@ -235,6 +245,7 @@ One PR per step; ⏸ marks a stop for review.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.23 | 2026-12-12 | Owner: §4.7 switches for every kind of competition, who may organise and per organisation (CP-36 to CP-40); step CPT-8 |
 | 0.22 | 2026-12-05 | CPT-2b2 built (§9 step 2b): rerun results, the back-office switch, the organiser's device, the people check |
 | 0.21 | 2026-12-05 | CPT-2b1 built (§9 step 2b): the headless rerun; CP-5a compares only calls that change the robot |
 | 0.20 | 2026-12-05 | Owner: CP-5b, where the rerun runs: the competition service on Workers Paid, the organiser's device as the fallback, a back-office switch between them |
