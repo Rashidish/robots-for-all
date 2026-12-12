@@ -4,7 +4,8 @@
 // drafting, how its lessons are released to the public library, and what happens when the
 // agreement ends. Everything starts off; the database checks every rule and keeps each change,
 // with the reason, in the audit log the foundation sees. AI drafting caps per day and per month,
-// with each foundation's use and cost this month (FO-29; migration 0171).
+// with each foundation's use and cost this month (FO-29; migration 0171). The data-processing
+// agreement and who is the responsible party for learners' data (FO-37; migration 0175).
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople } from '../lib/roles';
 
@@ -51,7 +52,14 @@ if (Astro.request.method === 'POST') {
               p_day: Number(form.get('day_cap')),
               p_month: Number(form.get('month_cap'))
             })
-          : null;
+          : action === 'dpa'
+            ? supabase.rpc('record_foundation_dpa', {
+                p_org: org,
+                p_signed_on: date(form.get('dpa_signed_on')),
+                p_version: String(form.get('dpa_version') ?? '').trim(),
+                p_responsible: String(form.get('responsible_party') ?? '')
+              })
+            : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -62,7 +70,9 @@ if (Astro.request.method === 'POST') {
         ? 'Licence recorded.'
         : action === 'caps'
           ? 'AI drafting caps saved.'
-          : 'Switches saved.';
+          : action === 'dpa'
+            ? 'Data-processing agreement recorded.'
+            : 'Switches saved.';
 }
 
 interface Row {
@@ -96,6 +106,21 @@ const drafting = new Map(
     ((await supabase.rpc('foundation_drafting_for_back_office')).data as Drafting[] | null) ?? []
   ).map((d) => [d.organisation_id, d])
 );
+interface DataTerms {
+  organisation_id: string;
+  dpa_signed_on: string | null;
+  dpa_version: string | null;
+  responsible_party: string | null;
+}
+const dataTerms = new Map(
+  (
+    ((await supabase.rpc('foundation_data_terms_for_back_office')).data as DataTerms[] | null) ?? []
+  ).map((d) => [d.organisation_id, d])
+);
+const RESPONSIBLE: Record<string, string> = {
+  foundation: 'The foundation is the responsible party; Robots For All is its operator',
+  robots_for_all: 'Robots For All is the responsible party'
+};
 const rand = (cents: number) => `R${(cents / 100).toFixed(2)}`;
 const RELEASE: Record<string, string> = {
   ring_fenced: 'Ring-fenced: members only',
@@ -159,6 +184,43 @@ const ON_END: Record<string, string> = {
           </button>
         </form>
       </details>
+      {r.signed_on &&
+        (() => {
+          const d = dataTerms.get(r.organisation_id);
+          return (
+            <details>
+              <summary>
+                {d?.responsible_party
+                  ? `Data-processing agreement ${d.dpa_version ?? ''}, signed ${d.dpa_signed_on ?? ''}: ${RESPONSIBLE[d.responsible_party] ?? ''}.`
+                  : "Record the data-processing agreement (POPIA: who is responsible for learners' data)"}
+              </summary>
+              <form method="post" class="stack">
+                <input type="hidden" name="org" value={r.organisation_id} />
+                <label>
+                  Signed on{' '}
+                  <input type="date" name="dpa_signed_on" required value={d?.dpa_signed_on ?? ''} />
+                </label>
+                <label>
+                  Agreement version{' '}
+                  <input name="dpa_version" required maxlength="20" value={d?.dpa_version ?? ''} />
+                </label>
+                <label>
+                  Responsible party
+                  <select name="responsible_party" required>
+                    {Object.entries(RESPONSIBLE).map(([v, label]) => (
+                      <option value={v} selected={d?.responsible_party === v}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button name="action" value="dpa">
+                  Record the agreement
+                </button>
+              </form>
+            </details>
+          );
+        })()}
       {r.signed_on && (
         <form method="post" class="stack">
           <input type="hidden" name="org" value={r.organisation_id} />
