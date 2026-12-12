@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.31 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.32 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -156,6 +156,7 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Full names and admission numbers on formal records (ASM-6b) | Printing learners' full names on the record sheet and the SA-SAMS capture sheet, and keeping admission numbers encrypted like names. Built behind the **`named_records`** switch | `docs/specs/assessment.md` §4.6, FR-F1, FR-R3 |
 | Event builder: guest teams and external organisers | Guest teams register children without accounts (full names and birth years, school, province, coach name and email) for an outside competition; the **external organiser as responsible party** and Robots For All as operator (an operator agreement); **media consent** per participant for an outside body (for example ITU) to publish images, with a parent's consent; keeping names 12 months after the event, then deleting; exports of names to the organiser. Behind the **`guest_teams`** switch | `docs/specs/event-builder.md` §7 |
 | Foundation workspaces and lessons | The **licence template** per foundation: accountability and indemnity for the foundation's own lessons (no Robots For All review while ring-fenced), the platform's liability as host, durations and release to the public library, what happens when the agreement ends, the content licence for released lessons (e.g. Creative Commons with credit), AI-drafted lessons; the **data-processing agreement** (who is responsible party and operator for the foundation's learners); monthly performance reports. Built behind the **`foundations`** switch (FO-a to FO-i; competitions and events also behind the licence switches `competitions` and `events`); the data-processing agreement is recorded per foundation in the back office (version, date signed, responsible party; FO-37) and shown to the foundation's staff | `docs/specs/foundations.md` §9 |
+| Code licence and repository split | Our own code **free for non-commercial use** under **PolyForm Noncommercial 1.0.0** (or an alternative the lawyer prefers), with commercial use only under a licence from the owner; a **contributor agreement** so the owner can keep licensing commercially; a trade-mark notice for the name and logo; the **licence for lessons** (released foundation lessons included) and kit designs; what the MIT licence on versions already published means (it can't be withdrawn for copies already taken). Needed before the public repository opens (REPO-c) | `docs/next.md` REPO-a to REPO-c |
 
 ## 4. Outcomes (filled in after the review)
 
@@ -211,3 +212,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.29 | 2026-12-06 | §3.1: kit designs and brand (design registration, trade mark search, kit licensing, third-party wording, the rhino cut file) |
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
 | 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
+| 0.32 | 2026-12-12 | §3.2: code licence and repository split |

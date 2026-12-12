@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.1 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -131,6 +131,7 @@ New features add their module to this list in their own spec. Claude Code keeps 
 - **Free at the core:** core learning is never part of a paid package (§3).
 - **Child safety:** switching a module on never skips a legal switch, a parent's consent or a module's own safety rules.
 - **Privacy:** module settings hold no learner data; usage is counted, not tracked per person.
+- **Open and closed parts** (CLAUDE.md §9.12): the module register and the check (MOD-1, MOD-2) are shared code that can go public; managing grants, packages, bulk changes and module reports (MOD-5 to MOD-9, MOD-18 to MOD-20) lives only in `apps/admin`. The protection never depends on the check's code being secret: grants live in our database and our servers enforce them.
 
 ## 7. Threat notes
 
@@ -162,3 +163,4 @@ New features add their module to this list in their own spec. Claude Code keeps 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-12 | First draft from the planning chat (owner, 2026-12-12) |
+| 0.2 | 2026-12-12 | §6: the open and closed parts (CLAUDE.md §9.12) |

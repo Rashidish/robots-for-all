@@ -40,7 +40,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 5. **Child safety and privacy (POPIA).** Collect the minimum data. See §7.
 6. **Free at the core.** Core learning never sits behind a paywall. Paid things (kits, certification, school dashboards) are add-ons.
 7. **Accessible.** WCAG 2.2 AA: keyboard navigation, alt text, contrast, captions, readable fonts.
-8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence.
+8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence. Our own code (owner, 2026-12-12) will be **free for non-commercial use** in a public repository, split off before go-live; the back office stays closed in a private one.
 
 ---
 
@@ -290,6 +290,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 9. **Ask, don't guess,** when a requirement is unclear or touches money, children's data or safety.
 10. **Deferred people checks:** anything only a person or real device can check (lesson review, build tests, printing, screen readers) goes into `docs/test-plan.md`, to be run when the full application is done. Automated tests still gate every merge.
 11. **The build queue:** `docs/next.md` is the ordered list of what to build next. The owner plans with Claude on claude.ai (the planning chat writes specs and the queue, never code); Claude Code builds. When asked to "do the next item", pull `main`, take the first unticked item, and tick it (date, PR) in the same PR. Stop at ⏸. **Version line and history:** only Claude Code changes this file's version line and adds its history rows. The planning chat edits the content only and lists the change under *CLAUDE.md changes to log* in `docs/next.md`; Claude Code logs each one as a history row in its next PR and deletes the line there.
+12. **The open/closed boundary** (owner, 2026-12-12): nothing outside `apps/admin` depends on `apps/admin`; back-office-only logic (module grants, packages, bulk changes, reports, AI generation, the review workflow) lives in `apps/admin`, never in shared packages; shared packages, the site and Workers' code hold nothing that must stay private (no secrets, no real settings), so the public half can be split off cleanly before go-live (`docs/next.md`, REPO-a to REPO-c).
 
 ### Commands
 Node 24 (see `.nvmrc`; minimum 22.17). Run from the repo root:
