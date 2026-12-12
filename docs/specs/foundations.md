@@ -134,6 +134,16 @@ Admins, editors and checkers sign in with an authenticator app (MFA).
 | FO-36 | **Export**: the admin can export the foundation's lessons (in our lesson format), programmes and reports at any time. Learner data follows M5's rules and the licence's data terms. |
 | FO-37 | **Who is responsible for learners' data** (responsible party and operator under POPIA) is set by the licence and the data-processing agreement (§9); until signed off, the `foundations` switch stays off. |
 
+### 6.9 Competitions and events (owner, 2026-12-12)
+
+| ID | Requirement |
+|---|---|
+| FO-38 | A foundation can run **community competitions** for its own centres and classes (for example centre against centre) and chooses who sees the leaderboard, as schools and clubs do. Needs the competition switches (competitions CP-36 to CP-38) and the per-foundation licence switch **`competitions`** (off by default). |
+| FO-39 | A verified foundation can run **events** from published event-builder templates without registering again as an event organiser. Needs `hosted_events` (event builder EV-32) and the per-foundation licence switch **`events`**, set to `members_only` or `open` (outsiders may enter); guest teams also need `guest_teams`. |
+| FO-40 | The foundation's branding (FO-4) on its competition and event pages, big screen, sheets and certificates. |
+| FO-41 | Competition and event figures in the foundation's impact report and monthly performance report (FO-31, FO-32), counts only. |
+| FO-42 | Competitions and events for members are part of the workspace; open events can be a paid add-on (an amount set in the back office; the funding model is parked). |
+
 ## 7. Threat notes
 
 - **Locked lessons leaking:** every request checked by the server (membership, foundation switch, lesson status); short-lived signed links for images and templates; no lesson text in public caches, the sitemap or the public service worker's shared cache.
@@ -169,6 +179,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 - **FO-f** AI drafting (FO-26 to FO-29).
 - **FO-g** impact and performance reports, monthly and on demand (FO-30 to FO-35).
 - **FO-h** export and data (FO-36, FO-37).
+- **FO-i** competitions and events (FO-38 to FO-42), after competitions CPT-8 (the switches).
 - ⏸ Owner review on the drafts preview, then a pilot with one foundation once the lawyer signs off.
 
 ## Version history

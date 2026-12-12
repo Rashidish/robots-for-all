@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-12 (planning chat): §3 "Competitions" and "Event builder" lines: every kind of competition and hosted event behind on/off switches (competitions §4.7, event builder EV-32), including foundations.
+
 
 
 ## Legal questions for the planning chat
@@ -450,6 +452,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **FO-g2: performance report on demand** (FO-32, FO-34; 2026-12-11, #459): per centre and programme, for any period, counts and percentages only. Built with migration 0173 and the console's *Performance report* (the admin; owners can run it too): classes, learners and active learners per centre; programme progress per class (answer sheets of our lessons and foundation lessons marked done, against the plan); checks gains, badges and certificates; facilitators, classes run and lessons taught; use of the foundation's own lessons, problems reported and takedowns; AI drafts and cost; paper use; kits requested and received. Learner counts of 1 to 9 come back empty (*fewer than 10*), and no percentage over fewer than 10 learners. CSV or print.
   - [ ] **FO-g3: monthly reports and comparison** (FO-33, FO-35): made on the 1st, sent by inbox and email as a PDF on our domain, kept and resent from the back office; a comparison across foundations.
 - [ ] **FO-h: export and data** (FO-36, FO-37).
+- [ ] **CPT-8: switches for every competition** (competitions §4.7 CP-36 to CP-40, event builder EV-32): the master `competitions` switch, one per kind (`community_competitions`, `official_competitions`, `simulator_challenges`, `real_robot_events`, `match_play`, `hosted_events`), who may organise per kind of organiser and per organisation, switching off mid-competition, server checks and audit log; off on the live site by default.
+- [ ] **FO-i: competitions and events for foundations** (FO-38 to FO-42): community competitions for its centres and classes, events from templates without a second registration, licence switches `competitions` and `events` (`members_only` or `open`), branding, figures in its reports.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
 ### Last: kit store stock and fulfilment
