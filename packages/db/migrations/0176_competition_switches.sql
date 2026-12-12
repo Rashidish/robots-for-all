@@ -1,7 +1,8 @@
 -- Competitions CPT-8 (competitions spec §4.7, CP-36 to CP-40; event builder EV-32): every kind of
 -- competition behind an on/off switch, checked by the server.
 --   * The master `competitions` switch, one switch per kind (community and official; simulator
---     challenges, real-robot events and match play; hosted events from event templates), and one
+--     challenges, real-robot events and match play; hosted events from event templates
+--     other than a format's built-in one), and one
 --     per kind of organiser (schools, clubs, families, foundations, event organisers, teachers'
 --     class competitions). A competition runs only while every switch it needs is on and its
 --     organisation is not switched off on its own (an override with a reason).
@@ -55,7 +56,10 @@ as $$
     case when p_format::text in ('sim_challenge', 'season_run', 'maze_day') then 'simulator_challenges'
          when p_format::text in ('robot_timed', 'robot_showcase') then 'real_robot_events'
          when p_format::text = 'robot_match' then 'match_play' end,
-    case when p_template is not null then 'hosted_events' end,
+    -- Hosted events: a template other than the format's built-in one (every competition links
+    -- its format's built-in template, migration 0101).
+    case when p_template is not null and p_template is distinct from public.format_template(p_format)
+         then 'hosted_events' end,
     case when not p_official and p_org is not null then
       (select 'organiser_' || o.kind::text from public.organisations o where o.id = p_org) end,
     case when not p_official and p_class is not null then 'organiser_classes' end

@@ -92,6 +92,23 @@ describe('competition switches', () => {
     await setSwitch('real_robot_events', false);
     await expect(competition({ format: 'robot_timed' })).rejects.toThrow(/real_robot_events/);
     await competition();
+    // Hosted events: a template other than the format's built-in one (EV-32).
+    await setSwitch('real_robot_events', true);
+    await setSwitch('hosted_events', false);
+    const built = await competition({ format: 'robot_timed', status: 'draft' });
+    await t.owner(`update public.competitions set status = 'open' where id = $1`, [built]);
+    await t.owner(`update public.competitions set status = 'draft' where id = $1`, [built]);
+    await t.owner(`insert into public.event_templates (id, version, format) values
+      ('league-run', 1, 'robot_timed')`);
+    await t.owner(
+      `update public.competitions set template_id = 'league-run', template_version = 1
+        where id = $1`,
+      [built]
+    );
+    await expect(
+      t.owner(`update public.competitions set status = 'open' where id = $1`, [built])
+    ).rejects.toThrow(/hosted_events/);
+    await setSwitch('hosted_events', true);
     await setSwitch('competitions', false);
     await expect(competition({ official: true })).rejects.toThrow(/competitions/);
     // A draft can't be opened while switched off.
