@@ -464,6 +464,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **MOD-c: every page and service uses the check** (MOD-14 to MOD-17): switching off hides, refuses new work, deletes nothing, tells people in plain words, works offline.
 - [ ] **MOD-d: modules inside the organisation** (MOD-10 to MOD-13): the Modules page for organisation admins (centres, classes, teachers, module settings such as AI caps), *Not included* with a request, teachers switching off for their own class.
 - [ ] **MOD-e: packages and module reports** (MOD-18 to MOD-20): named sets of add-on modules applied in one step, no prices yet; which organisations have which modules and how much each is used.
+- [ ] **MOD-f: sub-switches and limits** (spec `docs/specs/modules.md` §5.7, MOD-21 to MOD-26, MOD-31): sub-switches and five kinds of limit (rate, quota, size, at once, quality) in the register, hard floors and ceilings in code (safety limits only tighten), tightest value across levels, enforced by every service, plain-words fallback at a limit; the helper, parent-channel, room, upload and live caps move in unchanged.
+- [ ] **MOD-g: limits in the back office** (MOD-27 to MOD-30, MOD-32; list in §5.8): screens built from the register, usage against limits with 80% and 100% warnings, preview and second confirm, emergency stop, audit; then wire the §5.8 sub-switches and limits module by module.
 - [ ] ⏸ **Owner review** of modules on the drafts preview.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
