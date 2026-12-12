@@ -59,7 +59,15 @@ if (Astro.request.method === 'POST') {
                 p_version: String(form.get('dpa_version') ?? '').trim(),
                 p_responsible: String(form.get('responsible_party') ?? '')
               })
-            : null;
+            : action === 'events'
+              ? supabase.rpc('set_foundation_event_switches', {
+                  p_org: org,
+                  p_competitions: form.get('competitions') === 'on',
+                  p_events: String(form.get('events') ?? 'off'),
+                  p_open_event_fee_zar: Number(form.get('open_event_fee_zar')) || null,
+                  p_reason: String(form.get('reason') ?? '').trim()
+                })
+              : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -72,7 +80,9 @@ if (Astro.request.method === 'POST') {
           ? 'AI drafting caps saved.'
           : action === 'dpa'
             ? 'Data-processing agreement recorded.'
-            : 'Switches saved.';
+            : action === 'events'
+              ? 'Competition and event switches saved.'
+              : 'Switches saved.';
 }
 
 interface Row {
@@ -117,6 +127,23 @@ const dataTerms = new Map(
     ((await supabase.rpc('foundation_data_terms_for_back_office')).data as DataTerms[] | null) ?? []
   ).map((d) => [d.organisation_id, d])
 );
+interface EventSwitches {
+  organisation_id: string;
+  competitions: boolean;
+  events: string;
+  open_event_fee_zar: number | null;
+}
+const eventSwitches = new Map(
+  (
+    ((await supabase.rpc('foundation_event_switches_for_back_office')).data as
+      EventSwitches[] | null) ?? []
+  ).map((d) => [d.organisation_id, d])
+);
+const EVENTS: Record<string, string> = {
+  off: 'Off',
+  members_only: 'Members only: its own centres and classes enter',
+  open: 'Open: outsiders may enter (guest teams also need the guest_teams legal switch)'
+};
 const RESPONSIBLE: Record<string, string> = {
   foundation: 'The foundation is the responsible party; Robots For All is its operator',
   robots_for_all: 'Robots For All is the responsible party'
@@ -219,6 +246,47 @@ const ON_END: Record<string, string> = {
                 </button>
               </form>
             </details>
+          );
+        })()}
+      {r.signed_on &&
+        (() => {
+          const e = eventSwitches.get(r.organisation_id);
+          return (
+            <form method="post" class="stack">
+              <input type="hidden" name="org" value={r.organisation_id} />
+              <h3>Competitions and events (FO-38 to FO-42)</h3>
+              <label class="check">
+                <input type="checkbox" name="competitions" checked={e?.competitions ?? false} />{' '}
+                Community competitions for its own centres and classes
+              </label>
+              <label>
+                Events from published templates
+                <select name="events">
+                  {Object.entries(EVENTS).map(([v, label]) => (
+                    <option value={v} selected={(e?.events ?? 'off') === v}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Open-event fee in rand (recorded for the add-on; nothing is charged yet){' '}
+                <input
+                  type="number"
+                  name="open_event_fee_zar"
+                  min="0"
+                  max="1000000"
+                  value={e?.open_event_fee_zar ?? ''}
+                />
+              </label>
+              <label>
+                What in the licence allows this
+                <input type="text" name="reason" minlength="5" maxlength="300" required />
+              </label>
+              <button name="action" value="events">
+                Save competitions and events
+              </button>
+            </form>
           );
         })()}
       {r.signed_on && (

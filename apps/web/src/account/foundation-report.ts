@@ -26,6 +26,8 @@ export interface PerformanceReport {
   ai_drafting: { drafts: number; cost_cents: number };
   paper: { on_paper: Count; on_screen: Count };
   kits: { requested: number; received: number };
+  /** Competitions and events (FO-41); missing from reports kept before it. */
+  competitions?: { competitions: number; events: number; entrants: Count; certificates: Count };
   whole_foundation: boolean;
 }
 
@@ -62,7 +64,15 @@ export function reportLines(r: PerformanceReport, t: Words): [string, string][] 
     [t('foundation_performance_on_paper'), whole(r.paper.on_paper)],
     [t('foundation_performance_on_screen'), whole(r.paper.on_screen)],
     [t('foundation_performance_kits_requested'), String(r.kits.requested)],
-    [t('foundation_performance_kits_received'), String(r.kits.received)]
+    [t('foundation_performance_kits_received'), String(r.kits.received)],
+    ...(r.competitions
+      ? ([
+          [t('foundation_performance_competitions'), String(r.competitions.competitions)],
+          [t('foundation_performance_events'), String(r.competitions.events)],
+          [t('foundation_performance_entrants'), n(r.competitions.entrants)],
+          [t('foundation_performance_competition_certificates'), n(r.competitions.certificates)]
+        ] as [string, string][])
+      : [])
   ];
 }
 

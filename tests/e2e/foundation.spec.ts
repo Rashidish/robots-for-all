@@ -947,3 +947,45 @@ test('a foundation admin sees who is responsible for its data and exports everyt
   await expect(section.getByRole('status')).toContainText('1 lessons, 1 programmes');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('a foundation admin sees the competitions and events its licence allows', async ({ page }) => {
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    const select = url.searchParams.get('select') ?? '';
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_licences':
+        return reply(
+          select.includes('events') ? [{ competitions: true, events: 'members_only' }] : []
+        );
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  const section = page.getByRole('region', { name: 'Competitions and events' });
+  await expect(section.getByText(/centre against centre/)).toBeVisible();
+  await expect(section.getByText(/for your own centres and classes\.$/)).toBeVisible();
+  await expect(
+    section.getByRole('link', { name: 'Set up a competition or event' })
+  ).toHaveAttribute('href', '/competitions/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

@@ -33,6 +33,19 @@ describe('the performance report lines', () => {
     expect(lines.get('foundation_performance_on_paper')).toBe('12');
   });
 
+  it('adds competitions and events when the report has them (FO-41)', () => {
+    expect(new Map(reportLines(r, t)).has('foundation_performance_events')).toBe(false);
+    const lines = new Map(
+      reportLines(
+        { ...r, competitions: { competitions: 2, events: 1, entrants: null, certificates: 14 } },
+        t
+      )
+    );
+    expect(lines.get('foundation_performance_events')).toBe('1');
+    expect(lines.get('foundation_performance_entrants')).toBe('foundation_impact_fewer');
+    expect(lines.get('foundation_performance_competition_certificates')).toBe('14');
+  });
+
   it('shows checks and paper as — for part of the foundation', () => {
     const lines = new Map(reportLines({ ...r, whole_foundation: false }, t));
     expect(lines.get('foundation_performance_improved')).toBe('—');
