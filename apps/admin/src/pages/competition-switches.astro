@@ -1,0 +1,169 @@
+---
+// Configuration → Competition switches (competitions §4.7, CP-36 to CP-40; event builder EV-32;
+// migration 0176). The master switch, one per kind of competition, one per kind of organiser,
+// and single organisations switched off. Everything starts off on the live site. Switching off
+// pauses what is running (nothing new is entered, judged or scored; results stay readable) and
+// switching back on carries on. Every change needs a reason and is in the audit log; the
+// database checks all of this, not only this page.
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const ABOUT: Record<string, string> = {
+  competitions: 'Every competition and event (the master switch).',
+  community_competitions: 'Competitions run by schools, clubs, families, teachers and organisers.',
+  official_competitions: 'Official Robots For All competitions.',
+  simulator_challenges: 'Simulator challenges, season runs and maze days.',
+  real_robot_events: 'Real-robot events: timed runs and showcases.',
+  match_play: 'Match play: robots against robots.',
+  hosted_events: 'Events built from an event template (event builder EV-32).',
+  organiser_school: 'Schools may organise.',
+  organiser_club: 'Clubs may organise.',
+  organiser_family: 'Families may organise.',
+  organiser_foundation:
+    'Foundations may organise (each also needs its licence switch, foundations FO-38).',
+  organiser_organiser: 'Event organisers may organise.',
+  organiser_classes: 'Teachers may run competitions for one class.'
+};
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const key = String(form.get('key') ?? '');
+  const org = String(form.get('org') ?? '').trim();
+  const reason = String(form.get('reason') ?? '').trim();
+  const call =
+    action === 'on' || action === 'off'
+      ? supabase.rpc('set_competition_switch', {
+          p_key: key,
+          p_on: action === 'on',
+          p_reason: reason
+        })
+      : action === 'org_off' || action === 'org_on'
+        ? supabase.rpc('set_competition_org_override', {
+            p_org: org,
+            p_off: action === 'org_off',
+            p_reason: reason
+          })
+        : null;
+  const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else
+    notice =
+      action === 'on'
+        ? `“${key}” is on.`
+        : action === 'off'
+          ? `“${key}” is off. What it covers is paused; results stay readable.`
+          : action === 'org_off'
+            ? 'That organisation’s competitions are switched off.'
+            : 'That organisation’s competitions are back on.';
+}
+
+interface Row {
+  key: string;
+  is_on: boolean;
+  reason: string | null;
+  updated_at: string;
+  running: number;
+}
+interface Override {
+  organisation_id: string;
+  organisation: string;
+  kind: string;
+  reason: string;
+  set_at: string;
+}
+const { data, error: readError } = await supabase.rpc('competition_switches_for_back_office');
+const rows = (data as Row[] | null) ?? [];
+const { data: od } = await supabase.rpc('competition_org_overrides_for_back_office');
+const overrides = (od as Override[] | null) ?? [];
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Competition switches">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    A competition runs only while every switch it needs is on. Switching one off pauses what it
+    covers straight away: nothing new is made, opened, entered, judged or scored, results stay
+    readable and nothing is deleted. Switching it back on carries on where it stopped. The site
+    switch <code>competitions</code> on Site settings hides the pages too.
+  </p>
+  {rows.map((r) => (
+    <section>
+      <h2>
+        <code>{r.key}</code>: {r.is_on ? 'on' : 'off'}
+      </h2>
+      <p>{ABOUT[r.key] ?? ''}</p>
+      <p class="muted">
+        Changed {when(r.updated_at)}
+        {r.reason ? `: ${r.reason}` : ''}. Running now: {r.running}.
+      </p>
+      <form method="post">
+        <input type="hidden" name="key" value={r.key} />
+        <input type="hidden" name="action" value={r.is_on ? 'off' : 'on'} />
+        <label>
+          Reason
+          <input type="text" name="reason" minlength="10" maxlength="300" required />
+        </label>
+        <button type="submit">
+          {r.is_on
+            ? r.running > 0
+              ? `Switch off (pauses ${r.running} running)`
+              : 'Switch off'
+            : 'Switch on'}
+        </button>
+      </form>
+    </section>
+  ))}
+  <section>
+    <h2>Organisations switched off</h2>
+    {overrides.length === 0 ? (
+      <p>None.</p>
+    ) : (
+      <ul>
+        {overrides.map((o) => (
+          <li>
+            {o.organisation} ({o.kind}), {when(o.set_at)}: {o.reason}
+            <form method="post">
+              <input type="hidden" name="action" value="org_on" />
+              <input type="hidden" name="org" value={o.organisation_id} />
+              <label>
+                Reason
+                <input type="text" name="reason" minlength="10" maxlength="300" required />
+              </label>
+              <button type="submit">Switch back on</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    )}
+    <form method="post">
+      <input type="hidden" name="action" value="org_off" />
+      <label>
+        Organisation id
+        <input type="text" name="org" pattern="[0-9a-f-]{36}" required />
+      </label>
+      <label>
+        Reason
+        <input type="text" name="reason" minlength="10" maxlength="300" required />
+      </label>
+      <button type="submit">Switch this organisation’s competitions off</button>
+    </form>
+  </section>
+</Admin>

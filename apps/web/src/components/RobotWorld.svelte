@@ -24,7 +24,7 @@
     WorldLink
   } from '../code/world-link';
   import { saDate, seasonState } from '../../../../packages/sim/src/season';
-  import { featureOn } from '../site';
+  import { competitionsShown, featureOn } from '../site';
   import type { CallRecord } from '../../../../packages/sim/src/index';
   import {
     type InputId,
@@ -34,7 +34,7 @@
   } from '../../../../packages/rerun/src/inputs';
 
   // Competitions (CPT-2): "Enter this run" is loaded only where competitions can be on.
-  const competitions = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+  const competitions = competitionsShown();
   // Loaded after the first run ends (or at once if entries are waiting to be sent), so the
   // editor's first load carries none of it.
   let EnterRun = $state<typeof import('./EnterRun.svelte').default | null>(null);

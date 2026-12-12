@@ -6,10 +6,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { m, pageLang } from '../i18n';
 import { worldIds, worldPublished } from '../lessons/worlds';
 import { seasonIds } from '../lessons/seasons';
-import { featureOn } from '../site';
+import { competitionsShown, featureOn } from '../site';
 import { FORMAT_TEMPLATES, runsAs, Template } from '../../../../packages/events/src/template';
 
-const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const open = competitionsShown();
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('comp_') || key.startsWith('guest_'))

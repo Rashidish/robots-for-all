@@ -78,6 +78,16 @@
   let signedIn = $state(false);
   let listed = $state<ListedCompetition[]>([]);
   let mine = $state<MyCompetition[]>([]);
+  // Competitions paused by a switch in the back office (CPT-8, CP-39): results stay readable.
+  let paused = $state<Record<string, boolean>>({});
+  async function loadPaused(ids: string[]) {
+    const runs = await Promise.all(
+      ids.map((id) =>
+        client.rpc<boolean>('competition_running', { p_competition: id }).catch(() => true)
+      )
+    );
+    paused = { ...paused, ...Object.fromEntries(ids.map((id, i) => [id, runs[i] === false])) };
+  }
   let places = $state<Place[]>([]);
   let leads = $state<{ id: string; name: string }[]>([]);
   let staff = $state<Record<string, { user_id: string; display_name: string; role: string }[]>>({});
@@ -125,6 +135,7 @@
     signedIn = s !== null;
     if (signedIn) {
       listed = sortListed(await client.rpc<ListedCompetition[]>('competitions_list'));
+      void loadPaused(listed.map((c) => c.id));
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -174,6 +185,7 @@
       .filter((x) => x.role === 'admin' && x.organisations?.kind === 'school')
       .map((x) => ({ id: x.organisations?.id ?? '', name: x.organisations?.name ?? '' }));
     mine = m;
+    void loadPaused(m.filter((c) => c.status === 'open').map((c) => c.id));
     for (const l of leads) {
       staff[l.id] = await client.rpc('organisation_staff_list', { p_org: l.id });
       organisers[l.id] = await client
@@ -308,6 +320,9 @@
             {c.organiser}{c.province ? ` · ${c.province}` : ''} ·
             <strong>{t(`comp_state_${c.state}`)}</strong>
           </p>
+          {#if paused[c.id]}
+            <p class="notice" role="status">{t('comp_paused')}</p>
+          {/if}
           <p>
             {formatName(c.format)}{c.world_id ? `: ${worldName(c.world_id)}` : ''} ·
             {when(c.opens_at)} – {when(c.closes_at)}
@@ -370,6 +385,9 @@
           <strong>{t(`comp_status_${c.status}`)}</strong> · {t(`comp_vis_${c.visibility}`)} ·
           {when(c.opens_at)} – {when(c.closes_at)}
         </p>
+        {#if paused[c.id]}
+          <p class="notice" role="status">{t('comp_paused')}</p>
+        {/if}
         {#if c.format === 'maze_day' && c.maze_number}
           <p class="muted">{t('comp_maze_secret')} {c.maze_number}</p>
         {/if}
@@ -575,6 +593,11 @@
   .cards {
     list-style: none;
     padding: 0;
+  }
+  .notice {
+    padding: var(--space-2) var(--space-4);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface);
   }
   .card {
     margin-block: var(--space-2);

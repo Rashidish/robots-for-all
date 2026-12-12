@@ -32,7 +32,8 @@ describe('Configuration → Site', () => {
             'feature_newsletter',
             'feature_projects',
             'feature_project_kits',
-            'feature_foundations'
+            'feature_foundations',
+            'feature_competitions'
           ].includes(k)
       )
     );

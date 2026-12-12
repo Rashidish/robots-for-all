@@ -41,7 +41,11 @@ export const FEATURES = [
   'project_kits',
   // Foundations FO-a2: the Foundation console on /foundation/ (off until the lawyer signs off the
   // licence template, like the foundations legal switch the server checks).
-  'foundations'
+  'foundations',
+  // Competitions CPT-8 (spec §4.7, CP-36): the competitions pages, links and event pages (off on
+  // the live site; each kind, who may organise and each organisation have their own switches in
+  // the database, which the server checks).
+  'competitions'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

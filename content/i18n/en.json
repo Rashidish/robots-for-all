@@ -1801,6 +1801,7 @@
   "comp_mine_none": "You haven't set up a competition yet.",
   "comp_status_draft": "Draft",
   "comp_status_open": "Open",
+  "comp_paused": "Paused for now: nothing new can be entered, judged or scored. Results stay readable, and it carries on when it is switched back on.",
   "comp_status_cancelled": "Cancelled",
   "comp_vis_entrants": "Leaderboard: entrants only",
   "comp_vis_organisation": "Leaderboard: our school or club",

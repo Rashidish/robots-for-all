@@ -19,10 +19,18 @@ export class TestDb {
     this.db = db;
   }
 
-  static async create(users: Record<string, string>): Promise<TestDb> {
+  /**
+   * liveSwitches: keep the competition switches (migration 0176) as the live site starts, all
+   * off. Otherwise they are on, as on the drafts preview, so tests of competitions run.
+   */
+  static async create(
+    users: Record<string, string>,
+    { liveSwitches = false }: { liveSwitches?: boolean } = {}
+  ): Promise<TestDb> {
     const t = new TestDb(new PGlite());
     await t.db.exec(stub);
     for (const m of migrations) await t.db.exec(m);
+    if (!liveSwitches) await t.db.exec(`update public.competition_switches set is_on = true`);
     for (const [id, email] of Object.entries(users)) {
       await t.db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, email]);
     }

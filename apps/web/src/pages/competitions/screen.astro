@@ -3,9 +3,9 @@
 // service worker after one visit, and the last state seen stays on the device (CP-19).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
-import { featureOn } from '../../site';
+import { competitionsShown } from '../../site';
 
-const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const open = competitionsShown();
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('comp_'))
