@@ -693,16 +693,99 @@ test('a foundation admin runs its impact report and saves it as CSV', async ({ p
   });
 
   await page.goto('/foundation/');
-  await expect(page.getByRole('heading', { name: 'Impact report' })).toBeVisible();
-  await page.getByLabel('What to count').selectOption('badges_awarded');
-  await page.getByLabel('Split by').selectOption('gender');
-  await page.getByRole('button', { name: 'Show the report' }).click();
+  const report = page.getByRole('region', { name: 'Impact report' });
+  await expect(report).toBeVisible();
+  await report.getByLabel('What to count').selectOption('badges_awarded');
+  await report.getByLabel('Split by').selectOption('gender');
+  await report.getByRole('button', { name: 'Show the report' }).click();
   await expect.poll(() => asked).toContain('"p_splits":["gender"]');
-  const table = page.getByRole('table');
+  const table = report.getByRole('table');
   await expect(table.getByRole('row', { name: /Female 42/ })).toBeVisible();
   await expect(table.getByRole('row', { name: /Male Fewer than 10/ })).toBeVisible();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Save as CSV' }).click();
+  await report.getByRole('button', { name: 'Save as CSV' }).click();
   expect((await download).suggestedFilename()).toMatch(/^impact-badges_awarded-.*\.csv$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('a foundation admin runs a performance report for one centre', async ({ page }) => {
+  let asked = '';
+  await page.addInitScript((access) => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({
+        accessToken: access,
+        refreshToken: 'r1',
+        expiresAt: 4102444800,
+        userId: 'u1'
+      })
+    );
+  }, token('aal2'));
+  await page.route('**/lesson-store/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
+  );
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (b: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(b) });
+    switch (url.pathname) {
+      case '/db/rest/v1/rpc/my_foundations':
+        return reply([signedIn('admin')]);
+      case '/db/rest/v1/foundation_centres':
+        return reply([{ id: '22222222-2222-4222-8222-222222222222', name: 'Soweto Centre' }]);
+      case '/db/rest/v1/rpc/foundation_performance':
+        asked = route.request().postData() ?? '';
+        return reply({
+          totals: { classes: 2, learners: 24, active: null },
+          centres: [{ centre: 'Soweto Centre', classes: 2, learners: 24, active: null }],
+          programmes: [
+            {
+              programme: 'Term robots',
+              class: 'Saturday robots',
+              planned: 8,
+              learners: 14,
+              done_pct: 38
+            },
+            {
+              programme: 'Term robots',
+              class: 'Small group',
+              planned: 8,
+              learners: null,
+              done_pct: null
+            }
+          ],
+          learning: { improved: 0, badges: 12, certificates: 3 },
+          facilitators: { facilitators: 2, classes_run: 2, lessons_taught: 9 },
+          own_lessons: {
+            published: 1,
+            lessons_used: 1,
+            times_done: 15,
+            problems_reported: 0,
+            taken_down: 0
+          },
+          ai_drafting: { drafts: 2, cost_cents: 150 },
+          paper: { on_paper: 0, on_screen: 0 },
+          kits: { requested: 3, received: 1 },
+          whole_foundation: false
+        });
+      default:
+        return reply(url.pathname.includes('/rpc/') ? null : []);
+    }
+  });
+
+  await page.goto('/foundation/');
+  const report = page.getByRole('region', { name: 'Performance report' });
+  await report.getByLabel('Centre').selectOption('Soweto Centre');
+  await report.getByRole('button', { name: 'Show the report' }).click();
+  await expect.poll(() => asked).toContain('"p_centre":"22222222-2222-4222-8222-222222222222"');
+  await expect(report.getByText('Learners enrolled').first()).toBeVisible();
+  await expect(report.getByRole('row', { name: /Saturday robots 8 38%/ })).toBeVisible();
+  await expect(
+    report.getByRole('row', { name: /Small group 8 Fewer than 10 learners/ })
+  ).toBeVisible();
+  await expect(report.getByText(/counted for the whole foundation only/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Save as CSV' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^performance-.*\.csv$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
