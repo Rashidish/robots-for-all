@@ -4,7 +4,7 @@ import '../styles/components.css';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../brand-icons';
 import { localHref, m, pageLang } from '../i18n';
-import { featureOn } from '../site';
+import { competitionsShown } from '../site';
 import { siteLanguages } from '../site-languages';
 
 // Brand §5b: the banner with the tagline, then icon tiles, 4 per row. Only places the public
@@ -17,7 +17,7 @@ const tiles: { icon: IconName; href: string; label: string }[] = [
   { icon: 'machines', href: '/machines/', label: m.tile_machines() },
   { icon: 'electronics', href: '/electronics/', label: m.tile_electronics() },
   { icon: 'badges', href: '/badges/', label: m.tile_badges() },
-  ...(featureOn('accounts') || __RFA_SHOW_DRAFTS__
+  ...(competitionsShown()
     ? [{ icon: 'compete' as const, href: '/competitions/', label: m.tile_compete() }]
     : []),
   { icon: 'about', href: '/about/', label: m.nav_about() }

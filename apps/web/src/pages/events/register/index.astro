@@ -5,9 +5,9 @@
 // guest_teams legal switch.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { m, pageLang } from '../../../i18n';
-import { featureOn } from '../../../site';
+import { competitionsShown, featureOn } from '../../../site';
 
-const open = (featureOn('accounts') && featureOn('guest_teams')) || __RFA_SHOW_DRAFTS__;
+const open = (competitionsShown() && featureOn('guest_teams')) || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(

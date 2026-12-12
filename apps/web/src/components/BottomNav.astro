@@ -8,7 +8,7 @@
 import LanguageSwitch from './LanguageSwitch.astro';
 import type { NAV_ICONS } from '../brand-icons';
 import { localHref, m } from '../i18n';
-import { featureOn } from '../site';
+import { competitionsShown, featureOn } from '../site';
 import { basePath } from '../site-languages';
 
 interface Props {
@@ -92,9 +92,7 @@ const menu = [
     : []),
   { base: '/electronics/', label: m.nav_electronics() },
   { base: '/badges/', label: m.tile_badges() },
-  ...(featureOn('accounts') || __RFA_SHOW_DRAFTS__
-    ? [{ base: '/competitions/', label: m.tile_compete() }]
-    : []),
+  ...(competitionsShown() ? [{ base: '/competitions/', label: m.tile_compete() }] : []),
   { base: '/about/', label: m.nav_about() },
   { base: '/privacy/', label: m.nav_privacy() }
 ].map((item) => ({ ...item, href: localHref(item.base), here: !learner && inSection(item.base) }));

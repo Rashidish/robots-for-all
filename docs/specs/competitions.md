@@ -245,6 +245,7 @@ One PR per step; ⏸ marks a stop for review.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.24 | 2026-12-12 | CPT-8 built (§4.7): switches in the database (migration 0176) checked by triggers, the back office's *Competition switches* page, the `competitions` site switch, the *Paused for now* notice |
 | 0.23 | 2026-12-12 | Owner: §4.7 switches for every kind of competition, who may organise and per organisation (CP-36 to CP-40); step CPT-8 |
 | 0.22 | 2026-12-05 | CPT-2b2 built (§9 step 2b): rerun results, the back-office switch, the organiser's device, the people check |
 | 0.21 | 2026-12-05 | CPT-2b1 built (§9 step 2b): the headless rerun; CP-5a compares only calls that change the robot |

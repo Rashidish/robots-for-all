@@ -1,9 +1,9 @@
 ---
 import { localHref, m } from '../i18n';
-import { featureOn } from '../site';
+import { competitionsShown } from '../site';
 
 // Competitions need accounts, so their link shows when accounts are on (or in the drafts preview).
-const competitions = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const competitions = competitionsShown();
 ---
 
 <footer class="site-footer">

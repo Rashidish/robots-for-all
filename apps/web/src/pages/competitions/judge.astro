@@ -4,10 +4,10 @@
 // then works at a venue without internet and sends scores when a connection returns.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
-import { featureOn } from '../../site';
+import { competitionsShown } from '../../site';
 import { starterLink } from '../../lessons/programs';
 
-const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const open = competitionsShown();
 // The timing gate's program (CPT-4e), opened in the code editor to send to both gates.
 const gate = starterLink('p2-timer-01', 'timing-gate') ?? '';
 const labels = Object.fromEntries(

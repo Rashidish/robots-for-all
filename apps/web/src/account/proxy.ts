@@ -75,6 +75,7 @@ export const RPC = new Set([
   'my_foundation_monthly_reports',
   'read_foundation_monthly_report',
   'record_foundation_export',
+  'competition_running',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',

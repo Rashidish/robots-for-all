@@ -17,6 +17,7 @@
     "newsletter": false,
     "projects": false,
     "project_kits": false,
-    "foundations": false
+    "foundations": false,
+    "competitions": false
   }
 }
