@@ -2,7 +2,7 @@
   "name": "@robots-for-all/blocks",
   "private": true,
   "description": "Program model for the block editor: validation, MicroPython generator and interpreter (M3)",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

@@ -1,6 +1,7 @@
 {
   "name": "@robots-for-all/admin",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Back office (ADR-0009, ADR-0011): admin only, a Cloudflare Worker on admin.robotsforall.org.za behind Cloudflare Access",
   "type": "module",
   "scripts": {
