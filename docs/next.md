@@ -19,6 +19,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-12 (planning chat): §3 back office "Modules" line (spec `docs/specs/modules.md`): every feature is a module switched on or off per platform, kind of organisation and organisation, managed inside the organisation by its admin; core learning never sold or withheld.
+
 
 ## Legal questions for the planning chat
 
@@ -454,6 +456,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **FO-h: export and data** (FO-36, FO-37; 2026-12-12, #461). Built with migration 0175. *Export everything* in the console's *Export and data* (the admin): one zip with the foundation's lessons in our lesson format (`index.md`, translations as `index.<lang>.md`, pictures in `images/`, each marked draft), `lessons.json` (status in the workspace, languages), `programmes.json` and the monthly reports; at any time, also after the agreement ends; each export in the foundation's activity log; no learners' data. The zip is written in the browser (files stored, no dependency). The data-processing agreement (version, date signed, responsible party: the foundation with us as operator, or us) is recorded with the licence in the back office's *Foundations* screen and shown in the console. The `foundations` switch stays off until the lawyer signs off.
 - [x] **CPT-8: switches for every competition** (2026-12-12, #462) (competitions §4.7 CP-36 to CP-40, event builder EV-32): the master `competitions` switch, one per kind (`community_competitions`, `official_competitions`, `simulator_challenges`, `real_robot_events`, `match_play`, `hosted_events`), who may organise per kind of organiser and per organisation, switching off mid-competition, server checks and audit log; off on the live site by default.
 - [x] **FO-i: competitions and events for foundations** (2026-12-12, #463) (FO-38 to FO-42): community competitions for its centres and classes, events from templates without a second registration, licence switches `competitions` and `events` (`members_only` or `open`), branding, figures in its reports.
+- [ ] **MOD-a: modules, the register and the check** (spec `docs/specs/modules.md` MOD-1 to MOD-4): one checked register of every module (kind core, add-on or legal; dependencies; defaults per kind of organisation), one check in the order of spec §2 used by the site, its offline code and every service, server checks; the site feature switches, CPT-8's competition switches and the foundation licence switches move in with no change in behaviour.
+- [ ] **MOD-b: modules in the back office** (MOD-5 to MOD-9): per organisation (on, off or default, with reasons), defaults per kind of organisation, platform switches, bulk changes with a preview, audit log, owner role.
+- [ ] **MOD-c: every page and service uses the check** (MOD-14 to MOD-17): switching off hides, refuses new work, deletes nothing, tells people in plain words, works offline.
+- [ ] **MOD-d: modules inside the organisation** (MOD-10 to MOD-13): the Modules page for organisation admins (centres, classes, teachers, module settings such as AI caps), *Not included* with a request, teachers switching off for their own class.
+- [ ] **MOD-e: packages and module reports** (MOD-18 to MOD-20): named sets of add-on modules applied in one step, no prices yet; which organisations have which modules and how much each is used.
+- [ ] ⏸ **Owner review** of modules on the drafts preview.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
 ### Last: kit store stock and fulfilment

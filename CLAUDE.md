@@ -77,6 +77,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - Human review and publishing workflow for all AI-generated content
 - Scoring completed challenge projects by phase/level (completion, function, presentation, etc.)
 - Coach verification, content moderation, kit catalogue
+- **Modules** (spec `docs/specs/modules.md`, owner 2026-12-12): every feature is a module switched on or off for the platform, per kind of organisation and per organisation (schools, clubs, families, foundations within their licence, event organisers), with packages of modules; an organisation's admin manages its granted modules for its centres, classes and teachers; legal switches and consent always apply on top; core learning is never sold or withheld from an organisation
 - **Impact reporting**: configurable reports for every audience (teachers, schools, clubs, the education department, funders, investors), counts only with a minimum group size of 10, covering every kind of user; anonymous print counts; gender (female or male) required once at enrolment for everyone (no opt-out; lawyer to confirm before go-live) and an age band; public `/impact/` page (spec `docs/specs/impact-reporting.md`); **paper use**: sheets printed (anonymous, or per school for formal assessment) and work done on paper against on screen, to show the paper saved by moving work online (spec `docs/specs/paper-use.md`)
 
 ---
