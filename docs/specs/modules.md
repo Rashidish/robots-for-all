@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.2 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -126,6 +126,57 @@ New features add their module to this list in their own spec. Claude Code keeps 
 |---|---|
 | MOD-20 | The back office can report which modules and packages each organisation has, and how much each module is used (counts only, as impact reporting), to decide what to offer and, later, to bill. |
 
+### 5.7 Sub-switches and limits (v0.3)
+
+Owner (2026-12-12): *"For each function and sub-function I would like an on/off switch and a throttle (max and min), to better manage the platform and make the back office complete."* Decided: switches only where a sub-function costs money, carries risk or may be sold separately (about 60 to 80 in all, §5.8), not on every item of the platform map.
+
+| ID | Requirement |
+|---|---|
+| MOD-21 | **Sub-switches**: a module can declare sub-switches in the register (MOD-1), each with an id, a name, a default per kind of organisation and the module it belongs to. A sub-switch is checked by the same check (MOD-2) through the same levels (§2), and is off whenever its module is off. |
+| MOD-22 | **Limits**: a module or sub-switch can declare limits in the register, each of one of five kinds: **rate** (per minute or hour), **quota** (per day or month, counts or rand), **size** (file size, length, people in a room), **at once** (how many running together) and **quality** (for example video bitrate). Each limit has a unit, what it is counted per (person, class, organisation, platform) and a default. |
+| MOD-23 | **Bounds in code**: each limit declares a **hard floor and ceiling** in the register. The back office sets values only inside them. Safety limits (for example the electronics lab's 6 V cap, the minimum group of 10 in reports, children's stricter AI caps) are bounds the back office can tighten, never loosen. A minimum is set only where it means something (for example the lowest bitrate that keeps a live session usable). |
+| MOD-24 | **Levels for limits**: platform, then each kind of organisation, then each organisation, then inside the organisation (centre, class, teacher). Each level can only set a value **within** the level above (an organisation's admin narrows, never widens). The value used is the tightest of all levels. |
+| MOD-25 | **The server enforces every limit**, not only the page. Counts live where the service already keeps them (database or the service's own store); settings are cached at the edge with a short life so checking adds no noticeable delay or cost. |
+| MOD-26 | **Reaching a limit is never a dead end**: the person is told in plain words what happened and when it resets (*Your class has used today's AI questions; they come back tomorrow*), and the module falls back where it can (cached answers, the in-app inbox instead of SMS, a queue, a lower video quality, offline work). No error codes. |
+| MOD-27 | **Usage against limits** in the back office for each module and organisation (counts only, MOD-20), with a warning at 80% and at 100%, shown on the back-office home and, for an organisation's own limits, on its admin's Modules page. |
+| MOD-28 | **Preview before saving**: every change to a switch or limit shows who it affects and their current usage against the new value. A change that would cut off people using the feature now, or switch a module off for more than one organisation, needs a second confirm. |
+| MOD-29 | **Emergency stop** per module and sub-switch at platform level (owner role): off at once everywhere, with a reason, shown on the back-office home until it is lifted. It is a platform switch (MOD-8) with a one-click path. |
+| MOD-30 | Every change to a sub-switch or limit is in the **audit log** (MOD-9) with the old and new value and a reason. |
+| MOD-31 | **Existing caps move in** without changing behaviour: the helper's caps (M6), parent-channel caps (parent engagement), message caps, room and session limits, upload sizes and the live data saver become limits in the register. |
+| MOD-32 | **Back-office screens are built from the register**: a new sub-switch or limit declared by a feature appears in the back office, with its bounds and help text, without hand-building a screen. A test fails if a declared limit is not enforced by its service. |
+
+### 5.8 The sub-switches and limits (first version)
+
+Each feature's own spec can add to this list. Limits marked **safety** have bounds the back office can only tighten.
+
+| Module | Sub-switches | Limits |
+|---|---|---|
+| Lessons and library | Printable PDFs; answer sheets; offline download of a whole phase | Pages per print job (size) |
+| Junior | Stories; recorded voices (filtered on the device) | Voice clip length (size, **safety**) |
+| Block editor and simulator | micro:bit flashing; robot worlds; seasons | Programs saved per learner (quota) |
+| Python pathway | Write and Build stages | — |
+| Electronics lab | Saving circuits; handing in circuits | Voltage cap 6 V (**safety**); parts per circuit (size) |
+| Classes and accounts | Teachers creating learner accounts; parents creating accounts; nicknames shown to classmates | Learners per class (size); classes per teacher (size) |
+| Certificates | Names on certificates; public check page | Certificates per day per organisation (quota) |
+| Submissions | Photos; video; face blur (**safety**, legal); Collect mode | Photo size and count (size); video length (size); storage per organisation (quota) |
+| Formal assessment | SA-SAMS sheet; moderation; AI first moderator | AI moderations per term (quota) |
+| AI helper (adults) | Lesson pages; home page; Common questions; troubleshooting photos | Questions per person per day (quota); rand per organisation per month (quota); rand for the platform per month (quota); questions per minute (rate) |
+| AI helper (children) | Lesson pages only (no other) | Questions per child per day (quota, **safety**); per minute (rate, **safety**) |
+| AI drafting (foundations) | Drafting; translations | Drafts per month (quota); rand per month (quota) |
+| Build together | Picture messages; driver and navigator swap; family circles; voice (legal, **safety**) | People per room (size); rooms at once per organisation (at once); session length (size) |
+| Community project library | Sharing; remixing; comments; AI judge auto-publish | Shares per learner per week (quota); AI judge runs per day (quota) |
+| Live help sessions | Group sessions; recording off (fixed); learner hand-raise | Sessions at once (at once); people per session (size); video quality, data saver minimum and ceiling (quality); session length (size) |
+| Competitions | Each kind (CPT-8); public leaderboards; anonymous view counts | Entries per learner per competition (quota); reruns per hour on the service (rate) |
+| Event builder | Hosted events; guest teams (legal); branding of outside organisations; big screen | Events at once per organiser (at once); teams per event (size) |
+| Parent engagement | Weekly question; Try at home; parent badges; public badge page | Questions per parent per week (quota) |
+| Parent channels | WhatsApp; SMS; email; in-app inbox (always on as the fallback) | Messages per organisation per month for each paid channel (quota); rand per month (quota); messages per minute (rate) |
+| Newsletter | Child edition; email; WhatsApp | Issues per month (quota) |
+| Parts and kits | Price list; Where to buy; class kits | — |
+| Kit store | Checkout (legal); sponsor a kit; deliveries | Orders per day (quota) |
+| Foundations | Own lessons; programmes; release to public (licence); branding; AI drafting | Own lessons (size, from licence); members (size, from licence) |
+| Reports | Organisation impact; monthly performance; paper use; public `/impact/` | Minimum group size 10 (**safety**); exports per day (quota) |
+| Teacher courses | Certificates; PD points to SACE | — |
+
 ## 6. Rules that don't change
 
 - **Free at the core:** core learning is never part of a paid package (§3).
@@ -148,6 +199,11 @@ New features add their module to this list in their own spec. Claude Code keeps 
 5. Applying the *Programme* package to five pilot schools in one step shows a preview, logs the change, and gives all five the same modules.
 6. A core module can't be switched off for one organisation from the back office; it can be hidden by that organisation's own admin.
 7. Competitions and foundation licence switches behave exactly as before after the move (MOD-4).
+8. Setting a school's AI helper quota to 20 questions a day stops the 21st question on the server, tells the teacher when it comes back, and offers cached answers; the school's admin can lower it for one class but not raise it above 20.
+9. The back office refuses a children's AI cap above its ceiling and an impact report group below 10.
+10. Lowering rooms at once for a school that has rooms running shows who is affected and needs a second confirm.
+11. An emergency stop on SMS switches it off everywhere at once; parents get messages in the in-app inbox instead.
+12. A new limit declared in the register appears in the back office with its bounds without a new screen, and the test fails if its service does not enforce it.
 
 ## 9. Work plan (queued in `docs/next.md`)
 
@@ -156,6 +212,8 @@ New features add their module to this list in their own spec. Claude Code keeps 
 - **MOD-c** every service and page uses the check; switching off as MOD-14 to MOD-17.
 - **MOD-d** inside the organisation: the Modules page for organisation admins, class and teacher level (MOD-10 to MOD-13).
 - **MOD-e** packages and module reports (MOD-18 to MOD-20).
+- **MOD-f** sub-switches and limits in the register and the check, bounds, server enforcement, existing caps moved in (MOD-21 to MOD-26, MOD-31).
+- **MOD-g** back office for sub-switches and limits: screens built from the register, usage against limits, preview and second confirm, emergency stop, audit (MOD-27 to MOD-30, MOD-32), then the §5.8 list wired module by module.
 - ⏸ Owner review on the drafts preview.
 
 ## Version history
@@ -164,3 +222,4 @@ New features add their module to this list in their own spec. Claude Code keeps 
 |---|---|---|
 | 0.1 | 2026-12-12 | First draft from the planning chat (owner, 2026-12-12) |
 | 0.2 | 2026-12-12 | §6: the open and closed parts (CLAUDE.md §9.12) |
+| 0.3 | 2026-12-12 | §5.7–5.8: sub-switches and limits (rate, quota, size, at once, quality) with bounds in code, emergency stop, usage view; MOD-21 to MOD-32; MOD-f, MOD-g (owner, 2026-12-12) |
