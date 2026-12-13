@@ -10,7 +10,7 @@
 //   3. records the answer. The database's rules, not the model, decide: published, changes
 //      requested or declined. Nothing is published unjudged; when the helper is off, over its
 //      budget or the AI fails, the share simply waits.
-import catalogue from '../../../content/parts/catalogue.json';
+import catalogue from '../../../content/parts/catalogue.json' with { type: 'json' };
 import { type Deps, type Env, rpc } from './handler.ts';
 import { ALLOWED, costCents } from './providers/models.ts';
 import { strip, programForAi } from './strip.ts';
