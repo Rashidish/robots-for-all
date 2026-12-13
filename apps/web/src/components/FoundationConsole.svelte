@@ -12,6 +12,7 @@
   import FoundationImpact from './FoundationImpact.svelte';
   import FoundationCompetitions from './FoundationCompetitions.svelte';
   import FoundationExport from './FoundationExport.svelte';
+  import FoundationLeavers from './FoundationLeavers.svelte';
   import FoundationMonthly from './FoundationMonthly.svelte';
   import FoundationPerformance from './FoundationPerformance.svelte';
   import FoundationReports from './FoundationReports.svelte';
@@ -454,6 +455,7 @@
           <FoundationMonthly {client} {labels} org={chosen} foundation={current.name} />
           <FoundationCompetitions {client} {labels} org={chosen} />
           <FoundationExport {client} {labels} org={chosen} foundation={current.name} />
+          <FoundationLeavers {client} {labels} org={chosen} />
           <OrgModules {client} {labels} orgId={chosen} />
           <OrgLimits {client} {labels} orgId={chosen} />
         {/if}

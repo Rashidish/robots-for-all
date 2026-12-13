@@ -44,6 +44,7 @@ const pages = [
   '/me/',
   '/badges/',
   '/verify/',
+  '/choose/',
   '/badge/',
   '/offline/',
   '/no-such-page/',

@@ -108,7 +108,28 @@
   let helperOn = $state<Record<string, boolean>>({});
   let helperConsent = $state<Record<string, boolean>>({});
 
+  // Foundations FO-45 (migration 0194): the foundation's agreement has ended; the family chooses
+  // to keep the profile with us or delete it (the portfolio is offered first).
+  interface FoundationExit {
+    learner_id: string;
+    nickname: string;
+    foundation_name: string;
+    decide_by: string;
+  }
+  let exits = $state<FoundationExit[]>([]);
+  let exitDelete = $state<string | null>(null);
+  const exitOf = (child: Child) => exits.find((x) => x.learner_id === child.id);
+  const answerExit = (child: Child, choice: 'keep' | 'delete') =>
+    run(async () => {
+      await client.rpc('answer_foundation_exit', { p_learner: child.id, p_choice: choice });
+      exitDelete = null;
+      await load();
+      message = choice === 'keep' ? t('children_exit_kept') : t('children_deleted');
+    });
+
   async function load() {
+    exits =
+      (await client.rpc<FoundationExit[] | null>('my_foundation_exits').catch(() => null)) ?? [];
     const [kids, rows] = await Promise.all([
       client.select<Child>(
         'learners',
@@ -325,6 +346,62 @@
           {child.nickname}
           <small>· {t('enrol_grade')} {child.grade === 0 ? 'R' : child.grade}</small>
         </h3>
+        {#if exitOf(child)}
+          {@const x = exitOf(child)}
+          <div class="exit" role="group" aria-labelledby={`exit-${child.id}`}>
+            <p id={`exit-${child.id}`}>
+              <strong>
+                {t('children_exit_title').replace('{n}', x?.foundation_name ?? '')}
+              </strong>
+            </p>
+            <p>
+              {t('children_exit_body').replace(
+                '{date}',
+                new Date(x?.decide_by ?? '').toLocaleDateString()
+              )}
+            </p>
+            <button
+              class="button"
+              type="button"
+              disabled={busy}
+              onclick={() => answerExit(child, 'keep')}
+            >
+              {t('children_exit_keep')}
+            </button>
+            {#if exitDelete === child.id}
+              <p>{t('children_exit_portfolio_first')}</p>
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => download(child)}
+              >
+                {t('children_download')}
+              </button>
+              <p>{t('children_delete_warning')}</p>
+              <button
+                class="button danger"
+                type="button"
+                disabled={busy}
+                onclick={() => answerExit(child, 'delete')}
+              >
+                {t('children_delete_confirm')}
+              </button>
+              <button class="button secondary" type="button" onclick={() => (exitDelete = null)}>
+                {t('module_list_done')}
+              </button>
+            {:else}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => (exitDelete = child.id)}
+              >
+                {t('children_exit_delete')}
+              </button>
+            {/if}
+          </div>
+        {/if}
         {#if child.classes.length === 0}
           <p class="muted">{t('children_no_class')}</p>
         {:else}
@@ -621,6 +698,19 @@
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
 <style>
+  .exit {
+    border-left: 4px solid var(--color-accent);
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .exit p {
+    flex-basis: 100%;
+    margin: 0;
+  }
   .children article {
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
