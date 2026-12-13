@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MODULE_LABELS, MODULES, needsSecondConfirm, parseOrgIds, stoppedByWords } from './modules';
+import {
+  isPackageId,
+  MODULE_LABELS,
+  MODULES,
+  needsSecondConfirm,
+  PACKAGEABLE,
+  parseOrgIds,
+  stoppedByWords
+} from './modules';
 
 describe('the Modules screens', () => {
   it('have words for every module in the register', () => {
@@ -28,5 +36,20 @@ describe('the Modules screens', () => {
     expect(needsSecondConfirm([already, already])).toBe(true);
     expect(needsSecondConfirm([already, keep])).toBe(false);
     expect(needsSecondConfirm([keep, keep])).toBe(false);
+  });
+});
+
+describe('packages', () => {
+  it('hold add-on modules only, never core learning or a kind of competition', () => {
+    const ids = PACKAGEABLE.map((m) => m.id);
+    expect(ids).toContain('price_list');
+    expect(ids).not.toContain('lessons');
+    expect(ids).not.toContain('simulator_challenges');
+  });
+  it('have plain ids', () => {
+    expect(isPackageId('programme')).toBe(true);
+    expect(isPackageId('pilot-2027')).toBe(true);
+    expect(isPackageId('Programme')).toBe(false);
+    expect(isPackageId('1st')).toBe(false);
   });
 });
