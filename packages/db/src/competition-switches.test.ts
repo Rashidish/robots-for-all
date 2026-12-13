@@ -142,6 +142,23 @@ describe('competition switches', () => {
     await enter(c);
   });
 
+  it('an organisation with one kind of competition switched off (MOD-c4)', async () => {
+    const sim = await competition();
+    const robot = await competition({ format: 'robot_timed' });
+    await t.as(
+      ROOT,
+      `select public.set_module_org_setting($1, 'simulator_challenges', 'off', 'Testing the module')`,
+      [club]
+    );
+    await expect(enter(sim)).rejects.toThrow(/switched off/);
+    const rows = await t.owner<{ s: string | null }>(
+      `select public.competition_stopped_by(false, 'robot_timed', null, $1, null) as s`,
+      [club]
+    );
+    expect(rows[0]?.s).toBeNull();
+    expect(robot).toBeTruthy();
+  });
+
   it('are owners only, need a reason and are in the audit log (CP-40)', async () => {
     await expect(
       t.as(STRANGER, `select public.set_competition_switch('competitions', false, 'No')`)
