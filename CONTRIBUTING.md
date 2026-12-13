@@ -16,4 +16,4 @@ Thank you for helping make robotics education free for everyone.
 5. AI-generated content is marked `ai_generated: true` and must be reviewed by a person before it's published.
 
 ## Licences
-By contributing you agree that code is released under MIT and content under CC BY-SA 4.0.
+By contributing you agree that code you contribute belongs to the project under its licence (see `LICENSE`) and content is released under CC BY-NC-SA 4.0 (see `content/LICENSE.md`).

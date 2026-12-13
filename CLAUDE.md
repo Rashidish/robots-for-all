@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.92 (draft) · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail
+> **Version:** 0.93 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -40,7 +40,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 5. **Child safety and privacy (POPIA).** Collect the minimum data. See §7.
 6. **Free at the core.** Core learning never sits behind a paywall. Paid things (kits, certification, school dashboards) are add-ons.
 7. **Accessible.** WCAG 2.2 AA: keyboard navigation, alt text, contrast, captions, readable fonts.
-8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence. Our own code (owner, 2026-12-12) will be **free for non-commercial use** in a public repository, split off before go-live; the back office stays closed in a private one.
+8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence. Our own code (owner, 2026-12-12) will be **free for non-commercial use** in a public repository, split off before go-live; the back office stays closed in a private one. Content in `content/` is **CC BY-NC-SA 4.0** (owner, 2026-12-13).
 
 ---
 
@@ -433,3 +433,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.90 | 2026-12-12 | Logged from the planning chat: §3 "Competitions" and "Event builder" lines, every kind of competition and hosted event behind on/off switches (competitions §4.7, event builder EV-32), including foundations |
 | 0.91 | 2026-12-12 | Logged from the planning chat: §2.8 our own code free for non-commercial use in a public repository, the back office closed; §9.12 the open/closed boundary; §3 back office "Modules" line (spec `docs/specs/modules.md`) |
 | 0.92 | 2026-12-12 | LIC-1: the code all rights reserved (`LICENSE`, `UNLICENSED` in every `package.json`) until the public licence; the boundary checked by `scripts/boundary.test.ts` |
+| 0.93 | 2026-12-13 | Owner decision: content in `content/` moves from CC BY-SA 4.0 to CC BY-NC-SA 4.0 (§2.8, `content/LICENSE.md`) |

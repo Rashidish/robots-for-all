@@ -47,4 +47,4 @@ See [`docs/deploy.md`](docs/deploy.md).
 ## Licences
 
 - Code: all rights reserved (see `LICENSE`); a public repository under a non-commercial licence comes before go-live
-- Lessons, templates and other content: CC BY-SA 4.0 (see `content/LICENSE.md`)
+- Lessons, templates and other content: CC BY-NC-SA 4.0, non-commercial use (see `content/LICENSE.md`)
