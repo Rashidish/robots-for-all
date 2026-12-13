@@ -5,6 +5,7 @@
   // the program that ran; an adult shares directly, credited by the name they give. The database
   // and the AI judge check everything again; nothing here is published without the judge.
   import { onMount } from 'svelte';
+  import ModuleNotice from './ModuleNotice.svelte';
   import { whoEnters, type Entrant } from '../competitions/entrant';
   import {
     actions,
@@ -309,6 +310,9 @@
   <span class="hint">{@html svg.replace('<svg ', '<svg width="24" height="24" ')}</span>
 {/snippet}
 
+{#if who}
+  <ModuleNotice module="community_projects" token={async () => who?.token ?? null} {labels} />
+{/if}
 {#if signedOut}
   <p>{t('project_signed_out')}</p>
   <p>

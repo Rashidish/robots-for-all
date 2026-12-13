@@ -21,7 +21,7 @@ const words = m as unknown as Record<string, () => string>;
 const keep = new Proxy({}, { get: (_, key) => `{${String(key)}}` });
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^project_/.test(key))
+    .filter(([key]) => /^(project|module)_/.test(key))
     .map(([key, message]) => [key, (message as (i: unknown) => string)(keep)])
 );
 const lessons = (await getLessons()).filter((l) => !hidden('lesson', l.id));

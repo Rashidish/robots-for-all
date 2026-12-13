@@ -1403,3 +1403,29 @@ describe('project translations (PL-d2, migration 0158)', () => {
     await expect(t.anon(`select * from public.library_translation_queue('zu')`)).rejects.toThrow();
   });
 });
+
+describe('modules (MOD-c4)', () => {
+  it('community projects switched off for the school stop its learners sharing; shared ones stay', async () => {
+    await switchChildrenOn();
+    await shareAsLearner(P1);
+    const { org } = await one(
+      t.owner<{ org: string }>(`select id as org from public.organisations limit 1`)
+    );
+    const { cls } = await one(
+      t.owner<{ cls: string }>(`select id as cls from public.classes limit 1`)
+    );
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, learner]
+    );
+    await t.as(
+      ROOT,
+      `select public.set_module_org_setting($1, 'community_projects', 'off', 'Testing the module')`,
+      [org]
+    );
+    await expect(shareAsLearner('3'.repeat(32))).rejects.toThrow(/not switched on/);
+    expect((await status(P1)).status).toBeTruthy();
+    // An adult with no organisation is not affected by the school's setting.
+    expect(await shareAsAdult(P2)).toBeTruthy();
+  });
+});
