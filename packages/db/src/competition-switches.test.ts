@@ -61,7 +61,8 @@ describe('competition switches', () => {
       `select count(*)::int as n from public.competition_switches where is_on`
     );
     expect(rows[0]?.n).toBe(0);
-  });
+    // A second database is made here, which is slow on a busy CI machine.
+  }, 30_000);
 
   it('pause a running competition and carry on when switched back on (CP-39)', async () => {
     const c = await competition();
