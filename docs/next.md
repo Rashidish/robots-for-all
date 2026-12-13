@@ -499,6 +499,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **EL-i: snapshots** (EL-30 to EL-32): the three views as pictures plus code and circuit, handed in to assignments, challenges, competitions and projects.
 - [ ] **EL-j: more controllers** (EL-33 to EL-36): ADR for controller profiles first, then Raspberry Pi Pico and ESP32 (MicroPython), extension boards as parts.
 - [ ] **EL-k: board IDs** (EL-37 to EL-40): hashed hardware IDs linked to their context (organisation, funder, sponsor, province, age band), never to a person; boards outside an organisation tagged individual 18+; counts in impact, foundation and donor reports, behind the `board_register` legal switch.
+- [ ] **TI-a: Try it engine and first 7 machines** (spec `docs/specs/machines.md` §14, TI-1 to TI-8): data-driven mechanism engine in `packages/sim`, three levels, predict first, phone layout, accessible, under 40 KB; gear-train, linkage, crank, cam, pulley, geneva-wheel, combined gear-and-crank.
+- [ ] **TI-b: named challenges** (TI-9 to TI-13): ranged targets per learner, fixed class target, stars, hints, on-device checks; 3–5 challenges for the first 7.
+- [ ] **TI-c: challenges everywhere** (TI-14 to TI-16): assignments with snapshots, badges, competition rounds, Print this machine as a true-size template, drive with code.
+- [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review.
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14): topics in the Machines and Electronics format with placeholders (no book text until the final books, CY-0), CAPS codes, the Mpho lookout rhino template.
 - [ ] **CY-b: Read to me** (CY-6 to CY-9): read-along with words highlighted, recorded adult narration with the device's voice as fallback, offline, projector.
 - [ ] **CY-c: micro:bit lookout activities** (CY-3, CY-5): starter programs for Books 2 and 3 (§5), simulator and real boards, class radio groups only.

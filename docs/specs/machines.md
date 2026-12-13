@@ -1,6 +1,6 @@
 # Spec: Machines — how each part works, one library used everywhere
 
-> **Version:** 0.6 · **Date:** 2026-11-29 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
+> **Version:** 0.7 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
 > Depends on: lesson format (ADR-0004, CLAUDE.md §6), offline service worker (`apps/web/src/sw/`), back-office content review (`docs/specs/back-office-more-content.md`), lesson translations (§2.7 there). Brainstorm: build-plan board, "Mechanical parts: brainstorm" and "Three ways in, one set of Machines topic pages".
 
 ## 1. Purpose
@@ -185,6 +185,60 @@ Owner, 2026-11-28: build now. One PR per step; ⏸ marks a stop for review.
 - Approve this spec, or ask for changes.
 - Review the first three example topics after step 1.
 
+## 14. Try it: an interactive machine in every topic (owner, 2026-12-13)
+
+The owner had a prototype made elsewhere (a desktop "multi-mechanism machine simulator": compound gears, four-bar linkage, crank and slider, cam and follower, belt and pulley, Geneva drive, a combined geared crank-slider; sliders, motion trails, speed arrows, live numbers, CSV export). It shows the right idea; we rebuild it in our own code and format (our brand, phone layout, i18n, accessible, correct physics, levels, challenges), using it only as a reference.
+
+### 14.1 Two kinds of Try it
+
+| Kind | Topics | What the learner does |
+|---|---|---|
+| **Moving machine** | gear-train, crank, cam, linkage, pulley, geneva-wheel, rack-and-pinion, worm-gear, ring-gear, ratchet, scissor-lift, lever, wheel-and-axle, universal-joint, flywheel, spring, damper (17) | The mechanism animates; every number that matters is a slider (teeth, lengths, speed, load, stiffness) |
+| **Feel the difference** | bearing, bushing, thrust-washer, collar, pin-and-key, threaded-fastener (6) | One or two sliders compare with and without the part (how long a wheel spins with more friction; a wheel slipping on its axle as the load rises until a key is added; turns of a bolt to move 1 cm by thread size) |
+
+### 14.2 Requirements
+
+| ID | Requirement |
+|---|---|
+| TI-1 | **Every Machines topic has a Try it** (14.1), on the topic page and openable from any lesson that uses the topic. |
+| TI-2 | **One shared engine** in `packages/sim` (beside the robot world): mechanisms described as data (`content/machines/<id>/try-it.json`: parts, joints, sliders with ranges and units, what to measure); new mechanisms are added as data plus review, with code only for a new kind of joint. |
+| TI-3 | **Correct physics, plainly bounded:** gear and pulley ratios, linkage positions (and a clear message when a linkage locks), crank-slider positions and speeds, cam lift, Geneva indexing, rack travel, worm reduction, planetary ratios, lever balance, spring and damper motion. Losses ignored and said so; lengths in real millimetres at the template's true scale. Unit tests against worked examples. |
+| TI-4 | **Three levels on the same machine**, chosen by grade (or the teacher): **Junior** (spin and watch, one big slider, picture questions: faster or slower, same way or opposite, no numbers); **Grades 4–7** (whole numbers, "turns 3 times for 1", teeth counted on screen); **Grades 8+** (real units, RPM, torque, speed arrows, motion trails, a live graph, CSV export like the lab's serial window). |
+| TI-5 | **Predict first:** each Try it opens with one prediction question (*which way will the last gear turn?*) answered before Start; the answer is shown against what happens (PRIMM). |
+| TI-6 | **Phone first:** the machine on top, big sliders below, Start/Pause and Step; works at 360 px and in landscape; our colours and icons; no emoji; motion pauses when off screen or after 60 seconds untouched (battery). |
+| TI-7 | **Accessible:** a live text description of what is moving and the current values; sliders keyboard and screen-reader friendly; reduced motion respected (step mode). |
+| TI-8 | **Low data and offline:** the engine loads only on topic and lesson pages that use it, under 40 KB compressed; mechanisms are small JSON; works offline after the first visit. |
+
+### 14.3 Named challenges
+
+| ID | Requirement |
+|---|---|
+| TI-9 | **3–5 named challenges per topic** (for example on gear-train: *Slow and strong*, *Same way round*, *Exactly 30*), stored as data with the Try it: a name, a goal in plain words, the measure, a **target range** (*3, 4 or 6 times slower*), a margin (default 5%), hints and the level. |
+| TI-10 | **Different numbers for each learner:** the target is drawn from the range each time a challenge starts, so neighbours can't copy and a replay is new; a teacher can **fix one target for the class** for a discussion or a test. |
+| TI-11 | **Checked on the device:** a challenge is solved when the measure stays inside the margin while the machine runs (or on Check for still machines); works offline and syncs when online (M5). |
+| TI-12 | **Stars, not scores:** 1 star for solving, 2 for solving within a set number of slider changes, 3 for a correct prediction before moving any slider. No class rankings (badge wall rules). |
+| TI-13 | **Hints after two tries,** in plain words (*a bigger gear on the output makes it slower*); Junior hints are pictures with the words spoken. |
+| TI-14 | **Linked everywhere:** a teacher can set a challenge as an assignment (submissions; the solved settings and a snapshot as evidence); solved challenges count towards Machines badges; an organiser can use a challenge as a competition round with one fixed target. |
+| TI-15 | **Build it for real:** once solved, *Print this machine* makes a true-size cutout template (crank arm, gear wheels, cam, linkage arms) from the slider values through the template generator, with the parts list and rand prices from the catalogue. |
+| TI-16 | **Drive it with code (Grades 7+):** a simulated micro:bit motor can drive the input; a Phase 2 lesson pairs a Try it with a program (for example, the combined machine running for 3 seconds then stopping). |
+| TI-17 | **Content and review:** Try its and challenges are content (in_review → published, reviewed_by set), editable in the back office's topic review; AI can draft challenges (helper service, caps), never publish them. About 100 challenges at launch, written with the topics. |
+
+### 14.4 Work plan (queued in `docs/next.md`)
+
+- **TI-a** engine, data format, levels, predict first, phone layout, accessibility; the first 7 from the prototype: gear-train, linkage, crank, cam, pulley, geneva-wheel and a combined gear-and-crank machine (TI-1 to TI-8).
+- **TI-b** named challenges with ranged targets, fixed class targets, stars, hints, on-device checks (TI-9 to TI-13), with 3–5 challenges for the first 7.
+- **TI-c** assignments, badges, competition rounds, Print this machine, drive with code (TI-14 to TI-16).
+- **TI-d** the other 10 moving machines, then the 6 Feel the difference parts, each with its challenges (TI-17).
+
+### 14.5 Acceptance criteria (Try it)
+
+1. On a 360 px phone a Grade 5 learner solves *Slow and strong* on the gear train with a target drawn for them, gets a hint after two tries and prints the solved gears as a template.
+2. A Junior learner answers *faster or slower?* with pictures and spoken words, with no numbers shown.
+3. Two learners side by side get different targets; a teacher's fixed target gives both the same one.
+4. A Grade 9 learner exports the crank-slider's position and speed as CSV.
+5. A four-bar linkage with impossible lengths shows *this linkage locks* and why, instead of breaking.
+6. Every one of the 23 topics has a Try it and at least 3 challenges, all reviewed.
+
 ## Version history
 
 | Version | Date | Change |
@@ -193,5 +247,6 @@ Owner, 2026-11-28: build now. One PR per step; ⏸ marks a stop for review.
 | 0.2 | 2026-11-28 | Approved; build now. Body is "How it works" and "Try it" (stand-ins from front matter); `picture.svg`; filters move to step 2; step 1 built |
 | 0.3 | 2026-11-28 | Step 2 built: "Parts in this robot" with cards, grade and part filters; lessons tagged where the example topics are used (the rest with step 4) |
 | 0.5 | 2026-11-28 | Step 4 built (in review): 15 more topics with pictures, three gear topic lessons with templates, lessons tagged |
+| 0.7 | 2026-12-13 | §14 Try it in every topic (owner): two kinds (17 moving machines, 6 Feel the difference), one data-driven engine, three levels, predict first, named challenges with ranged targets per learner, stars, hints, assignments, badges, competitions, Print this machine, drive with code (TI-1 to TI-17); TI-a to TI-d queued |
 | 0.6 | 2026-11-29 | The engine is shared with Electronics (§6); Machines behaves as before. Topic grades show as a range ("4–6") |
 | 0.4 | 2026-11-28 | Step 3 built: topics reviewed and withdrawn in the back office (migration 0030), topic translations; FR-5: a withdrawn topic leaves the strips instead of failing the build |
