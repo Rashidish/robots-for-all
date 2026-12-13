@@ -1,0 +1,145 @@
+---
+// Configuration → Status (resilience and security RS-12, runbook docs/runbook.md §3): what the
+// public /status/ page says about each part of Robots For All. Saving opens a pull request, like
+// Site settings; the page changes once it is merged and the site has deployed.
+import Admin from '../layouts/Admin.astro';
+import { GitHubError } from '../lib/github';
+import { githubFromEnv } from '../lib/github-env';
+import { canManagePeople } from '../lib/roles';
+import {
+  sameStatus,
+  SERVICE_LABELS,
+  STATE_LABELS,
+  STATUS_PATH,
+  statusFromForm
+} from '../lib/status';
+import {
+  checkStatus,
+  NOTE_MAX,
+  overall,
+  SERVICES,
+  STATES,
+  type Status
+} from '../../../../packages/settings/src/status';
+
+const { supabase, user, roles } = Astro.locals;
+// Owners and super admins: the page speaks for the whole platform.
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const gh = githubFromEnv();
+let current: Status | null = null;
+let sha = '';
+let notice: { text: string; url: string } | null = null;
+let error = '';
+
+if (gh) {
+  try {
+    const file = await gh.readFile(STATUS_PATH);
+    const spec = JSON.parse(file.text) as unknown;
+    if (checkStatus(spec).length === 0) current = spec as Status;
+    else error = 'The status file on GitHub has problems; fix it in a pull request first.';
+    sha = file.sha;
+  } catch {
+    error = 'Could not read the status from GitHub. Try again in a minute.';
+  }
+}
+
+if (gh && current && Astro.request.method === 'POST') {
+  const { text, problems } = statusFromForm(await Astro.request.formData());
+  if (problems.length > 0) {
+    error = problems.map((p) => `${p.path}: ${p.message}`).join('; ');
+  } else if (sameStatus(JSON.parse(text), current)) {
+    error = 'Nothing changed.';
+  } else {
+    const next = JSON.parse(text) as Status;
+    const notOk = SERVICES.filter((s) => next.services[s] !== 'ok');
+    const title = `Status: ${overall(next)}${
+      notOk.length ? ` (${notOk.map((s) => `${s} ${next.services[s]}`).join(', ')})` : ''
+    }`;
+    try {
+      const url = await gh.proposeChange({
+        branch: `admin/status-${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}`,
+        path: STATUS_PATH,
+        text,
+        sha,
+        message: `${title} (back office)`,
+        title,
+        body:
+          'Changed in the back office (Configuration → Status).\n\n' +
+          '```json\n' +
+          text +
+          '```\n\nMerge after CI passes to publish (runbook §3).'
+      });
+      await supabase.rpc('log_action', {
+        p_action: 'site.status',
+        p_target: STATUS_PATH,
+        p_before: current,
+        p_after: { ...next, pull_request: url, by: user?.id ?? null }
+      });
+      notice = { text: `Sent for review: ${title}.`, url };
+    } catch (err) {
+      error =
+        err instanceof GitHubError && err.status === 409
+          ? 'Someone changed the status in the meantime. Reload the page and try again.'
+          : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+---
+
+<Admin title="Status page">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} <a href={notice.url}>Open the pull request</a>. The public page changes when it
+      is merged and the site has deployed.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && (
+    <p class="error">
+      The GitHub App is not set up yet, so the status can't be changed here. See docs/deploy.md §5.
+    </p>
+  )}
+  <p>
+    What <a href="https://robotsforall.org.za/status/">robotsforall.org.za/status/</a> says. Use it
+    during an incident (docs/runbook.md §3). Plain words only: what is not working, what still
+    works, and when to try again. Never name people, schools or classes.
+  </p>
+  {current && (
+    <form method="post">
+      <p>Last changed {current.updated} (UTC).</p>
+      <fieldset>
+        <legend>Each part</legend>
+        {SERVICES.map((s) => (
+          <>
+            <label for={`service_${s}`}>{SERVICE_LABELS[s]}</label>
+            <select id={`service_${s}`} name={`service_${s}`}>
+              {STATES.map((st) => (
+                <option value={st} selected={current.services[s] === st}>
+                  {STATE_LABELS[st]}
+                </option>
+              ))}
+            </select>
+          </>
+        ))}
+      </fieldset>
+      <label for="note_en">
+        Note for everyone (English, at most {NOTE_MAX} characters; empty for none)
+      </label>
+      <textarea
+        id="note_en"
+        name="note_en"
+        maxlength={NOTE_MAX}
+        rows="4"
+      >{current.note?.['en'] ?? ''}</textarea>
+      <div class="actions">
+        <button type="submit">Save for review</button>
+      </div>
+    </form>
+  )}
+</Admin>
