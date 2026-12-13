@@ -466,6 +466,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **MOD-f: sub-switches and limits** (spec `docs/specs/modules.md` §5.7, MOD-21 to MOD-26, MOD-31): sub-switches and five kinds of limit (rate, quota, size, at once, quality) in the register, hard floors and ceilings in code (safety limits only tighten), tightest value across levels, enforced by every service, plain-words fallback at a limit; the helper, parent-channel, room, upload and live caps move in unchanged.
 - [ ] **MOD-g: limits in the back office** (MOD-27 to MOD-30, MOD-32; list in §5.8): screens built from the register, usage against limits with 80% and 100% warnings, preview and second confirm, emergency stop, audit; then wire the §5.8 sub-switches and limits module by module.
 - [ ] ⏸ **Owner review** of modules on the drafts preview.
+- [ ] **BW-a: badge wall for the learner** (spec `docs/specs/badge-wall.md` BW-1 to BW-3, BW-10, BW-12): *My badge wall* on *My page* with dates and up to 6 next badges as outlines linking to their lessons; Junior pictures-only wall with spoken names; offline from the cached badges.
+- [ ] **BW-b: badge wall for parents** (BW-4): the child's wall in the parent's account, saved as a picture or printed as an A4 poster on the device.
+- [ ] **BW-c: class badge wall** (BW-5 to BW-9, BW-11): counts per badge in the teacher's console, nicknames off by default, projector mode, A4/A3 class poster, no ranking, never public; sub-switches under the badges module.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
 ### Before go-live: split the repository (owner, 2026-12-12)
