@@ -475,6 +475,16 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **BW-c: class badge wall** (BW-5 to BW-9, BW-11): counts per badge in the teacher's console, nicknames off by default, projector mode, A4/A3 class poster, no ranking, never public; sub-switches under the badges module.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
+### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
+
+- [ ] **RS-a: protect the build** (RS-14, RS-15): branch protection on `main`, CODEOWNERS so migrations, row-level rules, Workers, sign-in, consent and module grants need the owner's review, Actions pinned to SHAs, CodeQL and secret scanning.
+- [ ] **RS-b: data rules tested, logs and alerts** (RS-17, RS-18): a test per row-level rule, no personal data in logs, alerts on unusual admin sign-ins, bulk reads and new admin roles.
+- [ ] **RS-c: backups and recovery** (RS-8, RS-9, RS-11): encrypted nightly copy in a separate account, buckets copied, a restore script and the first timed drill; break-glass and domain lock listed for the owner.
+- [ ] **RS-d: queues, capacity and fallbacks** (RS-3 to RS-7, RS-10): batch queues, the capacity view with 80% warnings, the fallbacks, an offline test per service.
+- [ ] **RS-e: status page and runbook** (RS-12, RS-19).
+- [ ] **RS-f: load test** (RS-1, RS-2, RS-6) to 50,000 learners and 5,000 at once; Supabase plan and the live server's capacity recorded.
+- [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
+
 ### Before go-live: split the repository (owner, 2026-12-12)
 
 - [ ] **REPO-a: ADR for the open and closed parts**: which apps, packages, Workers, migrations and content go to the **public** repository (site, learner app, shared packages, Workers' code without secrets) and which stay in the **private** one (back office, AI generation and prompts, review workflow, reports, real settings, the module grants and packages); how the private part builds and deploys against the public one.
