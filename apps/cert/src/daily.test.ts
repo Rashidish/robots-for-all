@@ -19,6 +19,7 @@ const HASH = 'd'.repeat(64);
 const TOKEN = 'e'.repeat(64);
 
 let calls: string[];
+let bodies: Record<string, unknown>[];
 let replies: Record<string, unknown>;
 let mail: { to: string; subject: string; text: string }[];
 const mailer: Mailer = {
@@ -27,14 +28,16 @@ const mailer: Mailer = {
     return true;
   }
 };
-const fakeFetch = (async (input: RequestInfo | URL) => {
+const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const fn = /\/rpc\/(\w+)$/.exec(String(input))?.[1] ?? '';
   calls.push(fn);
+  bodies.push({ fn, ...(JSON.parse(String(init?.body ?? '{}')) as object) });
   return Response.json(fn in replies ? replies[fn] : null);
 }) as typeof fetch;
 
 beforeEach(async () => {
   calls = [];
+  bodies = [];
   mail = [];
   const key = (await loadKeys(env.NAME_KEYS)).get(1);
   if (!key) throw new Error('no key');
@@ -61,7 +64,26 @@ beforeEach(async () => {
     build_stats: 7,
     delete_expired_guest_teams: 2,
     close_stale_rooms: 1,
-    expire_formal_records: 4
+    expire_formal_records: 4,
+    foundation_agreements_end: 1,
+    foundation_exit_emails_due: [
+      {
+        id: 'x1',
+        email: 'mom@example.org',
+        nickname: 'Thandi R',
+        foundation_name: 'Ubuntu Trust',
+        reminder: false
+      },
+      {
+        id: 'x1',
+        email: 'dad@example.org',
+        nickname: 'Thandi R',
+        foundation_name: 'Ubuntu Trust',
+        reminder: false
+      }
+    ],
+    foundation_exit_expire: 0,
+    purge_foundation_leaver_notices: 0
   };
 });
 
@@ -83,10 +105,14 @@ describe('the daily job', () => {
       stats: 7,
       guestTeams: 2,
       staleRooms: 1,
-      formalExpired: 4
+      formalExpired: 4,
+      foundationEnded: 1,
+      foundationEmails: 0,
+      foundationExpired: 0
     });
     expect(calls).not.toContain('pending_reminders_due');
     expect(calls).not.toContain('dormancy_warnings_due');
+    expect(calls).not.toContain('foundation_exit_emails_due');
   });
 
   it('with email: reminds with the same link, warns, and tells the back office (counts only)', async () => {
@@ -104,6 +130,21 @@ describe('the daily job', () => {
     expect(notice?.text).toContain('https://admin.robotsforall.org.za/privacy/');
     expect(calls).toContain('pending_reminder_sent');
     expect(calls).toContain('dormancy_notice_sent');
+  });
+
+  it('asks both parents with one link when a foundation agreement ends (FO-45)', async () => {
+    const r = await runDaily(env, { fetch: fakeFetch, now: Date.now, mailer });
+    expect(r).toMatchObject({ foundationEnded: 1, foundationEmails: 1 });
+    const asked = mail.filter((m) => /Thandi R/.test(m.subject));
+    expect(asked.map((m) => m.to)).toEqual(['mom@example.org', 'dad@example.org']);
+    const links = asked.map((m) => /\/choose\/#([0-9a-f]{64})/.exec(m.text)?.[1]);
+    expect(links[0]).toBeDefined();
+    expect(links[1]).toBe(links[0]);
+    const sent = bodies.filter((b) => b.fn === 'foundation_exit_email_sent');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ p_id: 'x1' });
+    expect(sent[0]?.p_token_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(sent[0]?.p_token_hash).not.toBe(links[0]);
   });
 
   it('does not email the back office again within 7 days, or when nothing waits', async () => {
