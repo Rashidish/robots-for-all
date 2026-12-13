@@ -143,14 +143,14 @@ The lab works but is hard to use on a phone: in the top view the micro:bit's pin
 
 ### 12.7 Board IDs for impact reporting
 
-Owner (2026-12-13): capture the ID of every controller connected anywhere on the platform, with the organisation (and, for adults over 18, the person), for impact reports to donors and foundations.
+Owner (2026-12-13, corrected the same day): capture the ID of every controller connected anywhere on the platform for impact reports to donors and foundations. **A board ID is never linked to a person.** It is linked to the organisation and its context (school, club, foundation, funder, sponsor, province, age band); where there is no organisation, it is tagged as an individual adult (18+).
 
 | ID | Requirement |
 |---|---|
 | EL-37 | **Board ID:** when a real controller connects (flashing, serial window, Build together, competitions), the platform reads its hardware ID: the micro:bit's USB serial number or device ID, a Pico's unique ID, an ESP32's MAC address (read by our firmware). A browser can't read a phone's or laptop's own MAC address, and we don't try. |
-| EL-38 | **Stored as a keyed hash, never the raw ID,** with the controller model, first and last seen dates and the **organisation** whose class, club or event it was used in. For an **adult (18+)** who connects their own board outside an organisation, it may be linked to that person's account. **A child's name is never linked to a board**; a child's board counts only under the organisation or family group. |
-| EL-39 | **Reports, counts only:** boards in use by organisation, controller model, programme, funder and month; boards per learner; active boards this term; kits sponsored against kits in use (kit store, sponsor a kit). Groups under 10 hidden (impact reporting). Available in impact, foundation and donor reports. |
-| EL-40 | **Behind the `board_register` legal switch** for linking a board to a person, and stated in the privacy notice and enrolment consent; organisation-level counts can run from the start. Registered boards can be marked lost or stolen by their organisation. |
+| EL-38 | **Never linked to a person:** stored as a keyed hash (never the raw ID) with the controller model, first and last seen dates and its **context**: the organisation (school, club, foundation, event organiser) and that organisation's funder or sponsor, programme, province, and the age band and grade band of the class or group it was used in. No account, name, nickname or learner record is stored with it. |
+| EL-39 | **No organisation:** a board connected outside any organisation (a personal account) is tagged **individual, 18+**, with province and age band only if the person gave them at enrolment; still never linked to the person. Boards used by children always come through an organisation or family group, counted under that context. |
+| EL-40 | **Reports, counts only:** boards in use by organisation, funder, sponsor, programme, province, age band, controller model and month; active boards this term; kits sponsored against kits in use (kit store, sponsor a kit); individual 18+ boards as one group. Groups under 10 hidden (impact reporting). Available in impact, foundation and donor reports. Behind the `board_register` legal switch until the lawyer confirms (lawyer review §3.4); an organisation can mark its boards lost or stolen. |
 
 ### 12.8 Work plan (queued in `docs/next.md`)
 
@@ -159,7 +159,7 @@ Owner (2026-12-13): capture the ID of every controller connected anywhere on the
 - **EL-h** guided build, code panel, sensors while running, serial window (EL-24, EL-27 to EL-29).
 - **EL-i** snapshots and hand-ins to assignments, challenges, competitions and projects (EL-30 to EL-32).
 - **EL-j** ADR for controller profiles, then Pico and ESP32 profiles, extension boards (EL-33 to EL-36).
-- **EL-k** board IDs: hashed IDs with organisation, counts in reports; person link behind `board_register` (EL-37 to EL-40).
+- **EL-k** board IDs: hashed IDs with their context (organisation, funder, sponsor, province, age band), never a person; individual 18+ tag; counts in reports behind `board_register` (EL-37 to EL-40).
 
 ### 12.9 Acceptance criteria (version 2)
 
@@ -169,7 +169,7 @@ Owner (2026-12-13): capture the ID of every controller connected anywhere on the
 4. The serial window graphs a light sensor live from a real micro:bit and saves a CSV.
 5. A snapshot (three pictures, code, circuit) is handed in to an assignment and a competition entry, and opens live for the teacher or judge.
 6. A program written for the micro:bit runs unchanged on a Pico robot profile.
-7. The impact report shows boards in use per organisation, with no raw IDs and no child linked to a board.
+7. The impact report shows boards in use per organisation, funder, province and age band, with no raw IDs and no board linked to any person.
 
 ## Version history
 
@@ -191,4 +191,4 @@ Owner (2026-12-13): capture the ID of every controller connected anywhere on the
 | 0.13 | 2026-12-08 | EL-e1 built: lab circuits in the back office (Content → Lab circuits: parts, challenge, open in the lab on the drafts preview; reviewed like badges with their own checklist, no build test; migration 0126) and on the withdrawn list; circuit files gain `reviewed_by` (a published one names its reviewer). EL-12: the lab page is measured in CI against 120 KB; the program code it needs (Python from a saved program, no Blockly) and the simulator settings are their own small chunk, so the lab no longer loads the block editor (344 KB → about 70 KB). |
 | 0.14 | 2026-12-08 | EL-e2 built: five lab lessons for Grades 4–6 (`p2-lab-01`–`05`: an LED with a resistor, a doorbell, two lights in parallel, a fan with a switch, a light sensor), each with its own starting circuit and challenge (`content/circuits/lab-*.json`, `in_review`) that the learner fixes, and `evidence.circuit: required`. Challenge checks gain `count` on `on` (how many of that part are lit, 1–5) and `only_when_light` (on in bright light, off in the dark); `only_when_pressed` now works with switches as well as push buttons. |
 | 0.15 | 2026-12-08 | EL-e3 built: five lab lessons for Grades 7–9 (`p2-lab-06`–`10`: a pin with a resistor, a traffic light, a button with a pull-down, an LDR voltage divider on an analog pin, a motor driver with its own battery and a common ground), each with a starter program and a starting circuit (`in_review`); the ten lab lessons join their Electronics topics' own lessons, so the topics and the maps' parts lead to them. EL-e done. |
-| 0.16 | 2026-12-13 | §12 version 2 (owner, planning chat): three linked views (breakout, breadboard, diagram), parts library, tap-to-connect, plain-words checks, guided build, code panel, serial window, snapshots for hand-ins and competitions, controller profiles (Pico, ESP32) and extension boards, board IDs for impact reports (EL-13 to EL-40); EL-f to EL-k queued |
+| 0.16 | 2026-12-13 | §12 version 2 (owner, planning chat): three linked views (breakout, breadboard, diagram), parts library, tap-to-connect, plain-words checks, guided build, code panel, serial window, snapshots for hand-ins and competitions, controller profiles (Pico, ESP32) and extension boards, board IDs for impact reports, never linked to a person (EL-13 to EL-40); EL-f to EL-k queued |

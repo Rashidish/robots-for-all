@@ -185,7 +185,7 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 
 ### 3.4 Board IDs (electronics lab EL-37 to EL-40, owner 2026-12-13)
 
-The platform reads the hardware ID of every controller connected (a micro:bit's serial number, a Pico's unique ID, an ESP32's MAC address), stores it as a keyed hash with the organisation, and links it to a person only for adults over 18 who use their own board. Counts go into impact, foundation and donor reports (groups under 10 hidden). **Switch:** `board_register` (linking a board to a person). **For the lawyer:** is a hashed board ID linked to an organisation personal information under POPIA when a child used it; the wording in the privacy notice and enrolment consent; whether reports to funders by organisation need anything further.
+The platform reads the hardware ID of every controller connected (a micro:bit's serial number, a Pico's unique ID, an ESP32's MAC address), stores it as a keyed hash with its context (organisation, funder, sponsor, province, age band), and **never links it to a person**; a board used outside any organisation is tagged *individual, 18+*. Counts go into impact, foundation and donor reports (groups under 10 hidden). **Switch:** `board_register` (the whole board register). **For the lawyer:** is a hashed board ID with its context personal information under POPIA when the group is small or a child used it; the wording in the privacy notice and enrolment consent; whether reports to funders by organisation need anything further.
 
 ## 4. Outcomes (filled in after the review)
 

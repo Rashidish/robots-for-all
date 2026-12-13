@@ -494,7 +494,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **EL-h: guided build, code panel, serial window** (EL-24, EL-27 to EL-29): step outlines, Blocks or Python beside the circuit with Start, sensors to play with, a live serial window with graph and CSV.
 - [ ] **EL-i: snapshots** (EL-30 to EL-32): the three views as pictures plus code and circuit, handed in to assignments, challenges, competitions and projects.
 - [ ] **EL-j: more controllers** (EL-33 to EL-36): ADR for controller profiles first, then Raspberry Pi Pico and ESP32 (MicroPython), extension boards as parts.
-- [ ] **EL-k: board IDs** (EL-37 to EL-40): hashed hardware IDs with the organisation, counts in impact, foundation and donor reports; linking to an adult person behind the `board_register` legal switch.
+- [ ] **EL-k: board IDs** (EL-37 to EL-40): hashed hardware IDs linked to their context (organisation, funder, sponsor, province, age band), never to a person; boards outside an organisation tagged individual 18+; counts in impact, foundation and donor reports, behind the `board_register` legal switch.
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14): topics in the Machines and Electronics format with placeholders (no book text until the final books, CY-0), CAPS codes, the Mpho lookout rhino template.
 - [ ] **CY-b: Read to me** (CY-6 to CY-9): read-along with words highlighted, recorded adult narration with the device's voice as fallback, offline, projector.
 - [ ] **CY-c: micro:bit lookout activities** (CY-3, CY-5): starter programs for Books 2 and 3 (§5), simulator and real boards, class radio groups only.
