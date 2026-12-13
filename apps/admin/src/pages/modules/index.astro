@@ -97,14 +97,16 @@ const when = (iso: string | null) =>
   )}
   <p>
     A module is on for someone only if every level allows it: its legal switch, the platform switch
-    here, the modules it needs, the organisation’s own setting (else the default for its kind) and,
-    for foundations, the licence. Core learning is never withheld from one organisation; only the
-    platform switch turns it off. Switching off hides and pauses, and deletes nothing.
+    here, the modules it needs, the organisation’s own setting (else its package, else the default
+    for its kind) and, for foundations, the licence. Core learning is never withheld from one
+    organisation; only the platform switch turns it off. Switching off hides and pauses, and deletes
+    nothing.
   </p>
   <p>
     <a href="/modules/organisation/">One organisation’s modules</a> ·
     <a href="/modules/bulk/">Bulk change</a> · <a href="/modules/requests/">Requests</a> ·{' '}
-    <a href="/modules/packages/">Packages</a> ·<a href="/legal-switches/">Legal switches</a> ·
+    <a href="/modules/packages/">Packages</a> · <a href="/modules/report/">Report</a> ·{' '}
+    <a href="/legal-switches/">Legal switches</a> ·
     <a href="/competition-switches/">Competition switches</a>
   </p>
   {groups.map((g) => (

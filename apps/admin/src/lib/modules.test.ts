@@ -1,11 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   isPackageId,
+  MEASURED,
   MODULE_LABELS,
   MODULES,
+  moduleReportCsv,
   needsSecondConfirm,
   PACKAGEABLE,
   parseOrgIds,
+  reportPeriod,
   stoppedByWords
 } from './modules';
 
@@ -51,5 +55,58 @@ describe('packages', () => {
     expect(isPackageId('pilot-2027')).toBe(true);
     expect(isPackageId('Programme')).toBe(false);
     expect(isPackageId('1st')).toBe(false);
+  });
+});
+
+describe('the module report (MOD-20)', () => {
+  it('measures the modules the database counts', () => {
+    const sql = readFileSync(
+      new URL('../../../../packages/db/migrations/0186_module_reports.sql', import.meta.url),
+      'utf8'
+    );
+    const list = /p_module = any \(array\[([^\]]+)\]/.exec(sql)?.[1] ?? '';
+    expect([...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()).toEqual(
+      [...MEASURED].sort()
+    );
+    const ids = new Set(MODULES.map((m) => m.id));
+    expect(MEASURED.every((m) => ids.has(m))).toBe(true);
+  });
+
+  it('reads its period: the last 30 days, at most a year', () => {
+    const today = new Date('2027-03-31T10:00:00Z');
+    expect(reportPeriod(new URLSearchParams(), today)).toEqual({
+      from: '2027-03-02',
+      to: '2027-03-31',
+      problem: null
+    });
+    expect(reportPeriod(new URLSearchParams('from=2027-01-01&to=2027-02-01')).problem).toBeNull();
+    expect(reportPeriod(new URLSearchParams('from=2027-03-01&to=2027-01-01')).problem).toMatch(
+      /at most a year/
+    );
+    expect(reportPeriod(new URLSearchParams('from=2026-01-01&to=2027-06-01')).problem).toMatch(
+      /at most a year/
+    );
+    expect(reportPeriod(new URLSearchParams('from=soon&to=2027-01-01')).problem).toMatch(/YYYY/);
+  });
+
+  it('writes CSV with small counts as words', () => {
+    const csv = moduleReportCsv(
+      [
+        {
+          organisation_id: 'o1',
+          organisation: 'Sizwe "Primary", Soweto',
+          kind: 'school',
+          package: 'programme',
+          addons_on: ['build_together', 'class_kits'],
+          usage: { build_together: 12, submissions: null }
+        }
+      ],
+      10
+    );
+    const [head, row] = csv.split('\r\n');
+    expect(head?.startsWith('organisation,id,kind,package,add-on modules on,ai_helper')).toBe(true);
+    expect(row).toBe(
+      '"Sizwe ""Primary"", Soweto",o1,school,programme,build_together class_kits,0,12,0,fewer than 10,0,0,0,0'
+    );
   });
 });
