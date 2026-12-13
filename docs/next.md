@@ -481,6 +481,11 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **BW-a: badge wall for the learner** (spec `docs/specs/badge-wall.md` BW-1 to BW-3, BW-10, BW-12): *My badge wall* on *My page* with dates and up to 6 next badges as outlines linking to their lessons; Junior pictures-only wall with spoken names; offline from the cached badges.
 - [ ] **BW-b: badge wall for parents** (BW-4): the child's wall in the parent's account, saved as a picture or printed as an A4 poster on the device.
 - [ ] **BW-c: class badge wall** (BW-5 to BW-9, BW-11): counts per badge in the teacher's console, nicknames off by default, projector mode, A4/A3 class poster, no ranking, never public; sub-switches under the badges module.
+- [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14): topics in the Machines and Electronics format with placeholders (no book text until the final books, CY-0), CAPS codes, the Mpho lookout rhino template.
+- [ ] **CY-b: Read to me** (CY-6 to CY-9): read-along with words highlighted, recorded adult narration with the device's voice as fallback, offline, projector.
+- [ ] **CY-c: micro:bit lookout activities** (CY-3, CY-5): starter programs for Books 2 and 3 (§5), simulator and real boards, class radio groups only.
+- [ ] **CY-d: parents, adults and helper** (CY-10 to CY-13): weekly question and Try at home per chapter with a link to the read-aloud story, Book 3 modules, Lookout talk kit, help page, badges, helper safety tests.
+- [ ] ⏸ **Owner: upload the reviewed final Stop! Think! Ask! books** and record or approve narration (CY-0, CY-7). Then **CY-e**: import text and pictures through review.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
