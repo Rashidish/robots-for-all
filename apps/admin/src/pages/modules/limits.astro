@@ -1,0 +1,327 @@
+---
+// Configuration → Modules → Limits (docs/specs/modules.md §5.7, MOD-23, MOD-24, MOD-28, MOD-30,
+// MOD-32; migrations 0187, 0190): every limit and sub-switch in the register, built from it, with
+// the values set at each level. Owners set a value for the platform, a kind of organisation or one
+// organisation, inside the bounds in code; each change is previewed first (who it reaches, the
+// value in use now) and needs a second confirm when it tightens a limit for more than one
+// organisation. The database checks all of this again and writes the audit log.
+import Admin from '../../layouts/Admin.astro';
+import {
+  boundsWords,
+  formatLimit,
+  isFixed,
+  LIMIT_BY_ID,
+  LIMIT_HELP,
+  type LimitLevel,
+  type LimitPreview,
+  LIMITS,
+  limitNeedsSecondConfirm,
+  ownScreen,
+  parseLimitValue,
+  settableLevels,
+  SUB_HELP,
+  SUB_SWITCHES,
+  valueProblem
+} from '../../lib/limits';
+import { isKind, KIND_LABELS, moduleLabel, ORG_KINDS, type OrgKind } from '../../lib/modules';
+import { canManagePeople } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LEVEL_WORDS: Record<LimitLevel, string> = {
+  platform: 'The platform',
+  kind: 'A kind of organisation',
+  organisation: 'One organisation',
+  unit: 'Inside an organisation'
+};
+
+interface Pending {
+  id: string;
+  level: LimitLevel;
+  kind: OrgKind | null;
+  org: string | null;
+  value: number | null;
+  text: string;
+  reason: string;
+  preview: LimitPreview;
+  confirm: boolean;
+}
+
+let notice = '';
+let error = '';
+let pending: Pending | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const id = String(form.get('limit') ?? '');
+  const level = String(form.get('level') ?? '') as LimitLevel;
+  const kindText = String(form.get('kind') ?? '');
+  const orgText = String(form.get('organisation') ?? '').trim();
+  const text = String(form.get('value') ?? '').trim();
+  const reason = String(form.get('reason') ?? '').trim();
+  const l = LIMIT_BY_ID.get(id);
+  const kind = level === 'kind' && isKind(kindText) ? kindText : null;
+  const org = level === 'organisation' && UUID.test(orgText) ? orgText.toLowerCase() : null;
+  const parsed = text === '' ? { value: null, problem: null } : l ? parseLimitValue(l, text) : null;
+  if (!l || !settableLevels(l).includes(level)) error = 'This limit isn’t set at that level here.';
+  else if (level === 'kind' && !kind) error = 'Choose a kind of organisation.';
+  else if (level === 'organisation' && !org) error = 'Give the organisation’s id.';
+  else if (reason.length < 10 || reason.length > 300)
+    error = 'Give a reason (10 to 300 characters).';
+  else if (!parsed || parsed.problem) error = parsed?.problem ?? 'Give a value.';
+  else {
+    const { data, error: e } = await supabase.rpc('module_limit_preview', {
+      p_limit: id,
+      p_level: level,
+      p_kind: kind,
+      p_org: org
+    });
+    const preview = data as LimitPreview | null;
+    if (e || !preview) error = e?.message ?? 'The preview didn’t load.';
+    else {
+      const problem =
+        parsed.value === null ? null : valueProblem(l, parsed.value, level, preview.above);
+      const confirm = limitNeedsSecondConfirm(l, parsed.value, level, preview);
+      if (problem) error = problem;
+      else if (action === 'save' && (!confirm || form.get('confirm') === 'yes')) {
+        const { error: se } = await supabase.rpc('set_module_limit', {
+          p_limit: id,
+          p_level: level,
+          p_kind: kind,
+          p_org: org,
+          p_unit_kind: null,
+          p_unit: null,
+          p_value: parsed.value,
+          p_reason: reason
+        });
+        if (se) error = se.message;
+        else
+          notice =
+            parsed.value === null
+              ? `${LIMIT_HELP[id]} The value for ${LEVEL_WORDS[level].toLowerCase()} is cleared.`
+              : `${LIMIT_HELP[id]} Now ${formatLimit(l, parsed.value)} for ${LEVEL_WORDS[level].toLowerCase()}.`;
+      } else {
+        if (action === 'save') error = 'Tick that you mean it: this tightens the limit for many.';
+        pending = { id, level, kind, org, value: parsed.value, text, reason, preview, confirm };
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+interface SetValue {
+  what: string;
+  id: string;
+  level: LimitLevel;
+  org_kind: OrgKind | null;
+  organisation_id: string | null;
+  unit_kind: string | null;
+  unit_id: string | null;
+  is_on: boolean | null;
+  value: number | null;
+  reason: string | null;
+  set_at: string;
+}
+const { data: setData, error: readError } = await supabase.rpc('module_settings_values');
+const set = ((setData as SetValue[] | null) ?? []).filter((v) => v.what === 'limit');
+
+const platformNow = new Map<string, number | null>();
+await Promise.all(
+  LIMITS.map(async (l) => {
+    const { data } = await supabase.rpc('module_limit_preview', {
+      p_limit: l.id,
+      p_level: 'platform',
+      p_kind: null,
+      p_org: null
+    });
+    platformNow.set(l.id, (data as LimitPreview | null)?.now ?? null);
+  })
+);
+
+const modules = [...new Set(LIMITS.map((l) => l.module))];
+const where = (v: SetValue) =>
+  v.level === 'platform'
+    ? 'The platform'
+    : v.level === 'kind'
+      ? (KIND_LABELS[v.org_kind as OrgKind] ?? v.org_kind)
+      : v.level === 'organisation'
+        ? `Organisation ${v.organisation_id}`
+        : `Inside ${v.organisation_id}: ${v.unit_kind} ${v.unit_id}`;
+const pl = pending ? LIMIT_BY_ID.get(pending.id) : undefined;
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+---
+
+<Admin title="Limits">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">Modules</a> · Limits and sub-switches. Each limit has hard bounds in code; a
+    safety limit can only be tightened. The value in use is the platform’s, then the tightest set
+    for a kind of organisation, the organisation, and inside it (set by its admin). A cap with its
+    own screen keeps its platform value there. Leave the value empty to clear it.
+  </p>
+
+  {pending && pl && (
+    <section class="panel" aria-labelledby="preview">
+      <h2 id="preview">Check before saving</h2>
+      <p>{LIMIT_HELP[pending.id]}</p>
+      <ul>
+        <li>
+          Where: {LEVEL_WORDS[pending.level]}
+          {pending.kind ? ` (${KIND_LABELS[pending.kind]})` : ''}
+          {pending.org ? ` (${pending.org})` : ''}, reaching {pending.preview.organisations}{' '}
+          {pending.preview.organisations === 1 ? 'organisation' : 'organisations'}.
+        </li>
+        {pending.preview.above !== null && (
+          <li>The level above: {formatLimit(pl, pending.preview.above)}.</li>
+        )}
+        <li>
+          Set here now: {formatLimit(pl, pending.preview.set_now)}; in use now:{' '}
+          {formatLimit(pl, pending.preview.now)}.
+        </li>
+        <li>
+          New value:{' '}
+          {pending.value === null
+            ? 'cleared (the level above applies)'
+            : formatLimit(pl, pending.value)}
+          .
+        </li>
+      </ul>
+      <form method="post">
+        <input type="hidden" name="action" value="save" />
+        <input type="hidden" name="limit" value={pending.id} />
+        <input type="hidden" name="level" value={pending.level} />
+        <input type="hidden" name="kind" value={pending.kind ?? ''} />
+        <input type="hidden" name="organisation" value={pending.org ?? ''} />
+        <input type="hidden" name="value" value={pending.text} />
+        <input type="hidden" name="reason" value={pending.reason} />
+        {pending.confirm && (
+          <label>
+            <input type="checkbox" name="confirm" value="yes" required /> This tightens the limit
+            for people using it now. I mean it.
+          </label>
+        )}
+        <button type="submit">Save</button> <a href="/modules/limits/">Cancel</a>
+      </form>
+    </section>
+  )}
+
+  {modules.map((m) => (
+    <section>
+      <h2>{moduleLabel(m)}</h2>
+      {LIMITS.filter((l) => l.module === m).map((l) => {
+        const levels = settableLevels(l);
+        const screen = ownScreen(l);
+        const values = set.filter((v) => v.id === l.id);
+        return (
+          <details>
+            <summary>
+              {LIMIT_HELP[l.id]} <code>{l.id}</code>: {formatLimit(l, platformNow.get(l.id))}
+              {l.safety ? ' · safety' : ''}
+            </summary>
+            <p class="muted">
+              A {l.kind.replace('_', ' ')} limit per {l.per}
+              {l.window ? ` per ${l.window}` : ''}. Default {formatLimit(l, l.default)}.{' '}
+              {boundsWords(l)}
+            </p>
+            {screen && (
+              <p class="muted">
+                Its platform value is set on <a href={screen.href}>{screen.label}</a>.
+              </p>
+            )}
+            {isFixed(l) && <p class="muted">Fixed: nothing to set yet.</p>}
+            {values.length > 0 && (
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Where</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Set</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {values.map((v) => (
+                    <tr>
+                      <td>{where(v)}</td>
+                      <td>{formatLimit(l, v.value)}</td>
+                      <td>{v.reason}</td>
+                      <td>{when(v.set_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {levels.length > 0 && (
+              <form method="post">
+                <input type="hidden" name="action" value="preview" />
+                <input type="hidden" name="limit" value={l.id} />
+                <label>
+                  Level
+                  <select name="level">
+                    {levels.map((lv) => (
+                      <option value={lv}>{LEVEL_WORDS[lv]}</option>
+                    ))}
+                  </select>
+                </label>
+                {levels.includes('kind') && (
+                  <label>
+                    Kind (for a kind of organisation)
+                    <select name="kind">
+                      {ORG_KINDS.map((k) => (
+                        <option value={k}>{KIND_LABELS[k]}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {levels.includes('organisation') && (
+                  <label>
+                    Organisation id (for one organisation)
+                    <input type="text" name="organisation" inputmode="text" maxlength="36" />
+                  </label>
+                )}
+                <label>
+                  Value{l.unit === 'cents' ? ' (rand)' : ''}
+                  <input type="text" name="value" inputmode="decimal" maxlength="16" />
+                </label>
+                <label>
+                  Reason
+                  <input type="text" name="reason" minlength="10" maxlength="300" required />
+                </label>
+                <button type="submit">Preview</button>
+              </form>
+            )}
+          </details>
+        );
+      })}
+    </section>
+  ))}
+
+  <section>
+    <h2>Sub-switches</h2>
+    <p>
+      Today’s sub-switches are site switches inside modules; their platform switch is on{' '}
+      <a href="/site/">Site settings</a>. Switching them per kind or organisation comes as each is
+      wired in its service.
+    </p>
+    <ul>
+      {SUB_SWITCHES.map((s) => (
+        <li>
+          {SUB_HELP[s.id]} <code>{s.id}</code> ({moduleLabel(s.module)})
+        </li>
+      ))}
+    </ul>
+  </section>
+</Admin>

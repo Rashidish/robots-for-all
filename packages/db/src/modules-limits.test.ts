@@ -244,3 +244,62 @@ describe('sub-switches (MOD-21)', () => {
     expect(await subOn(id)).toBe(false);
   });
 });
+
+describe('previewing a change (MOD-28, migration 0190)', () => {
+  const preview = async (id: string, level: string, kind: string | null, o: string | null) =>
+    (
+      await one(
+        t.as<{ p: Record<string, number | null> }>(
+          ROOT,
+          `select public.module_limit_preview($1, $2, $3, $4) as p`,
+          [id, level, kind, o]
+        )
+      )
+    ).p;
+
+  it('says how many organisations a level reaches and the values in use there now', async () => {
+    const id = 'build_together.people_per_room';
+    expect(await preview(id, 'platform', null, null)).toEqual({
+      organisations: 1,
+      set_now: null,
+      above: null,
+      now: 5
+    });
+    await setLimit(ROOT, id, 'kind', 4, { kind: 'school' });
+    expect(await preview(id, 'kind', 'school', null)).toEqual({
+      organisations: 1,
+      set_now: 4,
+      above: 5,
+      now: 4
+    });
+    expect(await preview(id, 'kind', 'club', null)).toMatchObject({ organisations: 0, now: 5 });
+    await setLimit(ROOT, id, 'organisation', 3, { org });
+    expect(await preview(id, 'organisation', null, org)).toEqual({
+      organisations: 1,
+      set_now: 3,
+      above: 4,
+      now: 3
+    });
+    const sub = (
+      await one(
+        t.as<{ p: Record<string, unknown> }>(
+          ROOT,
+          `select public.module_sub_preview('lessons.counting', 'kind', 'school', null) as p`
+        )
+      )
+    ).p;
+    expect(sub).toEqual({ organisations: 1, set_now: null });
+  });
+
+  it('is for owners only', async () => {
+    await expect(
+      t.as(
+        ADMIN,
+        `select public.module_limit_preview('ai_helper.questions_platform_month', 'platform', null, null)`
+      )
+    ).rejects.toThrow(/only an owner/);
+    await expect(
+      t.as(ADMIN, `select public.module_sub_preview('lessons.counting', 'platform', null, null)`)
+    ).rejects.toThrow(/only an owner/);
+  });
+});
