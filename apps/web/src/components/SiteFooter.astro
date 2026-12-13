@@ -17,6 +17,8 @@ const competitions = competitionsShown();
     <a href={localHref('/courses/')}>{m.nav_courses()}</a>
     <span aria-hidden="true">&nbsp;·&nbsp;</span>
     <a href={localHref('/caps/')}>{m.nav_caps()}</a>
+    <span aria-hidden="true">&nbsp;·&nbsp;</span>
+    <a href={localHref('/status/')}>{m.status_title()}</a>
     {competitions && (
       <>
         <span aria-hidden="true">&nbsp;·&nbsp;</span>

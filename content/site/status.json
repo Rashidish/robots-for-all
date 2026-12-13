@@ -1,0 +1,14 @@
+{
+  "updated": "2026-12-13T21:00Z",
+  "services": {
+    "site": "ok",
+    "accounts": "ok",
+    "helper": "ok",
+    "messages": "ok",
+    "certificates": "ok",
+    "competitions": "ok",
+    "files": "ok",
+    "store": "ok"
+  },
+  "note": null
+}
