@@ -187,3 +187,21 @@ describe("the foundation's own impact report (FO-31)", () => {
     ).rejects.toThrow(/whole month/);
   });
 });
+
+describe('impact reports as a module (migration 0182, modules MOD-14)', () => {
+  it('off for a foundation: its admin is told; we can still look', async () => {
+    const org = await setUp();
+    await t.as(ROOT, `select public.set_module_org_setting($1, 'impact_reports', 'off', $2)`, [
+      org,
+      'Not in this foundation’s licence'
+    ]);
+    const ask = (who: string) =>
+      t.as(
+        who,
+        `select * from public.foundation_impact_cells($1, 'badges_awarded', '2026-11-01', '2026-11-30')`,
+        [org]
+      );
+    await expect(ask(LEAD)).rejects.toThrow(/not switched on/);
+    await expect(ask(ROOT)).resolves.toBeDefined();
+  });
+});

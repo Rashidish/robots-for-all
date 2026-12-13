@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import ModuleNotice from './ModuleNotice.svelte';
   import { type PerformanceReport, reportLines, reportPdf } from '../account/foundation-report';
 
   interface Props {
@@ -73,6 +74,11 @@
 
 <section aria-labelledby="fo-monthly" class="fmonth" id="monthly">
   <h2 id="fo-monthly">{t('foundation_monthly')}</h2>
+  <ModuleNotice
+    module="monthly_reports"
+    token={async () => (await client.session())?.accessToken ?? null}
+    {labels}
+  />
   <p>{t('foundation_monthly_about')}</p>
   {#if message}<p role="alert">{message}</p>{/if}
   {#if loaded && !reports.length && !message}<p>{t('foundation_monthly_none')}</p>{/if}

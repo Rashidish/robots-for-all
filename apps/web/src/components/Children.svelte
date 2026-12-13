@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
+  import ModuleNotice from './ModuleNotice.svelte';
   import {
     type Child,
     type ChildClass,
@@ -350,6 +351,11 @@
         >
           <summary>{t('progress_child_title')}</summary>
           {#if (childBadges[child.id] ?? []).length > 0}
+            <ModuleNotice
+              module="certificates"
+              token={async () => (await client.session())?.accessToken ?? null}
+              {labels}
+            />
             <ul class="child-badges" aria-label={t('badge_mine')}>
               {#each childBadges[child.id] ?? [] as b (b.id)}
                 <li>

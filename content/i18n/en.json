@@ -4859,5 +4859,20 @@
   "learner_programme_logo": "{foundation} logo",
   "learner_programme_progress": "{done} of {all} lessons done",
   "learner_programme_next": "Next lesson",
-  "learner_programme_finished": "You have done every lesson in your programme. Well done!"
+  "learner_programme_finished": "You have done every lesson in your programme. Well done!",
+  "module_submissions_off_org": "{n} has switched off handing in work. Your work stays on this phone and goes in when it is back on.",
+  "module_submissions_not_included": "Handing in work isn't included for {n} yet. Your work stays on this phone.",
+  "module_submissions_off_platform": "Handing in work is switched off for now. Your work stays on this phone.",
+  "module_formal_assessment_off_org": "{n} has switched off formal assessment. Records already made can still be read.",
+  "module_formal_assessment_not_included": "Formal assessment isn't included for {n} yet. Records already made can still be read.",
+  "module_formal_assessment_off_platform": "Formal assessment is switched off for now. Records already made can still be read.",
+  "module_certificates_off_org": "{n} has switched off certificates. Certificates already made can still be printed.",
+  "module_certificates_not_included": "Certificates aren't included for {n} yet. Certificates already made can still be printed.",
+  "module_certificates_off_platform": "Certificates are switched off for now. Certificates already made can still be printed.",
+  "module_impact_reports_off_org": "Impact reports are switched off for {n}.",
+  "module_impact_reports_not_included": "Impact reports aren't included for {n} yet.",
+  "module_impact_reports_off_platform": "Impact reports are switched off for now.",
+  "module_monthly_reports_off_org": "Monthly reports are switched off for {n}. Reports already made can still be read.",
+  "module_monthly_reports_not_included": "Monthly reports aren't included for {n} yet. Reports already made can still be read.",
+  "module_monthly_reports_off_platform": "Monthly reports are switched off for now. Reports already made can still be read."
 }

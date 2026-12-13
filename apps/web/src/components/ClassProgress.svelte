@@ -6,6 +6,7 @@
   // learner's own teachers and coaches (check_record).
   import type { AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import ModuleNotice from './ModuleNotice.svelte';
   import {
     type Cell,
     gridLessons,
@@ -391,6 +392,11 @@
   {/if}
   {#if roster && awards.length > 0}
     <h4>{t('badge_mine')}</h4>
+    <ModuleNotice
+      module="certificates"
+      token={async () => (await client.session())?.accessToken ?? null}
+      {labels}
+    />
     <div class="print">
       <label for={`pb-${classId}`}>{t('progress_print_badge')}</label>
       <select id={`pb-${classId}`} bind:value={printBadge}>
