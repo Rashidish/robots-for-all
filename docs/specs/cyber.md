@@ -1,0 +1,99 @@
+# Spec: Cyber library (online safety, from the *Stop! Think! Ask!* books)
+
+> **Version:** 0.1 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Source books (owner's own, still under review):** *Stop! Think! Ask!* Book 1 (ages 6–9), *Lookout FC* Book 2 (ages 9–12), *The Lookout* Book 3 (older teens, parents, teachers, staff). **No book text, pictures or names are imported until the owner uploads the reviewed final versions** (CY-0). Until then this spec fixes the shape only.
+> Builds on: Machines (`docs/specs/machines.md`) and Electronics (`docs/specs/electronics.md`) formats, Junior stories (`docs/specs/junior-stories.md`), parent engagement (`docs/specs/parent-engagement.md`), the simulator's radio, CAPS reference (`content/caps`).
+
+## 1. Purpose
+
+Online safety is already in CAPS Coding and Robotics (passwords and online dangers in the Foundation Phase; cyberbullying, netiquette, fake news, digital footprint, identity theft and cybercrime later), and we have no lessons for it. A **Cyber** tab, in the same format as Machines and Electronics, teaches it through the owner's three books, with micro:bit activities where learners build the security idea themselves, and a weekly parent conversation.
+
+## 2. Owner decisions (2026-12-13)
+
+1. A Cyber library like Machines and Electronics, with lessons based on the three books; Book 3 for older teens, parents and teachers.
+2. micro:bit activities for Books 2 and 3 (§5).
+3. The books are still under review; they are uploaded again when final (CY-0).
+4. The story is read to children when a parent can't (CY-6 to CY-8); parents get the discussion question on WhatsApp (CY-10).
+
+## 3. The ladder
+
+| Book | Who | On the platform |
+|---|---|---|
+| 1 *Stop! Think! Ask!* | Grades R–3 | **Junior picture story** (Junior stories format): scenes without words, read aloud, picture choices ("ask a grown-up?") |
+| 2 *Lookout FC* | Grades 3–7 | **Read-along story** chapter by chapter, each chapter followed by a PRIMM lesson and a micro:bit activity |
+| 3 *The Lookout* | Grades 10–12, parents, teachers, staff | Family and teacher modules, a Lookout talk kit, a teacher course module, help page |
+
+Book 2 is for ages 9–12, so its chapters are read-along stories with pictures rather than Junior picture-only stories; Book 1 is the Junior one. Grade 3 can use either.
+
+## 4. Requirements
+
+| ID | Requirement |
+|---|---|
+| CY-0 | **Final books first**: story text, pictures and character names enter `content/cyber` only from the owner's reviewed final uploads, through the back-office review flow (`reviewed_by` set). Placeholders until then. |
+| CY-1 | **Cyber tab** (`content/cyber/<id>/`), same format as Machines and Electronics: one topic per threat or habit (one-time codes, two-step verification, passwords and code words, SIM swap, account takeover, fake giveaways, location sharing, voice cloning, invoice fraud, money mules, fake rentals, cyberbullying, digital footprint): picture without words, how it works, red flags, do this instead, if it already happened, its lessons. |
+| CY-2 | **Lessons** in our format (PRIMM; Junior: Predict, Run, Try, Make), with `caps` codes; the Lookout Check pattern (red flags, do this instead, if it already happened, talk about it) maps to Investigate, Modify, Make and Teacher notes; assessment items start "I can". |
+| CY-3 | **micro:bit activities** (§5) as Phase 2 lessons with starter programs, runnable in the simulator (radio included) and on a real board; class radio groups only. |
+| CY-4 | **Mpho the lookout rhino**: a cardboard rhino with a cork bird on a servo that flaps when a program raises an alarm; one template reused by every activity (Phase 1 build, Phase 2 control). |
+| CY-5 | **Safety rules in every activity**: made-up codes and passwords only; never practise on real accounts or phones; no real bank or network numbers printed (say "the number on your card or in your app"). |
+| CY-6 | **Read to me**: every story chapter and Junior story can be read aloud by the platform, with words highlighted as they are read (read-along), pause, replay a page and slower speed. |
+| CY-7 | **Recorded narration first**: each chapter has a recorded adult narration (the owner or a reviewed volunteer; never a child's voice), compressed for low data (about 1 MB per 5-minute chapter), saved for offline with the lesson. Where no recording exists yet, the device's own text-to-speech reads it (free, offline, quality varies by phone). |
+| CY-8 | **Home languages**: narration and text per language as translations arrive (English first); the reader uses the device voice for a language only where it sounds acceptable, else falls back to English with the text shown. |
+| CY-9 | **Reading at home or in class**: the story works on a parent's phone, a learner's account, or the class projector (Junior projector layout). |
+| CY-10 | **Parent conversation**: each chapter has a `home_question` and a short Try at home (the chapter's rule, for example "agree a family code word"); the weekly parent message (parent engagement, WhatsApp or the parent's channel) sends it with a link to the read-aloud story, so a parent who can't read it can still listen with the child and talk. Buttons-only replies. |
+| CY-11 | **Book 3 for adults**: chapters as modules for parents (on `/home/`), for teachers (a module in the teacher courses), and a **Lookout talk kit** (15 minutes: ask, read, talk, do) for clubs, schools, foundations and workplaces; an "If it happens to you" help page. |
+| CY-12 | **AI helper**: answers "what are the red flags?" and explains the topics, but never walks anyone through a live scam or an incident; it points to the bank (number on the card or app), the police and SAFPS. Added to the helper's safety test set. |
+| CY-13 | **Badges**: a Lookout badge per book; a parent badge for making the Family Lookout Plan. |
+| CY-14 | **Module**: *Cyber library* is core learning (never sold or withheld, modules §2); *Read to me* and recorded narration are sub-switches. |
+
+## 5. micro:bit starter activities
+
+**Book 2 (Grades 4–7)**
+
+| Chapter | Activity | Idea |
+|---|---|---|
+| 1 Free data trap | **Chain message**: every board forwards a "free data" message by radio; a Stop button breaks the chain | How fast scams spread; one person can stop it |
+| 1–2 Codes | **Code keeper**: a 6-digit one-time code that expires in 30 seconds; the "app" board accepts it once | What a one-time code is |
+| 2 Stolen account | **Who sent this?** any board can claim a name; a team code word in each message proves it | Impersonation, checking the sender |
+| 3 Fake giveaway | **Red-flag counter**: three A/B questions, green, yellow or red face | If-then decisions |
+| 4 Location | **Hot and cold**: find a broadcasting beacon by signal strength; Private stops it | Location sharing |
+| 5 Coach's voice | **Challenge and answer**: only a sender knowing the code word passes | Code words beat copied voices |
+| 6 The meme | **Pause before you send** (10-second wait and a yes/no question) and an anonymous **report button** counted on the teacher's board | Think before posting; reporting |
+
+**Book 3 (Grades 10–12 and adults)**
+
+| Chapter | Activity | Idea |
+|---|---|---|
+| 1 The bank is calling | **Read it to the end**: APPROVE or CANCEL scrolls; a shared time-based code between two boards | Codes approve things |
+| 2 No signal | **Heartbeat**: the bank board alarms if the phone board goes quiet for 5 seconds | A phone that goes quiet is a warning |
+| 3 The boss's voice | **Call back and two to approve**: request on one radio group, checked on another, two boards must press | Second channel, two-person approval |
+| 4 Banking details | **Spot the difference** in addresses; a check digit on account numbers | Look-alikes, checking data |
+| 5 Too good to be true | **Double your money** game over 20 rounds; a money trail that ends at the mule | No guaranteed returns; mules carry the blame |
+| 6 The holiday flat | **Too cheap alarm** against an average price | Thresholds |
+| 7 Lookouts at home | **Family lock box**: servo lock, button code word, 3 wrong tries lock it for a minute | Passwords, lockout, two-step |
+
+## 6. Threat notes
+
+Teaching attack ideas to children (only defensive versions; no real systems; CY-5); children's voices (never recorded, CY-7); a parent message that looks like a scam itself (it comes only from our verified channel, never asks for a code, money or a link to sign in; it says so in every Cyber message, CY-10); stale help numbers (CY-5).
+
+## 7. Acceptance criteria
+
+1. No book text exists in `content/cyber` until the final books are uploaded and reviewed.
+2. A Grade 5 learner reads (or hears) a Book 2 chapter, does its lesson, runs the Chain message activity in the simulator and on two real boards.
+3. A parent who can't read gets the WhatsApp question, opens the story, and it reads itself aloud with words highlighted, offline after the first load.
+4. A Grade 1 class plays the Book 1 Junior story on the projector with narration.
+5. The helper refuses to guide someone through a live scam and points to their bank's number on the card.
+
+## 8. Work plan (queued in `docs/next.md`)
+
+- **CY-a** Cyber tab and topic format, placeholders, CAPS codes, Mpho lookout rhino template (CY-1, CY-2, CY-4, CY-14).
+- **CY-b** Read to me: read-along with highlighting, recorded narration with device voice fallback, offline (CY-6 to CY-9).
+- **CY-c** micro:bit starter programs for Books 2 and 3 (CY-3, CY-5).
+- **CY-d** parent questions and Try at home, Book 3 modules, Lookout talk kit, help page, badges, helper tests (CY-10 to CY-13).
+- ⏸ **Owner:** upload the reviewed final books; record or approve narration (CY-0, CY-7).
+- **CY-e** import the books' text and pictures through review, after the owner's upload.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
