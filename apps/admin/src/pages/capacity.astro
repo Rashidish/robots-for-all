@@ -1,0 +1,232 @@
+---
+// Capacity (resilience-security RS-5, RS-22, RS-25, RS-26; migration 0196): the platform's
+// figures from Cloudflare, Supabase and our services against their watermarks, the alerts of the
+// last 90 days, and acknowledging an open alert. Owners set each figure's quota (from the
+// provider's plan page) and warning and critical marks, with a reason, in the audit log. Figures
+// are about the platform, never about a person. Module limits keep their own screen.
+import Admin from '../layouts/Admin.astro';
+import {
+  type Figure,
+  figureWords,
+  formatValue,
+  LEVEL_WORDS,
+  parseWatermark,
+  SOURCE_LABELS
+} from '../lib/capacity';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+
+const { data: before } = await supabase.rpc('telemetry_now');
+const known = new Map(((before as Figure[] | null) ?? []).map((f) => [f.metric, f]));
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'acknowledge') {
+    const id = Number(form.get('alert'));
+    if (!Number.isInteger(id) || id <= 0) error = 'No such alert.';
+    else {
+      const { error: e } = await supabase.rpc('acknowledge_telemetry_alert', { p_alert: id });
+      if (e) error = e.message;
+      else notice = 'Acknowledged: the alert stays open until the figure falls back.';
+    }
+  } else if (action === 'watermark') {
+    const metric = String(form.get('metric') ?? '');
+    const f = known.get(metric);
+    if (!f) error = 'No such figure.';
+    else {
+      const parsed = parseWatermark(
+        {
+          quota: String(form.get('quota') ?? ''),
+          warning: String(form.get('warning') ?? ''),
+          critical: String(form.get('critical') ?? ''),
+          reason: String(form.get('reason') ?? '')
+        },
+        f.unit
+      );
+      if ('problem' in parsed) error = parsed.problem;
+      else {
+        const { error: e } = await supabase.rpc('set_telemetry_watermark', {
+          p_metric: metric,
+          p_quota: parsed.value.quota,
+          p_warning_pct: parsed.value.warning,
+          p_critical_pct: parsed.value.critical,
+          p_reason: parsed.value.reason
+        });
+        if (e) error = e.message;
+        else notice = `${f.about}: watermarks saved.`;
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data: nowData, error: readError } = await supabase.rpc('telemetry_now');
+const figures = (nowData as Figure[] | null) ?? [];
+interface AlertRow {
+  id: number;
+  metric: string;
+  severity: 'warning' | 'critical';
+  opened_at: string;
+  last_seen_at: string;
+  cleared_at: string | null;
+  last_value: number;
+  peak: number;
+  repeats: number;
+  acknowledged_at: string | null;
+  acknowledged_by_email: string | null;
+}
+const { data: alertData } = await supabase.rpc('telemetry_alerts_list', { p_days: 90 });
+const alerts = (alertData as AlertRow[] | null) ?? [];
+const open = alerts.filter((a) => a.cleared_at === null);
+const byId = new Map(figures.map((f) => [f.metric, f]));
+const sources = [...new Set(figures.map((f) => f.source))];
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '—';
+const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
+---
+
+<Admin title="Capacity">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    The platform’s figures against their watermarks. Figures are about the platform, never about a
+    person, and are kept 90 days. A figure over its warning or critical mark opens one alert;
+    repeats are grouped onto it and it clears when the figure falls back. Limits per module and
+    organisation are on <a href="/modules/limits/">Limits</a>; the public notice is on the
+    <a href="/status/">Status page</a>.
+  </p>
+
+  <section aria-labelledby="open">
+    <h2 id="open">Open alerts</h2>
+    {open.length === 0 ? (
+      <p>No open alerts.</p>
+    ) : (
+      <ul>
+        {open.map((a) => (
+          <li class={a.severity === 'critical' ? 'error' : undefined}>
+            <strong>{LEVEL_WORDS[a.severity]}:</strong> {byId.get(a.metric)?.about ?? a.metric}. Now{' '}
+            {formatValue(unitOf(a.metric), a.last_value)}, highest{' '}
+            {formatValue(unitOf(a.metric), a.peak)}; open since {when(a.opened_at)}, seen{' '}
+            {a.repeats} {a.repeats === 1 ? 'time' : 'times'}.{' '}
+            {a.acknowledged_at ? (
+              `Acknowledged ${when(a.acknowledged_at)}${a.acknowledged_by_email ? ` by ${a.acknowledged_by_email}` : ''}.`
+            ) : (
+              <form method="post" class="inline">
+                <input type="hidden" name="action" value="acknowledge" />
+                <input type="hidden" name="alert" value={String(a.id)} />
+                <button type="submit">Acknowledge</button>
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {sources.map((s) => (
+    <section>
+      <h2>{SOURCE_LABELS[s] ?? s}</h2>
+      {figures
+        .filter((f) => f.source === s)
+        .map((f) => (
+          <details>
+            <summary>
+              {f.about}: <strong>{LEVEL_WORDS[f.level]}</strong> · {figureWords(f)}
+            </summary>
+            <p class="muted">
+              <code>{f.metric}</code> · last reading {when(f.at)}
+              {f.security
+                ? ' · a security signal: any value above 0 opens a critical alert.'
+                : ` · warning at ${f.warning_pct}%, critical at ${f.critical_pct}% of the quota.`}
+            </p>
+            {!f.security && (
+              <form method="post">
+                <input type="hidden" name="action" value="watermark" />
+                <input type="hidden" name="metric" value={f.metric} />
+                <label>
+                  Quota{f.unit === 'rand' ? ' (rand)' : f.unit === 'bytes' ? ' (bytes)' : ''} from
+                  the plan
+                  <input
+                    type="text"
+                    name="quota"
+                    inputmode="decimal"
+                    maxlength="20"
+                    value={f.quota === null ? '' : String(f.quota)}
+                  />
+                </label>
+                <label>
+                  Warning (%)
+                  <input
+                    type="text"
+                    name="warning"
+                    inputmode="numeric"
+                    maxlength="4"
+                    value={String(f.warning_pct)}
+                  />
+                </label>
+                <label>
+                  Critical (%)
+                  <input
+                    type="text"
+                    name="critical"
+                    inputmode="numeric"
+                    maxlength="4"
+                    value={String(f.critical_pct)}
+                  />
+                </label>
+                <label>
+                  Reason
+                  <input type="text" name="reason" minlength="10" maxlength="300" required />
+                </label>
+                <button type="submit">Save watermarks</button>
+              </form>
+            )}
+          </details>
+        ))}
+    </section>
+  ))}
+
+  <section aria-labelledby="past">
+    <h2 id="past">Alerts in the last 90 days</h2>
+    {alerts.length === 0 ? (
+      <p>None.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Figure</th>
+            <th scope="col">Level</th>
+            <th scope="col">Opened</th>
+            <th scope="col">Cleared</th>
+            <th scope="col">Highest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {alerts.map((a) => (
+            <tr>
+              <td>{byId.get(a.metric)?.about ?? a.metric}</td>
+              <td>{LEVEL_WORDS[a.severity]}</td>
+              <td>{when(a.opened_at)}</td>
+              <td>{a.cleared_at ? when(a.cleared_at) : 'Open'}</td>
+              <td>{formatValue(unitOf(a.metric), a.peak)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>
