@@ -16,6 +16,7 @@ import {
 } from '../lib/roles';
 import { iconSvg } from '../../../web/src/brand-icons';
 import { summaryCards, type Summary } from '../lib/home';
+import { LIMIT_HELP, type LimitUsage, usageWarnings, usageWords } from '../lib/limits';
 
 const { supabase, user, roles } = Astro.locals;
 interface Override {
@@ -33,6 +34,12 @@ if (canManagePeople(roles)) {
     .order('at', { ascending: false })
     .limit(10);
   overrides = (data ?? []) as Override[];
+}
+// Limits at 80% or full (modules MOD-27): owners only, counts only.
+let limitWarnings: LimitUsage[] = [];
+if (canManagePeople(roles)) {
+  const { data } = await supabase.rpc('module_limit_usage');
+  limitWarnings = usageWarnings((data as Record<string, unknown>[] | null) ?? []).slice(0, 10);
 }
 // Translations still to do, per language (more content spec §2.8): flagged here so nothing
 // learners would see in English is missed. Details are on Content → Languages → <language>.
@@ -161,6 +168,22 @@ const when = (iso: string) =>
           );
         })}
       </ul>
+    </section>
+  )}
+  {limitWarnings.length > 0 && (
+    <section aria-labelledby="limits">
+      <h2 id="limits">Near a limit</h2>
+      <ul>
+        {limitWarnings.map((u) => (
+          <li>
+            {LIMIT_HELP[u.limit_id] ?? u.limit_id} {usageWords(u)}
+            {u.organisation_id ? ` (organisation ${u.organisation_id})` : ''}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <a href="/modules/limits/">Limits</a>
+      </p>
     </section>
   )}
   {canManagePeople(roles) && (
