@@ -1,0 +1,204 @@
+---
+// Configuration → Modules → bulk change (docs/specs/modules.md MOD-7, MOD-9; migration 0179):
+// one add-on module set on, off or back to the default for a list of organisations or a whole
+// kind. Always a preview first (who changes, and whether it is then on for them); applying needs
+// a second confirm when people would lose the module. Owners only; each change is logged.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import {
+  isKind,
+  isState,
+  KIND_LABELS,
+  MODULES,
+  moduleLabel,
+  needsSecondConfirm,
+  ORG_KINDS,
+  parseOrgIds
+} from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const addOns = MODULES.filter((m) => m.kind === 'addon');
+
+interface Row {
+  organisation_id: string;
+  organisation: string;
+  kind: string;
+  before_state: string;
+  after_state: string;
+  on_before: boolean;
+  on_after: boolean;
+}
+
+let module = '';
+let state = 'off';
+let kind = '';
+let ids = '';
+let reason = '';
+let rows: Row[] = [];
+let applied = false;
+let error = '';
+let confirmNeeded = false;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  module = String(form.get('module') ?? '');
+  state = String(form.get('state') ?? '');
+  kind = String(form.get('kind') ?? '');
+  ids = String(form.get('ids') ?? '');
+  reason = String(form.get('reason') ?? '').trim();
+  const apply = form.get('apply') === 'yes';
+  const orgs = parseOrgIds(ids);
+  if (!isState(state)) error = 'Choose on, off or use the default.';
+  else if (kind && !isKind(kind)) error = 'Choose a kind of organisation.';
+  else if (!kind && orgs.length === 0) error = 'Choose a kind, or paste organisation ids.';
+  if (!error) {
+    const args = {
+      p_module: module,
+      p_state: state,
+      p_orgs: kind ? null : orgs,
+      p_kind: kind || null,
+      p_reason: reason
+    };
+    const preview = await supabase.rpc('bulk_set_module_org_setting', { ...args, p_apply: false });
+    if (preview.error) error = preview.error.message;
+    else {
+      rows = (preview.data as Row[] | null) ?? [];
+      confirmNeeded = needsSecondConfirm(rows);
+      if (apply) {
+        if (confirmNeeded && form.get('confirm') !== 'yes')
+          error = 'Tick that you mean to switch it off for these organisations.';
+        else {
+          const done = await supabase.rpc('bulk_set_module_org_setting', {
+            ...args,
+            p_apply: true
+          });
+          if (done.error) error = done.error.message;
+          else {
+            rows = (done.data as Row[] | null) ?? [];
+            applied = true;
+          }
+        }
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+const changing = rows.filter((r) => r.before_state !== r.after_state).length;
+---
+
+<Admin title="Modules: bulk change">
+  {applied && (
+    <p class="notice" role="status">
+      Done: {moduleLabel(module)} set {state} for {changing} organisations. Each change is in the
+      audit log.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">All modules</a> · <a href="/modules/organisation/">One organisation</a>
+  </p>
+  <form method="post">
+    <label>
+      Module
+      <select name="module" required>
+        {addOns.map((m) => (
+          <option value={m.id} selected={m.id === module}>
+            {moduleLabel(m.id)}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Set it
+      <select name="state">
+        <option value="on" selected={state === 'on'}>
+          On
+        </option>
+        <option value="off" selected={state === 'off'}>
+          Off
+        </option>
+        <option value="default" selected={state === 'default'}>
+          Back to the default
+        </option>
+      </select>
+    </label>
+    <label>
+      For every organisation of this kind
+      <select name="kind">
+        <option value="" selected={kind === ''}>
+          (use the list below)
+        </option>
+        {ORG_KINDS.filter((k) => k !== 'none').map((k) => (
+          <option value={k} selected={k === kind}>
+            {KIND_LABELS[k]}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Or these organisations (ids, one per line; at most 500)
+      <textarea name="ids" rows="5">{ids}</textarea>
+    </label>
+    <label>
+      Reason
+      <input type="text" name="reason" minlength="10" maxlength="300" required value={reason} />
+    </label>
+    <button type="submit">Preview</button>
+  </form>
+  {rows.length > 0 && (
+    <section>
+      <h2>{applied ? 'Changed' : 'Preview: nothing is changed yet'}</h2>
+      <p>
+        {rows.length} organisations; {changing} change.{' '}
+        {rows.filter((r) => r.on_before && !r.on_after).length} would lose {moduleLabel(module)}.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Organisation</th>
+            <th scope="col">Setting now</th>
+            <th scope="col">New setting</th>
+            <th scope="col">On now</th>
+            <th scope="col">On after</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">
+                <a href={`/modules/organisation/?id=${r.organisation_id}`}>{r.organisation}</a> (
+                {r.kind})
+              </th>
+              <td>{r.before_state}</td>
+              <td>{r.after_state}</td>
+              <td>{r.on_before ? 'yes' : 'no'}</td>
+              <td>{r.on_after ? 'yes' : 'no'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!applied && (
+        <form method="post">
+          <input type="hidden" name="module" value={module} />
+          <input type="hidden" name="state" value={state} />
+          <input type="hidden" name="kind" value={kind} />
+          <input type="hidden" name="ids" value={ids} />
+          <input type="hidden" name="reason" value={reason} />
+          <input type="hidden" name="apply" value="yes" />
+          {confirmNeeded && (
+            <label>
+              <input type="checkbox" name="confirm" value="yes" required /> I mean to switch it off
+              for these organisations
+            </label>
+          )}
+          <button type="submit">Apply to {rows.length} organisations</button>
+        </form>
+      )}
+    </section>
+  )}
+</Admin>

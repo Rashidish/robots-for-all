@@ -1,0 +1,207 @@
+---
+// Configuration → Modules (docs/specs/modules.md MOD-6, MOD-8, MOD-9; migrations 0178, 0179):
+// every module with its platform switch and its default for each kind of organisation. Owners
+// only; every change needs a reason and is in the audit log. The database checks all of this.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import {
+  GROUP_LABELS,
+  isKind,
+  KIND_LABELS,
+  moduleLabel,
+  ORG_KINDS,
+  type OrgKind
+} from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const module = String(form.get('module') ?? '');
+  const kind = String(form.get('kind') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  const confirmed = form.get('confirm') === 'yes';
+  let call = null;
+  if ((action === 'on' || action === 'off') && (action === 'on' || confirmed))
+    call = supabase.rpc('set_module_switch', {
+      p_module: module,
+      p_on: action === 'on',
+      p_reason: reason
+    });
+  else if ((action === 'default_on' || action === 'default_off') && isKind(kind))
+    call = supabase.rpc('set_module_kind_default', {
+      p_module: module,
+      p_kind: kind,
+      p_on: action === 'default_on',
+      p_reason: reason
+    });
+  if (action === 'off' && !confirmed) {
+    error = 'Tick that you mean to switch it off everywhere.';
+    Astro.response.status = 400;
+  } else if (!call) {
+    error = 'Unknown change.';
+    Astro.response.status = 400;
+  } else {
+    const { error: e } = await call;
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else
+      notice =
+        action === 'on'
+          ? `${moduleLabel(module)} is on for the platform.`
+          : action === 'off'
+            ? `${moduleLabel(module)} is off everywhere. Nothing is deleted.`
+            : `${moduleLabel(module)}: the default for ${KIND_LABELS[kind as OrgKind].toLowerCase()} is ${action === 'default_on' ? 'on' : 'off'}.`;
+  }
+}
+
+interface Row {
+  id: string;
+  grp: string;
+  kind: string;
+  legal_key: string | null;
+  legal_on: boolean | null;
+  depends_on: string[];
+  competition_switch: string | null;
+  organiser_defaults: boolean;
+  licence: string | null;
+  platform_on: boolean;
+  platform_reason: string | null;
+  platform_updated_at: string | null;
+  defaults: Record<OrgKind, boolean>;
+  organisations_on: number;
+  organisations_off: number;
+}
+const { data, error: readError } = await supabase.rpc('modules_for_back_office');
+const rows = (data as Row[] | null) ?? [];
+const groups = [...new Set(rows.map((r) => r.grp))];
+const when = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Modules">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    A module is on for someone only if every level allows it: its legal switch, the platform switch
+    here, the modules it needs, the organisation’s own setting (else the default for its kind) and,
+    for foundations, the licence. Core learning is never withheld from one organisation; only the
+    platform switch turns it off. Switching off hides and pauses, and deletes nothing.
+  </p>
+  <p>
+    <a href="/modules/organisation/">One organisation’s modules</a> ·
+    <a href="/modules/bulk/">Bulk change</a> · <a href="/legal-switches/">Legal switches</a> ·
+    <a href="/competition-switches/">Competition switches</a>
+  </p>
+  {groups.map((g) => (
+    <section>
+      <h2>{GROUP_LABELS[g] ?? g}</h2>
+      {rows
+        .filter((r) => r.grp === g)
+        .map((r) => (
+          <details>
+            <summary>
+              {moduleLabel(r.id)} <code>{r.id}</code>: {r.platform_on ? 'on' : 'off'}
+              {r.kind === 'core' ? ' · core' : ''}
+              {r.legal_key ? ` · legal switch ${r.legal_on ? 'on' : 'off'}` : ''}
+            </summary>
+            {r.depends_on.length > 0 && (
+              <p class="muted">Needs: {r.depends_on.map(moduleLabel).join(', ')}.</p>
+            )}
+            {r.licence && (
+              <p class="muted">
+                Foundations also need <code>{r.licence}</code> in their licence.
+              </p>
+            )}
+            {r.platform_updated_at && (
+              <p class="muted">
+                Platform switch changed {when(r.platform_updated_at)}
+                {r.platform_reason ? `: ${r.platform_reason}` : ''}.
+              </p>
+            )}
+            <p class="muted">
+              Organisations set on: {r.organisations_on}; set off: {r.organisations_off}.
+            </p>
+            <form method="post">
+              <input type="hidden" name="module" value={r.id} />
+              <input type="hidden" name="action" value={r.platform_on ? 'off' : 'on'} />
+              <label>
+                Reason
+                <input type="text" name="reason" minlength="10" maxlength="300" required />
+              </label>
+              {r.platform_on && (
+                <label>
+                  <input type="checkbox" name="confirm" value="yes" required /> I mean to switch it
+                  off for everyone
+                </label>
+              )}
+              <button type="submit">
+                {r.platform_on ? 'Switch off for the platform' : 'Switch on for the platform'}
+              </button>
+            </form>
+            {r.kind === 'core' ? (
+              <p class="muted">Core: on for every kind of organisation.</p>
+            ) : r.organiser_defaults ? (
+              <p class="muted">
+                Defaults per kind come from the organiser switches on{' '}
+                <a href="/competition-switches/">Competition switches</a>.
+              </p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Default</th>
+                    <th scope="col">Change</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ORG_KINDS.map((k) => (
+                    <tr>
+                      <th scope="row">{KIND_LABELS[k]}</th>
+                      <td>{r.defaults[k] ? 'on' : 'off'}</td>
+                      <td>
+                        <form method="post">
+                          <input type="hidden" name="module" value={r.id} />
+                          <input type="hidden" name="kind" value={k} />
+                          <input
+                            type="hidden"
+                            name="action"
+                            value={r.defaults[k] ? 'default_off' : 'default_on'}
+                          />
+                          <label>
+                            Reason
+                            <input
+                              type="text"
+                              name="reason"
+                              minlength="10"
+                              maxlength="300"
+                              required
+                            />
+                          </label>
+                          <button type="submit">{r.defaults[k] ? 'Make off' : 'Make on'}</button>
+                        </form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </details>
+        ))}
+    </section>
+  ))}
+</Admin>

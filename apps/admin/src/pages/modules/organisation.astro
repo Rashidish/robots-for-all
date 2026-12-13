@@ -1,0 +1,166 @@
+---
+// Configuration → Modules → one organisation (docs/specs/modules.md MOD-5, MOD-9; migration
+// 0179): every module with its state and why, and an on, off or "use default" choice for each
+// add-on module, with a reason. Owners only; the database checks every change.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import { GROUP_LABELS, isState, moduleLabel, stoppedByWords } from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const id = Astro.url.searchParams.get('id') ?? '';
+const query = (Astro.url.searchParams.get('q') ?? '').slice(0, 80);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST' && UUID.test(id)) {
+  const form = await Astro.request.formData();
+  const module = String(form.get('module') ?? '');
+  const state = form.get('state');
+  const reason = String(form.get('reason') ?? '').trim();
+  if (!isState(state)) {
+    error = 'Choose on, off or use the default.';
+    Astro.response.status = 400;
+  } else {
+    const { error: e } = await supabase.rpc('set_module_org_setting', {
+      p_org: id,
+      p_module: module,
+      p_state: state,
+      p_reason: reason
+    });
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else
+      notice =
+        state === 'default'
+          ? `${moduleLabel(module)} now follows the default for this kind of organisation.`
+          : `${moduleLabel(module)} is set ${state} for this organisation.`;
+  }
+}
+
+interface Found {
+  id: string;
+  name: string;
+  kind: string;
+  settings: number;
+}
+interface Row {
+  id: string;
+  grp: string;
+  kind: string;
+  setting: 'on' | 'off' | 'default';
+  reason: string | null;
+  set_at: string | null;
+  kind_default: boolean;
+  stopped_by: string | null;
+}
+const found = UUID.test(id)
+  ? []
+  : (((await supabase.rpc('module_find_organisations', { p_query: query })).data as
+      Found[] | null) ?? []);
+const read = UUID.test(id)
+  ? await supabase.rpc('modules_for_organisation', { p_org: id })
+  : { data: null, error: null };
+const rows = (read.data as Row[] | null) ?? [];
+const org = UUID.test(id)
+  ? ((await supabase.from('organisations').select('name, kind').eq('id', id).maybeSingle())
+      .data as { name: string; kind: string } | null)
+  : null;
+const groups = [...new Set(rows.map((r) => r.grp))];
+---
+
+<Admin title={org ? `Modules: ${org.name}` : 'One organisation’s modules'}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || read.error) && (
+    <p class="error" role="alert">
+      {error || read.error?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">All modules</a> · <a href="/modules/bulk/">Bulk change</a>
+  </p>
+  {!UUID.test(id) && (
+    <section>
+      <form method="get">
+        <label>
+          Organisation name
+          <input type="search" name="q" value={query} maxlength="80" />
+        </label>
+        <button type="submit">Find</button>
+      </form>
+      {found.length === 0 ? (
+        <p>No organisations found.</p>
+      ) : (
+        <ul>
+          {found.map((o) => (
+            <li>
+              <a href={`/modules/organisation/?id=${o.id}`}>{o.name}</a> ({o.kind}
+              {o.settings > 0 ? `, ${o.settings} of its own settings` : ''})
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )}
+  {org && (
+    <p>
+      {org.name} is a {org.kind}. Add-on modules follow the default for its kind unless set here. A
+      setting can't grant more than a legal switch, the platform or, for a foundation, its licence
+      allows.
+    </p>
+  )}
+  {groups.map((g) => (
+    <section>
+      <h2>{GROUP_LABELS[g] ?? g}</h2>
+      <ul>
+        {rows
+          .filter((r) => r.grp === g)
+          .map((r) => (
+            <li>
+              <strong>{moduleLabel(r.id)}</strong>: {stoppedByWords(r.stopped_by)}.{' '}
+              {r.kind === 'core' ? (
+                <span class="muted">Core learning: never switched for one organisation.</span>
+              ) : (
+                <>
+                  <span class="muted">
+                    {r.setting === 'default'
+                      ? `Uses the default (${r.kind_default ? 'on' : 'off'}).`
+                      : `Set ${r.setting}${r.reason ? `: ${r.reason}` : ''}.`}
+                  </span>
+                  <form method="post">
+                    <input type="hidden" name="module" value={r.id} />
+                    <label>
+                      Setting
+                      <select name="state">
+                        <option value="default" selected={r.setting === 'default'}>
+                          Use the default
+                        </option>
+                        <option value="on" selected={r.setting === 'on'}>
+                          On
+                        </option>
+                        <option value="off" selected={r.setting === 'off'}>
+                          Off
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      Reason
+                      <input type="text" name="reason" minlength="10" maxlength="300" required />
+                    </label>
+                    <button type="submit">Save</button>
+                  </form>
+                </>
+              )}
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</Admin>
