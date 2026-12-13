@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.2 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -64,6 +64,9 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 | RS-23 | **Alerts through our own channels**: the back office sends alerts to the administrators through the notify service (in-app inbox, email, WhatsApp, SMS), by severity: warnings to the back-office home and email; critical to WhatsApp or SMS as well. Admin alerts don't count against parent-message caps and use the admins' own verified contact details only. |
 | RS-24 | **Safe alerts**: an alert says what and how much (*Supabase connections at 85%*), never personal data, secrets or links that work without signing in; acting on it needs the back office sign-in (Cloudflare Access and passkey). |
 | RS-25 | **No alert storms, no silence**: repeats grouped (one alert per issue until it clears, then *cleared*), quiet hours for warnings only, escalation to the second admin if a critical alert isn't acknowledged in 30 minutes. A **heartbeat**: if the telemetry job or the notify service stops, Cloudflare's own notifications email the admins as a backup. |
+| RS-27 | **Alert intake, no mailbox in between**: Cloudflare's notifications go to `alerts@alerts.robotsforall.org.za`, a subdomain whose mail is handled by Cloudflare Email Routing and an **Email Worker** (the main domain's mailboxes stay with Domains.co.za). The Worker accepts only mail that passes DKIM and SPF for Cloudflare's sending domain, reads the alert type and severity from it, and posts it to the back office's alert intake, which records it, groups repeats and sends it on as RS-23. Where the plan offers **webhooks**, Cloudflare posts to the intake directly with a shared secret, and email stays as the backup. |
+| RS-28 | **Untrusted content**: alert emails are data: links are never followed, attachments dropped, text length capped; an email that doesn't match a known alert type is still recorded and sent to admins as *unrecognised alert*, never silently dropped. The Worker also forwards a copy to the admins' mailbox, so an intake failure still leaves a trace. |
+| RS-29 | **A watcher outside Cloudflare**: a small check on the live sessions VPS (Domains.co.za, ADR-0022) loads the site, `/db/` and the back office's health page every minute; if Cloudflare itself is down, it alerts the admins by SMS through the provider directly, not through our Workers. |
 | RS-26 | **Dashboard**: the back-office home shows the latest figures against their watermarks, open alerts and who acknowledged them, kept 90 days (RS-18). |
 
 ## 4. Threat notes
@@ -86,7 +89,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 - **RS-c** backups, restore drill, break-glass, domain lock (RS-8, RS-9, RS-11; owner actions for the accounts).
 - **RS-d** queues, capacity view, fallbacks, offline tests per service (RS-3 to RS-7, RS-10).
 - **RS-e** status page and runbook (RS-12, RS-19).
-- **RS-g** telemetry pull, one set of watermarks, alerts through notify, heartbeat and dashboard (RS-21 to RS-26).
+- **RS-g** telemetry pull, email and webhook intake, outside watcher (RS-27 to RS-29),, one set of watermarks, alerts through notify, heartbeat and dashboard (RS-21 to RS-26).
 - **RS-f** load test and Supabase plan (RS-1, RS-2, RS-6).
 - ⏸ Owner: tabletop exercise, penetration test and provider reviews (RS-19, RS-20).
 
@@ -94,5 +97,6 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-13 | RS-27 to RS-29: Cloudflare alert emails processed by an Email Worker into the back office (webhooks where offered), untrusted-content rules, a watcher outside Cloudflare |
 | 0.2 | 2026-12-13 | §3.4 telemetry from Cloudflare and Supabase into the back office, one set of watermarks, alerts to admins through notify (RS-21 to RS-26) |
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
