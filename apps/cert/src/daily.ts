@@ -9,12 +9,15 @@
 //   6. name key rotation: values still locked with an older key are locked again with the
 //      current one (rekey.ts, migration 0027);
 //   7. guest teams (event builder EV-c) are deleted 12 months after their event (migration 0103);
-//   8. Build together rooms left open past 2 hours are closed (migration 0120).
+//   8. Build together rooms left open past 2 hours are closed (migration 0120);
+//   9. foundations whose agreement has ended: learners taken out of its classes, families asked to
+//      keep or delete the profile (email with a one-time link, reminders at 30, 40 and 50 days),
+//      no answer in 60 days put on the data protection officer's list (migration 0194).
 // Steps 1, 3 never need email; 2 and 4 run once a provider is set up. Nothing personal is
 // returned or logged: only counts.
 import { checkLearner } from './badges';
 import { decryptName, fromBytea, loadKeys } from './crypto';
-import { type Deps, type Env, rpc } from './handler';
+import { type Deps, type Env, rpc, tokenHash } from './handler';
 import { mailerFrom, words } from './mail';
 import { rekeyNames } from './rekey';
 
@@ -38,6 +41,12 @@ export interface DailyReport {
   guestTeams: number;
   /** Formal tasks deleted 5 years and 90 days after they were due (ASM-6e2a; switch on only). */
   formalExpired: number;
+  /** Learners whose foundation's agreement ended today, now asked to keep or delete (FO-45). */
+  foundationEnded: number;
+  /** Keep-or-delete emails sent, first ones and reminders (FO-45). */
+  foundationEmails: number;
+  /** No answer in 60 days: kept because in use, or listed for the data protection officer. */
+  foundationExpired: number;
 }
 
 interface ReminderRow {
@@ -74,7 +83,10 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     stats: 0,
     guestTeams: 0,
     staleRooms: 0,
-    formalExpired: 0
+    formalExpired: 0,
+    foundationEnded: 0,
+    foundationEmails: 0,
+    foundationExpired: 0
   };
 
   if (mailer) {
@@ -171,6 +183,49 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
       }
     }
   }
+  // Foundations whose agreement has ended (FO-45): asked first, then emailed the same day.
+  report.foundationEnded = await count(env, deps, 'foundation_agreements_end');
+  if (mailer) {
+    const due = await rpc<
+      { id: string; email: string; nickname: string; foundation_name: string; reminder: boolean }[]
+    >(env, deps, 'foundation_exit_emails_due', {});
+    const byChoice = new Map<string, NonNullable<typeof due.body>>();
+    for (const row of (due.ok ? due.body : null) ?? [])
+      byChoice.set(row.id, [...(byChoice.get(row.id) ?? []), row]);
+    for (const [id, rows] of byChoice) {
+      const token = [...crypto.getRandomValues(new Uint8Array(32))]
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      let sent = false;
+      for (const row of rows) {
+        const values = {
+          nickname: row.nickname,
+          foundation: row.foundation_name,
+          link: `${site}/choose/#${token}`,
+          account: `${site}/account/`
+        };
+        const kind = row.reminder ? 'reminder' : 'first';
+        sent =
+          (await mailer
+            .send(
+              row.email,
+              words('en', `email_foundation_exit_${kind}_subject`, values),
+              words('en', 'email_foundation_exit_body', values)
+            )
+            .catch(() => false)) || sent;
+      }
+      if (sent) {
+        await rpc(env, deps, 'foundation_exit_email_sent', {
+          p_id: id,
+          p_token_hash: await tokenHash(token)
+        });
+        report.foundationEmails += 1;
+      }
+    }
+  }
+  report.foundationExpired = await count(env, deps, 'foundation_exit_expire');
+  await count(env, deps, 'purge_foundation_leaver_notices');
+
   const recent = await rpc<{ learner_id: string }[]>(env, deps, 'learners_with_new_records', {
     p_since: '25 hours'
   });
