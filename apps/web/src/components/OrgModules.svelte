@@ -183,6 +183,11 @@
               <span class="muted">{t('module_list_not_included')}</span>
               {#if r.request === 'open'}
                 <span>{t('module_list_asked')}</span>
+              {:else if r.request === 'declined' && open !== r.id}
+                <span class="muted">{t('module_list_declined')}</span>
+                <button type="button" onclick={() => ((open = r.id), (note = ''))}>
+                  {t('module_list_ask')}
+                </button>
               {:else if open === r.id}
                 <div class="edit">
                   <label>

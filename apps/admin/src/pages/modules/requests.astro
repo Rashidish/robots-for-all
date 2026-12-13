@@ -1,0 +1,136 @@
+---
+// Configuration → Modules → Requests (docs/specs/modules.md MOD-12; migration 0184): what
+// organisations' admins have asked for. Granting switches the module on for that organisation,
+// with the answer as the reason (MOD-9); declining keeps it off and lets them ask again. Owners
+// only; the database checks every answer.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import { moduleLabel } from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = String(form.get('id') ?? '');
+  const choice = form.get('choice');
+  const answer = String(form.get('answer') ?? '').trim();
+  if (!UUID.test(id) || (choice !== 'grant' && choice !== 'decline')) {
+    error = 'Choose grant or decline.';
+    Astro.response.status = 400;
+  } else {
+    const { error: e } = await supabase.rpc('answer_module_request', {
+      p_id: id,
+      p_grant: choice === 'grant',
+      p_answer: answer
+    });
+    if (e) {
+      error = e.message;
+      Astro.response.status = 400;
+    } else notice = choice === 'grant' ? 'Granted: the module is on.' : 'Declined.';
+  }
+}
+
+interface Request {
+  id: string;
+  organisation_id: string;
+  organisation: string;
+  org_kind: string;
+  module: string;
+  note: string | null;
+  asked_at: string;
+  status: 'open' | 'granted' | 'declined';
+  answer: string | null;
+  answered_at: string | null;
+}
+const read = await supabase.rpc('module_requests_for_back_office');
+const rows = (read.data as Request[] | null) ?? [];
+const open = rows.filter((r) => r.status === 'open');
+const answered = rows.filter((r) => r.status !== 'open');
+const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
+---
+
+<Admin title="Module requests">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || read.error) && (
+    <p class="error" role="alert">
+      {error || read.error?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">All modules</a> · <a href="/modules/organisation/">One organisation</a> ·
+    <a href="/modules/bulk/">Bulk change</a>
+  </p>
+  <p>
+    An organisation's admin asks for a module that isn't included for them. Granting switches it on
+    for that organisation (as on its page, with your answer as the reason); it still can't go past a
+    legal switch, the platform or a foundation's licence.
+  </p>
+  <section>
+    <h2>Waiting ({open.length})</h2>
+    {open.length === 0 ? (
+      <p>No requests waiting.</p>
+    ) : (
+      <ul>
+        {open.map((r) => (
+          <li>
+            <p>
+              <a href={`/modules/organisation/?id=${r.organisation_id}`}>{r.organisation}</a> (
+              {r.org_kind}) asks for <strong>{moduleLabel(r.module)}</strong> on {day(r.asked_at)}
+              {r.note ? `: “${r.note}”` : ''}
+            </p>
+            <form method="post">
+              <input type="hidden" name="id" value={r.id} />
+              <label>
+                Answer (10 to 300 characters, kept as the reason)
+                <input name="answer" minlength="10" maxlength="300" required />
+              </label>
+              <button type="submit" name="choice" value="grant">
+                Grant
+              </button>
+              <button type="submit" name="choice" value="decline">
+                Decline
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+  <section>
+    <h2>Answered</h2>
+    {answered.length === 0 ? (
+      <p>None yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th>Organisation</th>
+            <th>Module</th>
+            <th>Answer</th>
+            <th>On</th>
+          </tr>
+        </thead>
+        <tbody>
+          {answered.map((r) => (
+            <tr>
+              <td>{r.organisation}</td>
+              <td>{moduleLabel(r.module)}</td>
+              <td>
+                {r.status === 'granted' ? 'Granted' : 'Declined'}: {r.answer}
+              </td>
+              <td>{day(r.answered_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+</Admin>

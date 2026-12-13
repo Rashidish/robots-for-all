@@ -4884,6 +4884,7 @@
   "module_list_off_everyone": "Switched off for everyone for now",
   "module_list_not_included": "Not included",
   "module_list_asked": "You asked for it. We'll let you know.",
+  "module_list_declined": "You asked; we can't include it for now. You can ask again.",
   "module_list_ask": "Ask for it",
   "module_list_ask_note": "What would you use it for? (optional)",
   "module_list_ask_send": "Send the request",
