@@ -173,3 +173,30 @@ describe('the weekly question (PE-2, PE-5, PE-6)', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('parent engagement as a module (migration 0181, modules MOD-14)', () => {
+  it('a school with parent engagement off shows as off to the job; back on, it is due again', async () => {
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, bee]
+    );
+    const OWNER_ID = '00000000-0000-4000-8000-000000000041';
+    await t.owner(`insert into auth.users (id, email) values ($1, 'owner@example.org')`, [
+      OWNER_ID
+    ]);
+    await t.owner(`insert into public.admin_roles (user_id, role) values ($1, 'owner')`, [
+      OWNER_ID
+    ]);
+    const set = (state: string) =>
+      t.as(OWNER_ID, `select public.set_module_org_setting($1, 'parent_engagement', $2, $3)`, [
+        org,
+        state,
+        'Not in this school’s package'
+      ]);
+    expect((await due())[0]?.off).toBe(false);
+    await set('off');
+    expect((await due())[0]?.off).toBe(true);
+    await set('default');
+    expect((await due())[0]?.off).toBe(false);
+  });
+});
