@@ -166,7 +166,7 @@ Admins, editors and checkers sign in with an authenticator app (MFA).
 
 | ID | Requirement |
 |---|---|
-| FO-49 | **The unit is a school or centre, never a learner.** A foundation's licence record (FO-20) lists the schools (by EMIS number) and centres it covers; every learner enrolled there is covered, with no seat count and no seat reallocation. Modules and limits (modules §5.7) are granted per school or centre. |
+| FO-49 | **The unit is a school or centre, never a learner.** A foundation's licence record (FO-20) lists the schools (by EMIS number) and centres it covers; every learner enrolled there is covered, with no seat count and no seat reallocation. Modules and limits (modules §5.7) are granted per school or centre. **Price on a sliding scale by school size** (owner, 2026-12-13): bands by learners enrolled (for example up to 300, 301–800, over 800), the band taken from the school's enrolment at the start of the term; amounts set when the funding model is unparked. |
 | FO-50 | **Kits are separate from the licence.** Where sponsored kits are fewer than learners, nobody is shut out: every learner keeps the lessons, the editor and the simulator; the foundation, organisation or school sets how many kits each school or class has, and the platform shows learners per kit and suggests group sizes (class kits, robot-parts-next). |
 | FO-51 | **Adding or removing a school** is a licence change by an owner in the back office, with its reason in the audit log; a school removed keeps its learners' own profiles (FO-45) and core learning. |
 
