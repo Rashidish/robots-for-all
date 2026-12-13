@@ -5,6 +5,9 @@
 // data protection officer confirms the list (untick to leave one for now) or keeps an account
 // with a reason. Unconfirmed after 30 days: locked for 30 days, then deleted by the daily job.
 // The database checks the role and writes the audit log (migration 0015).
+// Below: learners whose foundation's agreement ended and whose family didn't answer in 60 days,
+// with nothing else using the profile (foundations FO-45c, migration 0194). Deleted only when the
+// data protection officer confirms; kept with a reason otherwise.
 import Admin from '../layouts/Admin.astro';
 import { daysLeft, type DueRow, STAGE_LABELS, stageOf, tickedUsers } from '../lib/privacy';
 import { canConfirmDeletions } from '../lib/roles';
@@ -19,7 +22,18 @@ async function readList() {
 
 let notice = '';
 let error = '';
+interface ExitRow {
+  id: string;
+  nickname: string;
+  foundation_name: string;
+  asked_at: string;
+}
+async function readExits() {
+  const { data } = await supabase.rpc('foundation_exit_deletions_due');
+  return (data ?? []) as ExitRow[];
+}
 let { rows, failed } = await readList();
+let exits = await readExits();
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
@@ -34,6 +48,27 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else notice = `Deleted ${String(data)} account(s). The audit log records the count.`;
     }
+  } else if (action === 'exit_confirm') {
+    const ids = form
+      .getAll('exit')
+      .map(String)
+      .filter((id) => exits.some((x) => x.id === id));
+    if (form.get('confirmed') !== 'on') error = 'Tick the box to confirm you checked the list.';
+    else if (ids.length === 0) error = 'No profiles were ticked.';
+    else {
+      const { data, error: e } = await supabase.rpc('confirm_foundation_exit_deletions', {
+        p_ids: ids
+      });
+      if (e) error = e.message;
+      else notice = `Deleted ${String(data)} profile(s). The audit log records the count.`;
+    }
+  } else if (action === 'exit_keep') {
+    const { error: e } = await supabase.rpc('keep_foundation_exit', {
+      p_id: String(form.get('exit') ?? ''),
+      p_reason: String(form.get('reason') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Kept. The reason is in the audit log.';
   } else if (action === 'keep') {
     const user = String(form.get('user') ?? '');
     const reason = String(form.get('reason') ?? '');
@@ -43,6 +78,7 @@ if (Astro.request.method === 'POST') {
   }
   if (error) Astro.response.status = 400;
   ({ rows, failed } = await readList());
+  exits = await readExits();
 }
 if (failed) error ||= 'Could not read the list. Try again in a minute.';
 // Name key rotation (migration 0027): how many locked values each key version still holds.
@@ -137,6 +173,69 @@ const day = (iso: string) =>
           <label>
             Why keep {r.display_name} ({r.linked_to})?
             <input name="reason" required minlength="5" maxlength="200" />
+          </label>
+          <button type="submit">Keep</button>
+        </form>
+      ))}
+    </>
+  )}
+
+  <h2>After a foundation's agreement ended</h2>
+  <p>
+    Learners whose foundation's agreement ended and whose family didn't answer in 60 days, after
+    three reminders, with nothing else using the profile (no other class, and no parent signed in
+    since we asked). Shown by nickname only. Confirm to delete them, or keep one with a reason.
+  </p>
+  {exits.length === 0 ? (
+    <p>Nothing is waiting.</p>
+  ) : (
+    <>
+      <form method="post">
+        <input type="hidden" name="action" value="exit_confirm" />
+        <table>
+          <caption>Waiting for your decision ({exits.length})</caption>
+          <thead>
+            <tr>
+              <th scope="col">Delete</th>
+              <th scope="col">Nickname</th>
+              <th scope="col">Foundation</th>
+              <th scope="col">Asked on</th>
+            </tr>
+          </thead>
+          <tbody>
+            {exits.map((x) => (
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    name="exit"
+                    value={x.id}
+                    checked
+                    aria-label={`Delete ${x.nickname}`}
+                  />
+                </td>
+                <td>{x.nickname}</td>
+                <td>{x.foundation_name}</td>
+                <td>{day(x.asked_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <label class="check">
+          <input type="checkbox" name="confirmed" required /> I checked this list. Delete the ticked
+          profiles now.
+        </label>
+        <div class="actions">
+          <button type="submit">Delete the ticked profiles</button>
+        </div>
+      </form>
+      {exits.map((x) => (
+        <form method="post" class="keep">
+          <input type="hidden" name="action" value="exit_keep" />
+          <input type="hidden" name="exit" value={x.id} />
+          <label>
+            Why keep {x.nickname} ({x.foundation_name})?
+            <input name="reason" required minlength="10" maxlength="300" />
           </label>
           <button type="submit">Keep</button>
         </form>

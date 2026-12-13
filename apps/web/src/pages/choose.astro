@@ -1,0 +1,40 @@
+---
+// Keep a child's profile after a foundation's agreement ends (foundations FO-45d, migration 0194):
+// the parent opens the emailed link, /choose/#<secret>. Off on the live site until "foundations"
+// is switched on.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+import '../styles/components.css';
+
+const open = featureOn('foundations') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('choose_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', date: '{date}' })
+    ])
+);
+---
+
+<BaseLayout title={m.choose_title()}>
+  <h1>{m.choose_title()}</h1>
+  {open ? (
+    <div id="choose" data-labels={JSON.stringify(labels)}>
+      <p>{m.choose_loading()}</p>
+    </div>
+  ) : (
+    <p>
+      <a href="/account/">{m.choose_account()}</a>
+    </p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('choose');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../account/choose-start').then(({ start }) => start(target, labels));
+  }
+</script>

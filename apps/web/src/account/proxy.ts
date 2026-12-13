@@ -126,6 +126,12 @@ export const RPC = new Set([
   'check_record',
   'revoke_badge',
   'verify_certificate',
+  // Foundations FO-j (migration 0194): after an agreement ends, the family keeps or deletes.
+  'my_foundation_exits',
+  'answer_foundation_exit',
+  'foundation_exit_by_token',
+  'keep_foundation_exit_by_token',
+  'foundation_leavers',
   'has_certificate_name',
   // M6: the parent's AI helper control (e) and the class switch (migration 0028).
   'set_helper_consent',
