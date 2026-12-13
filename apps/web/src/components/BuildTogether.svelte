@@ -6,6 +6,7 @@
   // keeps its own copy (BT-4).
   import { onDestroy, onMount } from 'svelte';
   import type * as Blockly from 'blockly/core';
+  import { moduleNotice, myModules } from '../account/modules';
   import { iconSvg } from '../brand-icons';
   import { whoEnters } from '../competitions/entrant';
   import {
@@ -110,13 +111,32 @@
     const [c, r] = await Promise.all([loadCircles(fetch, token), openRooms(fetch, token)]);
     loaded = true;
     if (!c.ok) {
-      message = c.error === 'offline' ? t('rooms_offline') : t('rooms_none');
+      message = c.error === 'offline' ? await offNotice(t('rooms_offline')) : t('rooms_none');
       return;
     }
     circles = c.value;
     rooms = r.ok ? r.value : [];
     // Keep what the last room said ("You left the room…") until the next Start or Join.
-    if (circles.length === 0) message = t('rooms_none');
+    if (circles.length === 0) message = await offNotice(t('rooms_none'));
+  }
+
+  /** Why there is nowhere to build together, in plain words (modules MOD-16), offline too. */
+  async function offNotice(otherwise: string): Promise<string> {
+    if (!token) return otherwise;
+    let store: Storage | null = null;
+    try {
+      store = window.localStorage;
+    } catch {
+      return otherwise;
+    }
+    const list = await myModules(fetch, token, store);
+    const notice = list ? moduleNotice(list, 'build_together') : null;
+    if (!notice) return otherwise;
+    const words =
+      notice.kind === 'platform'
+        ? t('rooms_module_off_platform')
+        : t(notice.kind === 'organisation' ? 'rooms_module_off_org' : 'rooms_module_not_included');
+    return words.replace('{n}', notice.organisation);
   }
 
   async function enter(where: Parameters<typeof ticket>[2]) {
