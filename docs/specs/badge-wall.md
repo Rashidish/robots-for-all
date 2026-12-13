@@ -1,0 +1,59 @@
+# Spec: Badge wall (a learner's wall and a class wall)
+
+> **Version:** 0.1 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> Builds on: badges (M5 §4.4, `content/badges`, `packages/badges`), certificates (M5 §4.6), *My page* (`/me/`), the teacher's console, parent badges (parent engagement), modules (`docs/specs/modules.md`).
+
+## 1. Purpose
+
+Owner (2026-12-13): *"A wall of one learner's or one class's badges, to show off."* Badges are earned already (fully automated, M5 FR-19a) and listed on *My page*; the wall makes them something to be proud of: on the learner's phone, on the classroom projector, on a printed poster, and for the parent.
+
+## 2. User journeys
+
+- **Learner (Grade 3+):** opens *My page* → *My badge wall*: every badge earned, big, with the date; the next badges they can earn shown as outlines with what to do; taps a badge to see what it was for.
+- **Junior learner (Grades R–2):** the same wall in pictures only, with each badge's name read aloud.
+- **Parent:** sees the child's wall in their account and can save it as a picture or print an A4 poster.
+- **Teacher:** opens the class → *Class badge wall* → shows it on the projector or prints an A3/A4 poster for the classroom.
+
+## 3. Requirements
+
+| ID | Requirement |
+|---|---|
+| BW-1 | **Learner's wall** on *My page*: every badge earned (artwork, name, date), newest first or grouped by phase; badges earned since the last visit glow once. |
+| BW-2 | **Next badges** as grey outlines (at most 6), each with its rule in plain words (*Finish 3 more Phase 1 lessons*). Tapping one opens the lesson that leads to it. |
+| BW-3 | **Junior wall**: pictures only, each badge's name spoken (the device's voice, as Junior picture blocks), large tap targets, no reading needed. |
+| BW-4 | **Parent view**: the child's wall in the parent's account, with *Save as picture* and *Print poster* (A4, the child's certificate name or nickname as the parent chooses, our branding or the foundation's under FO-4). Made on the device. |
+| BW-5 | **Class wall** in the teacher's console: each badge the class has earned, with how many learners earned it, and the class total this term. **Nicknames are off by default**; the teacher can show them (nicknames only, never full names). |
+| BW-6 | **Projector mode**: full screen, large, high contrast, readable from the back of a classroom; no learner data beyond BW-5. |
+| BW-7 | **Class poster**: A4 or A3 print of the class wall (badge counts, class name, date, nicknames only if the teacher switched them on). Counted in paper use like other prints. |
+| BW-8 | **No ranking**: walls never order or compare learners, show who has *not* earned a badge, or show leaderboards. Celebrating the class together, not competing. |
+| BW-9 | **Never public**: walls are seen only by the learner, their parent and their teacher (and the organisation's admin for the class wall). No public link, no sharing to social media from the child's account. The parent's own public badge page (parent engagement) is separate and unchanged. |
+| BW-10 | **Low data and offline**: badge artwork is the SVG already cached with the badges; the wall works offline from the last sync and adds new badges at the next connection; under 30 KB extra compressed. |
+| BW-11 | **Module**: a sub-switch *Badge wall* under the badges module (modules §5.8), with *Class wall* and *Posters* as their own sub-switches; an organisation's admin or a teacher can switch the class wall off for a class. |
+| BW-12 | **Words and access**: every string through i18n; WCAG 2.2 AA; each badge has its name and date as text for screen readers. |
+
+## 4. Threat notes
+
+- **Showing off one child against another:** BW-8 forbids ranking and "not yet" lists; nicknames off by default on the class wall.
+- **A child's wall leaking out:** BW-9, no public link; posters are printed on the device, not stored by us.
+- **Full names:** never on the wall or the class poster; the child's own A4 poster uses the certificate name only if the parent chooses (the name is decrypted on the device as certificates are, M5 §4.5).
+
+## 5. Acceptance criteria
+
+1. A learner with 5 badges sees all 5 with dates, and up to 6 next badges as outlines that open the right lesson.
+2. A Junior learner hears each badge's name when tapped.
+3. A parent saves the wall as a picture and prints an A4 poster, offline too.
+4. A teacher's class wall shows counts per badge with no nicknames until switched on, never anyone's absence of a badge, and prints as an A3 poster.
+5. No URL shows a wall to someone signed out or outside the class.
+6. Switching *Class wall* off for a class hides it in the console; the learners' own walls stay.
+
+## 6. Work plan (queued in `docs/next.md`)
+
+- **BW-a** learner's wall, next badges, Junior wall (BW-1 to BW-3, BW-10, BW-12).
+- **BW-b** parent view, picture and poster (BW-4).
+- **BW-c** class wall, projector mode, class poster, switches (BW-5 to BW-9, BW-11).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |

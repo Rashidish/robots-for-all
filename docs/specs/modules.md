@@ -157,7 +157,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | Python pathway | Write and Build stages | — |
 | Electronics lab | Saving circuits; handing in circuits | Voltage cap 6 V (**safety**); parts per circuit (size) |
 | Classes and accounts | Teachers creating learner accounts; parents creating accounts; nicknames shown to classmates | Learners per class (size); classes per teacher (size) |
-| Certificates | Names on certificates; public check page | Certificates per day per organisation (quota) |
+| Certificates | Names on certificates; public check page; badge wall; class wall; posters (badge wall spec) | Certificates per day per organisation (quota) |
 | Submissions | Photos; video; face blur (**safety**, legal); Collect mode | Photo size and count (size); video length (size); storage per organisation (quota) |
 | Formal assessment | SA-SAMS sheet; moderation; AI first moderator | AI moderations per term (quota) |
 | AI helper (adults) | Lesson pages; home page; Common questions; troubleshooting photos | Questions per person per day (quota); rand per organisation per month (quota); rand for the platform per month (quota); questions per minute (rate) |
