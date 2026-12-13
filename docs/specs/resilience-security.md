@@ -1,0 +1,98 @@
+# Spec: Volume, resilience and cyber resilience
+
+> **Version:** 0.2 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
+
+## 1. Purpose
+
+Make the platform hold up under school-hour peaks, survive outages without stopping a classroom, and resist and recover from attacks, with children's data protected throughout.
+
+## 2. Targets (owner may change)
+
+| Target | Value |
+|---|---|
+| Learners on the platform | 50,000 |
+| Online at once | 5,000 |
+| Recovery time (RTO) | 4 hours |
+| Data loss at most (RPO) | 1 hour |
+| Restore drill | every quarter |
+| Capacity warning | 80% of any limit or plan quota |
+
+## 3. Requirements
+
+### 3.1 Volume
+
+| ID | Requirement |
+|---|---|
+| RS-1 | **Load test before go-live** to the §2 targets, with the school-hour (08:00–14:00) and term-start pattern, a competition day and the weekly parent batch; results and the breaking point recorded in `docs/test-plan.md`. |
+| RS-2 | **Supabase on a paid plan** before go-live (no pausing), with connection pooling; read replicas when the load test asks for them. |
+| RS-3 | **Queues for batch work** (parent messages, certificates, monthly reports, competition reruns): spread over time, retried, never all at once. |
+| RS-4 | **Module limits as the safety valve** (MOD-22): platform-wide rate and at-once limits on every service, tuned from the load test. |
+| RS-5 | **Capacity view** in the back office: use against plan quotas (Cloudflare, Supabase, AI, messaging, live server) and module limits, warnings at 80%. |
+| RS-6 | **Live sessions sized**: the VPS's tested capacity recorded; sessions beyond it are refused with a plain message (MOD-26), never degraded for everyone. |
+
+### 3.2 Resilience
+
+| ID | Requirement |
+|---|---|
+| RS-7 | **Offline-first stays the first defence**: an outage of any service leaves lessons, templates, the editor, the simulator and recording working; a test proves it per service. |
+| RS-8 | **Backups**: Supabase point-in-time recovery, plus an encrypted nightly copy in a separate account the platform's own keys can't delete; storage buckets (evidence, lesson pictures) copied likewise. |
+| RS-9 | **Restore drill** every quarter to a scratch project, timed against the RTO and RPO; the result logged. |
+| RS-10 | **Fallbacks**: a second AI provider (ADR-0018 checklist) or cached answers; SMS and WhatsApp fall back to the in-app inbox; live sessions fall back to a recorded walkthrough; the back office degrades to read-only if GitHub is down. |
+| RS-11 | **No single person**: a second owner-level admin, sealed break-glass accounts (Cloudflare, Supabase, GitHub, Domains.co.za) with hardware keys, domain lock and auto-renewal. |
+| RS-12 | **Status page** on our own domain (static, updated from the back office) and an **incident runbook** in `docs/runbook.md`. |
+
+### 3.3 Cyber resilience
+
+| ID | Requirement |
+|---|---|
+| RS-13 | **Identity**: passkeys or FIDO2 keys for every admin and for Cloudflare, Supabase, GitHub and the registrar; Cloudflare Access in front of the back office; least-privilege roles; secrets rotated at least yearly and on any staff change. |
+| RS-14 | **Supply chain**: lockfile installs, Dependabot, CodeQL and secret scanning; GitHub Actions pinned to commit SHAs; high and critical findings block merges (CLAUDE.md §7). |
+| RS-15 | **The AI builder**: `main` protected; changes to database migrations and rules, Workers, sign-in, consent and the back office's grants need the owner's review (CODEOWNERS) before merge; all other green PRs merge as today. |
+| RS-16 | **Edge**: Cloudflare firewall rules, bot protection, rate limits and DDoS protection on every path; a per-service allow-list of methods and paths. |
+| RS-17 | **Data**: a test for every row-level rule (who can and can't read and write); names encrypted with their own key (ADR-0015); nothing about children sent to AI; personal data never in logs. |
+| RS-18 | **Detection**: Cloudflare and Supabase logs kept 90 days; alerts on unusual admin sign-ins, bulk reads or exports, spikes in refused calls, and new admin roles; the owner is alerted by email and the back-office home. |
+| RS-19 | **Response**: the runbook covers POPIA s22 notice to the Information Regulator and affected parents as soon as reasonably possible, the 24-hour notice to foundations (lawyer review §3.3), key rotation, takedown and the kill switches. A tabletop exercise before go-live. |
+| RS-20 | **Before go-live**: an independent penetration test (fixes for high and critical findings), `/.well-known/security.txt`, and a security review of each provider (Cloudflare, Supabase, AI, messaging, payments, VPS). |
+
+### 3.4 Telemetry and alerts to the administrator (owner, 2026-12-13)
+
+| ID | Requirement |
+|---|---|
+| RS-21 | **Telemetry into the back office**: a scheduled job (every 5 minutes) pulls platform figures from Cloudflare (requests, errors, Worker CPU and limits, firewall and bot events, bandwidth), Supabase (connections, database size, slow queries, auth events) and our own services (queue lengths, refused calls, AI and message spend). Counts and system figures only, never about a person; this is not user tracking. A read-only API token held only by that job (a secret, CLAUDE.md §7). |
+| RS-22 | **One set of watermarks**: the same thresholds drive everything: plan quotas (RS-5), module limits and usage (MOD-27), and the RS-18 security signals. Each has a **warning** (default 80%) and a **critical** level (default 100%, or any security alert), set in the back office within the module's bounds. |
+| RS-23 | **Alerts through our own channels**: the back office sends alerts to the administrators through the notify service (in-app inbox, email, WhatsApp, SMS), by severity: warnings to the back-office home and email; critical to WhatsApp or SMS as well. Admin alerts don't count against parent-message caps and use the admins' own verified contact details only. |
+| RS-24 | **Safe alerts**: an alert says what and how much (*Supabase connections at 85%*), never personal data, secrets or links that work without signing in; acting on it needs the back office sign-in (Cloudflare Access and passkey). |
+| RS-25 | **No alert storms, no silence**: repeats grouped (one alert per issue until it clears, then *cleared*), quiet hours for warnings only, escalation to the second admin if a critical alert isn't acknowledged in 30 minutes. A **heartbeat**: if the telemetry job or the notify service stops, Cloudflare's own notifications email the admins as a backup. |
+| RS-26 | **Dashboard**: the back-office home shows the latest figures against their watermarks, open alerts and who acknowledged them, kept 90 days (RS-18). |
+
+## 4. Threat notes
+
+Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or Action (RS-14); a bad change merged by the AI builder (RS-15); bulk scraping of children's data (RS-16 to RS-18); ransomware or deletion of the database (RS-8, RS-9, RS-11); a fake or leaked alert (RS-24); alerts failing silently (RS-25); DDoS on exam or competition days (RS-4, RS-16).
+
+## 5. Acceptance criteria
+
+1. The load test meets §2 or records the breaking point and the fix.
+2. A restore drill brings back yesterday's data within 4 hours, losing at most 1 hour.
+3. With the helper, notify or rooms service switched off, a lesson, the editor and recording still work.
+4. A PR touching a migration can't merge without the owner's review.
+5. An admin sign-in from a new country raises an alert.
+6. The penetration test's high and critical findings are fixed before go-live.
+
+## 6. Work plan (queued in `docs/next.md`, before go-live)
+
+- **RS-a** branch protection, CODEOWNERS, pinned Actions, scanning (RS-14, RS-15).
+- **RS-b** row-level rule tests, logs and alerts (RS-17, RS-18).
+- **RS-c** backups, restore drill, break-glass, domain lock (RS-8, RS-9, RS-11; owner actions for the accounts).
+- **RS-d** queues, capacity view, fallbacks, offline tests per service (RS-3 to RS-7, RS-10).
+- **RS-e** status page and runbook (RS-12, RS-19).
+- **RS-g** telemetry pull, one set of watermarks, alerts through notify, heartbeat and dashboard (RS-21 to RS-26).
+- **RS-f** load test and Supabase plan (RS-1, RS-2, RS-6).
+- ⏸ Owner: tabletop exercise, penetration test and provider reviews (RS-19, RS-20).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2 | 2026-12-13 | §3.4 telemetry from Cloudflare and Supabase into the back office, one set of watermarks, alerts to admins through notify (RS-21 to RS-26) |
+| 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
