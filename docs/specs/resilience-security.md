@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-13 | RS-d1 built: one service down at a time, tested end to end (RS-7, acceptance 3) |
 | 0.6 | 2026-12-13 | RS-c1 built: nightly encrypted copy (`.github/workflows/backup.yml`, `scripts/backup/`), restore drill script, `docs/backups.md`; owner's part RS-c2 ⏸ |
 | 0.5 | 2026-12-13 | RS-e built: `content/site/status.json`, `/status/` and the back office's Status page (RS-12); `docs/runbook.md` (RS-19), the tabletop exercise still ⏸ |
 | 0.4 | 2026-12-13 | RS-b1 built: the data rules checked across every table and function (`packages/db/src/data-rules.test.ts`) and no log lines outside a reviewed list (`scripts/no-personal-logs.test.ts`); RS-b2 (logs kept, alerts) follows RS-g |
