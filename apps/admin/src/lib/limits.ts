@@ -245,3 +245,51 @@ export function limitNeedsSecondConfirm(
   const tightens = l.direction === 'max' ? value < p.now : value > p.now;
   return tightens && (level === 'platform' || p.organisations > 1);
 }
+
+/** One row of use against a limit (migration 0191): the platform, or one organisation. */
+export interface LimitUsage {
+  limit_id: string;
+  organisation_id: string | null;
+  used: number;
+  cap: number;
+}
+
+/** Where a use stands (MOD-27): warned at 80%, full at 100%; a cap of 0 is a channel that is off. */
+export type UsageState = 'ok' | 'warn' | 'full' | 'off';
+
+export function usageState(used: number, cap: number): UsageState {
+  if (cap <= 0) return used > 0 ? 'full' : 'off';
+  if (used >= cap) return 'full';
+  return used * 100 >= cap * 80 ? 'warn' : 'ok';
+}
+
+/** A use in words: "17000 of 20000 (85%)", with rand for spend. */
+export function usageWords(u: LimitUsage): string {
+  const l = LIMIT_BY_ID.get(u.limit_id);
+  const f = (v: number) => (l ? formatLimit(l, v) : String(v));
+  if (u.cap <= 0) return `${f(u.used)} (off: no cap set)`;
+  return `${f(u.used)} of ${f(u.cap)} (${Math.floor((u.used * 100) / u.cap)}%)`;
+}
+
+/** What the busiest row measures, for the words beside it. */
+export const USE_WHAT: Record<string, string> = {
+  'ai_helper.questions_per_learner_class_day': 'the busiest class today',
+  'build_together.people_per_room': 'the fullest room in the last 7 days'
+};
+
+/** The uses to warn about (MOD-27): full first, then at 80%, numbers parsed. */
+export function usageWarnings(rows: readonly Record<string, unknown>[]): LimitUsage[] {
+  const order: Record<UsageState, number> = { full: 0, warn: 1, ok: 2, off: 3 };
+  return rows
+    .map((r) => ({
+      limit_id: String(r.limit_id),
+      organisation_id: r.organisation_id ? String(r.organisation_id) : null,
+      used: Number(r.used),
+      cap: Number(r.cap)
+    }))
+    .filter((u) => {
+      const s = usageState(u.used, u.cap);
+      return s === 'full' || s === 'warn';
+    })
+    .sort((a, b) => order[usageState(a.used, a.cap)] - order[usageState(b.used, b.cap)]);
+}

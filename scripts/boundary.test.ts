@@ -57,7 +57,10 @@ const BACK_OFFICE_ONLY: [RegExp, string][] = [
     'module packages (modules MOD-18, MOD-19)'
   ],
   [/['"`]module_report(?:_totals)?['"`]/, 'module reports (modules MOD-20)'],
-  [/['"`]module_(?:limit|sub)_preview['"`]/, 'limit previews (modules MOD-28)']
+  [
+    /['"`]module_(?:limit|sub)_preview['"`]|['"`]module_limit_usage['"`]/,
+    'limit previews and use (modules MOD-27, MOD-28)'
+  ]
 ];
 
 export function backOfficeProblems(path: string, text: string): string[] {

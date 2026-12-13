@@ -17,6 +17,9 @@ import {
   settableLevels,
   SUB_HELP,
   SUB_SWITCHES,
+  usageState,
+  usageWarnings,
+  usageWords,
   valueProblem
 } from './limits';
 
@@ -115,5 +118,50 @@ describe('the second confirm (MOD-28)', () => {
       false
     );
     expect(limitNeedsSecondConfirm(room, 4, 'platform', { ...p, organisations: 0 })).toBe(true);
+  });
+});
+
+describe('use against limits (MOD-27)', () => {
+  it('warns at 80% and is full at 100%; a cap of 0 is off', () => {
+    expect(usageState(79, 100)).toBe('ok');
+    expect(usageState(80, 100)).toBe('warn');
+    expect(usageState(100, 100)).toBe('full');
+    expect(usageState(0, 0)).toBe('off');
+    expect(usageState(3, 0)).toBe('full');
+  });
+
+  it('lists the full ones first, in words', () => {
+    const rows = [
+      {
+        limit_id: 'ai_helper.questions_platform_month',
+        organisation_id: null,
+        used: '17000',
+        cap: '20000'
+      },
+      {
+        limit_id: 'ai_helper.rand_platform_month',
+        organisation_id: null,
+        used: '1000',
+        cap: '50000'
+      },
+      { limit_id: 'build_together.people_per_room', organisation_id: 'o1', used: '4', cap: '4' },
+      { limit_id: 'parent_sms.messages_platform_month', organisation_id: null, used: '0', cap: '0' }
+    ];
+    const w = usageWarnings(rows);
+    expect(w.map((u) => u.limit_id)).toEqual([
+      'build_together.people_per_room',
+      'ai_helper.questions_platform_month'
+    ]);
+    expect(usageWords(w[1] ?? { limit_id: '', organisation_id: null, used: 0, cap: 1 })).toBe(
+      '17000 of 20000 (85%)'
+    );
+    expect(
+      usageWords({
+        limit_id: 'ai_helper.rand_platform_month',
+        organisation_id: null,
+        used: 41000,
+        cap: 50000
+      })
+    ).toBe('R410.00 of R500.00 (82%)');
   });
 });

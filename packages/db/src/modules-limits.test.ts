@@ -303,3 +303,51 @@ describe('previewing a change (MOD-28, migration 0190)', () => {
     ).rejects.toThrow(/only an owner/);
   });
 });
+
+describe('use against limits (MOD-27, migration 0191)', () => {
+  interface Use {
+    limit_id: string;
+    organisation_id: string | null;
+    used: string;
+    cap: string;
+  }
+  const usage = async () =>
+    (await t.as<Use>(ROOT, `select * from public.module_limit_usage()`)).map((r) => ({
+      ...r,
+      used: Number(r.used),
+      cap: Number(r.cap)
+    }));
+
+  it('gives the platform month, each organisation’s fullest room, counts only', async () => {
+    await t.owner(
+      `insert into public.helper_month (month, questions, spend_cents)
+       values (date_trunc('month', public.helper_today())::date, 17000, 41000)`
+    );
+    await t.owner(
+      `insert into public.room_log (circle_kind, circle_id, organisation_id, class_id, peak_members)
+       values ('class', $2, $1, $2, 2), ('class', $2, $1, $2, 4)`,
+      [org, cls]
+    );
+    await setLimit(ROOT, 'build_together.people_per_room', 'organisation', 4, { org });
+    const rows = await usage();
+    expect(rows.find((r) => r.limit_id === 'ai_helper.questions_platform_month')).toMatchObject({
+      organisation_id: null,
+      used: 17000,
+      cap: 20000
+    });
+    expect(rows.find((r) => r.limit_id === 'ai_helper.rand_platform_month')).toMatchObject({
+      used: 41000,
+      cap: 50000
+    });
+    expect(rows.filter((r) => r.limit_id.startsWith('parent_'))).toHaveLength(6);
+    expect(rows.filter((r) => r.limit_id === 'build_together.people_per_room')).toEqual([
+      { limit_id: 'build_together.people_per_room', organisation_id: org, used: 4, cap: 4 }
+    ]);
+  });
+
+  it('is for owners only', async () => {
+    await expect(t.as(ADMIN, `select * from public.module_limit_usage()`)).rejects.toThrow(
+      /only an owner/
+    );
+  });
+});

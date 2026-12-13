@@ -14,6 +14,7 @@ import {
   LIMIT_HELP,
   type LimitLevel,
   type LimitPreview,
+  type LimitUsage,
   LIMITS,
   limitNeedsSecondConfirm,
   ownScreen,
@@ -21,6 +22,10 @@ import {
   settableLevels,
   SUB_HELP,
   SUB_SWITCHES,
+  USE_WHAT,
+  usageState,
+  usageWarnings,
+  usageWords,
   valueProblem
 } from '../../lib/limits';
 import { isKind, KIND_LABELS, moduleLabel, ORG_KINDS, type OrgKind } from '../../lib/modules';
@@ -141,6 +146,23 @@ await Promise.all(
   })
 );
 
+// Use against limits (MOD-27, migration 0191): counts only.
+const { data: usageData } = await supabase.rpc('module_limit_usage');
+const usage = usageWarnings((usageData as Record<string, unknown>[] | null) ?? []);
+const platformUse = new Map<string, LimitUsage>(
+  ((usageData as Record<string, unknown>[] | null) ?? [])
+    .filter((r) => r.organisation_id === null)
+    .map((r) => [
+      String(r.limit_id),
+      {
+        limit_id: String(r.limit_id),
+        organisation_id: null,
+        used: Number(r.used),
+        cap: Number(r.cap)
+      }
+    ])
+);
+const STATE_WORDS = { ok: '', warn: 'over 80%', full: 'full', off: '' } as const;
 const modules = [...new Set(LIMITS.map((l) => l.module))];
 const where = (v: SetValue) =>
   v.level === 'platform'
@@ -172,6 +194,25 @@ const when = (iso: string) =>
     for a kind of organisation, the organisation, and inside it (set by its admin). A cap with its
     own screen keeps its platform value there. Leave the value empty to clear it.
   </p>
+
+  <section aria-labelledby="near">
+    <h2 id="near">Near a limit</h2>
+    {usage.length === 0 ? (
+      <p>Nothing is at 80% of its limit.</p>
+    ) : (
+      <ul>
+        {usage.map((u) => (
+          <li>
+            <strong>{STATE_WORDS[usageState(u.used, u.cap)]}:</strong> {LIMIT_HELP[u.limit_id]}{' '}
+            {u.organisation_id
+              ? `Organisation ${u.organisation_id}, ${USE_WHAT[u.limit_id] ?? ''}: `
+              : ''}
+            {usageWords(u)}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
 
   {pending && pl && (
     <section class="panel" aria-labelledby="preview">
@@ -242,6 +283,19 @@ const when = (iso: string) =>
               </p>
             )}
             {isFixed(l) && <p class="muted">Fixed: nothing to set yet.</p>}
+            {platformUse.has(l.id) && (
+              <p>
+                This month:{' '}
+                {usageWords(
+                  platformUse.get(l.id) ?? {
+                    limit_id: l.id,
+                    organisation_id: null,
+                    used: 0,
+                    cap: 0
+                  }
+                )}
+              </p>
+            )}
             {values.length > 0 && (
               <table>
                 <thead>
