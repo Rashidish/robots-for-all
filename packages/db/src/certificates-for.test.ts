@@ -96,3 +96,35 @@ describe('certificates for (migration 0023)', () => {
     ).rejects.toThrow(/permission denied/);
   });
 });
+
+describe('certificates as a module (migration 0182, modules MOD-14, MOD-15)', () => {
+  it('no new certificate while off; one already issued can be printed again', async () => {
+    const OWNER = '00000000-0000-4000-8000-000000000041';
+    await t.owner(`insert into auth.users (id, email) values ($1, 'owner@example.org')`, [OWNER]);
+    await t.owner(`insert into public.admin_roles (user_id, role) values ($1, 'owner')`, [OWNER]);
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, learner]
+    );
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.classes where id = $1`, [
+        cls
+      ])
+    );
+    const set = (state: string) =>
+      t.as(OWNER, `select public.set_module_org_setting($1, 'certificates', $2, $3)`, [
+        org,
+        state,
+        'Not in this school’s package'
+      ]);
+    await set('off');
+    expect(await forAward(PARENT)).toEqual([]);
+    await expect(
+      t.service(`select public.issue_certificate_code($1, 'Sizwe Primary')`, [award])
+    ).rejects.toThrow(/not switched on/);
+    await set('default');
+    await t.service(`select public.issue_certificate_code($1, 'Sizwe Primary')`, [award]);
+    await set('off');
+    expect((await forAward(PARENT)).map((r) => r.badge_id)).toEqual(['first-build']);
+  });
+});

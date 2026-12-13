@@ -162,3 +162,26 @@ describe('formal enrolment (§5.11, ASM-3a)', () => {
     );
   });
 });
+
+describe('formal assessment as a module (migration 0182, modules MOD-14, MOD-15)', () => {
+  it('off for a school: not active and no enrolling, but still enrolled; back on, active again', async () => {
+    await t.as(VERIFIER, `select public.verify_organisation($1, 'official_phone')`, [school]);
+    await t.as(PRINCIPAL, `select public.accept_formal($1, '0.3', false)`, [school]);
+    expect((await status(TEACHER)).active).toBe(true);
+    await t.as(ROOT, `select public.grant_role($1, 'owner')`, [ROOT]).catch(() => undefined);
+    const set = (state: string) =>
+      t.as(ROOT, `select public.set_module_org_setting($1, 'formal_assessment', $2, $3)`, [
+        school,
+        state,
+        'Not in this school’s package'
+      ]);
+    await set('off');
+    const s = await status(TEACHER);
+    expect(s).toMatchObject({ active: false, formal: true, needs_acceptance: false });
+    await expect(
+      t.as(PRINCIPAL, `select public.accept_formal($1, '0.3', false)`, [school])
+    ).rejects.toThrow(/not switched on/);
+    await set('default');
+    expect((await status(TEACHER)).active).toBe(true);
+  });
+});

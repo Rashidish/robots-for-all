@@ -5,6 +5,7 @@
   // (or saved as PDF) from the browser.
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
+  import ModuleNotice from './ModuleNotice.svelte';
 
   interface Props {
     client: AccountClient;
@@ -112,6 +113,11 @@
 
 <section aria-labelledby="fo-impact" class="fimpact">
   <h2 id="fo-impact">{t('foundation_impact')}</h2>
+  <ModuleNotice
+    module="impact_reports"
+    token={async () => (await client.session())?.accessToken ?? null}
+    {labels}
+  />
   <p>{t('foundation_impact_about')}</p>
   <form onsubmit={runReport} class="noprint">
     <label>

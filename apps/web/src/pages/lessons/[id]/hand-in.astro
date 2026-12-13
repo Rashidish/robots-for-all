@@ -40,7 +40,7 @@ const editor =
   '/code/';
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^submit_/.test(key))
+    .filter(([key]) => /^(submit|module)_/.test(key))
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)({

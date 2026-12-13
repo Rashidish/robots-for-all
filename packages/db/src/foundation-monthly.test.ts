@@ -183,3 +183,26 @@ describe('monthly reports (FO-33)', () => {
     ).rejects.toThrow(/owner/);
   });
 });
+
+describe('monthly reports as a module (migration 0182, modules MOD-14)', () => {
+  it('none made while off for the foundation; made again once back on', async () => {
+    const { org } = await setUp(10);
+    const set = (state: string) =>
+      t.as(ROOT, `select public.set_module_org_setting($1, 'monthly_reports', $2, $3)`, [
+        org,
+        state,
+        'Not in this foundation’s licence'
+      ]);
+    await set('off');
+    const make = () =>
+      t.service<{ n: number }>(
+        `select public.foundation_monthly_make('2026-12-01T08:00:00+02:00') as n`
+      );
+    expect((await make())[0]?.n).toBe(0);
+    await expect(
+      t.as(ROOT, `select public.make_foundation_monthly_report($1, '2026-11-01')`, [org])
+    ).rejects.toThrow(/not switched on/);
+    await set('default');
+    expect((await make())[0]?.n).toBe(1);
+  });
+});

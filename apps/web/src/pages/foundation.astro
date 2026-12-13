@@ -11,7 +11,7 @@ import '../styles/components.css';
 const open = featureOn('foundations') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(foundation|who_area)_/.test(key) || key === 'account_error')
+    .filter(([key]) => /^(foundation|module|who_area)_/.test(key) || key === 'account_error')
     .map(([key, message]) => [
       key,
       (message as (i: Record<string, string>) => string)({

@@ -4,6 +4,7 @@
   // and chooses whether to store admission numbers. Every change is in the opt-in record (Staff
   // IDs). AI first moderation and scanned scripts need the district's agreement (ASM-3b): off here.
   import type { AccountClient } from '../account/client';
+  import ModuleNotice from './ModuleNotice.svelte';
 
   interface Props {
     client: AccountClient;
@@ -156,6 +157,11 @@
 <details class="class" ontoggle={toggle}>
   <summary>{t('formal_title')}</summary>
   <p>{t('formal_about')}</p>
+  <ModuleNotice
+    module="formal_assessment"
+    token={async () => (await client.session())?.accessToken ?? null}
+    {labels}
+  />
   <p><a href="/school-statement/">{t('formal_read_statement')}</a></p>
   {#if !verified}
     <p>{t('formal_verified_only')}</p>

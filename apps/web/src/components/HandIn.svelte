@@ -9,6 +9,7 @@
   // from the camera only, the program from the task's lesson draft, and hand_in_task.
   import { onMount } from 'svelte';
   import { browserStore, currentLearner } from '../learner/sessions';
+  import ModuleNotice from './ModuleNotice.svelte';
   import { codeFile, type Draft, readDraft } from '../submit/program';
   import {
     browserHandIns,
@@ -438,6 +439,9 @@
     <p><a href="/me/">{t('submit_task_back')}</a></p>
   {:else}
     <p class="who">{t('submit_as').replace('{name}', learner.nickname)}</p>
+    {#if !task}
+      <ModuleNotice module="submissions" token={async () => learner?.token ?? null} {labels} />
+    {/if}
     {#if task && current}
       <h2>{current.title}</h2>
       <p class="note">

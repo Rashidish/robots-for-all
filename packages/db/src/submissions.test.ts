@@ -465,3 +465,39 @@ describe('Collect mode (§4.2, FR-S8, SUB-2a, migration 0077)', () => {
     ).rejects.toThrow(/Not your submission/);
   });
 });
+
+describe('submissions as a module (migration 0182, modules MOD-14, MOD-15)', () => {
+  it('a school with submissions off refuses new hand-ins and keeps the old ones', async () => {
+    const { class_id: cls } = await one(
+      t.owner<{ class_id: string }>(
+        `select id as class_id from public.classes where enrol_token = $1`,
+        [classToken]
+      )
+    );
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, learner]
+    );
+    await t.owner(`insert into public.admin_roles (user_id, role) values ($1, 'owner')`, [ROOT]);
+    const { org } = await one(
+      t.owner<{ org: string }>(`select organisation_id as org from public.classes where id = $1`, [
+        cls
+      ])
+    );
+    const set = (state: string) =>
+      t.as(ROOT, `select public.set_module_org_setting($1, 'submissions', $2, $3)`, [
+        org,
+        state,
+        'Not in this school’s package'
+      ]);
+    expect(await handIn(learner)).toEqual([{ v: 1 }]);
+    await set('off');
+    await expect(handIn(learner, 'b'.repeat(64))).rejects.toThrow(/not switched on/);
+    // The same hand-in sent again still answers with its version; nothing is deleted.
+    expect(await handIn(learner)).toEqual([{ v: 1 }]);
+    // The other school carries on.
+    expect(await handIn(other, 'c'.repeat(64))).toEqual([{ v: 1 }]);
+    await set('default');
+    expect(await handIn(learner, 'b'.repeat(64))).toEqual([{ v: 2 }]);
+  });
+});
