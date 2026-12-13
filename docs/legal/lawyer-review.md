@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.32 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.33 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -158,6 +158,29 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Foundation workspaces and lessons | The **licence template** per foundation: accountability and indemnity for the foundation's own lessons (no Robots For All review while ring-fenced), the platform's liability as host, durations and release to the public library, what happens when the agreement ends, the content licence for released lessons (e.g. Creative Commons with credit), AI-drafted lessons; the **data-processing agreement** (who is responsible party and operator for the foundation's learners); monthly performance reports. Built behind the **`foundations`** switch (FO-a to FO-i; competitions and events also behind the licence switches `competitions` and `events`); the data-processing agreement is recorded per foundation in the back office (version, date signed, responsible party; FO-37) and shown to the foundation's staff | `docs/specs/foundations.md` §9 |
 | Code licence and repository split | Our own code **free for non-commercial use** under **PolyForm Noncommercial 1.0.0** (or an alternative the lawyer prefers), with commercial use only under a licence from the owner; a **contributor agreement** so the owner can keep licensing commercially; a trade-mark notice for the name and logo; the **licence for lessons** (released foundation lessons included) and kit designs; what the MIT licence on versions already published means (it can't be withdrawn for copies already taken). Needed before the public repository opens (REPO-c) | `docs/next.md` REPO-a to REPO-c |
 
+### 3.3 Owner input: foundation licence outline (v3, 2026-12-13)
+
+The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as input to the licence template in §3.2: a master subscription agreement, an order form, a POPIA data-processing addendum and a click-wrap end-user terms (the full draft is with the owner and in the planning project, not in this repository). It is a starting point for the lawyer, not agreed wording. Below: where it already matches the platform, and where it must change or the lawyer must decide.
+
+**Matches what is built or specced**
+- Platform IP stays ours; the foundation owns its own lessons and gives us a hosting licence during the term, with a warranty and indemnity for third-party rights (foundations spec: accountability stays with the foundation).
+- Public release choice per foundation: after 12 months, at the end of the term, or private only, with credit on released lessons and a content licence such as CC BY-NC 4.0 (the release switch set from the licence, FO-20).
+- Branding during the term, a preview for sign-off, removal within 14 days after the end, credit kept on released lessons (CLAUDE.md §10 exception).
+- Pricing per school (by EMIS number) or per seat, paid in tranches; seats provisioned only when a tranche is paid; the foundation can reduce future tranches with notice. The platform can enforce all of this through module grants and limits (`docs/specs/modules.md` §5.7: seats and schools as size limits).
+- Collect the minimum; parents' consent before a child's data; anonymised impact figures at the end.
+
+**Must change before it reaches a foundation**
+1. **Our review before public release.** Clause 4.3 makes released lessons available to everyone once the foundation opts in. Our rule is that Robots For All reviews every foundation lesson before it enters the public library and can refuse or take one down (CLAUDE.md §7). Add our right to review, refuse and withdraw.
+2. **One hostname.** The order form offers a portal subdomain (`[foundation].[platform].co.za`). All pages must stay on `robotsforall.org.za` for zero-rating and our own-domain rule (ADR-0002): a foundation gets a path, for example `robotsforall.org.za/f/<name>/`.
+3. **Our own role under POPIA.** Clause 7.1 makes us only the operator. We also process some data for our own purposes (our impact reporting, including the required gender and age band; certificates; accounts people keep after a programme; safety moderation), so for that we are a responsible party too. The lawyer decides the split (joint or separate responsible parties) and the addendum says which data is which.
+4. **What ends with the contract.** Clause 7.4 deletes all learners' personal information 30 days after the end. A learner or family may want to keep their own account, progress and certificates. Proposed: foundation membership and the foundation's data end; the person's own account continues only if they (or their parent) choose to keep it, under our own privacy notice. The lawyer confirms.
+5. **Children and the click-wrap.** Annexure C asks every user, children included, to accept terms on first login. A child cannot contract; consent comes from a parent (and the school where relevant) through our enrolment consent (§2.2). Children get a short, child-friendly *rules for using Robots For All* page instead; adults accept the terms; acceptance (account, time, version) is logged.
+6. **Uptime promise.** 99.5% a month is a promise our current hosting (Cloudflare and Supabase, including free tiers) may not let us back with credits. Either drop to "reasonable efforts" with no service credits, or keep 99.5% only once paid hosting tiers are in place. Owner and lawyer decide.
+7. **Hosting outside South Africa.** Clause 7.3 warrants adequate protection abroad (POPIA s72). Our providers host outside South Africa (Cloudflare, Supabase, the AI provider); the lawyer checks each provider's terms and the wording.
+8. **Security wording.** Keep to what is true and checkable: encryption in transit and at rest, role-based access (row-level security), names encrypted with a separate key (ADR-0015). Breach notice "as soon as reasonably possible, and within 24 hours of confirming" needs an incident process in place before signing (not written yet).
+9. **Who we are.** The provider's legal name and VAT status are still open (billing entity); the platform name is Robots For All.
+10. **Seat reallocation.** The 15% a term is fine; the platform must count it (a limit per foundation, modules MOD-22). Children's accounts are never reassigned to another child: a seat is freed and a new account made.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -213,3 +236,4 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
 | 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
 | 0.32 | 2026-12-12 | §3.2: code licence and repository split |
+| 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
