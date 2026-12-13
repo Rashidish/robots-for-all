@@ -468,7 +468,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **MOD-d: modules inside the organisation** (MOD-10 to MOD-13): the Modules page for organisation admins (centres, classes, teachers, module settings such as AI caps), *Not included* with a request, teachers switching off for their own class.
   - [x] **MOD-d1: the database** (2026-12-13, #483): switching a module off inside the organisation for a centre, class or teacher, teachers switching off for their own class, requests for modules not included, and every check by class or person using them.
   - [x] **MOD-d2: the Modules page and class settings** (2026-12-13, #484) on the site: the admin's *Modules* page in the school, club, family and foundation consoles (granted, *Not included* with *Ask for it*, off for centres, classes and teachers, whether teachers may switch it off), and *Modules* in each class's settings for its teachers. Module settings such as AI caps per teacher come with MOD-f (limits).
-  - [x] **MOD-d3: module requests in the back office** (2026-12-13, #PRNUM3): the owner's list of requests, granting (switches the module on for the organisation with the answer as reason) or declining, and the admin told in the console.
+  - [x] **MOD-d3: module requests in the back office** (2026-12-13, #486): the owner's list of requests, granting (switches the module on for the organisation with the answer as reason) or declining, and the admin told in the console.
 - [ ] **MOD-e: packages and module reports** (MOD-18 to MOD-20): named sets of add-on modules applied in one step, no prices yet; which organisations have which modules and how much each is used.
   - [x] **MOD-e1: packages** (2026-12-13, #PRNUM) (MOD-18, MOD-19): owners make named packages of add-on modules in the back office, give one to an organisation or to many at once (previewed, a second confirm when anyone would lose a module), and an organisation's own on or off still wins over its package.
   - [ ] **MOD-e2: module reports** (MOD-20): which organisations have which modules and packages, and how much each module is used (counts under 10 shown empty).
@@ -479,6 +479,17 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **BW-b: badge wall for parents** (BW-4): the child's wall in the parent's account, saved as a picture or printed as an A4 poster on the device.
 - [ ] **BW-c: class badge wall** (BW-5 to BW-9, BW-11): counts per badge in the teacher's console, nicknames off by default, projector mode, A4/A3 class poster, no ranking, never public; sub-switches under the badges module.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
+
+### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
+
+- [ ] **RS-a: protect the build** (RS-14, RS-15): branch protection on `main`, CODEOWNERS so migrations, row-level rules, Workers, sign-in, consent and module grants need the owner's review, Actions pinned to SHAs, CodeQL and secret scanning.
+- [ ] **RS-b: data rules tested, logs and alerts** (RS-17, RS-18): a test per row-level rule, no personal data in logs, alerts on unusual admin sign-ins, bulk reads and new admin roles.
+- [ ] **RS-c: backups and recovery** (RS-8, RS-9, RS-11): encrypted nightly copy in a separate account, buckets copied, a restore script and the first timed drill; break-glass and domain lock listed for the owner.
+- [ ] **RS-d: queues, capacity and fallbacks** (RS-3 to RS-7, RS-10): batch queues, the capacity view with 80% warnings, the fallbacks, an offline test per service.
+- [ ] **RS-e: status page and runbook** (RS-12, RS-19).
+- [ ] **RS-g: telemetry and alerts** (RS-21 to RS-26): every 5 minutes figures from Cloudflare, Supabase and our services into the back office; one set of warning and critical watermarks for plan quotas, module usage and security signals; alerts to admins through notify (inbox and email, WhatsApp or SMS when critical), no personal data, grouped, escalated after 30 minutes, with a heartbeat backup.
+- [ ] **RS-f: load test** (RS-1, RS-2, RS-6) to 50,000 learners and 5,000 at once; Supabase plan and the live server's capacity recorded.
+- [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 
 ### Before go-live: split the repository (owner, 2026-12-12)
 
