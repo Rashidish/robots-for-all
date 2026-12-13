@@ -2,6 +2,7 @@
 // Configuration → Modules (docs/specs/modules.md MOD-6, MOD-8, MOD-9; migrations 0178, 0179):
 // every module with its platform switch and its default for each kind of organisation. Owners
 // only; every change needs a reason and is in the audit log. The database checks all of this.
+// The emergency stop (MOD-29, migration 0192): off at once, shown until lifted, lifted back.
 import Admin from '../../layouts/Admin.astro';
 import { canManagePeople } from '../../lib/roles';
 import {
@@ -26,7 +27,11 @@ if (Astro.request.method === 'POST') {
   const reason = String(form.get('reason') ?? '').trim();
   const confirmed = form.get('confirm') === 'yes';
   let call = null;
-  if ((action === 'on' || action === 'off') && (action === 'on' || confirmed))
+  if (action === 'stop' && confirmed)
+    call = supabase.rpc('emergency_stop_module', { p_module: module, p_reason: reason });
+  else if (action === 'lift')
+    call = supabase.rpc('lift_emergency_stop', { p_module: module, p_reason: reason });
+  else if ((action === 'on' || action === 'off') && (action === 'on' || confirmed))
     call = supabase.rpc('set_module_switch', {
       p_module: module,
       p_on: action === 'on',
@@ -39,8 +44,11 @@ if (Astro.request.method === 'POST') {
       p_on: action === 'default_on',
       p_reason: reason
     });
-  if (action === 'off' && !confirmed) {
-    error = 'Tick that you mean to switch it off everywhere.';
+  if ((action === 'off' || action === 'stop') && !confirmed) {
+    error =
+      action === 'stop'
+        ? 'Tick that you mean to stop it at once for everyone.'
+        : 'Tick that you mean to switch it off everywhere.';
     Astro.response.status = 400;
   } else if (!call) {
     error = 'Unknown change.';
@@ -52,11 +60,15 @@ if (Astro.request.method === 'POST') {
       Astro.response.status = 400;
     } else
       notice =
-        action === 'on'
-          ? `${moduleLabel(module)} is on for the platform.`
-          : action === 'off'
-            ? `${moduleLabel(module)} is off everywhere. Nothing is deleted.`
-            : `${moduleLabel(module)}: the default for ${KIND_LABELS[kind as OrgKind].toLowerCase()} is ${action === 'default_on' ? 'on' : 'off'}.`;
+        action === 'stop'
+          ? `${moduleLabel(module)} is stopped for everyone until the stop is lifted.`
+          : action === 'lift'
+            ? `${moduleLabel(module)}: the emergency stop is lifted and the switch is back as it was.`
+            : action === 'on'
+              ? `${moduleLabel(module)} is on for the platform.`
+              : action === 'off'
+                ? `${moduleLabel(module)} is off everywhere. Nothing is deleted.`
+                : `${moduleLabel(module)}: the default for ${KIND_LABELS[kind as OrgKind].toLowerCase()} is ${action === 'default_on' ? 'on' : 'off'}.`;
   }
 }
 
@@ -80,6 +92,15 @@ interface Row {
 const { data, error: readError } = await supabase.rpc('modules_for_back_office');
 const rows = (data as Row[] | null) ?? [];
 const groups = [...new Set(rows.map((r) => r.grp))];
+interface Stop {
+  module: string;
+  reason: string;
+  was_on: boolean;
+  stopped_at: string;
+}
+const { data: stopData } = await supabase.rpc('module_emergency_stops_list');
+const stops = (stopData as Stop[] | null) ?? [];
+const stopOf = (id: string) => stops.find((s) => s.module === id);
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
 ---
@@ -94,6 +115,18 @@ const when = (iso: string | null) =>
     <p class="error" role="alert">
       {error || readError?.message}
     </p>
+  )}
+  {stops.length > 0 && (
+    <section>
+      <h2>Emergency stops</h2>
+      <ul>
+        {stops.map((s) => (
+          <li>
+            {moduleLabel(s.module)}: stopped {when(s.stopped_at)}: {s.reason}
+          </li>
+        ))}
+      </ul>
+    </section>
   )}
   <p>
     A module is on for someone only if every level allows it: its legal switch, the platform switch
@@ -155,6 +188,36 @@ const when = (iso: string | null) =>
                 {r.platform_on ? 'Switch off for the platform' : 'Switch on for the platform'}
               </button>
             </form>
+            {stopOf(r.id) ? (
+              <form method="post">
+                <p class="error">
+                  Emergency stop since {when(stopOf(r.id)?.stopped_at ?? null)}:{' '}
+                  {stopOf(r.id)?.reason}. It can’t be switched on until the stop is lifted; lifting
+                  puts the switch back as it was ({stopOf(r.id)?.was_on ? 'on' : 'off'}).
+                </p>
+                <input type="hidden" name="module" value={r.id} />
+                <input type="hidden" name="action" value="lift" />
+                <label>
+                  Reason
+                  <input type="text" name="reason" minlength="10" maxlength="300" required />
+                </label>
+                <button type="submit">Lift the emergency stop</button>
+              </form>
+            ) : (
+              <form method="post">
+                <input type="hidden" name="module" value={r.id} />
+                <input type="hidden" name="action" value="stop" />
+                <label>
+                  Reason for the emergency stop
+                  <input type="text" name="reason" minlength="10" maxlength="300" required />
+                </label>
+                <label>
+                  <input type="checkbox" name="confirm" value="yes" required /> I mean to stop it at
+                  once for everyone
+                </label>
+                <button type="submit">Emergency stop</button>
+              </form>
+            )}
             {r.kind === 'core' ? (
               <p class="muted">Core: on for every kind of organisation.</p>
             ) : r.organiser_defaults ? (
