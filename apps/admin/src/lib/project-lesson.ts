@@ -157,7 +157,8 @@ export function lessonFromProject(
     '',
     `This lesson grew from the community project “${md(p.title)}” by ${md(p.credit_name)}` +
       `${p.credit_org ? ` (${md(p.credit_org)})` : ''}: /projects/${p.id}/. Keep this credit when ` +
-      'the lesson is published.',
+      'the lesson is published. The project is shared under CC BY-SA 4.0, so this lesson stays ' +
+      'under CC BY-SA 4.0 too (not CC BY-NC-SA like our own lessons).',
     ''
   ];
   return [...front, ...body].join('\n');

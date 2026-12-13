@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.4 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -72,7 +72,7 @@ Personal learners and families with no organisation get the defaults for their k
 | | Monthly performance reports | Add-on | |
 | | Paper use | Add-on | |
 
-New features add their module to this list in their own spec. Claude Code keeps the list in one checked file used by the site, the services and the back office: `packages/modules/src/modules.ts` (MOD-a), mirrored in the database by migration 0178 and kept the same by a test. Built as 43 modules: the channels are `parent_whatsapp`, `parent_sms` and `parent_email`; competitions are a master `competitions` module with one module per kind; the AI helper for children, Build together voice, sponsors and prizes have no legal switch yet (a question in `docs/next.md`).
+New features add their module to this list in their own spec. Claude Code keeps the list in one checked file used by the site, the services and the back office: `packages/modules/src/modules.ts` (MOD-a), mirrored in the database by migration 0178 and kept the same by a test. Built as 43 modules: the channels are `parent_whatsapp`, `parent_sms` and `parent_email`; competitions are a master `competitions` module with one module per kind; the AI helper for children, Build together voice, sponsors and prizes have no legal switch: parental consent and their own switches cover them (owner decision, 2026-12-13), so the *+ legal* in §4 means consent for these, not a legal switch.
 
 ## 5. Requirements
 
@@ -222,5 +222,6 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 |---|---|---|
 | 0.1 | 2026-12-12 | First draft from the planning chat (owner, 2026-12-12) |
 | 0.2 | 2026-12-12 | §6: the open and closed parts (CLAUDE.md §9.12) |
+| 0.5 | 2026-12-13 | Owner: no legal switch for the children's helper, Build together voice, sponsors and prizes; consent covers them |
 | 0.4 | 2026-12-13 | MOD-a built: the register's file and its database copy (§4) |
 | 0.3 | 2026-12-12 | §5.7–5.8: sub-switches and limits (rate, quota, size, at once, quality) with bounds in code, emergency stop, usage view; MOD-21 to MOD-32; MOD-f, MOD-g (owner, 2026-12-12) |
