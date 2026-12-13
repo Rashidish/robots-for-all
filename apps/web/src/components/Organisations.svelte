@@ -17,6 +17,8 @@
   import FormalEnrolment from './FormalEnrolment.svelte';
   import ProgrammePanel from './ProgrammePanel.svelte';
   import SignOffs from './SignOffs.svelte';
+  import OrgModules from './OrgModules.svelte';
+  import ClassModules from './ClassModules.svelte';
   import {
     enrolLink,
     GRADE_BANDS,
@@ -597,6 +599,7 @@
             <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
+            <ClassModules {client} {labels} classId={c.id} />
             <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />
@@ -756,6 +759,9 @@
             {/if}
           {/if}
         </details>
+        {#if org.role === 'admin'}
+          <OrgModules {client} {labels} orgId={org.id} />
+        {/if}
         {#if formal && org.kind === 'school'}
           <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
           {#if org.verified}

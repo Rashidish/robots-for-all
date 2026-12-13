@@ -78,6 +78,13 @@ export const RPC = new Set([
   'competition_running',
   // Modules MOD-c1 (migration 0180): what is switched off for the person, kept for offline.
   'my_modules',
+  'org_modules',
+  'org_module_units',
+  'set_module_unit',
+  'set_module_teacher_rule',
+  'request_module',
+  'class_modules',
+  'set_class_module',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
