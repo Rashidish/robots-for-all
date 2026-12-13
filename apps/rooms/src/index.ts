@@ -54,7 +54,8 @@ export class RoomObject {
           }
         },
         Date.now,
-        ticket.circleKind
+        ticket.circleKind,
+        { people: ticket.maxPeople ?? null, learners: ticket.maxLearners ?? null }
       );
       this.timer = setInterval(() => {
         this.room?.tick();

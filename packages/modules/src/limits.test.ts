@@ -1,5 +1,6 @@
 // Modules MOD-f1 (docs/specs/modules.md MOD-21 to MOD-24, MOD-31): the sub-switch and limit
 // register, its bounds, and the tightest value across levels.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FEATURES } from '../../settings/src/site';
 import {
@@ -83,5 +84,27 @@ describe('setting a limit (MOD-23, MOD-24)', () => {
     expect(effectiveLimit(child, { platform: 9 })).toBe(5);
     const group = limit('impact_reports.min_group');
     expect(effectiveLimit(group, { platform: 25, organisation: 12 })).toBe(25);
+  });
+});
+
+describe('the services keep the same hard limits as the register (MOD-f3b)', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const constant = (text: string, name: string) => {
+    const m = new RegExp(`export const ${name} = ([0-9_]+);`).exec(text);
+    if (!m?.[1]) throw new Error(`no ${name}`);
+    return Number(m[1].replaceAll('_', ''));
+  };
+  it('rooms: people and learners per room, and the floor of people', () => {
+    const room = read('../../../apps/rooms/src/room.ts');
+    const people = LIMIT_BY_ID.get('build_together.people_per_room');
+    const learners = LIMIT_BY_ID.get('build_together.learners_per_room');
+    expect(constant(room, 'MAX_PEOPLE')).toBe(people?.ceiling);
+    expect(constant(room, 'MIN_PEOPLE')).toBe(people?.floor);
+    expect(constant(room, 'MAX_LEARNERS')).toBe(learners?.ceiling);
+  });
+  it('files: the upload size is fixed', () => {
+    const bytes = LIMIT_BY_ID.get('submissions.file_bytes');
+    expect(bytes?.floor).toBe(bytes?.ceiling);
+    expect(constant(read('../../../apps/files/src/handler.ts'), 'MAX_BYTES')).toBe(bytes?.ceiling);
   });
 });

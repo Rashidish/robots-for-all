@@ -1,7 +1,7 @@
 // The rooms service (build together spec BT-A): the room's rules and the tickets.
 import { describe, expect, it } from 'vitest';
 import { type Env, handle, roomCheck, sign, verify } from './handler';
-import { ASK_MS, type Outgoing, type Person, ROOM_MS, Room } from './room';
+import { ASK_MS, type Outgoing, type Person, ROOM_MS, Room, roomLimit } from './room';
 
 const learner = (id: string, name = id): Person => ({
   id,
@@ -329,5 +329,28 @@ describe('the rooms service', () => {
     expect(await roomCheck(down.e, { fetch: down.fetcher }, ROOM, [])).toBeNull();
     const odd = env({ status: 200, body: { off: [1, 'a'] } });
     expect(await roomCheck(odd.e, { fetch: odd.fetcher }, ROOM, [])).toBeNull();
+  });
+});
+
+describe('room size limits (modules MOD-f3b)', () => {
+  it('a class that set fewer people is full sooner, and plain words say so', () => {
+    const room = new Room({ send: () => undefined, close: () => undefined }, () => 0, 'class', {
+      people: 3,
+      learners: 2
+    });
+    expect(room.join(learner('a'))).toEqual({ ok: true });
+    expect(room.join(learner('b'))).toEqual({ ok: true });
+    expect(room.join(learner('c'))).toEqual({ ok: false, reason: 'full' });
+    expect(room.join(adult('teacher'))).toEqual({ ok: true });
+    expect(room.join(adult('coach'))).toEqual({ ok: false, reason: 'full' });
+  });
+
+  it('a limit is kept between the hard floor and ceiling; none means the ceiling', () => {
+    expect(roomLimit(undefined, 2, 5)).toBe(5);
+    expect(roomLimit(null, 2, 5)).toBe(5);
+    expect(roomLimit(9, 2, 5)).toBe(5);
+    expect(roomLimit(1, 2, 5)).toBe(2);
+    expect(roomLimit(3.5, 2, 5)).toBe(5);
+    expect(roomLimit(3, 2, 5)).toBe(3);
   });
 });

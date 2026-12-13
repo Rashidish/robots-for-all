@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.18 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.19 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -228,6 +228,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.16 | 2026-12-13 | MOD-f1 built: the sub-switch and limit register (today's switches and caps, with their bounds) |
 | 0.17 | 2026-12-13 | MOD-f2 built: sub-switches and limits in the database (values per level, the server's checks, today's caps read unchanged) |
 | 0.18 | 2026-12-13 | MOD-f3a built: the AI helper's caps through the module limits (class values, children's safe maximum) |
+| 0.19 | 2026-12-13 | MOD-f3b built: parent-channel caps, the per-parent limit and Build together room sizes through the module limits; fixed limits kept in code and tested against the register |
 | 0.12 | 2026-12-13 | MOD-d2 built: the admin's Modules page (school, club, family and foundation consoles) and Modules for each class |
 | 0.11 | 2026-12-13 | MOD-d1 built (migration 0184): off for centres, classes and teachers, teachers' own class, requests for modules not included |
 | 0.10 | 2026-12-13 | MOD-c4 built (migration 0183): each kind of competition per organisation, community projects; the newsletter and parts pages keep their platform switches |

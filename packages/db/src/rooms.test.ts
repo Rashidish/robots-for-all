@@ -43,6 +43,8 @@ interface Joined {
   kind: string;
   name: string;
   guardian_of: string[];
+  max_people: number;
+  max_learners: number;
 }
 const join = async (who: string, kind: string, circle: string, room: string | null = null) =>
   (
@@ -129,6 +131,25 @@ beforeEach(async () => {
 });
 
 describe('Build together rooms (migration 0120)', () => {
+  it('says how many people and learners the room holds: the class may set fewer (MOD-f3b)', async () => {
+    const first = await join(thandi, 'class', cls);
+    expect([first.max_people, first.max_learners]).toEqual([5, 4]);
+    await t.as(
+      TEACHER,
+      `select public.set_module_limit('build_together.people_per_room', 'unit', null, $1, 'class', $2, 3, 'Small groups in Grade 5')`,
+      [org, cls]
+    );
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.set_module_limit('build_together.learners_per_room', 'unit', null, $1, 'class', $2, 9, 'More than the most')`,
+        [org, cls]
+      )
+    ).rejects.toThrow();
+    const again = await join(sipho, 'class', cls);
+    expect([again.max_people, again.max_learners]).toEqual([3, 4]);
+  });
+
   it('starts switched off for the platform; only an owner switches it, audited', async () => {
     await t.as(OWNER, `select public.set_build_together(false)`);
     await expect(join(thandi, 'class', cls)).rejects.toThrow(/switched off/);

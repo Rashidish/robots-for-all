@@ -35,6 +35,24 @@ export const PICTURES = ['thumbs', 'your_turn', 'look', 'help', 'try', 'well_don
 /** Most learners in a room, and most people with a teacher or coach (BT-3). */
 export const MAX_LEARNERS = 4;
 export const MAX_PEOPLE = 5;
+/** The fewest people a room may be limited to: one learner and a partner (MOD-f1 floor). */
+export const MIN_PEOPLE = 2;
+
+/** Limits a class (or its organisation) has set lower, read through the module check. */
+export interface RoomLimits {
+  people?: number | null;
+  learners?: number | null;
+}
+
+/** A limit from the database, kept between the hard floor and ceiling; missing means the ceiling. */
+export function roomLimit(
+  value: number | null | undefined,
+  floor: number,
+  ceiling: number
+): number {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return ceiling;
+  return Math.min(ceiling, Math.max(floor, value));
+}
 /** How long the driver has to answer Ask for control (BT-7). */
 export const ASK_MS = 30_000;
 /** Longest a room stays open (BT-4). */
@@ -75,11 +93,22 @@ export class Room {
   /** Staff rooms have no learners and no safeguarding rule. */
   private readonly circleKind: 'class' | 'team' | 'staff';
 
-  constructor(wire: Wire, now: () => number, circleKind: 'class' | 'team' | 'staff') {
+  /** The room's size limits (modules MOD-f3b): the class's values, never above the hard ones. */
+  private readonly maxPeople: number;
+  private readonly maxLearners: number;
+
+  constructor(
+    wire: Wire,
+    now: () => number,
+    circleKind: 'class' | 'team' | 'staff',
+    limits: RoomLimits = {}
+  ) {
     this.wire = wire;
     this.now = now;
     this.circleKind = circleKind;
     this.openedAt = now();
+    this.maxPeople = roomLimit(limits.people, MIN_PEOPLE, MAX_PEOPLE);
+    this.maxLearners = roomLimit(limits.learners, 1, MAX_LEARNERS);
   }
 
   get isEmpty(): boolean {
@@ -123,7 +152,9 @@ export class Room {
     }
     const people = [...this.members.values(), person];
     const learners = people.filter((p) => p.kind === 'learner').length;
-    if (people.length > MAX_PEOPLE || learners > MAX_LEARNERS) return { ok: false, reason: 'full' };
+    if (people.length > this.maxPeople || learners > this.maxLearners) {
+      return { ok: false, reason: 'full' };
+    }
     if (this.unsafe(people)) return { ok: false, reason: 'one_to_one' };
     const used = new Set([...this.members.values()].map((m) => m.colour));
     let colour = 0;
