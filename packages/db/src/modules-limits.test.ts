@@ -90,7 +90,8 @@ describe('the register in the database (MOD-21, MOD-22)', () => {
     const subs = await t.owner<{ id: string; module: string; feature: string | null }>(
       `select id, module, feature from public.module_subs`
     );
-    const byId = (a: { id: unknown }, b: { id: unknown }) => (String(a.id) < String(b.id) ? -1 : 1);
+    const byId = (a: { id?: unknown }, b: { id?: unknown }) =>
+      String(a.id) < String(b.id) ? -1 : 1;
     expect(subs.sort(byId)).toEqual(
       [...SUB_SWITCHES]
         .map((s) => ({ id: s.id, module: s.module, feature: s.feature ?? null }))
