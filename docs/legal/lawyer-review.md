@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.35 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.36 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -183,6 +183,10 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 9. **Who we are.** The provider's legal name and VAT status are still open (billing entity); the platform name is Robots For All.
 10. **Owner decision (2026-12-13): no per-seat licence.** Licences are per school (by EMIS number) or per centre, covering every learner there, never per learner, so no child is left out when funding is short; a foundation's licence lists its schools and centres. Drop the per-seat option and the 15% reallocation from the draft. (Was: **Seat reallocation.** The 15% a term is fine; the platform must count it (a limit per foundation, modules MOD-22). Children's accounts are never reassigned to another child: a seat is freed and a new account made.)
 
+### 3.4 Board IDs (electronics lab EL-37 to EL-40, owner 2026-12-13)
+
+The platform reads the hardware ID of every controller connected (a micro:bit's serial number, a Pico's unique ID, an ESP32's MAC address), stores it as a keyed hash with its context (organisation, funder, sponsor, province, age band), and **never links it to a person**; a board used outside any organisation is tagged *individual, 18+*. Counts go into impact, foundation and donor reports (groups under 10 hidden). **Switch:** `board_register` (the whole board register). **For the lawyer:** is a hashed board ID with its context personal information under POPIA when the group is small or a child used it; the wording in the privacy notice and enrolment consent; whether reports to funders by organisation need anything further.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -238,6 +242,7 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
 | 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
 | 0.32 | 2026-12-12 | §3.2: code licence and repository split |
+| 0.36 | 2026-12-13 | §3.4 board IDs (`board_register`) |
 | 0.35 | 2026-12-13 | §3.3 point 10: licences per school or centre, never per seat (owner) |
 | 0.34 | 2026-12-13 | §3.3: owner decisions on review, subdomain, keeping the account and consent |
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
