@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.11 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.12 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -222,6 +222,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 |---|---|---|
 | 0.1 | 2026-12-12 | First draft from the planning chat (owner, 2026-12-12) |
 | 0.2 | 2026-12-12 | §6: the open and closed parts (CLAUDE.md §9.12) |
+| 0.12 | 2026-12-13 | MOD-d2 built: the admin's Modules page (school, club, family and foundation consoles) and Modules for each class |
 | 0.11 | 2026-12-13 | MOD-d1 built (migration 0184): off for centres, classes and teachers, teachers' own class, requests for modules not included |
 | 0.10 | 2026-12-13 | MOD-c4 built (migration 0183): each kind of competition per organisation, community projects; the newsletter and parts pages keep their platform switches |
 | 0.9 | 2026-12-13 | MOD-c3 built (migration 0182): submissions, formal assessment, certificates and foundations' reports use the check; work already done stays readable |
