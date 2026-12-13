@@ -1,6 +1,6 @@
 # Spec: Digital electronics lab (build and test circuits on screen)
 
-> **Version:** 0.15 · **Date:** 2026-12-08 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
+> **Version:** 0.16 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: build everything that needed a spec; defaults as recommended)
 > Depends on: the Electronics library (topics, families, maps; `docs/specs/electronics.md`), the parts catalogue (`docs/specs/robot-parts-next.md`), the on-screen micro:bit (ADR-0006) and simulator (ADR-0007, ADR-0008), lessons format, CLAUDE.md §2 and §8 (battery-only, low voltage).
 
 ---
@@ -83,6 +83,94 @@ A Grade 5 learner opens the lesson *Make an LED light up*. The lab opens with a 
 - A block program on the on-screen micro:bit blinks an LED on the breadboard.
 - The lab works offline at 360 px and stays under 120 KB.
 
+## 12. Version 2: easier to use, more boards, evidence and board IDs (owner, 2026-12-13)
+
+The lab works but is hard to use on a phone: in the top view the micro:bit's pins can't be seen. The owner reviewed two desktop simulators (a SimulIDE-style board block with labelled pins, and a Tinkercad-style parts drawer with code and Start beside the circuit) and mock-ups in the planning chat (phone screens: parts library, breakout view, breadboard view of the night light and alarm). We take the ideas, not their code or artwork (SimulIDE is GPL desktop software; Tinkercad is Autodesk's).
+
+### 12.1 Three linked views
+
+| ID | Requirement |
+|---|---|
+| EL-13 | **Breakout view (the default for wiring):** the controller drawn as a large board with every usable pin labelled on its edges (micro:bit: P0, P1, P2, 3V, GND; *Show all pins* adds P3–P16, P19, P20). Wires are drawn from a part's leg to a named pin, coloured by job (red 3 V or battery +, black GND, one colour per signal pin) and tagged with the pin's name. |
+| EL-14 | **Breadboard view (build it for real):** the same circuit laid out on a 30-row breadboard (columns a–j, centre gap, two power rails each side) with the controller in an edge breakout, parts in holes and jumper wires in the same colours. Tapping a hole highlights every hole joined to it. Learners can also build here; the other views follow. |
+| EL-15 | **Diagram view** (existing, CAPS symbols) stays the third view. A change in any view shows in all three at once; one circuit file behind them. |
+| EL-16 | **A view switch** at the top (Breakout · Breadboard · Diagram), remembered per learner; Junior and Grade 3–5 lessons can lock the lab to one view. |
+
+### 12.2 Parts library
+
+| ID | Requirement |
+|---|---|
+| EL-17 | **Picture library** as a bottom sheet: search, the five Electronics families as tabs (brain, senses, muscles, nerves, power), each part with a picture from the parts catalogue, its voltage and a one-line job. A long-press opens its Electronics topic card. |
+| EL-18 | **The lesson's kit first:** a lesson opens the library filtered to its parts (*Show all parts* lifts it). Mains, coin cells and 9 V batteries are never in the library (CLAUDE.md §8). |
+| EL-19 | **Simple drawings, loaded when used:** part pictures are small SVGs fetched the first time a part is placed and cached for offline; the lab stays under its 120 KB budget (EL-12) before any part is placed. |
+
+### 12.3 Connecting parts (phone first)
+
+| ID | Requirement |
+|---|---|
+| EL-20 | **Tap to place:** a part tapped in the library lands in a sensible free spot; drag to move, tap to rotate. |
+| EL-21 | **Tap a leg, then pick where it goes:** a large list (pins, another part's leg, *add a resistor in between*); legs are named for learning (*+ long leg*, *– short leg*). Unsafe or meaningless choices are greyed out with a reason (*an LED straight to 3V would burn out*). The wire draws itself. Dragging a wire is offered on tablets and laptops as well. |
+| EL-22 | **Connect all grounds** in one tap; **undo and redo**; two-finger zoom and pan; landscape mode. |
+| EL-23 | **Status bar:** *All connections check out*, the total current, and the first problem with a **Fix** button. Problems are explained in plain words (*the LED is backwards*; *no resistor, a real LED would burn out*; *the two + rails are joined: the battery would feed the micro:bit*; *grounds aren't joined*). |
+| EL-24 | **Guided build:** a starting circuit can list its steps; a faint outline shows where the next part goes and the step is checked before the next one opens (*Step 3 of 5*). Teachers can switch guidance off for a task. |
+| EL-25 | **Pin facts:** tapping a pin shows what it can do (digital, analogue, touch, servo) and warns when it is shared with the LED display or buttons. |
+| EL-26 | **Separate power for motors and servos** is taught: a servo or motor on the micro:bit's 3 V raises a warning and suggests a battery pack (at most 6 V) with grounds joined and the + rails apart. |
+
+### 12.4 Code beside the circuit
+
+| ID | Requirement |
+|---|---|
+| EL-27 | **Code panel** slides up over the circuit (Blocks or Python, as the lesson's track), with one large **Start/Stop**; LEDs light, servos turn and buzzers sound live. |
+| EL-28 | **Sensors to play with while running:** drag a hand to the distance sensor, sliders for light and temperature, tap buttons, tilt the phone for the accelerometer (or a slider where tilt isn't available). |
+| EL-29 | **Serial window:** a panel that shows, in real time, what the program prints (`print` in Python, a *serial write* block): from the simulator, and from a real board over WebUSB or Web Serial. Text and a **live graph** of numbers (up to 3 lines), pause, clear, and **save as CSV** to the phone (and attach to a hand-in). Nothing is sent to our servers unless the learner attaches it. |
+
+### 12.5 Snapshots for hand-ins, challenges and competitions
+
+| ID | Requirement |
+|---|---|
+| EL-30 | **Snapshot:** one tap saves the circuit's three views as pictures (breakout, breadboard, diagram; PNG made on the device) together with the program and the circuit file. |
+| EL-31 | **Hand it in anywhere:** a snapshot can be attached as evidence to an assignment (submissions, `evidence.circuit`), a challenge, a competition entry or a community project, alongside the code; the receiving teacher or judge opens the circuit live in the lab, not only the pictures. Optionally the last serial log (EL-29). |
+| EL-32 | **Snapshots are checked like other evidence:** no names or faces (they contain none), size limits from the modules limits (MOD-22), and a competition can require *circuit + code + snapshot*. |
+
+### 12.6 More controllers and extension boards
+
+| ID | Requirement |
+|---|---|
+| EL-33 | **Controller profiles:** the lab, simulator and flashing read the controller from a profile (`content/controllers/<id>.json`: pins and their abilities, voltage, how to flash, price from the parts catalogue), like robot profiles (ADR-0008). micro:bit V2 first; then **Raspberry Pi Pico** (MicroPython, UF2 copy or Web Serial) and **ESP32** boards (MicroPython over Web Serial), chosen because they cost a fraction of a micro:bit. All run MicroPython, so lessons and programs carry over (ADR-0005). Adding a controller is a profile plus review, not new code. |
+| EL-34 | **Extension boards as parts:** motor and servo boards (for example the robot boards on the controller shortlist) as library parts with their own pin maps, built-in motor drivers and battery inputs; the lab knows which pins they take. Which boards appear follows the owner's board decision. |
+| EL-35 | **Programs stay portable:** robot calls through robot profiles (ADR-0008) mean the same block program drives a micro:bit or a Pico robot; a lesson names the controllers it supports. |
+| EL-36 | **An ADR** records the controller-profile format and the flashing route for each controller before EL-33 is built. |
+
+### 12.7 Board IDs for impact reporting
+
+Owner (2026-12-13): capture the ID of every controller connected anywhere on the platform, with the organisation (and, for adults over 18, the person), for impact reports to donors and foundations.
+
+| ID | Requirement |
+|---|---|
+| EL-37 | **Board ID:** when a real controller connects (flashing, serial window, Build together, competitions), the platform reads its hardware ID: the micro:bit's USB serial number or device ID, a Pico's unique ID, an ESP32's MAC address (read by our firmware). A browser can't read a phone's or laptop's own MAC address, and we don't try. |
+| EL-38 | **Stored as a keyed hash, never the raw ID,** with the controller model, first and last seen dates and the **organisation** whose class, club or event it was used in. For an **adult (18+)** who connects their own board outside an organisation, it may be linked to that person's account. **A child's name is never linked to a board**; a child's board counts only under the organisation or family group. |
+| EL-39 | **Reports, counts only:** boards in use by organisation, controller model, programme, funder and month; boards per learner; active boards this term; kits sponsored against kits in use (kit store, sponsor a kit). Groups under 10 hidden (impact reporting). Available in impact, foundation and donor reports. |
+| EL-40 | **Behind the `board_register` legal switch** for linking a board to a person, and stated in the privacy notice and enrolment consent; organisation-level counts can run from the start. Registered boards can be marked lost or stolen by their organisation. |
+
+### 12.8 Work plan (queued in `docs/next.md`)
+
+- **EL-f** three linked views, view switch, breakout view, breadboard view (EL-13 to EL-16).
+- **EL-g** parts library, tap to place, tap-a-leg connecting, grounds, undo, status bar and plain-words problems, pin facts, power warnings (EL-17 to EL-23, EL-25, EL-26).
+- **EL-h** guided build, code panel, sensors while running, serial window (EL-24, EL-27 to EL-29).
+- **EL-i** snapshots and hand-ins to assignments, challenges, competitions and projects (EL-30 to EL-32).
+- **EL-j** ADR for controller profiles, then Pico and ESP32 profiles, extension boards (EL-33 to EL-36).
+- **EL-k** board IDs: hashed IDs with organisation, counts in reports; person link behind `board_register` (EL-37 to EL-40).
+
+### 12.9 Acceptance criteria (version 2)
+
+1. On a 360 px phone a Grade 5 learner wires the night light and alarm (LED, button, light sensor, servo, buzzer) by tapping only, with no wire mistakes left unexplained.
+2. Switching views shows the same circuit; building on the breadboard updates the breakout view.
+3. A servo on 3 V raises the power warning; joining the two + rails is caught.
+4. The serial window graphs a light sensor live from a real micro:bit and saves a CSV.
+5. A snapshot (three pictures, code, circuit) is handed in to an assignment and a competition entry, and opens live for the teacher or judge.
+6. A program written for the micro:bit runs unchanged on a Pico robot profile.
+7. The impact report shows boards in use per organisation, with no raw IDs and no child linked to a board.
+
 ## Version history
 
 | Version | Date | Change |
@@ -103,3 +191,4 @@ A Grade 5 learner opens the lesson *Make an LED light up*. The lab opens with a 
 | 0.13 | 2026-12-08 | EL-e1 built: lab circuits in the back office (Content → Lab circuits: parts, challenge, open in the lab on the drafts preview; reviewed like badges with their own checklist, no build test; migration 0126) and on the withdrawn list; circuit files gain `reviewed_by` (a published one names its reviewer). EL-12: the lab page is measured in CI against 120 KB; the program code it needs (Python from a saved program, no Blockly) and the simulator settings are their own small chunk, so the lab no longer loads the block editor (344 KB → about 70 KB). |
 | 0.14 | 2026-12-08 | EL-e2 built: five lab lessons for Grades 4–6 (`p2-lab-01`–`05`: an LED with a resistor, a doorbell, two lights in parallel, a fan with a switch, a light sensor), each with its own starting circuit and challenge (`content/circuits/lab-*.json`, `in_review`) that the learner fixes, and `evidence.circuit: required`. Challenge checks gain `count` on `on` (how many of that part are lit, 1–5) and `only_when_light` (on in bright light, off in the dark); `only_when_pressed` now works with switches as well as push buttons. |
 | 0.15 | 2026-12-08 | EL-e3 built: five lab lessons for Grades 7–9 (`p2-lab-06`–`10`: a pin with a resistor, a traffic light, a button with a pull-down, an LDR voltage divider on an analog pin, a motor driver with its own battery and a common ground), each with a starter program and a starting circuit (`in_review`); the ten lab lessons join their Electronics topics' own lessons, so the topics and the maps' parts lead to them. EL-e done. |
+| 0.16 | 2026-12-13 | §12 version 2 (owner, planning chat): three linked views (breakout, breadboard, diagram), parts library, tap-to-connect, plain-words checks, guided build, code panel, serial window, snapshots for hand-ins and competitions, controller profiles (Pico, ESP32) and extension boards, board IDs for impact reports (EL-13 to EL-40); EL-f to EL-k queued |
