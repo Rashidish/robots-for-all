@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.21 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.22 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -162,6 +162,14 @@ Admins, editors and checkers sign in with an authenticator app (MFA).
 | FO-47 | **Reports keep counts only**: the foundation's and our impact figures for its learners stay as counts after they leave; nothing personal is kept for the foundation. |
 | FO-48 | **Foundation pages on a path**: the workspace, programme pages and branded pages live under `robotsforall.org.za/f/<name>/` (or the existing `/foundation/` pages); no subdomain or other domain. |
 
+### 6.11 Licence per school or centre (owner, 2026-12-13)
+
+| ID | Requirement |
+|---|---|
+| FO-49 | **The unit is a school or centre, never a learner.** A foundation's licence record (FO-20) lists the schools (by EMIS number) and centres it covers; every learner enrolled there is covered, with no seat count and no seat reallocation. Modules and limits (modules §5.7) are granted per school or centre. |
+| FO-50 | **Kits are separate from the licence.** Where sponsored kits are fewer than learners, nobody is shut out: every learner keeps the lessons, the editor and the simulator; the foundation, organisation or school sets how many kits each school or class has, and the platform shows learners per kit and suggests group sizes (class kits, robot-parts-next). |
+| FO-51 | **Adding or removing a school** is a licence change by an owner in the back office, with its reason in the audit log; a school removed keeps its learners' own profiles (FO-45) and core learning. |
+
 ## 7. Threat notes
 
 - **Locked lessons leaking:** every request checked by the server (membership, foundation switch, lesson status); short-lived signed links for images and templates; no lesson text in public caches, the sitemap or the public service worker's shared cache.
@@ -223,6 +231,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.16 | 2026-12-11 | FO-g1 built (migration 0172): foundation learners in our daily counts with their foundation, so our reports scope and filter by foundations; the foundation's own impact report in the console from the same counts, groups under 10 hidden, as CSV or print |
 | 0.17 | 2026-12-11 | FO-g2 built (migration 0173): the performance report on demand in the console, for any period, centre or programme; counts and percentages only, learner counts under 10 shown as *fewer than 10*; attendance waits for a way to record it |
 | 0.18 | 2026-12-11 | FO-g3 built (migration 0174): monthly reports made on the 1st for each foundation in force, kept, shown in the console's *Monthly reports* (new until opened, saved as PDF in the browser) and emailed to each admin with a link; the back office sees, resends and makes reports and compares foundations (counts only) |
+| 0.22 | 2026-12-13 | §6.11 FO-49 to FO-51: licence per school or centre, never per seat; kits separate (owner) |
 | 0.21 | 2026-12-13 | Planning chat: owner decisions 10–13 on the draft licence outline; §6.10 FO-43 to FO-48 (one profile, our consent, the family's choice to keep the account, no subdomain); FO-j queued |
 | 0.20 | 2026-12-12 | FO-i built (migration 0177): licence switches `competitions` and `events` (off, members only, open) checked by the server with the competition switches; members-only takes entries from its own centres and classes; events without registering again (verified foundations, published templates); its branding on competition pages, big screen, sheets, badges and certificates; competitions, events, entrants and competition certificates in its reports; the open-event fee recorded, not charged |
 | 0.19 | 2026-12-12 | FO-h built (migration 0175): the admin's export (lessons in our format with translations and pictures, programmes, monthly reports; any time, also after the end; audited; no learners' data) and the data-processing agreement recorded with the licence and shown in the console |

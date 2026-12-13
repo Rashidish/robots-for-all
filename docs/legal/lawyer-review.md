@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.34 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.35 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -181,7 +181,7 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 7. **Hosting outside South Africa.** Clause 7.3 warrants adequate protection abroad (POPIA s72). Our providers host outside South Africa (Cloudflare, Supabase, the AI provider); the lawyer checks each provider's terms and the wording.
 8. **Security wording.** Keep to what is true and checkable: encryption in transit and at rest, role-based access (row-level security), names encrypted with a separate key (ADR-0015). Breach notice "as soon as reasonably possible, and within 24 hours of confirming" needs an incident process in place before signing (not written yet).
 9. **Who we are.** The provider's legal name and VAT status are still open (billing entity); the platform name is Robots For All.
-10. **Seat reallocation.** The 15% a term is fine; the platform must count it (a limit per foundation, modules MOD-22). Children's accounts are never reassigned to another child: a seat is freed and a new account made.
+10. **Owner decision (2026-12-13): no per-seat licence.** Licences are per school (by EMIS number) or per centre, covering every learner there, never per learner, so no child is left out when funding is short; a foundation's licence lists its schools and centres. Drop the per-seat option and the 15% reallocation from the draft. (Was: **Seat reallocation.** The 15% a term is fine; the platform must count it (a limit per foundation, modules MOD-22). Children's accounts are never reassigned to another child: a seat is freed and a new account made.)
 
 ## 4. Outcomes (filled in after the review)
 
@@ -238,5 +238,6 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
 | 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
 | 0.32 | 2026-12-12 | §3.2: code licence and repository split |
+| 0.35 | 2026-12-13 | §3.3 point 10: licences per school or centre, never per seat (owner) |
 | 0.34 | 2026-12-13 | §3.3: owner decisions on review, subdomain, keeping the account and consent |
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
