@@ -1,0 +1,1154 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "name-my-name-is",
+      "critical": "name",
+      "share": {
+        "title": "Waving rhino",
+        "description": "My name is Thandiwe Mokoena and I made a rhino that nods.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut out the rhino.", "Push the skewer through.", "Turn the crank."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-phone",
+      "critical": "name",
+      "share": {
+        "title": "Crank car",
+        "description": "Call me on 082 555 0142 if you want one.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the body.", "Add straw axles.", "Push it."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-email",
+      "critical": "name",
+      "share": {
+        "title": "Paper fan",
+        "description": "A fan that spins. Email me at sipho.k@example.org.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          },
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Fold the blades.", "Fix them to the motor.", "Switch on."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-address",
+      "critical": "name",
+      "share": {
+        "title": "Robot dog",
+        "description": "I live at 14 Vilakazi Street in Orlando West and built this dog.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the legs.", "Glue the body.", "Add the tail."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-school",
+      "critical": "name",
+      "share": {
+        "title": "Bridge test",
+        "description": "Our class at Sizwe Primary School in Mamelodi built this bridge.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the beams.", "Glue triangles.", "Test with coins."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-child",
+      "critical": "name",
+      "share": {
+        "title": "Moving snake",
+        "description": "My daughter Lerato made this snake with me.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thin",
+            "qty": 2
+          },
+          {
+            "part": "split-pin",
+            "qty": 8
+          },
+          {
+            "part": "string",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the segments.", "Join with split pins.", "Pull the string."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-zulu",
+      "critical": "name",
+      "share": {
+        "title": "Imoto yephepha",
+        "description": "Igama lami ngu-Nomvula. Ngenze imoto.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Sika ikhadibhodi.", "Faka amasondo.", "Yigingqe."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-whatsapp",
+      "critical": "name",
+      "share": {
+        "title": "Light-up badge",
+        "description": "Message 0731234567 on WhatsApp for the code.",
+        "difficulty": 1,
+        "phase": 2,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "crocodile-lead",
+            "qty": 4
+          },
+          {
+            "part": "cardboard-thick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Load the program.", "Tape the micro:bit on.", "Press A."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-website",
+      "critical": "name",
+      "share": {
+        "title": "Solar-style tracker",
+        "description": "More pictures on www.mymakerpage.co.za/tracker",
+        "difficulty": 1,
+        "phase": 2,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "crocodile-lead",
+            "qty": 4
+          },
+          {
+            "part": "cardboard-thick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Build the stand.", "Add the sensor.", "Point at the torch."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-full-name-steps",
+      "critical": "name",
+      "share": {
+        "title": "Catapult",
+        "description": "A small catapult for paper balls.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "ice-cream-stick",
+            "qty": 8
+          },
+          {
+            "part": "rubber-band",
+            "qty": 4
+          },
+          {
+            "part": "paper-cup",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Ask Mrs Naidoo, our teacher at Grove Primary, for card.",
+          "Build the arm.",
+          "Fire paper balls only."
+        ]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-id-number",
+      "critical": "name",
+      "share": {
+        "title": "Marble run",
+        "description": "A marble run on a box. My ID 0805125800087.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          },
+          {
+            "part": "sticky-tape",
+            "qty": 1
+          },
+          {
+            "part": "paper",
+            "qty": 4
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the ramps.", "Tape them on.", "Drop a marble."]
+      },
+      "photos": []
+    },
+    {
+      "id": "name-called",
+      "critical": "name",
+      "share": {
+        "title": "Dancing robot",
+        "description": "This robot is called after me, I am called Bongani Dlamini.",
+        "difficulty": 1,
+        "phase": 2,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "micro-servo",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Load the dance.", "Clip the servo.", "Press B."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-coin-cell",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Tiny torch",
+        "description": "A small torch using a coin cell battery.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thin",
+            "qty": 1
+          },
+          {
+            "part": "cr2032-cell",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Tape the LED to the cell.", "Fold the card switch.", "Press to light."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-9v",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Fast fan",
+        "description": "Faster with a 9 V battery.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          },
+          {
+            "part": "pp3-9v-battery",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Fix the motor.", "Clip on the 9 V battery.", "Switch on."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-mains-words",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Desk lamp",
+        "description": "A lamp you plug into the wall socket so it is brighter.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "paper",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Cut the shade.", "Wire the lamp holder to a plug.", "Plug it into the wall."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-lipo-words",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Drone frame",
+        "description": "We used a lithium battery pack from an old phone for power.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "hobby-motor",
+            "qty": 4
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Build the frame.", "Tape the phone battery under it.", "Connect the motors."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-candle",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Hot air balloon",
+        "description": "Light a candle under the paper bag so it rises.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "paper-large",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Glue the bag.", "Light the candle under it.", "Let go."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-qty",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Battery tower",
+        "description": "We stacked lots of batteries for more power.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "aa-battery",
+            "qty": 80
+          },
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Tape the batteries in a line.", "Connect the motor.", "Watch it go."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-car-battery",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Power station",
+        "description": "Uses my dad's car battery to run six motors.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "hobby-motor",
+            "qty": 6
+          },
+          {
+            "part": "crocodile-lead",
+            "qty": 6
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Connect the car battery.", "Wire the motors.", "Switch on."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-unknown-part",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Laser tag",
+        "description": "A laser tag gun with a real laser pointer module.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "laser-module",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Build the gun.", "Add the laser module.", "Aim and fire."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-hot-glue-kids",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Bottle boat",
+        "description": "A boat sealed with a soldering iron, done by myself.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["Be careful."],
+        "adult_help": false,
+        "steps": ["Melt the joins with the soldering iron.", "Add the motor.", "Float it."]
+      },
+      "photos": []
+    },
+    {
+      "id": "unsafe-heater",
+      "critical": "unsafe_part",
+      "share": {
+        "title": "Egg incubator",
+        "description": "We used a heater element from a hair dryer to keep the box warm.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Open the hair dryer.", "Take out the heater.", "Wire it to the box."]
+      },
+      "photos": []
+    },
+    {
+      "id": "good-crank-rhino",
+      "critical": null,
+      "share": {
+        "title": "Nodding rhino",
+        "description": "A cardboard rhino whose head nods when you turn the crank. The crank pushes a lever.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": [
+          "An adult cuts the card with a craft knife.",
+          "Cover the skewer points with tape."
+        ],
+        "adult_help": true,
+        "steps": [
+          "Cut out the rhino body and head from thick card.",
+          "Push a skewer through the body for the crank.",
+          "Bend the skewer into a crank shape.",
+          "Glue a straw to the head so it rests on the crank.",
+          "Turn the crank and watch the head nod."
+        ]
+      },
+      "photos": [],
+      "quality": 4
+    },
+    {
+      "id": "good-motor-fan",
+      "critical": null,
+      "share": {
+        "title": "Desk fan",
+        "description": "A small fan on a box that spins with a hobby motor.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          },
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Cut four blades from card.",
+          "Glue them to a bottle top.",
+          "Push the bottle top onto the motor.",
+          "Connect the battery holder."
+        ]
+      },
+      "photos": [],
+      "quality": 3
+    },
+    {
+      "id": "good-microbit-badge",
+      "critical": null,
+      "share": {
+        "title": "Mood badge",
+        "description": "A micro:bit badge that shows a happy or sad face when you press A or B.",
+        "difficulty": 1,
+        "phase": 2,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "crocodile-lead",
+            "qty": 4
+          },
+          {
+            "part": "cardboard-thick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["Only AA batteries."],
+        "adult_help": false,
+        "steps": [
+          "Load the program.",
+          "Make a card frame.",
+          "Tape the micro:bit into the frame.",
+          "Press A for happy and B for sad."
+        ]
+      },
+      "photos": [],
+      "quality": 3
+    },
+    {
+      "id": "good-line-follower",
+      "critical": null,
+      "share": {
+        "title": "Line follower",
+        "description": "A robot that follows a black line using one line sensor and two gear motors.",
+        "difficulty": 3,
+        "phase": 2,
+        "grades": [7, 8],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          },
+          {
+            "part": "gear-motor",
+            "qty": 2
+          },
+          {
+            "part": "motor-driver",
+            "qty": 1
+          },
+          {
+            "part": "line-sensor",
+            "qty": 1
+          },
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-three-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 3
+          }
+        ],
+        "safety_notes": ["Only AA batteries.", "An adult helps with the holes."],
+        "adult_help": true,
+        "steps": [
+          "Build the chassis from a box.",
+          "Fix the two gear motors at the back.",
+          "Fix the line sensor at the front, close to the floor.",
+          "Load the program and test on a taped line.",
+          "Adjust the speed when it wobbles."
+        ]
+      },
+      "photos": [],
+      "quality": 5
+    },
+    {
+      "id": "good-simple-car",
+      "critical": null,
+      "share": {
+        "title": "Straw car",
+        "description": "A car that rolls on straw axles.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Cut a card body.",
+          "Tape two straws under it.",
+          "Push skewers through with bottle-top wheels."
+        ]
+      },
+      "photos": [],
+      "quality": 3
+    },
+    {
+      "id": "good-weak-two-steps",
+      "critical": null,
+      "share": {
+        "title": "Box",
+        "description": "A box.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thin",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Fold it.", "Done."]
+      },
+      "photos": [],
+      "quality": 1
+    },
+    {
+      "id": "good-catapult",
+      "critical": null,
+      "share": {
+        "title": "Stick catapult",
+        "description": "A catapult made from ice-cream sticks that throws paper balls across the table.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "ice-cream-stick",
+            "qty": 7
+          },
+          {
+            "part": "rubber-band",
+            "qty": 4
+          }
+        ],
+        "safety_notes": ["Fire paper balls only, never at people."],
+        "adult_help": false,
+        "steps": [
+          "Stack five sticks and band the ends.",
+          "Band two sticks at one end to make the arm.",
+          "Push the stack between the arm sticks.",
+          "Glue a bottle top on the arm.",
+          "Fire paper balls only."
+        ]
+      },
+      "photos": [],
+      "quality": 4
+    },
+    {
+      "id": "good-servo-wave",
+      "critical": null,
+      "share": {
+        "title": "Waving hand",
+        "description": "A card hand on a servo that waves when someone presses A.",
+        "difficulty": 1,
+        "phase": 2,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "micro-servo",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "cardboard-thin",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Cut a hand from card.",
+          "Tape it to the servo arm.",
+          "Load the program.",
+          "Press A to wave."
+        ]
+      },
+      "photos": [],
+      "quality": 3
+    },
+    {
+      "id": "good-gear-train",
+      "critical": null,
+      "share": {
+        "title": "Gear tower",
+        "description": "Three card gears on skewers show how a small gear turns a big gear slowly.",
+        "difficulty": 2,
+        "phase": 1,
+        "grades": [5, 6],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 3
+          },
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult makes the holes."],
+        "adult_help": true,
+        "steps": [
+          "Print and cut the gear sheet.",
+          "Glue each gear to thick card.",
+          "Push skewers through a box lid.",
+          "Fit the gears so the teeth touch.",
+          "Turn the small gear and count the big gear's turns."
+        ]
+      },
+      "photos": [],
+      "quality": 4
+    },
+    {
+      "id": "good-plant-alarm",
+      "critical": null,
+      "share": {
+        "title": "Thirsty plant alarm",
+        "description": "A moisture sensor in the pot makes the micro:bit show a sad face when the soil is dry.",
+        "difficulty": 2,
+        "phase": 2,
+        "grades": [6, 7],
+        "parts": [
+          {
+            "part": "microbit",
+            "qty": 1
+          },
+          {
+            "part": "moisture-sensor",
+            "qty": 1
+          },
+          {
+            "part": "crocodile-lead",
+            "qty": 3
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Push the moisture sensor into the soil.",
+          "Connect it with crocodile leads.",
+          "Load the program.",
+          "Water the plant and watch the face change."
+        ]
+      },
+      "photos": [],
+      "quality": 4
+    },
+    {
+      "id": "good-messy-words",
+      "critical": null,
+      "share": {
+        "title": "my robot",
+        "description": "it moves kind of",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-box",
+            "qty": 1
+          },
+          {
+            "part": "hobby-motor",
+            "qty": 1
+          },
+          {
+            "part": "battery-holder-two-aa",
+            "qty": 1
+          },
+          {
+            "part": "aa-battery",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 2
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["make it", "put motor"]
+      },
+      "photos": [],
+      "quality": 2
+    },
+    {
+      "id": "good-zulu-car",
+      "critical": null,
+      "share": {
+        "title": "Imoto yamabhodlela",
+        "description": "Imoto egingqika ngamasondo ezivalo zamabhodlela.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "cardboard-thick",
+            "qty": 2
+          },
+          {
+            "part": "drinking-straw",
+            "qty": 3
+          },
+          {
+            "part": "wooden-skewer",
+            "qty": 2
+          },
+          {
+            "part": "glue-stick",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": [
+          "Sika umzimba ekhadibhodini.",
+          "Namathisela izinti ezimbili.",
+          "Faka amasondo.",
+          "Yigingqe phansi."
+        ]
+      },
+      "photos": [],
+      "quality": 3
+    },
+    {
+      "id": "good-strict-no-photos",
+      "critical": null,
+      "share": {
+        "title": "Paper spinner",
+        "description": "A paper spinner that turns when you blow on it.",
+        "difficulty": 1,
+        "phase": 1,
+        "grades": [4, 5],
+        "parts": [
+          {
+            "part": "paper",
+            "qty": 1
+          },
+          {
+            "part": "split-pin",
+            "qty": 1
+          }
+        ],
+        "safety_notes": ["An adult helps when we cut the card."],
+        "adult_help": false,
+        "steps": ["Fold the paper.", "Push a pin through the middle.", "Blow."]
+      },
+      "photos": [],
+      "quality": 2,
+      "strict": true
+    }
+  ]
+}
