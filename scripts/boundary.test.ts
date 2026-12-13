@@ -51,6 +51,10 @@ const BACK_OFFICE_ONLY: [RegExp, string][] = [
   [
     /\bmodule_(?:org_settings|kind_defaults|switches)\b/,
     'granting modules (modules MOD-5 to MOD-9)'
+  ],
+  [
+    /['"`](?:save|delete)_module_package['"`]|['"`]set_organisation_package['"`]/,
+    'module packages (modules MOD-18, MOD-19)'
   ]
 ];
 
