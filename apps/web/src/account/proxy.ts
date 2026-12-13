@@ -80,6 +80,8 @@ export const RPC = new Set([
   'my_modules',
   'org_modules',
   'org_module_units',
+  'org_module_limits',
+  'set_module_limit',
   'set_module_unit',
   'set_module_teacher_rule',
   'request_module',
