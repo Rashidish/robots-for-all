@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-13 | RS-e built: `content/site/status.json`, `/status/` and the back office's Status page (RS-12); `docs/runbook.md` (RS-19), the tabletop exercise still ⏸ |
 | 0.4 | 2026-12-13 | RS-b1 built: the data rules checked across every table and function (`packages/db/src/data-rules.test.ts`) and no log lines outside a reviewed list (`scripts/no-personal-logs.test.ts`); RS-b2 (logs kept, alerts) follows RS-g |
 | 0.3 | 2026-12-13 | RS-27 to RS-29: Cloudflare alert emails processed by an Email Worker into the back office (webhooks where offered), untrusted-content rules, a watcher outside Cloudflare |
 | 0.2 | 2026-12-13 | §3.4 telemetry from Cloudflare and Supabase into the back office, one set of watermarks, alerts to admins through notify (RS-21 to RS-26) |
