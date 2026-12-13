@@ -109,3 +109,10 @@ export function parseOrgIds(text: string): string[] {
 export function needsSecondConfirm(rows: { on_before: boolean; on_after: boolean }[]): boolean {
   return rows.some((r) => r.on_before && !r.on_after) || rows.filter((r) => !r.on_after).length > 1;
 }
+
+/** Modules a package can hold (MOD-18, §6): add-ons outside CPT-8's organiser switches. */
+export const PACKAGEABLE = MODULES.filter((m) => m.kind === 'addon' && !m.organiserDefaults);
+
+/** A package id: lower case, starting with a letter (migration 0185). */
+export const isPackageId = (v: unknown): v is string =>
+  typeof v === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(v);

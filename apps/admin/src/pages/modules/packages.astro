@@ -1,0 +1,319 @@
+---
+// Configuration → Modules → Packages (docs/specs/modules.md MOD-18, MOD-19; migration 0185): named
+// sets of add-on modules, applied to organisations in one step. An organisation's own settings
+// still come first; the default for its kind applies to what the package leaves out. No prices.
+// Applying to many organisations always shows a preview first (acceptance 5). Owners only.
+import Admin from '../../layouts/Admin.astro';
+import { canManagePeople } from '../../lib/roles';
+import {
+  isKind,
+  isPackageId,
+  KIND_LABELS,
+  moduleLabel,
+  ORG_KINDS,
+  PACKAGEABLE,
+  parseOrgIds
+} from '../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface Pack {
+  id: string;
+  name: string;
+  about: string | null;
+  modules: string[];
+  organisations: number;
+}
+interface Row {
+  organisation_id: string;
+  organisation: string;
+  kind: string;
+  before_package: string | null;
+  after_package: string | null;
+  gained: string[];
+  lost: string[];
+}
+
+const editId = Astro.url.searchParams.get('edit') ?? '';
+let notice = '';
+let error = '';
+let rows: Row[] = [];
+let applied = false;
+let bulk = { package: '', kind: '', ids: '', reason: '' };
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  if (action === 'save') {
+    const id = String(form.get('id') ?? '').trim();
+    if (!isPackageId(id)) error = 'Give the package an id: lower case letters, digits and dashes.';
+    else {
+      const { error: e } = await supabase.rpc('save_module_package', {
+        p_id: id,
+        p_name: String(form.get('name') ?? ''),
+        p_about: String(form.get('about') ?? ''),
+        p_modules: form.getAll('modules').map(String),
+        p_reason: reason
+      });
+      if (e) error = e.message;
+      else notice = 'Package saved.';
+    }
+  } else if (action === 'delete') {
+    const { error: e } = await supabase.rpc('delete_module_package', {
+      p_id: String(form.get('id') ?? ''),
+      p_reason: reason
+    });
+    if (e) error = e.message;
+    else notice = 'Package removed.';
+  } else if (action === 'bulk') {
+    bulk = {
+      package: String(form.get('package') ?? ''),
+      kind: String(form.get('kind') ?? ''),
+      ids: String(form.get('ids') ?? ''),
+      reason
+    };
+    const orgs = parseOrgIds(bulk.ids);
+    if (bulk.kind && !isKind(bulk.kind)) error = 'Choose a kind of organisation.';
+    else if (!bulk.kind && orgs.length === 0) error = 'Choose a kind, or paste organisation ids.';
+    else {
+      const args = {
+        p_package: bulk.package || null,
+        p_orgs: bulk.kind ? null : orgs,
+        p_kind: bulk.kind || null,
+        p_reason: reason
+      };
+      const preview = await supabase.rpc('bulk_set_organisation_package', {
+        ...args,
+        p_apply: false
+      });
+      if (preview.error) error = preview.error.message;
+      else {
+        rows = (preview.data as Row[] | null) ?? [];
+        if (form.get('apply') === 'yes') {
+          if (rows.some((r) => r.lost.length > 0) && form.get('confirm') !== 'yes')
+            error = 'Tick that you mean to take modules away from these organisations.';
+          else {
+            const done = await supabase.rpc('bulk_set_organisation_package', {
+              ...args,
+              p_apply: true
+            });
+            if (done.error) error = done.error.message;
+            else {
+              rows = (done.data as Row[] | null) ?? [];
+              applied = true;
+              notice = `Done for ${rows.length} organisations. Each is in the audit log.`;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const read = await supabase.rpc('module_packages_for_back_office');
+const packs = (read.data as Pack[] | null) ?? [];
+const editing = packs.find((p) => p.id === editId);
+const packName = (id: string | null) =>
+  id === null ? 'none' : (packs.find((p) => p.id === id)?.name ?? id);
+const list = (ids: string[]) => (ids.length ? ids.map(moduleLabel).join(', ') : '—');
+---
+
+<Admin title="Modules: packages">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || read.error) && (
+    <p class="error" role="alert">
+      {error || read.error?.message}
+    </p>
+  )}
+  <p>
+    <a href="/modules/">All modules</a> · <a href="/modules/organisation/">One organisation</a> ·
+    <a href="/modules/bulk/">Bulk change</a> · <a href="/modules/requests/">Requests</a>
+  </p>
+  <p>
+    A package is a named set of add-on modules. An organisation has at most one; its own settings
+    still come first, and the default for its kind covers what the package leaves out. Core learning
+    and the kinds of competition (set by who may organise) are never in a package. Packages have no
+    price.
+  </p>
+  <section>
+    <h2>Packages</h2>
+    {packs.length === 0 ? (
+      <p>No packages yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Modules</th>
+            <th scope="col">Organisations</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {packs.map((p) => (
+            <tr>
+              <th scope="row">
+                {p.name}
+                {p.about && <br />}
+                {p.about}
+              </th>
+              <td>{list(p.modules)}</td>
+              <td>{p.organisations}</td>
+              <td>
+                <a href={`/modules/packages/?edit=${p.id}`}>Change</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+  <section>
+    <h2>{editing ? `Change ${editing.name}` : 'New package'}</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="save" />
+      <label>
+        Id (lower case, can't be changed later)
+        <input
+          name="id"
+          required
+          pattern="[a-z][a-z0-9\-]{1,39}"
+          value={editing?.id ?? ''}
+          readonly={Boolean(editing)}
+        />
+      </label>
+      <label>
+        Name
+        <input name="name" required minlength="2" maxlength="60" value={editing?.name ?? ''} />
+      </label>
+      <label>
+        What it's for
+        <input name="about" maxlength="300" value={editing?.about ?? ''} />
+      </label>
+      <fieldset>
+        <legend>Modules</legend>
+        {PACKAGEABLE.map((m) => (
+          <label>
+            <input
+              type="checkbox"
+              name="modules"
+              value={m.id}
+              checked={editing?.modules.includes(m.id) ?? false}
+            />{' '}
+            {moduleLabel(m.id)}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        Reason
+        <input name="reason" required minlength="10" maxlength="300" />
+      </label>
+      <button type="submit">Save the package</button>
+    </form>
+    {editing && (
+      <form method="post">
+        <input type="hidden" name="action" value="delete" />
+        <input type="hidden" name="id" value={editing.id} />
+        <label>
+          Reason for removing it
+          <input name="reason" required minlength="10" maxlength="300" />
+        </label>
+        <button type="submit">Remove {editing.name}</button>
+      </form>
+    )}
+  </section>
+  <section>
+    <h2>Give organisations a package</h2>
+    <form method="post">
+      <input type="hidden" name="action" value="bulk" />
+      <label>
+        Package
+        <select name="package">
+          <option value="" selected={bulk.package === ''}>
+            No package
+          </option>
+          {packs.map((p) => (
+            <option value={p.id} selected={p.id === bulk.package}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        For every organisation of this kind
+        <select name="kind">
+          <option value="" selected={bulk.kind === ''}>
+            (use the list below)
+          </option>
+          {ORG_KINDS.filter((k) => k !== 'none').map((k) => (
+            <option value={k} selected={k === bulk.kind}>
+              {KIND_LABELS[k]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Or these organisations (ids, one per line; at most 500)
+        <textarea name="ids" rows="5">{bulk.ids}</textarea>
+      </label>
+      <label>
+        Reason
+        <input name="reason" required minlength="10" maxlength="300" value={bulk.reason} />
+      </label>
+      <button type="submit">Preview</button>
+    </form>
+    {rows.length > 0 && (
+      <>
+        <h3>{applied ? 'Changed' : 'Preview: nothing is changed yet'}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Organisation</th>
+              <th scope="col">Package now</th>
+              <th scope="col">After</th>
+              <th scope="col">Gains</th>
+              <th scope="col">Loses</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/modules/organisation/?id=${r.organisation_id}`}>{r.organisation}</a> (
+                  {r.kind})
+                </th>
+                <td>{packName(r.before_package)}</td>
+                <td>{packName(r.after_package)}</td>
+                <td>{list(r.gained)}</td>
+                <td>{list(r.lost)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!applied && (
+          <form method="post">
+            <input type="hidden" name="action" value="bulk" />
+            <input type="hidden" name="package" value={bulk.package} />
+            <input type="hidden" name="kind" value={bulk.kind} />
+            <input type="hidden" name="ids" value={bulk.ids} />
+            <input type="hidden" name="reason" value={bulk.reason} />
+            <input type="hidden" name="apply" value="yes" />
+            {rows.some((r) => r.lost.length > 0) && (
+              <label>
+                <input type="checkbox" name="confirm" value="yes" required /> I mean to take modules
+                away from these organisations
+              </label>
+            )}
+            <button type="submit">Apply to {rows.length} organisations</button>
+          </form>
+        )}
+      </>
+    )}
+  </section>
+</Admin>

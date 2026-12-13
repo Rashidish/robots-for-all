@@ -15,8 +15,22 @@ const query = (Astro.url.searchParams.get('q') ?? '').slice(0, 80);
 
 let notice = '';
 let error = '';
-if (Astro.request.method === 'POST' && UUID.test(id)) {
-  const form = await Astro.request.formData();
+const posted =
+  Astro.request.method === 'POST' && UUID.test(id) ? await Astro.request.formData() : null;
+const packForm = posted?.get('action') === 'package' ? posted : null;
+if (packForm) {
+  const pack = String(packForm.get('package') ?? '');
+  const { error: e } = await supabase.rpc('set_organisation_package', {
+    p_org: id,
+    p_package: pack || null,
+    p_reason: String(packForm.get('reason') ?? '').trim()
+  });
+  if (e) {
+    error = e.message;
+    Astro.response.status = 400;
+  } else notice = pack ? 'Package set.' : 'Package removed.';
+} else if (posted) {
+  const form = posted;
   const module = String(form.get('module') ?? '');
   const state = form.get('state');
   const reason = String(form.get('reason') ?? '').trim();
@@ -70,6 +84,18 @@ const org = UUID.test(id)
       .data as { name: string; kind: string } | null)
   : null;
 const groups = [...new Set(rows.map((r) => r.grp))];
+interface Pack {
+  id: string;
+  name: string;
+  modules: string[];
+}
+const packs = UUID.test(id)
+  ? (((await supabase.rpc('module_packages_for_back_office')).data as Pack[] | null) ?? [])
+  : [];
+const current = UUID.test(id)
+  ? ((((await supabase.rpc('organisation_package', { p_org: id })).data as Pack[] | null) ??
+      [])[0] ?? null)
+  : null;
 ---
 
 <Admin title={org ? `Modules: ${org.name}` : 'One organisation’s modules'}>
@@ -85,7 +111,7 @@ const groups = [...new Set(rows.map((r) => r.grp))];
   )}
   <p>
     <a href="/modules/">All modules</a> · <a href="/modules/bulk/">Bulk change</a> ·
-    <a href="/modules/requests/">Requests</a>
+    <a href="/modules/requests/">Requests</a> · <a href="/modules/packages/">Packages</a>
   </p>
   {!UUID.test(id) && (
     <section>
@@ -117,6 +143,40 @@ const groups = [...new Set(rows.map((r) => r.grp))];
       allows.
     </p>
   )}
+  {org && (
+    <section>
+      <h2>Package</h2>
+      <p>
+        {current
+          ? `${current.name}: its modules are on unless set otherwise here.`
+          : 'No package: the default for its kind applies to every add-on module not set here.'}
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="package" />
+        <label>
+          Package
+          <select name="package">
+            <option value="" selected={!current}>
+              No package
+            </option>
+            {packs.map((p) => (
+              <option value={p.id} selected={current?.id === p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Reason
+          <input type="text" name="reason" minlength="10" maxlength="300" required />
+        </label>
+        <button type="submit">Set the package</button>
+      </form>
+      <p>
+        <a href="/modules/packages/">Packages</a>
+      </p>
+    </section>
+  )}
   {groups.map((g) => (
     <section>
       <h2>{GROUP_LABELS[g] ?? g}</h2>
@@ -131,9 +191,11 @@ const groups = [...new Set(rows.map((r) => r.grp))];
               ) : (
                 <>
                   <span class="muted">
-                    {r.setting === 'default'
-                      ? `Uses the default (${r.kind_default ? 'on' : 'off'}).`
-                      : `Set ${r.setting}${r.reason ? `: ${r.reason}` : ''}.`}
+                    {r.setting === 'default' && current?.modules.includes(r.id)
+                      ? `On: package ${current.name}.`
+                      : r.setting === 'default'
+                        ? `Uses the default (${r.kind_default ? 'on' : 'off'}).`
+                        : `Set ${r.setting}${r.reason ? `: ${r.reason}` : ''}.`}
                   </span>
                   <form method="post">
                     <input type="hidden" name="module" value={r.id} />
