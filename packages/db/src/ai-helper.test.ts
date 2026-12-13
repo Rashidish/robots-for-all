@@ -258,3 +258,50 @@ describe('back office: helper settings and usage (migration 0028)', () => {
     ).rejects.toThrow(/family group follows/);
   });
 });
+
+describe('the helper as a module (migration 0181, modules MOD-14)', () => {
+  const orgOf = async () =>
+    (
+      await one(
+        t.owner<{ id: string }>(`select organisation_id as id from public.classes where id = $1`, [
+          cls
+        ])
+      )
+    ).id;
+  const setting = async (module: string, state: string) =>
+    t.as(OWNER, `select public.set_module_org_setting($1, $2, $3, $4)`, [
+      await orgOf(),
+      module,
+      state,
+      'Not in this school’s package'
+    ]);
+
+  it('off for a school: its teacher and its children get module_off, nothing is counted', async () => {
+    await settings({ enabled: true, children_enabled: true, class_daily_per_learner: 50 });
+    await t.owner(
+      `insert into public.class_learners (class_id, learner_id) values ($1, $2) on conflict do nothing`,
+      [cls, kid]
+    );
+    await t.as(PARENT, `select public.set_helper_consent($1, true, '1.1')`, [kid]);
+    expect((await take(null, kid)).allowed).toBe(true);
+    await setting('ai_helper', 'off');
+    expect(await take(TEACHER, null)).toMatchObject({ allowed: false, reason: 'module_off' });
+    // ai_helper_children needs ai_helper, so the children are off too.
+    expect(await take(null, kid)).toMatchObject({ reason: 'module_off', audience: 'child' });
+    // A parent with no organisation of their own is not affected.
+    expect((await take(PARENT, null)).allowed).toBe(true);
+    const [used] = await t.owner<{ asked: number }>(
+      `select coalesce(sum(asked), 0)::int as asked from public.helper_usage where subject = $1`,
+      [TEACHER]
+    );
+    expect(used?.asked).toBe(0);
+    // Only the children's part off: adults ask, children don't.
+    await setting('ai_helper', 'default');
+    await setting('ai_helper_children', 'off');
+    expect((await take(TEACHER, null)).allowed).toBe(true);
+    expect(await take(null, kid)).toMatchObject({ reason: 'module_off' });
+    // Switched off for everyone, the helper's own switch still says so first.
+    await settings({ enabled: false });
+    expect(await take(null, kid)).toMatchObject({ reason: 'off' });
+  });
+});

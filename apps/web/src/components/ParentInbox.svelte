@@ -5,6 +5,7 @@
   // phone, so it still shows with no signal.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
+  import { moduleNotice, myModules } from '../account/modules';
   import type { ParentMessage, Reply } from '../account/parent';
 
   interface Props {
@@ -44,7 +45,30 @@
       offline = true;
     }
   }
-  onMount(load);
+  // Modules MOD-16: a school that switched parent engagement off says so, kept for offline.
+  let moduleOff = $state('');
+  async function checkModule() {
+    try {
+      const session = await client.session();
+      if (!session) return;
+      const list = await myModules(fetch, session.accessToken, localStorage);
+      const notice = list ? moduleNotice(list, 'parent_engagement') : null;
+      if (notice)
+        moduleOff = t(
+          notice.kind === 'platform'
+            ? 'parent_module_off_platform'
+            : notice.kind === 'organisation'
+              ? 'parent_module_off_org'
+              : 'parent_module_not_included'
+        ).replace('{n}', notice.organisation);
+    } catch {
+      // Private mode or signed out: no notice.
+    }
+  }
+  onMount(() => {
+    void load();
+    void checkModule();
+  });
 
   async function act(fn: string, args: Record<string, unknown>) {
     busy = true;
@@ -68,6 +92,7 @@
 <section class="inbox" aria-labelledby="inbox-title">
   <h2 id="inbox-title">{t('parent_inbox_title')}</h2>
   {#if offline}<p class="muted">{t('parent_inbox_offline')}</p>{/if}
+  {#if moduleOff}<p class="muted">{moduleOff}</p>{/if}
   {#if messages === null}
     <p>{t('account_loading')}</p>
   {:else if messages.length === 0}

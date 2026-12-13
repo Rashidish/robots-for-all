@@ -112,6 +112,7 @@ export const STATUSES = [
   'no_consent',
   'lesson_only',
   'class_off',
+  'module_off',
   'class_cap',
   'daily_cap',
   'paused',
