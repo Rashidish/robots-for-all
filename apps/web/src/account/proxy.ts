@@ -76,6 +76,8 @@ export const RPC = new Set([
   'read_foundation_monthly_report',
   'record_foundation_export',
   'competition_running',
+  // Modules MOD-c1 (migration 0180): what is switched off for the person, kept for offline.
+  'my_modules',
   'register_organisation',
   'add_staff',
   'create_staff_invitation',
