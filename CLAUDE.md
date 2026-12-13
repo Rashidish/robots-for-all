@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.94 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
+> **Version:** 0.95 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -308,6 +308,7 @@ admin:     npm run build:admin    # back office (Cloudflare Worker) in apps/admi
 translate: npm run translation-hash -- <lesson, topic or map id>   # translated_from for a lesson, Machines or Electronics topic, or Electronics map translation
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model>   # the helper's safety test set, live
+calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
 ```
 Always commit `package-lock.json` changes; CI installs with `npm ci` and fails if it is out of date.
 
@@ -436,3 +437,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.92 | 2026-12-12 | LIC-1: the code all rights reserved (`LICENSE`, `UNLICENSED` in every `package.json`) until the public licence; the boundary checked by `scripts/boundary.test.ts` |
 | 0.93 | 2026-12-13 | Owner decision: content in `content/` moves from CC BY-SA 4.0 to CC BY-NC-SA 4.0 (§2.8, `content/LICENSE.md`) |
 | 0.94 | 2026-12-13 | Repo layout: `packages/modules`, the module register and check (modules MOD-a, migration 0178) |
+| 0.95 | 2026-12-13 | Commands: `npm run library-calibrate`, the community library judge's calibration run (project library PL-a5a) |
