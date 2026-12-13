@@ -1,1 +1,36 @@
-* @rashidish
+# Changes that need the owner's review before merge (resilience and security RS-15).
+# Every other green pull request merges as before, so there is no catch-all line here.
+# GitHub enforces this only once branch protection on main asks for code owner reviews (RS-a2).
+
+# The build itself: workflows, Dependabot and this file.
+/.github/                                @rashidish
+
+# Database migrations and row-level rules.
+/packages/db/migrations/                 @rashidish
+
+# Workers (each holds a secret or a binding) and the /db/ proxy's allow-list.
+/apps/cert/                              @rashidish
+/apps/compete/                           @rashidish
+/apps/files/                             @rashidish
+/apps/helper/                            @rashidish
+/apps/lessonstore/                       @rashidish
+/apps/notify/                            @rashidish
+/apps/rooms/                             @rashidish
+/apps/shop/                              @rashidish
+/apps/signin/                            @rashidish
+/functions/                              @rashidish
+
+# Sign-in, enrolment and consent on the site.
+/apps/web/src/account/                   @rashidish
+
+# The back office's access checks and its grants: roles, people, modules, legal switches.
+/apps/admin/src/middleware.ts            @rashidish
+/apps/admin/src/lib/access.ts            @rashidish
+/apps/admin/src/lib/guard.ts             @rashidish
+/apps/admin/src/lib/roles.ts             @rashidish
+/apps/admin/src/pages/people.astro       @rashidish
+/apps/admin/src/pages/modules/           @rashidish
+/apps/admin/src/pages/legal-switches.astro @rashidish
+
+# The module register and the one check everything uses.
+/packages/modules/                       @rashidish
