@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.33 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.34 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -169,6 +169,8 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 - Pricing per school (by EMIS number) or per seat, paid in tranches; seats provisioned only when a tranche is paid; the foundation can reduce future tranches with notice. The platform can enforce all of this through module grants and limits (`docs/specs/modules.md` §5.7: seats and schools as size limits).
 - Collect the minimum; parents' consent before a child's data; anonymised impact figures at the end.
 
+**Owner decisions (2026-12-13)** on points 1, 2, 4 and 5 below: (1) inside its workspace the foundation serves its own people and stays accountable for its lessons; our review applies only when a lesson enters our public library; (2) no subdomain, a path on our domain; (4) the family chooses to keep the learner's own account, progress, badges and certificates (the one-for-life profile, M5 FR-31 to FR-35) or delete it; (5) parents consent through our own enrolment form for foundation learners too (foundation, centre or school), adults accept the terms, children get a rules page. Built as foundations FO-43 to FO-48. Still for the lawyer: the wording, and points 3 and 6 to 10.
+
 **Must change before it reaches a foundation**
 1. **Our review before public release.** Clause 4.3 makes released lessons available to everyone once the foundation opts in. Our rule is that Robots For All reviews every foundation lesson before it enters the public library and can refuse or take one down (CLAUDE.md §7). Add our right to review, refuse and withdraw.
 2. **One hostname.** The order form offers a portal subdomain (`[foundation].[platform].co.za`). All pages must stay on `robotsforall.org.za` for zero-rating and our own-domain rule (ADR-0002): a foundation gets a path, for example `robotsforall.org.za/f/<name>/`.
@@ -236,4 +238,5 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 | 0.30 | 2026-12-06 | §3.1: the look-alike question for the FNB-inspired style (`docs/brand.md` §8) |
 | 0.31 | 2026-12-11 | §3.2: foundation workspaces and lessons (licence template, data-processing agreement) |
 | 0.32 | 2026-12-12 | §3.2: code licence and repository split |
+| 0.34 | 2026-12-13 | §3.3: owner decisions on review, subdomain, keeping the account and consent |
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
