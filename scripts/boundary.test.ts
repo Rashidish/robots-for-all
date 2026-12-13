@@ -47,7 +47,11 @@ const BACK_OFFICE_ONLY: [RegExp, string][] = [
     'granting back-office roles'
   ],
   [/\bcontent_reviews\b/, 'the review workflow'],
-  [/['"`]bulk_[a-z_]+['"`]/, 'bulk changes']
+  [/['"`]bulk_[a-z_]+['"`]/, 'bulk changes'],
+  [
+    /\bmodule_(?:org_settings|kind_defaults|switches)\b/,
+    'granting modules (modules MOD-5 to MOD-9)'
+  ]
 ];
 
 export function backOfficeProblems(path: string, text: string): string[] {

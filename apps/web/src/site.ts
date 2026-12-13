@@ -2,11 +2,17 @@
 // A bad file fails the build. Changed from the back office through a pull request.
 import raw from '../../../content/site/settings.json';
 import { buildSettings, type Feature } from '../../../packages/settings/src/site';
+import { moduleOn, sitePlatform } from '../../../packages/modules/src/modules';
 
 export const site = buildSettings(raw);
 
 /** Is this part of the public site switched on? */
 export const featureOn = (f: Feature): boolean => site.features[f];
+/**
+ * Is a module's platform level on for the site's pages (modules MOD-2)? Its site switch and the
+ * site switches of the modules it needs; the server checks every other level.
+ */
+export const moduleShown = (id: string): boolean =>
+  moduleOn(id, { platform: sitePlatform(site.features) });
 /** Competitions need accounts and their own switch (CPT-8); the drafts preview shows them. */
-export const competitionsShown = (): boolean =>
-  (featureOn('accounts') && featureOn('competitions')) || __RFA_SHOW_DRAFTS__;
+export const competitionsShown = (): boolean => moduleShown('competitions') || __RFA_SHOW_DRAFTS__;

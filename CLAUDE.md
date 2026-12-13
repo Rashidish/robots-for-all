@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.93 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
+> **Version:** 0.94 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -153,6 +153,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/circuit    Digital electronics lab: the on-screen breadboard
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
+/packages/modules    The module register and the one check (modules MOD-1, MOD-2), shared by the site, services and back office; mirrored in the database (migration 0178)
 /packages/badges     Badge file checks and the rules that award badges (site and certificate service)
 /packages/assess     Formal assessment: tasks, marks and record sheets
 /packages/submit     The submission kit
@@ -434,3 +435,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.91 | 2026-12-12 | Logged from the planning chat: §2.8 our own code free for non-commercial use in a public repository, the back office closed; §9.12 the open/closed boundary; §3 back office "Modules" line (spec `docs/specs/modules.md`) |
 | 0.92 | 2026-12-12 | LIC-1: the code all rights reserved (`LICENSE`, `UNLICENSED` in every `package.json`) until the public licence; the boundary checked by `scripts/boundary.test.ts` |
 | 0.93 | 2026-12-13 | Owner decision: content in `content/` moves from CC BY-SA 4.0 to CC BY-NC-SA 4.0 (§2.8, `content/LICENSE.md`) |
+| 0.94 | 2026-12-13 | Repo layout: `packages/modules`, the module register and check (modules MOD-a, migration 0178) |
