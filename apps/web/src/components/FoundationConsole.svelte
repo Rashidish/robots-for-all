@@ -16,6 +16,7 @@
   import FoundationPerformance from './FoundationPerformance.svelte';
   import FoundationReports from './FoundationReports.svelte';
   import FoundationProgrammes from './FoundationProgrammes.svelte';
+  import OrgModules from './OrgModules.svelte';
   import {
     auditKey,
     colourProblems,
@@ -452,6 +453,7 @@
           <FoundationMonthly {client} {labels} org={chosen} foundation={current.name} />
           <FoundationCompetitions {client} {labels} org={chosen} />
           <FoundationExport {client} {labels} org={chosen} foundation={current.name} />
+          <OrgModules {client} {labels} orgId={chosen} />
         {/if}
       {/key}
 
