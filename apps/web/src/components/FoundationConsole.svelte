@@ -16,6 +16,7 @@
   import FoundationPerformance from './FoundationPerformance.svelte';
   import FoundationReports from './FoundationReports.svelte';
   import FoundationProgrammes from './FoundationProgrammes.svelte';
+  import OrgLimits from './OrgLimits.svelte';
   import OrgModules from './OrgModules.svelte';
   import {
     auditKey,
@@ -454,6 +455,7 @@
           <FoundationCompetitions {client} {labels} org={chosen} />
           <FoundationExport {client} {labels} org={chosen} foundation={current.name} />
           <OrgModules {client} {labels} orgId={chosen} />
+          <OrgLimits {client} {labels} orgId={chosen} />
         {/if}
       {/key}
 
