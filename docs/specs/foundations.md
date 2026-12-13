@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.24 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.25 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -236,6 +236,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.16 | 2026-12-11 | FO-g1 built (migration 0172): foundation learners in our daily counts with their foundation, so our reports scope and filter by foundations; the foundation's own impact report in the console from the same counts, groups under 10 hidden, as CSV or print |
 | 0.17 | 2026-12-11 | FO-g2 built (migration 0173): the performance report on demand in the console, for any period, centre or programme; counts and percentages only, learner counts under 10 shown as *fewer than 10*; attendance waits for a way to record it |
 | 0.18 | 2026-12-11 | FO-g3 built (migration 0174): monthly reports made on the 1st for each foundation in force, kept, shown in the console's *Monthly reports* (new until opened, saved as PDF in the browser) and emailed to each admin with a link; the back office sees, resends and makes reports and compares foundations (counts only) |
+| 0.25 | 2026-12-13 | FO-j3 built (migration 0195): a leaver's progress on the foundation's own lessons kept only as a count, shown in the performance report for the whole foundation; FO-48 checked by `scripts/foundation-path.test.ts` |
 | 0.24 | 2026-12-13 | FO-j2 built: the keep-or-delete panel in *Children*, the one-time link page `/choose/` (keep only), *Who left* in the Foundation console, and the data protection officer's list on the back office's *Privacy* page |
 | 0.23 | 2026-12-13 | Owner answers on FO-45 (FO-45a to FO-45e); FO-j1 built (migration 0194) |
 | 0.22 | 2026-12-13 | §6.11 FO-49 to FO-51: licence per school or centre, never per seat; kits separate (owner) |

@@ -4751,6 +4751,7 @@
   "foundation_performance_own_published": "Your own lessons published",
   "foundation_performance_own_used": "Your own lessons used",
   "foundation_performance_own_done": "Times your own lessons were done",
+  "foundation_performance_own_done_left": "Times done by learners who have since left (a count only)",
   "foundation_performance_problems": "Problems reported with your lessons",
   "foundation_performance_taken_down": "Lessons taken down",
   "foundation_performance_drafts": "AI drafts",

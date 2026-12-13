@@ -20,6 +20,9 @@ export interface PerformanceReport {
     published: number;
     lessons_used: number;
     times_done: Count;
+    /** Times finished by learners who have since left, kept only as a count (FO-45, FO-j3);
+     * whole foundation only, and missing from reports kept before it. */
+    done_by_leavers?: Count;
     problems_reported: number;
     taken_down: number;
   };
@@ -57,6 +60,12 @@ export function reportLines(r: PerformanceReport, t: Words): [string, string][] 
     [t('foundation_performance_own_published'), String(r.own_lessons.published)],
     [t('foundation_performance_own_used'), String(r.own_lessons.lessons_used)],
     [t('foundation_performance_own_done'), n(r.own_lessons.times_done)],
+    ...(r.own_lessons.done_by_leavers !== undefined
+      ? ([[t('foundation_performance_own_done_left'), whole(r.own_lessons.done_by_leavers)]] as [
+          string,
+          string
+        ][])
+      : []),
     [t('foundation_performance_problems'), String(r.own_lessons.problems_reported)],
     [t('foundation_performance_taken_down'), String(r.own_lessons.taken_down)],
     [t('foundation_performance_drafts'), String(r.ai_drafting.drafts)],

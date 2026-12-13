@@ -33,6 +33,21 @@ describe('the performance report lines', () => {
     expect(lines.get('foundation_performance_on_paper')).toBe('12');
   });
 
+  it('adds the times done by learners who left, for the whole foundation only (FO-j3)', () => {
+    expect(new Map(reportLines(r, t)).has('foundation_performance_own_done_left')).toBe(false);
+    const own = { ...r.own_lessons, done_by_leavers: 12 };
+    expect(
+      new Map(reportLines({ ...r, own_lessons: own }, t)).get(
+        'foundation_performance_own_done_left'
+      )
+    ).toBe('12');
+    expect(
+      new Map(reportLines({ ...r, own_lessons: own, whole_foundation: false }, t)).get(
+        'foundation_performance_own_done_left'
+      )
+    ).toBe('—');
+  });
+
   it('adds competitions and events when the report has them (FO-41)', () => {
     expect(new Map(reportLines(r, t)).has('foundation_performance_events')).toBe(false);
     const lines = new Map(
