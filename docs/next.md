@@ -482,6 +482,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **RS-c: backups and recovery** (RS-8, RS-9, RS-11): encrypted nightly copy in a separate account, buckets copied, a restore script and the first timed drill; break-glass and domain lock listed for the owner.
 - [ ] **RS-d: queues, capacity and fallbacks** (RS-3 to RS-7, RS-10): batch queues, the capacity view with 80% warnings, the fallbacks, an offline test per service.
 - [ ] **RS-e: status page and runbook** (RS-12, RS-19).
+- [ ] **RS-g: telemetry and alerts** (RS-21 to RS-26): every 5 minutes figures from Cloudflare, Supabase and our services into the back office; one set of warning and critical watermarks for plan quotas, module usage and security signals; alerts to admins through notify (inbox and email, WhatsApp or SMS when critical), no personal data, grouped, escalated after 30 minutes, with a heartbeat backup.
 - [ ] **RS-f: load test** (RS-1, RS-2, RS-6) to 50,000 learners and 5,000 at once; Supabase plan and the live server's capacity recorded.
 - [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 

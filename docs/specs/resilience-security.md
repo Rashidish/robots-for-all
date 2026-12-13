@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.1 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -55,9 +55,20 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 | RS-19 | **Response**: the runbook covers POPIA s22 notice to the Information Regulator and affected parents as soon as reasonably possible, the 24-hour notice to foundations (lawyer review §3.3), key rotation, takedown and the kill switches. A tabletop exercise before go-live. |
 | RS-20 | **Before go-live**: an independent penetration test (fixes for high and critical findings), `/.well-known/security.txt`, and a security review of each provider (Cloudflare, Supabase, AI, messaging, payments, VPS). |
 
+### 3.4 Telemetry and alerts to the administrator (owner, 2026-12-13)
+
+| ID | Requirement |
+|---|---|
+| RS-21 | **Telemetry into the back office**: a scheduled job (every 5 minutes) pulls platform figures from Cloudflare (requests, errors, Worker CPU and limits, firewall and bot events, bandwidth), Supabase (connections, database size, slow queries, auth events) and our own services (queue lengths, refused calls, AI and message spend). Counts and system figures only, never about a person; this is not user tracking. A read-only API token held only by that job (a secret, CLAUDE.md §7). |
+| RS-22 | **One set of watermarks**: the same thresholds drive everything: plan quotas (RS-5), module limits and usage (MOD-27), and the RS-18 security signals. Each has a **warning** (default 80%) and a **critical** level (default 100%, or any security alert), set in the back office within the module's bounds. |
+| RS-23 | **Alerts through our own channels**: the back office sends alerts to the administrators through the notify service (in-app inbox, email, WhatsApp, SMS), by severity: warnings to the back-office home and email; critical to WhatsApp or SMS as well. Admin alerts don't count against parent-message caps and use the admins' own verified contact details only. |
+| RS-24 | **Safe alerts**: an alert says what and how much (*Supabase connections at 85%*), never personal data, secrets or links that work without signing in; acting on it needs the back office sign-in (Cloudflare Access and passkey). |
+| RS-25 | **No alert storms, no silence**: repeats grouped (one alert per issue until it clears, then *cleared*), quiet hours for warnings only, escalation to the second admin if a critical alert isn't acknowledged in 30 minutes. A **heartbeat**: if the telemetry job or the notify service stops, Cloudflare's own notifications email the admins as a backup. |
+| RS-26 | **Dashboard**: the back-office home shows the latest figures against their watermarks, open alerts and who acknowledged them, kept 90 days (RS-18). |
+
 ## 4. Threat notes
 
-Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or Action (RS-14); a bad change merged by the AI builder (RS-15); bulk scraping of children's data (RS-16 to RS-18); ransomware or deletion of the database (RS-8, RS-9, RS-11); DDoS on exam or competition days (RS-4, RS-16).
+Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or Action (RS-14); a bad change merged by the AI builder (RS-15); bulk scraping of children's data (RS-16 to RS-18); ransomware or deletion of the database (RS-8, RS-9, RS-11); a fake or leaked alert (RS-24); alerts failing silently (RS-25); DDoS on exam or competition days (RS-4, RS-16).
 
 ## 5. Acceptance criteria
 
@@ -75,6 +86,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 - **RS-c** backups, restore drill, break-glass, domain lock (RS-8, RS-9, RS-11; owner actions for the accounts).
 - **RS-d** queues, capacity view, fallbacks, offline tests per service (RS-3 to RS-7, RS-10).
 - **RS-e** status page and runbook (RS-12, RS-19).
+- **RS-g** telemetry pull, one set of watermarks, alerts through notify, heartbeat and dashboard (RS-21 to RS-26).
 - **RS-f** load test and Supabase plan (RS-1, RS-2, RS-6).
 - ⏸ Owner: tabletop exercise, penetration test and provider reviews (RS-19, RS-20).
 
@@ -82,4 +94,5 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-13 | §3.4 telemetry from Cloudflare and Supabase into the back office, one set of watermarks, alerts to admins through notify (RS-21 to RS-26) |
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
