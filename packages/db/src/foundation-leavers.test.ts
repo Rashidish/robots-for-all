@@ -278,3 +278,95 @@ describe('when the agreement ends (FO-45)', () => {
     ).toEqual([{ n: 0 }]);
   });
 });
+
+describe("what's kept for the programme (FO-j3, migration 0195)", () => {
+  const LESSON = 'f-abcde12345';
+  const addLesson = async () => {
+    await t.owner(
+      `insert into public.foundation_lessons (id, organisation_id, title, phase, grades, front,
+         body, checked_hash, status, last_edited_by, reviewed_by)
+       values ($1, $2, 'Bottle-top wheels', 1, '{4}', '{}', '## Predict', repeat('a', 64),
+         'published', $3, $3)`,
+      [LESSON, org, LEAD]
+    );
+    await t.owner(
+      `insert into public.foundation_lessons_done (learner_id, lesson_id) values ($1, $2)`,
+      [learner, LESSON]
+    );
+  };
+  const done = () =>
+    t.owner<{ n: number }>(`select count(*)::int as n from public.foundation_lessons_done`);
+  const counts = () =>
+    t.owner<{ lesson_id: string; times: number }>(
+      `select lesson_id, times from public.foundation_lessons_done_counts`
+    );
+  const report = async () =>
+    (
+      await one(
+        t.owner<{ r: { own_lessons: Record<string, unknown> } }>(
+          `select public.foundation_performance_for($1, current_date - 1, current_date + 1) as r`,
+          [org]
+        )
+      )
+    ).r.own_lessons;
+
+  it('keeps only a count once the learner leaves, and the report shows it', async () => {
+    await addLesson();
+    expect(await report()).toMatchObject({ done_by_leavers: 0 });
+    await t.as(PARENT, `select public.remove_from_class($1, $2)`, [cls, learner]);
+    expect(await done()).toEqual([{ n: 0 }]);
+    expect(await counts()).toEqual([{ lesson_id: LESSON, times: 1 }]);
+    // One time is fewer than 10: shown as "fewer than 10".
+    expect(await report()).toMatchObject({ done_by_leavers: null });
+    // Only for the whole foundation: the counts carry no class or centre.
+    const centre = await one(
+      t.owner<{ id: string }>(`select centre_id as id from public.classes where id = $1`, [cls])
+    );
+    const part = await one(
+      t.owner<{ r: { own_lessons: Record<string, unknown> } }>(
+        `select public.foundation_performance_for($1, current_date - 1, current_date + 1, $2) as r`,
+        [org, centre.id]
+      )
+    );
+    expect(part.r.own_lessons['done_by_leavers']).toBeNull();
+  });
+
+  it('keeps the rows while the learner is still in another class of the foundation', async () => {
+    await addLesson();
+    const centre = await one(
+      t.owner<{ id: string }>(`select centre_id as id from public.classes where id = $1`, [cls])
+    );
+    const other = await one(
+      t.as<{ id: string }>(
+        LEAD,
+        `select public.create_centre_class($1, 'Sunday robots', '3-4', 'en') as id`,
+        [centre.id],
+        { mfa: true }
+      )
+    );
+    await t.owner(`insert into public.class_learners (class_id, learner_id) values ($1, $2)`, [
+      other.id,
+      learner
+    ]);
+    await t.as(PARENT, `select public.remove_from_class($1, $2)`, [cls, learner]);
+    expect(await done()).toEqual([{ n: 1 }]);
+    expect(await counts()).toEqual([]);
+  });
+
+  it('folds the rows when the class ends', async () => {
+    await addLesson();
+    await t.as(LEAD, `select public.end_class($1)`, [cls], { mfa: true });
+    expect(await done()).toEqual([{ n: 0 }]);
+    expect(await counts()).toEqual([{ lesson_id: LESSON, times: 1 }]);
+  });
+
+  it('folds them at the end of the agreement too, and the learner keeps the profile', async () => {
+    await addLesson();
+    await endAgreement();
+    expect(await done()).toEqual([{ n: 0 }]);
+    expect(await counts()).toEqual([{ lesson_id: LESSON, times: 1 }]);
+    expect(
+      await t.owner(`select count(*)::int as n from public.learners where id = $1`, [learner])
+    ).toEqual([{ n: 1 }]);
+  });
+});
