@@ -1,0 +1,247 @@
+// Configuration → Modules → Limits (docs/specs/modules.md §5.7, MOD-23, MOD-28, MOD-30, MOD-32):
+// the words and checks for the screen that is built from the register in packages/modules. The
+// database decides and checks everything (migrations 0187, 0190); this only explains it.
+
+import {
+  LIMIT_BY_ID,
+  LIMITS,
+  type LimitDef,
+  type LimitLevel,
+  limitValueProblem,
+  SUB_SWITCHES,
+  type SubSwitchDef
+} from '../../../../packages/modules/src/limits';
+
+export { LIMIT_BY_ID, LIMITS, SUB_SWITCHES };
+export type { LimitDef, LimitLevel, SubSwitchDef };
+
+/** What each limit is, in plain words, for the screen (MOD-32: every declared limit has one). */
+export const LIMIT_HELP: Record<string, string> = {
+  'ai_helper.questions_per_person_day': 'Questions an adult may ask the AI helper in a day.',
+  'ai_helper.questions_per_learner_class_day':
+    'Questions a class may ask in a day, for each learner in it.',
+  'ai_helper.questions_platform_month': 'Questions everyone together may ask in a month.',
+  'ai_helper.rand_platform_month': 'What the AI helper may cost the platform in a month.',
+  'ai_helper_children.questions_per_child_day':
+    'Questions a child may ask in a day (safety: never above 5).',
+  'parent_whatsapp.messages_platform_month': 'WhatsApp messages to parents in a month.',
+  'parent_whatsapp.rand_platform_month': 'What WhatsApp messages may cost in a month.',
+  'parent_sms.messages_platform_month': 'SMS messages to parents in a month.',
+  'parent_sms.rand_platform_month': 'What SMS messages may cost in a month.',
+  'parent_email.messages_platform_month': 'Emails to parents in a month.',
+  'parent_email.rand_platform_month': 'What emails to parents may cost in a month.',
+  'parent_engagement.messages_per_parent_week':
+    'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
+  'build_together.people_per_room': 'People in one Build together room.',
+  'build_together.learners_per_room': 'Learners in one Build together room.',
+  'build_together.room_minutes': 'How long a room stays open (fixed for now).',
+  'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
+  'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
+  'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
+};
+
+/** What each sub-switch is, in plain words. */
+export const SUB_HELP: Record<string, string> = {
+  'lessons.print_course': 'Printing a whole course as one PDF.',
+  'lessons.counting': 'Counting prints and pages for impact reporting.',
+  'editor.robot_world': 'The robot world in the block editor.',
+  'editor.send_to_microbit': 'Sending a program to a micro:bit from the browser.',
+  'price_list.project_kits': 'Project kits on the price list.'
+};
+
+/**
+ * Where each limit is enforced, and at which levels (MOD-25, MOD-32). A test fails when a limit
+ * in the register has no entry here, or the service doesn't read it where this says. The screen
+ * offers only these levels, so a value is never set where nothing reads it.
+ */
+export const ENFORCED: Record<
+  string,
+  { levels: readonly LimitLevel[]; file: string; find: RegExp }
+> = {
+  'ai_helper.questions_per_person_day': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0188_helper_limits.sql',
+    find: /module_limit_value\('ai_helper\.questions_per_person_day'/
+  },
+  'ai_helper.questions_per_learner_class_day': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0188_helper_limits.sql',
+    find: /'ai_helper\.questions_per_learner_class_day'/
+  },
+  'ai_helper.questions_platform_month': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0188_helper_limits.sql',
+    find: /'ai_helper\.questions_platform_month'/
+  },
+  'ai_helper.rand_platform_month': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0188_helper_limits.sql',
+    find: /'ai_helper\.rand_platform_month'/
+  },
+  'ai_helper_children.questions_per_child_day': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0188_helper_limits.sql',
+    find: /'ai_helper_children\.questions_per_child_day'/
+  },
+  ...Object.fromEntries(
+    ['whatsapp', 'sms', 'email'].flatMap((ch) => [
+      [
+        `parent_${ch}.messages_platform_month`,
+        {
+          levels: ['platform'] as const,
+          file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
+          find: /'parent_' \|\| c\.channel::text \|\| '\.messages_platform_month'/
+        }
+      ],
+      [
+        `parent_${ch}.rand_platform_month`,
+        {
+          levels: ['platform'] as const,
+          file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
+          find: /'parent_' \|\| c\.channel::text \|\| '\.rand_platform_month'/
+        }
+      ]
+    ])
+  ),
+  'parent_engagement.messages_per_parent_week': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
+    find: /'parent_engagement\.messages_per_parent_week'/
+  },
+  'build_together.people_per_room': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
+    find: /'build_together\.people_per_room'/
+  },
+  'build_together.learners_per_room': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
+    find: /'build_together\.learners_per_room'/
+  },
+  'build_together.room_minutes': {
+    levels: [],
+    file: 'apps/rooms/src/room.ts',
+    find: /export const ROOM_MS = 2 \* 60 \* 60 \* 1000;/
+  },
+  'submissions.file_bytes': {
+    levels: [],
+    file: 'apps/files/src/handler.ts',
+    find: /export const MAX_BYTES = 204_800;/
+  },
+  'electronics_lab.volts': {
+    levels: [],
+    file: 'packages/circuit/src/parts.ts',
+    find: /export const MAX_VOLTS = 6;/
+  },
+  'impact_reports.min_group': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0040_reports.sql',
+    find: /select min_group from public\.report_settings/
+  }
+};
+
+/** A cap whose platform value is kept on its own screen (MOD-31), and that screen. */
+export function ownScreen(l: LimitDef): { href: string; label: string } | null {
+  if (l.source.startsWith('helper_settings')) return { href: '/helper/', label: 'AI helper' };
+  if (l.source.startsWith('channel_settings') || l.source.startsWith('notify_settings'))
+    return { href: '/communications/', label: 'Communications → Channels' };
+  if (l.source.startsWith('report_settings')) return { href: '/reports/', label: 'Reports' };
+  return null;
+}
+
+/** A limit is fixed when its floor and ceiling are the same: nothing to set. */
+export const isFixed = (l: LimitDef): boolean => l.floor === l.ceiling;
+
+/** The levels the screen offers for a limit: enforced, in the register, and not the own screen. */
+export function settableLevels(l: LimitDef): LimitLevel[] {
+  if (isFixed(l)) return [];
+  const enforced = ENFORCED[l.id]?.levels ?? [];
+  return l.levels.filter(
+    (lv) => lv !== 'unit' && enforced.includes(lv) && !(lv === 'platform' && ownScreen(l) !== null)
+  );
+}
+
+const UNIT_WORDS: Record<LimitDef['unit'], string> = {
+  count: '',
+  cents: '',
+  bytes: 'bytes',
+  minutes: 'minutes',
+  people: 'people',
+  volts: 'V'
+};
+
+/** A limit's value in words: rand for cents, KB for bytes. */
+export function formatLimit(l: LimitDef, v: number | null | undefined): string {
+  if (v === null || v === undefined) return '—';
+  if (l.unit === 'cents') return `R${(v / 100).toFixed(2)}`;
+  if (l.unit === 'bytes') return `${Math.round(v / 1024)} KB`;
+  if (l.id === 'impact_reports.min_group' || v >= 2_147_483_647) return `${v} or more`;
+  return `${v}${UNIT_WORDS[l.unit] ? ` ${UNIT_WORDS[l.unit]}` : ''}`;
+}
+
+/** The bounds a level may set, in words (MOD-23). */
+export function boundsWords(l: LimitDef): string {
+  const lo = formatLimit(l, l.floor);
+  const hi = l.ceiling >= 2_147_483_647 ? 'no top' : formatLimit(l, l.ceiling);
+  const safety = l.safety
+    ? ` Safety: never ${l.direction === 'max' ? 'above' : 'below'} ${formatLimit(l, l.default)}.`
+    : '';
+  return `Between ${lo} and ${hi}.${safety}`;
+}
+
+/**
+ * The value typed on the form: rand (to the cent) for cents, a whole number otherwise. Returns
+ * the value in the limit's unit, or why it can't be used.
+ */
+export function parseLimitValue(
+  l: LimitDef,
+  text: string
+): { value: number; problem: null } | { value: null; problem: string } {
+  const t = text.trim().replace(/^R\s*/i, '').replace(/\s/g, '');
+  if (l.unit === 'cents') {
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) return { value: null, problem: 'Give an amount in rand.' };
+    return { value: Math.round(Number(t) * 100), problem: null };
+  }
+  if (!/^\d+$/.test(t)) return { value: null, problem: 'Give a whole number.' };
+  return { value: Number(t), problem: null };
+}
+
+/** Why a level can't set this value (the database checks it again), or null. */
+export function valueProblem(
+  l: LimitDef,
+  value: number,
+  level: LimitLevel,
+  above: number | null
+): string | null {
+  if (!settableLevels(l).includes(level)) return 'This limit isn’t set at this level here.';
+  const p = limitValueProblem(l, value, level, above);
+  if (!p) return null;
+  if (p.startsWith('between')) return boundsWords(l);
+  if (p.includes('safety')) return 'A safety limit can only be tightened.';
+  if (p.includes('above')) return `No looser than the level above (${formatLimit(l, above)}).`;
+  return p;
+}
+
+/** The preview the database gives before a change (migration 0190). */
+export interface LimitPreview {
+  organisations: number;
+  set_now: number | null;
+  above: number | null;
+  now: number | null;
+}
+
+/**
+ * A change needs a second confirm (MOD-28) when it could cut off people using the feature now (a
+ * value tighter than the one in use) and reaches more than one organisation, or when it tightens
+ * the platform's value at all.
+ */
+export function limitNeedsSecondConfirm(
+  l: LimitDef,
+  value: number | null,
+  level: LimitLevel,
+  p: LimitPreview
+): boolean {
+  if (value === null || p.now === null) return false;
+  const tightens = l.direction === 'max' ? value < p.now : value > p.now;
+  return tightens && (level === 'platform' || p.organisations > 1);
+}
