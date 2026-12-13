@@ -463,7 +463,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **MOD-c: every page and service uses the check** (MOD-14 to MOD-17): switching off hides, refuses new work, deletes nothing, tells people in plain words, works offline.
   - [x] **MOD-c1: the person's module list, kept offline, and Build together** (2026-12-13, #476): `my_modules()` and the site's kept copy with plain-words notices; Build together's joining, circles, open rooms and room check use the module.
   - [x] **MOD-c2: the AI helper, live sessions and parent engagement** use the check (helper, live sessions and notify services, and their pages) (2026-12-13, #478). Live sessions have no service yet: they use the check when built (LS-2 onwards).
-  - [x] **MOD-c3: submissions, formal assessment, certificates and reports** use the check (files and certificate services, the markbook, impact and monthly reports). (2026-12-13, #PRNUM)
+  - [x] **MOD-c3: submissions, formal assessment, certificates and reports** use the check (files and certificate services, the markbook, impact and monthly reports). (2026-12-13, #479)
   - [ ] **MOD-c4: competitions, events, community projects, the newsletter and the parts pages** use the check where CPT-8 and the site switches don't already, with the same notices.
 - [ ] **MOD-d: modules inside the organisation** (MOD-10 to MOD-13): the Modules page for organisation admins (centres, classes, teachers, module settings such as AI caps), *Not included* with a request, teachers switching off for their own class.
 - [ ] **MOD-e: packages and module reports** (MOD-18 to MOD-20): named sets of add-on modules applied in one step, no prices yet; which organisations have which modules and how much each is used.
