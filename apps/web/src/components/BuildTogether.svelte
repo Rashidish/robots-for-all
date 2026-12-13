@@ -123,7 +123,7 @@
   /** Why there is nowhere to build together, in plain words (modules MOD-16), offline too. */
   async function offNotice(otherwise: string): Promise<string> {
     if (!token) return otherwise;
-    let store: Storage | null = null;
+    let store: Storage;
     try {
       store = window.localStorage;
     } catch {
