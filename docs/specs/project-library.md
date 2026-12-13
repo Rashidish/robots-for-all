@@ -14,7 +14,7 @@ The **lesson library** (`/lessons/`, filters by phase, grade, subject, mechanism
 ## 2. Recommended defaults (owner can change)
 
 1. **Every project is reviewed before it is public, fully automatically by the AI judge** (owner, 2026-12-03; §4b), and an under-18's project also needs a parent's approval. No person sits in the publishing path.
-2. **Licences:** CC BY-SA 4.0 for designs, templates, photos and instructions; MIT for code (settled 2026-11-23).
+2. **Licences:** CC BY-SA 4.0 for designs, templates, photos and instructions; MIT for code (settled 2026-11-23). Owner (2026-12-13): community projects stay open source even though our own lessons are CC BY-NC-SA 4.0; the maker (or parent) agrees when sharing, and a lesson made from a project stays CC BY-SA 4.0.
 3. **Credit:** nickname + school or club (the contributor can hide the school or club); never a full name for under-18s; adults may use their real name.
 4. **No comments, no messaging, no follower counts.** Reactions work like WhatsApp reactions (§4a): one emoji per person per project from 👍 ❤️ 💡 🤩 🛠️, changeable, shown as counts without names. This removes the main grooming and bullying routes and the need to moderate text.
 5. **Remix:** "Make my own version" copies the program and parts list into the learner's own space and credits the original; a published remix links back to it.

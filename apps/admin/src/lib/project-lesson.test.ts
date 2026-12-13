@@ -82,6 +82,8 @@ describe('lesson draft from a project (PL-10)', () => {
     const notes = body.split('## Teacher notes')[1] ?? '';
     expect(notes).toContain('by Zola (Sizwe Primary)');
     expect(notes).toContain(`/projects/${'a'.repeat(32)}/`);
+    // Community projects stay open (owner, 2026-12-13): the lesson keeps their licence.
+    expect(notes).toContain('stays under CC BY-SA 4.0');
   });
 
   it('fills in placeholders when the project has no parts or safety notes', () => {
