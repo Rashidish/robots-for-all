@@ -404,3 +404,71 @@ describe('Build together rooms (migration 0120)', () => {
     ]);
   });
 });
+
+describe('Build together as a module (migration 0180, modules MOD-14 to MOD-16)', () => {
+  const setting = (state: string) =>
+    t.as(OWNER, `select public.set_module_org_setting($1, 'build_together', $2, $3)`, [
+      org,
+      state,
+      'Not in this school’s package'
+    ]);
+
+  it('switched off for an organisation: no circles, no new rooms, open rooms end; others carry on', async () => {
+    const opened = await join(thandi, 'class', cls);
+    await setting('off');
+    await expect(join(sipho, 'class', cls, opened.room)).rejects.toThrow(/not switched on/);
+    await expect(join(thandi, 'class', cls)).rejects.toThrow(/not switched on/);
+    expect(await asLearner(thandi, `select * from public.room_circles()`)).toEqual([]);
+    expect(await t.as(TEACHER, `select * from public.my_rooms()`)).toEqual([]);
+    const check = await one(
+      t.owner<{ c: { open: boolean } }>(`select public.room_check($1, '{}') as c`, [opened.room])
+    );
+    expect(check.c.open).toBe(false);
+    // Nothing is deleted (MOD-15): the room's log is still there.
+    expect(
+      await t.owner(`select id from public.room_log where id = $1`, [opened.room])
+    ).toHaveLength(1);
+    // Another school is not affected.
+    await expect(join(stranger, 'class', otherCls)).resolves.toMatchObject({ kind: 'learner' });
+    // Back on: carries on as before.
+    await setting('default');
+    await expect(join(thandi, 'class', cls)).resolves.toMatchObject({ kind: 'learner' });
+  });
+
+  it('my_modules tells each person what is off for their organisations, and why', async () => {
+    expect(
+      await asLearner(thandi, `select * from public.my_modules() where module = 'build_together'`)
+    ).toEqual([]);
+    await setting('off');
+    const learner = await asLearner<{ organisation: string; stopped_by: string }>(
+      thandi,
+      `select organisation, stopped_by from public.my_modules() where module = 'build_together'`
+    );
+    expect(learner).toEqual([{ organisation: 'Sizwe Primary', stopped_by: 'organisation' }]);
+    const teacher = await t.as<{ organisation: string }>(
+      TEACHER,
+      `select organisation from public.my_modules() where module = 'build_together'`
+    );
+    expect(teacher).toEqual([{ organisation: 'Sizwe Primary' }]);
+    // The parent sees it through their children's class; the other school's people don't.
+    expect(
+      await t.as(PARENT, `select 1 from public.my_modules() where module = 'build_together'`)
+    ).toHaveLength(1);
+    expect(
+      await asLearner(stranger, `select 1 from public.my_modules() where module = 'build_together'`)
+    ).toEqual([]);
+    // A module the platform switched off shows for everyone, as 'platform'.
+    await t.as(
+      OWNER,
+      `select public.set_module_switch('seasons', false, 'Seasons paused for now')`
+    );
+    const seasons = await asLearner<{ organisation: string | null; stopped_by: string }>(
+      stranger,
+      `select organisation, stopped_by from public.my_modules() where module = 'seasons'`
+    );
+    expect(seasons).toEqual([
+      { organisation: null, stopped_by: 'platform' },
+      { organisation: 'Other Primary', stopped_by: 'platform' }
+    ]);
+  });
+});

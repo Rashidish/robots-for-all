@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.6 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.7 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -209,7 +209,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 
 - **MOD-a** the register, the check and the move of existing switches (MOD-1 to MOD-4).
 - **MOD-b** back office: per organisation, defaults per kind, platform switches, bulk changes, audit (MOD-5 to MOD-9).
-- **MOD-c** every service and page uses the check; switching off as MOD-14 to MOD-17.
+- **MOD-c** every service and page uses the check; switching off as MOD-14 to MOD-17. In four parts: c1 the person's module list (kept offline) and Build together; c2 the AI helper, live sessions and parent engagement; c3 submissions, formal assessment, certificates and reports; c4 competitions, events, community projects, the newsletter and the parts pages.
 - **MOD-d** inside the organisation: the Modules page for organisation admins, class and teacher level (MOD-10 to MOD-13).
 - **MOD-e** packages and module reports (MOD-18 to MOD-20).
 - **MOD-f** sub-switches and limits in the register and the check, bounds, server enforcement, existing caps moved in (MOD-21 to MOD-26, MOD-31).
@@ -222,6 +222,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 |---|---|---|
 | 0.1 | 2026-12-12 | First draft from the planning chat (owner, 2026-12-12) |
 | 0.2 | 2026-12-12 | §6: the open and closed parts (CLAUDE.md §9.12) |
+| 0.7 | 2026-12-13 | MOD-c split into four parts; MOD-c1 built: `my_modules()` and the site's kept list (migration 0180), Build together uses the check |
 | 0.6 | 2026-12-13 | MOD-b built: the back office's Modules screens (migration 0179) |
 | 0.5 | 2026-12-13 | Owner: no legal switch for the children's helper, Build together voice, sponsors and prizes; consent covers them |
 | 0.4 | 2026-12-13 | MOD-a built: the register's file and its database copy (§4) |
