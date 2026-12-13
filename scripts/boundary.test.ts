@@ -55,7 +55,8 @@ const BACK_OFFICE_ONLY: [RegExp, string][] = [
   [
     /['"`](?:save|delete)_module_package['"`]|['"`]set_organisation_package['"`]/,
     'module packages (modules MOD-18, MOD-19)'
-  ]
+  ],
+  [/['"`]module_report(?:_totals)?['"`]/, 'module reports (modules MOD-20)']
 ];
 
 export function backOfficeProblems(path: string, text: string): string[] {

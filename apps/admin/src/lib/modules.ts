@@ -116,3 +116,69 @@ export const PACKAGEABLE = MODULES.filter((m) => m.kind === 'addon' && !m.organi
 /** A package id: lower case, starting with a letter (migration 0185). */
 export const isPackageId = (v: unknown): v is string =>
   typeof v === 'string' && /^[a-z][a-z0-9-]{1,39}$/.test(v);
+
+/** Modules with a usage count in the module report (migration 0186's module_measured). */
+export const MEASURED = [
+  'ai_helper',
+  'build_together',
+  'build_together_voice',
+  'submissions',
+  'community_projects',
+  'competitions',
+  'certificates',
+  'parent_engagement'
+] as const;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The module report's period from the page's query (MOD-20): `from` and `to` as dates, at most a
+ * year; the last 30 days when not given.
+ */
+export function reportPeriod(
+  params: URLSearchParams,
+  today = new Date()
+): { from: string; to: string; problem: string | null } {
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const to = params.get('to') ?? iso(today);
+  const from = params.get('from') ?? iso(new Date(Date.parse(`${to}T00:00:00Z`) - 29 * 864e5));
+  if (!DAY.test(from) || !DAY.test(to) || Number.isNaN(Date.parse(from + 'T00:00:00Z')))
+    return { from, to, problem: 'Give the dates as YYYY-MM-DD.' };
+  const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 864e5;
+  if (Number.isNaN(days) || days < 0 || days > 366)
+    return { from, to, problem: 'Choose a period of at most a year, the start before the end.' };
+  return { from, to, problem: null };
+}
+
+export interface ModuleReportRow {
+  organisation_id: string;
+  organisation: string;
+  kind: string;
+  package: string | null;
+  addons_on: string[];
+  usage: Record<string, number | null>;
+}
+
+const cell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+
+/**
+ * The module report as CSV: one row per organisation, its package, its add-on modules on, and a
+ * column per measured module. A count under the minimum group size is "fewer than N", never a
+ * number; no row means no use.
+ */
+export function moduleReportCsv(rows: readonly ModuleReportRow[], min: number): string {
+  const head = ['organisation', 'id', 'kind', 'package', 'add-on modules on', ...MEASURED];
+  const lines = rows.map((r) => [
+    r.organisation,
+    r.organisation_id,
+    r.kind,
+    r.package ?? '',
+    r.addons_on.join(' '),
+    ...MEASURED.map((m) => {
+      if (!(m in r.usage)) return '0';
+      const n = r.usage[m];
+      return n === null || n === undefined ? `fewer than ${min}` : String(n);
+    })
+  ]);
+  return [head, ...lines].map((l) => l.map(cell).join(',')).join('\r\n') + '\r\n';
+}

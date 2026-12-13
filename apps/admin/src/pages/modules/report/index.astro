@@ -1,0 +1,220 @@
+---
+// Configuration → Modules → Report (docs/specs/modules.md MOD-19, MOD-20; migration 0186): which
+// add-on modules and package each organisation has, and how much each module is used in a period.
+// Counts only, as impact reporting: a count under the minimum group size is shown empty. For
+// deciding what to offer and, later, billing (no prices yet). Owners only.
+import Admin from '../../../layouts/Admin.astro';
+import { canManagePeople } from '../../../lib/roles';
+import {
+  GROUP_LABELS,
+  isKind,
+  isPackageId,
+  KIND_LABELS,
+  MEASURED,
+  type ModuleReportRow,
+  moduleLabel,
+  ORG_KINDS,
+  reportPeriod
+} from '../../../lib/modules';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+interface Total {
+  id: string;
+  grp: string;
+  kind: string;
+  measured: boolean;
+  organisations_on: number;
+  uses: number | null;
+}
+interface Pack {
+  id: string;
+  name: string;
+}
+
+const params = Astro.url.searchParams;
+const { from, to, problem } = reportPeriod(params);
+const kindParam = params.get('kind') ?? '';
+const kind = isKind(kindParam) ? kindParam : '';
+const packParam = params.get('package') ?? '';
+const pack = packParam === '-' || isPackageId(packParam) ? packParam : '';
+const page = Math.max(0, Math.floor(Number(params.get('page') ?? 0)) || 0);
+
+let error = problem ?? '';
+let totals: Total[] = [];
+let rows: ModuleReportRow[] = [];
+let min = 10;
+const packs = ((await supabase.rpc('module_packages_for_back_office')).data ?? []) as Pack[];
+if (!error) {
+  const [t, r, m] = await Promise.all([
+    supabase.rpc('module_report_totals', { p_from: from, p_to: to }),
+    supabase.rpc('module_report', {
+      p_from: from,
+      p_to: to,
+      p_kind: kind || null,
+      p_package: pack || null,
+      p_offset: page * 500
+    }),
+    supabase.rpc('report_min_group')
+  ]);
+  if (t.error || r.error) error = (t.error ?? r.error)?.message ?? '';
+  totals = (t.data ?? []) as Total[];
+  rows = (r.data ?? []) as ModuleReportRow[];
+  min = Number(m.data ?? 10);
+}
+const packName = (id: string | null) =>
+  id === null ? 'None' : (packs.find((p) => p.id === id)?.name ?? id);
+const usageCell = (r: ModuleReportRow, m: string) =>
+  !(m in r.usage) ? '0' : (r.usage[m] ?? `fewer than ${min}`);
+const query = new URLSearchParams({ from, to, kind, package: pack });
+const pageLink = (p: number) => `?${query.toString()}&page=${p}`;
+---
+
+<Admin title="Module report">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    Which add-on modules and package each organisation has now, and how much each module was used in
+    the period. Counts only: a count under {min} is shown as “fewer than {min}”, never as a number.
+    A learner's use counts for the organisation the impact reports give them. Modules that record
+    nothing countable yet say “not measured”.
+  </p>
+  <p>
+    <a href="/modules/">Modules</a> · <a href="/modules/packages/">Packages</a> ·{' '}
+    <a href="/reports/">Impact reports</a>
+  </p>
+  <form method="get" class="filters">
+    <label>
+      From
+      <input type="date" name="from" value={from} required />
+    </label>
+    <label>
+      To
+      <input type="date" name="to" value={to} required />
+    </label>
+    <label>
+      Kind
+      <select name="kind">
+        <option value="">All kinds</option>
+        {ORG_KINDS.map((k) => (
+          <option value={k} selected={k === kind}>
+            {KIND_LABELS[k]}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Package
+      <select name="package">
+        <option value="">Any or none</option>
+        <option value="-" selected={pack === '-'}>
+          No package
+        </option>
+        {packs.map((p) => (
+          <option value={p.id} selected={p.id === pack}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+    </label>
+    <button type="submit">Show</button>
+  </form>
+  {!error && (
+    <>
+      <section>
+        <h2>Each module</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Module</th>
+              <th scope="col">Group</th>
+              <th scope="col">Organisations with it now</th>
+              <th scope="col">
+                Uses, {from} to {to}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {totals.map((t) => (
+              <tr>
+                <th scope="row">{moduleLabel(t.id)}</th>
+                <td>{GROUP_LABELS[t.grp] ?? t.grp}</td>
+                <td>{t.organisations_on}</td>
+                <td>
+                  {!t.measured ? 'not measured' : t.uses === null ? `fewer than ${min}` : t.uses}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Each organisation</h2>
+        <p>
+          <a href={`/modules/report/csv/?${query.toString()}&page=${page}`} download>
+            Download as CSV
+          </a>{' '}
+          (at most 500 organisations a page, by name)
+        </p>
+        {rows.length === 0 ? (
+          <p>No organisations match.</p>
+        ) : (
+          <div class="wide">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Organisation</th>
+                  <th scope="col">Package</th>
+                  <th scope="col">Add-on modules on</th>
+                  {MEASURED.map((m) => (
+                    <th scope="col">{moduleLabel(m)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={`/modules/organisation/?id=${r.organisation_id}`}>
+                        {r.organisation}
+                      </a>
+                      <br />
+                      {KIND_LABELS[r.kind as keyof typeof KIND_LABELS] ?? r.kind}
+                    </th>
+                    <td>{packName(r.package)}</td>
+                    <td>
+                      {r.addons_on.length === 0 ? 'None' : r.addons_on.map(moduleLabel).join(', ')}
+                    </td>
+                    {MEASURED.map((m) => (
+                      <td>{usageCell(r, m)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p>
+          {page > 0 && <a href={pageLink(page - 1)}>Previous 500</a>}{' '}
+          {rows.length === 500 && <a href={pageLink(page + 1)}>Next 500</a>}
+        </p>
+      </section>
+    </>
+  )}
+</Admin>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+  }
+  .wide {
+    overflow-x: auto;
+  }
+</style>
