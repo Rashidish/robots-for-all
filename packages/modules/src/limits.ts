@@ -1,0 +1,364 @@
+// Modules MOD-f (docs/specs/modules.md §5.7, MOD-21 to MOD-26, MOD-31): sub-switches and limits.
+// A module declares them here, in the same register as the modules (MOD-1). The bounds below are
+// the hard floors and ceilings in code (MOD-23): the back office sets values only inside them,
+// and a safety limit can be tightened, never loosened. The value used is the tightest of every
+// level (MOD-24): platform, kind of organisation, organisation, then inside it.
+//
+// The first version (MOD-31) holds what the platform already has, with today's values, so moving
+// them in changes nothing. Where today's code can't take another value yet, the floor and ceiling
+// are today's value: the limit is fixed until its service reads it (MOD-g wires the §5.8 list).
+//
+// Nothing here is secret (CLAUDE.md §9.12): the real values live in our database.
+
+import type { Feature } from '../../settings/src/site';
+import { MODULES, ORG_KINDS, type OrgKind } from './modules';
+
+const MODULE_IDS: ReadonlySet<string> = new Set(MODULES.map((m) => m.id));
+
+/** A sub-switch (MOD-21): part of a module, checked through the same levels, off with it. */
+export interface SubSwitchDef {
+  id: string;
+  module: string;
+  /** The site feature switch that is its platform switch on the site's pages. */
+  feature?: Feature;
+  /** Default per kind of organisation; on for every kind when left out. */
+  defaults?: Partial<Record<OrgKind, boolean>>;
+}
+
+/** The five kinds of limit (MOD-22). */
+export const LIMIT_KINDS = ['rate', 'quota', 'size', 'at_once', 'quality'] as const;
+export type LimitKind = (typeof LIMIT_KINDS)[number];
+
+/** What a limit is counted per (MOD-22). */
+export const LIMIT_PER = ['person', 'child', 'class', 'organisation', 'platform'] as const;
+export type LimitPer = (typeof LIMIT_PER)[number];
+
+/** The levels a limit can be set at, from the top (MOD-24). */
+export const LIMIT_LEVELS = ['platform', 'kind', 'organisation', 'unit'] as const;
+export type LimitLevel = (typeof LIMIT_LEVELS)[number];
+
+export interface LimitDef {
+  id: string;
+  module: string;
+  /** The sub-switch it belongs to, if any. */
+  sub?: string;
+  kind: LimitKind;
+  /** Unit of the value: count, cents (rand), bytes, minutes, people, volts. */
+  unit: 'count' | 'cents' | 'bytes' | 'minutes' | 'people' | 'volts';
+  per: LimitPer;
+  /** The period for rates and quotas. */
+  window?: 'minute' | 'hour' | 'day' | 'week' | 'month';
+  /** `max`: the value is a most (lower is tighter); `min`: a least (higher is tighter). */
+  direction: 'max' | 'min';
+  default: number;
+  /** Hard bounds in code (MOD-23). */
+  floor: number;
+  ceiling: number;
+  /** Safety limits: the back office can tighten them past the default, never loosen (MOD-23). */
+  safety?: true;
+  /** The levels that may set it; a platform-wide count is set at platform level only. */
+  levels: readonly LimitLevel[];
+  /** Where today's value lives, for the move (MOD-31). */
+  source: string;
+}
+
+const ALL_LEVELS = LIMIT_LEVELS;
+const INT_MAX = 2_147_483_647;
+
+/** Sub-switches: today's site switches inside modules (MOD-4), now in their own place. */
+export const SUB_SWITCHES: readonly SubSwitchDef[] = [
+  { id: 'lessons.print_course', module: 'lessons', feature: 'print_course' },
+  { id: 'lessons.counting', module: 'lessons', feature: 'counting' },
+  { id: 'editor.robot_world', module: 'editor', feature: 'robot_world' },
+  { id: 'editor.send_to_microbit', module: 'editor', feature: 'send_to_microbit' },
+  { id: 'price_list.project_kits', module: 'price_list', feature: 'project_kits' }
+];
+
+/** Limits that exist today (MOD-31), with today's values. */
+export const LIMITS: readonly LimitDef[] = [
+  {
+    id: 'ai_helper.questions_per_person_day',
+    module: 'ai_helper',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'day',
+    direction: 'max',
+    default: 20,
+    floor: 0,
+    ceiling: 200,
+    levels: ALL_LEVELS,
+    source: 'helper_settings.adult_daily'
+  },
+  {
+    id: 'ai_helper.questions_per_learner_class_day',
+    module: 'ai_helper',
+    kind: 'quota',
+    unit: 'count',
+    per: 'class',
+    window: 'day',
+    direction: 'max',
+    default: 5,
+    floor: 0,
+    ceiling: 50,
+    levels: ALL_LEVELS,
+    source: 'helper_settings.class_daily_per_learner'
+  },
+  {
+    id: 'ai_helper.questions_platform_month',
+    module: 'ai_helper',
+    kind: 'quota',
+    unit: 'count',
+    per: 'platform',
+    window: 'month',
+    direction: 'max',
+    default: 20_000,
+    floor: 0,
+    ceiling: INT_MAX,
+    levels: ['platform'],
+    source: 'helper_settings.month_questions'
+  },
+  {
+    id: 'ai_helper.rand_platform_month',
+    module: 'ai_helper',
+    kind: 'quota',
+    unit: 'cents',
+    per: 'platform',
+    window: 'month',
+    direction: 'max',
+    default: 50_000,
+    floor: 0,
+    ceiling: INT_MAX,
+    levels: ['platform'],
+    source: 'helper_settings.month_budget_cents'
+  },
+  {
+    id: 'ai_helper_children.questions_per_child_day',
+    module: 'ai_helper_children',
+    kind: 'quota',
+    unit: 'count',
+    per: 'child',
+    window: 'day',
+    direction: 'max',
+    default: 5,
+    floor: 0,
+    ceiling: 50,
+    safety: true,
+    levels: ALL_LEVELS,
+    source: 'helper_settings.child_daily'
+  },
+  ...(['parent_whatsapp', 'parent_sms', 'parent_email'] as const).flatMap((ch): LimitDef[] => [
+    {
+      id: `${ch}.messages_platform_month`,
+      module: ch,
+      kind: 'quota',
+      unit: 'count',
+      per: 'platform',
+      window: 'month',
+      direction: 'max',
+      default: 0,
+      floor: 0,
+      ceiling: 10_000_000,
+      levels: ['platform'],
+      source: `channel_settings.month_messages (${ch.slice(7)})`
+    },
+    {
+      id: `${ch}.rand_platform_month`,
+      module: ch,
+      kind: 'quota',
+      unit: 'cents',
+      per: 'platform',
+      window: 'month',
+      direction: 'max',
+      default: 0,
+      floor: 0,
+      ceiling: 100_000_000,
+      levels: ['platform'],
+      source: `channel_settings.month_budget_cents (${ch.slice(7)})`
+    }
+  ]),
+  {
+    id: 'parent_engagement.messages_per_parent_week',
+    module: 'parent_engagement',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'week',
+    direction: 'max',
+    default: 1,
+    floor: 1,
+    ceiling: 2,
+    levels: ['platform'],
+    source: 'notify_settings.per_parent_week'
+  },
+  {
+    id: 'build_together.people_per_room',
+    module: 'build_together',
+    kind: 'size',
+    unit: 'people',
+    per: 'class',
+    direction: 'max',
+    default: 5,
+    floor: 2,
+    ceiling: 5,
+    levels: ALL_LEVELS,
+    source: 'apps/rooms MAX_PEOPLE'
+  },
+  {
+    id: 'build_together.learners_per_room',
+    module: 'build_together',
+    kind: 'size',
+    unit: 'people',
+    per: 'class',
+    direction: 'max',
+    default: 4,
+    floor: 1,
+    ceiling: 4,
+    levels: ALL_LEVELS,
+    source: 'apps/rooms MAX_LEARNERS'
+  },
+  {
+    id: 'build_together.room_minutes',
+    module: 'build_together',
+    kind: 'size',
+    unit: 'minutes',
+    per: 'class',
+    direction: 'max',
+    default: 120,
+    floor: 120,
+    ceiling: 120,
+    levels: ALL_LEVELS,
+    source: 'apps/rooms ROOM_MS'
+  },
+  {
+    id: 'submissions.file_bytes',
+    module: 'submissions',
+    kind: 'size',
+    unit: 'bytes',
+    per: 'person',
+    direction: 'max',
+    default: 204_800,
+    floor: 204_800,
+    ceiling: 204_800,
+    levels: ALL_LEVELS,
+    source: 'apps/files MAX_BYTES'
+  },
+  {
+    id: 'electronics_lab.volts',
+    module: 'electronics_lab',
+    kind: 'size',
+    unit: 'volts',
+    per: 'platform',
+    direction: 'max',
+    default: 6,
+    floor: 6,
+    ceiling: 6,
+    safety: true,
+    levels: ['platform'],
+    source: 'packages/circuit MAX_VOLTS'
+  },
+  {
+    id: 'impact_reports.min_group',
+    module: 'impact_reports',
+    kind: 'size',
+    unit: 'people',
+    per: 'platform',
+    direction: 'min',
+    default: 10,
+    floor: 10,
+    ceiling: INT_MAX,
+    safety: true,
+    levels: ['platform'],
+    source: 'report_settings.min_group'
+  }
+];
+
+export const SUB_BY_ID: ReadonlyMap<string, SubSwitchDef> = new Map(
+  SUB_SWITCHES.map((s) => [s.id, s])
+);
+export const LIMIT_BY_ID: ReadonlyMap<string, LimitDef> = new Map(LIMITS.map((l) => [l.id, l]));
+
+/** Is a sub-switch's default on for a kind (MOD-21)? */
+export const subDefault = (s: SubSwitchDef, kind: OrgKind): boolean => s.defaults?.[kind] ?? true;
+
+/** `a` is tighter than or as tight as `b` for this limit. */
+const tighter = (l: LimitDef, a: number, b: number): boolean =>
+  l.direction === 'max' ? a <= b : a >= b;
+
+/** The loosest value a level may set (MOD-23): the bound, or the default for safety limits. */
+export function loosest(l: LimitDef): number {
+  if (l.safety) return l.default;
+  return l.direction === 'max' ? l.ceiling : l.floor;
+}
+
+/**
+ * Can a level set this value (MOD-23, MOD-24)? It must be a whole number inside the bounds, no
+ * looser than a safety limit's default, and no looser than the value set above it. Returns why
+ * not, or null.
+ */
+export function limitValueProblem(
+  l: LimitDef,
+  value: number,
+  level: LimitLevel,
+  above: number | null = null
+): string | null {
+  if (!l.levels.includes(level)) return `${l.id} is not set at ${level} level`;
+  if (!Number.isInteger(value)) return 'give a whole number';
+  if (value < l.floor || value > l.ceiling) return `between ${l.floor} and ${l.ceiling}`;
+  if (!tighter(l, value, loosest(l))) return 'a safety limit can only be tightened';
+  if (above !== null && !tighter(l, value, above)) return 'no looser than the level above';
+  return null;
+}
+
+/**
+ * The value used (MOD-24): the platform's value (else the default), then the tightest of the
+ * values set below it (none where a level set nothing), kept inside the bounds and, for a safety
+ * limit, never looser than its default.
+ */
+export function effectiveLimit(
+  l: LimitDef,
+  set: Partial<Record<LimitLevel, number | null>>
+): number {
+  let v = set.platform ?? l.default;
+  if (!tighter(l, v, loosest(l))) v = loosest(l);
+  for (const level of LIMIT_LEVELS.slice(1)) {
+    const x = set[level];
+    if (typeof x === 'number' && tighter(l, x, v)) v = x;
+  }
+  return Math.min(l.ceiling, Math.max(l.floor, v));
+}
+
+/** Problems in the sub-switch and limit register; empty when it is sound. */
+export function registerProblems(): string[] {
+  const out: string[] = [];
+  const ids = new Set<string>();
+  for (const s of SUB_SWITCHES) {
+    if (ids.has(s.id)) out.push(`${s.id}: declared twice`);
+    ids.add(s.id);
+    if (!MODULE_IDS.has(s.module)) out.push(`${s.id}: no module ${s.module}`);
+    if (!s.id.startsWith(`${s.module}.`)) out.push(`${s.id}: id must start with its module`);
+    for (const k of Object.keys(s.defaults ?? {}))
+      if (!(ORG_KINDS as readonly string[]).includes(k)) out.push(`${s.id}: no kind ${k}`);
+  }
+  for (const l of LIMITS) {
+    if (ids.has(l.id)) out.push(`${l.id}: declared twice`);
+    ids.add(l.id);
+    if (!MODULE_IDS.has(l.module)) out.push(`${l.id}: no module ${l.module}`);
+    if (!l.id.startsWith(`${l.module}.`)) out.push(`${l.id}: id must start with its module`);
+    if (l.sub && SUB_BY_ID.get(l.sub)?.module !== l.module)
+      out.push(`${l.id}: sub-switch ${l.sub} is not in ${l.module}`);
+    if (!(l.floor <= l.default && l.default <= l.ceiling))
+      out.push(`${l.id}: default outside its bounds`);
+    if ((l.kind === 'rate' || l.kind === 'quota') && !l.window)
+      out.push(`${l.id}: a ${l.kind} needs a window`);
+    if (l.per === 'platform' && (l.levels.length !== 1 || l.levels[0] !== 'platform'))
+      out.push(`${l.id}: a platform-wide limit is set at platform level only`);
+    if (l.levels.length === 0) out.push(`${l.id}: set at no level`);
+  }
+  return out;
+}
+
+/** Every module id with sub-switches or limits, for the back office's screens (MOD-32). */
+export const MODULES_WITH_SETTINGS: readonly string[] = MODULES.map((m) => m.id).filter(
+  (id) => SUB_SWITCHES.some((s) => s.module === id) || LIMITS.some((l) => l.module === id)
+);
