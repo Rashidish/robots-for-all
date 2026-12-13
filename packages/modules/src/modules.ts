@@ -1,0 +1,376 @@
+// Modules (docs/specs/modules.md): every feature of the platform is a module. This file is the
+// one register of them (MOD-1) and the one check (MOD-2), shared by the site, its offline code,
+// the services and the back office. The database holds the same register (migration 0178), and a
+// test keeps the two the same, so the server checks what this file says (MOD-3).
+//
+// Nothing here is secret (CLAUDE.md §9.12): grants live in our database and our servers enforce
+// them; this code only says how the levels combine.
+
+import { FEATURES, type Feature } from '../../settings/src/site';
+
+/** Kinds of organisation a module has a default for (§2 level 3); `none` is people with none. */
+export const ORG_KINDS = ['school', 'club', 'family', 'foundation', 'organiser', 'none'] as const;
+export type OrgKind = (typeof ORG_KINDS)[number];
+
+export const GROUPS = [
+  'learning',
+  'teaching',
+  'ai',
+  'together',
+  'competitions',
+  'families',
+  'parts',
+  'foundations',
+  'reports'
+] as const;
+export type Group = (typeof GROUPS)[number];
+
+/** Core learning is never sold or withheld from one organisation (§3); add-ons can be granted. */
+export type ModuleKind = 'core' | 'addon';
+
+/** The CPT-8 switches that are competition modules' platform switches (migration 0176). */
+export const COMPETITION_SWITCHES = [
+  'competitions',
+  'community_competitions',
+  'official_competitions',
+  'simulator_challenges',
+  'real_robot_events',
+  'match_play',
+  'hosted_events'
+] as const;
+export type CompetitionSwitch = (typeof COMPETITION_SWITCHES)[number];
+
+/** The foundation licence switches (foundations FO-20, FO-38, FO-39; migrations 0169, 0177). */
+export const LICENCE_SWITCHES = [
+  'private_lessons',
+  'ai_drafting',
+  'competitions',
+  'events'
+] as const;
+export type LicenceSwitch = (typeof LICENCE_SWITCHES)[number];
+
+export interface ModuleDef {
+  id: string;
+  group: Group;
+  kind: ModuleKind;
+  /** Its legal switch (migration 0091), off until the lawyer signs off (level 1). */
+  legal?: string;
+  /** Modules it needs: it is off whenever one of them is off (MOD-1). */
+  dependsOn?: string[];
+  /** The site feature switch that is its platform switch on the site's pages (MOD-4). */
+  feature?: Feature;
+  /** Site feature switches inside it: its sub-switches until MOD-f gives them their own place. */
+  subFeatures?: Feature[];
+  /** Its CPT-8 switch: the platform level on the server for competition modules (MOD-4). */
+  competitionSwitch?: CompetitionSwitch;
+  /**
+   * Competition modules: the default per kind of organisation is CPT-8's `organiser_<kind>`
+   * switch, not the `defaults` below (MOD-4, no change in behaviour).
+   */
+  organiserDefaults?: true;
+  /** What a foundation's licence must allow (level 4). */
+  licence?: LicenceSwitch;
+  /** Default per kind of organisation (level 3), used when the organisation has no setting. */
+  defaults: Record<OrgKind, boolean>;
+}
+
+const ALL: Record<OrgKind, boolean> = {
+  school: true,
+  club: true,
+  family: true,
+  foundation: true,
+  organiser: true,
+  none: true
+};
+
+// Every default is on where a feature works for everyone today, so moving to modules changes
+// nothing (MOD-4). The back office sets other defaults per kind from MOD-b.
+const m = (def: Omit<ModuleDef, 'defaults'> & { defaults?: ModuleDef['defaults'] }): ModuleDef => ({
+  ...def,
+  defaults: def.defaults ?? ALL
+});
+
+/** The register (spec §4). New features add their module here, in their own PR. */
+export const MODULES: readonly ModuleDef[] = [
+  // Learning
+  m({ id: 'lessons', group: 'learning', kind: 'core', subFeatures: ['print_course', 'counting'] }),
+  m({ id: 'junior', group: 'learning', kind: 'core' }),
+  m({ id: 'libraries', group: 'learning', kind: 'core' }),
+  m({
+    id: 'editor',
+    group: 'learning',
+    kind: 'core',
+    subFeatures: ['robot_world', 'send_to_microbit']
+  }),
+  m({ id: 'python', group: 'learning', kind: 'core', dependsOn: ['editor'] }),
+  m({ id: 'electronics_lab', group: 'learning', kind: 'core' }),
+  m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
+  // Teaching
+  m({ id: 'accounts', group: 'teaching', kind: 'core', feature: 'accounts' }),
+  m({ id: 'certificates', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
+  m({ id: 'submissions', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'formal_assessment',
+    group: 'teaching',
+    kind: 'addon',
+    feature: 'formal_assessment',
+    dependsOn: ['accounts']
+  }),
+  m({ id: 'teacher_courses', group: 'teaching', kind: 'core' }),
+  // AI
+  m({ id: 'ai_helper', group: 'ai', kind: 'addon', feature: 'ai_helper' }),
+  m({ id: 'ai_helper_children', group: 'ai', kind: 'addon', dependsOn: ['ai_helper', 'accounts'] }),
+  m({ id: 'ai_moderator', group: 'ai', kind: 'addon', dependsOn: ['formal_assessment'] }),
+  m({
+    id: 'ai_drafting',
+    group: 'ai',
+    kind: 'addon',
+    dependsOn: ['foundations'],
+    licence: 'ai_drafting'
+  }),
+  // Working together
+  m({ id: 'build_together', group: 'together', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'build_together_voice',
+    group: 'together',
+    kind: 'addon',
+    dependsOn: ['build_together']
+  }),
+  m({
+    id: 'community_projects',
+    group: 'together',
+    kind: 'addon',
+    feature: 'projects',
+    dependsOn: ['accounts']
+  }),
+  m({ id: 'live_sessions', group: 'together', kind: 'addon', dependsOn: ['accounts'] }),
+  // Competitions and events (CPT-8)
+  m({
+    id: 'competitions',
+    group: 'competitions',
+    kind: 'addon',
+    feature: 'competitions',
+    dependsOn: ['accounts'],
+    competitionSwitch: 'competitions'
+  }),
+  ...(
+    [
+      ['community_competitions', 'competitions'],
+      ['official_competitions', undefined],
+      ['simulator_challenges', undefined],
+      ['real_robot_events', undefined],
+      ['match_play', undefined],
+      ['hosted_events', 'events']
+    ] as const
+  ).map(([id, licence]) =>
+    m({
+      id,
+      group: 'competitions',
+      kind: 'addon',
+      dependsOn: ['competitions'],
+      competitionSwitch: id,
+      // Official competitions are ours: no kind of organiser switch applies (CPT-8).
+      ...(id === 'official_competitions' ? {} : { organiserDefaults: true as const }),
+      ...(licence ? { licence } : {})
+    })
+  ),
+  m({
+    id: 'guest_teams',
+    group: 'competitions',
+    kind: 'addon',
+    feature: 'guest_teams',
+    legal: 'guest_teams',
+    dependsOn: ['hosted_events']
+  }),
+  m({
+    id: 'sponsors',
+    group: 'competitions',
+    kind: 'addon',
+    feature: 'sponsors',
+    dependsOn: ['official_competitions']
+  }),
+  m({
+    id: 'prizes',
+    group: 'competitions',
+    kind: 'addon',
+    feature: 'prizes',
+    dependsOn: ['competitions']
+  }),
+  // Families
+  m({ id: 'parent_engagement', group: 'families', kind: 'addon', dependsOn: ['accounts'] }),
+  ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
+    m({
+      id: `parent_${channel}`,
+      group: 'families',
+      kind: 'addon',
+      feature: 'parent_channels',
+      dependsOn: ['parent_engagement']
+    })
+  ),
+  m({
+    id: 'newsletter',
+    group: 'families',
+    kind: 'addon',
+    feature: 'newsletter',
+    legal: 'newsletter_subscriptions'
+  }),
+  // Parts and kits
+  m({ id: 'price_list', group: 'parts', kind: 'addon' }),
+  m({ id: 'where_to_buy', group: 'parts', kind: 'addon' }),
+  m({ id: 'class_kits', group: 'parts', kind: 'addon' }),
+  m({
+    id: 'kit_store',
+    group: 'parts',
+    kind: 'addon',
+    feature: 'store',
+    legal: 'kit_store',
+    subFeatures: ['project_kits']
+  }),
+  // Foundations
+  m({
+    id: 'foundations',
+    group: 'foundations',
+    kind: 'addon',
+    feature: 'foundations',
+    legal: 'foundations',
+    dependsOn: ['accounts']
+  }),
+  // Reports
+  m({ id: 'impact_reports', group: 'reports', kind: 'addon', dependsOn: ['accounts'] }),
+  m({ id: 'monthly_reports', group: 'reports', kind: 'addon', dependsOn: ['impact_reports'] }),
+  m({ id: 'paper_use', group: 'reports', kind: 'addon' })
+];
+
+export type ModuleId = string;
+
+const BY_ID = new Map(MODULES.map((d) => [d.id, d]));
+
+/** The module with this id, or undefined. */
+export const moduleDef = (id: string): ModuleDef | undefined => BY_ID.get(id);
+
+export interface RegisterProblem {
+  module: string;
+  message: string;
+}
+
+/** Every problem with a register: the build and the tests fail on any. */
+export function checkRegister(list: readonly ModuleDef[]): RegisterProblem[] {
+  const out: RegisterProblem[] = [];
+  const err = (module: string, message: string) => out.push({ module, message });
+  const ids = new Set<string>();
+  for (const d of list) {
+    if (!/^[a-z][a-z_]{2,39}$/.test(d.id)) err(d.id, 'id must be lower case letters and _');
+    if (ids.has(d.id)) err(d.id, 'is listed twice');
+    ids.add(d.id);
+  }
+  const byId = new Map(list.map((d) => [d.id, d]));
+  for (const d of list) {
+    for (const k of ORG_KINDS)
+      if (typeof d.defaults[k] !== 'boolean') err(d.id, `needs a default for ${k}`);
+    // Core learning is free at the core (§3): on by default for everyone.
+    if (d.kind === 'core') {
+      if (ORG_KINDS.some((k) => !d.defaults[k])) err(d.id, 'is core, so it is on for every kind');
+      if (d.legal) err(d.id, 'is core, so it can have no legal switch');
+      if (d.licence) err(d.id, 'is core, so no licence can withhold it');
+    }
+    for (const dep of d.dependsOn ?? []) {
+      const on = byId.get(dep);
+      if (!on) err(d.id, `depends on ${dep}, which is not a module`);
+      else if (d.kind === 'core' && on.kind !== 'core')
+        err(d.id, `is core, so it can't depend on the add-on ${dep}`);
+    }
+    if (d.organiserDefaults && !d.competitionSwitch)
+      err(d.id, 'takes organiser defaults only with a competition switch');
+  }
+  // No loops in the dependencies.
+  const state = new Map<string, 'visiting' | 'done'>();
+  const visit = (id: string, path: string[]): void => {
+    if (state.get(id) === 'done') return;
+    if (state.get(id) === 'visiting') {
+      err(id, `depends on itself: ${[...path, id].join(' → ')}`);
+      return;
+    }
+    state.set(id, 'visiting');
+    for (const dep of byId.get(id)?.dependsOn ?? []) visit(dep, [...path, id]);
+    state.set(id, 'done');
+  };
+  for (const d of list) visit(d.id, []);
+  // Every site feature switch belongs to a module (MOD-4), once as a sub-switch at most.
+  const claimed = new Map<Feature, string[]>();
+  for (const d of list)
+    for (const f of [...(d.feature ? [d.feature] : []), ...(d.subFeatures ?? [])])
+      claimed.set(f, [...(claimed.get(f) ?? []), d.id]);
+  for (const f of FEATURES) if (!claimed.has(f)) err('$', `site switch ${f} belongs to no module`);
+  for (const d of list)
+    for (const f of d.subFeatures ?? [])
+      if ((claimed.get(f) ?? []).length > 1) err(d.id, `sub-switch ${f} belongs to another module`);
+  const comp = list.filter((d) => d.competitionSwitch).map((d) => d.competitionSwitch);
+  for (const s of COMPETITION_SWITCHES)
+    if (comp.filter((c) => c === s).length !== 1)
+      err('$', `competition switch ${s} must belong to exactly one module`);
+  return out;
+}
+
+/** Why a module is off, in the order of spec §2; null when it is on. */
+export type StoppedBy =
+  | { level: 'unknown' }
+  | { level: 'legal'; key: string }
+  | { level: 'platform' }
+  | { level: 'needs'; module: string; because: Exclude<StoppedBy, { level: 'needs' }> }
+  | { level: 'organisation' }
+  | { level: 'kind' }
+  | { level: 'licence'; key: LicenceSwitch };
+
+/** What the check knows about the person and where they are. Unknown levels allow. */
+export interface ModuleContext {
+  /** Is this legal switch on? The site can't know (the server checks); leave it out there. */
+  legal?: (key: string) => boolean;
+  /** The platform switch (level 2). On the site: the module's site feature switch. */
+  platform?: (def: ModuleDef) => boolean;
+  /** The person's organisation kind; `none` for people with no organisation. */
+  orgKind?: OrgKind;
+  /** The organisation's own setting (level 3), or undefined when it has none. */
+  orgSetting?: (id: string) => boolean | undefined;
+  /** The default for a kind (level 3); the register's defaults when left out. */
+  kindDefault?: (def: ModuleDef, kind: OrgKind) => boolean;
+  /** A foundation's licence (level 4); only asked for foundations. */
+  licence?: (key: LicenceSwitch) => boolean;
+}
+
+/** The first level that stops a module here (MOD-2), or null when every level allows it. */
+export function moduleStoppedBy(
+  id: string,
+  ctx: ModuleContext = {},
+  seen = new Set<string>()
+): StoppedBy | null {
+  const def = BY_ID.get(id);
+  if (!def || seen.has(id)) return { level: 'unknown' };
+  if (def.legal && ctx.legal && !ctx.legal(def.legal)) return { level: 'legal', key: def.legal };
+  if (ctx.platform && !ctx.platform(def)) return { level: 'platform' };
+  for (const dep of def.dependsOn ?? []) {
+    const why = moduleStoppedBy(dep, ctx, new Set([...seen, id]));
+    if (why) return why.level === 'needs' ? why : { level: 'needs', module: dep, because: why };
+  }
+  if (def.kind === 'core') return null; // never withheld from one organisation (§3)
+  if (ctx.orgKind) {
+    const own = ctx.orgSetting?.(id);
+    if (own === false) return { level: 'organisation' };
+    if (own === undefined) {
+      const dflt = ctx.kindDefault ? ctx.kindDefault(def, ctx.orgKind) : def.defaults[ctx.orgKind];
+      if (!dflt) return { level: 'kind' };
+    }
+    if (ctx.orgKind === 'foundation' && def.licence && ctx.licence && !ctx.licence(def.licence))
+      return { level: 'licence', key: def.licence };
+  }
+  return null;
+}
+
+/** Is the module on for this person, here (MOD-2)? */
+export const moduleOn = (id: string, ctx: ModuleContext = {}): boolean =>
+  moduleStoppedBy(id, ctx) === null;
+
+/** The site's platform level: a module's site switch, or on when it has none. */
+export const sitePlatform =
+  (features: Record<Feature, boolean>) =>
+  (def: ModuleDef): boolean =>
+    def.feature ? features[def.feature] : true;
