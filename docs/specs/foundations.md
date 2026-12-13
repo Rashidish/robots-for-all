@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.2 · **Date:** 2026-12-11 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.21 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -25,6 +25,13 @@ The licence agreement with each foundation decides what they may do, and every c
 7. **AI help to draft lessons** sits behind a switch per foundation, set from the licence. All accountability for the content stays with the foundation.
 8. Foundation learners count in **our impact reporting** and in the **foundation's own reports**.
 9. We give each foundation **performance reports monthly, or on demand**.
+
+**Owner decisions (2026-12-13, on the draft licence outline; lawyer review §3.3):**
+
+10. **Who reviews what.** Inside its workspace the foundation serves its own people (its members, centres and schools) and stays accountable for its own lessons: no review by us. Our review applies only where a lesson is exposed to **our** public, the public library (decision 6, FO-23).
+11. **No subdomain.** A foundation's pages live on `robotsforall.org.za` under a path (for example `/f/<name>/`), never on a subdomain or its own domain (ADR-0002, zero-rating).
+12. **One learner profile for life.** Foundation learners use the same single profile as every learner (M5 FR-31 to FR-35): the foundation and its schools link to it, never own it. When the learner leaves or the agreement ends, the **family chooses** to keep the learner's own account, progress on our lessons, badges and certificates, or to delete it (§6.10).
+13. **Our enrolment and consent for everyone.** Parents consent through our own enrolment form (M5) for foundation learners too, whether a foundation, its centre or a school in its programme enrols them. Adults accept the terms of use; children get a short rules page instead of a click-wrap.
 
 ## 3. Scope
 
@@ -144,6 +151,17 @@ Admins, editors and checkers sign in with an authenticator app (MFA).
 | FO-41 | Competition and event figures in the foundation's impact report and monthly performance report (FO-31, FO-32), counts only. |
 | FO-42 | Competitions and events for members are part of the workspace; open events can be a paid add-on (an amount set in the back office; the funding model is parked). |
 
+### 6.10 Learners after a programme or agreement ends (owner, 2026-12-13)
+
+| ID | Requirement |
+|---|---|
+| FO-43 | **Enrolment and consent**: foundation learners are enrolled only through our enrolment (M5), with a parent's online confirmation, whoever enrols them (the foundation, a centre, or a school in its programme). The consent names the foundation. No foundation-specific enrolment form or click-wrap for children; adults accept the terms of use once (account, time, terms version logged). |
+| FO-44 | **One profile**: a foundation learner's profile is the same one-for-life profile as any learner's (M5 FR-31, FR-32). A child already on the platform is linked, not enrolled again; joining a foundation adds a link, leaving removes it. |
+| FO-45 | **The family's choice** when a learner leaves the foundation, or the agreement ends (FO-25): the parent (or the learner from 18, FR-34) is asked, in plain words, by the in-app inbox and the parent's channel, whether to **keep** the profile under our own privacy notice or **delete** it, with the portfolio download (FR-35) offered first. Kept: our lessons' progress, badges and certificates (as issued, with the foundation's branding) stay. Gone either way: the foundation's link, its staff's access, its own lessons (the device copy too, FO-13) and anything of the learner's held only for the foundation's programme (for example programme progress on its own lessons, kept only as a count). No answer in 60 days, or a reminder unanswered: M5's rule applies (kept while another class, club, event or the parent's account still uses it, otherwise deleted, FR-33). |
+| FO-46 | **Certificates outlive the agreement**: verification codes (FR-29) keep working after the agreement ends and after a profile is deleted. |
+| FO-47 | **Reports keep counts only**: the foundation's and our impact figures for its learners stay as counts after they leave; nothing personal is kept for the foundation. |
+| FO-48 | **Foundation pages on a path**: the workspace, programme pages and branded pages live under `robotsforall.org.za/f/<name>/` (or the existing `/foundation/` pages); no subdomain or other domain. |
+
 ## 7. Threat notes
 
 - **Locked lessons leaking:** every request checked by the server (membership, foundation switch, lesson status); short-lived signed links for images and templates; no lesson text in public caches, the sitemap or the public service worker's shared cache.
@@ -180,6 +198,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 - **FO-g** impact and performance reports, monthly and on demand (FO-30 to FO-35).
 - **FO-h** export and data (FO-36, FO-37).
 - **FO-i** competitions and events (FO-38 to FO-42), after competitions CPT-8 (the switches).
+- **FO-j** learners after a programme or agreement ends: one profile, our enrolment and consent, the family's choice, path not subdomain (FO-43 to FO-48).
 - ⏸ Owner review on the drafts preview, then a pilot with one foundation once the lawyer signs off.
 
 ## Version history
@@ -204,5 +223,6 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.16 | 2026-12-11 | FO-g1 built (migration 0172): foundation learners in our daily counts with their foundation, so our reports scope and filter by foundations; the foundation's own impact report in the console from the same counts, groups under 10 hidden, as CSV or print |
 | 0.17 | 2026-12-11 | FO-g2 built (migration 0173): the performance report on demand in the console, for any period, centre or programme; counts and percentages only, learner counts under 10 shown as *fewer than 10*; attendance waits for a way to record it |
 | 0.18 | 2026-12-11 | FO-g3 built (migration 0174): monthly reports made on the 1st for each foundation in force, kept, shown in the console's *Monthly reports* (new until opened, saved as PDF in the browser) and emailed to each admin with a link; the back office sees, resends and makes reports and compares foundations (counts only) |
+| 0.21 | 2026-12-13 | Planning chat: owner decisions 10–13 on the draft licence outline; §6.10 FO-43 to FO-48 (one profile, our consent, the family's choice to keep the account, no subdomain); FO-j queued |
 | 0.20 | 2026-12-12 | FO-i built (migration 0177): licence switches `competitions` and `events` (off, members only, open) checked by the server with the competition switches; members-only takes entries from its own centres and classes; events without registering again (verified foundations, published templates); its branding on competition pages, big screen, sheets, badges and certificates; competitions, events, entrants and competition certificates in its reports; the open-event fee recorded, not charged |
 | 0.19 | 2026-12-12 | FO-h built (migration 0175): the admin's export (lessons in our format with translations and pictures, programmes, monthly reports; any time, also after the end; audited; no learners' data) and the data-processing agreement recorded with the licence and shown in the console |
