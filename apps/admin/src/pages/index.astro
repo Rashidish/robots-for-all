@@ -17,6 +17,7 @@ import {
 import { iconSvg } from '../../../web/src/brand-icons';
 import { summaryCards, type Summary } from '../lib/home';
 import { LIMIT_HELP, type LimitUsage, usageWarnings, usageWords } from '../lib/limits';
+import { moduleLabel } from '../lib/modules';
 
 const { supabase, user, roles } = Astro.locals;
 interface Override {
@@ -40,6 +41,12 @@ let limitWarnings: LimitUsage[] = [];
 if (canManagePeople(roles)) {
   const { data } = await supabase.rpc('module_limit_usage');
   limitWarnings = usageWarnings((data as Record<string, unknown>[] | null) ?? []).slice(0, 10);
+}
+// Emergency stops (modules MOD-29): shown here until they are lifted.
+let emergencyStops: { module: string; reason: string; stopped_at: string }[] = [];
+if (canManagePeople(roles)) {
+  const { data } = await supabase.rpc('module_emergency_stops_list');
+  emergencyStops = (data as typeof emergencyStops | null) ?? [];
 }
 // Translations still to do, per language (more content spec §2.8): flagged here so nothing
 // learners would see in English is missed. Details are on Content → Languages → <language>.
@@ -168,6 +175,23 @@ const when = (iso: string) =>
           );
         })}
       </ul>
+    </section>
+  )}
+  {emergencyStops.length > 0 && (
+    <section aria-labelledby="stops">
+      <h2 id="stops">Emergency stops</h2>
+      <ul>
+        {emergencyStops.map((s) => (
+          <li class="error">
+            {moduleLabel(s.module)} is stopped for everyone since{' '}
+            {new Date(s.stopped_at).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' })}:{' '}
+            {s.reason}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <a href="/modules/">Modules</a>
+      </p>
     </section>
   )}
   {limitWarnings.length > 0 && (

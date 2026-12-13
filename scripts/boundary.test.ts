@@ -60,6 +60,10 @@ const BACK_OFFICE_ONLY: [RegExp, string][] = [
   [
     /['"`]module_(?:limit|sub)_preview['"`]|['"`]module_limit_usage['"`]/,
     'limit previews and use (modules MOD-27, MOD-28)'
+  ],
+  [
+    /['"`](?:emergency_stop_module|lift_emergency_stop|module_emergency_stops_list)['"`]/,
+    'the emergency stop (modules MOD-29)'
   ]
 ];
 
