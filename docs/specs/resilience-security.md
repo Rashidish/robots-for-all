@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-12-14 | RS-g3a built: alert emails to owners through notify (migration 0197: contacts, quiet hours, 30-minute escalation, cleared notices, job heartbeats), shown on Capacity; WhatsApp or SMS for critical alerts is RS-g3b |
 | 0.10 | 2026-12-13 | RS-a1 built: Actions pinned to commit SHAs, CODEOWNERS for the RS-15 paths without a catch-all, `scripts/supply-chain.test.ts`, `docs/github-settings.md`; the ruleset (RS-a2) is the owner's |
 | 0.9 | 2026-12-13 | RS-f1 built: the load test runner and scenarios (`npm run load-test`, `scripts/load/`, `docs/load-tests.md`); the runs on staging (RS-f2) are the owner's |
 | 0.8 | 2026-12-13 | RS-g1 built: telemetry tables, grouped alerts and one set of watermarks (migration 0196), the back-office Capacity view and open alerts on the home page; the job (RS-g2), sending (RS-g3) and intake and watcher (RS-g4) follow |

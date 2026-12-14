@@ -10,6 +10,7 @@ import {
   sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
   sendSponsorMail,
+  sendTelemetryAlerts,
   writeWeek
 } from './handler';
 
@@ -27,6 +28,7 @@ export default {
           : sendDue(env, deps),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
+        sendTelemetryAlerts(env, deps),
         sendFoundationReportMail(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
