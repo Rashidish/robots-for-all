@@ -3091,6 +3091,8 @@
   "plan_published": "Published on {date}",
   "parent_plan_message": "Your child's school published its Coding and Robotics assessment plan:",
   "parent_plan_link": "See the assessment plan",
+  "parent_report_message": "Term report entries are ready:",
+  "parent_report_link": "See the report entries",
   "learner_plan_link": "My school's assessment plan",
   "district_email_subject": "{school} asks for your agreement: AI first moderation in Coding and Robotics",
   "district_email_reminder_subject": "Reminder: {school} is waiting for your answer on AI first moderation",
@@ -5043,5 +5045,15 @@
   "status_state_down": "Not working",
   "status_state_maintenance": "Switched off for planned work",
   "status_updated": "Last changed {time}.",
-  "status_offline_note": "If you are offline, this is the copy saved the last time you opened it."
+  "status_offline_note": "If you are offline, this is the copy saved the last time you opened it.",
+  "report_title": "Report entries",
+  "report_intro": "Each learner's Coding and Robotics entry for the school's term report: the term mark, its code and the teacher's comment, once the school has signed the term off.",
+  "report_loading": "Loading the report entries…",
+  "report_none": "No signed-off report entries yet.",
+  "report_sign_in": "Sign in to see report entries: parents on their account, learners on this phone.",
+  "report_account": "Parent or teacher sign-in",
+  "report_learner": "Learner sign-in",
+  "report_term_line": "{name} · Term {term}, {year}",
+  "report_mark": "{percent}% · code {code}",
+  "report_signed": "Signed off by the school on {date}."
 }

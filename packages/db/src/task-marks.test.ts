@@ -1087,4 +1087,51 @@ describe('marks in the database (ASM-5b)', () => {
     expect(audit).toHaveLength(1);
     expect(audit.every((r) => !/percent|Strong/.test(r.d))).toBe(true);
   });
+
+  it('shows signed-off entries to the learner and their parent, with a link in the inbox (ASM-7b)', async () => {
+    const [, k1] = kids as [string, string];
+    const recent = { signedInAt: Math.floor(Date.now() / 1000) - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    for (const [i, k] of kids.entries())
+      await t.as(TEACHER, `select public.save_subject_entry($1, $2, 2027, 1, $3, $4, $5)`, [
+        cls,
+        k,
+        40 + i * 10,
+        3 + i,
+        i === 0 ? 'Strong builder.' : null
+      ]);
+    const mine = () =>
+      asLearner<{ nickname: string; term: number; percent: number; code: number }>(
+        k0,
+        `select nickname, term, percent, code from public.my_subject_entries()`
+      );
+    // Nothing shows, and no message is sent, before the sign-off.
+    expect(await mine()).toEqual([]);
+    expect(await t.as(PARENT, `select * from public.my_subject_entries()`)).toEqual([]);
+    await t.as(DH, `select public.sign_off_term($1, 2027, 1, 'Nomsa Dlamini')`, [cls], recent);
+    expect(await mine()).toEqual([{ nickname: 'Thandi R', term: 1, percent: 40, code: 3 }]);
+    const parent = await t.as<{ learner_id: string; comment: string | null; school: string }>(
+      PARENT,
+      `select learner_id, comment, school from public.my_subject_entries()`
+    );
+    expect(parent).toHaveLength(kids.length);
+    expect(parent.find((r) => r.learner_id === k0)).toMatchObject({
+      comment: 'Strong builder.',
+      school: 'Sizwe Primary'
+    });
+    // Another learner never sees k0's entry; the teacher sees none through this view.
+    expect(await asLearner(k1, `select learner_id from public.my_subject_entries()`)).toEqual([
+      { learner_id: k1 }
+    ]);
+    expect(await t.as(TEACHER, `select * from public.my_subject_entries()`)).toEqual([]);
+    // One message per child, carrying only the school and term, in the class's language.
+    const msgs = await t.owner<{ body: string; language: string }>(
+      `select body, language from public.parent_messages where kind = 'report' and user_id = $1`,
+      [PARENT]
+    );
+    expect(msgs).toHaveLength(kids.length);
+    expect(msgs.every((m) => m.body === 'Sizwe Primary · 1 · 2027' && m.language === 'en')).toBe(
+      true
+    );
+  });
 });

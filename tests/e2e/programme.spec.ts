@@ -588,3 +588,35 @@ test('the principal downloads formal records over 5 years old as CSV (ASM-6e2b)'
   expect(download.suggestedFilename()).toMatch(/^formal-records-archive-\d{4}-\d{2}-\d{2}\.csv$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
+
+test('a parent reads a child’s signed-off report entry (ASM-7b)', async ({ page }) => {
+  await page.addInitScript(session);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/my_subject_entries')
+      return reply([
+        {
+          learner_id: 'k1',
+          nickname: 'Thandi R',
+          school: 'Sizwe Primary',
+          class_name: 'Grade 5A',
+          language: 'en',
+          year: 2027,
+          term: 1,
+          percent: 74,
+          code: 6,
+          comment: 'Strong builder; explain the gears more.',
+          signed_at: '2027-03-30T09:00:00Z'
+        }
+      ]);
+    return reply(url.pathname.includes('/rpc/') ? null : []);
+  });
+  await page.goto('/report/');
+  await expect(page.getByRole('heading', { name: 'Thandi R' })).toBeVisible();
+  await expect(page.getByText('Sizwe Primary · Term 1, 2027')).toBeVisible();
+  await expect(page.getByText('74% · code 6 · Meritorious achievement')).toBeVisible();
+  await expect(page.getByText('Strong builder; explain the gears more.')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+});
