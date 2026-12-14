@@ -1134,4 +1134,46 @@ describe('marks in the database (ASM-5b)', () => {
       true
     );
   });
+
+  it('counts formal assessment into impact reporting, never a mark (ASM-7c)', async () => {
+    const alloc = await ready();
+    await save(alloc, k0, 0, 'marked', marks([16]));
+    for (const k of kids.slice(1)) await save(alloc, k, 0, 'missing', null);
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    for (const [i, k] of kids.entries())
+      await t.as(TEACHER, `select public.save_subject_entry($1, $2, 2027, 1, $3, $4, null)`, [
+        cls,
+        k,
+        i < 2 ? 75 : 45,
+        i < 2 ? 6 : 3
+      ]);
+    await t.as(DH, `select public.sign_off_term($1, 2027, 1, 'Nomsa Dlamini')`, [cls], {
+      signedInAt: Math.floor(Date.now() / 1000) - 60
+    });
+    await t.service(`select public.build_stats()`);
+    const rows = await t.owner<{ measure: string; kind: string | null; n: number }>(
+      `select measure, kind, sum(value)::int as n from public.stats_daily
+        where measure like 'formal_%' group by 1, 2 order by 1, 2`
+    );
+    expect(rows).toEqual([
+      { measure: 'formal_codes', kind: 'code_six', n: 2 },
+      { measure: 'formal_codes', kind: 'code_three', n: 2 },
+      { measure: 'formal_tasks_given', kind: null, n: kids.length },
+      { measure: 'formal_tasks_marked', kind: 'marked', n: 1 },
+      { measure: 'formal_tasks_marked', kind: 'missing', n: 3 }
+    ]);
+    // Counts carry no learner, no percentage and no comment.
+    const cols = await t.owner<{ column_name: string }>(
+      `select column_name from information_schema.columns
+        where table_schema = 'public' and table_name = 'stats_daily'`
+    );
+    expect(cols.map((c) => c.column_name)).not.toContain('learner_id');
+    // Rebuilt, not added to, when the nightly build runs again.
+    await t.service(`select public.build_stats()`);
+    expect(
+      await t.owner(
+        `select sum(value)::int as n from public.stats_daily where measure like 'formal_%'`
+      )
+    ).toEqual([{ n: 12 }]);
+  });
 });
