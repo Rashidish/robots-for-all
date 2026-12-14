@@ -11,11 +11,11 @@ export const posterSheets = (size: 'A4' | 'A3'): number => (size === 'A3' ? 2 : 
 
 export function countPoster(item: PosterItem, size: 'A4' | 'A3'): void {
   if (!countingOn()) return;
-  let store: Storage | null = null;
+  let store: Storage;
   try {
     store = window.localStorage;
   } catch {
-    return;
+    return; // Blocked storage: not counted.
   }
   queuePrint(store, {
     item,
