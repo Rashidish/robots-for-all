@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.95 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
+> **Version:** 0.96 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -309,6 +309,7 @@ translate: npm run translation-hash -- <lesson, topic or map id>   # translated_
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model>   # the helper's safety test set, live
 calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
+load:      LOAD_TARGET=<staging> LOAD_CONFIRM=<its host> npm run load-test -- <scenario>   # load test, never the live site (RS-1, docs/load-tests.md)
 ```
 Always commit `package-lock.json` changes; CI installs with `npm ci` and fails if it is out of date.
 
@@ -438,3 +439,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.93 | 2026-12-13 | Owner decision: content in `content/` moves from CC BY-SA 4.0 to CC BY-NC-SA 4.0 (§2.8, `content/LICENSE.md`) |
 | 0.94 | 2026-12-13 | Repo layout: `packages/modules`, the module register and check (modules MOD-a, migration 0178) |
 | 0.95 | 2026-12-13 | Commands: `npm run library-calibrate`, the community library judge's calibration run (project library PL-a5a) |
+| 0.96 | 2026-12-13 | Commands: `npm run load-test`, the load test runner (resilience and security RS-f1) |

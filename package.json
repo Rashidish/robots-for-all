@@ -31,7 +31,8 @@
     "go-live-check": "node --experimental-strip-types scripts/go-live-check.ts",
     "live-spike": "node --experimental-strip-types scripts/live-spike/run.ts",
     "helper-safety": "node --experimental-strip-types scripts/helper-safety.ts",
-    "library-calibrate": "node --experimental-strip-types scripts/library-calibrate.ts"
+    "library-calibrate": "node --experimental-strip-types scripts/library-calibrate.ts",
+    "load-test": "node --experimental-strip-types scripts/load-test.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.14.0",

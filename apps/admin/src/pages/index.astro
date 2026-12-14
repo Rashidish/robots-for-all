@@ -48,6 +48,17 @@ if (canManagePeople(roles)) {
   const { data } = await supabase.rpc('module_emergency_stops_list');
   emergencyStops = (data as typeof emergencyStops | null) ?? [];
 }
+// Open capacity and security alerts (resilience-security RS-26, migration 0196): owners.
+let openAlerts = 0;
+let criticalAlerts = 0;
+if (canManagePeople(roles)) {
+  const { data } = await supabase.rpc('telemetry_alerts_list', { p_days: 90 });
+  const open = ((data as { severity: string; cleared_at: string | null }[] | null) ?? []).filter(
+    (a) => a.cleared_at === null
+  );
+  openAlerts = open.length;
+  criticalAlerts = open.filter((a) => a.severity === 'critical').length;
+}
 // Translations still to do, per language (more content spec §2.8): flagged here so nothing
 // learners would see in English is missed. Details are on Content → Languages → <language>.
 let languages: LanguageRow[] = [];
@@ -175,6 +186,16 @@ const when = (iso: string) =>
           );
         })}
       </ul>
+    </section>
+  )}
+  {openAlerts > 0 && (
+    <section aria-labelledby="alerts">
+      <h2 id="alerts">Capacity alerts</h2>
+      <p class={criticalAlerts > 0 ? 'error' : undefined}>
+        {openAlerts} open {openAlerts === 1 ? 'alert' : 'alerts'}
+        {criticalAlerts > 0 ? `, ${criticalAlerts} critical` : ''}.{' '}
+        <a href="/capacity/">Capacity</a>
+      </p>
     </section>
   )}
   {emergencyStops.length > 0 && (
