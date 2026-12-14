@@ -1,6 +1,6 @@
 # ADR-0022: Live sessions media server: self-hosted LiveKit on our own domain
 
-- **Status:** Proposed. The spike (LS-1) is built and measured; the owner approves the server and its hosting cost before LS-2.
+- **Status:** Accepted (owner, 2026-12-14): self-hosted LiveKit on a Domains.co.za Linux EPYC VPS 2 (R419 a month; VPS 3 at R829 for the pilot), `live.robotsforall.org.za` and `turn.robotsforall.org.za`, Teraco Isando; data saver ceiling 200 kbps; TURN over TLS on 443 turned on from the start because the host's DDoS filtering of UDP has no exclusions. The spike (LS-1) is built and measured.
 - **Date:** 2026-12-10
 - **Decider:** Rashid Ishmail (server and cost); Claude Code (how)
 
