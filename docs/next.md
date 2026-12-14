@@ -293,7 +293,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
       - [x] **ASM-6e2b: the school's archive download** (2026-12-09, #409): *Formal records over 5 years old* under Sign off marks, for the principal: how many records and the first delete date, downloaded as CSV (Learner ID, task, class, due date, status, percent, marked date, locked hand-in, delete date). Not built: a notice to the principal when records enter the 90-day window (staff have no inbox yet; the planning chat to decide email or the account page).
 - [ ] ⏸ **Volunteer DH review:** a test school runs a term end to end without AI (owner arranges the DH; add the people check to `docs/test-plan.md`).
 - [ ] **ASM-7: reports** (§5.8): subject entries, parent and learner view, counts to impact reporting (never individual marks, never by gender below 10), cluster and district moderation packs (Learner IDs only). *Split (2026-12-14): the moderation packs came with ASM-6c2.*
-  - [x] **ASM-7a** subject entries per term (FR-R1) and the DH's term sign-off that locks them (FR-R2) (2026-12-14, #PRNUMx)
+  - [x] **ASM-7a** subject entries per term (FR-R1) and the DH's term sign-off that locks them (FR-R2) (2026-12-14, #524)
   - [ ] **ASM-7b** the parent's and learner's view of signed-off entries in the LoLT; messages carry only a link (FR-R4)
   - [ ] **ASM-7c** counts into impact reporting: tasks set, marked and moderated, on-time rates, codes by grade; minimum group 10, never by gender below 10 (FR-R5)
 - [ ] **SUB-4: AI checks** (submissions S4, assessment §6.4): code, photos and notes checked through the helper service under random IDs; informal "AI checked"; appeals; remote build challenges for competitions (unblocks competitions' "later" item).
