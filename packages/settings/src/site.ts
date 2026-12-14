@@ -45,7 +45,12 @@ export const FEATURES = [
   // Competitions CPT-8 (spec §4.7, CP-36): the competitions pages, links and event pages (off on
   // the live site; each kind, who may organise and each organisation have their own switches in
   // the database, which the server checks).
-  'competitions'
+  'competitions',
+  // Badge wall BW-c2 (spec BW-11): the learner's and the parent's badge wall, the class wall in the
+  // teacher's console, and the printed posters; sub-switches of the certificates module, on.
+  'badge_wall',
+  'class_wall',
+  'posters'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
