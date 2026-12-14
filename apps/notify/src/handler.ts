@@ -226,6 +226,34 @@ export async function sendDue(env: Env, deps: Deps, limit = 50, now = new Date()
   return sent;
 }
 
+/** How many emails one job sends at most in one run (RS-3): the rest wait five minutes. */
+export const MAIL_PER_RUN = 25;
+
+/**
+ * One job's queued emails (RS-3): at most MAIL_PER_RUN a run, each marked only once it went. A
+ * failure worth another try (the provider down, or not set up yet) ends the job's run, so an
+ * outage is tried once every five minutes, never once per email; one refused for good is skipped
+ * and stays queued for a person to look at. Returns how many were sent.
+ */
+export async function drainMail<T>(
+  due: T[] | null,
+  send: (row: T) => Promise<SendResult>,
+  mark: (row: T) => Promise<unknown>,
+  cap = MAIL_PER_RUN
+): Promise<number> {
+  let sent = 0;
+  for (const row of (due ?? []).slice(0, cap)) {
+    const r = await send(row);
+    if (!r.ok) {
+      if (!r.final) break;
+      continue;
+    }
+    await mark(row);
+    sent++;
+  }
+  return sent;
+}
+
 /**
  * The district's emails (ASM-3b): the link, then the reminders. Sent at any hour (they go to an
  * office); one not sent stays queued for the next run. Returns how many were sent.
@@ -236,14 +264,11 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
     p_now: now.toISOString()
   });
   const send = deps.email ?? (() => sendEmail(env));
-  let sent = 0;
-  for (const d of due ?? []) {
-    const r = await send({ to: d.email, ...districtEmail(d, site, en) });
-    if (!r.ok) continue;
-    await rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind });
-    sent++;
-  }
-  return sent;
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...districtEmail(d, site, en) }),
+    (d) => rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind })
+  );
 }
 
 /**
@@ -280,14 +305,11 @@ export async function sendSponsorMail(env: Env, deps: Deps): Promise<number> {
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const due = await rpc<SponsorDue[]>(env, deps, 'sponsor_mail_due', {});
   const send = deps.email ?? (() => sendEmail(env));
-  let sent = 0;
-  for (const d of due ?? []) {
-    const r = await send({ to: d.email, ...sponsorEmail(d, site, en) });
-    if (!r.ok) continue;
-    await rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id });
-    sent++;
-  }
-  return sent;
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...sponsorEmail(d, site, en) }),
+    (d) => rpc(env, deps, 'sponsor_mail_sent', { p_id: d.id })
+  );
 }
 
 /**
@@ -304,14 +326,11 @@ export async function sendFoundationReportMail(
   await rpc(env, deps, 'foundation_monthly_make', { p_now: now.toISOString() });
   const due = await rpc<FoundationReportDue[]>(env, deps, 'foundation_report_mail_due', {});
   const send = deps.email ?? (() => sendEmail(env));
-  let sent = 0;
-  for (const d of due ?? []) {
-    const r = await send({ to: d.email, ...foundationReportEmail(d, site, en) });
-    if (!r.ok) continue;
-    await rpc(env, deps, 'foundation_report_mail_sent', { p_id: d.id });
-    sent++;
-  }
-  return sent;
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...foundationReportEmail(d, site, en) }),
+    (d) => rpc(env, deps, 'foundation_report_mail_sent', { p_id: d.id })
+  );
 }
 
 /**
@@ -322,14 +341,11 @@ export async function sendNewsletterConfirmations(env: Env, deps: Deps): Promise
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   const due = await rpc<NewsletterConfirmDue[]>(env, deps, 'newsletter_confirm_due', {});
   const send = deps.email ?? (() => sendEmail(env));
-  let sent = 0;
-  for (const d of due ?? []) {
-    const r = await send({ to: d.email, ...confirmEmail(d, site, { en, zu }) });
-    if (!r.ok) continue;
-    await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
-    sent++;
-  }
-  return sent;
+  return drainMail(
+    due,
+    (d) => send({ to: d.email, ...confirmEmail(d, site, { en, zu }) }),
+    (d) => rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id })
+  );
 }
 
 /** How many newsletter emails one run sends at most (the monthly cap is the database's). */
@@ -378,15 +394,17 @@ export async function sendNewsletterWhatsApp(env: Env, deps: Deps): Promise<numb
   if (!template || !env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_ID) return 0;
   const languages = (env.WHATSAPP_NEWSLETTER_LANGUAGES ?? 'en').split(',').map((l) => l.trim());
   const due = await rpc<NewsletterWhatsAppDue[]>(env, deps, 'newsletter_whatsapp_due', {});
-  let sent = 0;
-  for (const d of due ?? []) {
-    const body = whatsappConfirmBody(d, template, languages, newsletterYes(d.token));
-    const r = await postTemplate(env, deps.fetch, d.phone, body);
-    if (!r.ok) continue;
-    await rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id });
-    sent++;
-  }
-  return sent;
+  return drainMail(
+    due,
+    (d) =>
+      postTemplate(
+        env,
+        deps.fetch,
+        d.phone,
+        whatsappConfirmBody(d, template, languages, newsletterYes(d.token))
+      ),
+    (d) => rpc(env, deps, 'newsletter_confirm_mailed', { p_id: d.id })
+  );
 }
 
 /**
