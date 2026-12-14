@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.97 (draft) · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 0.98 (draft) · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -442,3 +442,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.95 | 2026-12-13 | Commands: `npm run library-calibrate`, the community library judge's calibration run (project library PL-a5a) |
 | 0.96 | 2026-12-13 | Commands: `npm run load-test`, the load test runner (resilience and security RS-f1) |
 | 0.97 | 2026-12-14 | Owner decision: ADR-0029 accepted (AI helper and back-office specs private, migrations re-cut into a public and a private baseline (M3), a new GitHub organisation for the public repository); repo layout `packages/safety` |
+| 0.98 | 2026-12-14 | Logged from the planning chat (#520): §2.8 and §9.12, the repository split moves to version 2, after launch; §9.12 build with the split in mind, every new part classed in `docs/split-classes.json` (checked by `scripts/split-classes.test.ts`, SPLIT-1), one class per migration |
