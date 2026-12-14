@@ -1,0 +1,181 @@
+<script lang="ts">
+  // The breakout view (electronics lab EL-13): the micro:bit (or the battery pack when there is no
+  // micro:bit) drawn as a large board with its pins labelled down one edge; each other part beside
+  // it, with a wire from every leg to the pin it is joined to, coloured by job and tagged with the
+  // pin's name. Legs that meet another part say which. The same circuit as the breadboard and the
+  // diagram (EL-15). Tap a part to choose it. A list below says the same for screen readers.
+  import { BREAKOUT, type Breakout, type Job, pinY } from '../lab/breakout';
+  import type { PartKind } from '../../../../packages/circuit/src/parts';
+
+  interface Props {
+    breakout: Breakout;
+    selected: string | null;
+    label: string;
+    labels: Record<string, string>;
+    partName: (kind: PartKind) => string;
+    onchoose: (id: string) => void;
+  }
+  let { breakout, selected, label, labels, partName, onchoose }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const B = BREAKOUT;
+
+  // Red for 3 V or battery +, black for GND or battery −, one colour per signal pin (EL-13).
+  const COLOUR: Record<Job, string> = {
+    power: '#d32f2f',
+    ground: '#0b2e33',
+    p0: '#1565c0',
+    p1: '#2e7d32',
+    p2: '#6a1b9a',
+    other: '#5f6b6d'
+  };
+  const pinLabel = (name: string) =>
+    name === '+' ? t('lab_breakout_plus') : name === '-' ? t('lab_breakout_minus') : name;
+  const wirePath = (y1: number, y2: number) => {
+    const x1 = B.boardX + B.boardW;
+    const x2 = B.partX;
+    const mid = (x1 + x2) / 2;
+    return `M${String(x1)} ${String(y1)} C${String(mid)} ${String(y1)} ${String(mid)} ${String(y2)} ${String(x2)} ${String(y2)}`;
+  };
+  const tagText = (leg: Breakout['parts'][number]['legs'][number]) =>
+    leg.tag.kind === 'pin'
+      ? pinLabel(leg.tag.name)
+      : leg.tag.kind === 'part'
+        ? `${leg.tag.part} ${leg.tag.pin}`
+        : t('lab_breakout_none');
+</script>
+
+<svg
+  class="breakout"
+  viewBox={`0 0 ${String(B.width)} ${String(breakout.height)}`}
+  width="100%"
+  role="img"
+  aria-label={label}
+>
+  {#if breakout.hub}
+    <rect
+      x={B.boardX}
+      y={B.top}
+      width={B.boardW}
+      height={Math.max(60, breakout.pins.length * B.pinGap + 16)}
+      rx="10"
+      class={breakout.hub.kind === 'microbit' ? 'controller' : 'pack'}
+    />
+    <text x={B.boardX + 12} y={B.top + 16} class="hub-name">
+      {partName(breakout.hub.kind)}
+    </text>
+    {#each breakout.pins as p (p.name)}
+      <rect
+        x={B.boardX + B.boardW - 30}
+        y={p.y - 11}
+        width="30"
+        height="22"
+        rx="4"
+        class={p.usable ? 'pad' : 'pad unused'}
+      />
+      <text x={B.boardX + B.boardW - 15} y={p.y + 4} class="pin-name" text-anchor="middle">
+        {pinLabel(p.name)}
+      </text>
+    {/each}
+  {/if}
+  {#each breakout.parts as part (part.id)}
+    {#each part.legs as leg (leg.pin)}
+      {#if leg.to}
+        {@const y = pinY(breakout, leg.to)}
+        {#if y !== null}
+          <path d={wirePath(y, leg.y)} stroke={COLOUR[leg.job]} class="wire" />
+        {/if}
+      {/if}
+    {/each}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <g class="part" class:chosen={selected === part.id} onclick={() => onchoose(part.id)}>
+      <rect x={B.partX} y={part.y} width={B.partW} height={part.height} rx="8" class="card" />
+      <text x={B.partX + 10} y={part.y + 16} class="part-name">
+        {partName(part.kind)} · {part.id}
+      </text>
+      {#each part.legs as leg (leg.pin)}
+        <circle cx={B.partX} cy={leg.y} r="5" fill={COLOUR[leg.job]} />
+        <text x={B.partX + 10} y={leg.y + 4} class="leg">{leg.pin}</text>
+        <text x={B.partX + B.partW - 8} y={leg.y + 4} class="tag" text-anchor="end">
+          {tagText(leg)}
+        </text>
+      {/each}
+    </g>
+  {/each}
+</svg>
+
+<ul class="breakout-list">
+  {#each breakout.parts as part (part.id)}
+    <li>
+      <button type="button" aria-pressed={selected === part.id} onclick={() => onchoose(part.id)}>
+        {partName(part.kind)}
+        {part.id}
+      </button>:
+      {#each part.legs as leg, i (leg.pin)}
+        {leg.pin} → {tagText(leg)}{i < part.legs.length - 1 ? '; ' : ''}
+      {/each}
+    </li>
+  {/each}
+</ul>
+
+<style>
+  .breakout {
+    display: block;
+    max-width: 40rem;
+  }
+  .controller {
+    fill: #0b2e33;
+  }
+  .pack {
+    fill: #5f6b6d;
+  }
+  .hub-name {
+    fill: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pad {
+    fill: #f7c11a;
+  }
+  .pad.unused {
+    fill: #c9d3d4;
+  }
+  .pin-name {
+    fill: #0b2e33;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .wire {
+    fill: none;
+    stroke-width: 3;
+  }
+  .card {
+    fill: #fff;
+    stroke: #087e8b;
+    stroke-width: 1.5;
+  }
+  .chosen .card {
+    stroke: #f7c11a;
+    stroke-width: 3;
+  }
+  .part {
+    cursor: pointer;
+  }
+  .part-name {
+    fill: #0b2e33;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .leg,
+  .tag {
+    fill: #0b2e33;
+    font-size: 10px;
+  }
+  .breakout-list {
+    font-size: 0.875rem;
+    padding-left: 1.25rem;
+  }
+  .breakout-list button {
+    font: inherit;
+  }
+</style>

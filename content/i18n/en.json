@@ -5066,5 +5066,11 @@
   "report_learner": "Learner sign-in",
   "report_term_line": "{name} · Term {term}, {year}",
   "report_mark": "{percent}% · code {code}",
-  "report_signed": "Signed off by the school on {date}."
+  "report_signed": "Signed off by the school on {date}.",
+  "lab_breakout": "Breakout",
+  "lab_hint_breakout": "Each part's legs and the pin they join. Tap a part in the tray to add it, or a part to change it. Wire on the breadboard.",
+  "lab_breakout_all_pins": "Show all pins",
+  "lab_breakout_plus": "+",
+  "lab_breakout_minus": "−",
+  "lab_breakout_none": "not joined"
 }

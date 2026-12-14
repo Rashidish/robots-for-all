@@ -519,3 +519,43 @@ test.describe('The micro:bit lab lessons (electronics lab EL-e3)', () => {
     await program.getByRole('button', { name: 'Stop' }).click();
   });
 });
+
+test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
+  test('the breakout view shows each leg and the pin it joins; the view is remembered', async ({
+    page
+  }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await section.getByRole('button', { name: 'Breakout' }).click();
+    const breakout = section.getByRole('img', { name: 'Breakout' });
+    await expect(breakout).toBeVisible();
+    await expect(section.getByRole('img', { name: 'Breadboard' })).toHaveCount(0);
+    // The battery pack stands in for the board: its + and − are the pins; the resistor and the
+    // LED are beside it, each leg tagged with what it joins.
+    await expect(breakout.locator('g.part')).toHaveCount(2);
+    await expect(breakout.locator('path.wire')).toHaveCount(2);
+    await expect(section.getByText('Resistor r1: a → +; b → led1')).toBeVisible();
+    // Tap a part to choose it.
+    await breakout.locator('g.part').first().dispatchEvent('click');
+    await expect(section.getByRole('heading', { level: 2, name: /^Resistor 220 Ω/ })).toBeVisible();
+    // Remembered on this phone.
+    await page.reload();
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await expect(section.getByRole('button', { name: 'Breakout' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(section.getByRole('img', { name: 'Breakout' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('tapping a hole on the breadboard highlights every hole joined to it', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    const board = page.getByRole('img', { name: 'Breadboard' });
+    await expect(board.locator('rect.pin.joined')).toHaveCount(0);
+    await board.locator('g.hole').first().dispatchEvent('click');
+    expect(await board.locator('rect.pin.joined').count()).toBeGreaterThanOrEqual(5);
+  });
+});

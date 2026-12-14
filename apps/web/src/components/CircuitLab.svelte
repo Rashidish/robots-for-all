@@ -27,6 +27,9 @@
   import { voltsAt } from '../lab/meter';
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
+  import LabBreakout from './LabBreakout.svelte';
+  import { layoutBreakout } from '../lab/breakout';
+  import { readView, saveView, type LabView } from '../lab/view';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
@@ -75,8 +78,17 @@
   let selected = $state<string | null>(null);
   let notice = $state('');
   let zoom = $state(1);
-  /** Breadboard or circuit diagram (EL-3): two views of the same circuit. */
-  let view = $state<'board' | 'diagram'>('board');
+  /**
+   * Breakout, breadboard or circuit diagram (EL-3, EL-13 to EL-16): three views of the same
+   * circuit; the learner's last choice is remembered on this phone.
+   */
+  let view = $state<LabView>('board');
+  /** The breakout view's Show all pins (EL-13). */
+  let allPins = $state(false);
+  function setView(next: LabView) {
+    view = next;
+    saveView(store(), next);
+  }
   /** The meter (EL-6): probes for volts, and each part's current and voltage. Off at first. */
   let meter = $state(false);
   let keyHole = $state('');
@@ -96,6 +108,15 @@
   const met = $derived(goal ? goalMet(shown, goal, result) : []);
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
+  const breakout = $derived(view === 'breakout' ? layoutBreakout(circuit, allPins) : null);
+  /** The hole last tapped with Choose: every hole joined to it is highlighted (EL-14). */
+  let joinedTo = $state<string | null>(null);
+  const joined = $derived.by(() => {
+    if (!joinedTo || view !== 'board') return null;
+    const node = connections(circuit);
+    const n = node(joinedTo);
+    return HOLES.filter((h) => node(h.hole) === n).map((h) => h.hole);
+  });
   // Volts at any hole: the voltage of its node, or null when nothing joins it to the circuit.
   const nodeVolts = $derived(voltsAt(circuit, result));
   const reading = $derived.by(() => {
@@ -115,7 +136,13 @@
           ? t(tool.red && !tool.black ? 'lab_hint_meter_black' : 'lab_hint_meter_red')
           : tool.kind === 'join'
             ? t(tool.from === null ? 'lab_hint_join_from' : 'lab_hint_join_to')
-            : t(view === 'diagram' ? 'lab_hint_diagram' : 'lab_hint_choose')
+            : t(
+                view === 'diagram'
+                  ? 'lab_hint_diagram'
+                  : view === 'breakout'
+                    ? 'lab_hint_breakout'
+                    : 'lab_hint_choose'
+              )
   );
 
   function store(): Storage | null {
@@ -141,6 +168,7 @@
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
+    view = readView(store());
     try {
       const saved: unknown = JSON.parse(store()?.getItem(storeKey) ?? 'null');
       if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
@@ -242,6 +270,7 @@
     }
     const owner = used.get(hole);
     selected = owner ?? null;
+    joinedTo = joinedTo === hole ? null : hole;
     return true;
   }
 
@@ -424,7 +453,9 @@
       type="button"
       aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
       onclick={() => {
-        // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard.
+        // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
+        // breakout view wires on the breadboard until tap-to-connect comes (EL-g).
+        if (view === 'breakout') setView('board');
         tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
         selected = null;
         notice = '';
@@ -438,7 +469,7 @@
         aria-pressed={tool.kind === 'meter'}
         onclick={() => {
           tool = { kind: 'meter', red: null, black: null };
-          view = 'board';
+          setView('board');
           selected = null;
         }}
       >
@@ -451,7 +482,7 @@
         aria-pressed={tool.kind === 'place' && tool.part === kind}
         onclick={() => {
           selected = null;
-          if (view === 'diagram') placeFromDiagram(kind);
+          if (view === 'diagram' || view === 'breakout') placeFromDiagram(kind);
           else tool = { kind: 'place', part: kind };
         }}
       >
@@ -465,9 +496,19 @@
   <div class="views" role="group" aria-label={t('lab_view')}>
     <button
       type="button"
+      aria-pressed={view === 'breakout'}
+      onclick={() => {
+        setView('breakout');
+        tool = { kind: 'choose' };
+      }}
+    >
+      {t('lab_breakout')}
+    </button>
+    <button
+      type="button"
       aria-pressed={view === 'board'}
       onclick={() => {
-        view = 'board';
+        setView('board');
         if (tool.kind === 'join') tool = { kind: 'choose' };
       }}
     >
@@ -477,7 +518,7 @@
       type="button"
       aria-pressed={view === 'diagram'}
       onclick={() => {
-        view = 'diagram';
+        setView('diagram');
         tool = { kind: 'choose' };
       }}
     >
@@ -512,7 +553,27 @@
     </button>
   </div>
 
-  {#if diagram}
+  {#if breakout}
+    <div class="board-wrap breakout-wrap">
+      {#if breakout.hub?.kind === 'microbit'}
+        <label class="all-pins">
+          <input type="checkbox" bind:checked={allPins} />
+          {t('lab_breakout_all_pins')}
+        </label>
+      {/if}
+      <LabBreakout
+        {breakout}
+        {selected}
+        {labels}
+        {partName}
+        label={t('lab_breakout')}
+        onchoose={(id) => (selected = id)}
+      />
+    </div>
+    {#if !circuit.parts.length}
+      <p class="muted">{t('lab_empty')}</p>
+    {/if}
+  {:else if diagram}
     <div class="board-wrap diagram-wrap">
       <CircuitDiagram
         {diagram}
@@ -556,7 +617,11 @@
               y={h.y - 3}
               width="6"
               height="6"
-              class={tool.kind === 'wire' && tool.from === h.hole ? 'pin from' : 'pin'}
+              class={tool.kind === 'wire' && tool.from === h.hole
+                ? 'pin from'
+                : joined?.includes(h.hole)
+                  ? 'pin joined'
+                  : 'pin'}
             />
           </g>
         {/each}
@@ -1138,6 +1203,11 @@
     margin: 0 0 var(--space-2);
   }
 
+  .pin.joined {
+    fill: #f7c11a;
+    stroke: #0b2e33;
+    stroke-width: 1;
+  }
   .pin.from {
     fill: var(--color-focus);
   }

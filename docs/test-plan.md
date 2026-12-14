@@ -1,7 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.82 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
-> **Version:** 2.81 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 2.86 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -321,6 +320,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B293 | **Report entries for parents and learners** (ASM-7b): after the DH signs Term 1 off (B292), does each parent get one inbox message per child with a link, and does it open `/report/` in the class's language on a phone? Does the parent see only their own children's entries, with the code's description and the comment, and the learner (signed in on their phone) only their own? Does the WhatsApp, SMS or email copy carry only the school, term and link, never the mark? | |
 | B294 | **Formal assessment in impact reports** (ASM-7c): the day after B292, in the back office's report builder, do *Formal tasks given*, *Formal tasks marked* and *Term codes* show the class's counts by grade, and is a cell of fewer than 10 learners (a split by gender, say) hidden? Does nothing in the report name a learner or show a mark? | |
 | B295 | **My badge wall** (BW-a): as a Grade 4 learner with two badges, open *My page* on a cheap Android phone. Are both badges big, newest first, with their dates, and does a badge earned since the last visit glow once (not with *Reduce motion* on)? Do the *Badges to earn next* outlines say what is left in plain words and open the right lesson? As a Grade 1 learner, is the wall pictures only, and does tapping a badge say its name aloud in the page's language? With TalkBack, is each badge read with its name and date? With the phone in flight mode after one visit, does the wall still show? | |
+| B299 | **The lab's breakout view** (EL-f1): on a cheap Android phone, open a micro:bit lab lesson and tap *Breakout*. Can you read every pin name and follow each coloured wire from a part's leg to its pin? Does *Show all pins* add the other pins, greyed? Tap a part: is it chosen? Reload: is *Breakout* still the view? On the breadboard, tap a hole: are the joined holes plain to see? Is the colour of each wire clear enough to tell 3V (red), GND (black) and P0–P2 apart, including for colour-blind learners (the pin name is on each leg)? | |
 | B285 | **What's kept for the programme** (FO-j3): on staging, with a test foundation, 10 or more learners finish one of its own lessons, then leave (remove them from the class): the performance report for the whole foundation shows *Times done by learners who have since left*, and a report for one centre shows "—" for it; the learners' own badges and our lessons' progress are still on their pages, and a learner's phone no longer opens the foundation's lesson. | |
 | B286 | **Status page** (RS-e): on staging, in the back office's *Status page*, set the AI helper to *Not working* with a short note and save: does a pull request open, and after it merges does `/status/` say *Some parts are not working.*, the helper's row *Not working* and the note? Is the state clear without colour (read it with a screen reader at 360 px)? Turn the phone's data off and open `/status/` again: does the saved copy show with its *Last changed* time? Set everything back to *Working*. | |
 | B271 | **The AI helper and the weekly question as modules** (MOD-c2): in the back office set the AI helper off for a test school. As its teacher on a phone, ask the helper: does it say in plain words that it isn't switched on for your school, with the common questions still there? As a child of that school on a lesson page, the same? Set only *AI helper for children* off: does the teacher ask and the child not? Set parent engagement off for the school: does a parent's inbox say the weekly question is switched off, with old messages still there, also offline, and does no new weekly question arrive on their day? Set both back to the default and check they work again. |  |
@@ -569,6 +569,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.67 | 2026-12-13 | B280: near a limit (MOD-g2a) |
 | 2.68 | 2026-12-13 | B281: the emergency stop (MOD-g3) |
 | 2.69 | 2026-12-13 | B282: limits for your classes (MOD-g2b) |
+| 2.86 | 2026-12-14 | B299: the lab's breakout view (EL-f1); one version line |
 | 2.82 | 2026-12-14 | B295: my badge wall (BW-a) |
 | 2.81 | 2026-12-14 | B294: formal assessment in impact reports (ASM-7c) |
 | 2.80 | 2026-12-14 | B293: report entries for parents and learners (ASM-7b) |
