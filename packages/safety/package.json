@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/safety",
+  "private": true,
+  "description": "The automatic safety check on words (M6 spec §6, FR-11, FR-13, FR-16): shared by the AI helper and the foundation lesson store, so the public half can run it without the private helper (ADR-0029)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/check.ts"
+  }
+}

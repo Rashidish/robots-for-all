@@ -2,6 +2,8 @@
 // it before anyone sees it. A sentence that mentions something we never advise is allowed only
 // when it warns against it ("never use mains", "an adult must cut this"); otherwise the whole
 // answer is replaced by the safe message. Links are taken out; long answers are cut at a sentence.
+// Shared by the AI helper and the foundation lesson store (packages/safety, ADR-0029), so the
+// public half runs it without the private helper.
 
 interface Rule {
   name: string;

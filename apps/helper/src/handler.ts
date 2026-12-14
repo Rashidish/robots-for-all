@@ -10,7 +10,7 @@
 //        newsletter writer (owner or communications) gets two short openings (newsletter NL-c2)
 // Every reply is no-store JSON: {status, answer?}. A status other than "ok" is a reason the page
 // shows in the person's language (off, daily_cap, refused, blocked, safety, ...).
-import { checkAnswer, soundsUnsafe } from './check.ts';
+import { checkAnswer, soundsUnsafe } from '../../../packages/safety/src/check.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
 import { NEWSLETTER_PROMPT, factsText, parseOpenings, readFacts } from './newsletter.ts';
 import { promptFor } from './prompts.ts';

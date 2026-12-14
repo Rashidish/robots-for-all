@@ -2,7 +2,7 @@
 // children's rules, checked automatically, stored without human review (owner decision 6) and
 // shown with the AI disclaimer. An answer that fails the check is dropped; a lesson with fewer
 // than 3 good questions keeps what it had and is tried again the next day.
-import { checkAnswer } from './check.ts';
+import { checkAnswer } from '../../../packages/safety/src/check.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
 import type { Provider } from './providers/types.ts';
 
