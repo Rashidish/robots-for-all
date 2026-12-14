@@ -597,7 +597,14 @@
             {#if qr[c.id]}
               <img class="qr" src={qr[c.id]} alt={t('account_class_qr')} width="200" height="200" />
             {/if}
-            <ClassProgress {client} {labels} classId={c.id} language={c.language} {helper} />
+            <ClassProgress
+              {client}
+              {labels}
+              classId={c.id}
+              language={c.language}
+              {helper}
+              className={c.name}
+            />
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
             <ClassModules {client} {labels} classId={c.id} />
