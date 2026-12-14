@@ -4,6 +4,7 @@
   // saves a copy of everything kept, or deletes the child's profile and records for good.
   // Shown only to adults who have children; the database checks every action.
   import { onMount } from 'svelte';
+  import ParentBadgeWall from './ParentBadgeWall.svelte';
   import { certTitle } from '../competitions/awards';
   import type { AccountClient } from '../account/client';
   import ModuleNotice from './ModuleNotice.svelte';
@@ -46,7 +47,9 @@
   // Each child's progress (FR-16): their lessons, what is "Not yet", what a teacher checked.
   let progress = $state<Record<string, ProgressRecord[]>>({});
   let sheets = $state<Record<string, SheetSummary>>({});
-  let childBadges = $state<Record<string, { id: string; badge_id: string }[]>>({});
+  let childBadges = $state<Record<string, { id: string; badge_id: string; awarded_at: string }[]>>(
+    {}
+  );
   // Competition certificates (competitions CPT-5, CP-12), once results are confirmed.
   interface CompAward {
     id: string;
@@ -81,11 +84,11 @@
       }
     }
     compAwards ??= await client.rpc<CompAward[]>('my_children_competition_awards', {});
-    childBadges[child.id] = await client.select<{ id: string; badge_id: string }>(
-      'badge_awards',
-      'id,badge_id',
-      `learner_id=eq.${child.id}&revoked_at=is.null`
-    );
+    childBadges[child.id] = await client.select<{
+      id: string;
+      badge_id: string;
+      awarded_at: string;
+    }>('badge_awards', 'id,badge_id,awarded_at', `learner_id=eq.${child.id}&revoked_at=is.null`);
     progress[child.id] = await client.select<ProgressRecord>(
       'sheet_records',
       'id,learner_id,lesson_id,sheet_code,steps_done,i_can,built_working,team_sheet,recorded_at,checked_at,revoked_at',
@@ -427,6 +430,11 @@
             (e.currentTarget as HTMLDetailsElement).open && run(() => loadProgress(child))}
         >
           <summary>{t('progress_child_title')}</summary>
+          <ParentBadgeWall
+            {labels}
+            nickname={child.nickname}
+            awards={childBadges[child.id] ?? []}
+          />
           {#if (childBadges[child.id] ?? []).length > 0}
             <ModuleNotice
               module="certificates"

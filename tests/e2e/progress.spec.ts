@@ -269,7 +269,9 @@ test.describe('progress (M5)', () => {
       if (url.pathname === '/db/rest/v1/sheet_records')
         return route.fulfill(json([record({ i_can: [true, false, true] })]));
       if (url.pathname === '/db/rest/v1/badge_awards')
-        return route.fulfill(json([{ id: 'a9', badge_id: 'i-can' }]));
+        return route.fulfill(
+          json([{ id: 'a9', badge_id: 'i-can', awarded_at: '2026-12-01T10:00:00Z' }])
+        );
       return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
     });
     await page.goto('/account/');
@@ -278,6 +280,13 @@ test.describe('progress (M5)', () => {
     await expect(item).toBeVisible();
     await expect(item).toContainText('Crank');
     await expect(page.getByRole('list', { name: 'Badges' })).toContainText('I Can!');
+    // The child's badge wall (BW-4): dates, and a picture made on this phone with the nickname.
+    const wall = page.getByRole('region', { name: 'Badge wall' });
+    await expect(wall).toContainText('Earned');
+    const picture = page.waitForEvent('download');
+    await wall.getByRole('button', { name: 'Save as picture' }).click();
+    expect((await picture).suggestedFilename()).toBe('thandi-r-badge-wall.png');
+    await expect(wall.getByRole('status')).toContainText('Picture saved');
     // The certificate goes straight to downloads; the page never shows the name (FR-24).
     const asked: unknown[] = [];
     await page.route('**/cert/certificate', (route) => {
