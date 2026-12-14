@@ -37,6 +37,10 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Community projects: “Get the parts as a kit” when every part of a project is in a kit (PL-d4; shows only while the kit store is on too)',
   foundations:
     'Foundation console on /foundation/ for foundations and NGOs (FO-a2; the server also needs the foundations legal switch)',
+  badge_wall:
+    'Badge wall: next badges and the glow on My page, and the child’s wall for parents (BW-11; off leaves a plain list of badges)',
+  class_wall: 'Class badge wall in the teacher’s console, with projector mode (BW-11)',
+  posters: 'Badge posters printed from the phone and the parent’s saved picture (BW-11)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

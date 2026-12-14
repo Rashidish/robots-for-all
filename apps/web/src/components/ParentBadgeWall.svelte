@@ -5,6 +5,8 @@
   // public, never compared with other children (BW-8, BW-9).
   import { wall } from '../learner/badge-wall';
   import { drawWall, pictureName } from '../account/badge-picture';
+  import { badgeSwitchOn } from '../account/badge-switches';
+  import { countPoster } from '../account/poster-count';
 
   interface Props {
     labels: Record<string, string>;
@@ -56,11 +58,14 @@
     };
     addEventListener('afterprint', done);
     // Let the poster render before the print dialog opens.
-    requestAnimationFrame(() => window.print());
+    requestAnimationFrame(() => {
+      countPoster('badge-wall', 'A4');
+      window.print();
+    });
   }
 </script>
 
-{#if earned.length > 0}
+{#if earned.length > 0 && badgeSwitchOn('badge-wall')}
   <section class="parent-wall" aria-label={t('badge_wall_child')}>
     <ul class="grid">
       {#each earned as b (b.badge_id)}
@@ -71,14 +76,16 @@
         </li>
       {/each}
     </ul>
-    <p class="actions">
-      <button type="button" class="button" disabled={busy} onclick={savePicture}>
-        {t('badge_wall_save_picture')}
-      </button>
-      <button type="button" class="button" disabled={busy} onclick={printPoster}>
-        {t('badge_wall_print_poster')}
-      </button>
-    </p>
+    {#if badgeSwitchOn('posters')}
+      <p class="actions">
+        <button type="button" class="button" disabled={busy} onclick={savePicture}>
+          {t('badge_wall_save_picture')}
+        </button>
+        <button type="button" class="button" disabled={busy} onclick={printPoster}>
+          {t('badge_wall_print_poster')}
+        </button>
+      </p>
+    {/if}
     {#if note}<p role="status">{note}</p>{/if}
   </section>
 {/if}
