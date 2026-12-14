@@ -1,0 +1,173 @@
+<script lang="ts">
+  // A child's badge wall for their parent (badge wall spec BW-4): every badge earned, newest first,
+  // with dates; Save as picture (a PNG drawn on this phone) and Print poster (A4, printed from this
+  // phone). Both carry the child's nickname only; nothing is sent to us or stored by us. Never
+  // public, never compared with other children (BW-8, BW-9).
+  import { wall } from '../learner/badge-wall';
+  import { drawWall, pictureName } from '../account/badge-picture';
+
+  interface Props {
+    labels: Record<string, string>;
+    nickname: string;
+    awards: { badge_id: string; awarded_at: string }[];
+  }
+  let { labels, nickname, awards }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const name = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
+  const date = (iso: string) => new Date(iso).toLocaleDateString();
+  const earned = $derived(wall(awards, null));
+  const title = $derived(t('badge_wall_poster_title').replace('{name}', nickname));
+  let busy = $state(false);
+  let note = $state('');
+  let printing = $state(false);
+
+  async function savePicture() {
+    busy = true;
+    note = '';
+    try {
+      const png = await drawWall(
+        title,
+        t('badge_wall_poster_footer'),
+        earned.map((b) => ({ id: b.badge_id, name: name(b.badge_id), date: date(b.awarded_at) }))
+      );
+      if (!png) {
+        note = t('badge_wall_picture_failed');
+        return;
+      }
+      const url = URL.createObjectURL(png);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pictureName(nickname);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      note = t('badge_wall_picture_saved');
+    } finally {
+      busy = false;
+    }
+  }
+
+  function printPoster() {
+    printing = true;
+    document.body.classList.add('printing-poster');
+    const done = () => {
+      document.body.classList.remove('printing-poster');
+      printing = false;
+      removeEventListener('afterprint', done);
+    };
+    addEventListener('afterprint', done);
+    // Let the poster render before the print dialog opens.
+    requestAnimationFrame(() => window.print());
+  }
+</script>
+
+{#if earned.length > 0}
+  <section class="parent-wall" aria-label={t('badge_wall_child')}>
+    <ul class="grid">
+      {#each earned as b (b.badge_id)}
+        <li>
+          <img src={`/badges/${b.badge_id}.svg`} alt="" width="72" height="86" />
+          <span class="name">{name(b.badge_id)}</span>
+          <span class="date">{t('badge_wall_earned')} {date(b.awarded_at)}</span>
+        </li>
+      {/each}
+    </ul>
+    <p class="actions">
+      <button type="button" class="button" disabled={busy} onclick={savePicture}>
+        {t('badge_wall_save_picture')}
+      </button>
+      <button type="button" class="button" disabled={busy} onclick={printPoster}>
+        {t('badge_wall_print_poster')}
+      </button>
+    </p>
+    {#if note}<p role="status">{note}</p>{/if}
+  </section>
+{/if}
+
+{#if printing}
+  <div class="poster" aria-hidden="true">
+    <h2>{title}</h2>
+    <ul>
+      {#each earned as b (b.badge_id)}
+        <li>
+          <img src={`/badges/${b.badge_id}.svg`} alt="" width="140" height="168" />
+          <strong>{name(b.badge_id)}</strong>
+          <span>{date(b.awarded_at)}</span>
+        </li>
+      {/each}
+    </ul>
+    <p class="footer">{t('badge_wall_poster_footer')}</p>
+  </div>
+{/if}
+
+<style>
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--space-4);
+  }
+  .grid li {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.25rem;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .date {
+    font-size: 0.875rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+  }
+  .poster {
+    display: none;
+  }
+  /* The poster prints alone, on A4, the badges three to a row. */
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    :global(body.printing-poster *) {
+      visibility: hidden;
+    }
+    :global(body.printing-poster .poster),
+    :global(body.printing-poster .poster *) {
+      visibility: visible;
+    }
+    :global(body.printing-poster .poster) {
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      color: #0b2e33;
+      text-align: center;
+    }
+    .poster h2 {
+      color: #087e8b;
+      font-size: 28pt;
+    }
+    .poster ul {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8mm;
+    }
+    .poster li {
+      display: grid;
+      justify-items: center;
+      break-inside: avoid;
+    }
+    .poster .footer {
+      margin-top: 10mm;
+      color: #087e8b;
+      font-weight: 600;
+    }
+  }
+</style>
