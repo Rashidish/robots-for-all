@@ -12,6 +12,7 @@
   import Irregularities from './Irregularities.svelte';
   import PaperOnline from './PaperOnline.svelte';
   import FormalArchive from './FormalArchive.svelte';
+  import TermSignOffs from './TermSignOffs.svelte';
 
   interface Props {
     client: AccountClient;
@@ -210,6 +211,7 @@
       </li>
     {/each}
   </ul>
+  {#if tasks}<TermSignOffs {client} {labels} {orgId} />{/if}
   {#if tasks}<ModeratorLinks {client} {labels} {orgId} {tasks} />{/if}
   <Irregularities {client} {labels} {orgId} />
   <PaperOnline {client} {labels} {orgId} />

@@ -104,7 +104,8 @@
     "baseline_until": "0199",
     "classes": {
       "0200": "public",
-      "0201": "public"
+      "0201": "public",
+      "0202": "public"
     }
   }
 }

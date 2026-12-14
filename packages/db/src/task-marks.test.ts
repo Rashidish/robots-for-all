@@ -1007,4 +1007,84 @@ describe('marks in the database (ASM-5b)', () => {
       )
     ).toEqual([{ n: 5 }]);
   });
+
+  it('saves subject entries per term and locks the term once a DH signs it off (ASM-7a)', async () => {
+    const [, k1] = kids as [string, string];
+    const now = Math.floor(Date.now() / 1000);
+    const recent = { signedInAt: now - 60 };
+    await t.as(DH, `select public.touch_adult('Nomsa Dlamini')`);
+    const entry = (
+      learner: string,
+      percent: number,
+      code: number,
+      comment: string | null,
+      who = TEACHER
+    ) =>
+      t.as(who, `select public.save_subject_entry($1, $2, 2027, 1, $3, $4, $5) as at`, [
+        cls,
+        learner,
+        percent,
+        code,
+        comment
+      ]);
+    const sign = (who: string, name: string, opts: { signedInAt?: number } = recent) =>
+      t.as(who, `select public.sign_off_term($1, 2027, 1, $2) as at`, [cls, name], opts);
+    await expect(entry(k0, 72.25, 6, null, PARENT)).rejects.toThrow(/only the class/);
+    await expect(entry(k0, 120, 7, null)).rejects.toThrow(/from 0 to 100/);
+    await expect(entry(k0, 72, 8, null)).rejects.toThrow(/from 1 to 7/);
+    await expect(entry(k0, 72, 6, 'x'.repeat(301))).rejects.toThrow(/300 characters/);
+    await entry(k0, 72.25, 6, '  Strong builder; explain the gears more.  ');
+    await entry(k0, 74, 6, 'Strong builder.');
+    await expect(sign(TEACHER, 'x')).rejects.toThrow(/only a DH/);
+    await expect(sign(DH, 'Nomsa Dlamini', { signedInAt: now - 86400 })).rejects.toThrow(
+      /recent sign-in/
+    );
+    await expect(sign(DH, 'Nomsa D')).rejects.toThrow(/type your name/);
+    await expect(sign(DH, 'Nomsa Dlamini')).rejects.toThrow(/no entry yet: 3 learner/);
+    expect(
+      await t.as(
+        DH,
+        `select term, learners, entries, signed_at from public.school_term_entries($1)`,
+        [school]
+      )
+    ).toEqual([{ term: 1, learners: 4, entries: 1, signed_at: null }]);
+    await expect(
+      t.as(TEACHER, `select * from public.school_term_entries($1)`, [school])
+    ).rejects.toThrow(/only a DH/);
+    await entry(k1, 45, 3, null);
+    for (const k of kids.slice(2)) await entry(k, 30, 2, null);
+    await sign(DH, ' nomsa dlamini');
+    await expect(sign(DH, 'Nomsa Dlamini')).rejects.toThrow(/already signed off/);
+    await expect(entry(k0, 80, 7, null)).rejects.toThrow(/term is locked/);
+    // Another term is still open.
+    await t.as(TEACHER, `select public.save_subject_entry($1, $2, 2027, 2, 50, 4, null)`, [
+      cls,
+      k0
+    ]);
+    const rows = await t.as<{
+      term: number;
+      percent: number;
+      code: number;
+      comment: string | null;
+      signed: boolean;
+    }>(
+      DH,
+      `select term, percent, code, comment, signed_at is not null as signed
+         from public.class_subject_entries($1) where learner_id = $2 order by term`,
+      [cls, k0]
+    );
+    expect(rows).toEqual([
+      { term: 1, percent: 74, code: 6, comment: 'Strong builder.', signed: true },
+      { term: 2, percent: 50, code: 4, comment: null, signed: false }
+    ]);
+    await expect(
+      t.as(PARENT, `select * from public.class_subject_entries($1)`, [cls])
+    ).rejects.toThrow(/only the class/);
+    // The audit log keeps no marks or comments.
+    const audit = await t.owner<{ d: string }>(
+      `select coalesce(after::text, '') as d from public.audit_log where action = 'term.signoff'`
+    );
+    expect(audit).toHaveLength(1);
+    expect(audit.every((r) => !/percent|Strong/.test(r.d))).toBe(true);
+  });
 });

@@ -725,7 +725,7 @@ test('the teacher sees term and year marks to date, offline after one visit', as
   await page
     .getByRole('listitem')
     .filter({ hasText: second.nickname })
-    .getByRole('button', { name: 'Save' })
+    .getByRole('button', { name: 'Save', exact: true })
     .click();
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
   expect(admissions).toEqual([{ class: 'c1', learner: second.learner_id, number: '2027/0145' }]);
