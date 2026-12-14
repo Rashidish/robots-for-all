@@ -437,7 +437,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **CR-c:** back-office code picker and AI-suggested codes, plus a batch run to tag existing lessons (CR-5). (2026-12-10, #438)
 - [x] **CR-d:** teachers' reference page and CAPS filter (CR-4) (2026-12-10, #442): `/caps/` (phase, grade, area; per-grade wording, terms, lessons) and the **CAPS code** filter on Lessons.
 - [ ] ⏸ **Owner reviews `/caps/`** on the drafts preview (CR-d); CR-e waits for it.
-- [x] **CR-e: Senior Phase gap check** (done 2026-12-14, #PRNUMx; built past the ⏸ above) (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example sound level, logo touch, PIR, moisture, relay, NeoPixel; radio is covered by the On-screen radio section), and queue small fixes as notes for the planning chat. No new features in this item.
+- [x] **CR-e: Senior Phase gap check** (done 2026-12-14, #529; built past the ⏸ above) (`docs/caps-senior-codes.md`, Tables 2-8 and 2-9). List in `docs/test-plan.md` or a build note which Grade 7–9 micro:bit blocks and parts our editor, on-screen micro:bit and simulator don't yet cover (for example sound level, logo touch, PIR, moisture, relay, NeoPixel; radio is covered by the On-screen radio section), and queue small fixes as notes for the planning chat. No new features in this item.
 - [x] **Gazetted Grades 7–9 CAPS** uploaded by the owner and turned into `docs/caps-senior-codes.md` (2026-11-29).
 - [ ] ⏸ **Before go-live:** the owner uploads the gazetted Grades 4–6 CAPS; the planning chat updates the list; then update the data.
 
