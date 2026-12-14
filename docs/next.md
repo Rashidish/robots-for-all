@@ -18,6 +18,7 @@
 ## CLAUDE.md changes to log
 
 - 2026-12-14 (planning chat): §2.8 and §9.12, the repository split moves from "before go-live" to **version 2, after launch** (owner); the boundary rule stays.
+- 2026-12-14 (planning chat): §9.12, **build with the split in mind**: every new app, package, script, spec and migration classed public or private when created (`docs/split-classes.json`); one class per migration.
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
@@ -554,6 +555,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Version 2 (after launch): split the repository (owner, 2026-12-12; moved to version 2 by the owner, 2026-12-14)
 
 - [x] **REPO-a: ADR for the open and closed parts**: which apps, packages, Workers, migrations and content go to the **public** repository (site, learner app, shared packages, Workers' code without secrets) and which stay in the **private** one (back office, AI generation and prompts, review workflow, reports, real settings, the module grants and packages); how the private part builds and deploys against the public one. *(2026-12-13, #508: ADR-0029 proposed; the owner answers its four questions before REPO-b)*
+- [ ] **SPLIT-1: build with the split in mind** (owner, 2026-12-14; ADR-0029's classes, CLAUDE.md §9.12): `docs/split-classes.json` lists every app, package, script, spec folder and migration as `public` or `private` (from ADR-0029's table); a CI check fails when a new one isn't listed, when public code imports a private part (`apps/admin`, `apps/helper`, private packages), or when a new migration mixes public and private objects. Small, so the split in version 2 stays mechanical. **Do this one now, ahead of the version 2 items.**
 - [ ] ⏸ **REPO-b: the split** *(paused by the owner, 2026-12-14: the repository stays public and in one piece for now; the steps below wait until the owner restarts the split)*: a new public repository made from a clean copy of the public parts only, **with fresh history**, so the back office was never in it; this repository stays private and holds the rest; CI and deploys working from both.
   - [x] **REPO-b1: the decision and the first boundary rule** (2026-12-14, #517): the owner accepted ADR-0029 with **M3** (a fresh public and private baseline), `apps/helper` and back-office specs private, and a new GitHub organisation; the baseline plan is in the ADR. The safety check on words moved from `apps/helper` to `packages/safety` (the public lesson store used it); the boundary test refuses any public import of `apps/helper`.
   - [ ] ⏸ **Owner approves the baseline plan** (ADR-0029, *The baseline*): one schema cut into `public.sql` and `private.sql` from a checked list, proved identical to 0001–0199, new migrations from 1000 on one counter.
