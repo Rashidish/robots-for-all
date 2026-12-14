@@ -252,6 +252,14 @@ describe('evidence (submissions spec §3, FR-S2)', () => {
     expect(lessonSchema.safeParse({ ...valid, evidence: e }).success).toBe(false);
   });
 
+  it('lab_view locks a lesson with a lab to one view (EL-16)', () => {
+    const withLab = { ...valid, lab: 'led-resistor' };
+    expect(lessonSchema.parse({ ...withLab, lab_view: 'board' }).lab_view).toBe('board');
+    expect(lessonSchema.parse(withLab).lab_view).toBeNull();
+    expect(lessonSchema.safeParse({ ...withLab, lab_view: 'sideways' }).success).toBe(false);
+    expect(lessonSchema.safeParse({ ...valid, lab_view: 'board' }).success).toBe(false);
+  });
+
   it("a circuit from the lesson's lab, with at most 6 files in all (EL-d3)", () => {
     const withLab = { ...valid, lab: 'led-resistor' };
     expect(lessonSchema.safeParse({ ...withLab, evidence: { circuit: 'required' } }).success).toBe(

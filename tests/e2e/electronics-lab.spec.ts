@@ -4,6 +4,14 @@ import type { Circuit } from '../../packages/circuit/src/model';
 
 // The electronics lab on a 360 px phone (electronics lab EL-b). Parts and wires go in by hole
 // name here, the keyboard way; tapping holes does the same thing.
+// These tests build on the breadboard, so the lab opens there unless a test picked a view;
+// opening in Breakout first and a lesson's lock are in electronics-lab-views.spec.ts (EL-f2).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('rfa-lab-view')) localStorage.setItem('rfa-lab-view', 'board');
+  });
+});
+
 test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
   test('an LED with no resistor burns out; undo, add a resistor and it lights; works offline', async ({
     page,

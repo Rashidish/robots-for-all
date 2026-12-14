@@ -18,8 +18,10 @@ interface Props {
   goal?: GoalCheck[] | null;
   /** The Electronics topics the page uses: their parts come first in the library (EL-18). */
   kitTopics?: string[];
+  /** The lesson's `lab_view` (EL-16): the lab stays in that view. */
+  lockView?: 'breakout' | 'board' | 'diagram' | null;
 }
-const { id, circuit, page, goal = null, kitTopics = [] } = Astro.props;
+const { id, circuit, page, goal = null, kitTopics = [], lockView = null } = Astro.props;
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -45,6 +47,7 @@ const shop = await labShop();
     data-shop={JSON.stringify(shop)}
     data-topics={JSON.stringify(topics)}
     data-kit={JSON.stringify(kitTopics)}
+    data-lock={lockView ?? ''}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -61,6 +64,8 @@ const shop = await labShop();
       const storeKey = target.dataset['store'];
       const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
       const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
+      const lock = target.dataset['lock'];
+      const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
         { name: string; zar: [number, number] }
@@ -77,6 +82,7 @@ const shop = await labShop();
               goal: goal as never,
               topics,
               kitTopics,
+              lockView,
               ...(storeKey ? { storeKey } : {})
             }
           });
