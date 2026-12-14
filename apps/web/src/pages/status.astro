@@ -1,0 +1,119 @@
+---
+// The status page (resilience and security RS-12): which parts of Robots For All are working.
+// Static and without JavaScript, built from content/site/status.json, which an owner changes from
+// the back office (Configuration → Status). States are words, not colour alone. The service worker
+// fetches it fresh when online and shows the saved copy offline, with the time it was last changed.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m, pageLang } from '../i18n';
+import { status } from '../status/status';
+import {
+  overall,
+  SERVICES,
+  type Service,
+  type State
+} from '../../../../packages/settings/src/status';
+
+const lang = pageLang();
+const updated = new Date(status.updated.replace('Z', ':00Z')).toLocaleString(
+  lang === 'en' ? 'en-ZA' : lang,
+  {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Africa/Johannesburg',
+    timeZoneName: 'short'
+  }
+);
+
+const NAME: Record<Service, () => string> = {
+  site: m.status_service_site,
+  accounts: m.status_service_accounts,
+  helper: m.status_service_helper,
+  messages: m.status_service_messages,
+  certificates: m.status_service_certificates,
+  competitions: m.status_service_competitions,
+  files: m.status_service_files,
+  store: m.status_service_store
+};
+const STATE: Record<State, () => string> = {
+  ok: m.status_state_ok,
+  degraded: m.status_state_degraded,
+  down: m.status_state_down,
+  maintenance: m.status_state_maintenance
+};
+const HEADLINE: Record<State, () => string> = {
+  ok: m.status_all_ok,
+  degraded: m.status_some_degraded,
+  down: m.status_some_down,
+  maintenance: m.status_some_maintenance
+};
+const note = status.note ? (status.note[lang] ?? status.note['en']) : null;
+const worst = overall(status);
+---
+
+<BaseLayout title={m.status_title()} description={m.status_intro()}>
+  <h1>{m.status_title()}</h1>
+  <p>{m.status_intro()}</p>
+
+  <p class={`headline state-${worst}`} role="status">
+    <strong>{HEADLINE[worst]()}</strong>
+  </p>
+  {note && <p class="note">{note}</p>}
+
+  <table class="services">
+    <caption>{m.status_table_caption()}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{m.status_col_service()}</th>
+        <th scope="col">{m.status_col_state()}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {SERVICES.map((s) => (
+        <tr>
+          <th scope="row">{NAME[s]()}</th>
+          <td class={`state-${status.services[s]}`}>{STATE[status.services[s]]()}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="updated">{m.status_updated({ time: updated })}</p>
+  <p>{m.status_offline_note()}</p>
+</BaseLayout>
+
+<style>
+  .headline {
+    padding: var(--space-3);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .headline.state-down,
+  .headline.state-degraded {
+    border-color: var(--color-accent);
+  }
+
+  .services {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .services th,
+  .services td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    text-align: start;
+  }
+
+  .services td.state-down,
+  .services td.state-degraded {
+    font-weight: 700;
+  }
+
+  .updated {
+    color: var(--color-muted);
+  }
+</style>

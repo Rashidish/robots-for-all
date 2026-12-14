@@ -1,0 +1,54 @@
+name: Backup
+
+# The nightly encrypted copy (resilience and security RS-8; docs/backups.md). Dumps the database
+# and copies the storage buckets, encrypts them to the owner's age public keys and uploads them to
+# a bucket in a separate account, with write-only keys and object lock, so the platform's own keys
+# can't read or delete them. Supabase's point-in-time recovery is the first line; this is the second.
+# Off until the owner adds the secrets in the "backup" environment (docs/backups.md §2).
+on:
+  schedule:
+    - cron: '13 1 * * *' # 03:13 South African time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Nightly encrypted copy
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 120
+    env:
+      READY: ${{ secrets.BACKUP_DB_URL != '' && vars.BACKUP_AGE_RECIPIENTS != '' && secrets.BACKUP_S3_SECRET != '' }}
+    steps:
+      - name: Check backup secrets
+        if: env.READY != 'true'
+        run: echo "::notice::Backup skipped. Add the backup secrets and variables (docs/backups.md §2) to switch it on."
+      - uses: actions/checkout@v7
+        if: env.READY == 'true'
+      - name: Install the Postgres client and age
+        if: env.READY == 'true'
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends "postgresql-client-${{ vars.BACKUP_PG_VERSION || '17' }}" age
+          echo "/usr/lib/postgresql/${{ vars.BACKUP_PG_VERSION || '17' }}/bin" >> "$GITHUB_PATH"
+      - name: Copy
+        if: env.READY == 'true'
+        env:
+          BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
+          BACKUP_AGE_RECIPIENTS: ${{ vars.BACKUP_AGE_RECIPIENTS }}
+          BACKUP_SCHEMAS: ${{ vars.BACKUP_SCHEMAS || 'public auth' }}
+          BACKUP_S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_BUCKETS: ${{ vars.BACKUP_BUCKETS }}
+          SOURCE_S3_ENDPOINT: ${{ vars.SOURCE_S3_ENDPOINT }}
+          SOURCE_S3_KEY_ID: ${{ secrets.SOURCE_S3_KEY_ID }}
+          SOURCE_S3_SECRET: ${{ secrets.SOURCE_S3_SECRET }}
+        run: bash scripts/backup/backup.sh

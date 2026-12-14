@@ -109,6 +109,18 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.pathname.startsWith('/helper/')) return;
 
+  // The status page (resilience and security RS-12): fresh when online (it must say what is
+  // happening now), the saved copy when offline; it shows when it was last changed.
+  if (url.pathname === '/status/' && request.mode === 'navigate') {
+    event.respondWith(
+      fromNetworkAndStore(request, PAGES_CACHE).catch(async () => {
+        const cached = await caches.match(request, { ignoreSearch: true });
+        return cached || (await caches.match(OFFLINE_URL)) || Response.error();
+      })
+    );
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(handlePage(event));
   } else if (
