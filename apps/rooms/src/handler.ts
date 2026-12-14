@@ -42,6 +42,8 @@ export interface Ticket {
   /** The class's room limits (modules MOD-f3b); older tickets have none. */
   maxPeople?: number | null;
   maxLearners?: number | null;
+  /** How long the room stays open, in minutes (MOD-g4a); older tickets have none. */
+  maxMinutes?: number | null;
   /** Seconds since 1970. */
   exp: number;
 }
@@ -157,6 +159,7 @@ async function roomJoin(
       guardian_of: string[];
       max_people?: number | null;
       max_learners?: number | null;
+      max_minutes?: number | null;
     }
   };
 }
@@ -285,6 +288,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       guardianOf: j.guardian_of,
       maxPeople: j.max_people ?? null,
       maxLearners: j.max_learners ?? null,
+      maxMinutes: j.max_minutes ?? null,
       exp: nowSeconds + TICKET_SECONDS
     };
     // The circle too, so a phone that joined by QR code can ask for a new ticket when it reconnects.
