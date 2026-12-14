@@ -30,9 +30,9 @@ jobs:
       - name: Check deployment secrets
         if: env.HAS_TOKEN != 'true'
         run: echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to switch it on (see docs/deploy.md)."
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.HAS_TOKEN == 'true'
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.HAS_TOKEN == 'true'
         with:
           node-version-file: .nvmrc
@@ -43,7 +43,7 @@ jobs:
       - name: On-screen micro:bit (cached; built from source when its version or patches change)
         id: simulator-cache
         if: env.HAS_TOKEN == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: apps/web/public/simulator
           key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs', 'scripts/neutral-logo.mjs') }}
@@ -144,8 +144,8 @@ jobs:
     if: github.event_name == 'push' && vars.ADMIN_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -175,8 +175,8 @@ jobs:
     if: github.event_name == 'push' && vars.CERT_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -203,8 +203,8 @@ jobs:
     if: github.event_name == 'push' && vars.COMPETE_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -212,7 +212,7 @@ jobs:
         run: npm ci
       - name: On-screen micro:bit (cached; built from source when its version or patches change)
         id: simulator-cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: apps/web/public/simulator
           key: simulator-${{ hashFiles('apps/web/simulator.json', 'patches/simulator/**', 'scripts/build-simulator.sh', 'scripts/vendor-simulator.mjs', 'scripts/neutral-logo.mjs') }}
@@ -242,8 +242,8 @@ jobs:
     if: github.event_name == 'push' && vars.ROOMS_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -271,8 +271,8 @@ jobs:
     if: github.event_name == 'push' && vars.FILES_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -298,8 +298,8 @@ jobs:
     if: github.event_name == 'push' && vars.SHOP_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -325,8 +325,8 @@ jobs:
     if: github.event_name == 'push' && vars.LESSONSTORE_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -352,8 +352,8 @@ jobs:
     if: github.event_name == 'push' && vars.NOTIFY_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -380,8 +380,8 @@ jobs:
     if: github.event_name == 'push' && vars.SIGNIN_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -408,8 +408,8 @@ jobs:
     if: github.event_name == 'push' && vars.HELPER_DEPLOY == 'true'
     environment: production
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm

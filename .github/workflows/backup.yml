@@ -29,7 +29,7 @@ jobs:
       - name: Check backup secrets
         if: env.READY != 'true'
         run: echo "::notice::Backup skipped. Add the backup secrets and variables (docs/backups.md §2) to switch it on."
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.READY == 'true'
       - name: Install the Postgres client and age
         if: env.READY == 'true'

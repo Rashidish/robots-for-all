@@ -515,6 +515,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 
 - [ ] **RS-a: protect the build** (RS-14, RS-15): branch protection on `main`, CODEOWNERS so migrations, row-level rules, Workers, sign-in, consent and module grants need the owner's review, Actions pinned to SHAs, CodeQL and secret scanning.
+  - [x] **RS-a1: pinned Actions and CODEOWNERS** (2026-12-13, #511): every action pinned to a commit SHA, CODEOWNERS for migrations, Workers, sign-in and consent, the back office's grants and the module check (no catch-all), checked by `scripts/supply-chain.test.ts`; `docs/github-settings.md`.
+  - [ ] ⏸ **RS-a2 (owner):** the ruleset on `main` and code security settings in `docs/github-settings.md` §2.
 - [ ] **RS-b: data rules tested, logs and alerts** (RS-17, RS-18): a test per row-level rule, no personal data in logs, alerts on unusual admin sign-ins, bulk reads and new admin roles.
   - [x] **RS-b1: the data rules for the whole database, and no logs** (2026-12-13, #504): `packages/db/src/data-rules.test.ts` checks every table and function: row-level security on, no direct writes, a rule on every table a signed-in person may read, a fixed search path on every function with the owner's rights, signed out only the module register and a listed set of functions (each gives nothing back for nothing), and a signed-in stranger sees no row of anyone else's in any of the 38 readable tables. `scripts/no-personal-logs.test.ts` fails on any new log line in the services or the site's server code.
   - [ ] **RS-b2: logs kept and alerts**: Cloudflare and Supabase logs kept 90 days; alerts on unusual admin sign-ins, bulk reads or exports, spikes in refused calls and new admin roles, to the owner by email and the back-office home (comes with RS-g's watermarks and alerts).
@@ -555,6 +557,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ## Notes from the build
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
+
+- **2026-12-13, RS-a1 (protect the build):** `.github/CODEOWNERS` was `* @rashidish`, which, once code owner review is required, would hold every pull request for the owner. RS-15 asks for review only on the sensitive paths, so the catch-all is gone and the paths are listed instead. Nothing changes until the owner turns on the ruleset (RS-a2). After that, Claude Code merges only pull requests outside those paths and waits for the owner on the rest, which includes most database and Worker work.
 
 - **2026-12-13, RS-f1 (load test runner):** split RS-f into the runner and scenarios (built) and the runs on staging (RS-f2 ⏸, the owner's: a staging copy on the planned Supabase plan, test accounts, two or three machines for the full peak). The runner uses no dependency (k6 was the other choice; its AGPL licence and separate binary weren't worth it for request mixes this simple). Rates assume each person online asks for something about every 30 seconds, so 5,000 online is about 167 requests a second; the planning chat can change that guess once real use is measured. Pass marks (p95 800 ms, errors 1% for a school morning) are a starting point for the owner to confirm.
 
