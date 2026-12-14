@@ -176,7 +176,7 @@ describe('the database security signals (RS-b2a, migration 0198)', () => {
   it('records the figures with the database heartbeat, and a signal opens a critical alert', async () => {
     await bulk(EDITOR, 12);
     const n = await t.service<{ n: number }>(`select public.telemetry_record_db() as n`);
-    expect(n[0]?.n).toBe(4);
+    expect(n[0]?.n).toBe(7);
     const open = await t.owner<{ metric: string; severity: string }>(
       `select metric, severity from public.telemetry_alerts where cleared_at is null`
     );
@@ -191,5 +191,43 @@ describe('the database security signals (RS-b2a, migration 0198)', () => {
   it('is the service role only', async () => {
     await expect(t.as(ROOT, `select public.telemetry_record_db()`)).rejects.toThrow();
     await expect(t.anon(`select public.telemetry_record_db()`)).rejects.toThrow();
+  });
+});
+
+describe('alert emails from Cloudflare (RS-g4a, migration 0199)', () => {
+  const intake = (kind: string, subject: string, at = DAY) =>
+    t.service<{ level: string }>(
+      `select public.intake_alert($1, 'notify.cloudflare.com', $2, $3::timestamptz) as level`,
+      [kind, subject, at]
+    );
+
+  it('a critical email opens a critical alert that reaches the owners', async () => {
+    expect((await intake('critical', 'DDoS attack detected'))[0]?.level).toBe('critical');
+    const d = await due(DAY);
+    expect(d.map((x) => [x.metric, x.severity])).toEqual([['intake.critical', 'critical']]);
+  });
+
+  it('a warning email is a warning, ten in an hour are critical', async () => {
+    expect((await intake('warning', 'Usage at 80%'))[0]?.level).toBe('warning');
+    for (let i = 1; i < 9; i++) await intake('warning', 'Usage at 80%', plus(DAY, i));
+    expect((await intake('warning', 'Usage at 80%', plus(DAY, 9)))[0]?.level).toBe('critical');
+  });
+
+  it('keeps an unreadable email as unrecognised, with control characters taken out', async () => {
+    expect((await intake('unrecognised', 'Odd\u0007 subject\n'))[0]?.level).toBe('warning');
+    const rows = await t.as<{ subject: string; kind: string }>(
+      ROOT,
+      `select subject, kind from public.alert_intake_list(90)`
+    );
+    expect(rows).toEqual([{ subject: 'Odd subject', kind: 'unrecognised' }]);
+  });
+
+  it('is the service role only to record, owners only to read', async () => {
+    await expect(
+      t.as(ROOT, `select public.intake_alert('critical', 'x.com', 'y')`)
+    ).rejects.toThrow();
+    await expect(t.anon(`select public.intake_alert('critical', 'x.com', 'y')`)).rejects.toThrow();
+    await expect(t.as(EDITOR, `select * from public.alert_intake_list(90)`)).rejects.toThrow();
+    await expect(intake('other', 'y')).rejects.toThrow('no such kind');
   });
 });

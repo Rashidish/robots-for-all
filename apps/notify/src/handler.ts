@@ -3,6 +3,8 @@
 //   Every five minutes (cron): asks the database for queued deliveries (notify_due), sends each by
 //   its channel and reports back (notify_result). The database decides retries and fallback
 //   (PE-12): one more try, then the parent's next channel, then only the in-app inbox.
+//   Email (alerts@alerts.robotsforall.org.za, RS-g4a): Cloudflare's alert emails, checked in
+//        intake.ts and recorded as telemetry alerts for the owners (intake_alert).
 //   GET  /notify/whatsapp  Meta's webhook check (hub.verify_token).
 //   POST /notify/whatsapp  Meta's webhook, signed with the app secret: delivery statuses, the
 //        three reply buttons, the newsletter's "Yes, subscribe" button (NL-a2b), and STOP (that
@@ -10,6 +12,7 @@
 //        "please use the buttons" and are never stored.
 // SMS and email providers are not chosen yet (ADR-0021): those channels report "not set up",
 // which falls back at once, so nothing waits on them.
+import { type AlertEmail, receiveAlertEmail } from './intake';
 import en from '../../../content/i18n/en.json';
 import zu from '../../../content/i18n/zu.json';
 import {
@@ -52,6 +55,9 @@ export interface Env extends WhatsAppEnv {
   SITE_URL?: string;
   /** The back office, for the link in alert emails (RS-24: it needs signing in). */
   ADMIN_URL?: string;
+  /** Alert intake (RS-g4a): sender domains accepted, and the owners' mailbox for a copy. */
+  ALERT_SENDERS?: string;
+  ALERTS_FORWARD_TO?: string;
   /** The newsletter's confirmation template on WhatsApp, once Meta approved it (NL-a2b). */
   WHATSAPP_NEWSLETTER_TEMPLATE?: string;
   /** The languages Meta approved that template in, comma-separated (English when unset). */
@@ -268,6 +274,20 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
     due,
     (d) => send({ to: d.email, ...districtEmail(d, site, en) }),
     (d) => rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind })
+  );
+}
+
+/**
+ * One alert email from Cloudflare (RS-g4a): checked and cleaned in `intake.ts`, recorded with
+ * `intake_alert`, which turns it into a telemetry alert for the owners.
+ */
+export function receiveAlert(message: AlertEmail, env: Env, deps: Deps) {
+  return receiveAlertEmail(message, env, (kind, domain, subject) =>
+    rpc(env, deps, 'intake_alert', {
+      p_kind: kind,
+      p_sender_domain: domain,
+      p_subject: subject
+    })
   );
 }
 

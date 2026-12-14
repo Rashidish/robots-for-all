@@ -119,6 +119,19 @@ const JOB_LABELS: Record<string, string> = {
   telemetry: 'Reading the figures from Cloudflare and Supabase',
   alerts: 'Sending alert emails'
 };
+interface Intake {
+  at: string;
+  kind: 'critical' | 'warning' | 'unrecognised';
+  sender_domain: string;
+  subject: string;
+}
+const { data: intakeData } = await supabase.rpc('alert_intake_list', { p_days: 90 });
+const intake = (intakeData as Intake[] | null) ?? [];
+const INTAKE_WORDS: Record<Intake['kind'], string> = {
+  critical: 'Critical',
+  warning: 'Warning',
+  unrecognised: 'Not recognised'
+};
 const stale = (iso: string) => Date.now() - new Date(iso).getTime() > 30 * 60 * 1000;
 const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
 ---
@@ -284,6 +297,39 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
         </li>
       ))}
     </ul>
+  </section>
+
+  <section aria-labelledby="intake">
+    <h2 id="intake">Alert emails from Cloudflare</h2>
+    <p>
+      Received on <code>alerts@alerts.robotsforall.org.za</code>, checked (DKIM and SPF) and kept as
+      data: only the sender and a cleaned subject line, 90 days. Each one counts towards the
+      <em>Alert emails</em> figures above, so it reaches the contacts like any alert.
+    </p>
+    {intake.length === 0 ? (
+      <p>None yet.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Received</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Subject</th>
+            <th scope="col">From</th>
+          </tr>
+        </thead>
+        <tbody>
+          {intake.map((i) => (
+            <tr>
+              <td>{when(i.at)}</td>
+              <td>{INTAKE_WORDS[i.kind]}</td>
+              <td>{i.subject}</td>
+              <td>{i.sender_domain}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
   </section>
 
   <section aria-labelledby="past">

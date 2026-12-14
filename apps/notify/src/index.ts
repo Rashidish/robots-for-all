@@ -1,7 +1,9 @@
 // Cloudflare Worker entry for the parent messaging service (route robotsforall.org.za/notify/*).
+import type { AlertEmail } from './intake';
 import {
   type Env,
   handle,
+  receiveAlert,
   recordDatabaseFigures,
   sendDistrictMail,
   sendDue,
@@ -20,6 +22,8 @@ export const WEEKLY_CRON = '0 15 * * *';
 
 export default {
   fetch: (request: Request, env: Env) => handle(request, env, { fetch }),
+  /** Cloudflare's alert emails, routed here by Email Routing on alerts.robotsforall.org.za. */
+  email: (message: AlertEmail, env: Env) => receiveAlert(message, env, { fetch }),
   scheduled: (event: { cron: string }, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) => {
     const deps = { fetch };
     ctx.waitUntil(
