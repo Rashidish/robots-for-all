@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Circuit } from '../../../../packages/circuit/src/model';
-import { jobOf, layoutBreakout, MAIN_PINS, MORE_PINS } from './breakout';
+import {
+  jobOf,
+  joinGrounds,
+  joinLeg,
+  layoutBreakout,
+  legChoices,
+  MAIN_PINS,
+  MORE_PINS
+} from './breakout';
 
 // A night light on P0: P0 → resistor → LED → GND, all on the breadboard.
 const nightLight: Circuit = {
@@ -67,5 +75,69 @@ describe('breakout view (EL-13)', () => {
       'p2',
       'other'
     ]);
+  });
+});
+
+// An LED with its short leg on GND and its long leg not joined yet.
+const loose: Circuit = {
+  parts: [
+    {
+      id: 'mb',
+      kind: 'microbit',
+      at: { '3V': 'mb.3V', GND: 'mb.GND', P0: 'mb.P0', P1: 'mb.P1', P2: 'mb.P2' }
+    },
+    { id: 'led1', kind: 'led', at: { anode: 'a20', cathode: 'a22' }, props: { colour: 'red' } },
+    { id: 'r1', kind: 'resistor', at: { a: 'f5', b: 'f9' }, props: { ohms: 220 } }
+  ],
+  wires: [{ id: 'w1', from: 'mb.GND', to: 'c22' }]
+};
+
+describe('tap a leg, then pick where it goes (EL-21)', () => {
+  it("lists the board pins, then the other parts' legs", () => {
+    const list = legChoices(loose, 'led1', 'anode');
+    expect(list.map((c) => (c.kind === 'pin' ? c.name : `${c.name}.${String(c.pin)}`))).toEqual([
+      ...MAIN_PINS,
+      'led1.cathode',
+      'r1.a',
+      'r1.b'
+    ]);
+  });
+
+  it('greys out an LED straight to 3V, and a part joined to itself', () => {
+    const list = legChoices(loose, 'led1', 'anode');
+    expect(list.find((c) => c.name === '3V')?.reason).toBe('lab_unsafe_led_burnt');
+    expect(list.find((c) => c.pin === 'cathode')?.reason).toBe('lab_unsafe_same_part');
+    expect(list.find((c) => c.name === 'r1' && c.pin === 'a')?.reason).toBeNull();
+  });
+
+  it('marks where a leg is joined already', () => {
+    const list = legChoices(loose, 'led1', 'cathode');
+    expect(list.find((c) => c.name === 'GND')?.joined).toBe(true);
+    expect(list.find((c) => c.name === 'P0')?.joined).toBe(false);
+  });
+
+  it('joins a leg with a wire between free holes, moving nothing', () => {
+    const next = joinLeg(loose, 'led1', 'anode', 'mb.P0');
+    expect(next?.wires.at(-1)).toEqual({ id: 'w2', from: 'b20', to: 'mb.P0' });
+    expect(next?.parts).toEqual(loose.parts);
+    const toPart = joinLeg(loose, 'led1', 'anode', 'f9');
+    expect(toPart?.wires.at(-1)).toEqual({ id: 'w2', from: 'b20', to: 'g9' });
+    expect(joinLeg(loose, 'nope', 'a', 'mb.P0')).toBeNull();
+  });
+});
+
+describe('connect all grounds (EL-22)', () => {
+  it('joins the battery − and a driver GND to the micro:bit GND', () => {
+    const c: Circuit = {
+      parts: [
+        ...loose.parts,
+        { id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 4.5 } }
+      ],
+      wires: loose.wires
+    };
+    const next = joinGrounds(c);
+    expect(next?.wires.at(-1)).toMatchObject({ to: 'mb.GND' });
+    expect(next && joinGrounds(next)).toBeNull();
+    expect(joinGrounds(loose)).toBeNull();
   });
 });
