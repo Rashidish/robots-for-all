@@ -192,6 +192,20 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'notify_settings.per_parent_week'
   },
   {
+    id: 'kit_store.orders_per_person_day',
+    module: 'kit_store',
+    kind: 'quota',
+    unit: 'count',
+    per: 'person',
+    window: 'day',
+    direction: 'max',
+    default: 10,
+    floor: 1,
+    ceiling: 10,
+    levels: ['platform'],
+    source: 'create_order (0129)'
+  },
+  {
     id: 'build_together.people_per_room',
     module: 'build_together',
     kind: 'size',

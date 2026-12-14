@@ -496,6 +496,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **MOD-g3: emergency stop** (2026-12-13, #496) (MOD-29): one click per module for owners, off everywhere with a reason, shown on *Modules* and the back-office home until lifted; it can't be switched on around the stop, and lifting puts the switch back as it was. Sub-switches get theirs with MOD-g4.
   - [ ] **MOD-g4: the §5.8 list**: sub-switches and limits added module by module as each service reads them.
     - [x] **MOD-g4a: Build together room length** (2026-12-14, #519): `build_together.room_minutes` is no longer fixed: the rooms service reads it from the room ticket (migration 0200), set for the platform, a kind, an organisation or one class between 15 minutes and 2 hours; the organisation's admin sees it on *Modules*.
+    - [x] **MOD-g4b: kit store orders a day** (2026-12-14, #PRNUMx): the 10 orders an adult may place in a day is now `kit_store.orders_per_person_day`, set for the platform between 1 and 10 (a guard against misuse, so only tightened; migration 0201).
 - [ ] ⏸ **Owner review** of modules on the drafts preview.
 - [ ] **BW-a: badge wall for the learner** (spec `docs/specs/badge-wall.md` BW-1 to BW-3, BW-10, BW-12): *My badge wall* on *My page* with dates and up to 6 next badges as outlines linking to their lessons; Junior pictures-only wall with spoken names; offline from the cached badges.
 - [ ] **BW-b: badge wall for parents** (BW-4): the child's wall in the parent's account, saved as a picture or printed as an A4 poster on the device.
