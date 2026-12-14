@@ -530,6 +530,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **RS-g4: intake and watcher**: Cloudflare's alert emails through an Email Worker on `alerts.robotsforall.org.za` (DKIM-checked, never a mailbox in between) or its webhooks, into the back office (RS-27, RS-28); a watcher on the VPS outside Cloudflare (RS-29).
 - [x] **RS-e: status page and runbook** (RS-12, RS-19). *(2026-12-13, #505)*
 - [ ] **RS-f: load test** (RS-1, RS-2, RS-6) to 50,000 learners and 5,000 at once; Supabase plan and the live server's capacity recorded.
+  - [x] **RS-f1: the load test runner and scenarios** (2026-12-13, #510): `npm run load-test` (`scripts/load/`), school morning, term start, competition day and parent batch, refuses the live site; `docs/load-tests.md`.
+  - [ ] ⏸ **RS-f2 (owner):** a staging copy on the planned Supabase plan with pooling, test accounts for the signed-in calls, the runs from two or three machines, the breaking point and fix recorded in `docs/load-tests.md`, and the live server's capacity (RS-6, from the live sessions spike).
 - [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 
 ### Before go-live: split the repository (owner, 2026-12-12)
@@ -553,6 +555,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 ## Notes from the build
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
+
+- **2026-12-13, RS-f1 (load test runner):** split RS-f into the runner and scenarios (built) and the runs on staging (RS-f2 ⏸, the owner's: a staging copy on the planned Supabase plan, test accounts, two or three machines for the full peak). The runner uses no dependency (k6 was the other choice; its AGPL licence and separate binary weren't worth it for request mixes this simple). Rates assume each person online asks for something about every 30 seconds, so 5,000 online is about 167 requests a second; the planning chat can change that guess once real use is measured. Pass marks (p95 800 ms, errors 1% for a school morning) are a starting point for the owner to confirm.
 
 - **2026-12-13, RS-g1 (telemetry and capacity):** split RS-g into the database and capacity view (built), the job that pulls figures (RS-g2, waits for the owner's read-only Cloudflare and Supabase API tokens), sending alerts (RS-g3) and the email intake and outside watcher (RS-g4). The capacity view covers RS-d2's "capacity" part; module limits keep their own screen (Limits), so the capacity view links there rather than repeating them. Quotas start empty: an owner types each plan's limit from the provider's plan page, so nothing is guessed. Security signals are critical at any value above 0.
 
