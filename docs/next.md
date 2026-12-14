@@ -17,6 +17,8 @@
 
 ## CLAUDE.md changes to log
 
+- 2026-12-14 (planning chat): §2.8 and §9.12, the repository split moves from "before go-live" to **version 2, after launch** (owner); the boundary rule stays.
+
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
 
@@ -549,7 +551,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [ ] ⏸ **RS-f2 (owner):** a staging copy on the planned Supabase plan with pooling, test accounts for the signed-in calls, the runs from two or three machines, the breaking point and fix recorded in `docs/load-tests.md`, and the live server's capacity (RS-6, from the live sessions spike).
 - [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 
-### Before go-live: split the repository (owner, 2026-12-12)
+### Version 2 (after launch): split the repository (owner, 2026-12-12; moved to version 2 by the owner, 2026-12-14)
 
 - [x] **REPO-a: ADR for the open and closed parts**: which apps, packages, Workers, migrations and content go to the **public** repository (site, learner app, shared packages, Workers' code without secrets) and which stay in the **private** one (back office, AI generation and prompts, review workflow, reports, real settings, the module grants and packages); how the private part builds and deploys against the public one. *(2026-12-13, #508: ADR-0029 proposed; the owner answers its four questions before REPO-b)*
 - [ ] ⏸ **REPO-b: the split** *(paused by the owner, 2026-12-14: the repository stays public and in one piece for now; the steps below wait until the owner restarts the split)*: a new public repository made from a clean copy of the public parts only, **with fresh history**, so the back office was never in it; this repository stays private and holds the rest; CI and deploys working from both.
@@ -577,7 +579,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 *(Claude Code adds dated notes here when a build changes the plan.)*
 
-- **2026-12-14, REPO-b paused (owner):** the owner stopped the split for now: `Rashidish/robots-for-all` stays public and in one repository. REPO-b2 onwards wait until the owner restarts it. What REPO-b1 merged stays (ADR-0029's choices, `packages/safety`, the boundary test), so the split can pick up where it left off. While the split is paused, the back office's code (`apps/admin`, the AI prompts in `apps/helper`, the back-office specs) is public: no secrets or real settings are committed (CI secret scan), and §2.8's "back office closed before go-live" needs the owner's decision again before go-live.
+- **2026-12-14, REPO-b paused (owner):** the owner stopped the split for now: `Rashidish/robots-for-all` stays public and in one repository. REPO-b2 onwards wait until the owner restarts it. What REPO-b1 merged stays (ADR-0029's choices, `packages/safety`, the boundary test), so the split can pick up where it left off. While the split is paused, the back office's code (`apps/admin`, the AI prompts in `apps/helper`, the back-office specs) is public: no secrets or real settings are committed (CI secret scan), and §2.8's "back office closed before go-live" needs the owner's decision again before go-live. **Owner decision (2026-12-14):** finish the current scope first; the split moves to **version 2, after launch** (school starts in 2027). The boundary rule and test stay in force so the split stays cheap; REPO-c (the public licence) waits with it.
 - **2026-12-14, REPO-b1 (the split decided):** the owner chose M3 over the proposed M1, so the back office's tables and functions will be private too. That needs one more careful step before the split (REPO-b2: a checked list of what is private, and a test proving the two baselines build exactly today's database), and the owner approves the plan first. Moving the safety check to `packages/safety` came out of the new boundary rule: the lesson store, a public Worker, imported it from the private helper.
 - **2026-12-14, RS-g4a (alert intake):** the intake lives in the notify Worker (an `email` handler), not a new Worker: notify already holds the service key and sends the alerts, and one Worker fewer is one key fewer. Emails are classified by their subject line only, with whole words (DDoS, outage, failing… critical; usage, limit, expiring… warning); anything else is *not recognised* and still alerts the owners. If Cloudflare's notification subjects turn out to need other words, the lists are in `apps/notify/src/intake.ts`.
 - **2026-12-14, RS-b2a (security signals):** the database can tell new back-office roles and heavy exports itself, so those signals are recorded from the notify run now rather than waiting for the telemetry job's tokens (RS-g2). "Unusual" is more than 10 exports, downloads or name views by one person in an hour; the owner can raise it with a migration if real use needs more. The signal gives a count, never who: the audit log has the details.
