@@ -21,6 +21,7 @@ test('a teacher sees the class badge wall, shows it on a projector and switches 
 }) => {
   await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
   const calls: unknown[] = [];
+  const prints: unknown[] = [];
   await page.route('**/db/**', async (route) => {
     const url = new URL(route.request().url());
     switch (url.pathname) {
@@ -73,6 +74,9 @@ test('a teacher sees the class badge wall, shows it on a projector and switches 
             { id: 'a3', learner_id: 'l2', badge_id: 'cardboard-builder', awarded_at: now }
           ])
         );
+      case '/db/rest/v1/rpc/count_prints':
+        prints.push(route.request().postDataJSON());
+        return route.fulfill(json(1));
       case '/db/rest/v1/rpc/set_class_badge_wall':
         calls.push(route.request().postDataJSON());
         return route.fulfill(json(null));
@@ -109,6 +113,11 @@ test('a teacher sees the class badge wall, shows it on a projector and switches 
   await wall.getByRole('button', { name: 'Print class poster' }).click();
   await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes');
   await expect(page.locator('.class-poster.a3')).toContainText('Badges earned by Grade 4B');
+  // Counted in paper use (BW-7): one anonymous badge poster, two A4 sheets for A3.
+  await expect.poll(() => JSON.stringify(prints)).toContain('"kind":"badge_poster"');
+  expect(JSON.stringify(prints)).toContain('"item":"class-badge-wall"');
+  expect(JSON.stringify(prints)).toContain('"sheets":2');
+  expect(JSON.stringify(prints)).not.toContain('Grade 4B');
 
   // Switched off for the class.
   await wall.getByLabel('Show the class badge wall').uncheck();
@@ -117,4 +126,61 @@ test('a teacher sees the class badge wall, shows it on a projector and switches 
   expect(calls).toEqual([{ p_class: 'c1', p_off: true }]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
   expect(overflow).toBe(false);
+});
+
+test('the class wall is hidden while its site switch is off (BW-11)', async ({ page }) => {
+  await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/db/rest/v1/organisation_staff')
+      return route.fulfill(
+        json([
+          {
+            role: 'teacher',
+            organisations: {
+              id: 'o1',
+              name: 'Sizwe Primary',
+              kind: 'school',
+              verified_at: '2026-11-25'
+            }
+          }
+        ])
+      );
+    if (url.pathname === '/db/rest/v1/classes')
+      return route.fulfill(
+        json([
+          {
+            id: 'c1',
+            organisation_id: 'o1',
+            name: 'Grade 4B',
+            grade_band: '3-4',
+            language: 'en',
+            class_code: 'BCDFGH',
+            enrol_token: 'f'.repeat(32)
+          }
+        ])
+      );
+    if (url.pathname === '/db/rest/v1/class_learners')
+      return route.fulfill(
+        json(
+          url.searchParams.get('class_id')
+            ? [{ learner_id: 'l1', learners: { nickname: 'Thandi R' } }]
+            : [{ class_id: 'c1' }]
+        )
+      );
+    if (url.pathname === '/db/rest/v1/badge_awards')
+      return route.fulfill(
+        json([{ id: 'a1', learner_id: 'l1', badge_id: 'first-build', awarded_at: now }])
+      );
+    return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+  });
+  await page.goto('/account/');
+  await page.evaluate(() => {
+    const el = document.getElementById('account');
+    if (el) el.dataset['classWall'] = 'off';
+  });
+  await page.locator('summary', { hasText: 'Grade 4B' }).click();
+  await page.locator('summary', { hasText: /^Progress$/ }).click();
+  await expect(page.getByText(/Thandi R:.*First Build/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Class badge wall' })).toHaveCount(0);
 });

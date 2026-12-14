@@ -7,6 +7,8 @@
   // off for the class (set_class_badge_wall). Never public: nothing here is stored or shared.
   import type { AccountClient } from '../account/client';
   import { type ClassAward, classWall, nicknames, termTotal } from '../account/class-wall';
+  import { badgeSwitchOn } from '../account/badge-switches';
+  import { countPoster } from '../account/poster-count';
 
   interface Props {
     client: AccountClient;
@@ -75,74 +77,81 @@
       removeEventListener('afterprint', done);
     };
     addEventListener('afterprint', done);
-    requestAnimationFrame(() => window.print());
+    requestAnimationFrame(() => {
+      countPoster('class-badge-wall', size);
+      window.print();
+    });
   }
 </script>
 
 <svelte:document onfullscreenchange={onFullscreenChange} />
 
-<section class="class-wall" aria-labelledby={`cw-${classId}`}>
-  <h4 id={`cw-${classId}`}>{t('badge_class_wall_title')}</h4>
-  <label class="check">
-    <input
-      type="checkbox"
-      checked={!wallOff}
-      disabled={busy}
-      onchange={(e) => setOff(!(e.currentTarget as HTMLInputElement).checked)}
-    />
-    {t('badge_class_wall_on')}
-  </label>
-  {#if wallOff}
-    <p class="muted">{t('badge_class_wall_off_note')}</p>
-  {:else if badges.length === 0}
-    <p class="muted">{t('badge_class_wall_empty')}</p>
-  {:else}
+{#if badgeSwitchOn('class-wall')}
+  <section class="class-wall" aria-labelledby={`cw-${classId}`}>
+    <h4 id={`cw-${classId}`}>{t('badge_class_wall_title')}</h4>
     <label class="check">
-      <input type="checkbox" bind:checked={showNames} />
-      {t('badge_class_wall_names')}
+      <input
+        type="checkbox"
+        checked={!wallOff}
+        disabled={busy}
+        onchange={(e) => setOff(!(e.currentTarget as HTMLInputElement).checked)}
+      />
+      {t('badge_class_wall_on')}
     </label>
-    <p class="muted">{t('badge_class_wall_names_note')}</p>
-    <div class="wall" class:projector bind:this={panel}>
-      {#if projector}<h2>{className}</h2>{/if}
-      <p class="total">
-        {t('badge_class_wall_term').replace('{n}', String(total))}
-      </p>
-      <ul>
-        {#each badges as b (b.badge_id)}
-          <li>
-            <img src={`/badges/${b.badge_id}.svg`} alt="" width="72" height="86" />
-            <span class="name">{name(b.badge_id)}</span>
-            <span class="count">
-              {t('badge_class_wall_count').replace('{n}', String(b.count))}
-            </span>
-            {#if showNames}
-              <span class="names">{nicknames(b.learners, nicknameOf).join(', ')}</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      {#if projector}
-        <button type="button" class="button" onclick={closeProjector}>
-          {t('badge_class_wall_projector_close')}
+    {#if wallOff}
+      <p class="muted">{t('badge_class_wall_off_note')}</p>
+    {:else if badges.length === 0}
+      <p class="muted">{t('badge_class_wall_empty')}</p>
+    {:else}
+      <label class="check">
+        <input type="checkbox" bind:checked={showNames} />
+        {t('badge_class_wall_names')}
+      </label>
+      <p class="muted">{t('badge_class_wall_names_note')}</p>
+      <div class="wall" class:projector bind:this={panel}>
+        {#if projector}<h2>{className}</h2>{/if}
+        <p class="total">
+          {t('badge_class_wall_term').replace('{n}', String(total))}
+        </p>
+        <ul>
+          {#each badges as b (b.badge_id)}
+            <li>
+              <img src={`/badges/${b.badge_id}.svg`} alt="" width="72" height="86" />
+              <span class="name">{name(b.badge_id)}</span>
+              <span class="count">
+                {t('badge_class_wall_count').replace('{n}', String(b.count))}
+              </span>
+              {#if showNames}
+                <span class="names">{nicknames(b.learners, nicknameOf).join(', ')}</span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        {#if projector}
+          <button type="button" class="button" onclick={closeProjector}>
+            {t('badge_class_wall_projector_close')}
+          </button>
+        {/if}
+      </div>
+      <p class="actions">
+        <button type="button" class="button" onclick={openProjector}>
+          {t('badge_class_wall_projector')}
         </button>
-      {/if}
-    </div>
-    <p class="actions">
-      <button type="button" class="button" onclick={openProjector}>
-        {t('badge_class_wall_projector')}
-      </button>
-      <label for={`cws-${classId}`}>{t('badge_class_wall_size')}</label>
-      <select id={`cws-${classId}`} bind:value={size}>
-        <option value="A4">A4</option>
-        <option value="A3">A3</option>
-      </select>
-      <button type="button" class="button" onclick={printPoster}>
-        {t('badge_class_wall_print')}
-      </button>
-    </p>
-  {/if}
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
-</section>
+        {#if badgeSwitchOn('posters')}
+          <label for={`cws-${classId}`}>{t('badge_class_wall_size')}</label>
+          <select id={`cws-${classId}`} bind:value={size}>
+            <option value="A4">A4</option>
+            <option value="A3">A3</option>
+          </select>
+          <button type="button" class="button" onclick={printPoster}>
+            {t('badge_class_wall_print')}
+          </button>
+        {/if}
+      </p>
+    {/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </section>
+{/if}
 
 {#if printing}
   <div class="class-poster" class:a3={size === 'A3'} aria-hidden="true">

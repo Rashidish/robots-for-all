@@ -1,5 +1,6 @@
 // The class badge wall switch (migration 0205; badge wall spec BW-11): the class's teachers and
-// coaches or the organisation's admin switch it off or on; parents and strangers cannot.
+// coaches or the organisation's admin switch it off or on; parents and strangers cannot. The badge
+// wall's sub-switches and badge posters in paper use (migration 0206, BW-7, BW-11).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
 
@@ -67,5 +68,39 @@ describe('class badge wall switch (migration 0205)', () => {
       )
     );
     expect(row.badge_wall_off).toBe(false);
+  });
+});
+
+describe('badge wall sub-switches and posters (migration 0206)', () => {
+  it('registers the three sub-switches under certificates', async () => {
+    const rows = await t.owner<{ id: string; feature: string }>(
+      `select id, feature from public.module_subs where module = 'certificates' order by id`
+    );
+    expect(rows).toEqual([
+      { id: 'certificates.badge_wall', feature: 'badge_wall' },
+      { id: 'certificates.class_wall', feature: 'class_wall' },
+      { id: 'certificates.posters', feature: 'posters' }
+    ]);
+  });
+
+  it('counts a printed class poster in paper use, anonymously', async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    await t.anon(`select public.count_prints($1::jsonb, 'adult')`, [
+      JSON.stringify([
+        {
+          item: 'class-badge-wall',
+          kind: 'badge_poster',
+          language: 'en',
+          grades: [],
+          day,
+          sheets: 2
+        }
+      ])
+    ]);
+    const [row] = await t.owner<{ value: number }>(
+      `select value::int as value from public.stats_daily
+        where measure = 'paper_sheets' and kind = 'badge_poster' and item = 'class-badge-wall'`
+    );
+    expect(row?.value).toBe(2);
   });
 });

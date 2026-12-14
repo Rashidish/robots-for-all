@@ -49,7 +49,10 @@ export const SUB_HELP: Record<string, string> = {
   'lessons.counting': 'Counting prints and pages for impact reporting.',
   'editor.robot_world': 'The robot world in the block editor.',
   'editor.send_to_microbit': 'Sending a program to a micro:bit from the browser.',
-  'price_list.project_kits': 'Project kits on the price list.'
+  'price_list.project_kits': 'Project kits on the price list.',
+  'certificates.badge_wall': 'The badge wall for learners and parents (BW-1 to BW-4).',
+  'certificates.class_wall': 'The class badge wall in the teacher’s console (BW-5, BW-6).',
+  'certificates.posters': 'Printed badge posters and the saved picture (BW-4, BW-7).'
 };
 
 /**
