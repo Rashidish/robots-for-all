@@ -141,7 +141,7 @@ export interface NotifyConfig {
 
 /**
  * Where the message links to: the family page of the lesson, the school assessment plan (ASM-4a),
- * or the parent's account.
+ * the child's report entries (ASM-7b), or the parent's account.
  */
 export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'>) {
   const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
@@ -150,7 +150,9 @@ export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'
     ? `${site}${lang}/home/${d.lesson_id}/`
     : d.kind === 'plan'
       ? `${site}${lang}/plan/`
-      : `${site}${lang}/account/`;
+      : d.kind === 'report'
+        ? `${site}${lang}/report/`
+        : `${site}${lang}/account/`;
 }
 
 /** A published template from the back office (Communications → Templates, migration 0066). */

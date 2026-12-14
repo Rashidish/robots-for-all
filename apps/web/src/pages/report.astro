@@ -1,0 +1,53 @@
+---
+// Report entries (assessment spec §5.8, FR-R4; ASM-7b) for learners and parents: each
+// learner's term entries once a DH has signed the term off, in the class's language. Shown once
+// the owner switches "formal_assessment" on; the drafts preview shows it for trying.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+import { featureOn } from '../site';
+import '../styles/components.css';
+
+const open = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^(report|assess)_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        name: '{name}',
+        term: '{term}',
+        year: '{year}',
+        percent: '{percent}',
+        code: '{code}',
+        date: '{date}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.report_title()}>
+  <div class="banner schools">
+    <h1>{m.report_title()}</h1>
+  </div>
+  <p>{m.report_intro()}</p>
+  {open ? (
+    <div id="report" data-labels={JSON.stringify(labels)}>
+      <p>{m.report_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.account_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('report');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../components/ReportView.svelte')]).then(
+      ([{ mount }, { default: ReportView }]) => {
+        target.replaceChildren();
+        mount(ReportView, { target, props: { labels } });
+      }
+    );
+  }
+</script>

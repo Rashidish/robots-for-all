@@ -16,7 +16,7 @@ export interface WhatsAppEnv {
 export interface Outgoing {
   id: string;
   message_id: string;
-  kind: 'question' | 'badge' | 'notice' | 'plan';
+  kind: 'question' | 'badge' | 'notice' | 'plan' | 'report';
   phone: string | null;
   body: string;
   language: string;

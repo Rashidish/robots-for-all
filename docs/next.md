@@ -294,7 +294,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] ⏸ **Volunteer DH review:** a test school runs a term end to end without AI (owner arranges the DH; add the people check to `docs/test-plan.md`).
 - [ ] **ASM-7: reports** (§5.8): subject entries, parent and learner view, counts to impact reporting (never individual marks, never by gender below 10), cluster and district moderation packs (Learner IDs only). *Split (2026-12-14): the moderation packs came with ASM-6c2.*
   - [x] **ASM-7a** subject entries per term (FR-R1) and the DH's term sign-off that locks them (FR-R2) (2026-12-14, #524)
-  - [ ] **ASM-7b** the parent's and learner's view of signed-off entries in the LoLT; messages carry only a link (FR-R4)
+  - [x] **ASM-7b** the parent's and learner's view of signed-off entries in the LoLT; messages carry only a link (FR-R4) (2026-12-14, #PRNUMx)
   - [ ] **ASM-7c** counts into impact reporting: tasks set, marked and moderated, on-time rates, codes by grade; minimum group 10, never by gender below 10 (FR-R5)
 - [ ] **SUB-4: AI checks** (submissions S4, assessment §6.4): code, photos and notes checked through the helper service under random IDs; informal "AI checked"; appeals; remote build challenges for competitions (unblocks competitions' "later" item).
 - [ ] **ASM-8: AI first moderation** (§6.2, §6.3, §6.5): tasks and marking, calibration gate, agreement tracking, caps.

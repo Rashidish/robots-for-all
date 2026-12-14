@@ -342,6 +342,7 @@ export const RPC = new Set([
   'task_marking',
   'class_marks',
   'save_subject_entry',
+  'my_subject_entries',
   'class_subject_entries',
   'sign_off_term',
   'school_term_entries',
