@@ -32,6 +32,8 @@ export const LIMIT_HELP: Record<string, string> = {
   'parent_email.rand_platform_month': 'What emails to parents may cost in a month.',
   'parent_engagement.messages_per_parent_week':
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
+  'kit_store.orders_per_person_day':
+    'Kit store orders one adult may place in a day (1 to 10, a guard against misuse).',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
@@ -108,6 +110,11 @@ export const ENFORCED: Record<
     levels: ['platform'],
     file: 'packages/db/migrations/0189_messaging_and_room_limits.sql',
     find: /'parent_engagement\.messages_per_parent_week'/
+  },
+  'kit_store.orders_per_person_day': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0201_kit_store_orders_limit.sql',
+    find: /public\.module_limit_value\('kit_store\.orders_per_person_day'\)/
   },
   'build_together.people_per_room': {
     levels: ['platform', 'kind', 'organisation', 'unit'],

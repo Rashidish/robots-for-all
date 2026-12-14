@@ -198,6 +198,23 @@ describe('orders (migration 0129)', () => {
     expect((await view(TEACHER, a?.ref ?? ''))?.['ship_to']).toBeNull();
   });
 
+  it('orders a day follow the platform limit, never above 10 (MOD-g4b)', async () => {
+    const set = (value: number) =>
+      t.as(
+        ROOT,
+        `select public.set_module_limit('kit_store.orders_per_person_day', 'platform', null, null, null, null, $1, 'Testing orders a day')`,
+        [value]
+      );
+    await expect(set(11)).rejects.toThrow();
+    await set(2);
+    await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }]);
+    await order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }]);
+    await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(
+      /too many orders today/
+    );
+    await order(OTHER, [{ kit: 'rhino-kit', qty: 1 }]);
+  });
+
   it('no orders while the kit_store switch is off', async () => {
     await t.as(ROOT, `select public.set_legal_switch('kit_store', false)`);
     await expect(order(TEACHER, [{ kit: 'rhino-kit', qty: 1 }])).rejects.toThrow(/not open/);
