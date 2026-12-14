@@ -356,7 +356,13 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
   <HelperPanel lesson={lesson.id} />
 
   {data.lab && labCircuit && (
-    <LabEmbed id={data.lab} circuit={labCircuit} goal={labGoal} page={`lessons/${lesson.id}`} />
+    <LabEmbed
+      id={data.lab}
+      circuit={labCircuit}
+      goal={labGoal}
+      page={`lessons/${lesson.id}`}
+      kitTopics={data.electronics}
+    />
   )}
 
   {starter && (

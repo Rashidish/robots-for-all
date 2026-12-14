@@ -30,6 +30,8 @@
   import LabBreakout from './LabBreakout.svelte';
   import { joinGrounds, joinLeg, layoutBreakout, pointOf } from '../lab/breakout';
   import { milliamps, statusOf, warnings } from '../lab/status';
+  import { kitFor } from '../lab/library';
+  import LabLibrary from './LabLibrary.svelte';
   import { readView, saveView, type LabView } from '../lab/view';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
@@ -48,14 +50,21 @@
     shop?: Shop;
     /** The starting circuit's challenge (EL-10): checks the solver answers. */
     goal?: GoalCheck[] | null;
+    /** Electronics topics on this site, for the library's links (EL-17). */
+    topics?: string[];
+    /** The page's Electronics topics: their parts come first in the library (EL-18). */
+    kitTopics?: string[];
   }
   let {
     labels,
     start = null,
     storeKey = 'rfa-lab-circuit',
     shop = {},
-    goal = null
+    goal = null,
+    topics = [],
+    kitTopics = []
   }: Props = $props();
+  const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
 
   const OHMS = [10, 47, 100, 220, 330, 470, 1_000, 2_200, 4_700, 10_000, 47_000, 100_000];
@@ -543,6 +552,8 @@
       </button>
     {/each}
   </div>
+
+  <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
 
   <p class="hint" aria-live="polite">{notice || hint}</p>
 

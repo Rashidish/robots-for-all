@@ -219,7 +219,13 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
   )}
 
   {labId && labCircuit && (
-    <LabEmbed id={labId} circuit={labCircuit} goal={labGoal} page={`${route}/${topic.id}`} />
+    <LabEmbed
+      id={labId}
+      circuit={labCircuit}
+      goal={labGoal}
+      page={`${route}/${topic.id}`}
+      kitTopics={kind === 'electronics' ? [topic.id] : []}
+    />
   )}
 
   {topicLessons.length > 0 && (

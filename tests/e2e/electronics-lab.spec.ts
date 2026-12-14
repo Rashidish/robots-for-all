@@ -654,3 +654,86 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     expect(await board.locator('rect.pin.joined').count()).toBeGreaterThanOrEqual(5);
   });
 });
+
+test.describe('The parts library (electronics lab EL-17 to EL-19)', () => {
+  test('families, search and pictures; a part tapped lands on the board', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    const pictures: string[] = [];
+    page.on('response', (r) => {
+      if (r.url().endsWith('/picture.svg')) pictures.push(`${String(r.status())} ${r.url()}`);
+    });
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await expect(library).toBeVisible();
+    // No lesson here, so every part shows and there's no kit to lift.
+    await expect(library.getByRole('listitem')).toHaveCount(11);
+    await expect(library.getByRole('button', { name: 'Show all parts' })).toHaveCount(0);
+    await library.getByRole('button', { name: 'Muscles' }).click();
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add LED',
+      'Add Buzzer',
+      'Add Motor'
+    ]);
+    await library.getByRole('button', { name: 'All', exact: true }).click();
+    await library.getByLabel('Search parts').fill('motor');
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add Motor',
+      'Add Motor driver'
+    ]);
+    await expect(library.getByRole('link', { name: 'About this part' }).first()).toHaveAttribute(
+      'href',
+      '/electronics/dc-motor/'
+    );
+    await expect.poll(() => pictures.some((p) => p.startsWith('200 '))).toBe(true);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+    await library.getByRole('button', { name: 'Add Motor', exact: true }).click();
+    await expect(library).toBeHidden();
+    await expect(page.getByRole('img', { name: 'Breadboard' }).locator('g.part')).toHaveCount(1);
+  });
+
+  test('the library’s pictures still show offline once it has been opened', async ({
+    page,
+    context
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    const first = library.locator('img').first();
+    await expect
+      .poll(() => first.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    await library.getByRole('button', { name: 'Close' }).click();
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    await expect
+      .poll(() =>
+        library
+          .locator('img')
+          .first()
+          .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
+      )
+      .toBe(true);
+  });
+
+  test('a lesson’s kit shows first; Show all parts lifts it', async ({ page }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await section.getByRole('button', { name: 'Parts library' }).click();
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add Battery pack',
+      'Add Resistor',
+      'Add LED'
+    ]);
+    await library.getByRole('button', { name: 'Show all parts' }).click();
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(11);
+  });
+});
