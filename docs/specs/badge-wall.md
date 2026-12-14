@@ -1,6 +1,6 @@
 # Spec: Badge wall (a learner's wall and a class wall)
 
-> **Version:** 0.3 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.4 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: badges (M5 §4.4, `content/badges`, `packages/badges`), certificates (M5 §4.6), *My page* (`/me/`), the teacher's console, parent badges (parent engagement), modules (`docs/specs/modules.md`).
 
 ## 1. Purpose
@@ -56,6 +56,7 @@ Owner (2026-12-13): *"A wall of one learner's or one class's badges, to show off
 
 - **BW-a (2026-12-14):** *My badge wall* replaces the plain badge list on *My page* (`apps/web/src/components/BadgeWall.svelte`, logic in `apps/web/src/learner/badge-wall.ts`). What is still to do comes from the same rules the certificate service awards by (`stillToDo` and `lessonResults`, now shared in `packages/badges`), read from the learner's own answer sheet records; each next badge opens the first lesson that would count. Junior is Grades R–2 from the learner's grade. The awards, grade and records are kept on the phone per learner, and the service worker keeps `/badges.json` and the badge pictures (fresh when online, the saved copy offline). Junior lessons record no answer sheets, so the Junior wall shows earned badges only, with no next badges.
 - **BW-b1 (2026-12-14):** the parent sees the child's wall on the account page under the child's *Progress* (`ParentBadgeWall.svelte`). *Save as picture* draws a PNG on the phone (`apps/web/src/account/badge-picture.ts`); *Print poster* prints an A4 poster from the phone. Both use the nickname. The certificate-name poster (BW-b2) has to come from the certificate service, the only holder of the name key (ADR-0015), so it will be a PDF made there, online only, rather than "made on the device". The parent's poster isn't counted in paper use: BW-7 counts the class poster only.
+- **BW-c1 (2026-12-14):** the class wall sits in the class's *Progress* in the teacher's console (`ClassBadgeWall.svelte`, logic in `apps/web/src/account/class-wall.ts`), worked out on the teacher's phone from the class's badge awards, which staff could already read. Badges are listed in the order the class first earned them, never by count; with nicknames on, each badge lists the learners who earned it A to Z and nobody else. The term is the calendar quarter, as the database's `term_of`. *Show on a projector* asks for full screen and falls back to a large page view where the phone has none. The poster prints A4 or A3 from the phone (a named page for A3). The class switch is `classes.badge_wall_off` with `set_class_badge_wall` (migration 0205), for the class's teachers and coaches or the organisation's admin; learners' own walls are unaffected. The module sub-switches and counting the poster in paper use are BW-c2.
 
 ## Version history
 
@@ -64,3 +65,4 @@ Owner (2026-12-13): *"A wall of one learner's or one class's badges, to show off
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
 | 0.2 | 2026-12-14 | BW-a built: build notes (§7) |
 | 0.3 | 2026-12-14 | BW-b1 built; BW-b2 (certificate name) from the certificate service |
+| 0.4 | 2026-12-14 | BW-c1 built; BW-c2 (sub-switches, paper use) next |
