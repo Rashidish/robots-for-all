@@ -14,6 +14,7 @@
   // when there is a connection. No free text is ever recorded (FR-B4). After 10 idle minutes the
   // phone forgets who is using it.
   import { onMount } from 'svelte';
+  import BadgeWall from './BadgeWall.svelte';
   import { saveTasks } from '../submit/tasks';
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
@@ -533,19 +534,7 @@
         {/if}
       </section>
 
-      {#if badges.length > 0}
-        <section aria-labelledby="badges-title">
-          <h3 id="badges-title">{t('badge_mine')}</h3>
-          <ul class="badges">
-            {#each badges as b (b.badge_id)}
-              <li>
-                <img src={`/badges/${b.badge_id}.svg`} alt="" width="64" height="77" />
-                <span>{badgeName(b.badge_id)}</span>
-              </li>
-            {/each}
-          </ul>
-        </section>
-      {/if}
+      <BadgeWall {labels} learnerId={me.learnerId} token={me.token} awards={badges} />
 
       {#if grownUp.length > 0}
         <section aria-labelledby="grown-up-title">

@@ -1,6 +1,6 @@
 # Spec: Badge wall (a learner's wall and a class wall)
 
-> **Version:** 0.1 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: badges (M5 §4.4, `content/badges`, `packages/badges`), certificates (M5 §4.6), *My page* (`/me/`), the teacher's console, parent badges (parent engagement), modules (`docs/specs/modules.md`).
 
 ## 1. Purpose
@@ -52,8 +52,13 @@ Owner (2026-12-13): *"A wall of one learner's or one class's badges, to show off
 - **BW-b** parent view, picture and poster (BW-4).
 - **BW-c** class wall, projector mode, class poster, switches (BW-5 to BW-9, BW-11).
 
+## 7. Build notes
+
+- **BW-a (2026-12-14):** *My badge wall* replaces the plain badge list on *My page* (`apps/web/src/components/BadgeWall.svelte`, logic in `apps/web/src/learner/badge-wall.ts`). What is still to do comes from the same rules the certificate service awards by (`stillToDo` and `lessonResults`, now shared in `packages/badges`), read from the learner's own answer sheet records; each next badge opens the first lesson that would count. Junior is Grades R–2 from the learner's grade. The awards, grade and records are kept on the phone per learner, and the service worker keeps `/badges.json` and the badge pictures (fresh when online, the saved copy offline). Junior lessons record no answer sheets, so the Junior wall shows earned badges only, with no next badges.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
+| 0.2 | 2026-12-14 | BW-a built: build notes (§7) |

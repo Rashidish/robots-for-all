@@ -65,6 +65,19 @@ labels['learner_continue_step'] = m.learner_continue_step({ step: '{step}', step
 labels['learner_season_starts'] = m.learner_season_starts({ date: '{date}' });
 labels['learner_programme_by'] = m.learner_programme_by({ foundation: '{foundation}' });
 labels['learner_programme_logo'] = m.learner_programme_logo({ foundation: '{foundation}' });
+// The badge wall's "still to do" lines (badge wall BW-2), filled in on the phone.
+labels['badge_wall_todo_lessons_done'] = m.badge_wall_todo_lessons_done({ left: '{left}' });
+labels['badge_wall_todo_all_ican'] = m.badge_wall_todo_all_ican({ left: '{left}' });
+labels['badge_wall_todo_phase_done'] = m.badge_wall_todo_phase_done({
+  left: '{left}',
+  phase: '{phase}'
+});
+labels['badge_wall_todo_mechanism_done'] = m.badge_wall_todo_mechanism_done({ left: '{left}' });
+labels['badge_wall_todo_python_stage'] = m.badge_wall_todo_python_stage({
+  left: '{left}',
+  stage: '{stage}'
+});
+labels['badge_wall_todo_python_track'] = m.badge_wall_todo_python_track({ left: '{left}' });
 labels['learner_programme_progress'] = m.learner_programme_progress({
   done: '{done}',
   all: '{all}'
