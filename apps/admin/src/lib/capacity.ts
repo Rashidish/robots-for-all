@@ -26,7 +26,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   cloudflare: 'Cloudflare (site and Workers)',
   supabase: 'Supabase (database and sign-in)',
   services: 'Our services',
-  security: 'Security signals'
+  security: 'Security signals',
+  intake: 'Alert emails'
 };
 
 export const LEVEL_WORDS: Record<Level, string> = {

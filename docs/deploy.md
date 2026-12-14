@@ -338,6 +338,22 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    same verify token, and subscribe to `messages`.
 5. **Switch the deploy on:** GitHub Actions variable `NOTIFY_DEPLOY` = `true`. The deploy checks that the
    live webhook refuses an unsigned delivery.
+6. **Alert intake (resilience and security RS-g4a, RS-27):** Cloudflare's own notifications reach the
+   owners through this Worker, with no mailbox in between.
+   - In Cloudflare, **Email → Email Routing**, enable it for the subdomain `alerts.robotsforall.org.za`
+     only (the main domain's mail stays with Domains.co.za; Cloudflare adds the subdomain's MX and SPF
+     records). Add a **destination address** for the owners' mailbox and verify it.
+   - **Routing rules:** `alerts@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`.
+     Leave the catch-all on *Drop*.
+   - In `apps/notify/wrangler.jsonc` `vars`, set `ALERTS_FORWARD_TO` to that verified address (every
+     email is copied there, so a failure still leaves a trace). `ALERT_SENDERS` defaults to
+     `notify.cloudflare.com`; add another domain only for a provider whose alerts you also want.
+   - In **Notifications**, send every alert you want (Workers errors and limits, DDoS, Pages builds,
+     Access, billing, health checks) to `alerts@alerts.robotsforall.org.za`. Send a test notification:
+     it should appear on the back office's **Capacity** under *Alert emails from Cloudflare* within a minute.
+   - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
+     `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
+     header in the forwarded copy's source and tell the builder: the check is in `apps/notify/src/intake.ts`.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

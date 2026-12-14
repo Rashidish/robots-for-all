@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14 | 2026-12-14 | RS-g4a built: Cloudflare's alert emails received by the notify Worker's email handler (DKIM and SPF checked, subject only, unrecognised kept), recorded as telemetry alerts (migration 0199) and copied to the owners' mailbox; webhooks and the outside watcher are RS-g4b |
 | 0.13 | 2026-12-14 | RS-b2a built: the database's security signals (new back-office roles, more than 10 exports or name views by one person in an hour) recorded every five minutes from notify, each a critical alert (migration 0198); the rest of RS-b2 is RS-b2b |
 | 0.12 | 2026-12-14 | RS-d2a built: capped email batches that stop on an outage; `docs/batch-work.md` lists every batch job and fallback; RS-d2b keeps a second AI provider and the live sessions fallbacks |
 | 0.11 | 2026-12-14 | RS-g3a built: alert emails to owners through notify (migration 0197: contacts, quiet hours, 30-minute escalation, cleared notices, job heartbeats), shown on Capacity; WhatsApp or SMS for critical alerts is RS-g3b |
