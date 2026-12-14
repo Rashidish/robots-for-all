@@ -272,6 +272,14 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
 }
 
 /**
+ * The database's own figures and security signals (RS-b2a, migration 0198), recorded on every
+ * run before the alerts are sent, with the 'database' heartbeat. Returns how many were recorded.
+ */
+export async function recordDatabaseFigures(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'telemetry_record_db', {})) ?? 0;
+}
+
+/**
  * Telemetry alerts to the owners (RS-g3a): one email per due alert and recipient; an alert is
  * marked sent only when every recipient's email went, so a failure is tried again on the next
  * run. Records the alerts job's heartbeat (RS-25). Returns how many alerts were sent.

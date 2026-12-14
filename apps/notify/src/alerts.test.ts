@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type AlertDue, alertEmail, amount } from './alerts';
-import { type Env, sendTelemetryAlerts } from './handler';
+import { type Env, recordDatabaseFigures, sendTelemetryAlerts } from './handler';
 
 const env = { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_KEY: 'k' } as Env;
 const row: AlertDue = {
@@ -100,5 +100,11 @@ describe('sending alerts', () => {
     const { calls, fetch } = fake([row]);
     expect(await sendTelemetryAlerts(env, { fetch })).toBe(0);
     expect(calls.map((c) => c.fn)).not.toContain('telemetry_alert_sent');
+  });
+
+  it('records the database figures through the service rpc (RS-b2a)', async () => {
+    const { calls, fetch } = fake([]);
+    await recordDatabaseFigures(env, { fetch });
+    expect(calls.map((c) => c.fn)).toEqual(['telemetry_record_db']);
   });
 });

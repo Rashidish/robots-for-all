@@ -148,3 +148,48 @@ describe('contacts and heartbeats', () => {
     await expect(t.service(`select public.telemetry_heartbeat('other')`)).rejects.toThrow();
   });
 });
+
+describe('the database security signals (RS-b2a, migration 0198)', () => {
+  const bulk = (user: string, n: number) =>
+    t.owner(
+      `insert into public.audit_log (user_id, action, target)
+       select $1::uuid, 'competitions.export', 'c' || g from generate_series(1, $2::int) g`,
+      [user, n]
+    );
+  const figure = async (metric: string) =>
+    Number(
+      (
+        await t.service<{ value: string }>(
+          `select value from public.telemetry_db_figures() where metric = $1`,
+          [metric]
+        )
+      )[0]?.value
+    );
+
+  it('counts people with more than 10 exports in an hour, never a normal day', async () => {
+    await bulk(SECOND, 10);
+    expect(await figure('security.bulk_reads')).toBe(0);
+    await bulk(EDITOR, 11);
+    expect(await figure('security.bulk_reads')).toBe(1);
+  });
+
+  it('records the figures with the database heartbeat, and a signal opens a critical alert', async () => {
+    await bulk(EDITOR, 12);
+    const n = await t.service<{ n: number }>(`select public.telemetry_record_db() as n`);
+    expect(n[0]?.n).toBe(4);
+    const open = await t.owner<{ metric: string; severity: string }>(
+      `select metric, severity from public.telemetry_alerts where cleared_at is null`
+    );
+    expect(open).toContainEqual({ metric: 'security.bulk_reads', severity: 'critical' });
+    const beats = await t.as<{ job: string }>(
+      ROOT,
+      `select job from public.telemetry_heartbeats_list()`
+    );
+    expect(beats.map((b) => b.job)).toContain('database');
+  });
+
+  it('is the service role only', async () => {
+    await expect(t.as(ROOT, `select public.telemetry_record_db()`)).rejects.toThrow();
+    await expect(t.anon(`select public.telemetry_record_db()`)).rejects.toThrow();
+  });
+});
