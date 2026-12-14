@@ -524,7 +524,6 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **RS-d: queues, capacity and fallbacks** (RS-3 to RS-7, RS-10): batch queues, the capacity view with 80% warnings, the fallbacks, an offline test per service.
   - [x] **RS-d1: an offline test per service** (RS-7, acceptance 3): `tests/e2e/services-down.spec.ts` takes each of the ten services down in turn (503); a lesson, the editor with the on-screen micro:bit, and recording an answer sheet keep working. *(2026-12-13, #507)*
   - [ ] **RS-d2: queues, capacity view and fallbacks** (RS-3 to RS-6, RS-10).
-- [ ] **RS-e: status page and runbook** (RS-12, RS-19).
 - [x] **RS-g1: telemetry in the database and the capacity view** (RS-5, RS-22, RS-25, RS-26; 2026-12-13, #509): migration 0196 (figures, readings, grouped alerts, one set of watermarks, 90 days), back office Capacity (figures against watermarks, set quotas with a reason, acknowledge alerts) and open alerts on the home page.
 - [ ] **RS-g2: the telemetry job**: every 5 minutes, figures from Cloudflare's and Supabase's APIs and our services into `record_readings` (needs the owner's read-only API tokens as Worker secrets), plus `telemetry_db_figures()` and `telemetry_prune()`.
 - [ ] **RS-g3: alerts sent**: open alerts to admins through notify (inbox and email; WhatsApp or SMS when critical), no personal data, escalated after 30 minutes unacknowledged, with a heartbeat backup (RS-23 to RS-25).
