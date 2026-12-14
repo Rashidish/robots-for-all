@@ -12,7 +12,7 @@ export interface PinFact {
     | 'lab_pin_shared_sensors'
     | null;
   /** A power pin's own fact, as a translation key. */
-  power?: 'lab_pin_fact_3v' | 'lab_pin_fact_gnd';
+  power?: 'lab_pin_fact_power' | 'lab_pin_fact_gnd';
 }
 
 const RING: PinFact = { can: ['digital', 'analogue', 'touch', 'servo'], shared: null };
@@ -21,7 +21,7 @@ export const PIN_FACTS: Record<string, PinFact> = {
   P0: RING,
   P1: RING,
   P2: RING,
-  '3V': { can: [], shared: null, power: 'lab_pin_fact_3v' },
+  '3V': { can: [], shared: null, power: 'lab_pin_fact_power' },
   GND: { can: [], shared: null, power: 'lab_pin_fact_gnd' },
   P3: { can: ['digital', 'analogue'], shared: 'lab_pin_shared_display' },
   P4: { can: ['digital', 'analogue'], shared: 'lab_pin_shared_display' },

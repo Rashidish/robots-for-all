@@ -108,7 +108,7 @@ describe('pin facts (EL-25)', () => {
     expect(pinFact('P3', t)).toBe(
       'lab_pin_can lab_pin_digital, lab_pin_analogue. lab_pin_shared_display'
     );
-    expect(pinFact('3V', t)).toBe('lab_pin_fact_3v');
+    expect(pinFact('3V', t)).toBe('lab_pin_fact_power');
     expect(pinFact('nope', t)).toBeNull();
   });
 });
