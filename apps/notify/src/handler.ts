@@ -23,6 +23,7 @@ import {
   signatureOk,
   type WhatsAppEnv
 } from './whatsapp';
+import { type AlertDue, alertEmail } from './alerts';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
@@ -49,6 +50,8 @@ export interface Env extends WhatsAppEnv {
   SMS_PROVIDER?: string;
   EMAIL_PROVIDER?: string;
   SITE_URL?: string;
+  /** The back office, for the link in alert emails (RS-24: it needs signing in). */
+  ADMIN_URL?: string;
   /** The newsletter's confirmation template on WhatsApp, once Meta approved it (NL-a2b). */
   WHATSAPP_NEWSLETTER_TEMPLATE?: string;
   /** The languages Meta approved that template in, comma-separated (English when unset). */
@@ -238,6 +241,32 @@ export async function sendDistrictMail(env: Env, deps: Deps, now = new Date()): 
     const r = await send({ to: d.email, ...districtEmail(d, site, en) });
     if (!r.ok) continue;
     await rpc(env, deps, 'district_mail_sent', { p_id: d.id, p_kind: d.kind });
+    sent++;
+  }
+  return sent;
+}
+
+/**
+ * Telemetry alerts to the owners (RS-g3a): one email per due alert and recipient; an alert is
+ * marked sent only when every recipient's email went, so a failure is tried again on the next
+ * run. Records the alerts job's heartbeat (RS-25). Returns how many alerts were sent.
+ */
+export async function sendTelemetryAlerts(env: Env, deps: Deps): Promise<number> {
+  const admin = env.ADMIN_URL ?? 'https://admin.robotsforall.org.za';
+  await rpc(env, deps, 'telemetry_heartbeat', { p_job: 'alerts' });
+  const due = await rpc<AlertDue[]>(env, deps, 'telemetry_alerts_due', {});
+  const send = deps.email ?? (() => sendEmail(env));
+  let sent = 0;
+  for (const d of due ?? []) {
+    if (d.emails.length === 0) continue;
+    const m = alertEmail(d, admin);
+    let all = true;
+    for (const to of d.emails) {
+      const r = await send({ to, ...m });
+      if (!r.ok) all = false;
+    }
+    if (!all) continue;
+    await rpc(env, deps, 'telemetry_alert_sent', { p_alert: d.alert_id, p_kind: d.kind });
     sent++;
   }
   return sent;

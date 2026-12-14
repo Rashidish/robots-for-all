@@ -1,6 +1,6 @@
 # Incident runbook
 
-> **Version:** 0.1 (draft) · **Date:** 2026-12-13 · Spec: `docs/specs/resilience-security.md` RS-12, RS-19
+> **Version:** 0.2 (draft) · **Date:** 2026-12-14 · Spec: `docs/specs/resilience-security.md` RS-12, RS-19
 > A tabletop exercise runs through this before go-live (owner, ⏸ in `docs/next.md`). Change it after every incident and every exercise.
 
 What to do when something goes wrong: a service is down, data may have leaked, a key is out, or unsafe content is live. It names the switches and steps that exist in the code today. It does **not** hold legal wording: what the law asks and the words of any notice live in `docs/legal/lawyer-review.md`, written with the lawyer.
@@ -110,9 +110,11 @@ Keep one file per incident in the owner's private records (not in this repositor
 - ⏸ Tabletop exercise with the owner, the Information Officer and a fixer: one S1 data leak and one S2 outage, timed against this runbook (RS-19).
 - The lawyer review rows for the s22 notice and the foundation notice are written and signed (§5).
 - Every Worker's keys are recorded with their provider and owner (§6.1).
+- Capacity alerts reach the owners: the email provider is set up in notify, each owner is a first or second contact on **Capacity**, and both scheduled jobs show a recent run there (RS-g3a). As a backup to our own heartbeat, switch on Cloudflare's notifications for Worker errors and failed scheduled runs (Cloudflare → Notifications), sent to the owners.
 
 ## History
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-14 | Before go-live: capacity alerts reach the owners, Cloudflare notifications as a backup (RS-g3a) |
 | 0.1 | 2026-12-13 | First draft (RS-e): roles, severity, first steps, kill switches, notices, key rotation, takedown |

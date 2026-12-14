@@ -35,6 +35,19 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else notice = 'Acknowledged: the alert stays open until the figure falls back.';
     }
+  } else if (action === 'contact') {
+    const user = String(form.get('user') ?? '');
+    const raw = String(form.get('rank') ?? '');
+    const rank = raw === '1' ? 1 : raw === '2' ? 2 : raw === '' ? null : undefined;
+    if (!/^[0-9a-f-]{36}$/.test(user) || rank === undefined) error = 'Choose an owner and a rank.';
+    else {
+      const { error: e } = await supabase.rpc('set_telemetry_alert_contact', {
+        p_user: user,
+        p_rank: rank
+      });
+      if (e) error = e.message;
+      else notice = 'Alert contacts saved.';
+    }
   } else if (action === 'watermark') {
     const metric = String(form.get('metric') ?? '');
     const f = known.get(metric);
@@ -88,6 +101,24 @@ const byId = new Map(figures.map((f) => [f.metric, f]));
 const sources = [...new Set(figures.map((f) => f.source))];
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '—';
+interface Contact {
+  user_id: string;
+  email: string;
+  rank: number | null;
+}
+const { data: contactData } = await supabase.rpc('telemetry_alert_contacts_list');
+const contacts = (contactData as Contact[] | null) ?? [];
+interface Heartbeat {
+  job: string;
+  at: string;
+}
+const { data: beatData } = await supabase.rpc('telemetry_heartbeats_list');
+const beats = (beatData as Heartbeat[] | null) ?? [];
+const JOB_LABELS: Record<string, string> = {
+  telemetry: 'Reading the figures',
+  alerts: 'Sending alert emails'
+};
+const stale = (iso: string) => Date.now() - new Date(iso).getTime() > 30 * 60 * 1000;
 const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
 ---
 
@@ -199,6 +230,60 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
         ))}
     </section>
   ))}
+
+  <section aria-labelledby="jobs">
+    <h2 id="jobs">Scheduled jobs</h2>
+    {beats.length === 0 ? (
+      <p class="error">No job has reported yet: check the notify service’s schedule.</p>
+    ) : (
+      <ul>
+        {['telemetry', 'alerts'].map((job) => {
+          const b = beats.find((x) => x.job === job);
+          return (
+            <li class={!b || stale(b.at) ? 'error' : undefined}>
+              {JOB_LABELS[job]}: {b ? `last ran ${when(b.at)}` : 'never ran'}
+              {(!b || stale(b.at)) && ' · more than 30 minutes ago: check the notify service.'}
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </section>
+
+  <section aria-labelledby="contacts">
+    <h2 id="contacts">Who gets alert emails</h2>
+    <p>
+      First contacts get every alert; a critical alert not acknowledged within 30 minutes goes to
+      the second contacts too. With no first contact set, every owner gets them; with no second
+      contact, every owner gets the reminder. Warnings wait until 06:00 between 20:00 and 06:00;
+      critical alerts are sent at once.
+    </p>
+    <ul>
+      {contacts.map((c) => (
+        <li>
+          <form method="post" class="inline">
+            <input type="hidden" name="action" value="contact" />
+            <input type="hidden" name="user" value={c.user_id} />
+            <label>
+              {c.email}
+              <select name="rank">
+                <option value="" selected={c.rank === null}>
+                  Not a contact
+                </option>
+                <option value="1" selected={c.rank === 1}>
+                  First contact
+                </option>
+                <option value="2" selected={c.rank === 2}>
+                  Second contact
+                </option>
+              </select>
+            </label>
+            <button type="submit">Save</button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section aria-labelledby="past">
     <h2 id="past">Alerts in the last 90 days</h2>
