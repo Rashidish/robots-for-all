@@ -144,6 +144,47 @@ export const MEASURES: readonly Measure[] = [
     splits: ['item', 'kind', ...LEARNER_SPLITS],
     counting: 'sum'
   },
+  // Formal assessment (assessment ASM-7c, FR-R5, migration 0204): counts per learner, never a mark.
+  {
+    id: 'formal_tasks_given',
+    label: 'Formal tasks given',
+    definition:
+      'Formal assessment tasks given to learners, each learner on a task once, counted on the due date.',
+    splits: LEARNER_SPLITS,
+    counting: 'sum'
+  },
+  {
+    id: 'formal_tasks_marked',
+    label: 'Formal tasks marked',
+    definition:
+      'Formal tasks marked, excused or missing (Kind), each learner on a task once, counted when the mark was saved. Never the mark itself.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'formal_tasks_moderated',
+    label: 'Formal tasks moderated',
+    definition:
+      "Learners' formal tasks in a moderation sample, by level (Kind: school, cluster, district or province), counted when the moderation was signed.",
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'formal_hand_ins',
+    label: 'Formal tasks handed in',
+    definition:
+      'Formal task hand-ins on time or late (Kind), each learner once, counted when handed in. Compare on time with Formal tasks given for the on-time rate.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
+  {
+    id: 'formal_codes',
+    label: 'Term codes',
+    definition:
+      "Learners' term codes (Kind: code one to seven, the national seven-point scale) once the school signed the term off, by grade and the other learner splits. Counts only: never who got which code.",
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'sum'
+  },
   {
     id: 'answer_sheets_returned',
     label: 'Answer sheets returned',
