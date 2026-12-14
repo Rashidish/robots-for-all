@@ -298,32 +298,6 @@ export async function sendTelemetryAlerts(env: Env, deps: Deps): Promise<number>
 }
 
 /**
- * Telemetry alerts to the owners (RS-g3a): one email per due alert and recipient; an alert is
- * marked sent only when every recipient's email went, so a failure is tried again on the next
- * run. Records the alerts job's heartbeat (RS-25). Returns how many alerts were sent.
- */
-export async function sendTelemetryAlerts(env: Env, deps: Deps): Promise<number> {
-  const admin = env.ADMIN_URL ?? 'https://admin.robotsforall.org.za';
-  await rpc(env, deps, 'telemetry_heartbeat', { p_job: 'alerts' });
-  const due = await rpc<AlertDue[]>(env, deps, 'telemetry_alerts_due', {});
-  const send = deps.email ?? (() => sendEmail(env));
-  let sent = 0;
-  for (const d of due ?? []) {
-    if (d.emails.length === 0) continue;
-    const m = alertEmail(d, admin);
-    let all = true;
-    for (const to of d.emails) {
-      const r = await send({ to, ...m });
-      if (!r.ok) all = false;
-    }
-    if (!all) continue;
-    await rpc(env, deps, 'telemetry_alert_sent', { p_alert: d.alert_id, p_kind: d.kind });
-    sent++;
-  }
-  return sent;
-}
-
-/**
  * The sponsors' thank-you emails (kit store KS-d3), once a school confirms delivery. One not sent
  * stays queued for the next run. Returns how many were sent.
  */
