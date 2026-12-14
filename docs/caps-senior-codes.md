@@ -1,6 +1,6 @@
 # CAPS Senior Phase codes: Coding and Robotics (Grades 7–9)
 
-> **Version:** 1.1 · **Date:** 2026-12-03 · **Status: GAZETTED.** Source: DBE, *Curriculum and Assessment Policy Statement, Coding and Robotics, Senior Phase, Grades 7–9* (© 2024, ISBN 978-1-4315-3991-8; owner's copy uploaded 2026-11-29). §2.12 Tables 2-4 to 2-6 (competencies and progression), §2.16 Tables 2-7 to 2-9 (coding concepts, micro:bit blocks and hardware per grade), §3 (content per grade per term).
+> **Version:** 1.2 · **Date:** 2026-12-14 · **Status: GAZETTED.** Source: DBE, *Curriculum and Assessment Policy Statement, Coding and Robotics, Senior Phase, Grades 7–9* (© 2024, ISBN 978-1-4315-3991-8; owner's copy uploaded 2026-11-29). §2.12 Tables 2-4 to 2-6 (competencies and progression), §2.16 Tables 2-7 to 2-9 (coding concepts, micro:bit blocks and hardware per grade), §3 (content per grade per term).
 > Short summaries in our own words, for tagging lessons, projects and topics (spec `docs/specs/caps-reference.md`). Check the CAPS document itself for the full wording.
 > **Replaces** the Senior Phase half of `docs/caps-intermediate-senior-codes.md` (2021 draft).
 
@@ -129,9 +129,65 @@ The owner uploaded two versions of the Senior Phase CAPS on 2026-12-03. Their co
 - **Electronics library:** the Table 2-9 parts are a ready list of topics per grade (PIR, moisture, ultrasonic, temperature and humidity, relay, NeoPixel, IR proximity, water pump, breakout board, motor driver). Microcontroller basics and the microcontroller topic match D.3 and D.7.
 - **micro:bit V2 inputs** (logo touch, sound level, built-in speaker) and **radio between two micro:bits** are Grade 7 content: the on-screen micro:bit and simulator should offer them.
 
+## Gap check: Tables 2-8 and 2-9 against what we have (CR-e, 2026-12-14)
+
+What the editor (`packages/blocks`), the on-screen micro:bit (real MicroPython, so any block that writes MicroPython it supports runs on screen), the 2D robot world (`packages/sim`), the electronics lab (`packages/circuit`) and the Electronics library cover today. **No new features in CR-e:** the gaps are queued as suggestions for the planning chat in `docs/next.md` (*Notes from the build*, 2026-12-14).
+
+### micro:bit blocks (Table 2-8)
+
+| Grade | CAPS block or idea | We have | Gap |
+|---|---|---|---|
+| 7 | Radio: set group, send and receive numbers and strings | yes (`x_radio_group`, `x_radio_send_*`, `x_on_radio_*`; on-screen radio spec) | none |
+| 7 | Radio: name-value pairs | no | a send/receive block for a name and a number (MicroPython has no pairs: send `name:value` as a string and split it) |
+| 7 | Radio: signal strength | no | a "signal strength" reporter (`radio.receive_full()` gives it); the on-screen radio needs a made-up strength, for example from the distance between the two on-screen boards |
+| 7 | Shake gesture | yes (`x_on_gesture`) | none |
+| 7 | Loud sound, sound level (V2) | yes (`x_on_loud_sound`, `x_sound_level`) | none |
+| 7 | Touch logo (V2) | yes (`x_on_logo_touched`, `x_logo_is_pressed`) | none |
+| 7 | Melodies in the background | yes (`x_start_melody`, `x_stop_music`) | none |
+| 7 | Built-in speaker on/off (V2) | no | a "speaker on/off" block (`speaker.on()`, `speaker.off()`) |
+| 7 | Several variables, random true or false | yes (`set`, `change`, `x_random_bool`) | none |
+| 8 | Plot, toggle, unplot, point | yes (`x_plot`, `x_toggle`, `x_unplot`, `x_point`) | none |
+| 8 | Bar graph | no | a "plot bar graph of … up to …" block (a few lines of MicroPython in `modules.ts`) |
+| 8 | For-each over a list | no (`x_for_range` counts only) | a "for each item in list" block |
+| 8 | Break and continue | yes (`x_break`, `x_continue`) | none |
+| 8 | Sound threshold | no | "set loud sound threshold" (`microphone.set_threshold`) |
+| 8 | Compass calibration | no (`x_compass_heading` only) | a "calibrate compass" block; on screen it can finish at once |
+| 8 | min, max, absolute, square root, round | yes (`x_minmax`, `x_math_op`) | none |
+| 9 | Acceleration | yes (`acceleration`) | none |
+| 9 | Accelerometer range | no | "set accelerometer range"; check the MicroPython firmware we serve supports it first |
+| 9 | LED brightness | partly (`x_plot_brightness` per LED) | a whole-display brightness block |
+| 9 | Display modes (black and white, greyscale), display on/off | no | "turn display on/off" (`display.on()`, `display.off()`); MicroPython has no black-and-white mode, so greyscale is always on: say so in the teacher notes |
+| 9 | Constrain and map | no | "constrain … between … and …" and "map … from … to …" reporters (plain arithmetic) |
+
+### Parts (Table 2-9)
+
+| Part | Electronics library topic | Blocks | Robot world | Lab part | Lessons (Grades 7–9) |
+|---|---|---|---|---|---|
+| LED with resistor, RGB LED | `led` | yes (pins, `x_rgb`) | no | yes (`led`, `resistor`; RGB LED no) | lab lessons (single LEDs) |
+| Push button | `button` | yes | no | yes | yes |
+| Servo | `servo` | yes (`x_servo_write`) | no | **no** | **none** (one Grade 5–6 lesson, `p2-art-01`) |
+| PIR motion sensor | `pir-sensor` | pin read only | no | **no** | **none** |
+| Moisture sensor | `moisture-sensor` | analog read only | no | **no** | **none** |
+| Ultrasonic distance sensor | `distance-sensor` | **no** (needs a "distance in cm" block using `machine.time_pulse_us`) | **no** (the robot has line sensors and whiskers only) | **no** | one Python lesson |
+| Temperature and humidity sensor | `temp-humidity-sensor` | **no** (the micro:bit's own temperature only; a DHT11 needs a driver that may not fit MicroPython's timing: check first) | no | **no** | **none** |
+| DC water pump | `water-pump` | motor driver blocks | no | **no** | **none** |
+| DC motors, motor driver, breakout board | `dc-motor`, `motor-driver`, `breakout-board` | yes (`motor`, `x_drive`) | yes | yes (`dc-motor`, `motor-driver`) | yes |
+| Single-channel relay (battery load only) | `relay` | pin write only | no | **no** | **none** |
+| External DC power (batteries) | `battery-pack` | n/a | n/a | yes | yes |
+| IR proximity sensor | `ir-proximity-sensor` | pin read only | no | **no** | **none** |
+| NeoPixel RGB strip | `neopixel` | yes (`x_strip_*`) | no | **no** | **none** |
+| Buzzer | `buzzer-speaker` | yes (music) | no | yes (`buzzer`) | yes |
+
+**Connections:** CAPS says crocodile clips only, no soldering and no breadboards, for Grades 6–7. The electronics lab draws a breadboard. A crocodile-clip view of the same circuit (EL-f, *views*) would match Grades 6–7; until then, Grade 7 lab lessons should say in the teacher notes that the breadboard is on screen only and the real build uses clips.
+
+### What's covered well
+
+Every Table 2-9 part has an Electronics library topic. Radio, the V2 inputs (logo touch, sound level, loud sound), gestures, plotting, lists with break and continue, the maths blocks and NeoPixel strips are all in the editor and run on screen.
+
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | From the gazetted 2024 Senior Phase CAPS: C.1–C.7, R.1–R.7, D.1–D.10 with Grade 7–9 levels, codes per term, hardware and micro:bit blocks per grade; replaces the 2021 draft codes for Grades 7–9 |
 | 1.1 | 2026-12-03 | Section 4 assessment from the owner's two uploads: Table 4-12 in the 2024 edition (practical 70 / test 30 per term; promotion CASS 40 + final exam component 60 with mini PATs) and in the 2025 revision (8 tasks, SBA 60 : exam 40); codes unchanged |
+| 1.2 | 2026-12-14 | Gap check (CR-e): Table 2-8 blocks and Table 2-9 parts against the editor, on-screen micro:bit, robot world, lab and Electronics library |
