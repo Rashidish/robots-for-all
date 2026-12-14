@@ -1,6 +1,6 @@
 # ADR-0029: The open and closed parts of the code
 
-- **Status:** Accepted (owner, 2026-12-14: P1 + **M3** + D1, `apps/helper` private, back-office specs private, a new GitHub organisation owns the public repository). The plan for the migration baseline (§ *The baseline*) waits for the owner's approval before it is built.
+- **Status:** Accepted (owner, 2026-12-14: P1 + **M3** + D1, `apps/helper` private, back-office specs private, a new GitHub organisation owns the public repository). **Paused** (owner, 2026-12-14): the repository stays public and in one piece for now; the plan for the migration baseline (§ *The baseline*) is not approved and nothing more is built until the owner restarts the split.
 - **Date:** 2026-12-13
 - **Decider:** Rashid Ishmail
 
