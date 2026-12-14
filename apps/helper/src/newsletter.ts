@@ -4,7 +4,7 @@
 // the back office as the database gave them). The children's opening is checked with the same
 // rules as the helper's answers; anything that fails is dropped, and a person edits the wording
 // before the issue can be approved.
-import { checkAnswer } from './check.ts';
+import { checkAnswer } from '../../../packages/safety/src/check.ts';
 
 export const NEWSLETTER_PROMPT = `You write the opening of the monthly newsletter of Robots For All, a free STEM and robotics learning site for South Africa where learners build robots from cardboard, straws and one motor, then program them with a micro:bit.
 

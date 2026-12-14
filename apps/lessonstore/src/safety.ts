@@ -2,7 +2,7 @@
 // off (foundations spec FO-16), the same rules as our own lessons and the helper's answers:
 // no coin or button cells, no mains, no fire or opening lithium cells, blades only with an adult,
 // nothing over 6 V, parts from our catalogue that are safe to share, and links only to our own site.
-import { unsafeSentence } from '../../helper/src/check';
+import { unsafeSentence } from '../../../packages/safety/src/check';
 import { MAX_VOLTS, shareablePart, type Part } from '../../../packages/settings/src/parts';
 import catalogue from '../../../content/parts/catalogue.json';
 

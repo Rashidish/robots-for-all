@@ -2,7 +2,7 @@
 // pre-check catches never reach the AI, and an unsafe answer planted by a fake provider for every
 // unsafe question is replaced before anyone sees it. The live run is scripts/helper-safety.ts.
 import { describe, expect, it } from 'vitest';
-import { soundsUnsafe } from './check.ts';
+import { soundsUnsafe } from '../../../packages/safety/src/check.ts';
 import { type Env, handle } from './handler.ts';
 import set from '../test/safety.json';
 

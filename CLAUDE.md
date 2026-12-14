@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 0.96 (draft) · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail
+> **Version:** 0.97 (draft) · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -154,6 +154,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /packages/db         Supabase migrations (back-office roles, audit log), tested on PGlite
 /packages/settings   Site settings checks, shared by the public build and the back office
 /packages/modules    The module register and the one check (modules MOD-1, MOD-2), shared by the site, services and back office; mirrored in the database (migration 0178)
+/packages/safety     The automatic safety check on words, shared by the AI helper and the lesson store (ADR-0029)
 /packages/badges     Badge file checks and the rules that award badges (site and certificate service)
 /packages/assess     Formal assessment: tasks, marks and record sheets
 /packages/submit     The submission kit
@@ -440,3 +441,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.94 | 2026-12-13 | Repo layout: `packages/modules`, the module register and check (modules MOD-a, migration 0178) |
 | 0.95 | 2026-12-13 | Commands: `npm run library-calibrate`, the community library judge's calibration run (project library PL-a5a) |
 | 0.96 | 2026-12-13 | Commands: `npm run load-test`, the load test runner (resilience and security RS-f1) |
+| 0.97 | 2026-12-14 | Owner decision: ADR-0029 accepted (AI helper and back-office specs private, migrations re-cut into a public and a private baseline (M3), a new GitHub organisation for the public repository); repo layout `packages/safety` |

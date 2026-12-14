@@ -34,3 +34,6 @@
 
 # The module register and the one check everything uses.
 /packages/modules/                       @rashidish
+
+# The automatic safety check on words (the helper and the lesson store).
+/packages/safety/                        @rashidish

@@ -1,6 +1,6 @@
 // The answer check (spec §6, FR-11, FR-13).
 import { describe, expect, it } from 'vitest';
-import { checkAnswer, soundsUnsafe } from './check.ts';
+import { checkAnswer, soundsUnsafe } from './check';
 
 describe('checkAnswer', () => {
   it.each([

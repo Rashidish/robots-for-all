@@ -1,6 +1,7 @@
 // LIC-1 (CLAUDE.md §9.12, the open/closed boundary): the back office stays closed while the rest
 // can be split off into a public repository before go-live (REPO-a to REPO-c).
-//   1. Nothing outside apps/admin imports from apps/admin.
+//   1. Nothing outside apps/admin imports from apps/admin, and nothing public imports apps/helper
+//      (ADR-0029: the AI helper stays private; only the back office and the private scripts may).
 //   2. Shared packages import no app at all, so each can move to the public half on its own.
 //   3. Back-office-only logic stays in apps/admin: the GitHub App that turns content changes into
 //      pull requests (review and publishing), granting back-office roles, the review workflow and
@@ -89,6 +90,17 @@ describe('the open/closed boundary (LIC-1, CLAUDE.md §9.12)', () => {
     const problems = ALL.filter((f) => !rel(f).startsWith('apps/admin/')).flatMap((f) =>
       imports(f, readFileSync(f, 'utf8'))
         .filter((p) => p === 'apps/admin' || p.startsWith('apps/admin/'))
+        .map((p) => `${rel(f)} imports ${p}`)
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('nothing public imports apps/helper (ADR-0029)', () => {
+    const privateFiles =
+      /^(apps\/(admin|helper)\/|scripts\/(helper-safety|library-calibrate)\.ts$|scripts\/library-rule\.test\.ts$)/;
+    const problems = ALL.filter((f) => !privateFiles.test(rel(f))).flatMap((f) =>
+      imports(f, readFileSync(f, 'utf8'))
+        .filter((p) => p === 'apps/helper' || p.startsWith('apps/helper/'))
         .map((p) => `${rel(f)} imports ${p}`)
     );
     expect(problems).toEqual([]);
