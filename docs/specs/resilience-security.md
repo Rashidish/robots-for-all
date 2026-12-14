@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8 | 2026-12-13 | RS-g1 built: telemetry tables, grouped alerts and one set of watermarks (migration 0196), the back-office Capacity view and open alerts on the home page; the job (RS-g2), sending (RS-g3) and intake and watcher (RS-g4) follow |
 | 0.7 | 2026-12-13 | RS-d1 built: one service down at a time, tested end to end (RS-7, acceptance 3) |
 | 0.6 | 2026-12-13 | RS-c1 built: nightly encrypted copy (`.github/workflows/backup.yml`, `scripts/backup/`), restore drill script, `docs/backups.md`; owner's part RS-c2 ⏸ |
 | 0.5 | 2026-12-13 | RS-e built: `content/site/status.json`, `/status/` and the back office's Status page (RS-12); `docs/runbook.md` (RS-19), the tabletop exercise still ⏸ |
