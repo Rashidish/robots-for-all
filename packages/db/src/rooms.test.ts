@@ -45,6 +45,7 @@ interface Joined {
   guardian_of: string[];
   max_people: number;
   max_learners: number;
+  max_minutes: number;
 }
 const join = async (who: string, kind: string, circle: string, room: string | null = null) =>
   (
@@ -148,6 +149,23 @@ describe('Build together rooms (migration 0120)', () => {
     ).rejects.toThrow();
     const again = await join(sipho, 'class', cls);
     expect([again.max_people, again.max_learners]).toEqual([3, 4]);
+  });
+
+  it('says how long the room stays open: the class may set it shorter, not under 15 minutes (MOD-g4a)', async () => {
+    expect((await join(thandi, 'class', cls)).max_minutes).toBe(120);
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.set_module_limit('build_together.room_minutes', 'unit', null, $1, 'class', $2, 10, 'Too short')`,
+        [org, cls]
+      )
+    ).rejects.toThrow();
+    await t.as(
+      TEACHER,
+      `select public.set_module_limit('build_together.room_minutes', 'unit', null, $1, 'class', $2, 40, 'One lesson')`,
+      [org, cls]
+    );
+    expect((await join(sipho, 'class', cls)).max_minutes).toBe(40);
   });
 
   it('starts switched off for the platform; only an owner switches it, audited', async () => {

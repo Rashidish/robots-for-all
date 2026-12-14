@@ -73,7 +73,7 @@ describe("the organisation admin's limits (MOD-27, MOD-30)", () => {
     const ids = [...new Set(rows.map((r) => r.limit_id))].sort();
     expect(ids).toContain('ai_helper.questions_per_learner_class_day');
     expect(ids).toContain('build_together.people_per_room');
-    expect(ids).not.toContain('build_together.room_minutes');
+    expect(ids).toContain('build_together.room_minutes');
     expect(ids).not.toContain('ai_helper.questions_platform_month');
     await t.owner(
       `insert into public.helper_class_usage (class_id, day, asked)

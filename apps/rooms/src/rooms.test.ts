@@ -1,7 +1,15 @@
 // The rooms service (build together spec BT-A): the room's rules and the tickets.
 import { describe, expect, it } from 'vitest';
 import { type Env, handle, roomCheck, sign, verify } from './handler';
-import { ASK_MS, type Outgoing, type Person, ROOM_MS, Room, roomLimit } from './room';
+import {
+  ASK_MS,
+  MIN_ROOM_MINUTES,
+  type Outgoing,
+  type Person,
+  ROOM_MS,
+  Room,
+  roomLimit
+} from './room';
 
 const learner = (id: string, name = id): Person => ({
   id,
@@ -352,5 +360,47 @@ describe('room size limits (modules MOD-f3b)', () => {
     expect(roomLimit(1, 2, 5)).toBe(2);
     expect(roomLimit(3.5, 2, 5)).toBe(5);
     expect(roomLimit(3, 2, 5)).toBe(3);
+  });
+});
+
+describe('room length (modules MOD-g4a)', () => {
+  const timed = (minutes: number | null) => {
+    let clock = 0;
+    const closed: string[] = [];
+    const room = new Room(
+      { send: () => undefined, close: (to) => closed.push(to) },
+      () => clock,
+      'class',
+      { minutes }
+    );
+    room.join(learner('thandi'));
+    return {
+      closed,
+      after: (ms: number) => {
+        clock = ms;
+        room.tick();
+      }
+    };
+  };
+
+  it('a class that set 30 minutes closes its room after 30 minutes', () => {
+    const { closed, after } = timed(30);
+    after(29 * 60_000);
+    expect(closed).toEqual([]);
+    after(30 * 60_000);
+    expect(closed).toEqual(['thandi']);
+  });
+
+  it('never longer than 2 hours, never shorter than the floor', () => {
+    const long = timed(600);
+    long.after(ROOM_MS - 1);
+    expect(long.closed).toEqual([]);
+    long.after(ROOM_MS);
+    expect(long.closed).toEqual(['thandi']);
+    const short = timed(1);
+    short.after((MIN_ROOM_MINUTES - 1) * 60_000);
+    expect(short.closed).toEqual([]);
+    short.after(MIN_ROOM_MINUTES * 60_000);
+    expect(short.closed).toEqual(['thandi']);
   });
 });

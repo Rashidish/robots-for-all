@@ -225,7 +225,7 @@ export const LIMITS: readonly LimitDef[] = [
     per: 'class',
     direction: 'max',
     default: 120,
-    floor: 120,
+    floor: 15,
     ceiling: 120,
     levels: ALL_LEVELS,
     source: 'apps/rooms ROOM_MS'

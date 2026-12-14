@@ -34,7 +34,8 @@ export const LIMIT_HELP: Record<string, string> = {
     'Messages one parent gets in a week on a paid channel; more go to the in-app inbox only.',
   'build_together.people_per_room': 'People in one Build together room.',
   'build_together.learners_per_room': 'Learners in one Build together room.',
-  'build_together.room_minutes': 'How long a room stays open (fixed for now).',
+  'build_together.room_minutes':
+    'How long a Build together room stays open, in minutes (15 to 120).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
@@ -119,9 +120,9 @@ export const ENFORCED: Record<
     find: /'build_together\.learners_per_room'/
   },
   'build_together.room_minutes': {
-    levels: [],
-    file: 'apps/rooms/src/room.ts',
-    find: /export const ROOM_MS = 2 \* 60 \* 60 \* 1000;/
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0200_room_length.sql',
+    find: /'build_together\.room_minutes'/
   },
   'submissions.file_bytes': {
     levels: [],

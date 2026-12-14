@@ -42,6 +42,8 @@ export const MIN_PEOPLE = 2;
 export interface RoomLimits {
   people?: number | null;
   learners?: number | null;
+  /** How long the room stays open, in minutes (MOD-g4a). */
+  minutes?: number | null;
 }
 
 /** A limit from the database, kept between the hard floor and ceiling; missing means the ceiling. */
@@ -57,6 +59,8 @@ export function roomLimit(
 export const ASK_MS = 30_000;
 /** Longest a room stays open (BT-4). */
 export const ROOM_MS = 2 * 60 * 60 * 1000;
+/** The shortest time a class may set for a room (the register's floor, MOD-g4a). */
+export const MIN_ROOM_MINUTES = 15;
 /** Largest message from a phone: a snapshot of a big program. */
 export const MAX_MESSAGE = 256 * 1024;
 /** Picture messages and pointing: at most one a second each. */
@@ -96,6 +100,8 @@ export class Room {
   /** The room's size limits (modules MOD-f3b): the class's values, never above the hard ones. */
   private readonly maxPeople: number;
   private readonly maxLearners: number;
+  /** How long the room stays open: the class's value, never above ROOM_MS (MOD-g4a). */
+  private readonly roomMs: number;
 
   constructor(
     wire: Wire,
@@ -109,6 +115,7 @@ export class Room {
     this.openedAt = now();
     this.maxPeople = roomLimit(limits.people, MIN_PEOPLE, MAX_PEOPLE);
     this.maxLearners = roomLimit(limits.learners, 1, MAX_LEARNERS);
+    this.roomMs = roomLimit(limits.minutes, MIN_ROOM_MINUTES, ROOM_MS / 60_000) * 60_000;
   }
 
   get isEmpty(): boolean {
@@ -303,7 +310,7 @@ export class Room {
     if (this.asking && at - this.asking.at >= ASK_MS && this.members.has(this.asking.by)) {
       this.setDriver(this.asking.by);
     }
-    if (at - this.openedAt >= ROOM_MS) this.closeAll('time');
+    if (at - this.openedAt >= this.roomMs) this.closeAll('time');
   }
 
   /** The learners in the room, for the rooms service's switch check (BT-5). */
