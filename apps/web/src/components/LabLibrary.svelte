@@ -83,12 +83,7 @@
     <ul class="parts">
       {#each parts as p (p.kind)}
         <li>
-          <img
-            src={`/electronics/${p.topic}/picture.svg`}
-            alt=""
-            width="56"
-            height="56"
-          />
+          <img src={`/electronics/${p.topic}/picture.svg`} alt="" width="56" height="56" />
           <div class="about">
             <strong>{partName(p.kind)}</strong>
             <span class="volts">{p.volts}</span>
