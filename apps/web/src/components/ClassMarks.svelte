@@ -5,6 +5,8 @@
   // flag when a missing task blocks the examination. Kept on the phone from the last visit, so it
   // opens offline. Nicknames only here; the record sheet with full names (ASM-6b2, §4.6) is a PDF
   // from the certificate service, offered only while the `named_records` legal switch is on.
+  // For the report (ASM-7a, FR-R1, FR-R2): once a term has nothing left to mark, the teacher saves
+  // each learner's term %, code and a short comment; a DH's term sign-off locks them.
   import { levelKey, type Mark } from '../../../../packages/assess/src/calc';
   import { AccountError, type AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
@@ -40,6 +42,65 @@
   let sets = $state<ClassMarks[] | null>(null);
   let saved = $state('');
   let message = $state('');
+
+  interface Entry {
+    learner_id: string | null;
+    year: number;
+    term: number;
+    percent: number | null;
+    code: number | null;
+    comment: string | null;
+    signed_at: string | null;
+  }
+  // Keyed `learner:year:term`; a term signed off with no entries is kept as `:year:term`.
+  let entries = $state<Record<string, Entry>>({});
+  let entriesOnline = $state(false);
+  let term = $state<Record<string, number>>({});
+  let comments = $state<Record<string, string>>({});
+  let busy = $state(false);
+
+  const key = (learner: string | null, year: number, n: number) => `${learner ?? ''}:${year}:${n}`;
+  const signedTerm = (year: number, n: number) =>
+    Object.values(entries).some((e) => e.year === year && e.term === n && e.signed_at !== null);
+  const setKey = (s: ClassMarks) => `${s.year}:${s.grade}`;
+  const termOf = (s: ClassMarks) => term[setKey(s)] ?? 1;
+
+  async function loadEntries() {
+    try {
+      const rows = await client.rpc<Entry[] | null>('class_subject_entries', { p_class: classId });
+      const next: Record<string, Entry> = {};
+      for (const e of rows ?? []) next[key(e.learner_id, e.year, e.term)] = e;
+      entries = next;
+      entriesOnline = true;
+    } catch {
+      entriesOnline = false;
+    }
+  }
+
+  async function saveEntry(s: ClassMarks, learner: string, m: Mark) {
+    if (m.rounded === null || m.level === null) return;
+    busy = true;
+    message = '';
+    const n = termOf(s);
+    try {
+      await client.rpc('save_subject_entry', {
+        p_class: classId,
+        p_learner: learner,
+        p_year: s.year,
+        p_term: n,
+        p_percent: m.rounded,
+        p_code: m.level,
+        p_comment:
+          comments[key(learner, s.year, n)] ?? entries[key(learner, s.year, n)]?.comment ?? ''
+      });
+      message = t('task_entry_done');
+      await loadEntries();
+    } catch (err) {
+      message = err instanceof Error && err.message ? err.message : t('task_entry_offline');
+    } finally {
+      busy = false;
+    }
+  }
 
   let named = $state(false);
   let printing = $state(false);
@@ -102,6 +163,7 @@
       ]);
       show(rows ?? [], packs.packs);
       saved = '';
+      await loadEntries();
       try {
         local()?.setItem(
           CACHE,
@@ -129,6 +191,29 @@
   {#each sets ?? [] as s (`${s.year}:${s.grade}`)}
     <h4>{fill(t('task_marks_set'), { grade: s.grade, year: s.year })}</h4>
     {#if s.pack.pending}<p class="muted">{t('task_marks_pending_rule')}</p>{/if}
+    {#if entriesOnline}
+      <div class="report">
+        <h5>{t('task_entry_title')}</h5>
+        <p class="muted">{t('task_entry_about')}</p>
+        <label for={`term-${setKey(s)}`}>{t('task_entry_term')}</label>
+        <select
+          id={`term-${setKey(s)}`}
+          value={termOf(s)}
+          onchange={(e) => (term[setKey(s)] = Number((e.currentTarget as HTMLSelectElement).value))}
+        >
+          {#each [1, 2, 3, 4] as n (n)}<option value={n}>{n}</option>{/each}
+        </select>
+        <p class="muted">
+          {fill(t('task_entry_count'), {
+            n: s.learners.filter((l) => entries[key(l.learner_id, s.year, termOf(s))]).length,
+            of: s.learners.length
+          })}
+          {#if signedTerm(s.year, termOf(s))}· {t('task_signoff_signed')}{/if}
+        </p>
+      </div>
+    {:else if sets && !saved}
+      <p class="muted">{t('task_entry_offline')}</p>
+    {/if}
     <ul class="rows">
       {#each s.learners as l (l.learner_id)}
         <li>
@@ -160,6 +245,48 @@
             </p>
           {/if}
           {#if !l.eligible}<p class="flag">{t('task_marks_not_eligible')}</p>{/if}
+          {#if entriesOnline}
+            {@const n = termOf(s)}
+            {@const m = l.terms[n - 1]}
+            {@const e = entries[key(l.learner_id, s.year, n)]}
+            {#if signedTerm(s.year, n)}
+              {#if e && e.percent !== null}
+                <p class="muted">
+                  {fill(t('task_entry_locked'), { mark: `${e.percent}% · ${e.code ?? ''}` })}
+                </p>
+                {#if e.comment}<p class="comment">{e.comment}</p>{/if}
+              {/if}
+            {:else if m && m.complete && m.rounded !== null && m.level !== null}
+              {@const id = `entry-${l.learner_id}-${s.year}-${n}`}
+              {#if e && e.percent !== null}
+                <p class="muted">
+                  {fill(t('task_entry_saved'), { mark: `${e.percent}% · ${e.code ?? ''}` })}
+                </p>
+              {/if}
+              <label for={id}>{t('task_entry_comment')}</label>
+              <textarea
+                {id}
+                rows="2"
+                maxlength="300"
+                value={comments[key(l.learner_id, s.year, n)] ?? e?.comment ?? ''}
+                oninput={(ev) =>
+                  (comments[key(l.learner_id, s.year, n)] = (
+                    ev.currentTarget as HTMLTextAreaElement
+                  ).value)}></textarea>
+              <p>
+                <button
+                  type="button"
+                  class="plain"
+                  disabled={busy}
+                  onclick={() => saveEntry(s, l.learner_id, m)}
+                >
+                  {t('task_entry_save')}
+                </button>
+              </p>
+            {:else}
+              <p class="muted">{t('task_entry_not_ready')}</p>
+            {/if}
+          {/if}
         </li>
       {/each}
     </ul>
@@ -204,5 +331,18 @@
   }
   .flag {
     font-weight: 600;
+  }
+  .report {
+    margin-block: var(--space-1);
+  }
+  textarea,
+  select {
+    font: inherit;
+  }
+  textarea {
+    inline-size: 100%;
+  }
+  .comment {
+    white-space: pre-line;
   }
 </style>

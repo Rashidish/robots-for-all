@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.78 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 2.79 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -316,6 +316,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B289 | **Security signals** (RS-b2a): on staging, grant a back-office role, then export a competition's results 11 times in an hour: within 5 minutes, does each give one critical alert on Capacity and by email, naming no one? Does the audit log show who? Does Capacity show the database job's last run? | |
 | B290 | **Alert intake** (RS-g4a): with Email Routing set up (`docs/deploy.md` §11 step 6), send Cloudflare's test notification to `alerts@alerts.robotsforall.org.za`: within a minute, is it on *Capacity* under *Alert emails from Cloudflare* with only its subject, does the owners' mailbox get the copy, and does an alert email follow? Send an ordinary email from a personal address to the same address: is it refused and nowhere on Capacity? | |
 | B291 | **Build together room length** (MOD-g4a): as a school's admin, set one class's *Minutes a Build together room stays open* to 15 on *Modules*. Open a room in that class on two phones: after 15 minutes do both close with the time-limit message, each keeping its copy of the program? Does a room in another class still stay open past 15 minutes? | |
+| B292 | **Subject entries and term sign-off** (ASM-7a): as a teacher of a formal class, mark every Term 1 task, open *Term and year marks* and save each learner's entry *For the report* with a comment. Are the % and code the same as the term mark above, and does a learner with a task still to mark say *Not ready*? As the DH, under *Sign off marks*, does the class's Term 1 show 4 of 4 with an entry, and after signing off with your typed name, does the teacher's panel show the entries as signed off and refuse a new save? | |
 | B285 | **What's kept for the programme** (FO-j3): on staging, with a test foundation, 10 or more learners finish one of its own lessons, then leave (remove them from the class): the performance report for the whole foundation shows *Times done by learners who have since left*, and a report for one centre shows "—" for it; the learners' own badges and our lessons' progress are still on their pages, and a learner's phone no longer opens the foundation's lesson. | |
 | B286 | **Status page** (RS-e): on staging, in the back office's *Status page*, set the AI helper to *Not working* with a short note and save: does a pull request open, and after it merges does `/status/` say *Some parts are not working.*, the helper's row *Not working* and the note? Is the state clear without colour (read it with a screen reader at 360 px)? Turn the phone's data off and open `/status/` again: does the saved copy show with its *Last changed* time? Set everything back to *Working*. | |
 | B271 | **The AI helper and the weekly question as modules** (MOD-c2): in the back office set the AI helper off for a test school. As its teacher on a phone, ask the helper: does it say in plain words that it isn't switched on for your school, with the common questions still there? As a child of that school on a lesson page, the same? Set only *AI helper for children* off: does the teacher ask and the child not? Set parent engagement off for the school: does a parent's inbox say the weekly question is switched off, with old messages still there, also offline, and does no new weekly question arrive on their day? Set both back to the default and check they work again. |  |
@@ -564,6 +565,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.67 | 2026-12-13 | B280: near a limit (MOD-g2a) |
 | 2.68 | 2026-12-13 | B281: the emergency stop (MOD-g3) |
 | 2.69 | 2026-12-13 | B282: limits for your classes (MOD-g2b) |
+| 2.79 | 2026-12-14 | B292: subject entries and term sign-off (ASM-7a) |
 | 2.78 | 2026-12-14 | B291: Build together room length (MOD-g4a) |
 | 2.77 | 2026-12-14 | B290: alert intake (RS-g4a) |
 | 2.76 | 2026-12-14 | B289: security signals (RS-b2a) |

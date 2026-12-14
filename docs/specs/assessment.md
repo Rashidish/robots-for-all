@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.33 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.34 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -50,6 +50,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.31 | 2026-12-06 | Owner decision: a parent's deletion request overrides the 5-year retention (FR-X2) |
 | 0.32 | 2026-12-09 | ASM-6e2 split into 6e2a and 6e2b; ASM-6e2a built: retention and expiry behind the `formal_retention` legal switch (migration 0134) |
 | 0.33 | 2026-12-09 | ASM-6e2b built: the principal's archive download (CSV) |
+| 0.34 | 2026-12-14 | ASM-7 split into 7a–7c; ASM-7a built: subject entries per term and the DH's term sign-off (migration 0202) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -265,6 +266,8 @@ Organisation roles added to M5 (row-level security, audit log):
 - **FR-R3** **SA-SAMS capture sheet**: Learner ID, full name and, where stored, admission number, **printed by the certificate service** (§4.6); CSV once the import format is confirmed at P1 (the CSV holds names only if the owner approves that at P1).
 - **FR-R4** Parent and learner view in the LoLT; messages only carry a link.
 - **FR-R5** Counts into impact reporting (tasks set, marked and moderated, on-time rates, codes by grade), counts only and minimum group size 10; never individual marks.
+
+*As built (ASM-7a, migration 0202):* on a class's *Term and year marks*, once a term has nothing left to mark, *For the report* lets the class's teacher save each learner's term entry: the term % and its code worked out by the engine (as shown above) and an optional comment of up to 300 characters (strengths and what to work on), with their Staff ID. A DH or the principal sees every class term under *Sign off marks* with how many learners have an entry; once every learner has one, they sign the term off with a recent sign-in, their name typed as on their account and their Staff ID (audited without marks or comments), and its entries are locked. Entries go with the formal records: deleted 5 years and 90 days after their year, while `formal_retention` is on. AI comment starters come later; the parent and learner view with ASM-7b, the counts with ASM-7c. Moderation packs (FR-Q3, FR-Q5) were built with ASM-6c2.
 
 ### 5.9 Irregularities
 - **FR-I1** A structured log for the SMT and the irregularity committee only; the mark is held. AI may **flag** a possible irregularity (near-identical code, reused photos) but never records one.
