@@ -520,6 +520,14 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] ⏸ **Owner: upload the reviewed final Stop! Think! Ask! books** and record or approve narration (CY-0, CY-7). Then **CY-e**: import text and pictures through review.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
 
+### Voice (spec `docs/specs/voice.md` v0.1, approved in principle 2026-12-14)
+
+- [ ] **VO-a: voice pipeline in the back office** (VO-1 to VO-6): voice register with licences, pronunciation list, generate with Kokoro on our own machine, listen and approve, text hash sends edited text back to review.
+- [ ] **VO-b: the shared "Read to me" player** (VO-7 to VO-9, VO-11, VO-12): Opus files from our domain, offline saving, phone's voice fallback, labels, module switch, anonymous play counts.
+- [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
+- [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
+- ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
+
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 
 - [ ] **RS-a: protect the build** (RS-14, RS-15): branch protection on `main`, CODEOWNERS so migrations, row-level rules, Workers, sign-in, consent and module grants need the owner's review, Actions pinned to SHAs, CodeQL and secret scanning.
