@@ -115,7 +115,8 @@ interface Heartbeat {
 const { data: beatData } = await supabase.rpc('telemetry_heartbeats_list');
 const beats = (beatData as Heartbeat[] | null) ?? [];
 const JOB_LABELS: Record<string, string> = {
-  telemetry: 'Reading the figures',
+  database: 'The database’s own figures and security signals',
+  telemetry: 'Reading the figures from Cloudflare and Supabase',
   alerts: 'Sending alert emails'
 };
 const stale = (iso: string) => Date.now() - new Date(iso).getTime() > 30 * 60 * 1000;
@@ -237,7 +238,7 @@ const unitOf = (metric: string) => byId.get(metric)?.unit ?? 'count';
       <p class="error">No job has reported yet: check the notify service’s schedule.</p>
     ) : (
       <ul>
-        {['telemetry', 'alerts'].map((job) => {
+        {['database', 'telemetry', 'alerts'].map((job) => {
           const b = beats.find((x) => x.job === job);
           return (
             <li class={!b || stale(b.at) ? 'error' : undefined}>

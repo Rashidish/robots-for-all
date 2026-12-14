@@ -2,6 +2,7 @@
 import {
   type Env,
   handle,
+  recordDatabaseFigures,
   sendDistrictMail,
   sendDue,
   sendFoundationReportMail,
@@ -28,7 +29,9 @@ export default {
           : sendDue(env, deps),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
-        sendTelemetryAlerts(env, deps),
+        recordDatabaseFigures(env, deps)
+          .catch(() => 0)
+          .then(() => sendTelemetryAlerts(env, deps)),
         sendFoundationReportMail(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),

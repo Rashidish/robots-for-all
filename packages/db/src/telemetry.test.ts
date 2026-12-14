@@ -172,6 +172,7 @@ describe('telemetry (RS-g1)', () => {
       `select * from public.telemetry_db_figures() order by metric`
     );
     expect(figures.map((f) => f.metric)).toEqual([
+      'security.bulk_reads',
       'security.new_admin_role',
       'supabase.connections',
       'supabase.db_size'
