@@ -109,6 +109,22 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.pathname.startsWith('/helper/')) return;
 
+  // The badge wall (badge wall BW-10): badge pictures and the badge rules, fresh when online,
+  // the saved copy when offline, so a learner's wall opens with no signal.
+  if (
+    request.mode !== 'navigate' &&
+    ((url.pathname.startsWith('/badges/') && url.pathname.endsWith('.svg')) ||
+      url.pathname === '/badges.json')
+  ) {
+    event.respondWith(
+      fromNetworkAndStore(request, PAGES_CACHE).catch(async () => {
+        const cached = await caches.match(request);
+        return cached || Response.error();
+      })
+    );
+    return;
+  }
+
   // The status page (resilience and security RS-12): fresh when online (it must say what is
   // happening now), the saved copy when offline; it shows when it was last changed.
   if (url.pathname === '/status/' && request.mode === 'navigate') {

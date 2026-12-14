@@ -100,7 +100,7 @@ test.describe('recording an answer sheet (M5)', () => {
     // Sent: the badge check runs with the learner's own session, and the badge shows.
     await expect(page.getByRole('status')).toContainText('You earned a badge: First Build');
     expect(badgeAuth).toEqual([`Bearer ${TOKEN}`]);
-    await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'My badge wall' })).toBeVisible();
     await expect(page.locator('img[src="/badges/first-build.svg"]')).toBeVisible();
     expect(posted).toHaveLength(1);
     expect(posted[0]?.auth).toBe(`Bearer ${TOKEN}`);

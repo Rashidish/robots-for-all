@@ -216,3 +216,74 @@ export function earns(
     }
   }
 }
+
+/** A learner's answer sheet record, as the rules read it. */
+export interface BadgeRecord {
+  lesson_id: string;
+  sheet_code: string;
+  steps_done: number;
+  i_can: boolean[];
+  built_working: boolean;
+  recorded_at: string;
+}
+
+/** Each lesson's result from its newest counting record, given each sheet's number of boxes.
+ * Shared by the certificate service (awarding) and the learner's badge wall (what's left). */
+export function lessonResults(
+  records: readonly BadgeRecord[],
+  boxes: Record<string, number>
+): LessonResult[] {
+  const newest = new Map<string, BadgeRecord>();
+  for (const r of [...records].sort((a, b) => b.recorded_at.localeCompare(a.recorded_at))) {
+    if (!newest.has(r.lesson_id)) newest.set(r.lesson_id, r);
+  }
+  return [...newest.values()].map((r) => {
+    const allYes = r.i_can.length > 0 && r.i_can.every(Boolean);
+    const total = boxes[r.sheet_code];
+    return {
+      lesson: r.lesson_id,
+      allYes,
+      done: allYes && r.built_working && total !== undefined && r.steps_done >= total
+    };
+  });
+}
+
+/** What is still to do for a learner's badge (badge wall BW-2): how many lessons are left, and the
+ * lessons that would count, in lesson order. Null for parent and maker badges (not from lessons),
+ * and when nothing is left or no lesson can count. */
+export function stillToDo(
+  rule: Rule,
+  results: readonly LessonResult[],
+  lessons: readonly LessonFacts[]
+): { left: number; lessons: string[] } | null {
+  const done = new Set(results.filter((r) => r.done).map((r) => r.lesson));
+  const yes = new Set(results.filter((r) => r.allYes).map((r) => r.lesson));
+  const pick = (
+    fits: (l: LessonFacts) => boolean,
+    counted: Set<string>,
+    count: number | null
+  ): { left: number; lessons: string[] } | null => {
+    const pool = lessons.filter(fits);
+    const have = pool.filter((l) => counted.has(l.id)).length;
+    const open = pool.filter((l) => !counted.has(l.id)).map((l) => l.id);
+    const left = (count ?? pool.length) - have;
+    return left > 0 && open.length > 0 ? { left, lessons: open } : null;
+  };
+  switch (rule.kind) {
+    case 'lessons_done':
+      return pick(() => true, done, rule.count);
+    case 'all_ican':
+      return pick(() => true, yes, rule.count);
+    case 'phase_done':
+      return pick((l) => l.phase === rule.phase, done, rule.count);
+    case 'mechanism_done':
+      return pick((l) => l.mechanism === rule.mechanism, done, null);
+    case 'python_stage':
+      return pick((l) => l.stage === rule.stage, done, null);
+    case 'python_track':
+      return pick((l) => l.stage !== undefined, done, null);
+    case 'parent':
+    case 'maker':
+      return null;
+  }
+}

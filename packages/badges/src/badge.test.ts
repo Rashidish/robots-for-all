@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkBadge, earns, type LessonFacts, type LessonResult } from './badge';
+import { checkBadge, earns, type LessonFacts, type LessonResult, stillToDo } from './badge';
 
 const lessons: LessonFacts[] = [
   { id: 'p1-lever-01', phase: 1, mechanism: 'lever' },
@@ -129,5 +129,41 @@ describe('the Python with micro:bit certificate (python-pathway PY-7)', () => {
     const python = [r('p2-python-01'), r('p2-python-02')];
     expect(earns(rule, python, lessons)).toBe(false);
     expect(earns(rule, [...python, r('p3-python-01')], lessons)).toBe(true);
+  });
+});
+
+describe('what is still to do (badge wall BW-2)', () => {
+  it('counts the lessons left and lists the ones that would count, in order', () => {
+    expect(
+      stillToDo({ kind: 'phase_done', phase: 1, count: 2 }, [r('p1-lever-01')], lessons)
+    ).toEqual({ left: 1, lessons: ['p1-lever-02', 'p1-crank-01'] });
+    expect(
+      stillToDo({ kind: 'mechanism_done', mechanism: 'lever' }, [r('p1-lever-02')], lessons)
+    ).toEqual({ left: 1, lessons: ['p1-lever-01'] });
+    expect(stillToDo({ kind: 'python_stage', stage: 1 }, [], lessons)).toEqual({
+      left: 2,
+      lessons: ['p2-python-01', 'p2-python-02']
+    });
+  });
+
+  it('"Not yet" never counts; all_ican counts the Yes answers', () => {
+    expect(
+      stillToDo({ kind: 'lessons_done', count: 1 }, [r('p1-crank-01', false, true)], lessons)?.left
+    ).toBe(1);
+    expect(
+      stillToDo({ kind: 'all_ican', count: 1 }, [r('p1-crank-01', false, true)], lessons)
+    ).toBeNull();
+  });
+
+  it('nothing for earned, parent and maker badges', () => {
+    expect(
+      stillToDo(
+        { kind: 'mechanism_done', mechanism: 'lever' },
+        [r('p1-lever-01'), r('p1-lever-02')],
+        lessons
+      )
+    ).toBeNull();
+    expect(stillToDo({ kind: 'parent' }, [], lessons)).toBeNull();
+    expect(stillToDo({ kind: 'maker' }, [], lessons)).toBeNull();
   });
 });

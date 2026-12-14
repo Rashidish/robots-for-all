@@ -3,9 +3,10 @@
 // shows is awarded. Each award gets a verification code. A badge is awarded once (award_badge ignores repeats; a revoked one stays
 // revoked), and each parent is emailed "<nickname> earned <badge>", never the certificate name.
 import {
+  type BadgeRecord,
   earns,
   type LessonFacts,
-  type LessonResult,
+  lessonResults,
   type Rule
 } from '../../../packages/badges/src/badge';
 import { type Deps, type Env, rpc } from './handler';
@@ -15,14 +16,6 @@ interface BadgeIndex {
   badges: { id: string; rule: Rule }[];
   lessons: LessonFacts[];
   boxes: Record<string, number>;
-}
-interface BadgeRecord {
-  lesson_id: string;
-  sheet_code: string;
-  steps_done: number;
-  i_can: boolean[];
-  built_working: boolean;
-  recorded_at: string;
 }
 
 let cached: { at: number; index: BadgeIndex } | null = null;
@@ -43,25 +36,7 @@ export const forgetBadgeIndex = () => {
   cached = null;
 };
 
-/** Each lesson's result from its newest counting record. */
-export function lessonResults(
-  records: BadgeRecord[],
-  boxes: Record<string, number>
-): LessonResult[] {
-  const newest = new Map<string, BadgeRecord>();
-  for (const r of [...records].sort((a, b) => b.recorded_at.localeCompare(a.recorded_at))) {
-    if (!newest.has(r.lesson_id)) newest.set(r.lesson_id, r);
-  }
-  return [...newest.values()].map((r) => {
-    const allYes = r.i_can.length > 0 && r.i_can.every(Boolean);
-    const total = boxes[r.sheet_code];
-    return {
-      lesson: r.lesson_id,
-      allYes,
-      done: allYes && r.built_working && total !== undefined && r.steps_done >= total
-    };
-  });
-}
+export { lessonResults };
 
 const ruleVersion = async (rule: Rule) =>
   Array.from(

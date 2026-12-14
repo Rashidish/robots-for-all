@@ -1,0 +1,262 @@
+<script lang="ts">
+  // My badge wall (badge wall spec BW-1 to BW-3, BW-10, BW-12): every badge this learner earned,
+  // big, newest first, with the date; those earned since the last visit glow once; up to 6 next
+  // badges as grey outlines with what is still to do, each opening the lesson that leads there.
+  // Grades R–2 get the Junior wall: pictures only, large, each name spoken when tapped. Works
+  // offline from the copy kept on this phone. Never ranks or compares learners (BW-8).
+  import { onMount, untrack } from 'svelte';
+  import type { BadgeRecord, LessonFacts, Rule } from '../../../../packages/badges/src/badge';
+  import { sheetBoxes, type SheetSummary } from '../lessons/answers';
+  import {
+    type Award,
+    isJunior,
+    type NextBadge,
+    nextBadges,
+    readCopy,
+    saveCopy,
+    todoKey,
+    type WallCopy,
+    wall
+  } from '../learner/badge-wall';
+  import { browserSpeaker } from '../junior/one-voice';
+
+  interface Props {
+    labels: Record<string, string>;
+    learnerId: string;
+    token: string;
+    /** The awards My page fetched; empty while offline. */
+    awards: Award[];
+  }
+  let { labels, learnerId, token, awards }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const name = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
+  const about = (id: string) => t(`badge_${id.replace(/-/g, '_')}_about`);
+  const date = (iso: string) => new Date(iso).toLocaleDateString();
+
+  const storage = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+  let copy = $state<WallCopy>(readCopy(storage, learnerId));
+  // The last visit decides what glows this time; this visit is saved for next time.
+  const seenBefore = copy.seenAt;
+  let rules = $state<{ id: string; rule: Rule }[]>([]);
+  let lessons = $state<LessonFacts[]>([]);
+  let boxes = $state<Record<string, number>>({});
+  let open = $state<string | null>(null);
+
+  const shown = $derived(awards.length > 0 ? awards : copy.awards);
+  const earned = $derived(wall(shown, seenBefore));
+  const junior = $derived(isJunior(copy.grade));
+  const next = $derived<NextBadge[]>(
+    junior
+      ? []
+      : nextBadges(rules, new Set(shown.map((a) => a.badge_id)), copy.records, boxes, lessons)
+  );
+
+  const todo = (n: NextBadge) =>
+    t(todoKey(n.kind))
+      .replace('{left}', String(n.left))
+      .replace('{phase}', String(n.phase ?? ''))
+      .replace('{stage}', String(n.stage ?? ''));
+
+  const speaker = browserSpeaker(
+    (typeof document !== 'undefined' && document.documentElement.lang) || 'en'
+  );
+  const say = (id: string) => {
+    speaker.cancel();
+    speaker.speak(name(id), () => undefined);
+  };
+
+  const keep = (change: Partial<WallCopy>) => {
+    copy = { ...copy, ...change };
+    saveCopy(storage, learnerId, copy);
+  };
+
+  $effect(() => {
+    const now = awards;
+    if (now.length > 0) untrack(() => keep({ awards: now }));
+  });
+
+  onMount(() => {
+    keep({ seenAt: new Date().toISOString() });
+    const get = async (url: string, auth: boolean) => {
+      try {
+        const res = await fetch(url, {
+          headers: auth
+            ? { authorization: `Bearer ${token}`, accept: 'application/json' }
+            : { accept: 'application/json' }
+        });
+        return res.ok ? ((await res.json()) as unknown) : null;
+      } catch {
+        return null;
+      }
+    };
+    void (async () => {
+      const [index, sheets, me, records] = await Promise.all([
+        get('/badges.json', false),
+        get('/sheets.json', false),
+        get(`/db/rest/v1/learners?select=grade&id=eq.${encodeURIComponent(learnerId)}`, true),
+        get(
+          '/db/rest/v1/sheet_records?select=lesson_id,sheet_code,steps_done,i_can,built_working,recorded_at&revoked_at=is.null',
+          true
+        )
+      ]);
+      if (index && typeof index === 'object') {
+        const i = index as { badges?: { id: string; rule: Rule }[]; lessons?: LessonFacts[] };
+        rules = i.badges ?? [];
+        lessons = i.lessons ?? [];
+      }
+      const byCode = (sheets as { sheets?: Record<string, SheetSummary> } | null)?.sheets;
+      if (byCode && typeof byCode === 'object') {
+        boxes = Object.fromEntries(Object.entries(byCode).map(([c, s]) => [c, sheetBoxes(s)]));
+      }
+      const grade = Array.isArray(me) ? (me[0] as { grade?: unknown } | undefined)?.grade : null;
+      keep({
+        ...(typeof grade === 'number' ? { grade } : {}),
+        ...(Array.isArray(records) ? { records: records as BadgeRecord[] } : {})
+      });
+    })();
+  });
+</script>
+
+<section class="wall" class:junior aria-labelledby="wall-title">
+  <h3 id="wall-title">{t('badge_wall_title')}</h3>
+  {#if earned.length === 0}
+    <p>{t('badge_wall_empty')}</p>
+  {:else if junior}
+    <ul class="grid">
+      {#each earned as b (b.badge_id)}
+        <li>
+          <button
+            type="button"
+            class:fresh={b.fresh}
+            aria-label={`${name(b.badge_id)}, ${t('badge_wall_earned')} ${date(b.awarded_at)}`}
+            onclick={() => say(b.badge_id)}
+          >
+            <img src={`/badges/${b.badge_id}.svg`} alt="" width="120" height="144" />
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <ul class="grid">
+      {#each earned as b (b.badge_id)}
+        <li>
+          <button
+            type="button"
+            class="badge"
+            class:fresh={b.fresh}
+            aria-expanded={open === b.badge_id}
+            onclick={() => (open = open === b.badge_id ? null : b.badge_id)}
+          >
+            <img src={`/badges/${b.badge_id}.svg`} alt="" width="96" height="115" />
+            <span class="name">{name(b.badge_id)}</span>
+            <span class="date">{t('badge_wall_earned')} {date(b.awarded_at)}</span>
+            {#if b.fresh}<span class="new">{t('badge_wall_new')}</span>{/if}
+          </button>
+          {#if open === b.badge_id}<p class="about">{about(b.badge_id)}</p>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if next.length > 0}
+    <h4>{t('badge_wall_next')}</h4>
+    <ul class="grid next">
+      {#each next as n (n.id)}
+        <li>
+          <a href={`/lessons/${n.lesson}/`}>
+            <img src={`/badges/${n.id}.svg`} alt="" width="72" height="86" />
+            <span class="name">{name(n.id)}</span>
+            <span class="date">{todo(n)}</span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
+
+<style>
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: var(--space-4);
+  }
+  .grid li {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .badge,
+  .junior button,
+  .next a {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    padding: 0.5rem;
+    border: 2px solid transparent;
+    border-radius: 0.75rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .junior .grid {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+  .junior button {
+    padding: 0.75rem;
+    border-color: var(--color-border);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .date {
+    font-size: 0.875rem;
+  }
+  .new {
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .about {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+  .fresh {
+    border-color: var(--color-gold);
+    animation: glow 1.2s ease-in-out 2;
+  }
+  @keyframes glow {
+    50% {
+      box-shadow: 0 0 0 6px var(--color-gold-tint);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fresh {
+      animation: none;
+    }
+  }
+  /* Next badges: grey outlines until earned (BW-2). */
+  .next img {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .next a {
+    border: 2px dashed var(--color-border);
+  }
+  .next .date {
+    color: var(--color-text);
+  }
+</style>
