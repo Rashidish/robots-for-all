@@ -13,6 +13,7 @@
   import { AREAS, type Gender } from '../account/who';
   import ClassSignIn from './ClassSignIn.svelte';
   import StorySets from './StorySets.svelte';
+  import ClassChallenges from './ClassChallenges.svelte';
   import ClassHomeWeek from './ClassHomeWeek.svelte';
   import FormalEnrolment from './FormalEnrolment.svelte';
   import ProgrammePanel from './ProgrammePanel.svelte';
@@ -613,6 +614,7 @@
             <ClassIds {client} {labels} classId={c.id} className={c.name} />
             {#if formal}<ClassTasks {client} {labels} classId={c.id} />{/if}
             <StorySets {client} {labels} classId={c.id} />
+            <ClassChallenges {client} {labels} classId={c.id} />
             <ClassHomeWeek {client} {labels} classId={c.id} language={c.language} />
             <details class="enrol-for">
               <summary>{t('account_enrol_title')}</summary>

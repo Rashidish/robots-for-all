@@ -31,6 +31,7 @@
   } from '../tryit/challenge';
   import { printLink } from '../tryit/print';
   import { bestOf, fetchStars, queueStars, sendStars } from '../tryit/sync';
+  import { fetchSets, keptSets, setTarget, type Sets } from '../tryit/sets';
   import {
     browserStore,
     currentLearner,
@@ -139,7 +140,14 @@
   let newBadge = $state(false);
   let onFor = 0;
   let copied = $state(false);
-  const offered = $derived(challenges.filter((c) => c.levels.includes(level)));
+  /** Challenges a teacher or parent set for the learner's classes (TI-14, TI-c2c1). */
+  let sets = $state<Sets>({});
+  // Set challenges come first, in the Try it's own order.
+  const offered = $derived(
+    challenges
+      .filter((c) => c.levels.includes(level))
+      .sort((a, b) => Number(b.id in sets) - Number(a.id in sets))
+  );
   const goal = $derived(
     go ? t(`tryit_ch_${go.c.id}_goal`).replace('{n}', targetText(go.c, go.target)) : ''
   );
@@ -309,7 +317,11 @@
     stars = readStars(storage());
     void signedIn().then((me) => {
       learner = me;
-      if (me) void sendKept(me);
+      if (!me) return;
+      void sendKept(me);
+      sets = keptSets(storage(), me.learnerId);
+      if (navigator.onLine)
+        void fetchSets(storage(), me.learnerId, me.token, fetch).then((s) => (sets = s));
     });
     const fixed = fixedTarget(window.location.search, challenges);
     const fc = fixed && challenges.find((c) => c.id === fixed.id);
@@ -705,7 +717,10 @@
             </a>
             {t('tryit_print_about')}
           </p>
-          <button type="button" onclick={() => go && startChallenge(go.c)}>
+          <button
+            type="button"
+            onclick={() => go && startChallenge(go.c, go.fixed ? go.target : null)}
+          >
             {t('tryit_again')}
           </button>
           <button type="button" class="plain" onclick={stopChallenge}>
@@ -726,9 +741,10 @@
         <ul class="challenge-list">
           {#each offered as c (c.id)}
             <li>
-              <button type="button" onclick={() => startChallenge(c)}>
+              <button type="button" onclick={() => startChallenge(c, setTarget(sets, c))}>
                 {t(`tryit_ch_${c.id}_name`)}
               </button>
+              {#if c.id in sets}<span class="set">{t('tryit_set_for_you')}</span>{/if}
               {#if stars[c.id]}
                 <span class="stars">{fill('tryit_stars', String(stars[c.id]))}</span>
               {/if}
@@ -745,6 +761,10 @@
 </div>
 
 <style>
+  .set {
+    font-weight: 700;
+    color: var(--color-link);
+  }
   .tryit {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card, 8px);
