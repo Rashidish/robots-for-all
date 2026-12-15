@@ -573,7 +573,8 @@ describe('ratchet, lever, wheel and axle, scissor lift, universal joint (TI-d2, 
     expect(predictionAnswer(lever)).toBe('less');
     expect(predictionAnswer({ ...lever, change: { slider: 'load', to: 100 } })).toBe('more');
     // Without a change: more or less than the load's weight.
-    expect(predictionAnswer({ ...lever, change: undefined })).toBe('less');
+    const { id, kind, sliders, junior, predict } = lever;
+    expect(predictionAnswer({ id, kind, sliders, junior, predict })).toBe('less');
     const joint: Machine = {
       id: 'u',
       kind: 'u-joint',
