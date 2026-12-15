@@ -2,13 +2,21 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  type Challenge,
+  challengeKeys,
+  challengeValues,
+  challengeStars,
+  drawTarget,
   frameAt,
   fourBarRange,
   genevaIndex,
   KIND_DEFS,
+  type Level,
   type Machine,
+  onTarget,
   predictionAnswer,
   type Shape,
+  steadyMeasures,
   tryItProblems,
   type TryItFile
 } from './tryit';
@@ -206,7 +214,8 @@ describe('try-it.json checks', () => {
 
   it('a published Try it names its reviewer', () => {
     expect(tryItProblems({ ...file([machine()]), status: 'published' })).toEqual([
-      'reviewed_by: a published Try it names its reviewer'
+      'reviewed_by: a published Try it names its reviewer',
+      'challenges: a published Try it has 3 to 5'
     ]);
   });
 
@@ -275,6 +284,158 @@ describe('the topics’ Try its (content/machines/<id>/try-it.json)', () => {
         }
         expect(predictionAnswer(m)).toBeTruthy();
       }
+    });
+  }
+});
+
+/** A small seeded random, so the search below is the same every run. */
+function seeded(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    return x / 2147483648;
+  };
+}
+
+/** Can a learner at this level reach the target by moving the sliders they have? */
+function reachable(m: Machine, c: Challenge, target: number, level: Level): boolean {
+  const random = seeded(7);
+  const moving = level === 'junior' ? m.sliders.filter((s) => s.id === m.junior) : m.sliders;
+  for (let i = 0; i < 20000; i++) {
+    const v = challengeValues(c, m);
+    for (const s of moving) v[s.id] = s.min + Math.round(random() * (s.max - s.min));
+    const measures = steadyMeasures(m, v);
+    if (measures && onTarget(c, target, measures)) return true;
+  }
+  return false;
+}
+
+describe('named challenges (TI-9 to TI-13)', () => {
+  const gears: Machine = {
+    id: 'gears',
+    kind: 'gear-train',
+    sliders: [
+      { id: 'rpm', min: 5, max: 60, value: 30 },
+      { id: 't1', min: 8, max: 40, value: 12 },
+      { id: 't2', min: 8, max: 40, value: 36 },
+      { id: 't3', min: 0, max: 40, value: 0 },
+      { id: 't4', min: 0, max: 40, value: 0 }
+    ],
+    junior: 't2',
+    predict: 'direction'
+  };
+  const slow: Challenge = {
+    id: 'slow',
+    machine: 'gears',
+    measure: 'ratio',
+    targets: [2, 3, 4],
+    levels: ['middle'],
+    hints: 2,
+    changes: 3
+  };
+  const file = (challenges: unknown[]) => ({
+    format: 'robot-for-all-try-it',
+    version: 1,
+    status: 'in_review',
+    reviewed_by: null,
+    machines: [gears],
+    challenges
+  });
+
+  it('a target is on the mark within 5%, and 0 means exactly', () => {
+    expect(onTarget(slow, 3, { ratio: 3.1 })).toBe(true);
+    expect(onTarget(slow, 3, { ratio: 3.2 })).toBe(false);
+    expect(onTarget({ ...slow, measure: 'sameWay' }, 0, { sameWay: 0 })).toBe(true);
+    expect(onTarget({ ...slow, measure: 'sameWay' }, 0, { sameWay: 1 })).toBe(false);
+    expect(onTarget(slow, 3, {})).toBe(false);
+  });
+
+  it('each go draws a target, never one the machine already meets as it starts', () => {
+    // The machine starts at 3 times slower, so 3 is never drawn.
+    const drawn = new Set(Array.from({ length: 50 }, (_, i) => drawTarget(slow, gears, seeded(i))));
+    expect([...drawn].sort()).toEqual([2, 4]);
+  });
+
+  it('stars: solved, then within the changes, then with a right prediction', () => {
+    expect(challengeStars(slow, { solved: false, changes: 0, predictedRight: true })).toBe(0);
+    expect(challengeStars(slow, { solved: true, changes: 4, predictedRight: true })).toBe(1);
+    expect(challengeStars(slow, { solved: true, changes: 3, predictedRight: false })).toBe(2);
+    expect(challengeStars(slow, { solved: true, changes: 1, predictedRight: true })).toBe(3);
+  });
+
+  it('the checks: measures that keep still, known machines, sensible numbers', () => {
+    expect(tryItProblems(file([slow]))).toEqual([]);
+    const bad = tryItProblems(
+      file([
+        { ...slow, measure: 'inputTurns' },
+        { ...slow, id: 'Bad-id', machine: 'nope' },
+        { ...slow, id: 'b', targets: [], levels: ['all'], hints: 4, changes: 0, margin: 1 }
+      ])
+    );
+    expect(bad.join('\n')).toMatch(/challenges\[0\]\.measure/);
+    expect(bad.join('\n')).toMatch(/challenges\[1\]\.id/);
+    expect(bad.join('\n')).toMatch(/challenges\[1\]\.machine/);
+    for (const f of ['targets', 'levels', 'hints', 'changes', 'margin'])
+      expect(bad.join('\n')).toContain(`challenges[2].${f}`);
+    expect(tryItProblems(file([slow, slow]))).toEqual(['challenges[1].id: "slow" is used twice']);
+    expect(tryItProblems(file([{ ...slow, start: { t1: 99, wheel: 2 } }]))).toEqual([
+      "challenges[0].start: values for its machine's sliders, inside their ranges"
+    ]);
+    // A challenge can start somewhere else, and then draws from there.
+    const from36 = { ...slow, start: { t1: 12, t2: 24 } };
+    expect(tryItProblems(file([from36]))).toEqual([]);
+    expect(drawTarget(from36, gears, () => 0)).toBe(3);
+    expect(tryItProblems({ ...file([slow]), status: 'published', reviewed_by: 'A' })).toEqual([
+      'challenges: a published Try it has 3 to 5'
+    ]);
+  });
+
+  it('the words a challenge needs', () => {
+    expect(challengeKeys(slow)).toEqual([
+      'tryit_ch_slow_name',
+      'tryit_ch_slow_goal',
+      'tryit_ch_slow_hint_one',
+      'tryit_ch_slow_hint_two'
+    ]);
+  });
+});
+
+describe('the topics’ challenges', () => {
+  const root = join(__dirname, '../../../content/machines');
+  const words = JSON.parse(
+    readFileSync(join(__dirname, '../../../content/i18n/en.json'), 'utf8')
+  ) as Record<string, string>;
+  const files = readdirSync(root)
+    .filter((d) => existsSync(join(root, d, 'try-it.json')))
+    .map((d) => ({
+      topic: d,
+      file: JSON.parse(readFileSync(join(root, d, 'try-it.json'), 'utf8')) as TryItFile
+    }));
+  const all = files.flatMap(({ topic, file }) =>
+    (file.challenges ?? []).map((c) => ({ topic, file, c }))
+  );
+
+  it('each of the first topics has 3 to 5, with ids used once across topics', () => {
+    for (const { file } of files) expect((file.challenges ?? []).length).toBeGreaterThanOrEqual(3);
+    const ids = all.map(({ c }) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  for (const { topic, file, c } of all) {
+    it(`${topic} / ${c.id}: has its words, and every target can be reached at every level`, () => {
+      for (const key of challengeKeys(c)) expect(words[key], key).toBeTruthy();
+      const goal = words[`tryit_ch_${c.id}_goal`] ?? '';
+      // Junior shows no numbers, so a Junior goal has none to fill in.
+      if (c.levels.includes('junior')) expect(goal).not.toContain('{n}');
+      const machine = file.machines.find((m) => m.id === c.machine);
+      expect(machine).toBeDefined();
+      if (!machine) return;
+      for (const level of c.levels)
+        for (const target of c.targets)
+          expect(reachable(machine, c, target, level), `${target} at ${level}`).toBe(true);
+      // Something is left to do from the start.
+      const start = steadyMeasures(machine, challengeValues(c, machine)) ?? {};
+      expect(c.targets.some((t) => !onTarget(c, t, start))).toBe(true);
     });
   }
 });

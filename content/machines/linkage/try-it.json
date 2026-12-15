@@ -46,5 +46,39 @@
         "to": 90
       }
     }
+  ],
+  "challenges": [
+    {
+      "id": "all_the_way",
+      "machine": "four-bar",
+      "measure": "turnsFully",
+      "targets": [1],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 3,
+      "start": {
+        "crank": 90
+      }
+    },
+    {
+      "id": "rocking_chair",
+      "machine": "four-bar",
+      "measure": "turnsFully",
+      "targets": [0],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "wide_wave",
+      "machine": "four-bar",
+      "measure": "swing",
+      "targets": [40, 60, 80],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
   ]
 }

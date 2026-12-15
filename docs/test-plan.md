@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.98 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 2.99 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B310 | **Try it challenges' words** (TI-b1): a teacher reads the 19 challenges in `content/i18n/en.json` (`tryit_ch_…`): are the names and goals clear to the grades they are for, do the hints help without giving the answer away too soon, and are the targets fair (not too easy or too hard)? | Machines §14 TI-9, TI-13 | |
 | B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet, and do the speed arrows look right (longest where a part moves fastest, none at the ends of a slider's stroke)? Open the lesson *p1-gear-01*: is *Try it on screen* there and does it help the lesson? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
 | B307 | **Sensors while running** (EL-h2a): on a cheap Android phone and on an iPhone, run a program in the lab that shows the light level or reacts to tilt. Do the light and temperature sliders change what it reads straight away? Tick *Tilt the phone to tilt the micro:bit*: does tilting the phone tilt the micro:bit smoothly, does the iPhone ask first, and do the tilt sliders stop moving by hand while it's on? Does *shake* work? | Electronics lab EL-28 | |
@@ -392,6 +393,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 2.99 | 2026-12-15 | B310: Try it challenges' words (TI-b1) |
 | 2.98 | 2026-12-15 | B309: speed arrows and Try it on lesson pages (TI-a3) |
 | 2.97 | 2026-12-15 | B307: sensors while running in the lab (EL-h2a) |
 | 2.96 | 2026-12-15 | B309: Try it on a phone (TI-a2) |
