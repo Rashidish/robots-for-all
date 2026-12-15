@@ -1,0 +1,14 @@
+---
+// The interactive machine (machines spec §14, TI-1), when a Machines topic has a reviewed one.
+// Rendered by the Machines topic page only.
+import TryItEmbed from './TryItEmbed.astro';
+import { topicTryIt } from '../tryit/load';
+
+interface Props {
+  id: string;
+}
+
+const tryIt = topicTryIt(Astro.props.id, __RFA_SHOW_DRAFTS__);
+---
+
+{tryIt && <TryItEmbed machines={tryIt.machines} challenges={tryIt.challenges ?? []} />}
