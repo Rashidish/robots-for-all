@@ -7,6 +7,7 @@
   import type { AccountClient } from '../account/client';
   import { saveFile } from '../account/download';
   import ModuleNotice from './ModuleNotice.svelte';
+  import ClassBadgeWall from './ClassBadgeWall.svelte';
   import {
     type Cell,
     gridLessons,
@@ -23,8 +24,10 @@
     language: string;
     /** The AI helper is on: show the class switch and its weekly count (M6 FR-6). */
     helper?: boolean;
+    /** The class's name, for the class badge wall and its poster (badge wall BW-5, BW-7). */
+    className?: string;
   }
-  let { client, labels, classId, language, helper = false }: Props = $props();
+  let { client, labels, classId, language, helper = false, className = '' }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let roster = $state<{ id: string; nickname: string }[] | null>(null);
@@ -37,7 +40,10 @@
   let needCheck = $state(false);
   let helperAllowed = $state(true);
   let helperCount = $state<number | null>(null);
-  let awards = $state<{ id: string; learner_id: string; badge_id: string }[]>([]);
+  let awards = $state<{ id: string; learner_id: string; badge_id: string; awarded_at: string }[]>(
+    []
+  );
+  let wallOff = $state(false);
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   let busy = $state(false);
   let error = $state('');
@@ -65,22 +71,28 @@
     roster = rows
       .map((r) => ({ id: r.learner_id, nickname: r.learners?.nickname ?? '' }))
       .sort((a, b) => a.nickname.localeCompare(b.nickname));
-    const [cls] = await client.select<{ badges_need_check: boolean; helper_allowed: boolean }>(
-      'classes',
-      'badges_need_check,helper_allowed',
-      `id=eq.${classId}`
-    );
+    const [cls] = await client.select<{
+      badges_need_check: boolean;
+      helper_allowed: boolean;
+      badge_wall_off: boolean;
+    }>('classes', 'badges_need_check,helper_allowed,badge_wall_off', `id=eq.${classId}`);
     needCheck = cls?.badges_need_check ?? false;
     helperAllowed = cls?.helper_allowed ?? true;
+    wallOff = cls?.badge_wall_off ?? false;
     if (helper) {
       helperCount = await client
         .rpc<number | null>('class_helper_count', { p_class: classId })
         .catch(() => null);
     }
     if (roster.length > 0) {
-      awards = await client.select<{ id: string; learner_id: string; badge_id: string }>(
+      awards = await client.select<{
+        id: string;
+        learner_id: string;
+        badge_id: string;
+        awarded_at: string;
+      }>(
         'badge_awards',
-        'id,learner_id,badge_id',
+        'id,learner_id,badge_id,awarded_at',
         `learner_id=in.(${roster.map((r) => r.id).join(',')})&revoked_at=is.null`
       );
       const marks = await client.select<{ learner_id: string }>(
@@ -389,6 +401,9 @@
         </p>
       </section>
     {/if}
+  {/if}
+  {#if roster && roster.length > 0}
+    <ClassBadgeWall {client} {labels} {classId} {className} {awards} {nicknameOf} off={wallOff} />
   {/if}
   {#if roster && awards.length > 0}
     <h4>{t('badge_mine')}</h4>
