@@ -40,6 +40,7 @@
     type SnapshotStore,
     svgPicture
   } from '../lab/snapshot';
+  import { lastSerial } from '../lab/serial';
   import {
     clampZoom,
     distance,
@@ -223,6 +224,7 @@
         at: Date.now(),
         circuit: copy(circuit),
         program: chosen ? programCode(chosen.program) : null,
+        serial: hasMicrobit ? lastSerial(store()) : null,
         pictures: pictures as Record<LabView, string>
       });
       notice = t('lab_snapshot_done');
@@ -241,6 +243,15 @@
     selected = null;
     tool = { kind: 'choose' };
     notice = t('lab_snapshot_opened');
+  }
+  /** Saves a snapshot's serial log as CSV on the phone (EL-i3c). */
+  function saveSerial(csv: string) {
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'serial-log.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const when = (at: number) =>
     new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -1394,6 +1405,11 @@
                 </a>
               {/each}
             </div>
+            {#if s.serial}
+              <button type="button" onclick={() => s.serial && saveSerial(s.serial)}>
+                {t('lab_snapshot_serial')}
+              </button>
+            {/if}
             <button type="button" onclick={() => openSnapshot(s)}>{t('lab_snapshot_open')}</button>
             <button
               type="button"

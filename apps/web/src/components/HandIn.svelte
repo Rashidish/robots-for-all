@@ -23,6 +23,7 @@
   import { nameWarning, SHEET_CODE } from '../submit/checks';
   import { allocationFrom, readTasks, saveTasks, type TaskCopy, taskState } from '../submit/tasks';
   import { circuitChoices, circuitFile, type CircuitChoice } from '../lab/evidence';
+  import { lastSerial, serialFile } from '../lab/serial';
   import { browserSnapshots, type Snapshot } from '../lab/snapshot';
   import { LAB_VIEWS } from '../lab/view';
 
@@ -124,6 +125,15 @@
       : null
   );
   const circuitText = $derived(chosenCircuit ? circuitFile(chosenCircuit) : null);
+  /**
+   * The last serial log (EL-i3c): a snapshot's own, else the one the lab keeps on this phone.
+   * Only sent when the learner ticks it, with a circuit.
+   */
+  let phoneSerial = $state<string | null>(null);
+  let withSerial = $state(false);
+  const serialText = $derived(
+    chosenCircuit ? (chosenSnapshot ? (chosenSnapshot.serial ?? null) : phoneSerial) : null
+  );
   let notes = $state<Record<string, string>>({ made: '', tested: '', improved: '' });
   let sheet = $state('');
   /** The back-office face blur switch (SUB-1c2): on unless the database says it is off. */
@@ -385,6 +395,7 @@
       if (needCircuit !== 'off') {
         circuits = circuitChoices(local(), labKey, t('submit_circuit_lesson'));
         circuitId = circuits[0]?.id ?? '';
+        phoneSerial = lastSerial(local());
         void loadSnapshots();
       }
     }
@@ -453,6 +464,14 @@
         return;
       }
     }
+    // The last serial log (EL-i3c) at position 18, after the snapshot's pictures.
+    if (serialText && withSerial && needCircuit !== 'off')
+      files.push({
+        type: 'file',
+        position: 18,
+        text: serialFile(serialText),
+        meta: { source: 'editor', description: t('submit_serial') }
+      });
     // Photos at positions 9 to 13, in slot order, each with its face check (SUB-1c1).
     slots.forEach((_, i) => {
       const p = photoIn(i);
@@ -608,6 +627,12 @@
                 <img src={chosenSnapshot.pictures[v]} alt={t(`submit_snapshot_${v}`)} />
               {/each}
             </div>
+          {/if}
+          {#if serialText}
+            <label class="choice">
+              <input type="checkbox" bind:checked={withSerial} />
+              {t('submit_serial_add')}
+            </label>
           {/if}
         {:else}
           <p>{t('submit_no_circuit')}</p>
@@ -781,6 +806,13 @@
     object-fit: contain;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+  }
+  .choice {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+    margin-top: var(--space-2);
   }
   .hand-in {
     display: grid;

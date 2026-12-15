@@ -82,7 +82,9 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
                   object_key: 'sub/s1/9',
                   description: 'The whole robot',
                   face_check: 'blurred'
-                }
+                },
+                // The lab's last serial log (electronics lab EL-i3c), the file at 18.
+                { type: 'file', position: 18, object_key: 'sub/s1/18' }
               ],
               submission_feedback: feedback
             }
@@ -121,7 +123,9 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   await page.route('**/files/get/**', (route) =>
     route.request().url().includes('sub/s1/9')
       ? route.fulfill({ status: 200, contentType: 'image/png', body: PNG })
-      : route.fulfill(json({ format: 'robot-for-all-hand-in', program: PROGRAM }))
+      : route.request().url().includes('sub/s1/18')
+        ? route.fulfill(json({ format: 'robot-for-all-serial', version: 1, csv: 'Seconds,Line\n' }))
+        : route.fulfill(json({ format: 'robot-for-all-hand-in', program: PROGRAM }))
   );
 
   await page.goto('/account/');
@@ -144,6 +148,12 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   expect(editor.url()).toMatch(/\/code\/#open=[A-Za-z0-9_-]+$/);
   await editor.close();
 
+  await expect(page.getByText(/The serial log from the electronics lab/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save as CSV' }).click();
+  const csv = await download;
+  expect(csv.suggestedFilename()).toBe('serial-log.csv');
+
   await page.getByLabel('A short comment (optional)').fill('Make it blink faster');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('Try again: Make it blink faster')).toBeVisible();
@@ -151,6 +161,7 @@ test('a teacher sees the work handed in, opens it and gives feedback', async ({ 
   expect(calls.filter((c) => JSON.stringify(c) !== '{"links":{"keys":["sub/s1/9"]}}')).toEqual([
     { query: 'ov.{l1}' },
     { links: { keys: ['sub/s1/8'] } },
+    { links: { keys: ['sub/s1/18'] } },
     { p_submission: 's1', p_kind: 'try_again', p_comment: 'Make it blink faster', p_changes: true },
     { query: 'ov.{l1}' }
   ]);

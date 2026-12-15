@@ -183,20 +183,35 @@ test('a learner hands in the circuit from a lab lesson (electronics lab EL-d3, E
   await section.getByRole('button', { name: 'Remove' }).click();
   await expect(section).not.toContainText('Too much current');
 
+  // The lab's last serial log stays on the phone (EL-29); the learner may add it (EL-i3c).
+  const csv = 'Seconds,Line,1\n0.5,light:42,42\n';
+  await page.evaluate((log) => localStorage.setItem('rfa-lab-serial', log), csv);
+
   await page.getByRole('link', { name: 'Hand in your work' }).click();
   await expect(page).toHaveURL(/\/lessons\/p2-lab-01\/hand-in\/$/);
   await expect(page.getByLabel('Circuit to hand in')).toHaveValue('lesson');
   await expect(page.getByText(/2 parts\. Only the parts and wires are handed in/)).toBeVisible();
   // Needed, so there is no "No circuit" to choose.
   await expect(page.getByRole('option', { name: 'No circuit' })).toHaveCount(0);
+  const serial = page.getByLabel('Add the last serial log too (what the program printed)');
+  await expect(serial).not.toBeChecked();
+  await serial.check();
   await page.getByRole('button', { name: 'Hand in' }).click();
   await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 10_000 });
 
-  expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 1 });
-  expect(uploads).toHaveLength(1);
+  expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 2 });
+  expect(uploads).toHaveLength(2);
   expect(uploads[0]?.auth).toBe(`Bearer ${TOKEN}`);
-  expect(JSON.parse(uploads[0]?.upload ?? '{}')).toMatchObject({ type: 'file', position: 14 });
-  const file = JSON.parse(uploads[0]?.body ?? '{}') as {
+  const at = (position: number) =>
+    uploads.find((u) => (JSON.parse(u.upload) as { position: number }).position === position);
+  expect(JSON.parse(at(14)?.upload ?? '{}')).toMatchObject({ type: 'file', position: 14 });
+  expect(JSON.parse(at(18)?.upload ?? '{}')).toMatchObject({ type: 'file', position: 18 });
+  expect(JSON.parse(at(18)?.body ?? '{}')).toEqual({
+    format: 'robot-for-all-serial',
+    version: 1,
+    csv
+  });
+  const file = JSON.parse(at(14)?.body ?? '{}') as {
     format: string;
     circuit: { parts: unknown[]; wires: unknown[] };
   };

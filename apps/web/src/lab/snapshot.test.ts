@@ -72,6 +72,9 @@ describe('kept snapshots', () => {
       })
     ).toBe(false);
     expect(isSnapshot({ ...snap('a', 1), at: 'now' })).toBe(false);
+    // The last serial log (EL-i3c) goes with it, as CSV, or not at all.
+    expect(isSnapshot({ ...snap('a', 1), serial: 'Seconds,Line\n' })).toBe(true);
+    expect(isSnapshot({ ...snap('a', 1), serial: 3 })).toBe(false);
   });
 
   it('keeps the newest 12, newest first', async () => {

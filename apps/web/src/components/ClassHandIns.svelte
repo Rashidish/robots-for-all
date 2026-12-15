@@ -4,6 +4,8 @@
   // editor. Feedback with buttons and an optional short comment; "Try again" lets the learner
   // hand in again. Row-level security shows only this teacher's own class's work.
   import { labOpenLink, readCircuitFile } from '../lab/evidence';
+  import { readSerialFile } from '../lab/serial';
+  import { saveFile } from '../account/download';
   import { readChallengeFile, snapshotLink } from '../tryit/handin';
   import type { AccountClient } from '../account/client';
 
@@ -24,6 +26,8 @@
     object_key: string | null;
     description: string | null;
     face_check: 'passed' | 'blurred' | 'off' | null;
+    /** Where it sits in the hand-in: a lab serial log is the file at 18 (EL-i3c). */
+    position?: number;
   }
   interface Row {
     id: string;
@@ -75,7 +79,7 @@
       rows = await client.select<Row>(
         'submissions',
         'id,context,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
-          'submission_items(type,prompt,body,sheet_code,runs,object_key,description,face_check),' +
+          'submission_items(type,position,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
       );
@@ -156,6 +160,20 @@
     }
   }
 
+  /** Saves a handed-in serial log as CSV (EL-i3c). */
+  async function saveSerial(key: string) {
+    error = '';
+    try {
+      const link = (await client.fileLinks([key]))[key];
+      if (!link) throw new Error(t('progress_handin_no_file'));
+      const csv = readSerialFile(await (await fetch(link)).json());
+      if (!csv) throw new Error(t('progress_handin_no_file'));
+      saveFile(new Blob([csv], { type: 'text/csv' }), 'serial-log.csv');
+    } catch (err) {
+      error = err instanceof Error ? err.message : t('account_error');
+    }
+  }
+
   /** Opens a handed-in circuit in the electronics lab (EL-d3), as a program opens in the editor. */
   async function openCircuit(key: string) {
     error = '';
@@ -213,6 +231,17 @@
                     onclick={() => i.object_key && openChallenge(i.object_key)}
                   >
                     {t('progress_handin_open_challenge')}
+                  </button>
+                </p>
+              {:else if i.type === 'file' && i.object_key && i.position === 18}
+                <p>
+                  {t('progress_handin_serial')}
+                  <button
+                    type="button"
+                    class="plain"
+                    onclick={() => i.object_key && saveSerial(i.object_key)}
+                  >
+                    {t('progress_handin_save_serial')}
                   </button>
                 </p>
               {:else if i.type === 'file' && i.object_key}
