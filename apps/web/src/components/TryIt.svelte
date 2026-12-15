@@ -2,7 +2,8 @@
   // Try it (machines spec §14, TI-4 to TI-8): one machine from a topic's try-it.json, drawn and
   // moving on the phone. Predict first, then Start; sliders below the machine; three levels.
   // Motion pauses off screen and after 60 seconds untouched, and waits for Step when the phone
-  // asks for less motion. Nothing leaves the phone.
+  // asks for less motion. Nothing leaves the phone, except a signed-in learner's challenge stars,
+  // kept with their account (TI-14, migration 0208).
   import { onMount } from 'svelte';
   import {
     ANSWERS,
@@ -29,6 +30,13 @@
     targetText
   } from '../tryit/challenge';
   import { printLink } from '../tryit/print';
+  import { bestOf, fetchStars, queueStars, sendStars } from '../tryit/sync';
+  import {
+    browserStore,
+    currentLearner,
+    liveSessions,
+    type LearnerSession
+  } from '../learner/sessions';
   import {
     answerKey,
     changeKey,
@@ -125,6 +133,8 @@
   let notYet = $state(false);
   let solved = $state<number | null>(null);
   let stars = $state<Record<string, number>>({});
+  /** A learner signed in on this phone: their stars are also kept with their account (TI-14). */
+  let learner = $state<LearnerSession | null>(null);
   let onFor = 0;
   let copied = $state(false);
   const offered = $derived(challenges.filter((c) => c.levels.includes(level)));
@@ -158,6 +168,28 @@
     if (!go || solved !== null) return;
     solved = challengeStars(go.c, { solved: true, changes, predictedRight: predicted === answer });
     stars = saveStars(storage(), go.c.id, solved);
+    if (learner) {
+      queueStars(storage(), learner.learnerId, go.c.id, solved, new Date().toISOString());
+      void sendKept(learner);
+    }
+  }
+  /** The learner signed in on this phone right now (ADR-0013), if any. */
+  async function signedIn(): Promise<LearnerSession | null> {
+    try {
+      const id = currentLearner(window.sessionStorage, Date.now());
+      if (!id) return null;
+      const live = await liveSessions(browserStore(), Date.now() / 1000);
+      return live.find((s) => s.learnerId === id) ?? null;
+    } catch {
+      return null;
+    }
+  }
+  /** Sends the learner's waiting stars and shows the best of the phone's and the account's. */
+  async function sendKept(me: LearnerSession) {
+    if (!navigator.onLine) return;
+    await sendStars(storage(), me.learnerId, me.token, fetch);
+    const kept = await fetchStars(me.token, fetch);
+    if (kept) stars = bestOf(stars, kept);
   }
   function check() {
     if (!go || solved !== null) return;
@@ -257,6 +289,10 @@
     }
     reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     stars = readStars(storage());
+    void signedIn().then((me) => {
+      learner = me;
+      if (me) void sendKept(me);
+    });
     const fixed = fixedTarget(window.location.search, challenges);
     const fc = fixed && challenges.find((c) => c.id === fixed.id);
     if (fixed && fc) {
@@ -681,6 +717,7 @@
             </li>
           {/each}
         </ul>
+        {#if learner}<p class="kept">{t('tryit_stars_kept')}</p>{/if}
       {/if}
     </section>
   {/if}

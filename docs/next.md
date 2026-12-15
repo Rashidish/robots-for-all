@@ -530,7 +530,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **TI-b2: challenges on the page** (2026-12-15, #547) (TI-10 to TI-13): pick a challenge under the machine, the goal with its own target, solved while it runs on target for a second (or on Check), hints after two tries (Junior's spoken), stars kept on the device, a teacher's same target for the class by link; sync with accounts comes with TI-c's assignments.
 - [ ] **TI-c: challenges everywhere** (TI-14 to TI-16), in parts:
   - [x] **TI-c1: Print this machine** (2026-12-15, #548) (TI-15): once solved, a true-size A4 template of the machine from its slider values, what else to get with rand prices, and the measurements to draw it by hand.
-  - [ ] **TI-c2: assignments, badges, rounds and code** (TI-14, TI-16): assignments with snapshots (stars synced with accounts), badges, competition rounds, drive with code.
+  - [ ] **TI-c2: assignments, badges, rounds and code** (TI-14, TI-16), in parts:
+    - [x] **TI-c2a: stars kept with the learner's account** (2026-12-15, #PRNUMx) (TI-14): a signed-in learner's best stars per challenge are kept with their account (migration 0208, `challenge_stars`, written only through `record_challenge_stars`, never lowered, with the parent's record consent; the learner, their parent and their teachers read them); solved offline, they wait in the learner's own outbox on the phone and go with their own session; Try it shows the best of the phone's and the account's; challenge ids unique across Try its.
+    - [ ] **TI-c2b: Machines badges from challenges** (TI-14): a badge rule counting solved challenges (per topic or in all), awarded by the certificate service from `challenge_stars`.
+    - [ ] **TI-c2c: a challenge as an assignment** (TI-14): a teacher sets a challenge for a class through submissions; the solved settings and a snapshot handed in as evidence.
+    - [ ] **TI-c2d: a challenge as a competition round** (TI-14): an organiser uses a challenge with one fixed target as a round.
+    - [ ] **TI-c2e: drive it with code** (TI-16): a simulated micro:bit motor drives the input; a Phase 2 lesson pairs a Try it with a program.
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review.
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14): topics in the Machines and Electronics format with placeholders (no book text until the final books, CY-0), CAPS codes, the Mpho lookout rhino template.
 - [ ] **CY-b: Read to me** (CY-6 to CY-9): read-along with words highlighted, recorded adult narration with the device's voice as fallback, offline, projector.

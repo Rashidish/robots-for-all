@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.00 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.01 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -65,6 +65,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | # | Check | Done |
 |---|---|---|
 | B311 | **Try it challenges in class** (TI-b2): with a Grade 5 class on cheap phones, each learner opens *Gears in a row*, answers the question and starts *Slow and strong*. Do neighbours get different numbers? Do the hints after two tries help? Is solving clear, and do the stars feel fair? The teacher opens *Same target for the whole class*, shares the link (WhatsApp or the board): does everyone get the same target and the note? With a Grade R child on Junior, does *Hear the challenge* help with *Rocking chair*? | Machines §14 TI-10 to TI-13 | |
+| B313 | **Stars kept with the account** (TI-c2a): a learner signs in on a class phone, solves *Slow and strong* with the phone offline, then goes online: do the stars reach their account (the learner's page, then a second phone after signing in there)? A second learner on the same phone must not get them. Does a worse go keep the better stars? | Machines §14 TI-14 | |
 | B312 | **Print this machine** (TI-c1): solve *Slow and strong* (gears) and *Long push* (crank and slider), tap *Print this machine* and print on A4 at 100% from a cheap phone and a school printer. Is the 10 cm check square 10 cm? Do the gear wheels mesh on skewers at the printed holes, and does the crank arm give the stroke the screen showed? Is the parts list with prices right, and could a Grade 6 learner draw the parts from the measurements alone? | Machines §14 TI-15 | |
 | B310 | **Try it challenges' words** (TI-b1): a teacher reads the 19 challenges in `content/i18n/en.json` (`tryit_ch_…`): are the names and goals clear to the grades they are for, do the hints help without giving the answer away too soon, and are the targets fair (not too easy or too hard)? | Machines §14 TI-9, TI-13 | |
 | B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet, and do the speed arrows look right (longest where a part moves fastest, none at the ends of a slider's stroke)? Open the lesson *p1-gear-01*: is *Try it on screen* there and does it help the lesson? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
@@ -389,6 +390,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.01 | 2026-12-15 | B313: stars kept with the learner's account (TI-c2a) |
 | 3.00 | 2026-12-15 | B312: printing a machine at true size (TI-c1) |
 | 2.99 | 2026-12-15 | B311: Try it challenges in class (TI-b2) |
 | 2.98 | 2026-12-15 | B310: Try it challenges' words (TI-b1) |
