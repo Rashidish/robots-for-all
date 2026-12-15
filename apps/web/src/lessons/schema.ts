@@ -182,6 +182,8 @@ export const lessonSchema = z
       )
       .nullable()
       .default(null),
+    /** Locks the lab to one view (EL-16), e.g. `board` for a lesson about the breadboard. */
+    lab_view: z.enum(['breakout', 'board', 'diagram']).nullable().default(null),
     /**
      * The CAPS Coding and Robotics codes the lesson covers (content/caps); required on Junior
      * lessons. Read with its grades in the build's CAPS report (apps/web/src/caps/report.ts).
@@ -283,6 +285,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => l.lab_view === null || l.lab !== null, {
+    message: 'lab_view needs a lab (it locks the lab to one view)',
+    path: ['lab_view']
+  })
   .refine((l) => !l.evidence || l.evidence.circuit === 'off' || l.lab !== null, {
     message: 'evidence.circuit needs a lab (the circuit is handed in from it)',
     path: ['evidence']

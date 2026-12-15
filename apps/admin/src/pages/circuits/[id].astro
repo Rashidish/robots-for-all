@@ -152,6 +152,8 @@ const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Publ
         </dd>
         <dt>Challenge</dt>
         <dd>{item.goal.length ? item.goal.join('; ') : 'None'}</dd>
+        <dt>Step by step</dt>
+        <dd>{item.steps ? `${String(item.steps)} steps` : 'None'}</dd>
       </dl>
       <ul>
         <li>
