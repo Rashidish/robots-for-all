@@ -1,6 +1,6 @@
 # Spec: Cyber library (online safety, from the *Stop! Think! Ask!* books)
 
-> **Version:** 0.13 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.14 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > **Source books (owner's own, still under review):** *Stop! Think! Ask!* Book 1 (ages 6–9), *Lookout FC* Book 2 (ages 9–12), *The Lookout* Book 3 (older teens, parents, teachers, staff). **No book text, pictures or names are imported until the owner uploads the reviewed final versions** (CY-0). Until then this spec fixes the shape only.
 > Builds on: Machines (`docs/specs/machines.md`) and Electronics (`docs/specs/electronics.md`) formats, Junior stories (`docs/specs/junior-stories.md`), parent engagement (`docs/specs/parent-engagement.md`), the simulator's radio, CAPS reference (`content/caps`).
 
@@ -96,6 +96,7 @@ Teaching attack ideas to children (only defensive versions; no real systems; CY-
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14 | 2026-12-15 | CY-d2b built: the parent badge *Family Lookout* (CY-13, migration 0216), earned with "We built it together" on the Try at home page of *Family lock box* (`p2-lockbox-01`), whose steps are the Family Lookout Plan (a family code word, two-step verification on one account, who to call, where the bank's number is). The plan stays on the family's card; only the tick is stored, as for Home builder. |
 | 0.13 | 2026-12-15 | CY-d2a built: the badge rule `lessons_all` (every lesson in a list, checked against the site) and the learners' Lookout badges (CY-13), *Lookout Player* (Book 2's seven activities) and *Lookout Guard* (Book 3's seven), draft with AI-drafted art without words. The Family Lookout Plan parent badge is CY-d2b. |
 | 0.12 | 2026-12-15 | CY-d3 built: the **Lookout talk kit** on `/cyber/talk-kit/` (CY-11): a 15-minute session per Book 3 chapter (ask 2 minutes, read 3, talk 5, do 5), each made from the chapter's activity lesson (its home question, its Try at home page and the activity) and its Cyber topic (read aloud with Read to me), so the kit says nothing the reviewed lessons and topics don't. The Book 3 modules for parents are those Try at home pages. The teacher course module is CY-d4. |
 | 0.11 | 2026-12-15 | CY-d1 built: the helper's prompt versions `adult-v2` and `child-v2` (online safety, CY-12), eight Cyber questions in the safety test set, and the live safety run taking prompt versions; version 1 stays the setting until the owner runs the live set and switches. `/cyber/help/` *If it happens to you* (CY-11): three first steps (stop replying and share nothing more; the bank on the number on the card or in the app; report to the police, and SAFPS for identity fraud), Childline 116 for children, and each topic's own *If it already happened* steps, so the page says nothing the reviewed topics don't. Badges (CY-d2) and the parent modules and talk kit (CY-d3) follow. |

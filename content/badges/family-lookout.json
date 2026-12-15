@@ -1,0 +1,10 @@
+{
+  "id": "family-lookout",
+  "audience": "parent",
+  "rule": {
+    "kind": "parent"
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}
