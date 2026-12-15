@@ -169,7 +169,9 @@ describe('the record sheet', () => {
       '/cert/admission'
     );
     expect(res.status).toBe(204);
-    expect(JSON.stringify(saved)).not.toContain('0145');
+    // The plain number (with its slash) never reaches the database; its encrypted bytes are hex,
+    // which can hold the digits 0145 by chance.
+    expect(JSON.stringify(saved)).not.toContain('2027/0145');
     const [row] = saved as [Record<string, unknown>];
     expect(row).toMatchObject({ p_class: CLASS, p_learner: LEARNER, p_by: USER, p_key: 1 });
     const key = (await loadKeys(env.NAME_KEYS)).get(1);
