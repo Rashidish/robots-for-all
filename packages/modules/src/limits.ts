@@ -74,7 +74,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'price_list.project_kits', module: 'price_list', feature: 'project_kits' },
   { id: 'certificates.badge_wall', module: 'certificates', feature: 'badge_wall' },
   { id: 'certificates.class_wall', module: 'certificates', feature: 'class_wall' },
-  { id: 'certificates.posters', module: 'certificates', feature: 'posters' }
+  { id: 'certificates.posters', module: 'certificates', feature: 'posters' },
+  { id: 'libraries.read_to_me', module: 'libraries', feature: 'read_to_me' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

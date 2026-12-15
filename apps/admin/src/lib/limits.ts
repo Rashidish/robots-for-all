@@ -52,7 +52,9 @@ export const SUB_HELP: Record<string, string> = {
   'price_list.project_kits': 'Project kits on the price list.',
   'certificates.badge_wall': 'The badge wall for learners and parents (BW-1 to BW-4).',
   'certificates.class_wall': 'The class badge wall in the teacher’s console (BW-5, BW-6).',
-  'certificates.posters': 'Printed badge posters and the saved picture (BW-4, BW-7).'
+  'certificates.posters': 'Printed badge posters and the saved picture (BW-4, BW-7).',
+  'libraries.read_to_me':
+    'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).'
 };
 
 /**

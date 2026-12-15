@@ -167,6 +167,9 @@ const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRec
     </section>
   )}
 
+  {/* Read to me (cyber CY-6), passed in by the Cyber page only. */}
+  <slot name="reader" />
+
   <div class="topic-body" lang={textLang}>
     <Content />
   </div>

@@ -21,6 +21,7 @@
     "competitions": false,
     "badge_wall": true,
     "class_wall": true,
-    "posters": true
+    "posters": true,
+    "read_to_me": true
   }
 }
