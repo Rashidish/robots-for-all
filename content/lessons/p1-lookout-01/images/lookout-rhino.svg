@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" width="320" height="190" font-family="system-ui, sans-serif">
+  <g fill="none" stroke="#1f1a14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M20 130C20 122 23 119 26 119L34 85L44 112L54 107L59 94L64 104C72 99 78 94 84 94L90 78L98 92C128 82 170 82 196 92C212 100 218 118 212 134L218 142L206 140L200 150V172H180V154H144V172H124V154H96V172H76V150C58 150 36 147 28 142C22 139 20 136 20 130Z" fill="#e9e3da"/>
+    <path d="M60 62L230 122" stroke="#8a4b14" stroke-width="6"/>
+    <path d="M230 122L238 176" stroke="#1d5fbf" stroke-dasharray="5 4"/>
+    <ellipse cx="60" cy="56" rx="12" ry="9" fill="#d9b27c"/>
+    <path d="M60 52C50 36 36 36 30 42C38 50 50 54 60 52C70 36 84 36 90 42C82 50 70 54 60 52Z" fill="#f5e6cf"/>
+    <path d="M250 150V176M240 166L250 176L260 166" stroke="#1d5fbf"/>
+  </g>
+  <circle cx="145" cy="92" r="6" fill="#8a4b14"/>
+  <g font-size="16" font-weight="700" text-anchor="middle" fill="#1f1a14">
+    <circle cx="160" cy="60" r="13" fill="#fff" stroke="#1f1a14" stroke-width="2"/>
+    <text x="160" y="66">1</text>
+    <circle cx="280" cy="150" r="13" fill="#fff" stroke="#1f1a14" stroke-width="2"/>
+    <text x="280" y="156">2</text>
+    <circle cx="110" cy="34" r="13" fill="#fff" stroke="#1f1a14" stroke-width="2"/>
+    <text x="110" y="40">3</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.11 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.12 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B322 | **Building the lookout rhino** (CY-a3): a Grade 4–6 group builds *Lookout rhino* from the printed lesson and sheet (thick card, two split pins, string, a cork). Does the rhino stand? Does the arm swing freely and lift the bird when the string is pulled? Does moving the pivot change how high it rises? Do learners play the message game with made-up messages only? Will a micro servo fit the servo plate with cable ties? | Cyber CY-4, CY-5 | |
 | B321 | **Reviewing a Cyber topic in the back office** (CY-a2): a reviewer opens Content → Cyber, reads *SIM swap* on the drafts preview, ticks the checklist and approves. Are the checklist items clear to someone who is not a technical person? Does the topic go live after the merge, and can an owner withdraw it again? | Cyber CY-1 | |
 | B320 | **The Cyber library** (CY-a1): a reviewer who knows online safety reads all 13 Cyber topics (AI-drafted) on a cheap phone. Is every red flag and step right for South Africa today? Are the help steps safe (the bank's number on the card or in the app, the police, SAFPS, never a number from the message)? Are the Grades right, and would a Grade 5 learner and a parent understand the cards? Do the pictures make sense without words? | Cyber CY-1, CY-5 | |
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
@@ -391,6 +392,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.12 | 2026-12-15 | B322: building the lookout rhino (CY-a3) |
 | 3.11 | 2026-12-15 | B321: reviewing a Cyber topic in the back office (CY-a2) |
 | 3.10 | 2026-12-15 | B320: the Cyber library's topics (CY-a1) |
 | 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
