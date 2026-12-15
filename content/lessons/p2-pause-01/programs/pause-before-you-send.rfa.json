@@ -1,0 +1,261 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Pause before you send",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "set",
+            "name": "stage",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HAPPY"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "stage"
+              },
+              "b": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            "then": [
+              {
+                "type": "set",
+                "name": "wait",
+                "value": {
+                  "type": "number",
+                  "value": 10
+                }
+              },
+              {
+                "type": "repeat",
+                "times": {
+                  "type": "number",
+                  "value": 10
+                },
+                "body": [
+                  {
+                    "type": "show_number",
+                    "value": {
+                      "type": "var",
+                      "name": "wait"
+                    }
+                  },
+                  {
+                    "type": "pause",
+                    "ms": {
+                      "type": "number",
+                      "value": 1000
+                    }
+                  },
+                  {
+                    "type": "change",
+                    "name": "wait",
+                    "by": {
+                      "type": "number",
+                      "value": -1
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "show_text",
+                "value": {
+                  "type": "text",
+                  "value": "KIND?"
+                }
+              },
+              {
+                "type": "set",
+                "name": "stage",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "x_radio_send_string",
+                "value": {
+                  "type": "text",
+                  "value": "POST"
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "HAPPY"
+              },
+              {
+                "type": "set",
+                "name": "stage",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "stage"
+              },
+              "b": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "NO"
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 1000
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "HAPPY"
+              },
+              {
+                "type": "set",
+                "name": "stage",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_icon",
+                "icon": "YES"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "set",
+              "name": "reports",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "show_number",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "change",
+              "name": "reports",
+              "by": {
+                "type": "x_received_number"
+              }
+            },
+            {
+              "type": "show_number",
+              "value": {
+                "type": "var",
+                "name": "reports"
+              }
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_string",
+          "body": [
+            {
+              "type": "show_icon",
+              "icon": "DUCK"
+            },
+            {
+              "type": "pause",
+              "ms": {
+                "type": "number",
+                "value": 1000
+              }
+            },
+            {
+              "type": "show_number",
+              "value": {
+                "type": "var",
+                "name": "reports"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

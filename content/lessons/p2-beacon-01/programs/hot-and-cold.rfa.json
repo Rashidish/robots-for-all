@@ -1,0 +1,172 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Hot and cold",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "set",
+            "name": "sharing",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HOUSE"
+          }
+        ]
+      },
+      {
+        "type": "x_every",
+        "ms": 1000,
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "sharing"
+              },
+              "b": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            "then": [
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "number",
+                  "value": 7
+                }
+              }
+            ],
+            "else": []
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "sharing",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HOUSE"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "set",
+            "name": "sharing",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "ASLEEP"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "set",
+              "name": "heard",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "set",
+              "name": "heard",
+              "value": {
+                "type": "x_running_time"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "TARGET"
+            }
+          ]
+        },
+        {
+          "type": "forever",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "gt",
+                "a": {
+                  "type": "arith",
+                  "op": "-",
+                  "a": {
+                    "type": "x_running_time"
+                  },
+                  "b": {
+                    "type": "var",
+                    "name": "heard"
+                  }
+                },
+                "b": {
+                  "type": "number",
+                  "value": 3000
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "CONFUSED"
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

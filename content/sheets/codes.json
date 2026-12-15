@@ -591,6 +591,39 @@
       "I can lift and lower the pen with the pen blocks"
     ]
   },
+  "p2-beacon-01-d7dea2": {
+    "lesson": "p2-beacon-01",
+    "lang": "en",
+    "title": "Hot and cold: who can find your phone?",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain what location sharing is and who might see it",
+      "I can make my micro:bit send a message every second",
+      "I can switch the messages off with a Private button",
+      "I can name one place I should never share in a public post"
+    ]
+  },
   "p2-button-01-9dfa41": {
     "lesson": "p2-button-01",
     "lang": "en",
@@ -655,6 +688,39 @@
       "I can follow how the number grows each time the message is passed on",
       "I can use a variable to stop my micro:bit passing the message on",
       "I can say what to do when a \"free data\" message arrives"
+    ]
+  },
+  "p2-challenge-01-905e7d": {
+    "lesson": "p2-challenge-01",
+    "lang": "en",
+    "title": "Challenge and answer: code words beat copied voices",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a copied voice can fool people",
+      "I can ask a challenge and check the answer with an if block",
+      "I can explain why an answer must come after the question",
+      "I can say what my family will ask a caller who wants money or a code"
     ]
   },
   "p2-codekeeper-01-50e7ef": {
@@ -1308,6 +1374,39 @@
       "I can change the speeds and say what changed"
     ]
   },
+  "p2-pause-01-80d044": {
+    "lesson": "p2-pause-01",
+    "lang": "en",
+    "title": "Pause before you send, and report without your name",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a 10-second pause can change what I post",
+      "I can follow the countdown loop and the `stage` variable",
+      "I can send a report that doesn't say who I am",
+      "I can say who I would tell if someone is being picked on online"
+    ]
+  },
   "p2-python-01-794411": {
     "lesson": "p2-python-01",
     "lang": "en",
@@ -1732,6 +1831,39 @@
       "I can send the temperature from one micro:bit and show it on the other",
       "I can find and fix a bug where the message doesn't arrive",
       "I can change the program so the ranger hears a beep only when it's too hot"
+    ]
+  },
+  "p2-redflag-01-a8c8c9": {
+    "lesson": "p2-redflag-01",
+    "lang": "en",
+    "title": "Red-flag counter: is this giveaway real?",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can name three red flags of a fake giveaway",
+      "I can explain how the variable `flags` counts my answers",
+      "I can follow the if-then-else that chooses the face",
+      "I can say what to do when a giveaway looks too good to be true"
     ]
   },
   "p2-robot-01-371afb": {

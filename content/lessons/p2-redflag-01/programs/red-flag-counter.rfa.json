@@ -1,0 +1,286 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Red-flag counter",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "flags",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "set",
+            "name": "q",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "var",
+              "name": "q"
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "change",
+            "name": "flags",
+            "by": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "change",
+            "name": "q",
+            "by": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "gt",
+              "a": {
+                "type": "var",
+                "name": "q"
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "flags"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "HAPPY"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "type": "compare",
+                      "op": "eq",
+                      "a": {
+                        "type": "var",
+                        "name": "flags"
+                      },
+                      "b": {
+                        "type": "number",
+                        "value": 1
+                      }
+                    },
+                    "then": [
+                      {
+                        "type": "show_icon",
+                        "icon": "CONFUSED"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "show_icon",
+                        "icon": "NO"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 3000
+                }
+              },
+              {
+                "type": "set",
+                "name": "flags",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              },
+              {
+                "type": "set",
+                "name": "q",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "var",
+                  "name": "q"
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "var",
+                  "name": "q"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "change",
+            "name": "q",
+            "by": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "gt",
+              "a": {
+                "type": "var",
+                "name": "q"
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "flags"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "HAPPY"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "if",
+                    "cond": {
+                      "type": "compare",
+                      "op": "eq",
+                      "a": {
+                        "type": "var",
+                        "name": "flags"
+                      },
+                      "b": {
+                        "type": "number",
+                        "value": 1
+                      }
+                    },
+                    "then": [
+                      {
+                        "type": "show_icon",
+                        "icon": "CONFUSED"
+                      }
+                    ],
+                    "else": [
+                      {
+                        "type": "show_icon",
+                        "icon": "NO"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 3000
+                }
+              },
+              {
+                "type": "set",
+                "name": "flags",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              },
+              {
+                "type": "set",
+                "name": "q",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "var",
+                  "name": "q"
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "var",
+                  "name": "q"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
