@@ -37,7 +37,7 @@ const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) =>
-      /^(lab|circuit|gesture)_|^sim_(sensors|light|temperature|sound|gesture|more_gestures|tilt_[xyz]|tilt_phone(_no)?|compass)$/.test(
+      /^(lab|circuit|gesture|controller)_|^sim_(sensors|light|temperature|sound|gesture|more_gestures|tilt_[xyz]|tilt_phone(_no)?|compass)$/.test(
         key
       )
     )
