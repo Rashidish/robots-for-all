@@ -231,6 +231,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'boards_in_use',
+    label: 'Boards in use',
+    definition:
+      'Boards (micro:bit, Pico, ESP32) that connected during the month while the board register was open, each counted once, by model (Kind: microbit, pico or esp) and class grade band (Lesson). Never a board on its own (EL-40).',
+    splits: ['item', 'kind', 'province', 'age_band', 'user_type'],
+    counting: 'month'
+  },
+  {
     id: 'adults_active',
     label: 'Teachers, coaches and parents active',
     definition:
