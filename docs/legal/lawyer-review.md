@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.36 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.37 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -51,6 +51,16 @@ Shown to the parent on every enrolment form (class link, school list confirmatio
 - `enrol_consent_guardian`: I am this child’s parent or legal guardian.
 - `enrol_consent_record`: Keep my child’s lesson records and badges, as described above.
 - `enrol_consent_class`: Let the teachers or coaches of this class see my child’s nickname and progress.
+
+### 2.2a Proposed: AI checks of hand-ins and video (owner decision 2026-12-15; not built)
+**The notice must change first:** `enrol_notice_not_kept` (§2.2) tells parents *nothing about them is sent to any AI* and *We never keep your child's photo*. Both must be reworded, with a new notice version, before AI checks or video go on. Parents who accepted the earlier notice are asked again; until they answer, nothing of their child's is sent.
+
+Draft wording (planning chat), a separate tick for each, off by default and not needed to use the site:
+
+- AI checks: *Let an AI check the work my child hands in (programs, notes and photos of builds). We take out names and check photos for faces first. We never send my child's name, nickname, school or a video. The AI company's computers are outside South Africa. A person can check the result again if we ask. If I say no, the teacher checks the work instead.*
+- Video: *Let my child hand in short videos of their robot (up to 15 seconds, sound off unless my child turns it on). Only my child, their teachers and, for school tasks, the school's moderators or, for a competition, its judges can see them. They are never public and never sent to an AI. I can have them deleted, except school assessment records the school must keep.*
+
+Questions: (a) is this consent specific enough under POPIA s35(1)(a), and may a school's agreement stand in for it in formal tasks (opt-ins B and C)? (b) does an AI check that gives a badge or progress, with an appeal to a person, meet POPIA s71 (automated decisions)? (c) the basis for sending children's work abroad (s72); (d) does a parent's deletion request also remove formal videos, as the owner decided for formal records (2026-12-06)? If so, the last sentence changes.
 
 ### 2.3 The gender question (test plan B90; owner decision: required, female or male only, no opt-out)
 Asked of every learner and adult once, only to count who the platform reaches (reports show groups of 10 or more, never names). Please confirm: (a) whether a **required** question with only two options and **no way to decline** meets POPIA's minimality rule (s10) for children and adults; (b) the wording that explains why we ask; (c) whether the age band and the school's province, quintile and area need anything more. If you advise an opt-out or a third option, we add it.
@@ -148,6 +158,8 @@ Built but **off** (no channel switched on, and the choice of channel stays behin
 | Community project library: children's projects published automatically by the AI judge | Whether automated publishing (strict rules, calibration gate, kill switch) is acceptable for under-18s, and the parent approval wording. Built (PL-a1) behind the `community_projects_children` switch: while it is off no learner can share and no learner's project is judged or shown | `docs/specs/project-library.md` §4b |
 | Parent messages by WhatsApp, SMS and email | The opt-in wording, and the providers (cross-border) | `docs/specs/parent-engagement.md` |
 | Submission photos | The photo wording (EXIF removed, faces blurred on the phone, uniforms and school badges allowed) and public sharing by under-18s with a parent's approval. Also: may an admin switch the face blur off (with a recorded justification), so children's faces are kept in class photos, and on what legal basis? Built (SUB-1c1): the check runs on the phone and nothing leaves it unchecked, but **very small faces far in the background can be missed** (the detector finds faces down to about 1/30 of the photo's width). Is a reminder plus an automatic check enough, or must a person look at photos before anyone outside the class sees them? | `docs/specs/submissions.md` §3.2 |
+| AI checks, AI first moderation and script scans (SUB-4, ASM-8, ASM-9) | Sending children's programs, notes, photos of builds and, with opt-in C, scanned scripts (name area covered) to the AI provider, under random IDs; the consent wording and questions in §2.2a. Each behind its own switch | `docs/specs/submissions.md` §6.1, `docs/specs/assessment.md` §6 |
+| Video hand-ins (SUB-6) | Keeping 15-second clips of children's builds: consent wording (§2.2a), voices when sound is on, faces the check misses, how long clips are kept. Behind its own switch | `docs/specs/submissions.md` §3.3 |
 | Formal assessment for schools | The school compliance statement the principal accepts. Built (ASM-3a; the district's agreement ASM-3b) behind the `formal_assessment` switch, off until signed off; requirements from the planning chat (`docs/next.md`, *Legal questions for the planning chat*) | `docs/school-compliance-statement.md`, `docs/specs/assessment.md` §5.11, `/school-statement/` |
 | Children's live voice in Build together | Live voice through a relay (not recorded) and the parent consent; the switch needs the lawyer's name and firm recorded to turn on | `docs/specs/build-together.md` §6, BT-18 |
 | Kit store checkout | Consumer Protection Act and ECTA wording (cooling-off, returns, refunds) on the checkout page | `docs/specs/kit-store.md` KS-7 |
@@ -246,3 +258,4 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 | 0.35 | 2026-12-13 | §3.3 point 10: licences per school or centre, never per seat (owner) |
 | 0.34 | 2026-12-13 | §3.3: owner decisions on review, subdomain, keeping the account and consent |
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
+| 0.37 | 2026-12-15 | §2.2a and §3.2: AI checks, AI first moderation, script scans and video (owner decision): draft consent wording, the enrolment notice that must change first |
