@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.36 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.37 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -82,6 +82,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B341 | **Online safety teacher module** (CY-d4): a teacher reviewer reads `online-safety-lookout` once it is in a course: is the Lookout Check to PRIMM mapping right, does the *if it already happened* advice match school safeguarding practice (and the reviewed help page), and are 75 minutes and the Professional Teaching Standards 3, 6 and 9 a fair first mapping? | Cyber CY-11 | |
 | B342 | **Lab code panel** (EL-h2b1): on a cheap Android phone, open *Write the code here* in the electronics lab, change a block and tap Start: is the circuit still visible above the panel, is the editor usable in 62% of the screen, does Start run the latest change, and is the phone fast enough with the editor and two simulators open? | Electronics lab EL-27 | |
 | B343 | **Serial on phones** (ADR-0030, before EL-j2 is ticked): on two cheap Android phones with an OTG cable, does Chrome reach a Raspberry Pi Pico (native USB) and two ESP32 boards (CH340 and CP2102 chips) through Web Serial or web-serial-polyfill, and does a program copied over the raw REPL run? | Electronics lab EL-33 | |
+| B344 | **Lab snapshots** (EL-i1): on a cheap Android phone, build a circuit with a micro:bit and a program, tap *Snapshot*: is the pause while the three views are drawn short enough (under 3 seconds), do the three pictures look like the views on screen (colours, LED glow, labels readable), does each save to the phone's gallery or downloads, and does *Open circuit* bring the circuit back after the browser is closed? | Electronics lab EL-30 | |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -421,6 +422,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.37 | 2026-12-15 | B344: lab snapshots (EL-i1) |
 | 3.36 | 2026-12-15 | B343: serial on phones for Pico and ESP32 (ADR-0030) |
 | 3.35 | 2026-12-15 | B342: lab code panel (EL-h2b1) |
 | 3.34 | 2026-12-15 | B341: online safety teacher module (CY-d4) |
