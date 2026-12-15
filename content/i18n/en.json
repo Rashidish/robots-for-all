@@ -5152,5 +5152,20 @@
   "lab_guide_outline": "put in what the dashed outline shows.",
   "lab_guide_wire": "Wire",
   "lab_guide_done": "You built it! Every step is done.",
-  "lab_guide_stop": "Stop the guide"
+  "lab_guide_stop": "Stop the guide",
+  "lab_serial_title": "Serial window",
+  "lab_serial_about": "What the program prints shows here, from the on-screen micro:bit or a real one plugged in with a USB cable. Numbers are drawn on the graph. Nothing is sent anywhere.",
+  "lab_serial_graph": "Graph of the numbers printed, from {n} to {m}",
+  "lab_serial_log": "What the program printed",
+  "lab_serial_empty": "Nothing printed yet. Use a serial block or print in your program.",
+  "lab_serial_pause": "Pause",
+  "lab_serial_resume": "Carry on",
+  "lab_serial_clear": "Clear",
+  "lab_serial_save": "Save as CSV",
+  "lab_serial_seconds": "seconds",
+  "lab_serial_line": "line",
+  "lab_serial_usb": "Connect a real micro:bit",
+  "lab_serial_usb_on": "Real micro:bit connected",
+  "lab_serial_usb_off": "Disconnect",
+  "lab_serial_usb_failed": "Couldn't connect. Plug the micro:bit in with a USB cable and try again."
 }
