@@ -5,7 +5,7 @@
   // what happens: LEDs glow (or burn out), motors spin, buzzers buzz, a short makes the battery
   // hot. Every change can be undone. Keyboard users place parts and wires by hole name, and the
   // list below the board says what's where for screen readers. The circuit stays on the phone.
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import {
     holeXY,
     boardHoles,
@@ -33,6 +33,16 @@
   import { kitFor } from '../lab/library';
   import LabLibrary from './LabLibrary.svelte';
   import { saveView, startView, type LabView } from '../lab/view';
+  import {
+    clampZoom,
+    distance,
+    midpoint,
+    pinchScroll,
+    pinchZoom,
+    type Point,
+    ZOOM_MAX,
+    ZOOM_MIN
+  } from '../lab/pinch';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
@@ -90,7 +100,48 @@
   let tool = $state<Tool>({ kind: 'choose' });
   let selected = $state<string | null>(null);
   let notice = $state('');
-  let zoom = $state(1);
+  let zoom = $state(ZOOM_MIN);
+  /** Two-finger zoom and pan on the breadboard (EL-22): the touches on it, and the last pinch. */
+  let boardWrap = $state<HTMLDivElement | null>(null);
+  // Not shown on screen, so a plain Map: a reactive one would redraw on every finger move.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const touches = new Map<number, Point>();
+  let pinch: { dist: number; zoom: number; mid: Point } | null = null;
+  function fingers(): [Point, Point] | null {
+    const [a, b] = [...touches.values()];
+    return a && b ? [a, b] : null;
+  }
+  function inBox(p: Point): Point {
+    const box = boardWrap?.getBoundingClientRect();
+    return box ? { x: p.x - box.left, y: p.y - box.top } : p;
+  }
+  function touchDown(e: PointerEvent) {
+    if (e.pointerType !== 'touch') return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const two = fingers();
+    if (touches.size === 2 && two)
+      pinch = { dist: distance(...two), zoom, mid: inBox(midpoint(...two)) };
+  }
+  function touchMove(e: PointerEvent) {
+    if (!touches.has(e.pointerId)) return;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const two = fingers();
+    if (!pinch || touches.size !== 2 || !two || !boardWrap) return;
+    const next = pinchZoom(pinch.zoom, pinch.dist, distance(...two));
+    const mid = inBox(midpoint(...two));
+    const wrap = boardWrap;
+    const before = zoom;
+    zoom = next;
+    const left = pinchScroll(wrap.scrollLeft, pinch.mid.x, mid.x, before, next);
+    const top = pinchScroll(wrap.scrollTop, pinch.mid.y, mid.y, before, next);
+    // The board is redrawn at its new width before the box scrolls to keep the spot in place.
+    void tick().then(() => wrap.scrollTo(left, top));
+    pinch = { ...pinch, mid };
+  }
+  function touchUp(e: PointerEvent) {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+  }
   /**
    * Breakout, breadboard or circuit diagram (EL-3, EL-13 to EL-16): three views of the same
    * circuit; the learner's last choice is remembered on this phone.
@@ -512,141 +563,160 @@
 </script>
 
 <div class="lab">
-  <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
-    <button
-      type="button"
-      aria-pressed={tool.kind === 'choose'}
-      onclick={() => (tool = { kind: 'choose' })}
-    >
-      {t('lab_choose')}
-    </button>
-    {#if lockView !== 'breakout'}<button
-        type="button"
-        aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
-        onclick={() => {
-          // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
-          // breakout view joins legs by tapping them (EL-21); dragging wires is on the breadboard.
-          if (view === 'breakout') setView('board');
-          tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
-          selected = null;
-          notice = '';
-        }}
-      >
-        {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
-      </button>{/if}
-    {#if meter && (lockView === null || lockView === 'board')}
+  <div class="controls">
+    <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
       <button
         type="button"
-        aria-pressed={tool.kind === 'meter'}
-        onclick={() => {
-          tool = { kind: 'meter', red: null, black: null };
-          setView('board');
-          selected = null;
-        }}
+        aria-pressed={tool.kind === 'choose'}
+        onclick={() => (tool = { kind: 'choose' })}
       >
-        {t('lab_meter_probes')}
+        {t('lab_choose')}
       </button>
-    {/if}
-    {#each TRAY as kind (kind)}
-      <button
-        type="button"
-        aria-pressed={tool.kind === 'place' && tool.part === kind}
-        onclick={() => {
-          selected = null;
-          if (view === 'diagram' || view === 'breakout') placeFromDiagram(kind);
-          else tool = { kind: 'place', part: kind };
-        }}
-      >
-        {partName(kind)}
-      </button>
-    {/each}
-  </div>
-
-  <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
-
-  <p class="hint" aria-live="polite">{notice || hint}</p>
-
-  <div class="status" class:bad={status.first !== null} role="status" aria-label={t('lab_status')}>
-    {#if status.first}
-      <p>
-        {t(status.first.key)}
-        {#if status.count > 1}
-          ({t('lab_status_more').replace('{n}', String(status.count - 1))})
-        {/if}
-      </p>
-      {#if status.first.fix}
-        <button type="button" onclick={fix}>{t(`lab_fix_${status.first.fix}`)}</button>
+      {#if lockView !== 'breakout'}<button
+          type="button"
+          aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
+          onclick={() => {
+            // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
+            // breakout view joins legs by tapping them (EL-21); dragging wires is on the breadboard.
+            if (view === 'breakout') setView('board');
+            tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
+            selected = null;
+            notice = '';
+          }}
+        >
+          {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
+        </button>{/if}
+      {#if meter && (lockView === null || lockView === 'board')}
+        <button
+          type="button"
+          aria-pressed={tool.kind === 'meter'}
+          onclick={() => {
+            tool = { kind: 'meter', red: null, black: null };
+            setView('board');
+            selected = null;
+          }}
+        >
+          {t('lab_meter_probes')}
+        </button>
       {/if}
-    {:else if circuit.parts.length}
-      <p>{t('lab_status_ok')}</p>
-    {/if}
-    {#if status.amps !== null}
-      <p class="amps">{t('lab_status_amps').replace('{n}', milliamps(status.amps))}</p>
-    {/if}
-  </div>
+      {#each TRAY as kind (kind)}
+        <button
+          type="button"
+          aria-pressed={tool.kind === 'place' && tool.part === kind}
+          onclick={() => {
+            selected = null;
+            if (view === 'diagram' || view === 'breakout') placeFromDiagram(kind);
+            else tool = { kind: 'place', part: kind };
+          }}
+        >
+          {partName(kind)}
+        </button>
+      {/each}
+    </div>
 
-  {#if lockView}
-    <p class="view-lock">
-      {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
-    </p>
-  {:else}<div class="views" role="group" aria-label={t('lab_view')}>
-      <button
-        type="button"
-        aria-pressed={view === 'breakout'}
-        onclick={() => {
-          setView('breakout');
-          tool = { kind: 'choose' };
-        }}
-      >
-        {t('lab_breakout')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={view === 'board'}
-        onclick={() => {
-          setView('board');
-          if (tool.kind === 'join') tool = { kind: 'choose' };
-        }}
-      >
-        {t('lab_board')}
-      </button>
-      <button
-        type="button"
-        aria-pressed={view === 'diagram'}
-        onclick={() => {
-          setView('diagram');
-          tool = { kind: 'choose' };
-        }}
-      >
-        {t('lab_diagram')}
-      </button>
-    </div>{/if}
+    <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
 
-  <div class="actions">
-    <button type="button" disabled={!past.length} onclick={undo}>{t('lab_undo')}</button>
-    <button type="button" disabled={!future.length} onclick={redo}>{t('lab_redo')}</button>
-    <button type="button" disabled={zoom >= 2} onclick={() => (zoom = Math.min(2, zoom + 0.5))}>
-      {t('lab_zoom_in')}
-    </button>
-    <button type="button" disabled={zoom <= 1} onclick={() => (zoom = Math.max(1, zoom - 0.5))}>
-      {t('lab_zoom_out')}
-    </button>
-    <button
-      type="button"
-      aria-pressed={meter}
-      onclick={() => {
-        meter = !meter;
-        if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
-      }}
+    <p class="hint" aria-live="polite">{notice || hint}</p>
+
+    <div
+      class="status"
+      class:bad={status.first !== null}
+      role="status"
+      aria-label={t('lab_status')}
     >
-      {t('lab_meter')}
-    </button>
-    <button type="button" disabled={!circuit.parts.length && !circuit.wires.length} onclick={clear}>
-      {t('lab_clear')}
-    </button>
-    <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
-      {t('lab_print')}
-    </button>
+      {#if status.first}
+        <p>
+          {t(status.first.key)}
+          {#if status.count > 1}
+            ({t('lab_status_more').replace('{n}', String(status.count - 1))})
+          {/if}
+        </p>
+        {#if status.first.fix}
+          <button type="button" onclick={fix}>{t(`lab_fix_${status.first.fix}`)}</button>
+        {/if}
+      {:else if circuit.parts.length}
+        <p>{t('lab_status_ok')}</p>
+      {/if}
+      {#if status.amps !== null}
+        <p class="amps">{t('lab_status_amps').replace('{n}', milliamps(status.amps))}</p>
+      {/if}
+    </div>
+
+    {#if lockView}
+      <p class="view-lock">
+        {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
+      </p>
+    {:else}<div class="views" role="group" aria-label={t('lab_view')}>
+        <button
+          type="button"
+          aria-pressed={view === 'breakout'}
+          onclick={() => {
+            setView('breakout');
+            tool = { kind: 'choose' };
+          }}
+        >
+          {t('lab_breakout')}
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === 'board'}
+          onclick={() => {
+            setView('board');
+            if (tool.kind === 'join') tool = { kind: 'choose' };
+          }}
+        >
+          {t('lab_board')}
+        </button>
+        <button
+          type="button"
+          aria-pressed={view === 'diagram'}
+          onclick={() => {
+            setView('diagram');
+            tool = { kind: 'choose' };
+          }}
+        >
+          {t('lab_diagram')}
+        </button>
+      </div>{/if}
+
+    <div class="actions">
+      <button type="button" disabled={!past.length} onclick={undo}>{t('lab_undo')}</button>
+      <button type="button" disabled={!future.length} onclick={redo}>{t('lab_redo')}</button>
+      <button
+        type="button"
+        disabled={zoom >= ZOOM_MAX}
+        onclick={() => (zoom = clampZoom(Math.floor(zoom * 2 + 1) / 2))}
+      >
+        {t('lab_zoom_in')}
+      </button>
+      <button
+        type="button"
+        disabled={zoom <= ZOOM_MIN}
+        onclick={() => (zoom = clampZoom(Math.ceil(zoom * 2 - 1) / 2))}
+      >
+        {t('lab_zoom_out')}
+      </button>
+      <button
+        type="button"
+        aria-pressed={meter}
+        onclick={() => {
+          meter = !meter;
+          if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
+        }}
+      >
+        {t('lab_meter')}
+      </button>
+      <button
+        type="button"
+        disabled={!circuit.parts.length && !circuit.wires.length}
+        onclick={clear}
+      >
+        {t('lab_clear')}
+      </button>
+      <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
+        {t('lab_print')}
+      </button>
+    </div>
   </div>
 
   {#if breakout}
@@ -689,7 +759,15 @@
       <p class="muted">{t('lab_empty')}</p>
     {/if}
   {:else}
-    <div class="board-wrap">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="board-wrap pinch"
+      bind:this={boardWrap}
+      onpointerdown={touchDown}
+      onpointermove={touchMove}
+      onpointerup={touchUp}
+      onpointercancel={touchUp}
+    >
       <svg
         class="board"
         viewBox={`0 0 ${String(BOARD.width)} ${String(BOARD.height)}`}
@@ -1280,7 +1358,41 @@
     display: block;
     min-width: 100%;
     height: auto;
-    touch-action: manipulation;
+    /* One finger scrolls the box; two fingers zoom the board, not the page (EL-22). */
+    touch-action: pan-x pan-y;
+  }
+
+  .pinch {
+    touch-action: pan-x pan-y;
+  }
+
+  /* Landscape on a phone (EL-22): the tools on the left, the board beside them on the right. */
+  .controls {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  @media (orientation: landscape) and (min-width: 600px) and (max-height: 600px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      align-items: start;
+    }
+
+    .lab > :global(*) {
+      grid-column: 1 / -1;
+    }
+
+    .lab > .controls {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .lab > .board-wrap {
+      grid-column: 2;
+      grid-row: 1;
+      max-height: calc(100vh - 2rem);
+    }
   }
 
   .plastic {
