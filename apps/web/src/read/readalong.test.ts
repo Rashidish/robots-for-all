@@ -34,11 +34,7 @@ describe('words (CY-6)', () => {
   });
 
   it('lights the word a recording has reached (CY-7)', () => {
-    const timings = [
-      { word: 0, at: 0.2 },
-      { word: 1, at: 0.6 },
-      { word: 2, at: 1.1 }
-    ];
+    const timings = [0.2, 0.6, 1.1];
     expect(wordAtTime(timings, 0)).toBe(-1);
     expect(wordAtTime(timings, 0.2)).toBe(0);
     expect(wordAtTime(timings, 0.9)).toBe(1);

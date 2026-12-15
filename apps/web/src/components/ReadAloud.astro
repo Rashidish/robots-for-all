@@ -3,11 +3,19 @@
 // up each word as it goes, with Pause, Replay page, Back and Next page, Slower and Big text for the
 // class projector. Behind the Read to me sub-switch of the libraries module (CY-14). The script
 // is small and runs only on pages that carry this; the words are the page's own, so it works
-// offline once the page is.
+// offline once the page is. A reviewed recording (CY-7, CY-b2) plays before the device's voice,
+// behind its own Narration sub-switch, with who read it and "voice made with AI" when it is.
 import { m } from '../i18n';
+import type { PlayerNarration } from '../read/narration';
 import { featureOn } from '../site';
 
+interface Props {
+  /** The page's reviewed recording in the text's language, if any. */
+  narration?: PlayerNarration | null;
+}
+
 const on = featureOn('read_to_me');
+const narration = featureOn('narration') ? (Astro.props.narration ?? null) : null;
 ---
 
 {on && (
@@ -15,6 +23,7 @@ const on = featureOn('read_to_me');
     class="read-aloud"
     aria-label={m.read_title()}
     data-page-words={m.read_page({ n: '{n}', total: '{total}' })}
+    data-narration={narration ? JSON.stringify(narration) : undefined}
   >
     <p class="ra-note ra-note-voice muted" hidden>
       {m.read_no_voice()}
@@ -22,6 +31,12 @@ const on = featureOn('read_to_me');
     <p class="ra-note ra-note-lang muted" hidden>
       {m.read_not_in_language()}
     </p>
+    {narration && (
+      <p class="ra-credit muted">
+        {m.read_credit({ credit: narration.credit })}
+        {narration.voice === 'ai' && <strong class="ra-ai"> · {m.read_voice_ai()}</strong>}
+      </p>
+    )}
     <div class="ra-controls" hidden>
       <button type="button" class="button ra-play" data-ra="play" aria-pressed="false">
         <span class="ra-when-stopped">▶ {m.read_play()}</span>
@@ -48,12 +63,16 @@ const on = featureOn('read_to_me');
 )}
 
 <script>
+  import type { PlayerNarration } from '../read/narration';
   import { startReader } from '../read/player';
 
   const root = document.querySelector<HTMLElement>('.read-aloud');
   const body = document.querySelector<HTMLElement>('.topic-body');
   if (root && body) {
-    startReader(root, body, { page: root.dataset['pageWords'] ?? '{n} / {total}' });
+    const narration = root.dataset['narration']
+      ? (JSON.parse(root.dataset['narration']) as PlayerNarration)
+      : null;
+    startReader(root, body, { page: root.dataset['pageWords'] ?? '{n} / {total}' }, narration);
   }
 </script>
 
@@ -91,6 +110,11 @@ const on = featureOn('read_to_me');
     background: var(--color-accent);
     color: var(--color-on-accent);
     border-color: var(--color-accent);
+  }
+
+  .ra-credit {
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-2);
   }
 
   .ra-page {

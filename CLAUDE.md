@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.01 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.02 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -167,7 +167,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
-/content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins)
+/content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins); narration/<lang>.json + one audio file per page: reviewed Read to me recordings
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
@@ -450,3 +450,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.99 | 2026-12-14 | Lesson format: `lab_view` (electronics lab EL-f2: a lesson locks the lab to one view); the lab opens in Breakout first |
 | 1.00 | 2026-12-15 | Lesson format: `cyber` (Cyber topics a lesson uses); repo layout `content/cyber` (cyber CY-a1) |
 | 1.01 | 2026-12-15 | Lesson format: `machine_drive` (machines TI-c2e1: a Try it machine turned by the program's motor in the editor) |
+| 1.02 | 2026-12-15 | Repo layout: `content/cyber/<id>/narration/` (cyber CY-b2: reviewed recordings with word timings for Read to me) |

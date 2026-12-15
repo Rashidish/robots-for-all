@@ -144,4 +144,106 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.getByText(/can’t read aloud/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Next page' })).toBeHidden();
   });
+
+  test('a reviewed recording plays before the device voice, lighting words by time (CY-7)', async ({
+    page
+  }) => {
+    // No topic has a recording until the owner records or approves one (CY-0), so this test adds
+    // one for page 1 to the built page; page 2 has none and falls back to the device's voice.
+    await page.addInitScript(fakeVoice);
+    await page.addInitScript(() => {
+      class FakeAudio {
+        currentTime = 0;
+        playbackRate = 1;
+        src: string;
+        onended: (() => void) | null = null;
+        private timer = 0;
+        constructor(src: string) {
+          this.src = src;
+          (window as unknown as { audios: FakeAudio[] }).audios.push(this);
+        }
+        play() {
+          this.timer = window.setInterval(() => {
+            this.currentTime += 0.1 * this.playbackRate;
+            if (this.currentTime > 3) {
+              this.pause();
+              this.onended?.();
+            }
+          }, 50);
+          return Promise.resolve();
+        }
+        pause() {
+          clearInterval(this.timer);
+        }
+      }
+      (window as unknown as { audios: FakeAudio[] }).audios = [];
+      Object.defineProperty(window, 'Audio', { value: FakeAudio, configurable: true });
+    });
+    const url = '/cyber/one-time-codes/';
+    await page.goto(url);
+    // The words on page 1, counted the way the reader counts them.
+    const count = await page.evaluate(() => {
+      let n = 0;
+      let first = true;
+      for (const child of Array.from(document.querySelector('.topic-body')?.children ?? [])) {
+        if (child.tagName === 'H2' && !first) break;
+        first = false;
+        const els = child.matches('h2, h3, h4, p, li')
+          ? [child]
+          : Array.from(child.querySelectorAll('h2, h3, h4, p, li'));
+        for (const el of els) {
+          if (el.tagName === 'LI' && el.querySelector('p, li')) continue;
+          n += (el.textContent ?? '').match(/\S+/g)?.length ?? 0;
+        }
+      }
+      return n;
+    });
+    const narration = {
+      voice: 'ai',
+      credit: 'test',
+      pages: [
+        { audio: '/_astro/test-page-1.opus', starts: [...Array(count).keys()].map((i) => i * 0.1) }
+      ]
+    };
+    await page.route('**/_astro/test-page-1.opus', (route) =>
+      route.fulfill({ status: 200, contentType: 'audio/ogg', body: Buffer.from('OggS') })
+    );
+    await page.route(`**${url}`, async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        'class="read-aloud"',
+        `class="read-aloud" data-narration='${JSON.stringify(narration)}'`
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.reload();
+    const reader = page.getByRole('region', { name: 'Read to me' });
+    const play = reader.getByRole('button', { name: /Read to me|Pause/ });
+    await play.click();
+    // The recording plays (the device voice says nothing) and the lit word moves with its clock.
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { audios: unknown[] }).audios.length))
+      .toBe(1);
+    const spoken = () =>
+      page.evaluate(() => (window as unknown as { spoken: unknown[] }).spoken.length);
+    expect(await spoken()).toBe(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const words = Array.from(document.querySelectorAll('.topic-body .ra-w'));
+          return words.findIndex((w) => w.classList.contains('ra-now'));
+        })
+      )
+      .toBeGreaterThan(3);
+    // Slower slows the recording.
+    await reader.getByRole('button', { name: 'Slower' }).click();
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { audios: { playbackRate: number }[] }).audios[0]?.playbackRate
+      )
+    ).toBeLessThan(1);
+    // At the end of the recording, page 2 has none, so the device's voice reads it.
+    await expect(reader.locator('.ra-page')).toHaveText(/^Page 2 of /, { timeout: 15_000 });
+    await expect.poll(spoken).toBeGreaterThan(0);
+  });
 });

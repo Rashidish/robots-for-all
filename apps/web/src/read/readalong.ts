@@ -51,19 +51,12 @@ export function wordAtChar(starts: readonly number[], charIndex: number): number
   return found;
 }
 
-/** A recorded narration's word timings (CY-b2): word `word` of the page starts at `at` seconds. */
-export interface Timing {
-  word: number;
-  at: number;
-}
-
-/** The word to light up at `seconds` into a recording; -1 before the first word. */
-export function wordAtTime(timings: readonly Timing[], seconds: number): number {
-  const i = wordAtChar(
-    timings.map((t) => t.at),
-    seconds
-  );
-  return i < 0 ? -1 : (timings[i]?.word ?? -1);
+/**
+ * The word to light up `seconds` into a recorded page (CY-7, CY-b2): `starts` holds when each of
+ * the page's words starts, in seconds; -1 before the first word.
+ */
+export function wordAtTime(starts: readonly number[], seconds: number): number {
+  return wordAtChar(starts, seconds);
 }
 
 /**

@@ -53,7 +53,10 @@ export const FEATURES = [
   'posters',
   // Cyber CY-b1 (spec CY-6, CY-14): Read to me, the device's voice reading a Cyber topic aloud with
   // each word lit up; a sub-switch of the libraries module, on.
-  'read_to_me'
+  'read_to_me',
+  // Cyber CY-b2 (spec CY-7, CY-14): reviewed recorded narration plays before the device's voice;
+  // a sub-switch of the libraries module, on (only narration a person has listened to is built).
+  'narration'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

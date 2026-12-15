@@ -54,7 +54,8 @@ export const SUB_HELP: Record<string, string> = {
   'certificates.class_wall': 'The class badge wall in the teacher’s console (BW-5, BW-6).',
   'certificates.posters': 'Printed badge posters and the saved picture (BW-4, BW-7).',
   'libraries.read_to_me':
-    'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).'
+    'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).',
+  'libraries.narration': 'Recorded narration, played before the phone’s voice (CY-7).'
 };
 
 /**
