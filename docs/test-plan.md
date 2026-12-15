@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.88 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 2.95 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
 | B301 | **The lab's status bar, pin facts and power warnings** (EL-g3): on a cheap Android phone, open the lab and build a circuit with a mistake (an LED the wrong way round, then a motor on a battery pack with the grounds apart). Does the status bar say what's wrong in words a Grade 6 learner understands, and does *Fix* put it right? Is the total current believable for the circuit? In the breakout view tap *Pin facts* and each pin: are the facts right for a micro:bit V2 (an electronics teacher checks P3 to P20 against the board's pinout)? Does a screen reader announce the status when it changes? | | |
 | B300 | **Tap a leg, then pick where it goes** (EL-g1): on a cheap Android phone, open the lab, tap *Breakout*, add a micro:bit and an LED. Tap the LED's *− short leg* and pick GND, then its *+ long leg*: is *3V* greyed with a reason a learner understands? Tap *Add a resistor in between* and pick P0 for the resistor's other leg: do the wires draw themselves and does the breadboard view show the same circuit? Are the buttons big enough to tap, and does a screen reader read each choice and its reason? Does *Connect all grounds* join a battery pack's − to GND? | | |
 | B299 | **The lab's breakout view** (EL-f1): on a cheap Android phone, open a micro:bit lab lesson and tap *Breakout*. Can you read every pin name and follow each coloured wire from a part's leg to its pin? Does *Show all pins* add the other pins, greyed? Tap a part: is it chosen? Reload: is *Breakout* still the view? On the breadboard, tap a hole: are the joined holes plain to see? Is the colour of each wire clear enough to tell 3V (red), GND (black) and P0–P2 apart, including for colour-blind learners (the pin name is on each leg)? | |
@@ -384,6 +385,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
 | 2.88 | 2026-12-14 | B301: the lab's status bar, pin facts and power warnings (EL-g3) |
 | 2.87 | 2026-12-14 | B300: tap a leg, then pick where it goes (EL-g1) |
 | 2.86 | 2026-12-14 | B299: the lab's breakout view (EL-f1); one version line |
