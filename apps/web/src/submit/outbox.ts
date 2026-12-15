@@ -18,7 +18,7 @@ export interface SheetItem {
   sheet_code: string;
 }
 export interface FileItem {
-  type: 'code' | 'photo';
+  type: 'code' | 'photo' | 'file';
   position: number;
   /** The file: text for code; photos (SUB-1c) as bytes. */
   text?: string;
@@ -42,7 +42,9 @@ export interface HandIn {
   collect?: Collected;
   /** A school task's allocation (SUB-3b2): sent to hand_in_task, or collect_task (SUB-3b3). */
   allocation?: string;
-  /** Why the database last refused this school task, kept to show the learner. */
+  /** A solved Try it challenge set for the learner's class (TI-c2c2): sent to hand_in_challenge. */
+  challenge?: string;
+  /** Why the database last refused this school task or challenge, kept to show the learner. */
   refused?: string;
   /** The lesson; empty for a school task without one. */
   lesson: string;
@@ -114,8 +116,17 @@ export async function sendHandIns(
           p_items: h.items,
           p_files: h.files.length
         };
-        const res =
-          h.allocation && h.collect
+        const res = h.challenge
+          ? await doFetch('/db/rest/v1/rpc/hand_in_challenge', {
+              method: 'POST',
+              headers: json(token),
+              body: JSON.stringify({
+                p_id: h.id,
+                p_challenge: h.challenge,
+                p_recorded_at: h.recorded_at
+              })
+            })
+          : h.allocation && h.collect
             ? await doFetch('/db/rest/v1/rpc/collect_task', {
                 method: 'POST',
                 headers: json(token),
@@ -159,7 +170,7 @@ export async function sendHandIns(
                   });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
-        if (h.allocation && res.status === 400) {
+        if ((h.allocation || h.challenge) && res.status === 400) {
           h.refused = refusal(await res.text());
           await store.put(h);
           continue;

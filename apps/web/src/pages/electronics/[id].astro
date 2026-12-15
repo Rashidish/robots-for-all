@@ -2,6 +2,7 @@
 // An Electronics topic page (electronics spec EL-2), on the shared topic page.
 import type { CollectionEntry } from 'astro:content';
 import TopicPage from '../../components/TopicPage.astro';
+import TopicLab from '../../components/TopicLab.astro';
 import { getTopics } from '../../topics/load';
 
 export async function getStaticPaths() {
@@ -16,4 +17,6 @@ interface Props {
 const { topic } = Astro.props;
 ---
 
-<TopicPage kind="electronics" topic={topic} />
+<TopicPage kind="electronics" topic={topic}>
+  <TopicLab slot="embed" topic={topic} />
+</TopicPage>

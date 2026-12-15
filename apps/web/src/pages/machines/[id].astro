@@ -1,6 +1,7 @@
 ---
 // A Machines topic page (machines spec FR-2), on the shared topic page.
 import TopicPage from '../../components/TopicPage.astro';
+import TopicTryIt from '../../components/TopicTryIt.astro';
 import { getMachines, type MachineEntry } from '../../machines/load';
 
 export async function getStaticPaths() {
@@ -15,4 +16,6 @@ interface Props {
 const { topic } = Astro.props;
 ---
 
-<TopicPage kind="machines" topic={topic} />
+<TopicPage kind="machines" topic={topic}>
+  <TopicTryIt slot="embed" id={topic.id} />
+</TopicPage>

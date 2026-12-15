@@ -140,6 +140,39 @@
   let newBadge = $state(false);
   let onFor = 0;
   let copied = $state(false);
+  /** A set challenge handed in (TI-c2c2): '' not yet, 'saved' waiting, 'sent' with the teacher. */
+  let handedIn = $state<'' | 'saved' | 'sent' | 'failed'>('');
+  /** The slider values when it was solved: what is handed in, even if moved after. */
+  let solvedValues: Record<string, number> = {};
+
+  async function handInSolved() {
+    if (!go || solved === null || !learner || handedIn) return;
+    const me = learner;
+    const solvedGo = {
+      challenge: go.c.id,
+      kind: machine.kind,
+      values: solvedValues,
+      target: go.target,
+      stars: solved,
+      changes
+    };
+    const name = t(`tryit_ch_${go.c.id}_name`);
+    try {
+      // Loaded on the first tap only: the topic page stays inside its size budget (§9.6).
+      const [{ challengeHandIn }, { browserHandIns, sendHandIns }] = await Promise.all([
+        import('../tryit/handin'),
+        import('../submit/outbox')
+      ]);
+      const store = browserHandIns();
+      await store.put(await challengeHandIn(me.learnerId, solvedGo, name));
+      handedIn = 'saved';
+      if (!navigator.onLine) return;
+      const r = await sendHandIns(store, me.learnerId, me.token, fetch);
+      if (r.sent > 0 && r.left === 0) handedIn = 'sent';
+    } catch {
+      handedIn = 'failed';
+    }
+  }
   /** Challenges a teacher or parent set for the learner's classes (TI-14, TI-c2c1). */
   let sets = $state<Sets>({});
   // Set challenges come first, in the Try it's own order.
@@ -160,6 +193,7 @@
     tries = 0;
     notYet = false;
     solved = null;
+    handedIn = '';
     onFor = 0;
     copied = false;
     path = [];
@@ -176,6 +210,7 @@
   }
   function solve() {
     if (!go || solved !== null) return;
+    solvedValues = { ...values };
     solved = challengeStars(go.c, { solved: true, changes, predictedRight: predicted === answer });
     stars = saveStars(storage(), go.c.id, solved);
     if (learner) {
@@ -710,6 +745,14 @@
             {/if}
           </p>
         {/each}
+        {#if solved !== null && learner && go.c.id in sets}
+          <p class="hand-in">
+            <button type="button" class="primary" disabled={handedIn !== ''} onclick={handInSolved}>
+              {t('tryit_hand_in')}
+            </button>
+            {#if handedIn}<span role="status">{t(`tryit_hand_in_${handedIn}`)}</span>{/if}
+          </p>
+        {/if}
         {#if solved !== null}
           <p class="print">
             <a class="button" href={printLink(printBase, machine.kind, values)}>
