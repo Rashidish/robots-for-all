@@ -5458,5 +5458,10 @@
   "tryit_round_closes": "Closes {n}",
   "tryit_round_open": "Open the machine",
   "tryit_round_missing": "This round's machine isn't on this site yet.",
-  "tryit_round_back": "Back to competitions"
+  "tryit_round_back": "Back to competitions",
+  "sim_machine_title": "Machine your motor turns",
+  "sim_machine_picture": "{n}, turned by the motor",
+  "sim_machine_stopped": "Stopped",
+  "sim_machine_forwards": "Turning forwards at {n} turns a minute",
+  "sim_machine_backwards": "Turning backwards at {n} turns a minute"
 }

@@ -10,7 +10,9 @@
     type SensorName
   } from '../../../../packages/robots/src/simulator';
   import RobotWorld from './RobotWorld.svelte';
+  import DrivenMachine from './DrivenMachine.svelte';
   import SimSensors from './SimSensors.svelte';
+  import type { Machine } from '../../../../packages/sim/src/tryit';
   import { GESTURES, type Sensor, sensorsFrom } from '../sim-sensors';
   import { loadSeasons, loadWorlds, type Pushes, specsById } from '../code/world-link';
   import { featureOn } from '../site';
@@ -69,6 +71,8 @@
     /** The run check (submissions §3.1): true after 3 s without an error, false on an error. */
     onresult?: (ok: boolean) => void;
     onstop?: () => void;
+    /** A Try it machine the motor turns (machines TI-16), from the lesson that opened the editor. */
+    machine?: Machine | null;
   }
   let {
     src,
@@ -80,7 +84,8 @@
     onradio,
     onrun,
     onstop,
-    onresult
+    onresult,
+    machine = null
   }: Props = $props();
   /** Why Run did nothing: a mistake found before running. */
   let blocked = $state<string | null>(null);
@@ -590,6 +595,7 @@
         {/each}
       </span>
     </p>
+    {#if machine}<DrivenMachine {labels} {machine} percent={robot.left} />{/if}
     {#if robot.pen !== null}
       <p>
         <span class="tag">{t('sim_pen')}</span>

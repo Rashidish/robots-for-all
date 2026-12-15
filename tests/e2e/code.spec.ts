@@ -788,3 +788,26 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await expect(page.getByLabel('Your MicroPython program')).toHaveValue(/Image\.SQUARE/);
   });
 });
+
+test.describe('drive it with code (machines TI-16)', () => {
+  test('a lesson link shows the Try it machine the motor turns', async ({ page }) => {
+    const file = JSON.stringify({
+      format: 'robot-for-all-program',
+      version: 1,
+      name: 'Turn the gears',
+      program: {
+        version: 1,
+        handlers: [{ type: 'on_start', body: [{ type: 'motor', action: 'forward' }] }]
+      }
+    });
+    const open = Buffer.from(file).toString('base64url');
+    await page.goto(`/code/#open=${open}&machine=gear-train`);
+    const machine = page.getByRole('region', { name: 'Machine your motor turns' });
+    await expect(machine).toBeVisible();
+    await expect(machine.getByText('Stopped')).toBeVisible();
+    await page.frameLocator('iframe[title="On-screen micro:bit"]').locator('.play-button').click();
+    await expect(machine.getByText(/Turning forwards at 60 turns a minute/)).toBeVisible({
+      timeout: 15_000
+    });
+  });
+});

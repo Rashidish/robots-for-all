@@ -12,7 +12,7 @@ import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
-import { tryItChallenges, tryItsProblems } from '../tryit/load';
+import { tryItChallenges, tryItsProblems, tryItTopics } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
 import { capsReportLines } from '../caps/report';
@@ -97,6 +97,7 @@ export async function getLessons(): Promise<LessonEntry[]> {
   );
   const worlds = worldIds();
   const circuits = circuitIds();
+  const driven = new Set(tryItTopics(true));
   const missions = new Set(juniorMissions().map((j) => j.id));
   for (const lesson of all) {
     for (const id of [...lesson.data.junior_missions, ...lesson.data.junior_check]) {
@@ -114,6 +115,12 @@ export async function getLessons(): Promise<LessonEntry[]> {
     if (world && !lesson.data.starter_program) {
       problems.push(`${lesson.id}: world "${world}" needs a starter_program to open it with`);
     }
+    // The Try it machine the starter program's motor turns (machines TI-16).
+    const drive = lesson.data.machine_drive;
+    if (drive && !driven.has(drive))
+      problems.push(`${lesson.id}: machine_drive "${drive}" has no Try it in content/machines/`);
+    if (drive && !lesson.data.starter_program)
+      problems.push(`${lesson.id}: machine_drive "${drive}" needs a starter_program to drive it`);
   }
   if (problems.length > 0) {
     throw new Error(`Lesson problems:\n- ${problems.join('\n- ')}`);

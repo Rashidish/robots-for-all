@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.00 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.01 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -222,6 +222,7 @@ starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson fold
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
 lab: null                # electronics lab on the page with this starting circuit: content/circuits/<id>.json
 lab_view: null           # with lab: locks the lab to one view, breakout | board | diagram (electronics lab EL-16)
+machine_drive: null      # with a starter_program: a Machines topic whose Try it machine the motor turns in the editor (machines TI-16)
 hardware: none           # none | microbit | microbit-motor
 track: blocks            # blocks | python (Python pathway, enrichment beyond CAPS)
 stage: null              # python track only: 1 Read | 2 Edit | 3 Write | 4 Build (sets the editor's mode)
@@ -448,3 +449,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 0.98 | 2026-12-14 | Logged from the planning chat (#520): §2.8 and §9.12, the repository split moves to version 2, after launch; §9.12 build with the split in mind, every new part classed in `docs/split-classes.json` (checked by `scripts/split-classes.test.ts`, SPLIT-1), one class per migration |
 | 0.99 | 2026-12-14 | Lesson format: `lab_view` (electronics lab EL-f2: a lesson locks the lab to one view); the lab opens in Breakout first |
 | 1.00 | 2026-12-15 | Lesson format: `cyber` (Cyber topics a lesson uses); repo layout `content/cyber` (cyber CY-a1) |
+| 1.01 | 2026-12-15 | Lesson format: `machine_drive` (machines TI-c2e1: a Try it machine turned by the program's motor in the editor) |

@@ -13,6 +13,7 @@
     unindent,
     wordAt
   } from '../code/keys';
+  import type { Machine } from '../../../../packages/sim/src/tryit';
   import { checkPython, describe, type PyProblem } from '../code/pyerrors';
   import {
     checkKey,
@@ -144,6 +145,8 @@
   let pendingLesson: string | undefined;
   /** The lesson the shown program belongs to, for Hand in (SUB-1b). */
   let handInLesson = $state<string | null>(null);
+  /** The Try it machine the lesson's motor turns on screen (machines TI-16), while open. */
+  let drivenMachine = $state<Machine | null>(null);
   const langPrefix =
     typeof location === 'undefined'
       ? ''
@@ -910,14 +913,27 @@
    * (#open=<base64url file>), so it works offline. It opens as a new program in My programs,
    * checked like any imported file.
    */
+  async function loadMachine(topic: string) {
+    try {
+      const res = await fetch(`/tryit/${topic}.json`);
+      if (!res.ok) return;
+      const { machine } = (await res.json()) as { machine?: Machine };
+      drivenMachine = machine ?? null;
+    } catch {
+      // Offline and never seen: the editor works without it.
+    }
+  }
+
   function openFromLink() {
     const match =
-      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?$/.exec(
+      /^#open=([A-Za-z0-9_-]+)(?:&world=([a-z]+(?:-[a-z]+)*))?(?:&lesson=((?:p[1-3]|j)-[a-z]+-\d{2}))?(?:&stage=([1-4]))?(?:&checks=([a-z0-9.-]{1,80}))?(?:&machine=([a-z]+(?:-[a-z]+)*))?$/.exec(
         window.location.hash
       );
     if (!match?.[1]) return;
     // A lesson with a robot world opens it in the Robot view (M4 spec FR-8).
     if (match[2]) void tick().then(() => sim?.showWorld(match[2] ?? ''));
+    // A lesson whose motor turns a Try it machine (TI-16): the machine shows beside the micro:bit.
+    if (match[6]) void loadMachine(match[6]);
     history.replaceState(null, '', window.location.pathname);
     try {
       const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -1172,6 +1188,7 @@
       onrun={() => sim2?.flash(true)}
       onstop={() => sim2?.stop()}
       onresult={recordRun}
+      machine={drivenMachine}
     />
     {#if checks.length}
       <section class="lesson-checks" aria-labelledby="lesson-checks-title">

@@ -24,6 +24,22 @@ describe('starter program links', () => {
     expect(file.program).toEqual(findProgram('p2-art-01', 'draw-a-square')?.program);
   });
 
+  it('name the Try it machine the program drives (machines TI-16)', () => {
+    const link =
+      starterLink(
+        'p2-art-01',
+        'draw-a-square',
+        null,
+        undefined,
+        undefined,
+        null,
+        [],
+        'gear-train'
+      ) ?? '';
+    expect(link).toMatch(/&machine=gear-train$/);
+    expect(starterLink('p2-art-01', 'draw-a-square')).not.toContain('machine=');
+  });
+
   it('give nothing for a program that does not exist', () => {
     expect(starterLink('p2-art-01', 'no-such-program')).toBeUndefined();
     // A Python pathway lesson (PY-2) tells the editor its stage.

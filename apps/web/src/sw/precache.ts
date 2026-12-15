@@ -34,7 +34,10 @@ export function precacheList(distFiles: readonly string[]): string[] {
         f === 'favicon.svg' ||
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).
-        f === 'sheets.json'
+        f === 'sheets.json' ||
+        // Try it machines the code editor's motor can drive (machines TI-16): small, so the
+        // editor shows them offline.
+        /^tryit\/[a-z]+(-[a-z]+)*\.json$/.test(f)
     )
     .map((f) => `/${f}`);
   return [...SHELL_PAGES, ...assets.sort()];
