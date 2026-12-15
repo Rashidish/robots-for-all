@@ -6,9 +6,13 @@
 //        attempts left, and gives a five-minute ticket; this service replays the recorded robot
 //        calls in the simulator engine on the competition's course (with its maze number), and
 //        records the run it got, never a score sent by the phone.
+//   POST /compete/enter  {competition, saved_at, values, solve_ms?} for a Try it round (TI-c2d):
+//        the machine's slider values; this service works out the machine's measure from them
+//        and checks it against the round's one target, never a result sent by the phone.
 // What the replay covers (spec §6, packages/sim/src/replay.ts): the robot calls the program made,
 // step by step, so the score is the engine's. Running the learner's MicroPython itself here comes
 // later (CPT-2b); the program is kept with the entry for that and for appeals.
+import { checkRoundEntry, type TryItFile } from '../../../packages/sim/src/tryit';
 import {
   buildSeason,
   buildWorld,
@@ -27,7 +31,7 @@ import {
   usesRightMotor
 } from '../../../packages/rerun/src/index';
 import { checkInputs, type RunInput } from '../../../packages/rerun/src/inputs';
-import { SEASON_SPECS, WORLD_SPECS } from './content';
+import { SEASON_SPECS, TRYIT_SPECS, WORLD_SPECS } from './content';
 
 export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
@@ -236,6 +240,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   } catch {
     return reply(400, { message: 'not JSON' });
   }
+  if ('values' in body) return enterRound(body, token, env, deps);
   const {
     competition,
     world,
@@ -324,6 +329,105 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
       })
     );
   }
+  return reply(200, {
+    entry: row?.entry,
+    attempts: row?.attempts,
+    best: row?.best === row?.entry,
+    report
+  });
+}
+
+/** The Try it with this challenge, from the ones bundled into the service. */
+export function tryItFor(challenge: string): TryItFile | null {
+  for (const raw of Object.values(TRYIT_SPECS)) {
+    const file = raw as TryItFile;
+    if ((file.challenges ?? []).some((c) => c.id === challenge)) return file;
+  }
+  return null;
+}
+
+/**
+ * An entry to a Try it round (TI-c2d): the slider values are checked here against the round's
+ * challenge and target, read from the database as the entrant; the entry goes in like any other,
+ * with the challenge (in hyphens) as its course and the values as its "program".
+ */
+async function enterRound(
+  body: Record<string, unknown>,
+  token: string,
+  env: Env,
+  deps: Deps
+): Promise<Response> {
+  const { competition, saved_at: savedAt, values, solve_ms: solveMs } = body;
+  if (typeof competition !== 'string' || !UUID.test(competition)) {
+    return reply(400, { message: 'which competition?' });
+  }
+  if (typeof savedAt !== 'string' || Number.isNaN(Date.parse(savedAt))) {
+    return reply(400, { message: 'when was it saved?' });
+  }
+  const timeMs = solveMs ?? 0;
+  if (
+    typeof timeMs !== 'number' ||
+    !Number.isInteger(timeMs) ||
+    timeMs < 0 ||
+    timeMs > MAX_RUN_MS
+  ) {
+    return reply(400, { message: 'bad solving time' });
+  }
+  const started = await rpc<Ticket[]>(
+    env,
+    deps,
+    'start_competition_entry',
+    { p_id: competition, p_saved_at: new Date(savedAt).toISOString() },
+    token
+  );
+  if (!started.ok) return reply(started.status, { message: started.message });
+  const ticket = started.body[0];
+  if (!ticket) return reply(400, { message: 'you can’t enter this competition' });
+  if (ticket.format !== 'tryit_round') {
+    return reply(400, { message: 'this competition isn’t a Try it round' });
+  }
+  const round = await rpc<{ challenge_id: string; target: number | string }[]>(
+    env,
+    deps,
+    'competition_challenge',
+    { p_id: competition },
+    token
+  );
+  if (!round.ok) return reply(round.status, { message: round.message });
+  const challenge = round.body[0]?.challenge_id;
+  const target = Number(round.body[0]?.target);
+  const file = challenge ? tryItFor(challenge) : null;
+  if (!challenge || !file || !Number.isFinite(target)) {
+    return reply(400, { message: 'this round’s challenge isn’t on the site' });
+  }
+  const result = checkRoundEntry(file, challenge, target, values);
+  if (!result) return reply(400, { message: 'the machine’s settings can’t be read' });
+  const program = JSON.stringify({
+    format: 'robot-for-all-challenge',
+    version: 1,
+    challenge,
+    values
+  });
+  const report = { tryit: true, challenge, target, value: result.value, score: result.score };
+  const recorded = await rpc<{ entry: string; attempts: number; best: string }[]>(
+    env,
+    deps,
+    'record_competition_entry',
+    {
+      p_ticket: ticket.ticket,
+      p_world: challenge.replace(/_/g, '-'),
+      p_program_hash: hashText(program),
+      p_program: program,
+      p_status: result.status,
+      p_time_ms: timeMs,
+      p_score: result.score,
+      p_bumps: 0,
+      p_distance: 0,
+      p_report: report
+    }
+  );
+  if (!recorded.ok) return reply(recorded.status, { message: recorded.message });
+  const row = recorded.body[0];
   return reply(200, {
     entry: row?.entry,
     attempts: row?.attempts,

@@ -544,7 +544,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **TI-c2b: Machines badges from challenges** (2026-12-15, #553) (TI-14): a badge rule counting solved challenges (per topic or in all), awarded by the certificate service from `challenge_stars` (migration 0209, `badge_challenges`); draft badges *Machine Explorer* and *Cam Challenger*.
     - [x] **TI-c2c1: challenges set for a class** (2026-12-15, #555) (TI-14): a teacher, coach or parent sets Try it challenges for a class or family group, with one target for the class or each learner's own (`class_challenge_sets`, migration 0210); signed-in learners see them first in Try it, marked *Set for you*.
     - [x] **TI-c2c2: hand in a solved challenge** (2026-12-15, #556) (TI-14): the solved settings handed in through submissions (`challenge` hand-ins, migration 0211); the teacher sees them with the class's hand-ins and opens the snapshot, the machine drawn at those settings.
-    - [ ] **TI-c2d: a challenge as a competition round** (TI-14): an organiser uses a challenge with one fixed target as a round.
+    - [x] **TI-c2d1: Try it rounds in the database and competition service** (2026-12-15, #PRUMz) (TI-14): the `tryit_round` format with one challenge and target (migration 0212); the competition service checks the slider values against the target and records the entry.
+    - [ ] **TI-c2d2: Try it rounds on screen** (TI-14): the organiser chooses the challenge and target; learners enter from Try it; leaderboards name the challenge.
     - [ ] **TI-c2e: drive it with code** (TI-16): a simulated micro:bit motor drives the input; a Phase 2 lesson pairs a Try it with a program.
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review.
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14), in parts:
