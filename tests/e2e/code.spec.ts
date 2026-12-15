@@ -810,4 +810,11 @@ test.describe('drive it with code (machines TI-16)', () => {
       timeout: 15_000
     });
   });
+
+  test('the gears lesson opens its program with the gear train (TI-c2e2)', async ({ page }) => {
+    await page.goto('/lessons/p2-gears-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await expect(page).toHaveURL(/&machine=gear-train$/);
+    await expect(page.getByRole('region', { name: 'Machine your motor turns' })).toBeVisible();
+  });
 });

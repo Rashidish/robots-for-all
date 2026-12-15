@@ -657,6 +657,39 @@
       "I can show my own picture blinking on the micro:bit"
     ]
   },
+  "p2-gears-01-fcf10b": {
+    "lesson": "p2-gears-01",
+    "lang": "en",
+    "title": "Gears your code turns",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 2
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can make a motor run for a set time with a pause between two motor blocks",
+      "I can count how many turns the driver gear makes in 3 seconds",
+      "I can work out how many turns the follower gear makes from the teeth",
+      "I can explain why two meshing gears turn opposite ways"
+    ]
+  },
   "p2-lab-01-0c529d": {
     "lesson": "p2-lab-01",
     "lang": "en",
