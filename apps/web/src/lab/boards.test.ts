@@ -22,7 +22,9 @@ describe('board register (EL-k1)', () => {
     const fetch = vi.fn(async () => reply(false));
     expect(await recordBoard({ getDeviceId: () => 42 }, { who, fetch })).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch.mock.calls[0]?.[0]).toBe('/db/rest/v1/rpc/board_register_open');
+    expect((fetch.mock.calls as unknown as [string][])[0]?.[0]).toBe(
+      '/db/rest/v1/rpc/board_register_open'
+    );
   });
 
   it('records the board with the person’s session when open', async () => {
