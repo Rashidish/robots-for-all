@@ -10,6 +10,8 @@
     type SensorName
   } from '../../../../packages/robots/src/simulator';
   import RobotWorld from './RobotWorld.svelte';
+  import SimSensors from './SimSensors.svelte';
+  import { GESTURES, type Sensor, sensorsFrom } from '../sim-sensors';
   import { loadSeasons, loadWorlds, type Pushes, specsById } from '../code/world-link';
   import { featureOn } from '../site';
   import { hidden } from '../withdrawn';
@@ -144,33 +146,6 @@
     if (p.shake) gesture('shake', true);
   }
   const t = (key: string) => labels[key] ?? key;
-
-  interface RangeSensor {
-    id: string;
-    type: 'range';
-    min: number;
-    max: number;
-    value: number;
-    unit?: string;
-  }
-  interface EnumSensor {
-    id: string;
-    type: 'enum';
-    choices: string[];
-    value: string;
-  }
-  type Sensor = RangeSensor | EnumSensor;
-
-  /** Sensors we offer controls for, in MakeCode's order, with their label keys. */
-  const SENSORS: [string, string][] = [
-    ['lightLevel', 'sim_light'],
-    ['temperature', 'sim_temperature'],
-    ['soundLevel', 'sim_sound'],
-    ['accelerometerX', 'sim_tilt_x'],
-    ['accelerometerY', 'sim_tilt_y'],
-    ['accelerometerZ', 'sim_tilt_z'],
-    ['compassHeading', 'sim_compass']
-  ];
 
   let frame: HTMLIFrameElement;
   let sensors = $state<Sensor[]>([]);
@@ -387,17 +362,6 @@
     robotWorld?.stop();
   }
 
-  /** Gesture buttons, like MakeCode's SHAKE button: the gesture happens, then ends. */
-  const GESTURES: [string, string][] = [
-    ['shake', 'gesture_shake'],
-    ['up', 'gesture_logo_up'],
-    ['down', 'gesture_logo_down'],
-    ['face up', 'gesture_face_up'],
-    ['face down', 'gesture_face_down'],
-    ['left', 'gesture_tilt_left'],
-    ['right', 'gesture_tilt_right'],
-    ['freefall', 'gesture_free_fall']
-  ];
   let gestureTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** A gesture for 600 ms; the learner's own are kept with the run (CPT-2b), the world's not. */
@@ -424,8 +388,7 @@
     if (packet) onradio?.(packet);
     switch (data['kind']) {
       case 'ready': {
-        const state = data['state'] as Record<string, Sensor>;
-        sensors = SENSORS.map(([id]) => state[id]).filter((s): s is Sensor => Boolean(s));
+        sensors = sensorsFrom(data['state']);
         break;
       }
       case 'request_flash':
@@ -497,8 +460,6 @@
         break;
     }
   }
-
-  const label = (key: string) => t(SENSORS.find(([id]) => id === key)?.[1] ?? key);
 </script>
 
 <svelte:window onmessage={onMessage} />
@@ -597,30 +558,7 @@
     </select>
   </div>
 
-  <details class="sensors">
-    <summary>{t('sim_sensors')}</summary>
-    {#each sensors as sensor (sensor.id)}
-      <label>
-        <span>{label(sensor.id)}</span>
-        {#if sensor.type === 'range'}
-          <input
-            type="range"
-            min={sensor.min}
-            max={sensor.max}
-            value={sensor.value}
-            oninput={(e) => setValue(sensor.id, Number(e.currentTarget.value))}
-          />
-          <output>{sensor.value}{sensor.unit ? ` ${sensor.unit}` : ''}</output>
-        {:else}
-          <select value={sensor.value} onchange={(e) => setValue(sensor.id, e.currentTarget.value)}>
-            {#each sensor.choices as choice (choice)}
-              <option value={choice}>{choice}</option>
-            {/each}
-          </select>
-        {/if}
-      </label>
-    {/each}
-  </details>
+  <SimSensors {labels} {sensors} onset={setValue} />
 
   <details class="sensors robot-sensors" hidden={view === 'robot'}>
     <summary>{t('sim_robot_sensors')}</summary>
