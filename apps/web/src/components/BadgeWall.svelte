@@ -19,6 +19,7 @@
     wall
   } from '../learner/badge-wall';
   import { browserSpeaker } from '../junior/one-voice';
+  import { badgeSwitchOn } from '../account/badge-switches';
 
   interface Props {
     labels: Record<string, string>;
@@ -48,11 +49,13 @@
   let boxes = $state<Record<string, number>>({});
   let open = $state<string | null>(null);
 
+  // With the Badge wall switch off (BW-11), earned badges are listed plainly: no glow, no next.
+  const full = badgeSwitchOn('badge-wall');
   const shown = $derived(awards.length > 0 ? awards : copy.awards);
-  const earned = $derived(wall(shown, seenBefore));
+  const earned = $derived(wall(shown, full ? seenBefore : null));
   const junior = $derived(isJunior(copy.grade));
   const next = $derived<NextBadge[]>(
-    junior
+    junior || !full
       ? []
       : nextBadges(rules, new Set(shown.map((a) => a.badge_id)), copy.records, boxes, lessons)
   );

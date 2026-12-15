@@ -5143,5 +5143,18 @@
   "lab_pin_shared_button_b": "Shared with button B.",
   "lab_pin_shared_sensors": "Shared with the board's own compass and motion sensor.",
   "lab_pin_fact_power": "Power out at about 3 V for LEDs and sensors. Not for motors or servos: they need a battery pack.",
-  "lab_pin_fact_gnd": "Ground (0 V). Every part's − side joins here, and so does a battery pack's −."
+  "lab_pin_fact_gnd": "Ground (0 V). Every part's − side joins here, and so does a battery pack's −.",
+  "badge_class_wall_title": "Class badge wall",
+  "badge_class_wall_on": "Show the class badge wall",
+  "badge_class_wall_off_note": "The class badge wall is switched off for this class. Learners still see their own badges.",
+  "badge_class_wall_empty": "No badges yet. The class wall fills up as learners earn badges.",
+  "badge_class_wall_names": "Show nicknames",
+  "badge_class_wall_names_note": "Nicknames only, never full names. The wall never shows who has not earned a badge.",
+  "badge_class_wall_term": "Badges earned by the class this term: {n}",
+  "badge_class_wall_count": "Earned by {n}",
+  "badge_class_wall_projector": "Show on a projector",
+  "badge_class_wall_projector_close": "Close",
+  "badge_class_wall_size": "Paper size",
+  "badge_class_wall_print": "Print class poster",
+  "badge_class_wall_poster_title": "Badges earned by {name}"
 }
