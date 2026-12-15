@@ -23,6 +23,9 @@ import t_gear_train from '../../../content/machines/gear-train/try-it.json';
 import t_geneva_wheel from '../../../content/machines/geneva-wheel/try-it.json';
 import t_linkage from '../../../content/machines/linkage/try-it.json';
 import t_pulley from '../../../content/machines/pulley/try-it.json';
+import t_rack_and_pinion from '../../../content/machines/rack-and-pinion/try-it.json';
+import t_ring_gear from '../../../content/machines/ring-gear/try-it.json';
+import t_worm_gear from '../../../content/machines/worm-gear/try-it.json';
 
 export const WORLD_SPECS: Record<string, unknown> = {
   'art-floor': w_art_floor,
@@ -52,5 +55,8 @@ export const TRYIT_SPECS: Record<string, unknown> = {
   'gear-train': t_gear_train,
   'geneva-wheel': t_geneva_wheel,
   linkage: t_linkage,
-  pulley: t_pulley
+  pulley: t_pulley,
+  'rack-and-pinion': t_rack_and_pinion,
+  'ring-gear': t_ring_gear,
+  'worm-gear': t_worm_gear
 };

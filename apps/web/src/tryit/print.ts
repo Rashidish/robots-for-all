@@ -11,6 +11,7 @@ import {
   type Part,
   type Say,
   type SheetDefinition,
+  rack,
   shape,
   strip
 } from '../../../../packages/templates/src/index';
@@ -196,6 +197,56 @@ export function machineParts(kind: Kind, v: Record<string, number>, w: Words): P
           { part: 'wooden-skewer', qty: 2 },
           { part: 'drinking-straw', qty: 2 },
           { part: 'rubber-band', qty: 1 }
+        ]
+      };
+    }
+    case 'rack': {
+      const teeth = v['teeth'] ?? 12;
+      return {
+        parts: [
+          gear({ name: w('tryit_part_pinion', { teeth: String(teeth) }), teeth }),
+          rack({ name: w('tryit_part_rack'), teeth: 16 })
+        ],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'drinking-straw', qty: 1 }
+        ]
+      };
+    }
+    case 'worm': {
+      // A worm can't be cut flat from card: the wheel is printed and the worm is made by hand.
+      const teeth = v['teeth'] ?? 20;
+      const wheel = gear({ name: w('tryit_part_worm_wheel', { teeth: String(teeth) }), teeth });
+      wheel.notes.push(w('tryit_note_worm', { n: String(v['starts'] ?? 1) }));
+      return {
+        parts: [wheel],
+        needs: [
+          { part: 'wooden-skewer', qty: 2 },
+          { part: 'drinking-straw', qty: 2 },
+          { part: 'rubber-band', qty: v['starts'] ?? 1 }
+        ]
+      };
+    }
+    case 'planetary': {
+      const sun = v['sun'] ?? 12;
+      const planet = v['planet'] ?? 12;
+      const between = gearCentreDistance(sun, planet);
+      const sunGear = gear({ name: w('tryit_part_sun', { teeth: String(sun) }), teeth: sun });
+      // The ring gear's teeth point inwards: made from corrugated card, ridges in (its circle at
+      // the gears' pitch is the same distance round as `ring` teeth).
+      sunGear.notes.push(w('tryit_note_ring', { n: n(((sun + 2 * planet) * 9) / Math.PI) }));
+      const planets = [1, 2, 3].map((k) =>
+        gear({
+          name: w('tryit_part_planet', { n: String(k), teeth: String(planet) }),
+          teeth: planet
+        })
+      );
+      return {
+        parts: [sunGear, ...planets, bar(w('tryit_part_carrier'), between)],
+        needs: [
+          { part: 'wooden-skewer', qty: 2 },
+          { part: 'split-pin', qty: 3 },
+          { part: 'drinking-straw', qty: 1 }
         ]
       };
     }

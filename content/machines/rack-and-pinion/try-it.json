@@ -1,0 +1,61 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "rack-and-pinion",
+      "kind": "rack",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "teeth",
+          "min": 8,
+          "max": 40,
+          "value": 12
+        }
+      ],
+      "junior": "teeth",
+      "predict": "speed",
+      "change": {
+        "slider": "teeth",
+        "to": 24
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "rack_one_turn",
+      "machine": "rack-and-pinion",
+      "measure": "travelPerTurn",
+      "targets": [100, 150, 200],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "slow_rack",
+      "machine": "rack-and-pinion",
+      "measure": "rackSpeed",
+      "targets": [20, 30],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 4
+    },
+    {
+      "id": "rack_speed",
+      "machine": "rack-and-pinion",
+      "measure": "rackSpeed",
+      "targets": [50, 75, 100],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

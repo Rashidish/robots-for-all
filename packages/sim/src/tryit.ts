@@ -16,7 +16,10 @@ export const KINDS = [
   'cam',
   'pulley',
   'geneva',
-  'geared-crank'
+  'geared-crank',
+  'rack',
+  'worm',
+  'planetary'
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -131,6 +134,35 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
     measures: ['crankRpm', 'strokesPerMinute', 'position', 'speed', 'stroke'],
     steady: ['crankRpm', 'strokesPerMinute', 'stroke'],
     predictions: ['speed', 'stroke']
+  },
+  rack: {
+    // A pinion (a small gear) turning a rack (a straight bar of teeth) along.
+    params: [RPM, { id: 'teeth', min: 8, max: 40, step: 1, unit: 'teeth' }],
+    measures: ['travelPerTurn', 'rackSpeed', 'travelled'],
+    steady: ['travelPerTurn', 'rackSpeed'],
+    predictions: ['speed']
+  },
+  worm: {
+    // A worm (a screw) turning a worm wheel; one start moves the wheel one tooth a turn.
+    params: [
+      RPM,
+      { id: 'starts', min: 1, max: 4, step: 1, unit: 'count' },
+      { id: 'teeth', min: 10, max: 60, step: 1, unit: 'teeth' }
+    ],
+    measures: ['ratio', 'outputRpm', 'torqueGain', 'inputTurns'],
+    steady: ['ratio', 'outputRpm', 'torqueGain'],
+    predictions: ['speed']
+  },
+  planetary: {
+    // A sun gear driving three planets inside a fixed ring gear; the planets' carrier is the output.
+    params: [
+      RPM,
+      { id: 'sun', min: 8, max: 40, step: 1, unit: 'teeth' },
+      { id: 'planet', min: 8, max: 30, step: 1, unit: 'teeth' }
+    ],
+    measures: ['ring', 'ratio', 'outputRpm', 'sameWay', 'torqueGain'],
+    steady: ['ring', 'ratio', 'outputRpm', 'sameWay', 'torqueGain'],
+    predictions: ['speed', 'direction']
   }
 };
 
@@ -463,7 +495,109 @@ export function frameAt(kind: Kind, v: Record<string, number>, seconds: number):
       return geneva(v, theta);
     case 'geared-crank':
       return gearedCrank(v, theta);
+    case 'rack':
+      return rack(v, theta);
+    case 'worm':
+      return worm(v, theta);
+    case 'planetary':
+      return planetary(v, theta);
   }
+}
+
+/** A pinion turning a rack: one turn moves the rack one pitch circle round (2πr). */
+function rack(v: Record<string, number>, theta: number): Frame {
+  const r = pitchR(v['teeth'] ?? 0);
+  const travel = TAU * r;
+  // Turning clockwise (y down), the pinion's lowest point, and the rack, move left.
+  const moved = -r * theta;
+  // The rack shown grows with the pinion; a mark on it shows it moving, coming round at the end.
+  const shown = Math.max(80, 5 * r);
+  const half = shown / 2;
+  const mark = ((((moved + half) % shown) + shown) % shown) - half;
+  return {
+    shapes: [
+      { type: 'block', id: 'rack', x: -half, y: r, w: shown, h: 12 },
+      { type: 'joint', id: 'rack-mark', x: mark, y: r + 6, fixed: false },
+      { type: 'gear', id: 'pinion', x: 0, y: 0, r, teeth: v['teeth'] ?? 0, angle: deg(theta) },
+      { type: 'joint', id: 'axle', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      travelPerTurn: round(travel, 1),
+      rackSpeed: round((travel * (v['rpm'] ?? 0)) / 60, 1),
+      travelled: round(-moved, 1)
+    }
+  };
+}
+
+/** A worm and worm wheel: each turn of the worm moves the wheel on by `starts` teeth. */
+function worm(v: Record<string, number>, theta: number): Frame {
+  const teeth = v['teeth'] ?? 0;
+  const starts = v['starts'] ?? 1;
+  const r = pitchR(teeth);
+  const lead = starts * Math.PI * GEAR_MODULE; // how far the thread moves along in one turn
+  const y = -r - 8; // the worm's axle, above the wheel
+  const shift = ((((theta / TAU) * lead) % 12) + 12) % 12;
+  const threads: Shape[] = [0, 1, 2, 3, 4].map((k) => {
+    const x = -30 + k * 12 + shift;
+    return { type: 'bar', id: `thread-${k}`, x1: x - 3, y1: y - 7, x2: x + 3, y2: y + 7 };
+  });
+  return {
+    shapes: [
+      { type: 'gear', id: 'wheel', x: 0, y: 0, r, teeth, angle: deg((theta * starts) / teeth) },
+      { type: 'block', id: 'worm', x: -36, y: y - 7, w: 72, h: 14 },
+      ...threads,
+      { type: 'joint', id: 'axle', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      ratio: round(teeth / starts, 3),
+      outputRpm: round(((v['rpm'] ?? 0) * starts) / teeth),
+      torqueGain: round(teeth / starts, 2),
+      inputTurns: round(theta / TAU, 2)
+    }
+  };
+}
+
+/**
+ * A planetary gear set with the ring held still: the sun turns, the planets roll round inside the
+ * ring and carry their carrier round the same way, slower (sun ÷ (sun + ring) of the sun's speed).
+ */
+function planetary(v: Record<string, number>, theta: number): Frame {
+  const sun = v['sun'] ?? 0;
+  const planet = v['planet'] ?? 0;
+  const ring = sun + 2 * planet; // the teeth a ring needs for the planets to fit
+  const carrier = (theta * sun) / (sun + ring);
+  const spin = carrier * (1 - ring / planet); // each planet's own turning, seen from outside
+  const d = pitchR(sun) + pitchR(planet);
+  const planets: Shape[] = [];
+  for (let k = 0; k < 3; k++) {
+    const a = carrier + (k * TAU) / 3;
+    const x = d * Math.cos(a);
+    const y = d * Math.sin(a);
+    planets.push(
+      { type: 'bar', id: `carrier-${k}`, x1: 0, y1: 0, x2: x, y2: y },
+      { type: 'gear', id: `planet-${k}`, x, y, r: pitchR(planet), teeth: planet, angle: deg(spin) },
+      { type: 'joint', id: `planet-axle-${k}`, x, y, fixed: false }
+    );
+  }
+  const ratio = (sun + ring) / sun;
+  return {
+    shapes: [
+      { type: 'disc', id: 'ring', x: 0, y: 0, r: pitchR(ring) + 4, angle: 0 },
+      { type: 'gear', id: 'sun', x: 0, y: 0, r: pitchR(sun), teeth: sun, angle: deg(theta) },
+      ...planets,
+      { type: 'joint', id: 'axle', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      ring,
+      ratio: round(ratio, 3),
+      outputRpm: round((v['rpm'] ?? 0) / ratio),
+      sameWay: 1,
+      torqueGain: round(ratio, 2)
+    }
+  };
 }
 
 function gearTrain(v: Record<string, number>, theta: number): Frame {
@@ -849,7 +983,7 @@ export function predictionAnswer(machine: Machine): string {
     }
     case 'speed': {
       // Without a change: is the output faster or slower than the input?
-      const key = ['outputRpm', 'crankRpm'].find((k) => k in m0);
+      const key = ['outputRpm', 'crankRpm', 'rackSpeed'].find((k) => k in m0);
       if (machine.kind === 'geneva') {
         // A Geneva wheel always turns slower than its driver: one step per turn.
         return 'slower';

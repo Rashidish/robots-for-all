@@ -209,3 +209,18 @@ test.describe('Try it (machines TI-a2)', () => {
     expect(scroll).toBeLessThanOrEqual(360);
   });
 });
+
+test('the rack, worm and planetary gear Try its open and draw (TI-d1)', async ({ page }) => {
+  for (const [topic, name] of [
+    ['rack-and-pinion', 'Rack and pinion'],
+    ['worm-gear', 'Worm and wheel'],
+    ['ring-gear', 'Planetary gears']
+  ] as const) {
+    await page.goto(`/machines/${topic}/`);
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    const drawing = section.getByRole('img', { name: `The machine: ${name}` });
+    await expect(drawing, topic).toBeVisible();
+    await expect(drawing.locator('path').first(), topic).toBeAttached();
+  }
+});

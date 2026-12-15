@@ -36,7 +36,10 @@ const MIDDLE: Record<Kind, string[]> = {
   cam: ['rise'],
   pulley: ['outputRpm', 'sameWay'],
   geneva: ['index', 'stepAngle'],
-  'geared-crank': ['crankRpm', 'stroke']
+  'geared-crank': ['crankRpm', 'stroke'],
+  rack: ['travelPerTurn'],
+  worm: ['outputRpm'],
+  planetary: ['ratio', 'outputRpm']
 };
 
 export interface MeasureLine {
@@ -87,7 +90,8 @@ export const GRAPH: Partial<Record<Kind, string>> = {
   'four-bar': 'rockerAngle',
   cam: 'lift',
   geneva: 'steps',
-  'geared-crank': 'position'
+  'geared-crank': 'position',
+  rack: 'travelled'
 };
 
 /** The moving joint whose path is drawn at 8+. */
