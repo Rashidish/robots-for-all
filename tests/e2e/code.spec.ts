@@ -463,6 +463,91 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(5);
   });
 
+  const openStarter = async (page: Page, lesson: string) => {
+    await page.goto(`/lessons/${lesson}/`);
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+  };
+
+  test('cancelling a payment request read to the end shows a cross at the bank (CY-c3)', async ({
+    page
+  }) => {
+    await openStarter(page, 'p2-readend-01');
+    await expect(async () => {
+      await board(page, 2).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBeGreaterThan(1);
+    }).toPass({ timeout: 20_000 });
+    // Once the request has scrolled, cancel: the bank shows ✗ (9 lights).
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 2), { timeout: 3_000 }).toBe(9);
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('the bank raises the alarm when the phone goes quiet (CY-c3)', async ({ page }) => {
+    await openStarter(page, 'p2-heartbeat-01');
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(2000);
+    await board(page, 1).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(9);
+  });
+
+  test('a payment needs the request and a call-back confirmation (CY-c3)', async ({ page }) => {
+    await openStarter(page, 'p2-callback-01');
+    // Both micro:bits running (the boss's figure, the clerk's small square) before any press,
+    // so the request isn't lost; then pay without calling back: ✗.
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(11);
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(8);
+    await page.waitForTimeout(1000);
+    await board(page, 1).locator('#ButtonA').click();
+    await page.waitForTimeout(1500);
+    await board(page, 2).locator('#ButtonB').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(9);
+    // Call back, the boss confirms on the second channel, then pay: ✔ (5 lights).
+    await page.waitForTimeout(1000);
+    await board(page, 2).locator('#ButtonA').click();
+    await page.waitForTimeout(1500);
+    await board(page, 1).locator('#ButtonB').click();
+    await page.waitForTimeout(2500);
+    await board(page, 2).locator('#ButtonB').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(5);
+  });
+
+  test('the check digit passes a good account number and fails a typo (CY-c3)', async ({
+    page
+  }) => {
+    await openStarter(page, 'p2-lookalike-01');
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBe(5);
+    }).toPass({ timeout: 30_000 });
+    await board(page, 1).locator('#ButtonA').click();
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBe(9);
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('a price under half the average raises the too-cheap alarm (CY-c3)', async ({ page }) => {
+    await openStarter(page, 'p2-cheap-01');
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+    await board(page, 1).locator('#ButtonA').click();
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBe(9);
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('the family lock box opens for the code A A B (CY-c3)', async ({ page }) => {
+    await openStarter(page, 'p2-lockbox-01');
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+    for (const button of ['#ButtonA', '#ButtonA', '#ButtonB']) {
+      await board(page, 1).locator(button).click();
+      await page.waitForTimeout(400);
+    }
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(5);
+  });
+
   test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
     page,
     context

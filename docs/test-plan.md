@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.28 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.29 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -76,6 +76,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B332 | **Read to me** (CY-b1): on a cheap Android phone and on an iPhone, open a Cyber topic (online, then offline) and tap Read to me: is the voice clear, does the lit word keep up with it, and does it carry on to the next page? Try Pause, Back, Next, Replay page and Slower. On the class projector, does Big text read from the back of the room, with the buttons still on screen? On a phone with no voice installed, does it say so? | Cyber CY-6, CY-8, CY-9 | |
 | B333 | **Recorded narration** (CY-b2), once the first reviewed recording is in: on a cheap Android phone, play a narrated Cyber topic; does the lit word keep up with the voice, does Pause carry on from the same word, and does Slower still sound natural? Is *Read by …* shown, with *Voice made with AI* when it is? Play it once online, then turn data off and play it again: does it still play? | Cyber CY-7, CY-9 | |
 | B334 | **Book 2 micro:bit activities, part 1** (CY-c1): review and teach *Chain message*, *Code keeper* and *Who sent this?* at 360 px with the on-screen pair, then with two real micro:bits on the class's radio group. Does the chain stop with one button, does a code work once and only for 30 seconds, and does a message without the code word get the confused face? Are the safety rules (made-up codes and code words only) clear to learners and parents? | Cyber CY-3, CY-5 | |
+| B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
 | B330 | **Flywheel, spring and damper Try its** (TI-d3): on the three topics at 360 px, run each machine, answer the prediction, try every challenge at each level, and print each one: does the flywheel smooth out the pushes and coast on, does the spring bounce hugely when the crank turns at its own bounce speed, does damping calm it, are the numbers right, and can the printed parts be made and worked? | Machines §14 TI-3, TI-15, TI-17 | |
 | B329 | **Five more Try its** (TI-d2): on the ratchet, lever, wheel and axle, scissor lift and universal joint topics at 360 px, run each machine, answer the prediction, try every challenge at each level, and print each machine: do the parts move the way the real ones do (the ratchet holds on the way back, the load rises as the lever's effort end goes down, the scissor platform goes straight up, the universal joint's second shaft speeds up and slows down), are the numbers right, and can the printed parts be made and worked? | Machines §14 TI-3, TI-15, TI-17 | |
@@ -413,6 +414,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.29 | 2026-12-15 | B336: Book 3 micro:bit activities (CY-c3) |
 | 3.28 | 2026-12-15 | B335: Book 2 micro:bit activities, part 2 (CY-c2) |
 | 3.27 | 2026-12-15 | B334: Book 2 micro:bit activities, part 1 (CY-c1) |
 | 3.26 | 2026-12-15 | B333: recorded narration (CY-b2) |

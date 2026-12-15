@@ -657,6 +657,39 @@
       "I can plan a program with a table of inputs and outputs before I code it"
     ]
   },
+  "p2-callback-01-1d1f84": {
+    "lesson": "p2-callback-01",
+    "lang": "en",
+    "title": "Call back and two to approve",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 1
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why I call back on a number I already have, not the one in the message",
+      "I can switch a micro:bit between two radio groups",
+      "I can use an if block with AND so a payment needs a request and a confirmation",
+      "I can say who in my family or team checks a big payment with me"
+    ]
+  },
   "p2-chain-01-db8c54": {
     "lesson": "p2-chain-01",
     "lang": "en",
@@ -721,6 +754,39 @@
       "I can ask a challenge and check the answer with an if block",
       "I can explain why an answer must come after the question",
       "I can say what my family will ask a caller who wants money or a code"
+    ]
+  },
+  "p2-cheap-01-4c92ac": {
+    "lesson": "p2-cheap-01",
+    "lang": "en",
+    "title": "Too cheap alarm: when a price is a red flag",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 1
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why \"too cheap\" is a red flag",
+      "I can compare a price with half and four-fifths of the average",
+      "I can step through a list of prices with a button",
+      "I can say what I check before paying a deposit"
     ]
   },
   "p2-codekeeper-01-50e7ef": {
@@ -789,6 +855,39 @@
       "I can show my own picture blinking on the micro:bit"
     ]
   },
+  "p2-double-01-1ff6d4": {
+    "lesson": "p2-double-01",
+    "lang": "en",
+    "title": "Double your money: too good to be true",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why \"guaranteed to double\" is a red flag",
+      "I can follow two variables over many rounds in my program",
+      "I can explain what a money mule is and why it is a crime",
+      "I can say what I do if someone asks to use my bank account"
+    ]
+  },
   "p2-gears-01-fcf10b": {
     "lesson": "p2-gears-01",
     "lang": "en",
@@ -820,6 +919,39 @@
       "I can count how many turns the driver gear makes in 3 seconds",
       "I can work out how many turns the follower gear makes from the teeth",
       "I can explain why two meshing gears turn opposite ways"
+    ]
+  },
+  "p2-heartbeat-01-bc6fa3": {
+    "lesson": "p2-heartbeat-01",
+    "lang": "en",
+    "title": "Heartbeat: when a phone goes quiet",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a phone that suddenly has no signal can be a warning",
+      "I can send a message every second with an every block",
+      "I can raise an alarm when no message has arrived for 5 seconds",
+      "I can say what I would do first if my phone lost signal for no reason"
     ]
   },
   "p2-lab-01-0c529d": {
@@ -1208,6 +1340,72 @@
       "I can say what my robot does when the line is under the left sensor, the right sensor, or neither",
       "I can make my robot follow a curved line to the end",
       "I can change a speed, test it and say if it got better"
+    ]
+  },
+  "p2-lockbox-01-a360b6": {
+    "lesson": "p2-lockbox-01",
+    "lang": "en",
+    "title": "Family lock box: code word, lockout and a servo lock",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why 3 wrong tries should lock a box or an account for a while",
+      "I can build a number from button presses with multiply and add",
+      "I can turn a servo to open a lock when the code is right",
+      "I can name one account at home that needs a second step"
+    ]
+  },
+  "p2-lookalike-01-cc0863": {
+    "lesson": "p2-lookalike-01",
+    "lang": "en",
+    "title": "Spot the difference: look-alikes and check digits",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can find the one changed character in a look-alike address",
+      "I can work out a check digit by hand and with my program",
+      "I can explain which mistakes a simple check digit misses",
+      "I can say how I check changed banking details before paying"
     ]
   },
   "p2-maze-01-57840a": {
@@ -1831,6 +2029,39 @@
       "I can send the temperature from one micro:bit and show it on the other",
       "I can find and fix a bug where the message doesn't arrive",
       "I can change the program so the ranger hears a beep only when it's too hot"
+    ]
+  },
+  "p2-readend-01-0d68ad": {
+    "lesson": "p2-readend-01",
+    "lang": "en",
+    "title": "Read it to the end: what am I approving?",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 1
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why I read a request to the end before I approve it",
+      "I can send a request and an answer between two micro:bits",
+      "I can use an if block to act on APPROVE or CANCEL",
+      "I can say what I do when a caller asks me to approve something"
     ]
   },
   "p2-redflag-01-a8c8c9": {
