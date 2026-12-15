@@ -1,0 +1,75 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "machines": [
+    {
+      "id": "crank-slider",
+      "kind": "crank-slider",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 5,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "crank",
+          "min": 10,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "rod",
+          "min": 40,
+          "max": 160,
+          "value": 100
+        }
+      ],
+      "junior": "crank",
+      "predict": "stroke",
+      "change": {
+        "slider": "crank",
+        "to": 50
+      }
+    },
+    {
+      "id": "geared-crank",
+      "kind": "geared-crank",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 120,
+          "value": 60
+        },
+        {
+          "id": "t1",
+          "min": 8,
+          "max": 40,
+          "value": 10
+        },
+        {
+          "id": "t2",
+          "min": 8,
+          "max": 40,
+          "value": 30
+        },
+        {
+          "id": "crank",
+          "min": 10,
+          "max": 40,
+          "value": 20
+        },
+        {
+          "id": "rod",
+          "min": 40,
+          "max": 140,
+          "value": 80
+        }
+      ],
+      "junior": "t2",
+      "predict": "speed"
+    }
+  ]
+}
