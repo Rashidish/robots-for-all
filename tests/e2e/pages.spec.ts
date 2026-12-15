@@ -204,7 +204,7 @@ test.describe('pages on a 360 px phone', () => {
     await expect(rhino).toBeHidden();
 
     // No match shows a helpful message.
-    await page.goto('/lessons/?grade=12');
+    await page.goto('/lessons/?grade=12&mechanism=crank');
     await expect(page.getByText('No lessons match these filters.')).toBeVisible();
   });
 
