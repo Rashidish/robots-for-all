@@ -44,8 +44,8 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 3. Glue sticks fall below the reorder level; the admin is alerted once and *Reorder* fills a basket.
 4. A teacher signs out a craft knife to "Grade 5B, Ms N."; it shows as overdue the next day.
 5. An individual adult who keeps it on the phone: it survives export and import, and our servers receive nothing. One who chooses *Stored by Robots For All*: it syncs to a second device, and moving it back to the phone deletes the stored copy.
-7. Switching Inventory off in the back office hides every inventory page and the server refuses its calls; switching it on again shows the same data.
 6. A lesson page tells a teacher they have enough for 24 learners, or lists what is short.
+7. Switching Inventory off in the back office hides every inventory page and the server refuses its calls; switching it on again shows the same data.
 
 ## 6. Work plan (queued in `docs/next.md`)
 
