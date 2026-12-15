@@ -398,6 +398,8 @@ export const RPC = new Set([
   // Board register (EL-k1, migration 0218): only while `board_register` is on.
   'board_register_open',
   'board_seen',
+  'org_boards',
+  'set_board_lost',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
   'class_admission_state',
   'my_marks',

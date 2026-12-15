@@ -39,6 +39,8 @@
       await usb.connect();
       link = usb;
       phase = 'on';
+      // The board register (EL-k2b): only while its legal switch is on, never the person.
+      void import('../lab/boards').then((b) => b.recordConnectedBoard(usb)).catch(() => undefined);
     } catch {
       phase = 'failed';
     }

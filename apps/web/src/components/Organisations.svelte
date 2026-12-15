@@ -19,6 +19,7 @@
   import ProgrammePanel from './ProgrammePanel.svelte';
   import SignOffs from './SignOffs.svelte';
   import OrgLimits from './OrgLimits.svelte';
+  import OrgBoards from './OrgBoards.svelte';
   import OrgModules from './OrgModules.svelte';
   import ClassModules from './ClassModules.svelte';
   import {
@@ -772,6 +773,7 @@
         {#if org.role === 'admin'}
           <OrgModules {client} {labels} orgId={org.id} />
           <OrgLimits {client} {labels} orgId={org.id} />
+          <OrgBoards {client} {labels} orgId={org.id} />
         {/if}
         {#if formal && org.kind === 'school'}
           <FormalEnrolment {client} {labels} orgId={org.id} verified={org.verified} />
