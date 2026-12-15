@@ -11,6 +11,8 @@
 //   POST /files/judge   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the photos
 //        and program of one community project being judged (project library PL-19), base64,
 //        only the files the database lists for that run, and only while the run is fresh.
+//   POST /files/check   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the program
+//        of one hand-in being AI checked (submissions SUB-4a), the same way, behind ai_checks.
 //   GET  /files/library/<project>/<item>: a photo or the program of a published community project
 //        (project library PL-4, PL-b1), public and cached for five minutes; anything the
 //        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
@@ -339,8 +341,14 @@ async function bodyBytes(body: ReadableStream | ArrayBuffer): Promise<ArrayBuffe
   return body instanceof ArrayBuffer ? body : new Response(body).arrayBuffer();
 }
 
-/** The files of one run of the AI judge, for the helper service (project library PL-19). */
-async function judgeFiles(request: Request, env: Env, deps: Deps) {
+/** The files of one run of the AI judge (project library PL-19) or of one AI check of a hand-in
+ *  (submissions SUB-4a), for the helper service; the database lists them for a fresh run only. */
+async function judgeFiles(
+  request: Request,
+  env: Env,
+  deps: Deps,
+  list: 'library_run_keys' | 'ai_check_run_keys'
+) {
   const given = request.headers.get('x-rfa-judge') ?? '';
   if (!env.JUDGE_KEY || env.JUDGE_KEY.length < 32 || !sameHex(given, env.JUDGE_KEY)) {
     return reply(404);
@@ -352,13 +360,11 @@ async function judgeFiles(request: Request, env: Env, deps: Deps) {
     return reply(400);
   }
   if (typeof run !== 'string' || !RUN.test(run)) return reply(400);
-  const keys = await rpc<(string | { library_run_keys: string })[]>(env, deps, 'library_run_keys', {
-    p_run: run
-  });
+  const keys = await rpc<(string | Record<string, string>)[]>(env, deps, list, { p_run: run });
   if (!keys.ok) return reply(keys.status, { error: keys.message });
   const files: { key: string; type: string; data: string }[] = [];
   for (const row of keys.body ?? []) {
-    const key = typeof row === 'string' ? row : row.library_run_keys;
+    const key = typeof row === 'string' ? row : (row[list] ?? '');
     if (!KEY.test(key)) continue;
     const object = await env.EVIDENCE.get(key);
     if (!object?.body) continue;
@@ -406,7 +412,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (request.method === 'GET' && url.pathname.startsWith('/files/library/'))
     return libraryFile(url, env, deps);
   if (request.method !== 'POST') return reply(405);
-  if (url.pathname === '/files/judge') return judgeFiles(request, env, deps);
+  if (url.pathname === '/files/judge') return judgeFiles(request, env, deps, 'library_run_keys');
+  if (url.pathname === '/files/check') return judgeFiles(request, env, deps, 'ai_check_run_keys');
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: address })).success)
     return reply(429, { error: 'too many requests' });

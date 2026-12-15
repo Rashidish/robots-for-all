@@ -329,6 +329,38 @@ describe('files for the AI judge (project library PL-19)', () => {
   });
 });
 
+describe('the program of a hand-in for the AI check (submissions SUB-4a)', () => {
+  const RUN = '44444444-4444-4444-8444-444444444444';
+  const JUDGE = 'j'.repeat(40);
+  const checkRequest = (key: string | null) =>
+    new Request('https://robotsforall.org.za/files/check', {
+      method: 'POST',
+      headers: key === null ? {} : { 'x-rfa-judge': key },
+      body: JSON.stringify({ run: RUN })
+    });
+
+  it('serves only the files the database lists for the check, and only to the helper', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const env = { ...envWith(b), JUDGE_KEY: JUDGE };
+    const d = db({ ai_check_run_keys: { body: [{ ai_check_run_keys: KEY }] } });
+    expect((await handle(checkRequest(null), env, d)).status).toBe(404);
+    expect(d.calls).toEqual([]);
+    const res = await handle(checkRequest(JUDGE), env, d);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { files: { key: string }[] };
+    expect(body.files.map((f) => f.key)).toEqual([KEY]);
+    expect(d.calls).toEqual([
+      { fn: 'ai_check_run_keys', args: { p_run: RUN }, auth: 'Bearer service' }
+    ]);
+    const none = db({ ai_check_run_keys: { body: [] } });
+    const empty = (await (await handle(checkRequest(JUDGE), env, none)).json()) as {
+      files: unknown[];
+    };
+    expect(empty.files).toEqual([]);
+  });
+});
+
 describe('a published project’s files (project library PL-b1)', () => {
   const PROJECT = '1'.repeat(32);
   const get = (path: string) => new Request(`https://robotsforall.org.za${path}`);
