@@ -28,7 +28,7 @@
   import { layoutDiagram } from '../lab/diagram';
   import CircuitDiagram from './CircuitDiagram.svelte';
   import LabBreakout from './LabBreakout.svelte';
-  import { layoutBreakout } from '../lab/breakout';
+  import { joinGrounds, joinLeg, layoutBreakout, pointOf } from '../lab/breakout';
   import { readView, saveView, type LabView } from '../lab/view';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
@@ -308,6 +308,44 @@
     notice = `${t('lab_wire_between')} ${from} ${t('lab_to')} ${to}`;
   }
 
+  /** Tap a leg, then pick where it goes (EL-21): a wire between free holes on both nodes. */
+  function joinFromBreakout(part: string, pin: string, point: string): boolean {
+    const next = joinLeg(circuit, part, pin, point);
+    if (!next) {
+      notice = t('lab_no_room');
+      return false;
+    }
+    change(next);
+    const wire = next.wires.at(-1);
+    if (wire) notice = `${t('lab_wire_between')} ${wire.from} ${t('lab_to')} ${wire.to}`;
+    return true;
+  }
+
+  /** Add a resistor in between (EL-21): placed where it joins nothing, one leg to this leg. */
+  function resistorBetween(part: string, pin: string): { part: string; pin: string } | null {
+    const r = autoPlace('resistor', circuit);
+    if (!r) {
+      notice = t('lab_no_room');
+      return null;
+    }
+    const withR = { ...copy(circuit), parts: [...copy(circuit).parts, r] };
+    const next = joinLeg(withR, part, pin, pointOf(r, 'a'));
+    if (!next) {
+      notice = t('lab_no_room');
+      return null;
+    }
+    change(next);
+    notice = `${partName('resistor')}: ${t('lab_holes')} ${Object.values(r.at).join(', ')}`;
+    return { part: r.id, pin: 'b' };
+  }
+
+  /** Connect all grounds (EL-22) in one tap. */
+  function grounds() {
+    const next = joinGrounds(circuit);
+    if (next) change(next);
+    notice = t('lab_grounds_done');
+  }
+
   function saveAs(event: SubmitEvent) {
     event.preventDefault();
     const next = saveCircuit(
@@ -454,7 +492,7 @@
       aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
       onclick={() => {
         // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
-        // breakout view wires on the breadboard until tap-to-connect comes (EL-g).
+        // breakout view joins legs by tapping them (EL-21); dragging wires is on the breadboard.
         if (view === 'breakout') setView('board');
         tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
         selected = null;
@@ -561,13 +599,17 @@
           {t('lab_breakout_all_pins')}
         </label>
       {/if}
+      <button type="button" class="grounds" onclick={grounds}>{t('lab_grounds')}</button>
       <LabBreakout
         {breakout}
+        {circuit}
         {selected}
         {labels}
         {partName}
         label={t('lab_breakout')}
         onchoose={(id) => (selected = id)}
+        onjoin={joinFromBreakout}
+        onresistor={resistorBetween}
       />
     </div>
     {#if !circuit.parts.length}
@@ -1139,6 +1181,10 @@
     font-weight: 600;
   }
 
+  .grounds {
+    display: block;
+    margin: 0.25rem 0 0.5rem;
+  }
   .board-wrap {
     overflow: auto;
     max-height: 75vh;

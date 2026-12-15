@@ -535,7 +535,8 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     // LED are beside it, each leg tagged with what it joins.
     await expect(breakout.locator('g.part')).toHaveCount(2);
     await expect(breakout.locator('path.wire')).toHaveCount(2);
-    await expect(section.getByText('Resistor r1: a → +; b → led1')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'r1 a → +' })).toBeVisible();
+    await expect(section.getByRole('button', { name: 'led1 − short leg → −' })).toBeVisible();
     // Tap a part to choose it.
     await breakout.locator('g.part').first().dispatchEvent('click');
     await expect(section.getByRole('heading', { level: 2, name: /^Resistor 220 Ω/ })).toBeVisible();
@@ -549,6 +550,53 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await expect(section.getByRole('img', { name: 'Breakout' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
+  });
+
+  test('tap a leg, then pick where it goes: unsafe choices are greyed with the reason', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Breakout' }).click();
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await tray.getByRole('button', { name: 'micro:bit', exact: true }).click();
+    await tray.getByRole('button', { name: 'LED', exact: true }).click();
+    const picker = page.getByRole('region', { name: /^Where does/ });
+    // The short leg to GND.
+    await page.getByRole('button', { name: 'led1 − short leg → not joined' }).click();
+    await expect(picker).toBeVisible();
+    await picker.getByRole('button', { name: 'GND', exact: true }).click();
+    await expect(picker).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'led1 − short leg → GND' })).toBeVisible();
+    // The long leg: straight to 3V would burn the LED out, so that choice is greyed.
+    await page.getByRole('button', { name: 'led1 + long leg → not joined' }).click();
+    const threeV = picker.getByRole('button', { name: /^3V/ });
+    await expect(threeV).toBeDisabled();
+    await expect(threeV).toContainText('would burn out');
+    // Add a resistor in between, then pick where its other leg goes.
+    await picker.getByRole('button', { name: 'Add a resistor in between', exact: true }).click();
+    await expect(picker.getByRole('heading')).toHaveText('Where does r1 b go?');
+    await picker.getByRole('button', { name: 'P0', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'r1 b → P0' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'led1 + long leg → r1 a' })).toBeVisible();
+    const breakout = page.getByRole('img', { name: 'Breakout' });
+    await expect(breakout.locator('path.wire')).toHaveCount(2);
+    // Every change can be undone.
+    await page.getByRole('button', { name: 'Undo' }).first().click();
+    await expect(page.getByRole('button', { name: 'r1 b → not joined' })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('connect all grounds joins the battery − to the micro:bit GND in one tap', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Breakout' }).click();
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await tray.getByRole('button', { name: 'micro:bit', exact: true }).click();
+    await tray.getByRole('button', { name: 'Battery pack', exact: true }).click();
+    await page.getByRole('button', { name: 'Connect all grounds' }).click();
+    await expect(page.getByRole('button', { name: 'bat1 - → GND' })).toBeVisible();
   });
 
   test('tapping a hole on the breadboard highlights every hole joined to it', async ({ page }) => {

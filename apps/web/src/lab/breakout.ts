@@ -5,7 +5,9 @@
 // and the diagram (EL-15): which points share a node, never where the parts sit.
 import type { Circuit, Part } from '../../../../packages/circuit/src/model';
 import { PARTS } from '../../../../packages/circuit/src/parts';
-import { connections } from '../../../../packages/circuit/src/solve';
+import { isHole } from '../../../../packages/circuit/src/breadboard';
+import { connections, solve } from '../../../../packages/circuit/src/solve';
+import { freeHoleOn, nextId } from './layout';
 
 /** The pins the lab can wire (micro:bit). */
 export const MAIN_PINS = ['P0', 'P1', 'P2', '3V', 'GND'] as const;
@@ -96,7 +98,7 @@ export function layoutBreakout(circuit: Circuit, allPins = false): Breakout {
     circuit.parts.find((p) => p.kind === 'battery') ??
     null;
   const hub = hubPart ? { id: hubPart.id, kind: hubPart.kind as 'microbit' | 'battery' } : null;
-  const point = (p: Part, pin: string) => p.at[pin] ?? `${p.id}.${pin}`;
+  const point = pointOf;
 
   const pinNames: string[] = !hubPart
     ? []
@@ -147,3 +149,124 @@ export function layoutBreakout(circuit: Circuit, allPins = false): Breakout {
 /** The y of a board pin, for drawing a wire to it. */
 export const pinY = (b: Breakout, name: string): number | null =>
   b.pins.find((p) => p.name === name)?.y ?? null;
+
+/** A point where a part's pin sits: its breadboard hole, or a point off the board. */
+export const pointOf = (part: Part, pin: string): string => part.at[pin] ?? `${part.id}.${pin}`;
+
+/**
+ * Where a new wire can end on the node of `point` (EL-21): the point itself when it is off the
+ * board (a clip on a pin can take more than one wire), else a free hole in a strip on its node.
+ * Null when every strip on the node is full.
+ */
+function wireEnd(point: string, circuit: Circuit, nodeOf: (p: string) => number): string | null {
+  if (!isHole(point)) return point;
+  return freeHoleOn(nodeOf(point), circuit, nodeOf);
+}
+
+/**
+ * Joins a part's leg to a point with a new wire (EL-21), or null when there is no free hole on
+ * one side. The wire goes between free holes, so nothing already in place moves.
+ */
+export function joinLeg(circuit: Circuit, partId: string, pin: string, to: string): Circuit | null {
+  const part = circuit.parts.find((p) => p.id === partId);
+  if (!part) return null;
+  const nodeOf = connections(circuit);
+  const from = wireEnd(pointOf(part, pin), circuit, nodeOf);
+  const end = wireEnd(to, circuit, nodeOf);
+  if (!from || !end || from === end) return null;
+  const id = nextId('wire', circuit);
+  return {
+    parts: circuit.parts.map((p) => ({ ...p, at: { ...p.at } })),
+    wires: [...circuit.wires.map((w) => ({ ...w })), { id, from, to: end }]
+  };
+}
+
+export interface LegChoice {
+  /** A board pin of the hub, or another part's leg. */
+  kind: 'pin' | 'part';
+  /** The pin's name, or the other part's id. */
+  name: string;
+  /** The other part's leg (kind 'part'). */
+  pin: string | null;
+  /** The point the wire goes to. */
+  point: string;
+  /** Joined already; greyed with why (a translation key) when it can't or shouldn't be chosen. */
+  joined: boolean;
+  reason: string | null;
+}
+
+/**
+ * Where a leg can go (EL-21): the hub's usable pins, then every other part's legs. A choice is
+ * greyed with a reason when it joins the part to itself, when there is no free hole for the wire,
+ * or when the new wire would make a problem the circuit didn't have (an LED straight to 3V would
+ * burn out; a short circuit), shown as `lab_unsafe_<problem>`.
+ */
+export function legChoices(circuit: Circuit, partId: string, pin: string): LegChoice[] {
+  const part = circuit.parts.find((p) => p.id === partId);
+  if (!part) return [];
+  const nodeOf = connections(circuit);
+  const here = nodeOf(pointOf(part, pin));
+  const before = new Set(solve(circuit).problems.map((q) => `${q.key}:${q.part}`));
+  const hub =
+    circuit.parts.find((p) => p.kind === 'microbit') ??
+    circuit.parts.find((p) => p.kind === 'battery') ??
+    null;
+  const targets: Array<Omit<LegChoice, 'joined' | 'reason'>> = [];
+  if (hub && hub !== part)
+    for (const name of hub.kind === 'microbit' ? MAIN_PINS : (['+', '-'] as const))
+      targets.push({ kind: 'pin', name, pin: null, point: pointOf(hub, name) });
+  for (const other of circuit.parts)
+    if (other !== hub && !(other === part && PARTS[other.kind].pins.length < 2))
+      for (const otherPin of PARTS[other.kind].pins)
+        if (!(other === part && otherPin === pin))
+          targets.push({
+            kind: 'part',
+            name: other.id,
+            pin: otherPin,
+            point: pointOf(other, otherPin)
+          });
+
+  return targets.map((target) => {
+    const joined = nodeOf(target.point) === here;
+    if (joined) return { ...target, joined, reason: null };
+    if (target.kind === 'part' && target.name === partId)
+      return { ...target, joined, reason: 'lab_unsafe_same_part' };
+    const next = joinLeg(circuit, partId, pin, target.point);
+    if (!next) return { ...target, joined, reason: 'lab_no_room' };
+    const fresh = solve(next).problems.find((q) => !before.has(`${q.key}:${q.part}`));
+    return {
+      ...target,
+      joined,
+      reason: fresh ? `lab_unsafe_${fresh.key.replace(/^circuit_/, '')}` : null
+    };
+  });
+}
+
+/** The ground of each part that has one: the micro:bit's GND, a battery's −, a driver's GND. */
+const GROUND_PINS: Partial<Record<Part['kind'], string>> = {
+  microbit: 'GND',
+  battery: '-',
+  'motor-driver': 'GND'
+};
+
+/**
+ * Connect all grounds (EL-22): every ground joined to the first one with a wire. Null when they
+ * are joined already (or there is only one), or when a strip is full.
+ */
+export function joinGrounds(circuit: Circuit): Circuit | null {
+  const grounds = circuit.parts.flatMap((p) => {
+    const pin = GROUND_PINS[p.kind];
+    return pin ? [{ part: p.id, pin, point: pointOf(p, pin) }] : [];
+  });
+  const first = grounds[0];
+  if (!first) return null;
+  let next = circuit;
+  for (const g of grounds.slice(1)) {
+    const nodeOf = connections(next);
+    if (nodeOf(g.point) === nodeOf(first.point)) continue;
+    const joined = joinLeg(next, g.part, g.pin, first.point);
+    if (!joined) return null;
+    next = joined;
+  }
+  return next === circuit ? null : next;
+}

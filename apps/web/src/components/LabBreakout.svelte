@@ -4,20 +4,73 @@
   // it, with a wire from every leg to the pin it is joined to, coloured by job and tagged with the
   // pin's name. Legs that meet another part say which. The same circuit as the breadboard and the
   // diagram (EL-15). Tap a part to choose it. A list below says the same for screen readers.
-  import { BREAKOUT, type Breakout, type Job, pinY } from '../lab/breakout';
+  // Tap a leg, then pick where it goes (EL-21): the board's pins and the other parts' legs, with
+  // unsafe or meaningless choices greyed and the reason shown; the wire draws itself.
+  import {
+    BREAKOUT,
+    type Breakout,
+    type Job,
+    type LegChoice,
+    legChoices,
+    pinY
+  } from '../lab/breakout';
+  import type { Circuit } from '../../../../packages/circuit/src/model';
   import type { PartKind } from '../../../../packages/circuit/src/parts';
 
+  interface Leg {
+    part: string;
+    pin: string;
+  }
   interface Props {
     breakout: Breakout;
+    circuit: Circuit;
     selected: string | null;
     label: string;
     labels: Record<string, string>;
     partName: (kind: PartKind) => string;
     onchoose: (id: string) => void;
+    /** Join the leg to a point; false when it couldn't be joined. */
+    onjoin: (part: string, pin: string, point: string) => boolean;
+    /** Put a resistor in between: the resistor's free leg to pick next, or null. */
+    onresistor: (part: string, pin: string) => Leg | null;
   }
-  let { breakout, selected, label, labels, partName, onchoose }: Props = $props();
+  let {
+    breakout,
+    circuit,
+    selected,
+    label,
+    labels,
+    partName,
+    onchoose,
+    onjoin,
+    onresistor
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const B = BREAKOUT;
+
+  let picking = $state<Leg | null>(null);
+  const choices = $derived(picking ? legChoices(circuit, picking.part, picking.pin) : []);
+  const kindOf = (id: string) => circuit.parts.find((p) => p.id === id)?.kind ?? null;
+  // Legs are named for learning: an LED's long leg is +, its short leg − (EL-21).
+  const legName = (id: string, pin: string) => {
+    if (kindOf(id) === 'led') return pin === 'anode' ? t('lab_leg_anode') : t('lab_leg_cathode');
+    return pin;
+  };
+  const choiceText = (c: LegChoice) => {
+    if (c.kind === 'pin') return pinLabel(c.name);
+    const kind = kindOf(c.name);
+    return `${kind ? partName(kind) : ''} ${c.name}: ${legName(c.name, c.pin ?? '')}`;
+  };
+  function pick(id: string, pin: string) {
+    picking = picking?.part === id && picking.pin === pin ? null : { part: id, pin };
+  }
+  function choose(c: LegChoice) {
+    if (!picking || c.joined || c.reason) return;
+    if (onjoin(picking.part, picking.pin, c.point)) picking = null;
+  }
+  function resistor() {
+    if (picking) picking = onresistor(picking.part, picking.pin);
+  }
 
   // Red for 3 V or battery +, black for GND or battery −, one colour per signal pin (EL-13).
   const COLOUR: Record<Job, string> = {
@@ -94,7 +147,18 @@
         {partName(part.kind)} · {part.id}
       </text>
       {#each part.legs as leg (leg.pin)}
-        <circle cx={B.partX} cy={leg.y} r="5" fill={COLOUR[leg.job]} />
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <circle
+          cx={B.partX}
+          cy={leg.y}
+          r={picking?.part === part.id && picking.pin === leg.pin ? 8 : 5}
+          fill={COLOUR[leg.job]}
+          onclick={(event) => {
+            event.stopPropagation();
+            pick(part.id, leg.pin);
+          }}
+        />
         <text x={B.partX + 10} y={leg.y + 4} class="leg">{leg.pin}</text>
         <text x={B.partX + B.partW - 8} y={leg.y + 4} class="tag" text-anchor="end">
           {tagText(leg)}
@@ -111,12 +175,60 @@
         {partName(part.kind)}
         {part.id}
       </button>:
-      {#each part.legs as leg, i (leg.pin)}
-        {leg.pin} → {tagText(leg)}{i < part.legs.length - 1 ? '; ' : ''}
-      {/each}
+      <ul class="legs">
+        {#each part.legs as leg (leg.pin)}
+          <li>
+            <button
+              type="button"
+              class="leg-button"
+              aria-expanded={picking?.part === part.id && picking.pin === leg.pin}
+              onclick={() => pick(part.id, leg.pin)}
+            >
+              {part.id}
+              {legName(part.id, leg.pin)} → {tagText(leg)}
+            </button>
+          </li>
+        {/each}
+      </ul>
     </li>
   {/each}
 </ul>
+
+{#if picking}
+  {@const leg = picking}
+  <section class="picker" aria-labelledby="lab-pick-title">
+    <h3 id="lab-pick-title">
+      {t('lab_pick_title').replace('{n}', `${leg.part} ${legName(leg.part, leg.pin)}`)}
+    </h3>
+    <ul class="choices">
+      {#each choices as c (c.point + c.name + String(c.pin))}
+        <li>
+          <button
+            type="button"
+            class="choice"
+            disabled={c.joined || c.reason !== null}
+            onclick={() => choose(c)}
+          >
+            <span class="choice-name">{choiceText(c)}</span>
+            {#if c.joined}
+              <span class="why">{t('lab_pick_joined')}</span>
+            {:else if c.reason}
+              <span class="why">{t(c.reason)}</span>
+            {/if}
+          </button>
+        </li>
+      {/each}
+      {#if kindOf(leg.part) !== 'resistor'}
+        <li>
+          <button type="button" class="choice" onclick={resistor}>
+            <span class="choice-name">{t('lab_pick_resistor')}</span>
+          </button>
+        </li>
+      {/if}
+    </ul>
+    <button type="button" onclick={() => (picking = null)}>{t('lab_pick_cancel')}</button>
+  </section>
+{/if}
 
 <style>
   .breakout {
@@ -177,5 +289,47 @@
   }
   .breakout-list button {
     font: inherit;
+  }
+  .legs {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0.5rem;
+  }
+  .leg-button {
+    min-height: 2.75rem;
+    margin: 0.125rem 0;
+    text-align: left;
+  }
+  .picker {
+    border: 2px solid #087e8b;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin: 0.5rem 0;
+    max-width: 40rem;
+  }
+  .picker h3 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+  }
+  .choices {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.5rem;
+  }
+  .choice {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0.25rem 0;
+    text-align: left;
+    font: inherit;
+  }
+  .choice:disabled {
+    color: #5f6b6d;
+    background: #f1f4f4;
+  }
+  .why {
+    display: block;
+    font-size: 0.8125rem;
   }
 </style>
