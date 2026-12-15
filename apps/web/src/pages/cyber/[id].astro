@@ -1,0 +1,19 @@
+---
+// An Cyber topic page (cyber spec CY-1), on the shared topic page.
+import type { CollectionEntry } from 'astro:content';
+import TopicPage from '../../components/TopicPage.astro';
+import { getTopics } from '../../topics/load';
+
+export async function getStaticPaths() {
+  const topics = await getTopics('cyber');
+  return topics.map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+
+interface Props {
+  topic: CollectionEntry<'cyber'>;
+}
+
+const { topic } = Astro.props;
+---
+
+<TopicPage kind="cyber" topic={topic} />

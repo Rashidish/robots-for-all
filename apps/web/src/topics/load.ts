@@ -1,18 +1,20 @@
 // Loads a kind's topics (machines spec §6, electronics spec §6) and enforces the rules that need
 // the body, the folder or the lessons. A broken topic, or a lesson naming a missing one, fails the
-// build. One loader for every kind: Machines and Electronics.
+// build. One loader for every kind: Machines, Electronics and Cyber.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { showDrafts } from '../lessons/load';
 import { isVisible } from '../lessons/schema';
 import { hidden } from '../withdrawn';
+import { CYBER_FAMILIES, CYBER_SECTIONS } from '../cyber/schema';
 import { ELECTRONICS_FAMILIES } from '../electronics/schema';
 import { circuitIds } from '../lab/circuits';
 import { MACHINE_FAMILIES } from '../machines/schema';
-import { checkSections, linkProblems } from './schema';
+import { checkSections, linkProblems, TOPIC_SECTIONS } from './schema';
 import { getTopicTranslations } from './translations';
 
-export type TopicKind = 'machines' | 'electronics';
-export type TopicEntry = CollectionEntry<'machines'> | CollectionEntry<'electronics'>;
+export type TopicKind = 'machines' | 'electronics' | 'cyber';
+export type TopicEntry =
+  CollectionEntry<'machines'> | CollectionEntry<'electronics'> | CollectionEntry<'cyber'>;
 
 export const KINDS = {
   machines: {
@@ -20,13 +22,29 @@ export const KINDS = {
     families: MACHINE_FAMILIES as readonly string[],
     /** The withdrawn list's key (content/site/withdrawn.json). */
     withdrawn: 'machine' as const,
+    sections: TOPIC_SECTIONS as readonly string[],
+    title: 'Machines',
+    what: 'machine',
     lessonParts: (l: CollectionEntry<'lessons'>) => l.data.machines
   },
   electronics: {
     route: '/electronics/',
     families: ELECTRONICS_FAMILIES as readonly string[],
     withdrawn: 'electronics' as const,
+    sections: TOPIC_SECTIONS as readonly string[],
+    title: 'Electronics',
+    what: 'electronics topic',
     lessonParts: (l: CollectionEntry<'lessons'>) => l.data.electronics
+  },
+  cyber: {
+    route: '/cyber/',
+    families: CYBER_FAMILIES as readonly string[],
+    withdrawn: 'cyber' as const,
+    /** The Lookout Check sections (cyber spec CY-1, CY-2). */
+    sections: CYBER_SECTIONS as readonly string[],
+    title: 'Cyber',
+    what: 'Cyber topic',
+    lessonParts: (l: CollectionEntry<'lessons'>) => l.data.cyber
   }
 } satisfies Record<TopicKind, unknown>;
 
@@ -42,6 +60,11 @@ const pictures: Record<TopicKind, Record<string, string>> = {
     import: 'default'
   }),
   electronics: import.meta.glob<string>('../../../../content/electronics/*/picture.svg', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
+  }),
+  cyber: import.meta.glob<string>('../../../../content/cyber/*/picture.svg', {
     eager: true,
     query: '?raw',
     import: 'default'
@@ -75,7 +98,8 @@ async function load(kind: TopicKind): Promise<TopicEntry[]> {
     if (topic.data.id !== topic.id) {
       problems.push(`${topic.id}: front matter id "${topic.data.id}" must match the folder name`);
     }
-    for (const p of checkSections(topic.body ?? '')) problems.push(`${topic.id}: ${p}`);
+    for (const p of checkSections(topic.body ?? '', config.sections))
+      problems.push(`${topic.id}: ${p}`);
     const lab = 'lab' in topic.data ? topic.data.lab : null;
     if (lab && !circuitIds().has(lab))
       problems.push(`${topic.id}: lab circuit "${lab}" not found in content/circuits/`);
@@ -91,7 +115,7 @@ async function load(kind: TopicKind): Promise<TopicEntry[]> {
     )
   );
   const ids = new Set(all.map((t) => t.id));
-  const what = kind === 'machines' ? 'machine' : 'electronics topic';
+  const what = config.what;
   for (const lesson of lessons) {
     for (const id of config.lessonParts(lesson)) {
       if (!ids.has(id))
@@ -101,8 +125,7 @@ async function load(kind: TopicKind): Promise<TopicEntry[]> {
   // Topic translations are checked with the topics (machines spec FR-10).
   await getTopicTranslations(kind);
   if (problems.length > 0) {
-    const title = kind === 'machines' ? 'Machines' : 'Electronics';
-    throw new Error(`${title} problems:\n- ${problems.join('\n- ')}`);
+    throw new Error(`${config.title} problems:\n- ${problems.join('\n- ')}`);
   }
   const family = (f: string) => config.families.indexOf(f);
   return (

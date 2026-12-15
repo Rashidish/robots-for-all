@@ -4,6 +4,14 @@ import type { Circuit } from '../../packages/circuit/src/model';
 
 // The electronics lab on a 360 px phone (electronics lab EL-b). Parts and wires go in by hole
 // name here, the keyboard way; tapping holes does the same thing.
+// These tests build on the breadboard, so the lab opens there unless a test picked a view;
+// opening in Breakout first and a lesson's lock are in electronics-lab-views.spec.ts (EL-f2).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('rfa-lab-view')) localStorage.setItem('rfa-lab-view', 'board');
+  });
+});
+
 test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
   test('an LED with no resistor burns out; undo, add a resistor and it lights; works offline', async ({
     page,
@@ -652,5 +660,224 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await expect(board.locator('rect.pin.joined')).toHaveCount(0);
     await board.locator('g.hole').first().dispatchEvent('click');
     expect(await board.locator('rect.pin.joined').count()).toBeGreaterThanOrEqual(5);
+  });
+});
+
+test.describe('The parts library (electronics lab EL-17 to EL-19)', () => {
+  test('families, search and pictures; a part tapped lands on the board', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    const pictures: string[] = [];
+    page.on('response', (r) => {
+      if (r.url().endsWith('/picture.svg')) pictures.push(`${String(r.status())} ${r.url()}`);
+    });
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await expect(library).toBeVisible();
+    // No lesson here, so every part shows and there's no kit to lift.
+    await expect(library.getByRole('listitem')).toHaveCount(11);
+    await expect(library.getByRole('button', { name: 'Show all parts' })).toHaveCount(0);
+    await library.getByRole('button', { name: 'Muscles' }).click();
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add LED',
+      'Add Buzzer',
+      'Add Motor'
+    ]);
+    await library.getByRole('button', { name: 'All', exact: true }).click();
+    await library.getByLabel('Search parts').fill('motor');
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add Motor',
+      'Add Motor driver'
+    ]);
+    await expect(library.getByRole('link', { name: 'About this part' }).first()).toHaveAttribute(
+      'href',
+      '/electronics/dc-motor/'
+    );
+    await expect.poll(() => pictures.some((p) => p.startsWith('200 '))).toBe(true);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+    await library.getByRole('button', { name: 'Add Motor', exact: true }).click();
+    await expect(library).toBeHidden();
+    await expect(page.getByRole('img', { name: 'Breadboard' }).locator('g.part')).toHaveCount(1);
+  });
+
+  test('the library’s pictures still show offline once it has been opened', async ({
+    page,
+    context
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    const first = library.locator('img').first();
+    await expect
+      .poll(() => first.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+    await library.getByRole('button', { name: 'Close' }).click();
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    await expect
+      .poll(() =>
+        library
+          .locator('img')
+          .first()
+          .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)
+      )
+      .toBe(true);
+  });
+
+  test('a lesson’s kit shows first; Show all parts lifts it', async ({ page }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    await section.getByRole('button', { name: 'Parts library' }).click();
+    const library = page.getByRole('dialog', { name: 'Parts library' });
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveText([
+      'Add Battery pack',
+      'Add Resistor',
+      'Add LED'
+    ]);
+    await library.getByRole('button', { name: 'Show all parts' }).click();
+    await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(11);
+  });
+});
+
+test.describe('Guided build (electronics lab EL-24)', () => {
+  test('step by step: each outline shows where the next part goes, and the step is checked', async ({
+    page
+  }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    const guide = section.getByRole('region', { name: 'Step by step' });
+    await guide.getByRole('button', { name: 'Build it step by step' }).click();
+    await expect(guide).toContainText('Step 1 of 4:');
+    await expect(guide).toContainText('Resistor (c3, c6)');
+    const board = section.getByRole('img', { name: 'Breadboard' });
+    await expect(board.locator('g.outline')).toHaveCount(1);
+    // Only the battery is left; the resistor goes where its outline is.
+    await section.getByText('Place by hole name').click();
+    const tray = section.getByRole('toolbar', { name: 'Parts' });
+    await tray.getByRole('button', { name: 'Resistor', exact: true }).click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('c3');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await expect(guide).toContainText('Step 2 of 4:');
+    await expect(guide).toContainText('LED (d6, d7)');
+    await tray.getByRole('button', { name: 'LED', exact: true }).click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('d6');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await expect(guide).toContainText('Step 3 of 4:');
+    for (const [from, to] of [
+      ['+t3', 'a3'],
+      ['-t7', 'a7']
+    ] as const) {
+      await section.getByRole('textbox', { name: 'From' }).fill(from);
+      await section.getByRole('textbox', { name: 'To', exact: true }).fill(to);
+      await section.getByRole('button', { name: 'Add wire' }).click();
+    }
+    await expect(guide).toContainText('You built it! Every step is done.');
+    await expect(board.locator('g.outline')).toHaveCount(0);
+    await expect(section.getByRole('region', { name: 'Challenge' })).toContainText(
+      'Challenge done!'
+    );
+  });
+});
+
+test.describe('The serial window (electronics lab EL-29)', () => {
+  const saveProgram = (python: string) => {
+    window.localStorage.setItem(
+      'rfa-code-v1',
+      JSON.stringify({
+        current: 'p1',
+        programs: { p1: { id: 'p1', name: 'Light meter', updated: 1, workspace: {}, python } }
+      })
+    );
+  };
+
+  test('with a micro:bit on the board, the window waits for printing', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial).toContainText('Nothing printed yet.');
+    await expect(serial.getByRole('button', { name: 'Save as CSV' })).toBeDisabled();
+    await expect(serial.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  });
+
+  test('what the program prints shows as text and a graph, and saves as CSV', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(
+      saveProgram,
+      'from microbit import *\nn = 0\nwhile True:\n    n += 1\n    print("light:", n * 10)\n    sleep(100)\n'
+    );
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'micro:bit program' });
+    await panel.getByRole('button', { name: 'Run' }).click();
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial.getByRole('log')).toContainText('light: 30', { timeout: 30_000 });
+    await expect(serial.getByRole('img', { name: /^Graph of the numbers printed/ })).toBeVisible();
+    await serial.getByRole('button', { name: 'Pause' }).click();
+    const download = page.waitForEvent('download');
+    await serial.getByRole('button', { name: 'Save as CSV' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('serial-log.csv');
+    const csv = await file.createReadStream().then(async (stream) => {
+      let text = '';
+      for await (const chunk of stream) text += String(chunk);
+      return text;
+    });
+    expect(csv.split('\n')[0]).toBe('seconds,line,1');
+    expect(csv).toContain(',light: 10,10');
+    await serial.getByRole('button', { name: 'Clear' }).click();
+    await expect(serial).toContainText('Nothing printed yet.');
+  });
+});
+
+test.describe('Sensors to play with while running (electronics lab EL-28)', () => {
+  test('the light slider changes what the running program reads', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript((python: string) => {
+      window.localStorage.setItem(
+        'rfa-code-v1',
+        JSON.stringify({
+          current: 'p1',
+          programs: { p1: { id: 'p1', name: 'Light meter', updated: 1, workspace: {}, python } }
+        })
+      );
+    }, 'from microbit import *\nwhile True:\n    print(display.read_light_level())\n    sleep(100)\n');
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'micro:bit program' });
+    await panel.getByRole('button', { name: 'Run' }).click();
+    await expect(panel.getByText('Play with the micro:bit')).toBeVisible({ timeout: 30_000 });
+    await expect(panel.getByRole('button', { name: 'shake' })).toBeVisible();
+    await expect(panel.getByRole('checkbox', { name: /Tilt the phone/ })).toBeVisible();
+    await panel.getByRole('slider', { name: /^Light level/ }).fill('200');
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial.getByRole('log')).toContainText('200', { timeout: 15_000 });
+    await panel.getByRole('button', { name: 'Stop' }).click();
+    await expect(panel.getByText('Play with the micro:bit')).toBeHidden();
   });
 });
