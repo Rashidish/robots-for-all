@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.96 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 2.97 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,7 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
-| B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
+| B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet, and do the speed arrows look right (longest where a part moves fastest, none at the ends of a slider's stroke)? Open the lesson *p1-gear-01*: is *Try it on screen* there and does it help the lesson? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
 | B301 | **The lab's status bar, pin facts and power warnings** (EL-g3): on a cheap Android phone, open the lab and build a circuit with a mistake (an LED the wrong way round, then a motor on a battery pack with the grounds apart). Does the status bar say what's wrong in words a Grade 6 learner understands, and does *Fix* put it right? Is the total current believable for the circuit? In the breakout view tap *Pin facts* and each pin: are the facts right for a micro:bit V2 (an electronics teacher checks P3 to P20 against the board's pinout)? Does a screen reader announce the status when it changes? | | |
 | B300 | **Tap a leg, then pick where it goes** (EL-g1): on a cheap Android phone, open the lab, tap *Breakout*, add a micro:bit and an LED. Tap the LED's *− short leg* and pick GND, then its *+ long leg*: is *3V* greyed with a reason a learner understands? Tap *Add a resistor in between* and pick P0 for the resistor's other leg: do the wires draw themselves and does the breadboard view show the same circuit? Are the buttons big enough to tap, and does a screen reader read each choice and its reason? Does *Connect all grounds* join a battery pack's − to GND? | | |
@@ -386,6 +386,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 2.97 | 2026-12-15 | B309: speed arrows and Try it on lesson pages (TI-a3) |
 | 2.96 | 2026-12-15 | B309: Try it on a phone (TI-a2) |
 | 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
 | 2.88 | 2026-12-14 | B301: the lab's status bar, pin facts and power warnings (EL-g3) |

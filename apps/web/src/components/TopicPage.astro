@@ -226,7 +226,7 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
     <LabEmbed id={labId} circuit={labCircuit} goal={labGoal} page={`${route}/${topic.id}`} />
   )}
 
-  {tryIt && <TryItEmbed file={tryIt} />}
+  {tryIt && <TryItEmbed machines={tryIt.machines} />}
 
   {topicLessons.length > 0 && (
     <section aria-labelledby="topic-lessons-title">
