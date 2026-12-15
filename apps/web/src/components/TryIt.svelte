@@ -673,7 +673,15 @@
             onchange={changed}
           />
           {#if level !== 'junior'}
-            <output>{values[s.id]}{def?.unit === 'mm' ? ' mm' : ''}</output>
+            <output>
+              {values[s.id]}{def?.unit === 'mm'
+                ? ' mm'
+                : def?.unit === 'deg'
+                  ? '°'
+                  : def?.unit === 'g'
+                    ? ' g'
+                    : ''}
+            </output>
           {/if}
         </label>
       {/if}

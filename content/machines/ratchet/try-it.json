@@ -1,0 +1,68 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "ratchet",
+      "kind": "ratchet",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "teeth",
+          "min": 6,
+          "max": 40,
+          "value": 20
+        },
+        {
+          "id": "swing",
+          "min": 10,
+          "max": 90,
+          "value": 30
+        }
+      ],
+      "junior": "swing",
+      "predict": "speed",
+      "change": {
+        "slider": "swing",
+        "to": 70
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "ratchet_teeth",
+      "machine": "ratchet",
+      "measure": "teethPerSwing",
+      "targets": [2],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "ratchet_step",
+      "machine": "ratchet",
+      "measure": "stepAngle",
+      "targets": [45, 60, 90],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "ratchet_speed",
+      "machine": "ratchet",
+      "measure": "outputRpm",
+      "targets": [5, 10, 15],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

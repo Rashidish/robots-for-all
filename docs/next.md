@@ -551,7 +551,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
       - [x] **TI-c2e2: a Phase 2 lesson** (2026-12-15, #560): *Gears your code turns* (`p2-gears-01`, Grade 7, in review) pairs the gear train with a program that runs the motor for 3 seconds, then stops.
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review. In parts:
   - [x] **TI-d1: rack and pinion, worm and wheel, planetary gears** (2026-12-15, #561): three new kinds in the engine with worked-example tests, their Try its (in review) with three challenges each, words, and Print this machine.
-  - [ ] **TI-d2: ratchet, lever, wheel and axle, scissor lift, universal joint.**
+  - [x] **TI-d2: ratchet, lever, wheel and axle, scissor lift, universal joint** (2026-12-15, #562): five new kinds in the engine with worked-example tests, a push (effort) prediction, their Try its (in review) with three challenges each, words, and Print this machine.
   - [ ] **TI-d3: flywheel, spring, damper.**
   - [ ] **TI-d4: the 6 Feel the difference parts** (bearing, bushing, thrust washer, collar, pin and key, threaded fastener).
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14), in parts:

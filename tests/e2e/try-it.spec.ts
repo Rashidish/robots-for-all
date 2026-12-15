@@ -224,3 +224,22 @@ test('the rack, worm and planetary gear Try its open and draw (TI-d1)', async ({
     await expect(drawing.locator('path').first(), topic).toBeAttached();
   }
 });
+
+test('the ratchet, lever, winch, scissor lift and universal joint Try its open and draw (TI-d2)', async ({
+  page
+}) => {
+  for (const [topic, name] of [
+    ['ratchet', 'Ratchet and pawl'],
+    ['lever', 'Lever'],
+    ['wheel-and-axle', 'Wheel and axle'],
+    ['scissor-lift', 'Scissor lift'],
+    ['universal-joint', 'Universal joint']
+  ] as const) {
+    await page.goto(`/machines/${topic}/`);
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    const drawing = section.getByRole('img', { name: `The machine: ${name}` });
+    await expect(drawing, topic).toBeVisible();
+    await expect(drawing.locator('line').first(), topic).toBeAttached();
+  }
+});

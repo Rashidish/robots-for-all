@@ -1,0 +1,74 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "winch",
+      "kind": "wheel-axle",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "wheel",
+          "min": 40,
+          "max": 200,
+          "value": 100
+        },
+        {
+          "id": "axle",
+          "min": 6,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "weight",
+          "min": 50,
+          "max": 1000,
+          "value": 500
+        }
+      ],
+      "junior": "wheel",
+      "predict": "effort",
+      "change": {
+        "slider": "wheel",
+        "to": 160
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "winch_easy",
+      "machine": "winch",
+      "measure": "advantage",
+      "targets": [4],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "winch_advantage",
+      "machine": "winch",
+      "measure": "advantage",
+      "targets": [5, 8, 10],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "winch_speed",
+      "machine": "winch",
+      "measure": "ropeSpeed",
+      "targets": [30, 50, 80],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

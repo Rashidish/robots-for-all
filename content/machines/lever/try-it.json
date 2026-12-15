@@ -1,0 +1,74 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "lever",
+      "kind": "lever",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 40,
+          "value": 20
+        },
+        {
+          "id": "effort",
+          "min": 20,
+          "max": 150,
+          "value": 50
+        },
+        {
+          "id": "load",
+          "min": 20,
+          "max": 150,
+          "value": 50
+        },
+        {
+          "id": "weight",
+          "min": 50,
+          "max": 1000,
+          "value": 400
+        }
+      ],
+      "junior": "effort",
+      "predict": "effort",
+      "change": {
+        "slider": "effort",
+        "to": 100
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "lever_half",
+      "machine": "lever",
+      "measure": "advantage",
+      "targets": [2],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "lever_advantage",
+      "machine": "lever",
+      "measure": "advantage",
+      "targets": [3, 4, 5],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "lever_lift",
+      "machine": "lever",
+      "measure": "loadMoves",
+      "targets": [2, 3],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
+    }
+  ]
+}
