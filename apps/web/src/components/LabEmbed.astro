@@ -6,6 +6,7 @@ import type { Circuit } from '../../../../packages/circuit/src/model';
 import { m } from '../i18n';
 import { labShop } from '../parts/lab-shop';
 import type { GoalCheck } from '../lab/goal';
+import { getTopics } from '../topics/load';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -15,8 +16,11 @@ interface Props {
   page: string;
   /** The circuit's challenge (EL-10), if it has one. */
   goal?: GoalCheck[] | null;
+  /** The Electronics topics the page uses: their parts come first in the library (EL-18). */
+  kitTopics?: string[];
 }
-const { id, circuit, page, goal = null } = Astro.props;
+const { id, circuit, page, goal = null, kitTopics = [] } = Astro.props;
+const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^(lab|circuit)_/.test(key))
@@ -39,6 +43,8 @@ const shop = await labShop();
     data-goal={JSON.stringify(goal)}
     data-store={`rfa-lab-circuit:${page}:${id}`}
     data-shop={JSON.stringify(shop)}
+    data-topics={JSON.stringify(topics)}
+    data-kit={JSON.stringify(kitTopics)}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -53,6 +59,8 @@ const shop = await labShop();
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
       const storeKey = target.dataset['store'];
+      const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
+      const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
         { name: string; zar: [number, number] }
@@ -67,6 +75,8 @@ const shop = await labShop();
               shop,
               start: start as never,
               goal: goal as never,
+              topics,
+              kitTopics,
               ...(storeKey ? { storeKey } : {})
             }
           });
