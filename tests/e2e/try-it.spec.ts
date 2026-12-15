@@ -243,3 +243,18 @@ test('the ratchet, lever, winch, scissor lift and universal joint Try its open a
     await expect(drawing.locator('line').first(), topic).toBeAttached();
   }
 });
+
+test('the flywheel, spring and damper Try its open and draw (TI-d3)', async ({ page }) => {
+  for (const [topic, name] of [
+    ['flywheel', 'Flywheel'],
+    ['spring', 'Spring'],
+    ['damper', 'Spring and damper']
+  ] as const) {
+    await page.goto(`/machines/${topic}/`);
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    const drawing = section.getByRole('img', { name: `The machine: ${name}` });
+    await expect(drawing, topic).toBeVisible();
+    await expect(drawing.locator('rect, circle').first(), topic).toBeAttached();
+  }
+});

@@ -552,7 +552,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review. In parts:
   - [x] **TI-d1: rack and pinion, worm and wheel, planetary gears** (2026-12-15, #PRUMu): three new kinds in the engine with worked-example tests, their Try its (in review) with three challenges each, words, and Print this machine.
   - [x] **TI-d2: ratchet, lever, wheel and axle, scissor lift, universal joint** (2026-12-15, #PRUMt): five new kinds in the engine with worked-example tests, a push (effort) prediction, their Try its (in review) with three challenges each, words, and Print this machine.
-  - [ ] **TI-d3: flywheel, spring, damper.**
+  - [x] **TI-d3: flywheel, spring, damper** (2026-12-15, #PRUMs): three new kinds in the engine with worked-example tests (resonance included), a coast prediction, their Try its (in review) with three challenges each, words, and Print this machine.
   - [ ] **TI-d4: the 6 Feel the difference parts** (bearing, bushing, thrust washer, collar, pin and key, threaded fastener).
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14), in parts:
   - [x] **CY-a1: Cyber library and topics** (2026-12-15, #549) (CY-1, CY-14): `content/cyber` on the shared topic engine (the Lookout Check sections, no stand-ins, Grade R as R), 13 AI-drafted topics in review with pictures without words and CAPS codes, `/cyber/` and its topic pages, `cyber` in lesson front matter, the withdrawn list and the CAPS report; no book text (CY-0). Core learning under the *libraries* module; Read to me's sub-switches come with CY-b.

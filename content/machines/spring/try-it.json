@@ -1,0 +1,73 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "spring",
+      "kind": "spring",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 120,
+          "value": 30
+        },
+        {
+          "id": "stiffness",
+          "min": 20,
+          "max": 200,
+          "value": 50
+        },
+        {
+          "id": "weight",
+          "min": 100,
+          "max": 1000,
+          "value": 500
+        },
+        {
+          "id": "shake",
+          "min": 2,
+          "max": 20,
+          "value": 5
+        }
+      ],
+      "junior": "weight",
+      "predict": "stroke",
+      "change": {
+        "slider": "rpm",
+        "to": 90
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "spring_half",
+      "machine": "spring",
+      "measure": "stretch",
+      "targets": [49],
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "spring_bounce",
+      "machine": "spring",
+      "measure": "naturalBpm",
+      "targets": [60, 120],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "spring_resonance",
+      "machine": "spring",
+      "measure": "amplitude",
+      "targets": [50, 100],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

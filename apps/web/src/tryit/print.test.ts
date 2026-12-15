@@ -71,6 +71,17 @@ describe('the parts of each kind', () => {
     expect(joint.parts[0]?.notes[0]).toContain('20 degrees');
   });
 
+  it('a flywheel, a spring and a damper print what card can make (TI-d3)', () => {
+    const fly = machineParts('flywheel', { rpm: 60, diameter: 100, mass: 200, kick: 1 }, w);
+    expect(fly.parts.map((p) => p.name)).toEqual(['Flywheel']);
+    expect(fly.parts[0]?.notes[0]).toContain('200 g');
+    const v = { rpm: 30, stiffness: 50, weight: 500, shake: 5 };
+    expect(machineParts('spring', v, w).parts[0]?.notes).toHaveLength(1);
+    const damper = machineParts('damper', { ...v, damping: 10 }, w);
+    expect(damper.parts[0]?.notes).toHaveLength(2);
+    expect(damper.needs).toContainEqual({ part: 'rubber-band', qty: 1 });
+  });
+
   it('a gear train: its gears, a board guide with the axles meshing apart, skewers and straws', () => {
     const { parts, needs } = machineParts(
       'gear-train',
