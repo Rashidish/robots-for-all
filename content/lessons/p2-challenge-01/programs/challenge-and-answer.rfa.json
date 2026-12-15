@@ -1,0 +1,169 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Challenge and answer",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          }
+        ]
+      },
+      {
+        "type": "x_on_radio_string",
+        "body": [
+          {
+            "type": "show_text",
+            "value": {
+              "type": "text",
+              "value": "?"
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "PAPAYA"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HAPPY"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "IT IS ME"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "GHOST"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "set",
+              "name": "asked",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "set",
+              "name": "asked",
+              "value": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            {
+              "type": "x_radio_send_string",
+              "value": {
+                "type": "text",
+                "value": "WORD?"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_string",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "asked"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 1
+                  }
+                },
+                "b": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "x_received_string"
+                  },
+                  "b": {
+                    "type": "text",
+                    "value": "PAPAYA"
+                  }
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "YES"
+                }
+              ],
+              "else": [
+                {
+                  "type": "show_icon",
+                  "icon": "NO"
+                }
+              ]
+            },
+            {
+              "type": "set",
+              "name": "asked",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

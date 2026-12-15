@@ -433,6 +433,48 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     }).toPass({ timeout: 20_000 });
   });
 
+  test('the red-flag counter shows a cross for two red flags (CY-c2)', async ({ page }) => {
+    await page.goto('/lessons/p2-redflag-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await expect(page.getByLabel('Program name')).toHaveValue('Red-flag counter');
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    // Question 1 scrolls once the micro:bit runs. Each answer waits for the last number to finish
+    // scrolling, as two presses during one scroll count once. Yes, yes, no: two red flags, a cross
+    // (9 lights).
+    const scrolled = async () => {
+      await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+      await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(0);
+    };
+    await scrolled();
+    for (const button of ['#ButtonA', '#ButtonA']) {
+      await board(page, 1).locator(button).click();
+      await scrolled();
+    }
+    await board(page, 1).locator('#ButtonB').click();
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(9);
+  });
+
+  test('only an answer to the challenge, with the code word, passes (CY-c2)', async ({ page }) => {
+    await page.goto('/lessons/p2-challenge-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    // An answer without a challenge first: ✗ (9 lights) on the team's micro:bit.
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 2), { timeout: 3_000 }).toBe(9);
+    }).toPass({ timeout: 20_000 });
+    // Any answers still on their way arrive first, then the cross stays.
+    await page.waitForTimeout(2000);
+    await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBe(9);
+    // Challenged (a small square, 8 lights; the app scrolls "?"), then the right word: ✔ (5 lights).
+    await board(page, 2).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(8);
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(0);
+    await board(page, 1).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(5);
+  });
+
   test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
     page,
     context
