@@ -493,3 +493,51 @@ describe('drive it with code (TI-16)', () => {
     );
   });
 });
+
+describe('rack, worm and planetary gears (TI-d1, worked examples)', () => {
+  it('a 12-tooth pinion moves the rack 2π × 12 mm a turn', () => {
+    const f = frameAt('rack', { rpm: 30, teeth: 12 }, 1); // half a turn
+    expect(f.measures).toEqual({ travelPerTurn: 75.4, rackSpeed: 37.7, travelled: 37.7 });
+    expect(f.lock).toBeNull();
+  });
+
+  it('a worm with one thread moves a 20-tooth wheel one tooth a turn', () => {
+    expect(frameAt('worm', { rpm: 60, starts: 1, teeth: 20 }, 0).measures).toMatchObject({
+      ratio: 20,
+      outputRpm: 3,
+      torqueGain: 20
+    });
+    expect(frameAt('worm', { rpm: 60, starts: 2, teeth: 20 }, 0).measures['outputRpm']).toBe(6);
+  });
+
+  it('planets inside a fixed ring carry the carrier the same way, sun ÷ (sun + ring) as fast', () => {
+    const v = { rpm: 60, sun: 12, planet: 12 };
+    expect(frameAt('planetary', v, 0).measures).toEqual({
+      ring: 36,
+      ratio: 4,
+      outputRpm: 15,
+      sameWay: 1,
+      torqueGain: 4
+    });
+    // One turn of the sun turns the carrier a quarter: the first planet goes from 3 o'clock to 6.
+    const planet = frameAt('planetary', v, 1).shapes.find((s) => s.id === 'planet-0');
+    expect(planet?.type === 'gear' && [Math.round(planet.x), Math.round(planet.y)]).toEqual([
+      0, 24
+    ]);
+  });
+
+  it('asks which is faster after a change for the rack', () => {
+    const m: Machine = {
+      id: 'r',
+      kind: 'rack',
+      sliders: [
+        { id: 'rpm', min: 10, max: 60, value: 30 },
+        { id: 'teeth', min: 8, max: 40, value: 12 }
+      ],
+      junior: 'teeth',
+      predict: 'speed',
+      change: { slider: 'teeth', to: 24 }
+    };
+    expect(predictionAnswer(m)).toBe('faster');
+  });
+});

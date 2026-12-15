@@ -1,0 +1,64 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "planetary-gears",
+      "kind": "planetary",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 120,
+          "value": 60
+        },
+        {
+          "id": "sun",
+          "min": 8,
+          "max": 40,
+          "value": 12
+        },
+        {
+          "id": "planet",
+          "min": 8,
+          "max": 30,
+          "value": 12
+        }
+      ],
+      "junior": "sun",
+      "predict": "direction"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "big_ring",
+      "machine": "planetary-gears",
+      "measure": "ring",
+      "targets": [48, 60],
+      "margin": 0,
+      "levels": ["middle", "senior"],
+      "hints": 1,
+      "changes": 2
+    },
+    {
+      "id": "planet_ratio",
+      "machine": "planetary-gears",
+      "measure": "ratio",
+      "targets": [3, 4, 5],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "planet_speed",
+      "machine": "planetary-gears",
+      "measure": "outputRpm",
+      "targets": [10, 12, 20],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
+    }
+  ]
+}

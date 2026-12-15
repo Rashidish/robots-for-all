@@ -549,6 +549,9 @@
           <path class="gear" d={gearPath(s.r, s.teeth)} />
           <line class="spoke" x1="0" y1="0" x2={s.r - 3} y2="0" />
         </g>
+      {:else if s.type === 'disc' && s.id === 'ring'}
+        <!-- A planetary set's ring gear, held still: an outline, so the gears inside show. -->
+        <circle class="ring" cx={s.x} cy={s.y} r={s.r} />
       {:else if s.type === 'disc'}
         <g transform={`translate(${s.x} ${s.y}) rotate(${s.angle})`}>
           <circle class="disc" r={s.r} />
@@ -865,6 +868,12 @@
     max-height: 50vh;
     background: var(--color-bg);
     border-radius: var(--radius, 4px);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 3;
+    stroke-dasharray: 2 2;
   }
   .gear,
   .disc {

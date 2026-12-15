@@ -24,6 +24,27 @@ const w: Words = (key, vars = {}) => {
 const title = (n: number, of: number) => `Machine ${n}/${of}`;
 
 describe('the parts of each kind', () => {
+  it('rack and pinion, worm and planetary gears print what card can make (TI-d1)', () => {
+    expect(machineParts('rack', { rpm: 30, teeth: 12 }, w).parts.map((p) => p.name)).toEqual([
+      'Pinion (12 teeth)',
+      'Rack'
+    ]);
+    const worm = machineParts('worm', { rpm: 60, starts: 2, teeth: 20 }, w);
+    expect(worm.parts.map((p) => p.name)).toEqual(['Worm wheel (20 teeth)']);
+    expect(worm.parts[0]?.notes[0]).toContain('(2)');
+    expect(worm.needs).toContainEqual({ part: 'rubber-band', qty: 2 });
+    const planets = machineParts('planetary', { rpm: 60, sun: 12, planet: 12 }, w);
+    expect(planets.parts.map((p) => p.name)).toEqual([
+      'Sun gear (12 teeth)',
+      'Planet gear 1 (12 teeth)',
+      'Planet gear 2 (12 teeth)',
+      'Planet gear 3 (12 teeth)',
+      'Carrier arm (make three)'
+    ]);
+    // A 36-tooth ring at 9 mm pitch is 36 × 9 / π ≈ 103.1 mm across.
+    expect(planets.parts[0]?.notes[0]).toContain('103.1 mm');
+  });
+
   it('a gear train: its gears, a board guide with the axles meshing apart, skewers and straws', () => {
     const { parts, needs } = machineParts(
       'gear-train',
