@@ -1,6 +1,7 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
 import { CAPS_CODE, CAPS_CODE_HINT } from '../../../../packages/settings/src/caps';
+import { cyberId } from '../cyber/schema';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
@@ -98,6 +99,8 @@ export const lessonSchema = z
     machines: z.array(machineId).default([]),
     /** Electronics topics this lesson uses (electronics spec EL-4): facts, not words. */
     electronics: z.array(electronicsId).default([]),
+    /** Cyber topics this lesson uses (cyber spec CY-1, CY-2): facts, not words. */
+    cyber: z.array(cyberId).default([]),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),

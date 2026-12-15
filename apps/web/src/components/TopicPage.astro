@@ -63,7 +63,8 @@ const related = data.related.filter((id) => titleOf.has(id));
 const svg = topicPicture(kind, topic.id) ?? '';
 const emoji = familyEmoji(kind, data.family);
 // "Used in these robots" (robot-parts-next spec §4.2): the recipes this part is in.
-const robots = recipesUsing(kind, topic.id, await getRecipes());
+// Cyber topics are in no robot.
+const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRecipes());
 ---
 
 <BaseLayout title={data.title}>
@@ -161,19 +162,21 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
     </section>
   )}
 
-  <section class="stand-ins" aria-labelledby="stand-ins-title">
-    <h2 id="stand-ins-title">{m.machine_stand_ins_title()}</h2>
-    <p>{m.machine_stand_ins_intro()}</p>
-    <ul lang={textLang}>
-      {data.stand_ins.map((s) => (
-        <li>
-          {s.item}
-          {s.note && <span class="muted"> ({s.note})</span>}
-        </li>
-      ))}
-    </ul>
-    <p>{m.machine_real_part({ part: data.real_part })}</p>
-  </section>
+  {'stand_ins' in data && (
+    <section class="stand-ins" aria-labelledby="stand-ins-title">
+      <h2 id="stand-ins-title">{m.machine_stand_ins_title()}</h2>
+      <p>{m.machine_stand_ins_intro()}</p>
+      <ul lang={textLang}>
+        {data.stand_ins.map((s) => (
+          <li>
+            {s.item}
+            {s.note && <span class="muted"> ({s.note})</span>}
+          </li>
+        ))}
+      </ul>
+      <p>{m.machine_real_part({ part: data.real_part })}</p>
+    </section>
+  )}
 
   <div class="topic-body" lang={textLang}>
     <Content />

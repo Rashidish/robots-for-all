@@ -9,11 +9,14 @@ import type { TopicEntry, TopicKind } from './load';
 import { translationProblems } from './schema';
 
 export type TopicTranslationEntry =
-  CollectionEntry<'machineTranslations'> | CollectionEntry<'electronicsTranslations'>;
+  | CollectionEntry<'machineTranslations'>
+  | CollectionEntry<'electronicsTranslations'>
+  | CollectionEntry<'cyberTranslations'>;
 
 const COLLECTION = {
   machines: 'machineTranslations',
-  electronics: 'electronicsTranslations'
+  electronics: 'electronicsTranslations',
+  cyber: 'cyberTranslations'
 } as const;
 
 const englishFiles: Record<TopicKind, Record<string, string>> = {
@@ -26,6 +29,11 @@ const englishFiles: Record<TopicKind, Record<string, string>> = {
     eager: true,
     query: '?raw',
     import: 'default'
+  }),
+  cyber: import.meta.glob<string>('../../../../content/cyber/*/index.md', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
   })
 };
 const pictureFiles: Record<TopicKind, Record<string, string>> = {
@@ -35,6 +43,11 @@ const pictureFiles: Record<TopicKind, Record<string, string>> = {
     import: 'default'
   }),
   electronics: import.meta.glob<string>('../../../../content/electronics/*/picture.svg', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
+  }),
+  cyber: import.meta.glob<string>('../../../../content/cyber/*/picture.svg', {
     eager: true,
     query: '?raw',
     import: 'default'
@@ -158,11 +171,15 @@ export async function localTopic<E extends TopicEntry>(
     title: w.title,
     card: w.card,
     picture_alt: w.picture_alt,
-    stand_ins: topic.data.stand_ins.map((s, i) => ({
-      item: w.stand_ins[i]?.item ?? s.item,
-      ...(s.note ? { note: w.stand_ins[i]?.note ?? s.note } : {})
-    })),
-    real_part: w.real_part,
+    ...('stand_ins' in topic.data && 'stand_ins' in w
+      ? {
+          stand_ins: topic.data.stand_ins.map((s, i) => ({
+            item: w.stand_ins[i]?.item ?? s.item,
+            ...(s.note ? { note: w.stand_ins[i]?.note ?? s.note } : {})
+          })),
+          real_part: w.real_part
+        }
+      : {}),
     ...(w.history ? { history: w.history } : {}),
     safety: { ...topic.data.safety, notes: w.safety_notes },
     ...('boards' in topic.data

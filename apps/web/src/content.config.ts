@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { lessonSchema, translationSchema } from './lessons/schema';
+import { cyberSchema, cyberTranslationSchema } from './cyber/schema';
 import { electronicsSchema, electronicsTranslationSchema } from './electronics/schema';
 import { machineSchema, machineTranslationSchema } from './machines/schema';
 import { moduleSchema } from './courses/schema';
@@ -90,6 +91,29 @@ const electronicsTranslations = defineCollection({
   schema: electronicsTranslationSchema
 });
 
+// Cyber topics (cyber spec CY-1): content/cyber/<id>/index.md, on the same engine.
+const cyber = defineCollection({
+  loader: glob({
+    base: '../../content/cyber',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry
+  }),
+  schema: cyberSchema
+});
+
+// Cyber topic translations, e.g. content/cyber/one-time-codes/index.zu.md.
+const cyberTranslations = defineCollection({
+  loader: glob({
+    base: '../../content/cyber',
+    pattern: '*/index.*.md',
+    generateId: ({ entry }) => {
+      const [topic = entry, file = ''] = entry.split('/');
+      return `${topic}.${file.replace(/^index\./, '').replace(/\.md$/, '')}`;
+    }
+  }),
+  schema: cyberTranslationSchema
+});
+
 export const collections = {
   lessons,
   translations,
@@ -97,5 +121,7 @@ export const collections = {
   machineTranslations,
   electronics,
   electronicsTranslations,
+  cyber,
+  cyberTranslations,
   courseModules
 };
