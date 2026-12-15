@@ -33,6 +33,9 @@ export const PRINT_PARTS = [
   'drinking-straw',
   'split-pin',
   'rubber-band',
+  'string',
+  'paper-cup',
+  'universal-joint',
   'glue-stick'
 ] as const;
 
@@ -48,6 +51,8 @@ const INSET = STRIP / 2;
 const LONGEST = 190;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
+/** A gear's pitch radius in mm (module 2: as many mm as it has teeth). */
+const pitchRadius = (teeth: number) => teeth;
 
 /** A bar with a hole at each end, `between` mm apart (crank arm, rod, linkage bar). */
 const bar = (name: string, between: number) =>
@@ -247,6 +252,95 @@ export function machineParts(kind: Kind, v: Record<string, number>, w: Words): P
           { part: 'wooden-skewer', qty: 2 },
           { part: 'split-pin', qty: 3 },
           { part: 'drinking-straw', qty: 1 }
+        ]
+      };
+    }
+    case 'ratchet': {
+      const teeth = v['teeth'] ?? 12;
+      const wheel = gear({ name: w('tryit_part_ratchet', { teeth: String(teeth) }), teeth });
+      wheel.notes.push(w('tryit_note_ratchet'));
+      return {
+        parts: [
+          wheel,
+          bar(w('tryit_part_arm'), pitchRadius(teeth) + 22),
+          bar(w('tryit_part_pawl'), 25),
+          bar(w('tryit_part_holding_pawl'), 25)
+        ],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'split-pin', qty: 2 },
+          { part: 'drinking-straw', qty: 1 },
+          { part: 'rubber-band', qty: 1 }
+        ]
+      };
+    }
+    case 'lever': {
+      const effort = v['effort'] ?? 50;
+      const load = v['load'] ?? 50;
+      // One beam with the pivot hole between, when it fits a sheet; else two arms glued end to end.
+      const beam = guide(w('tryit_part_beam'), [effort, load]);
+      const parts = beam
+        ? [beam]
+        : [bar(w('tryit_part_effort_arm'), effort), bar(w('tryit_part_load_arm'), load)];
+      if (!beam) parts[0]?.notes.push(w('tryit_note_beam'));
+      return {
+        parts,
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'drinking-straw', qty: 1 },
+          { part: 'paper-cup', qty: 1 }
+        ]
+      };
+    }
+    case 'wheel-axle': {
+      const wheel = disc({ name: w('tryit_part_wheel_big'), diameter: v['wheel'] ?? 100 });
+      const axle = disc({
+        name: w('tryit_part_axle_disc'),
+        diameter: Math.max(v['axle'] ?? 20, 10)
+      });
+      axle.notes.push(w('tryit_note_axle_stack', { n: n(v['axle'] ?? 20) }));
+      return {
+        parts: [wheel, axle],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'drinking-straw', qty: 2 },
+          { part: 'string', qty: 1 },
+          { part: 'paper-cup', qty: 1 }
+        ]
+      };
+    }
+    case 'scissor': {
+      const stages = v['stages'] ?? 2;
+      const arm = v['arms'] ?? 80;
+      // Arms with a hole at each end and one in the middle, where the pair cross.
+      const arms = Array.from({ length: 2 * stages }, (_, i) =>
+        strip({
+          name: w('tryit_part_scissor_arm', { n: String(i + 1) }),
+          length: arm + 2 * INSET,
+          width: STRIP,
+          holes: 3
+        })
+      );
+      return {
+        parts: arms,
+        needs: [
+          { part: 'split-pin', qty: 3 * stages + 1 },
+          { part: 'wooden-skewer', qty: 1 }
+        ]
+      };
+    }
+    case 'u-joint': {
+      // The joint itself is bought (or made from two bent paper clips); the card holds the shafts.
+      const holder = (k: number) =>
+        strip({ name: w('tryit_part_holder', { n: String(k) }), length: 40, width: 20, holes: 1 });
+      const first = holder(1);
+      first.notes.push(w('tryit_note_ujoint', { n: String(v['angle'] ?? 0) }));
+      return {
+        parts: [first, holder(2)],
+        needs: [
+          { part: 'universal-joint', qty: 1 },
+          { part: 'wooden-skewer', qty: 2 },
+          { part: 'drinking-straw', qty: 2 }
         ]
       };
     }

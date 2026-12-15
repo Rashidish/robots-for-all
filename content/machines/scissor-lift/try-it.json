@@ -1,0 +1,74 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "scissor-lift",
+      "kind": "scissor",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 40,
+          "value": 20
+        },
+        {
+          "id": "stages",
+          "min": 1,
+          "max": 5,
+          "value": 2
+        },
+        {
+          "id": "arms",
+          "min": 40,
+          "max": 150,
+          "value": 80
+        },
+        {
+          "id": "crank",
+          "min": 5,
+          "max": 30,
+          "value": 10
+        }
+      ],
+      "junior": "stages",
+      "predict": "stroke",
+      "change": {
+        "slider": "stages",
+        "to": 4
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "scissor_range",
+      "machine": "scissor-lift",
+      "measure": "liftRange",
+      "targets": [128.6],
+      "margin": 0.02,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "scissor_high",
+      "machine": "scissor-lift",
+      "measure": "maxHeight",
+      "targets": [200, 300],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "scissor_gain",
+      "machine": "scissor-lift",
+      "measure": "liftPerMm",
+      "targets": [3, 5],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

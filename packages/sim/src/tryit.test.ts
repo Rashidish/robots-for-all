@@ -494,6 +494,102 @@ describe('drive it with code (TI-16)', () => {
   });
 });
 
+describe('ratchet, lever, wheel and axle, scissor lift, universal joint (TI-d2, worked examples)', () => {
+  it('a 40° swing moves a 12-tooth ratchet one tooth (30°) a swing, after 10° of slipping', () => {
+    const v = { rpm: 30, teeth: 12, swing: 40 };
+    expect(frameAt('ratchet', v, 0).measures).toEqual({
+      toothAngle: 30,
+      teethPerSwing: 1,
+      stepAngle: 30,
+      outputRpm: 2.5,
+      wheelAngle: 0
+    });
+    // Half a crank turn (1 s at 30 rpm) is the end of the forward stroke: one tooth on.
+    expect(frameAt('ratchet', v, 1).measures['wheelAngle']).toBe(30);
+    // On the way back the wheel is held.
+    expect(frameAt('ratchet', v, 1.5).measures['wheelAngle']).toBe(30);
+    // A swing smaller than one tooth never moves it.
+    expect(frameAt('ratchet', { ...v, swing: 20 }, 1).measures['wheelAngle']).toBe(0);
+  });
+
+  it('a lever with the push twice as far from the pivot halves the push', () => {
+    expect(frameAt('lever', { rpm: 20, effort: 100, load: 50, weight: 400 }, 0).measures).toEqual({
+      advantage: 2,
+      push: 200,
+      loadMoves: 0.5,
+      loadHeight: 0
+    });
+    // A quarter turn of the crank tips the beam 15°: the load end is 50 × sin 15° ≈ 12.9 mm up.
+    expect(
+      frameAt('lever', { rpm: 15, effort: 100, load: 50, weight: 400 }, 1).measures['loadHeight']
+    ).toBe(12.9);
+  });
+
+  it('a 100 mm wheel on a 20 mm axle takes a fifth of the push and winds 20π mm a turn', () => {
+    const f = frameAt('wheel-axle', { rpm: 60, wheel: 100, axle: 20, weight: 500 }, 1);
+    expect(f.measures).toEqual({ advantage: 5, push: 100, ropeSpeed: 62.8, lifted: 62.8 });
+  });
+
+  it('a scissor lift: each stage stands √(arm² − width²) high', () => {
+    const v = { rpm: 20, stages: 2, arms: 80, crank: 10 };
+    // Widest 76 mm (√624 ≈ 24.98 a stage), narrowest 56 mm (√3264 ≈ 57.13 a stage).
+    expect(frameAt('scissor', v, 0).measures).toEqual({
+      height: 50,
+      maxHeight: 114.3,
+      liftRange: 64.3,
+      liftPerMm: 3.22
+    });
+    expect(frameAt('scissor', { ...v, stages: 4 }, 0).measures['liftRange']).toBe(128.6);
+    // A crank that pulls the feet too close together locks it.
+    expect(frameAt('scissor', { ...v, arms: 40, crank: 30 }, 0).lock).toBe('feet-too-close');
+  });
+
+  it('a universal joint at 60° turns as often as its input, between half and twice as fast', () => {
+    const f = frameAt('u-joint', { rpm: 30, angle: 60 }, 0);
+    expect(f.measures).toMatchObject({ outputRpm: 30, minRpm: 15, maxRpm: 60, speedNow: 60 });
+    // Straight shafts: no wobble, no lag.
+    expect(frameAt('u-joint', { rpm: 30, angle: 0 }, 0.3).measures).toMatchObject({
+      minRpm: 30,
+      maxRpm: 30,
+      speedNow: 30,
+      lag: 0
+    });
+  });
+
+  it('predicts the push and the speed after a change', () => {
+    const lever: Machine = {
+      id: 'l',
+      kind: 'lever',
+      sliders: [
+        { id: 'rpm', min: 10, max: 40, value: 20 },
+        { id: 'effort', min: 20, max: 150, value: 50 },
+        { id: 'load', min: 20, max: 150, value: 50 },
+        { id: 'weight', min: 50, max: 1000, value: 400 }
+      ],
+      junior: 'effort',
+      predict: 'effort',
+      change: { slider: 'effort', to: 100 }
+    };
+    expect(predictionAnswer(lever)).toBe('less');
+    expect(predictionAnswer({ ...lever, change: { slider: 'load', to: 100 } })).toBe('more');
+    // Without a change: more or less than the load's weight.
+    expect(predictionAnswer({ ...lever, change: undefined })).toBe('less');
+    const joint: Machine = {
+      id: 'u',
+      kind: 'u-joint',
+      sliders: [
+        { id: 'rpm', min: 10, max: 60, value: 30 },
+        { id: 'angle', min: 0, max: 45, value: 0 }
+      ],
+      junior: 'angle',
+      predict: 'speed',
+      change: { slider: 'angle', to: 30 }
+    };
+    // The same speed on average, whatever the angle.
+    expect(predictionAnswer(joint)).toBe('same');
+  });
+});
+
 describe('rack, worm and planetary gears (TI-d1, worked examples)', () => {
   it('a 12-tooth pinion moves the rack 2π × 12 mm a turn', () => {
     const f = frameAt('rack', { rpm: 30, teeth: 12 }, 1); // half a turn

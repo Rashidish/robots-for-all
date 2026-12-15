@@ -39,7 +39,12 @@ const MIDDLE: Record<Kind, string[]> = {
   'geared-crank': ['crankRpm', 'stroke'],
   rack: ['travelPerTurn'],
   worm: ['outputRpm'],
-  planetary: ['ratio', 'outputRpm']
+  planetary: ['ratio', 'outputRpm'],
+  ratchet: ['teethPerSwing', 'outputRpm'],
+  lever: ['push'],
+  'wheel-axle': ['push'],
+  scissor: ['liftRange'],
+  'u-joint': ['minRpm', 'maxRpm']
 };
 
 export interface MeasureLine {
@@ -91,7 +96,12 @@ export const GRAPH: Partial<Record<Kind, string>> = {
   cam: 'lift',
   geneva: 'steps',
   'geared-crank': 'position',
-  rack: 'travelled'
+  rack: 'travelled',
+  ratchet: 'wheelAngle',
+  lever: 'loadHeight',
+  'wheel-axle': 'lifted',
+  scissor: 'height',
+  'u-joint': 'speedNow'
 };
 
 /** The moving joint whose path is drawn at 8+. */
@@ -100,7 +110,10 @@ export const TRAIL: Partial<Record<Kind, string>> = {
   'four-bar': 'c',
   cam: 'push-rod',
   geneva: 'drive-peg',
-  'geared-crank': 'slider-joint'
+  'geared-crank': 'slider-joint',
+  ratchet: 'arm-end',
+  lever: 'effort-end',
+  scissor: 'top'
 };
 
 export interface Box {

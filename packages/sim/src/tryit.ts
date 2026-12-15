@@ -19,11 +19,16 @@ export const KINDS = [
   'geared-crank',
   'rack',
   'worm',
-  'planetary'
+  'planetary',
+  'ratchet',
+  'lever',
+  'wheel-axle',
+  'scissor',
+  'u-joint'
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
-export type Unit = 'rpm' | 'teeth' | 'mm' | 'slots' | 'switch' | 'count';
+export type Unit = 'rpm' | 'teeth' | 'mm' | 'slots' | 'switch' | 'count' | 'deg' | 'g';
 
 /** A number the learner can change: its widest allowed range (a machine narrows it). */
 export interface ParamDef {
@@ -35,9 +40,10 @@ export interface ParamDef {
 }
 
 /** What a machine can be asked to predict before Start (TI-5), with its possible answers. */
-export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully';
+export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully' | 'effort';
 export const ANSWERS: Record<Prediction, readonly string[]> = {
   direction: ['same', 'opposite'],
+  effort: ['more', 'less'],
   speed: ['faster', 'slower', 'same'],
   stroke: ['longer', 'shorter'],
   'turns-fully': ['yes', 'no']
@@ -163,6 +169,61 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
     measures: ['ring', 'ratio', 'outputRpm', 'sameWay', 'torqueGain'],
     steady: ['ring', 'ratio', 'outputRpm', 'sameWay', 'torqueGain'],
     predictions: ['speed', 'direction']
+  },
+  ratchet: {
+    // A crank rocks an arm through `swing` degrees; its pawl pushes the wheel on by whole teeth
+    // on the forward stroke, and a second pawl holds it still on the way back.
+    params: [
+      RPM,
+      { id: 'teeth', min: 6, max: 40, step: 1, unit: 'teeth' },
+      { id: 'swing', min: 10, max: 90, step: 1, unit: 'deg' }
+    ],
+    measures: ['toothAngle', 'teethPerSwing', 'stepAngle', 'outputRpm', 'wheelAngle'],
+    steady: ['toothAngle', 'teethPerSwing', 'stepAngle', 'outputRpm'],
+    predictions: ['speed']
+  },
+  lever: {
+    // A beam on a pivot (first class): a crank pushes the effort end down and up; the load rises.
+    params: [
+      RPM,
+      { id: 'effort', min: 20, max: 150, step: 1, unit: 'mm' },
+      { id: 'load', min: 20, max: 150, step: 1, unit: 'mm' },
+      { id: 'weight', min: 50, max: 1000, step: 50, unit: 'g' }
+    ],
+    measures: ['advantage', 'push', 'loadMoves', 'loadHeight'],
+    steady: ['advantage', 'push', 'loadMoves'],
+    predictions: ['effort']
+  },
+  'wheel-axle': {
+    // A winch: turning the big wheel winds a rope round the thin axle, lifting a load.
+    params: [
+      RPM,
+      { id: 'wheel', min: 40, max: 200, step: 1, unit: 'mm' },
+      { id: 'axle', min: 6, max: 60, step: 1, unit: 'mm' },
+      { id: 'weight', min: 50, max: 1000, step: 50, unit: 'g' }
+    ],
+    measures: ['advantage', 'push', 'ropeSpeed', 'lifted'],
+    steady: ['advantage', 'push', 'ropeSpeed'],
+    predictions: ['effort']
+  },
+  scissor: {
+    // Crossed arms in stages; a crank slides one foot in and out, and the platform goes up and down.
+    params: [
+      RPM,
+      { id: 'stages', min: 1, max: 5, step: 1, unit: 'count' },
+      { id: 'arms', min: 40, max: 150, step: 1, unit: 'mm' },
+      { id: 'crank', min: 5, max: 40, step: 1, unit: 'mm' }
+    ],
+    measures: ['height', 'maxHeight', 'liftRange', 'liftPerMm'],
+    steady: ['maxHeight', 'liftRange', 'liftPerMm'],
+    predictions: ['stroke']
+  },
+  'u-joint': {
+    // A universal joint (Hooke's joint) joining two shafts at an angle.
+    params: [RPM, { id: 'angle', min: 0, max: 45, step: 1, unit: 'deg' }],
+    measures: ['outputRpm', 'minRpm', 'maxRpm', 'speedNow', 'lag'],
+    steady: ['outputRpm', 'minRpm', 'maxRpm'],
+    predictions: ['speed']
   }
 };
 
@@ -457,7 +518,7 @@ export type Shape =
     };
 
 /** Why a machine can't move on (TI-3: "a clear message when a linkage locks"). */
-export type Lock = 'too-long' | 'stuck' | 'rod-too-short' | 'pulleys-touch';
+export type Lock = 'too-long' | 'stuck' | 'rod-too-short' | 'pulleys-touch' | 'feet-too-close';
 
 export interface Frame {
   shapes: Shape[];
@@ -501,7 +562,225 @@ export function frameAt(kind: Kind, v: Record<string, number>, seconds: number):
       return worm(v, theta);
     case 'planetary':
       return planetary(v, theta);
+    case 'ratchet':
+      return ratchet(v, theta);
+    case 'lever':
+      return lever(v, theta);
+    case 'wheel-axle':
+      return wheelAxle(v, theta);
+    case 'scissor':
+      return scissor(v, theta);
+    case 'u-joint':
+      return uJoint(v, theta);
   }
+}
+
+/** A point `r` from the centre at `a` degrees clockwise from straight up (y down). */
+const fromTop = (r: number, a: number): [number, number] => [
+  r * Math.sin((a * Math.PI) / 180),
+  -r * Math.cos((a * Math.PI) / 180)
+];
+
+/**
+ * A ratchet: the arm rocks through `swing` degrees once a turn of the crank. On the forward
+ * stroke its pawl first slides over the teeth (the swing left over after whole teeth), then
+ * catches and pushes the wheel on by whole teeth; on the way back the wheel is held still.
+ */
+function ratchet(v: Record<string, number>, theta: number): Frame {
+  const teeth = v['teeth'] ?? 12;
+  const swing = v['swing'] ?? 30;
+  const r = pitchR(teeth);
+  const toothAngle = 360 / teeth;
+  const perSwing = Math.floor(swing / toothAngle + 1e-9);
+  const step = perSwing * toothAngle;
+  const k = Math.floor(theta / TAU);
+  const phase = theta - k * TAU;
+  const arm = (swing / 2) * (1 - Math.cos(phase)); // degrees on from where the arm starts
+  const forward = phase < Math.PI;
+  const wheel = k * step + (forward ? Math.max(0, arm - (swing - step)) : step);
+  const a = -40 + arm;
+  // The pawls lie almost along the rim, their tips on the teeth.
+  const [ex, ey] = fromTop(r + 22, a);
+  const [px, py] = fromTop(r + 2, a + 35);
+  const [cx, cy] = fromTop(r + 22, 75);
+  const [hx, hy] = fromTop(r + 2, 40);
+  return {
+    shapes: [
+      { type: 'gear', id: 'wheel', x: 0, y: 0, r, teeth, angle: wheel },
+      { type: 'bar', id: 'arm', x1: 0, y1: 0, x2: ex, y2: ey },
+      { type: 'bar', id: 'pawl', x1: ex, y1: ey, x2: px, y2: py },
+      { type: 'bar', id: 'holding-pawl', x1: cx, y1: cy, x2: hx, y2: hy },
+      { type: 'joint', id: 'arm-end', x: ex, y: ey, fixed: false },
+      { type: 'joint', id: 'holding-axle', x: cx, y: cy, fixed: true },
+      { type: 'joint', id: 'axle', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      toothAngle: round(toothAngle),
+      teethPerSwing: perSwing,
+      stepAngle: round(step),
+      outputRpm: round(((v['rpm'] ?? 0) * step) / 360),
+      wheelAngle: round(wheel, 1)
+    }
+  };
+}
+
+/**
+ * A first-class lever: the beam tips up to 15° each way as the crank turns. Moments balance about
+ * the pivot, so the push needed is the load's weight × load arm ÷ effort arm (the beam's own
+ * weight and friction left out); the load moves load arm ÷ effort arm as far as the push.
+ */
+function lever(v: Record<string, number>, theta: number): Frame {
+  const effort = v['effort'] ?? 50;
+  const load = v['load'] ?? 50;
+  const weight = v['weight'] ?? 100;
+  const tilt = ((15 * Math.PI) / 180) * Math.sin(theta);
+  const c = Math.cos(tilt);
+  const s = Math.sin(tilt);
+  const lx = load * c;
+  const ly = -load * s;
+  const h = 8 + weight / 100;
+  return {
+    shapes: [
+      { type: 'block', id: 'stand', x: -8, y: 4, w: 16, h: 16 },
+      { type: 'bar', id: 'beam', x1: -effort * c, y1: effort * s, x2: lx, y2: ly },
+      { type: 'block', id: 'load', x: lx - 10, y: ly - h, w: 20, h },
+      { type: 'joint', id: 'effort-end', x: -effort * c, y: effort * s, fixed: false },
+      { type: 'joint', id: 'pivot', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      advantage: round(effort / load),
+      push: round((weight * load) / effort, 1),
+      loadMoves: round(load / effort),
+      loadHeight: round(-ly, 1)
+    }
+  };
+}
+
+/**
+ * A wheel and axle (a winch): one turn winds one axle's distance round of rope. The push on the
+ * wheel's rim needed is the load's weight × axle ÷ wheel (friction left out).
+ */
+function wheelAxle(v: Record<string, number>, theta: number): Frame {
+  const wheel = v['wheel'] ?? 100;
+  const axle = v['axle'] ?? 20;
+  const weight = v['weight'] ?? 100;
+  const a = axle / 2;
+  const lifted = a * theta; // turning clockwise winds the rope on the left side up
+  // The load shown comes back down to the bottom when it reaches the top of its run.
+  const run = 60;
+  const top = wheel / 2 + 10 + run - (((lifted % run) + run) % run);
+  const [hx, hy] = fromTop(wheel / 2, deg(theta) + 90);
+  return {
+    shapes: [
+      { type: 'disc', id: 'wheel', x: 0, y: 0, r: wheel / 2, angle: deg(theta) },
+      { type: 'disc', id: 'axle', x: 0, y: 0, r: a, angle: deg(theta) },
+      { type: 'bar', id: 'rope', x1: -a, y1: 0, x2: -a, y2: top },
+      { type: 'block', id: 'load', x: -a - 10, y: top, w: 20, h: 14 },
+      { type: 'joint', id: 'handle', x: hx, y: hy, fixed: false },
+      { type: 'joint', id: 'axle-centre', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      advantage: round(wheel / axle),
+      push: round((weight * axle) / wheel, 1),
+      ropeSpeed: round((Math.PI * axle * (v['rpm'] ?? 0)) / 60, 1),
+      lifted: round(lifted, 1)
+    }
+  };
+}
+
+/**
+ * A scissor lift: each stage is two arms crossed at their middles. The crank slides one foot
+ * between 0.95 × arm from the fixed foot and 2 × crank closer; each stage stands
+ * √(arm² − width²) high.
+ */
+function scissor(v: Record<string, number>, theta: number): Frame {
+  const stages = v['stages'] ?? 2;
+  const arm = v['arms'] ?? 80;
+  const crank = v['crank'] ?? 10;
+  const wide = 0.95 * arm;
+  const narrow = wide - 2 * crank;
+  const high = (w: number) => stages * Math.sqrt(arm * arm - w * w);
+  if (narrow < 0.15 * arm)
+    return {
+      shapes: [{ type: 'joint', id: 'foot', x: 0, y: 0, fixed: true }],
+      measures: {},
+      lock: 'feet-too-close'
+    };
+  const w = wide - crank * (1 - Math.cos(theta));
+  const each = Math.sqrt(arm * arm - w * w);
+  const height = stages * each;
+  const arms: Shape[] = [];
+  for (let k = 0; k < stages; k++) {
+    const y0 = -k * each;
+    const y1 = -(k + 1) * each;
+    arms.push(
+      { type: 'bar', id: `arm-a-${k}`, x1: 0, y1: y0, x2: w, y2: y1 },
+      { type: 'bar', id: `arm-b-${k}`, x1: w, y1: y0, x2: 0, y2: y1 },
+      { type: 'joint', id: `cross-${k}`, x: w / 2, y: (y0 + y1) / 2, fixed: false }
+    );
+  }
+  const rise = high(narrow) - high(wide);
+  return {
+    shapes: [
+      { type: 'bar', id: 'ground', x1: -10, y1: 0, x2: wide + 10, y2: 0 },
+      ...arms,
+      { type: 'block', id: 'platform', x: -10, y: -height - 6, w: wide + 20, h: 6 },
+      { type: 'joint', id: 'foot', x: 0, y: 0, fixed: true },
+      { type: 'joint', id: 'sliding-foot', x: w, y: 0, fixed: false },
+      { type: 'joint', id: 'top', x: w / 2, y: -height, fixed: false }
+    ],
+    lock: null,
+    measures: {
+      height: round(height, 1),
+      maxHeight: round(high(narrow), 1),
+      liftRange: round(rise, 1),
+      liftPerMm: round(rise / (2 * crank))
+    }
+  };
+}
+
+/**
+ * A universal joint with its shafts `angle` degrees apart: the output turns as often as the input
+ * (the same speed on average), but speeds up and slows down twice a turn, between
+ * input × cos(angle) and input ÷ cos(angle).
+ */
+function uJoint(v: Record<string, number>, theta: number): Frame {
+  const rpm = v['rpm'] ?? 0;
+  const beta = ((v['angle'] ?? 0) * Math.PI) / 180;
+  const cb = Math.cos(beta);
+  let lag = Math.atan2(Math.sin(theta), Math.cos(theta) * cb) - theta;
+  lag -= TAU * Math.round(lag / TAU);
+  const out = theta + lag;
+  const now = (rpm * cb) / (1 - Math.sin(beta) ** 2 * Math.cos(theta) ** 2);
+  const yoke = 8 * Math.cos(theta);
+  return {
+    shapes: [
+      { type: 'bar', id: 'input-shaft', x1: -70, y1: 0, x2: -6, y2: 0 },
+      {
+        type: 'bar',
+        id: 'output-shaft',
+        x1: 6 * cb,
+        y1: 6 * Math.sin(beta),
+        x2: 70 * cb,
+        y2: 70 * Math.sin(beta)
+      },
+      { type: 'bar', id: 'cross', x1: 0, y1: -yoke, x2: 0, y2: yoke },
+      { type: 'joint', id: 'centre', x: 0, y: 0, fixed: true },
+      { type: 'disc', id: 'input-end', x: -35, y: 70, r: 18, angle: deg(theta) },
+      { type: 'disc', id: 'output-end', x: 35, y: 70, r: 18, angle: deg(out) }
+    ],
+    lock: null,
+    measures: {
+      outputRpm: round(rpm),
+      minRpm: round(rpm * cb),
+      maxRpm: round(rpm / cb),
+      speedNow: round(now),
+      lag: round(deg(-lag), 1)
+    }
+  };
 }
 
 /** A pinion turning a rack: one turn moves the rack one pitch circle round (2πr). */
@@ -976,9 +1255,14 @@ export function predictionAnswer(machine: Machine): string {
       return m1['sameWay'] === 1 ? 'same' : 'opposite';
     case 'turns-fully':
       return m1['turnsFully'] === 1 ? 'yes' : 'no';
+    case 'effort': {
+      // With a change: more or less push than before; without: than the load's weight.
+      const before = machine.change ? (m0['push'] ?? 0) : (v['weight'] ?? 0);
+      return (m1['push'] ?? 0) > before ? 'more' : 'less';
+    }
     case 'stroke': {
-      const a = m0['stroke'] ?? m0['rise'] ?? 0;
-      const b = m1['stroke'] ?? m1['rise'] ?? 0;
+      const a = m0['stroke'] ?? m0['rise'] ?? m0['liftRange'] ?? 0;
+      const b = m1['stroke'] ?? m1['rise'] ?? m1['liftRange'] ?? 0;
       return b > a ? 'longer' : 'shorter';
     }
     case 'speed': {

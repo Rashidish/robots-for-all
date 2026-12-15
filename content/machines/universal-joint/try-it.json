@@ -1,0 +1,61 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "universal-joint",
+      "kind": "u-joint",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "angle",
+          "min": 0,
+          "max": 45,
+          "value": 0
+        }
+      ],
+      "junior": "angle",
+      "predict": "speed",
+      "change": {
+        "slider": "angle",
+        "to": 30
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "ujoint_slowest",
+      "machine": "universal-joint",
+      "measure": "minRpm",
+      "targets": [25, 22],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "ujoint_fastest",
+      "machine": "universal-joint",
+      "measure": "maxRpm",
+      "targets": [40, 50],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "ujoint_slow_side",
+      "machine": "universal-joint",
+      "measure": "minRpm",
+      "targets": [40, 50],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
+    }
+  ]
+}

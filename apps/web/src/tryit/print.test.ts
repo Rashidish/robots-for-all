@@ -45,6 +45,32 @@ describe('the parts of each kind', () => {
     expect(planets.parts[0]?.notes[0]).toContain('103.1 mm');
   });
 
+  it('ratchet, lever, wheel and axle, scissor lift and universal joint print (TI-d2)', () => {
+    expect(
+      machineParts('ratchet', { rpm: 30, teeth: 12, swing: 40 }, w).parts.map((p) => p.name)
+    ).toEqual(['Ratchet wheel (12 teeth)', 'Rocking arm', 'Pawl', 'Holding pawl']);
+    // A short beam fits one strip; a long one is two arms glued end to end.
+    expect(
+      machineParts('lever', { rpm: 20, effort: 60, load: 40, weight: 400 }, w).parts.map(
+        (p) => p.name
+      )
+    ).toEqual(['Beam (pivot in the middle hole)']);
+    expect(
+      machineParts('lever', { rpm: 20, effort: 150, load: 100, weight: 400 }, w).parts.map(
+        (p) => p.name
+      )
+    ).toEqual(['Effort arm', 'Load arm']);
+    const winch = machineParts('wheel-axle', { rpm: 20, wheel: 100, axle: 20, weight: 500 }, w);
+    expect(winch.parts.map((p) => p.name)).toEqual(['Wheel', 'Axle disc (make five)']);
+    expect(winch.needs).toContainEqual({ part: 'string', qty: 1 });
+    const lift = machineParts('scissor', { rpm: 20, stages: 2, arms: 80, crank: 10 }, w);
+    expect(lift.parts).toHaveLength(4);
+    expect(lift.needs).toContainEqual({ part: 'split-pin', qty: 7 });
+    const joint = machineParts('u-joint', { rpm: 30, angle: 20 }, w);
+    expect(joint.needs).toContainEqual({ part: 'universal-joint', qty: 1 });
+    expect(joint.parts[0]?.notes[0]).toContain('20 degrees');
+  });
+
   it('a gear train: its gears, a board guide with the axles meshing apart, skewers and straws', () => {
     const { parts, needs } = machineParts(
       'gear-train',
