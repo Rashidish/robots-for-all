@@ -39,6 +39,25 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.locator('nav.bottom a[href="/cyber/"]')).toHaveCount(1);
   });
 
+  test('If it happens to you gathers every topic’s help steps (CY-11)', async ({ page }) => {
+    await page.goto('/cyber/');
+    await page.getByRole('link', { name: /If it happens to you/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('If it happens to you');
+    // The first three steps: stop, the bank's number on the card or in the app, report it.
+    await expect(page.getByText(/number on your card or in the banking app/)).toBeVisible();
+    await expect(page.getByText(/Childline on 116/)).toBeVisible();
+    // One closed section per topic; opening one shows that topic's own steps and its link.
+    const sim = page.locator('details[data-help="sim-swap"]');
+    await sim.locator('summary').click();
+    await expect(sim.locator('.steps')).not.toBeEmpty();
+    await sim.getByRole('link', { name: /Read all about/ }).click();
+    await expect(page).toHaveURL(/\/cyber\/sim-swap\/$/);
+    await page.goBack();
+    expect(await page.locator('details[data-help]').count()).toBeGreaterThanOrEqual(13);
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
+
   // Read to me (CY-b1): headless browsers have no voices, so a stand-in speech engine reads each
   // piece word by word, sending the same boundary events a phone's voice does.
   const fakeVoice = () => {

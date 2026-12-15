@@ -3,7 +3,7 @@
 // for every activity (CY-5) and the note that we never ask for codes (spec §6) at the top. The
 // stories from the books come once the final books are uploaded and reviewed (CY-0).
 import TopicLibrary from '../../components/TopicLibrary.astro';
-import { m } from '../../i18n';
+import { localHref, m } from '../../i18n';
 ---
 
 <TopicLibrary kind="cyber">
@@ -11,6 +11,11 @@ import { m } from '../../i18n';
     <li>{m.cyber_practise_safely()}</li>
     <li>{m.cyber_never_asks()}</li>
   </ul>
+  <p class="help-link">
+    <a class="button" href={localHref('/cyber/help/')}>
+      🆘 {m.cyber_help_link()}
+    </a>
+  </p>
   <p class="muted">{m.cyber_books_coming()}</p>
 </TopicLibrary>
 

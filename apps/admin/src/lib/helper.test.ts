@@ -93,7 +93,9 @@ describe('Helper settings form', () => {
   it('offers only allowed models, and for children only those safe for them', () => {
     expect(MODELS).toContain('claude-haiku-5-5');
     expect(CHILD_MODELS.every((m) => MODELS.includes(m))).toBe(true);
-    expect(promptsFor('child')).toEqual(['child-v1']);
+    // Version 2 (cyber CY-12) is offered beside version 1; the owner switches after the live set.
+    expect(promptsFor('child')).toEqual(['child-v1', 'child-v2']);
+    expect(promptsFor('adult')).toEqual(['adult-v1', 'adult-v2']);
   });
 });
 

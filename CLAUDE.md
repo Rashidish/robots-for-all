@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.02 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.03 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -312,7 +312,7 @@ build:     npm run build          # static site in apps/web/dist
 admin:     npm run build:admin    # back office (Cloudflare Worker) in apps/admin/dist
 translate: npm run translation-hash -- <lesson, topic or map id>   # translated_from for a lesson, Machines or Electronics topic, or Electronics map translation
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
-safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model>   # the helper's safety test set, live
+safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model> [adult prompt] [child prompt]   # the helper's safety test set, live
 calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
 load:      LOAD_TARGET=<staging> LOAD_CONFIRM=<its host> npm run load-test -- <scenario>   # load test, never the live site (RS-1, docs/load-tests.md)
 ```
@@ -451,3 +451,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.00 | 2026-12-15 | Lesson format: `cyber` (Cyber topics a lesson uses); repo layout `content/cyber` (cyber CY-a1) |
 | 1.01 | 2026-12-15 | Lesson format: `machine_drive` (machines TI-c2e1: a Try it machine turned by the program's motor in the editor) |
 | 1.02 | 2026-12-15 | Repo layout: `content/cyber/<id>/narration/` (cyber CY-b2: reviewed recordings with word timings for Read to me) |
+| 1.03 | 2026-12-15 | Commands: `npm run helper-safety` takes the prompt versions to test (cyber CY-d1: `adult-v2`, `child-v2`) |
