@@ -90,7 +90,8 @@ const partsOf = async (kind: TopicKind, ids: readonly string[]) => {
 };
 const parts = [
   ...(await partsOf('machines', lesson.data.machines)),
-  ...(await partsOf('electronics', lesson.data.electronics))
+  ...(await partsOf('electronics', lesson.data.electronics)),
+  ...(await partsOf('cyber', lesson.data.cyber))
 ];
 // Junior lessons open their missions and print the picture mission sheets (spec junior.md FR-6).
 const missionName = (id: string) =>

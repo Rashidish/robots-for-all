@@ -530,7 +530,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **TI-b: named challenges** (TI-9 to TI-13): ranged targets per learner, fixed class target, stars, hints, on-device checks; 3–5 challenges for the first 7.
 - [ ] **TI-c: challenges everywhere** (TI-14 to TI-16): assignments with snapshots, badges, competition rounds, Print this machine as a true-size template, drive with code.
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review.
-- [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14): topics in the Machines and Electronics format with placeholders (no book text until the final books, CY-0), CAPS codes, the Mpho lookout rhino template.
+- [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14), in parts:
+  - [x] **CY-a1: Cyber library and topics** (2026-12-15, #PRNUMcya1) (CY-1, CY-14): `content/cyber` on the shared topic engine (the Lookout Check sections, no stand-ins, Grade R as R), 13 AI-drafted topics in review with pictures without words and CAPS codes, `/cyber/` and its topic pages, `cyber` in lesson front matter, the withdrawn list and the CAPS report; no book text (CY-0). Core learning under the *libraries* module; Read to me's sub-switches come with CY-b.
+  - [ ] **CY-a2: back office and Mpho** (CY-2, CY-4): Cyber topics in the back-office review flow, translations and the withdraw screen; the Mpho lookout rhino template (Phase 1 build, servo bird for Phase 2).
 - [ ] **CY-b: Read to me** (CY-6 to CY-9): read-along with words highlighted, recorded adult narration with the device's voice as fallback, offline, projector.
 - [ ] **CY-c: micro:bit lookout activities** (CY-3, CY-5): starter programs for Books 2 and 3 (§5), simulator and real boards, class radio groups only.
 - [ ] **CY-d: parents, adults and helper** (CY-10 to CY-13): weekly question and Try at home per chapter with a link to the read-aloud story, Book 3 modules, Lookout talk kit, help page, badges, helper safety tests.

@@ -110,10 +110,9 @@ export function topicRules<
     });
 }
 
-/** Problems with the body's `##` sections: TOPIC_SECTIONS, in order, nothing else. */
-export function checkSections(body: string): string[] {
+/** Problems with the body's `##` sections: the kind's sections (TOPIC_SECTIONS), in order, nothing else. */
+export function checkSections(body: string, want: readonly string[] = TOPIC_SECTIONS): string[] {
   const found = [...body.matchAll(/^##\s+(.+?)\s*$/gm)].map((m) => m[1] ?? '');
-  const want: readonly string[] = TOPIC_SECTIONS;
   if (found.length === want.length && found.every((h, i) => h === want[i])) return [];
   return [`body sections must be ${want.map((s) => `"## ${s}"`).join(', ')} in order`];
 }
@@ -187,25 +186,27 @@ export const publishedNeedsReviewer = {
 /** Problems with a topic translation: its words must line up with the English topic. */
 export function translationProblems(
   english: {
-    stand_ins: { note?: string | undefined }[];
+    stand_ins?: { note?: string | undefined }[];
     safety: { notes: string[] };
     history?: string | undefined;
   },
   englishBody: string,
   t: {
-    stand_ins: { note?: string | undefined }[];
+    stand_ins?: { note?: string | undefined }[];
     safety_notes: string[];
     history?: string | undefined;
   },
   body: string
 ): string[] {
   const problems: string[] = [];
-  if (t.stand_ins.length !== english.stand_ins.length)
+  const enStandIns = english.stand_ins ?? [];
+  const tStandIns = t.stand_ins ?? [];
+  if (tStandIns.length !== enStandIns.length)
     problems.push(
-      `stand_ins: the English topic has ${english.stand_ins.length}, this has ${t.stand_ins.length}`
+      `stand_ins: the English topic has ${enStandIns.length}, this has ${tStandIns.length}`
     );
-  t.stand_ins.forEach((s, i) => {
-    const en = english.stand_ins[i];
+  tStandIns.forEach((s, i) => {
+    const en = enStandIns[i];
     if (en && Boolean(en.note) !== Boolean(s.note))
       problems.push(`stand_ins[${i}]: has a note only if the English stand-in has one`);
   });
@@ -223,12 +224,17 @@ export function translationProblems(
   return problems;
 }
 
-/** Grades as a short label: "4–9" when they run on, else "4, 6, 8". */
+/** A grade as people say it: Grade R is 0. */
+export const gradeName = (g: number): string => (g === 0 ? 'R' : String(g));
+
+/** Grades as a short label: "4–9" when they run on, else "4, 6, 8"; Grade R (0) shows as R. */
 export function gradeRange(grades: readonly number[]): string {
   const g = [...grades].sort((a, b) => a - b);
   const first = g[0];
   const last = g.at(-1);
   if (first === undefined || last === undefined) return '';
-  if (g.length === 1) return String(first);
-  return last - first === g.length - 1 ? `${first}–${last}` : g.join(', ');
+  if (g.length === 1) return gradeName(first);
+  return last - first === g.length - 1
+    ? `${gradeName(first)}–${gradeName(last)}`
+    : g.map(gradeName).join(', ');
 }

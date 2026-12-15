@@ -12,13 +12,14 @@ export const WITHDRAW_TYPES = [
   'machine',
   'electronics',
   'electronics_map',
-  'circuit'
+  'circuit',
+  'cyber'
 ] as const;
 export type WithdrawType = (typeof WITHDRAW_TYPES)[number];
 
 export interface WithdrawnItem {
   type: WithdrawType;
-  /** lesson id, "<lesson>/<sheet>" for a template, world id, season id, language code, Machines or Electronics topic id, Electronics map id, or lab circuit id. */
+  /** lesson id, "<lesson>/<sheet>" for a template, world id, season id, language code, Machines or Electronics topic id, Electronics map id, lab circuit id, or Cyber topic id. */
   id: string;
   reason: string;
   /** YYYY-MM-DD, South African date. */
@@ -39,7 +40,8 @@ export const ID_PATTERNS: Record<WithdrawType, RegExp> = {
   machine: /^[a-z]+(?:-[a-z]+)*$/,
   electronics: /^[a-z]+(?:-[a-z]+)*$/,
   electronics_map: /^[a-z]+(?:-[a-z]+)*$/,
-  circuit: /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+  circuit: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  cyber: /^[a-z]+(?:-[a-z]+)*$/
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
