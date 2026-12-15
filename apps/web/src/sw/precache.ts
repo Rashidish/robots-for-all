@@ -22,7 +22,7 @@ export const SHELL_PAGES = [
  * (`microbit`) is fetched and cached on the first Download or Send. The face check
  * (`facecheck`, submissions SUB-1c1) is fetched and cached when a learner first adds a photo.
  */
-export const EDITOR_ASSET = /^_astro\/(editor-vendor|microbit|facecheck)\./;
+export const EDITOR_ASSET = /^_astro\/(editor-vendor|blockly|microbit|facecheck)\./;
 
 /**
  * Recorded narration for Read to me (cyber CY-7): kept on the phone the first time its page plays

@@ -59,16 +59,24 @@ const labels = editorLabels(m);
 
 <script>
   // The editor (about 240 KB compressed) loads after the page itself, while the browser is idle.
+  // Starting it is split into steps with a pause between them (PERF-1), so a cheap phone never
+  // does one long block of work: Blockly first, then the editor's own code, then the editor.
   const target = document.getElementById('code-editor');
-  const load = () => {
+  const pause = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+  const load = async () => {
     if (!target) return;
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
-    void import('../../code/start').then(({ start }) => start(target, labels));
+    await import('blockly/core');
+    await pause();
+    const { start } = await import('../../code/start');
+    await pause();
+    start(target, labels);
   };
   const whenIdle = () =>
     'requestIdleCallback' in window
-      ? requestIdleCallback(load, { timeout: 1500 })
-      : setTimeout(load, 0);
+      ? requestIdleCallback(() => void load(), { timeout: 1500 })
+      : setTimeout(() => void load(), 0);
   if (document.readyState === 'complete') whenIdle();
   else window.addEventListener('load', whenIdle, { once: true });
 </script>

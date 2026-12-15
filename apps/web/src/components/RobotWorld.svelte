@@ -134,6 +134,16 @@
   let showTrail = $state(true);
   let announce = $state('');
   let width = $state(320);
+  /**
+   * The stage's width, read when the browser reports a size (PERF-1). Svelte's bind:clientWidth
+   * also reads it once while the editor starts, which forces a layout of the whole page in the
+   * middle of that work; a ResizeObserver reports after the browser's own layout instead.
+   */
+  function measure(node: HTMLElement) {
+    const observer = new ResizeObserver(() => (width = node.clientWidth));
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
   let canvas: HTMLCanvasElement | undefined = $state();
   let trail: { x: number; y: number }[] = [];
   let frame = 0;
@@ -491,7 +501,7 @@
     </div>
   {/if}
 
-  <div class="stage" bind:clientWidth={width}>
+  <div class="stage" use:measure>
     <canvas
       bind:this={canvas}
       style:width="{width}px"
