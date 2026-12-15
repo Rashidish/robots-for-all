@@ -6,12 +6,28 @@
   import { onMount } from 'svelte';
   import {
     ANSWERS,
+    type Challenge,
+    challengeStars,
+    challengeValues,
+    drawTarget,
     frameAt,
+    onTarget,
     KIND_DEFS,
     type Machine,
     predictionAnswer,
+    steadyMeasures,
     valuesOf
   } from '../../../../packages/sim/src/tryit';
+  import {
+    classLink,
+    fixedTarget,
+    HOLD_SECONDS,
+    hintKey,
+    hintsToShow,
+    readStars,
+    saveStars,
+    targetText
+  } from '../tryit/challenge';
   import {
     answerKey,
     changeKey,
@@ -36,8 +52,10 @@
   interface Props {
     labels: Record<string, string>;
     machine: Machine;
+    /** This machine's named challenges (TI-9). */
+    challenges?: Challenge[];
   }
-  let { labels, machine }: Props = $props();
+  let { labels, machine, challenges = [] }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, n: string) => t(key).replace('{n}', n);
 
@@ -91,6 +109,80 @@
   const graphId = GRAPH[machine.kind];
   const trailId = TRAIL[machine.kind];
 
+  // Named challenges (TI-9 to TI-13).
+  interface Go {
+    c: Challenge;
+    target: number;
+    fixed: boolean;
+  }
+  let go = $state<Go | null>(null);
+  let pendingFixed: { c: Challenge; target: number } | null = null;
+  let changes = $state(0);
+  let tries = $state(0);
+  let notYet = $state(false);
+  let solved = $state<number | null>(null);
+  let stars = $state<Record<string, number>>({});
+  let onFor = 0;
+  let copied = $state(false);
+  const offered = $derived(challenges.filter((c) => c.levels.includes(level)));
+  const goal = $derived(
+    go ? t(`tryit_ch_${go.c.id}_goal`).replace('{n}', targetText(go.c, go.target)) : ''
+  );
+  const shownHints = $derived(go ? hintsToShow(go.c, tries) : 0);
+
+  function startChallenge(c: Challenge, fixed: number | null = null) {
+    go = { c, target: fixed ?? drawTarget(c, machine), fixed: fixed !== null };
+    values = challengeValues(c, machine);
+    changes = 0;
+    tries = 0;
+    notYet = false;
+    solved = null;
+    onFor = 0;
+    copied = false;
+    path = [];
+    touch();
+  }
+  function stopChallenge() {
+    go = null;
+    solved = null;
+  }
+  function nowOnTarget(): boolean {
+    if (!go) return false;
+    const m = steadyMeasures(machine, values);
+    return !!m && onTarget(go.c, go.target, m);
+  }
+  function solve() {
+    if (!go || solved !== null) return;
+    solved = challengeStars(go.c, { solved: true, changes, predictedRight: predicted === answer });
+    stars = saveStars(storage(), go.c.id, solved);
+  }
+  function check() {
+    if (!go || solved !== null) return;
+    if (nowOnTarget()) return solve();
+    tries += 1;
+    notYet = true;
+  }
+  /** A slider let go: one change towards the second star (TI-12). */
+  function changed() {
+    if (go && solved === null) changes += 1;
+    notYet = false;
+  }
+  function storage(): Storage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+    } catch {
+      // No clipboard: the link is on screen to copy by hand.
+    }
+  }
+
   function record() {
     if (level !== 'senior') return;
     rows = [...rows.slice(-1999), { t: seconds, m: { ...frame.measures } }];
@@ -107,6 +199,10 @@
     if (machine.change) values = { ...values, [machine.change.slider]: machine.change.to };
     touch();
     if (!reduced) start();
+    if (pendingFixed) {
+      startChallenge(pendingFixed.c, pendingFixed.target);
+      pendingFixed = null;
+    }
   }
 
   function start() {
@@ -157,6 +253,13 @@
       // As above.
     }
     reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    stars = readStars(storage());
+    const fixed = fixedTarget(window.location.search, challenges);
+    const fc = fixed && challenges.find((c) => c.id === fixed.id);
+    if (fixed && fc) {
+      // The class's target waits until the prediction is answered (predict first, TI-5).
+      pendingFixed = { c: fc, target: fixed.target };
+    }
     const io =
       'IntersectionObserver' in window && root
         ? new IntersectionObserver((e) => (visible = e.some((x) => x.isIntersecting)))
@@ -175,6 +278,11 @@
         } else {
           seconds += dt;
           since += dt;
+          // Solved when it runs on target for a moment (TI-11).
+          if (go && solved === null) {
+            onFor = nowOnTarget() ? onFor + dt : 0;
+            if (onFor >= HOLD_SECONDS) solve();
+          }
           if (since >= 0.05) {
             since = 0;
             record();
@@ -217,12 +325,13 @@
     }
   });
 
-  function hear() {
+  function hear(text?: string) {
     try {
       const say = new SpeechSynthesisUtterance(
-        [question, ...ANSWERS[machine.predict].map((a) => t(answerKey(machine.predict, a)))].join(
-          '. '
-        )
+        text ??
+          [question, ...ANSWERS[machine.predict].map((a) => t(answerKey(machine.predict, a)))].join(
+            '. '
+          )
       );
       say.lang = document.documentElement.lang || 'en';
       window.speechSynthesis.cancel();
@@ -370,7 +479,7 @@
       <h4 id={`${uid}-predict`}>{t('tryit_predict_title')}</h4>
       <p>{question}</p>
       {#if level === 'junior'}
-        <button type="button" class="plain" onclick={hear}>{t('tryit_hear')}</button>
+        <button type="button" class="plain" onclick={() => hear()}>{t('tryit_hear')}</button>
       {/if}
       <div class="answers">
         {#each ANSWERS[machine.predict] as a (a)}
@@ -421,7 +530,10 @@
           <input
             type="checkbox"
             checked={values[s.id] === 1}
-            onchange={(e) => setValue(s.id, e.currentTarget.checked ? 1 : 0)}
+            onchange={(e) => {
+              setValue(s.id, e.currentTarget.checked ? 1 : 0);
+              changed();
+            }}
           />
           {t(sliderKey(s.id))}
         </label>
@@ -435,6 +547,7 @@
             step={def?.step ?? 1}
             value={values[s.id]}
             oninput={(e) => setValue(s.id, Number(e.currentTarget.value))}
+            onchange={changed}
           />
           {#if level !== 'junior'}
             <output>{values[s.id]}{def?.unit === 'mm' ? ' mm' : ''}</output>
@@ -485,6 +598,82 @@
         {t('tryit_save')}
       </button>
     </div>
+  {/if}
+
+  {#if predicted !== null && offered.length > 0}
+    <section class="challenges" aria-labelledby={`${uid}-challenges`}>
+      <h4 id={`${uid}-challenges`}>{t('tryit_challenges')}</h4>
+      {#if go}
+        <p class="goal"><strong>{t(`tryit_ch_${go.c.id}_name`)}:</strong> {goal}</p>
+        {#if go.fixed}<p class="note">{t('tryit_teacher_target')}</p>{/if}
+        {#if level === 'junior'}
+          <button type="button" class="plain" onclick={() => hear(goal)}>
+            {t('tryit_hear_goal')}
+          </button>
+        {/if}
+        {#if solved !== null}
+          <p class="solved" role="status">{fill('tryit_solved', String(solved))}</p>
+        {:else}
+          <div class="controls">
+            <button type="button" class="primary" onclick={check}>{t('tryit_check')}</button>
+            <button type="button" class="plain" onclick={stopChallenge}>
+              {t('tryit_stop_challenge')}
+            </button>
+          </div>
+          {#if notYet}<p role="status">{t('tryit_not_yet')}</p>{/if}
+          {#if level !== 'junior'}
+            <p class="note">{fill('tryit_changes', String(changes))}</p>
+          {/if}
+        {/if}
+        {#each Array.from({ length: shownHints }, (_, i) => i) as i (i)}
+          <p class="hint">
+            <strong>{t('tryit_hint')}:</strong>
+            {t(hintKey(go.c, i)).replace('{n}', targetText(go.c, go.target))}
+            {#if level === 'junior'}
+              <button
+                type="button"
+                class="plain"
+                onclick={() =>
+                  go && hear(t(hintKey(go.c, i)).replace('{n}', targetText(go.c, go.target)))}
+              >
+                {t('tryit_hear_hint')}
+              </button>
+            {/if}
+          </p>
+        {/each}
+        {#if solved !== null}
+          <button type="button" onclick={() => go && startChallenge(go.c)}>
+            {t('tryit_again')}
+          </button>
+          <button type="button" class="plain" onclick={stopChallenge}>
+            {t('tryit_stop_challenge')}
+          </button>
+        {/if}
+        {#if level !== 'junior' && !go.fixed}
+          {@const link = classLink(window.location.href, go.c.id, go.target)}
+          <details class="class-link">
+            <summary>{t('tryit_class_link')}</summary>
+            <p>{fill('tryit_class_link_about', targetText(go.c, go.target))}</p>
+            <p class="link"><a href={link}>{link}</a></p>
+            <button type="button" onclick={() => copyLink(link)}>{t('tryit_copy')}</button>
+            {#if copied}<span role="status">{t('tryit_copied')}</span>{/if}
+          </details>
+        {/if}
+      {:else}
+        <ul class="challenge-list">
+          {#each offered as c (c.id)}
+            <li>
+              <button type="button" onclick={() => startChallenge(c)}>
+                {t(`tryit_ch_${c.id}_name`)}
+              </button>
+              {#if stars[c.id]}
+                <span class="stars">{fill('tryit_stars', String(stars[c.id]))}</span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
   {/if}
 
   <p class="visually-hidden" aria-live="polite">{live}</p>
@@ -579,8 +768,34 @@
     stroke-width: 1;
     stroke-dasharray: 2 2;
   }
-  .predict {
+  .predict,
+  .challenges {
     margin-block: var(--space-2, 0.5rem);
+  }
+  .challenge-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2, 0.5rem);
+  }
+  .challenge-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+  }
+  .stars,
+  .solved {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .hint {
+    border-inline-start: 4px solid var(--color-gold);
+    padding-inline-start: var(--space-2, 0.5rem);
+  }
+  .class-link .link {
+    overflow-wrap: anywhere;
   }
   .answers,
   .controls,
