@@ -1,0 +1,59 @@
+# Spec: Inventory (boards, kits, parts, consumables and tools)
+
+> **Version:** 0.1 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
+> Depends on: the electronics lab board IDs and lost boards (`docs/specs/electronics-lab.md` EL-37 to EL-47), the parts catalogue (`docs/specs/robot-parts-next.md`), the kit store (`docs/specs/kit-store.md`), modules (`docs/specs/modules.md`), impact reporting.
+
+## 1. Purpose
+
+Everyone except children gets an inventory page, so schools, clubs, foundations, families and adult makers always know what they have, what is running low and what is out on loan, and can reorder in one tap.
+
+## 2. Owner decisions (2026-12-15)
+
+- **Every adult, never children:** teachers, coaches, organisation admins, foundation staff, event organisers, parents and individual adults (18+). Learners never see inventory.
+- **Tracks:** boards (controllers), kits and parts, consumables, and tools.
+- **Boards stay unlinked from people (EL-38):** organisations and family groups keep their inventory on our servers; an **individual adult's own inventory is kept on their phone only** and never reaches our servers. (Planning-chat default while the owner's answer is open; the owner can change it.)
+
+## 3. Requirements
+
+| ID | Requirement |
+|---|---|
+| IN-1 | **Who sees what:** an organisation's inventory belongs to the organisation. Its admin manages it; teachers and coaches see and update the items for their own classes or groups; a foundation's admins see each centre's inventory and totals; a family group's parents manage the family's. No learner or child account can open an inventory page, and the server checks it, not only the page. |
+| IN-2 | **Boards:** each board by its code (EL-41), model, first and last seen, class or group last used in (never a learner), and status (in use, spare, broken, lost or stolen). Boards appear when they first connect inside the organisation; *Mark lost or stolen* follows EL-43 to EL-47. |
+| IN-3 | **Kits and parts:** Sakha kits, class kits and loose parts named by parts catalogue id (so prices and pictures come from the catalogue), with quantity, where kept (a short label such as *Lab cupboard*), condition, and source (bought, sponsored, donated, made). A kit is a list of parts: marking a kit incomplete shows which parts are missing. |
+| IN-4 | **Consumables:** batteries, cardboard, straws, skewers, glue sticks and similar, with quantity and a **reorder level**; a running-low alert goes to the admin's inbox (and their chosen channel, capped like other messages). A lesson can *use up* what its parts list says when a teacher marks it taught (optional, off by default). |
+| IN-5 | **Tools:** craft knives, glue guns, screwdrivers, cutting mats and similar, each flagged **adult-only** where the lesson safety notes say so. *Sign out* and *sign back in* record the **adult** who took it (staff name or "class Grade 5B"), never a learner; overdue tools appear on the page. |
+| IN-6 | **Reorder:** a *Reorder* button builds a kit store basket from low items (behind the kit store switch); a *Shopping list* prints or shares the same list with catalogue rand ranges when the store is off. |
+| IN-7 | **Sponsored kits arrive loaded:** a kit store order or sponsor-a-kit delivery adds its kits and board codes to the receiving organisation's inventory when the delivery is confirmed. |
+| IN-8 | **Individual adults:** a *My inventory* page kept only on the phone (IndexedDB), with export and import as a file so it survives a new phone. Boards there are listed by the code the person types in; nothing about it is sent to our servers or the board register. |
+| IN-9 | **Lesson readiness:** on a lesson page, a teacher or parent sees *You have enough for N learners* or what is short, worked out from the lesson's parts list and their inventory. |
+| IN-10 | **Count and check:** a *Stock take* mode walks through every item; tapping through a cupboard on a phone takes minutes. Each stock take is dated. |
+| IN-11 | **Offline first:** the page works offline and syncs when a connection returns (organisations and family groups); conflicts keep the lower quantity and flag it. |
+| IN-12 | **Reports, counts only:** kits sponsored against kits in use and boards in use come from here and the board register (EL-40); impact and foundation reports see counts only, groups under 10 hidden. No inventory item is ever linked to a learner. |
+| IN-13 | **Module switch:** Inventory is a module (modules spec), on for every kind of organisation by default; sub-switches for tools sign-out, consumable alerts and lesson use-up. |
+| IN-14 | **Audit:** changes to boards, tools and sponsored kits are in the organisation's audit log (who, when, what). |
+
+## 4. Threat notes
+
+A lost report used to find a person (EL-43 misuse check); a learner's name in a tool sign-out (adults only, IN-5); an individual's boards linked to them (phone only, IN-8); a sponsor seeing a school's cupboard (counts only, IN-12); stolen tools (sign-out record, adult-only flag).
+
+## 5. Acceptance criteria
+
+1. A learner account gets "not found" for every inventory page and API.
+2. A school admin receives 20 sponsored Sakha kits; they appear with their board codes when the delivery is confirmed.
+3. Glue sticks fall below the reorder level; the admin is alerted once and *Reorder* fills a basket.
+4. A teacher signs out a craft knife to "Grade 5B, Ms N."; it shows as overdue the next day.
+5. An individual adult's inventory survives export and import, and our servers receive nothing from it.
+6. A lesson page tells a teacher they have enough for 24 learners, or lists what is short.
+
+## 6. Work plan (queued in `docs/next.md`)
+
+- IN-a: the page, who sees what, kits and parts, consumables with reorder levels, offline sync, module switch (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14).
+- IN-b: boards (with EL-k and EL-l), tools sign-out, sponsored kits loaded on delivery, reorder (IN-2, IN-5, IN-6, IN-7).
+- IN-c: individual adults on the phone, lesson readiness, reports (IN-8, IN-9, IN-12).
+- ⏸ **Owner:** confirm whether individual adults keep their inventory on the phone only (default) or as an opt-in list on their account.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-15 | First draft from the planning chat (owner, 2026-12-15) |
