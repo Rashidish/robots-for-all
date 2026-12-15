@@ -328,8 +328,8 @@ export function stillToDo(
       return pick((l) => l.stage !== undefined, done, null);
     case 'parent':
     case 'maker':
-    // Challenges are solved in Try it, not lessons: no lesson leads there.
     case 'challenges_solved':
+      // Challenges are solved in Try it, not lessons: no lesson leads there.
       return null;
   }
 }
