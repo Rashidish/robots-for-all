@@ -154,4 +154,38 @@ test.describe('Try it (machines TI-a2)', () => {
     if (await start.isVisible()) await start.click();
     await expect(section.getByText(/Solved! [123] of 3 stars\./)).toBeVisible();
   });
+
+  test('a solved machine prints at true size with what else to get (TI-15)', async ({ page }) => {
+    await page.goto('/machines/crank/?tryit=long_push&target=80');
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section
+      .getByRole('button', { name: 'Start the machine on screen: Crank and slider' })
+      .click();
+    await section.getByRole('button', { name: 'Longer' }).click();
+    await section.getByRole('slider', { name: /Crank length/ }).fill('40');
+    await section.getByRole('button', { name: 'Check' }).click();
+    await expect(section.getByText(/Solved!/)).toBeVisible();
+    await section.getByRole('link', { name: 'Print this machine' }).click();
+    await expect(page).toHaveURL(/\/machines\/print\/\?kind=crank-slider&.*crank=40/);
+    await expect(page.getByRole('heading', { name: 'Print this machine' })).toBeVisible();
+    await expect(page.locator('img.sheet')).toHaveCount(1);
+    await expect(page.locator('img.sheet')).toHaveAttribute(
+      'alt',
+      'Crank and slider: sheet 1 of 1'
+    );
+    await expect(page.getByRole('region', { name: 'You also need' })).toContainText(
+      'Wooden skewer'
+    );
+    await expect(
+      page.getByRole('region', { name: 'Measurements, to draw the parts by hand' })
+    ).toContainText('Crank arm: 55 mm long, 15 mm wide');
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
+
+  test('the print page without a machine says how to get one', async ({ page }) => {
+    await page.goto('/machines/print/?kind=rocket');
+    await expect(page.getByText('There is no machine to print here.')).toBeVisible();
+    await expect(page.locator('img.sheet')).toHaveCount(0);
+  });
 });
