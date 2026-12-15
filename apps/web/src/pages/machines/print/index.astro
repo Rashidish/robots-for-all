@@ -1,0 +1,209 @@
+---
+// Print this machine (machines spec §14, TI-15): the machine a learner set up in Try it, as
+// true-size A4 cutout sheets with what else to get. The machine comes in the page's address
+// (/machines/print/?kind=…&…), so the page works offline once seen; nothing is sent anywhere.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCatalogue } from '../../../parts/load';
+import { localHref, m } from '../../../i18n';
+import { PRINT_PARTS } from '../../../tryit/print';
+
+const catalogue = await getCatalogue();
+const names = m as unknown as Record<string, ((i?: Record<string, string>) => string) | undefined>;
+// The catalogue's names and prices for what a printed machine may need.
+const shop = Object.fromEntries(
+  PRINT_PARTS.flatMap((id) => {
+    const part = catalogue.get(id);
+    return part
+      ? [[id, { name: names[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id, zar: part.zar }]]
+      : [];
+  })
+);
+// Words with their placeholders kept, for the page's script to fill in.
+const keep = {
+  n: '{n}',
+  total: '{total}',
+  name: '{name}',
+  teeth: '{teeth}',
+  length: '{length}',
+  width: '{width}',
+  count: '{count}',
+  inset: '{inset}',
+  spacing: '{spacing}',
+  diameter: '{diameter}',
+  offsets: '{offsets}',
+  tips: '{tips}',
+  radius: '{radius}',
+  base: '{base}',
+  height: '{height}'
+};
+const labels = Object.fromEntries(
+  Object.entries(names)
+    .filter(([key]) => /^(tryit_|template_fact_|template_check_square$|template_key$)/.test(key))
+    .map(([key, message]) => [key, message?.(keep) ?? key])
+);
+---
+
+<BaseLayout title={m.tryit_print_title()}>
+  <div class="print-info">
+    <h1>{m.tryit_print_title()}</h1>
+    <p>{m.tryit_print_intro()}</p>
+    <p>{m.template_print_hint()}</p>
+    <p class="print-none" hidden>
+      {m.tryit_print_none()}
+    </p>
+    <p class="print-error" role="alert" hidden></p>
+    <p class="print-button-row" hidden>
+      <button type="button" class="button print-now">
+        {m.template_print()}
+      </button>
+    </p>
+    <p>
+      <a href={localHref('/machines/')}>{m.tryit_print_back()}</a>
+    </p>
+  </div>
+
+  <div
+    class="print-sheets"
+    data-labels={JSON.stringify(labels)}
+    data-shop={JSON.stringify(shop)}
+    data-total={m.tryit_print_total({ n: '{n}' })}
+  ></div>
+
+  <section class="print-info print-needs" aria-labelledby="needs-title" hidden>
+    <h2 id="needs-title">{m.tryit_print_needs()}</h2>
+    <ul></ul>
+    <p class="print-total"></p>
+  </section>
+
+  <section class="print-info print-measure" aria-labelledby="measure-title" hidden>
+    <h2 id="measure-title">{m.tryit_print_measurements()}</h2>
+    <ul></ul>
+  </section>
+</BaseLayout>
+
+<script>
+  import { renderSheet, measurements } from '../../../../../../packages/templates/src/index';
+  import { randRange } from '../../../../../../packages/settings/src/parts';
+  import { machineParts, packSheets, readPrintQuery, sayFrom } from '../../../tryit/print';
+
+  const box = document.querySelector<HTMLElement>('.print-sheets');
+  const labels = JSON.parse(box?.dataset['labels'] ?? '{}') as Record<string, string>;
+  const shop = JSON.parse(box?.dataset['shop'] ?? '{}') as Record<
+    string,
+    { name: string; zar: [number, number] }
+  >;
+  const fill = (key: string, vars: Record<string, string> = {}) => {
+    let text = labels[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, v);
+    return text;
+  };
+  const show = (selector: string) => {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (el) el.hidden = false;
+    return el;
+  };
+
+  const wanted = readPrintQuery(window.location.search);
+  if (!wanted || !box) {
+    show('.print-none');
+  } else {
+    try {
+      const machine = machineParts(wanted.kind, wanted.values, fill);
+      const name = fill(`tryit_machine_${wanted.kind.replace(/-/g, '_')}`);
+      const sheets = packSheets(
+        (n, of) => fill('tryit_print_sheet', { name, n: String(n), total: String(of) }),
+        machine.parts
+      );
+      const sheetLabels = { checkSquare: fill('template_check_square'), key: fill('template_key') };
+      for (const sheet of sheets) {
+        const svg = new Blob([renderSheet(sheet, sheetLabels)], { type: 'image/svg+xml' });
+        const img = document.createElement('img');
+        img.className = 'sheet';
+        img.alt = sheet.title;
+        img.width = 210;
+        img.height = 297;
+        img.src = URL.createObjectURL(svg);
+        box.append(img);
+      }
+      show('.print-button-row')
+        ?.querySelector('button')
+        ?.addEventListener('click', () => window.print());
+
+      const needs = [
+        { part: 'cardboard-thick', qty: sheets.length },
+        ...machine.needs,
+        { part: 'glue-stick', qty: 1 }
+      ];
+      const list = show('.print-needs');
+      let lo = 0;
+      let hi = 0;
+      for (const need of needs) {
+        const item = shop[need.part];
+        const li = document.createElement('li');
+        li.textContent = `${need.qty} × ${item?.name ?? need.part}${item ? ` (${randRange(item.zar)})` : ''}`;
+        list?.querySelector('ul')?.append(li);
+        if (item && need.part !== 'cardboard-thick') {
+          lo += item.zar[0] * need.qty;
+          hi += item.zar[1] * need.qty;
+        }
+      }
+      const total = list?.querySelector('.print-total');
+      if (total)
+        total.textContent = (box.dataset['total'] ?? '').replace(
+          '{n}',
+          randRange([Math.round(lo), Math.round(hi)])
+        );
+
+      const say = sayFrom(labels);
+      const measure = show('.print-measure')?.querySelector('ul');
+      for (const sheet of sheets)
+        for (const line of measurements(sheet, say)) {
+          const li = document.createElement('li');
+          li.textContent = line;
+          measure?.append(li);
+        }
+    } catch {
+      // The template generator's reason is for content writers; learners get plain words.
+      const error = show('.print-error');
+      if (error) error.textContent = fill('tryit_print_too_big');
+    }
+  }
+</script>
+
+<style is:global>
+  .print-sheets .sheet {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--space-4) 0;
+    border: 1px solid var(--color-border);
+    background: #fff;
+  }
+
+  .print-now {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    .print-info,
+    .skip-link {
+      display: none !important;
+    }
+
+    .print-sheets .sheet {
+      width: 210mm;
+      height: 297mm;
+      margin: 0;
+      border: 0;
+      break-after: page;
+    }
+  }
+</style>
