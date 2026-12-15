@@ -548,7 +548,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] **TI-c2d2: Try it rounds on screen** (2026-12-15, #558) (TI-14): the organiser chooses the challenge and target; learners enter from Try it; leaderboards name the challenge.
     - [x] **TI-c2e: drive it with code** (TI-16): a simulated micro:bit motor drives the input; a Phase 2 lesson pairs a Try it with a program. In parts:
       - [x] **TI-c2e1: the motor drives a machine** (2026-12-15, #559): a lesson's `machine_drive` names a Try it machine; the editor shows it beside the on-screen micro:bit, turned by the motor (forwards, backwards, stop, speed).
-      - [x] **TI-c2e2: a Phase 2 lesson** (2026-12-15, #PRUMv): *Gears your code turns* (`p2-gears-01`, Grade 7, in review) pairs the gear train with a program that runs the motor for 3 seconds, then stops.
+      - [x] **TI-c2e2: a Phase 2 lesson** (2026-12-15, #560): *Gears your code turns* (`p2-gears-01`, Grade 7, in review) pairs the gear train with a program that runs the motor for 3 seconds, then stops.
 - [ ] **TI-d: the other 16 topics** (TI-17): 10 more moving machines, then 6 Feel the difference parts, each with its challenges, through review.
 - [ ] **CY-a: Cyber tab** (spec `docs/specs/cyber.md` CY-1, CY-2, CY-4, CY-14), in parts:
   - [x] **CY-a1: Cyber library and topics** (2026-12-15, #549) (CY-1, CY-14): `content/cyber` on the shared topic engine (the Lookout Check sections, no stand-ins, Grade R as R), 13 AI-drafted topics in review with pictures without words and CAPS codes, `/cyber/` and its topic pages, `cyber` in lesson front matter, the withdrawn list and the CAPS report; no book text (CY-0). Core learning under the *libraries* module; Read to me's sub-switches come with CY-b.
