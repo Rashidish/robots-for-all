@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.91 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 2.92 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
 | B303 | **The lab's first view and a lesson's lock** (EL-f2): on a cheap Android phone, open the lab on the LED topic for the first time. Does it open in Breakout, and is it clear how to wire there? Then open *Light an LED safely* (locked to the breadboard): is the note about the view clear to a Grade 4 learner, and is nothing missing without the view switch? | | |
 | B302 | **The lab's parts library** (EL-g2): on a cheap Android phone, open the lab and tap *Parts library*. Does the sheet slide up and stay usable with one thumb? Are the pictures clear at that size, and do the voltages and jobs make sense to a Grade 6 learner? Open a lab lesson: are only that lesson's parts shown until *Show all parts*? Switch on flight mode after opening the library once: do the pictures still show? Does a screen reader name the sheet, the family buttons and each *Add* button? | | |
@@ -387,6 +388,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
 | 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
 | 2.90 | 2026-12-14 | B303: the lab's first view and a lesson's lock (EL-f2) |
 | 2.89 | 2026-12-14 | B302: the lab's parts library (EL-g2) |
