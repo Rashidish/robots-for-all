@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "crank-slider",
@@ -70,6 +71,35 @@
       ],
       "junior": "t2",
       "predict": "speed"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "long_push",
+      "machine": "crank-slider",
+      "measure": "stroke",
+      "targets": [40, 50, 80, 100],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "hammer_beat",
+      "machine": "geared-crank",
+      "measure": "strokesPerMinute",
+      "targets": [10, 15, 30, 40],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 4
+    },
+    {
+      "id": "hammer_stroke",
+      "machine": "geared-crank",
+      "measure": "stroke",
+      "targets": [30, 50, 70],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
     }
   ]
 }

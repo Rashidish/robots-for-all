@@ -1,0 +1,96 @@
+---
+// Try it on a Machines topic page, and on a lesson page for the topics the lesson uses (machines
+// spec §14, TI-1, TI-8): machines from content/machines/<id>/try-it.json, each opened on the page
+// with one tap. The engine's script
+// loads only then, so the page stays light; the machine itself is on the page, so it opens
+// offline once the page is.
+import type { Challenge, Machine } from '../../../../packages/sim/src/tryit';
+import { localHref, m } from '../i18n';
+
+interface Props {
+  machines: readonly Machine[];
+  /** The named challenges of these machines' topics (TI-9); each goes with its machine. */
+  challenges?: readonly Challenge[];
+}
+const { machines, challenges = [] } = Astro.props;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('tryit_'))
+    // Placeholders stay for the machine to fill in (e.g. "{n}").
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        change: '{change}',
+        slider: '{slider}'
+      })
+    ])
+);
+---
+
+<section
+  class="tryit-embed"
+  aria-labelledby="tryit-title"
+  data-labels={JSON.stringify(labels)}
+  data-print={localHref('/machines/print/')}
+>
+  <h2 id="tryit-title">{m.tryit_title()}</h2>
+  <p>{m.tryit_about()}</p>
+  {machines.map((machine) => (
+    <div
+      class="tryit-target"
+      data-machine={JSON.stringify(machine)}
+      data-challenges={JSON.stringify(challenges.filter((c) => c.machine === machine.id))}
+    >
+      <button type="button" class="button tryit-open">
+        {m.tryit_open()}
+        {machines.length > 1 && (
+          <>
+            :{' '}
+            {(m as unknown as Record<string, () => string>)[
+              `tryit_machine_${machine.kind.replace(/-/g, '_')}`
+            ]?.() ?? machine.kind}
+          </>
+        )}
+      </button>
+    </div>
+  ))}
+</section>
+
+<script>
+  for (const target of document.querySelectorAll<HTMLElement>('.tryit-target')) {
+    target.querySelector('.tryit-open')?.addEventListener('click', () => {
+      const section = target.closest<HTMLElement>('.tryit-embed');
+      const labels = JSON.parse(section?.dataset['labels'] ?? '{}') as Record<string, string>;
+      const machine = JSON.parse(target.dataset['machine'] ?? 'null') as unknown;
+      const challenges = JSON.parse(target.dataset['challenges'] ?? '[]') as unknown;
+      void Promise.all([import('svelte'), import('./TryIt.svelte')]).then(
+        ([{ mount }, { default: TryIt }]) => {
+          target.replaceChildren();
+          mount(TryIt, {
+            target,
+            props: {
+              labels,
+              machine: machine as never,
+              challenges: challenges as never,
+              printBase: section?.dataset['print'] ?? '/machines/print/'
+            }
+          });
+        }
+      );
+    });
+  }
+</script>
+
+<style>
+  .tryit-embed {
+    margin: var(--space-4) 0;
+  }
+
+  .tryit-open {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    margin-block: var(--space-1);
+  }
+</style>

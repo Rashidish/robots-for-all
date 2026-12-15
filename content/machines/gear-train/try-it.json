@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "gear-train",
@@ -40,6 +41,45 @@
       ],
       "junior": "t2",
       "predict": "direction"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "slow_and_strong",
+      "machine": "gear-train",
+      "measure": "ratio",
+      "targets": [2, 3, 4, 5],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "same_way_round",
+      "machine": "gear-train",
+      "measure": "sameWay",
+      "targets": [1],
+      "margin": 0,
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "just_right_speed",
+      "machine": "gear-train",
+      "measure": "outputRpm",
+      "targets": [10, 15, 20, 40],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 4
+    },
+    {
+      "id": "strong_turn",
+      "machine": "gear-train",
+      "measure": "torqueGain",
+      "targets": [2, 2.5, 4],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
     }
   ]
 }

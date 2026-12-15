@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "eccentric-cam",
@@ -32,6 +33,36 @@
         "slider": "offset",
         "to": 16
       }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "gentle_lift",
+      "machine": "eccentric-cam",
+      "measure": "rise",
+      "targets": [10, 12, 20, 24],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "still_follower",
+      "machine": "eccentric-cam",
+      "measure": "rise",
+      "targets": [0],
+      "margin": 0,
+      "levels": ["junior", "middle", "senior"],
+      "hints": 1,
+      "changes": 2
+    },
+    {
+      "id": "big_lift",
+      "machine": "eccentric-cam",
+      "measure": "rise",
+      "targets": [30, 36, 40],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 2
     }
   ]
 }
