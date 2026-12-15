@@ -1,0 +1,67 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "bushing",
+      "kind": "bushing",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 120,
+          "value": 60
+        },
+        {
+          "id": "diameter",
+          "min": 40,
+          "max": 200,
+          "value": 100
+        },
+        {
+          "id": "bushing",
+          "min": 0,
+          "max": 1,
+          "value": 0
+        }
+      ],
+      "junior": "bushing",
+      "predict": "coast",
+      "change": {
+        "slider": "bushing",
+        "to": 1
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "bushing_on",
+      "machine": "bushing",
+      "measure": "spinSeconds",
+      "targets": [2.1],
+      "levels": ["junior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "bushing_seconds",
+      "machine": "bushing",
+      "measure": "spinSeconds",
+      "targets": [5, 10],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "bushing_turns",
+      "machine": "bushing",
+      "measure": "coastTurns",
+      "targets": [5, 10],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

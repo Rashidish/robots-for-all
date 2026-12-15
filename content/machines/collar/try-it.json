@@ -1,0 +1,69 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "collar",
+      "kind": "collar",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "side",
+          "min": 0,
+          "max": 500,
+          "value": 200
+        },
+        {
+          "id": "collar",
+          "min": 0,
+          "max": 1,
+          "value": 0
+        }
+      ],
+      "junior": "collar",
+      "predict": "holds",
+      "change": {
+        "slider": "collar",
+        "to": 1
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "collar_hold",
+      "machine": "collar",
+      "measure": "holds",
+      "targets": [1],
+      "margin": 0,
+      "levels": ["junior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "collar_spare",
+      "machine": "collar",
+      "measure": "spare",
+      "targets": [50, 600],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "collar_limit",
+      "machine": "collar",
+      "measure": "spare",
+      "targets": [0],
+      "margin": 0,
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
+    }
+  ]
+}

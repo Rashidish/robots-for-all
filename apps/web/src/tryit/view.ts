@@ -3,6 +3,7 @@
 // packages/sim/src/tryit.ts.
 import {
   frameAt,
+  KIND_DEFS,
   type Kind,
   type Machine,
   type Prediction,
@@ -26,7 +27,7 @@ export const answerKey = (p: Prediction, answer: string): string =>
   p === 'speed' && answer === 'same' ? 'tryit_a_same_speed' : `tryit_a_${answer}`;
 
 /** Measures that are yes or no (1 or 0). */
-const YES_NO = new Set(['sameWay', 'turnsFully', 'moving']);
+const YES_NO = new Set(['sameWay', 'turnsFully', 'moving', 'holds']);
 
 /** Which measures each level shows (TI-4): Junior none, Grades 4–7 the main few, 8+ all. */
 const MIDDLE: Record<Kind, string[]> = {
@@ -47,7 +48,13 @@ const MIDDLE: Record<Kind, string[]> = {
   'u-joint': ['minRpm', 'maxRpm'],
   flywheel: ['wobble', 'coastTurns'],
   spring: ['stretch', 'amplitude'],
-  damper: ['amplitude']
+  damper: ['amplitude'],
+  bearing: ['spinSeconds'],
+  bushing: ['spinSeconds'],
+  'thrust-washer': ['push'],
+  collar: ['holds'],
+  key: ['holds'],
+  thread: ['turnsPerCm']
 };
 
 export interface MeasureLine {
@@ -107,7 +114,11 @@ export const GRAPH: Partial<Record<Kind, string>> = {
   'u-joint': 'speedNow',
   flywheel: 'flywheelRpm',
   spring: 'bob',
-  damper: 'bob'
+  damper: 'bob',
+  bearing: 'wheelRpm',
+  bushing: 'wheelRpm',
+  key: 'lifted',
+  thread: 'travelled'
 };
 
 /** The moving joint whose path is drawn at 8+. */
@@ -259,7 +270,8 @@ export function changeKey(machine: Machine): string | null {
   if (!c) return null;
   const s = machine.sliders.find((x) => x.id === c.slider);
   if (!s) return null;
-  if (s.id === 'crossed') return c.to === 1 ? 'tryit_change_on' : 'tryit_change_off';
+  if (KIND_DEFS[machine.kind].params.find((p) => p.id === s.id)?.unit === 'switch')
+    return c.to === 1 ? 'tryit_change_on' : 'tryit_change_off';
   return c.to > s.value ? 'tryit_change_more' : 'tryit_change_less';
 }
 

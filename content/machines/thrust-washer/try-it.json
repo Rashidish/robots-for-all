@@ -1,0 +1,67 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "thrust-washer",
+      "kind": "thrust-washer",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "weight",
+          "min": 100,
+          "max": 1000,
+          "value": 500
+        },
+        {
+          "id": "washer",
+          "min": 0,
+          "max": 1,
+          "value": 0
+        }
+      ],
+      "junior": "washer",
+      "predict": "effort",
+      "change": {
+        "slider": "washer",
+        "to": 1
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "washer_easy",
+      "machine": "thrust-washer",
+      "measure": "push",
+      "targets": [8.3],
+      "levels": ["junior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "washer_push",
+      "machine": "thrust-washer",
+      "measure": "push",
+      "targets": [10, 20],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "washer_heavy",
+      "machine": "thrust-washer",
+      "measure": "push",
+      "targets": [5, 40],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

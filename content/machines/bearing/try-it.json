@@ -1,0 +1,67 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "bearing",
+      "kind": "bearing",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 120,
+          "value": 60
+        },
+        {
+          "id": "diameter",
+          "min": 40,
+          "max": 200,
+          "value": 100
+        },
+        {
+          "id": "bearing",
+          "min": 0,
+          "max": 1,
+          "value": 0
+        }
+      ],
+      "junior": "bearing",
+      "predict": "coast",
+      "change": {
+        "slider": "bearing",
+        "to": 1
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "bearing_free",
+      "machine": "bearing",
+      "measure": "coastTurns",
+      "targets": [53.4],
+      "levels": ["junior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "bearing_seconds",
+      "machine": "bearing",
+      "measure": "spinSeconds",
+      "targets": [30, 60, 120],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "bearing_turns",
+      "machine": "bearing",
+      "measure": "coastTurns",
+      "targets": [100, 200],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 4
+    }
+  ]
+}

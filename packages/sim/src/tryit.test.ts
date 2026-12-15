@@ -305,7 +305,10 @@ function reachable(m: Machine, c: Challenge, target: number, level: Level): bool
   const moving = level === 'junior' ? m.sliders.filter((s) => s.id === m.junior) : m.sliders;
   for (let i = 0; i < 20000; i++) {
     const v = challengeValues(c, m);
-    for (const s of moving) v[s.id] = s.min + Math.round(random() * (s.max - s.min));
+    for (const s of moving) {
+      const step = KIND_DEFS[m.kind].params.find((p) => p.id === s.id)?.step ?? 1;
+      v[s.id] = s.min + Math.round((random() * (s.max - s.min)) / step) * step;
+    }
     const measures = steadyMeasures(m, v);
     if (measures && onTarget(c, target, measures)) return true;
   }
@@ -491,6 +494,86 @@ describe('drive it with code (TI-16)', () => {
     expect(frameAfterTurns('gear-train', v, 0.5).shapes).toEqual(
       frameAt('gear-train', v, 1).shapes
     );
+  });
+});
+
+describe('Feel the difference parts (TI-d4, worked examples)', () => {
+  it('a ball bearing lets a wheel spin over a hundred times longer than rubbing card', () => {
+    // Slows by 2μ g r ÷ R²: card μ 0.6 → 7.06 rad/s²; from 2π rad/s that's 0.89 s.
+    const card = frameAt('bearing', { rpm: 60, diameter: 100, bearing: 0 }, 0).measures;
+    const ball = frameAt('bearing', { rpm: 60, diameter: 100, bearing: 1 }, 0).measures;
+    expect(card).toMatchObject({ spinSeconds: 0.9, coastTurns: 0.4 });
+    expect(ball).toMatchObject({ spinSeconds: 106.7, coastTurns: 53.4 });
+    // A straw bushing is in between.
+    expect(
+      frameAt('bushing', { rpm: 60, diameter: 100, bushing: 1 }, 0).measures['spinSeconds']
+    ).toBe(2.1);
+  });
+
+  it('a thrust washer takes the push needed to turn a loaded turntable down to under a third', () => {
+    expect(frameAt('thrust-washer', { rpm: 20, weight: 500, washer: 0 }, 0).measures).toEqual({
+      push: 27.8
+    });
+    expect(frameAt('thrust-washer', { rpm: 20, weight: 500, washer: 1 }, 0).measures).toEqual({
+      push: 8.3
+    });
+  });
+
+  it('a collar holds a wheel a snug hole lets slide', () => {
+    const loose = frameAt('collar', { rpm: 20, side: 200, collar: 0 }, 2);
+    expect(loose.measures).toMatchObject({ holds: 0, spare: -100 });
+    expect(loose.measures['drift']).toBeGreaterThan(0);
+    expect(frameAt('collar', { rpm: 20, side: 200, collar: 1 }, 2).measures).toEqual({
+      holds: 1,
+      spare: 800,
+      drift: 0
+    });
+  });
+
+  it('a key makes a drum lift a load its grip alone lets slip', () => {
+    const slips = frameAt('key', { rpm: 30, weight: 400, key: 0 }, 1).measures;
+    expect(slips).toMatchObject({ holds: 0, lifted: 0 });
+    // Half a turn of a 20 mm drum lifts 20π ≈ 62.8 mm.
+    expect(frameAt('key', { rpm: 30, weight: 400, key: 1 }, 1).measures).toMatchObject({
+      holds: 1,
+      lifted: 62.8
+    });
+  });
+
+  it('a 1.25 mm thread takes 8 turns to move the nut 1 cm', () => {
+    expect(frameAt('thread', { rpm: 60, pitch: 1.25 }, 2).measures).toEqual({
+      turnsPerCm: 8,
+      nutSpeed: 1.25,
+      travelled: 2.5
+    });
+  });
+
+  it('predicts with and without the part', () => {
+    const collarMachine: Machine = {
+      id: 'c',
+      kind: 'collar',
+      sliders: [
+        { id: 'rpm', min: 10, max: 60, value: 20 },
+        { id: 'side', min: 0, max: 500, value: 200 },
+        { id: 'collar', min: 0, max: 1, value: 0 }
+      ],
+      junior: 'collar',
+      predict: 'holds',
+      change: { slider: 'collar', to: 1 }
+    };
+    expect(predictionAnswer(collarMachine)).toBe('yes');
+    const bolt: Machine = {
+      id: 't',
+      kind: 'thread',
+      sliders: [
+        { id: 'rpm', min: 10, max: 120, value: 30 },
+        { id: 'pitch', min: 0.5, max: 3, value: 1 }
+      ],
+      junior: 'pitch',
+      predict: 'turns',
+      change: { slider: 'pitch', to: 2 }
+    };
+    expect(predictionAnswer(bolt)).toBe('fewer');
   });
 });
 

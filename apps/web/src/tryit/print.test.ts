@@ -82,6 +82,30 @@ describe('the parts of each kind', () => {
     expect(damper.needs).toContainEqual({ part: 'rubber-band', qty: 1 });
   });
 
+  it('the Feel the difference parts print a stand-in for each (TI-d4)', () => {
+    const names = (kind: Parameters<typeof machineParts>[0], v: Record<string, number>) =>
+      machineParts(kind, v, w).parts.map((p) => p.name);
+    expect(names('bearing', { rpm: 60, diameter: 100, bearing: 1 })).toEqual([
+      'Wheel',
+      'Side plate 1',
+      'Side plate 2'
+    ]);
+    expect(names('thrust-washer', { rpm: 20, weight: 500, washer: 1 })).toEqual([
+      'Turntable',
+      'Base',
+      'Thrust washer'
+    ]);
+    expect(names('collar', { rpm: 20, side: 200, collar: 1 })).toEqual([
+      'Wheel',
+      'Collar 1',
+      'Collar 2'
+    ]);
+    expect(names('key', { rpm: 20, weight: 400, key: 1 })).toEqual(['Drum']);
+    const bolt = machineParts('thread', { rpm: 30, pitch: 1.5 }, w);
+    expect(bolt.parts[0]?.notes[0]).toContain('1.5 mm');
+    expect(bolt.needs).toContainEqual({ part: 'pipe-cleaner', qty: 1 });
+  });
+
   it('a gear train: its gears, a board guide with the axles meshing apart, skewers and straws', () => {
     const { parts, needs } = machineParts(
       'gear-train',
