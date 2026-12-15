@@ -29,6 +29,7 @@
   import CircuitDiagram from './CircuitDiagram.svelte';
   import LabBreakout from './LabBreakout.svelte';
   import { joinGrounds, joinLeg, layoutBreakout, pointOf } from '../lab/breakout';
+  import { milliamps, statusOf, warnings } from '../lab/status';
   import { readView, saveView, type LabView } from '../lab/view';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
@@ -106,6 +107,9 @@
   const shown = $derived(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit);
   const result = $derived(solve(shown));
   const met = $derived(goal ? goalMet(shown, goal, result) : []);
+  /** The status bar (EL-23) and the lab's own warnings (EL-26). */
+  const warned = $derived(warnings(circuit));
+  const status = $derived(statusOf(circuit, result, past.length > 0));
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
   const breakout = $derived(view === 'breakout' ? layoutBreakout(circuit, allPins) : null);
@@ -339,6 +343,17 @@
     return { part: r.id, pin: 'b' };
   }
 
+  /** The status bar's Fix (EL-23). */
+  function fix() {
+    const first = status.first;
+    if (!first) return;
+    const part = circuit.parts.find((p) => p.id === first.part);
+    if (first.fix === 'turn' && part) turn(part);
+    else if (first.fix === 'grounds') grounds();
+    else if (first.fix === 'undo') undo();
+    else selected = first.part;
+  }
+
   /** Connect all grounds (EL-22) in one tap. */
   function grounds() {
     const next = joinGrounds(circuit);
@@ -530,6 +545,25 @@
   </div>
 
   <p class="hint" aria-live="polite">{notice || hint}</p>
+
+  <div class="status" class:bad={status.first !== null} role="status" aria-label={t('lab_status')}>
+    {#if status.first}
+      <p>
+        {t(status.first.key)}
+        {#if status.count > 1}
+          ({t('lab_status_more').replace('{n}', String(status.count - 1))})
+        {/if}
+      </p>
+      {#if status.first.fix}
+        <button type="button" onclick={fix}>{t(`lab_fix_${status.first.fix}`)}</button>
+      {/if}
+    {:else if circuit.parts.length}
+      <p>{t('lab_status_ok')}</p>
+    {/if}
+    {#if status.amps !== null}
+      <p class="amps">{t('lab_status_amps').replace('{n}', milliamps(status.amps))}</p>
+    {/if}
+  </div>
 
   <div class="views" role="group" aria-label={t('lab_view')}>
     <button
@@ -965,9 +999,9 @@
 
   <section class="panel" aria-live="polite" aria-labelledby="lab-problems">
     <h2 id="lab-problems">{t('lab_problems')}</h2>
-    {#if result.problems.length}
+    {#if result.problems.length || warned.length}
       <ul class="problems">
-        {#each result.problems as q (`${q.key}:${q.part}`)}
+        {#each [...result.problems, ...warned] as q (`${q.key}:${q.part}`)}
           <li>
             <span>{t(q.key)}</span>
             {#if past.length}
@@ -1181,6 +1215,23 @@
     font-weight: 600;
   }
 
+  .status {
+    border-left: 4px solid #087e8b;
+    background: #eef7f8;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0;
+    max-width: 40rem;
+  }
+  .status.bad {
+    border-left-color: #d32f2f;
+    background: #fdeeee;
+  }
+  .status p {
+    margin: 0 0 0.25rem;
+  }
+  .status .amps {
+    font-size: 0.875rem;
+  }
   .grounds {
     display: block;
     margin: 0.25rem 0 0.5rem;

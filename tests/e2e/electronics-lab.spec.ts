@@ -599,6 +599,53 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await expect(page.getByRole('button', { name: 'bat1 - → GND' })).toBeVisible();
   });
 
+  test('the status bar names the first problem and Fix joins the grounds; pin facts', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Breakout' }).click();
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    for (const part of ['micro:bit', 'Battery pack', 'Motor'])
+      await tray.getByRole('button', { name: part, exact: true }).click();
+    const status = page.getByRole('status', { name: 'Status' });
+    await expect(status).toContainText('All connections check out.');
+    const picker = page.getByRole('region', { name: /^Where does/ });
+    // The motor on the battery pack, which isn't joined to the micro:bit's ground yet.
+    await page.getByRole('button', { name: 'm1 a → not joined' }).click();
+    await picker.getByRole('button', { name: 'Battery pack bat1: +', exact: true }).click();
+    await page.getByRole('button', { name: 'm1 b → not joined' }).click();
+    await picker.getByRole('button', { name: 'Battery pack bat1: -', exact: true }).click();
+    await expect(status).toContainText("The grounds aren't joined");
+    await expect(status).toContainText(/Total current from the battery: \d+ mA/);
+    await status.getByRole('button', { name: 'Fix: join the grounds' }).click();
+    await expect(status).toContainText('All connections check out.');
+    await expect(page.getByRole('button', { name: 'bat1 - → GND' })).toBeVisible();
+    // Pin facts: what a pin can do.
+    const facts = page.getByRole('group', { name: 'Pin facts' });
+    await facts.getByRole('button', { name: '3V', exact: true }).click();
+    await expect(page.getByText(/Not for motors or servos/)).toBeVisible();
+    await facts.getByRole('button', { name: 'P0', exact: true }).click();
+    await expect(page.getByText(/touch, servo and dimming/)).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
+  test('a motor on the micro:bit’s 3V is warned about: use a battery pack', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Breakout' }).click();
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await tray.getByRole('button', { name: 'micro:bit', exact: true }).click();
+    await tray.getByRole('button', { name: 'Motor', exact: true }).click();
+    const picker = page.getByRole('region', { name: /^Where does/ });
+    await page.getByRole('button', { name: 'm1 a → not joined' }).click();
+    await picker.getByRole('button', { name: '3V', exact: true }).click();
+    await page.getByRole('button', { name: 'm1 b → not joined' }).click();
+    await picker.getByRole('button', { name: 'GND', exact: true }).click();
+    await expect(page.getByRole('region', { name: "What's happening" })).toContainText(
+      'A motor needs more current than the micro:bit can give.'
+    );
+  });
+
   test('tapping a hole on the breadboard highlights every hole joined to it', async ({ page }) => {
     await page.goto('/electronics/lab/');
     const board = page.getByRole('img', { name: 'Breadboard' });

@@ -14,6 +14,7 @@
     legChoices,
     pinY
   } from '../lab/breakout';
+  import { pinFact } from '../lab/pin-facts';
   import type { Circuit } from '../../../../packages/circuit/src/model';
   import type { PartKind } from '../../../../packages/circuit/src/parts';
 
@@ -49,6 +50,10 @@
   const B = BREAKOUT;
 
   let picking = $state<Leg | null>(null);
+  /** The micro:bit pin whose facts are shown (EL-25). */
+  let fact = $state<string | null>(null);
+  const factText = $derived(fact ? pinFact(fact, t) : null);
+  const showFact = (name: string) => (fact = fact === name ? null : name);
   const choices = $derived(picking ? legChoices(circuit, picking.part, picking.pin) : []);
   const kindOf = (id: string) => circuit.parts.find((p) => p.id === id)?.kind ?? null;
   // Legs are named for learning: an LED's long leg is +, its short leg − (EL-21).
@@ -117,6 +122,8 @@
       {partName(breakout.hub.kind)}
     </text>
     {#each breakout.pins as p (p.name)}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <rect
         x={B.boardX + B.boardW - 30}
         y={p.y - 11}
@@ -124,6 +131,10 @@
         height="22"
         rx="4"
         class={p.usable ? 'pad' : 'pad unused'}
+        class:fact={fact === p.name}
+        onclick={() => {
+          if (breakout.hub?.kind === 'microbit') showFact(p.name);
+        }}
       />
       <text x={B.boardX + B.boardW - 15} y={p.y + 4} class="pin-name" text-anchor="middle">
         {pinLabel(p.name)}
@@ -167,6 +178,20 @@
     </g>
   {/each}
 </svg>
+
+{#if breakout.hub?.kind === 'microbit'}
+  <div class="pin-facts" role="group" aria-label={t('lab_pin_facts')}>
+    <span class="pin-facts-label">{t('lab_pin_facts')}:</span>
+    {#each breakout.pins as p (p.name)}
+      <button type="button" aria-pressed={fact === p.name} onclick={() => showFact(p.name)}>
+        {p.name}
+      </button>
+    {/each}
+  </div>
+  {#if fact && factText}
+    <p class="fact-text" aria-live="polite"><strong>{fact}</strong>: {factText}</p>
+  {/if}
+{/if}
 
 <ul class="breakout-list">
   {#each breakout.parts as part (part.id)}
@@ -251,6 +276,27 @@
   }
   .pad.unused {
     fill: #c9d3d4;
+  }
+  .pad {
+    cursor: pointer;
+  }
+  .pad.fact {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .pin-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+    margin: 0.5rem 0;
+  }
+  .pin-facts button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .fact-text {
+    max-width: 40rem;
   }
   .pin-name {
     fill: #0b2e33;
