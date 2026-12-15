@@ -10,7 +10,7 @@ import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import LabEmbed from '../../components/LabEmbed.astro';
-import { startingCircuit, startingGoal } from '../../lab/circuits';
+import { startingCircuit, startingGoal, startingGuide } from '../../lab/circuits';
 import { getCatalogue, whereToBuy } from '../../parts/load';
 import WhereToBuy from '../../components/WhereToBuy.astro';
 import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
@@ -65,6 +65,7 @@ const world =
 // The electronics lab with the lesson's starting circuit (electronics lab EL-b2), when reviewed.
 const labCircuit = data.lab ? startingCircuit(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const labGoal = data.lab ? startingGoal(data.lab, __RFA_SHOW_DRAFTS__) : null;
+const labGuide = data.lab ? startingGuide(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const starter = data.starter_program
   ? starterLink(
       lesson.id,
@@ -356,7 +357,15 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
   <HelperPanel lesson={lesson.id} />
 
   {data.lab && labCircuit && (
-    <LabEmbed id={data.lab} circuit={labCircuit} goal={labGoal} page={`lessons/${lesson.id}`} />
+    <LabEmbed
+      id={data.lab}
+      circuit={labCircuit}
+      goal={labGoal}
+      guide={labGuide}
+      page={`lessons/${lesson.id}`}
+      kitTopics={data.electronics}
+      lockView={data.lab_view}
+    />
   )}
 
   {starter && (

@@ -20,7 +20,8 @@ describe('lab circuits in the back office (electronics lab EL-e1)', () => {
       reviewedBy: null,
       buildTestedBy: 'n/a',
       parts: 'battery, resistor, led',
-      wires: 2
+      wires: 2,
+      steps: 4
     });
     expect(c.goal).toEqual([
       'A led is on (lit, sounding or turning)',

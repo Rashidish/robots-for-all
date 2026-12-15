@@ -10,6 +10,8 @@ export interface CircuitSummary extends Item {
   wires: number;
   /** The challenge's checks in plain words; empty when it has none. */
   goal: string[];
+  /** How many steps its guided build has (EL-24); 0 when it has none. */
+  steps: number;
 }
 
 const STATUS_LINE = /^\s*"(status|reviewed_by)":/;
@@ -55,7 +57,8 @@ export function summariseCircuit(id: string, text: string): CircuitSummary {
     buildTestedBy: 'n/a',
     parts: (circuit.parts ?? []).map((p) => String(p.kind)).join(', '),
     wires: (circuit.wires ?? []).length,
-    goal: goal.map(describeCheck)
+    goal: goal.map(describeCheck),
+    steps: Array.isArray(spec['guide']) ? spec['guide'].length : 0
   };
 }
 

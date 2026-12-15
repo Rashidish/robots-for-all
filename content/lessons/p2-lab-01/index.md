@@ -28,6 +28,7 @@ safety:
     - Use only AA batteries in a holder. Never use coin or button cells, and never mains electricity
     - Burning out parts happens only on screen. With real parts, always put the resistor in before you connect the battery
 lab: lab-first-light
+lab_view: board
 hardware: none
 evidence:
   circuit: required
