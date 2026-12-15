@@ -39,6 +39,24 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.locator('nav.bottom a[href="/cyber/"]')).toHaveCount(1);
   });
 
+  test('the Lookout talk kit has a 15-minute session per Book 3 chapter (CY-11)', async ({
+    page
+  }) => {
+    await page.goto('/cyber/');
+    await page.getByRole('link', { name: /Lookout talk kit/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lookout talk kit');
+    await expect(page.locator('.plan li')).toHaveCount(4);
+    await expect(page.locator('[data-session]')).toHaveCount(7);
+    const first = page.locator('[data-session="p2-readend-01"]');
+    await expect(first.getByRole('heading')).toContainText('Session 1');
+    await expect(first.getByText(/approve anything/)).toBeVisible();
+    await first.getByRole('link', { name: 'Try at home' }).click();
+    await expect(page).toHaveURL(/\/home\/p2-readend-01\/$/);
+    await page.goBack();
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
+
   test('If it happens to you gathers every topic’s help steps (CY-11)', async ({ page }) => {
     await page.goto('/cyber/');
     await page.getByRole('link', { name: /If it happens to you/ }).click();
