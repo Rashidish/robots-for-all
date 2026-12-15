@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.23 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.24 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -72,6 +72,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B314 | **Machines badges from challenges** (TI-c2b): a signed-in learner solves the cam's three challenges on a phone: does *Cam Challenger* arrive straight away (Try it says so; the learner's page and the parent's email show it), and again when the last one was solved offline and sent later from the learner's page? Do the two badge pictures read well at badge size? | Machines §14 TI-14 | |
 | B323 | **Challenges set for a class** (TI-c2c1): a teacher ticks two Try it challenges for a class on a phone, one with a target for the whole class: does a learner signed in on another phone see them first in Try it, marked *Set for you*, with the class's target, and still after going offline? Is the panel clear at 360 px? | Machines §14 TI-14 | |
 | B324 | **A solved challenge handed in** (TI-c2c2): a learner solves a challenge set for their class and taps *Hand it in to your teacher*, once online and once offline (sent later from the lesson's hand-in screen or Try it): does the teacher see it under the challenge's name with the class's hand-ins, and does *See the machine as they set it* draw the machine at the learner's settings? | Machines §14 TI-14 | |
+| B331 | **Feel the difference Try its** (TI-d4): on the bearing, bushing, thrust washer, collar, pin and key and threaded fastener topics at 360 px, switch each part on and off, answer the prediction, try every challenge at each level, and print each one: does the difference match what you feel with the real stand-in (the wheel spins on, the turntable turns easily, the wheel stays put, the drum lifts the load, a coarse thread needs fewer turns)? Are the typical friction and hold values close enough to what the class measures? | Machines §14 TI-1, TI-3, TI-15, TI-17 | |
 | B330 | **Flywheel, spring and damper Try its** (TI-d3): on the three topics at 360 px, run each machine, answer the prediction, try every challenge at each level, and print each one: does the flywheel smooth out the pushes and coast on, does the spring bounce hugely when the crank turns at its own bounce speed, does damping calm it, are the numbers right, and can the printed parts be made and worked? | Machines §14 TI-3, TI-15, TI-17 | |
 | B329 | **Five more Try its** (TI-d2): on the ratchet, lever, wheel and axle, scissor lift and universal joint topics at 360 px, run each machine, answer the prediction, try every challenge at each level, and print each machine: do the parts move the way the real ones do (the ratchet holds on the way back, the load rises as the lever's effort end goes down, the scissor platform goes straight up, the universal joint's second shaft speeds up and slows down), are the numbers right, and can the printed parts be made and worked? | Machines §14 TI-3, TI-15, TI-17 | |
 | B328 | **Three more Try its** (TI-d1): on the rack and pinion, worm gear and ring gear topics at 360 px, run each machine, answer the prediction, try every challenge at each level, and print each machine: do the parts move the way the real ones do (rack direction, worm slow and strong, carrier the same way as the sun), are the numbers right, and can the printed parts be made and turned? | Machines §14 TI-3, TI-15, TI-17 | |
@@ -408,6 +409,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.24 | 2026-12-15 | B331: Feel the difference Try its (TI-d4) |
 | 3.23 | 2026-12-15 | B330: flywheel, spring and damper Try its (TI-d3) |
 | 3.22 | 2026-12-15 | B329: five more Try its, ratchet, lever, wheel and axle, scissor lift and universal joint (TI-d2) |
 | 3.21 | 2026-12-15 | B328: three more Try its, rack and pinion, worm and planetary gears (TI-d1) |

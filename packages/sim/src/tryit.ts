@@ -27,7 +27,13 @@ export const KINDS = [
   'u-joint',
   'flywheel',
   'spring',
-  'damper'
+  'damper',
+  'bearing',
+  'bushing',
+  'thrust-washer',
+  'collar',
+  'key',
+  'thread'
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -43,11 +49,14 @@ export interface ParamDef {
 }
 
 /** What a machine can be asked to predict before Start (TI-5), with its possible answers. */
-export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully' | 'effort' | 'coast';
+export type Prediction =
+  'direction' | 'speed' | 'stroke' | 'turns-fully' | 'effort' | 'coast' | 'holds' | 'turns';
 export const ANSWERS: Record<Prediction, readonly string[]> = {
   direction: ['same', 'opposite'],
   effort: ['more', 'less'],
   coast: ['longer', 'shorter'],
+  holds: ['yes', 'no'],
+  turns: ['more', 'fewer'],
   speed: ['faster', 'slower', 'same'],
   stroke: ['longer', 'shorter'],
   'turns-fully': ['yes', 'no']
@@ -265,6 +274,69 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
     measures: ['naturalBpm', 'amplitude', 'peakAmplitude', 'bob'],
     steady: ['naturalBpm', 'amplitude', 'peakAmplitude'],
     predictions: ['stroke']
+  },
+  // Feel the difference (§14.1): each compares a machine with and without the part.
+  bearing: {
+    // A wheel spun up and let go: how long it spins on a ball bearing, or rubbing in a card hole.
+    params: [
+      RPM,
+      { id: 'diameter', min: 40, max: 200, step: 1, unit: 'mm' },
+      { id: 'bearing', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['spinSeconds', 'coastTurns', 'wheelRpm'],
+    steady: ['spinSeconds', 'coastTurns'],
+    predictions: ['coast']
+  },
+  bushing: {
+    // The same wheel, its skewer in a straw bushing or rubbing straight in the card.
+    params: [
+      RPM,
+      { id: 'diameter', min: 40, max: 200, step: 1, unit: 'mm' },
+      { id: 'bushing', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['spinSeconds', 'coastTurns', 'wheelRpm'],
+    steady: ['spinSeconds', 'coastTurns'],
+    predictions: ['coast']
+  },
+  'thrust-washer': {
+    // A turntable pressing down on its base: a smooth washer between them, or card on card.
+    params: [
+      RPM,
+      { id: 'weight', min: 100, max: 1000, step: 50, unit: 'g' },
+      { id: 'washer', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['push'],
+    steady: ['push'],
+    predictions: ['effort']
+  },
+  collar: {
+    // A wheel on its axle, pushed sideways: held by a snug hole alone, or by a collar too.
+    params: [
+      RPM,
+      { id: 'side', min: 0, max: 500, step: 10, unit: 'g' },
+      { id: 'collar', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['holds', 'spare', 'drift'],
+    steady: ['holds', 'spare'],
+    predictions: ['holds']
+  },
+  key: {
+    // A winch drum on a turning axle: held by grip alone, or by a key through both.
+    params: [
+      RPM,
+      { id: 'weight', min: 50, max: 1000, step: 50, unit: 'g' },
+      { id: 'key', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['holds', 'spare', 'lifted'],
+    steady: ['holds', 'spare'],
+    predictions: ['holds']
+  },
+  thread: {
+    // A nut turned along a bolt: each turn moves it on by the thread's pitch.
+    params: [RPM, { id: 'pitch', min: 0.5, max: 3, step: 0.25, unit: 'mm' }],
+    measures: ['turnsPerCm', 'nutSpeed', 'travelled'],
+    steady: ['turnsPerCm', 'nutSpeed'],
+    predictions: ['turns']
   }
 };
 
@@ -619,7 +691,173 @@ export function frameAt(kind: Kind, v: Record<string, number>, seconds: number):
       return bouncer(v, theta, 0.05, false);
     case 'damper':
       return bouncer(v, theta, (v['damping'] ?? 5) / 100, true);
+    case 'bearing':
+      return spinDown(v, theta, v['bearing'] === 1 ? 0.005 : 0.6, v['bearing'] === 1);
+    case 'bushing':
+      return spinDown(v, theta, v['bushing'] === 1 ? 0.25 : 0.6, v['bushing'] === 1);
+    case 'thrust-washer':
+      return thrustWasher(v, theta);
+    case 'collar':
+      return collar(v, theta);
+    case 'key':
+      return keyed(v, theta);
+    case 'thread':
+      return thread(v, theta);
   }
+}
+
+/** The skewer axle's radius (a 3 mm skewer). */
+const AXLE_R = 0.0015;
+
+/**
+ * A solid disc wheel spun to `rpm` and let go, slowed by friction at its axle: the friction torque
+ * is μ × weight × axle radius and the disc's I is ½ m R², so it slows by 2μ g r ÷ R² radians a
+ * second each second, whatever it weighs. Rubbing card μ ≈ 0.6, a straw bushing ≈ 0.25, a ball
+ * bearing ≈ 0.005 (typical values; real ones vary). The page spins it again a second after it stops.
+ */
+function spinDown(v: Record<string, number>, theta: number, mu: number, part: boolean): Frame {
+  const rpm = v['rpm'] ?? 0;
+  const R = (v['diameter'] ?? 100) / 2000;
+  const w0 = (rpm * TAU) / 60;
+  const slow = (2 * mu * 9.81 * AXLE_R) / (R * R);
+  const stop = w0 / slow;
+  const seconds = rpm > 0 ? (theta / TAU) * (60 / rpm) : 0;
+  const t = seconds % (stop + 1);
+  const run = Math.min(t, stop);
+  const angle = w0 * run - (slow * run * run) / 2;
+  const now = t < stop ? ((w0 - slow * t) * 60) / TAU : 0;
+  const rr = (v['diameter'] ?? 100) / 2;
+  const [mx, my] = fromTop(rr - 6, deg(angle));
+  const shapes: Shape[] = [
+    { type: 'disc', id: 'wheel', x: 0, y: 0, r: rr, angle: deg(angle) },
+    { type: 'joint', id: 'rim-mark', x: mx, y: my, fixed: false }
+  ];
+  if (part) shapes.push({ type: 'disc', id: 'sleeve', x: 0, y: 0, r: 7, angle: 0 });
+  shapes.push({ type: 'joint', id: 'axle', x: 0, y: 0, fixed: true });
+  return {
+    shapes,
+    lock: null,
+    measures: {
+      spinSeconds: round(stop, 1),
+      coastTurns: round((w0 * w0) / (2 * slow) / TAU, 1),
+      wheelRpm: round(now, 1)
+    }
+  };
+}
+
+/**
+ * A turntable turning on its base: the rubbing faces (an even ring, 10 mm across the middle) need
+ * a turning force of μ × weight × ⅔ × 10 mm, felt as a push at its 60 mm rim. Card on card
+ * μ ≈ 0.5, a smooth washer ≈ 0.15 (typical values).
+ */
+function thrustWasher(v: Record<string, number>, theta: number): Frame {
+  const washer = v['washer'] === 1;
+  const mu = washer ? 0.15 : 0.5;
+  const weight = v['weight'] ?? 500;
+  const push = (mu * weight * (2 / 3) * 10) / 60;
+  const shapes: Shape[] = [
+    // Seen from above: the turntable, the load on it, and the washer at its middle.
+    { type: 'disc', id: 'turntable', x: 0, y: 0, r: 60, angle: deg(theta) },
+    { type: 'block', id: 'load', x: -15, y: -15, w: 30, h: 30 }
+  ];
+  if (washer) shapes.push({ type: 'disc', id: 'washer', x: 0, y: 0, r: 10, angle: 0 });
+  shapes.push({ type: 'joint', id: 'axle', x: 0, y: 0, fixed: true });
+  return { shapes, lock: null, measures: { push: round(push, 1) } };
+}
+
+/** How hard each fitting holds a part on its axle, in grams of push (typical card and glue). */
+const SNUG_HOLD = 100;
+const COLLAR_HOLD = 1000;
+
+/**
+ * A wheel on its axle pushed sideways by `side` grams as it turns: a snug card hole holds about
+ * 100 g; a collar glued on beside it about 1000 g. When the push is more than the hold, the wheel
+ * creeps along the axle (shown, not measured to scale).
+ */
+function collar(v: Record<string, number>, theta: number): Frame {
+  const on = v['collar'] === 1;
+  const hold = on ? COLLAR_HOLD : SNUG_HOLD;
+  const side = v['side'] ?? 0;
+  const holds = side <= hold;
+  const drift = holds ? 0 : ((theta / TAU) * 6) % 60;
+  const x = -20 + drift;
+  const wobble = 20 * Math.cos(theta);
+  const shapes: Shape[] = [
+    { type: 'bar', id: 'axle-rod', x1: -50, y1: 0, x2: 60, y2: 0 },
+    { type: 'block', id: 'wheel', x: x - 4, y: -30, w: 8, h: 60 },
+    { type: 'joint', id: 'spoke-mark', x: x, y: wobble, fixed: false }
+  ];
+  if (on)
+    shapes.push(
+      { type: 'block', id: 'collar-left', x: x - 12, y: -6, w: 6, h: 12 },
+      { type: 'block', id: 'collar-right', x: x + 6, y: -6, w: 6, h: 12 }
+    );
+  return {
+    shapes,
+    lock: null,
+    measures: { holds: holds ? 1 : 0, spare: hold - side, drift: round(drift, 1) }
+  };
+}
+
+/** A drum held on its axle by grip alone holds a load of about 150 g on its 20 mm radius. */
+const GRIP_HOLD = 150;
+const KEY_HOLD = 5000;
+
+/**
+ * A winch drum on a turning axle lifting a load: without a key, the drum turns with the axle only
+ * while the grip can hold the load (about 150 g on a 20 mm drum); past that the axle turns inside
+ * it and the load stays put. A key through both holds far more than the sliders go.
+ */
+function keyed(v: Record<string, number>, theta: number): Frame {
+  const on = v['key'] === 1;
+  const hold = on ? KEY_HOLD : GRIP_HOLD;
+  const weight = v['weight'] ?? 100;
+  const holds = weight <= hold;
+  const drum = holds ? theta : 0;
+  const lifted = 20 * drum;
+  const run = 60;
+  const top = 30 + run - (((lifted % run) + run) % run);
+  const shapes: Shape[] = [
+    { type: 'disc', id: 'drum', x: 0, y: 0, r: 20, angle: deg(drum) },
+    { type: 'disc', id: 'axle-end', x: 0, y: 0, r: 5, angle: deg(theta) },
+    { type: 'bar', id: 'rope', x1: -20, y1: 0, x2: -20, y2: top },
+    { type: 'block', id: 'load', x: -30, y: top, w: 20, h: 14 }
+  ];
+  if (on) {
+    const [kx, ky] = fromTop(12, deg(drum) + 90);
+    shapes.push({ type: 'bar', id: 'key-bar', x1: 0, y1: 0, x2: kx, y2: ky });
+  }
+  return {
+    shapes,
+    lock: null,
+    measures: { holds: holds ? 1 : 0, spare: hold - weight, lifted: round(lifted, 1) }
+  };
+}
+
+/** A nut turned along a bolt: one turn moves it on one pitch, so 1 cm takes 10 ÷ pitch turns. */
+function thread(v: Record<string, number>, theta: number): Frame {
+  const pitch = v['pitch'] ?? 1;
+  const travelled = (theta / TAU) * pitch;
+  const run = 40;
+  const x = -20 + (travelled % run);
+  const marks: Shape[] = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
+    const mx = -40 + k * 10;
+    return { type: 'bar', id: `thread-${k}`, x1: mx - 2, y1: -6, x2: mx + 2, y2: 6 };
+  });
+  return {
+    shapes: [
+      { type: 'bar', id: 'bolt', x1: -45, y1: 0, x2: 45, y2: 0 },
+      ...marks,
+      { type: 'block', id: 'nut', x: x - 6, y: -12, w: 12, h: 24 },
+      { type: 'disc', id: 'nut-end', x: 0, y: 50, r: 16, angle: deg(theta) }
+    ],
+    lock: null,
+    measures: {
+      turnsPerCm: round(10 / pitch),
+      nutSpeed: round(((v['rpm'] ?? 0) * pitch) / 60, 2),
+      travelled: round(travelled, 1)
+    }
+  };
 }
 
 /**
@@ -1404,6 +1642,12 @@ export function predictionAnswer(machine: Machine): string {
       return m1['sameWay'] === 1 ? 'same' : 'opposite';
     case 'turns-fully':
       return m1['turnsFully'] === 1 ? 'yes' : 'no';
+    case 'holds':
+      return m1['holds'] === 1 ? 'yes' : 'no';
+    case 'turns':
+      return (m1['turnsPerCm'] ?? 0) > (machine.change ? (m0['turnsPerCm'] ?? 0) : 10)
+        ? 'more'
+        : 'fewer';
     case 'coast':
       return (m1['coastTurns'] ?? 0) > (machine.change ? (m0['coastTurns'] ?? 0) : 1)
         ? 'longer'

@@ -258,3 +258,21 @@ test('the flywheel, spring and damper Try its open and draw (TI-d3)', async ({ p
     await expect(drawing.locator('rect, circle').first(), topic).toBeAttached();
   }
 });
+
+test('the Feel the difference Try its open and draw (TI-d4)', async ({ page }) => {
+  for (const [topic, name] of [
+    ['bearing', 'Wheel on a ball bearing'],
+    ['bushing', 'Wheel in a bushing'],
+    ['thrust-washer', 'Turntable and thrust washer'],
+    ['collar', 'Wheel and collar'],
+    ['pin-and-key', 'Drum and key'],
+    ['threaded-fastener', 'Nut and bolt']
+  ] as const) {
+    await page.goto(`/machines/${topic}/`);
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    const drawing = section.getByRole('img', { name: `The machine: ${name}` });
+    await expect(drawing, topic).toBeVisible();
+    await expect(drawing.locator('rect, circle').first(), topic).toBeAttached();
+  }
+});

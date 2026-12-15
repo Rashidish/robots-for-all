@@ -4,8 +4,9 @@
 // with one tap. The engine's script
 // loads only then, so the page stays light; the machine itself is on the page, so it opens
 // offline once the page is.
-import type { Challenge, Machine } from '../../../../packages/sim/src/tryit';
+import { type Challenge, KIND_DEFS, type Machine } from '../../../../packages/sim/src/tryit';
 import { localHref, m } from '../i18n';
+import { machineKey, measureKey, sliderKey } from '../tryit/view';
 
 interface Props {
   machines: readonly Machine[];
@@ -13,9 +14,28 @@ interface Props {
   challenges?: readonly Challenge[];
 }
 const { machines, challenges = [] } = Astro.props;
+// Only this page's machines' words (TI-8, low data): their names, sliders, measures and
+// challenges; the words for Print this machine stay on the print page.
+const kinds = new Set(machines.map((x) => x.kind));
+const defs = [...kinds].map((k) => KIND_DEFS[k]);
+const own = new Set([
+  ...[...kinds].map(machineKey),
+  ...defs.flatMap((d) => d.params.map((p) => sliderKey(p.id))),
+  ...defs.flatMap((d) => d.measures.map(measureKey))
+]);
+const challengeIds = new Set(challenges.map((c) => c.id));
+const kindWord = /^tryit_(machine|s|m)_/;
+const challengeWord = /^tryit_ch_(.+)_(name|goal|hint_one|hint_two|hint_three)$/;
+const wanted = (key: string) => {
+  if (key.startsWith('tryit_part_') || key.startsWith('tryit_note_')) return false;
+  if (kindWord.test(key)) return own.has(key);
+  const c = challengeWord.exec(key);
+  if (c) return challengeIds.has(c[1] ?? '');
+  return true;
+};
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('tryit_'))
+    .filter(([key]) => key.startsWith('tryit_') && wanted(key))
     // The round page's own words stay on that page (TI-c2d2).
     .filter(([key]) => !key.startsWith('tryit_round_') || key === 'tryit_round_enter')
     // Placeholders stay for the machine to fill in (e.g. "{n}").

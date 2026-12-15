@@ -36,6 +36,7 @@ export const PRINT_PARTS = [
   'string',
   'paper-cup',
   'universal-joint',
+  'pipe-cleaner',
   'glue-stick'
 ] as const;
 
@@ -367,6 +368,73 @@ export function machineParts(kind: Kind, v: Record<string, number>, w: Words): P
           { part: 'rubber-band', qty: 1 },
           { part: 'string', qty: 1 },
           { part: 'paper-cup', qty: 1 }
+        ]
+      };
+    }
+    case 'bearing':
+    case 'bushing': {
+      const wheel = disc({ name: w('tryit_part_wheel_big'), diameter: v['diameter'] ?? 100 });
+      wheel.notes.push(w(kind === 'bearing' ? 'tryit_note_bearing' : 'tryit_note_bushing'));
+      const plate = (k: number) =>
+        strip({
+          name: w('tryit_part_side_plate', { n: String(k) }),
+          length: 80,
+          width: 20,
+          holes: 1
+        });
+      return {
+        parts: [wheel, plate(1), plate(2)],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'drinking-straw', qty: 1 }
+        ]
+      };
+    }
+    case 'thrust-washer': {
+      const washer = disc({ name: w('tryit_part_washer'), diameter: 24 });
+      washer.notes.push(w('tryit_note_washer'));
+      return {
+        parts: [
+          disc({ name: w('tryit_part_turntable'), diameter: 120 }),
+          disc({ name: w('tryit_part_base'), diameter: 120 }),
+          washer
+        ],
+        needs: [{ part: 'wooden-skewer', qty: 1 }]
+      };
+    }
+    case 'collar': {
+      const collarDisc = (k: number) =>
+        disc({ name: w('tryit_part_collar', { n: String(k) }), diameter: 20 });
+      const first = collarDisc(1);
+      first.notes.push(w('tryit_note_collar'));
+      return {
+        parts: [disc({ name: w('tryit_part_wheel_big'), diameter: 60 }), first, collarDisc(2)],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'glue-stick', qty: 1 }
+        ]
+      };
+    }
+    case 'key': {
+      const drum = disc({ name: w('tryit_part_drum'), diameter: 40 });
+      drum.notes.push(w('tryit_note_key'));
+      return {
+        parts: [drum],
+        needs: [
+          { part: 'wooden-skewer', qty: 2 },
+          { part: 'string', qty: 1 },
+          { part: 'paper-cup', qty: 1 }
+        ]
+      };
+    }
+    case 'thread': {
+      const scale = strip({ name: w('tryit_part_scale'), length: 100, width: 15 });
+      scale.notes.push(w('tryit_note_thread', { n: String(v['pitch'] ?? 1) }));
+      return {
+        parts: [scale, disc({ name: w('tryit_part_nut'), diameter: 30 })],
+        needs: [
+          { part: 'pipe-cleaner', qty: 1 },
+          { part: 'wooden-skewer', qty: 1 }
         ]
       };
     }

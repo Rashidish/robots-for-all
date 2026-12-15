@@ -1,0 +1,70 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "reviewed_by": null,
+  "machines": [
+    {
+      "id": "pin-and-key",
+      "kind": "key",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "weight",
+          "min": 50,
+          "max": 1000,
+          "value": 400
+        },
+        {
+          "id": "key",
+          "min": 0,
+          "max": 1,
+          "value": 0
+        }
+      ],
+      "junior": "key",
+      "predict": "holds",
+      "change": {
+        "slider": "key",
+        "to": 1
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "key_lift",
+      "machine": "pin-and-key",
+      "measure": "holds",
+      "targets": [1],
+      "margin": 0,
+      "levels": ["junior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "key_grip",
+      "machine": "pin-and-key",
+      "measure": "spare",
+      "targets": [0, 50],
+      "margin": 0,
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "key_spare",
+      "machine": "pin-and-key",
+      "measure": "spare",
+      "targets": [4500, 4800],
+      "margin": 0,
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
+    }
+  ]
+}
