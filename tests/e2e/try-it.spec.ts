@@ -99,4 +99,59 @@ test.describe('Try it (machines TI-a2)', () => {
     await expect(section.getByRole('alert')).toContainText('This linkage locks');
     await expect(section.getByRole('button', { name: 'Start', exact: true })).toBeDisabled();
   });
+
+  test('a challenge: a target of its own, hints after two tries, stars kept (TI-b2)', async ({
+    page
+  }) => {
+    await page.goto('/machines/gear-train/');
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    // Challenges come after the prediction.
+    await expect(section.getByRole('button', { name: 'Slow and strong' })).toHaveCount(0);
+    await section.getByRole('button', { name: 'Opposite way' }).click();
+    await section.getByRole('button', { name: 'Pause' }).click();
+    await section.getByRole('button', { name: 'Slow and strong' }).click();
+    const goal = await section.locator('.goal').innerText();
+    const n = Number(/(\d+) times slower/.exec(goal)?.[1]);
+    // The machine starts at 3 times slower, so the target is another one.
+    expect([2, 4, 5]).toContain(n);
+    // Two wrong tries, then a hint.
+    await section.getByRole('button', { name: 'Check' }).click();
+    await expect(section.getByText('Not yet. Keep trying.')).toBeVisible();
+    await expect(section.locator('.hint')).toHaveCount(0);
+    await section.getByRole('button', { name: 'Check' }).click();
+    await expect(section.locator('.hint')).toHaveCount(1);
+    // 8 teeth on the first gear: the last needs 8 × n.
+    await section.getByRole('slider', { name: /Teeth on gear 1/ }).fill('8');
+    await section.getByRole('slider', { name: /Teeth on gear 2/ }).fill(String(8 * n));
+    await section.getByRole('button', { name: 'Check' }).click();
+    await expect(section.getByText(/Solved! [123] of 3 stars\./)).toBeVisible();
+    await section.getByRole('button', { name: 'Stop the challenge' }).click();
+    await expect(section.locator('.stars')).toContainText('of 3 stars');
+    // Kept on the device.
+    await page.reload();
+    await page
+      .getByRole('region', { name: 'Try it on screen' })
+      .getByRole('button', { name: 'Start the machine on screen' })
+      .click();
+    await page.getByRole('button', { name: 'Opposite way' }).click();
+    await expect(page.locator('.stars')).toContainText('of 3 stars');
+  });
+
+  test('a teacher’s link gives the whole class the same target (TI-10)', async ({ page }) => {
+    await page.goto('/machines/gear-train/?tryit=slow_and_strong&target=4');
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section.getByRole('button', { name: 'Start the machine on screen' }).click();
+    await section.getByRole('button', { name: 'Same way' }).click();
+    await expect(section.locator('.goal')).toContainText('4 times slower');
+    await expect(
+      section.getByText('Your teacher chose this target for the whole class.')
+    ).toBeVisible();
+    // While running on target for a moment, it is solved without Check.
+    await section.getByRole('slider', { name: /Teeth on gear 1/ }).fill('8');
+    await section.getByRole('slider', { name: /Teeth on gear 2/ }).fill('32');
+    const start = section.getByRole('button', { name: 'Start', exact: true });
+    if (await start.isVisible()) await start.click();
+    await expect(section.getByText(/Solved! [123] of 3 stars\./)).toBeVisible();
+  });
 });

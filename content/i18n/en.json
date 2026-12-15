@@ -5366,5 +5366,21 @@
   "tryit_ch_wide_wave_name": "Wide wave",
   "tryit_ch_wide_wave_goal": "Make the rocker swing {n} degrees.",
   "tryit_ch_wide_wave_hint_one": "A shorter rocker swings further.",
-  "tryit_ch_wide_wave_hint_two": "A longer crank swings the rocker further too."
+  "tryit_ch_wide_wave_hint_two": "A longer crank swings the rocker further too.",
+  "tryit_challenges": "Challenges",
+  "tryit_check": "Check",
+  "tryit_not_yet": "Not yet. Keep trying.",
+  "tryit_solved": "Solved! {n} of 3 stars.",
+  "tryit_stars": "{n} of 3 stars",
+  "tryit_hint": "Hint",
+  "tryit_hear_goal": "Hear the challenge",
+  "tryit_hear_hint": "Hear the hint",
+  "tryit_changes": "Slider changes: {n}",
+  "tryit_stop_challenge": "Stop the challenge",
+  "tryit_again": "Try again with a new number",
+  "tryit_teacher_target": "Your teacher chose this target for the whole class.",
+  "tryit_class_link": "Same target for the whole class",
+  "tryit_class_link_about": "Share this link: everyone who opens it gets the target {n}.",
+  "tryit_copy": "Copy the link",
+  "tryit_copied": "Copied."
 }

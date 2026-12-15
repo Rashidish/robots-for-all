@@ -4,13 +4,15 @@
 // with one tap. The engine's script
 // loads only then, so the page stays light; the machine itself is on the page, so it opens
 // offline once the page is.
-import type { Machine } from '../../../../packages/sim/src/tryit';
+import type { Challenge, Machine } from '../../../../packages/sim/src/tryit';
 import { m } from '../i18n';
 
 interface Props {
   machines: readonly Machine[];
+  /** The named challenges of these machines' topics (TI-9); each goes with its machine. */
+  challenges?: readonly Challenge[];
 }
-const { machines } = Astro.props;
+const { machines, challenges = [] } = Astro.props;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('tryit_'))
@@ -30,7 +32,11 @@ const labels = Object.fromEntries(
   <h2 id="tryit-title">{m.tryit_title()}</h2>
   <p>{m.tryit_about()}</p>
   {machines.map((machine) => (
-    <div class="tryit-target" data-machine={JSON.stringify(machine)}>
+    <div
+      class="tryit-target"
+      data-machine={JSON.stringify(machine)}
+      data-challenges={JSON.stringify(challenges.filter((c) => c.machine === machine.id))}
+    >
       <button type="button" class="button tryit-open">
         {m.tryit_open()}
         {machines.length > 1 && (
@@ -52,10 +58,14 @@ const labels = Object.fromEntries(
       const section = target.closest<HTMLElement>('.tryit-embed');
       const labels = JSON.parse(section?.dataset['labels'] ?? '{}') as Record<string, string>;
       const machine = JSON.parse(target.dataset['machine'] ?? 'null') as unknown;
+      const challenges = JSON.parse(target.dataset['challenges'] ?? '[]') as unknown;
       void Promise.all([import('svelte'), import('./TryIt.svelte')]).then(
         ([{ mount }, { default: TryIt }]) => {
           target.replaceChildren();
-          mount(TryIt, { target, props: { labels, machine: machine as never } });
+          mount(TryIt, {
+            target,
+            props: { labels, machine: machine as never, challenges: challenges as never }
+          });
         }
       );
     });
