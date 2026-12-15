@@ -49,6 +49,7 @@
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { type Outputs, pinInputs, withOutputs } from '../lab/program';
   import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
+  import { type Guide, guidedStart, guideStep, itemBuilt, itemPoints } from '../lab/guide';
 
   interface Props {
     labels: Record<string, string>;
@@ -64,6 +65,8 @@
     topics?: string[];
     /** The page's Electronics topics: their parts come first in the library (EL-18). */
     kitTopics?: string[];
+    /** The starting circuit's steps (EL-24): Build it step by step, with outlines. */
+    guide?: Guide | null;
     /** The lesson's `lab_view` (EL-16): the lab stays in this view and the switch is hidden. */
     lockView?: LabView | null;
   }
@@ -75,6 +78,7 @@
     goal = null,
     topics = [],
     kitTopics = [],
+    guide = null,
     lockView = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
@@ -297,7 +301,39 @@
     }
   }
 
+  /** Guided build (EL-24): on once the learner taps Build it step by step. */
+  let guiding = $state(false);
+  /** The step being built (0-based; the number of steps once all are built), or null. */
+  const guideAt = $derived(guiding && guide && start ? guideStep(circuit, start, guide) : null);
+  /** The current step's parts and wires not built yet: their outlines show on the board. */
+  const outlines = $derived.by(() => {
+    if (guideAt === null || !guide || !start) return [];
+    const target = start;
+    return (guide[guideAt] ?? [])
+      .filter((id) => !itemBuilt(circuit, target, id))
+      .map((id) => ({
+        id,
+        at: itemPoints(target, id).flatMap((point) => holeXY(point) ?? [])
+      }));
+  });
+  function guideWords(id: string): string {
+    const part = start?.parts.find((p) => p.id === id);
+    const points = start ? itemPoints(start, id) : [];
+    const where = part ? points.join(', ') : points.join(' → ');
+    return `${part ? partName(part.kind) : t('lab_guide_wire')} (${where})`;
+  }
+  function startGuide() {
+    if (!guide || !start) return;
+    guiding = true;
+    change(guidedStart(start, guide));
+    selected = null;
+    tool = { kind: 'choose' };
+    // The outlines are drawn on the breadboard.
+    if (lockView === null) setView('board');
+  }
+
   function clear() {
+    guiding = false;
     change(fresh());
     selected = null;
     tool = { kind: 'choose' };
@@ -617,6 +653,39 @@
     <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
 
     <p class="hint" aria-live="polite">{notice || hint}</p>
+
+    {#if guide?.length && start}
+      <section class="guide" aria-labelledby="lab-guide-title">
+        <h2 id="lab-guide-title">{t('lab_guide_title')}</h2>
+        {#if guideAt === null}
+          <p>{t('lab_guide_about')}</p>
+          <button type="button" onclick={startGuide}>{t('lab_guide_start')}</button>
+        {:else}
+          <div aria-live="polite">
+            {#if guideAt >= guide.length}
+              <p class="done">{t('lab_guide_done')}</p>
+            {:else}
+              <p>
+                <strong>
+                  {t('lab_guide_step')
+                    .replace('{n}', String(guideAt + 1))
+                    .replace('{m}', String(guide.length))}
+                </strong>
+                {t('lab_guide_outline')}
+              </p>
+              <ul>
+                {#each guide[guideAt] ?? [] as id (id)}
+                  <li class:met={start ? itemBuilt(circuit, start, id) : false}>
+                    {guideWords(id)}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+          <button type="button" onclick={() => (guiding = false)}>{t('lab_guide_stop')}</button>
+        {/if}
+      </section>
+    {/if}
 
     <div
       class="status"
@@ -960,6 +1029,16 @@
             </g>
           {/if}
         {/each}
+        {#each outlines as o (o.id)}
+          <g class="outline" aria-hidden="true">
+            {#if o.at.length > 1}
+              <polyline points={o.at.map((p) => `${String(p.x)},${String(p.y)}`).join(' ')} />
+            {/if}
+            {#each o.at as p, i (i)}
+              <circle cx={p.x} cy={p.y} r="7" />
+            {/each}
+          </g>
+        {/each}
       </svg>
     </div>
   {/if}
@@ -1266,6 +1345,34 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .guide {
+    border: 2px dashed var(--color-accent);
+    border-radius: var(--radius-card);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .guide h2 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.125rem;
+  }
+
+  .guide ul {
+    margin: var(--space-1) 0 var(--space-2);
+  }
+
+  .guide li.met {
+    text-decoration: line-through;
+  }
+
+  .outline {
+    pointer-events: none;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+    opacity: 0.8;
   }
 
   .view-lock {

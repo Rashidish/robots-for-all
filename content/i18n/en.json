@@ -5144,5 +5144,13 @@
   "lab_pin_shared_sensors": "Shared with the board's own compass and motion sensor.",
   "lab_pin_fact_power": "Power out at about 3 V for LEDs and sensors. Not for motors or servos: they need a battery pack.",
   "lab_pin_fact_gnd": "Ground (0 V). Every part's − side joins here, and so does a battery pack's −.",
-  "lab_view_locked": "This lesson keeps the lab in the {n} view."
+  "lab_view_locked": "This lesson keeps the lab in the {n} view.",
+  "lab_guide_title": "Step by step",
+  "lab_guide_about": "Take the parts and wires out, then put them back one step at a time. A dashed outline on the breadboard shows where each one goes.",
+  "lab_guide_start": "Build it step by step",
+  "lab_guide_step": "Step {n} of {m}:",
+  "lab_guide_outline": "put in what the dashed outline shows.",
+  "lab_guide_wire": "Wire",
+  "lab_guide_done": "You built it! Every step is done.",
+  "lab_guide_stop": "Stop the guide"
 }
