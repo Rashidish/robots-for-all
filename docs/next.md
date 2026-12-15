@@ -524,7 +524,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **EL-h: guided build, code panel, serial window** (EL-24, EL-27 to EL-29), split in four:
   - [x] **EL-h1: guided build** (2026-12-15, #540) (EL-24): a starting circuit lists its steps (`guide` in `content/circuits/<id>.json`); *Build it step by step* takes those parts and wires out, a dashed outline on the breadboard shows where the step's parts go, and the next step opens once they are in place. First on the LED topic's circuit; reviewers see the step count.
   - [ ] **EL-h2: code panel and sensors to play with** (EL-27, EL-28): Blocks or Python over the circuit with one large Start/Stop; a hand for the distance sensor, light and temperature sliders, buttons, tilt or a slider.
-  - [ ] **EL-h3: serial window** (EL-29): what the program prints, from the simulator and a real board, with a live graph (up to 3 lines), pause, clear and save as CSV, attachable to a hand-in.
+  - [x] **EL-h3: serial window** (2026-12-15, #541) (EL-29): what the program prints, from the simulator and a real board, with a live graph (up to 3 lines), pause, clear and save as CSV, attachable to a hand-in.
   - [ ] **EL-h4: teachers switch the guide off for a task** (EL-24): an assignment setting that hides *Build it step by step*; comes with the assignment's task settings.
 - [ ] **EL-i: snapshots** (EL-30 to EL-32): the three views as pictures plus code and circuit, handed in to assignments, challenges, competitions and projects.
 - [ ] **EL-j: more controllers** (EL-33 to EL-36): ADR for controller profiles first, then Raspberry Pi Pico and ESP32 (MicroPython), extension boards as parts.
