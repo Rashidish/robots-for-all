@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "geneva",
