@@ -28,7 +28,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   machine: 'Machines topic',
   electronics: 'Electronics topic',
   electronics_map: 'Electronics map',
-  circuit: 'Lab circuit'
+  circuit: 'Lab circuit',
+  cyber: 'Cyber topic'
 };
 
 export interface LiveItem {
