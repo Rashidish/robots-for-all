@@ -608,6 +608,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
+### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)
+
+- [ ] **IN-a: the inventory page** (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14): every adult, never children (server-checked); kits and parts by catalogue id; consumables with reorder levels and alerts; stock take; offline sync; the platform on/off switch and its sub-switches in the back office (server-checked); audit log.
+- [ ] **IN-b: boards, tools and reorder** (IN-2, IN-5, IN-6, IN-7; after EL-k and EL-l): boards by code with status; tools signed out to an adult only, adult-only flags, overdue list; sponsored kits loaded on delivery; reorder basket or shopping list.
+- [ ] **IN-c: individual adults, lesson readiness, reports** (IN-8, IN-9, IN-12): *My inventory*: each adult chooses on the phone (export and import) or stored by us (opt-in, behind its own back-office switch, never joined to the board register); "enough for N learners" on lesson pages; counts in impact and foundation reports.
+
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 
 - [ ] **RS-a: protect the build** (RS-14, RS-15): branch protection on `main`, CODEOWNERS so migrations, row-level rules, Workers, sign-in, consent and module grants need the owner's review, Actions pinned to SHAs, CodeQL and secret scanning.
