@@ -18,6 +18,9 @@
     "projects": false,
     "project_kits": false,
     "foundations": false,
-    "competitions": false
+    "competitions": false,
+    "badge_wall": true,
+    "class_wall": true,
+    "posters": true
   }
 }
