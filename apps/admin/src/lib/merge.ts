@@ -23,6 +23,7 @@ const WORLD_FILE = /^content\/worlds\/[a-z]+(?:-[a-z]+)*\.json$/;
 const BADGE_FILE = /^content\/badges\/[a-z]+(?:-[a-z]+)*\.json$/;
 const MACHINE_FILE = /^content\/machines\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
 const ELECTRONICS_FILE = /^content\/electronics\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
+const CYBER_FILE = /^content\/cyber\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
 const MAP_FILE = /^content\/electronics\/maps\/[a-z]+(?:-[a-z]+)*\/map\.json$/;
 const COURSE_FILE = /^content\/courses\/[a-z]+(?:-[a-z]+)*\/course\.json$/;
 const COURSE_MODULE_FILE = /^content\/courses\/modules\/[a-z]+(?:-[a-z]+)*\/index\.md$/;
@@ -67,6 +68,7 @@ export async function checkMerge(
         TRANSLATION_FILE.test(file.filename) ||
         MACHINE_FILE.test(file.filename) ||
         ELECTRONICS_FILE.test(file.filename) ||
+        CYBER_FILE.test(file.filename) ||
         COURSE_MODULE_FILE.test(file.filename)
         ? 'lesson'
         : WORLD_FILE.test(file.filename)
@@ -88,7 +90,7 @@ export async function checkMerge(
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines or Electronics topic, map, world, lab circuit, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines, Electronics or Cyber topic, map, world, lab circuit, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.10 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.11 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B321 | **Reviewing a Cyber topic in the back office** (CY-a2): a reviewer opens Content → Cyber, reads *SIM swap* on the drafts preview, ticks the checklist and approves. Are the checklist items clear to someone who is not a technical person? Does the topic go live after the merge, and can an owner withdraw it again? | Cyber CY-1 | |
 | B320 | **The Cyber library** (CY-a1): a reviewer who knows online safety reads all 13 Cyber topics (AI-drafted) on a cheap phone. Is every red flag and step right for South Africa today? Are the help steps safe (the bank's number on the card or in the app, the police, SAFPS, never a number from the message)? Are the Grades right, and would a Grade 5 learner and a parent understand the cards? Do the pictures make sense without words? | Cyber CY-1, CY-5 | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -389,6 +390,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.11 | 2026-12-15 | B321: reviewing a Cyber topic in the back office (CY-a2) |
 | 3.10 | 2026-12-15 | B320: the Cyber library's topics (CY-a1) |
 | 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
 | 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
