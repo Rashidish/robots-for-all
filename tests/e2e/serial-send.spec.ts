@@ -146,3 +146,57 @@ test.describe('sending to a Pico or ESP32', () => {
     expect(await page.evaluate(() => window.boardFiles)).toEqual({});
   });
 });
+
+test.describe("the connected board's label (EL-j2c2)", () => {
+  test("a school's admin sees which board it is; the ID goes only to the register", async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'rfa-session',
+        JSON.stringify({
+          accessToken: 'a1',
+          refreshToken: 'r1',
+          expiresAt: 4102444800,
+          userId: 'u1'
+        })
+      );
+    });
+    const calls: { fn: string; body: unknown }[] = [];
+    await page.route('**/db/rest/v1/rpc/**', async (route) => {
+      const fn = new URL(route.request().url()).pathname.split('/').pop() ?? '';
+      calls.push({ fn, body: route.request().postDataJSON() });
+      const replies: Record<string, unknown> = {
+        board_register_open: true,
+        board_seen: true,
+        board_label: '3FA9C2'
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(replies[fn] ?? null)
+      });
+    });
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    await page.getByLabel('Your MicroPython program').fill(program);
+    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await expect(page.getByTestId('board-label')).toHaveText(
+      "This board is 3FA9C2 on your organisation's Boards list."
+    );
+    const sent = calls.filter((c) => c.fn === 'board_seen' || c.fn === 'board_label');
+    expect(sent.map((c) => c.body)).toEqual([
+      { p_model: 'pico', p_id: 'E6614103E7452D2F' },
+      { p_model: 'pico', p_id: 'E6614103E7452D2F' }
+    ]);
+  });
+
+  test('nothing is shown signed out', async ({ page }) => {
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    await page.getByLabel('Your MicroPython program').fill(program);
+    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toBeVisible();
+    await expect(page.getByTestId('board-label')).toHaveCount(0);
+  });
+});
