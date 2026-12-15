@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.90 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
+> **Version:** 2.91 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -320,6 +320,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B293 | **Report entries for parents and learners** (ASM-7b): after the DH signs Term 1 off (B292), does each parent get one inbox message per child with a link, and does it open `/report/` in the class's language on a phone? Does the parent see only their own children's entries, with the code's description and the comment, and the learner (signed in on their phone) only their own? Does the WhatsApp, SMS or email copy carry only the school, term and link, never the mark? | |
 | B294 | **Formal assessment in impact reports** (ASM-7c): the day after B292, in the back office's report builder, do *Formal tasks given*, *Formal tasks marked* and *Term codes* show the class's counts by grade, and is a cell of fewer than 10 learners (a split by gender, say) hidden? Does nothing in the report name a learner or show a mark? | |
 | B295 | **My badge wall** (BW-a): as a Grade 4 learner with two badges, open *My page* on a cheap Android phone. Are both badges big, newest first, with their dates, and does a badge earned since the last visit glow once (not with *Reduce motion* on)? Do the *Badges to earn next* outlines say what is left in plain words and open the right lesson? As a Grade 1 learner, is the wall pictures only, and does tapping a badge say its name aloud in the page's language? With TalkBack, is each badge read with its name and date? With the phone in flight mode after one visit, does the wall still show? | |
+| B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
 | B303 | **The lab's first view and a lesson's lock** (EL-f2): on a cheap Android phone, open the lab on the LED topic for the first time. Does it open in Breakout, and is it clear how to wire there? Then open *Light an LED safely* (locked to the breadboard): is the note about the view clear to a Grade 4 learner, and is nothing missing without the view switch? | | |
 | B302 | **The lab's parts library** (EL-g2): on a cheap Android phone, open the lab and tap *Parts library*. Does the sheet slide up and stay usable with one thumb? Are the pictures clear at that size, and do the voltages and jobs make sense to a Grade 6 learner? Open a lab lesson: are only that lesson's parts shown until *Show all parts*? Switch on flight mode after opening the library once: do the pictures still show? Does a screen reader name the sheet, the family buttons and each *Add* button? | | |
 | B301 | **The lab's status bar, pin facts and power warnings** (EL-g3): on a cheap Android phone, open the lab and build a circuit with a mistake (an LED the wrong way round, then a motor on a battery pack with the grounds apart). Does the status bar say what's wrong in words a Grade 6 learner understands, and does *Fix* put it right? Is the total current believable for the circuit? In the breakout view tap *Pin facts* and each pin: are the facts right for a micro:bit V2 (an electronics teacher checks P3 to P20 against the board's pinout)? Does a screen reader announce the status when it changes? | | |
@@ -574,6 +575,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.67 | 2026-12-13 | B280: near a limit (MOD-g2a) |
 | 2.68 | 2026-12-13 | B281: the emergency stop (MOD-g3) |
 | 2.69 | 2026-12-13 | B282: limits for your classes (MOD-g2b) |
+| 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
 | 2.90 | 2026-12-14 | B303: the lab's first view and a lesson's lock (EL-f2) |
 | 2.89 | 2026-12-14 | B302: the lab's parts library (EL-g2) |
 | 2.88 | 2026-12-14 | B301: the lab's status bar, pin facts and power warnings (EL-g3) |
