@@ -5,6 +5,8 @@
   // loads only when Run is pressed, so the lab stays light until then.
   import { onMount } from 'svelte';
   import simulatorBuild from '../../simulator.json';
+  import LabSerial from './LabSerial.svelte';
+  import { addSerial, emptyLog, SERIAL_KEY, serialCsv } from '../lab/serial';
   import {
     labPrograms,
     type Outputs,
@@ -34,6 +36,33 @@
   let problem = $state('');
   let outputs: Outputs = {};
   let frame: HTMLIFrameElement | undefined = $state();
+
+  /** The serial window (EL-29): what the program prints, kept on this phone only. */
+  let log = $state(emptyLog());
+  let paused = $state(false);
+  let started = 0;
+  function onchunk(text: string) {
+    if (paused) return;
+    if (!started) started = performance.now();
+    log = addSerial(log, text, (performance.now() - started) / 1000);
+    try {
+      store()?.setItem(
+        SERIAL_KEY,
+        serialCsv(log, { seconds: t('lab_serial_seconds'), line: t('lab_serial_line') })
+      );
+    } catch {
+      // Storage full or blocked: the window still shows the log.
+    }
+  }
+  function clearLog() {
+    log = emptyLog();
+    started = 0;
+    try {
+      store()?.removeItem(SERIAL_KEY);
+    } catch {
+      // As above.
+    }
+  }
 
   function store(): Storage | undefined {
     try {
@@ -115,6 +144,8 @@
       if (!name) return;
       outputs = { ...outputs, [name]: pinLevel(Number(data['value']), Boolean(data['analog'])) };
       onoutputs(outputs);
+    } else if (data['kind'] === 'serial_output' && running) {
+      onchunk(String(data['data'] ?? ''));
     } else if (data['kind'] === 'internal_error') {
       running = false;
       onoutputs(null);
@@ -151,6 +182,7 @@
   {#if wanted}
     <iframe bind:this={frame} {src} title={t('lab_part_microbit')} allow="autoplay"></iframe>
   {/if}
+  <LabSerial {labels} {log} {paused} onpause={(p) => (paused = p)} onclear={clearLog} {onchunk} />
 </section>
 
 <style>
