@@ -18,6 +18,8 @@ import { getRecipes, recipeName } from '../recipes/load';
 import { recipesUsing } from '../recipes/schema';
 import HistoryFact from './HistoryFact.astro';
 import LabEmbed from './LabEmbed.astro';
+import TryItEmbed from './TryItEmbed.astro';
+import { topicTryIt } from '../tryit/load';
 import { startingCircuit, startingGoal, startingGuide } from '../lab/circuits';
 
 interface Props {
@@ -39,6 +41,8 @@ const labId = 'lab' in topic.data ? topic.data.lab : null;
 const labCircuit = labId ? startingCircuit(labId, __RFA_SHOW_DRAFTS__) : null;
 const labGoal = labId ? startingGoal(labId, __RFA_SHOW_DRAFTS__) : null;
 const labGuide = labId ? startingGuide(labId, __RFA_SHOW_DRAFTS__) : null;
+// The interactive machine (machines spec §14, TI-1), when this topic has a reviewed one.
+const tryIt = kind === 'machines' ? topicTryIt(topic.id, __RFA_SHOW_DRAFTS__) : null;
 const { Content } = await render(local.entry);
 const withdrawnHere = isOff(KINDS[kind].withdrawn, topic.id);
 
@@ -229,6 +233,8 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
       kitTopics={kind === 'electronics' ? [topic.id] : []}
     />
   )}
+
+  {tryIt && <TryItEmbed file={tryIt} />}
 
   {topicLessons.length > 0 && (
     <section aria-labelledby="topic-lessons-title">
