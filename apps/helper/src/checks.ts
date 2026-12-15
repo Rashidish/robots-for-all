@@ -169,7 +169,7 @@ export async function runChecks(
       }
       files = ((await res.json()) as { files?: RunFile[] }).files ?? [];
     }
-    let verdict: Verdict | null = null;
+    let verdict: Verdict | null;
     try {
       const answer = await provider.judge({
         model: CHECK_MODEL,
