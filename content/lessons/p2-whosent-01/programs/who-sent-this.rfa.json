@@ -1,0 +1,107 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Who sent this?",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "MANGO GO"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HAPPY"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "GO"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "GHOST"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_string",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "x_received_string"
+                },
+                "b": {
+                  "type": "text",
+                  "value": "MANGO GO"
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "YES"
+                },
+                {
+                  "type": "show_text",
+                  "value": {
+                    "type": "text",
+                    "value": "GO"
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "show_icon",
+                  "icon": "CONFUSED"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

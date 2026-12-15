@@ -1,0 +1,225 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Chain message",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "set",
+            "name": "stopped",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HAPPY"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "show_number",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "x_radio_send_number",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          }
+        ]
+      },
+      {
+        "type": "x_on_radio_number",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "stopped"
+              },
+              "b": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            "then": [
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "x_received_number"
+                }
+              },
+              {
+                "type": "pause",
+                "ms": {
+                  "type": "number",
+                  "value": 1000
+                }
+              },
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "arith",
+                  "op": "+",
+                  "a": {
+                    "type": "x_received_number"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 1
+                  }
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "show_icon",
+                "icon": "NO"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "set",
+            "name": "stopped",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "NO"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "set",
+              "name": "stopped",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "HAPPY"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "var",
+                  "name": "stopped"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "type": "show_number",
+                  "value": {
+                    "type": "x_received_number"
+                  }
+                },
+                {
+                  "type": "pause",
+                  "ms": {
+                    "type": "number",
+                    "value": 1000
+                  }
+                },
+                {
+                  "type": "x_radio_send_number",
+                  "value": {
+                    "type": "arith",
+                    "op": "+",
+                    "a": {
+                      "type": "x_received_number"
+                    },
+                    "b": {
+                      "type": "number",
+                      "value": 1
+                    }
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "show_icon",
+                  "icon": "NO"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "B",
+          "body": [
+            {
+              "type": "set",
+              "name": "stopped",
+              "value": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "NO"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

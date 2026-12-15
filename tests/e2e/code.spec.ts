@@ -404,6 +404,35 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await expect.poll(() => lit(page, 2), { timeout: 20_000 }).toBeGreaterThan(0);
   });
 
+  test('the code keeper accepts a one-time code once, then refuses it (CY-c1)', async ({
+    page
+  }) => {
+    await page.goto('/lessons/p2-codekeeper-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await expect(page.getByLabel('Program name')).toHaveValue('Code keeper');
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    // The app makes a code and sends it; the phone shows it.
+    await board(page, 1).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBeGreaterThan(0);
+    // The phone sends it back: ✔ (5 lights) the first time, ✗ (9 lights) the second.
+    await board(page, 2).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(5);
+    await board(page, 2).locator('#ButtonA').click();
+    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(9);
+  });
+
+  test('a message without the team code word is not trusted (CY-c1)', async ({ page }) => {
+    await page.goto('/lessons/p2-whosent-01/');
+    await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    // The pretender (button B) sends GO without the code word: a confused face (7 lights) on
+    // micro:bit 2. Pressed again until both micro:bits are running.
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 2), { timeout: 3_000 }).toBe(7);
+    }).toPass({ timeout: 20_000 });
+  });
+
   test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
     page,
     context
