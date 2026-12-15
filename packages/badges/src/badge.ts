@@ -16,6 +16,8 @@ export type Rule =
   | { kind: 'python_stage'; stage: 1 | 2 | 3 | 4 }
   /** Every published Python pathway lesson done: the *Python with micro:bit* certificate. */
   | { kind: 'python_track' }
+  /** `count` Try it challenges solved (machines spec TI-14), in one Machines topic or in all. */
+  | { kind: 'challenges_solved'; count: number; topic?: string }
   /** A parent badge (parent engagement PE-18): earned in the database (migration 0067), on
    * trust, never from a learner's records. */
   | { kind: 'parent' }
@@ -69,6 +71,12 @@ export interface LessonFacts {
   stage?: number;
 }
 
+/** A Try it challenge on the site and the Machines topic it belongs to (TI-14). */
+export interface ChallengeFacts {
+  id: string;
+  topic: string;
+}
+
 /** One learner's result for one lesson (from their newest record that isn't revoked). */
 export interface LessonResult {
   lesson: string;
@@ -81,7 +89,11 @@ const ID_RE = /^[a-z]+(-[a-z]+)*$/;
 const KEYS = ['id', 'audience', 'rule', 'status', 'ai_generated', 'reviewed_by'];
 
 /** Every problem with a badge file, given the published lessons. */
-export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): BadgeProblem[] {
+export function checkBadge(
+  spec: unknown,
+  lessons: readonly LessonFacts[],
+  challenges: readonly ChallengeFacts[] = []
+): BadgeProblem[] {
   const out: BadgeProblem[] = [];
   const err = (path: string, message: string) => out.push({ path, message });
   if (spec === null || typeof spec !== 'object' || Array.isArray(spec)) {
@@ -168,10 +180,30 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
         err('$.rule.kind', 'no published Python lesson');
       }
       break;
+    case 'challenges_solved': {
+      const topic = r['topic'];
+      for (const k of Object.keys(r)) {
+        if (!['kind', 'count', 'topic'].includes(k)) err(`$.rule.${k}`, 'is not a rule field');
+      }
+      if (topic !== undefined && (typeof topic !== 'string' || !ID_RE.test(topic))) {
+        err('$.rule.topic', 'must be a Machines topic id');
+      }
+      const pool = challenges.filter((c) => topic === undefined || c.topic === topic);
+      if (!goodCount) err('$.rule.count', 'must be a whole number from 1 to 50');
+      else if (pool.length < (count as number)) {
+        err(
+          '$.rule.count',
+          topic === undefined
+            ? 'is more than the challenges on the site'
+            : "is more than this topic's challenges on the site"
+        );
+      }
+      break;
+    }
     default:
       err(
         '$.rule.kind',
-        'must be lessons_done, all_ican, phase_done, mechanism_done, python_stage or python_track'
+        'must be lessons_done, all_ican, phase_done, mechanism_done, python_stage, python_track or challenges_solved'
       );
   }
   return out;
@@ -181,11 +213,14 @@ export function checkBadge(spec: unknown, lessons: readonly LessonFacts[]): Badg
 export const audienceOf = (b: Pick<Badge, 'audience'>) => b.audience ?? 'learner';
 
 /** True when the results earn the badge (never for a parent or maker badge: the database awards
- * those). */
+ * those). `solved` are the challenge ids the learner has solved, counted only when the challenge
+ * is among `challenges` (on the site). */
 export function earns(
   rule: Rule,
   results: readonly LessonResult[],
-  lessons: readonly LessonFacts[]
+  lessons: readonly LessonFacts[],
+  challenges: readonly ChallengeFacts[] = [],
+  solved: readonly string[] = []
 ): boolean {
   const facts = new Map(lessons.map((l) => [l.id, l]));
   const done = results.filter((r) => r.done && facts.has(r.lesson));
@@ -199,6 +234,14 @@ export function earns(
     case 'parent':
     case 'maker':
       return false;
+    case 'challenges_solved': {
+      const have = new Set(solved);
+      return (
+        challenges.filter(
+          (c) => have.has(c.id) && (rule.topic === undefined || c.topic === rule.topic)
+        ).length >= rule.count
+      );
+    }
     case 'mechanism_done':
     case 'python_stage':
     case 'python_track': {
@@ -249,7 +292,8 @@ export function lessonResults(
 }
 
 /** What is still to do for a learner's badge (badge wall BW-2): how many lessons are left, and the
- * lessons that would count, in lesson order. Null for parent and maker badges (not from lessons),
+ * lessons that would count, in lesson order. Null for parent, maker and challenge badges (not from
+ * lessons),
  * and when nothing is left or no lesson can count. */
 export function stillToDo(
   rule: Rule,
@@ -284,6 +328,8 @@ export function stillToDo(
       return pick((l) => l.stage !== undefined, done, null);
     case 'parent':
     case 'maker':
+    // Challenges are solved in Try it, not lessons: no lesson leads there.
+    case 'challenges_solved':
       return null;
   }
 }

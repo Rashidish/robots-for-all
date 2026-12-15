@@ -135,6 +135,8 @@
   let stars = $state<Record<string, number>>({});
   /** A learner signed in on this phone: their stars are also kept with their account (TI-14). */
   let learner = $state<LearnerSession | null>(null);
+  /** A Machines badge just earned from solved challenges (TI-14). */
+  let newBadge = $state(false);
   let onFor = 0;
   let copied = $state(false);
   const offered = $derived(challenges.filter((c) => c.levels.includes(level)));
@@ -187,9 +189,25 @@
   /** Sends the learner's waiting stars and shows the best of the phone's and the account's. */
   async function sendKept(me: LearnerSession) {
     if (!navigator.onLine) return;
-    await sendStars(storage(), me.learnerId, me.token, fetch);
+    const sent = await sendStars(storage(), me.learnerId, me.token, fetch);
     const kept = await fetchStars(me.token, fetch);
     if (kept) stars = bestOf(stars, kept);
+    if (sent.sent > 0) newBadge = (await askBadges(me.token)) || newBadge;
+  }
+  /** Asks the certificate service for badges the new stars earned; the nightly check otherwise. */
+  async function askBadges(token: string): Promise<boolean> {
+    try {
+      const res = await fetch('/cert/badges', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (!res.ok) return false;
+      const { awarded } = (await res.json()) as { awarded?: unknown };
+      return Array.isArray(awarded) && awarded.length > 0;
+    } catch {
+      return false;
+    }
   }
   function check() {
     if (!go || solved !== null) return;
@@ -718,6 +736,7 @@
           {/each}
         </ul>
         {#if learner}<p class="kept">{t('tryit_stars_kept')}</p>{/if}
+        {#if newBadge}<p class="kept" role="status">{t('tryit_badge_earned')}</p>{/if}
       {/if}
     </section>
   {/if}

@@ -4,6 +4,7 @@
 // revoked), and each parent is emailed "<nickname> earned <badge>", never the certificate name.
 import {
   type BadgeRecord,
+  type ChallengeFacts,
   earns,
   type LessonFacts,
   lessonResults,
@@ -16,6 +17,8 @@ interface BadgeIndex {
   badges: { id: string; rule: Rule }[];
   lessons: LessonFacts[];
   boxes: Record<string, number>;
+  /** Try it challenges on the site (TI-14); missing from an older site. */
+  challenges?: ChallengeFacts[];
 }
 
 let cached: { at: number; index: BadgeIndex } | null = null;
@@ -58,9 +61,18 @@ export async function checkLearner(
   const records = await rpc<BadgeRecord[]>(env, deps, 'badge_records', { p_learner: learner });
   if (!records.ok) return [];
   const results = lessonResults(records.body, index.boxes);
+  // Solved Try it challenges (migration 0209), only when a badge counts them.
+  const challenges = index.challenges ?? [];
+  let solved: string[] = [];
+  if (index.badges.some((b) => b.rule.kind === 'challenges_solved')) {
+    const got = await rpc<{ challenge_id: string }[]>(env, deps, 'badge_challenges', {
+      p_learner: learner
+    });
+    solved = got.ok && Array.isArray(got.body) ? got.body.map((r) => r.challenge_id) : [];
+  }
   const awarded: string[] = [];
   for (const badge of index.badges) {
-    if (!earns(badge.rule, results, index.lessons)) continue;
+    if (!earns(badge.rule, results, index.lessons, challenges, solved)) continue;
     const made = await rpc<string | null>(env, deps, 'award_badge', {
       p_learner: learner,
       p_badge: badge.id,

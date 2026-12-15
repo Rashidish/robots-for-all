@@ -130,4 +130,21 @@ describe('challenge stars', () => {
     await t.as(PARENT, `select public.withdraw_consent($1, 'record')`, [rocket]);
     expect(await t.owner(`select 1 from public.challenge_stars`)).toEqual([]);
   });
+
+  it('the certificate service reads solved challenges for badges (migration 0209)', async () => {
+    const rocket = await enrolled();
+    await keep(rocket, 'gentle_lift', 1);
+    await keep(rocket, 'big_lift', 3);
+    const solved = await t.service<{ challenge_id: string }>(
+      `select challenge_id from public.badge_challenges($1) order by 1`,
+      [rocket]
+    );
+    expect(solved.map((r) => r.challenge_id)).toEqual(['big_lift', 'gentle_lift']);
+    expect(await t.service(`select * from public.learners_with_new_records('1 day')`)).toEqual([
+      { learner_id: rocket }
+    ]);
+    await expect(
+      t.as(TEACHER, `select * from public.badge_challenges($1)`, [rocket])
+    ).rejects.toThrow(/permission denied/);
+  });
 });
