@@ -5170,5 +5170,18 @@
   "lab_serial_usb": "Connect a real micro:bit",
   "lab_serial_usb_on": "Real micro:bit connected",
   "lab_serial_usb_off": "Disconnect",
-  "lab_serial_usb_failed": "Couldn't connect. Plug the micro:bit in with a USB cable and try again."
+  "lab_serial_usb_failed": "Couldn't connect. Plug the micro:bit in with a USB cable and try again.",
+  "badge_class_wall_title": "Class badge wall",
+  "badge_class_wall_on": "Show the class badge wall",
+  "badge_class_wall_off_note": "The class badge wall is switched off for this class. Learners still see their own badges.",
+  "badge_class_wall_empty": "No badges yet. The class wall fills up as learners earn badges.",
+  "badge_class_wall_names": "Show nicknames",
+  "badge_class_wall_names_note": "Nicknames only, never full names. The wall never shows who has not earned a badge.",
+  "badge_class_wall_term": "Badges earned by the class this term: {n}",
+  "badge_class_wall_count": "Earned by {n}",
+  "badge_class_wall_projector": "Show on a projector",
+  "badge_class_wall_projector_close": "Close",
+  "badge_class_wall_size": "Paper size",
+  "badge_class_wall_print": "Print class poster",
+  "badge_class_wall_poster_title": "Badges earned by {name}"
 }

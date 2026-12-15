@@ -1,6 +1,6 @@
 # Spec: Machines — how each part works, one library used everywhere
 
-> **Version:** 0.7 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
+> **Version:** 0.8 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-28; build now)
 > Depends on: lesson format (ADR-0004, CLAUDE.md §6), offline service worker (`apps/web/src/sw/`), back-office content review (`docs/specs/back-office-more-content.md`), lesson translations (§2.7 there). Brainstorm: build-plan board, "Mechanical parts: brainstorm" and "Three ways in, one set of Machines topic pages".
 
 ## 1. Purpose
@@ -247,6 +247,7 @@ The owner had a prototype made elsewhere (a desktop "multi-mechanism machine sim
 | 0.2 | 2026-11-28 | Approved; build now. Body is "How it works" and "Try it" (stand-ins from front matter); `picture.svg`; filters move to step 2; step 1 built |
 | 0.3 | 2026-11-28 | Step 2 built: "Parts in this robot" with cards, grade and part filters; lessons tagged where the example topics are used (the rest with step 4) |
 | 0.5 | 2026-11-28 | Step 4 built (in review): 15 more topics with pictures, three gear topic lessons with templates, lessons tagged |
+| 0.8 | 2026-12-15 | TI-a1 built (TI-2, TI-3): the engine `packages/sim/src/tryit.ts` (pure, no DOM, no words) and the format of `content/machines/<id>/try-it.json`: `format`, `version`, `status`, and 1 to 3 `machines`, each with an `id`, a `kind` (gear-train, crank-slider, four-bar, cam, pulley, geneva, geared-crank), a slider for every number its kind has (each inside the kind's widest range, on whole steps), the `junior` slider, the `predict` question (direction, speed, stroke or turns-fully, as the kind allows) and an optional `change` the question is about. For any values and time the engine gives the shapes to draw (millimetres at true scale, gears at module 2) and the measures (ratio, output speed, same way, turning force, stroke, slider position and speed, lift, belt speed and length, Geneva step and rest), or a lock with its reason: a linkage that can't be joined up, a rod no longer than its crank, pulleys that touch. A linkage that breaks Grashof's rule rocks between its limits instead of turning. The prediction's answer is worked out from the machine. Unit tests use worked examples. First machines (in review): gear-train, linkage, crank (crank and slider, geared crank), cam, pulley, geneva-wheel. |
 | 0.7 | 2026-12-13 | §14 Try it in every topic (owner): two kinds (17 moving machines, 6 Feel the difference), one data-driven engine, three levels, predict first, named challenges with ranged targets per learner, stars, hints, assignments, badges, competitions, Print this machine, drive with code (TI-1 to TI-17); TI-a to TI-d queued |
 | 0.6 | 2026-11-29 | The engine is shared with Electronics (§6); Machines behaves as before. Topic grades show as a range ("4–6") |
 | 0.4 | 2026-11-28 | Step 3 built: topics reviewed and withdrawn in the back office (migration 0030), topic translations; FR-5: a withdrawn topic leaves the strips instead of failing the build |

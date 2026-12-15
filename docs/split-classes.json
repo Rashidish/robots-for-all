@@ -1,5 +1,5 @@
 {
-  "_about": "ADR-0029 and CLAUDE.md \u00a79.12 (SPLIT-1): every app, package, top-level script, spec and migration is public or private. scripts/split-classes.test.ts fails when a new one is missing, when public code imports a private part, or when a public migration touches an object a private migration made. packages/db is split: migrations up to baseline_until are cut into a public and a private baseline in version 2 (ADR-0029, M3); every later one has one class.",
+  "_about": "ADR-0029 and CLAUDE.md §9.12 (SPLIT-1): every app, package, top-level script, spec and migration is public or private. scripts/split-classes.test.ts fails when a new one is missing, when public code imports a private part, or when a public migration touches an object a private migration made. packages/db is split: migrations up to baseline_until are cut into a public and a private baseline in version 2 (ADR-0029, M3); every later one has one class.",
   "apps": {
     "admin": "private",
     "cert": "public",
@@ -107,7 +107,9 @@
       "0201": "public",
       "0202": "public",
       "0203": "public",
-      "0204": "public"
+      "0204": "public",
+      "0205": "public",
+      "0206": "public"
     }
   }
 }

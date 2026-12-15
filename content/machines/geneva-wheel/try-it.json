@@ -1,0 +1,33 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "machines": [
+    {
+      "id": "geneva",
+      "kind": "geneva",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 5,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "id": "slots",
+          "min": 3,
+          "max": 8,
+          "value": 4
+        },
+        {
+          "id": "arm",
+          "min": 20,
+          "max": 50,
+          "value": 30
+        }
+      ],
+      "junior": "slots",
+      "predict": "speed"
+    }
+  ]
+}

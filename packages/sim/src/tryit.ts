@@ -1,0 +1,687 @@
+// Try it (machines spec §14, TI-2, TI-3): the engine behind the interactive machine on each
+// Machines topic. A machine is data (content/machines/<id>/try-it.json): its kind and a slider for
+// each number that matters. This file works out, for any slider values and time, where every
+// part is (shapes to draw, in millimetres at true scale) and what to measure, with correct
+// physics plainly bounded: losses (friction, slipping belts) are ignored, and the page says so.
+// Pure TypeScript, no DOM. Words live in the site's translations, never here.
+
+export const TRY_IT_FORMAT = 'robot-for-all-try-it';
+export const TRY_IT_VERSION = 1;
+
+/** The kinds of moving machine the engine knows (a new kind needs code; a new machine doesn't). */
+export const KINDS = [
+  'gear-train',
+  'crank-slider',
+  'four-bar',
+  'cam',
+  'pulley',
+  'geneva',
+  'geared-crank'
+] as const;
+export type Kind = (typeof KINDS)[number];
+
+export type Unit = 'rpm' | 'teeth' | 'mm' | 'slots' | 'switch' | 'count';
+
+/** A number the learner can change: its widest allowed range (a machine narrows it). */
+export interface ParamDef {
+  id: string;
+  min: number;
+  max: number;
+  step: number;
+  unit: Unit;
+}
+
+/** What a machine can be asked to predict before Start (TI-5), with its possible answers. */
+export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully';
+export const ANSWERS: Record<Prediction, readonly string[]> = {
+  direction: ['same', 'opposite'],
+  speed: ['faster', 'slower', 'same'],
+  stroke: ['longer', 'shorter'],
+  'turns-fully': ['yes', 'no']
+};
+
+interface KindDef {
+  params: ParamDef[];
+  measures: string[];
+  predictions: Prediction[];
+}
+
+const RPM: ParamDef = { id: 'rpm', min: 1, max: 120, step: 1, unit: 'rpm' };
+
+export const KIND_DEFS: Record<Kind, KindDef> = {
+  'gear-train': {
+    // A simple train of up to four gears in a row; gear 3 and 4 are left out at 0 teeth.
+    params: [
+      RPM,
+      { id: 't1', min: 8, max: 60, step: 1, unit: 'teeth' },
+      { id: 't2', min: 8, max: 60, step: 1, unit: 'teeth' },
+      { id: 't3', min: 0, max: 60, step: 1, unit: 'teeth' },
+      { id: 't4', min: 0, max: 60, step: 1, unit: 'teeth' }
+    ],
+    measures: ['gears', 'ratio', 'outputRpm', 'sameWay', 'torqueGain', 'inputTurns'],
+    predictions: ['direction', 'speed']
+  },
+  'crank-slider': {
+    params: [
+      RPM,
+      { id: 'crank', min: 10, max: 80, step: 1, unit: 'mm' },
+      { id: 'rod', min: 20, max: 200, step: 1, unit: 'mm' }
+    ],
+    measures: ['position', 'speed', 'stroke', 'angle'],
+    predictions: ['stroke']
+  },
+  'four-bar': {
+    params: [
+      RPM,
+      { id: 'ground', min: 20, max: 200, step: 1, unit: 'mm' },
+      { id: 'crank', min: 10, max: 150, step: 1, unit: 'mm' },
+      { id: 'coupler', min: 20, max: 200, step: 1, unit: 'mm' },
+      { id: 'rocker', min: 20, max: 200, step: 1, unit: 'mm' }
+    ],
+    measures: ['angle', 'rockerAngle', 'swing', 'turnsFully'],
+    predictions: ['turns-fully']
+  },
+  cam: {
+    // A round cam turning off its centre (an eccentric), lifting a flat follower.
+    params: [
+      RPM,
+      { id: 'radius', min: 10, max: 60, step: 1, unit: 'mm' },
+      { id: 'offset', min: 0, max: 30, step: 1, unit: 'mm' }
+    ],
+    measures: ['lift', 'rise', 'angle'],
+    predictions: ['stroke']
+  },
+  pulley: {
+    params: [
+      RPM,
+      { id: 'd1', min: 10, max: 120, step: 1, unit: 'mm' },
+      { id: 'd2', min: 10, max: 120, step: 1, unit: 'mm' },
+      { id: 'centres', min: 60, max: 300, step: 1, unit: 'mm' },
+      { id: 'crossed', min: 0, max: 1, step: 1, unit: 'switch' }
+    ],
+    measures: ['ratio', 'outputRpm', 'sameWay', 'beltSpeed', 'beltLength'],
+    predictions: ['direction', 'speed']
+  },
+  geneva: {
+    params: [
+      RPM,
+      { id: 'slots', min: 3, max: 8, step: 1, unit: 'slots' },
+      { id: 'arm', min: 15, max: 60, step: 1, unit: 'mm' }
+    ],
+    measures: ['index', 'stepAngle', 'moving', 'dwell', 'steps'],
+    predictions: ['speed']
+  },
+  'geared-crank': {
+    // A motor's gear drives a gear on the crank's shaft; the crank pushes a slider.
+    params: [
+      RPM,
+      { id: 't1', min: 8, max: 60, step: 1, unit: 'teeth' },
+      { id: 't2', min: 8, max: 60, step: 1, unit: 'teeth' },
+      { id: 'crank', min: 10, max: 60, step: 1, unit: 'mm' },
+      { id: 'rod', min: 20, max: 200, step: 1, unit: 'mm' }
+    ],
+    measures: ['crankRpm', 'strokesPerMinute', 'position', 'speed', 'stroke'],
+    predictions: ['speed', 'stroke']
+  }
+};
+
+/** One slider on a machine: one of its kind's numbers, with this machine's range and start. */
+export interface Slider {
+  id: string;
+  min: number;
+  max: number;
+  value: number;
+}
+
+/** A machine in a topic's try-it.json. */
+export interface Machine {
+  id: string;
+  kind: Kind;
+  sliders: Slider[];
+  /** The one big slider Junior learners get (TI-4). */
+  junior: string;
+  /** The question asked before Start (TI-5); one of the kind's predictions. */
+  predict: Prediction;
+  /** The slider the prediction is about (its value goes up by this much on Start, if set). */
+  change?: { slider: string; to: number };
+}
+
+export interface TryItFile {
+  format: typeof TRY_IT_FORMAT;
+  version: number;
+  status: 'draft' | 'in_review' | 'published';
+  machines: Machine[];
+}
+
+/** At most this many machines in one topic's Try it. */
+export const MAX_MACHINES = 3;
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Problems with a try-it.json file, each with the path to it; none means it is fine. */
+export function tryItProblems(raw: unknown): string[] {
+  const out: string[] = [];
+  if (!isObj(raw)) return ['the file is not an object'];
+  if (raw['format'] !== TRY_IT_FORMAT) out.push(`format: must be "${TRY_IT_FORMAT}"`);
+  if (raw['version'] !== TRY_IT_VERSION) out.push(`version: must be ${TRY_IT_VERSION}`);
+  if (!['draft', 'in_review', 'published'].includes(String(raw['status'])))
+    out.push('status: draft, in_review or published');
+  const machines = raw['machines'];
+  if (!Array.isArray(machines) || machines.length < 1 || machines.length > MAX_MACHINES) {
+    out.push(`machines: 1 to ${MAX_MACHINES}`);
+    return out;
+  }
+  const ids = new Set<string>();
+  machines.forEach((m, i) => {
+    const at = `machines[${i}]`;
+    if (!isObj(m)) return void out.push(`${at}: not an object`);
+    const id = m['id'];
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(id))
+      out.push(`${at}.id: lower-case letters, digits and hyphens`);
+    else if (ids.has(id)) out.push(`${at}.id: "${id}" is used twice`);
+    else ids.add(id);
+    const kind = m['kind'];
+    if (!KINDS.includes(kind as Kind))
+      return void out.push(`${at}.kind: one of ${KINDS.join(', ')}`);
+    const def = KIND_DEFS[kind as Kind];
+    const sliders = m['sliders'];
+    if (!Array.isArray(sliders)) return void out.push(`${at}.sliders: a list`);
+    const seen = new Set<string>();
+    sliders.forEach((s, j) => {
+      const sat = `${at}.sliders[${j}]`;
+      if (!isObj(s)) return void out.push(`${sat}: not an object`);
+      const p = def.params.find((d) => d.id === s['id']);
+      if (!p) return void out.push(`${sat}.id: one of ${def.params.map((d) => d.id).join(', ')}`);
+      if (seen.has(p.id)) out.push(`${sat}.id: "${p.id}" is used twice`);
+      seen.add(p.id);
+      const [min, max, value] = [s['min'], s['max'], s['value']];
+      if (typeof min !== 'number' || typeof max !== 'number' || typeof value !== 'number')
+        return void out.push(`${sat}: min, max and value are numbers`);
+      if (min < p.min || max > p.max || min > max)
+        out.push(`${sat}: min and max inside ${p.min} to ${p.max}, min not above max`);
+      if (value < min || value > max) out.push(`${sat}.value: between min and max`);
+      if (!onStep(min, p) || !onStep(max, p) || !onStep(value, p))
+        out.push(`${sat}: whole steps of ${p.step}`);
+    });
+    for (const p of def.params)
+      if (!seen.has(p.id)) out.push(`${at}.sliders: "${p.id}" is missing`);
+    if (typeof m['junior'] !== 'string' || !seen.has(m['junior']))
+      out.push(`${at}.junior: the id of one of its sliders`);
+    if (!def.predictions.includes(m['predict'] as Prediction))
+      out.push(`${at}.predict: one of ${def.predictions.join(', ')}`);
+    const change = m['change'];
+    if (change !== undefined) {
+      const sl = isObj(change)
+        ? (sliders as Slider[]).find((s) => isObj(s) && s.id === change['slider'])
+        : undefined;
+      if (!isObj(change) || !sl || typeof change['to'] !== 'number')
+        out.push(`${at}.change: { slider, to } with one of its sliders`);
+      else if (change['to'] < sl.min || change['to'] > sl.max || change['to'] === sl.value)
+        out.push(`${at}.change.to: inside the slider and not its starting value`);
+    }
+    if (out.length === 0 && kind === 'four-bar') {
+      const v = valuesOf(m as unknown as Machine);
+      if (fourBarRange(v).assembles === false)
+        out.push(`${at}: these lengths can't be joined up at any crank angle`);
+    }
+  });
+  return out;
+}
+
+const onStep = (v: number, p: ParamDef) => Math.abs(v / p.step - Math.round(v / p.step)) < 1e-9;
+
+/** The machine's starting slider values. */
+export function valuesOf(machine: Machine): Record<string, number> {
+  return Object.fromEntries(machine.sliders.map((s) => [s.id, s.value]));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Shapes: what the page draws. Millimetres at true scale, y down, angles in degrees clockwise.
+
+export type Shape =
+  | { type: 'gear'; id: string; x: number; y: number; r: number; teeth: number; angle: number }
+  | { type: 'disc'; id: string; x: number; y: number; r: number; angle: number }
+  | { type: 'bar'; id: string; x1: number; y1: number; x2: number; y2: number }
+  | { type: 'block'; id: string; x: number; y: number; w: number; h: number }
+  | { type: 'joint'; id: string; x: number; y: number; fixed: boolean }
+  | {
+      type: 'slotted';
+      id: string;
+      x: number;
+      y: number;
+      r: number;
+      slots: number;
+      angle: number;
+    };
+
+/** Why a machine can't move on (TI-3: "a clear message when a linkage locks"). */
+export type Lock = 'too-long' | 'stuck' | 'rod-too-short' | 'pulleys-touch';
+
+export interface Frame {
+  shapes: Shape[];
+  measures: Record<string, number>;
+  /** Set when the machine can't move here; the page says why and stops. */
+  lock: Lock | null;
+}
+
+/** Gear size: module 2 mm, so a gear's pitch radius is its teeth in millimetres. */
+export const GEAR_MODULE = 2;
+const pitchR = (teeth: number) => (teeth * GEAR_MODULE) / 2;
+const TAU = 2 * Math.PI;
+const deg = (rad: number) => (rad * 180) / Math.PI;
+const round = (v: number, places = 2) => {
+  const f = 10 ** places;
+  return Math.round(v * f) / f || 0; // no −0
+};
+
+/** Where every part is after `seconds` of running at these slider values. */
+export function frameAt(kind: Kind, v: Record<string, number>, seconds: number): Frame {
+  const turns = ((v['rpm'] ?? 0) / 60) * seconds; // input turns so far
+  const theta = turns * TAU;
+  switch (kind) {
+    case 'gear-train':
+      return gearTrain(v, theta);
+    case 'crank-slider':
+      return crankSlider(v['crank'] ?? 0, v['rod'] ?? 0, theta, (v['rpm'] ?? 0) * (TAU / 60), 0);
+    case 'four-bar':
+      return fourBar(v, theta);
+    case 'cam':
+      return cam(v, theta);
+    case 'pulley':
+      return pulley(v, theta);
+    case 'geneva':
+      return geneva(v, theta);
+    case 'geared-crank':
+      return gearedCrank(v, theta);
+  }
+}
+
+function gearTrain(v: Record<string, number>, theta: number): Frame {
+  const teeth = [v['t1'], v['t2'], v['t3'], v['t4']].filter((t): t is number => !!t && t > 0);
+  const shapes: Shape[] = [];
+  let x = pitchR(teeth[0] ?? 0);
+  teeth.forEach((t, i) => {
+    if (i > 0) x += pitchR(teeth[i - 1] ?? 0) + pitchR(t);
+    // Meshing gears turn opposite ways; their edges move together, so angle × teeth is shared.
+    const angle = theta * ((teeth[0] ?? 0) / t) * (i % 2 === 0 ? 1 : -1);
+    shapes.push({
+      type: 'gear',
+      id: `g${i + 1}`,
+      x,
+      y: 0,
+      r: pitchR(t),
+      teeth: t,
+      angle: deg(angle)
+    });
+  });
+  const first = teeth[0] ?? 1;
+  const last = teeth[teeth.length - 1] ?? 1;
+  return {
+    shapes,
+    lock: null,
+    measures: {
+      gears: teeth.length,
+      // How many input turns for one output turn (above 1: slower and stronger).
+      ratio: round(last / first, 3),
+      outputRpm: round(((v['rpm'] ?? 0) * first) / last),
+      sameWay: teeth.length % 2 === 1 ? 1 : 0,
+      torqueGain: round(last / first, 3),
+      inputTurns: round(theta / TAU, 3)
+    }
+  };
+}
+
+/**
+ * A crank of radius r turning at w rad/s pushes a rod of length l; the slider moves along the
+ * line through the crank's centre (x0 is where that centre is drawn). Position is measured from
+ * the crank's centre to the slider's joint.
+ */
+function crankSlider(r: number, l: number, theta: number, w: number, x0: number): Frame {
+  if (l <= r)
+    return {
+      shapes: [{ type: 'joint', id: 'crank-centre', x: x0, y: 0, fixed: true }],
+      measures: { stroke: round(2 * r) },
+      lock: 'rod-too-short'
+    };
+  const s = Math.sin(theta);
+  const c = Math.cos(theta);
+  const root = Math.sqrt(l * l - r * r * s * s);
+  const x = r * c + root;
+  const dx = -r * w * s - (r * r * w * s * c) / root; // mm/s
+  const px = x0 + r * c;
+  const py = r * s;
+  return {
+    shapes: [
+      { type: 'bar', id: 'crank', x1: x0, y1: 0, x2: px, y2: py },
+      { type: 'bar', id: 'rod', x1: px, y1: py, x2: x0 + x, y2: 0 },
+      { type: 'block', id: 'slider', x: x0 + x - 15, y: -10, w: 30, h: 20 },
+      { type: 'joint', id: 'crank-centre', x: x0, y: 0, fixed: true },
+      { type: 'joint', id: 'crank-joint', x: px, y: py, fixed: false },
+      { type: 'joint', id: 'slider-joint', x: x0 + x, y: 0, fixed: false }
+    ],
+    lock: null,
+    measures: {
+      position: round(x),
+      speed: round(dx),
+      stroke: round(2 * r),
+      angle: round(((deg(theta) % 360) + 360) % 360, 1)
+    }
+  };
+}
+
+/**
+ * A four-bar linkage: fixed pins A (0, 0) and D (ground, 0); the crank AB turns, the coupler BC
+ * joins it to the rocker DC. C is where the coupler's and rocker's circles meet, on the side
+ * the linkage starts on. Grashof's rule says whether the crank can turn all the way round.
+ */
+export function fourBarRange(v: Record<string, number>): {
+  assembles: boolean;
+  turnsFully: boolean;
+  /** Crank angles (degrees) it can reach, when it can't turn fully. */
+  from: number;
+  to: number;
+} {
+  const g = v['ground'] ?? 0;
+  const a = v['crank'] ?? 0;
+  const b = v['coupler'] ?? 0;
+  const c = v['rocker'] ?? 0;
+  const links = [g, a, b, c].sort((x, y) => x - y);
+  const [s = 0, p = 0, q = 0, l = 0] = links;
+  // One link as long as the other three together: it can never be joined up.
+  if (l >= s + p + q) return { assembles: false, turnsFully: false, from: 0, to: 0 };
+  // The crank angles (every degree) where C exists.
+  const ok = (t: number) => coupler(g, a, b, c, (t * Math.PI) / 180) !== null;
+  const angles = Array.from({ length: 360 }, (_, t) => ok(t));
+  if (angles.every(Boolean)) return { assembles: true, turnsFully: true, from: 0, to: 360 };
+  const first = angles.indexOf(true);
+  if (first < 0) return { assembles: false, turnsFully: false, from: 0, to: 0 };
+  // The arc it can reach that holds the first good angle, going round past 0 if it must.
+  let to = first;
+  while (to < first + 359 && ok(to + 1)) to++;
+  let from = first;
+  while (from > first - 359 && ok(from - 1)) from--;
+  return { assembles: true, turnsFully: false, from, to };
+}
+
+function coupler(
+  g: number,
+  a: number,
+  b: number,
+  c: number,
+  theta: number
+): { bx: number; by: number; cx: number; cy: number } | null {
+  const bx = a * Math.cos(theta);
+  const by = a * Math.sin(theta);
+  // Circles: centre B radius b, centre D (g, 0) radius c.
+  const dx = g - bx;
+  const dy = -by;
+  const d = Math.hypot(dx, dy);
+  if (d > b + c + 1e-9 || d < Math.abs(b - c) - 1e-9 || d === 0) return null;
+  const along = (b * b - c * c + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, b * b - along * along));
+  const mx = bx + (along * dx) / d;
+  const my = by + (along * dy) / d;
+  // The upper branch (y negative is up on screen), the same all the way round.
+  return { bx, by, cx: mx + (h * dy) / d, cy: my - (h * dx) / d };
+}
+
+function fourBar(v: Record<string, number>, theta: number): Frame {
+  const g = v['ground'] ?? 0;
+  const a = v['crank'] ?? 0;
+  const b = v['coupler'] ?? 0;
+  const c = v['rocker'] ?? 0;
+  const range = fourBarRange(v);
+  const fixed: Shape[] = [
+    { type: 'bar', id: 'ground', x1: 0, y1: 0, x2: g, y2: 0 },
+    { type: 'joint', id: 'a', x: 0, y: 0, fixed: true },
+    { type: 'joint', id: 'd', x: g, y: 0, fixed: true }
+  ];
+  if (!range.assembles) return { shapes: fixed, measures: { turnsFully: 0 }, lock: 'too-long' };
+  // A crank that can't turn fully rocks back and forth between its limits instead.
+  let t = deg(theta);
+  if (!range.turnsFully) {
+    const span = range.to - range.from;
+    const phase = ((t % (2 * span)) + 2 * span) % (2 * span);
+    t = range.from + (phase <= span ? phase : 2 * span - phase);
+  }
+  const at = coupler(g, a, b, c, (t * Math.PI) / 180);
+  if (!at) return { shapes: fixed, measures: { turnsFully: 0 }, lock: 'stuck' };
+  const rocker = deg(Math.atan2(at.cy, at.cx - g));
+  const swing = fourBarSwing(g, a, b, c, range);
+  return {
+    shapes: [
+      ...fixed,
+      { type: 'bar', id: 'crank', x1: 0, y1: 0, x2: at.bx, y2: at.by },
+      { type: 'bar', id: 'coupler', x1: at.bx, y1: at.by, x2: at.cx, y2: at.cy },
+      { type: 'bar', id: 'rocker', x1: g, y1: 0, x2: at.cx, y2: at.cy },
+      { type: 'joint', id: 'b', x: at.bx, y: at.by, fixed: false },
+      { type: 'joint', id: 'c', x: at.cx, y: at.cy, fixed: false }
+    ],
+    lock: null,
+    measures: {
+      angle: round(((t % 360) + 360) % 360, 1),
+      rockerAngle: round(rocker, 1),
+      swing: round(swing, 1),
+      turnsFully: range.turnsFully ? 1 : 0
+    }
+  };
+}
+
+/** How far the rocker swings (degrees) over every crank angle it reaches. */
+function fourBarSwing(
+  g: number,
+  a: number,
+  b: number,
+  c: number,
+  range: { from: number; to: number }
+): number {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let t = range.from; t <= range.to; t++) {
+    const at = coupler(g, a, b, c, (t * Math.PI) / 180);
+    if (!at) continue;
+    // Angles measured from the ground line, kept on one side so they don't jump at ±180°.
+    const r = deg(Math.atan2(-at.cy, at.cx - g));
+    const r2 = r < -90 ? r + 360 : r;
+    lo = Math.min(lo, r2);
+    hi = Math.max(hi, r2);
+  }
+  return hi >= lo ? hi - lo : 0;
+}
+
+/** An eccentric cam: a disc of this radius turning about a point this far from its centre. */
+function cam(v: Record<string, number>, theta: number): Frame {
+  const R = v['radius'] ?? 0;
+  const e = v['offset'] ?? 0;
+  // Centre of the disc relative to the shaft; the flat follower rests on its top (y up = −).
+  const cx = e * Math.sin(theta);
+  const cy = -e * Math.cos(theta);
+  const top = cy - R; // highest point of the disc
+  const lift = -top - (R - e); // 0 at the lowest, 2e at the highest
+  return {
+    shapes: [
+      { type: 'disc', id: 'cam', x: cx, y: cy, r: R, angle: deg(theta) },
+      { type: 'joint', id: 'shaft', x: 0, y: 0, fixed: true },
+      { type: 'block', id: 'follower', x: -R, y: top - 12, w: 2 * R, h: 12 },
+      { type: 'bar', id: 'push-rod', x1: 0, y1: top - 12, x2: 0, y2: top - 12 - 40 }
+    ],
+    lock: null,
+    measures: {
+      lift: round(lift),
+      rise: round(2 * e),
+      angle: round(((deg(theta) % 360) + 360) % 360, 1)
+    }
+  };
+}
+
+/** Two pulleys and a belt (open, or crossed so the second turns the other way). */
+function pulley(v: Record<string, number>, theta: number): Frame {
+  const d1 = v['d1'] ?? 0;
+  const d2 = v['d2'] ?? 0;
+  const C = v['centres'] ?? 0;
+  const crossed = (v['crossed'] ?? 0) === 1;
+  const r1 = d1 / 2;
+  const r2 = d2 / 2;
+  if (C <= r1 + r2)
+    return {
+      shapes: [
+        { type: 'disc', id: 'pulley-in', x: 0, y: 0, r: r1, angle: 0 },
+        { type: 'disc', id: 'pulley-out', x: C, y: 0, r: r2, angle: 0 }
+      ],
+      measures: { ratio: round(d2 / d1, 3) },
+      lock: 'pulleys-touch'
+    };
+  const out = theta * (d1 / d2) * (crossed ? -1 : 1);
+  // Belt lines: tangents between the two circles (outer for open, inner for crossed).
+  const k = crossed ? -1 : 1;
+  const phi = Math.asin(Math.max(-1, Math.min(1, (r1 - k * r2) / C)));
+  const tangent = (side: 1 | -1): Shape => ({
+    type: 'bar',
+    id: side === 1 ? 'belt-top' : 'belt-bottom',
+    x1: r1 * Math.sin(phi),
+    y1: -side * r1 * Math.cos(phi),
+    x2: C + k * r2 * Math.sin(phi),
+    y2: -side * k * r2 * Math.cos(phi)
+  });
+  const length = crossed
+    ? 2 * C * Math.cos(phi) + (r1 + r2) * (Math.PI + 2 * phi)
+    : 2 * C * Math.cos(phi) + Math.PI * (r1 + r2) + 2 * phi * (r1 - r2);
+  return {
+    shapes: [
+      { type: 'disc', id: 'pulley-in', x: 0, y: 0, r: r1, angle: deg(theta) },
+      { type: 'disc', id: 'pulley-out', x: C, y: 0, r: r2, angle: deg(out) },
+      tangent(1),
+      tangent(-1)
+    ],
+    lock: null,
+    measures: {
+      ratio: round(d2 / d1, 3),
+      outputRpm: round(((v['rpm'] ?? 0) * d1) / d2),
+      sameWay: crossed ? 0 : 1,
+      beltSpeed: round((Math.PI * d1 * (v['rpm'] ?? 0)) / 60),
+      beltLength: round(length, 1)
+    }
+  };
+}
+
+/**
+ * A Geneva drive: the driver's peg enters one of n slots and turns the wheel one step (360/n
+ * degrees), then the wheel rests while the driver goes round. The centres are a/sin(π/n) apart
+ * so the peg meets each slot square on. At the start (time 0) the wheel is resting, with its
+ * driver's peg pointing away from it.
+ */
+export function genevaIndex(n: number, armRadius: number, theta: number): number {
+  return genevaRaw(n, armRadius, theta + Math.PI) - Math.PI / n;
+}
+
+/** The wheel's turn with the peg square in a slot at driver angle 0; genevaIndex starts at rest. */
+function genevaRaw(n: number, a: number, theta: number): number {
+  const C = a / Math.sin(Math.PI / n);
+  const beta = Math.PI / 2 - Math.PI / n; // half the turn the peg is in a slot
+  const k = Math.floor((theta + Math.PI) / TAU); // whole driver turns so far
+  const phi = theta - k * TAU; // −π … π within this turn
+  let local: number;
+  if (phi < -beta) local = -Math.PI / n;
+  else if (phi > beta) local = Math.PI / n;
+  else local = Math.atan2(a * Math.sin(phi), C - a * Math.cos(phi));
+  return k * (TAU / n) + local;
+}
+
+function geneva(v: Record<string, number>, theta: number): Frame {
+  const n = v['slots'] ?? 4;
+  const a = v['arm'] ?? 0;
+  const C = a / Math.sin(Math.PI / n);
+  const wheelR = Math.sqrt(C * C - a * a);
+  const psi = genevaIndex(n, a, theta);
+  const step = TAU / n;
+  const beta = Math.PI / 2 - Math.PI / n;
+  const pegAt = theta + Math.PI; // the peg starts pointing away from the wheel
+  const phi = pegAt - Math.floor((pegAt + Math.PI) / TAU) * TAU;
+  const px = a * Math.cos(pegAt);
+  const py = a * Math.sin(pegAt);
+  // The wheel turns the other way to the driver.
+  return {
+    shapes: [
+      { type: 'disc', id: 'driver', x: 0, y: 0, r: a * 0.7, angle: deg(pegAt) },
+      { type: 'bar', id: 'arm', x1: 0, y1: 0, x2: px, y2: py },
+      { type: 'joint', id: 'drive-peg', x: px, y: py, fixed: false },
+      { type: 'slotted', id: 'wheel', x: C, y: 0, r: wheelR, slots: n, angle: deg(-psi) },
+      { type: 'joint', id: 'driver-centre', x: 0, y: 0, fixed: true },
+      { type: 'joint', id: 'wheel-centre', x: C, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      index: Math.floor(psi / step + 1e-6),
+      stepAngle: round(360 / n, 1),
+      moving: Math.abs(phi) <= beta ? 1 : 0,
+      // The share of each driver turn the wheel rests (it moves for the rest).
+      dwell: round(0.5 + 1 / n, 3),
+      steps: round(psi / step, 3)
+    }
+  };
+}
+
+/** A motor's gear (t1) turns a gear (t2) on the crank's shaft; the crank drives a slider. */
+function gearedCrank(v: Record<string, number>, theta: number): Frame {
+  const t1 = v['t1'] ?? 1;
+  const t2 = v['t2'] ?? 1;
+  const crankTheta = theta * (t1 / t2);
+  const crankRpm = ((v['rpm'] ?? 0) * t1) / t2;
+  const x0 = pitchR(t1) + pitchR(t2);
+  const gears: Shape[] = [
+    { type: 'gear', id: 'g1', x: 0, y: 0, r: pitchR(t1), teeth: t1, angle: deg(theta) },
+    { type: 'gear', id: 'g2', x: x0, y: 0, r: pitchR(t2), teeth: t2, angle: deg(-crankTheta) }
+  ];
+  // The crank is on the second gear's shaft, turning with it (the other way to the motor).
+  const slide = crankSlider(
+    v['crank'] ?? 0,
+    v['rod'] ?? 0,
+    -crankTheta,
+    -crankRpm * (TAU / 60),
+    x0
+  );
+  return {
+    shapes: [...gears, ...slide.shapes],
+    lock: slide.lock,
+    measures: {
+      crankRpm: round(crankRpm),
+      strokesPerMinute: round(crankRpm),
+      ...slide.measures
+    }
+  };
+}
+
+/**
+ * The right answer to the machine's prediction (TI-5), worked out from its starting values (and
+ * its `change`, when the question is about a change).
+ */
+export function predictionAnswer(machine: Machine): string {
+  const v = valuesOf(machine);
+  const after = machine.change ? { ...v, [machine.change.slider]: machine.change.to } : v;
+  const m0 = frameAt(machine.kind, v, 0).measures;
+  const m1 = frameAt(machine.kind, after, 0).measures;
+  switch (machine.predict) {
+    case 'direction':
+      return m1['sameWay'] === 1 ? 'same' : 'opposite';
+    case 'turns-fully':
+      return m1['turnsFully'] === 1 ? 'yes' : 'no';
+    case 'stroke': {
+      const a = m0['stroke'] ?? m0['rise'] ?? 0;
+      const b = m1['stroke'] ?? m1['rise'] ?? 0;
+      return b > a ? 'longer' : 'shorter';
+    }
+    case 'speed': {
+      // Without a change: is the output faster or slower than the input?
+      const key = ['outputRpm', 'crankRpm'].find((k) => k in m0);
+      if (machine.kind === 'geneva') {
+        // A Geneva wheel always turns slower than its driver: one step per turn.
+        return 'slower';
+      }
+      if (!key) return 'same';
+      const input = machine.change ? (m0[key] ?? 0) : (v['rpm'] ?? 0);
+      const output = m1[key] ?? 0;
+      return output > input ? 'faster' : output < input ? 'slower' : 'same';
+    }
+  }
+}
