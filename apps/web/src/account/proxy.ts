@@ -307,6 +307,10 @@ export const RPC = new Set([
   'give_feedback',
   // The face blur switch (submissions SUB-1c2, migration 0076): read by the hand-in screen.
   'face_blur_on',
+  // AI checks of hand-ins (submissions SUB-4a, migrations 0223, 0224).
+  'set_ai_checks_consent',
+  'my_children_ai_checks',
+  'my_hand_in_checks',
   // Formal assessment enrolment (assessment ASM-3a, migration 0078): the principal's choices.
   'formal_statement_version',
   'formal_status',
@@ -539,7 +543,8 @@ export const TABLES = new Set([
   // Handed-in work (submissions SUB-1d): row-level security shows a teacher their class's only.
   'submissions',
   'submission_items',
-  'submission_feedback'
+  'submission_feedback',
+  'submission_ai_checks'
 ]);
 
 /** Tables a session may write directly: only a learner's own sheet records (ADR-0014). */

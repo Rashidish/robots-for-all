@@ -117,6 +117,12 @@
   let voicesOn = $state<Record<string, boolean>>({});
   let helperOn = $state<Record<string, boolean>>({});
   let helperConsent = $state<Record<string, boolean>>({});
+  // AI checks of hand-ins (submissions SUB-4a2): the parent's own consent, shown only while the
+  // `ai_checks` legal switch is on (the database refuses otherwise anyway).
+  const CHECKS_NOTICE = '1.0';
+  let checksSwitch = $state(false);
+  let checksOn = $state<Record<string, boolean>>({});
+  let checksConsent = $state<Record<string, boolean>>({});
 
   // Foundations FO-45 (migration 0194): the foundation's agreement has ended; the family chooses
   // to keep the profile with us or delete it (the portfolio is offered first).
@@ -166,7 +172,30 @@
           .catch(() => null)) ?? [];
       helperOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.helper_on]));
     }
+    checksSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_checks' })
+        .catch(() => null)) === true;
+    if (checksSwitch) {
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; ai_checks_on: boolean }[] | null>('my_children_ai_checks')
+          .catch(() => null)) ?? [];
+      checksOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.ai_checks_on]));
+    }
   }
+
+  const setChecks = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_ai_checks_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? CHECKS_NOTICE : null
+      });
+      checksOn[child.id] = on;
+      checksConsent[child.id] = false;
+      message = on ? t('children_checks_turned_on') : t('children_checks_turned_off');
+    });
 
   const setHelper = (child: Child, on: boolean) =>
     run(async () => {
@@ -624,6 +653,40 @@
             {t('children_voices_consent')}
           </label>
         </details>
+        {#if checksSwitch}
+          <details class="helper-control" data-testid="ai-checks-control">
+            <summary>
+              {t('children_checks_title')}:
+              <strong>
+                {checksOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_checks_about')}</p>
+            {#if checksOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setChecks(child, false)}
+              >
+                {t('children_checks_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={checksConsent[child.id]} />
+                {t('children_checks_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !checksConsent[child.id]}
+                onclick={() => setChecks(child, true)}
+              >
+                {t('children_checks_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
         {#if helper}
           <details class="helper-control">
             <summary>

@@ -42,6 +42,14 @@
     status: 'handed_in' | 'feedback' | 'changes_requested';
     submission_items: Item[];
     submission_feedback: { kind: string; comment: string | null; given_at: string }[];
+    /** AI checks (submissions SUB-4a2): fixed values; none unless the learners' parents agreed. */
+    submission_ai_checks?: {
+      version: number;
+      verdict: string;
+      code_tip: string;
+      notes_tip: string;
+      confidence: number;
+    }[];
   }
 
   let open = $state(false);
@@ -80,7 +88,8 @@
         'submissions',
         'id,context,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
           'submission_items(type,position,prompt,body,sheet_code,runs,object_key,description,face_check),' +
-          'submission_feedback(kind,comment,given_at)',
+          'submission_feedback(kind,comment,given_at),' +
+          'submission_ai_checks(version,verdict,code_tip,notes_tip,confidence)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
       );
       void loadPhotos(rows);
@@ -205,6 +214,7 @@
       <ul class="list">
         {#each list as r (r.id)}
           {@const fb = r.submission_feedback.at(-1)}
+          {@const ai = r.submission_ai_checks?.find((c) => c.version === r.version)}
           <li>
             <p class="who">
               <strong>{names(r)}</strong> · {t('progress_handin_version').replace(
@@ -214,6 +224,17 @@
                 ? t('progress_handin_late')
                 : t('progress_handin_on_time')}
             </p>
+            {#if ai}
+              <p data-testid="ai-checked">
+                {t('submit_ai_checked').replace(
+                  '{verdict}',
+                  t(`submit_ai_${ai.verdict}`)
+                )}{ai.confidence < 0.6 ? ` (${t('submit_ai_unsure')})` : ''}
+                {#each [ai.code_tip, ai.notes_tip].filter((x) => x !== 'none') as tip (tip)}
+                  <br />{t(`submit_ai_tip_${tip}`)}
+                {/each}
+              </p>
+            {/if}
             {#if r.built_working !== null}
               <p>
                 {r.built_working
