@@ -1,0 +1,206 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Heartbeat",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 22
+          },
+          {
+            "type": "set",
+            "name": "signal",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "HEART"
+          }
+        ]
+      },
+      {
+        "type": "x_every",
+        "ms": 1000,
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "signal"
+              },
+              "b": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            "then": [
+              {
+                "type": "x_radio_send_number",
+                "value": {
+                  "type": "number",
+                  "value": 1
+                }
+              }
+            ],
+            "else": []
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "signal",
+            "value": {
+              "type": "arith",
+              "op": "-",
+              "a": {
+                "type": "number",
+                "value": 1
+              },
+              "b": {
+                "type": "var",
+                "name": "signal"
+              }
+            }
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "signal"
+              },
+              "b": {
+                "type": "number",
+                "value": 1
+              }
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "HEART"
+              }
+            ],
+            "else": [
+              {
+                "type": "show_icon",
+                "icon": "ASLEEP"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 22
+            },
+            {
+              "type": "set",
+              "name": "last",
+              "value": {
+                "type": "x_running_time"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "HEART_SMALL"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "set",
+              "name": "last",
+              "value": {
+                "type": "x_running_time"
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "HEART"
+            }
+          ]
+        },
+        {
+          "type": "forever",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "gt",
+                "a": {
+                  "type": "arith",
+                  "op": "-",
+                  "a": {
+                    "type": "x_running_time"
+                  },
+                  "b": {
+                    "type": "var",
+                    "name": "last"
+                  }
+                },
+                "b": {
+                  "type": "number",
+                  "value": 5000
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "NO"
+                },
+                {
+                  "type": "x_play_tone",
+                  "freq": {
+                    "type": "x_note",
+                    "note": "523"
+                  },
+                  "ms": {
+                    "type": "number",
+                    "value": 200
+                  }
+                }
+              ],
+              "else": []
+            },
+            {
+              "type": "pause",
+              "ms": {
+                "type": "number",
+                "value": 250
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

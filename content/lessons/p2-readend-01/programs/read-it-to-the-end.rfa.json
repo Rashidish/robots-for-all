@@ -1,0 +1,152 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Read it to the end",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 22
+          },
+          {
+            "type": "show_icon",
+            "icon": "SQUARE_SMALL"
+          }
+        ]
+      },
+      {
+        "type": "x_on_radio_string",
+        "body": [
+          {
+            "type": "show_text",
+            "value": {
+              "type": "x_received_string"
+            }
+          },
+          {
+            "type": "show_text",
+            "value": {
+              "type": "text",
+              "value": "?"
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "x_radio_send_number",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "YES"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "x_radio_send_number",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "NO"
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 22
+            },
+            {
+              "type": "show_icon",
+              "icon": "HOUSE"
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "x_radio_send_string",
+              "value": {
+                "type": "text",
+                "value": "LOG IN"
+              }
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "B",
+          "body": [
+            {
+              "type": "x_radio_send_string",
+              "value": {
+                "type": "text",
+                "value": "PAY R900"
+              }
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "x_received_number"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "YES"
+                }
+              ],
+              "else": [
+                {
+                  "type": "show_icon",
+                  "icon": "NO"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
