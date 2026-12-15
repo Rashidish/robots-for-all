@@ -552,12 +552,19 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
 
   test('the family lock box opens for the code A A B (CY-c3)', async ({ page }) => {
     await openStarter(page, 'p2-lockbox-01');
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
-    for (const button of ['#ButtonA', '#ButtonA', '#ButtonB']) {
-      await board(page, 1).locator(button).click();
-      await page.waitForTimeout(400);
-    }
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(5);
+    // Two presses between the program's checks count once (was_pressed), so on a slow machine a
+    // press can be lost: start again from the big square and enter the code until it opens.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Restart' }).first().click();
+      await expect.poll(() => lit(page, 1), { timeout: 10_000 }).toBe(16);
+      await board(page, 1).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBe(8);
+      await page.waitForTimeout(800);
+      await board(page, 1).locator('#ButtonA').click();
+      await page.waitForTimeout(800);
+      await board(page, 1).locator('#ButtonB').click();
+      await expect.poll(() => lit(page, 1), { timeout: 4_000 }).toBe(5);
+    }).toPass({ timeout: 60_000 });
   });
 
   test('two tabs on the same device talk when "Talk to my other tab" is on (SR-9)', async ({
