@@ -4,6 +4,7 @@
 // like worlds: the live site shows only published ones, and none that are withdrawn (EL-e1).
 import { type Circuit, circuitProblems } from '../../../../packages/circuit/src/model';
 import { type GoalCheck, goalProblems } from './goal';
+import { type Guide, guideProblems } from './guide';
 import { isOff } from '../withdrawn';
 
 const files = import.meta.glob<unknown>('../../../../content/circuits/*.json', {
@@ -21,6 +22,8 @@ export interface CircuitFile {
   circuit: Circuit;
   /** A challenge the solver checks (EL-10), optional. */
   goal?: GoalCheck[];
+  /** Steps for building it step by step (EL-24), optional. */
+  guide?: Guide;
 }
 
 /** Every problem in a starting-circuit file, as "<path>: <message>". */
@@ -30,7 +33,7 @@ export function circuitFileProblems(file: string, spec: unknown): string[] {
   const s = spec as Record<string, unknown>;
   const out: string[] = [];
   for (const k of Object.keys(s))
-    if (!['id', 'status', 'reviewed_by', 'circuit', 'goal'].includes(k))
+    if (!['id', 'status', 'reviewed_by', 'circuit', 'goal', 'guide'].includes(k))
       out.push(`$.${k}: is not a field`);
   if (`${String(s['id'])}.json` !== file) out.push('$.id: must match the file name');
   if (!STATUSES.includes(String(s['status'])))
@@ -42,6 +45,8 @@ export function circuitFileProblems(file: string, spec: unknown): string[] {
     out.push('$.reviewed_by: a published circuit names its reviewer');
   out.push(...circuitProblems(s['circuit']).map((p) => p.replace(/^\$/, '$.circuit')));
   if ('goal' in s) out.push(...goalProblems(s['goal'], '$.goal'));
+  if ('guide' in s && circuitProblems(s['circuit']).length === 0)
+    out.push(...guideProblems(s['guide'], s['circuit'] as Circuit));
   return out;
 }
 
@@ -73,4 +78,11 @@ export function startingGoal(id: string, showDrafts: boolean): GoalCheck[] | nul
   const file = all().find((c) => c.id === id);
   if (!file || (!showDrafts && (file.status !== 'published' || isOff('circuit', id)))) return null;
   return file.goal ?? null;
+}
+
+/** A starting circuit's steps (EL-24), if it has them and may be shown on this site. */
+export function startingGuide(id: string, showDrafts: boolean): Guide | null {
+  const file = all().find((c) => c.id === id);
+  if (!file || (!showDrafts && (file.status !== 'published' || isOff('circuit', id)))) return null;
+  return file.guide ?? null;
 }

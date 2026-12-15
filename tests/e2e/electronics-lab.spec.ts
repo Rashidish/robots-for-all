@@ -745,3 +745,44 @@ test.describe('The parts library (electronics lab EL-17 to EL-19)', () => {
     await expect(library.getByRole('button', { name: /^Add / })).toHaveCount(11);
   });
 });
+
+test.describe('Guided build (electronics lab EL-24)', () => {
+  test('step by step: each outline shows where the next part goes, and the step is checked', async ({
+    page
+  }) => {
+    await page.goto('/electronics/led/');
+    const section = page.getByRole('region', { name: 'Try it in the lab' });
+    await section.getByRole('button', { name: 'Open the lab here' }).click();
+    const guide = section.getByRole('region', { name: 'Step by step' });
+    await guide.getByRole('button', { name: 'Build it step by step' }).click();
+    await expect(guide).toContainText('Step 1 of 4:');
+    await expect(guide).toContainText('Resistor (c3, c6)');
+    const board = section.getByRole('img', { name: 'Breadboard' });
+    await expect(board.locator('g.outline')).toHaveCount(1);
+    // Only the battery is left; the resistor goes where its outline is.
+    await section.getByText('Place by hole name').click();
+    const tray = section.getByRole('toolbar', { name: 'Parts' });
+    await tray.getByRole('button', { name: 'Resistor', exact: true }).click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('c3');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await expect(guide).toContainText('Step 2 of 4:');
+    await expect(guide).toContainText('LED (d6, d7)');
+    await tray.getByRole('button', { name: 'LED', exact: true }).click();
+    await section.getByRole('textbox', { name: 'Hole' }).fill('d6');
+    await section.getByRole('button', { name: 'Place', exact: true }).click();
+    await expect(guide).toContainText('Step 3 of 4:');
+    for (const [from, to] of [
+      ['+t3', 'a3'],
+      ['-t7', 'a7']
+    ] as const) {
+      await section.getByRole('textbox', { name: 'From' }).fill(from);
+      await section.getByRole('textbox', { name: 'To', exact: true }).fill(to);
+      await section.getByRole('button', { name: 'Add wire' }).click();
+    }
+    await expect(guide).toContainText('You built it! Every step is done.');
+    await expect(board.locator('g.outline')).toHaveCount(0);
+    await expect(section.getByRole('region', { name: 'Challenge' })).toContainText(
+      'Challenge done!'
+    );
+  });
+});

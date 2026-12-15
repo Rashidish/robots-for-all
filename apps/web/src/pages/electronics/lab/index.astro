@@ -14,7 +14,7 @@ const labels = Object.fromEntries(
     // "{n}" stays a placeholder the lab fills in (e.g. "{n} LEDs are lit").
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+      (message as (i: Record<string, string>) => string)({ n: '{n}', m: '{m}' })
     ])
 );
 const shop = await labShop();
