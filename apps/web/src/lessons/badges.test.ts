@@ -15,7 +15,22 @@ const lessons = [
   { id: 'p2-python-01', phase: 2, mechanism: 'display', stage: 1 },
   { id: 'p2-python-05', phase: 2, mechanism: 'light', stage: 2 },
   { id: 'p2-python-09', phase: 2, mechanism: 'loops', stage: 3 },
-  { id: 'p3-python-01', phase: 3, mechanism: 'sensor-control', stage: 4 }
+  { id: 'p3-python-01', phase: 3, mechanism: 'sensor-control', stage: 4 },
+  // The Lookout activities (cyber CY-d2a)
+  { id: 'p2-chain-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-codekeeper-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-whosent-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-redflag-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-beacon-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-challenge-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-pause-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-readend-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-heartbeat-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-callback-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-lookalike-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-double-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-cheap-01', phase: 2, mechanism: 'radio' },
+  { id: 'p2-lockbox-01', phase: 2, mechanism: 'radio' }
 ];
 
 describe('badge content (M5 FR-17)', () => {
