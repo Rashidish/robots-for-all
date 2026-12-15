@@ -60,6 +60,14 @@ describe('the share form (PL-1)', () => {
     expect(adult['steps']).toEqual([{ body: 'Cut out the parts.', photo_item: null }]);
   });
 
+  it('sends the hand-in’s circuit for a learner only (electronics lab EL-i3a)', () => {
+    const d = { ...ready(), circuit_item: 'e1' };
+    expect(payload(d, true)['circuit_item']).toBe('e1');
+    expect(payload(d, false)['circuit_item']).toBeNull();
+    expect(draftFrom({ circuit_item: 'e1' }).circuit_item).toBe('e1');
+    expect(reasonHint('circuit')).toBe('your turn');
+  });
+
   it('opens a saved project again', () => {
     const d = draftFrom({ title: 'Rhino', grades: [4], steps: [], safety_notes: [] });
     expect(d.title).toBe('Rhino');

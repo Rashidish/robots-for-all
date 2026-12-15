@@ -2,6 +2,7 @@
 // the model's JSON, appeals asked twice, and shares left waiting when anything is missing.
 import { describe, expect, it } from 'vitest';
 import {
+  circuitFileOk,
   filesGate,
   type JudgeEnv,
   type JudgeProvider,
@@ -223,5 +224,54 @@ describe('a pass of the judge (PL-19)', () => {
 
     const nokey = world({});
     expect((await runJudge({ ...nokey.env, JUDGE_KEY: '' }, nokey.deps)).skipped).toBe('files');
+  });
+});
+
+describe('circuits (electronics lab EL-i3a)', () => {
+  const CIRCUIT = `sub/${'a'.repeat(64)}/44444444-4444-4444-8444-444444444444`;
+  const good = {
+    format: 'robot-for-all-circuit',
+    version: 1,
+    circuit: {
+      parts: [
+        { id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 3 } },
+        { id: 'led1', kind: 'led', at: { '+': 'e5', '-': 'e6' }, props: { colour: 'red' } },
+        { id: 'mb1', kind: 'microbit', at: {}, props: { outputs: { P0: 1 } } }
+      ],
+      wires: [{ id: 'w1', from: '+t5', to: 'mb1.P0' }]
+    }
+  };
+  const file = (c: unknown) => ({
+    key: CIRCUIT,
+    type: 'application/json',
+    data: btoa(JSON.stringify(c))
+  });
+
+  it('takes the lab’s own circuit file', () => {
+    expect(circuitFileOk(good)).toBe(true);
+    expect(filesGate(run({ circuit_key: CIRCUIT }), [...files(), file(good)])).toEqual([]);
+  });
+
+  it('holds back anything that could carry words, or a missing file', () => {
+    const named = structuredClone(good);
+    named.circuit.parts[0]!.id = 'zola rhino';
+    expect(circuitFileOk(named)).toBe(false);
+    const kind = structuredClone(good);
+    kind.circuit.parts[1]!.kind = 'thandi';
+    expect(circuitFileOk(kind)).toBe(false);
+    const extra = structuredClone(good) as unknown as { circuit: { name?: string } };
+    extra.circuit.name = 'Zola';
+    expect(circuitFileOk(extra)).toBe(false);
+    const wire = structuredClone(good) as unknown as { circuit: { wires: unknown[] } };
+    wire.circuit.wires.push({ id: 'w2', from: 'a1', to: 'a2', note: 'Hi Zola' });
+    expect(circuitFileOk(wire)).toBe(false);
+    expect(circuitFileOk({ ...good, format: 'other' })).toBe(false);
+    expect(filesGate(run({ circuit_key: CIRCUIT }), files())).toEqual(['circuit']);
+    expect(
+      filesGate(run({ circuit_key: CIRCUIT }), [
+        ...files(),
+        { key: CIRCUIT, type: 'application/json', data: btoa('not json') }
+      ])
+    ).toEqual(['circuit']);
   });
 });

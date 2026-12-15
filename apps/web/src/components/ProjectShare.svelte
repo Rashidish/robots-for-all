@@ -240,6 +240,7 @@
     }
     draft.photo_items = (h?.photos ?? []).slice(0, MAX_PHOTOS).map((p) => p.id);
     draft.code_item = h?.code_item ?? null;
+    draft.circuit_item = h?.circuit_item ?? null;
     draft.steps = draft.steps.map((s) => ({ ...s, photo_item: null }));
   }
 
@@ -376,6 +377,19 @@
                   (draft.code_item = e.currentTarget.checked ? (handIn?.code_item ?? null) : null)}
               />
               {t('project_program')}
+            </label>
+          {/if}
+          {#if handIn.circuit_item}
+            <label class="choice">
+              <input
+                type="checkbox"
+                checked={draft.circuit_item === handIn.circuit_item}
+                onchange={(e) =>
+                  (draft.circuit_item = e.currentTarget.checked
+                    ? (handIn?.circuit_item ?? null)
+                    : null)}
+              />
+              {t('project_circuit')}
             </label>
           {/if}
         </fieldset>

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.39 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.40 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -85,6 +85,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B344 | **Lab snapshots** (EL-i1): on a cheap Android phone, build a circuit with a micro:bit and a program, tap *Snapshot*: is the pause while the three views are drawn short enough (under 3 seconds), do the three pictures look like the views on screen (colours, LED glow, labels readable), does each save to the phone's gallery or downloads, and does *Open circuit* bring the circuit back after the browser is closed? | Electronics lab EL-30 | |
 | B345 | **Handing in a lab snapshot** (EL-i2): on a cheap Android phone, hand in a lab lesson with a snapshot chosen: how long does getting the three pictures ready take, are they readable for the teacher after shrinking, and how often does the face check blur a part (the battery pack's two buttons were taken for a face in testing)? If it happens often, ask the planning chat whether lab pictures should skip blurring when no photo is involved. | Electronics lab EL-31, EL-32 | |
 | B346 | **Badge wall poster with the certificate name** (BW-b2): as a parent with consent b given, download the poster on a cheap phone and print it on A4 at a school or shop printer: is the name spelt right (with any accents), are the 20 badges clear, does it fit the page with no cut edges, and does a child with no name consent get a blank line to write on? | Badge wall BW-4 | |
+| B347 | **Circuits in community projects** (EL-i3a): with the community project switches on in a test environment, hand in a lab lesson with a circuit (or a snapshot), share it as a project with *Share my circuit too* ticked, let it be published, then on another cheap phone open the project page at 360 px and tap *Open the circuit in the lab*: is it the same circuit, does it work offline once opened, and does the label make sense to a child? | Electronics lab EL-31 | |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -425,6 +426,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | Version | Date | Change |
 |---|---|---|
 | 3.39 | 2026-12-15 | B346: badge wall poster with the certificate name (BW-b2) |
+| 3.40 | 2026-12-15 | B347: circuits in community projects (EL-i3a) |
 | 3.38 | 2026-12-15 | B345: handing in a lab snapshot (EL-i2) |
 | 3.37 | 2026-12-15 | B344: lab snapshots (EL-i1) |
 | 3.36 | 2026-12-15 | B343: serial on phones for Pico and ESP32 (ADR-0030) |
