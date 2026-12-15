@@ -49,8 +49,8 @@ describe('crank and slider', () => {
     expect(frameAt('crank-slider', v, 0.5).measures['position']).toBeCloseTo(70);
   });
 
-  it('at a quarter turn the slider moves at the crank pin’s speed', () => {
-    // 60 rpm is 2π rad/s; the pin moves at 30 × 2π ≈ 188.5 mm/s, towards the crank.
+  it('at a quarter turn the slider moves at the crank joint’s speed', () => {
+    // 60 rpm is 2π rad/s; the joint moves at 30 × 2π ≈ 188.5 mm/s, towards the crank.
     expect(frameAt('crank-slider', v, 0.25).measures['speed']).toBeCloseTo(-188.5, 0);
   });
 
@@ -148,20 +148,20 @@ describe('Geneva drive', () => {
     expect(genevaIndex(4, 30, 0.5)).toBeCloseTo(0);
   });
 
-  it('moves smoothly while the pin is in a slot, and rests for half a turn plus 1/n', () => {
+  it('moves smoothly while the peg is in a slot, and rests for half a turn plus 1/n', () => {
     let last = -1;
     for (let t = 0; t <= 2 * Math.PI; t += 0.01) {
       const now = genevaIndex(5, 25, t);
       expect(now).toBeGreaterThanOrEqual(last - 1e-9);
       last = now;
     }
-    expect(frameAt('geneva', { rpm: 60, slots: 4, pin: 30 }, 0).measures).toMatchObject({
+    expect(frameAt('geneva', { rpm: 60, slots: 4, arm: 30 }, 0).measures).toMatchObject({
       stepAngle: 90,
       dwell: 0.75,
       moving: 0,
       index: 0
     });
-    expect(frameAt('geneva', { rpm: 60, slots: 4, pin: 30 }, 0.5).measures['moving']).toBe(1);
+    expect(frameAt('geneva', { rpm: 60, slots: 4, arm: 30 }, 0.5).measures['moving']).toBe(1);
   });
 });
 

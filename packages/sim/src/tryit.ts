@@ -106,7 +106,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
     params: [
       RPM,
       { id: 'slots', min: 3, max: 8, step: 1, unit: 'slots' },
-      { id: 'pin', min: 15, max: 60, step: 1, unit: 'mm' }
+      { id: 'arm', min: 15, max: 60, step: 1, unit: 'mm' }
     ],
     measures: ['index', 'stepAngle', 'moving', 'dwell', 'steps'],
     predictions: ['speed']
@@ -244,7 +244,7 @@ export type Shape =
   | { type: 'disc'; id: string; x: number; y: number; r: number; angle: number }
   | { type: 'bar'; id: string; x1: number; y1: number; x2: number; y2: number }
   | { type: 'block'; id: string; x: number; y: number; w: number; h: number }
-  | { type: 'pin'; id: string; x: number; y: number; fixed: boolean }
+  | { type: 'joint'; id: string; x: number; y: number; fixed: boolean }
   | {
       type: 'slotted';
       id: string;
@@ -335,12 +335,12 @@ function gearTrain(v: Record<string, number>, theta: number): Frame {
 /**
  * A crank of radius r turning at w rad/s pushes a rod of length l; the slider moves along the
  * line through the crank's centre (x0 is where that centre is drawn). Position is measured from
- * the crank's centre to the slider's pin.
+ * the crank's centre to the slider's joint.
  */
 function crankSlider(r: number, l: number, theta: number, w: number, x0: number): Frame {
   if (l <= r)
     return {
-      shapes: [{ type: 'pin', id: 'crank-centre', x: x0, y: 0, fixed: true }],
+      shapes: [{ type: 'joint', id: 'crank-centre', x: x0, y: 0, fixed: true }],
       measures: { stroke: round(2 * r) },
       lock: 'rod-too-short'
     };
@@ -356,9 +356,9 @@ function crankSlider(r: number, l: number, theta: number, w: number, x0: number)
       { type: 'bar', id: 'crank', x1: x0, y1: 0, x2: px, y2: py },
       { type: 'bar', id: 'rod', x1: px, y1: py, x2: x0 + x, y2: 0 },
       { type: 'block', id: 'slider', x: x0 + x - 15, y: -10, w: 30, h: 20 },
-      { type: 'pin', id: 'crank-centre', x: x0, y: 0, fixed: true },
-      { type: 'pin', id: 'crank-pin', x: px, y: py, fixed: false },
-      { type: 'pin', id: 'slider-pin', x: x0 + x, y: 0, fixed: false }
+      { type: 'joint', id: 'crank-centre', x: x0, y: 0, fixed: true },
+      { type: 'joint', id: 'crank-joint', x: px, y: py, fixed: false },
+      { type: 'joint', id: 'slider-joint', x: x0 + x, y: 0, fixed: false }
     ],
     lock: null,
     measures: {
@@ -434,8 +434,8 @@ function fourBar(v: Record<string, number>, theta: number): Frame {
   const range = fourBarRange(v);
   const fixed: Shape[] = [
     { type: 'bar', id: 'ground', x1: 0, y1: 0, x2: g, y2: 0 },
-    { type: 'pin', id: 'a', x: 0, y: 0, fixed: true },
-    { type: 'pin', id: 'd', x: g, y: 0, fixed: true }
+    { type: 'joint', id: 'a', x: 0, y: 0, fixed: true },
+    { type: 'joint', id: 'd', x: g, y: 0, fixed: true }
   ];
   if (!range.assembles) return { shapes: fixed, measures: { turnsFully: 0 }, lock: 'too-long' };
   // A crank that can't turn fully rocks back and forth between its limits instead.
@@ -455,8 +455,8 @@ function fourBar(v: Record<string, number>, theta: number): Frame {
       { type: 'bar', id: 'crank', x1: 0, y1: 0, x2: at.bx, y2: at.by },
       { type: 'bar', id: 'coupler', x1: at.bx, y1: at.by, x2: at.cx, y2: at.cy },
       { type: 'bar', id: 'rocker', x1: g, y1: 0, x2: at.cx, y2: at.cy },
-      { type: 'pin', id: 'b', x: at.bx, y: at.by, fixed: false },
-      { type: 'pin', id: 'c', x: at.cx, y: at.cy, fixed: false }
+      { type: 'joint', id: 'b', x: at.bx, y: at.by, fixed: false },
+      { type: 'joint', id: 'c', x: at.cx, y: at.cy, fixed: false }
     ],
     lock: null,
     measures: {
@@ -502,7 +502,7 @@ function cam(v: Record<string, number>, theta: number): Frame {
   return {
     shapes: [
       { type: 'disc', id: 'cam', x: cx, y: cy, r: R, angle: deg(theta) },
-      { type: 'pin', id: 'shaft', x: 0, y: 0, fixed: true },
+      { type: 'joint', id: 'shaft', x: 0, y: 0, fixed: true },
       { type: 'block', id: 'follower', x: -R, y: top - 12, w: 2 * R, h: 12 },
       { type: 'bar', id: 'push-rod', x1: 0, y1: top - 12, x2: 0, y2: top - 12 - 40 }
     ],
@@ -526,8 +526,8 @@ function pulley(v: Record<string, number>, theta: number): Frame {
   if (C <= r1 + r2)
     return {
       shapes: [
-        { type: 'disc', id: 'p1', x: 0, y: 0, r: r1, angle: 0 },
-        { type: 'disc', id: 'p2', x: C, y: 0, r: r2, angle: 0 }
+        { type: 'disc', id: 'pulley-in', x: 0, y: 0, r: r1, angle: 0 },
+        { type: 'disc', id: 'pulley-out', x: C, y: 0, r: r2, angle: 0 }
       ],
       measures: { ratio: round(d2 / d1, 3) },
       lock: 'pulleys-touch'
@@ -549,8 +549,8 @@ function pulley(v: Record<string, number>, theta: number): Frame {
     : 2 * C * Math.cos(phi) + Math.PI * (r1 + r2) + 2 * phi * (r1 - r2);
   return {
     shapes: [
-      { type: 'disc', id: 'p1', x: 0, y: 0, r: r1, angle: deg(theta) },
-      { type: 'disc', id: 'p2', x: C, y: 0, r: r2, angle: deg(out) },
+      { type: 'disc', id: 'pulley-in', x: 0, y: 0, r: r1, angle: deg(theta) },
+      { type: 'disc', id: 'pulley-out', x: C, y: 0, r: r2, angle: deg(out) },
       tangent(1),
       tangent(-1)
     ],
@@ -566,19 +566,19 @@ function pulley(v: Record<string, number>, theta: number): Frame {
 }
 
 /**
- * A Geneva drive: the driver's pin enters one of n slots and turns the wheel one step (360/n
+ * A Geneva drive: the driver's peg enters one of n slots and turns the wheel one step (360/n
  * degrees), then the wheel rests while the driver goes round. The centres are a/sin(π/n) apart
- * so the pin meets each slot square on. At the start (time 0) the wheel is resting, with its
- * driver's pin pointing away from it.
+ * so the peg meets each slot square on. At the start (time 0) the wheel is resting, with its
+ * driver's peg pointing away from it.
  */
-export function genevaIndex(n: number, pinRadius: number, theta: number): number {
-  return genevaRaw(n, pinRadius, theta + Math.PI) - Math.PI / n;
+export function genevaIndex(n: number, armRadius: number, theta: number): number {
+  return genevaRaw(n, armRadius, theta + Math.PI) - Math.PI / n;
 }
 
-/** The wheel's turn with the pin square in a slot at driver angle 0; genevaIndex starts at rest. */
+/** The wheel's turn with the peg square in a slot at driver angle 0; genevaIndex starts at rest. */
 function genevaRaw(n: number, a: number, theta: number): number {
   const C = a / Math.sin(Math.PI / n);
-  const beta = Math.PI / 2 - Math.PI / n; // half the turn the pin is in a slot
+  const beta = Math.PI / 2 - Math.PI / n; // half the turn the peg is in a slot
   const k = Math.floor((theta + Math.PI) / TAU); // whole driver turns so far
   const phi = theta - k * TAU; // −π … π within this turn
   let local: number;
@@ -590,25 +590,25 @@ function genevaRaw(n: number, a: number, theta: number): number {
 
 function geneva(v: Record<string, number>, theta: number): Frame {
   const n = v['slots'] ?? 4;
-  const a = v['pin'] ?? 0;
+  const a = v['arm'] ?? 0;
   const C = a / Math.sin(Math.PI / n);
   const wheelR = Math.sqrt(C * C - a * a);
   const psi = genevaIndex(n, a, theta);
   const step = TAU / n;
   const beta = Math.PI / 2 - Math.PI / n;
-  const pinAt = theta + Math.PI; // the pin starts pointing away from the wheel
-  const phi = pinAt - Math.floor((pinAt + Math.PI) / TAU) * TAU;
-  const px = a * Math.cos(pinAt);
-  const py = a * Math.sin(pinAt);
+  const pegAt = theta + Math.PI; // the peg starts pointing away from the wheel
+  const phi = pegAt - Math.floor((pegAt + Math.PI) / TAU) * TAU;
+  const px = a * Math.cos(pegAt);
+  const py = a * Math.sin(pegAt);
   // The wheel turns the other way to the driver.
   return {
     shapes: [
-      { type: 'disc', id: 'driver', x: 0, y: 0, r: a * 0.7, angle: deg(pinAt) },
+      { type: 'disc', id: 'driver', x: 0, y: 0, r: a * 0.7, angle: deg(pegAt) },
       { type: 'bar', id: 'arm', x1: 0, y1: 0, x2: px, y2: py },
-      { type: 'pin', id: 'drive-pin', x: px, y: py, fixed: false },
+      { type: 'joint', id: 'drive-peg', x: px, y: py, fixed: false },
       { type: 'slotted', id: 'wheel', x: C, y: 0, r: wheelR, slots: n, angle: deg(-psi) },
-      { type: 'pin', id: 'driver-centre', x: 0, y: 0, fixed: true },
-      { type: 'pin', id: 'wheel-centre', x: C, y: 0, fixed: true }
+      { type: 'joint', id: 'driver-centre', x: 0, y: 0, fixed: true },
+      { type: 'joint', id: 'wheel-centre', x: C, y: 0, fixed: true }
     ],
     lock: null,
     measures: {
