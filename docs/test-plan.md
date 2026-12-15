@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.00 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.01 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -69,6 +69,12 @@ How to use this list: add a row whenever a step adds something only a person can
 | B310 | **Try it challenges' words** (TI-b1): a teacher reads the 19 challenges in `content/i18n/en.json` (`tryit_ch_…`): are the names and goals clear to the grades they are for, do the hints help without giving the answer away too soon, and are the targets fair (not too easy or too hard)? | Machines §14 TI-9, TI-13 | |
 | B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet, and do the speed arrows look right (longest where a part moves fastest, none at the ends of a slider's stroke)? Open the lesson *p1-gear-01*: is *Try it on screen* there and does it help the lesson? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
+| B307 | **Sensors while running** (EL-h2a): on a cheap Android phone and on an iPhone, run a program in the lab that shows the light level or reacts to tilt. Do the light and temperature sliders change what it reads straight away? Tick *Tilt the phone to tilt the micro:bit*: does tilting the phone tilt the micro:bit smoothly, does the iPhone ask first, and do the tilt sliders stop moving by hand while it's on? Does *shake* work? | Electronics lab EL-28 | |
+| B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
+| B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
+| B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
+| B303 | **The lab's first view and a lesson's lock** (EL-f2): on a cheap Android phone, open the lab on the LED topic for the first time. Does it open in Breakout, and is it clear how to wire there? Then open *Light an LED safely* (locked to the breadboard): is the note about the view clear to a Grade 4 learner, and is nothing missing without the view switch? | | |
+| B302 | **The lab's parts library** (EL-g2): on a cheap Android phone, open the lab and tap *Parts library*. Does the sheet slide up and stay usable with one thumb? Are the pictures clear at that size, and do the voltages and jobs make sense to a Grade 6 learner? Open a lab lesson: are only that lesson's parts shown until *Show all parts*? Switch on flight mode after opening the library once: do the pictures still show? Does a screen reader name the sheet, the family buttons and each *Add* button? | | |
 | B301 | **The lab's status bar, pin facts and power warnings** (EL-g3): on a cheap Android phone, open the lab and build a circuit with a mistake (an LED the wrong way round, then a motor on a battery pack with the grounds apart). Does the status bar say what's wrong in words a Grade 6 learner understands, and does *Fix* put it right? Is the total current believable for the circuit? In the breakout view tap *Pin facts* and each pin: are the facts right for a micro:bit V2 (an electronics teacher checks P3 to P20 against the board's pinout)? Does a screen reader announce the status when it changes? | | |
 | B300 | **Tap a leg, then pick where it goes** (EL-g1): on a cheap Android phone, open the lab, tap *Breakout*, add a micro:bit and an LED. Tap the LED's *− short leg* and pick GND, then its *+ long leg*: is *3V* greyed with a reason a learner understands? Tap *Add a resistor in between* and pick P0 for the resistor's other leg: do the wires draw themselves and does the breadboard view show the same circuit? Are the buttons big enough to tap, and does a screen reader read each choice and its reason? Does *Connect all grounds* join a battery pack's − to GND? | | |
 | B299 | **The lab's breakout view** (EL-f1): on a cheap Android phone, open a micro:bit lab lesson and tap *Breakout*. Can you read every pin name and follow each coloured wire from a part's leg to its pin? Does *Show all pins* add the other pins, greyed? Tap a part: is it chosen? Reload: is *Breakout* still the view? On the breadboard, tap a hole: are the joined holes plain to see? Is the colour of each wire clear enough to tell 3V (red), GND (black) and P0–P2 apart, including for colour-blind learners (the pin name is on each leg)? | |
@@ -389,12 +395,18 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
-| 3.00 | 2026-12-15 | B312: printing a machine at true size (TI-c1) |
-| 2.99 | 2026-12-15 | B311: Try it challenges in class (TI-b2) |
-| 2.98 | 2026-12-15 | B310: Try it challenges' words (TI-b1) |
-| 2.97 | 2026-12-15 | B309: speed arrows and Try it on lesson pages (TI-a3) |
+| 3.01 | 2026-12-15 | B312: printing a machine at true size (TI-c1) |
+| 3.00 | 2026-12-15 | B311: Try it challenges in class (TI-b2) |
+| 2.99 | 2026-12-15 | B310: Try it challenges' words (TI-b1) |
+| 2.98 | 2026-12-15 | B309: speed arrows and Try it on lesson pages (TI-a3) |
+| 2.97 | 2026-12-15 | B307: sensors while running in the lab (EL-h2a) |
 | 2.96 | 2026-12-15 | B309: Try it on a phone (TI-a2) |
 | 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
+| 2.93 | 2026-12-15 | B306: the serial window (EL-h3) |
+| 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
+| 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
+| 2.90 | 2026-12-14 | B303: the lab's first view and a lesson's lock (EL-f2) |
+| 2.89 | 2026-12-14 | B302: the lab's parts library (EL-g2) |
 | 2.88 | 2026-12-14 | B301: the lab's status bar, pin facts and power warnings (EL-g3) |
 | 2.87 | 2026-12-14 | B300: tap a leg, then pick where it goes (EL-g1) |
 | 2.86 | 2026-12-14 | B299: the lab's breakout view (EL-f1); one version line |
