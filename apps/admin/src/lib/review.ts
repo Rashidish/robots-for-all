@@ -173,7 +173,8 @@ export function pullsFor(
     | 'rubric'
     | 'event_template'
     | 'circuit'
-    | 'cyber',
+    | 'cyber'
+    | 'controller',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

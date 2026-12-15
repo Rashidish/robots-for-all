@@ -12,7 +12,7 @@ import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
-import { controllersProblems } from '../lab/controllers';
+import { controllerProfiles, controllersProblems } from '../lab/controllers';
 import { tryItChallenges, tryItsProblems, tryItTopics } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
@@ -99,6 +99,7 @@ export async function getLessons(): Promise<LessonEntry[]> {
   );
   const worlds = worldIds();
   const circuits = circuitIds();
+  const boards = controllerProfiles();
   const driven = new Set(tryItTopics(true));
   const missions = new Set(juniorMissions().map((j) => j.id));
   for (const lesson of all) {
@@ -117,6 +118,10 @@ export async function getLessons(): Promise<LessonEntry[]> {
     if (world && !lesson.data.starter_program) {
       problems.push(`${lesson.id}: world "${world}" needs a starter_program to open it with`);
     }
+    // The controllers it works with (EL-35): each a profile in content/controllers.
+    for (const c of lesson.data.controllers)
+      if (!(c in boards))
+        problems.push(`${lesson.id}: controller "${c}" not found in content/controllers/`);
     // The Try it machine the starter program's motor turns (machines TI-16).
     const drive = lesson.data.machine_drive;
     if (drive && !driven.has(drive))

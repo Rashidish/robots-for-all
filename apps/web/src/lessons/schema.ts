@@ -188,6 +188,16 @@ export const lessonSchema = z
     /** Locks the lab to one view (EL-16), e.g. `board` for a lesson about the breadboard. */
     lab_view: z.enum(['breakout', 'board', 'diagram']).nullable().default(null),
     /**
+     * The controllers the lesson works with (electronics lab EL-35, ADR-0030): ids in
+     * content/controllers. The micro:bit V2 unless the lesson says otherwise.
+     */
+    controllers: z
+      .array(
+        z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'a controller is a content/controllers id')
+      )
+      .min(1)
+      .default(['microbit-v2']),
+    /**
      * Drive it with code (machines TI-16): the Machines topic whose Try it machine the starter
      * program's motor turns beside the on-screen micro:bit in the code editor.
      */

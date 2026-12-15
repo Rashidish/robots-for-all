@@ -1,0 +1,73 @@
+---
+// Content → Controllers (electronics lab EL-j2e, ADR-0030): every controller profile with its part,
+// pins, status, reviewer and any change waiting to be merged. A published profile can be chosen in
+// the code editor and the lab; the micro:bit is always there.
+import Admin from '../../layouts/Admin.astro';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { pullsFor, readItems } from '../../lib/review';
+import { CONTROLLER, type ControllerSummary } from '../../lib/controllers';
+import { canSeeLessons } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let controllers: ControllerSummary[] = [];
+let pulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [all, open] = await Promise.all([readItems(gh, CONTROLLER), gh.openAdminPulls()]);
+    controllers = all;
+    pulls = pullsFor('controller', open);
+  } catch {
+    error = 'Could not read the controller profiles from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Controllers">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    A controller goes live once a reviewer approves it here: from then learners can choose it in the
+    code editor and the lab. It has no build test here; each board is tried with real hardware
+    through the test plan.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Controller</th>
+          <th scope="col">Part</th>
+          <th scope="col">Pins</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {controllers.map((b) => (
+          <tr>
+            <td>
+              <a href={`/controllers/${b.id}/`}>{b.id}</a>
+            </td>
+            <td>{b.part}</td>
+            <td>
+              {b.pins} pins · {b.volts} V
+            </td>
+            <td>{STATUS_LABELS[b.status]}</td>
+            <td>{b.reviewedBy ?? '—'}</td>
+            <td>{pulls.has(b.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

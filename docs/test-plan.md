@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.46 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.47 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -92,6 +92,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B351 | **Boards in use in the reports** (EL-k2a, with `board_register` on in a test environment): connect ten or more boards from one school's classes over a month and two as adults on their own, run the nightly statistics, then open the back office's report builder (*Boards in use*, split by model and by user type) and the school's foundation impact page: are the counts right, is a group under 10 hidden, and does nothing name a board or a person? | Electronics lab EL-40 | |
 | B352 | **Lost boards** (EL-k2b1, with `board_register` on in a test environment): as a school's admin, open *Boards* on the account page at 360 px, mark a board lost, then connect that board as an adult outside the school: does the school see only the date it was seen again (no place, person or organisation), and does *Found it* clear it? Is the panel gone when the switch is off? | Electronics lab EL-40 | |
 | B353 | **The board in the lab** (EL-j2b2, drafts preview): with a real ESP32 and a Pico beside you, choose each in the lab and tap every pin at 360 px: do the names match the boards' printed markings, are the pins to avoid right (strapping, input only, flash, serial), and are the words clear to a Grade 10 learner? | Electronics lab EL-33 | |
+| B354 | **Controllers in the back office** (EL-j2e, staging): as a content editor send the Pico profile for review; as another reviewer, with the board and its datasheet, tick the checklist and approve; then withdraw it as an owner: does the Pico appear in the editor's Board choice and the lab after the merge, and leave both after the withdrawal, while the micro:bit stays? | Electronics lab EL-33 | |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -436,6 +437,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.44 | 2026-12-15 | B351: boards in use in the reports (EL-k2a) |
 | 3.45 | 2026-12-15 | B352: lost boards (EL-k2b1) |
 | 3.46 | 2026-12-15 | B353: the board in the lab (EL-j2b2) |
+| 3.47 | 2026-12-15 | B354: controllers in the back office (EL-j2e) |
 | 3.43 | 2026-12-15 | B350: a Pico or ESP32 program on screen (EL-j2b1) |
 | 3.42 | 2026-12-15 | B349: board register (EL-k1) |
 | 3.41 | 2026-12-15 | B348: serial log with a snapshot and a hand-in (EL-i3c) |
