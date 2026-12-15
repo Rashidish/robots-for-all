@@ -1,6 +1,7 @@
 // Competitions CPT-1: the set-up form's checks and the arguments sent to the database.
 import { describe, expect, it } from 'vitest';
 import {
+  challengeArgs,
   cleanInvite,
   emptyForm,
   formFrom,
@@ -42,6 +43,20 @@ describe('the set-up form (CP-1)', () => {
     expect(formProblems({ ...good(), teamMin: 3, teamMax: 2 }, false)).toEqual([
       'comp_problem_team'
     ]);
+  });
+
+  it('a Try it round needs its challenge and target, not a world (TI-c2d2)', () => {
+    const round = { ...good(), format: 'tryit_round' as const, world: '' };
+    expect(formProblems(round, false)).toEqual(['comp_problem_challenge']);
+    const chosen = { ...round, challenge: 'slow_and_strong', target: '3' };
+    expect(formProblems(chosen, false)).toEqual([]);
+    expect(formProblems({ ...chosen, attempts: 0 }, false)).toEqual(['comp_problem_attempts']);
+    expect(saveArgs(chosen)).toMatchObject({ p_format: 'tryit_round', p_world: null });
+    expect(challengeArgs('c1', chosen)).toEqual({
+      p_id: 'c1',
+      p_challenge: 'slow_and_strong',
+      p_target: 3
+    });
   });
 
   it('public and all-users need a verified school or club', () => {

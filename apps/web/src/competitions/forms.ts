@@ -8,7 +8,8 @@ export const FORMATS = [
   'robot_timed',
   'robot_showcase',
   'robot_match',
-  'robot_missions'
+  'robot_missions',
+  'tryit_round'
 ] as const;
 export type Format = (typeof FORMATS)[number] | 'build_remote';
 
@@ -19,6 +20,12 @@ export const isRobot = (f: string): boolean =>
 /** Simulator formats run on a world or course (or a season), so they need one chosen. */
 export const needsWorld = (f: Format): boolean =>
   f === 'sim_challenge' || f === 'season_run' || f === 'maze_day';
+
+/** A Try it round (machines TI-14): one Try it challenge and one target, no world. */
+export const isTryIt = (f: string): boolean => f === 'tryit_round';
+
+/** Formats where each entrant has a number of tries. */
+export const hasAttempts = (f: Format): boolean => needsWorld(f) || isTryIt(f);
 
 export const BRACKETS = ['R-3', '4-6', '7-9', 'adults', 'teachers', 'no_fee'] as const;
 export type Bracket = (typeof BRACKETS)[number];
@@ -60,6 +67,9 @@ export interface CompetitionForm {
   visibility: Visibility;
   /** Tries each entrant may make (simulator formats, CPT-2). */
   attempts: number;
+  /** A Try it round's challenge and target (TI-c2d2); '' until chosen. */
+  challenge: string;
+  target: string;
 }
 
 export const emptyForm = (organiser = ''): CompetitionForm => ({
@@ -76,7 +86,9 @@ export const emptyForm = (organiser = ''): CompetitionForm => ({
   teamMax: 3,
   entry: 'own',
   visibility: 'entrants',
-  attempts: 5
+  attempts: 5,
+  challenge: '',
+  target: ''
 });
 
 /** The label keys of what is wrong with the form (empty when it can be sent). */
@@ -96,8 +108,10 @@ export function formProblems(f: CompetitionForm, organiserVerified: boolean): st
   if (f.teamMin < 1 || f.teamMax > 4 || f.teamMin > f.teamMax) out.push('comp_problem_team');
   if (needsVerified(f.visibility) && !organiserVerified) out.push('comp_problem_verified');
   if (f.entry === 'invited' && f.visibility === 'organisation') out.push('comp_problem_invited');
+  if (isTryIt(f.format) && (!f.challenge || f.target === '' || !Number.isFinite(Number(f.target))))
+    out.push('comp_problem_challenge');
   if (
-    needsWorld(f.format) &&
+    hasAttempts(f.format) &&
     !(Number.isInteger(f.attempts) && f.attempts >= 1 && f.attempts <= 20)
   )
     out.push('comp_problem_attempts');
@@ -148,9 +162,18 @@ export function formFrom(c: MyCompetition): CompetitionForm {
     teamMax: c.team_max,
     entry: c.entry,
     visibility: c.visibility,
-    attempts: c.max_attempts ?? 5
+    attempts: c.max_attempts ?? 5,
+    challenge: '',
+    target: ''
   };
 }
+
+/** The arguments for set_competition_challenge (a Try it round, TI-c2d2). */
+export const challengeArgs = (id: string, f: CompetitionForm): Record<string, unknown> => ({
+  p_id: id,
+  p_challenge: f.challenge,
+  p_target: Number(f.target)
+});
 
 /** A row of competitions_list (what anyone allowed to see it sees). */
 export interface ListedCompetition {

@@ -16,6 +16,8 @@ const { machines, challenges = [] } = Astro.props;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('tryit_'))
+    // The round page's own words stay on that page (TI-c2d2).
+    .filter(([key]) => !key.startsWith('tryit_round_') || key === 'tryit_round_enter')
     // Placeholders stay for the machine to fill in (e.g. "{n}").
     .map(([key, message]) => [
       key,

@@ -2,6 +2,7 @@
 import { mount } from 'svelte';
 import Competitions from '../components/Competitions.svelte';
 import type { EventTemplateChoice } from './event-templates';
+import type { RoundChoice } from './rounds';
 
 export function start(
   target: HTMLElement,
@@ -13,11 +14,12 @@ export function start(
     sponsors: false,
     prizes: false
   },
-  templates: EventTemplateChoice[] = []
+  templates: EventTemplateChoice[] = [],
+  challenges: RoundChoice[] = []
 ): void {
   target.replaceChildren();
   mount(Competitions, {
     target,
-    props: { labels, worlds, seasons, language, switches, templates }
+    props: { labels, worlds, seasons, language, switches, templates, challenges }
   });
 }

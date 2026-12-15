@@ -144,6 +144,10 @@
   let handedIn = $state<'' | 'saved' | 'sent' | 'failed'>('');
   /** The slider values when it was solved: what is handed in, even if moved after. */
   let solvedValues: Record<string, number> = {};
+  /** A Try it round opened this machine (TI-c2d2): solved, it goes back to the round page. */
+  let roundId = '';
+  let startedAt = 0;
+  let roundHref = $state('');
 
   async function handInSolved() {
     if (!go || solved === null || !learner || handedIn) return;
@@ -194,6 +198,8 @@
     notYet = false;
     solved = null;
     handedIn = '';
+    roundHref = '';
+    startedAt = Date.now();
     onFor = 0;
     copied = false;
     path = [];
@@ -211,6 +217,15 @@
   function solve() {
     if (!go || solved !== null) return;
     solvedValues = { ...values };
+    if (roundId && go.fixed) {
+      const q = new URLSearchParams({
+        c: roundId,
+        v: JSON.stringify(solvedValues),
+        ms: String(Date.now() - startedAt),
+        at: new Date().toISOString()
+      });
+      roundHref = `${printBase.replace(/print\/$/, 'round/')}?${q.toString()}`;
+    }
     solved = challengeStars(go.c, { solved: true, changes, predictedRight: predicted === answer });
     stars = saveStars(storage(), go.c.id, solved);
     if (learner) {
@@ -363,6 +378,7 @@
     if (fixed && fc) {
       // The class's target waits until the prediction is answered (predict first, TI-5).
       pendingFixed = { c: fc, target: fixed.target };
+      roundId = new URLSearchParams(window.location.search).get('round') ?? '';
     }
     const io =
       'IntersectionObserver' in window && root
@@ -745,6 +761,11 @@
             {/if}
           </p>
         {/each}
+        {#if roundHref}
+          <p class="hand-in">
+            <a class="button primary" href={roundHref}>{t('tryit_round_enter')}</a>
+          </p>
+        {/if}
         {#if solved !== null && learner && go.c.id in sets}
           <p class="hand-in">
             <button type="button" class="primary" disabled={handedIn !== ''} onclick={handInSolved}>

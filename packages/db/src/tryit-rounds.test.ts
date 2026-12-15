@@ -191,4 +191,37 @@ describe('Try it rounds (migration 0212)', () => {
       t.as(LEAD, `select public.set_competition_challenge($1, 'gentle_lift', 12)`, [maze])
     ).rejects.toThrow(/only a Try it round/);
   });
+
+  it('lists the rounds a learner may enter and names each round’s challenge (0213)', async () => {
+    await t.as(LEAD, `select public.set_competition_challenge($1, 'gentle_lift', 12)`, [comp]);
+    // A draft round is not listed, and its challenge shows only to its organiser.
+    expect(await asLearner(zee, `select * from public.tryit_rounds_to_enter()`)).toEqual([]);
+    expect(
+      await t.as(STRANGER, `select * from public.tryit_round_challenges(array['${comp}']::uuid[])`)
+    ).toEqual([]);
+    expect(
+      await t.as<{ challenge_id: string }>(
+        LEAD,
+        `select challenge_id from public.tryit_round_challenges(array['${comp}']::uuid[])`
+      )
+    ).toEqual([{ challenge_id: 'gentle_lift' }]);
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [comp]);
+    expect(
+      await asLearner<{ id: string; challenge_id: string; target: number; attempts: number }>(
+        zee,
+        `select id, challenge_id, target::float8 as target, attempts
+           from public.tryit_rounds_to_enter()`
+      )
+    ).toEqual([{ id: comp, challenge_id: 'gentle_lift', target: 12, attempts: 0 }]);
+    const away = await learnerIn(otherClass, 'Away');
+    expect(await asLearner(away, `select * from public.tryit_rounds_to_enter()`)).toEqual([]);
+    // Other formats never show in the Try it list.
+    const maze = await save(LEAD, { name: 'Maze Cup' });
+    await t.as(LEAD, `select public.set_competition_status($1, 'open')`, [maze]);
+    expect(
+      (await asLearner<{ id: string }>(zee, `select id from public.tryit_rounds_to_enter()`)).map(
+        (r) => r.id
+      )
+    ).toEqual([comp]);
+  });
 });

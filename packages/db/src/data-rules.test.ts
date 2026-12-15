@@ -96,6 +96,7 @@ const ANON_FUNCTIONS = [
   'staff_sees_learner',
   'store_kits',
   'touch_adult',
+  'tryit_round_challenges',
   'unassign_programme',
   'verify_certificate',
   'verify_organisation',
