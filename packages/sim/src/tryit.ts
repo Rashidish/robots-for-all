@@ -861,3 +861,44 @@ export function predictionAnswer(machine: Machine): string {
     }
   }
 }
+
+/** A Try it round entry, checked on the competition service (TI-14, TI-c2d). */
+export interface RoundResult {
+  status: 'done' | 'failed';
+  /** 100 at the exact target, down to 1 at the edge of the margin; 0 when not on target. */
+  score: number;
+  /** The measure the machine gives with these values (null when it locks). */
+  value: number | null;
+}
+
+/**
+ * Checks an entry to a Try it round: the challenge's machine with the entrant's slider values,
+ * every one of its sliders present and inside its range, nothing else. Null when the values
+ * can't be read. The score rewards being closer to the exact target.
+ */
+export function checkRoundEntry(
+  file: TryItFile,
+  challengeId: string,
+  target: number,
+  raw: unknown
+): RoundResult | null {
+  const c = (file.challenges ?? []).find((x) => x.id === challengeId);
+  const machine = c && file.machines.find((m) => m.id === c.machine);
+  if (!c || !machine || typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const given = raw as Record<string, unknown>;
+  if (Object.keys(given).length !== machine.sliders.length) return null;
+  const values: Record<string, number> = {};
+  for (const s of machine.sliders) {
+    const v = given[s.id];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < s.min || v > s.max) return null;
+    values[s.id] = v;
+  }
+  const m = steadyMeasures(machine, values);
+  const value = m?.[c.measure];
+  if (value === undefined || !Number.isFinite(value))
+    return { status: 'failed', score: 0, value: null };
+  if (!onTarget(c, target, { [c.measure]: value })) return { status: 'failed', score: 0, value };
+  const tolerance = Math.max((c.margin ?? DEFAULT_MARGIN) * Math.abs(target), 1e-6);
+  const score = Math.max(1, Math.round(100 * (1 - Math.abs(value - target) / tolerance)));
+  return { status: 'done', score: Math.abs(value - target) < 1e-9 ? 100 : score, value };
+}

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Challenge,
   challengeKeys,
+  checkRoundEntry,
   challengeValues,
   challengeStars,
   drawTarget,
@@ -438,4 +439,35 @@ describe('the topics’ challenges', () => {
       expect(c.targets.some((t) => !onTarget(c, t, start))).toBe(true);
     });
   }
+});
+
+describe('Try it round entries (TI-c2d)', () => {
+  const cam = JSON.parse(
+    readFileSync(new URL('../../../content/machines/cam/try-it.json', import.meta.url), 'utf8')
+  ) as TryItFile;
+  const base = { rpm: 20, radius: 30, offset: 8 };
+  const machine = cam.machines[0];
+  const riseAt = (offset: number) =>
+    machine ? (steadyMeasures(machine, { ...base, offset })?.['rise'] ?? NaN) : NaN;
+
+  it('is done on target, scoring the exact target highest; off target fails', () => {
+    const exact = [...Array(201).keys()].map((i) => i / 10).find((o) => riseAt(o) === 12);
+    expect(exact).toBeDefined();
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, { ...base, offset: exact })).toEqual({
+      status: 'done',
+      score: 100,
+      value: 12
+    });
+    const far = checkRoundEntry(cam, 'gentle_lift', 12, { ...base, offset: 0 });
+    expect(far).toMatchObject({ status: 'failed', score: 0 });
+  });
+
+  it('refuses values it can’t read: missing, extra, out of range, another challenge', () => {
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, { rpm: 20, radius: 30 })).toBeNull();
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, { ...base, extra: 1 })).toBeNull();
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, { ...base, offset: 99 })).toBeNull();
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, { ...base, offset: '8' })).toBeNull();
+    expect(checkRoundEntry(cam, 'slow_and_strong', 3, base)).toBeNull();
+    expect(checkRoundEntry(cam, 'gentle_lift', 12, null)).toBeNull();
+  });
 });

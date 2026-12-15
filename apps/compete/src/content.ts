@@ -1,5 +1,6 @@
-// Every world and season the service can replay, bundled into the Worker. A test checks this
-// list matches content/worlds and content/seasons, so a new world can't be missed.
+// Every world and season the service can replay, and every Try it it can check, bundled into the
+// Worker. A test checks these lists match content/worlds, content/seasons and the Machines topics'
+// try-it.json files, so a new one can't be missed.
 
 import w_art_floor from '../../../content/worlds/art-floor.json';
 import w_box_and_back from '../../../content/worlds/box-and-back.json';
@@ -16,6 +17,12 @@ import w_rhino_patrol_junior from '../../../content/worlds/rhino-patrol-junior.j
 import w_rhino_patrol_senior from '../../../content/worlds/rhino-patrol-senior.json';
 import w_simple_maze from '../../../content/worlds/simple-maze.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
+import t_cam from '../../../content/machines/cam/try-it.json';
+import t_crank from '../../../content/machines/crank/try-it.json';
+import t_gear_train from '../../../content/machines/gear-train/try-it.json';
+import t_geneva_wheel from '../../../content/machines/geneva-wheel/try-it.json';
+import t_linkage from '../../../content/machines/linkage/try-it.json';
+import t_pulley from '../../../content/machines/pulley/try-it.json';
 
 export const WORLD_SPECS: Record<string, unknown> = {
   'art-floor': w_art_floor,
@@ -36,4 +43,14 @@ export const WORLD_SPECS: Record<string, unknown> = {
 
 export const SEASON_SPECS: Record<string, unknown> = {
   'rhino-patrol': s_rhino_patrol
+};
+
+/** Every Machines topic's Try it, for Try it rounds (machines spec TI-14, TI-c2d). */
+export const TRYIT_SPECS: Record<string, unknown> = {
+  cam: t_cam,
+  crank: t_crank,
+  'gear-train': t_gear_train,
+  'geneva-wheel': t_geneva_wheel,
+  linkage: t_linkage,
+  pulley: t_pulley
 };

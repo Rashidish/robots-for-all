@@ -1,6 +1,6 @@
 // The competition service (CPT-2): the score comes from the replay, never from the phone; the
 // replay matches the editor's run; bad entries are refused before the database is asked.
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   applyCall,
@@ -9,15 +9,17 @@ import {
   hashText,
   Sim
 } from '../../../packages/sim/src/index';
-import { SEASON_SPECS, WORLD_SPECS } from './content';
+import { SEASON_SPECS, TRYIT_SPECS, WORLD_SPECS } from './content';
 import {
   checkCalls,
   courseFor,
   type Env,
   handle,
   replayEntry,
-  SERVICE_CLOCK_MOVES
+  SERVICE_CLOCK_MOVES,
+  tryItFor
 } from './handler';
+import { steadyMeasures } from '../../../packages/sim/src/tryit';
 
 const env: Env = {
   SUPABASE_URL: 'https://db.example',
@@ -67,6 +69,10 @@ describe('the content bundled into the service', () => {
         .sort();
     expect(Object.keys(WORLD_SPECS).sort()).toEqual(files('worlds'));
     expect(Object.keys(SEASON_SPECS).sort()).toEqual(files('seasons'));
+    const topics = readdirSync(new URL('../../../content/machines/', import.meta.url)).filter((d) =>
+      existsSync(new URL(`../../../content/machines/${d}/try-it.json`, import.meta.url))
+    );
+    expect(Object.keys(TRYIT_SPECS).sort()).toEqual(topics.sort());
   });
 });
 
@@ -310,5 +316,66 @@ describe('POST /compete/enter', () => {
     expect(
       (await handle(new Request('https://robotsforall.org.za/compete/x'), env, db)).status
     ).toBe(404);
+  });
+});
+
+describe('POST /compete/enter for a Try it round (TI-c2d)', () => {
+  const machine = tryItFor('gentle_lift')?.machines[0];
+  if (!machine) throw new Error('the cam’s Try it is missing');
+  const base = { rpm: 20, radius: 30, offset: 8 };
+  const exact =
+    [...Array(201).keys()]
+      .map((i) => i / 10)
+      .find((o) => steadyMeasures(machine, { ...base, offset: o })?.['rise'] === 12) ?? NaN;
+  const request = (body: unknown) =>
+    new Request('https://robotsforall.org.za/compete/enter', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer learner-token' },
+      body: JSON.stringify(body)
+    });
+  function db(format = 'tryit_round') {
+    const calls: { fn: string; auth: string; args: Record<string, unknown> }[] = [];
+    const fetch = (async (url: string, init: RequestInit) => {
+      const fn = url.split('/rpc/')[1] ?? '';
+      const args = JSON.parse(String(init.body)) as Record<string, unknown>;
+      calls.push({ fn, auth: new Headers(init.headers).get('authorization') ?? '', args });
+      if (fn === 'start_competition_entry') return Response.json([{ ticket: 't1', format }]);
+      if (fn === 'competition_challenge')
+        return Response.json([{ challenge_id: 'gentle_lift', target: 12 }]);
+      return Response.json([{ entry: 'e1', attempts: 1, best: 'e1' }]);
+    }) as typeof globalThis.fetch;
+    return { calls, fetch };
+  }
+  const entry = (values: unknown) => ({
+    competition: COMP,
+    saved_at: '2027-03-02T10:00:00Z',
+    values,
+    solve_ms: 42_000,
+    score: 9999
+  });
+
+  it('checks the values against the round’s target and records the result as the service', async () => {
+    const d = db();
+    const res = await handle(request(entry({ ...base, offset: exact })), env, d);
+    expect(res.status).toBe(200);
+    expect(d.calls.map((c) => [c.fn, c.auth])).toEqual([
+      ['start_competition_entry', 'Bearer learner-token'],
+      ['competition_challenge', 'Bearer learner-token'],
+      ['record_competition_entry', 'Bearer service']
+    ]);
+    expect(d.calls[2]?.args).toMatchObject({
+      p_world: 'gentle-lift',
+      p_status: 'done',
+      p_score: 100,
+      p_time_ms: 42_000
+    });
+  });
+
+  it('records a miss as failed, and refuses settings it can’t read or another format', async () => {
+    const d = db();
+    await handle(request(entry({ ...base, offset: 0 })), env, d);
+    expect(d.calls[2]?.args).toMatchObject({ p_status: 'failed', p_score: 0 });
+    expect((await handle(request(entry({ rpm: 20 })), env, db())).status).toBe(400);
+    expect((await handle(request(entry(base)), env, db('sim_challenge'))).status).toBe(400);
   });
 });
