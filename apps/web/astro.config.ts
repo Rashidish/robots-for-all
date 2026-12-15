@@ -96,6 +96,8 @@ export default defineConfig({
                     id
                   ) ||
                   /[\\/]src[\\/]code[\\/](robot|storage)\.ts$/.test(id) ||
+                  // The micro:bit's sensor controls, shared by the editor and the lab (EL-28).
+                  /[\\/]src[\\/](sim-sensors\.ts|components[\\/]SimSensors\.svelte)$/.test(id) ||
                   /[\\/]apps[\\/]web[\\/]simulator\.json$/.test(id)
               },
               {

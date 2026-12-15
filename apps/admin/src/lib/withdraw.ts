@@ -17,6 +17,7 @@ import { WITHDRAWN_PATH } from './merge';
 import { ELECTRONICS, ELECTRONICS_MAP } from './electronics';
 import { MACHINE } from './machines';
 import { CIRCUIT } from './circuits';
+import { CYBER } from './cyber';
 import { readItems, readLessons } from './review';
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
@@ -28,7 +29,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   machine: 'Machines topic',
   electronics: 'Electronics topic',
   electronics_map: 'Electronics map',
-  circuit: 'Lab circuit'
+  circuit: 'Lab circuit',
+  cyber: 'Cyber topic'
 };
 
 export interface LiveItem {
@@ -44,19 +46,21 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
- * seasons, published Machines and Electronics topics, published Electronics maps and published
- * lab circuits.
+ * seasons, published Machines, Electronics and Cyber topics, published Electronics maps and
+ * published lab circuits.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
-  const [lessons, worlds, seasons, machines, electronics, maps, circuits] = await Promise.all([
-    readLessons(gh),
-    gh.listDir('content/worlds'),
-    gh.listDir('content/seasons'),
-    readItems(gh, MACHINE),
-    readItems(gh, ELECTRONICS),
-    readItems(gh, ELECTRONICS_MAP),
-    readItems(gh, CIRCUIT)
-  ]);
+  const [lessons, worlds, seasons, machines, electronics, maps, circuits, cyber] =
+    await Promise.all([
+      readLessons(gh),
+      gh.listDir('content/worlds'),
+      gh.listDir('content/seasons'),
+      readItems(gh, MACHINE),
+      readItems(gh, ELECTRONICS),
+      readItems(gh, ELECTRONICS_MAP),
+      readItems(gh, CIRCUIT),
+      readItems(gh, CYBER)
+    ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
     out.push({ type: 'lesson', id: l.id, label: `${l.title} (${l.id})` });
@@ -79,6 +83,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'electronics_map', id: m.id, label: `${m.title} (${m.id})` });
   for (const c of circuits.filter((x) => x.status === 'published'))
     out.push({ type: 'circuit', id: c.id, label: c.id });
+  for (const t of cyber.filter((x) => x.status === 'published'))
+    out.push({ type: 'cyber', id: t.id, label: `${t.title} (${t.id})` });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }

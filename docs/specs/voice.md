@@ -1,0 +1,71 @@
+# Voice: read-aloud across the platform
+
+> **Version:** 0.1 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
+
+## 1. Purpose
+
+Many of our learners can't read yet (Grades R–2), read English as a second language, or have parents who don't read English. One voice pipeline makes fixed text speakable everywhere: made once, reviewed, saved for offline, served from our own domain. Junior comes first.
+
+## 2. Owner decisions (2026-12-14)
+
+- **Made once, never live.** Audio is generated from final, reviewed text in the back office, then served as files. No text-to-speech call at the moment a learner listens.
+- **Our own open-source voice for English:** Kokoro (Apache 2.0), run by us. A paid South African provider for home languages until open voices are good enough (Qfrency/CSIR first; ElevenLabs, ReadSpeaker or Narakeet to test).
+- **Never a child's voice**, real or cloned. The owner may clone his own voice, with consent recorded.
+- **Every file listened to by a person** before it is published, and labelled "voice made with AI".
+- **The device's own text-to-speech** stays the free, offline fallback where no file exists yet.
+
+## 3. Requirements
+
+| ID | Requirement |
+|---|---|
+| VO-1 | **One pipeline** in the back office (`apps/admin`): pick text (a lesson step, mission, story page, topic, question), choose voice and language, generate, listen, approve or redo. Every library uses it; no library builds its own. |
+| VO-2 | **Voice register**: each voice has a provider, licence (recorded, with a link), languages, whether it is AI or recorded, and whether commercial redistribution is allowed. A voice without a recorded licence can't be used. Not Piper, XTTS or F5-TTS until their model and voice licences allow commercial use. |
+| VO-3 | **Kokoro runs on our own machine** (the live server off-peak, or a laptop), never in the browser. Text goes to no outside service for English. |
+| VO-4 | **Outside providers** get only the published text, never learner data. Their commercial and redistribution terms are checked and recorded before first use (lawyer-review row). |
+| VO-5 | **Review**: a person listens to the whole file and ticks it; native speakers review each home language. A file is tied to a hash of its text: when the text changes, the file goes back to review and the player falls back to device voice until it is approved. |
+| VO-6 | **Pronunciation list** in the back office: names, "micro:bit", rand amounts, part names, per language. Applied before generating. |
+| VO-7 | **Files**: Opus in Ogg (MP3 fallback for old phones), mono, about 24 kbit/s (about 1 MB per 5 minutes); served from our domain; saved for offline with the lesson or topic; counted in the lesson's data budget only when the learner taps play or chooses "Save audio". |
+| VO-8 | **Player**: one shared, accessible "Read to me" button (play, pause, back 5 seconds, speed 0.75–1.25×), keyboard and screen-reader friendly, the current sentence highlighted where the text is on screen. Label "Voice made with AI" when the file is AI. |
+| VO-9 | **Fallback**: no approved file → the device's text-to-speech reads the text (label "Phone's voice"). Offline with no file and no device voice → the button is hidden. |
+| VO-10 | **Never children's voices**: no recording of learners, no cloning anyone but the owner (consent recorded). |
+| VO-11 | **Module switch** (modules spec): Voice on or off for the platform and per organisation, and per library (Junior, lessons, Cyber, parent messages, courses, events). |
+| VO-12 | **Counts only**: plays per file for impact reporting (anonymous, minimum group 10); nothing per learner. |
+
+## 4. Where voice is used (in order)
+
+1. **Junior (Grades R–2):** missions, story pages, part cards and every instruction. First.
+2. **Lessons:** "Read to me" on each PRIMM step and on safety notes (spoken warnings on craft knife, glue gun and battery steps).
+3. **Cyber library:** the books read aloud (CY-7), plus the parent discussion prompt.
+4. **Parent engagement:** the weekly question and its Try at home as a short voice note on WhatsApp and in the inbox, made once per question.
+5. **Home languages:** the same lesson heard in a home language once its spoken version is reviewed.
+6. **Machines and Electronics topics:** how it works, read aloud.
+7. **Simulator and blocks:** blocks say their name when tapped (Junior and Grade 3); pre-made robot phrases ("Too close!") a program can play.
+8. **Teacher courses:** narrated modules to listen to offline.
+9. **Competitions and events:** pre-made countdowns and announcements for the big screen.
+10. **Accessibility:** voice adds to proper screen-reader support; it never replaces it.
+
+## 5. Threat notes
+
+A provider keeping or training on our text (published text only; terms recorded, VO-4); a voice licence that forbids commercial use (register, VO-2); stale audio after a text edit (hash, VO-5); a cloned voice used without consent (owner only, VO-10); data costs (play or save only, VO-7); a fake "official" voice note (parent messages come only from our verified channel).
+
+## 6. Acceptance criteria
+
+- A Junior mission plays an approved AI file offline after first load, labelled "Voice made with AI".
+- Editing the mission text sends its file back to review and the player uses the phone's voice until approval.
+- A voice with no recorded licence can't be selected in the pipeline.
+- No request to an outside voice service happens when a learner presses play.
+- Switching Voice off for an organisation hides the button for its members.
+
+## 7. Work plan (queued in `docs/next.md`)
+
+- VO-a: voice register, pronunciation list and pipeline in the back office, with Kokoro (VO-1 to VO-6).
+- VO-b: the shared player, file format, offline saving and fallback (VO-7 to VO-9).
+- VO-c: Junior voiced (missions, stories, part cards).
+- VO-d: lessons and safety notes; then Cyber, parent voice notes, topics, simulator, courses and events in that order.
+- ⏸ **Owner:** choose the home-language provider after the terms check and native-speaker listening tests; decide whether to clone your own voice.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-14 | First draft from the planning chat (owner, 2026-12-14) |

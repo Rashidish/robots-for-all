@@ -73,6 +73,7 @@
     "back-office.md": "private",
     "badge-wall.md": "public",
     "build-together.md": "public",
+    "voice.md": "public",
     "caps-reference.md": "public",
     "competitions.md": "public",
     "cyber.md": "public",
@@ -110,6 +111,7 @@
       "0204": "public",
       "0205": "public",
       "0206": "public",
+      "0207": "private",
       "0208": "public",
       "0209": "public"
     }

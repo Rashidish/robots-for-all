@@ -16,9 +16,10 @@ const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 export async function capsReportLines(lessons: CollectionEntry<'lessons'>[]): Promise<string[]> {
-  const [machines, electronics] = await Promise.all([
+  const [machines, electronics, cyber] = await Promise.all([
     getCollection('machines'),
-    getCollection('electronics')
+    getCollection('electronics'),
+    getCollection('cyber')
   ]);
   const items: CapsItem[] = [
     ...lessons.map((l) => ({
@@ -33,6 +34,11 @@ export async function capsReportLines(lessons: CollectionEntry<'lessons'>[]): Pr
     })),
     ...electronics.map((t) => ({
       where: `content/electronics/${t.id}`,
+      codes: t.data.caps,
+      grades: t.data.grades
+    })),
+    ...cyber.map((t) => ({
+      where: `content/cyber/${t.id}`,
       codes: t.data.caps,
       grades: t.data.grades
     })),

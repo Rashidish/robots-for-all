@@ -1,6 +1,6 @@
 # Spec: Cyber library (online safety, from the *Stop! Think! Ask!* books)
 
-> **Version:** 0.1 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > **Source books (owner's own, still under review):** *Stop! Think! Ask!* Book 1 (ages 6–9), *Lookout FC* Book 2 (ages 9–12), *The Lookout* Book 3 (older teens, parents, teachers, staff). **No book text, pictures or names are imported until the owner uploads the reviewed final versions** (CY-0). Until then this spec fixes the shape only.
 > Builds on: Machines (`docs/specs/machines.md`) and Electronics (`docs/specs/electronics.md`) formats, Junior stories (`docs/specs/junior-stories.md`), parent engagement (`docs/specs/parent-engagement.md`), the simulator's radio, CAPS reference (`content/caps`).
 
@@ -36,7 +36,7 @@ Book 2 is for ages 9–12, so its chapters are read-along stories with pictures 
 | CY-4 | **Mpho the lookout rhino**: a cardboard rhino with a cork bird on a servo that flaps when a program raises an alarm; one template reused by every activity (Phase 1 build, Phase 2 control). |
 | CY-5 | **Safety rules in every activity**: made-up codes and passwords only; never practise on real accounts or phones; no real bank or network numbers printed (say "the number on your card or in your app"). |
 | CY-6 | **Read to me**: every story chapter and Junior story can be read aloud by the platform, with words highlighted as they are read (read-along), pause, replay a page and slower speed. |
-| CY-7 | **Recorded narration first**: each chapter has a recorded adult narration (the owner or a reviewed volunteer; never a child's voice), compressed for low data (about 1 MB per 5-minute chapter), saved for offline with the lesson. Where no recording exists yet, the device's own text-to-speech reads it (free, offline, quality varies by phone). |
+| CY-7 | **Narration made once, reviewed, served from our domain**: each chapter has an adult narration, never a child's voice (real or cloned). It is either recorded (the owner or a reviewed volunteer) or **made with AI from the final book text**: generated once, never live, listened to in full by a person before publishing, and labelled "voice made with AI" in the player and the credits. The owner may clone his own voice (his consent recorded); no other real person's voice is cloned. Audio is compressed for low data (about 1 MB per 5-minute chapter), served from our own domain and saved for offline with the lesson; no learner data reaches a voice provider. Providers to test (none chosen yet): ElevenLabs (English, Afrikaans, isiZulu), Qfrency/CSIR (all 11 official languages), ReadSpeaker and Narakeet (more SA languages), Google Cloud Text-to-Speech (cheaper), Kokoro (Apache 2.0, self-hosted). Not Piper, XTTS or F5-TTS until their model and voice licences allow commercial use. Before choosing: the provider's commercial and redistribution terms are checked and recorded, and native speakers do a listening test per language (CY-7a). Where no narration exists yet, the device's own text-to-speech reads it (free, offline, quality varies by phone). |
 | CY-8 | **Home languages**: narration and text per language as translations arrive (English first); the reader uses the device voice for a language only where it sounds acceptable, else falls back to English with the text shown. |
 | CY-9 | **Reading at home or in class**: the story works on a parent's phone, a learner's account, or the class projector (Junior projector layout). |
 | CY-10 | **Parent conversation**: each chapter has a `home_question` and a short Try at home (the chapter's rule, for example "agree a family code word"); the weekly parent message (parent engagement, WhatsApp or the parent's channel) sends it with a link to the read-aloud story, so a parent who can't read it can still listen with the child and talk. Buttons-only replies. |
@@ -89,11 +89,15 @@ Teaching attack ideas to children (only defensive versions; no real systems; CY-
 - **CY-b** Read to me: read-along with highlighting, recorded narration with device voice fallback, offline (CY-6 to CY-9).
 - **CY-c** micro:bit starter programs for Books 2 and 3 (CY-3, CY-5).
 - **CY-d** parent questions and Try at home, Book 3 modules, Lookout talk kit, help page, badges, helper tests (CY-10 to CY-13).
-- ⏸ **Owner:** upload the reviewed final books; record or approve narration (CY-0, CY-7).
+- ⏸ **Owner:** upload the reviewed final books; record or approve narration; pick the voice provider after its terms check and the native-speaker listening tests (CY-0, CY-7, CY-7a).
 - **CY-e** import the books' text and pictures through review, after the owner's upload.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-15 | CY-a3 built: the Phase 1 lesson *Lookout rhino* (`p1-lookout-01`) and its sheet `content/projects/p1-lookout-01/templates/lookout-rhino.ts` (body, two stands, lookout arm, bird wings, servo plate for Phase 2); the bird flaps on a lever pulled by a string; Phase 2 lessons (CY-c) reuse the sheet and move the arm with a micro servo. The rhino keeps the name *Lookout rhino* until the final books name it (CY-0). |
+| 0.4 | 2026-12-15 | CY-a2 built: Content → Cyber in the back office, reviewed like Machines and Electronics topics with the checklist *explains right, safe help steps, no real numbers, picture without words, age and language, CAPS, history, AI read*; no build test (migration 0207). The Mpho template moves to CY-a3. |
+| 0.3 | 2026-12-15 | CY-a1 built: `content/cyber/<id>/` on the shared topic engine with three families (*Lock your accounts*, *Spot the scam*, *Kind and private*), the body sections *How it works*, *Red flags*, *Do this instead*, *If it already happened*, no stand-ins or real part, grades from R (0); lessons list their Cyber topics in `cyber`. 13 topics (AI-drafted, in review, no book text). `/cyber/` shows the safety rules (CY-5) and that we never ask for codes (§6). *Cyber library* is core learning under the existing *libraries* module (CY-14); the *Read to me* and narration sub-switches come with CY-b. |
+| 0.2 | 2026-12-14 | CY-7: AI narration made once from the final text, reviewed, labelled, served from our domain; providers to test; terms and listening checks (owner, 2026-12-14) |
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |

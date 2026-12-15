@@ -6,6 +6,8 @@ import type { Circuit } from '../../../../packages/circuit/src/model';
 import { m } from '../i18n';
 import { labShop } from '../parts/lab-shop';
 import type { GoalCheck } from '../lab/goal';
+import type { Guide } from '../lab/guide';
+import { getTopics } from '../topics/load';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -15,15 +17,34 @@ interface Props {
   page: string;
   /** The circuit's challenge (EL-10), if it has one. */
   goal?: GoalCheck[] | null;
+  /** The circuit's steps for building it step by step (EL-24), if it has them. */
+  guide?: Guide | null;
+  /** The Electronics topics the page uses: their parts come first in the library (EL-18). */
+  kitTopics?: string[];
+  /** The lesson's `lab_view` (EL-16): the lab stays in that view. */
+  lockView?: 'breakout' | 'board' | 'diagram' | null;
 }
-const { id, circuit, page, goal = null } = Astro.props;
+const {
+  id,
+  circuit,
+  page,
+  goal = null,
+  guide = null,
+  kitTopics = [],
+  lockView = null
+} = Astro.props;
+const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => /^(lab|circuit)_/.test(key))
+    .filter(([key]) =>
+      /^(lab|circuit|gesture)_|^sim_(sensors|light|temperature|sound|gesture|more_gestures|tilt_[xyz]|tilt_phone(_no)?|compass)$/.test(
+        key
+      )
+    )
     // "{n}" stays a placeholder the lab fills in (e.g. "{n} LEDs are lit").
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+      (message as (i: Record<string, string>) => string)({ n: '{n}', m: '{m}' })
     ])
 );
 const shop = await labShop();
@@ -37,8 +58,12 @@ const shop = await labShop();
     data-labels={JSON.stringify(labels)}
     data-circuit={JSON.stringify(circuit)}
     data-goal={JSON.stringify(goal)}
+    data-guide={JSON.stringify(guide)}
     data-store={`rfa-lab-circuit:${page}:${id}`}
     data-shop={JSON.stringify(shop)}
+    data-topics={JSON.stringify(topics)}
+    data-kit={JSON.stringify(kitTopics)}
+    data-lock={lockView ?? ''}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -52,7 +77,12 @@ const shop = await labShop();
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
+      const guide = JSON.parse(target.dataset['guide'] ?? 'null') as unknown;
       const storeKey = target.dataset['store'];
+      const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
+      const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
+      const lock = target.dataset['lock'];
+      const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
         { name: string; zar: [number, number] }
@@ -67,6 +97,10 @@ const shop = await labShop();
               shop,
               start: start as never,
               goal: goal as never,
+              guide: guide as never,
+              topics,
+              kitTopics,
+              lockView,
               ...(storeKey ? { storeKey } : {})
             }
           });

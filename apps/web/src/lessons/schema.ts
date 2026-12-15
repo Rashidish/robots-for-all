@@ -1,6 +1,7 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
 import { CAPS_CODE, CAPS_CODE_HINT } from '../../../../packages/settings/src/caps';
+import { cyberId } from '../cyber/schema';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
@@ -98,6 +99,8 @@ export const lessonSchema = z
     machines: z.array(machineId).default([]),
     /** Electronics topics this lesson uses (electronics spec EL-4): facts, not words. */
     electronics: z.array(electronicsId).default([]),
+    /** Cyber topics this lesson uses (cyber spec CY-1, CY-2): facts, not words. */
+    cyber: z.array(cyberId).default([]),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),
@@ -182,6 +185,8 @@ export const lessonSchema = z
       )
       .nullable()
       .default(null),
+    /** Locks the lab to one view (EL-16), e.g. `board` for a lesson about the breadboard. */
+    lab_view: z.enum(['breakout', 'board', 'diagram']).nullable().default(null),
     /**
      * The CAPS Coding and Robotics codes the lesson covers (content/caps); required on Junior
      * lessons. Read with its grades in the build's CAPS report (apps/web/src/caps/report.ts).
@@ -283,6 +288,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => l.lab_view === null || l.lab !== null, {
+    message: 'lab_view needs a lab (it locks the lab to one view)',
+    path: ['lab_view']
+  })
   .refine((l) => !l.evidence || l.evidence.circuit === 'off' || l.lab !== null, {
     message: 'evidence.circuit needs a lab (the circuit is handed in from it)',
     path: ['evidence']

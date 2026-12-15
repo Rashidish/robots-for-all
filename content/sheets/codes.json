@@ -328,6 +328,39 @@
       "I can change one link and describe what happens to the wave"
     ]
   },
+  "p1-lookout-01-3cc54d": {
+    "lesson": "p1-lookout-01",
+    "lang": "en",
+    "title": "Lookout rhino",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 9
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 3
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the pivot, the effort and the load on my lookout arm",
+      "I can make the bird rise higher by changing where the string or pivot is",
+      "I can explain why the bird is a warning signal",
+      "I can name one warning sign in a message and say what I would do"
+    ]
+  },
   "p1-motor-01-a27ad2": {
     "lesson": "p1-motor-01",
     "lang": "en",
