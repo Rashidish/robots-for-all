@@ -65,6 +65,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | # | Check | Done |
 |---|---|---|
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
+| B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
 | B303 | **The lab's first view and a lesson's lock** (EL-f2): on a cheap Android phone, open the lab on the LED topic for the first time. Does it open in Breakout, and is it clear how to wire there? Then open *Light an LED safely* (locked to the breadboard): is the note about the view clear to a Grade 4 learner, and is nothing missing without the view switch? | | |
 | B302 | **The lab's parts library** (EL-g2): on a cheap Android phone, open the lab and tap *Parts library*. Does the sheet slide up and stay usable with one thumb? Are the pictures clear at that size, and do the voltages and jobs make sense to a Grade 6 learner? Open a lab lesson: are only that lesson's parts shown until *Show all parts*? Switch on flight mode after opening the library once: do the pictures still show? Does a screen reader name the sheet, the family buttons and each *Add* button? | | |
 | B301 | **The lab's status bar, pin facts and power warnings** (EL-g3): on a cheap Android phone, open the lab and build a circuit with a mistake (an LED the wrong way round, then a motor on a battery pack with the grounds apart). Does the status bar say what's wrong in words a Grade 6 learner understands, and does *Fix* put it right? Is the total current believable for the circuit? In the breakout view tap *Pin facts* and each pin: are the facts right for a micro:bit V2 (an electronics teacher checks P3 to P20 against the board's pinout)? Does a screen reader announce the status when it changes? | | |
@@ -388,6 +389,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | Version | Date | Change |
 |---|---|---|
 | 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
+| 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
 | 2.90 | 2026-12-14 | B303: the lab's first view and a lesson's lock (EL-f2) |
 | 2.89 | 2026-12-14 | B302: the lab's parts library (EL-g2) |
 | 2.88 | 2026-12-14 | B301: the lab's status bar, pin facts and power warnings (EL-g3) |
