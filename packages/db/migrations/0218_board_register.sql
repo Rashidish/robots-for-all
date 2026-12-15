@@ -47,7 +47,7 @@ create unique index boards_context on public.boards
 alter table public.boards enable row level security;
 revoke all on public.boards from public, anon, authenticated;
 
-/** Is the board register open? The site asks before it sends a board's ID (EL-37). */
+/** Is the board register open? A signed-in person's phone asks before it sends a board's ID (EL-37). */
 create function public.board_register_open() returns boolean
 language sql stable security definer
 set search_path = ''
@@ -126,5 +126,5 @@ end
 $$;
 
 revoke all on function public.board_register_open(), public.board_seen(text, text) from public;
-grant execute on function public.board_register_open() to anon, authenticated;
+grant execute on function public.board_register_open() to authenticated;
 grant execute on function public.board_seen(text, text) to authenticated;
