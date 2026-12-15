@@ -66,6 +66,9 @@
 
 - [x] **LIC-1: licence and the open/closed boundary** (2026-12-12, #468) (owner, 2026-12-12): replace the MIT `LICENSE` with an all-rights-reserved notice (© Rashid Ishmail; "free for non-commercial use" comes with the public repository, REPO-1) and set `"license": "UNLICENSED"` in every `package.json`; add a check in CI that nothing outside `apps/admin` imports from `apps/admin`, and that back-office-only logic (module grants, packages, bulk changes, reports, AI generation, review workflow) lives in `apps/admin`, not in shared packages (CLAUDE.md §9.12).
 - [x] **SPLIT-1: build with the split in mind** (2026-12-14, #523: `docs/split-classes.json` and `scripts/split-classes.test.ts`; migrations up to 0199 are the baseline that M3 cuts, 0200 on have one class each) (owner, 2026-12-14; ADR-0029's classes, CLAUDE.md §9.12): `docs/split-classes.json` lists every app, package, script, spec folder and migration as `public` or `private` (from ADR-0029's table); a CI check fails when a new one isn't listed, when public code imports a private part (`apps/admin`, `apps/helper`, private packages), or when a new migration mixes public and private objects. Small, so the split in version 2 stays mechanical.
+- [ ] **CI-1: brand pass on every page** (owner, 2026-12-14: "the kit list works, but the page is not the Robots For All CI; I noticed this on many pages"). Bring every page of the site, and the back office's own pages, to `docs/brand.md` §2–§5b and the reference layouts (`brand/layouts/RFA_app_layouts_v1.1.png`): the shared frame (header with the logo file and search; the banner with a straight bottom edge, rounded corners, white dot grid, white text 24 px or larger only; content on white; the bottom menu with the active item petrol); headings in ink, never petrol; Lucide icons from `brand/icons/icons.json` only, in petrol, on rounded white tiles; cards white with the 1 px `#E7EAEC` border and 12 px radius; primary and secondary buttons as §5; chips gold-tint with gold ink; nothing off the palette. Start with the kit page, then every page in order of traffic.
+  - **Checks in CI, so it stays fixed:** no colour outside `styles/tokens.css` in any page or component; every page renders through the shared frame (header, banner, bottom menu) unless it is a print or projector view; no icon that isn't in the icon map; no heading in petrol; banner text under 24 px fails.
+  - **For the owner:** a gallery page on the drafts preview with a 360 px screenshot of every page (made in CI), each ticked against the §5b checklist, so the owner reviews the whole site in one place. Anything that can't follow the CI says why in the PR.
 - [x] **SEC-1: clear the new npm audit findings** (done 2026-12-02, #216: cross-spawn 7.1.2, ws 8.23.1) (2026-12-02: CI's `npm audit --audit-level=high` now fails on every branch: cross-spawn 7.0.0–7.0.6 critical, GHSA-ghv9-86vm-4v8m; ws 8.0.0–8.22.2 high, GHSA-37g9-w4hg-h9qr, through miniflare, wrangler, @cloudflare/vite-plugin and @astrojs/cloudflare). Update to fixed versions (overrides where a parent hasn't caught up), keep the lockfile committed, record any breaking change in the PR, and keep every check green. CLAUDE.md §7: high and critical findings are fixed before merging.
 
 ### Junior (spec `docs/specs/junior.md` v0.5, CAPS alignment approved 2026-11-28)
@@ -521,7 +524,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **EL-h: guided build, code panel, serial window** (EL-24, EL-27 to EL-29), split in four:
   - [x] **EL-h1: guided build** (2026-12-15, #540) (EL-24): a starting circuit lists its steps (`guide` in `content/circuits/<id>.json`); *Build it step by step* takes those parts and wires out, a dashed outline on the breadboard shows where the step's parts go, and the next step opens once they are in place. First on the LED topic's circuit; reviewers see the step count.
   - [ ] **EL-h2: code panel and sensors to play with** (EL-27, EL-28): Blocks or Python over the circuit with one large Start/Stop; a hand for the distance sensor, light and temperature sliders, buttons, tilt or a slider.
-  - [ ] **EL-h3: serial window** (EL-29): what the program prints, from the simulator and a real board, with a live graph (up to 3 lines), pause, clear and save as CSV, attachable to a hand-in.
+  - [x] **EL-h3: serial window** (2026-12-15, #541) (EL-29): what the program prints, from the simulator and a real board, with a live graph (up to 3 lines), pause, clear and save as CSV, attachable to a hand-in.
   - [ ] **EL-h4: teachers switch the guide off for a task** (EL-24): an assignment setting that hides *Build it step by step*; comes with the assignment's task settings.
 - [ ] **EL-i: snapshots** (EL-30 to EL-32): the three views as pictures plus code and circuit, handed in to assignments, challenges, competitions and projects.
 - [ ] **EL-j: more controllers** (EL-33 to EL-36): ADR for controller profiles first, then Raspberry Pi Pico and ESP32 (MicroPython), extension boards as parts.
@@ -539,6 +542,14 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **CY-d: parents, adults and helper** (CY-10 to CY-13): weekly question and Try at home per chapter with a link to the read-aloud story, Book 3 modules, Lookout talk kit, help page, badges, helper safety tests.
 - [ ] ⏸ **Owner: upload the reviewed final Stop! Think! Ask! books** and record or approve narration (CY-0, CY-7). Then **CY-e**: import text and pictures through review.
 - [ ] ⏸ **Owner review** on the drafts preview, then a pilot with one foundation once the lawyer signs off the licence template.
+
+### Voice (spec `docs/specs/voice.md` v0.1, approved in principle 2026-12-14)
+
+- [ ] **VO-a: voice pipeline in the back office** (VO-1 to VO-6): voice register with licences, pronunciation list, generate with Kokoro on our own machine, listen and approve, text hash sends edited text back to review.
+- [ ] **VO-b: the shared "Read to me" player** (VO-7 to VO-9, VO-11, VO-12): Opus files from our domain, offline saving, phone's voice fallback, labels, module switch, anonymous play counts.
+- [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
+- [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
+- ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 

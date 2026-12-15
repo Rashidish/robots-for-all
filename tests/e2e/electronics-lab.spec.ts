@@ -786,3 +786,65 @@ test.describe('Guided build (electronics lab EL-24)', () => {
     );
   });
 });
+
+test.describe('The serial window (electronics lab EL-29)', () => {
+  const saveProgram = (python: string) => {
+    window.localStorage.setItem(
+      'rfa-code-v1',
+      JSON.stringify({
+        current: 'p1',
+        programs: { p1: { id: 'p1', name: 'Light meter', updated: 1, workspace: {}, python } }
+      })
+    );
+  };
+
+  test('with a micro:bit on the board, the window waits for printing', async ({ page }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial).toContainText('Nothing printed yet.');
+    await expect(serial.getByRole('button', { name: 'Save as CSV' })).toBeDisabled();
+    await expect(serial.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  });
+
+  test('what the program prints shows as text and a graph, and saves as CSV', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(
+      saveProgram,
+      'from microbit import *\nn = 0\nwhile True:\n    n += 1\n    print("light:", n * 10)\n    sleep(100)\n'
+    );
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'micro:bit program' });
+    await panel.getByRole('button', { name: 'Run' }).click();
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial.getByRole('log')).toContainText('light: 30', { timeout: 30_000 });
+    await expect(serial.getByRole('img', { name: /^Graph of the numbers printed/ })).toBeVisible();
+    await serial.getByRole('button', { name: 'Pause' }).click();
+    const download = page.waitForEvent('download');
+    await serial.getByRole('button', { name: 'Save as CSV' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('serial-log.csv');
+    const csv = await file.createReadStream().then(async (stream) => {
+      let text = '';
+      for await (const chunk of stream) text += String(chunk);
+      return text;
+    });
+    expect(csv.split('\n')[0]).toBe('seconds,line,1');
+    expect(csv).toContain(',light: 10,10');
+    await serial.getByRole('button', { name: 'Clear' }).click();
+    await expect(serial).toContainText('Nothing printed yet.');
+  });
+});
