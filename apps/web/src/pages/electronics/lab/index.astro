@@ -6,6 +6,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/components.css';
 import { m } from '../../../i18n';
 import { labShop } from '../../../parts/lab-shop';
+import { getTopics } from '../../../topics/load';
 
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -13,16 +14,22 @@ const labels = Object.fromEntries(
     // "{n}" stays a placeholder the lab fills in (e.g. "{n} LEDs are lit").
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+      (message as (i: Record<string, string>) => string)({ n: '{n}', m: '{m}' })
     ])
 );
 const shop = await labShop();
+const topics = (await getTopics('electronics')).map((topic) => topic.id);
 ---
 
 <BaseLayout title={m.lab_title()} description={m.lab_intro()}>
   <h1>{m.lab_title()}</h1>
   <p>{m.lab_intro()}</p>
-  <div id="lab" data-labels={JSON.stringify(labels)} data-shop={JSON.stringify(shop)}>
+  <div
+    id="lab"
+    data-labels={JSON.stringify(labels)}
+    data-shop={JSON.stringify(shop)}
+    data-topics={JSON.stringify(topics)}
+  >
     <p>{m.lab_loading()}</p>
   </div>
 </BaseLayout>
@@ -35,6 +42,7 @@ const shop = await labShop();
       string,
       { name: string; zar: [number, number] }
     >;
+    const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
     void Promise.all([
       import('svelte'),
       import('../../../components/CircuitLab.svelte'),
@@ -54,7 +62,9 @@ const shop = await labShop();
       }
       mount(CircuitLab, {
         target,
-        props: opened ? { labels, shop, start: opened, storeKey: key } : { labels, shop }
+        props: opened
+          ? { labels, shop, topics, start: opened, storeKey: key }
+          : { labels, shop, topics }
       });
     });
   }
