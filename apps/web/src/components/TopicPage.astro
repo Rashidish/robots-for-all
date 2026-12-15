@@ -237,7 +237,7 @@ const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRec
     />
   )}
 
-  {tryIt && <TryItEmbed file={tryIt} />}
+  {tryIt && <TryItEmbed machines={tryIt.machines} />}
 
   {topicLessons.length > 0 && (
     <section aria-labelledby="topic-lessons-title">

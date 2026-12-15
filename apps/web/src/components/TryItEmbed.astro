@@ -1,15 +1,16 @@
 ---
-// Try it on a Machines topic page (machines spec §14, TI-1, TI-8): the topic's machines from
-// content/machines/<id>/try-it.json, each opened on the page with one tap. The engine's script
+// Try it on a Machines topic page, and on a lesson page for the topics the lesson uses (machines
+// spec §14, TI-1, TI-8): machines from content/machines/<id>/try-it.json, each opened on the page
+// with one tap. The engine's script
 // loads only then, so the page stays light; the machine itself is on the page, so it opens
 // offline once the page is.
-import type { TryItFile } from '../../../../packages/sim/src/tryit';
+import type { Machine } from '../../../../packages/sim/src/tryit';
 import { m } from '../i18n';
 
 interface Props {
-  file: TryItFile;
+  machines: readonly Machine[];
 }
-const { file } = Astro.props;
+const { machines } = Astro.props;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => key.startsWith('tryit_'))
@@ -25,18 +26,14 @@ const labels = Object.fromEntries(
 );
 ---
 
-<section class="tryit-embed" aria-labelledby="tryit-title">
+<section class="tryit-embed" aria-labelledby="tryit-title" data-labels={JSON.stringify(labels)}>
   <h2 id="tryit-title">{m.tryit_title()}</h2>
   <p>{m.tryit_about()}</p>
-  {file.machines.map((machine) => (
-    <div
-      class="tryit-target"
-      data-labels={JSON.stringify(labels)}
-      data-machine={JSON.stringify(machine)}
-    >
+  {machines.map((machine) => (
+    <div class="tryit-target" data-machine={JSON.stringify(machine)}>
       <button type="button" class="button tryit-open">
         {m.tryit_open()}
-        {file.machines.length > 1 && (
+        {machines.length > 1 && (
           <>
             :{' '}
             {(m as unknown as Record<string, () => string>)[
@@ -52,7 +49,8 @@ const labels = Object.fromEntries(
 <script>
   for (const target of document.querySelectorAll<HTMLElement>('.tryit-target')) {
     target.querySelector('.tryit-open')?.addEventListener('click', () => {
-      const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+      const section = target.closest<HTMLElement>('.tryit-embed');
+      const labels = JSON.parse(section?.dataset['labels'] ?? '{}') as Record<string, string>;
       const machine = JSON.parse(target.dataset['machine'] ?? 'null') as unknown;
       void Promise.all([import('svelte'), import('./TryIt.svelte')]).then(
         ([{ mount }, { default: TryIt }]) => {

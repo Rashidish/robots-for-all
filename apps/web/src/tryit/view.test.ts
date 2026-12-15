@@ -18,6 +18,7 @@ import {
   measureLines,
   questionKey,
   sliderKey,
+  speedArrows,
   tryItCsv,
   turnsForOne
 } from './view';
@@ -99,6 +100,24 @@ describe('drawing', () => {
     expect(toothAt(a, 12, 0)).toBe(true);
     expect(toothAt(b, 36, 180)).toBe(false);
     expect(toothAt(b, 36, 0)).toBe(!toothAt(c, 15, 180));
+  });
+
+  it('speed arrows: the faster gear has the longer arrow, turning the other way', () => {
+    const values = { rpm: 10, t1: 12, t2: 36, t3: 0, t4: 0 };
+    const arrows = speedArrows('gear-train', values, 1);
+    const [g1, g2] = ['g1', 'g2'].map((id) => arrows.find((a) => a.id === id));
+    expect(g1 && g2).toBeTruthy();
+    // Rim speed is the same where they mesh, so at the top the arrows are equal and opposite.
+    expect(Math.abs(g1?.dx ?? 0)).toBeCloseTo(Math.abs(g2?.dx ?? 0), 1);
+    expect(Math.sign(g1?.dx ?? 0)).toBe(-Math.sign(g2?.dx ?? 0));
+  });
+
+  it('speed arrows: a slider at the end of its stroke is still', () => {
+    const values = { rpm: 30, crank: 20, rod: 80 };
+    const atEnd = speedArrows('crank-slider', values, 0).find((a) => a.id === 'slider');
+    const midway = speedArrows('crank-slider', values, 0.5).find((a) => a.id === 'slider');
+    expect(atEnd).toBeUndefined();
+    expect(Math.abs(midway?.dx ?? 0)).toBeGreaterThan(5);
   });
 
   it('a gear has its teeth', () => {

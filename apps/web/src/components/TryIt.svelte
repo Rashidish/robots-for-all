@@ -27,6 +27,7 @@
     measureLines,
     questionKey,
     sliderKey,
+    speedArrows,
     TRAIL,
     tryItCsv,
     turnsForOne
@@ -50,6 +51,7 @@
   let idlePaused = $state(false);
   let predicted = $state<string | null>(null);
   let trail = $state(false);
+  let arrows = $state(false);
   let reduced = false;
   let visible = true;
   let lastTouch = 0;
@@ -59,6 +61,9 @@
   const box = $derived(frameBox(machine, values));
   const frame = $derived(frameAt(machine.kind, values, seconds));
   const lines = $derived(measureLines(machine.kind, level, frame.measures));
+  const speeds = $derived(
+    arrows && level === 'senior' ? speedArrows(machine.kind, values, seconds) : []
+  );
   /** Each gear's turn so the teeth interlock (by its id: g1, g2, …). */
   const mesh = $derived.by(() => {
     const gears = frameAt(machine.kind, values, 0).shapes.filter((x) => x.type === 'gear');
@@ -293,6 +298,19 @@
     role="img"
     aria-label={fill('tryit_picture', t(machineKey(machine.kind)))}
   >
+    <defs>
+      <marker
+        id={`${uid}-head`}
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto-start-reverse"
+      >
+        <path class="arrow-head" d="M0 0L10 5L0 10z" />
+      </marker>
+    </defs>
     {#if trail && level === 'senior' && path.length > 1}
       <polyline class="trail" points={path.map(([x, y]) => `${x},${y}`).join(' ')} />
     {/if}
@@ -334,6 +352,16 @@
       {:else if s.type === 'joint'}
         <circle class="joint" class:fixed={s.fixed} cx={s.x} cy={s.y} r="3" />
       {/if}
+    {/each}
+    {#each speeds as a (a.id)}
+      <line
+        class="arrow"
+        x1={a.x}
+        y1={a.y}
+        x2={a.x + a.dx}
+        y2={a.y + a.dy}
+        marker-end={`url(#${uid}-head)`}
+      />
     {/each}
   </svg>
 
@@ -438,6 +466,10 @@
           {t('tryit_trail')}
         </label>
       {/if}
+      <label class="check">
+        <input type="checkbox" bind:checked={arrows} />
+        {t('tryit_arrows')}
+      </label>
       {#if graphId}
         <svg
           class="graph"
@@ -532,6 +564,13 @@
     stroke-width: 1;
   }
   .joint.fixed {
+    fill: var(--color-text);
+  }
+  .arrow {
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+  .arrow-head {
     fill: var(--color-text);
   }
   .trail {

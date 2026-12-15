@@ -66,6 +66,22 @@ test.describe('Try it (machines TI-a2)', () => {
     });
     expect(csv.split('\n')[0]).toContain('seconds,Slider distance from the crank (mm)');
     expect(csv.split('\n').length).toBeGreaterThan(3);
+    // Speed arrows on the moving parts (TI-4).
+    await expect(section.locator('line.arrow')).toHaveCount(0);
+    await section.getByRole('checkbox', { name: 'Show speed arrows' }).check();
+    await expect(section.locator('line.arrow').first()).toBeAttached();
+  });
+
+  test('a lesson opens the machines of the topics it uses (TI-1)', async ({ page }) => {
+    await page.goto('/lessons/p1-gear-01/');
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section
+      .getByRole('button', { name: /^Start the machine on screen/ })
+      .first()
+      .click();
+    await expect(section.getByRole('img', { name: /^The machine:/ })).toBeVisible();
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
   });
 
   test('a linkage that can’t be joined up says it locks', async ({ page }) => {
