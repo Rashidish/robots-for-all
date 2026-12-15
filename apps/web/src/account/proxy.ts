@@ -218,6 +218,9 @@ export const RPC = new Set([
   // Junior stories sets (migration 0033).
   'set_class_stories',
   'my_story_sets',
+  // Try it challenges set for a class (migration 0210).
+  'set_class_challenges',
+  'my_challenge_sets',
   'mark_taught_on_paper',
   'unmark_taught_on_paper',
   'my_basics_done',
@@ -518,6 +521,7 @@ export const TABLES = new Set([
   'junior_observations',
   'junior_checks',
   'class_story_sets',
+  'class_challenge_sets',
   'taught_on_paper',
   'course_module_passes',
   'course_final_checks',
