@@ -1,0 +1,52 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Three seconds",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "motor",
+            "action": "stop"
+          },
+          {
+            "type": "show_icon",
+            "icon": "NO"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "show_icon",
+            "icon": "YES"
+          },
+          {
+            "type": "motor",
+            "action": "forward"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 3000
+            }
+          },
+          {
+            "type": "motor",
+            "action": "stop"
+          },
+          {
+            "type": "show_icon",
+            "icon": "NO"
+          }
+        ]
+      }
+    ]
+  }
+}
