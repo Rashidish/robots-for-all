@@ -17,10 +17,6 @@ import { isOff } from '../withdrawn';
 import { getRecipes, recipeName } from '../recipes/load';
 import { recipesUsing } from '../recipes/schema';
 import HistoryFact from './HistoryFact.astro';
-import LabEmbed from './LabEmbed.astro';
-import TryItEmbed from './TryItEmbed.astro';
-import { topicTryIt } from '../tryit/load';
-import { startingCircuit, startingGoal, startingGuide } from '../lab/circuits';
 
 interface Props {
   kind: TopicKind;
@@ -36,13 +32,6 @@ const { data } = local;
 const electronics = 'boards' in data ? data : null;
 const boxFirst = electronics !== null && safetyFirst(electronics);
 const textLang = local.lang === pageLang() ? undefined : local.lang;
-// The electronics lab with this topic's starting circuit (electronics lab EL-b2), when reviewed.
-const labId = 'lab' in topic.data ? topic.data.lab : null;
-const labCircuit = labId ? startingCircuit(labId, __RFA_SHOW_DRAFTS__) : null;
-const labGoal = labId ? startingGoal(labId, __RFA_SHOW_DRAFTS__) : null;
-const labGuide = labId ? startingGuide(labId, __RFA_SHOW_DRAFTS__) : null;
-// The interactive machine (machines spec §14, TI-1), when this topic has a reviewed one.
-const tryIt = kind === 'machines' ? topicTryIt(topic.id, __RFA_SHOW_DRAFTS__) : null;
 const { Content } = await render(local.entry);
 const withdrawnHere = isOff(KINDS[kind].withdrawn, topic.id);
 
@@ -226,18 +215,9 @@ const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRec
     </section>
   )}
 
-  {labId && labCircuit && (
-    <LabEmbed
-      id={labId}
-      circuit={labCircuit}
-      goal={labGoal}
-      guide={labGuide}
-      page={`${route}/${topic.id}`}
-      kitTopics={kind === 'electronics' ? [topic.id] : []}
-    />
-  )}
-
-  {tryIt && <TryItEmbed machines={tryIt.machines} challenges={tryIt.challenges ?? []} />}
+  {/* The electronics lab (EL-b2) or Try it (TI-1), passed in by the kind's own page so the
+      other kinds never load its code or styles (topic page budget). */}
+  <slot name="embed" />
 
   {topicLessons.length > 0 && (
     <section aria-labelledby="topic-lessons-title">

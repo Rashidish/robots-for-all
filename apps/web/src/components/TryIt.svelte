@@ -32,8 +32,6 @@
   import { printLink } from '../tryit/print';
   import { bestOf, fetchStars, queueStars, sendStars } from '../tryit/sync';
   import { fetchSets, keptSets, setTarget, type Sets } from '../tryit/sets';
-  import { challengeHandIn } from '../tryit/handin';
-  import { browserHandIns, sendHandIns } from '../submit/outbox';
   import {
     browserStore,
     currentLearner,
@@ -150,22 +148,23 @@
   async function handInSolved() {
     if (!go || solved === null || !learner || handedIn) return;
     const me = learner;
+    const solvedGo = {
+      challenge: go.c.id,
+      kind: machine.kind,
+      values: solvedValues,
+      target: go.target,
+      stars: solved,
+      changes
+    };
+    const name = t(`tryit_ch_${go.c.id}_name`);
     try {
+      // Loaded on the first tap only: the topic page stays inside its size budget (§9.6).
+      const [{ challengeHandIn }, { browserHandIns, sendHandIns }] = await Promise.all([
+        import('../tryit/handin'),
+        import('../submit/outbox')
+      ]);
       const store = browserHandIns();
-      await store.put(
-        await challengeHandIn(
-          me.learnerId,
-          {
-            challenge: go.c.id,
-            kind: machine.kind,
-            values: solvedValues,
-            target: go.target,
-            stars: solved,
-            changes
-          },
-          t(`tryit_ch_${go.c.id}_name`)
-        )
-      );
+      await store.put(await challengeHandIn(me.learnerId, solvedGo, name));
       handedIn = 'saved';
       if (!navigator.onLine) return;
       const r = await sendHandIns(store, me.learnerId, me.token, fetch);
