@@ -24,7 +24,10 @@ export const KINDS = [
   'lever',
   'wheel-axle',
   'scissor',
-  'u-joint'
+  'u-joint',
+  'flywheel',
+  'spring',
+  'damper'
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -40,10 +43,11 @@ export interface ParamDef {
 }
 
 /** What a machine can be asked to predict before Start (TI-5), with its possible answers. */
-export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully' | 'effort';
+export type Prediction = 'direction' | 'speed' | 'stroke' | 'turns-fully' | 'effort' | 'coast';
 export const ANSWERS: Record<Prediction, readonly string[]> = {
   direction: ['same', 'opposite'],
   effort: ['more', 'less'],
+  coast: ['longer', 'shorter'],
   speed: ['faster', 'slower', 'same'],
   stroke: ['longer', 'shorter'],
   'turns-fully': ['yes', 'no']
@@ -224,6 +228,43 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
     measures: ['outputRpm', 'minRpm', 'maxRpm', 'speedNow', 'lag'],
     steady: ['outputRpm', 'minRpm', 'maxRpm'],
     predictions: ['speed']
+  },
+  flywheel: {
+    // A motor gives the flywheel a push of energy once a turn; friction takes the same back.
+    params: [
+      RPM,
+      { id: 'diameter', min: 40, max: 200, step: 1, unit: 'mm' },
+      { id: 'mass', min: 50, max: 1000, step: 50, unit: 'g' },
+      { id: 'kick', min: 0.1, max: 5, step: 0.1, unit: 'count' }
+    ],
+    measures: ['energy', 'wobble', 'coastTurns', 'flywheelRpm'],
+    steady: ['energy', 'wobble', 'coastTurns'],
+    predictions: ['coast']
+  },
+  spring: {
+    // A weight hangs on a spring; a crank moves the spring's top up and down.
+    params: [
+      RPM,
+      { id: 'stiffness', min: 20, max: 200, step: 1, unit: 'count' },
+      { id: 'weight', min: 100, max: 1000, step: 50, unit: 'g' },
+      { id: 'shake', min: 2, max: 20, step: 1, unit: 'mm' }
+    ],
+    measures: ['stretch', 'naturalBpm', 'amplitude', 'bob'],
+    steady: ['stretch', 'naturalBpm', 'amplitude'],
+    predictions: ['stroke']
+  },
+  damper: {
+    // The same, with a damper beside the spring soaking up the bounce.
+    params: [
+      RPM,
+      { id: 'stiffness', min: 20, max: 200, step: 1, unit: 'count' },
+      { id: 'weight', min: 100, max: 1000, step: 50, unit: 'g' },
+      { id: 'shake', min: 2, max: 20, step: 1, unit: 'mm' },
+      { id: 'damping', min: 5, max: 100, step: 5, unit: 'count' }
+    ],
+    measures: ['naturalBpm', 'amplitude', 'peakAmplitude', 'bob'],
+    steady: ['naturalBpm', 'amplitude', 'peakAmplitude'],
+    predictions: ['stroke']
   }
 };
 
@@ -572,7 +613,115 @@ export function frameAt(kind: Kind, v: Record<string, number>, seconds: number):
       return scissor(v, theta);
     case 'u-joint':
       return uJoint(v, theta);
+    case 'flywheel':
+      return flywheel(v, theta);
+    case 'spring':
+      return bouncer(v, theta, 0.05, false);
+    case 'damper':
+      return bouncer(v, theta, (v['damping'] ?? 5) / 100, true);
   }
+}
+
+/**
+ * A flywheel (a solid disc, I = ½ m r²) turning at `rpm`: it stores ½ I ω². Once a turn the motor
+ * gives it `kick` millijoules and friction takes as much back, so its speed rises and falls by
+ * about kick ÷ (I ω²) of itself; with the motor off, it coasts for its energy ÷ kick turns.
+ */
+function flywheel(v: Record<string, number>, theta: number): Frame {
+  const r = (v['diameter'] ?? 100) / 2000; // m
+  const m = (v['mass'] ?? 200) / 1000; // kg
+  const kick = (v['kick'] ?? 1) / 1000; // J
+  const w = ((v['rpm'] ?? 0) * TAU) / 60;
+  const inertia = 0.5 * m * r * r;
+  const stored = 0.5 * inertia * w * w;
+  const wobble = inertia * w * w > 0 ? Math.min(1, kick / (inertia * w * w)) : 1;
+  // Faster just after each kick, slower just before the next.
+  const angle = theta + (wobble / 2) * (1 - Math.cos(theta));
+  const now = (v['rpm'] ?? 0) * (1 + (wobble / 2) * Math.sin(theta));
+  const rr = (v['diameter'] ?? 100) / 2;
+  const [mx, my] = fromTop(rr - 6, deg(angle));
+  return {
+    shapes: [
+      { type: 'disc', id: 'flywheel', x: 0, y: 0, r: rr, angle: deg(angle) },
+      { type: 'joint', id: 'rim-mark', x: mx, y: my, fixed: false },
+      { type: 'joint', id: 'axle', x: 0, y: 0, fixed: true }
+    ],
+    lock: null,
+    measures: {
+      energy: round(stored * 1000, 1),
+      wobble: round(wobble * 100, 1),
+      coastTurns: round(kick > 0 ? stored / kick : 0, 1),
+      flywheelRpm: round(now, 1)
+    }
+  };
+}
+
+/**
+ * A weight on a spring (Hooke's law: it stretches weight × g ÷ stiffness), its top moved up and
+ * down `shake` mm by a crank. It bounces by itself at √(stiffness ÷ mass) radians a second; shaken
+ * near that speed the bounce grows (resonance), as much as the damping lets it.
+ */
+function bouncer(v: Record<string, number>, theta: number, zeta: number, damper: boolean): Frame {
+  const k = v['stiffness'] ?? 50; // N/m
+  const m = (v['weight'] ?? 500) / 1000; // kg
+  const shake = v['shake'] ?? 5;
+  const wn = Math.sqrt(k / m);
+  const natural = (wn * 60) / TAU;
+  const ratio = (v['rpm'] ?? 0) / natural;
+  const gain = 1 / Math.sqrt((1 - ratio * ratio) ** 2 + (2 * zeta * ratio) ** 2);
+  const lagAngle = Math.atan2(2 * zeta * ratio, 1 - ratio * ratio);
+  const peak = zeta < Math.SQRT1_2 ? 1 / (2 * zeta * Math.sqrt(1 - zeta * zeta)) : 1;
+  const stretch = (m * 9.81 * 1000) / k; // mm
+  const amplitude = shake * gain;
+  // The top and the weight, drawn shorter than true scale beyond 60 mm of stretch.
+  const top = -shake * Math.cos(theta);
+  const bob = amplitude * Math.cos(theta - lagAngle);
+  const rest = 30 + Math.min(stretch, 60);
+  const y = rest - bob;
+  const coils: Shape[] = [];
+  const turns = 6;
+  for (let i = 0; i < turns; i++) {
+    const ya = top + 6 + ((y - top - 6) * i) / turns;
+    const yb = top + 6 + ((y - top - 6) * (i + 1)) / turns;
+    coils.push({
+      type: 'bar',
+      id: `coil-${i}`,
+      x1: i % 2 === 0 ? -8 : 8,
+      y1: ya,
+      x2: i % 2 === 0 ? 8 : -8,
+      y2: yb
+    });
+  }
+  const parts: Shape[] = [
+    { type: 'block', id: 'top', x: -30, y: top, w: 60, h: 6 },
+    ...coils,
+    { type: 'block', id: 'weight', x: -15, y, w: 30, h: 20 },
+    { type: 'joint', id: 'weight-mark', x: 0, y: y + 10, fixed: false }
+  ];
+  if (damper) {
+    const mid = (top + 6 + y) / 2;
+    parts.push(
+      { type: 'bar', id: 'damper-rod', x1: 22, y1: top + 6, x2: 22, y2: mid },
+      { type: 'block', id: 'damper-body', x: 17, y: mid - 4, w: 10, h: y - mid + 4 }
+    );
+  }
+  return {
+    shapes: parts,
+    lock: null,
+    measures: damper
+      ? {
+          naturalBpm: round(natural, 1),
+          amplitude: round(amplitude, 1),
+          peakAmplitude: round(shake * peak, 1),
+          bob: round(bob, 1)
+        }
+      : {
+          stretch: round(stretch, 1),
+          naturalBpm: round(natural, 1),
+          amplitude: round(amplitude, 1),
+          bob: round(bob, 1)
+        }
+  };
 }
 
 /** A point `r` from the centre at `a` degrees clockwise from straight up (y down). */
@@ -1255,14 +1404,18 @@ export function predictionAnswer(machine: Machine): string {
       return m1['sameWay'] === 1 ? 'same' : 'opposite';
     case 'turns-fully':
       return m1['turnsFully'] === 1 ? 'yes' : 'no';
+    case 'coast':
+      return (m1['coastTurns'] ?? 0) > (machine.change ? (m0['coastTurns'] ?? 0) : 1)
+        ? 'longer'
+        : 'shorter';
     case 'effort': {
       // With a change: more or less push than before; without: than the load's weight.
       const before = machine.change ? (m0['push'] ?? 0) : (v['weight'] ?? 0);
       return (m1['push'] ?? 0) > before ? 'more' : 'less';
     }
     case 'stroke': {
-      const a = m0['stroke'] ?? m0['rise'] ?? m0['liftRange'] ?? 0;
-      const b = m1['stroke'] ?? m1['rise'] ?? m1['liftRange'] ?? 0;
+      const a = m0['stroke'] ?? m0['rise'] ?? m0['liftRange'] ?? m0['amplitude'] ?? 0;
+      const b = m1['stroke'] ?? m1['rise'] ?? m1['liftRange'] ?? m1['amplitude'] ?? 0;
       return b > a ? 'longer' : 'shorter';
     }
     case 'speed': {

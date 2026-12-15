@@ -344,6 +344,32 @@ export function machineParts(kind: Kind, v: Record<string, number>, w: Words): P
         ]
       };
     }
+    case 'flywheel': {
+      const fly = disc({ name: w('tryit_part_flywheel'), diameter: v['diameter'] ?? 100 });
+      fly.notes.push(w('tryit_note_flywheel', { n: String(v['mass'] ?? 200) }));
+      return {
+        parts: [fly],
+        needs: [
+          { part: 'wooden-skewer', qty: 1 },
+          { part: 'drinking-straw', qty: 1 }
+        ]
+      };
+    }
+    case 'spring':
+    case 'damper': {
+      // A spring and a damper can't be cut from card: the card is the top bar they hang from.
+      const top = strip({ name: w('tryit_part_top_bar'), length: 120, width: 20, holes: 3 });
+      top.notes.push(w('tryit_note_spring', { n: String(v['weight'] ?? 500) }));
+      if (kind === 'damper') top.notes.push(w('tryit_note_damper'));
+      return {
+        parts: [top],
+        needs: [
+          { part: 'rubber-band', qty: 1 },
+          { part: 'string', qty: 1 },
+          { part: 'paper-cup', qty: 1 }
+        ]
+      };
+    }
     case 'geneva': {
       const slots = v['slots'] ?? 4;
       const arm = v['arm'] ?? 20;

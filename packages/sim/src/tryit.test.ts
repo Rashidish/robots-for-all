@@ -494,6 +494,54 @@ describe('drive it with code (TI-16)', () => {
   });
 });
 
+describe('flywheel, spring and damper (TI-d3, worked examples)', () => {
+  it('a 200 g, 100 mm flywheel at 60 rpm stores ½ × (½ m r²) × ω² ≈ 4.9 mJ', () => {
+    // I = ½ × 0.2 × 0.05² = 0.00025 kg m²; ω = 2π; ½ I ω² ≈ 0.00493 J.
+    expect(frameAt('flywheel', { rpm: 60, diameter: 100, mass: 200, kick: 1 }, 0).measures).toEqual(
+      { energy: 4.9, wobble: 10.1, coastTurns: 4.9, flywheelRpm: 60 }
+    );
+    // Twice the mass: twice the energy, half the wobble.
+    expect(
+      frameAt('flywheel', { rpm: 60, diameter: 100, mass: 400, kick: 1 }, 0).measures['wobble']
+    ).toBe(5.1);
+  });
+
+  it('a 500 g weight stretches a 50 N/m spring 98 mm and bounces 95.5 times a minute', () => {
+    const slow = frameAt('spring', { rpm: 30, stiffness: 50, weight: 500, shake: 5 }, 0);
+    expect(slow.measures).toMatchObject({ stretch: 98.1, naturalBpm: 95.5, amplitude: 5.5 });
+    // Shaken near its own bounce speed, the bounce grows (resonance).
+    const near = frameAt('spring', { rpm: 90, stiffness: 50, weight: 500, shake: 5 }, 0);
+    expect(near.measures['amplitude']).toBe(34.2);
+  });
+
+  it('damping keeps the bounce down near resonance', () => {
+    const v = { rpm: 90, stiffness: 50, weight: 500, shake: 5, damping: 10 };
+    expect(frameAt('damper', v, 0).measures).toMatchObject({
+      amplitude: 22.8,
+      peakAmplitude: 25.1
+    });
+    expect(frameAt('damper', { ...v, damping: 50 }, 0).measures['amplitude']).toBe(5.3);
+  });
+
+  it('predicts a longer coast for a heavier flywheel', () => {
+    const fly: Machine = {
+      id: 'f',
+      kind: 'flywheel',
+      sliders: [
+        { id: 'rpm', min: 10, max: 120, value: 60 },
+        { id: 'diameter', min: 40, max: 200, value: 100 },
+        { id: 'mass', min: 50, max: 1000, value: 200 },
+        { id: 'kick', min: 0.1, max: 5, value: 1 }
+      ],
+      junior: 'mass',
+      predict: 'coast',
+      change: { slider: 'mass', to: 600 }
+    };
+    expect(predictionAnswer(fly)).toBe('longer');
+    expect(predictionAnswer({ ...fly, change: { slider: 'kick', to: 3 } })).toBe('shorter');
+  });
+});
+
 describe('ratchet, lever, wheel and axle, scissor lift, universal joint (TI-d2, worked examples)', () => {
   it('a 40° swing moves a 12-tooth ratchet one tooth (30°) a swing, after 10° of slipping', () => {
     const v = { rpm: 30, teeth: 12, swing: 40 };

@@ -19,6 +19,8 @@ import w_simple_maze from '../../../content/worlds/simple-maze.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_cam from '../../../content/machines/cam/try-it.json';
 import t_crank from '../../../content/machines/crank/try-it.json';
+import t_damper from '../../../content/machines/damper/try-it.json';
+import t_flywheel from '../../../content/machines/flywheel/try-it.json';
 import t_gear_train from '../../../content/machines/gear-train/try-it.json';
 import t_geneva_wheel from '../../../content/machines/geneva-wheel/try-it.json';
 import t_lever from '../../../content/machines/lever/try-it.json';
@@ -28,6 +30,7 @@ import t_ratchet from '../../../content/machines/ratchet/try-it.json';
 import t_rack_and_pinion from '../../../content/machines/rack-and-pinion/try-it.json';
 import t_ring_gear from '../../../content/machines/ring-gear/try-it.json';
 import t_scissor_lift from '../../../content/machines/scissor-lift/try-it.json';
+import t_spring from '../../../content/machines/spring/try-it.json';
 import t_universal_joint from '../../../content/machines/universal-joint/try-it.json';
 import t_wheel_and_axle from '../../../content/machines/wheel-and-axle/try-it.json';
 import t_worm_gear from '../../../content/machines/worm-gear/try-it.json';
@@ -57,6 +60,8 @@ export const SEASON_SPECS: Record<string, unknown> = {
 export const TRYIT_SPECS: Record<string, unknown> = {
   cam: t_cam,
   crank: t_crank,
+  damper: t_damper,
+  flywheel: t_flywheel,
   'gear-train': t_gear_train,
   'geneva-wheel': t_geneva_wheel,
   lever: t_lever,
@@ -66,6 +71,7 @@ export const TRYIT_SPECS: Record<string, unknown> = {
   ratchet: t_ratchet,
   'ring-gear': t_ring_gear,
   'scissor-lift': t_scissor_lift,
+  spring: t_spring,
   'universal-joint': t_universal_joint,
   'wheel-and-axle': t_wheel_and_axle,
   'worm-gear': t_worm_gear
