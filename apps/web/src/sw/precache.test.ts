@@ -19,6 +19,7 @@ describe('precache list', () => {
     'sheets.json',
     'tryit/gear-train.json',
     'tryit-challenges.json',
+    '_astro/page-1.a1b2c3.opus',
     'sw.js',
     '404.html'
   ];
@@ -34,6 +35,8 @@ describe('precache list', () => {
     // The machines a lesson's motor drives in the code editor (machines TI-16).
     expect(list).toContain('/tryit/gear-train.json');
     expect(list).not.toContain('/tryit-challenges.json');
+    // Recorded narration is kept the first time its page plays, not at install (cyber CY-7).
+    expect(list).not.toContain('/_astro/page-1.a1b2c3.opus');
   });
 
   it('leaves out the code editor and firmware (cached when first used)', () => {
