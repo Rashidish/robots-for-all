@@ -5,6 +5,7 @@
 // micro:bit's P0, P1 and P2 stand for. Its name is a word key in content/i18n.
 import en from '../../../../content/i18n/en.json';
 import catalogue from '../../../../content/parts/catalogue.json';
+import { PROFILES } from './profiles';
 
 const files = import.meta.glob<unknown>('../../../../content/controllers/*.json', {
   eager: true,
@@ -218,11 +219,4 @@ export function controllersProblems(): string[] {
 }
 
 /** Every profile by id (the build has already checked them). */
-export function controllerProfiles(): Record<string, ControllerProfile> {
-  return Object.fromEntries(
-    Object.entries(files).map(([path, spec]) => [
-      (path.split('/').pop() ?? path).replace(/\.json$/, ''),
-      spec as ControllerProfile
-    ])
-  );
-}
+export const controllerProfiles = (): Record<string, ControllerProfile> => PROFILES;
