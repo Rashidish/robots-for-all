@@ -10,6 +10,8 @@ import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import LabEmbed from '../../components/LabEmbed.astro';
+import TryItEmbed from '../../components/TryItEmbed.astro';
+import { topicTryIt } from '../../tryit/load';
 import { startingCircuit, startingGoal, startingGuide } from '../../lab/circuits';
 import { getCatalogue, whereToBuy } from '../../parts/load';
 import WhereToBuy from '../../components/WhereToBuy.astro';
@@ -92,6 +94,12 @@ const parts = [
   ...(await partsOf('machines', lesson.data.machines)),
   ...(await partsOf('electronics', lesson.data.electronics))
 ];
+// Try it (machines spec TI-1): the machines of the Machines topics this lesson uses, on the page.
+// At most three, so the lesson stays the lesson.
+const tryItMachines = parts
+  .filter((p) => p.kind === 'machines')
+  .flatMap((p) => topicTryIt(p.id, __RFA_SHOW_DRAFTS__)?.machines ?? [])
+  .slice(0, 3);
 // Junior lessons open their missions and print the picture mission sheets (spec junior.md FR-6).
 const missionName = (id: string) =>
   (m as unknown as Record<string, () => string>)[missionKey(id)]?.() ?? id;
@@ -355,6 +363,8 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
   </section>
 
   <HelperPanel lesson={lesson.id} />
+
+  {tryItMachines.length > 0 && <TryItEmbed machines={tryItMachines} />}
 
   {data.lab && labCircuit && (
     <LabEmbed

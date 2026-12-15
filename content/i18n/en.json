@@ -5282,5 +5282,6 @@
   "tryit_graph": "Graph of {n} over the last few seconds",
   "tryit_trail": "Show the path",
   "tryit_save": "Save as CSV",
-  "tryit_seconds": "seconds"
+  "tryit_seconds": "seconds",
+  "tryit_arrows": "Show speed arrows"
 }

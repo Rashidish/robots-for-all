@@ -238,3 +238,68 @@ export function changeKey(machine: Machine): string | null {
   if (s.id === 'crossed') return c.to === 1 ? 'tryit_change_on' : 'tryit_change_off';
   return c.to > s.value ? 'tryit_change_more' : 'tryit_change_less';
 }
+
+/** A speed arrow: where it starts, and how far it points (mm on the drawing). */
+export interface Arrow {
+  id: string;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+}
+
+/** How long an arrow's speed carries it: an arrow is the distance moved in this many seconds. */
+const ARROW_SECONDS = 0.25;
+const ARROW_MAX = 60;
+const ARROW_MIN = 2;
+
+/**
+ * Speed arrows for Grades 8+ (TI-4): one on each moving joint and slider, and one on the rim of
+ * each turning part, worked out from two frames a moment apart. Long arrows are cut to fit; a
+ * part that is still gets none.
+ */
+export function speedArrows(
+  kind: Kind,
+  values: Record<string, number>,
+  seconds: number,
+  dt = 0.02
+): Arrow[] {
+  const a = frameAt(kind, values, seconds);
+  const b = frameAt(kind, values, seconds + dt);
+  if (a.lock || b.lock) return [];
+  const later = new Map(b.shapes.map((s) => [s.id, s]));
+  const out: Arrow[] = [];
+  const push = (id: string, x: number, y: number, vx: number, vy: number) => {
+    let dx = vx * ARROW_SECONDS;
+    let dy = vy * ARROW_SECONDS;
+    const len = Math.hypot(dx, dy);
+    if (len < ARROW_MIN) return;
+    if (len > ARROW_MAX) {
+      dx *= ARROW_MAX / len;
+      dy *= ARROW_MAX / len;
+    }
+    out.push({ id, x, y, dx, dy });
+  };
+  for (const s of a.shapes) {
+    const n = later.get(s.id);
+    if (!n || n.type !== s.type) continue;
+    if (s.type === 'joint' && n.type === 'joint' && !s.fixed) {
+      push(s.id, s.x, s.y, (n.x - s.x) / dt, (n.y - s.y) / dt);
+    } else if (s.type === 'block' && n.type === 'block') {
+      const cx = s.x + s.w / 2;
+      const cy = s.y + s.h / 2;
+      push(s.id, cx, cy, (n.x - s.x) / dt, (n.y - s.y) / dt);
+    } else if (
+      (s.type === 'gear' || s.type === 'disc' || s.type === 'slotted') &&
+      (n.type === 'gear' || n.type === 'disc' || n.type === 'slotted')
+    ) {
+      // Degrees per second, the short way round; on screen a growing angle turns clockwise,
+      // so the top of the rim moves right.
+      const turn = ((((n.angle - s.angle) % 360) + 540) % 360) - 180;
+      const w = (turn / dt) * (Math.PI / 180);
+      // Just above the rim, clear of the teeth.
+      push(s.id, s.x, s.y - s.r - 4, w * s.r, 0);
+    }
+  }
+  return out;
+}
