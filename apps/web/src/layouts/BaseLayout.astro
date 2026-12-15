@@ -18,6 +18,9 @@ interface Props {
   bottomNav?: boolean;
   /** The space the page belongs to, which colours its title banner (brand §2.2). */
   space?: 'schools' | 'families';
+  /** Only the page itself: no header, banner, footer or bottom menu (a page shown inside another,
+   * such as the code editor in the electronics lab's code panel, EL-27). */
+  bare?: boolean;
 }
 
 const {
@@ -25,7 +28,8 @@ const {
   description = m.app_description(),
   wide = false,
   bottomNav = true,
-  space
+  space,
+  bare = false
 } = Astro.props;
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
@@ -56,14 +60,14 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
-    <SiteHeader />
-    <Banner />
+    {!bare && <SiteHeader />}
+    {!bare && <Banner />}
     <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>
       <slot />
     </main>
-    <SiteFooter />
-    {bottomNav && <BottomNav />}
-    <UpdateNotice />
+    {!bare && <SiteFooter />}
+    {!bare && bottomNav && <BottomNav />}
+    {!bare && <UpdateNotice />}
   </body>
 </html>
 
