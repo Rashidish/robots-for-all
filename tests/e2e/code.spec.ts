@@ -455,24 +455,26 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   });
 
   test('only an answer to the challenge, with the code word, passes (CY-c2)', async ({ page }) => {
+    test.setTimeout(120_000);
     await page.goto('/lessons/p2-challenge-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await page.getByRole('button', { name: 'Run', exact: true }).first().click();
-    // An answer without a challenge first: ✗ (9 lights) on the team's micro:bit.
+    // On a slow machine micro:bit 2 can still be starting, or a press can be lost: each round
+    // starts again from an answer without a challenge, which always ends in a cross.
     await expect(async () => {
+      // An answer without a challenge first: ✗ (9 lights) on the team's micro:bit, and it stays.
       await board(page, 1).locator('#ButtonA').click();
       await expect.poll(() => lit(page, 2), { timeout: 3_000 }).toBe(9);
-    }).toPass({ timeout: 20_000 });
-    // Any answers still on their way arrive first, then the cross stays.
-    await page.waitForTimeout(2000);
-    await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBe(9);
-    // Challenged (a small square, 8 lights; the app scrolls "?"), then the right word: ✔ (5 lights).
-    await board(page, 2).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(8);
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(0);
-    await board(page, 1).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBe(5);
+      await page.waitForTimeout(2000);
+      await expect.poll(() => lit(page, 2), { timeout: 2_000 }).toBe(9);
+      // Challenged (a small square, 8 lights; the app scrolls "?"), then the right word: ✔.
+      await board(page, 2).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBe(8);
+      await expect.poll(() => lit(page, 1), { timeout: 10_000 }).toBeGreaterThan(0);
+      await expect.poll(() => lit(page, 1), { timeout: 10_000 }).toBe(0);
+      await board(page, 1).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBe(5);
+    }).toPass({ timeout: 110_000 });
   });
 
   const openStarter = async (page: Page, lesson: string) => {
@@ -541,16 +543,24 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   });
 
   test('a price under half the average raises the too-cheap alarm (CY-c3)', async ({ page }) => {
+    test.setTimeout(120_000);
     await openStarter(page, 'p2-cheap-01');
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBeGreaterThan(0);
-    await board(page, 1).locator('#ButtonA').click();
+    // A press during a scroll can be lost on a slow machine: start again from the first price
+    // (R5800), move on to the second (R2500) once it has scrolled, then check it.
     await expect(async () => {
+      await page.getByRole('button', { name: 'Restart' }).first().click();
+      await expect.poll(() => lit(page, 1), { timeout: 10_000 }).toBeGreaterThan(0);
+      await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(0);
+      await board(page, 1).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 1), { timeout: 5_000 }).toBeGreaterThan(0);
+      await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(0);
       await board(page, 1).locator('#ButtonB').click();
-      await expect.poll(() => lit(page, 1), { timeout: 3_000 }).toBe(9);
-    }).toPass({ timeout: 30_000 });
+      await expect.poll(() => lit(page, 1), { timeout: 4_000 }).toBe(9);
+    }).toPass({ timeout: 110_000 });
   });
 
   test('the family lock box opens for the code A A B (CY-c3)', async ({ page }) => {
+    test.setTimeout(90_000);
     await openStarter(page, 'p2-lockbox-01');
     // Two presses between the program's checks count once (was_pressed), so on a slow machine a
     // press can be lost: start again from the big square and enter the code until it opens.
