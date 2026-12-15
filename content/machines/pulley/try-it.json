@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "belt-and-pulleys",
@@ -44,6 +45,36 @@
         "slider": "crossed",
         "to": 1
       }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "other_way_belt",
+      "machine": "belt-and-pulleys",
+      "measure": "sameWay",
+      "targets": [0],
+      "margin": 0,
+      "levels": ["middle", "senior"],
+      "hints": 1,
+      "changes": 1
+    },
+    {
+      "id": "slow_pulley",
+      "machine": "belt-and-pulleys",
+      "measure": "ratio",
+      "targets": [2, 3, 4],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 3
+    },
+    {
+      "id": "belt_speed",
+      "machine": "belt-and-pulleys",
+      "measure": "beltSpeed",
+      "targets": [100, 150, 200],
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 3
     }
   ]
 }

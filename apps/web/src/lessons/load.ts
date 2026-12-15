@@ -12,6 +12,7 @@ import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
+import { tryItsProblems } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
 import { capsReportLines } from '../caps/report';
@@ -71,6 +72,8 @@ export async function getLessons(): Promise<LessonEntry[]> {
   problems.push(
     ...worldProblems(),
     ...circuitsProblems(),
+    // Machines topics' Try its (machines spec §14, TI-2).
+    ...tryItsProblems(),
     ...seasonProblems(),
     ...languageProblems(),
     ...juniorProblems(),

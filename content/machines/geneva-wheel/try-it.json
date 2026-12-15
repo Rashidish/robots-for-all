@@ -2,6 +2,7 @@
   "format": "robot-for-all-try-it",
   "version": 1,
   "status": "in_review",
+  "reviewed_by": null,
   "machines": [
     {
       "id": "geneva",
@@ -28,6 +29,36 @@
       ],
       "junior": "slots",
       "predict": "speed"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "step_size",
+      "machine": "geneva",
+      "measure": "stepAngle",
+      "targets": [45, 60, 72, 120],
+      "levels": ["middle", "senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "long_rest",
+      "machine": "geneva",
+      "measure": "dwell",
+      "targets": [0.7, 0.625],
+      "percent": true,
+      "levels": ["senior"],
+      "hints": 2,
+      "changes": 2
+    },
+    {
+      "id": "six_stops",
+      "machine": "geneva",
+      "measure": "stepAngle",
+      "targets": [60],
+      "levels": ["middle", "senior"],
+      "hints": 1,
+      "changes": 1
     }
   ]
 }
