@@ -195,12 +195,19 @@ const file = (machines: Machine[]): TryItFile => ({
   format: 'robot-for-all-try-it',
   version: 1,
   status: 'in_review',
+  reviewed_by: null,
   machines
 });
 
 describe('try-it.json checks', () => {
   it('accepts a good machine', () => {
     expect(tryItProblems(file([machine()]))).toEqual([]);
+  });
+
+  it('a published Try it names its reviewer', () => {
+    expect(tryItProblems({ ...file([machine()]), status: 'published' })).toEqual([
+      'reviewed_by: a published Try it names its reviewer'
+    ]);
   });
 
   it('names each problem with where it is', () => {

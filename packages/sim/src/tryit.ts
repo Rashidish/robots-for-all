@@ -150,6 +150,8 @@ export interface TryItFile {
   format: typeof TRY_IT_FORMAT;
   version: number;
   status: 'draft' | 'in_review' | 'published';
+  /** Who approved it in the back office's topic review (TI-17); required to publish. */
+  reviewed_by: string | null;
   machines: Machine[];
 }
 
@@ -167,6 +169,11 @@ export function tryItProblems(raw: unknown): string[] {
   if (raw['version'] !== TRY_IT_VERSION) out.push(`version: must be ${TRY_IT_VERSION}`);
   if (!['draft', 'in_review', 'published'].includes(String(raw['status'])))
     out.push('status: draft, in_review or published');
+  const by = raw['reviewed_by'];
+  if (by !== null && (typeof by !== 'string' || !by.trim()))
+    out.push("reviewed_by: null, or the reviewer's name");
+  else if (raw['status'] === 'published' && by === null)
+    out.push('reviewed_by: a published Try it names its reviewer');
   const machines = raw['machines'];
   if (!Array.isArray(machines) || machines.length < 1 || machines.length > MAX_MACHINES) {
     out.push(`machines: 1 to ${MAX_MACHINES}`);
@@ -603,7 +610,14 @@ function geneva(v: Record<string, number>, theta: number): Frame {
   // The wheel turns the other way to the driver.
   return {
     shapes: [
-      { type: 'disc', id: 'driver', x: 0, y: 0, r: a * 0.7, angle: deg(pegAt) },
+      {
+        type: 'disc',
+        id: 'driver',
+        x: 0,
+        y: 0,
+        r: Math.min(a * 0.35, (C - wheelR) * 0.9),
+        angle: deg(pegAt)
+      },
       { type: 'bar', id: 'arm', x1: 0, y1: 0, x2: px, y2: py },
       { type: 'joint', id: 'drive-peg', x: px, y: py, fixed: false },
       { type: 'slotted', id: 'wheel', x: C, y: 0, r: wheelR, slots: n, angle: deg(-psi) },

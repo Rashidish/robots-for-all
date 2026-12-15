@@ -102,6 +102,7 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist code/junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist code/junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
+          node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
           node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 120
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
