@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.03 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.04 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -164,6 +164,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/projects    Project data, parts lists, templates (SVG)
 /content/worlds      Robot worlds and courses for the simulator (JSON, checked)
 /content/circuits    Starting circuits for the electronics lab (JSON, checked; reviewed like worlds)
+/content/controllers Controller profiles (micro:bit V2, Pico, ESP32): pins, voltages, flashing and firmware (JSON, checked; ADR-0030)
 /content/junior      Junior missions (JSON, checked); stories/: Retell stories, plus scenes, characters and props as SVG paths without words
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
@@ -452,3 +453,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.01 | 2026-12-15 | Lesson format: `machine_drive` (machines TI-c2e1: a Try it machine turned by the program's motor in the editor) |
 | 1.02 | 2026-12-15 | Repo layout: `content/cyber/<id>/narration/` (cyber CY-b2: reviewed recordings with word timings for Read to me) |
 | 1.03 | 2026-12-15 | Commands: `npm run helper-safety` takes the prompt versions to test (cyber CY-d1: `adult-v2`, `child-v2`) |
+| 1.04 | 2026-12-15 | Owner decision: ADR-0030 accepted (ESP32 firmware from a computer or from the phone); repo layout `content/controllers` (electronics lab EL-j2a) |

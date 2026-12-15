@@ -1,0 +1,116 @@
+{
+  "id": "microbit-v2",
+  "status": "published",
+  "reviewed_by": "Robots For All (the micro:bit as it works today)",
+  "name": "controller_microbit",
+  "part": "microbit",
+  "logic_volts": 3.3,
+  "max_supply_volts": 3.6,
+  "pins": [
+    {
+      "name": "P0",
+      "number": 0,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "P1",
+      "number": 1,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "P2",
+      "number": 2,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "P8",
+      "number": 8,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P12",
+      "number": 12,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P13",
+      "number": 13,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P14",
+      "number": 14,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P15",
+      "number": 15,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P16",
+      "number": 16,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "P19",
+      "number": 19,
+      "abilities": ["i2c"]
+    },
+    {
+      "name": "P20",
+      "number": 20,
+      "abilities": ["i2c"]
+    }
+  ],
+  "avoid": [
+    {
+      "pin": "P3",
+      "reason": "display"
+    },
+    {
+      "pin": "P4",
+      "reason": "display"
+    },
+    {
+      "pin": "P5",
+      "reason": "button"
+    },
+    {
+      "pin": "P6",
+      "reason": "display"
+    },
+    {
+      "pin": "P7",
+      "reason": "display"
+    },
+    {
+      "pin": "P9",
+      "reason": "display"
+    },
+    {
+      "pin": "P10",
+      "reason": "display"
+    },
+    {
+      "pin": "P11",
+      "reason": "button"
+    }
+  ],
+  "flash": {
+    "route": "hex-webusb",
+    "firmware": {
+      "file": "/firmware/microbit-v2-micropython-2.1.2.hex",
+      "version": "2.1.2",
+      "sha256": "66fae07b71777e9e3a6b5122a27930b24cc0be5002ab9a67e92494c54a1645ef"
+    },
+    "setup": []
+  },
+  "sim": {
+    "pins": {
+      "P0": "P0",
+      "P1": "P1",
+      "P2": "P2"
+    }
+  }
+}

@@ -594,6 +594,24 @@
       ]
     },
     {
+      "id": "raspberry-pi-pico",
+      "zar": [90, 160],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-15",
+      "source": "AI estimate: check in two shops",
+      "electronic": "microcontroller"
+    },
+    {
+      "id": "esp-devkit",
+      "zar": [90, 200],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-15",
+      "source": "AI estimate: check in two shops",
+      "electronic": "microcontroller"
+    },
+    {
       "id": "usb-cable",
       "zar": [30, 60],
       "per": "group",

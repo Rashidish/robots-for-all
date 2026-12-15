@@ -1,6 +1,6 @@
 # ADR-0030: Controller profiles
 
-- **Status:** Proposed (electronics lab spec EL-36: before EL-33 to EL-35 are built)
+- **Status:** Accepted (owner, 2026-12-15; ESP32 firmware both ways, point 4)
 - **Date:** 2026-12-15
 - **Decider:** Rashid Ishmail (owner); drafted by Claude Code
 
@@ -58,10 +58,12 @@ after the first load, works on cheap Android phones, batteries only, up to 6 V.
      Whether the polyfill works with the boards' USB chips (the Pico's native USB, the CH340 and CP2102
      on cheap ESP32 boards) is checked on real phones before EL-33 is ticked (test plan).
    - **Firmware**: the board needs MicroPython once. The Pico takes a UF2 file dragged onto the drive
-     it shows when BOOTSEL is held, so we serve the `.uf2` and show the steps. For the ESP32 we serve the
-     firmware and link the steps to put it on from a computer; flashing ESP32 firmware from the phone
-     (esptool-js, Apache-2.0, much larger than the rest) waits for a separate decision, because it's large and only
-     needed once per board.
+     it shows when BOOTSEL is held, so we serve the `.uf2` and show the steps. For the ESP32 (owner, 2026-12-15) the
+     learner or teacher chooses one of two ways: **set it up from a computer** (we serve the firmware and
+     show the steps, a one-time job) or **from this phone** with **esptool-js** (Apache-2.0, about 870 KB
+     unpacked), served from our domain and loaded only when that way is chosen, never with the lab or the
+     editor. The profile lists the ways a board offers in `flash.setup` (`uf2-drive`, `computer`,
+     `phone`).
 5. **Extension boards** (EL-34) are lab parts (`packages/circuit`) with a pin map onto a named controller,
    built-in motor drivers and a battery input. The lab knows which controller pins they take. Which
    boards appear follows the owner's board decision.
@@ -74,5 +76,7 @@ after the first load, works on cheap Android phones, batteries only, up to 6 V.
 - The serial route adds a small amount of code and one small dependency (web-serial-polyfill), loaded
   only when a Pico or ESP32 is flashed.
 - Lessons, robot profiles and the editor gain a controller field; their checks grow with it.
-- Open questions for the owner: the polyfill check on real phones (test plan), and whether
-  ESP32 firmware flashing from the phone is worth esptool-js's size.
+- esptool-js is the one large dependency, and only someone setting up an ESP32 from a phone downloads
+  it, once.
+- Still to check on real phones (test plan): the polyfill with each board's USB chip, and esptool-js
+  on Chrome for Android.

@@ -1,0 +1,171 @@
+{
+  "id": "pico",
+  "status": "in_review",
+  "reviewed_by": null,
+  "name": "controller_pico",
+  "part": "raspberry-pi-pico",
+  "logic_volts": 3.3,
+  "max_supply_volts": 5.5,
+  "pins": [
+    {
+      "name": "GP0",
+      "number": 0,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP1",
+      "number": 1,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP2",
+      "number": 2,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP3",
+      "number": 3,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP4",
+      "number": 4,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP5",
+      "number": 5,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP6",
+      "number": 6,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP7",
+      "number": 7,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP8",
+      "number": 8,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP9",
+      "number": 9,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP10",
+      "number": 10,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP11",
+      "number": 11,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP12",
+      "number": 12,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP13",
+      "number": 13,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP14",
+      "number": 14,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP15",
+      "number": 15,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP16",
+      "number": 16,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP17",
+      "number": 17,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP18",
+      "number": 18,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP19",
+      "number": 19,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP20",
+      "number": 20,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP21",
+      "number": 21,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GP22",
+      "number": 22,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GP26",
+      "number": 26,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "i2c"]
+    },
+    {
+      "name": "GP27",
+      "number": 27,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "i2c"]
+    },
+    {
+      "name": "GP28",
+      "number": 28,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in"]
+    }
+  ],
+  "avoid": [
+    {
+      "pin": "GP23",
+      "reason": "internal"
+    },
+    {
+      "pin": "GP24",
+      "reason": "internal"
+    },
+    {
+      "pin": "GP25",
+      "reason": "internal"
+    },
+    {
+      "pin": "GP29",
+      "reason": "internal"
+    }
+  ],
+  "flash": {
+    "route": "raw-repl-serial",
+    "firmware": null,
+    "setup": ["uf2-drive"]
+  },
+  "sim": {
+    "pins": {
+      "P0": "GP0",
+      "P1": "GP1",
+      "P2": "GP2"
+    }
+  }
+}

@@ -8,24 +8,24 @@ const shop = (over: Partial<Store> = {}): Store => ({
   name: 'PNA',
   url: 'https://www.pna.co.za/',
   kind: 'general',
-  checked: '2026-12-02',
+  checked: '2026-12-15',
   ai_generated: true,
   reviewed_by: null,
   ...over
 });
 const stores = new Map([['pna', shop()]]);
-const link = (url: string, store = 'pna') => ({ store, url, checked: '2026-12-02' });
+const link = (url: string, store = 'pna') => ({ store, url, checked: '2026-12-15' });
 
 describe('shops list', () => {
   it('accepts the shops list in the repo, and every buy link in the catalogue', () => {
     const read = (f: string) =>
       JSON.parse(readFileSync(new URL(`../../../content/parts/${f}`, import.meta.url), 'utf8'));
-    const r = storesProblems(read('stores.json'), '2026-12-02');
+    const r = storesProblems(read('stores.json'), '2026-12-15');
     expect(r.problems).toEqual([]);
     const cat = read('catalogue.json') as { parts: { machine?: string; electronic?: string }[] };
     const machines = new Set(cat.parts.flatMap((p) => (p.machine ? [p.machine] : [])));
     const electronics = new Set(cat.parts.flatMap((p) => (p.electronic ? [p.electronic] : [])));
-    const { problems } = catalogueProblems(cat, '2026-12-02', {
+    const { problems } = catalogueProblems(cat, '2026-12-15', {
       machines,
       electronics,
       stores: new Map(r.stores.map((s) => [s.id, s]))
@@ -38,7 +38,7 @@ describe('shops list', () => {
       {
         stores: [shop(), shop(), shop({ id: 'x', url: 'http://x.co.za/', checked: '2099-01-01' })]
       },
-      '2026-12-02'
+      '2026-12-15'
     );
     expect(problems.join('\n')).toMatch(/listed twice/);
     expect(problems.join('\n')).toMatch(/https/);
@@ -61,20 +61,20 @@ describe('shops list', () => {
     const part = {
       id: 'glue-stick',
       zar: [15, 30],
-      checked: '2026-12-02',
+      checked: '2026-12-15',
       per: 'group',
       kind: 'consumable',
       source: 'PNA',
       buy: [link('https://www.pna.co.za/a'), link('https://www.pna.co.za/b')]
     };
     const none = new Set<string>();
-    const twice = catalogueProblems({ parts: [part] }, '2026-12-02', {
+    const twice = catalogueProblems({ parts: [part] }, '2026-12-15', {
       machines: none,
       electronics: none,
       stores
     }).problems;
     expect(twice).toContain('part "glue-stick": buy: one link per shop');
-    const unknown = catalogueProblems({ parts: [part] }, '2026-12-02', {
+    const unknown = catalogueProblems({ parts: [part] }, '2026-12-15', {
       machines: none,
       electronics: none
     }).problems;
