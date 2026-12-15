@@ -1,0 +1,45 @@
+{
+  "format": "robot-for-all-try-it",
+  "version": 1,
+  "status": "in_review",
+  "machines": [
+    {
+      "id": "gear-train",
+      "kind": "gear-train",
+      "sliders": [
+        {
+          "id": "rpm",
+          "min": 5,
+          "max": 60,
+          "value": 30
+        },
+        {
+          "id": "t1",
+          "min": 8,
+          "max": 40,
+          "value": 12
+        },
+        {
+          "id": "t2",
+          "min": 8,
+          "max": 40,
+          "value": 36
+        },
+        {
+          "id": "t3",
+          "min": 0,
+          "max": 40,
+          "value": 0
+        },
+        {
+          "id": "t4",
+          "min": 0,
+          "max": 40,
+          "value": 0
+        }
+      ],
+      "junior": "t2",
+      "predict": "direction"
+    }
+  ]
+}
