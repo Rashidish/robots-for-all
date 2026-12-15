@@ -43,6 +43,8 @@ export const ANSWERS: Record<Prediction, readonly string[]> = {
 interface KindDef {
   params: ParamDef[];
   measures: string[];
+  /** Measures that don't change while the machine turns: the ones a challenge can ask for. */
+  steady: string[];
   predictions: Prediction[];
 }
 
@@ -59,6 +61,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 't4', min: 0, max: 60, step: 1, unit: 'teeth' }
     ],
     measures: ['gears', 'ratio', 'outputRpm', 'sameWay', 'torqueGain', 'inputTurns'],
+    steady: ['gears', 'ratio', 'outputRpm', 'sameWay', 'torqueGain'],
     predictions: ['direction', 'speed']
   },
   'crank-slider': {
@@ -68,6 +71,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'rod', min: 20, max: 200, step: 1, unit: 'mm' }
     ],
     measures: ['position', 'speed', 'stroke', 'angle'],
+    steady: ['stroke'],
     predictions: ['stroke']
   },
   'four-bar': {
@@ -79,6 +83,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'rocker', min: 20, max: 200, step: 1, unit: 'mm' }
     ],
     measures: ['angle', 'rockerAngle', 'swing', 'turnsFully'],
+    steady: ['swing', 'turnsFully'],
     predictions: ['turns-fully']
   },
   cam: {
@@ -89,6 +94,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'offset', min: 0, max: 30, step: 1, unit: 'mm' }
     ],
     measures: ['lift', 'rise', 'angle'],
+    steady: ['rise'],
     predictions: ['stroke']
   },
   pulley: {
@@ -100,6 +106,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'crossed', min: 0, max: 1, step: 1, unit: 'switch' }
     ],
     measures: ['ratio', 'outputRpm', 'sameWay', 'beltSpeed', 'beltLength'],
+    steady: ['ratio', 'outputRpm', 'sameWay', 'beltSpeed', 'beltLength'],
     predictions: ['direction', 'speed']
   },
   geneva: {
@@ -109,6 +116,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'arm', min: 15, max: 60, step: 1, unit: 'mm' }
     ],
     measures: ['index', 'stepAngle', 'moving', 'dwell', 'steps'],
+    steady: ['stepAngle', 'dwell'],
     predictions: ['speed']
   },
   'geared-crank': {
@@ -121,6 +129,7 @@ export const KIND_DEFS: Record<Kind, KindDef> = {
       { id: 'rod', min: 20, max: 200, step: 1, unit: 'mm' }
     ],
     measures: ['crankRpm', 'strokesPerMinute', 'position', 'speed', 'stroke'],
+    steady: ['crankRpm', 'strokesPerMinute', 'stroke'],
     predictions: ['speed', 'stroke']
   }
 };
@@ -153,7 +162,39 @@ export interface TryItFile {
   /** Who approved it in the back office's topic review (TI-17); required to publish. */
   reviewed_by: string | null;
   machines: Machine[];
+  /** 3 to 5 named challenges once published (TI-9); fewer while it is written. */
+  challenges?: Challenge[];
 }
+
+export type Level = 'junior' | 'middle' | 'senior';
+export const LEVEL_IDS: readonly Level[] = ['junior', 'middle', 'senior'];
+
+/**
+ * A named challenge (TI-9 to TI-13): make one of a machine's steady measures hit a target drawn
+ * from `targets` (TI-10), within `margin` (a share of the target; 0 means exactly). Its words are
+ * in the site's translations: tryit_ch_<id>_name, _goal (with {n}, the target), _hint_one…
+ */
+export interface Challenge {
+  id: string;
+  machine: string;
+  measure: string;
+  targets: number[];
+  margin?: number;
+  /** Show the target as a percentage (0.75 → 75). */
+  percent?: boolean;
+  /** The levels it's offered at; at Junior only the machine's junior slider moves. */
+  levels: Level[];
+  /** How many hints it has (1 to 3), shown after two tries (TI-13). */
+  hints: number;
+  /** Solved within this many slider changes earns the second star (TI-12). */
+  changes: number;
+  /** Slider values the challenge starts from, when not the machine's own. */
+  start?: Record<string, number>;
+}
+
+export const DEFAULT_MARGIN = 0.05;
+export const MAX_CHALLENGES = 5;
+const HINT_WORDS = ['one', 'two', 'three'] as const;
 
 /** At most this many machines in one topic's Try it. */
 export const MAX_MACHINES = 3;
@@ -233,7 +274,128 @@ export function tryItProblems(raw: unknown): string[] {
         out.push(`${at}: these lengths can't be joined up at any crank angle`);
     }
   });
+  out.push(...challengeProblems(raw, machines as Machine[]));
   return out;
+}
+
+function challengeProblems(raw: Record<string, unknown>, machines: Machine[]): string[] {
+  const out: string[] = [];
+  const list = raw['challenges'];
+  if (list === undefined) {
+    if (raw['status'] === 'published') out.push('challenges: a published Try it has 3 to 5');
+    return out;
+  }
+  if (!Array.isArray(list) || list.length > MAX_CHALLENGES)
+    return [`challenges: a list of at most ${MAX_CHALLENGES}`];
+  if (raw['status'] === 'published' && list.length < 3)
+    out.push('challenges: a published Try it has 3 to 5');
+  const ids = new Set<string>();
+  list.forEach((c, i) => {
+    const at = `challenges[${i}]`;
+    if (!isObj(c)) return void out.push(`${at}: not an object`);
+    const id = c['id'];
+    if (typeof id !== 'string' || !/^[a-z]+(_[a-z]+)*$/.test(id) || id.length > 30)
+      out.push(`${at}.id: lower-case words joined by _ (its words' keys use it)`);
+    else if (ids.has(id)) out.push(`${at}.id: "${id}" is used twice`);
+    else ids.add(id);
+    const machine = machines.find((m) => isObj(m) && m.id === c['machine']);
+    if (!machine) return void out.push(`${at}.machine: the id of one of the machines`);
+    const def = KIND_DEFS[machine.kind];
+    if (!def) return;
+    if (!def.steady.includes(String(c['measure'])))
+      out.push(`${at}.measure: one of ${def.steady.join(', ')}`);
+    const targets = c['targets'];
+    if (
+      !Array.isArray(targets) ||
+      targets.length < 1 ||
+      targets.length > 8 ||
+      !targets.every((t) => typeof t === 'number' && Number.isFinite(t) && t >= 0)
+    )
+      out.push(`${at}.targets: 1 to 8 numbers, none below 0`);
+    const margin = c['margin'];
+    if (margin !== undefined && (typeof margin !== 'number' || margin < 0 || margin > 0.25))
+      out.push(`${at}.margin: 0 to 0.25 (a share of the target)`);
+    if (c['percent'] !== undefined && typeof c['percent'] !== 'boolean')
+      out.push(`${at}.percent: true or false`);
+    const levels = c['levels'];
+    if (
+      !Array.isArray(levels) ||
+      levels.length < 1 ||
+      !levels.every((l) => LEVEL_IDS.includes(l as Level)) ||
+      new Set(levels).size !== levels.length
+    )
+      out.push(`${at}.levels: some of ${LEVEL_IDS.join(', ')}`);
+    const hints = c['hints'];
+    if (typeof hints !== 'number' || !Number.isInteger(hints) || hints < 1 || hints > 3)
+      out.push(`${at}.hints: 1 to 3`);
+    const changes = c['changes'];
+    if (typeof changes !== 'number' || !Number.isInteger(changes) || changes < 1 || changes > 20)
+      out.push(`${at}.changes: 1 to 20`);
+    const start = c['start'];
+    if (
+      start !== undefined &&
+      (!isObj(start) ||
+        !Object.entries(start).every(([k, v]) => {
+          const sl = machine.sliders.find((x) => x.id === k);
+          return !!sl && typeof v === 'number' && v >= sl.min && v <= sl.max;
+        }))
+    )
+      out.push(`${at}.start: values for its machine's sliders, inside their ranges`);
+  });
+  return out;
+}
+
+/** The keys of a challenge's words in the site's translations. */
+export function challengeKeys(c: Challenge): string[] {
+  const base = `tryit_ch_${c.id}`;
+  return [
+    `${base}_name`,
+    `${base}_goal`,
+    ...HINT_WORDS.slice(0, c.hints).map((w) => `${base}_hint_${w}`)
+  ];
+}
+
+/** Is the measure on target (within the challenge's margin)? */
+export function onTarget(c: Challenge, target: number, measures: Record<string, number>): boolean {
+  const v = measures[c.measure];
+  if (v === undefined || !Number.isFinite(v)) return false;
+  const tolerance = Math.max((c.margin ?? DEFAULT_MARGIN) * Math.abs(target), 1e-6);
+  return Math.abs(v - target) <= tolerance;
+}
+
+/** The slider values a challenge starts from. */
+export function challengeValues(c: Challenge, machine: Machine): Record<string, number> {
+  return { ...valuesOf(machine), ...(c.start ?? {}) };
+}
+
+/** The measures of a machine with these values: the same at any moment for steady measures. */
+export function steadyMeasures(machine: Machine, values: Record<string, number>) {
+  const f = frameAt(machine.kind, values, 0);
+  return f.lock ? null : f.measures;
+}
+
+/**
+ * The target for this go (TI-10): drawn from the challenge's targets, leaving out any the
+ * machine already meets as it starts, so there is always something to do.
+ */
+export function drawTarget(c: Challenge, machine: Machine, random: () => number = Math.random) {
+  const start = steadyMeasures(machine, challengeValues(c, machine)) ?? {};
+  const open = c.targets.filter((t) => !onTarget(c, t, start));
+  const from = open.length ? open : c.targets;
+  return from[Math.min(from.length - 1, Math.floor(random() * from.length))] ?? 0;
+}
+
+/**
+ * Stars, not scores (TI-12): 1 for solving, 2 for solving within the challenge's slider
+ * changes, 3 when the prediction before it was right as well.
+ */
+export function challengeStars(
+  c: Challenge,
+  done: { solved: boolean; changes: number; predictedRight: boolean }
+): 0 | 1 | 2 | 3 {
+  if (!done.solved) return 0;
+  if (done.changes > c.changes) return 1;
+  return done.predictedRight ? 3 : 2;
 }
 
 const onStep = (v: number, p: ParamDef) => Math.abs(v / p.step - Math.round(v / p.step)) < 1e-9;
