@@ -65,6 +65,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | # | Check | Done |
 |---|---|---|
 | B320 | **The Cyber library** (CY-a1): a reviewer who knows online safety reads all 13 Cyber topics (AI-drafted) on a cheap phone. Is every red flag and step right for South Africa today? Are the help steps safe (the bank's number on the card or in the app, the police, SAFPS, never a number from the message)? Are the Grades right, and would a Grade 5 learner and a parent understand the cards? Do the pictures make sense without words? | Cyber CY-1, CY-5 | |
+| B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
 | B303 | **The lab's first view and a lesson's lock** (EL-f2): on a cheap Android phone, open the lab on the LED topic for the first time. Does it open in Breakout, and is it clear how to wire there? Then open *Light an LED safely* (locked to the breadboard): is the note about the view clear to a Grade 4 learner, and is nothing missing without the view switch? | | |
@@ -390,6 +391,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | Version | Date | Change |
 |---|---|---|
 | 3.10 | 2026-12-15 | B320: the Cyber library's topics (CY-a1) |
+| 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
 | 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
 | 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
 | 2.90 | 2026-12-14 | B303: the lab's first view and a lesson's lock (EL-f2) |
