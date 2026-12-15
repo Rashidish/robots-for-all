@@ -28,6 +28,7 @@
     saveStars,
     targetText
   } from '../tryit/challenge';
+  import { printLink } from '../tryit/print';
   import {
     answerKey,
     changeKey,
@@ -54,8 +55,10 @@
     machine: Machine;
     /** This machine's named challenges (TI-9). */
     challenges?: Challenge[];
+    /** Where Print this machine opens (TI-15), in the page's language. */
+    printBase?: string;
   }
-  let { labels, machine, challenges = [] }: Props = $props();
+  let { labels, machine, challenges = [], printBase = '/machines/print/' }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, n: string) => t(key).replace('{n}', n);
 
@@ -642,6 +645,12 @@
           </p>
         {/each}
         {#if solved !== null}
+          <p class="print">
+            <a class="button" href={printLink(printBase, machine.kind, values)}>
+              {t('tryit_print')}
+            </a>
+            {t('tryit_print_about')}
+          </p>
           <button type="button" onclick={() => go && startChallenge(go.c)}>
             {t('tryit_again')}
           </button>

@@ -5,7 +5,7 @@
 // loads only then, so the page stays light; the machine itself is on the page, so it opens
 // offline once the page is.
 import type { Challenge, Machine } from '../../../../packages/sim/src/tryit';
-import { m } from '../i18n';
+import { localHref, m } from '../i18n';
 
 interface Props {
   machines: readonly Machine[];
@@ -28,7 +28,12 @@ const labels = Object.fromEntries(
 );
 ---
 
-<section class="tryit-embed" aria-labelledby="tryit-title" data-labels={JSON.stringify(labels)}>
+<section
+  class="tryit-embed"
+  aria-labelledby="tryit-title"
+  data-labels={JSON.stringify(labels)}
+  data-print={localHref('/machines/print/')}
+>
   <h2 id="tryit-title">{m.tryit_title()}</h2>
   <p>{m.tryit_about()}</p>
   {machines.map((machine) => (
@@ -64,7 +69,12 @@ const labels = Object.fromEntries(
           target.replaceChildren();
           mount(TryIt, {
             target,
-            props: { labels, machine: machine as never, challenges: challenges as never }
+            props: {
+              labels,
+              machine: machine as never,
+              challenges: challenges as never,
+              printBase: section?.dataset['print'] ?? '/machines/print/'
+            }
           });
         }
       );
