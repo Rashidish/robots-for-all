@@ -153,7 +153,10 @@
   >([]);
   /** AI checks of those hand-ins (submissions SUB-4a2), by hand-in id: fixed values only. */
   let aiChecks = $state<
-    Record<string, { version: number; verdict: string; code_tip: string; notes_tip: string }>
+    Record<
+      string,
+      { version: number; verdict: string; code_tip: string; notes_tip: string; photo_tip?: string }
+    >
   >({});
   interface Taken {
     key: number;
@@ -789,7 +792,7 @@
                 <br /><span data-testid="ai-checked">
                   {t('submit_ai_checked').replace('{verdict}', t(`submit_ai_${c?.verdict}`))}
                 </span>
-                {#each [c?.code_tip, c?.notes_tip].filter((x) => x && x !== 'none') as tip (tip)}
+                {#each [c?.code_tip, c?.notes_tip, c?.photo_tip].filter((x) => x && x !== 'none') as tip (tip)}
                   <br />{t(`submit_ai_tip_${tip}`)}
                 {/each}
                 <br /><small class="muted">{t('submit_ai_note')}</small>

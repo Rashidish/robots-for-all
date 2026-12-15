@@ -48,6 +48,7 @@
       verdict: string;
       code_tip: string;
       notes_tip: string;
+      photo_tip?: string;
       confidence: number;
     }[];
   }
@@ -89,7 +90,7 @@
         'id,context,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
           'submission_items(type,position,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at),' +
-          'submission_ai_checks(version,verdict,code_tip,notes_tip,confidence)',
+          'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
       );
       void loadPhotos(rows);
@@ -230,7 +231,7 @@
                   '{verdict}',
                   t(`submit_ai_${ai.verdict}`)
                 )}{ai.confidence < 0.6 ? ` (${t('submit_ai_unsure')})` : ''}
-                {#each [ai.code_tip, ai.notes_tip].filter((x) => x !== 'none') as tip (tip)}
+                {#each [ai.code_tip, ai.notes_tip, ai.photo_tip ?? 'none'].filter((x) => x !== 'none') as tip (tip)}
                   <br />{t(`submit_ai_tip_${tip}`)}
                 {/each}
               </p>

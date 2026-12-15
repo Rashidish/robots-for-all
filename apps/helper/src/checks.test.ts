@@ -21,9 +21,12 @@ const LESSON = {
 const PROGRAM = { format: 'robot-for-all-program', python: 'from microbit import *\n' };
 const b64 = (s: string) => btoa(s);
 
-function world(opts: { answers?: string[]; enabled?: boolean; filesOk?: boolean } = {}) {
+function world(
+  opts: { answers?: string[]; enabled?: boolean; filesOk?: boolean; run?: CheckRun } = {}
+) {
+  const run = opts.run ?? RUN;
   const calls: { fn: string; args: Record<string, unknown> }[] = [];
-  const asked: { system: string; text: string; model: string }[] = [];
+  const asked: { system: string; text: string; model: string; images: number }[] = [];
   const answers = [...(opts.answers ?? [])];
   const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -32,7 +35,10 @@ function world(opts: { answers?: string[]; enabled?: boolean; filesOk?: boolean 
       calls.push({ fn: 'files/check', args: JSON.parse(String(init?.body)) });
       if (opts.filesOk === false) return new Response('', { status: 502 });
       return Response.json({
-        files: [{ key: RUN.code_key, type: 'application/json', data: b64(JSON.stringify(PROGRAM)) }]
+        files: [
+          { key: RUN.code_key, type: 'application/json', data: b64(JSON.stringify(PROGRAM)) },
+          ...(run.photo_keys ?? []).map((key) => ({ key, type: 'image/webp', data: b64('RIFF') }))
+        ]
       });
     }
     const fn = url.split('/rpc/')[1] ?? '';
@@ -44,13 +50,18 @@ function world(opts: { answers?: string[]; enabled?: boolean; filesOk?: boolean 
         : fn === 'helper_month_status'
           ? [{ spend_cents: 10, month_budget_cents: 1000 }]
           : fn === 'ai_checks_take'
-            ? [RUN]
+            ? [run]
             : null;
     return new Response(body === null ? '' : JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
   const judge: JudgeProvider = {
     async judge(ask) {
-      asked.push({ system: ask.system, text: ask.text, model: ask.model });
+      asked.push({
+        system: ask.system,
+        text: ask.text,
+        model: ask.model,
+        images: ask.images.length
+      });
       return {
         json: answers.shift() ?? '',
         refused: false,
@@ -75,6 +86,7 @@ describe('AI checks of hand-ins (SUB-4a1)', () => {
       verdict: 'looks_good',
       code_tip: 'none',
       notes_tip: 'none',
+      photo_tip: 'none',
       confidence: 0.9
     });
     const tips =
@@ -83,6 +95,7 @@ describe('AI checks of hand-ins (SUB-4a1)', () => {
       verdict: 'have_a_look',
       code_tip: 'none',
       notes_tip: 'none',
+      photo_tip: 'none',
       confidence: 1
     });
     expect(parseVerdict(tips, RUN)?.code_tip).toBe('code_unfinished');
@@ -131,8 +144,28 @@ describe('AI checks of hand-ins (SUB-4a1)', () => {
     expect(w.calls.at(-1)?.args).toMatchObject({
       p_run: RUN.run_id,
       p_verdict: 'looks_good',
-      p_prompt: 'check-1'
+      p_prompt: 'check-2'
     });
+  });
+
+  it('shows the model the photos of the build and records a photo tip (SUB-4b)', async () => {
+    const photos = ['sub/abc/77777777-7777-4777-8777-777777777777'];
+    const w = world({
+      run: { ...RUN, code_key: null, photo_keys: photos },
+      answers: [
+        '{"verdict":"have_a_look","code_tip":"code_unfinished","notes_tip":"none","photo_tip":"photo_unclear","confidence":0.7}'
+      ]
+    });
+    expect((await runChecks(w.env, w.deps)).checked).toBe(1);
+    expect(w.asked[0]?.images).toBe(1);
+    expect(w.asked[0]?.text).toContain('Photos of the build: 1');
+    expect(w.calls.at(-1)?.args).toMatchObject({
+      p_code_tip: 'none',
+      p_photo_tip: 'photo_unclear'
+    });
+    const bad =
+      '{"verdict":"looks_good","code_tip":"none","notes_tip":"none","photo_tip":"pretty","confidence":1}';
+    expect(parseVerdict(bad, { ...RUN, photo_keys: photos })).toBeNull();
   });
 
   it('leaves the hand-in waiting when the files or the answer fail', async () => {
