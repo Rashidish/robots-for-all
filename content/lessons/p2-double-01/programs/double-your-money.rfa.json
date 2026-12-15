@@ -1,0 +1,203 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Double your money",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "money",
+            "value": {
+              "type": "number",
+              "value": 10
+            }
+          },
+          {
+            "type": "set",
+            "name": "round",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "set",
+            "name": "scheme",
+            "value": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "var",
+              "name": "money"
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "logic",
+              "op": "and",
+              "a": {
+                "type": "compare",
+                "op": "lt",
+                "a": {
+                  "type": "var",
+                  "name": "round"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 20
+                }
+              },
+              "b": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "var",
+                  "name": "scheme"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 1
+                }
+              }
+            },
+            "then": [
+              {
+                "type": "change",
+                "name": "round",
+                "by": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "lte",
+                  "a": {
+                    "type": "var",
+                    "name": "round"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 3
+                  }
+                },
+                "then": [
+                  {
+                    "type": "set",
+                    "name": "money",
+                    "value": {
+                      "type": "arith",
+                      "op": "*",
+                      "a": {
+                        "type": "var",
+                        "name": "money"
+                      },
+                      "b": {
+                        "type": "number",
+                        "value": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "show_number",
+                    "value": {
+                      "type": "var",
+                      "name": "money"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "set",
+                    "name": "money",
+                    "value": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "type": "set",
+                    "name": "scheme",
+                    "value": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "type": "show_icon",
+                    "icon": "SKULL"
+                  }
+                ]
+              }
+            ],
+            "else": []
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "lt",
+              "a": {
+                "type": "var",
+                "name": "round"
+              },
+              "b": {
+                "type": "number",
+                "value": 20
+              }
+            },
+            "then": [
+              {
+                "type": "change",
+                "name": "round",
+                "by": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "change",
+                "name": "money",
+                "by": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              {
+                "type": "show_number",
+                "value": {
+                  "type": "var",
+                  "name": "money"
+                }
+              }
+            ],
+            "else": []
+          }
+        ]
+      }
+    ]
+  }
+}

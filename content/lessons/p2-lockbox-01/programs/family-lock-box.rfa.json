@@ -1,0 +1,411 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Family lock box",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "code",
+            "value": {
+              "type": "number",
+              "value": 112
+            }
+          },
+          {
+            "type": "set",
+            "name": "entry",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "set",
+            "name": "count",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "set",
+            "name": "wrong",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "x_servo_write",
+            "pin": "0",
+            "angle": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "SQUARE"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "entry",
+            "value": {
+              "type": "arith",
+              "op": "+",
+              "a": {
+                "type": "arith",
+                "op": "*",
+                "a": {
+                  "type": "var",
+                  "name": "entry"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 10
+                }
+              },
+              "b": {
+                "type": "number",
+                "value": 1
+              }
+            }
+          },
+          {
+            "type": "change",
+            "name": "count",
+            "by": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "SQUARE_SMALL"
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "count"
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "entry"
+                  },
+                  "b": {
+                    "type": "var",
+                    "name": "code"
+                  }
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "YES"
+                  },
+                  {
+                    "type": "x_servo_write",
+                    "pin": "0",
+                    "angle": {
+                      "type": "number",
+                      "value": 90
+                    }
+                  },
+                  {
+                    "type": "set",
+                    "name": "wrong",
+                    "value": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "show_icon",
+                    "icon": "NO"
+                  },
+                  {
+                    "type": "x_servo_write",
+                    "pin": "0",
+                    "angle": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "type": "change",
+                    "name": "wrong",
+                    "by": {
+                      "type": "number",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "type": "if",
+                    "cond": {
+                      "type": "compare",
+                      "op": "gte",
+                      "a": {
+                        "type": "var",
+                        "name": "wrong"
+                      },
+                      "b": {
+                        "type": "number",
+                        "value": 3
+                      }
+                    },
+                    "then": [
+                      {
+                        "type": "show_icon",
+                        "icon": "ASLEEP"
+                      },
+                      {
+                        "type": "pause",
+                        "ms": {
+                          "type": "number",
+                          "value": 60000
+                        }
+                      },
+                      {
+                        "type": "set",
+                        "name": "wrong",
+                        "value": {
+                          "type": "number",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "type": "show_icon",
+                        "icon": "SQUARE"
+                      }
+                    ],
+                    "else": []
+                  }
+                ]
+              },
+              {
+                "type": "set",
+                "name": "entry",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              },
+              {
+                "type": "set",
+                "name": "count",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              }
+            ],
+            "else": []
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "set",
+            "name": "entry",
+            "value": {
+              "type": "arith",
+              "op": "+",
+              "a": {
+                "type": "arith",
+                "op": "*",
+                "a": {
+                  "type": "var",
+                  "name": "entry"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 10
+                }
+              },
+              "b": {
+                "type": "number",
+                "value": 2
+              }
+            }
+          },
+          {
+            "type": "change",
+            "name": "count",
+            "by": {
+              "type": "number",
+              "value": 1
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "SQUARE_SMALL"
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "var",
+                "name": "count"
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            },
+            "then": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "entry"
+                  },
+                  "b": {
+                    "type": "var",
+                    "name": "code"
+                  }
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "YES"
+                  },
+                  {
+                    "type": "x_servo_write",
+                    "pin": "0",
+                    "angle": {
+                      "type": "number",
+                      "value": 90
+                    }
+                  },
+                  {
+                    "type": "set",
+                    "name": "wrong",
+                    "value": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "show_icon",
+                    "icon": "NO"
+                  },
+                  {
+                    "type": "x_servo_write",
+                    "pin": "0",
+                    "angle": {
+                      "type": "number",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "type": "change",
+                    "name": "wrong",
+                    "by": {
+                      "type": "number",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "type": "if",
+                    "cond": {
+                      "type": "compare",
+                      "op": "gte",
+                      "a": {
+                        "type": "var",
+                        "name": "wrong"
+                      },
+                      "b": {
+                        "type": "number",
+                        "value": 3
+                      }
+                    },
+                    "then": [
+                      {
+                        "type": "show_icon",
+                        "icon": "ASLEEP"
+                      },
+                      {
+                        "type": "pause",
+                        "ms": {
+                          "type": "number",
+                          "value": 60000
+                        }
+                      },
+                      {
+                        "type": "set",
+                        "name": "wrong",
+                        "value": {
+                          "type": "number",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "type": "show_icon",
+                        "icon": "SQUARE"
+                      }
+                    ],
+                    "else": []
+                  }
+                ]
+              },
+              {
+                "type": "set",
+                "name": "entry",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              },
+              {
+                "type": "set",
+                "name": "count",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              }
+            ],
+            "else": []
+          }
+        ]
+      }
+    ]
+  }
+}

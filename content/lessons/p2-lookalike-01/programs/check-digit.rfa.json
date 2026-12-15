@@ -1,0 +1,255 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Check digit",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "i",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 52108
+                },
+                "b": {
+                  "type": "number",
+                  "value": 52109
+                },
+                "c": {
+                  "type": "number",
+                  "value": 51208
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "i",
+            "value": {
+              "type": "x_remainder",
+              "a": {
+                "type": "arith",
+                "op": "+",
+                "a": {
+                  "type": "var",
+                  "name": "i"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 52108
+                },
+                "b": {
+                  "type": "number",
+                  "value": 52109
+                },
+                "c": {
+                  "type": "number",
+                  "value": 51208
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "set",
+            "name": "account",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 52108
+                },
+                "b": {
+                  "type": "number",
+                  "value": 52109
+                },
+                "c": {
+                  "type": "number",
+                  "value": 51208
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          },
+          {
+            "type": "set",
+            "name": "check",
+            "value": {
+              "type": "x_remainder",
+              "a": {
+                "type": "var",
+                "name": "account"
+              },
+              "b": {
+                "type": "number",
+                "value": 10
+              }
+            }
+          },
+          {
+            "type": "set",
+            "name": "rest",
+            "value": {
+              "type": "x_math_op",
+              "op": "floor",
+              "a": {
+                "type": "arith",
+                "op": "/",
+                "a": {
+                  "type": "var",
+                  "name": "account"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 10
+                }
+              }
+            }
+          },
+          {
+            "type": "set",
+            "name": "total",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "repeat",
+            "times": {
+              "type": "number",
+              "value": 4
+            },
+            "body": [
+              {
+                "type": "change",
+                "name": "total",
+                "by": {
+                  "type": "x_remainder",
+                  "a": {
+                    "type": "var",
+                    "name": "rest"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 10
+                  }
+                }
+              },
+              {
+                "type": "set",
+                "name": "rest",
+                "value": {
+                  "type": "x_math_op",
+                  "op": "floor",
+                  "a": {
+                    "type": "arith",
+                    "op": "/",
+                    "a": {
+                      "type": "var",
+                      "name": "rest"
+                    },
+                    "b": {
+                      "type": "number",
+                      "value": 10
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "eq",
+              "a": {
+                "type": "x_remainder",
+                "a": {
+                  "type": "var",
+                  "name": "total"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 10
+                }
+              },
+              "b": {
+                "type": "var",
+                "name": "check"
+              }
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "YES"
+              }
+            ],
+            "else": [
+              {
+                "type": "show_icon",
+                "icon": "NO"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

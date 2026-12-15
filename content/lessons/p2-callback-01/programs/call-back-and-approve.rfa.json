@@ -1,0 +1,308 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Call back and approve",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 22
+          },
+          {
+            "type": "show_icon",
+            "icon": "STICKFIGURE"
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "PAY"
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 23
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 500
+            }
+          },
+          {
+            "type": "x_radio_send_string",
+            "value": {
+              "type": "text",
+              "value": "OK"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "YES"
+          },
+          {
+            "type": "pause",
+            "ms": {
+              "type": "number",
+              "value": 500
+            }
+          },
+          {
+            "type": "x_radio_group",
+            "group": 22
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 22
+            },
+            {
+              "type": "set",
+              "name": "line",
+              "value": {
+                "type": "number",
+                "value": 22
+              }
+            },
+            {
+              "type": "set",
+              "name": "asked",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "set",
+              "name": "confirmed",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "SQUARE_SMALL"
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_string",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "x_received_string"
+                },
+                "b": {
+                  "type": "text",
+                  "value": "PAY"
+                }
+              },
+              "then": [
+                {
+                  "type": "set",
+                  "name": "asked",
+                  "value": {
+                    "type": "number",
+                    "value": 1
+                  }
+                },
+                {
+                  "type": "set",
+                  "name": "confirmed",
+                  "value": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                {
+                  "type": "show_text",
+                  "value": {
+                    "type": "text",
+                    "value": "?"
+                  }
+                }
+              ],
+              "else": []
+            },
+            {
+              "type": "if",
+              "cond": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "x_received_string"
+                  },
+                  "b": {
+                    "type": "text",
+                    "value": "OK"
+                  }
+                },
+                "b": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "line"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 23
+                  }
+                }
+              },
+              "then": [
+                {
+                  "type": "set",
+                  "name": "confirmed",
+                  "value": {
+                    "type": "number",
+                    "value": 1
+                  }
+                },
+                {
+                  "type": "x_radio_group",
+                  "group": 22
+                },
+                {
+                  "type": "set",
+                  "name": "line",
+                  "value": {
+                    "type": "number",
+                    "value": 22
+                  }
+                },
+                {
+                  "type": "show_icon",
+                  "icon": "HAPPY"
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 23
+            },
+            {
+              "type": "set",
+              "name": "line",
+              "value": {
+                "type": "number",
+                "value": 23
+              }
+            },
+            {
+              "type": "show_icon",
+              "icon": "ARROW_N"
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "B",
+          "body": [
+            {
+              "type": "if",
+              "cond": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "asked"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 1
+                  }
+                },
+                "b": {
+                  "type": "compare",
+                  "op": "eq",
+                  "a": {
+                    "type": "var",
+                    "name": "confirmed"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 1
+                  }
+                }
+              },
+              "then": [
+                {
+                  "type": "show_icon",
+                  "icon": "YES"
+                },
+                {
+                  "type": "set",
+                  "name": "asked",
+                  "value": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                {
+                  "type": "set",
+                  "name": "confirmed",
+                  "value": {
+                    "type": "number",
+                    "value": 0
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "show_icon",
+                  "icon": "NO"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

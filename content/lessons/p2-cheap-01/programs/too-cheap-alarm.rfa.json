@@ -1,0 +1,219 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Too cheap alarm",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "set",
+            "name": "average",
+            "value": {
+              "type": "number",
+              "value": 6000
+            }
+          },
+          {
+            "type": "set",
+            "name": "i",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 5800
+                },
+                "b": {
+                  "type": "number",
+                  "value": 2500
+                },
+                "c": {
+                  "type": "number",
+                  "value": 6400
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "i",
+            "value": {
+              "type": "x_remainder",
+              "a": {
+                "type": "arith",
+                "op": "+",
+                "a": {
+                  "type": "var",
+                  "name": "i"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 1
+                }
+              },
+              "b": {
+                "type": "number",
+                "value": 3
+              }
+            }
+          },
+          {
+            "type": "show_number",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 5800
+                },
+                "b": {
+                  "type": "number",
+                  "value": 2500
+                },
+                "c": {
+                  "type": "number",
+                  "value": 6400
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "B",
+        "body": [
+          {
+            "type": "set",
+            "name": "price",
+            "value": {
+              "type": "x_list_get",
+              "list": {
+                "type": "x_list_of",
+                "a": {
+                  "type": "number",
+                  "value": 5800
+                },
+                "b": {
+                  "type": "number",
+                  "value": 2500
+                },
+                "c": {
+                  "type": "number",
+                  "value": 6400
+                }
+              },
+              "index": {
+                "type": "var",
+                "name": "i"
+              }
+            }
+          },
+          {
+            "type": "if",
+            "cond": {
+              "type": "compare",
+              "op": "lt",
+              "a": {
+                "type": "var",
+                "name": "price"
+              },
+              "b": {
+                "type": "arith",
+                "op": "/",
+                "a": {
+                  "type": "var",
+                  "name": "average"
+                },
+                "b": {
+                  "type": "number",
+                  "value": 2
+                }
+              }
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "NO"
+              },
+              {
+                "type": "x_play_tone",
+                "freq": {
+                  "type": "x_note",
+                  "note": "523"
+                },
+                "ms": {
+                  "type": "number",
+                  "value": 500
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "if",
+                "cond": {
+                  "type": "compare",
+                  "op": "lt",
+                  "a": {
+                    "type": "var",
+                    "name": "price"
+                  },
+                  "b": {
+                    "type": "arith",
+                    "op": "*",
+                    "a": {
+                      "type": "var",
+                      "name": "average"
+                    },
+                    "b": {
+                      "type": "number",
+                      "value": 0.8
+                    }
+                  }
+                },
+                "then": [
+                  {
+                    "type": "show_icon",
+                    "icon": "CONFUSED"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "show_icon",
+                    "icon": "YES"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
