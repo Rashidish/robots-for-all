@@ -73,9 +73,9 @@ function forget(store: Store | null, learnerId: string, challenge: string, stars
   const mine = box[learnerId];
   // A better go waiting since the send began stays.
   if (!mine || (mine[challenge]?.stars ?? 0) > stars) return;
-  delete mine[challenge];
-  if (Object.keys(mine).length === 0) delete box[learnerId];
-  write(store, box);
+  const left = Object.fromEntries(Object.entries(mine).filter(([id]) => id !== challenge));
+  const rest = Object.fromEntries(Object.entries(box).filter(([id]) => id !== learnerId));
+  write(store, Object.keys(left).length ? { ...rest, [learnerId]: left } : rest);
 }
 
 export type StarsSent = { sent: number; left: number; signedOut: boolean };
