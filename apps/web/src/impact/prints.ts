@@ -5,7 +5,13 @@
 // signed in on this device. Nothing here is shown to anyone.
 
 export type PrintKind =
-  'handbook' | 'slides' | 'answer_sheet' | 'template' | 'mission_sheet' | 'moderation_pack';
+  | 'handbook'
+  | 'slides'
+  | 'answer_sheet'
+  | 'template'
+  | 'mission_sheet'
+  | 'moderation_pack'
+  | 'badge_poster';
 
 export interface PrintEvent {
   item: string;
