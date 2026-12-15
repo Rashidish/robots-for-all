@@ -234,7 +234,7 @@ const robots = recipesUsing(kind, topic.id, await getRecipes());
     />
   )}
 
-  {tryIt && <TryItEmbed machines={tryIt.machines} />}
+  {tryIt && <TryItEmbed machines={tryIt.machines} challenges={tryIt.challenges ?? []} />}
 
   {topicLessons.length > 0 && (
     <section aria-labelledby="topic-lessons-title">
