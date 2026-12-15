@@ -624,6 +624,72 @@
       "I can plan a program with a table of inputs and outputs before I code it"
     ]
   },
+  "p2-chain-01-db8c54": {
+    "lesson": "p2-chain-01",
+    "lang": "en",
+    "title": "Chain message: one tap stops a scam",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 2
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a chain message reaches so many people so fast",
+      "I can follow how the number grows each time the message is passed on",
+      "I can use a variable to stop my micro:bit passing the message on",
+      "I can say what to do when a \"free data\" message arrives"
+    ]
+  },
+  "p2-codekeeper-01-50e7ef": {
+    "lesson": "p2-codekeeper-01",
+    "lang": "en",
+    "title": "Code keeper: a code that works once",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why a one-time code stops working after it is used",
+      "I can make a random 6-digit number and send it by radio",
+      "I can read a condition with AND and say when it is true",
+      "I can say who I should never give a one-time code to"
+    ]
+  },
   "p2-display-01-a1c9a9": {
     "lesson": "p2-display-01",
     "lang": "en",
@@ -1765,6 +1831,39 @@
       "I can say what the micro:bit reads when a whisker is pressed and when it is not",
       "I can make my robot back away and turn when a whisker touches a wall",
       "I can test my bumper and make one improvement"
+    ]
+  },
+  "p2-whosent-01-595fd1": {
+    "lesson": "p2-whosent-01",
+    "lang": "en",
+    "title": "Who sent this? A team code word",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 2
+      },
+      {
+        "label": "Run",
+        "steps": 0
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can explain why anyone can pretend to be someone else in a message",
+      "I can send a text message by radio",
+      "I can check a message for a code word with an if block",
+      "I can say when my family would use our code word"
     ]
   },
   "p3-linemaze-01-fe47ec": {

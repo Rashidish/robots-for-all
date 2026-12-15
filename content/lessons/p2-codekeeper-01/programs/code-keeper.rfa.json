@@ -1,0 +1,208 @@
+{
+  "format": "robot-for-all-program",
+  "version": 1,
+  "name": "Code keeper",
+  "program": {
+    "version": 1,
+    "handlers": [
+      {
+        "type": "on_start",
+        "body": [
+          {
+            "type": "x_radio_group",
+            "group": 21
+          },
+          {
+            "type": "set",
+            "name": "code",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          },
+          {
+            "type": "set",
+            "name": "made",
+            "value": {
+              "type": "number",
+              "value": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "on_button",
+        "button": "A",
+        "body": [
+          {
+            "type": "set",
+            "name": "code",
+            "value": {
+              "type": "random",
+              "from": {
+                "type": "number",
+                "value": 100000
+              },
+              "to": {
+                "type": "number",
+                "value": 999999
+              }
+            }
+          },
+          {
+            "type": "set",
+            "name": "made",
+            "value": {
+              "type": "x_running_time"
+            }
+          },
+          {
+            "type": "x_radio_send_number",
+            "value": {
+              "type": "var",
+              "name": "code"
+            }
+          },
+          {
+            "type": "show_icon",
+            "icon": "SQUARE_SMALL"
+          }
+        ]
+      },
+      {
+        "type": "x_on_radio_number",
+        "body": [
+          {
+            "type": "if",
+            "cond": {
+              "type": "logic",
+              "op": "and",
+              "a": {
+                "type": "compare",
+                "op": "eq",
+                "a": {
+                  "type": "x_received_number"
+                },
+                "b": {
+                  "type": "var",
+                  "name": "code"
+                }
+              },
+              "b": {
+                "type": "logic",
+                "op": "and",
+                "a": {
+                  "type": "compare",
+                  "op": "gt",
+                  "a": {
+                    "type": "var",
+                    "name": "code"
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 0
+                  }
+                },
+                "b": {
+                  "type": "compare",
+                  "op": "lt",
+                  "a": {
+                    "type": "arith",
+                    "op": "-",
+                    "a": {
+                      "type": "x_running_time"
+                    },
+                    "b": {
+                      "type": "var",
+                      "name": "made"
+                    }
+                  },
+                  "b": {
+                    "type": "number",
+                    "value": 30000
+                  }
+                }
+              }
+            },
+            "then": [
+              {
+                "type": "show_icon",
+                "icon": "YES"
+              },
+              {
+                "type": "set",
+                "name": "code",
+                "value": {
+                  "type": "number",
+                  "value": 0
+                }
+              }
+            ],
+            "else": [
+              {
+                "type": "show_icon",
+                "icon": "NO"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "second": {
+    "program": {
+      "version": 1,
+      "handlers": [
+        {
+          "type": "on_start",
+          "body": [
+            {
+              "type": "x_radio_group",
+              "group": 21
+            },
+            {
+              "type": "set",
+              "name": "code",
+              "value": {
+                "type": "number",
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "type": "x_on_radio_number",
+          "body": [
+            {
+              "type": "set",
+              "name": "code",
+              "value": {
+                "type": "x_received_number"
+              }
+            },
+            {
+              "type": "show_number",
+              "value": {
+                "type": "var",
+                "name": "code"
+              }
+            }
+          ]
+        },
+        {
+          "type": "on_button",
+          "button": "A",
+          "body": [
+            {
+              "type": "x_radio_send_number",
+              "value": {
+                "type": "var",
+                "name": "code"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

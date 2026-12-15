@@ -3,7 +3,10 @@
 import type { CollectionEntry } from 'astro:content';
 import ReadAloud from '../../components/ReadAloud.astro';
 import TopicPage from '../../components/TopicPage.astro';
+import { pageLang } from '../../i18n';
+import { narrationFor } from '../../read/narration';
 import { getTopics } from '../../topics/load';
+import { localTopic } from '../../topics/translations';
 
 export async function getStaticPaths() {
   const topics = await getTopics('cyber');
@@ -15,8 +18,11 @@ interface Props {
 }
 
 const { topic } = Astro.props;
+// The recording in the language the topic's text is shown in (CY-8).
+const local = await localTopic('cyber', topic, pageLang());
+const narration = narrationFor('cyber', topic.id, local.lang);
 ---
 
 <TopicPage kind="cyber" topic={topic}>
-  <ReadAloud slot="reader" />
+  <ReadAloud slot="reader" narration={narration} />
 </TopicPage>

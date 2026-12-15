@@ -24,12 +24,18 @@ export const SHELL_PAGES = [
  */
 export const EDITOR_ASSET = /^_astro\/(editor-vendor|microbit|facecheck)\./;
 
+/**
+ * Recorded narration for Read to me (cyber CY-7): kept on the phone the first time its page plays
+ * (a build asset, so the service worker keeps it then), never downloaded at install.
+ */
+export const NARRATION_AUDIO = /^_astro\/.+\.(opus|ogg|mp3|m4a)$/;
+
 /** Turns built file paths (relative to dist, using "/") into the precache URL list. */
 export function precacheList(distFiles: readonly string[]): string[] {
   const assets = distFiles
     .filter(
       (f) =>
-        (f.startsWith('_astro/') && !EDITOR_ASSET.test(f)) ||
+        (f.startsWith('_astro/') && !EDITOR_ASSET.test(f) && !NARRATION_AUDIO.test(f)) ||
         f.startsWith('icons/') ||
         f === 'favicon.svg' ||
         f === 'manifest.webmanifest' ||

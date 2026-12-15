@@ -43,6 +43,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   posters: 'Badge posters printed from the phone and the parent’s saved picture (BW-11)',
   read_to_me:
     'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6)',
+  narration:
+    'Recorded narration for Read to me, played before the phone’s voice (only reviewed recordings; CY-7)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

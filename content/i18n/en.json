@@ -5801,5 +5801,7 @@
   "read_slower": "Slower",
   "read_big": "Big text",
   "read_no_voice": "This phone or browser can’t read aloud. Read the words together instead.",
-  "read_not_in_language": "Read to me isn’t ready in this language yet. Read the words together instead."
+  "read_not_in_language": "Read to me isn’t ready in this language yet. Read the words together instead.",
+  "read_credit": "Read by {credit}",
+  "read_voice_ai": "Voice made with AI"
 }

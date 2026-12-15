@@ -1,7 +1,9 @@
-// Read to me on the page (cyber spec CY-6, CY-8, CY-9): the device's voice reads the text that is
-// already on the page, lighting up each word as it is read. Nothing is fetched and nothing leaves
-// the phone, so it works offline once the page is cached. Recorded narration (CY-7) comes with
-// CY-b2 and uses the same pages and words.
+// Read to me on the page (cyber spec CY-6 to CY-9): a page's reviewed recording plays when there is
+// one (CY-7, CY-b2), else the device's voice reads the text already on the page; either way each
+// word lights up as it is read. A recording is fetched the first time its page plays and kept on
+// the phone by the service worker; the device voice needs nothing, so both work offline. A page
+// whose words no longer match its recording (the text changed) is read by the device voice.
+import type { PlayerNarration } from './narration';
 import {
   deviceVoiceAllowed,
   pickVoice,
@@ -9,6 +11,7 @@ import {
   RATES,
   turn,
   wordAtChar,
+  wordAtTime,
   type Range
 } from './readalong';
 
@@ -90,18 +93,26 @@ export interface Words {
   page: string;
 }
 
-export function startReader(root: HTMLElement, body: HTMLElement, words: Words): void {
+export function startReader(
+  root: HTMLElement,
+  body: HTMLElement,
+  words: Words,
+  narration: PlayerNarration | null = null
+): void {
   const lang = body.lang || document.documentElement.lang || 'en';
-  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const synth =
+    'speechSynthesis' in window &&
+    window.speechSynthesis &&
+    typeof SpeechSynthesisUtterance !== 'undefined'
+      ? window.speechSynthesis
+      : null;
+  const device = synth !== null && deviceVoiceAllowed(lang);
   const note = root.querySelector<HTMLElement>('.ra-note-voice');
   const noteLang = root.querySelector<HTMLElement>('.ra-note-lang');
   const controls = root.querySelector<HTMLElement>('.ra-controls');
-  if (!deviceVoiceAllowed(lang)) {
-    if (noteLang) noteLang.hidden = false;
-    return;
-  }
-  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-    if (note) note.hidden = false;
+  if (!device && !narration) {
+    const show = deviceVoiceAllowed(lang) ? note : noteLang;
+    if (show) show.hidden = false;
     return;
   }
   const pages = findPages(body);
@@ -119,9 +130,13 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
   let piece = 0;
   let playing = false;
   let rate: number = RATES.normal;
-  let run = 0; // bumped on every stop, so a cancelled utterance's events are ignored
+  let run = 0; // bumped on every stop, so a cancelled utterance's or download's events are ignored
   let lit: HTMLElement | null = null;
   let litBlock: HTMLElement | null = null;
+  let audio: HTMLAudioElement | null = null;
+  let audioPage = -1;
+  let frame = 0;
+  const failed = new Set<number>(); // pages whose recording could not be fetched
   const cache = new Map<HTMLElement, Block>();
   const blockOf = (el: HTMLElement) => {
     let b = cache.get(el);
@@ -131,6 +146,13 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
     }
     return b;
   };
+  const wordsOf = (p: number) => (pages[p]?.blocks ?? []).flatMap((el) => blockOf(el).spans);
+  /** The page's recording, when there is one and its words still match the page. */
+  const recordingFor = (p: number) => {
+    const rec = narration?.pages[p];
+    if (!rec || failed.has(p)) return null;
+    return wordsOf(p).length === rec.starts.length ? rec : null;
+  };
 
   const light = (span: HTMLElement | null) => {
     lit?.classList.remove('ra-now');
@@ -138,6 +160,7 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
     lit?.classList.add('ra-now');
   };
   const lightBlock = (el: HTMLElement | null) => {
+    if (el === litBlock) return;
     litBlock?.classList.remove('ra-reading');
     litBlock = el;
     if (el) {
@@ -158,32 +181,107 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
     root.dataset['playing'] = String(playing);
   };
 
-  const stopSpeech = () => {
+  const stopAll = () => {
     run++;
-    synth.cancel();
+    synth?.cancel();
+    audio?.pause();
+    cancelAnimationFrame(frame);
+  };
+  const dropAudio = () => {
+    if (audio) {
+      audio.pause();
+      URL.revokeObjectURL(audio.src);
+    }
+    audio = null;
+    audioPage = -1;
+  };
+
+  const finish = () => {
+    playing = false;
+    dropAudio();
+    page = 0;
+    block = 0;
+    piece = 0;
+    light(null);
+    lightBlock(null);
+    showPage();
+    showPlaying();
+  };
+  const nextPage = () => {
+    if (page >= pages.length - 1) {
+      finish();
+      return;
+    }
+    page++;
+    block = 0;
+    piece = 0;
+    dropAudio();
+    showPage();
+    readPage();
+  };
+  /** Reads the current page from where it stopped: its recording, else the device's voice. */
+  const readPage = () => {
+    const rec = recordingFor(page);
+    if (rec) playRecording(rec.audio, rec.starts);
+    else if (device) speakNext();
+    else nextPage();
+  };
+
+  // The recording follows the clock: each frame lights the word it has reached.
+  const follow = (starts: number[], spans: HTMLElement[]) => {
+    const step = () => {
+      if (!audio || !playing) return;
+      const span = spans[wordAtTime(starts, audio.currentTime)] ?? null;
+      if (span !== lit) {
+        light(span);
+        if (span) lightBlock(pages[page]?.blocks.find((b) => b.contains(span)) ?? null);
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  };
+  const playRecording = (url: string, starts: number[]) => {
+    const mine = ++run;
+    const spans = wordsOf(page);
+    const go = (el: HTMLAudioElement) => {
+      el.playbackRate = rate;
+      el.onended = () => {
+        if (mine === run && playing) nextPage();
+      };
+      void el.play().catch(() => undefined);
+      follow(starts, spans);
+    };
+    if (audio && audioPage === page) {
+      go(audio);
+      return;
+    }
+    // The whole file, not a range, so the service worker can keep it for offline.
+    fetch(url)
+      .then((r) => {
+        const type = r.headers.get('content-type') ?? '';
+        if (!r.ok || type.startsWith('text/')) throw new Error('no recording');
+        return r.blob();
+      })
+      .then((blob) => {
+        if (mine !== run || !playing) return;
+        dropAudio();
+        audio = new Audio(URL.createObjectURL(blob));
+        audioPage = page;
+        go(audio);
+      })
+      .catch(() => {
+        if (mine !== run || !playing) return;
+        failed.add(page);
+        readPage();
+      });
   };
 
   const speakNext = () => {
+    if (!synth) return;
     const blocks = pages[page]?.blocks ?? [];
     const el = blocks[block];
     if (!el) {
-      // The end of the page: on to the next one, or stop at the end.
-      if (page < pages.length - 1) {
-        page++;
-        block = 0;
-        piece = 0;
-        showPage();
-        speakNext();
-      } else {
-        playing = false;
-        page = 0;
-        block = 0;
-        piece = 0;
-        light(null);
-        lightBlock(null);
-        showPage();
-        showPlaying();
-      }
+      nextPage();
       return;
     }
     const b = blockOf(el);
@@ -227,20 +325,21 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
   };
 
   const start = () => {
-    stopSpeech();
+    stopAll();
     playing = true;
     showPlaying();
-    speakNext();
+    readPage();
   };
   const pause = () => {
     playing = false;
-    stopSpeech();
+    stopAll();
     showPlaying();
   };
   const goTo = (to: number) => {
     page = to;
     block = 0;
     piece = 0;
+    dropAudio();
     showPage();
     light(null);
     lightBlock(null);
@@ -251,6 +350,7 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
   button('replay')?.addEventListener('click', () => {
     block = 0;
     piece = 0;
+    if (audio) audio.currentTime = 0;
     start();
   });
   button('prev')?.addEventListener('click', () => goTo(turn(page, -1, pages.length)));
@@ -258,7 +358,9 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
   slower?.addEventListener('click', () => {
     rate = rate === RATES.normal ? RATES.slower : RATES.normal;
     slower.setAttribute('aria-pressed', String(rate !== RATES.normal));
-    if (playing) start(); // the piece starts again at the new speed
+    if (audio) audio.playbackRate = rate;
+    // The device's voice starts its piece again at the new speed.
+    else if (playing) start();
   });
   big?.addEventListener('click', () => {
     const on = !document.body.classList.contains('ra-big');
@@ -267,7 +369,7 @@ export function startReader(root: HTMLElement, body: HTMLElement, words: Words):
   });
   window.addEventListener('pagehide', () => {
     playing = false;
-    stopSpeech();
+    stopAll();
   });
   showPage();
   showPlaying();
