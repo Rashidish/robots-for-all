@@ -1,0 +1,10 @@
+{
+  "id": "machine-explorer",
+  "rule": {
+    "kind": "challenges_solved",
+    "count": 5
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

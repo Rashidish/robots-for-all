@@ -2,6 +2,7 @@
 // checked when the site is built. Try its are content (TI-17): the live site shows only
 // published ones; the drafts site shows them all.
 import { type TryItFile, tryItProblems } from '../../../../packages/sim/src/tryit';
+import type { ChallengeFacts } from '../../../../packages/badges/src/badge';
 
 const files = import.meta.glob<unknown>('../../../../content/machines/*/try-it.json', {
   eager: true,
@@ -54,3 +55,9 @@ export const tryItTopics = (showDrafts: boolean): string[] =>
   Object.keys(files)
     .map(topicOf)
     .filter((id) => topicTryIt(id, showDrafts) !== null);
+
+/** Every challenge on this site with its topic: what Machines badges count (TI-14). */
+export const tryItChallenges = (showDrafts: boolean): ChallengeFacts[] =>
+  tryItTopics(showDrafts).flatMap((topic) =>
+    (topicTryIt(topic, showDrafts)?.challenges ?? []).map((c) => ({ id: c.id, topic }))
+  );

@@ -1,0 +1,11 @@
+{
+  "id": "cam-challenger",
+  "rule": {
+    "kind": "challenges_solved",
+    "count": 3,
+    "topic": "cam"
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

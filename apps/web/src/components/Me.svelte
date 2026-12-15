@@ -162,8 +162,8 @@
     const r = await sendOutbox(outbox, me.learnerId, me.token, fetch);
     if (r.signedOut) message = t('record_sign_in_again');
     // Try it stars solved while offline (TI-14) go with the same session.
-    await sendStars(browserLocal(), me.learnerId, me.token, fetch);
-    if (r.sent > 0) {
+    const stars = await sendStars(browserLocal(), me.learnerId, me.token, fetch);
+    if (r.sent > 0 || stars.sent > 0) {
       try {
         const res = await fetch('/cert/badges', {
           method: 'POST',

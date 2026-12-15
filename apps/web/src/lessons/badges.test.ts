@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allBadges, badgeArt, badgeProblems, liveBadges } from './badges';
+import { tryItChallenges } from '../tryit/load';
 
 const lessons = [
   { id: 'p1-lever-01', phase: 1, mechanism: 'lever' },
@@ -19,7 +20,9 @@ const lessons = [
 
 describe('badge content (M5 FR-17)', () => {
   it('every badge file is right, with its picture and words', () => {
-    expect(badgeProblems(lessons, [])).toEqual([]);
+    expect(
+      badgeProblems(lessons, [], { all: tryItChallenges(true), live: tryItChallenges(false) })
+    ).toEqual([]);
     expect(allBadges().length).toBeGreaterThanOrEqual(5);
   });
 

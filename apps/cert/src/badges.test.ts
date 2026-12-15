@@ -16,13 +16,19 @@ const env: Env = {
 const INDEX = {
   badges: [
     { id: 'first-build', rule: { kind: 'lessons_done', count: 1 } },
-    { id: 'lever-master', rule: { kind: 'mechanism_done', mechanism: 'lever' } }
+    { id: 'lever-master', rule: { kind: 'mechanism_done', mechanism: 'lever' } },
+    { id: 'cam-challenger', rule: { kind: 'challenges_solved', count: 2, topic: 'cam' } }
   ],
   lessons: [
     { id: 'p1-crank-01', phase: 1, mechanism: 'crank' },
     { id: 'p1-lever-01', phase: 1, mechanism: 'lever' }
   ],
-  boxes: { 'p1-crank-01-81feed': 10 }
+  boxes: { 'p1-crank-01-81feed': 10 },
+  challenges: [
+    { id: 'gentle_lift', topic: 'cam' },
+    { id: 'big_lift', topic: 'cam' },
+    { id: 'slow_and_strong', topic: 'gear-train' }
+  ]
 };
 const rec = (over: Record<string, unknown> = {}) => ({
   lesson_id: 'p1-crank-01',
@@ -35,6 +41,7 @@ const rec = (over: Record<string, unknown> = {}) => ({
 });
 
 let records: Record<string, unknown>[];
+let solved: string[];
 let awarded: Set<string>;
 let calls: { fn: string; auth: string | null }[];
 let mail: { to: string; subject: string; text: string }[];
@@ -58,6 +65,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       );
     case 'badge_records':
       return Response.json(records);
+    case 'badge_challenges':
+      return Response.json(solved.map((challenge_id) => ({ challenge_id })));
     case 'award_badge': {
       const id = String(body['p_badge']);
       if (awarded.has(id)) return Response.json(null);
@@ -80,6 +89,7 @@ const deps = { fetch: fakeFetch, now: () => 1_800_000_000_000, mailer };
 beforeEach(() => {
   forgetBadgeIndex();
   records = [];
+  solved = [];
   awarded = new Set();
   calls = [];
   mail = [];
@@ -136,5 +146,13 @@ describe('badge awarding', () => {
     expect(await res.json()).toEqual({ awarded: ['first-build'] });
     expect(calls.find((c) => c.fn === 'whoami_learner')?.auth).toBe('Bearer a.good.token');
     expect((await ask('a.bad.token')).status).toBe(401);
+  });
+
+  it('awards a Machines badge from solved Try it challenges in its topic (TI-14)', async () => {
+    solved = ['gentle_lift', 'slow_and_strong'];
+    expect(await checkLearner(LEARNER, env, deps, mailer)).toEqual([]);
+    solved = ['gentle_lift', 'slow_and_strong', 'big_lift'];
+    expect(await checkLearner(LEARNER, env, deps, mailer)).toEqual(['cam-challenger']);
+    expect(calls.find((c) => c.fn === 'badge_challenges')?.auth).toBe('Bearer service');
   });
 });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { checkBadge, earns, type LessonFacts, type LessonResult, stillToDo } from './badge';
+import {
+  type ChallengeFacts,
+  checkBadge,
+  earns,
+  type LessonFacts,
+  type LessonResult,
+  stillToDo
+} from './badge';
 
 const lessons: LessonFacts[] = [
   { id: 'p1-lever-01', phase: 1, mechanism: 'lever' },
@@ -129,6 +136,42 @@ describe('the Python with micro:bit certificate (python-pathway PY-7)', () => {
     const python = [r('p2-python-01'), r('p2-python-02')];
     expect(earns(rule, python, lessons)).toBe(false);
     expect(earns(rule, [...python, r('p3-python-01')], lessons)).toBe(true);
+  });
+});
+
+describe('Machines badges from Try it challenges (machines spec TI-14)', () => {
+  const challenges: ChallengeFacts[] = [
+    { id: 'gentle_lift', topic: 'cam' },
+    { id: 'big_lift', topic: 'cam' },
+    { id: 'slow_and_strong', topic: 'gear-train' }
+  ];
+  const explorer = { ...ok, id: 'machine-explorer', rule: { kind: 'challenges_solved', count: 2 } };
+  it('needs enough challenges on the site, in the topic when it names one', () => {
+    expect(checkBadge(explorer, lessons, challenges)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons, challenges).map((p) => p.path);
+    expect(paths({ ...explorer, rule: { kind: 'challenges_solved', count: 4 } })).toContain(
+      '$.rule.count'
+    );
+    expect(
+      paths({ ...explorer, rule: { kind: 'challenges_solved', count: 2, topic: 'gear-train' } })
+    ).toContain('$.rule.count');
+    expect(
+      paths({ ...explorer, rule: { kind: 'challenges_solved', count: 1, topic: 'Gear Train' } })
+    ).toContain('$.rule.topic');
+    expect(
+      paths({ ...explorer, rule: { kind: 'challenges_solved', count: 1, stars: 3 } })
+    ).toContain('$.rule.stars');
+    expect(checkBadge(explorer, lessons).map((p) => p.path)).toContain('$.rule.count');
+  });
+  it('counts solved challenges that are on the site, in the topic when it names one', () => {
+    const all = { kind: 'challenges_solved', count: 2 } as const;
+    const cam = { kind: 'challenges_solved', count: 2, topic: 'cam' } as const;
+    expect(earns(all, [], lessons, challenges, ['gentle_lift'])).toBe(false);
+    expect(earns(all, [], lessons, challenges, ['gentle_lift', 'gone_from_site'])).toBe(false);
+    expect(earns(all, [], lessons, challenges, ['gentle_lift', 'slow_and_strong'])).toBe(true);
+    expect(earns(cam, [], lessons, challenges, ['gentle_lift', 'slow_and_strong'])).toBe(false);
+    expect(earns(cam, [], lessons, challenges, ['gentle_lift', 'big_lift'])).toBe(true);
+    expect(stillToDo(cam, [], lessons)).toBeNull();
   });
 });
 
