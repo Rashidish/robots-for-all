@@ -38,4 +38,110 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     // The menu links to the Cyber library.
     await expect(page.locator('nav.bottom a[href="/cyber/"]')).toHaveCount(1);
   });
+
+  // Read to me (CY-b1): headless browsers have no voices, so a stand-in speech engine reads each
+  // piece word by word, sending the same boundary events a phone's voice does.
+  const fakeVoice = () => {
+    const spoken: { text: string; rate: number }[] = [];
+    let timers: number[] = [];
+    const synth = {
+      speaking: false,
+      getVoices: () => [{ lang: 'en-ZA', localService: true, name: 'test', default: true }],
+      cancel() {
+        timers.forEach((t) => clearTimeout(t));
+        timers = [];
+      },
+      pause() {},
+      resume() {},
+      speak(u: {
+        text: string;
+        rate: number;
+        onboundary?: (e: { charIndex: number }) => void;
+        onend?: () => void;
+      }) {
+        spoken.push({ text: u.text, rate: u.rate });
+        const starts = [...u.text.matchAll(/\S+/g)].map((m) => m.index);
+        starts.forEach((charIndex, i) =>
+          timers.push(window.setTimeout(() => u.onboundary?.({ charIndex }), 40 * (i + 1)))
+        );
+        timers.push(window.setTimeout(() => u.onend?.(), 40 * (starts.length + 1)));
+      },
+      addEventListener() {}
+    };
+    class Utterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      voice: unknown = null;
+      onboundary: unknown = null;
+      onend: unknown = null;
+      onerror: unknown = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: Utterance,
+      configurable: true
+    });
+    (window as unknown as { spoken: typeof spoken }).spoken = spoken;
+  };
+
+  test('Read to me reads a topic aloud, word by word, a page at a time (CY-6, CY-9)', async ({
+    page
+  }) => {
+    await page.addInitScript(fakeVoice);
+    await page.goto('/cyber/one-time-codes/');
+    const reader = page.getByRole('region', { name: 'Read to me' });
+    const play = reader.getByRole('button', { name: /Read to me|Pause/ });
+    await expect(reader.locator('.ra-page')).toHaveText(/^Page 1 of \d+$/);
+    await play.click();
+    await expect(play).toHaveAttribute('aria-pressed', 'true');
+    // A word of the page's own text lights up as it is read.
+    await expect(page.locator('.topic-body .ra-w.ra-now')).toHaveCount(1);
+    const first = await page.locator('.topic-body .ra-now').textContent();
+    await expect
+      .poll(async () => page.locator('.topic-body .ra-now').textContent())
+      .not.toBe(first);
+    await play.click();
+    await expect(play).toHaveAttribute('aria-pressed', 'false');
+
+    // Next page reads the next section; Back returns.
+    await reader.getByRole('button', { name: 'Next page' }).click();
+    await expect(reader.locator('.ra-page')).toHaveText(/^Page 2 of /);
+    await reader.getByRole('button', { name: 'Back a page' }).click();
+    await expect(reader.locator('.ra-page')).toHaveText(/^Page 1 of /);
+
+    // Slower reads at a slower rate; Replay page starts the page again.
+    await reader.getByRole('button', { name: 'Slower' }).click();
+    await expect(reader.getByRole('button', { name: 'Slower' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await reader.getByRole('button', { name: /Replay page/ }).click();
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () => (window as unknown as { spoken: { rate: number }[] }).spoken.at(-1)?.rate
+        )
+      )
+      .toBeLessThan(1);
+
+    // Big text for the projector, with no sideways scrolling on a phone.
+    await reader.getByRole('button', { name: 'Big text' }).click();
+    await expect(page.locator('body')).toHaveClass(/ra-big/);
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
+
+  test('without a voice on the phone, Read to me says so (CY-6)', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });
+      delete (window as unknown as Record<string, unknown>)['speechSynthesis'];
+    });
+    await page.goto('/cyber/one-time-codes/');
+    await expect(page.getByText(/can’t read aloud/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next page' })).toBeHidden();
+  });
 });

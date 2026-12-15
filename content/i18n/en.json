@@ -5790,5 +5790,16 @@
   "tryit_ch_thread_speed_name": "Nut speed",
   "tryit_ch_thread_speed_goal": "Make the nut move {n} mm a second.",
   "tryit_ch_thread_speed_hint_one": "Turn faster, or use a coarser thread.",
-  "tryit_ch_thread_speed_hint_two": "Speed = turns a minute × pitch ÷ 60."
+  "tryit_ch_thread_speed_hint_two": "Speed = turns a minute × pitch ÷ 60.",
+  "read_title": "Read to me",
+  "read_play": "Read to me",
+  "read_pause": "Pause",
+  "read_replay": "Replay page",
+  "read_prev": "Back a page",
+  "read_next": "Next page",
+  "read_page": "Page {n} of {total}",
+  "read_slower": "Slower",
+  "read_big": "Big text",
+  "read_no_voice": "This phone or browser can’t read aloud. Read the words together instead.",
+  "read_not_in_language": "Read to me isn’t ready in this language yet. Read the words together instead."
 }

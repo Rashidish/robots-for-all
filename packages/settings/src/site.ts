@@ -50,7 +50,10 @@ export const FEATURES = [
   // teacher's console, and the printed posters; sub-switches of the certificates module, on.
   'badge_wall',
   'class_wall',
-  'posters'
+  'posters',
+  // Cyber CY-b1 (spec CY-6, CY-14): Read to me, the device's voice reading a Cyber topic aloud with
+  // each word lit up; a sub-switch of the libraries module, on.
+  'read_to_me'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

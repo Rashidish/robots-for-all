@@ -1,0 +1,145 @@
+---
+// Read to me (cyber spec CY-6 to CY-9): the device's voice reads the page's text aloud and lights
+// up each word as it goes, with Pause, Replay page, Back and Next page, Slower and Big text for the
+// class projector. Behind the Read to me sub-switch of the libraries module (CY-14). The script
+// is small and runs only on pages that carry this; the words are the page's own, so it works
+// offline once the page is.
+import { m } from '../i18n';
+import { featureOn } from '../site';
+
+const on = featureOn('read_to_me');
+---
+
+{on && (
+  <section
+    class="read-aloud"
+    aria-label={m.read_title()}
+    data-page-words={m.read_page({ n: '{n}', total: '{total}' })}
+  >
+    <p class="ra-note ra-note-voice muted" hidden>
+      {m.read_no_voice()}
+    </p>
+    <p class="ra-note ra-note-lang muted" hidden>
+      {m.read_not_in_language()}
+    </p>
+    <div class="ra-controls" hidden>
+      <button type="button" class="button ra-play" data-ra="play" aria-pressed="false">
+        <span class="ra-when-stopped">▶ {m.read_play()}</span>
+        <span class="ra-when-playing">⏸ {m.read_pause()}</span>
+      </button>
+      <button type="button" class="ra-small" data-ra="prev" aria-label={m.read_prev()}>
+        ◀
+      </button>
+      <span class="ra-page" aria-live="polite"></span>
+      <button type="button" class="ra-small" data-ra="next" aria-label={m.read_next()}>
+        ▶
+      </button>
+      <button type="button" class="ra-small" data-ra="replay">
+        ↺ {m.read_replay()}
+      </button>
+      <button type="button" class="ra-small" data-ra="slower" aria-pressed="false">
+        {m.read_slower()}
+      </button>
+      <button type="button" class="ra-small" data-ra="big" aria-pressed="false">
+        {m.read_big()}
+      </button>
+    </div>
+  </section>
+)}
+
+<script>
+  import { startReader } from '../read/player';
+
+  const root = document.querySelector<HTMLElement>('.read-aloud');
+  const body = document.querySelector<HTMLElement>('.topic-body');
+  if (root && body) {
+    startReader(root, body, { page: root.dataset['pageWords'] ?? '{n} / {total}' });
+  }
+</script>
+
+<style>
+  .read-aloud {
+    margin: var(--space-3) 0;
+  }
+
+  .ra-controls:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ra-play {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ra-small {
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ra-small[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+  }
+
+  .ra-page {
+    font-size: var(--text-sm);
+    min-width: 6em;
+    text-align: center;
+  }
+
+  .read-aloud:not([data-playing='true']) .ra-when-playing,
+  .read-aloud[data-playing='true'] .ra-when-stopped {
+    display: none;
+  }
+
+  /* The word being read, and its block (global: the words are in the page's own text). */
+  :global(.ra-reading) {
+    background: var(--color-surface-2);
+    border-radius: var(--radius);
+  }
+
+  :global(.ra-w.ra-now) {
+    background: var(--color-gold-tint);
+    color: var(--color-text);
+    outline: 2px solid var(--color-gold);
+    border-radius: 2px;
+  }
+
+  /* Big text for the class projector (CY-9): the controls stay at the bottom of the screen. */
+  :global(body.ra-big .topic-body) {
+    font-size: 1.6em;
+    line-height: 1.5;
+  }
+
+  :global(body.ra-big .topic-body :is(h2, h3)) {
+    font-size: 1.2em;
+  }
+
+  :global(body.ra-big) .read-aloud {
+    position: sticky;
+    /* Just above the bottom menu (BottomNav, 4.5rem). */
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    background: var(--color-bg);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media print {
+    .read-aloud {
+      display: none;
+    }
+  }
+</style>

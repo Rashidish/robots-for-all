@@ -1,6 +1,7 @@
 ---
 // An Cyber topic page (cyber spec CY-1), on the shared topic page.
 import type { CollectionEntry } from 'astro:content';
+import ReadAloud from '../../components/ReadAloud.astro';
 import TopicPage from '../../components/TopicPage.astro';
 import { getTopics } from '../../topics/load';
 
@@ -16,4 +17,6 @@ interface Props {
 const { topic } = Astro.props;
 ---
 
-<TopicPage kind="cyber" topic={topic} />
+<TopicPage kind="cyber" topic={topic}>
+  <ReadAloud slot="reader" />
+</TopicPage>
