@@ -293,6 +293,10 @@ export const RPC = new Set([
   'competition_organisers_list',
   // CPT-2 (migration 0048): simulator entries. Scores are written only by /compete/ (ADR-0025).
   'competitions_to_enter',
+  // Try it rounds (machines TI-c2d2, migrations 0212, 0213).
+  'set_competition_challenge',
+  'tryit_rounds_to_enter',
+  'tryit_round_challenges',
   'my_competition_entries',
   // Handing in work (submissions SUB-1b, migration 0072).
   'hand_in',

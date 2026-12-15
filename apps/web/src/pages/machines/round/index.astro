@@ -1,0 +1,60 @@
+---
+// Try it rounds (machines spec TI-14, TI-c2d2): the Try it rounds a learner may enter, each
+// opening its machine on the round's challenge and target. A round solved in Try it comes back
+// here (/machines/round/?c=…&v=…) to be kept on the phone and sent to the competition service.
+// Shown while competitions are (competitions need accounts); the drafts preview shows it.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../../i18n';
+import { competitionsShown } from '../../../site';
+import { tryItChoices } from '../../../tryit/rounds';
+
+const open = competitionsShown();
+const names = m as unknown as Record<string, (() => string) | undefined>;
+const labels = Object.fromEntries(
+  Object.entries(names)
+    .filter(([key]) => key.startsWith('tryit_round_'))
+    .map(([key, message]) => [key, message?.() ?? key])
+);
+const choices = tryItChoices(__RFA_SHOW_DRAFTS__, (key) => names[key]?.());
+---
+
+<BaseLayout title={m.tryit_round_title()}>
+  <h1>{m.tryit_round_title()}</h1>
+  <p>{m.tryit_round_intro()}</p>
+  {open ? (
+    <div
+      id="tryit-rounds"
+      data-labels={JSON.stringify(labels)}
+      data-choices={JSON.stringify(choices)}
+      data-machines={localHref('/machines/')}
+    >
+      <p>{m.tryit_round_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+  <p>
+    <a href={localHref('/competitions/')}>{m.tryit_round_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('tryit-rounds');
+  if (target) {
+    const read = <T,>(name: string, fallback: T): T =>
+      JSON.parse(target.dataset[name] ?? JSON.stringify(fallback)) as T;
+    void Promise.all([import('svelte'), import('../../../components/TryItRounds.svelte')]).then(
+      ([{ mount }, { default: TryItRounds }]) => {
+        target.replaceChildren();
+        mount(TryItRounds, {
+          target,
+          props: {
+            labels: read<Record<string, string>>('labels', {}),
+            choices: read('choices', []),
+            machinesBase: target.dataset['machines'] ?? '/machines/'
+          }
+        });
+      }
+    );
+  }
+</script>

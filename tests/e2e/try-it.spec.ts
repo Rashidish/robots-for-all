@@ -188,4 +188,24 @@ test.describe('Try it (machines TI-a2)', () => {
     await expect(page.getByText('There is no machine to print here.')).toBeVisible();
     await expect(page.locator('img.sheet')).toHaveCount(0);
   });
+
+  test('a Try it round goes back to the round page to be entered (TI-c2d2)', async ({ page }) => {
+    const round = '11111111-2222-4333-8444-555555555555';
+    await page.goto(`/machines/crank/?tryit=long_push&target=80&round=${round}`);
+    const section = page.getByRole('region', { name: 'Try it on screen' });
+    await section
+      .getByRole('button', { name: 'Start the machine on screen: Crank and slider' })
+      .click();
+    await section.getByRole('button', { name: 'Longer' }).click();
+    await section.getByRole('slider', { name: /Crank length/ }).fill('40');
+    await section.getByRole('button', { name: 'Check' }).click();
+    await expect(section.getByText(/Solved!/)).toBeVisible();
+    await section.getByRole('link', { name: 'Enter it in the round' }).click();
+    await expect(page.getByRole('heading', { name: 'Try it rounds' })).toBeVisible();
+    // Read once: the settings leave the address. Signed out, it says how to enter.
+    await expect(page).toHaveURL(/\/machines\/round\/$/);
+    await expect(page.getByRole('alert')).toContainText('Sign in on this phone');
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
 });

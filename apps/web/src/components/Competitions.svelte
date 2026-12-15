@@ -10,6 +10,7 @@
   import CompetitionResults from './CompetitionResults.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
   import Leaderboard from './Leaderboard.svelte';
+  import type { RoundChoice } from '../competitions/rounds';
   import MatchSetup from './MatchSetup.svelte';
   import JudgingSetup from './JudgingSetup.svelte';
   import PrizeSetup from './PrizeSetup.svelte';
@@ -33,8 +34,11 @@
     ENTRY,
     FORMATS,
     formFrom,
+    challengeArgs,
     formProblems,
+    hasAttempts,
     isRobot,
+    isTryIt,
     type ListedCompetition,
     type MyCompetition,
     needsWorld,
@@ -53,6 +57,8 @@
     switches?: { sponsors: boolean; prizes: boolean; guests?: boolean };
     /** Published templates an event can run from (EV-30); the database has the final say. */
     templates?: EventTemplateChoice[];
+    /** Try it challenges a round can use (machines TI-c2d2), with their targets. */
+    challenges?: RoundChoice[];
   }
   let {
     labels,
@@ -60,7 +66,8 @@
     seasons,
     language,
     switches = { sponsors: false, prizes: false },
-    templates = []
+    templates = [],
+    challenges = []
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
@@ -77,6 +84,8 @@
 
   let signedIn = $state(false);
   let listed = $state<ListedCompetition[]>([]);
+  /** Each Try it round's challenge and target (TI-c2d2), for the list and the form. */
+  let rounds = $state<Record<string, { challenge_id: string; target: number | string }>>({});
   let mine = $state<MyCompetition[]>([]);
   // Competitions paused by a switch in the back office (CPT-8, CP-39): results stay readable.
   let paused = $state<Record<string, boolean>>({});
@@ -129,6 +138,37 @@
   const templateChoices = $derived(choicesFor(templates, form.format, BUILT_IN[form.format]));
   const worldChoices = $derived(form.format === 'season_run' ? seasons : worlds);
   const problems = $derived(formProblems(form, placeVerified(form.organiser)));
+  const roundChoice = $derived(challenges.find((c) => c.id === form.challenge));
+  const challengeName = (id: string) => challenges.find((c) => c.id === id)?.name ?? id;
+  const roundLabel = (id: string) => {
+    const r = rounds[id];
+    if (!r) return '';
+    const pc = challenges.find((c) => c.id === r.challenge_id)?.percent ? '%' : '';
+    return `${challengeName(r.challenge_id)} (${t('comp_round_target')} ${Number(r.target)}${pc})`;
+  };
+
+  /** Asks for the challenge of each Try it round among these competitions. */
+  async function loadRounds(ids: string[]) {
+    if (ids.length === 0) return;
+    try {
+      const rows = signedIn
+        ? await client.rpc<{ id: string; challenge_id: string; target: number }[]>(
+            'tryit_round_challenges',
+            { p_ids: ids }
+          )
+        : await fetch('/db/rest/v1/rpc/tryit_round_challenges', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ p_ids: ids })
+          }).then((r) => (r.ok ? r.json() : []));
+      for (const r of rows as { id: string; challenge_id: string; target: number }[])
+        rounds[r.id] = { challenge_id: r.challenge_id, target: r.target };
+    } catch {
+      // The list shows the format alone.
+    }
+  }
+  const roundIds = (list: { id: string; format: string }[]) =>
+    list.filter((c) => isTryIt(c.format)).map((c) => c.id);
 
   async function loadList() {
     const s = await client.session().catch(() => null);
@@ -136,6 +176,7 @@
     if (signedIn) {
       listed = sortListed(await client.rpc<ListedCompetition[]>('competitions_list'));
       void loadPaused(listed.map((c) => c.id));
+      void loadRounds(roundIds(listed));
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -145,6 +186,7 @@
       body: '{}'
     });
     listed = res.ok ? sortListed((await res.json()) as ListedCompetition[]) : [];
+    void loadRounds(roundIds(listed));
   }
 
   async function loadMine() {
@@ -185,6 +227,7 @@
       .filter((x) => x.role === 'admin' && x.organisations?.kind === 'school')
       .map((x) => ({ id: x.organisations?.id ?? '', name: x.organisations?.name ?? '' }));
     mine = m;
+    await loadRounds(roundIds(m));
     void loadPaused(m.filter((c) => c.status === 'open').map((c) => c.id));
     for (const l of leads) {
       staff[l.id] = await client.rpc('organisation_staff_list', { p_org: l.id });
@@ -218,8 +261,10 @@
     if (problems.length > 0) return;
     void run(async () => {
       const id = await client.rpc<string>('save_competition', saveArgs(form));
-      if (needsWorld(form.format))
+      if (hasAttempts(form.format))
         await client.rpc('set_competition_attempts', { p_id: id, p_max: form.attempts });
+      if (isTryIt(form.format))
+        await client.rpc('set_competition_challenge', challengeArgs(id, form));
       const builtIn = BUILT_IN[form.format];
       const chosen = parseChoice(template) ?? (builtIn ? { id: builtIn, version: 1 } : null);
       if (templateChoices.length > 1 && chosen)
@@ -237,6 +282,8 @@
     run(() => client.rpc('set_competition_status', { p_id: id, p_status: s }), t('comp_saved'));
   const edit = (c: MyCompetition) => {
     form = formFrom(c);
+    const r = rounds[c.id];
+    if (r) form = { ...form, challenge: r.challenge_id, target: String(Number(r.target)) };
     template = '';
     showForm = true;
     void client
@@ -324,7 +371,9 @@
             <p class="notice" role="status">{t('comp_paused')}</p>
           {/if}
           <p>
-            {formatName(c.format)}{c.world_id ? `: ${worldName(c.world_id)}` : ''} ·
+            {formatName(c.format)}{c.world_id ? `: ${worldName(c.world_id)}` : ''}{rounds[c.id]
+              ? `: ${roundLabel(c.id)}`
+              : ''} ·
             {when(c.opens_at)} – {when(c.closes_at)}
           </p>
           <p class="muted">
@@ -344,6 +393,9 @@
                 {t('comp_board_title')}
               </button>
               <a href={`?c=${c.id}`}>{t('comp_board_link')}</a>
+              {#if c.state === 'open' && isTryIt(c.format)}
+                <a href="../machines/round/">{t('comp_round_enter')}</a>
+              {/if}
             </div>
             {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} {switches} />{/if}
           {/if}
@@ -388,6 +440,7 @@
         {#if paused[c.id]}
           <p class="notice" role="status">{t('comp_paused')}</p>
         {/if}
+        {#if rounds[c.id]}<p class="muted">{roundLabel(c.id)}</p>{/if}
         {#if c.format === 'maze_day' && c.maze_number}
           <p class="muted">{t('comp_maze_secret')} {c.maze_number}</p>
         {/if}
@@ -483,7 +536,28 @@
             {#each worldChoices as w (w.id)}<option value={w.id}>{w.name}</option>{/each}
           </select>
         {/if}
-        {#if needsWorld(form.format)}
+        {#if isTryIt(form.format)}
+          <label for="comp-challenge">{t('comp_round_challenge')}</label>
+          <select
+            id="comp-challenge"
+            bind:value={form.challenge}
+            onchange={() => (form.target = '')}
+          >
+            <option value="">{t('comp_choose')}</option>
+            {#each challenges as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+          </select>
+          {#if roundChoice}
+            <label for="comp-target">{t('comp_round_target')}</label>
+            <select id="comp-target" bind:value={form.target}>
+              <option value="">{t('comp_choose')}</option>
+              {#each roundChoice.targets as n (n)}
+                <option value={String(n)}>{n}{roundChoice.percent ? '%' : ''}</option>
+              {/each}
+            </select>
+            <p class="muted">{t('comp_round_hint')}</p>
+          {/if}
+        {/if}
+        {#if hasAttempts(form.format)}
           <label for="comp-attempts">{t('comp_attempts')}</label>
           <input id="comp-attempts" type="number" min="1" max="20" bind:value={form.attempts} />
         {/if}
