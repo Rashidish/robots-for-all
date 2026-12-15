@@ -253,12 +253,15 @@ describe('circuits (electronics lab EL-i3a)', () => {
   });
 
   it('holds back anything that could carry words, or a missing file', () => {
-    const named = structuredClone(good);
-    named.circuit.parts[0]!.id = 'zola rhino';
-    expect(circuitFileOk(named)).toBe(false);
-    const kind = structuredClone(good);
-    kind.circuit.parts[1]!.kind = 'thandi';
-    expect(circuitFileOk(kind)).toBe(false);
+    const withPart = (n: number, change: Record<string, string>) => ({
+      ...good,
+      circuit: {
+        ...good.circuit,
+        parts: good.circuit.parts.map((p, i) => (i === n ? { ...p, ...change } : p))
+      }
+    });
+    expect(circuitFileOk(withPart(0, { id: 'zola rhino' }))).toBe(false);
+    expect(circuitFileOk(withPart(1, { kind: 'thandi' }))).toBe(false);
     const extra = structuredClone(good) as unknown as { circuit: { name?: string } };
     extra.circuit.name = 'Zola';
     expect(circuitFileOk(extra)).toBe(false);
