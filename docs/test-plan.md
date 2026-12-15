@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.93 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 2.94 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -320,6 +320,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B293 | **Report entries for parents and learners** (ASM-7b): after the DH signs Term 1 off (B292), does each parent get one inbox message per child with a link, and does it open `/report/` in the class's language on a phone? Does the parent see only their own children's entries, with the code's description and the comment, and the learner (signed in on their phone) only their own? Does the WhatsApp, SMS or email copy carry only the school, term and link, never the mark? | |
 | B294 | **Formal assessment in impact reports** (ASM-7c): the day after B292, in the back office's report builder, do *Formal tasks given*, *Formal tasks marked* and *Term codes* show the class's counts by grade, and is a cell of fewer than 10 learners (a split by gender, say) hidden? Does nothing in the report name a learner or show a mark? | |
 | B295 | **My badge wall** (BW-a): as a Grade 4 learner with two badges, open *My page* on a cheap Android phone. Are both badges big, newest first, with their dates, and does a badge earned since the last visit glow once (not with *Reduce motion* on)? Do the *Badges to earn next* outlines say what is left in plain words and open the right lesson? As a Grade 1 learner, is the wall pictures only, and does tapping a badge say its name aloud in the page's language? With TalkBack, is each badge read with its name and date? With the phone in flight mode after one visit, does the wall still show? | |
+| B307 | **Sensors while running** (EL-h2a): on a cheap Android phone and on an iPhone, run a program in the lab that shows the light level or reacts to tilt. Do the light and temperature sliders change what it reads straight away? Tick *Tilt the phone to tilt the micro:bit*: does tilting the phone tilt the micro:bit smoothly, does the iPhone ask first, and do the tilt sliders stop moving by hand while it's on? Does *shake* work? | Electronics lab EL-28 | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
 | B304 | **Pinch, pan and landscape in the lab** (EL-g4): on a cheap Android phone, open the lab on the breadboard. Spread two fingers on the board: does it grow smoothly around your fingers, and pinch back? Does one finger still scroll the board, and does the page itself never zoom? Turn the phone sideways: are the tools on the left and the board on the right, easy to use with two thumbs? | | |
@@ -577,6 +578,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 2.67 | 2026-12-13 | B280: near a limit (MOD-g2a) |
 | 2.68 | 2026-12-13 | B281: the emergency stop (MOD-g3) |
 | 2.69 | 2026-12-13 | B282: limits for your classes (MOD-g2b) |
+| 2.94 | 2026-12-15 | B307: sensors while running in the lab (EL-h2a) |
 | 2.93 | 2026-12-15 | B306: the serial window (EL-h3) |
 | 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
 | 2.91 | 2026-12-15 | B304: pinch, pan and landscape in the lab (EL-g4) |
