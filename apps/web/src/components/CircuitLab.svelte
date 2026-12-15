@@ -32,7 +32,7 @@
   import { milliamps, statusOf, warnings } from '../lab/status';
   import { kitFor } from '../lab/library';
   import LabLibrary from './LabLibrary.svelte';
-  import { readView, saveView, type LabView } from '../lab/view';
+  import { saveView, startView, type LabView } from '../lab/view';
   import LabMicrobit from './LabMicrobit.svelte';
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
@@ -54,6 +54,8 @@
     topics?: string[];
     /** The page's Electronics topics: their parts come first in the library (EL-18). */
     kitTopics?: string[];
+    /** The lesson's `lab_view` (EL-16): the lab stays in this view and the switch is hidden. */
+    lockView?: LabView | null;
   }
   let {
     labels,
@@ -62,7 +64,8 @@
     shop = {},
     goal = null,
     topics = [],
-    kitTopics = []
+    kitTopics = [],
+    lockView = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -92,9 +95,15 @@
    * Breakout, breadboard or circuit diagram (EL-3, EL-13 to EL-16): three views of the same
    * circuit; the learner's last choice is remembered on this phone.
    */
-  let view = $state<LabView>('board');
+  let view = $state<LabView>('breakout');
   /** The breakout view's Show all pins (EL-13). */
   let allPins = $state(false);
+  /** The switch's words for each view, also used when a lesson locks the view (EL-16). */
+  const VIEW_NAMES: Record<LabView, string> = {
+    breakout: 'lab_breakout',
+    board: 'lab_board',
+    diagram: 'lab_diagram'
+  };
   function setView(next: LabView) {
     view = next;
     saveView(store(), next);
@@ -181,7 +190,7 @@
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
-    view = readView(store());
+    view = startView(store(), lockView);
     try {
       const saved: unknown = JSON.parse(store()?.getItem(storeKey) ?? 'null');
       if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
@@ -511,21 +520,21 @@
     >
       {t('lab_choose')}
     </button>
-    <button
-      type="button"
-      aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
-      onclick={() => {
-        // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
-        // breakout view joins legs by tapping them (EL-21); dragging wires is on the breadboard.
-        if (view === 'breakout') setView('board');
-        tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
-        selected = null;
-        notice = '';
-      }}
-    >
-      {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
-    </button>
-    {#if meter}
+    {#if lockView !== 'breakout'}<button
+        type="button"
+        aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
+        onclick={() => {
+          // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
+          // breakout view joins legs by tapping them (EL-21); dragging wires is on the breadboard.
+          if (view === 'breakout') setView('board');
+          tool = view === 'diagram' ? { kind: 'join', from: null } : { kind: 'wire', from: null };
+          selected = null;
+          notice = '';
+        }}
+      >
+        {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
+      </button>{/if}
+    {#if meter && (lockView === null || lockView === 'board')}
       <button
         type="button"
         aria-pressed={tool.kind === 'meter'}
@@ -576,38 +585,42 @@
     {/if}
   </div>
 
-  <div class="views" role="group" aria-label={t('lab_view')}>
-    <button
-      type="button"
-      aria-pressed={view === 'breakout'}
-      onclick={() => {
-        setView('breakout');
-        tool = { kind: 'choose' };
-      }}
-    >
-      {t('lab_breakout')}
-    </button>
-    <button
-      type="button"
-      aria-pressed={view === 'board'}
-      onclick={() => {
-        setView('board');
-        if (tool.kind === 'join') tool = { kind: 'choose' };
-      }}
-    >
-      {t('lab_board')}
-    </button>
-    <button
-      type="button"
-      aria-pressed={view === 'diagram'}
-      onclick={() => {
-        setView('diagram');
-        tool = { kind: 'choose' };
-      }}
-    >
-      {t('lab_diagram')}
-    </button>
-  </div>
+  {#if lockView}
+    <p class="view-lock">
+      {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
+    </p>
+  {:else}<div class="views" role="group" aria-label={t('lab_view')}>
+      <button
+        type="button"
+        aria-pressed={view === 'breakout'}
+        onclick={() => {
+          setView('breakout');
+          tool = { kind: 'choose' };
+        }}
+      >
+        {t('lab_breakout')}
+      </button>
+      <button
+        type="button"
+        aria-pressed={view === 'board'}
+        onclick={() => {
+          setView('board');
+          if (tool.kind === 'join') tool = { kind: 'choose' };
+        }}
+      >
+        {t('lab_board')}
+      </button>
+      <button
+        type="button"
+        aria-pressed={view === 'diagram'}
+        onclick={() => {
+          setView('diagram');
+          tool = { kind: 'choose' };
+        }}
+      >
+        {t('lab_diagram')}
+      </button>
+    </div>{/if}
 
   <div class="actions">
     <button type="button" disabled={!past.length} onclick={undo}>{t('lab_undo')}</button>
@@ -1175,6 +1188,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .view-lock {
+    margin: 0;
+    font-size: var(--text-sm);
   }
 
   /* One row that scrolls sideways, so the board stays near the top on a phone. */
