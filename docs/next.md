@@ -616,6 +616,10 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **RS-f: load test** (RS-1, RS-2, RS-6) to 50,000 learners and 5,000 at once; Supabase plan and the live server's capacity recorded.
   - [x] **RS-f1: the load test runner and scenarios** (2026-12-13, #510): `npm run load-test` (`scripts/load/`), school morning, term start, competition day and parent batch, refuses the live site; `docs/load-tests.md`.
   - [ ] ⏸ **RS-f2 (owner):** a staging copy on the planned Supabase plan with pooling, test accounts for the signed-in calls, the runs from two or three machines, the breaking point and fix recorded in `docs/load-tests.md`, and the live server's capacity (RS-6, from the live sessions spike).
+- [ ] **RS-h: scan the running site and a way to report problems** (RS-30, RS-31):
+  - [ ] **RS-h1: ZAP baseline scan** of the drafts site after each deploy and weekly (passive only, image pinned to its digest, new high-risk findings fail, `.zap/rules.tsv` for accepted ones with a reason, report kept 90 days); never the live site or the back office.
+  - [ ] **RS-h2: `security.txt` and `/security/`** (RFC 9116 fields, an expiry check in CI, the plain-words reporting page without the safe-harbour clause, reports to the owner and a critical back-office alert); the clause is added once the lawyer approves (lawyer review §3.5).
+  - ⏸ **Owner:** the `security@robotsforall.org.za` mailbox (with the own email on the domain).
 - [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 
 ### Version 2 (after launch): split the repository (owner, 2026-12-12; moved to version 2 by the owner, 2026-12-14)

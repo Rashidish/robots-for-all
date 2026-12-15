@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.38 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.39 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -201,6 +201,10 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 
 **Lost and stolen boards (EL-41 to EL-47, owner 2026-12-15):** an organisation can mark a board lost or stolen; when it reappears the owner sees only *seen again* and the month, never where; the finder's adult admin gets a neutral notice and can return it through us; contact details only with both sides' consent. **For the lawyer:** is even *seen again* personal information about the finder; how we answer police requests about a stolen board (what we may release, and on what authority); whether the finder must be told the board was reported stolen rather than lost; the notice wording; whether the 12-month expiry and the misuse check are enough to stop someone using a lost report to locate a person.
 
+### 3.5 Reporting security problems (resilience and security RS-31, owner 2026-12-16)
+
+`/.well-known/security.txt` and a reporting page at `/security/` tell people how to report a security problem and what not to do (no real children's or other people's data, no denial of service, no social engineering). **Wording to check:** "We will not take legal action against anyone who reports a problem to us in good faith and follows this page." **For the lawyer:** whether we can make that promise, and on what conditions, given the Cybercrimes Act 19 of 2020 and POPIA (a researcher who sees personal data); what the page must say about personal data a reporter comes across; whether we must tell the Information Regulator about a reported flaw that exposed data. **Switch:** none; the page goes live without the clause, which is added once signed off.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -262,3 +266,4 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
 | 0.37 | 2026-12-15 | §2.2a and §3.2: AI checks, AI first moderation, script scans and video (owner decision): draft consent wording, the enrolment notice that must change first |
 | 0.38 | 2026-12-15 | §3.4 lost and stolen boards (EL-41 to EL-47) |
+| 0.39 | 2026-12-16 | §3.5 reporting security problems: the safe-harbour wording (RS-31) |
