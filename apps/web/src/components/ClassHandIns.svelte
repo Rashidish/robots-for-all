@@ -4,6 +4,7 @@
   // editor. Feedback with buttons and an optional short comment; "Try again" lets the learner
   // hand in again. Row-level security shows only this teacher's own class's work.
   import { labOpenLink, readCircuitFile } from '../lab/evidence';
+  import { readChallengeFile, snapshotLink } from '../tryit/handin';
   import type { AccountClient } from '../account/client';
 
   interface Props {
@@ -26,6 +27,8 @@
   }
   interface Row {
     id: string;
+    /** 'lesson', 'assignment' or 'challenge' (a solved Try it challenge, TI-c2c2). */
+    context: string;
     context_ref: string;
     learner_ids: string[];
     version: number;
@@ -51,6 +54,9 @@
     for (const r of rows ?? []) (out[r.context_ref] ??= []).push(r);
     return Object.entries(out);
   });
+  /** A group's heading: the lesson id, or the challenge's name. */
+  const heading = (list: Row[], ref: string) =>
+    list[0]?.context === 'challenge' ? (labels[`tryit_ch_${ref}_name`] ?? ref) : ref;
   const names = (r: Row) => r.learner_ids.map((id) => roster.get(id) ?? '?').join(', ');
   const day = (iso: string) => new Date(iso).toLocaleDateString();
 
@@ -68,7 +74,7 @@
       }
       rows = await client.select<Row>(
         'submissions',
-        'id,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
+        'id,context,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
           'submission_items(type,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
@@ -136,6 +142,20 @@
     }
   }
 
+  /** Opens a solved challenge as the machine drawn at its settings (TI-c2c2). */
+  async function openChallenge(key: string) {
+    error = '';
+    try {
+      const link = (await client.fileLinks([key]))[key];
+      if (!link) throw new Error(t('progress_handin_no_file'));
+      const solved = readChallengeFile(await (await fetch(link)).json());
+      if (!solved) throw new Error(t('progress_handin_no_file'));
+      window.open(snapshotLink(solved), '_blank', 'noopener');
+    } catch (err) {
+      error = err instanceof Error ? err.message : t('account_error');
+    }
+  }
+
   /** Opens a handed-in circuit in the electronics lab (EL-d3), as a program opens in the editor. */
   async function openCircuit(key: string) {
     error = '';
@@ -163,7 +183,7 @@
     <p class="muted">{t('progress_handin_none')}</p>
   {:else if rows}
     {#each byLesson as [lesson, list] (lesson)}
-      <h4>{lesson}</h4>
+      <h4>{heading(list, lesson)}</h4>
       <ul class="list">
         {#each list as r (r.id)}
           {@const fb = r.submission_feedback.at(-1)}
@@ -184,7 +204,18 @@
               </p>
             {/if}
             {#each r.submission_items as i, n (n)}
-              {#if i.type === 'file' && i.object_key}
+              {#if i.type === 'file' && i.object_key && r.context === 'challenge'}
+                <p>
+                  {t('progress_handin_challenge')}
+                  <button
+                    type="button"
+                    class="plain"
+                    onclick={() => i.object_key && openChallenge(i.object_key)}
+                  >
+                    {t('progress_handin_open_challenge')}
+                  </button>
+                </p>
+              {:else if i.type === 'file' && i.object_key}
                 <p>
                   {t('progress_handin_circuit')}
                   <button

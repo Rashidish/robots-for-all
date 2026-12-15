@@ -341,6 +341,8 @@ export const RPC = new Set([
   'school_rubrics',
   // Formal hand-ins (SUB-3a, migration 0084).
   'hand_in_task',
+  // A solved Try it challenge handed in (migration 0211).
+  'hand_in_challenge',
   'collect_task',
   'save_mark',
   'release_marks',
