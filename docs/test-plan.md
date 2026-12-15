@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.18 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.19 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -72,6 +72,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B314 | **Machines badges from challenges** (TI-c2b): a signed-in learner solves the cam's three challenges on a phone: does *Cam Challenger* arrive straight away (Try it says so; the learner's page and the parent's email show it), and again when the last one was solved offline and sent later from the learner's page? Do the two badge pictures read well at badge size? | Machines §14 TI-14 | |
 | B323 | **Challenges set for a class** (TI-c2c1): a teacher ticks two Try it challenges for a class on a phone, one with a target for the whole class: does a learner signed in on another phone see them first in Try it, marked *Set for you*, with the class's target, and still after going offline? Is the panel clear at 360 px? | Machines §14 TI-14 | |
 | B324 | **A solved challenge handed in** (TI-c2c2): a learner solves a challenge set for their class and taps *Hand it in to your teacher*, once online and once offline (sent later from the lesson's hand-in screen or Try it): does the teacher see it under the challenge's name with the class's hand-ins, and does *See the machine as they set it* draw the machine at the learner's settings? | Machines §14 TI-14 | |
+| B326 | **A machine driven by code** (TI-16): open a lesson link with `machine_drive` (or `/code/#open=…&machine=gear-train`) at 360 px, run a program that turns the motor forwards, then reverse, then stop, at 50% and 100%: does the machine beside the micro:bit turn the right way at a sensible speed, do the words beside it match, and does it still show offline? | Machines §14 TI-16 | |
 | B325 | **A Try it round** (TI-c2d2): as a teacher, make a *Try it round* on the competitions page at 360 px, choose a challenge and target, open it; as a learner in the class, open *Try it rounds*, open the machine, solve it and tap *Enter it in the round*, once online and once offline (sent when the round page opens again online): does the score show, do tries left go down, and do the competitions list and leaderboard name the challenge and target? | Machines §14 TI-14; competitions CP-4 | |
 | B312 | **Print this machine** (TI-c1): solve *Slow and strong* (gears) and *Long push* (crank and slider), tap *Print this machine* and print on A4 at 100% from a cheap phone and a school printer. Is the 10 cm check square 10 cm? Do the gear wheels mesh on skewers at the printed holes, and does the crank arm give the stroke the screen showed? Is the parts list with prices right, and could a Grade 6 learner draw the parts from the measurements alone? | Machines §14 TI-15 | |
 | B310 | **Try it challenges' words** (TI-b1): a teacher reads the 19 challenges in `content/i18n/en.json` (`tryit_ch_…`): are the names and goals clear to the grades they are for, do the hints help without giving the answer away too soon, and are the targets fair (not too easy or too hard)? | Machines §14 TI-9, TI-13 | |
@@ -403,6 +404,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.19 | 2026-12-15 | B326: a machine driven by code (TI-c2e1) |
 | 3.18 | 2026-12-15 | B325: a Try it round, from the competition form to an entry (TI-c2d2) |
 | 3.17 | 2026-12-15 | B324: a solved Try it challenge handed in (TI-c2c2) |
 | 3.16 | 2026-12-15 | B323: Try it challenges set for a class (TI-c2c1) |

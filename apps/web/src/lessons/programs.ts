@@ -35,7 +35,9 @@ export function starterLink(
   /** The Python pathway stage (python-pathway PY-2): sets the editor's mode. */
   stage?: number | null,
   /** The lesson's checks in the simulator (PY-5), ticked in the editor. */
-  checks: LessonCheck[] = []
+  checks: LessonCheck[] = [],
+  /** The Try it machine the program's motor turns in the editor (machines TI-16). */
+  machine?: string | null
 ): string | undefined {
   const original = source(lesson, name);
   if (original === undefined) return undefined;
@@ -46,5 +48,5 @@ export function starterLink(
   const bytes = new TextEncoder().encode(text);
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   const open = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}`;
+  return `/code/#open=${open}${world ? `&world=${world}` : ''}${handInLesson ? `&lesson=${handInLesson}` : ''}${stage ? `&stage=${stage}` : ''}${checks.length ? `&checks=${encodeChecks(checks)}` : ''}${machine ? `&machine=${machine}` : ''}`;
 }

@@ -1,3 +1,4 @@
+import { DRIVE_MAX_RPM, driveRpm, frameAfterTurns } from './tryit-drive';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -469,5 +470,26 @@ describe('Try it round entries (TI-c2d)', () => {
     expect(checkRoundEntry(cam, 'gentle_lift', 12, { ...base, offset: '8' })).toBeNull();
     expect(checkRoundEntry(cam, 'slow_and_strong', 3, base)).toBeNull();
     expect(checkRoundEntry(cam, 'gentle_lift', 12, null)).toBeNull();
+  });
+});
+
+describe('drive it with code (TI-16)', () => {
+  it('turns the motor’s percent into the input’s turns a minute, backwards in reverse', () => {
+    expect(driveRpm(100)).toBe(DRIVE_MAX_RPM);
+    expect(driveRpm(-50)).toBe(-DRIVE_MAX_RPM / 2);
+    expect(driveRpm(0)).toBe(0);
+    expect(driveRpm(250)).toBe(DRIVE_MAX_RPM);
+    expect(driveRpm(Number.NaN)).toBe(0);
+  });
+
+  it('draws the machine after a number of input turns, whatever its own speed', () => {
+    const v = { rpm: 30, t1: 12, t2: 36, t3: 0, t4: 0 };
+    expect(frameAfterTurns('gear-train', v, 2)).toEqual(
+      frameAt('gear-train', { ...v, rpm: 60 }, 2)
+    );
+    // Half a turn at 30 turns a minute takes a second: the same picture.
+    expect(frameAfterTurns('gear-train', v, 0.5).shapes).toEqual(
+      frameAt('gear-train', v, 1).shapes
+    );
   });
 });

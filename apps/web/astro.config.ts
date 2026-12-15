@@ -87,6 +87,16 @@ export default defineConfig({
                   id.includes('preload-helper')
               },
               {
+                // The Try it engine and its drawing (machines TI-4): shared by the Machines pages
+                // and the code editor's driven machine (TI-16), kept out of the editor's bundle so
+                // the Machines pages never load the editor.
+                name: 'tryit',
+                priority: 15,
+                test: (id: string) =>
+                  /[\\/]packages[\\/]sim[\\/]src[\\/]tryit\.ts$/.test(id) ||
+                  /[\\/]src[\\/]tryit[\\/]view\.ts$/.test(id)
+              },
+              {
                 // The program core (no Blockly): Python from a saved program and the robot
                 // profile. The electronics lab runs programs with it and stays small (EL-12).
                 name: 'program-core',

@@ -17,6 +17,8 @@ describe('precache list', () => {
     'favicon.svg',
     'manifest.webmanifest',
     'sheets.json',
+    'tryit/gear-train.json',
+    'tryit-challenges.json',
     'sw.js',
     '404.html'
   ];
@@ -29,6 +31,9 @@ describe('precache list', () => {
     expect(list).toContain('/manifest.webmanifest');
     // Learners record answer sheets offline (answer-sheets Part B).
     expect(list).toContain('/sheets.json');
+    // The machines a lesson's motor drives in the code editor (machines TI-16).
+    expect(list).toContain('/tryit/gear-train.json');
+    expect(list).not.toContain('/tryit-challenges.json');
   });
 
   it('leaves out the code editor and firmware (cached when first used)', () => {

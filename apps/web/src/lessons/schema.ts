@@ -188,6 +188,15 @@ export const lessonSchema = z
     /** Locks the lab to one view (EL-16), e.g. `board` for a lesson about the breadboard. */
     lab_view: z.enum(['breakout', 'board', 'diagram']).nullable().default(null),
     /**
+     * Drive it with code (machines TI-16): the Machines topic whose Try it machine the starter
+     * program's motor turns beside the on-screen micro:bit in the code editor.
+     */
+    machine_drive: z
+      .string()
+      .regex(/^[a-z]+(-[a-z]+)*$/, 'machine_drive is a Machines topic id')
+      .nullable()
+      .default(null),
+    /**
      * The CAPS Coding and Robotics codes the lesson covers (content/caps); required on Junior
      * lessons. Read with its grades in the build's CAPS report (apps/web/src/caps/report.ts).
      */

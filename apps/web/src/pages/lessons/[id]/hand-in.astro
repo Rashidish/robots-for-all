@@ -35,7 +35,8 @@ const editor =
       local.programName,
       evidence.code !== 'off' ? lesson.id : undefined,
       data.stage,
-      data.program_checks
+      data.program_checks,
+      data.machine_drive
     )) ||
   '/code/';
 const labels = Object.fromEntries(
