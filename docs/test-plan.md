@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 2.93 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 2.96 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -64,6 +64,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | # | Check | Done |
 |---|---|---|
+| B309 | **Try it on a phone** (TI-a2): on a cheap Android phone open *Machines → Gears in a row* and tap *Start the machine on screen*. Answer the question, tap *Start*: is the answer said plainly, and do the teeth stay meshed? Try each level: can a Grade R child use Junior with *Hear the question* and the picture answers, with no numbers shown? At Grades 4–7, is "turns 3 times for 1" right? At Grades 8+, does *Save as CSV* open in a spreadsheet? Make the linkage lock: is the reason clear? With a screen reader, are the changes read without flooding? Does the page stay smooth on a slow phone? | Machines §14 TI-4 to TI-8 | |
 | B308 | **Try it physics** (TI-a1): someone who teaches mechanisms checks the engine's numbers against real models: a 12-tooth gear on a 36-tooth one, a crank and slider (stroke twice the crank), a four-bar linkage that rocks instead of turning, an eccentric cam's lift, crossed and open belts, a 4-slot Geneva wheel. Are the measures right, and are the lock reasons the ones a learner would meet? | Machines §14 TI-3 | |
 | B306 | **The serial window** (EL-h3): on a cheap Android phone and on a laptop, run a program that prints a light reading in the lab. Does the text keep up, and is the graph readable at 360 px? Pause, then *Save as CSV*: does the file open in a spreadsheet on the phone? On a laptop with Chrome, plug in a real micro:bit running the same program and tap *Connect a real micro:bit*: does its printing show? | | |
 | B305 | **Build it step by step** (EL-h1): on a cheap Android phone, open the LED topic's lab and tap *Build it step by step*. Is the dashed outline easy to see on the breadboard, and is it clear which part goes there? Can a Grade 5 learner finish all four steps without help? Does the list cross out what is done? | | |
@@ -390,6 +391,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 2.96 | 2026-12-15 | B309: Try it on a phone (TI-a2) |
 | 2.95 | 2026-12-15 | B308: Try it physics (TI-a1) |
 | 2.93 | 2026-12-15 | B306: the serial window (EL-h3) |
 | 2.92 | 2026-12-15 | B305: build it step by step (EL-h1) |
