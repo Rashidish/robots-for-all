@@ -110,7 +110,8 @@
       "0203": "public",
       "0204": "public",
       "0205": "public",
-      "0206": "public"
+      "0206": "public",
+      "0207": "private"
     }
   }
 }

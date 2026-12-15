@@ -1,6 +1,6 @@
 # Spec: Cyber library (online safety, from the *Stop! Think! Ask!* books)
 
-> **Version:** 0.3 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.4 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > **Source books (owner's own, still under review):** *Stop! Think! Ask!* Book 1 (ages 6–9), *Lookout FC* Book 2 (ages 9–12), *The Lookout* Book 3 (older teens, parents, teachers, staff). **No book text, pictures or names are imported until the owner uploads the reviewed final versions** (CY-0). Until then this spec fixes the shape only.
 > Builds on: Machines (`docs/specs/machines.md`) and Electronics (`docs/specs/electronics.md`) formats, Junior stories (`docs/specs/junior-stories.md`), parent engagement (`docs/specs/parent-engagement.md`), the simulator's radio, CAPS reference (`content/caps`).
 
@@ -96,6 +96,7 @@ Teaching attack ideas to children (only defensive versions; no real systems; CY-
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-15 | CY-a2 built: Content → Cyber in the back office, reviewed like Machines and Electronics topics with the checklist *explains right, safe help steps, no real numbers, picture without words, age and language, CAPS, history, AI read*; no build test (migration 0207). The Mpho template moves to CY-a3. |
 | 0.3 | 2026-12-15 | CY-a1 built: `content/cyber/<id>/` on the shared topic engine with three families (*Lock your accounts*, *Spot the scam*, *Kind and private*), the body sections *How it works*, *Red flags*, *Do this instead*, *If it already happened*, no stand-ins or real part, grades from R (0); lessons list their Cyber topics in `cyber`. 13 topics (AI-drafted, in review, no book text). `/cyber/` shows the safety rules (CY-5) and that we never ask for codes (§6). *Cyber library* is core learning under the existing *libraries* module (CY-14); the *Read to me* and narration sub-switches come with CY-b. |
 | 0.2 | 2026-12-14 | CY-7: AI narration made once from the final text, reviewed, labelled, served from our domain; providers to test; terms and listening checks (owner, 2026-12-14) |
 | 0.1 | 2026-12-13 | First draft from the planning chat (owner, 2026-12-13) |
