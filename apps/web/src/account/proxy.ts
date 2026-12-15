@@ -32,6 +32,8 @@ function mfaPath(method: string, parts: string[]): string | null {
 /** Database functions an adult or learner session may call; each checks its own rules (0010). */
 export const RPC = new Set([
   'touch_adult',
+  // Try it challenge stars (machines TI-14, migration 0208): a learner keeps their best stars.
+  'record_challenge_stars',
   // Foundations FO-a2 (migration 0161): the Foundation console.
   'my_foundations',
   'foundation_audit',
@@ -508,6 +510,8 @@ export const TABLES = new Set([
   'consents',
   'pending_enrolments',
   'sheet_records',
+  // Try it challenge stars (machines TI-14, migration 0208): written only through the RPC below.
+  'challenge_stars',
   'badge_awards',
   'staff_invitations',
   'family_invitations',

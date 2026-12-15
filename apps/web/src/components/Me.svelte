@@ -19,6 +19,7 @@
   import { AVATARS } from '../account/enrol';
   import type { SheetSummary } from '../lessons/answers';
   import { browserOutbox, recordId, type SheetRecord, sendOutbox } from '../learner/outbox';
+  import { sendStars } from '../tryit/sync';
   import { browserLines } from '../junior/voices';
   import { checkColumns, readScores } from '../lessons/checks';
   import {
@@ -55,6 +56,13 @@
   const emoji = (id: string) => AVATARS.find((a) => a.id === id)?.emoji ?? '🤖';
   const store = browserStore();
   const outbox = browserOutbox();
+  const browserLocal = () => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  };
   let me = $state<LearnerSession | null>(null);
   let ready = $state(false);
 
@@ -153,6 +161,8 @@
     if (!navigator.onLine) return;
     const r = await sendOutbox(outbox, me.learnerId, me.token, fetch);
     if (r.signedOut) message = t('record_sign_in_again');
+    // Try it stars solved while offline (TI-14) go with the same session.
+    await sendStars(browserLocal(), me.learnerId, me.token, fetch);
     if (r.sent > 0) {
       try {
         const res = await fetch('/cert/badges', {
