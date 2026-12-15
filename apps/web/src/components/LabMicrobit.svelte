@@ -5,6 +5,10 @@
   // loads only when Run is pressed, so the lab stays light until then.
   import { onMount } from 'svelte';
   import simulatorBuild from '../../simulator.json';
+  import LabSerial from './LabSerial.svelte';
+  import SimSensors from './SimSensors.svelte';
+  import { type Sensor, sensorsFrom } from '../sim-sensors';
+  import { addSerial, emptyLog, SERIAL_KEY, serialCsv } from '../lab/serial';
   import {
     labPrograms,
     type Outputs,
@@ -34,6 +38,47 @@
   let problem = $state('');
   let outputs: Outputs = {};
   let frame: HTMLIFrameElement | undefined = $state();
+
+  /** The micro:bit's own sensors to play with while it runs (EL-28): light, tilt and the rest. */
+  let sensors = $state<Sensor[]>([]);
+  let gestureTimer: ReturnType<typeof setTimeout> | undefined;
+  function setSensor(id: string, value: number | string) {
+    post({ kind: 'set_value', id, value });
+    sensors = sensors.map((s) => (s.id === id ? ({ ...s, value } as Sensor) : s));
+  }
+  /** A gesture for 600 ms, like the code editor's. */
+  function gesture(name: string) {
+    clearTimeout(gestureTimer);
+    post({ kind: 'set_value', id: 'gesture', value: name });
+    gestureTimer = setTimeout(() => post({ kind: 'set_value', id: 'gesture', value: 'none' }), 600);
+  }
+
+  /** The serial window (EL-29): what the program prints, kept on this phone only. */
+  let log = $state(emptyLog());
+  let paused = $state(false);
+  let started = 0;
+  function onchunk(text: string) {
+    if (paused) return;
+    if (!started) started = performance.now();
+    log = addSerial(log, text, (performance.now() - started) / 1000);
+    try {
+      store()?.setItem(
+        SERIAL_KEY,
+        serialCsv(log, { seconds: t('lab_serial_seconds'), line: t('lab_serial_line') })
+      );
+    } catch {
+      // Storage full or blocked: the window still shows the log.
+    }
+  }
+  function clearLog() {
+    log = emptyLog();
+    started = 0;
+    try {
+      store()?.removeItem(SERIAL_KEY);
+    } catch {
+      // As above.
+    }
+  }
 
   function store(): Storage | undefined {
     try {
@@ -109,12 +154,15 @@
     if (event.source !== frame?.contentWindow || event.origin !== window.location.origin) return;
     const data = event.data as Record<string, unknown>;
     if (data['kind'] === 'ready' || data['kind'] === 'request_flash') {
+      if (data['kind'] === 'ready') sensors = sensorsFrom(data['state']);
       if (running) flash();
     } else if (data['kind'] === 'pin_output' && running) {
       const name = pinName(Number(data['pin']));
       if (!name) return;
       outputs = { ...outputs, [name]: pinLevel(Number(data['value']), Boolean(data['analog'])) };
       onoutputs(outputs);
+    } else if (data['kind'] === 'serial_output' && running) {
+      onchunk(String(data['data'] ?? ''));
     } else if (data['kind'] === 'internal_error') {
       running = false;
       onoutputs(null);
@@ -150,7 +198,12 @@
   <p><a href="/code/">{t('lab_program_editor')}</a></p>
   {#if wanted}
     <iframe bind:this={frame} {src} title={t('lab_part_microbit')} allow="autoplay"></iframe>
+    {#if running && sensors.length}
+      <p class="sensors-about">{t('lab_sensors_about')}</p>
+      <SimSensors {labels} {sensors} onset={setSensor} ongesture={gesture} tilt open />
+    {/if}
   {/if}
+  <LabSerial {labels} {log} {paused} onpause={(p) => (paused = p)} onclear={clearLog} {onchunk} />
 </section>
 
 <style>
@@ -165,5 +218,9 @@
 
   .problem {
     color: var(--color-error);
+  }
+  .sensors-about {
+    margin-block: var(--space-2, 0.5rem) 0;
+    font-size: 0.875rem;
   }
 </style>

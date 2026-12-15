@@ -55,6 +55,13 @@ describe('service worker', () => {
     expect(template).toContain('caches.match(request).then((cached) => cached || fetch(request))');
   });
 
+  it('keeps Electronics topic pictures once the lab library has fetched them (EL-19)', () => {
+    expect(template).toContain('\\/picture\\.svg$/.test(url.pathname)');
+    expect(template).toMatch(
+      /picture\\\.svg\$\/\.test\(url\.pathname\)\) \{\n\s+event\.respondWith\(\n\s+fromNetworkAndStore\(request, PAGES_CACHE\)/
+    );
+  });
+
   it('never answers or stores account data (/db/, ADR-0017)', () => {
     expect(template).toMatch(/pathname\.startsWith\('\/db\/'\)\) return;/);
     expect(template).toMatch(/pathname\.startsWith\('\/cert\/'\)\) return;/);
