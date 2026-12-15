@@ -848,3 +848,36 @@ test.describe('The serial window (electronics lab EL-29)', () => {
     await expect(serial).toContainText('Nothing printed yet.');
   });
 });
+
+test.describe('Sensors to play with while running (electronics lab EL-28)', () => {
+  test('the light slider changes what the running program reads', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript((python: string) => {
+      window.localStorage.setItem(
+        'rfa-code-v1',
+        JSON.stringify({
+          current: 'p1',
+          programs: { p1: { id: 'p1', name: 'Light meter', updated: 1, workspace: {}, python } }
+        })
+      );
+    }, 'from microbit import *\nwhile True:\n    print(display.read_light_level())\n    sleep(100)\n');
+    await page.goto('/electronics/lab/');
+    await page.getByText('Place by hole name').click();
+    await page
+      .getByRole('toolbar', { name: 'Parts' })
+      .getByRole('button', { name: 'micro:bit', exact: true })
+      .click();
+    await page.getByRole('textbox', { name: 'Hole' }).fill('a1');
+    await page.getByRole('button', { name: 'Place', exact: true }).click();
+    const panel = page.getByRole('region', { name: 'micro:bit program' });
+    await panel.getByRole('button', { name: 'Run' }).click();
+    await expect(panel.getByText('Play with the micro:bit')).toBeVisible({ timeout: 30_000 });
+    await expect(panel.getByRole('button', { name: 'shake' })).toBeVisible();
+    await expect(panel.getByRole('checkbox', { name: /Tilt the phone/ })).toBeVisible();
+    await panel.getByRole('slider', { name: /^Light level/ }).fill('200');
+    const serial = page.getByRole('region', { name: 'Serial window' });
+    await expect(serial.getByRole('log')).toContainText('200', { timeout: 15_000 });
+    await panel.getByRole('button', { name: 'Stop' }).click();
+    await expect(panel.getByText('Play with the micro:bit')).toBeHidden();
+  });
+});
