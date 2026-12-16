@@ -13,11 +13,16 @@ export interface VideoGrant {
   canPublishData: boolean;
   /** Which sources it may publish (camera, microphone). */
   canPublishSources?: ('camera' | 'microphone')[];
+  /** The host and co-hosts set their own attributes: the layout learners follow (FR-7). */
+  canUpdateOwnMetadata?: boolean;
   hidden?: boolean;
 }
 
-/** The grant for each role (FR-4, FR-6, FR-21). */
-export function grantFor(role: LiveRole, room: string): VideoGrant {
+/**
+ * The grant for each role (FR-4, FR-6, FR-21). `mic` is true only for a learner whose mic the
+ * host allowed (the database says so, LS-4a), so a reload keeps it; it never adds a camera.
+ */
+export function grantFor(role: LiveRole, room: string, mic = false): VideoGrant {
   switch (role) {
     case 'coach':
     case 'cohost':
@@ -27,7 +32,8 @@ export function grantFor(role: LiveRole, room: string): VideoGrant {
         canPublish: true,
         canSubscribe: true,
         canPublishData: true,
-        canPublishSources: ['camera', 'microphone']
+        canPublishSources: ['camera', 'microphone'],
+        canUpdateOwnMetadata: true
       };
     case 'phone':
       return {
@@ -48,9 +54,18 @@ export function grantFor(role: LiveRole, room: string): VideoGrant {
         hidden: true
       };
     default:
-      // A learner's mic is off until the coach allows it; that comes from the session service
-      // updating the learner's permission, never from the learner's own token.
-      return { room, roomJoin: true, canPublish: false, canSubscribe: true, canPublishData: false };
+      // A learner's mic is off until the coach allows it: the session service updates the
+      // learner's permission on the media server, and a new token carries it only while allowed.
+      return mic
+        ? {
+            room,
+            roomJoin: true,
+            canPublish: true,
+            canSubscribe: true,
+            canPublishData: false,
+            canPublishSources: ['microphone']
+          }
+        : { room, roomJoin: true, canPublish: false, canSubscribe: true, canPublishData: false };
   }
 }
 
@@ -73,6 +88,8 @@ export async function joinToken(opts: {
   name: string;
   role: LiveRole;
   room: string;
+  /** A learner whose mic the host allowed. */
+  mic?: boolean;
   now?: number;
   ttlSeconds?: number;
 }): Promise<string> {
@@ -83,7 +100,7 @@ export async function joinToken(opts: {
     name: opts.name,
     nbf: now,
     exp: now + (opts.ttlSeconds ?? 600),
-    video: grantFor(opts.role, opts.room),
+    video: grantFor(opts.role, opts.room, opts.role === 'learner' && opts.mic === true),
     metadata: JSON.stringify({ role: opts.role })
   });
 }

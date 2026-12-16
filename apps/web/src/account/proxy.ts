@@ -526,7 +526,19 @@ export const RPC = new Set([
   'live_hand',
   'live_my_hand',
   'live_ask',
-  'live_questions_for'
+  'live_questions_for',
+  // The coach studio (LS-4a; migrations 0236 to 0238): scheduling, the waiting room, people,
+  // hands, questions and the session's switches. Remove, end and the mic go through /live/api/.
+  'live_schedule',
+  'live_cancel',
+  'live_admit',
+  'live_control',
+  'live_people_in',
+  'live_hands',
+  'live_hand_down',
+  'live_question_set',
+  'live_session_set',
+  'live_mics'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

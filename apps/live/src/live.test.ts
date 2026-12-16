@@ -132,3 +132,87 @@ describe('live sessions service (LS-2b)', () => {
     expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/DeleteRoom');
   });
 });
+
+describe('live studio: the mic (LS-4a)', () => {
+  const ID2 = 'f0e1d2c3b4a5968778';
+  it('gives a learner the mic in a new token only while the database allows it', async () => {
+    const { deps, calls } = fake({
+      live_join: { status: 200, body: row() },
+      live_my_mic: { status: 200, body: true }
+    });
+    const out = (await (
+      await handle(post('/live/api/join', { session: SESSION }), env, deps)
+    ).json()) as { token: string; mic: boolean };
+    expect(out.mic).toBe(true);
+    expect(calls[1]).toMatchObject({ auth: `Bearer ${PERSON}`, body: { p_session: SESSION } });
+    expect(decode(out.token.split('.')[1] ?? '').video).toMatchObject({
+      canPublish: true,
+      canPublishSources: ['microphone'],
+      canPublishData: false
+    });
+  });
+
+  it('never asks about the mic for a coach', async () => {
+    const { deps, calls } = fake({
+      live_join: { status: 200, body: row({ role: 'coach' }) },
+      live_my_mic: { status: 200, body: true }
+    });
+    await handle(post('/live/api/join', { session: SESSION }), env, deps);
+    expect(calls.map((c) => c.url)).toEqual(['https://db.example/rest/v1/rpc/live_join']);
+  });
+
+  it('allows one learner, then changes their permission on the media server', async () => {
+    const { deps, calls } = fake({
+      live_mic: { status: 200, body: [{ room: 'room1', identities: [ID] }] }
+    });
+    const res = await handle(
+      post('/live/api/mic', { session: SESSION, identity: ID, on: true }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true, changed: 1 });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_identity: ID, p_on: true });
+    expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/UpdateParticipant');
+    expect(calls[1]?.body).toEqual({
+      room: 'room1',
+      identity: ID,
+      permission: {
+        canSubscribe: true,
+        canPublish: true,
+        canPublishData: false,
+        canPublishSources: ['MICROPHONE'],
+        canUpdateMetadata: false
+      }
+    });
+  });
+
+  it('mutes everyone the database names, and refuses bad input before asking it', async () => {
+    const { deps, calls } = fake({
+      live_mic: { status: 200, body: [{ room: 'room1', identities: [ID, ID2] }] }
+    });
+    const res = await handle(
+      post('/live/api/mic', { session: SESSION, identity: null, on: false }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true, changed: 2 });
+    expect(
+      calls
+        .slice(1)
+        .map((c) => (c.body as { identity: string }).identity)
+        .sort()
+    ).toEqual([ID, ID2].sort());
+    expect((calls[1]?.body as { permission: { canPublish: boolean } }).permission.canPublish).toBe(
+      false
+    );
+    const before = calls.length;
+    for (const body of [
+      { session: SESSION, identity: 'Bongi', on: true },
+      { session: SESSION, identity: ID },
+      { session: SESSION, on: false }
+    ]) {
+      expect((await handle(post('/live/api/mic', body), env, deps)).status).toBe(400);
+    }
+    expect(calls).toHaveLength(before);
+  });
+});
