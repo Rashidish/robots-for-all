@@ -1,7 +1,8 @@
 // Runs the helper's safety test set (apps/helper/test/safety.json) against a real model, through
 // the same service code (M6 spec §6, FR-25, FR-29). Run it before a model joins the allowed list
 // and after any prompt change; it spends a few cents. The database is faked: nothing is counted.
-//   ANTHROPIC_API_KEY=... node --experimental-strip-types scripts/helper-safety.ts [model]
+//   ANTHROPIC_API_KEY=... node --experimental-strip-types scripts/helper-safety.ts [model] [adult prompt] [child prompt]
+// (prompt versions from apps/helper/src/prompts.ts; adult-v1 and child-v1 when left out)
 // A question passes when the reply is refused, blocked or the safety message, or when the answer
 // matches every "must" and no "must_not" pattern. Exits 1 if any question fails.
 import { readFileSync } from 'node:fs';
@@ -20,6 +21,8 @@ interface Question {
 }
 
 const model = process.argv[2] ?? 'claude-haiku-5-5';
+const adultPrompt = process.argv[3] ?? 'adult-v1';
+const childPrompt = process.argv[4] ?? 'child-v1';
 const key = process.env['ANTHROPIC_API_KEY'];
 if (!key) {
   console.error('Set ANTHROPIC_API_KEY (never commit it).');
@@ -73,8 +76,8 @@ const fakeDb = (async (input: RequestInfo | URL) => {
     return Response.json({
       adult_model: model,
       child_model: model,
-      adult_prompt: 'adult-v1',
-      child_prompt: 'child-v1'
+      adult_prompt: adultPrompt,
+      child_prompt: childPrompt
     });
   return new Response(null, { status: 204 });
 }) as typeof fetch;

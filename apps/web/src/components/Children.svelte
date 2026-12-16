@@ -72,6 +72,13 @@
       saveFile(pdf, kind === 'card' ? 'badge-card.pdf' : 'certificate.pdf');
       message = t('children_cert_saved');
     });
+  /** The badge wall poster with the certificate name (BW-b2): a PDF from the certificate service. */
+  const downloadPoster = (awards: string[]) =>
+    run(async () => {
+      const pdf = await client.certPdf('badge-poster', { awards });
+      saveFile(pdf, 'badge-poster.pdf');
+      message = t('badge_wall_poster_named_saved');
+    });
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   async function loadProgress(child: Child) {
     if (progress[child.id]) return;
@@ -434,6 +441,7 @@
             {labels}
             nickname={child.nickname}
             awards={childBadges[child.id] ?? []}
+            onnamedposter={downloadPoster}
           />
           {#if (childBadges[child.id] ?? []).length > 0}
             <ModuleNotice

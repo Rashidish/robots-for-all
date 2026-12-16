@@ -302,5 +302,22 @@ test.describe('progress (M5)', () => {
     expect((await download).suggestedFilename()).toBe('certificate.pdf');
     expect(asked).toEqual([{ award: 'a9', kind: 'certificate' }]);
     expect(await page.content()).not.toContain('Thandiwe');
+
+    // The poster with the certificate name (BW-b2): a PDF from the certificate service.
+    const posters: unknown[] = [];
+    await page.route('**/cert/badge-poster', (route) => {
+      posters.push(route.request().postDataJSON());
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/pdf',
+        body: '%PDF-1.7 Badges earned by Thandiwe Radebe'
+      });
+    });
+    const poster = page.waitForEvent('download');
+    await wall.getByRole('button', { name: 'Poster with the certificate name (PDF)' }).click();
+    expect((await poster).suggestedFilename()).toBe('badge-poster.pdf');
+    expect(posters).toEqual([{ awards: ['a9'] }]);
+    await expect(page.getByText('Poster saved as a PDF.')).toBeVisible();
+    expect(await page.content()).not.toContain('Thandiwe');
   });
 });

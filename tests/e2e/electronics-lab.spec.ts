@@ -299,6 +299,75 @@ test.describe('The micro:bit in the lab (electronics lab EL-7)', () => {
   });
 });
 
+test.describe('The code panel (electronics lab EL-27)', () => {
+  test('write the code under the circuit; one large Start runs it and lights the LED', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      if (window.localStorage.getItem('rfa-code-v1')) return;
+      window.localStorage.setItem(
+        'rfa-code-v1',
+        JSON.stringify({
+          current: 'p2',
+          programs: {
+            p1: {
+              id: 'p1',
+              name: 'Light P0',
+              updated: 2,
+              workspace: {},
+              python: 'from microbit import *\npin0.write_digital(1)\nwhile True:\n    sleep(100)\n'
+            },
+            p2: { id: 'p2', name: 'Other', updated: 1, workspace: {}, python: 'pass\n' }
+          }
+        })
+      );
+    });
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    const place = async (part: string, at: string) => {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    };
+    await place('micro:bit', 'a1');
+    await place('Resistor', 'e3');
+    await place('LED', 'a6');
+    await page.getByRole('textbox', { name: 'From' }).fill('e7');
+    await page.getByRole('textbox', { name: 'To', exact: true }).fill('e2');
+    await page.getByRole('button', { name: 'Add wire' }).click();
+    const list = page.getByRole('list');
+
+    const program = page.getByRole('region', { name: 'micro:bit program' });
+    await expect(program.getByRole('combobox', { name: 'Program' })).toHaveValue('p1');
+    await program.getByRole('button', { name: 'Write the code here' }).click();
+    const panel = page.getByRole('region', { name: 'Code panel' });
+    // The editor opens the program chosen in the lab, without the site around it.
+    const editor = panel.frameLocator('iframe');
+    await expect(editor.locator('.blocklyWorkspace').first()).toBeAttached({ timeout: 30_000 });
+    await expect(editor.getByRole('navigation')).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () =>
+          (JSON.parse(localStorage.getItem('rfa-code-v1') ?? '{}') as { current?: string }).current
+      )
+    ).toBe('p1');
+
+    await panel.getByRole('button', { name: 'Start' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: lit/ })).toBeVisible({
+      timeout: 30_000
+    });
+    await panel.getByRole('button', { name: 'Stop' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: dark/ })).toBeVisible();
+
+    // Escape closes the panel; the lab still shows the program the editor had open.
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(program.getByRole('combobox', { name: 'Program' })).toHaveValue('p1');
+  });
+});
+
 test.describe('The micro:bit reads the circuit (electronics lab EL-c3b)', () => {
   test('a push button on P2 turns the LED on P0 on through the program', async ({ page }) => {
     await page.addInitScript(() => {
@@ -424,6 +493,64 @@ test.describe('My circuits and Print wiring (electronics lab EL-d1)', () => {
     await expect(sheet).toContainText('AA battery');
     await expect(sheet).toContainText('Jumper wire');
     await expect(sheet).toContainText('+t3 → e1');
+  });
+});
+
+test.describe('Snapshots (electronics lab EL-30)', () => {
+  test('one tap keeps the three views as pictures; the circuit opens again after a reload', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    for (const [part, at] of [
+      ['Battery pack', 'a1'],
+      ['LED', 'b1']
+    ] as const) {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    }
+    const snaps = page.getByRole('region', { name: 'My snapshots' });
+    await expect(snaps).toContainText('No snapshots yet.');
+    const viewBefore = await page.getByRole('button', { pressed: true }).first().textContent();
+    await page.getByRole('button', { name: 'Snapshot', exact: true }).click();
+    await expect(page.getByText('Snapshot kept on this phone')).toBeVisible();
+    // The lab goes back to the view it was in.
+    expect(await page.getByRole('button', { pressed: true }).first().textContent()).toBe(
+      viewBefore
+    );
+    const item = snaps.getByRole('listitem');
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText('no program');
+    for (const name of ['Breakout', 'Breadboard', 'Circuit diagram']) {
+      const img = item.getByRole('img', { name });
+      await expect(img).toHaveAttribute('src', /^data:image\/png;base64,/);
+      // A real picture, drawn: wider than it is empty.
+      expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1080);
+    }
+    await expect(item.getByRole('link', { name: 'Save the Breadboard picture' })).toHaveAttribute(
+      'download',
+      'snapshot-board.png'
+    );
+
+    // Start again and reload: the snapshot is still there and its circuit opens.
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await page.reload();
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
+    await page
+      .getByRole('region', { name: 'My snapshots' })
+      .getByRole('button', { name: 'Open circuit' })
+      .click();
+    await expect(page.getByRole('list').getByRole('button', { name: /LED/ })).toBeVisible();
+    await page
+      .getByRole('region', { name: 'My snapshots' })
+      .getByRole('button', { name: /^Remove/ })
+      .click();
+    await expect(page.getByRole('region', { name: 'My snapshots' })).toContainText(
+      'No snapshots yet.'
+    );
   });
 });
 

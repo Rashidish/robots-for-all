@@ -1,0 +1,35 @@
+---
+// The code editor inside the electronics lab's code panel (electronics lab EL-27): the same
+// editor as /code/, with nothing around it, so the lab can show it under the circuit. It edits
+// the programs saved on this phone, which the lab runs with its own Start button.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { editorLabels } from '../../code/labels';
+import { m } from '../../i18n';
+
+const labels = editorLabels(m);
+---
+
+<BaseLayout title={m.code_title()} wide bare bottomNav={false}>
+  <h1 class="visually-hidden">{m.code_title()}</h1>
+  <div id="code-editor" data-labels={JSON.stringify(labels)}>
+    <p class="loading">{m.code_loading()}</p>
+  </div>
+</BaseLayout>
+
+<style>
+  #code-editor {
+    min-block-size: 100dvh;
+  }
+  .loading {
+    padding: var(--space-4);
+  }
+</style>
+
+<script>
+  // The editor loads at once: the learner asked for it by opening the code panel.
+  const target = document.getElementById('code-editor');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../code/start').then(({ start }) => start(target, labels));
+  }
+</script>

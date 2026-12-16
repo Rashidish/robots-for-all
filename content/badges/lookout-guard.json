@@ -1,0 +1,18 @@
+{
+  "id": "lookout-guard",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": [
+      "p2-readend-01",
+      "p2-heartbeat-01",
+      "p2-callback-01",
+      "p2-lookalike-01",
+      "p2-double-01",
+      "p2-cheap-01",
+      "p2-lockbox-01"
+    ]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

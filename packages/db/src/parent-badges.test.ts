@@ -105,6 +105,22 @@ describe('parent badges (PE-18)', () => {
     expect(notes).toEqual([{ body: 'curious-parent' }]);
   });
 
+  it('Family Lookout: "We built it together" on the Family lock box page (cyber CY-13)', async () => {
+    expect(
+      (
+        await one(
+          t.as<{ n: string[] }>(PARENT, `select public.parent_home_built('p2-lockbox-01') as n`)
+        )
+      ).n
+    ).toEqual(['family-lookout', 'home-builder']);
+    expect((await ids()).sort()).toEqual(['family-lookout', 'home-builder']);
+    const notes = await t.owner<{ body: string }>(
+      `select body from public.parent_messages where user_id = $1 and kind = 'badge' order by body`,
+      [PARENT]
+    );
+    expect(notes).toEqual([{ body: 'family-lookout' }, { body: 'home-builder' }]);
+  });
+
   it('Home builder and Showcase supporter are ticked by the parent, on trust', async () => {
     expect(
       (

@@ -335,3 +335,79 @@ export async function drawPdf(
   else for (let i = 0; i < items.length; i += 4) cardsPage(doc, fonts, items.slice(i, i + 4));
   return doc.save();
 }
+
+/** One badge on the poster: its picture, name and date, in the poster's language. */
+export interface PosterBadge {
+  svg: string;
+  name: string;
+  date: string;
+}
+
+/** The child's badge wall as an A4 poster (badge wall BW-4, BW-b2). */
+export interface PosterData {
+  /** The certificate name, or null for a blank line to write on (no name, or no consent b). */
+  name: string | null;
+  /** "Badges earned by Thandi Mokoena", or "Badges earned by" when there is no name. */
+  title: string;
+  /** Newest first, at most 20. */
+  badges: PosterBadge[];
+  /** "and 4 more", when the wall has more than fit. */
+  more: string | null;
+  /** The school, club or foundation the child learns with, or "Robots For All". */
+  label: string;
+  footer: string;
+}
+
+const POSTER_COLUMNS = 4;
+
+export async function drawPoster(p: PosterData, f: Fonts): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  const fonts = {
+    regular: await doc.embedFont(f.regular, { subset: true }),
+    bold: await doc.embedFont(f.bold, { subset: true })
+  };
+  doc.setTitle('Robots For All badge wall');
+  doc.setProducer('Robots For All');
+  doc.setCreator('Robots For All');
+  const page = doc.addPage([595.28, 841.89]); // A4
+  const { width, height } = page.getSize();
+  const cx = width / 2;
+  page.drawRectangle({
+    x: 24,
+    y: 24,
+    width: width - 48,
+    height: height - 48,
+    borderColor: ACCENT,
+    borderWidth: 4
+  });
+  centred(page, 'Robots For All', fonts.bold, 14, cx, height - 70, ACCENT);
+  let y = height - 112;
+  centred(page, p.title, fonts.bold, fit(p.title, fonts.bold, 26, width - 120, 14), cx, y);
+  if (!p.name) {
+    y -= 30;
+    page.drawLine({
+      start: { x: cx - 160, y },
+      end: { x: cx + 160, y },
+      thickness: 1,
+      color: INK
+    });
+  }
+  const cell = (width - 100) / POSTER_COLUMNS;
+  const top = y - 40;
+  p.badges.forEach((b, i) => {
+    const x0 = 50 + (i % POSTER_COLUMNS) * cell;
+    const t = top - Math.floor(i / POSTER_COLUMNS) * 120;
+    drawBadge(page, b.svg, x0 + (cell - 60) / 2, t, 60);
+    let ty = t - 86;
+    for (const line of wrap(b.name, fonts.bold, 9, cell - 10).slice(0, 2)) {
+      centred(page, line, fonts.bold, 9, x0 + cell / 2, ty, ACCENT);
+      ty -= 11;
+    }
+    centred(page, b.date, fonts.regular, 8, x0 + cell / 2, ty);
+  });
+  if (p.more) centred(page, p.more, fonts.regular, 11, cx, 70);
+  const foot = p.label === 'Robots For All' ? p.footer : `${p.label} · ${p.footer}`;
+  centred(page, foot, fonts.regular, fit(foot, fonts.regular, 10, width - 100, 7), cx, 42);
+  return doc.save();
+}

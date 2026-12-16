@@ -21,6 +21,7 @@ import { certificates } from './certificates';
 import { competitionCertificates } from './competitions';
 import { courseCertificate, sace, saceExport } from './courses';
 import { parentBadgeCertificate } from './parents';
+import { badgePoster } from './poster';
 import { guestNames, guestTeam } from './guests';
 import { admissionNumber, recordSheet } from './records';
 import type { Fonts } from './pdf';
@@ -164,6 +165,7 @@ const ROUTES = [
   '/cert/badges',
   '/cert/certificate',
   '/cert/certificates',
+  '/cert/badge-poster',
   '/cert/sace',
   '/cert/sace-export',
   '/cert/course',
@@ -242,6 +244,10 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (pathname === '/cert/course') {
     if (!deps.fonts) return fail(500, 'fonts');
     return courseCertificate(body, who, cleanName(body['name']), env, deps, deps.fonts);
+  }
+  if (pathname === '/cert/badge-poster') {
+    if (!deps.fonts) return fail(500, 'fonts');
+    return badgePoster(body, who.id, env, deps, deps.fonts);
   }
   if (pathname === '/cert/parent-badge') {
     if (!deps.fonts) return fail(500, 'fonts');

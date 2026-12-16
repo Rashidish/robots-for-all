@@ -7,7 +7,7 @@ import { filesFor, toPython } from '../../../../packages/blocks/src/python';
 import { fromBlockly } from '../../../../packages/blocks/src/blockly/serialization';
 import { parseProgram } from '../../../../packages/blocks/src/program';
 import { modulesFor } from '../code/robot';
-import { loadStore, type SavedProgram } from '../code/storage';
+import { loadStore, type SavedProgram, saveStore, STORAGE_KEY } from '../code/storage';
 
 export type Pin = 'P0' | 'P1' | 'P2';
 export type Outputs = Partial<Record<Pin, 0 | 1>>;
@@ -23,18 +23,42 @@ export function labPrograms(
     .map((p) => ({ id: p.id, name: p.name, program: p }));
 }
 
+/** Where the code editor keeps its programs: the lab rereads them when this key changes. */
+export const PROGRAMS_KEY = STORAGE_KEY;
+
+/**
+ * Makes a saved program the one the code editor opens (the code panel, EL-27), so the panel
+ * shows the program chosen in the lab. False if there is no such program or storage refused.
+ */
+export function openInEditor(
+  storage: Pick<Storage, 'getItem' | 'setItem'> | undefined,
+  id: string
+): boolean {
+  const store = loadStore(storage);
+  if (!store.programs[id]) return false;
+  return saveStore(storage, { ...store, current: id });
+}
+
+/** The program the code editor has open, which the code panel's Start runs. */
+export function editorProgram(storage: Pick<Storage, 'getItem'> | undefined): string | null {
+  const store = loadStore(storage);
+  return store.current && store.programs[store.current] ? store.current : null;
+}
+
+/** A saved program as MicroPython, or null if its blocks can't be read. */
+export function programCode(program: SavedProgram): string | null {
+  if (typeof program.python === 'string') return program.python;
+  try {
+    return toPython(parseProgram(fromBlockly(program.workspace as Record<string, unknown>)));
+  } catch {
+    return null;
+  }
+}
+
 /** The MicroPython files for a saved program, or null if its blocks can't be read. */
 export function programFiles(program: SavedProgram): Record<string, string> | null {
-  let code: string;
-  if (typeof program.python === 'string') code = program.python;
-  else {
-    try {
-      code = toPython(parseProgram(fromBlockly(program.workspace as Record<string, unknown>)));
-    } catch {
-      return null;
-    }
-  }
-  return filesFor(code, modulesFor('screen'));
+  const code = programCode(program);
+  return code === null ? null : filesFor(code, modulesFor('screen'));
 }
 
 /**

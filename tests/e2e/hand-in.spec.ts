@@ -206,6 +206,112 @@ test('a learner hands in the circuit from a lab lesson (electronics lab EL-d3, E
   expect(file).not.toHaveProperty('name');
 });
 
+test('a learner hands in a lab snapshot: the circuit and its three pictures (electronics lab EL-31)', async ({
+  page
+}) => {
+  const uploads: { auth: string | null; body: string; upload: string }[] = [];
+  let handIn = '';
+  await page.route('**/db/rest/v1/rpc/**', async (route) => {
+    const req = route.request();
+    if (req.url().endsWith('/hand_in')) handIn = req.postData() ?? '';
+    const body = req.url().endsWith('/my_storage')
+      ? [{ used_bytes: 0, limit_bytes: 52428800, warn: false, full_now: false }]
+      : 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+  });
+  await page.route('**/files/upload', async (route) => {
+    const req = route.request();
+    uploads.push({
+      auth: req.headers()['authorization'] ?? null,
+      body: req.postData() ?? '',
+      upload: req.headers()['x-rfa-upload'] ?? ''
+    });
+    return route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+  });
+  await page.goto('/class/');
+  await page.evaluate(
+    async ({ id, token }) => {
+      await new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('rfa-learners', 1);
+        req.onupgradeneeded = () =>
+          req.result.createObjectStore('sessions', { keyPath: 'learnerId' });
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const tx = req.result.transaction('sessions', 'readwrite');
+          tx.objectStore('sessions').put({
+            learnerId: id,
+            nickname: 'Thandi R',
+            avatar: 'rocket',
+            token,
+            expiresAt: Math.floor(Date.now() / 1000) + 86400
+          });
+          tx.oncomplete = () => resolve();
+        };
+      });
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id, at: Date.now() }));
+    },
+    { id: LEARNER, token: TOKEN }
+  );
+
+  // The learner works on the lesson's lab: one wire out, so the circuit is kept on the phone.
+  await page.goto('/lessons/p2-lab-01/');
+  const section = page.getByRole('region', { name: 'Try it in the lab' });
+  await section.getByRole('button', { name: 'Open the lab here' }).click();
+  await section
+    .getByRole('list')
+    .getByRole('button', { name: /^wire from \+t6/ })
+    .click();
+  await section.getByRole('button', { name: 'Remove' }).click();
+  await expect(section).not.toContainText('Too much current');
+
+  await section.getByRole('button', { name: 'Snapshot', exact: true }).click();
+  await expect(section.getByText('Snapshot kept on this phone')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Hand in your work' }).click();
+  await expect(page).toHaveURL(/\/lessons\/p2-lab-01\/hand-in\/$/);
+  const choose = page.getByLabel('Circuit to hand in');
+  const snapshot = choose.getByRole('option', {
+    name: /^Snapshot from .* \(with three pictures\)$/
+  });
+  await expect(snapshot).toHaveCount(1);
+  await choose.selectOption({ label: (await snapshot.textContent()) ?? '' });
+  for (const name of ['breakout', 'breadboard', 'circuit diagram'])
+    await expect(page.getByRole('img', { name: `Snapshot: ${name}` })).toBeVisible();
+  await page.getByRole('button', { name: 'Hand in' }).click();
+  await expect(page.getByText('Handed in.')).toBeVisible({ timeout: 20_000 });
+
+  expect(JSON.parse(handIn || '{}')).toMatchObject({ p_lesson: 'p2-lab-01', p_files: 4 });
+  expect(uploads).toHaveLength(4);
+  const sent = uploads.map(
+    (u) => JSON.parse(u.upload) as { type: string; position: number; meta: Record<string, unknown> }
+  );
+  expect(sent.map((u) => [u.type, u.position]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual(
+    [
+      ['file', 14],
+      ['photo', 15],
+      ['photo', 16],
+      ['photo', 17]
+    ]
+  );
+  for (const u of sent.filter((x) => x.type === 'photo')) {
+    // Checked like any photo: the check may mistake a part for a face and blur it (B345), but
+    // it is never skipped while the face blur switch is on.
+    expect(u.meta['source']).toBe('editor');
+    expect(['passed', 'blurred']).toContain(u.meta['face_check']);
+    expect(String(u.meta['shot'])).toMatch(/^lab-(breakout|board|diagram)$/);
+  }
+  const file = JSON.parse(uploads.find((u) => u.upload.includes('"file"'))?.body ?? '{}') as {
+    format: string;
+    circuit: { parts: unknown[] };
+  };
+  expect(file.format).toBe('robot-for-all-circuit');
+  expect(file.circuit.parts).toHaveLength(2);
+});
+
 test('signed out, the hand-in screen asks the learner to sign in', async ({ page }) => {
   await page.goto('/lessons/p2-display-01/hand-in/');
   await expect(page.getByText('Sign in with your class code to hand in your work.')).toBeVisible();

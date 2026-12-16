@@ -5,6 +5,7 @@ import {
   earns,
   type LessonFacts,
   type LessonResult,
+  type Rule,
   stillToDo
 } from './badge';
 
@@ -208,5 +209,35 @@ describe('what is still to do (badge wall BW-2)', () => {
     ).toBeNull();
     expect(stillToDo({ kind: 'parent' }, [], lessons)).toBeNull();
     expect(stillToDo({ kind: 'maker' }, [], lessons)).toBeNull();
+  });
+});
+
+describe('badges for a list of lessons (cyber CY-d2)', () => {
+  const rule: Rule = { kind: 'lessons_all', lessons: ['p1-crank-01', 'p2-motor-01'] };
+  const player = { ...ok, id: 'lookout-player', rule };
+  it('needs 1 to 20 different lessons, each on the site', () => {
+    expect(checkBadge(player, lessons)).toEqual([]);
+    const paths = (spec: unknown) => checkBadge(spec, lessons).map((p) => p.path);
+    expect(paths({ ...player, rule: { kind: 'lessons_all', lessons: [] } })).toContain(
+      '$.rule.lessons'
+    );
+    expect(
+      paths({ ...player, rule: { kind: 'lessons_all', lessons: ['p1-crank-01', 'p1-crank-01'] } })
+    ).toContain('$.rule.lessons');
+    expect(
+      paths({ ...player, rule: { kind: 'lessons_all', lessons: ['p9-nowhere-01'] } }).join(' ')
+    ).toContain('$.rule.lessons');
+    expect(
+      paths({ ...player, rule: { kind: 'lessons_all', lessons: ['p1-crank-01'], count: 1 } })
+    ).toContain('$.rule.count');
+  });
+  it('is earned when every lesson in the list is done, and lists the rest in order', () => {
+    expect(earns(rule, [r('p1-crank-01')], lessons)).toBe(false);
+    expect(earns(rule, [r('p1-crank-01'), r('p2-motor-01', false)], lessons)).toBe(false);
+    expect(earns(rule, [r('p1-crank-01'), r('p2-motor-01')], lessons)).toBe(true);
+    expect(stillToDo(rule, [r('p1-crank-01')], lessons)).toEqual({
+      left: 1,
+      lessons: ['p2-motor-01']
+    });
   });
 });
