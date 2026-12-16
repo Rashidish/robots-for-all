@@ -258,6 +258,19 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'apps/rooms ROOM_MS'
   },
   {
+    id: 'build_together_voice.minutes_per_room',
+    module: 'build_together_voice',
+    kind: 'size',
+    unit: 'minutes',
+    per: 'class',
+    direction: 'max',
+    default: 30,
+    floor: 5,
+    ceiling: 120,
+    levels: ALL_LEVELS,
+    source: 'room_voice_check max_minutes'
+  },
+  {
     id: 'submissions.file_bytes',
     module: 'submissions',
     kind: 'size',

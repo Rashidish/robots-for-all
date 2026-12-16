@@ -242,6 +242,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   report.guestTeams = await count(env, deps, 'delete_expired_guest_teams');
   // Build together rooms a stopped service left open past their 2 hours (migration 0120).
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
+  // Build together voice reports past a year (migration 0258).
+  await count(env, deps, 'forget_old_voice_reports');
   // Live sessions' logs past 12 months, kept while a report is open (migration 0241).
   report.liveSessions = await count(env, deps, 'live_purge');
   // Formal records past their 5 years and the archive window (migration 0134; 0 while off).
