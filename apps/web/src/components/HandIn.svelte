@@ -17,6 +17,7 @@
     handInId,
     type HandIn,
     type NoteItem,
+    onMobileData,
     sendHandIns,
     type SheetItem
   } from '../submit/outbox';
@@ -309,7 +310,7 @@
     const box = browserHandIns();
     waiting = (await box.pending(learner.id)).length;
     if (waiting > 0 && navigator.onLine) {
-      const r = await sendHandIns(box, learner.id, learner.token, fetch);
+      const r = await sendHandIns(box, learner.id, learner.token, fetch, onMobileData());
       waiting = r.left;
       if (r.signedOut) message = t('submit_sign_in_again');
       else if (r.full) message = t('submit_storage_full');
