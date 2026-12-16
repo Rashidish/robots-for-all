@@ -266,3 +266,65 @@ describe('live studio: co-hosts (LS-4c)', () => {
     ).toBe(400);
   });
 });
+
+describe('phone cameras (LS-5a)', () => {
+  const CODE = 'ab'.repeat(32);
+  it('claims a code as anon and gives a video-only token named after the camera', async () => {
+    const { deps, calls } = fake({
+      live_cam_claim: {
+        status: 200,
+        body: [
+          { room: 'room1', identity: ID, name: 'Desk phone', view_choice: true, adaptive: false }
+        ]
+      }
+    });
+    const res = await handle(post('/live/api/cam', { code: CODE }, null), env, deps);
+    const out = (await res.json()) as { token: string; name: string; adaptive: boolean };
+    expect(out).toMatchObject({ name: 'Desk phone', adaptive: false, viewChoice: true });
+    expect(calls[0]?.auth).toBe(`Bearer ${env.SUPABASE_ANON_KEY}`);
+    expect(calls[0]?.body).toEqual({ p_code: CODE });
+    const claims = decode(out.token.split('.')[1] ?? '');
+    expect(claims.sub).toBe(ID);
+    expect(claims.video).toMatchObject({
+      room: 'room1',
+      canPublish: true,
+      canSubscribe: false,
+      canPublishData: false,
+      canPublishSources: ['camera']
+    });
+    expect(JSON.parse(claims.metadata as string)).toEqual({ role: 'phone' });
+  });
+
+  it('refuses a bad or used code without a token', async () => {
+    const { deps, calls } = fake({
+      live_cam_claim: {
+        status: 400,
+        body: { message: 'This code has expired. Ask for a new one.' }
+      }
+    });
+    expect((await handle(post('/live/api/cam', { code: 'nope' }, null), env, deps)).status).toBe(
+      400
+    );
+    expect(calls).toHaveLength(0);
+    const res = await handle(post('/live/api/cam', { code: CODE }, null), env, deps);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ message: 'This code has expired. Ask for a new one.' });
+  });
+
+  it('removes a phone camera and ends its connection', async () => {
+    const { deps, calls } = fake({
+      live_cam_remove: { status: 200, body: [{ room: 'room1', identity: ID }] }
+    });
+    const res = await handle(post('/live/api/uncam', { session: SESSION, camera: 4 }), env, deps);
+    expect(await res.json()).toEqual({ media: true });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_id: 4 });
+    expect(calls[1]?.body).toEqual({ room: 'room1', identity: ID });
+    expect(
+      (await handle(post('/live/api/uncam', { session: SESSION, camera: '4' }), env, deps)).status
+    ).toBe(400);
+    expect(
+      (await handle(post('/live/api/uncam', { session: SESSION, camera: 4 }, null), env, deps))
+        .status
+    ).toBe(401);
+  });
+});

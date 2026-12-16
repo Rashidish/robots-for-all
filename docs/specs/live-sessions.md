@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.16 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.17 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -396,6 +396,7 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.2 | 2026-11-22 | Owner: learner view choice and adaptive streaming can each be toggled on/off (admin default + per-session), for cost control and testing; §4a toggles and tests A–D; FR-18, FR-19 usage record |
 | 0.1 | 2026-11-22 | First draft. Owner: coach shows block code + overhead/desk camera (toggle), switch to or add device camera, 2+ views; learners choose views + adaptive streaming (both); extra cameras by phone QR or USB webcam |
 | 0.7 | 2026-12-02 | Queued in `docs/next.md` (LS-1 to LS-8). Video-stack ADR renumbered to **ADR-0022** (ADR-0019 is Junior's tap-to-add row). The media server chosen here is also used for Build together voice (`docs/specs/build-together.md` §5) |
+| 0.17 | 2026-12-16 | LS-5a built: phone camera codes (192 random bits, stored as SHA-256, single use, 5 minutes, at most 3 per session; migration 0240); `POST /live/api/cam` claims a code without sign-in for a video-only token named after the camera; `POST /live/api/uncam` removes a phone |
 | 0.16 | 2026-12-16 | LS-4c built: the host invites a co-host from a list (the class's and school's staff; verified coaches for a public session; display names only) and takes the role back (`/live/api/uncohost` ends their connection); the names switch (FR-23) only for the class's own teachers and coaches, names from the certificate service matched in memory through learner ids (migration 0239); a data-use meter in the top bar estimated from what the studio sends |
 | 0.15 | 2026-12-16 | LS-4b2 built: the studio's cameras (name, on/off, mirror, turn, at most the admin's number), simulcast from `publishLayers`, the host's mic, main and extra views; layout and switches travel as the host's participant attributes (`main`, `extra`, `looks`, `switches`); a learner the coach allows gets a Talk button. Permissions-Policy: camera and mic on `/live/studio/`, mic only on `/live/` |
 | 0.14 | 2026-12-16 | LS-4b1 built: `/live/studio/` with scheduling and the studio's panels; the studio page is `/live/studio/?s=<id>` (a static site), not `/live/<id>/studio/`; LS-4 split further into 4b1, 4b2 and 4c |

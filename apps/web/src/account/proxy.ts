@@ -542,7 +542,9 @@ export const RPC = new Set([
   'live_studio_state',
   'live_cohost_choices',
   'live_names_class',
-  'live_class_learners'
+  'live_class_learners',
+  'live_cam_new',
+  'live_cams_of'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

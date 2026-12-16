@@ -10,6 +10,9 @@
 //                          learner's mic; identity null and on false mutes everyone (FR-4, FR-14)
 //   POST /live/api/uncohost {session, user} as the host: take the co-host role back and end the
 //                          person's connection (FR-13, LS-4c)
+//   POST /live/api/cam     {code}              a phone camera, no sign-in: a single-use code from
+//                          the studio for a token that can only send video (FR-6, LS-5a)
+//   POST /live/api/uncam   {session, camera}   as the host or a co-host: remove a phone camera
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
 import { adminToken, joinToken, type LiveRole } from '../../../packages/live/src/token';
 
@@ -116,16 +119,25 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const path = new URL(request.url).pathname;
   if (request.method !== 'POST') return reply(405);
   const paths = ['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'];
-  if (![...paths, '/live/api/uncohost'].includes(path)) return reply(404);
-  const session = /^Bearer (\S{20,4096})$/.exec(request.headers.get('authorization') ?? '')?.[1];
-  if (!session) return reply(401, { message: 'Sign in first' });
+  const more = ['/live/api/uncohost', '/live/api/cam', '/live/api/uncam'];
+  if (![...paths, ...more].includes(path)) return reply(404);
   if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
-  let input: { session?: unknown; identity?: unknown; on?: unknown; user?: unknown };
+  let input: {
+    session?: unknown;
+    identity?: unknown;
+    on?: unknown;
+    user?: unknown;
+    code?: unknown;
+    camera?: unknown;
+  };
   try {
     input = (await request.json()) as typeof input;
   } catch {
     return reply(400);
   }
+  if (path === '/live/api/cam') return phoneCamera(input.code, env, deps);
+  const session = /^Bearer (\S{20,4096})$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  if (!session) return reply(401, { message: 'Sign in first' });
   const id = typeof input.session === 'string' && UUID.test(input.session) ? input.session : null;
   if (!id) return reply(400);
 
@@ -193,6 +205,28 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return reply(200, { media: results.every(Boolean), changed: row.identities.length });
   }
 
+  if (path === '/live/api/uncam') {
+    const camera = input.camera;
+    if (typeof camera !== 'number' || !Number.isSafeInteger(camera) || camera < 1) {
+      return reply(400);
+    }
+    const r = await rpc<{ room: string; identity: string | null }[]>(
+      env,
+      deps,
+      session,
+      'live_cam_remove',
+      { p_session: id, p_id: camera }
+    );
+    if (!r.ok) return reply(r.status, { message: r.message });
+    const row = r.body[0];
+    if (!row) return reply(502);
+    if (!row.identity || !IDENTITY.test(row.identity)) return reply(200, { media: true });
+    const media = await roomService(env, deps, 'RemoveParticipant', row.room, {
+      identity: row.identity
+    });
+    return reply(200, { media });
+  }
+
   if (path === '/live/api/uncohost') {
     if (typeof input.user !== 'string' || !UUID.test(input.user)) return reply(400);
     const r = await rpc<{ room: string; identity: string | null }[]>(
@@ -234,4 +268,34 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (!r.ok) return reply(r.status, { message: r.message });
   const media = await roomService(env, deps, 'DeleteRoom', r.body, {});
   return reply(200, { media });
+}
+
+/**
+ * A phone camera hands over its code (FR-6). It has no account, so the database is asked as
+ * anon; the code works once, for 5 minutes, and the token can only send video into this room.
+ */
+async function phoneCamera(code: unknown, env: Env, deps: Deps): Promise<Response> {
+  if (typeof code !== 'string' || !/^[0-9a-f]{64}$/.test(code)) return reply(400);
+  const r = await rpc<
+    { room: string; identity: string; name: string; view_choice: boolean; adaptive: boolean }[]
+  >(env, deps, env.SUPABASE_ANON_KEY, 'live_cam_claim', { p_code: code });
+  if (!r.ok) return reply(r.status, { message: r.message });
+  const cam = r.body[0];
+  if (!cam || !IDENTITY.test(cam.identity)) return reply(502);
+  const token = await joinToken({
+    apiKey: env.LIVEKIT_API_KEY,
+    apiSecret: env.LIVEKIT_API_SECRET,
+    identity: cam.identity,
+    name: cam.name,
+    role: 'phone',
+    room: cam.room,
+    now: (deps.now ?? Date.now)()
+  });
+  return reply(200, {
+    url: env.LIVEKIT_URL,
+    token,
+    name: cam.name,
+    viewChoice: cam.view_choice,
+    adaptive: cam.adaptive
+  });
 }
