@@ -1,5 +1,5 @@
 {
-  "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views). Lower a number when a file loses colours; never raise one.",
+  "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views). Inline <svg> per file likewise (icons come from the icon map). Lower a number when a file loses colours; never raise one.",
   "colours": {
     "apps/admin/src/pages/communications/newsletter.astro": 2,
     "apps/admin/src/pages/competitions/sponsor-report.astro": 1,
@@ -46,5 +46,30 @@
     "apps/web/src/styles/base.css": 3,
     "apps/web/src/styles/components.css": 3
   },
-  "unframed": []
+  "unframed": [],
+  "svgs": {
+    "apps/admin/src/pages/index.astro": 1,
+    "apps/web/src/components/BottomNav.astro": 2,
+    "apps/web/src/components/CircuitDiagram.svelte": 1,
+    "apps/web/src/components/CircuitLab.svelte": 1,
+    "apps/web/src/components/DrivenMachine.svelte": 1,
+    "apps/web/src/components/ElectronicsMaps.astro": 1,
+    "apps/web/src/components/Icon.astro": 1,
+    "apps/web/src/components/Junior.svelte": 16,
+    "apps/web/src/components/JuniorBoard.astro": 1,
+    "apps/web/src/components/JuniorParts.astro": 2,
+    "apps/web/src/components/LabBreakout.svelte": 1,
+    "apps/web/src/components/LabSerial.svelte": 1,
+    "apps/web/src/components/LabSheet.svelte": 1,
+    "apps/web/src/components/Me.svelte": 1,
+    "apps/web/src/components/ProjectShare.svelte": 1,
+    "apps/web/src/components/RobotWorld.svelte": 1,
+    "apps/web/src/components/Simulator.svelte": 1,
+    "apps/web/src/components/Stories.svelte": 19,
+    "apps/web/src/components/TryIt.svelte": 3,
+    "apps/web/src/pages/code/junior/cards.astro": 1,
+    "apps/web/src/pages/code/junior/sheet/[mission].astro": 3,
+    "apps/web/src/pages/competitions/pack.astro": 5,
+    "apps/web/src/pages/impact.astro": 1
+  }
 }

@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.05 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.06 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -309,6 +309,7 @@ check:     npm run check          # format + lint + types + unit tests (what CI 
 test:      npm test
 e2e:       npm run build && npm run e2e   # browser tests on a 360 px phone (first time: npx playwright install chromium)
 lighthouse: npm run lighthouse          # performance/accessibility must be 90+
+gallery:   npm run build && npm run gallery   # 360 px picture of every page with the brand checks, in apps/web/dist/gallery (CI-1b)
 lint:      npm run lint           # npm run format to auto-fix formatting
 build:     npm run build          # static site in apps/web/dist
 admin:     npm run build:admin    # back office (Cloudflare Worker) in apps/admin/dist
@@ -456,3 +457,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.03 | 2026-12-15 | Commands: `npm run helper-safety` takes the prompt versions to test (cyber CY-d1: `adult-v2`, `child-v2`) |
 | 1.04 | 2026-12-15 | Owner decision: ADR-0030 accepted (ESP32 firmware from a computer or from the phone); repo layout `content/controllers` (electronics lab EL-j2a) |
 | 1.05 | 2026-12-15 | Lesson format: `controllers` (the boards a lesson works with, electronics lab EL-j2e); controller profiles reviewed and withdrawn in the back office (migration 0221) |
+| 1.06 | 2026-12-16 | Commands: `npm run gallery`, the brand gallery for the owner (CI-1b) |

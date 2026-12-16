@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.49 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.50 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -95,6 +95,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B354 | **Controllers in the back office** (EL-j2e, staging): as a content editor send the Pico profile for review; as another reviewer, with the board and its datasheet, tick the checklist and approve; then withdraw it as an owner: does the Pico appear in the editor's Board choice and the lab after the merge, and leave both after the withdrawal, while the micro:bit stays? | Electronics lab EL-33 | |
 | B355 | **The code editor on a cheap phone** (PERF-1): on a low-end Android phone with a slow connection, open `/code/` fresh and then again: does the page scroll and respond while the editor starts, do the workspace, the toolbox, the simulator and your last program all appear, and do the toolbox search, the bin and Run work as before? | M3 spec §5 | |
 | B356 | **Sending to a Pico and an ESP32** (EL-j2c): with MicroPython on each board, choose the board in the code editor's Python tab, type a program that blinks the board's LED and press *Send to the …*: on a laptop with Chrome, and on a cheap Android phone with Chrome and a USB OTG cable, for a Pico, an ESP32 board with a CH340 chip and one with a CP2102. Does the board restart and run the program, and is a mistake in the program shown in words? Note which chips work from the phone (web-serial-polyfill speaks USB CDC only). | ADR-0030 | |
+| B357 | **The brand gallery** (CI-1b): on the drafts preview, open `/gallery/` on a phone and on a laptop. Go through every page's picture against `docs/brand.md` §5b: is each page on the corporate identity, and do the ticks (frame, width, ink, banner, palette) match what you see? Note each page that needs work; CI-1c takes them in order of traffic. |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -442,6 +443,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.47 | 2026-12-15 | B354: controllers in the back office (EL-j2e) |
 | 3.48 | 2026-12-15 | B355: the code editor on a cheap phone (PERF-1) |
 | 3.49 | 2026-12-15 | B356: sending to a Pico and an ESP32 (EL-j2c) |
+| 3.50 | 2026-12-16 | B357: the brand gallery (CI-1b) |
 | 3.43 | 2026-12-15 | B350: a Pico or ESP32 program on screen (EL-j2b1) |
 | 3.42 | 2026-12-15 | B349: board register (EL-k1) |
 | 3.41 | 2026-12-15 | B348: serial log with a snapshot and a hand-in (EL-i3c) |

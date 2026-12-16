@@ -24,6 +24,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "e2e": "playwright test",
     "lighthouse": "lhci autorun",
+    "gallery": "node scripts/gallery.mjs",
     "build:production": "SHOW_DRAFTS=false npm run build",
     "build:admin": "npm run build -w apps/admin",
     "sheet-codes": "node scripts/sheet-codes.mjs",

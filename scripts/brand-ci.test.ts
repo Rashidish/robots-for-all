@@ -8,6 +8,10 @@
 // - Text on a banner is 24 px or larger (§5b): no rule for banner text sets a smaller size.
 // - Every page renders through the shared frame (BaseLayout, directly or through a component that
 //   uses it), except print and projector views, which are listed in the baseline.
+// - Icons come from the icon map (brand/icons/icons.json, §5b) through Icon.astro or iconSvg():
+//   an <svg> written straight into a page or component is counted per file like colours, and may
+//   only go down. Pictures and diagrams drawn in SVG (circuits, robot worlds, maps) mark the line
+//   with the words "not an icon" in a comment. No icon library is installed.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -45,6 +49,22 @@ export function colourCount(text: string): number {
     n += (cleaned.match(COLOUR) ?? []).length;
   }
   return n;
+}
+
+/** <svg> elements written straight in, except on lines marked "not an icon". */
+export function svgCount(text: string): number {
+  return text.split('\n').filter((line) => /<svg\b/.test(line) && !/not an icon/i.test(line))
+    .length;
+}
+
+/** Icon sets that would bring icons from outside the map. */
+const ICON_LIBRARIES =
+  /^(?:lucide|@lucide\/|@iconify|@fortawesome\/|font-awesome|heroicons|@heroicons\/|react-icons|svelte-icons|@tabler\/icons|feather-icons|bootstrap-icons|@mdi\/|material-icons|@material-design-icons\/)/;
+
+export function iconLibraries(pkg: { dependencies?: object; devDependencies?: object }): string[] {
+  return [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})].filter(
+    (name) => ICON_LIBRARIES.test(name)
+  );
 }
 
 /** CSS rules in a file: its <style> blocks for .astro/.svelte, or the whole file for .css. */
@@ -152,7 +172,41 @@ describe('brand checks (CI-1)', () => {
     expect(outside).toEqual([]);
   });
 
+  it('draws icons only from the icon map: no more inline <svg> than the baseline', () => {
+    const svgs = baseline.svgs as Record<string, number>;
+    const over: string[] = [];
+    for (const f of all.filter((x) => /\.(astro|svelte)$/.test(x))) {
+      const n = svgCount(readFileSync(f, 'utf8'));
+      const allowed = svgs[rel(f)] ?? 0;
+      if (n > allowed)
+        over.push(`${rel(f)}: ${n} inline <svg> (allowed ${allowed}); use Icon.astro or iconSvg()`);
+    }
+    expect(over).toEqual([]);
+    const stale = Object.entries(svgs).filter(([file, allowed]) => {
+      const path = join(ROOT, file);
+      return (existsSync(path) ? svgCount(readFileSync(path, 'utf8')) : 0) < allowed;
+    });
+    expect(stale.map(([file]) => `${file}: lower its svgs number`)).toEqual([]);
+  });
+
+  it('installs no icon library', () => {
+    const manifests = [
+      'package.json',
+      ...['apps', 'packages'].flatMap((d) =>
+        readdirSync(join(ROOT, d)).map((n) => `${d}/${n}/package.json`)
+      )
+    ].filter((p) => existsSync(join(ROOT, p)));
+    const found = manifests.flatMap((p) =>
+      iconLibraries(JSON.parse(readFileSync(join(ROOT, p), 'utf8'))).map((n) => `${p}: ${n}`)
+    );
+    expect(found).toEqual([]);
+  });
+
   it('checks itself', () => {
+    expect(svgCount('<svg viewBox="0 0 1 1">\n<svg class="map"> <!-- not an icon -->')).toBe(1);
+    expect(iconLibraries({ dependencies: { 'lucide-svelte': '1', blockly: '1' } })).toEqual([
+      'lucide-svelte'
+    ]);
     expect(colourCount('a { color: #fff; } /* real colour */\nb { color: #087e8b }')).toBe(1);
     expect(colourCount('<a href="#top">')).toBe(0);
     expect(petrolHeadings('main h2 { color: var(--color-accent); }')).toEqual(['main h2']);

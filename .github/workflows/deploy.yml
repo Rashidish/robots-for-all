@@ -87,6 +87,14 @@ jobs:
         env:
           SHOW_DRAFTS: 'true'
           PREVIEW_VOICES: 'true'
+      - name: The brand gallery on the drafts preview (CI-1b; never on the live site)
+        if: env.HAS_TOKEN == 'true' && github.event_name == 'push'
+        # A 360 px picture of every page with the docs/brand.md §5b checks, at /gallery/ on the
+        # drafts alias only. A failed gallery doesn't stop the drafts preview.
+        continue-on-error: true
+        run: |
+          npx playwright install --with-deps chromium
+          npm run gallery
       - name: Publish the drafts preview
         if: env.HAS_TOKEN == 'true' && github.event_name == 'push'
         run: >
