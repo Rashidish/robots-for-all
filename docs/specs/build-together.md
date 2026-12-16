@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.13 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.14 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -164,3 +164,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.11 | 2026-12-16 | BT-C1 built: the `children_voice` legal switch with the lawyer's sign-off tied to the consent wording version (a new wording turns it off), parent consent per child, the teacher's voice switch per class or team room, children's reasons (teacher, consent, daily time) and each child's daily minutes (30 by default, platform setting); migration 0259 |
 | 0.12 | 2026-12-16 | BT-C2 built: the rooms service counts children's minutes per child while they talk, passes the children's reasons on, and tells every phone when children are talking (for the 🔴 sign) |
 | 0.13 | 2026-12-16 | BT-C3a built: the parent's *Voice in Build together* consent (only while the switch is on, for the current wording version); the 🔴 *Your teacher can listen in* sign while children talk; the children's reasons in plain words |
+| 0.14 | 2026-12-16 | BT-C3b built: the teacher's *Voice for children in this room* switch per open class or team room, in the class's Build together rooms, only while the switch is on |
