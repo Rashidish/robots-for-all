@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.15 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.16 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -97,6 +97,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16 | 2026-12-16 | RS-g2b built: the notify run reads Cloudflare's figures (requests, bandwidth, firewall events, Worker errors and CPU time) with a read-only token every five minutes and records the `telemetry` heartbeat; skipped until the owner sets the token (`docs/deploy.md` §11 step 7) |
 | 0.15 | 2026-12-16 | RS-g2a built: the services' own figures (queue, AI spend, message spend) and Supabase Auth's sign-ins from the database, every five minutes with no tokens (migration 0260); the Cloudflare pull (RS-g2b) follows |
 | 0.14 | 2026-12-14 | RS-g4a built: Cloudflare's alert emails received by the notify Worker's email handler (DKIM and SPF checked, subject only, unrecognised kept), recorded as telemetry alerts (migration 0199) and copied to the owners' mailbox; webhooks and the outside watcher are RS-g4b |
 | 0.13 | 2026-12-14 | RS-b2a built: the database's security signals (new back-office roles, more than 10 exports or name views by one person in an hour) recorded every five minutes from notify, each a critical alert (migration 0198); the rest of RS-b2 is RS-b2b |

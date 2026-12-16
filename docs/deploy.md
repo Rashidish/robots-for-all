@@ -354,6 +354,21 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
      `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
      header in the forwarded copy's source and tell the builder: the check is in `apps/notify/src/intake.ts`.
+7. **Telemetry from Cloudflare (resilience and security RS-g2b, RS-5):** every five minutes the
+   Worker reads the site's and Workers' figures (requests, bandwidth, firewall events, Worker errors and
+   CPU time) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
+   shows *telemetry* as never run.
+   - In Cloudflare, **My Profile → API Tokens → Create Token → Custom token** with only **Account →
+     Account Analytics → Read** and **Zone → Analytics → Read** for `robotsforall.org.za`. Nothing else.
+   - Then, in `apps/notify`:
+     ```
+     npx wrangler secret put CLOUDFLARE_API_TOKEN
+     npx wrangler secret put CLOUDFLARE_ACCOUNT_ID
+     npx wrangler secret put CLOUDFLARE_ZONE_ID
+     ```
+     (the account id and zone id are on the domain's **Overview** page, under *API*).
+   - Within ten minutes, Capacity's *telemetry* heartbeat should show a time and the Cloudflare figures a
+     value. If not, tell the builder: the query is in `apps/notify/src/cloudflare.ts`.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
