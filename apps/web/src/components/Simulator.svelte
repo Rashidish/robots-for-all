@@ -630,14 +630,7 @@
       <div class="pixels" role="img" aria-label={`${t('sim_neopixels')}: ${pixels.length}`}>
         {#each pixels as colour, i (i)}
           <svg viewBox="0 0 10 10" width="18" height="18" aria-hidden="true">
-            <circle
-              cx="5"
-              cy="5"
-              r="4.5"
-              fill={colour}
-              style="stroke: var(--color-control)"
-              stroke-width="0.5"
-            />
+            <circle cx="5" cy="5" r="4.5" fill={colour} class="pixel-edge" stroke-width="0.5" />
           </svg>
         {/each}
       </div>
@@ -824,6 +817,9 @@
     margin: 0.5rem 0 0;
     color: var(--color-error);
     font-weight: 600;
+  }
+  .pixel-edge {
+    stroke: var(--color-control);
   }
   .serial {
     max-block-size: 6rem;

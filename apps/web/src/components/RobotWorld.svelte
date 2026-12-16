@@ -600,19 +600,8 @@
       </select>
       <!-- The table above says the same for screen readers. -->
       <svg viewBox="0 0 300 80" aria-hidden="true" preserveAspectRatio="none">
-        <rect
-          x="0"
-          y="0"
-          width="300"
-          height="80"
-          style="fill: var(--color-surface); stroke: var(--color-control)"
-        />
-        <polyline
-          points={graphPoints}
-          fill="none"
-          style="stroke: var(--color-accent)"
-          stroke-width="2"
-        />
+        <rect x="0" y="0" width="300" height="80" class="graph-frame" />
+        <polyline points={graphPoints} fill="none" class="graph-line" stroke-width="2" />
       </svg>
       <p class="graph-note">{t('sim_graph_last')}</p>
     </div>
@@ -621,6 +610,13 @@
 </div>
 
 <style>
+  .graph-frame {
+    fill: var(--color-surface);
+    stroke: var(--color-control);
+  }
+  .graph-line {
+    stroke: var(--color-accent);
+  }
   .robot-world {
     display: grid;
     gap: 0.5rem;
