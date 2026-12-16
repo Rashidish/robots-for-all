@@ -1429,3 +1429,70 @@ describe('modules (MOD-c4)', () => {
     expect(await shareAsAdult(P2)).toBeTruthy();
   });
 });
+
+describe('circuits (electronics lab EL-i3a, migration 0217)', () => {
+  const CIRCUIT = '00000000-0000-4000-8000-0000000000e1';
+  const OTHER = '00000000-0000-4000-8000-0000000000e2';
+  const addFile = (id: string, position: number) =>
+    t.owner(
+      `insert into public.submission_items (id, submission_id, type, position, object_key,
+         content_type, bytes, sha256, source)
+       values ($1::uuid, $2, 'file', $3, $4, 'application/json', 300, $5, 'editor')`,
+      [id, SUB, position, `sub/${SUB}/${id}`, 'e'.repeat(64)]
+    );
+
+  it('lists the hand-in’s circuit and shares it, judged and served like the program', async () => {
+    await addFile(CIRCUIT, 14);
+    await switchChildrenOn();
+    await autoOn();
+    const [h] = await asLearner<{ circuit_item: string | null }>(
+      learner,
+      `select circuit_item from public.my_library_handins()`
+    );
+    expect(h?.circuit_item).toBe(CIRCUIT);
+    await shareAsLearner(P1, { circuit_item: CIRCUIT });
+    const mine = await asLearner<{ p: Record<string, unknown> }>(
+      learner,
+      `select public.my_library_project($1) as p`,
+      [P1]
+    );
+    expect(mine[0]?.p['circuit_item']).toBe(CIRCUIT);
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    const [run] = await t.service<{ run_id: string; circuit_key: string | null }>(
+      `select run_id, circuit_key from public.library_judge_take(5)`
+    );
+    expect(run?.circuit_key).toBe(`sub/${SUB}/${CIRCUIT}`);
+    const keys = await t.service<{ k: string }>(`select public.library_run_keys($1) as k`, [
+      run?.run_id
+    ]);
+    expect(keys.map((k) => k.k)).toContain(`sub/${SUB}/${CIRCUIT}`);
+    expect(await record(run?.run_id ?? '', CLEAN, 3)).toBe('published');
+    const pub = await t.anon<{ p: Record<string, unknown> }>(
+      `select public.library_public_project($1) as p`,
+      [P1]
+    );
+    expect(pub[0]?.p['circuit']).toBe(CIRCUIT);
+    const [file] = await t.service<{ k: string | null }>(
+      `select public.library_public_file($1, $2::uuid) as k`,
+      [P1, CIRCUIT]
+    );
+    expect(file?.k).toBe(`sub/${SUB}/${CIRCUIT}`);
+  });
+
+  it('holds back a circuit that isn’t the hand-in’s own, and adults share none', async () => {
+    await addFile(OTHER, 15);
+    await switchChildrenOn();
+    await shareAsLearner(P1, { circuit_item: OTHER });
+    await t.as(PARENT, `select public.library_parent_decide($1, true)`, [P1]);
+    expect(await status(P1)).toMatchObject({
+      status: 'changes_requested',
+      reasons: ['circuit']
+    });
+    await shareAsAdult(P2, { circuit_item: CIRCUIT });
+    const [p] = await t.owner<{ c: string | null }>(
+      `select circuit_item as c from public.library_projects where id = $1`,
+      [P2]
+    );
+    expect(p?.c).toBeNull();
+  });
+});

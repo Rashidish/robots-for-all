@@ -416,3 +416,36 @@ test('Get the parts as a kit: shown when a kit holds every part, and opens the s
   const link = page.getByRole('link', { name: 'Get the parts as a kit' });
   await expect(link).toHaveAttribute('href', '/store/#kits=car-kit');
 });
+
+test('Open the circuit in the lab (electronics lab EL-i3a): the maker’s circuit opens live', async ({
+  page,
+  context
+}) => {
+  const CIRCUIT = '00000000-0000-4000-8000-0000000000e1';
+  const file = JSON.stringify({
+    format: 'robot-for-all-circuit',
+    version: 1,
+    circuit: {
+      parts: [{ id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 3 } }],
+      wires: []
+    }
+  });
+  await context.route('**/files/library/**', (route) =>
+    route.request().url().endsWith(CIRCUIT)
+      ? route.fulfill({ contentType: 'application/json', body: file })
+      : route.fulfill({ contentType: 'image/png', body: PNG })
+  );
+  await page.route('**/db/rest/v1/rpc/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/library_public_project'))
+      return route.fulfill({ json: { ...car, program: null, circuit: CIRCUIT } });
+    return route.fulfill({ json: { counts: {}, mine: null, can_react: false, own: false } });
+  });
+  await page.goto(`/project-page/?id=${CAR}`);
+  await expect(page.getByRole('button', { name: 'Open in the code editor' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open the circuit in the lab' }).click();
+  await expect(page).toHaveURL(/\/electronics\/lab\/#open=/);
+  const open = new URL(page.url()).hash.slice('#open='.length);
+  const bytes = Buffer.from(open.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  expect(JSON.parse(bytes.toString('utf8'))).toMatchObject({ format: 'robot-for-all-circuit' });
+});

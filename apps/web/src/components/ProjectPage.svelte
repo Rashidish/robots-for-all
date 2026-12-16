@@ -23,6 +23,7 @@
     remixShareHref,
     titleKey
   } from '../projects/library';
+  import { labOpenLink, readCircuitFile } from '../lab/evidence';
   import { phoneStore } from '../parts/have';
   import { coveringKits, kitsHash, learnerHere, loadKits } from '../store/cart';
   import ProjectReactions from './ProjectReactions.svelte';
@@ -66,6 +67,7 @@
   };
   const holdEnd = () => clearTimeout(hold);
   let openFailed = $state(false);
+  let circuitFailed = $state(false);
 
   let range = $derived(project ? cost(project.parts, prices) : ([0, 0] as [number, number]));
   let topics = $derived(
@@ -144,6 +146,24 @@
       window.location.href = editorLink(remix ? remixProgram(text, name) : text, lang);
     } catch {
       openFailed = true;
+      opening = false;
+    }
+  }
+
+  /** Open the maker's circuit live in the electronics lab (electronics lab EL-i3a). */
+  async function openCircuit() {
+    if (!project?.circuit) return;
+    opening = true;
+    circuitFailed = false;
+    try {
+      const res = await fetch(fileHref(project.id, project.circuit));
+      if (!res.ok) throw new Error(`circuit ${res.status}`);
+      const text = await res.text();
+      if (text.length > MAX_PROGRAM || !readCircuitFile(JSON.parse(text)))
+        throw new Error('not a circuit');
+      window.location.href = labOpenLink(text);
+    } catch {
+      circuitFailed = true;
       opening = false;
     }
   }
@@ -226,12 +246,20 @@
           {t('library_open')}
         </button>
       {/if}
+      {#if project.circuit}
+        <button type="button" class="button" disabled={opening} onclick={() => openCircuit()}>
+          {t('library_open_circuit')}
+        </button>
+      {/if}
       <button type="button" class="button secondary" onclick={() => window.print()}>
         {t('library_print')}
       </button>
     </div>
     {#if openFailed}
       <p role="alert">{t('library_open_failed')}</p>
+    {/if}
+    {#if circuitFailed}
+      <p role="alert">{t('library_open_circuit_failed')}</p>
     {/if}
 
     {#if project.parts.length > 0}

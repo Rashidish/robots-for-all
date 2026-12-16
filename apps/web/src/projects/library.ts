@@ -47,6 +47,8 @@ export interface PublicProject extends Omit<PublicCard, 'photo' | 'has_program' 
   safety_notes: string[];
   photos: string[];
   program: string | null;
+  /** Its lab circuit's file (electronics lab EL-i3a, migration 0217; absent in older copies). */
+  circuit?: string | null;
   version: number;
   steps: PublicStep[];
   /** What it is a remix of, while that is public (migration 0150; absent in older kept copies). */
