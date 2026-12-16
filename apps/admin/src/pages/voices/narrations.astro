@@ -1,0 +1,220 @@
+---
+// Configuration → Voices → Read to me files (docs/specs/voice.md VO-5; VO-a2b2). Content editors
+// and owners upload what `npm run voice-make` made: the narration file (still unreviewed) and the
+// recordings it names, as one pull request. The list shows every file on main waiting for a
+// reviewer to listen to it in full; a person merges each pull request on GitHub after CI.
+import { GITHUB_REPO } from 'astro:env/server';
+import Admin from '../../layouts/Admin.astro';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import {
+  type Narration,
+  type NarrationRef,
+  NARRATION_KINDS,
+  audioOf,
+  bytesToBase64,
+  narrationBranch,
+  narrationRef,
+  refFor,
+  uploadProblems
+} from '../../lib/narration';
+import { canEditPronunciations, canSeeNarrations } from '../../lib/roles';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canSeeNarrations(roles)) return Astro.redirect('/', 303);
+const canUpload = canEditPronunciations(roles);
+const gh = githubFromEnv();
+
+let notice: { text: string; url: string } | null = null;
+let error = '';
+
+if (gh && canUpload && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const ref = refFor(
+    String(form.get('kind') ?? ''),
+    String(form.get('id') ?? '').trim(),
+    String(form.get('lang') ?? '')
+      .trim()
+      .toLowerCase()
+  );
+  const uploads = form.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
+  const json = uploads.find((f) => f.name.endsWith('.json'));
+  const audio = uploads.filter((f) => f !== json);
+  if ('error' in ref) error = ref.error;
+  else if (!json || json.name !== `${ref.lang}.json`) {
+    error = `Add the narration file ${ref.lang}.json with its recordings.`;
+  } else {
+    let data: unknown = null;
+    try {
+      data = JSON.parse(await json.text());
+    } catch {
+      error = `${json.name} is not JSON.`;
+    }
+    const problems = error
+      ? []
+      : uploadProblems(
+          data,
+          audio.map((f) => ({ name: f.name, size: f.size }))
+        );
+    if (problems.length > 0) error = problems.join(' ');
+    if (!error) {
+      try {
+        const existing = await gh.readFile(ref.path).catch(() => null);
+        const files: { path: string; text?: string; base64?: string; sha?: string }[] = [
+          {
+            path: ref.path,
+            text: `${JSON.stringify(data, null, 2)}\n`,
+            ...(existing ? { sha: existing.sha } : {})
+          }
+        ];
+        for (const f of audio) {
+          const path = `${ref.folder}/${f.name}`;
+          const old = await gh.readFile(path).catch(() => null);
+          files.push({
+            path,
+            base64: bytesToBase64(new Uint8Array(await f.arrayBuffer())),
+            ...(old ? { sha: old.sha } : {})
+          });
+        }
+        const title = `Read to me: ${ref.kind}/${ref.id} (${ref.lang}), waiting to be heard`;
+        const url = await gh.proposeChanges({
+          branch: narrationBranch(ref, 'add'),
+          files,
+          message: `${title} (back office)`,
+          title,
+          body:
+            `Uploaded in the back office by ${user?.email ?? 'an admin'}: ` +
+            `${(data as Narration).pages.length} pages, ${(data as Narration).credit}.\n\n` +
+            '`reviewed_by` is null, so the site leaves it out until a reviewer listens to every page ' +
+            'and approves it in the back office (voice VO-5). Merge after CI passes.'
+        });
+        await supabase.rpc('log_action', {
+          p_action: 'voice.narration_uploaded',
+          p_target: ref.path,
+          p_before: null,
+          p_after: { pull_request: url, pages: (data as Narration).pages.length }
+        });
+        notice = { text: `Sent: ${title}.`, url };
+      } catch (err) {
+        error =
+          err instanceof GitHubError && err.status === 409
+            ? 'Someone changed these files in the meantime. Reload the page and try again.'
+            : 'GitHub did not accept the files. Nothing was changed; try again in a minute.';
+      }
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+// Every narration file on main that nobody has approved yet.
+let waiting: (NarrationRef & { credit: string; pages: number; audio: number })[] = [];
+let readError = '';
+if (gh) {
+  try {
+    const paths = (await gh.listTree('content')).filter((p) => narrationRef(p));
+    for (const path of paths) {
+      const ref = narrationRef(path);
+      if (!ref) continue;
+      const data = JSON.parse((await gh.readFile(path)).text) as Narration;
+      if (data.reviewed_by === null) {
+        waiting.push({
+          ...ref,
+          credit: data.credit,
+          pages: data.pages.length,
+          audio: audioOf(data).length
+        });
+      }
+    }
+  } catch {
+    readError = 'Could not read the files from GitHub.';
+  }
+}
+---
+
+<Admin title="Read to me files">
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} <a href={notice.url}>The pull request</a> can be merged once the automatic
+      checks pass.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">GitHub is not set up for the back office.</p>}
+  {readError && <p class="error">{readError}</p>}
+
+  <p>
+    Recordings for Read to me, made with <code>npm run voice-make</code> on our own machine. Nothing
+    plays on the site until a reviewer has listened to every page and approved it.{' '}
+    <a href="/voices/">Back to Voices</a>
+  </p>
+
+  <h2>Waiting to be heard</h2>
+  {waiting.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">File</th>
+          <th scope="col">Voice</th>
+          <th scope="col">Pages</th>
+        </tr>
+      </thead>
+      <tbody>
+        {waiting.map((w) => (
+          <tr>
+            <td>
+              <a href={`/voices/listen?path=${encodeURIComponent(w.path)}`}>
+                {w.kind}/{w.id} ({w.lang})
+              </a>
+            </td>
+            <td>{w.credit}</td>
+            <td>{w.pages}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <p class="muted">Nothing is waiting.</p>
+  )}
+
+  {canUpload && gh && (
+    <section aria-labelledby="upload">
+      <h2 id="upload">Send new files</h2>
+      <p>
+        Choose the narration file (<code>en.json</code> or the language's code) and every recording
+        it names, from <code>content/&lt;kind&gt;/&lt;id&gt;/narration/</code>. Each recording may
+        be at most 600 KB.
+      </p>
+      <form method="post" enctype="multipart/form-data">
+        <label>
+          Kind
+          <select name="kind" required>
+            {NARRATION_KINDS.map((k) => (
+              <option value={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Topic or lesson id
+          <input type="text" name="id" required pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+        </label>
+        <label>
+          Language (code)
+          <input type="text" name="lang" required pattern="[a-z]{2,3}" value="en" />
+        </label>
+        <label>
+          Files
+          <input type="file" name="files" multiple required accept=".json,.opus,.ogg,.mp3,.m4a" />
+        </label>
+        <button type="submit">Send for listening</button>
+      </form>
+      <p class="muted">
+        The files go into a pull request on <code>{GITHUB_REPO}</code>; nothing reaches the site
+        before it is merged and approved.
+      </p>
+    </section>
+  )}
+</Admin>
