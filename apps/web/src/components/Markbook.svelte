@@ -11,6 +11,7 @@
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import MarkingAiReport from './MarkingAiReport.svelte';
+  import ScriptScans from './ScriptScans.svelte';
   import ModerationReport from './ModerationReport.svelte';
   import IrregularityReport from './IrregularityReport.svelte';
   import {
@@ -362,6 +363,12 @@
       {labels}
       {allocationId}
       names={Object.fromEntries(rows.map((r) => [r.learner_id, r.nickname]))}
+    />{/if}
+  {#if rows}<ScriptScans
+      {client}
+      {labels}
+      {allocationId}
+      learners={rows.map((r) => ({ id: r.learner_id, name: r.nickname }))}
     />{/if}
   <ul class="rows">
     {#each rows ?? [] as r (r.learner_id)}
