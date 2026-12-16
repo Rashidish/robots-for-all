@@ -21,6 +21,8 @@ import {
   canSeeLanguages,
   canSeeLessons,
   canVerifyOrganisations,
+  canVerifyCoaches,
+  canSeeLiveReports,
   canWithdraw
 } from '../lib/roles';
 
@@ -89,6 +91,8 @@ const nav = [
   { href: '/communications/terms/', label: 'School terms', show: canCommunicate(roles) },
   { href: '/people/', label: 'People', show: canManagePeople(roles) },
   { href: '/organisations/', label: 'Organisations', show: canVerifyOrganisations(roles) },
+  { href: '/live-coaches/', label: 'Live coaches', show: canVerifyCoaches(roles) },
+  { href: '/live-reports/', label: 'Live reports', show: canSeeLiveReports(roles) },
   { href: '/foundations/', label: 'Foundations', show: canManagePeople(roles) },
   {
     href: '/foundation-reports/',

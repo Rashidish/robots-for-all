@@ -1,0 +1,182 @@
+---
+// People → Live coaches (live sessions spec §8, LS-7b). Adults who applied to coach, the checks
+// recorded for each (dates only: no document, ID number or certificate number is ever kept),
+// verify and stop. Coach verifiers and support; the database (migration 0241) checks every step,
+// stops anyone verifying themselves, and writes each one to the audit log. The list of checks
+// and how long each lasts wait for the lawyer (§8); hosting stays off until the live_sessions
+// legal switch is on.
+import Admin from '../layouts/Admin.astro';
+import { canVerifyCoaches } from '../lib/roles';
+import { STATE_WORDS, checkState, coachState, type CoachCheck, type CoachRow } from '../lib/live';
+
+const { supabase, roles } = Astro.locals;
+if (!canVerifyCoaches(roles)) return Astro.redirect('/', 303);
+
+const url = new URL(Astro.request.url);
+let chosen = url.searchParams.get('coach') ?? '';
+let notice = '';
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  chosen = String(form.get('coach') ?? '');
+  let call: PromiseLike<{ error: { message: string } | null }> | null = null;
+  if (action === 'record') {
+    call = supabase.rpc('live_coach_record', {
+      p_user: chosen,
+      p_kind: String(form.get('kind') ?? ''),
+      p_done: String(form.get('done_on') ?? '')
+    });
+  } else if (action === 'verify') {
+    call = supabase.rpc('live_coach_verify', { p_user: chosen });
+  } else if (action === 'revoke') {
+    call = supabase.rpc('live_coach_revoke', {
+      p_user: chosen,
+      p_note: String(form.get('note') ?? '')
+    });
+  } else error = 'Unknown action.';
+  if (call) {
+    const { error: e } = await call;
+    if (e) error = e.message;
+    else
+      notice =
+        action === 'record'
+          ? 'Check recorded.'
+          : action === 'verify'
+            ? 'Coach verified.'
+            : 'Coach stopped; their public sessions still to come are cancelled.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: listError } = await supabase.rpc('live_coach_queue');
+const coaches = (data ?? []) as CoachRow[];
+const coach = coaches.find((c) => c.user_id === chosen) ?? null;
+let checks: CoachCheck[] = [];
+if (coach) {
+  const { data: c } = await supabase.rpc('live_coach_checks_of', { p_user: coach.user_id });
+  checks = (c ?? []) as CoachCheck[];
+}
+const today = new Date().toISOString().slice(0, 10);
+const day = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+---
+
+<Admin title="Live coaches">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Volunteer coaches host live help sessions for everyone, so each one is checked before they can.
+    Record the date each check was done: never keep a copy of a document, an ID number or a
+    certificate number here. Another verifier records and verifies your own checks. Until the lawyer
+    confirms the list and how long each check lasts, nobody hosts: the live sessions legal switch
+    stays off.
+  </p>
+
+  {coach ? (
+    <>
+      <p>
+        <a href="/live-coaches/">All coaches</a>
+      </p>
+      <h2>{coach.display_name ?? 'Coach'}</h2>
+      <p>
+        <strong>{STATE_WORDS[coachState(coach)]}</strong>
+        {coach.applied_at && <span class="muted"> Applied {day(coach.applied_at)}.</span>}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Done on</th>
+            <th scope="col">Runs out</th>
+            <th scope="col">Record</th>
+          </tr>
+        </thead>
+        <tbody>
+          {checks.map((c) => (
+            <tr>
+              <td>
+                {c.about}
+                {!c.required && <span class="muted"> (not required)</span>}
+              </td>
+              <td>
+                {checkState(c, today) === 'missing'
+                  ? 'Not yet'
+                  : checkState(c, today) === 'expired'
+                    ? `${c.done_on} (run out)`
+                    : c.done_on}
+              </td>
+              <td>{c.expires_on ?? ''}</td>
+              <td>
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="record" />
+                  <input type="hidden" name="coach" value={coach.user_id} />
+                  <input type="hidden" name="kind" value={c.kind} />
+                  <label>
+                    Date done
+                    <input type="date" name="done_on" max={today} required />
+                  </label>
+                  <button type="submit">Record</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!coach.revoked_at && (
+        <form method="post">
+          <input type="hidden" name="action" value="verify" />
+          <input type="hidden" name="coach" value={coach.user_id} />
+          <button type="submit">Verify this coach</button>
+        </form>
+      )}
+      {!coach.revoked_at && (
+        <form method="post">
+          <input type="hidden" name="action" value="revoke" />
+          <input type="hidden" name="coach" value={coach.user_id} />
+          <label>
+            Why stop this coach (kept in the audit log)
+            <input type="text" name="note" minlength="3" maxlength="500" required />
+          </label>
+          <button type="submit">Stop this coach</button>
+        </form>
+      )}
+    </>
+  ) : coaches.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Coach</th>
+          <th scope="col">Applied</th>
+          <th scope="col">Checks</th>
+          <th scope="col">Where they stand</th>
+        </tr>
+      </thead>
+      <tbody>
+        {coaches.map((c) => (
+          <tr>
+            <td>
+              <a href={`/live-coaches/?coach=${c.user_id}`}>{c.display_name ?? 'Coach'}</a>
+            </td>
+            <td>{day(c.applied_at)}</td>
+            <td>
+              {c.checks_done} of {c.checks_needed}
+            </td>
+            <td>{STATE_WORDS[coachState(c)]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <p>No one has applied to coach yet.</p>
+  )}
+</Admin>

@@ -359,7 +359,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **LS-6b: blocks and the micro:bit** (2026-12-16, #PRUMbr): a read-only blocks view on the learner's page, and the on-screen micro:bit's state (LEDs, pins).
 - [ ] **LS-7: safeguarding and back office** (§10.7): coach verification, reports queue, retention jobs, WhatsApp reminder opt-in.
   - [x] **LS-7a: the database** (2026-12-16, #PRUMbs, migration 0241): coach applications and the code of conduct, checks recorded by date only from a list the owner changes once the lawyer confirms it (§8), verification by another person, checks that run out, revoking (their public sessions cancelled); reports from anyone in a session; the reports queue; the log opened on request with a reason (audited); logs kept while a report is open; the daily purge.
-  - [ ] **LS-7b: back office**: Coaches (applications, checks, verify, revoke) and Live reports (queue, close, open a session's log with a reason).
+  - [x] **LS-7b: back office** (2026-12-16, #PRUMbt): Coaches (applications, checks, verify, revoke) and Live reports (queue, close, open a session's log with a reason).
   - [ ] **LS-7c: the site**: Coach with us (apply, the code of conduct, status), Report a problem on the learner's page and in the studio, reminders as in-platform notices and the parents' WhatsApp opt-in (time and link only). The code of conduct's and the training module's words wait for the owner and the lawyer.
 - [ ] ⏸ **LS-8: pilot** with two coaches at two schools or clubs; test-plan rows completed.
 

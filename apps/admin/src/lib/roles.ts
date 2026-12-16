@@ -109,6 +109,20 @@ export const canSeeLibrary = (mine: readonly Role[]): boolean =>
 export const canVerifyOrganisations = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'coach_verifier') || hasRole(mine, 'support');
 
+/** People → Live coaches (live sessions spec §8, LS-7b): coach verifiers and support. */
+export const canVerifyCoaches = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'coach_verifier') || hasRole(mine, 'support');
+
+/** People → Live reports (live sessions FR-14, LS-7b): support, moderators and the DPO. */
+export const canSeeLiveReports = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'support') ||
+  hasRole(mine, 'moderator') ||
+  hasRole(mine, 'data_protection_officer');
+
+/** Opening a session's log on request (live sessions §8): support and the DPO only. */
+export const canOpenLiveLogs = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'support') || hasRole(mine, 'data_protection_officer');
+
 /** Reports (impact reporting §6, ADR-0020): the reports role and owners; aggregates only. */
 export const canRunReports = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'reports') || hasRole(mine, 'owner');
