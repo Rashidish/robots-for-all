@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.4 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.15 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -54,6 +54,8 @@ Make the platform hold up under school-hour peaks, survive outages without stopp
 | RS-18 | **Detection**: Cloudflare and Supabase logs kept 90 days; alerts on unusual admin sign-ins, bulk reads or exports, spikes in refused calls, and new admin roles; the owner is alerted by email and the back-office home. |
 | RS-19 | **Response**: the runbook covers POPIA s22 notice to the Information Regulator and affected parents as soon as reasonably possible, the 24-hour notice to foundations (lawyer review §3.3), key rotation, takedown and the kill switches. A tabletop exercise before go-live. |
 | RS-20 | **Before go-live**: an independent penetration test (fixes for high and critical findings), `/.well-known/security.txt`, and a security review of each provider (Cloudflare, Supabase, AI, messaging, payments, VPS). |
+| RS-30 | **Passive scan of the running site (DAST):** an OWASP ZAP baseline scan (passive only, never the active attack mode) of the drafts site after each deploy and once a week, from a GitHub Action with the scanner image pinned to its digest. It checks the site as Cloudflare serves it: security headers, cookie flags, information in errors, mixed content. A new high-risk finding fails the run; medium and low are reported in the run summary; accepted findings live in `.zap/rules.tsv`, each with a reason and a date. Never the live site or the back office (Cloudflare Access already refuses it, checked by `check-admin-gate.sh`). The report is kept as a CI artifact for 90 days. |
+| RS-31 | **Reporting a security problem:** `/.well-known/security.txt` (RFC 9116) with `Contact` (`security@robotsforall.org.za`), `Policy` (the reporting page), `Preferred-Languages: en`, `Canonical` and an `Expires` date at most a year ahead; a CI check fails when it has less than 30 days left. A reporting page at `/security/` in plain words: how to report, what is in scope (the site, `/db/`, the services), what not to do (no real children's or other people's data, no denial of service, no social engineering, no physical tests), that we reply within 5 working days and say when a fix is out, and that reports go to the owner. **The "no legal action for good-faith reports" clause stays out until the lawyer approves its wording** (lawyer review §3.5); the page goes live without it. Reports land in the owner's mailbox and as a critical alert in the back office (through notify, RS-g3); no reporter's details are kept longer than the case. |
 
 ### 3.4 Telemetry and alerts to the administrator (owner, 2026-12-13)
 
@@ -91,12 +93,14 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 - **RS-e** status page and runbook (RS-12, RS-19).
 - **RS-g** telemetry pull, email and webhook intake, outside watcher (RS-27 to RS-29),, one set of watermarks, alerts through notify, heartbeat and dashboard (RS-21 to RS-26).
 - **RS-f** load test and Supabase plan (RS-1, RS-2, RS-6).
-- ⏸ Owner: tabletop exercise, penetration test and provider reviews (RS-19, RS-20).
+- **RS-h** the ZAP baseline scan of the drafts site (RS-30), then `security.txt` and the reporting page (RS-31).
+- ⏸ Owner: tabletop exercise, penetration test and provider reviews (RS-19, RS-20); the `security@` mailbox; the lawyer on the safe-harbour clause.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.15 | 2026-12-16 | RS-30 (owner, planning chat): an OWASP ZAP baseline scan of the drafts site, passive only, after each deploy and weekly; RS-31: `security.txt` and a reporting page, the safe-harbour clause waiting for the lawyer; RS-h queued |
 | 0.14 | 2026-12-14 | RS-g4a built: Cloudflare's alert emails received by the notify Worker's email handler (DKIM and SPF checked, subject only, unrecognised kept), recorded as telemetry alerts (migration 0199) and copied to the owners' mailbox; webhooks and the outside watcher are RS-g4b |
 | 0.13 | 2026-12-14 | RS-b2a built: the database's security signals (new back-office roles, more than 10 exports or name views by one person in an hour) recorded every five minutes from notify, each a critical alert (migration 0198); the rest of RS-b2 is RS-b2b |
 | 0.12 | 2026-12-14 | RS-d2a built: capped email batches that stop on an outage; `docs/batch-work.md` lists every batch job and fallback; RS-d2b keeps a second AI provider and the live sessions fallbacks |
