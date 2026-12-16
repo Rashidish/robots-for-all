@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.07 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 1.08 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -170,6 +170,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/machines    Machines topics: one folder per part or mechanism (index.md + picture.svg without words; index.<lang>.md translations)
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins); narration/<lang>.json + one audio file per page: reviewed Read to me recordings
+/content/voice       Voice recordings of short fixed words: phrases/<lang>.json (reviewed clips of exact words) + one audio file per clip (voice VO-c1)
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
@@ -460,3 +461,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.05 | 2026-12-15 | Lesson format: `controllers` (the boards a lesson works with, electronics lab EL-j2e); controller profiles reviewed and withdrawn in the back office (migration 0221) |
 | 1.06 | 2026-12-16 | Commands: `npm run gallery`, the brand gallery for the owner (CI-1b) |
 | 1.07 | 2026-12-16 | Repo layout: `apps/live`, the live sessions service (LS-2b) |
+| 1.08 | 2026-12-16 | Repo layout: `content/voice` (voice VO-c1: reviewed phrase recordings, played before the phone's voice) |

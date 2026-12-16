@@ -3,6 +3,7 @@
 // word lights up as it is read. A recording is fetched the first time its page plays and kept on
 // the phone by the service worker; the device voice needs nothing, so both work offline. A page
 // whose words no longer match its recording (the text changed) is read by the device voice.
+import { canPlayOpus } from '../voice/opus';
 import type { PlayerNarration } from './narration';
 import {
   deviceVoiceAllowed,
@@ -93,14 +94,7 @@ export interface Words {
   page: string;
 }
 
-/** Can this phone play Opus? Old phones get a page's MP3 when there is one (voice VO-7). */
-export function canPlayOpus(): boolean {
-  try {
-    return document.createElement('audio').canPlayType('audio/ogg; codecs=opus') !== '';
-  } catch {
-    return false;
-  }
-}
+export { canPlayOpus };
 
 /** The file a page's recording plays from on this phone. */
 export const audioOf = (rec: { audio: string; mp3?: string }, opus: boolean): string =>

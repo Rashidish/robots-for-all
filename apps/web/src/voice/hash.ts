@@ -3,11 +3,9 @@
 // player reads the text with the phone's voice until a new recording is reviewed. Build time only
 // (the hash is worked out when the page is made, never on the phone).
 import { createHash } from 'node:crypto';
+import { voiceText } from './text';
 
-/** The text as a voice reads it: the same letters, however the lines and spaces fall. */
-export function voiceText(text: string): string {
-  return text.normalize('NFC').replace(/\s+/g, ' ').trim();
-}
+export { voiceText };
 
 /** The hash a recording carries in `text_hash`: SHA-256 of the normalised text, in hex. */
 export function voiceTextHash(text: string): string {

@@ -657,6 +657,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] VO-b1 (2026-12-16, #PRUMcc): the voice module (core, site switch `voice` on, migration 0246; hidden for members of an organisation that switched it off, from the kept module list), `text_hash` on every recording (an edited text falls back to the phone's voice), an MP3 beside the Opus for old phones, Back 5 seconds, Slower and Faster (0.75 and 1.25×) and the "Phone's voice" label in the shared player.
   - [x] VO-b2 (2026-12-16, #PRUMcd): "Save audio" keeps every page's recording on the phone before playing (VO-7); one anonymous play per page read, queued on the phone and sent signed out (`count_voice_plays`, migration 0247) into the `voice_plays` report measure by item, voice, language and learner or adult (VO-12).
 - [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
+  - [x] VO-c1 (2026-12-16, #PRUMce): the phrase list format (`content/voice/phrases/<lang>.json`, reviewed clips of exact words, checked at build), the clip speaker on Junior's one-voice desk (a reviewed recording of the words plays, else the phone says them; an edited phrase no longer matches), *Voice made with AI* under the tools, and the speak button hidden when voice is off on the site or for the learner's school. No clips yet: they come from the VO-a pipeline.
+  - [ ] VO-c2: the same speaker on story pages and part cards.
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 

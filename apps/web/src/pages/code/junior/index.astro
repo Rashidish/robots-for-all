@@ -6,6 +6,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { juniorMissions } from '../../../junior/missions';
 import { getPartCards } from '../../../junior/part-cards';
+import { featureOn } from '../../../site';
+import { phrasesFor } from '../../../voice/phrases';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
@@ -19,6 +21,10 @@ const missionsForPage = juniorMissions().map((m) => {
   delete page.caps;
   return page;
 });
+// Voice VO-c1: the voice module's switch and the reviewed phrase recordings in the page's language.
+const voiceOn = featureOn('voice');
+const phrases = voiceOn ? phrasesFor(pageLang()) : null;
+const voice = { on: voiceOn, phrases: phrases ? { ai: phrases.ai, clips: phrases.clips } : null };
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',
@@ -68,7 +74,7 @@ const escapeText = (text: string) =>
     <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
   </p>
   <Fragment
-    set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())}><p>${escapeText(m.junior_loading())}</p></div>`}
+    set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())} data-voice=${attr(voice)}><p>${escapeText(m.junior_loading())}</p></div>`}
   />
   {partCards && (
     <p class="for-parts">
@@ -87,8 +93,9 @@ const escapeText = (text: string) =>
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const missions = JSON.parse(target.dataset['missions'] ?? '[]') as Mission[];
     const language = target.dataset['language'] ?? 'en';
+    const voice = target.dataset['voice'] ? JSON.parse(target.dataset['voice']) : undefined;
     void import('../../../junior/start').then(({ start }) =>
-      start(target, labels, missions, language)
+      start(target, labels, missions, language, voice)
     );
   }
 </script>
