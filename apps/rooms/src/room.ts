@@ -72,6 +72,8 @@ export interface Wire {
   send(to: string, message: Outgoing): void;
   /** Ends one person's connection with a reason the phone shows. */
   close(to: string, reason: string): void;
+  /** Voice (BT-B): a member asks to talk, or reports. The rooms service asks the database. */
+  voice?(event: 'ask' | 'report', from: Member): void;
 }
 
 export interface Stats {
@@ -292,8 +294,16 @@ export class Room {
         this.broadcast({ t: 'run', by: from, seed });
         return;
       }
+      case 'voice': {
+        // Push to talk (BT-13): asking for a voice token; the database decides (BT-14).
+        if (!this.slowEnough(m, 'lastResyncAt')) return;
+        this.wire.voice?.('ask', m);
+        return;
+      }
       case 'report': {
         this.reports += 1;
+        // Report also ends voice for the room (BT-16).
+        this.wire.voice?.('report', m);
         for (const a of this.members.values()) {
           if (a.kind === 'adult' && a.id !== from) this.wire.send(a.id, { t: 'report' });
         }
@@ -311,6 +321,15 @@ export class Room {
       this.setDriver(this.asking.by);
     }
     if (at - this.openedAt >= this.roomMs) this.closeAll('time');
+  }
+
+  /** Who is in the room now, for the voice check (BT-14). */
+  present(): { learners: string[]; adults: string[] } {
+    const all = [...this.members.values()];
+    return {
+      learners: all.filter((m) => m.kind === 'learner').map((m) => m.id),
+      adults: all.filter((m) => m.kind === 'adult').map((m) => m.id)
+    };
   }
 
   /** The learners in the room, for the rooms service's switch check (BT-5). */

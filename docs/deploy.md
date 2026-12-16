@@ -410,6 +410,15 @@ Do these once:
    `ROOMS_DEPLOY` = `true`. The deploy checks that the live service refuses a ticket without a sign-in.
 4. **Switch Build together on** in the back office when the editor side is ready (BT-A2 and BT-A3). It
    starts off.
+5. **Voice (BT-B, optional):** the rooms service hands out push-to-talk tokens for the same media server
+   as live sessions (§ live sessions above). Give it the same three values, from `apps/rooms`:
+   ```
+   npx wrangler secret put LIVEKIT_URL
+   npx wrangler secret put LIVEKIT_API_KEY
+   npx wrangler secret put LIVEKIT_API_SECRET
+   ```
+   Without them voice says "not available" and everything else works. Then switch voice on for adults
+   and/or families in the back office (Configuration → Build together → Voice); both start off.
 
 Costs (ADR-0024): each room is a Durable Object that is awake only while people are connected; edits are
 small WebSocket messages. Logs are off.
