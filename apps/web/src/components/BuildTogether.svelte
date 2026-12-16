@@ -31,6 +31,7 @@
     wsUrl
   } from '../rooms/connection';
   import { attachSync, type Sync } from '../rooms/sync';
+  import { onMobileData, voiceMbPerMinute, voiceWhy, type VoiceLine } from '../rooms/voice';
 
   interface Props {
     labels: Record<string, string>;
@@ -79,6 +80,22 @@
   let qrImage = $state('');
   let connection: RoomConnection | null = null;
   let sync: Sync | null = null;
+
+  // Voice (BT-B3): push to talk; the voice code loads only when someone joins voice.
+  let voiceOn = $state(false);
+  let voiceState = $state<'off' | 'asking' | 'connecting' | 'in'>('off');
+  let voiceNote = $state('');
+  let minutesLeft = $state<number | null>(null);
+  let identities = $state<Record<string, string>>({});
+  let speaking = $state<string[]>([]);
+  let talking = $state(false);
+  let needsTap = $state(false);
+  let mobileOk = $state(false);
+  let confirmData = $state(false);
+  let line: VoiceLine | null = null;
+  const talkers = $derived(
+    members.filter((m) => identities[m.id] && speaking.includes(identities[m.id] ?? ''))
+  );
 
   const nameOf = (id: string | null) => members.find((m) => m.id === id)?.name ?? '?';
   const meMember = $derived(members.find((m) => m.id === me));
@@ -182,6 +199,9 @@
   function onStatus(next: Status, reason?: EndReason) {
     status = next;
     if (next !== 'closed') return;
+    void leaveVoice();
+    voiceOn = false;
+    voiceNote = '';
     sync?.detach();
     sync = null;
     connection = null;
@@ -233,6 +253,23 @@
       case 'report':
         say(t('rooms_report_got'));
         return;
+      case 'voice_on':
+        voiceOn = true;
+        minutesLeft = m.minutesLeft;
+        identities = m.identities;
+        return;
+      case 'voice_token':
+        minutesLeft = m.minutesLeft;
+        void joinVoice(m.url, m.token);
+        return;
+      case 'voice_off': {
+        voiceOn = false;
+        identities = {};
+        speaking = [];
+        void leaveVoice();
+        voiceNote = t(`rooms_voice_off_${voiceWhy(m.why)}`);
+        return;
+      }
       default:
         sync?.onMessage(m);
     }
@@ -328,11 +365,75 @@
     if (send({ t: 'report' })) say(t('rooms_reported'));
   }
 
+  /** Talk by voice: on mobile data, first the estimate and "use mobile data" (BT-13). */
+  function askVoice() {
+    if (onMobileData() && !mobileOk) {
+      confirmData = true;
+      return;
+    }
+    confirmData = false;
+    voiceNote = '';
+    if (send({ t: 'voice' })) voiceState = 'asking';
+  }
+
+  function useMobileData() {
+    mobileOk = true;
+    askVoice();
+  }
+
+  async function joinVoice(url: string, joinToken: string) {
+    if (line?.connected) return;
+    voiceState = 'connecting';
+    const { VoiceLine } = await import('../rooms/voice');
+    const next = new VoiceLine({
+      speaking: (ids) => (speaking = ids),
+      ended: () => {
+        line = null;
+        talking = false;
+        voiceState = 'off';
+      },
+      needsTap: (blocked) => (needsTap = blocked)
+    });
+    if (!(await next.connect(url, joinToken))) {
+      voiceState = 'off';
+      voiceNote = t('rooms_voice_off_unavailable');
+      return;
+    }
+    line = next;
+    voiceState = 'in';
+    voiceNote = '';
+  }
+
+  async function leaveVoice() {
+    const was = line;
+    line = null;
+    talking = false;
+    needsTap = false;
+    voiceState = 'off';
+    await was?.leave();
+  }
+
+  async function hold(on: boolean) {
+    if (!line) return;
+    await line.hold(on);
+    talking = line.talking;
+  }
+
+  function holdKey(e: KeyboardEvent, on: boolean) {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (on && e.repeat) return;
+    void hold(on);
+  }
+
   function leave() {
     connection?.leave();
   }
 
-  onDestroy(() => connection?.leave());
+  onDestroy(() => {
+    void leaveVoice();
+    connection?.leave();
+  });
 </script>
 
 <section class="together" aria-labelledby="together-title">
@@ -422,6 +523,62 @@
       <button type="button" class="secondary" onclick={runTogether}>▶ {t('rooms_run')}</button>
     </div>
 
+    <section class="voice" aria-labelledby="voice-title">
+      <h3 id="voice-title">{t('rooms_voice_title')}</h3>
+      {#if voiceState === 'in'}
+        <button
+          type="button"
+          class="talk"
+          aria-pressed={talking}
+          onpointerdown={(e) => {
+            (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+            void hold(true);
+          }}
+          onpointerup={() => void hold(false)}
+          onpointercancel={() => void hold(false)}
+          onlostpointercapture={() => void hold(false)}
+          onkeydown={(e) => holdKey(e, true)}
+          onkeyup={(e) => holdKey(e, false)}
+          oncontextmenu={(e) => e.preventDefault()}
+        >
+          🎙 {talking ? t('rooms_voice_talking') : t('rooms_voice_hold')}
+        </button>
+        {#if needsTap}
+          <button type="button" class="secondary" onclick={() => void line?.startAudio()}>
+            {t('rooms_voice_tap')}
+          </button>
+        {/if}
+        <p class="muted" aria-live="polite">
+          {#each talkers as m (m.id)}{m.name} {t('rooms_voice_speaking')}
+          {/each}
+        </p>
+        <button type="button" class="secondary" onclick={() => void leaveVoice()}>
+          {t('rooms_voice_leave')}
+        </button>
+      {:else if confirmData}
+        <p class="note" role="alert">
+          {t('rooms_voice_data').replace('{mb}', String(voiceMbPerMinute(members.length)))}
+        </p>
+        <button type="button" onclick={useMobileData}>{t('rooms_voice_use_data')}</button>
+        <button type="button" class="secondary" onclick={() => (confirmData = false)}>
+          {t('rooms_voice_not_now')}
+        </button>
+      {:else}
+        <p class="muted">{voiceOn ? t('rooms_voice_on') : t('rooms_voice_about')}</p>
+        <button
+          type="button"
+          disabled={status !== 'open' || voiceState !== 'off'}
+          onclick={askVoice}
+        >
+          {voiceState === 'off' ? t('rooms_voice_join') : t('rooms_voice_connecting')}
+        </button>
+      {/if}
+      {#if minutesLeft !== null && (voiceOn || voiceState === 'in')}
+        <p class="muted">{t('rooms_voice_minutes').replace('{n}', String(minutesLeft))}</p>
+      {/if}
+      {#if voiceNote}<p class="note" role="status">{voiceNote}</p>{/if}
+    </section>
+
     <h3>{t('rooms_messages')}</h3>
     <div class="pictures">
       {#each PICTURES as [id, picture] (id)}
@@ -481,6 +638,19 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
+  }
+
+  .voice .talk {
+    width: 100%;
+    min-height: calc(var(--tap) * 1.5);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .voice .talk[aria-pressed='true'] {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .head {

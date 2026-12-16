@@ -28,12 +28,29 @@ const people = {
 };
 type Who = keyof typeof people;
 
+/** What the test's rooms service answers a voice ask with (BT-B2), and the reports it got. */
+const voice = { answer: null as null | ((to: string) => object[]), asks: [] as string[] };
+
 function server() {
   const sockets = new Map<string, WebSocketRoute>();
   const room = new Room(
     {
       send: (to, message) => sockets.get(to)?.send(JSON.stringify(message)),
-      close: (to, reason) => void sockets.get(to)?.close({ code: 4000, reason })
+      close: (to, reason) => void sockets.get(to)?.close({ code: 4000, reason }),
+      voice: (event, from) => {
+        voice.asks.push(`${event}:${from.id}`);
+        if (event === 'report') {
+          for (const ws of sockets.values())
+            ws.send(JSON.stringify({ t: 'voice_off', why: 'reported' }));
+          return;
+        }
+        for (const m of voice.answer?.(from.id) ?? []) {
+          const out = m as { to?: string };
+          if (out.to === '*') {
+            for (const ws of sockets.values()) ws.send(JSON.stringify({ ...out, to: undefined }));
+          } else sockets.get(from.id)?.send(JSON.stringify(m));
+        }
+      }
     },
     () => Date.now(),
     'class'
@@ -162,6 +179,53 @@ test('two phones build one program: the driver’s blocks appear on the other, t
   await expect(
     panelS.getByText('You left the room. Your copy of the program is kept on this phone.')
   ).toBeVisible();
+  await expect(
+    panelT.getByText('You are driving: your changes go to everyone.').first()
+  ).toBeVisible();
+});
+
+test('voice: push to talk asks the rooms service; its answer and Report show on both phones (BT-B3)', async ({
+  browser
+}) => {
+  test.setTimeout(60_000);
+  voice.asks = [];
+  const s = server();
+  const thandi = await phone(browser, 'thandi', s);
+  const panelT = thandi.getByRole('region', { name: 'Build together' });
+  await panelT.getByRole('button', { name: 'Start' }).click();
+  const sipho = await phone(browser, 'sipho', s);
+  const panelS = sipho.getByRole('region', { name: 'Build together' });
+  await panelS.getByRole('button', { name: 'Join' }).click();
+  await expect(panelS.getByText('Thandi is driving.')).toBeVisible();
+
+  // A room with children: no voice until BT-C, in plain words.
+  voice.answer = () => [{ t: 'voice_off', why: 'children' }];
+  await expect(panelT.getByText('Push to talk: hold the button while you speak.')).toBeVisible();
+  await panelT.getByRole('button', { name: 'Talk by voice' }).click();
+  await expect(panelT.getByText("Voice isn't available yet in rooms with children.")).toBeVisible();
+  expect(voice.asks).toEqual(['ask:thandi']);
+
+  // Allowed: everyone hears voice is on; the media server here can't be reached, so this phone
+  // says voice isn't available and keeps building.
+  voice.answer = (to) => [
+    { to: '*', t: 'voice_on', minutesLeft: 30, identities: { [to]: 'vabc' } },
+    { t: 'voice_token', url: 'ws://127.0.0.1:9', token: 'x.y.z', identity: 'vabc', minutesLeft: 30 }
+  ];
+  // The room takes one voice ask a second.
+  await thandi.waitForTimeout(1100);
+  await panelT.getByRole('button', { name: 'Talk by voice' }).click();
+  await expect(panelS.getByText('Voice is on in this room. Join to hear and talk.')).toBeVisible();
+  await expect(panelS.getByText('30 minutes of voice left in this room.')).toBeVisible();
+  await expect(panelT.getByText("Voice isn't available right now.")).toBeVisible({
+    timeout: 20_000
+  });
+
+  // Report ends voice for the room on every phone (BT-16).
+  await panelS.getByRole('button', { name: 'Report a problem' }).click();
+  await expect(
+    panelT.getByText('Someone reported a problem, so voice has ended in this room.')
+  ).toBeVisible();
+  expect(voice.asks).toContain('report:sipho');
   await expect(
     panelT.getByText('You are driving: your changes go to everyone.').first()
   ).toBeVisible();

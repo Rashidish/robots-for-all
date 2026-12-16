@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.9 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.10 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -160,3 +160,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.7 | 2026-12-08 | BT-A3b built: back-office switches and monitoring; impact measures (BT-21, BT-22). BT-A done |
 | 0.8 | 2026-12-16 | BT-B split into B1 (database: voice switches for adults and families, who may talk given who is in the room, the room's talking time, Report; migration 0258), B2 (rooms service voice tokens) and B3 (push to talk in the editor). Adults may talk in any room of their circle while no child is present; a child present needs a family group and every adult present to be that child's guardian, else no voice until BT-C |
 | 0.9 | 2026-12-16 | BT-B2 built: the phone asks over the room's connection; the rooms service checks the database and gives a 10-minute microphone-only token for the media server room `together-<room>` (identity a keyed hash, no name); a minute is added each minute while voice is on; voice ends for everyone (media room deleted) on Report, a switch turned off, a join or leave that changes the answer, the time cap, or the room closing. Without the media server's key voice says "not available" |
+| 0.10 | 2026-12-16 | BT-B3 built: *Talk by voice* in the Build together panel; on mobile data (or data saver) an estimate (about 0.12 MB a minute per voice) and *Use mobile data* first; *Hold to talk* (pointer or Space/Enter) turns the microphone on only while held; who is talking; *Leave voice*; the minutes left; each reason voice is off in plain words. The media client loads only when someone joins voice. BT-B done; people checks in `docs/test-plan.md` B395 |

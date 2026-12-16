@@ -25,7 +25,11 @@ export type FromRoom =
   | { t: 'not_now' }
   | { t: 'driver'; id: string }
   | { t: 'run'; by: string; seed: number }
-  | { t: 'report' };
+  | { t: 'report' }
+  // Voice (BT-B2, apps/rooms/src/voice.ts): identities are keyed hashes, mapped to member ids.
+  | { t: 'voice_token'; url: string; token: string; identity: string; minutesLeft: number }
+  | { t: 'voice_on'; minutesLeft: number; identities: Record<string, string> }
+  | { t: 'voice_off'; why: string };
 
 /** Messages to the room. */
 export type ToRoom =
@@ -39,7 +43,8 @@ export type ToRoom =
   | { t: 'not_now' }
   | { t: 'take' }
   | { t: 'run'; seed: number }
-  | { t: 'report' };
+  | { t: 'report' }
+  | { t: 'voice' };
 
 /** Why the room ended for this phone: the server's reason, or a refused ticket. */
 export type EndReason = 'left' | 'time' | 'one_to_one' | 'full' | 'closed' | 'refused' | string;
