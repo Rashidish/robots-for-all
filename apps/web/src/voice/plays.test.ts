@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { PLAYS_KEY, queuePlay, readPlays, sendPlays } from './plays';
 
 const store = () => {
-  const data: Record<string, string> = {};
+  const data = new Map<string, string>();
   return {
     data,
-    getItem: (k: string) => data[k] ?? null,
+    getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => {
-      data[k] = v;
+      data.set(k, v);
     },
     removeItem: (k: string) => {
-      delete data[k];
+      data.delete(k);
     }
   };
 };
@@ -34,7 +34,7 @@ describe('voice plays (VO-12)', () => {
     expect(calls).toHaveLength(2);
     expect(calls[0]?.credentials).toBe('omit');
     expect(JSON.stringify(calls[0]?.headers)).not.toMatch(/authorization/i);
-    expect(s.data[PLAYS_KEY]).toBeUndefined();
+    expect(s.data.has(PLAYS_KEY)).toBe(false);
   });
 
   it('keeps the queue when offline, at most 100', async () => {
