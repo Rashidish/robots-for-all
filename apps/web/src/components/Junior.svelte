@@ -902,6 +902,7 @@
       <button
         type="button"
         class="play"
+        data-real-colour
         aria-label={t('junior_run')}
         disabled={running}
         onclick={() => run()}
@@ -1160,7 +1161,7 @@
     font-weight: 700;
   }
   .block.gap {
-    border: 3px dashed #5d6b75;
+    border: 3px dashed #5a6368;
     background: #fff;
   }
   .block.kept {
