@@ -187,7 +187,8 @@ test('the teacher scans a page with the name covered and it is sent', async ({ p
   await scans.getByRole('button', { name: 'Save page' }).click();
   await expect(scans.getByText('1 pages sent.')).toBeVisible();
   const sent = calls.find((c) => c.fn === 'scan');
-  expect(sent?.headers?.['content-type']).toBe('image/jpeg');
+  // WebP where the browser can make it, JPEG otherwise (as photos do).
+  expect(sent?.headers?.['content-type']).toMatch(/^image\/(webp|jpeg)$/);
   expect(JSON.parse(sent?.headers?.['x-rfa-scan'] ?? '{}')).toEqual({
     allocation: 'a1',
     learner: 'l2',
