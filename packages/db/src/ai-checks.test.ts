@@ -288,6 +288,42 @@ describe('AI checks (SUB-4a1)', () => {
     ).toEqual([{ photo_tip: 'photo_unclear' }]);
   });
 
+  it('sends a check to the teacher when the learner or parent asks; feedback answers it (SUB-4c)', async () => {
+    await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+    await switchOn();
+    await consent();
+    await handIn(learner);
+    const [run] = await take();
+    if (!run) throw new Error('no run');
+    await record(run.run_id, 'have_a_look');
+    const state = () =>
+      asLearner(learner, `select appealed, answered from public.my_hand_in_checks('p2-mcu-01')`);
+    expect(await state()).toEqual([{ appealed: false, answered: false }]);
+    await expect(asLearner(other, `select public.appeal_ai_check($1)`, [ID])).rejects.toThrow(
+      /Not your work/
+    );
+    expect(await asLearner(learner, `select public.appeal_ai_check($1) as ok`, [ID])).toEqual([
+      { ok: true }
+    ]);
+    expect(await state()).toEqual([{ appealed: true, answered: false }]);
+    expect(
+      await t.as(
+        TEACHER,
+        `select appealed_at is not null as asked from public.submission_ai_checks`
+      )
+    ).toEqual([{ asked: true }]);
+    await t.as(
+      TEACHER,
+      `select public.give_feedback($1, 'well_done', 'Looks right to me', false)`,
+      [ID]
+    );
+    expect(await state()).toEqual([{ appealed: true, answered: true }]);
+    // Answered: asking again changes nothing.
+    expect(await t.as(PARENT, `select public.appeal_ai_check($1) as ok`, [ID])).toEqual([
+      { ok: false }
+    ]);
+  });
+
   it('is not open to learners or adults', async () => {
     await expect(asLearner(learner, `select * from public.ai_checks_take(5)`)).rejects.toThrow(
       /permission denied/

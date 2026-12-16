@@ -311,6 +311,7 @@ export const RPC = new Set([
   'set_ai_checks_consent',
   'my_children_ai_checks',
   'my_hand_in_checks',
+  'appeal_ai_check',
   // Formal assessment enrolment (assessment ASM-3a, migration 0078): the principal's choices.
   'formal_statement_version',
   'formal_status',

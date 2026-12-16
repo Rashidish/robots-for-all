@@ -155,9 +155,34 @@
   let aiChecks = $state<
     Record<
       string,
-      { version: number; verdict: string; code_tip: string; notes_tip: string; photo_tip?: string }
+      {
+        version: number;
+        verdict: string;
+        code_tip: string;
+        notes_tip: string;
+        photo_tip?: string;
+        appealed?: boolean;
+        answered?: boolean;
+      }
     >
   >({});
+  /** Send an AI check to a person (submissions SUB-4c): the teacher sees the request. */
+  async function appeal(id: string) {
+    if (!learner) return;
+    try {
+      const res = await fetch('/db/rest/v1/rpc/appeal_ai_check', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_submission: id })
+      });
+      if (res.ok && (await res.json()) === true) {
+        const c = aiChecks[id];
+        if (c) aiChecks[id] = { ...c, appealed: true };
+      }
+    } catch {
+      // Offline: the button stays, to try again.
+    }
+  }
   interface Taken {
     key: number;
     shot: string | null;
@@ -796,6 +821,15 @@
                   <br />{t(`submit_ai_tip_${tip}`)}
                 {/each}
                 <br /><small class="muted">{t('submit_ai_note')}</small>
+                {#if c?.answered}
+                  <br />{t('submit_ai_answered')}
+                {:else if c?.appealed}
+                  <br /><span role="status">{t('submit_ai_appealed')}</span>
+                {:else}
+                  <br /><button type="button" class="button secondary" onclick={() => appeal(e.id)}>
+                    {t('submit_ai_appeal')}
+                  </button>
+                {/if}
               {/if}
               {#if e.feedback}
                 <br />{t('submit_feedback').replace(
