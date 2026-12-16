@@ -668,7 +668,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **IN-c1: My inventory on the phone** (2026-12-16, #PRUMby) (IN-8, first half): `/inventory/mine/` for any signed-in adult: kits, parts, consumables and boards (by the code typed in), kept in the phone's IndexedDB only, export and import as a file (newer items win, at most 500); nothing is sent to our servers.
   - [ ] **IN-c2: stored by Robots For All** (IN-8, second half; IN-13): the once-only choice, opt-in storage on the account behind its own sub-switch (off: stored lists stay readable for export and deletion), moving either way copies then deletes, deleted with the account, never joined to the board register.
   - [x] **IN-c3: lesson readiness** (2026-12-16, #PRUMbz) (IN-9): "You have enough for N learners" or what is short on lesson pages, from the parts list and the teacher's or parent's inventory. Built: worked out on the phone from My inventory or an organisation's inventory as last seen there, for a signed-in adult; no request.
-  - [ ] **IN-c4: reports** (IN-12): counts only in impact and foundation reports, groups under 10 hidden.
+  - [x] **IN-c4: reports** (2026-12-16, #PRUMca) (IN-12): counts only in impact and foundation reports, groups under 10 hidden. Built: `inventory_kits` by source and `inventory_organisations`, once a month (migration 0244); kits held in foundation reports.
 
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 
