@@ -208,6 +208,9 @@ describe('the remote build gallery (SUB-4d4)', () => {
     await switchOn();
     expect(await gallery()).toEqual([]);
     await t.as(LEAD, `select public.set_competition_gallery($1, true)`, [comp]);
+    expect(await t.as(LEAD, `select * from public.competition_gallery_state($1)`, [comp])).toEqual([
+      { gallery_on: true, public_challenge: true, legal_on: true, closed: true }
+    ]);
     const [entry, ...more] = await gallery();
     expect(more).toEqual([]);
     expect(entry).toEqual({ entry: ID1, photos: [item], notes: ['We used two gears.'] });

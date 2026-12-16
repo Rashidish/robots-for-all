@@ -133,6 +133,23 @@ begin
 end
 $$;
 
+/** For the organisers: whether the gallery is on, and whether it can show at all right now. */
+create function public.competition_gallery_state(p_id uuid)
+returns table (gallery_on boolean, public_challenge boolean, legal_on boolean, closed boolean)
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  if not public.reviews_gallery(p_id) then
+    raise exception 'only the organisers review the gallery' using errcode = '42501';
+  end if;
+  return query
+    select c.gallery_on, c.visibility = 'public', public.legal_switch_on('remote_build_gallery'),
+      now() > c.closes_at
+      from public.competitions c where c.id = p_id;
+end
+$$;
+
 /** The latest hand-in of every team that handed in, for the gallery review (organisers only). */
 create function public.competition_gallery_queue(p_id uuid)
 returns table (team_id uuid, team text, submission_id text, version int, consent boolean,
@@ -306,12 +323,12 @@ revoke all on function public.has_build_gallery_consent(uuid), public.reviews_ga
 grant execute on function public.gallery_public_file(text, uuid) to service_role;
 revoke all on function public.set_build_gallery_consent(uuid, boolean, text),
   public.my_children_build_gallery(), public.set_competition_gallery(uuid, boolean),
-  public.competition_gallery_queue(uuid),
+  public.competition_gallery_state(uuid), public.competition_gallery_queue(uuid),
   public.review_gallery_entry(uuid, uuid, boolean, uuid[], boolean, boolean),
   public.remove_gallery_entry(uuid, uuid) from public, anon;
 grant execute on function public.set_build_gallery_consent(uuid, boolean, text),
   public.my_children_build_gallery(), public.set_competition_gallery(uuid, boolean),
-  public.competition_gallery_queue(uuid),
+  public.competition_gallery_state(uuid), public.competition_gallery_queue(uuid),
   public.review_gallery_entry(uuid, uuid, boolean, uuid[], boolean, boolean),
   public.remove_gallery_entry(uuid, uuid) to authenticated;
 revoke all on function public.competition_gallery_public(uuid) from public;

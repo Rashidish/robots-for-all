@@ -129,6 +129,12 @@
   let videoSwitch = $state(false);
   let videoOn = $state<Record<string, boolean>>({});
   let videoConsent = $state<Record<string, boolean>>({});
+  // The remote build gallery (submissions SUB-4d4b): the parent's own consent, shown only while
+  // the `remote_build_gallery` legal switch is on (the database checks it on every read too).
+  const GALLERY_NOTICE = '1.0';
+  let gallerySwitch = $state(false);
+  let galleryOn = $state<Record<string, boolean>>({});
+  let galleryConsent = $state<Record<string, boolean>>({});
 
   // Foundations FO-45 (migration 0194): the foundation's agreement has ended; the family chooses
   // to keep the profile with us or delete it (the portfolio is offered first).
@@ -200,7 +206,30 @@
           .catch(() => null)) ?? [];
       videoOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.video]));
     }
+    gallerySwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'remote_build_gallery' })
+        .catch(() => null)) === true;
+    if (gallerySwitch) {
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; gallery_on: boolean }[] | null>('my_children_build_gallery')
+          .catch(() => null)) ?? [];
+      galleryOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.gallery_on]));
+    }
   }
+
+  const setGallery = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_build_gallery_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? GALLERY_NOTICE : null
+      });
+      galleryOn[child.id] = on;
+      galleryConsent[child.id] = false;
+      message = on ? t('children_gallery_turned_on') : t('children_gallery_turned_off');
+    });
 
   const setVideo = (child: Child, on: boolean) =>
     run(async () => {
@@ -712,6 +741,40 @@
                 onclick={() => setChecks(child, true)}
               >
                 {t('children_checks_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if gallerySwitch}
+          <details class="helper-control" data-testid="gallery-control">
+            <summary>
+              {t('children_gallery_title')}:
+              <strong>
+                {galleryOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_gallery_about')}</p>
+            {#if galleryOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setGallery(child, false)}
+              >
+                {t('children_gallery_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={galleryConsent[child.id]} />
+                {t('children_gallery_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !galleryConsent[child.id]}
+                onclick={() => setGallery(child, true)}
+              >
+                {t('children_gallery_turn_on')}
               </button>
             {/if}
           </details>
