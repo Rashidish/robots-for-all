@@ -117,9 +117,13 @@ jobs:
       - name: Browser tests (360 px phone, offline, accessibility)
         run: npm run e2e
       - name: Lighthouse (performance and accessibility at least 90)
+        # Every run's scores, blocking time and largest paint, printed even when a score fails
+        # (PERF-1), so a slow run says what was slow.
         run: |
-          npm run lighthouse
-          node -e "for (const r of require('./.lighthouseci/manifest.json')) console.log(r.url, Object.entries(r.summary).map(([k, v]) => k + ' ' + Math.round(v * 100)).join(', '))"
+          status=0
+          npm run lighthouse || status=$?
+          node -e "const fs = require('fs'); for (const f of fs.readdirSync('.lighthouseci').filter((f) => /^lhr-.*[.]json$/.test(f))) { const l = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8')); const a = l.audits; console.log(l.requestedUrl, Object.entries(l.categories).map(([k, c]) => k + ' ' + Math.round(c.score * 100)).join(', '), '| TBT', Math.round(a['total-blocking-time'].numericValue), 'ms, LCP', Math.round(a['largest-contentful-paint'].numericValue), 'ms') }"
+          exit $status
       - name: Production build hides unreviewed lessons
         run: |
           npm run build:production

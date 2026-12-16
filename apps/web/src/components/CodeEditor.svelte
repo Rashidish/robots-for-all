@@ -105,6 +105,12 @@
   const STAGE_NAMES = { 1: 'read', 2: 'edit', 3: 'write', 4: 'build' } as const;
   let typed = $state('');
   let sim: Simulator | undefined = $state();
+  /**
+   * The simulator joins once Blockly's workspace is up, as its own step (PERF-1): mounting it
+   * with the editor made one long block of work on cheap phones. It still comes before the
+   * program loads, so a link that opens a robot world finds it.
+   */
+  let simReady = $state(false);
 
   // Two micro:bits (sim-radio spec SR-1 to SR-7): each has its own program. The workspace shows
   // the one being edited; the other is kept as its blocks (and typed Python, if any).
@@ -431,6 +437,28 @@
     saveTimer = setTimeout(save, 400);
   }
 
+  /** Extensions a program uses: saved ones, plus any whose blocks are in the program. */
+  function usedExtensions(saved: SavedProgram | undefined, fallback: Program = NEW_PROGRAM) {
+    const used = JSON.stringify([saved?.workspace ?? toBlockly(fallback), saved?.second ?? null]);
+    return EXTENSIONS.filter(
+      (x) =>
+        (saved?.extensions ?? []).includes(x) ||
+        (x === 'neopixel' && /rfa_x_(strip|colour|rgb)/.test(used)) ||
+        (x === 'motordriver' && /rfa_x_drive/.test(used))
+    );
+  }
+
+  /** The extensions the toolbox was last built with, so the same toolbox isn't built twice. */
+  let toolboxBuilt: string | null = null;
+  function buildToolbox() {
+    const key = extensions.join(',');
+    if (!workspace || key === toolboxBuilt) return;
+    workspace.updateToolbox(
+      toolbox(extensions) as unknown as Blockly.utils.toolbox.ToolboxDefinition
+    );
+    toolboxBuilt = key;
+  }
+
   function load(saved: SavedProgram | undefined, fallback: Program = NEW_PROGRAM) {
     if (!workspace) return;
     sim2?.stop();
@@ -452,17 +480,8 @@
     }
     name = saved?.name ?? t('code_default_name');
     handInLesson = saved?.lesson ?? null;
-    // Extensions this program uses: saved ones, plus any whose blocks are in the program.
-    const used = JSON.stringify([saved?.workspace ?? toBlockly(fallback), saved?.second ?? null]);
-    extensions = EXTENSIONS.filter(
-      (x) =>
-        (saved?.extensions ?? []).includes(x) ||
-        (x === 'neopixel' && /rfa_x_(strip|colour|rgb)/.test(used)) ||
-        (x === 'motordriver' && /rfa_x_drive/.test(used))
-    );
-    workspace.updateToolbox(
-      toolbox(extensions) as unknown as Blockly.utils.toolbox.ToolboxDefinition
-    );
+    extensions = usedExtensions(saved, fallback);
+    buildToolbox();
     mode = saved?.python === undefined ? 'blocks' : 'python';
     typed = saved?.python ?? '';
     stage = saved?.stage ?? 0;
@@ -531,9 +550,12 @@
 
   /**
    * Starting the editor is split into steps with a pause between them, so a cheap phone stays
-   * responsive while Blockly starts (one long block of work hurt Lighthouse on /code/).
+   * responsive while Blockly starts (one long block of work hurt Lighthouse on /code/). The pause
+   * waits for the next frame (PERF-1), so the browser lays out what the last step added on its
+   * own, not in the middle of the next step when Blockly measures the page.
    */
-  const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  const pause = () =>
+    new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
   onMount(() => {
     let stopped = false;
@@ -549,6 +571,22 @@
     };
   });
 
+  /**
+   * Runs Blockly code without an AudioContext (PERF-1). Every Blockly workspace (the editor, the
+   * toolbox's flyout, the bin's flyout) makes an AudioContext for its sounds, even with sounds
+   * off, and making one is slow on a cheap phone. The editor has no Blockly sounds, so Blockly
+   * finds none while it builds them; the simulator still makes its own when Run is tapped.
+   */
+  function quietly<T>(build: () => T): T {
+    const audio = window.AudioContext;
+    try {
+      (window as { AudioContext?: typeof AudioContext }).AudioContext = undefined;
+      return build();
+    } finally {
+      window.AudioContext = audio;
+    }
+  }
+
   async function start(): Promise<() => void> {
     try {
       if (localStorage.getItem(TABS_KEY) === '1') setTalkTabs(true);
@@ -556,18 +594,23 @@
       // Storage blocked: the setting starts off.
     }
     setUpBlockly();
+    await pause();
     hasUsb = 'usb' in navigator;
-    workspace = Blockly.inject(host, {
-      toolbox: toolbox() as unknown as Blockly.utils.toolbox.ToolboxDefinition,
-      renderer: 'zelos',
-      theme,
-      media: '/blockly-media/',
-      sounds: false,
-      comments: false,
-      trashcan: true,
-      zoom: { controls: true, startScale: 0.75 },
-      move: { scrollbars: true, drag: true, wheel: false }
-    });
+    workspace = quietly(() =>
+      Blockly.inject(host, {
+        // An empty toolbox for now (PERF-1): the real one is built below for the first program's
+        // extensions, so building it here as well was work done twice while the editor starts.
+        toolbox: { kind: 'categoryToolbox', contents: [] },
+        renderer: 'zelos',
+        theme,
+        media: '/blockly-media/',
+        sounds: false,
+        comments: false,
+        trashcan: true,
+        zoom: { controls: true, startScale: 0.75 },
+        move: { scrollbars: true, drag: true, wheel: false }
+      })
+    );
     const ws = workspace;
     ws.registerButtonCallback('RFA_CREATE_VAR', () => {
       Blockly.dialog.prompt(t('code_variable_prompt'), '', (text) => {
@@ -610,14 +653,23 @@
     for (const x of EXTENSIONS) {
       ws.registerButtonCallback(`RFA_ADD_${x}`, () => {
         if (!extensions.includes(x)) extensions = [...extensions, x];
-        ws.updateToolbox(toolbox(extensions) as unknown as Blockly.utils.toolbox.ToolboxDefinition);
+        buildToolbox();
         save();
       });
     }
 
+    // Then one step each (PERF-1): the toolbox for the first program's extensions (load() then
+    // finds it built), the simulator, and the program itself.
     await pause();
     store = loadStore(storage());
-    load(store.current ? store.programs[store.current] : undefined);
+    const first = store.current ? store.programs[store.current] : undefined;
+    extensions = usedExtensions(first);
+    buildToolbox();
+    await pause();
+    simReady = true;
+    await tick();
+    await pause();
+    load(first);
     if (!store.current) save();
     openFromLink();
     // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
@@ -649,14 +701,24 @@
     };
   }
 
-  /** Searches every block's words, like MakeCode's toolbox search. */
-  const searchable = allToolboxBlocks().map((item) => {
-    const def = BLOCK_DEFINITIONS.find((d) => (d as { type: string }).type === item.type) as
-      Record<string, unknown> | undefined;
-    const keys = [...JSON.stringify(def ?? {}).matchAll(/%\{BKY_([A-Z0-9_]+)\}/g)].map((m) => m[1]);
-    const words = keys.map((k) => labels[(k ?? '').toLowerCase()] ?? '').join(' ');
-    return { item, words: words.replace(/%\d/g, ' ').toLowerCase() };
-  });
+  /**
+   * Searches every block's words, like MakeCode's toolbox search. Built on the first search, not
+   * while the editor starts (PERF-1: every bit of start-up work counts on a cheap phone).
+   */
+  let searchIndex: { item: ReturnType<typeof allToolboxBlocks>[number]; words: string }[] | null =
+    null;
+  function searchable() {
+    searchIndex ??= allToolboxBlocks().map((item) => {
+      const def = BLOCK_DEFINITIONS.find((d) => (d as { type: string }).type === item.type) as
+        Record<string, unknown> | undefined;
+      const keys = [...JSON.stringify(def ?? {}).matchAll(/%\{BKY_([A-Z0-9_]+)\}/g)].map(
+        (m) => m[1]
+      );
+      const words = keys.map((k) => labels[(k ?? '').toLowerCase()] ?? '').join(' ');
+      return { item, words: words.replace(/%\d/g, ' ').toLowerCase() };
+    });
+    return searchIndex;
+  }
 
   function onSearch() {
     if (!workspace) return;
@@ -667,7 +729,9 @@
       box?.getFlyout()?.hide();
       return;
     }
-    const found = searchable.filter((s) => s.words.includes(query)).map((s) => s.item);
+    const found = searchable()
+      .filter((s) => s.words.includes(query))
+      .map((s) => s.item);
     const contents = found.length ? found : [{ kind: 'label', text: t('code_search_none') }];
     box?.getFlyout()?.show(contents as unknown as Blockly.utils.toolbox.FlyoutItemInfoArray);
   }
@@ -1238,19 +1302,23 @@
         {/each}
       </div>
     {/if}
-    <Simulator
-      bind:this={sim}
-      src={simulatorSrc}
-      {labels}
-      files={() => filesOf(1)}
-      check={() => blocker(1)}
-      onevent={checks.length ? onCheckEvent : undefined}
-      onradio={(d) => relay(1, d)}
-      onrun={() => sim2?.flash(true)}
-      onstop={() => sim2?.stop()}
-      onresult={recordRun}
-      machine={drivenMachine}
-    />
+    {#if simReady}
+      <Simulator
+        bind:this={sim}
+        src={simulatorSrc}
+        {labels}
+        files={() => filesOf(1)}
+        check={() => blocker(1)}
+        onevent={checks.length ? onCheckEvent : undefined}
+        onradio={(d) => relay(1, d)}
+        onrun={() => sim2?.flash(true)}
+        onstop={() => sim2?.stop()}
+        onresult={recordRun}
+        machine={drivenMachine}
+      />
+    {:else}
+      <div class="sim-wait" aria-hidden="true"></div>
+    {/if}
     {#if checks.length}
       <section class="lesson-checks" aria-labelledby="lesson-checks-title">
         <h2 id="lesson-checks-title">{t('code_checks_title')}</h2>
@@ -1686,6 +1754,10 @@
     overflow: auto;
     font-size: 0.9rem;
     line-height: 1.5;
+  }
+  /* Holds the simulator's place for the moment before it joins (PERF-1). */
+  .sim-wait {
+    min-block-size: 15rem;
   }
   .side {
     grid-area: side;

@@ -121,10 +121,16 @@ export default defineConfig({
                   /[\\/]apps[\\/]web[\\/]simulator\.json$/.test(id)
               },
               {
+                // Blockly on its own (PERF-1): /code/ evaluates it as one step and the editor's own
+                // code as the next, so neither is one long block of work on a cheap phone.
+                name: 'blockly',
+                priority: 12,
+                test: (id: string) => /[\\/]node_modules[\\/]blockly[\\/]/.test(id)
+              },
+              {
                 name: 'editor-vendor',
                 priority: 10,
                 test: (id: string) =>
-                  /[\\/]node_modules[\\/]blockly[\\/]/.test(id) ||
                   /[\\/]src[\\/](code[\\/]|components[\\/]CodeEditor\.svelte)/.test(id) ||
                   /[\\/]packages[\\/]blocks[\\/]/.test(id)
               }
