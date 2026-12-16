@@ -5,15 +5,15 @@
 // GitHub after CI, and the site's build checks the file again (read/narration.ts).
 
 /** Kinds that have Read to me files. */
-export const NARRATION_KINDS = ['cyber', 'machines', 'electronics', 'lessons'] as const;
+export const NARRATION_KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home'] as const;
 export type NarrationKind = (typeof NARRATION_KINDS)[number];
 
 /** content/<kind>/<id>/narration/<lang>.json */
 export const NARRATION_FILE =
-  /^content\/(cyber|machines|electronics|lessons)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z]{2,3})\.json$/;
+  /^content\/(cyber|machines|electronics|lessons|home)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z]{2,3})\.json$/;
 /** A recording beside it (the same names the site accepts). */
 export const NARRATION_AUDIO =
-  /^content\/(cyber|machines|electronics|lessons)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z0-9]+(?:-[a-z0-9]+)*\.(?:opus|ogg|mp3|m4a))$/;
+  /^content\/(cyber|machines|electronics|lessons|home)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z0-9]+(?:-[a-z0-9]+)*\.(?:opus|ogg|mp3|m4a))$/;
 const AUDIO_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(opus|ogg|mp3|m4a)$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANG = /^[a-z]{2,3}$/;

@@ -20,8 +20,8 @@ interface Props {
   item: string;
   /** The page's reviewed recording in the text's language, if any. */
   narration?: PlayerNarration | null;
-  /** The library it reads in, for its sub-switch: Cyber topics or lessons (VO-11). */
-  library?: 'cyber' | 'lessons';
+  /** The library it reads in, for its sub-switch: Cyber topics, lessons or Try at home (VO-11). */
+  library?: 'cyber' | 'lessons' | 'home';
   /** The element holding the text, one page per `##` section. */
   body?: string;
   /** An element read first, as a page of its own (a lesson's safety notes). */
@@ -29,7 +29,8 @@ interface Props {
 }
 
 const library = Astro.props.library ?? 'cyber';
-const on = featureOn('voice') && featureOn(library === 'lessons' ? 'voice_lessons' : 'read_to_me');
+const SWITCH = { cyber: 'read_to_me', lessons: 'voice_lessons', home: 'voice_home' } as const;
+const on = featureOn('voice') && featureOn(SWITCH[library]);
 const narration = featureOn('narration') ? (Astro.props.narration ?? null) : null;
 ---
 

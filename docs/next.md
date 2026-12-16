@@ -678,6 +678,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
   - [x] VO-d1 (2026-12-16, #PRUMcg): Read to me on every lesson page, behind the voice module's new lessons sub-switch (`voice_lessons`, on; migration 0248): the safety notes are read first as a page of their own, then each step; a reviewed recording (`content/lessons/<id>/narration/<lang>.json`, tied to the hash of the safety notes and the body) plays before the phone's voice; plays counted anonymously as `lesson.<id>`.
   - [ ] VO-d2: Cyber's parent discussion prompt, then parent voice notes (needs the VO-a pipeline for files).
+    - [x] VO-d2a (2026-12-16, #PRUMcx): Read to me on Try at home pages (`/home/<lesson>/`, Cyber's parent discussion prompts included), behind the voice module's new home sub-switch (`voice_home`, on; migration 0250): the question for the parent first, then the steps; recordings in `content/home/<lesson>/narration/<lang>.json`, made with `voice-make --kind home`; plays counted as `home.<lesson>`.
+    - [ ] VO-d2b: parent voice notes: the weekly question and its Try at home as audio in the inbox (and on WhatsApp once a provider exists).
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)

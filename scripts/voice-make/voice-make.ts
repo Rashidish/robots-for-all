@@ -29,12 +29,17 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { HOME_STEP } from '../../apps/web/src/lessons/steps.ts';
+import { homeMarkdown, homeVoiceText, markdownSections } from '../../apps/web/src/voice/home.ts';
 import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
 import { voiceText } from '../../apps/web/src/voice/text.ts';
 import { pageStarts, pagesOf, spokenWords, type Pronunciation, type Timed } from './plan.ts';
 
-/** What voice-make reads: topics (their body) and lessons (safety notes first, VO-d1). */
-export const KINDS = ['cyber', 'machines', 'electronics', 'lessons'] as const;
+/**
+ * What voice-make reads: topics (their body), lessons (safety notes first, VO-d1) and Try at home
+ * pages (`home`: the lesson's question for the parent, then its `## Try at home` section, VO-d2a).
+ */
+export const KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home'] as const;
 /** The player's limit per page audio file (read/narration.ts PAGE_AUDIO_MAX_BYTES). */
 const PAGE_MAX = 600 * 1024;
 
@@ -78,6 +83,29 @@ export function safetyNotes(markdown: string, english: boolean): string[] {
     notes.push(listItem(m[1] ?? ''));
   }
   return notes;
+}
+
+/** One plain front matter value (`home_question: "…"`), as the lesson files write it. */
+export function frontValue(markdown: string, key: string): string | null {
+  const front = /^---\n([\s\S]*?)\n---/.exec(markdown.replace(/\r\n/g, '\n'))?.[1] ?? '';
+  const line = front.split('\n').find((l) => l.startsWith(`${key}:`));
+  if (!line) return null;
+  const v = line.slice(key.length + 1).trim();
+  return v ? listItem(v) : null;
+}
+
+/**
+ * A Try at home page's words (VO-d2a), as the page reads them: the question, then the section,
+ * found by position against the English lesson's headings so a translated heading works too.
+ */
+export function homeText(markdown: string, english: string): string {
+  const question = frontValue(markdown, 'home_question');
+  const steps = markdownSections(bodyOf(english)).map((s) =>
+    (s.split('\n')[0] ?? '').replace(/^##\s+/, '').trim()
+  );
+  const section = homeMarkdown(bodyOf(markdown), steps, HOME_STEP);
+  if (!question || !section) throw new Error('the lesson has no home_question or ## Try at home');
+  return homeVoiceText(question, section);
 }
 
 /** The hash a narration file carries (voice/hash.ts voiceTextHash). */
@@ -124,13 +152,19 @@ export function make(o: MakeOptions): string {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error('--id is not a topic or lesson id');
   if (!/^[a-z]{2,3}$/.test(o.lang)) throw new Error('--lang is a language code, e.g. en');
   if (!o.credit.trim()) throw new Error('--credit is required (it shows under the player)');
+  // A Try at home page reads its lesson's file; its recording sits in content/home/<lesson>/.
+  const home = o.kind === 'home';
   const folder = join(o.root, 'content', o.kind, o.id);
-  const source = join(folder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
+  const lessonFolder = home ? join(o.root, 'content', 'lessons', o.id) : folder;
+  const source = join(lessonFolder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
   if (!existsSync(source)) throw new Error(`${source} does not exist`);
   const markdown = readFileSync(source, 'utf8');
   const body = bodyOf(markdown);
-  const text =
-    o.kind === 'lessons' ? lessonVoiceText(safetyNotes(markdown, o.lang === 'en'), body) : body;
+  const text = home
+    ? homeText(markdown, readFileSync(join(lessonFolder, 'index.md'), 'utf8'))
+    : o.kind === 'lessons'
+      ? lessonVoiceText(safetyNotes(markdown, o.lang === 'en'), body)
+      : body;
   const pages = pagesOf(text);
   if (pages.length === 0) throw new Error(`${source} has no words to read`);
 

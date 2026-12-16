@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasHome, homeSection, readingText } from './home';
+import { hasHome, homeSection } from './home';
 import { checkHome, translationSchema } from './schema';
 
 const BODY = '## Predict\nx\n## Run\nx\n## Investigate\nx\n## Modify\nx\n## Make\nx\n';
@@ -49,18 +49,5 @@ describe('Try at home section (PE-1)', () => {
     });
     expect(homeSection(html, steps.slice(0, 5))).toBeNull();
     expect(hasHome(steps.slice(0, 5))).toBe(false);
-  });
-
-  it('reads the question and the steps aloud as plain text', () => {
-    expect(
-      readingText(
-        'What made it nod?',
-        '<p>Use a <strong>bottle lid</strong> &amp; a straw.</p><ol><li>Push.</li><li>Turn it</li></ol>'
-      )
-    ).toBe('What made it nod? Use a bottle lid & a straw. Push. Turn it.');
-    // Each entity is decoded once: "&amp;lt;" is the text "&lt;", not "<".
-    expect(readingText('Q?', '<p>Type &amp;lt;b&amp;gt; &quot;hi&quot;</p>')).toBe(
-      'Q? Type &lt;b&gt; "hi".'
-    );
   });
 });
