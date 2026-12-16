@@ -22,6 +22,14 @@
     type CameraSource
   } from '../live/layout';
   import { whoEnters } from '../competitions/entrant';
+  import {
+    CODE_CHANNEL,
+    CODE_TOPIC,
+    codeMessage,
+    encodeCode,
+    STUDIO_HELLO_MS,
+    type CodeMessage
+  } from '../live/code';
   import { mySessions, type MySession } from '../live/learner';
   import {
     admit,
@@ -348,7 +356,11 @@
     const lk = await import('livekit-client');
     const r = new lk.Room({ dynacast: true, adaptiveStream: false });
     const seen = () => (inRoom = [...r.remoteParticipants.values()].map((p) => p.identity));
-    r.on(lk.RoomEvent.ParticipantConnected, seen).on(lk.RoomEvent.ParticipantDisconnected, seen);
+    r.on(lk.RoomEvent.ParticipantConnected, (p) => {
+      seen();
+      // Someone who joins while code is shown gets it straight away.
+      if (shown) void sendCode(shown, [p.identity]);
+    }).on(lk.RoomEvent.ParticipantDisconnected, seen);
     r.on(lk.RoomEvent.Disconnected, () => {
       inRoom = [];
       for (const tr of sent.values()) tr.stop();
@@ -514,7 +526,55 @@
     if (media === 'on' && room) void room.localParticipant.setAttributes(attrs).catch(() => {});
   });
 
+  // Show code (FR-11, LS-6a): the code editor in another tab of this browser sends the program
+  // here; the studio checks it and sends it to everyone in the session, and again to anyone who
+  // joins later.
+  let showing = $state(false);
+  let shown = $state<Extract<CodeMessage, { t: 'code' }> | null>(null);
+  let codeChannel: BroadcastChannel | null = null;
+  let hello: ReturnType<typeof setInterval> | null = null;
+
+  async function sendCode(m: CodeMessage, to?: string[]) {
+    try {
+      await room?.localParticipant.sendText(encodeCode(m), {
+        topic: CODE_TOPIC,
+        ...(to ? { destinationIdentities: to } : {})
+      });
+    } catch {
+      news = t('live_studio_code_failed');
+    }
+  }
+
+  function startCode() {
+    if (showing || typeof BroadcastChannel === 'undefined') return;
+    showing = true;
+    const channel = new BroadcastChannel(CODE_CHANNEL);
+    codeChannel = channel;
+    channel.onmessage = (e: MessageEvent) => {
+      const d = e.data as { t?: unknown; name?: unknown; program?: unknown; python?: unknown };
+      if (d?.t !== 'program') return;
+      const m = codeMessage(d.name, d.program, d.python);
+      if (!m || m.t !== 'code') return;
+      if (shown && JSON.stringify(shown) === JSON.stringify(m)) return;
+      shown = m;
+      void sendCode(m);
+    };
+    channel.postMessage({ t: 'studio' });
+    hello = setInterval(() => channel.postMessage({ t: 'studio' }), STUDIO_HELLO_MS);
+  }
+
+  function stopCode() {
+    if (hello) clearInterval(hello);
+    hello = null;
+    codeChannel?.close();
+    codeChannel = null;
+    if (showing && shown) void sendCode({ t: 'hide' });
+    showing = false;
+    shown = null;
+  }
+
   async function stopMedia() {
+    stopCode();
     for (const tr of sent.values()) tr.stop();
     sent.clear();
     await room?.disconnect();
@@ -536,6 +596,7 @@
     };
   }
 
+  onDestroy(() => stopCode());
   onDestroy(() => {
     stop();
     void stopMedia();
@@ -850,7 +911,28 @@
             >
               {micLive ? t('live_studio_mic_off') : t('live_studio_mic_on')}
             </button>
+            <button
+              type="button"
+              class="button secondary"
+              aria-pressed={showing}
+              onclick={() => (showing ? stopCode() : startCode())}
+            >
+              {showing ? t('live_studio_code_stop') : t('live_studio_code_show')}
+            </button>
           </p>
+          {#if showing}
+            <p class="hint">
+              {#if shown}
+                {t('live_studio_code_showing').replace(
+                  '{name}',
+                  shown.name || t('live_code_untitled')
+                )}
+              {:else}
+                {t('live_studio_code_waiting')}
+              {/if}
+              <a href="/code/" target="_blank" rel="noopener">{t('live_studio_code_open')}</a>
+            </p>
+          {/if}
           <ul class="cams">
             {#each sources as c (c.deviceId)}
               <li>

@@ -53,6 +53,7 @@
   import '../code/toolbox.css';
   import { addVersion, writeDraft } from '../submit/versions';
   import { FILE_EXTENSION, fileName, fromFile, toFile } from '../code/files';
+  import { CODE_CHANNEL, STUDIO_HELLO_MS } from '../live/code';
   import {
     listPrograms,
     loadStore,
@@ -236,6 +237,13 @@
   function refresh() {
     const next = currentProgram();
     if (next) python = toPython(next);
+  }
+
+  let liveTimer: ReturnType<typeof setTimeout> | undefined;
+  function scheduleLiveShare() {
+    if (!liveShare) return;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(shareLive, 300);
   }
 
   /** The MicroPython to run: typed Python, or the Python made from the blocks. */
@@ -565,6 +573,42 @@
   const pause = () =>
     new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
+  // Live code sharing (live sessions FR-11, LS-6a): when the coach's studio is open in another
+  // tab of this browser, the program can go to it as it changes. Same origin only: the studio
+  // checks it again and sends it to the session.
+  let studioSeen = $state(0);
+  let liveShare = $state(false);
+  let liveChannel: BroadcastChannel | null = null;
+  const studioNear = $derived(studioSeen > 0);
+  function shareLive() {
+    if (!liveShare || !liveChannel || mode !== 'blocks') return;
+    const program = currentProgram();
+    if (program) liveChannel.postMessage({ t: 'program', name, program });
+  }
+  onMount(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(CODE_CHANNEL);
+    liveChannel = channel;
+    channel.onmessage = (e: MessageEvent) => {
+      if ((e.data as { t?: unknown } | null)?.t !== 'studio') return;
+      const first = studioSeen === 0;
+      studioSeen = Date.now();
+      if (first) shareLive();
+    };
+    // The studio says hello every couple of seconds; when it stops, so does the switch.
+    const check = setInterval(() => {
+      if (studioSeen && Date.now() - studioSeen > STUDIO_HELLO_MS * 3) {
+        studioSeen = 0;
+        liveShare = false;
+      }
+    }, STUDIO_HELLO_MS);
+    return () => {
+      clearInterval(check);
+      channel.close();
+      liveChannel = null;
+    };
+  });
+
   onMount(() => {
     let stopped = false;
     let cleanup: (() => void) | undefined;
@@ -692,6 +736,7 @@
     ws.addChangeListener((event: Blockly.Events.Abstract) => {
       if (event.isUiEvent) return;
       refresh();
+      scheduleLiveShare();
       scheduleSave();
       if (mode === 'blocks') scheduleSimulator();
     });
@@ -1476,6 +1521,12 @@
       <button type="button" class="secondary together-open" onclick={() => openTogether()}>
         {t('rooms_title')}
       </button>
+    {/if}
+    {#if studioNear}
+      <label class="live-share">
+        <input type="checkbox" bind:checked={liveShare} onchange={() => shareLive()} />
+        {t('code_live_share')}
+      </label>
     {/if}
     {#if !hasUsb}
       <p class="note">{t('code_no_usb')}</p>

@@ -33,6 +33,14 @@
   } from '../live/learner';
   import { publishLayers, type LiveSettings } from '../../../../packages/live/src/policy';
   import { coachExtra, lookOf, lookTransform, roleOf, switchesOf } from '../live/layout';
+  import {
+    CODE_TOPIC,
+    copyToMyPrograms,
+    decodeCode,
+    mayShowCode,
+    type CodeMessage
+  } from '../live/code';
+  import { toPython } from '../../../../packages/blocks/src/index';
 
   interface Props {
     labels: Record<string, string>;
@@ -61,6 +69,20 @@
   let myExtra = $state<string | null | undefined>(undefined);
   let dataSaver = $state(false);
   let audioOnly = $state(false);
+  let code = $state<Extract<CodeMessage, { t: 'code' }> | null>(null);
+  let copied = $state(false);
+  const codePython = $derived(code ? (code.python ?? toPython(code.program)) : '');
+  function copyCode() {
+    if (!code) return;
+    let store: Storage | undefined;
+    try {
+      store = window.localStorage;
+    } catch {
+      store = undefined;
+    }
+    copied = copyToMyPrograms(store, code, t('live_code_untitled')) !== null;
+    if (!copied) message = t('live_code_not_saved');
+  }
   let hidden = $state(false);
   let tracks = $state<Record<string, RemoteTrack>>({});
   let needsTap = $state(false);
@@ -233,6 +255,16 @@
     const lk = await import('livekit-client');
     const r = new lk.Room({ adaptiveStream: false, dynacast: false });
     room = r;
+    // The coach's code (FR-11, LS-6a): only from the coach or a co-host, only once it passes the
+    // same checks as a program file. Nothing here runs it.
+    r.registerTextStreamHandler(CODE_TOPIC, async (reader, from) => {
+      const sender = r.remoteParticipants.get(from.identity);
+      if (!mayShowCode(roleOf(sender?.metadata))) return;
+      const m = decodeCode(await reader.readAll());
+      if (!m) return;
+      code = m.t === 'code' ? m : null;
+      copied = false;
+    });
     const layers = () => publishLayers(settings).map((l) => l.quality);
     const quality = (q: number) => {
       const levels = layers();
@@ -538,6 +570,22 @@
       <audio autoplay use:video={v}></audio>
     {/each}
 
+    {#if code}
+      <section class="code" aria-labelledby="live-code-title">
+        <h3 id="live-code-title">
+          {t('live_code_title').replace('{name}', code.name || t('live_code_untitled'))}
+        </h3>
+        <pre><code>{codePython}</code></pre>
+        {#if copied}
+          <p role="status">
+            {t('live_code_copied')} <a href="/code/">{t('live_code_open')}</a>
+          </p>
+        {:else}
+          <button type="button" onclick={copyCode}>{t('live_code_copy')}</button>
+        {/if}
+      </section>
+    {/if}
+
     {#if settings.viewChoice && !audioOnly && cameras.length > 1}
       <h3>{t('live_views')}</h3>
       <ul class="cams">
@@ -717,5 +765,15 @@
 
   .hint {
     font-size: var(--text-sm);
+  }
+
+  .code pre {
+    max-height: 40vh;
+    overflow: auto;
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    font-size: 0.85rem;
+    white-space: pre;
   }
 </style>

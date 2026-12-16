@@ -14,7 +14,8 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('live_'))
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+      // Placeholders stay as they are; the page fills them in.
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
     ])
 );
 ---
