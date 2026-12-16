@@ -359,6 +359,27 @@ describe('the program of a hand-in for the AI check (submissions SUB-4a)', () =>
     };
     expect(empty.files).toEqual([]);
   });
+
+  it('serves a marking run’s files the same way (assessment ASM-8b1)', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const env = { ...envWith(b), JUDGE_KEY: JUDGE };
+    const d = db({ ai_marking_run_keys: { body: [{ ai_marking_run_keys: KEY }] } });
+    const req = (key: string | null) =>
+      new Request('https://robotsforall.org.za/files/moderate', {
+        method: 'POST',
+        headers: key === null ? {} : { 'x-rfa-judge': key },
+        body: JSON.stringify({ run: RUN })
+      });
+    expect((await handle(req(null), env, d)).status).toBe(404);
+    const res = await handle(req(JUDGE), env, d);
+    expect(((await res.json()) as { files: { key: string }[] }).files.map((f) => f.key)).toEqual([
+      KEY
+    ]);
+    expect(d.calls).toEqual([
+      { fn: 'ai_marking_run_keys', args: { p_run: RUN }, auth: 'Bearer service' }
+    ]);
+  });
 });
 
 describe('a published project’s files (project library PL-b1)', () => {

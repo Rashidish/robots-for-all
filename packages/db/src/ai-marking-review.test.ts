@@ -1,0 +1,335 @@
+// AI first moderation of marking (assessment ASM-8b1, §6.3, migration 0228): the teacher asks for
+// it once every learner has a mark; rule flags at once (the same photo or program from different
+// learners, a mark without the evidence asked for); the AI's view only for learners whose parent
+// consented, under random run ids; a far-off view adds a flag; the report and suggested sample for
+// the teacher and the SMT. The teacher's marks never change.
+import { beforeEach, describe, expect, it } from 'vitest';
+import { TestDb } from './test-db';
+
+const ROOT = '00000000-0000-4000-8000-000000000001';
+const ADMIN = '00000000-0000-4000-8000-000000000011';
+const PRINCIPAL = '00000000-0000-4000-8000-000000000012';
+const TEACHER = '00000000-0000-4000-8000-000000000013';
+const DH = '00000000-0000-4000-8000-000000000014';
+const PARENT = '00000000-0000-4000-8000-000000000015';
+const VERIFIER = '00000000-0000-4000-8000-000000000031';
+let t: TestDb;
+let school: string;
+let cls: string;
+let task: string;
+let programme: string;
+let kids: string[];
+let k0 = '';
+
+const one = async <T>(p: Promise<T[]>): Promise<T> => {
+  const [row] = await p;
+  if (row === undefined) throw new Error('no row');
+  return row;
+};
+
+async function asLearner<T = Record<string, unknown>>(
+  who: string,
+  sql: string,
+  params: unknown[] = []
+) {
+  const claims = JSON.stringify({ role: 'authenticated', kind: 'learner', learner_id: who, sv: 1 });
+  await t.db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
+  await t.db.exec('set role authenticated');
+  try {
+    return (await t.db.query<T>(sql, params)).rows;
+  } finally {
+    await t.db.exec('reset role');
+    await t.db.query(`select set_config('request.jwt.claims', '', false)`);
+  }
+}
+
+const SLOTS = [
+  { id: 't1-practical', term: 1, type: 'practical', share: 7.5, title: 'Crank rhino', week: 8 }
+];
+const EVIDENCE = {
+  code: 'off',
+  photos: { min: 1, max: 3 },
+  notes: 'required',
+  answer_sheet: 'off'
+};
+
+const allocate = (
+  mode: 'individual' | 'pairs' | 'groups',
+  learners: string[] | null,
+  groups: string[][] | null,
+  opens = "now() - interval '1 hour'",
+  due = "now() + interval '7 days'"
+) =>
+  one(
+    t.as<{ id: string }>(
+      TEACHER,
+      `select public.allocate_task($1, $2, $3, $4, $5, ${opens}, ${due}) as id`,
+      [task, cls, mode, learners, groups === null ? null : JSON.stringify(groups)]
+    )
+  );
+beforeEach(async () => {
+  t = await TestDb.create({
+    [ROOT]: 'root@example.org',
+    [ADMIN]: 'admin@example.org',
+    [PRINCIPAL]: 'principal@example.org',
+    [TEACHER]: 'teacher@example.org',
+    [DH]: 'dh@example.org',
+    [PARENT]: 'parent@example.org',
+    [VERIFIER]: 'verifier@example.org'
+  });
+  for (const u of [ADMIN, PRINCIPAL, TEACHER, DH, PARENT])
+    await t.as(u, `select public.touch_adult()`);
+  await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+  await t.as(ROOT, `select public.grant_role($1, 'coach_verifier')`, [VERIFIER]);
+  ({ id: school } = await one(
+    t.as<{ id: string }>(
+      ADMIN,
+      `select public.register_organisation('school', 'Sizwe Primary', 'Limpopo', '500123456',
+         null) as id`
+    )
+  ));
+  await t.as(ADMIN, `select public.add_staff($1, $2, 'principal')`, [school, PRINCIPAL]);
+  await t.as(ADMIN, `select public.add_staff($1, $2, 'teacher')`, [school, TEACHER]);
+  await t.as(ADMIN, `select public.add_staff($1, $2, 'dh')`, [school, DH]);
+  await t.as(VERIFIER, `select public.verify_organisation($1, 'official_phone')`, [school]);
+  await t.as(PRINCIPAL, `select public.accept_formal($1, '0.3', false)`, [school]);
+  ({ id: programme } = await one(
+    t.as<{ id: string }>(
+      TEACHER,
+      `select public.save_programme($1, 2027, 5, 'intermediate', '0.1', 'caps-2025', $2) as id`,
+      [school, JSON.stringify(SLOTS)]
+    )
+  ));
+  await t.as(TEACHER, `select public.submit_programme($1)`, [programme]);
+  await t.as(DH, `select public.approve_programme($1)`, [programme]);
+  ({ id: task } = await one(
+    t.as<{ id: string }>(
+      TEACHER,
+      `select public.save_task($1, 't1-practical', 'Crank rhino build', array['R.5'], 'Mechanisms',
+         20, 90, 'Build a rhino whose head nods when you turn the crank.',
+         'Award 2 marks for a working crank.', null, 'p1-crank-01', $2, null, 'en') as id`,
+      [programme, JSON.stringify(EVIDENCE)]
+    )
+  ));
+  ({ id: cls } = await one(
+    t.as<{ id: string }>(TEACHER, `select public.create_class($1, 'Grade 5A', '5-6', 'en') as id`, [
+      school
+    ])
+  ));
+  const { enrol_token } = await one(
+    t.as<{ enrol_token: string }>(TEACHER, `select enrol_token from public.classes where id = $1`, [
+      cls
+    ])
+  );
+  kids = [];
+  for (const name of ['Thandi R', 'Sipho M', 'Lindi K', 'Ayanda N'])
+    kids.push(
+      (
+        await one(
+          t.as<{ id: string }>(
+            PARENT,
+            `select public.enrol_child($1, $2, 5, 'rocket', 'en', '1.1', 'female') as id`,
+            [enrol_token, name]
+          )
+        )
+      ).id
+    );
+  [k0] = kids as [string];
+});
+
+const approveTask = async () => {
+  await t.as(TEACHER, `select public.submit_task($1)`, [task]);
+  await t.as(DH, `select public.moderate_task($1, true, null)`, [task]);
+};
+
+const ID1 = 'a'.repeat(64);
+const SHA = 'f'.repeat(64);
+const notes = [{ type: 'notes', prompt: 'made', body: 'A rhino that nods.' }];
+const handIn = (who: string, id: string, alloc: string, items: unknown[] = notes, files = 1) =>
+  asLearner<{ version: number; late: boolean }>(
+    who,
+    `select * from public.hand_in_task($1, $2, now(), $3::jsonb, $4)`,
+    [id, alloc, JSON.stringify(items), files]
+  );
+const begin = (who: string, id: string, type: string, source = 'camera') =>
+  asLearner<{ ticket: string }>(
+    who,
+    `select public.begin_upload($1, $2, 8, $3, 1000, $4, $5::jsonb) as ticket`,
+    [
+      id,
+      type,
+      type === 'photo' ? 'image/webp' : 'application/json',
+      SHA,
+      JSON.stringify(
+        type === 'photo'
+          ? { face_check: 'passed', description: 'The rhino from the side', source }
+          : { runs: true, source: 'editor' }
+      )
+    ]
+  );
+const finish = async (who: string, id: string, type: string) => {
+  const [row] = await begin(who, id, type);
+  await t.service(`select public.finish_upload($1, $2)`, [row?.ticket, `sub/${id}/${row?.ticket}`]);
+};
+
+const ready = async (opens = "now() - interval '1 hour'", due = "now() + interval '7 days'") => {
+  await approveTask();
+  await t.as(TEACHER, `select public.publish_task_brief($1)`, [task]);
+  return (await allocate('individual', null, null, opens, due)).id;
+};
+
+const save = (
+  alloc: string,
+  learner: string,
+  base: number,
+  status: 'marked' | 'excused' | 'missing',
+  scores: unknown,
+  reason: string | null = null,
+  feedback: string | null = null,
+  who = TEACHER
+) =>
+  t.as<{ version: number; percent: number | null }>(
+    who,
+    `select * from public.save_mark($1, $2, $3, $4, $5::jsonb, $6, $7, now())`,
+    [
+      alloc,
+      learner,
+      base,
+      status,
+      scores === null ? null : JSON.stringify(scores),
+      reason,
+      feedback
+    ]
+  );
+const marks = (questions: number[]) => ({ kind: 'marks', marks: questions });
+
+const ID2 = 'b'.repeat(64);
+const switchOn = async () => {
+  await t.as(ROOT, `select public.record_legal_signoff('ai_moderation', $1)`, ['Signed off']);
+  await t.as(ROOT, `select public.set_legal_switch('ai_moderation', true)`);
+  await t.owner(
+    `update public.formal_enrolments set ai_moderation = true, district_agreed_at = now()
+      where organisation_id = $1`,
+    [school]
+  );
+};
+const consent = (learner: string) =>
+  t.as(PARENT, `select public.set_ai_checks_consent($1, true, '1.0')`, [learner]);
+const report = (who: string, alloc: string) =>
+  t.as<{
+    learner_id: string;
+    status: string;
+    flags: string[];
+    for_ai: boolean;
+    view: string | null;
+    in_sample: boolean;
+  }>(
+    who,
+    `select learner_id, status, flags, for_ai, view, in_sample from public.marking_ai_report($1)`,
+    [alloc]
+  );
+
+/** Two learners hand in the same photo; all four get a mark (or are missing or excused). */
+const marked = async () => {
+  const [, k1, k2, k3] = kids as [string, string, string, string];
+  const alloc = await ready();
+  await handIn(k0, ID1, alloc);
+  await finish(k0, ID1, 'photo');
+  await handIn(k1, ID2, alloc);
+  await finish(k1, ID2, 'photo');
+  for (const id of [ID1, ID2]) await t.as(TEACHER, `select public.lock_hand_in($1)`, [id]);
+  await save(alloc, k0, 0, 'marked', marks([12, 3.5]));
+  await save(alloc, k1, 0, 'marked', marks([10]));
+  await save(alloc, k2, 0, 'missing', null);
+  return { alloc, k1, k2, k3 };
+};
+
+describe('AI first moderation of marking (ASM-8b1)', () => {
+  it('is asked for by the class teacher once every learner has a mark, with the switch on', async () => {
+    const { alloc, k3 } = await marked();
+    await expect(
+      t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc])
+    ).rejects.toThrow(/not on/);
+    await switchOn();
+    await expect(
+      t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc])
+    ).rejects.toThrow(/mark every learner/);
+    await save(alloc, k3, 0, 'excused', null, 'illness');
+    await expect(t.as(DH, `select public.request_ai_marking_review($1)`, [alloc])).rejects.toThrow(
+      /class's teacher/
+    );
+    expect(
+      await t.as(TEACHER, `select public.request_ai_marking_review($1) as n`, [alloc])
+    ).toEqual([{ n: 3 }]);
+  });
+
+  it('flags the same photo at once and sends only consented work, under a random run id', async () => {
+    const { alloc, k1, k2, k3 } = await marked();
+    await save(alloc, k3, 0, 'excused', null, 'illness');
+    await switchOn();
+    await consent(k0);
+    await t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc]);
+    const rows = await report(TEACHER, alloc);
+    expect(rows.find((r) => r.learner_id === k0)).toMatchObject({
+      flags: ['same_photo'],
+      for_ai: true,
+      in_sample: true
+    });
+    expect(rows.find((r) => r.learner_id === k1)).toMatchObject({
+      flags: ['same_photo'],
+      for_ai: false
+    });
+    expect(rows.find((r) => r.learner_id === k2)).toMatchObject({ status: 'missing', flags: [] });
+    expect(rows.find((r) => r.learner_id === k3)).toBeUndefined(); // excused: nothing to look at
+
+    const runs = await t.service<{ run_id: string; photo_keys: string[]; percent: number }>(
+      `select * from public.ai_marking_take(5)`
+    );
+    expect(runs).toHaveLength(1);
+    expect(runs[0]).toMatchObject({ percent: 77.5 });
+    expect(runs[0]?.photo_keys).toHaveLength(1);
+    expect(JSON.stringify(runs[0])).not.toMatch(/Thandi|Sipho|Sizwe/);
+    expect(JSON.stringify(runs[0])).not.toContain(k0);
+    const keys = await t.service<{ key: string }>(`select public.ai_marking_run_keys($1) as key`, [
+      runs[0]?.run_id
+    ]);
+    expect(keys.map((k) => k.key)).toEqual(runs[0]?.photo_keys);
+    expect(await t.service(`select * from public.ai_marking_take(5)`)).toEqual([]);
+    await expect(t.as(TEACHER, `select * from public.ai_marking_take(5)`)).rejects.toThrow(
+      /permission denied/
+    );
+
+    // The AI would give less: 27.5 points off adds mark_far. The teacher's mark is unchanged.
+    const [ok] = await t.service<{ ok: boolean }>(
+      `select public.ai_marking_record($1, 'lower', 50, 0.8, 'The nod is not shown.',
+         'claude-haiku-5-5', 'mark-1') as ok`,
+      [runs[0]?.run_id]
+    );
+    expect(ok?.ok).toBe(true);
+    expect((await report(DH, alloc)).find((r) => r.learner_id === k0)).toMatchObject({
+      view: 'lower',
+      flags: ['same_photo', 'mark_far']
+    });
+    expect(
+      await t.owner(`select percent::float as p from public.task_marks where learner_id = $1`, [k0])
+    ).toEqual([{ p: 77.5 }]);
+  });
+
+  it('records nothing once the mark has changed or the switch is off, and shows nothing to others', async () => {
+    const { alloc, k3 } = await marked();
+    await save(alloc, k3, 0, 'excused', null, 'illness');
+    await switchOn();
+    await consent(k0);
+    await t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc]);
+    const [run] = await t.service<{ run_id: string }>(`select * from public.ai_marking_take(5)`);
+    await save(alloc, k0, 1, 'marked', marks([20]));
+    const [res] = await t.service<{ ok: boolean }>(
+      `select public.ai_marking_record($1, 'agree', 100, 0.9, null, 'm', 'mark-1') as ok`,
+      [run?.run_id]
+    );
+    expect(res?.ok).toBe(false);
+    await expect(report(PARENT, alloc)).rejects.toThrow(/SMT/);
+    await t.as(ROOT, `select public.set_legal_switch('ai_moderation', false)`);
+    expect(await report(TEACHER, alloc)).toEqual([]);
+  });
+});
