@@ -73,8 +73,8 @@ export const FEATURES = [
   // VO-d1 (VO-11): Read to me on lesson pages (safety notes, then each step); a sub-switch of the
   // voice module, on.
   'voice_lessons',
-  // VO-d2a (VO-11): Read to me on Try at home pages (the parent's question, then the steps); a
-  // sub-switch of the voice module, on.
+  // VO-d2a, VO-d2b (VO-11): Read to me for parents, on Try at home pages (the question, then the
+  // steps) and Listen on the weekly question in the inbox; a sub-switch of the voice module, on.
   'voice_home'
 ] as const;
 export type Feature = (typeof FEATURES)[number];

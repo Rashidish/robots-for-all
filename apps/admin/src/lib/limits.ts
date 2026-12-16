@@ -57,7 +57,8 @@ export const SUB_HELP: Record<string, string> = {
     'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).',
   'libraries.narration': 'Recorded narration, played before the phone’s voice (CY-7).',
   'voice.lessons': 'Read to me on lesson pages: the safety notes, then each step (VO-d1).',
-  'voice.home': 'Read to me on Try at home pages: the parent’s question, then the steps (VO-d2a).',
+  'voice.home':
+    'Read to me for parents: Try at home pages (the question, then the steps; VO-d2a) and Listen on the weekly question in the inbox (VO-d2b).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.individual_stored':

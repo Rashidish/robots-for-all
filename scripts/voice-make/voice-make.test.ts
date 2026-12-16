@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { narrationProblems } from '../../apps/web/src/read/narration.ts';
+import { phraseProblems } from '../../apps/web/src/voice/phrases.ts';
 import { voiceTextHash } from '../../apps/web/src/voice/hash.ts';
 import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
 import { homeVoiceText } from '../../apps/web/src/voice/home.ts';
@@ -20,6 +21,8 @@ import {
   frontValue,
   homeText,
   make,
+  makeWeekly,
+  weeklyClipName,
   readPronunciations,
   safetyNotes
 } from './voice-make.ts';
@@ -215,6 +218,51 @@ describe('voice-make (voice VO-a2a)', () => {
       voiceTextHash(homeVoiceText('What made it nod?', '## Try at home\n\nUse a lid.'))
     );
     expect(data.pages).toHaveLength(2);
+  });
+
+  it('names a weekly clip by week and band (VO-d2b)', () => {
+    expect(weeklyClipName('2027-W03', 'R-2')).toBe('2027-w03-r-2');
+  });
+
+  it.skipIf(!hasFfmpeg)('makes a voice note for each reviewed weekly question (VO-d2b)', () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    mkdirSync(join(root, 'content', 'home'), { recursive: true });
+    const q = (week: string, en: string, reviewed: string | null) => ({
+      week,
+      band: '3-4',
+      question: { en },
+      lesson: 'p1-demo-01',
+      ai_generated: true,
+      reviewed_by: reviewed
+    });
+    writeFileSync(
+      join(root, 'content', 'home', 'questions.json'),
+      JSON.stringify({
+        questions: [
+          q('2027-W03', 'What did you build?', 'A reviewer'),
+          q('2027-W04', 'Not yet.', null)
+        ]
+      })
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = makeWeekly({
+      root,
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    const list = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const folder = join(root, 'content', 'home', 'voice');
+    // A phrase list the site's own check accepts; only the reviewed question is made.
+    expect(phraseProblems(list, new Set(readdirSync(folder)))).toEqual([]);
+    expect(list).toMatchObject({
+      reviewed_by: null,
+      clips: [{ text: 'What did you build?', audio: '2027-w03-3-4.opus', mp3: '2027-w03-3-4.mp3' }]
+    });
   });
 
   it('refuses a kind it does not read', () => {
