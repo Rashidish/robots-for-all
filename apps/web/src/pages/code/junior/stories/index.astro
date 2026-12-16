@@ -10,6 +10,11 @@ import {
   storyScenes
 } from '../../../../junior/stories';
 import { pageVoice } from '../../../../voice/page-voice';
+import { featureOn } from '../../../../site';
+
+// Modules MOD-g4c: Stories is a sub-switch of the Junior module (site switch junior_stories, on).
+// Switched off, the page says so and loads nothing; Junior's missions still work.
+const on = featureOn('junior_stories');
 
 const BLOCKS = [
   'junior_block_north',
@@ -51,19 +56,22 @@ const labels = Object.fromEntries(
     <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
   </p>
   <h1>{m.stories_title()}</h1>
-  <p>{m.stories_intro()}</p>
-  <div
-    id="stories"
-    data-labels={JSON.stringify(labels)}
-    data-scenes={JSON.stringify(storyScenes())}
-    data-characters={JSON.stringify(storyCharacters())}
-    data-stories={JSON.stringify(retellStories())}
-    data-props={JSON.stringify(storyProps())}
-    data-language={pageLang()}
-    data-voice={JSON.stringify(pageVoice(pageLang()))}
-  >
-    <p>{m.junior_loading()}</p>
-  </div>
+  {!on && <p data-testid="stories-off">{m.stories_off()}</p>}
+  {on && <p>{m.stories_intro()}</p>}
+  {on && (
+    <div
+      id="stories"
+      data-labels={JSON.stringify(labels)}
+      data-scenes={JSON.stringify(storyScenes())}
+      data-characters={JSON.stringify(storyCharacters())}
+      data-stories={JSON.stringify(retellStories())}
+      data-props={JSON.stringify(storyProps())}
+      data-language={pageLang()}
+      data-voice={JSON.stringify(pageVoice(pageLang()))}
+    >
+      <p>{m.junior_loading()}</p>
+    </div>
+  )}
 </BaseLayout>
 
 <script>

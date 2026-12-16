@@ -81,7 +81,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'inventory.individual_stored', module: 'inventory', feature: 'inventory_stored' },
   { id: 'voice.lessons', module: 'voice', feature: 'voice_lessons' },
   { id: 'voice.home', module: 'voice', feature: 'voice_home' },
-  { id: 'voice.topics', module: 'voice', feature: 'voice_topics' }
+  { id: 'voice.topics', module: 'voice', feature: 'voice_topics' },
+  { id: 'junior.stories', module: 'junior', feature: 'junior_stories' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

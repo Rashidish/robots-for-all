@@ -31,6 +31,7 @@
     "voice": true,
     "voice_lessons": true,
     "voice_home": true,
-    "voice_topics": true
+    "voice_topics": true,
+    "junior_stories": true
   }
 }

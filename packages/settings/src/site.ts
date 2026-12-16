@@ -78,7 +78,9 @@ export const FEATURES = [
   'voice_home',
   // VO-d3 (VO-11): Read to me on Machines and Electronics topics (how it works, read aloud); a
   // sub-switch of the voice module, on.
-  'voice_topics'
+  'voice_topics',
+  // Modules MOD-g4c (§5.8): Junior's Stories, a sub-switch of the Junior module, on.
+  'junior_stories'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

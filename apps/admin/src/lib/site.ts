@@ -58,6 +58,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   voice_home:
     'Read to me for parents: Try at home pages (VO-d2a) and Listen on the weekly question in the inbox (VO-d2b)',
   voice_topics: 'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3)',
+  junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

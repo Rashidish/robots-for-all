@@ -6499,5 +6499,6 @@
   "lab_unsafe_reversed": "The part would be the wrong way round: + goes towards + or a pin, − towards GND.",
   "parent_listen": "Listen",
   "parent_listen_stop": "Stop",
-  "parent_voice_ai": "Voice made with AI"
+  "parent_voice_ai": "Voice made with AI",
+  "stories_off": "Stories are switched off for now. The missions still work."
 }
