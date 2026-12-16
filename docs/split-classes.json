@@ -34,6 +34,8 @@
   "scripts": {
     "backup": "public",
     "boundary.test.ts": "public",
+    "brand-ci-baseline.json": "public",
+    "brand-ci.test.ts": "public",
     "brand-words.test.ts": "public",
     "build-simulator.sh": "public",
     "check-admin-gate.sh": "private",

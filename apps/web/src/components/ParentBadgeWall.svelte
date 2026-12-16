@@ -188,7 +188,7 @@
       text-align: center;
     }
     .poster h2 {
-      color: #087e8b;
+      color: var(--color-text);
       font-size: 28pt;
     }
     .poster ul {

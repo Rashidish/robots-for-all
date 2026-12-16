@@ -111,9 +111,9 @@
 </script>
 
 <form class="kit-form" onsubmit={(e) => e.preventDefault()}>
-  <fieldset>
+  <fieldset class="card">
     <legend>{t('kit_lessons')}</legend>
-    <p class="muted">{t('kit_chosen', { n: chosen.length })}</p>
+    <p><span class="chip">{t('kit_chosen', { n: chosen.length })}</span></p>
     {#each groups as group (group)}
       <details open={lessons.some((l) => l.group === group && chosen.includes(l.id))}>
         <summary>{group}</summary>
@@ -130,7 +130,7 @@
       </details>
     {/each}
   </fieldset>
-  <div class="numbers">
+  <div class="numbers card">
     <label>
       {t('kit_learners')}
       <input type="number" min="1" max="500" inputmode="numeric" bind:value={learners} />
@@ -158,7 +158,7 @@
   </div>
 </form>
 
-<section class="kit-list" aria-labelledby="kit-list-title" aria-live="polite">
+<section class="kit-list card" aria-labelledby="kit-list-title" aria-live="polite">
   <h2 id="kit-list-title">{t('kit_list_title')}</h2>
   {#if kit.lines.length === 0 && kit.also.length === 0}
     <p class="muted">{t('kit_none')}</p>
@@ -245,9 +245,26 @@
 
 <style>
   fieldset {
-    border: 0;
-    padding: 0;
     margin: 0 0 1rem;
+    min-inline-size: 0;
+  }
+
+  .numbers {
+    margin-block-end: 1rem;
+  }
+
+  .kit-list h2 {
+    margin-top: 0;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 0.125rem var(--space-2);
+    border-radius: 999px;
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
   legend {
@@ -295,16 +312,22 @@
   }
 
   .lines {
-    padding-left: 1.1rem;
+    list-style: none;
+    padding: 0;
   }
 
   .lines li {
-    margin: 0.35rem 0;
+    padding-block: var(--space-2);
+    border-block-start: 1px solid var(--color-border);
   }
 
+  /* A warning (brand §2.6): gold tint with gold ink, the gold bar beside it. */
   .adult {
+    padding: var(--space-2) var(--space-3);
     border-left: 4px solid var(--color-gold);
-    padding-left: 0.6rem;
+    border-radius: var(--radius-card);
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
   }
 
   .small {
@@ -332,6 +355,11 @@
   }
 
   @media print {
+    .card {
+      border: 0;
+      padding: 0;
+    }
+
     .kit-form,
     .no-print {
       display: none;

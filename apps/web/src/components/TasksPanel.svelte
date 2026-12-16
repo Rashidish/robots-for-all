@@ -489,7 +489,7 @@
     margin-block: 0.5rem;
     padding: 0.75rem;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: var(--radius-card);
   }
   .ai h5 {
     margin: 0 0 0.25rem;

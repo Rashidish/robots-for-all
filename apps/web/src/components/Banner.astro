@@ -11,7 +11,7 @@ const a = site.announcement;
 
 {a && (
   <div
-    class="banner"
+    class="notice"
     role="region"
     aria-label={m.banner_label()}
     data-banner
@@ -29,7 +29,7 @@ const a = site.announcement;
         </>
       )}
     </p>
-    <button type="button" class="banner-close" data-banner-close aria-label={m.banner_close()}>
+    <button type="button" class="notice-close" data-notice-close aria-label={m.banner_close()}>
       ×
     </button>
   </div>
@@ -38,7 +38,7 @@ const a = site.announcement;
 <!-- Its script runs from BaseLayout's, one file for every page (the Junior page budget). -->
 
 <style>
-  .banner {
+  .notice {
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
@@ -47,21 +47,21 @@ const a = site.announcement;
     color: var(--color-on-accent);
   }
 
-  .banner[hidden] {
+  .notice[hidden] {
     display: none;
   }
 
-  .banner p {
+  .notice p {
     flex: 1;
     margin: 0;
   }
 
-  .banner a {
+  .notice a {
     color: inherit;
     font-weight: 600;
   }
 
-  .banner-close {
+  .notice-close {
     flex: none;
     min-width: 2.75rem;
     min-height: 2.75rem;

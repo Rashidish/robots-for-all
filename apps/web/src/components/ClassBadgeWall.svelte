@@ -223,7 +223,7 @@
     font-size: 1.75rem;
   }
   .wall.projector h2 {
-    color: #087e8b;
+    color: var(--color-text);
     font-size: 3rem;
     margin: 0 0 1rem;
   }
@@ -271,7 +271,7 @@
       page: class-a3;
     }
     .class-poster h2 {
-      color: #087e8b;
+      color: var(--color-text);
       font-size: 28pt;
     }
     .class-poster ul {
