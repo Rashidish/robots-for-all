@@ -4,7 +4,7 @@ export function editorLabels(messages: Record<string, unknown>): Record<string, 
   return Object.fromEntries(
     Object.entries(messages)
       .filter(([key]) =>
-        /^(code|block|category|sim|gesture|colour|math|game|world|mission|season|comp_enter|rooms|tryit_machine)_|^needs_/.test(
+        /^(code|block|category|sim|gesture|colour|math|game|world|mission|season|comp_enter|rooms|tryit_machine|controller)_|^needs_/.test(
           key
         )
       )

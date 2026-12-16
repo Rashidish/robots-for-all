@@ -43,6 +43,7 @@
     type Program
   } from '../../../../packages/blocks/src/index';
   import { modulesFor } from '../code/robot';
+  import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
@@ -248,9 +249,51 @@
   /** The program of micro:bit 1 or 2, whichever is shown. */
   const codeFor = (n: 1 | 2): string | null => (n === active ? currentCode() : slotCode(other));
 
+  // The board a typed program is for (ADR-0030, EL-j2b): a Pico or ESP32 program runs on the
+  // on-screen micro:bit through the machine shim; what it can't stand in for is refused.
+  // The profiles and the shim load only once Python is open, so the editor's first load stays small
+  // (PERF-1): blocks never need them.
+  const DEFAULT_BOARD = 'microbit-v2';
+  type BoardKit = {
+    boards: ControllerProfile[];
+    profiles: Record<string, ControllerProfile>;
+    shim: typeof import('../lab/shim');
+  };
+  let kit = $state<BoardKit | null>(null);
+  $effect(() => {
+    if (mode !== 'python' || kit) return;
+    void Promise.all([import('../lab/profiles'), import('../lab/shim')])
+      .then(([p, shim]) => {
+        kit = { boards: p.editorBoards(__RFA_SHOW_DRAFTS__), profiles: p.PROFILES, shim };
+      })
+      .catch(() => undefined);
+  });
+  const boards = $derived(kit?.boards ?? []);
+  let board = $state(DEFAULT_BOARD);
+  const boardProfile = $derived(board === DEFAULT_BOARD ? null : (kit?.profiles[board] ?? null));
+  /** The board pins P0, P1 and P2 stand for, as "GP0, GP1, GP2". */
+  const screenPins = $derived(
+    boardProfile?.sim
+      ? [boardProfile.sim.pins.P0, boardProfile.sim.pins.P1, boardProfile.sim.pins.P2].join(', ')
+      : ''
+  );
+
   function filesOf(n: 1 | 2): Record<string, string> | null {
     const code = codeFor(n);
-    return code === null ? null : filesFor(code, modulesFor('screen'));
+    if (code === null) return null;
+    const files = filesFor(code, modulesFor('screen'));
+    return boardProfile && kit && mode === 'python'
+      ? kit.shim.withShim(boardProfile, files)
+      : files;
+  }
+
+  /** Why the chosen board's program can't run on screen, in the learner's words, or null. */
+  function boardRefusal(code: string): string | null {
+    if (!boardProfile || !kit || mode !== 'python') return null;
+    const why = kit.shim.refusal(boardProfile, code);
+    if (!why) return null;
+    const word = 'module' in why ? why.module : 'pin' in why ? why.pin : '';
+    return t(`code_board_refused_${why.reason}`).replace('{n}', word);
   }
 
   const snapshot = (): Slot | null =>
@@ -785,7 +828,8 @@
     const code = codeFor(n);
     const found = code === null ? null : checkPython(code);
     if (n === target || !two) problem = mode === 'python' ? found : null;
-    return found && !found.tip ? describe(found, t) : null;
+    if (found && !found.tip) return describe(found, t);
+    return code === null ? null : boardRefusal(code);
   }
 
   /** Tab indents, as in other code editors; Esc then Tab leaves the editor (WCAG 2.1.2). */
@@ -1051,6 +1095,21 @@
       hidden={tab !== 'python' && stage !== 1}
     >
       {#if mode === 'python'}
+        {#if boards.length > 1}
+          <p class="board">
+            <label for="python-board">{t('code_board_label')}</label>
+            <select id="python-board" bind:value={board}>
+              {#each boards as b (b.id)}
+                <option value={b.id}>{t(b.name)}</option>
+              {/each}
+            </select>
+          </p>
+          {#if boardProfile}
+            <p class="note" data-testid="board-note">
+              {t('code_board_screen_note').replace('{n}', screenPins)}
+            </p>
+          {/if}
+        {/if}
         <label class="code-label" for="python-code">{t('code_python_typing')}</label>
         <div class="code-wrap" style:font-size={`${codeSize}rem`}>
           <div class="gutter" aria-hidden="true" bind:this={gutter}>
@@ -1753,5 +1812,12 @@
   .list li span {
     flex: 1;
     overflow-wrap: anywhere;
+  }
+  .board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
   }
 </style>

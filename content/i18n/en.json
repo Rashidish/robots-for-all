@@ -5879,5 +5879,13 @@
   "read_voice_ai": "Voice made with AI",
   "controller_microbit": "BBC micro:bit V2",
   "controller_pico": "Raspberry Pi Pico",
-  "controller_esp": "ESP32 development board"
+  "controller_esp": "ESP32 development board",
+  "code_board_label": "Board",
+  "code_board_screen_note": "On screen, the micro:bit stands in for this board: its P0, P1 and P2 are the board's {n}. Pins and parts the screen hasn't got are stopped before the program runs.",
+  "code_board_refused_wifi": "This program uses Wi-Fi ({n}). The board on screen can't do that. Send it to a real board to try it.",
+  "code_board_refused_bluetooth": "This program uses Bluetooth ({n}). The board on screen can't do that. Send it to a real board to try it.",
+  "code_board_refused_second_core": "This program uses the board's second core ({n}). The board on screen has only one. Send it to a real board to try it.",
+  "code_board_refused_board_module": "This program uses {n}, which only the real board has. Send it to a real board to try it.",
+  "code_board_refused_pin": "Pin {n} isn't on the screen. Use one of the three pins named above the code.",
+  "code_board_refused_no_sim": "Programs for this board can't run on screen yet. Send it to a real board to try it."
 }
