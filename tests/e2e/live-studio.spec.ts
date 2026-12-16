@@ -136,6 +136,12 @@ async function fake(page: Page, calls: Calls) {
       return route.fulfill(json({ media: true, changed: 1 }));
     }
     if (url === '/live/api/end') state.ended = true;
+    if (url === '/live/api/join')
+      return route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'live sessions: not on' })
+      });
     return route.fulfill(json({ media: true }));
   });
 }
@@ -210,4 +216,17 @@ test('the coach lets a learner in, allows the mic, shows a question, removes and
   expect(calls.some((c) => c.url === '/live/api/end')).toBe(true);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the cameras start only through the session service, which can refuse', async ({ page }) => {
+  const calls: Calls = [];
+  await fake(page, calls);
+  await page.goto(`/live/studio/?s=${S}`);
+  await expect(page.getByRole('heading', { name: 'Cameras and sound' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start cameras' }).click();
+  await expect(
+    page.getByText("Live sessions aren't switched on for these learners.")
+  ).toBeVisible();
+  expect(calls.find((c) => c.url === '/live/api/join')?.body).toEqual({ session: S });
+  await expect(page.getByRole('button', { name: 'Start cameras' })).toBeVisible();
 });

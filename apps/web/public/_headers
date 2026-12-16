@@ -84,14 +84,29 @@
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
 # Live help sessions (LS-3b, ADR-0022): the page talks to our own media server on
-# live.robotsforall.org.za (its sign-in over https, then the session over wss); the learner's
-# camera and microphone stay off (their token can't publish either). Otherwise the site policy.
+# live.robotsforall.org.za (its sign-in over https, then the session over wss). A learner's
+# camera stays off (their token can't publish video); the microphone is allowed on this site only
+# for a learner the coach lets talk (LS-4b2). The coach studio uses cameras and the microphone.
 /live/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
 /:lang/live/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/live/studio/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/live/studio/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
 # The service worker must always be checked for updates.
 /sw.js

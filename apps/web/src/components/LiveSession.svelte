@@ -32,6 +32,7 @@
     type Question
   } from '../live/learner';
   import { publishLayers, type LiveSettings } from '../../../../packages/live/src/policy';
+  import { coachExtra, lookOf, lookTransform, switchesOf } from '../live/layout';
 
   interface Props {
     labels: Record<string, string>;
@@ -56,7 +57,8 @@
   let cameras = $state<string[]>([]);
   let mainCam = $state('');
   let myMain = $state<string | undefined>(undefined);
-  let myExtra = $state<string | undefined>(undefined);
+  /** The learner's own extra view; null when they took it away, undefined to follow the coach. */
+  let myExtra = $state<string | null | undefined>(undefined);
   let dataSaver = $state(false);
   let audioOnly = $state(false);
   let hidden = $state(false);
@@ -69,8 +71,16 @@
   let timer: ReturnType<typeof setInterval> | null = null;
   let stillTimer: ReturnType<typeof setInterval> | null = null;
   let voices = $state<RemoteTrack[]>([]);
+  // The coach's attributes (LS-4b2): extra view, mirror and turn, the session's switches.
+  let coachAttrs = $state<Record<string, string> | undefined>(undefined);
+  let coachExtraCam = $state<string | undefined>(undefined);
+  let joinedSettings: LiveSettings | null = null;
+  // A learner's mic, only once the coach allows it (FR-4).
+  let canTalk = $state(false);
+  let talking = $state(false);
 
   const isLearner = $derived(role === 'learner');
+  const extraWanted = $derived(myExtra === undefined ? coachExtraCam : (myExtra ?? undefined));
   const subs = $derived(
     plan(
       settings,
@@ -80,7 +90,7 @@
         dataSaver,
         audioOnly,
         ...(myMain ? { main: myMain } : {}),
-        ...(myExtra ? { extra: myExtra } : {})
+        ...(extraWanted ? { extra: extraWanted } : {})
       },
       hidden
     )
@@ -215,6 +225,7 @@
       return;
     }
     settings = settingsFor(got.value);
+    joinedSettings = settings;
     await connect(got.value.url, got.value.token);
   }
 
@@ -243,6 +254,13 @@
       }
       cameras = cams;
       mainCam = coachMain(attrs, cams);
+      coachAttrs = attrs;
+      coachExtraCam = coachExtra(attrs, cams);
+      const sw = switchesOf(attrs);
+      if (sw && joinedSettings) settings = { ...joinedSettings, ...sw };
+      const allowed = r.localParticipant.permissions?.canPublish === true;
+      canTalk = isLearner && allowed;
+      if (!allowed) talking = false;
       const now = subs;
       for (const p of r.remoteParticipants.values()) {
         for (const pub of p.trackPublications.values()) {
@@ -261,6 +279,7 @@
       .on(lk.RoomEvent.TrackUnpublished, apply)
       .on(lk.RoomEvent.ParticipantAttributesChanged, apply)
       .on(lk.RoomEvent.ParticipantDisconnected, apply)
+      .on(lk.RoomEvent.ParticipantPermissionsChanged, apply)
       .on(lk.RoomEvent.TrackSubscribed, (track) => {
         if (track.kind === lk.Track.Kind.Audio) voices = [...voices, track];
         else tracks = byName(r);
@@ -350,14 +369,14 @@
 
   function swap(camera: string) {
     if (!settings.viewChoice) return;
-    if (myExtra === camera) myExtra = shownMain ?? undefined;
+    if (shownExtra === camera) myExtra = shownMain ?? null;
     myMain = camera;
     apply();
   }
 
   function toggleExtra(camera: string) {
     if (!settings.viewChoice) return;
-    myExtra = myExtra === camera ? undefined : camera;
+    myExtra = shownExtra === camera ? null : camera;
     apply();
   }
 
@@ -379,6 +398,18 @@
       news = t('live_asked');
       await refreshQuestions();
     } else news = words(got.error);
+  }
+
+  /** Talk or stop, once the coach has allowed the mic (FR-4). */
+  async function toggleTalk() {
+    if (!room || !canTalk) return;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!talking);
+      talking = !talking;
+      news = talking ? t('live_talking') : t('live_talk_stopped');
+    } catch {
+      news = t('live_mic_blocked');
+    }
   }
 
   async function goOut() {
@@ -486,6 +517,7 @@
           playsinline
           autoplay
           use:video={tracks[shownMain]}
+          style:transform={lookTransform(lookOf(coachAttrs, shownMain))}
           aria-label={shownMain}
         ></video>
       {:else}
@@ -498,6 +530,7 @@
           playsinline
           autoplay
           use:video={tracks[shownExtra]}
+          style:transform={lookTransform(lookOf(coachAttrs, shownExtra))}
           aria-label={shownExtra}
         ></video>
       {/if}
@@ -524,10 +557,10 @@
               <button
                 type="button"
                 class="secondary"
-                aria-pressed={myExtra === c}
+                aria-pressed={shownExtra === c}
                 onclick={() => toggleExtra(c)}
               >
-                {myExtra === c ? t('live_remove_extra') : t('live_add_extra')}
+                {shownExtra === c ? t('live_remove_extra') : t('live_add_extra')}
               </button>
             {/if}
           </li>
@@ -555,6 +588,14 @@
       </label>
     </fieldset>
 
+    {#if canTalk}
+      <p class="note">{t('live_mic_allowed')}</p>
+      <p>
+        <button type="button" aria-pressed={talking} onclick={() => void toggleTalk()}>
+          {talking ? t('live_talk_stop') : t('live_talk')}
+        </button>
+      </p>
+    {/if}
     {#if isLearner}
       <p>
         <button type="button" aria-pressed={hand} onclick={() => void toggleHand()}>

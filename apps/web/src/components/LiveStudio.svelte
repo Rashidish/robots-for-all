@@ -5,8 +5,22 @@
   // group, answered, hide), the adults watching, and the session's controls (lock, waiting room,
   // mute everyone, the two streaming switches, end). The panels open and close so a tablet in
   // landscape keeps the main view large. Names are nicknames (FR-23). The cameras and the media
-  // connection come with LS-4b2.
+  // connection: the host's cameras (device and USB, each named, on or off, mirrored, turned),
+  // at most the admin's number live at once, each in the quality levels the switches allow; the
+  // host's mic; the main and extra views and the switches as the host's attributes, which every
+  // learner's page follows (LS-4b2).
   import { onDestroy, onMount } from 'svelte';
+  import type { LocalVideoTrack, Room } from 'livekit-client';
+  import { LAYERS, PLATFORM_DEFAULTS } from '../../../../packages/live/src/policy';
+  import {
+    cameraName,
+    encodingFor,
+    layoutAttributes,
+    liveCameras,
+    lookTransform,
+    turn,
+    type CameraSource
+  } from '../live/layout';
   import { whoEnters } from '../competitions/entrant';
   import { mySessions, type MySession } from '../live/learner';
   import {
@@ -16,6 +30,7 @@
     end,
     handDown,
     hands as loadHands,
+    joinStudio,
     mic,
     mics as loadMics,
     myClasses,
@@ -145,7 +160,10 @@
     if (h.ok) raised = h.value;
     if (q.ok) asked = q.value;
     if (m.ok) micOn = m.value;
-    if (state?.ended) stop();
+    if (state?.ended) {
+      stop();
+      void stopMedia();
+    }
   }
 
   function stop() {
@@ -198,7 +216,196 @@
   const s = () => sessionId ?? '';
   const tk = () => token ?? '';
 
-  onDestroy(stop);
+  // The media connection (LS-4b2).
+  let room: Room | null = null;
+  let media = $state<'off' | 'starting' | 'on'>('off');
+  let sources = $state<CameraSource[]>([]);
+  let previews = $state<Record<string, LocalVideoTrack>>({});
+  let mainView = $state('');
+  let extraView = $state('');
+  let micLive = $state(false);
+  // Not reactive on purpose: the page shows `previews`, copied from it after each change.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const sent = new Map<string, LocalVideoTrack>();
+  const settingsNow = () => ({
+    ...PLATFORM_DEFAULTS,
+    viewChoice: state?.view_choice ?? true,
+    adaptive: state?.adaptive ?? true
+  });
+  const liveNames = $derived(
+    liveCameras(sources, PLATFORM_DEFAULTS.maxCoachCameras).map((c) => c.name)
+  );
+
+  async function startMedia() {
+    if (!token || !sessionId || media !== 'off') return;
+    media = 'starting';
+    const got = await joinStudio(fetch, token, sessionId);
+    if (!got.ok || got.value.status !== 'admitted') {
+      media = 'off';
+      news = t(studioError(got.ok ? '' : got.error));
+      return;
+    }
+    const lk = await import('livekit-client');
+    const r = new lk.Room({ dynacast: true, adaptiveStream: false });
+    r.on(lk.RoomEvent.Disconnected, () => {
+      for (const tr of sent.values()) tr.stop();
+      sent.clear();
+      previews = {};
+      room = null;
+      media = 'off';
+      micLive = false;
+    });
+    try {
+      await r.connect(got.value.url, got.value.token);
+      // Asking once lets the browser name the cameras (USB ones too).
+      const probe = await navigator.mediaDevices.getUserMedia({ video: true });
+      for (const tr of probe.getTracks()) tr.stop();
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter(
+        (d) => d.kind === 'videoinput'
+      );
+      const found: CameraSource[] = [];
+      for (const [i, d] of devices.entries()) {
+        found.push({
+          deviceId: d.deviceId,
+          name: cameraName(
+            '',
+            t('live_studio_camera_n').replace('{n}', String(i + 1)),
+            found.map((f) => f.name)
+          ),
+          on: i === 0,
+          mirror: false,
+          rotate: 0
+        });
+      }
+      room = r;
+      sources = found;
+      media = 'on';
+      await syncCameras();
+      if (!mainView && liveNames[0]) mainView = liveNames[0];
+      news = found.length ? t('live_studio_live') : t('live_studio_no_cameras');
+    } catch {
+      await r.disconnect();
+      media = 'off';
+      news = t('live_studio_camera_blocked');
+    }
+  }
+
+  /** Publishes the cameras switched on and stops the others (FR-5, FR-9). */
+  async function syncCameras() {
+    const r = room;
+    if (!r) return;
+    const lk = await import('livekit-client');
+    const want = liveCameras(sources, PLATFORM_DEFAULTS.maxCoachCameras);
+    for (const [id, tr] of sent) {
+      if (!want.some((w) => w.deviceId === id)) {
+        await r.localParticipant.unpublishTrack(tr, true);
+        sent.delete(id);
+      }
+    }
+    const enc = encodingFor(settingsNow());
+    for (const c of want) {
+      if (sent.has(c.deviceId)) continue;
+      try {
+        const tr = await lk.createLocalVideoTrack({
+          deviceId: { exact: c.deviceId },
+          resolution: {
+            width: enc.top.width,
+            height: enc.top.height,
+            frameRate: enc.top.maxFramerate
+          }
+        });
+        await r.localParticipant.publishTrack(tr, {
+          name: c.name,
+          source: lk.Track.Source.Camera,
+          simulcast: enc.simulcast,
+          videoCodec: 'vp8',
+          videoEncoding: { maxBitrate: enc.top.maxBitrate, maxFramerate: enc.top.maxFramerate },
+          videoSimulcastLayers: enc.lower.map(
+            (q) =>
+              new lk.VideoPreset(
+                LAYERS[q].width,
+                LAYERS[q].height,
+                LAYERS[q].maxBitrate,
+                LAYERS[q].maxFramerate
+              )
+          )
+        });
+        sent.set(c.deviceId, tr);
+      } catch {
+        news = t('live_studio_camera_blocked');
+        c.on = false;
+      }
+    }
+    previews = Object.fromEntries(sent);
+    if (!liveNames.includes(mainView)) mainView = liveNames[0] ?? '';
+    if (!liveNames.includes(extraView) || extraView === mainView) extraView = '';
+  }
+
+  async function toggleCamera(c: CameraSource) {
+    c.on = !c.on;
+    await syncCameras();
+  }
+
+  function rename(c: CameraSource, typed: string) {
+    // A live camera keeps its name: learners follow it by name.
+    if (c.on) return;
+    c.name = cameraName(
+      typed,
+      c.name,
+      sources.filter((x) => x !== c).map((x) => x.name)
+    );
+  }
+
+  async function toggleMic() {
+    if (!room) return;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!micLive);
+      micLive = !micLive;
+    } catch {
+      news = t('live_studio_mic_blocked');
+    }
+  }
+
+  // The layout and switches reach every learner as the host's attributes (FR-7, FR-18).
+  $effect(() => {
+    const attrs = layoutAttributes({
+      main: mainView,
+      extra: extraView || null,
+      looks: Object.fromEntries(
+        sources.map((c) => [c.name, { mirror: c.mirror, rotate: c.rotate }])
+      ),
+      viewChoice: state?.view_choice ?? true,
+      adaptive: state?.adaptive ?? true
+    });
+    if (media === 'on' && room) void room.localParticipant.setAttributes(attrs).catch(() => {});
+  });
+
+  async function stopMedia() {
+    for (const tr of sent.values()) tr.stop();
+    sent.clear();
+    await room?.disconnect();
+  }
+
+  function preview(node: HTMLVideoElement, track: LocalVideoTrack | undefined) {
+    let attached = track;
+    attached?.attach(node);
+    return {
+      update(next: LocalVideoTrack | undefined) {
+        if (next === attached) return;
+        attached?.detach(node);
+        attached = next;
+        attached?.attach(node);
+      },
+      destroy() {
+        attached?.detach(node);
+      }
+    };
+  }
+
+  onDestroy(() => {
+    stop();
+    void stopMedia();
+  });
 </script>
 
 <section class="studio-page" aria-live="polite">
@@ -467,6 +674,101 @@
         </label>
         <p class="hint">{t('live_studio_switches_hint')}</p>
       </fieldset>
+    {/if}
+
+    {#if !state.ended}
+      <section class="media" aria-labelledby="live-studio-media">
+        <h3 id="live-studio-media">{t('live_studio_media')}</h3>
+        {#if media === 'off'}
+          <p class="hint">{t('live_studio_media_hint')}</p>
+          <button type="button" class="button" onclick={() => void startMedia()}>
+            {t('live_studio_go_live')}
+          </button>
+        {:else if media === 'starting'}
+          <p>{t('live_loading')}</p>
+        {:else}
+          <p class="actions">
+            <button
+              type="button"
+              class="button secondary"
+              aria-pressed={micLive}
+              onclick={() => void toggleMic()}
+            >
+              {micLive ? t('live_studio_mic_off') : t('live_studio_mic_on')}
+            </button>
+          </p>
+          <ul class="cams">
+            {#each sources as c (c.deviceId)}
+              <li>
+                {#if previews[c.deviceId]}
+                  <video
+                    muted
+                    playsinline
+                    autoplay
+                    use:preview={previews[c.deviceId]}
+                    style:transform={lookTransform(c)}
+                    aria-label={c.name}
+                  ></video>
+                {/if}
+                <label class="name">
+                  <span>{t('live_studio_camera_name')}</span>
+                  <input
+                    value={c.name}
+                    maxlength="24"
+                    disabled={c.on}
+                    onchange={(e) => rename(c, e.currentTarget.value)}
+                  />
+                </label>
+                <span class="actions">
+                  <button
+                    type="button"
+                    class="button secondary"
+                    aria-pressed={c.on}
+                    disabled={!c.on && liveNames.length >= PLATFORM_DEFAULTS.maxCoachCameras}
+                    onclick={() => void toggleCamera(c)}
+                  >
+                    {c.on ? t('live_studio_camera_stop') : t('live_studio_camera_start')}
+                  </button>
+                  <button
+                    type="button"
+                    class="button secondary"
+                    aria-pressed={c.mirror}
+                    onclick={() => (c.mirror = !c.mirror)}
+                  >
+                    {t('live_studio_mirror')}
+                  </button>
+                  <button
+                    type="button"
+                    class="button secondary"
+                    onclick={() => (c.rotate = turn(c.rotate))}
+                  >
+                    {t('live_studio_turn')}
+                  </button>
+                </span>
+              </li>
+            {/each}
+          </ul>
+          {#if liveNames.length > 0}
+            <div class="row">
+              <span>
+                <label for="live-studio-main">{t('live_studio_main_view')}</label>
+                <select id="live-studio-main" bind:value={mainView}>
+                  {#each liveNames as n (n)}<option value={n}>{n}</option>{/each}
+                </select>
+              </span>
+              <span>
+                <label for="live-studio-extra">{t('live_studio_extra_view')}</label>
+                <select id="live-studio-extra" bind:value={extraView}>
+                  <option value="">{t('live_studio_no_extra')}</option>
+                  {#each liveNames.filter((n) => n !== mainView) as n (n)}
+                    <option value={n}>{n}</option>
+                  {/each}
+                </select>
+              </span>
+            </div>
+          {/if}
+        {/if}
+      </section>
     {/if}
 
     <div class="panels">
@@ -762,6 +1064,49 @@
 
   .switches {
     margin-bottom: var(--space-3);
+  }
+
+  .media {
+    margin-bottom: var(--space-3);
+  }
+
+  .cams {
+    margin: var(--space-2) 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .cams li {
+    display: grid;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cams video {
+    width: 100%;
+    max-width: 20rem;
+    border-radius: var(--radius-card);
+    background: var(--color-text);
+  }
+
+  .name {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .name input {
+    min-height: 48px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 900px) {
+    .cams {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .panels {

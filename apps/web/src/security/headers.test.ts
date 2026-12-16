@@ -163,7 +163,26 @@ describe('security headers', () => {
           )
         );
         expect(policy).not.toMatch(/unsafe|\*/);
-        expect(block(path)['permissions-policy']).toBeUndefined();
+      }
+    });
+
+    it('allow the mic for a learner the coach lets talk, never the camera (LS-4b2)', () => {
+      for (const path of ['/live/*', '/:lang/live/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=()');
+        expect(perms).toContain('microphone=(self)');
+        expect(perms).toContain('usb=()');
+      }
+    });
+
+    it('allow cameras and the mic in the coach studio only', () => {
+      for (const path of ['/live/studio/*', '/:lang/live/studio/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=(self)');
+        expect(perms).toContain('microphone=(self)');
+        expect(block(path)['content-security-policy']).toBe(
+          block('/live/*')['content-security-policy']
+        );
       }
     });
   });

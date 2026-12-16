@@ -3,7 +3,7 @@
 // person (migrations 0236 to 0238), /live/api/ for what also touches the media server (remove,
 // end, a learner's mic: the session service holds its key). The database checks every call;
 // these helpers only shape the requests and the lists the studio shows.
-import type { Result } from './learner';
+import type { Joined, Result } from './learner';
 
 type Fetch = typeof fetch;
 
@@ -135,6 +135,10 @@ export const setSwitches = (
   });
 export const cancel = (f: Fetch, token: string, session: string) =>
   rpc<null>(f, token, 'live_cancel', { p_session: session });
+
+/** The host's own join token for the media server (LS-4b2): hosts are always admitted. */
+export const joinStudio = (f: Fetch, token: string, session: string) =>
+  post<Joined>(f, token, '/live/api/join', { session });
 
 /** Through the session service: it also tells the media server. */
 export const remove = (f: Fetch, token: string, session: string, identity: string) =>
