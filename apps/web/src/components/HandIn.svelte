@@ -151,6 +151,10 @@
       comment: string | null;
     }[]
   >([]);
+  /** AI checks of those hand-ins (submissions SUB-4a2), by hand-in id: fixed values only. */
+  let aiChecks = $state<
+    Record<string, { version: number; verdict: string; code_tip: string; notes_tip: string }>
+  >({});
   interface Taken {
     key: number;
     shot: string | null;
@@ -314,6 +318,16 @@
       });
       const list: unknown = mine.ok ? await mine.json() : [];
       if (Array.isArray(list)) earlier = list as typeof earlier;
+      const checks = await fetch('/db/rest/v1/rpc/my_hand_in_checks', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_lesson: lesson })
+      });
+      const found: unknown = checks.ok ? await checks.json() : [];
+      if (Array.isArray(found))
+        aiChecks = Object.fromEntries(
+          (found as ({ id: string } & (typeof aiChecks)[string])[]).map((c) => [c.id, c])
+        );
     } catch {
       // Offline: storage shows next time.
     }
@@ -770,6 +784,16 @@
               {t('submit_version').replace('{n}', String(e.version))} · {new Date(
                 e.handed_in_at
               ).toLocaleDateString()} · {t(`submit_status_${e.status}`)}
+              {#if aiChecks[e.id]?.version === e.version}
+                {@const c = aiChecks[e.id]}
+                <br /><span data-testid="ai-checked">
+                  {t('submit_ai_checked').replace('{verdict}', t(`submit_ai_${c?.verdict}`))}
+                </span>
+                {#each [c?.code_tip, c?.notes_tip].filter((x) => x && x !== 'none') as tip (tip)}
+                  <br />{t(`submit_ai_tip_${tip}`)}
+                {/each}
+                <br /><small class="muted">{t('submit_ai_note')}</small>
+              {/if}
               {#if e.feedback}
                 <br />{t('submit_feedback').replace(
                   '{fb}',

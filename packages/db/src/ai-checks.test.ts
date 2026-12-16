@@ -200,6 +200,28 @@ describe('AI checks (SUB-4a1)', () => {
     expect(await take()).toHaveLength(1);
   });
 
+  it('shows the learner their own checks of a lesson, only while the switch is on (SUB-4a2)', async () => {
+    await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+    await switchOn();
+    await consent();
+    await handIn(learner);
+    const [run] = await take();
+    if (!run) throw new Error('no run');
+    await record(run.run_id, 'have_a_look');
+    const mine = (who: string) =>
+      asLearner(
+        who,
+        `select version, verdict, code_tip, notes_tip
+                        from public.my_hand_in_checks('p2-mcu-01')`
+      );
+    expect(await mine(learner)).toEqual([
+      { version: 1, verdict: 'have_a_look', code_tip: 'none', notes_tip: 'notes_short' }
+    ]);
+    expect(await mine(other)).toEqual([]);
+    await t.as(ROOT, `select public.set_legal_switch('ai_checks', false)`);
+    expect(await mine(learner)).toEqual([]);
+  });
+
   it('gives the files service the program of a live run only', async () => {
     await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
     await switchOn();

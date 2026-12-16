@@ -5930,5 +5930,22 @@
   "lab_board_why_serial": "Leave it alone: the board talks to the phone or computer through it.",
   "lab_board_why_flash": "Leave it alone: the board's memory chip uses it.",
   "lab_board_why_input_only": "Use with care: this pin can only read. It can't switch an LED or a motor on.",
-  "lesson_code_boards": "Works with: {n}."
+  "lesson_code_boards": "Works with: {n}.",
+  "children_checks_title": "AI checks of hand-ins",
+  "children_checks_about": "When this is on, an AI checks the programs and notes your child hands in for a lesson and says whether the work looks good or is worth another look, with a short tip. We take names out first and never send your child's name, nickname, school or a video. The AI company's computers are outside South Africa. It is never a mark, and your child can always ask the teacher instead. If you say no, the teacher checks the work and your child loses nothing.",
+  "children_checks_consent": "I'm this child's parent or guardian, I've read this, and I allow an AI to check the work my child hands in.",
+  "children_checks_turn_on": "Turn AI checks on",
+  "children_checks_turn_off": "Turn AI checks off",
+  "children_checks_turned_on": "AI checks are on for your child.",
+  "children_checks_turned_off": "AI checks are off for your child.",
+  "submit_ai_checked": "AI checked: {verdict}",
+  "submit_ai_looks_good": "looks good",
+  "submit_ai_have_a_look": "have another look",
+  "submit_ai_tip_code_unfinished": "Your program stops short of what the lesson asks.",
+  "submit_ai_tip_code_off_brief": "Your program does something different from what the lesson asks.",
+  "submit_ai_tip_code_did_not_run": "Your program did not run. Try it in the simulator.",
+  "submit_ai_tip_notes_short": "Say a bit more in your notes about what you made and tested.",
+  "submit_ai_tip_notes_off_topic": "Write your notes about this work.",
+  "submit_ai_note": "Written by AI. AI can be wrong. Not sure? Ask your teacher.",
+  "submit_ai_unsure": "the AI was not sure"
 }
