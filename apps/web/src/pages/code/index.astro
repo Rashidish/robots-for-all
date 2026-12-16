@@ -10,7 +10,7 @@ const labels = editorLabels(m);
 ---
 
 <BaseLayout title={m.code_title()} wide>
-  <div class="app-bar">
+  <div class="app-bar light-only">
     <h1>{m.code_title()}</h1>
     <p>{m.code_intro()}</p>
   </div>
@@ -30,7 +30,6 @@ const labels = editorLabels(m);
     padding: var(--space-2) var(--space-4);
     background: var(--color-accent);
     color: var(--color-on-accent);
-    color-scheme: light;
   }
   .app-bar h1 {
     margin: 0;
