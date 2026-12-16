@@ -4,7 +4,9 @@
   // for. The teacher submits it for pre-moderation; the principal or a DH who didn't write it
   // approves it (locked, this version kept) or returns it. Changing an approved task starts the
   // next version, approved again before it counts. ASM-4b3: the school's own rubrics (FR-T2) and
-  // a printable task, for learners or for staff with the memo.
+  // a printable task, for learners or for staff with the memo. ASM-8a: the AI's first moderation
+  // findings beside each task waiting for the SMT (advice only; the DH decides and says whether
+  // they agree with each finding). Nothing shows while the `ai_moderation` switch is off.
   import type { AccountClient } from '../account/client';
   import type { PlanSlot } from '../account/programme';
   import RubricsPanel from './RubricsPanel.svelte';
@@ -55,6 +57,14 @@
   let busy = $state(false);
   let message = $state('');
   let loadedFor = '';
+  interface AiFinding {
+    area: string;
+    level: 'blocking' | 'advisory' | 'ok';
+    finding: string;
+    fix: string | null;
+    agreed: boolean | null;
+  }
+  let aiFindings = $state<Record<string, AiFinding[]>>({});
 
   const forGrade = $derived(rubrics.filter((r) => r.grades.includes(grade)));
   const wrong = $derived(problems(form));
@@ -67,6 +77,7 @@
         loadRubrics()
       ]);
       tasks = list ?? [];
+      if (smt) await loadFindings();
     } catch {
       message = t('account_error');
     }
@@ -78,6 +89,31 @@
       void load();
     }
   });
+
+  async function loadFindings() {
+    const waiting = tasks.filter((x) => x.status === 'submitted' && !x.i_saved);
+    const found = await Promise.all(
+      waiting.map((x) =>
+        client
+          .rpc<AiFinding[]>('task_ai_findings_for', { p_task: x.id })
+          .then((rows) => [x.id, rows ?? []] as const)
+          .catch(() => [x.id, []] as const)
+      )
+    );
+    aiFindings = Object.fromEntries(found);
+  }
+
+  async function agree(task: string, area: string, on: boolean) {
+    busy = true;
+    try {
+      await client.rpc('agree_ai_finding', { p_task: task, p_area: area, p_agree: on });
+      await loadFindings();
+    } catch {
+      message = t('account_error');
+    } finally {
+      busy = false;
+    }
+  }
 
   async function loadRubrics() {
     mine = (await client.rpc<SchoolRubric[]>('school_rubrics', { p_org: orgId })) ?? [];
@@ -332,6 +368,45 @@
       </p>
       <p class="brief">{x.brief}</p>
       {#if x.memo}<p class="memo"><strong>{t('task_field_memo')}:</strong> {x.memo}</p>{/if}
+      {#if aiFindings[x.id]?.length}
+        <section class="ai card" data-testid="task-ai-findings" aria-label={t('task_ai_title')}>
+          <h5>{t('task_ai_title')}</h5>
+          <p class="muted">{t('task_ai_note')}</p>
+          <ul>
+            {#each aiFindings[x.id] ?? [] as f (f.area)}
+              <li class={f.level}>
+                <span class="chip">{t(`task_ai_level_${f.level}`)}</span>
+                <strong>{t(`task_ai_area_${f.area}`)}:</strong>
+                {f.finding}
+                {#if f.fix}<br />{fill(t('task_ai_fix'), { fix: f.fix })}{/if}
+                <span class="agree">
+                  {#if f.agreed !== null}
+                    <span class="muted">
+                      {t(f.agreed ? 'task_ai_agreed' : 'task_ai_disagreed')}
+                    </span>
+                  {/if}
+                  <button
+                    type="button"
+                    class="plain"
+                    disabled={busy || f.agreed === true}
+                    onclick={() => agree(x.id, f.area, true)}
+                  >
+                    {t('task_ai_agree')}
+                  </button>
+                  <button
+                    type="button"
+                    class="plain"
+                    disabled={busy || f.agreed === false}
+                    onclick={() => agree(x.id, f.area, false)}
+                  >
+                    {t('task_ai_disagree')}
+                  </button>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
       <p class="actions">
         <button
           type="button"
@@ -409,5 +484,44 @@
   .review {
     border-block-start: 1px solid var(--color-border);
     padding-block: 0.5rem;
+  }
+  .ai {
+    margin-block: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+  .ai h5 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+  .ai ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .ai li {
+    padding-block: 0.4rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .ai li.blocking {
+    border-inline-start: 4px solid var(--color-error);
+    padding-inline-start: 0.5rem;
+  }
+  .chip {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .agree {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-block-start: 0.25rem;
   }
 </style>

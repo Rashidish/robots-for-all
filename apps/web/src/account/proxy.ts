@@ -338,6 +338,8 @@ export const RPC = new Set([
   'save_task',
   'submit_task',
   'moderate_task',
+  'task_ai_findings_for',
+  'agree_ai_finding',
   'programme_tasks',
   'publish_task_brief',
   'allocate_task',
