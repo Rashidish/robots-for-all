@@ -80,7 +80,10 @@ export const FEATURES = [
   // sub-switch of the voice module, on.
   'voice_topics',
   // Modules MOD-g4c (§5.8): Junior's Stories, a sub-switch of the Junior module, on.
-  'junior_stories'
+  'junior_stories',
+  // Modules MOD-g4d (§5.8): the lesson page's answer sheet link, a sub-switch of the lessons
+  // module, on (sheets already printed keep their codes).
+  'answer_sheets'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

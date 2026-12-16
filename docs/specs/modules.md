@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.26 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.27 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -236,6 +236,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.24 | 2026-12-14 | MOD-g4a built: Build together's room length read by the rooms service, 15 minutes to 2 hours (migration 0200) |
 | 0.25 | 2026-12-14 | MOD-g4b built: the kit store's orders a day per adult, 1 to 10, platform only (migration 0201) |
 | 0.26 | 2026-12-16 | MOD-g4c built: Junior's Stories is a sub-switch of the Junior module (`junior.stories`, site switch `junior_stories`, on; migration 0252). Off, `/code/junior/stories/` says so and loads nothing, and the Junior page hides its link. |
+| 0.27 | 2026-12-16 | MOD-g4d built: answer sheets are a sub-switch of the lessons module (`lessons.answer_sheets`, site switch `answer_sheets`, on; migration 0253). Off, lesson pages drop the answer sheet link; codes on printed sheets still work. |
 | 0.12 | 2026-12-13 | MOD-d2 built: the admin's Modules page (school, club, family and foundation consoles) and Modules for each class |
 | 0.11 | 2026-12-13 | MOD-d1 built (migration 0184): off for centres, classes and teachers, teachers' own class, requests for modules not included |
 | 0.10 | 2026-12-13 | MOD-c4 built (migration 0183): each kind of competition per organisation, community projects; the newsletter and parts pages keep their platform switches |
