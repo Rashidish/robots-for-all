@@ -5949,5 +5949,9 @@
   "submit_ai_note": "Written by AI. AI can be wrong. Not sure? Ask your teacher.",
   "submit_ai_unsure": "the AI was not sure",
   "submit_ai_tip_photo_unclear": "Take a photo where the build and how it moves can be seen.",
-  "submit_ai_tip_photo_off_task": "Your photos don't seem to show the build for this lesson."
+  "submit_ai_tip_photo_off_task": "Your photos don't seem to show the build for this lesson.",
+  "submit_ai_appeal": "Ask my teacher to look",
+  "submit_ai_appealed": "You asked your teacher to look at this.",
+  "submit_ai_answered": "Your teacher looked at this.",
+  "submit_ai_asked_teacher": "Asked you to look at the AI check"
 }

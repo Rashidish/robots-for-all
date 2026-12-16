@@ -50,6 +50,8 @@
       notes_tip: string;
       photo_tip?: string;
       confidence: number;
+      appealed_at?: string | null;
+      answered_at?: string | null;
     }[];
   }
 
@@ -90,7 +92,7 @@
         'id,context,context_ref,learner_ids,version,handed_in_at,late,built_working,status,' +
           'submission_items(type,position,prompt,body,sheet_code,runs,object_key,description,face_check),' +
           'submission_feedback(kind,comment,given_at),' +
-          'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence)',
+          'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence,appealed_at,answered_at)',
         `learner_ids=ov.{${[...roster.keys()].join(',')}}&order=handed_in_at.desc&limit=200`
       );
       void loadPhotos(rows);
@@ -225,6 +227,9 @@
                 ? t('progress_handin_late')
                 : t('progress_handin_on_time')}
             </p>
+            {#if ai?.appealed_at && !ai.answered_at}
+              <p class="note" data-testid="ai-appeal">{t('submit_ai_asked_teacher')}</p>
+            {/if}
             {#if ai}
               <p data-testid="ai-checked">
                 {t('submit_ai_checked').replace(

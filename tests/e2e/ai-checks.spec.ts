@@ -79,8 +79,11 @@ test('a parent turns AI checks on and off, only while the switch is on', async (
   expect(overflow).toBe(false);
 });
 
-test('the learner sees "AI checked" with a tip on the hand-in screen', async ({ page }) => {
+test('the learner sees "AI checked" with a tip, and can ask the teacher to look', async ({
+  page
+}) => {
   const LEARNER = '11111111-1111-4111-8111-111111111111';
+  const appeals: unknown[] = [];
   await page.route('**/db/rest/v1/rpc/**', (route) => {
     const url = route.request().url();
     return route.fulfill(
@@ -97,17 +100,19 @@ test('the learner sees "AI checked" with a tip on the hand-in screen', async ({ 
                 comment: null
               }
             ]
-          : url.endsWith('/my_hand_in_checks')
-            ? [
-                {
-                  id: 's1',
-                  version: 1,
-                  verdict: 'have_a_look',
-                  code_tip: 'code_unfinished',
-                  notes_tip: 'none'
-                }
-              ]
-            : [{ used_bytes: 0, limit_bytes: 52428800, warn: false, full_now: false }]
+          : url.endsWith('/appeal_ai_check')
+            ? (appeals.push(route.request().postDataJSON()), true)
+            : url.endsWith('/my_hand_in_checks')
+              ? [
+                  {
+                    id: 's1',
+                    version: 1,
+                    verdict: 'have_a_look',
+                    code_tip: 'code_unfinished',
+                    notes_tip: 'none'
+                  }
+                ]
+              : [{ used_bytes: 0, limit_bytes: 52428800, warn: false, full_now: false }]
       )
     );
   });
@@ -138,6 +143,9 @@ test('the learner sees "AI checked" with a tip on the hand-in screen', async ({ 
   await expect(
     page.getByText('Written by AI. AI can be wrong. Not sure? Ask your teacher.')
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Ask my teacher to look' }).click();
+  await expect(page.getByText('You asked your teacher to look at this.')).toBeVisible();
+  expect(appeals).toEqual([{ p_submission: 's1' }]);
 });
 
 test('the teacher sees the AI check beside the hand-in, and when it was unsure', async ({
@@ -214,7 +222,9 @@ test('the teacher sees the AI check beside the hand-in, and when it was unsure',
                   code_tip: 'none',
                   notes_tip: 'notes_short',
                   photo_tip: 'photo_unclear',
-                  confidence: 0.4
+                  confidence: 0.4,
+                  appealed_at: '2026-12-06T08:00:00Z',
+                  answered_at: null
                 }
               ]
             }
@@ -227,11 +237,12 @@ test('the teacher sees the AI check beside the hand-in, and when it was unsure',
   await page.goto('/account/');
   await page.locator('summary', { hasText: 'Grade 6A' }).click();
   await page.locator('summary', { hasText: 'Work handed in' }).click();
+  await expect(page.getByTestId('ai-appeal')).toHaveText('Asked you to look at the AI check');
   const checked = page.getByTestId('ai-checked');
   await expect(checked).toContainText('AI checked: have another look (the AI was not sure)');
   await expect(checked).toContainText('Say a bit more in your notes');
   await expect(checked).toContainText('Take a photo where the build and how it moves can be seen.');
   expect(select).toContain(
-    'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence)'
+    'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence,appealed_at,answered_at)'
   );
 });
