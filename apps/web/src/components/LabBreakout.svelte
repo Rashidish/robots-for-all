@@ -94,6 +94,9 @@
     const mid = (x1 + x2) / 2;
     return `M${String(x1)} ${String(y1)} C${String(mid)} ${String(y1)} ${String(mid)} ${String(y2)} ${String(x2)} ${String(y2)}`;
   };
+  // EL-13a: a join between two parts' legs, out into its lane and back (never through a part).
+  const joinPath = (j: Breakout['joins'][number]) =>
+    `M${String(B.partX)} ${String(j.from.y)} H${String(j.x)} V${String(j.to.y)} H${String(B.partX)}`;
   const tagText = (leg: Breakout['parts'][number]['legs'][number]) =>
     leg.tag.kind === 'pin'
       ? pinLabel(leg.tag.name)
@@ -141,6 +144,14 @@
       </text>
     {/each}
   {/if}
+  {#each breakout.joins as j (`${j.from.part}.${j.from.pin}-${j.to.part}.${j.to.pin}`)}
+    <path
+      d={joinPath(j)}
+      stroke={COLOUR[j.job]}
+      class="wire join"
+      data-join={`${j.from.part}.${j.from.pin} ${j.to.part}.${j.to.pin}`}
+    />
+  {/each}
   {#each breakout.parts as part (part.id)}
     {#each part.legs as leg (leg.pin)}
       {#if leg.to}
@@ -306,6 +317,9 @@
   .wire {
     fill: none;
     stroke-width: 3;
+  }
+  .join {
+    stroke-linejoin: round;
   }
   .card {
     fill: var(--color-surface);

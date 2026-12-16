@@ -72,13 +72,30 @@ export interface BreakoutPart {
   legs: BreakoutLeg[];
 }
 
+/**
+ * A wire between two parts' legs that meet away from the board's pins (EL-13a): drawn out from
+ * the first leg into its own lane left of the parts, down or up, and into the second, so it never
+ * crosses a part. A join on a pin's net needs none: each leg already has a wire from the pin.
+ */
+export interface BreakoutJoin {
+  from: { part: string; pin: string; y: number };
+  to: { part: string; pin: string; y: number };
+  /** The lane's x, between the board's wires and the parts. */
+  x: number;
+  job: Job;
+}
+
 export interface Breakout {
   /** The controller (a micro:bit) or a battery pack standing in for it; null when neither. */
   hub: { id: string; kind: 'microbit' | 'battery' } | null;
   pins: BreakoutPin[];
   parts: BreakoutPart[];
+  joins: BreakoutJoin[];
   height: number;
 }
+
+/** How far apart the join lanes are, and how many before they start again. */
+export const JOIN_LANE = { gap: 7, count: 8 } as const;
 
 export function jobOf(pin: string): Job {
   if (pin === '3V' || pin === '+') return 'power';
@@ -142,8 +159,28 @@ export function layoutBreakout(circuit: Circuit, allPins = false): Breakout {
     parts.push({ id: p.id, kind: p.kind, y, height, legs });
     y += height + B.partGap;
   }
+  // EL-13a: the legs on each net with no board pin, joined in a chain, one lane per wire.
+  const nets = new Map<number, { part: string; pin: string; y: number }[]>();
+  for (const bp of parts) {
+    const p = others.find((q) => q.id === bp.id);
+    if (!p) continue;
+    for (const leg of bp.legs) {
+      if (leg.to) continue;
+      const n = node(point(p, leg.pin));
+      nets.set(n, [...(nets.get(n) ?? []), { part: bp.id, pin: leg.pin, y: leg.y }]);
+    }
+  }
+  const joins: BreakoutJoin[] = [];
+  for (const legs of nets.values())
+    for (let i = 1; i < legs.length; i++) {
+      const from = legs[i - 1];
+      const to = legs[i];
+      if (!from || !to) continue;
+      const lane = joins.length % JOIN_LANE.count;
+      joins.push({ from, to, x: B.partX - 10 - lane * JOIN_LANE.gap, job: 'other' });
+    }
   const pinsBottom = pins.length ? (pins.at(-1)?.y ?? 0) + B.pinGap : B.top;
-  return { hub, pins, parts, height: Math.max(pinsBottom, y) + B.top };
+  return { hub, pins, parts, joins, height: Math.max(pinsBottom, y) + B.top };
 }
 
 /** The y of a board pin, for drawing a wire to it. */
