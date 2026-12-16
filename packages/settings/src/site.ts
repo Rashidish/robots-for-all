@@ -92,7 +92,10 @@ export const FEATURES = [
   // Modules MOD-g4e (§5.8): the electronics lab's sub-switches, on. Saving: My circuits on the
   // phone. Hand in: a lesson's hand-in asks for a circuit from the lab.
   'lab_saving',
-  'lab_hand_in'
+  'lab_hand_in',
+  // Modules MOD-g4f (§5.8): the public certificate check page (/verify/), a sub-switch of the
+  // certificates module, on.
+  'cert_check'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

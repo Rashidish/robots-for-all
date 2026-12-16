@@ -37,6 +37,7 @@
     "voice_courses": true,
     "voice_events": true,
     "lab_saving": true,
-    "lab_hand_in": true
+    "lab_hand_in": true,
+    "cert_check": true
   }
 }

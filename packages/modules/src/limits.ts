@@ -87,7 +87,8 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'junior.stories', module: 'junior', feature: 'junior_stories' },
   { id: 'lessons.answer_sheets', module: 'lessons', feature: 'answer_sheets' },
   { id: 'electronics_lab.saving', module: 'electronics_lab', feature: 'lab_saving' },
-  { id: 'electronics_lab.hand_in', module: 'electronics_lab', feature: 'lab_hand_in' }
+  { id: 'electronics_lab.hand_in', module: 'electronics_lab', feature: 'lab_hand_in' },
+  { id: 'certificates.check_page', module: 'certificates', feature: 'cert_check' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

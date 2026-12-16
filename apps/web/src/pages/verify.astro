@@ -7,6 +7,8 @@ import { featureOn } from '../site';
 import { getCourses } from '../courses/load';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+// Modules MOD-g4f: the page's own sub-switch of the certificates module.
+const checking = featureOn('cert_check');
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(([key]) => /^(verify|badge|comp_cert|comp_award)_/.test(key))
@@ -18,7 +20,9 @@ const courses = Object.fromEntries((await getCourses()).map(({ course: c }) => [
 <BaseLayout title={m.verify_title()}>
   <h1>{m.verify_title()}</h1>
   <p>{m.verify_intro()}</p>
-  {open ? (
+  {!checking ? (
+    <p>{m.verify_off()}</p>
+  ) : open ? (
     <div id="verify" data-labels={JSON.stringify(labels)} data-courses={JSON.stringify(courses)}>
       <p>{m.account_loading()}</p>
     </div>

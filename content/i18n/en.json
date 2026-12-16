@@ -6605,5 +6605,6 @@
   "comp_voice_three": "Three.",
   "comp_voice_two": "Two.",
   "comp_voice_one": "One.",
-  "comp_voice_time": "Time's up!"
+  "comp_voice_time": "Time's up!",
+  "verify_off": "Checking certificates isn't available on this site at the moment."
 }
