@@ -629,6 +629,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
+### Junior tab (spec `docs/specs/junior-tab.md` v0.1, approved in principle 2026-12-16)
+
+- [ ] **JT-a: the Junior tab and home** (JT-1, JT-3, JT-4, JT-11, JT-12): a Junior tab on the home page at `/junior/`, six picture tiles (Code, Stories, Build, Parts, Stay safe, My badges), the picture-block editor moved to `/junior/code/` with a redirect, Junior items gathered from their marks, module switch.
+- [ ] **JT-b: Junior only in the Junior tab** (JT-2): every Junior item removed from other tabs, lesson lists, search, *Next lesson* links and topic pages; a build check that no page outside `/junior/` links to one.
+- [ ] **JT-c: spoken, safe and signed in** (JT-5 to JT-8, JT-10): screens read aloud, one Home button, the grown-up gate, Grade R–2 sign-in lands on Junior, the *For grown-ups* corner.
+- [ ] ⏸ **Owner:** choose the guide character (the meerkat lookout from *Stop! Think! Ask!* suggested); then **JT-d** draws it (JT-9).
+
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)
 
 - [ ] **IN-a: the inventory page** (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14): every adult, never children (server-checked); kits and parts by catalogue id; consumables with reorder levels and alerts; stock take; offline sync; the platform on/off switch and its sub-switches in the back office (server-checked); audit log.
