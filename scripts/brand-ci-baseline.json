@@ -14,8 +14,6 @@
     "apps/web/src/components/JuniorBoard.astro": 10,
     "apps/web/src/components/JuniorParts.astro": 3,
     "apps/web/src/components/LabLibrary.svelte": 1,
-    "apps/web/src/components/LabMicrobit.svelte": 11,
-    "apps/web/src/components/LabSheet.svelte": 14,
     "apps/web/src/components/Organisations.svelte": 1,
     "apps/web/src/components/ParentBadgeWall.svelte": 3,
     "apps/web/src/components/SimSensors.svelte": 4,
