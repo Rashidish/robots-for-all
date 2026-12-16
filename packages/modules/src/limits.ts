@@ -271,6 +271,21 @@ export const LIMITS: readonly LimitDef[] = [
     source: 'room_voice_check max_minutes'
   },
   {
+    id: 'build_together_voice.child_minutes_day',
+    module: 'build_together_voice',
+    kind: 'quota',
+    unit: 'minutes',
+    per: 'child',
+    window: 'day',
+    direction: 'max',
+    default: 30,
+    floor: 0,
+    ceiling: 120,
+    safety: true,
+    levels: ['platform'],
+    source: 'room_voice_check child_time'
+  },
+  {
     id: 'submissions.file_bytes',
     module: 'submissions',
     kind: 'size',

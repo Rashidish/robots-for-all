@@ -5064,6 +5064,7 @@
   "module_limits_build_together_learners_per_room": "Learners in a Build together room",
   "module_limits_build_together_room_minutes": "Minutes a Build together room stays open",
   "module_limits_build_together_voice_minutes_per_room": "Minutes people may talk in a Build together room",
+  "module_limits_build_together_voice_child_minutes_day": "Minutes a child may talk in Build together in a day",
   "module_list_intro": "What your organisation has. You can switch a module off for a centre, class or teacher, and back on. To have something that isn't included, ask for it.",
   "module_list_loading": "Loading the modules…",
   "module_list_on": "On",

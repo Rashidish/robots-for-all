@@ -111,7 +111,8 @@ describe('Build together voice (migration 0258)', () => {
       allowed: true,
       why: null,
       max_minutes: 30,
-      used_minutes: 0
+      used_minutes: 0,
+      children: false
     });
     expect(await t.as(TEACHER, `select public.build_together_voice_settings() as s`)).toEqual([
       { s: { adults: true, family: false } }
@@ -209,5 +210,113 @@ describe('Build together voice (migration 0258)', () => {
       `update public.room_voice_reports set reported_at = now() - interval '13 months'`
     );
     expect(await t.service(`select public.forget_old_voice_reports() as n`)).toEqual([{ n: 1 }]);
+  });
+
+  it('children in a class room: only with the legal switch, the teacher’s room switch and consent (0259)', async () => {
+    const r = await room(TEACHER, 'class', cls);
+    const kids = async () => check(r, [thandi], [TEACHER]);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'children' });
+
+    // BT-18: the owner records the lawyer's confirmation, all fields, then switches it on.
+    await expect(
+      t.as(OWNER, `select public.set_legal_switch('children_voice', true)`)
+    ).rejects.toThrow(/sign-off first/);
+    await expect(
+      t.as(
+        OWNER,
+        `select public.record_children_voice_signoff(false, 'A Lawyer', 'Firm Inc', current_date, null)`
+      )
+    ).rejects.toThrow(/tick/);
+    await expect(
+      t.as(
+        OWNER,
+        `select public.record_children_voice_signoff(true, '', 'Firm Inc', current_date, null)`
+      )
+    ).rejects.toThrow(/name and firm/);
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.record_children_voice_signoff(true, 'A Lawyer', 'Firm Inc', current_date, null)`
+      )
+    ).rejects.toThrow(/only the owner/);
+    await t.as(
+      OWNER,
+      `select public.record_children_voice_signoff(true, 'A Lawyer', 'Firm Inc', current_date, 'REF-1')`
+    );
+    await t.as(OWNER, `select public.set_legal_switch('children_voice', true)`);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'teacher' });
+
+    // Only the class's teacher turns voice on for the room; never a learner.
+    await expect(t.as(PARENT, `select public.set_room_voice($1, true)`, [r])).rejects.toThrow(
+      /only the class's teacher/
+    );
+    await t.as(TEACHER, `select public.set_room_voice($1, true)`, [r]);
+    expect(
+      await t.as(TEACHER, `select voice_children_on from public.class_room_voice($1)`, [cls])
+    ).toEqual([{ voice_children_on: true }]);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'consent' });
+
+    // The parent consents to the wording in use now.
+    await expect(
+      t.as(PARENT, `select public.set_build_voice_consent($1, true, '0.9')`, [thandi])
+    ).rejects.toThrow(/wording has changed/);
+    await expect(
+      t.as(TEACHER, `select public.set_build_voice_consent($1, true, '1.0')`, [thandi])
+    ).rejects.toThrow(/parent or guardian/);
+    await t.as(PARENT, `select public.set_build_voice_consent($1, true, '1.0')`, [thandi]);
+    expect(await kids()).toEqual({
+      allowed: true,
+      why: null,
+      max_minutes: 30,
+      used_minutes: 0,
+      children: true
+    });
+    expect(
+      await t.as(
+        PARENT,
+        `select voice_on from public.my_children_build_voice() where learner_id = $1`,
+        [thandi]
+      )
+    ).toEqual([{ voice_on: true }]);
+
+    // The daily cap per child.
+    for (let i = 0; i < 30; i += 1)
+      await t.service(`select public.room_voice_minute($1, $2)`, [r, [thandi]]);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'child_time' });
+    await t.owner(`delete from public.room_voice_child_days`);
+    await t.owner(`update public.room_log set voice_minutes = 0 where id = $1`, [r]);
+    expect(await kids()).toMatchObject({ allowed: true });
+
+    // A new consent wording turns children's voice off and old consents stop counting.
+    await t.as(OWNER, `select public.set_children_voice_notice('1.1')`);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'children' });
+    expect(
+      await t.owner(
+        `select is_on, lawyer_signed_off_at from public.legal_switches where key = 'children_voice'`
+      )
+    ).toEqual([{ is_on: false, lawyer_signed_off_at: null }]);
+    await t.as(
+      OWNER,
+      `select public.record_children_voice_signoff(true, 'A Lawyer', 'Firm Inc', current_date, null)`
+    );
+    await t.as(OWNER, `select public.set_legal_switch('children_voice', true)`);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'consent' });
+    await t.as(PARENT, `select public.set_build_voice_consent($1, true, '1.1')`, [thandi]);
+    expect(await kids()).toMatchObject({ allowed: true });
+
+    // The teacher turns it off; then the legal switch off works at once.
+    await t.as(TEACHER, `select public.set_room_voice($1, false)`, [r]);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'teacher' });
+    await t.as(TEACHER, `select public.set_room_voice($1, true)`, [r]);
+    await t.as(OWNER, `select public.set_legal_switch('children_voice', false)`);
+    expect(await kids()).toMatchObject({ allowed: false, why: 'children' });
+    const audit = await t.owner<{ action: string }>(
+      `select distinct action from public.audit_log where action in ('rooms.child_voice_room', 'rooms.child_voice_notice', 'legal.signoff') order by 1`
+    );
+    expect(audit.map((a) => a.action)).toEqual([
+      'legal.signoff',
+      'rooms.child_voice_notice',
+      'rooms.child_voice_room'
+    ]);
   });
 });
