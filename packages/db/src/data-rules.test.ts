@@ -69,6 +69,7 @@ const ANON_FUNCTIONS = [
   'link_child',
   'link_moderation_mark',
   'link_sign_moderation',
+  'live_cam_claim',
   'moderation_pack',
   'module_on',
   'module_stopped_by',
