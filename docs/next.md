@@ -20,6 +20,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-17 (planning chat): §7 full names: an event's results may show children's names only under `docs/specs/event-names.md`.
 - 2026-12-16 (planning chat): §7 collect the minimum: learners' birth year and month, entered by the parent, approved for impact age groups and event age categories (access and profile AP-17a).
 - 2026-12-16 (planning chat): §2.6 free at the core: registering is free, and anyone can try the first 5 of everything without registering (spec `docs/specs/access-and-profile.md`).
 
@@ -631,6 +632,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
+
+### Children's names at events (spec `docs/specs/event-names.md` v0.1, approved in principle 2026-12-16)
+
+- [ ] **EN-a: the switch and requests** (EN-1 to EN-3, EN-9): legal switch `child_names_at_events` (off); an organiser's request with justification, where and how long; our approval with a reason; audit log.
+- [ ] **EN-b: parents and display** (EN-4 to EN-6, EN-8): per-child, per-event Yes/No to the parent, withdrawal at any time, name levels, names only on that event's pages, revert after the results period.
+- [ ] **EN-c: names to other bodies** (EN-7): listed and told to parents; outside South Africa only after the lawyer's transfer check.
+- ⏸ Lawyer (lawyer review §3.7) before the switch can be turned on.
 
 ### Access tiers and the learner profile for life (spec `docs/specs/access-and-profile.md` v0.3, approved in principle 2026-12-16)
 

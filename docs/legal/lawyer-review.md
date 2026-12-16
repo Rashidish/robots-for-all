@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.40 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.41 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -209,6 +209,10 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 
 Signed out, anyone may try the first 5 of everything; nothing is saved and no personal data is collected. Any adult may register free with *I'm 18 or older* and see every lesson read-only, never children's data. Learners sign in on any device with a robot name (or, in Grades R–2, two pictures and four number tiles) and a picture PIN; a parent is told when a new device signs in. When a learner moves school, the parent approves with a one-time code; badges and history move with the learner, while the old school keeps its formal marks. **Adult age screen (AP-6a):** a neutral age screen asks for the full birth date (no default, no hint); only the birth year and month are stored, for age groups in impact reports; an under-18 date leads to the learner route with no retry for 24 hours; an adult account found to be a child is paused and its data deleted after 14 days without a parent's consent. **For the lawyer:** whether this neutral age screen is reasonable under POPIA for a tier that opens no children's data, and whether keeping the year and month is justified for impact reporting (s10 minimality); what must happen when an underage adult account is found (pause, delete, tell a parent); whether collecting **learners' birth year and month** (entered by the parent at enrolment, no day; for impact age groups and for age categories in competitions and events, where organisers see only the category) is justified under s10 and covered by the parent's consent, and what the consent wording must say (AP-17a); whether the new-device notice and the transfer approval meet POPIA s35 (consent of a competent person) and the conditions for further processing; what may and must move between schools, and what the old school must keep or delete (with SA-SAMS); whether an evaluation pass needs terms of its own. **Switch:** the transfer (AP-d) stays off until signed off.
 
+### 3.7 Children's names at events (event names EN-1 to EN-10, owner 2026-12-16)
+
+Children appear by nickname everywhere. Any event (school, club, local, district, national or international) may ask to show children's names, with a justification, where and for how long; Robots For All approves each request; then each parent says Yes or No per child and per event, and can withdraw at any time; the least name level is used; names revert to nicknames after the results period; names sent to a body outside South Africa need a transfer check. **Wording to check:** the parent's message ("[Event] run by [organiser] would like to show [first name / first name and initial / full name] on [results, big screen, certificates] until [date]. Yes / No. You can change your mind at any time."). **For the lawyer:** whether per-child, per-event opt-in by the parent is valid consent under POPIA s35 for publishing a child's name; whether showing names at all is acceptable for under-12s or needs extra limits; the s72 conditions for sending names to a body outside South Africa; how long names may stay up; what to tell parents about copies held by other bodies. **Switch:** `child_names_at_events`, off until signed off.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -272,3 +276,4 @@ Signed out, anyone may try the first 5 of everything; nothing is saved and no pe
 | 0.38 | 2026-12-15 | §3.4 lost and stolen boards (EL-41 to EL-47) |
 | 0.39 | 2026-12-16 | §3.5 reporting security problems: the safe-harbour wording (RS-31) |
 | 0.40 | 2026-12-16 | §3.6 access tiers and the learner profile for life |
+| 0.41 | 2026-12-17 | §3.7 children's names at events (EN-1 to EN-10) |
