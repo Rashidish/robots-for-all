@@ -5,16 +5,21 @@
 //        x-rfa-upload: {"submission", "type", "position", "meta"} as JSON.
 //        Checks size, kind and hash; refuses photos that still carry EXIF or location data;
 //        asks the database for a five-minute ticket (quota, ownership), stores, then records.
+//   POST /files/scan    body: one page of a paper script; headers: authorization (the
+//        teacher's session), x-rfa-scan: {"allocation", "learner", "page", "covered"} as JSON.
+//        Photos only, without metadata; the name area covered on the phone (assessment ASM-9a).
 //   POST /files/links   {"keys": [...]} with the caller's session: signed links, 10 minutes,
-//        for the files the database says they may see.
+//        for the files the database says they may see (hand-ins, and scans for the school's
+//        staff).
 //   GET  /files/get/<key>?e=<expiry>&s=<signature>: the file, private and never cached publicly.
 //   POST /files/judge   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the photos
 //        and program of one community project being judged (project library PL-19), base64,
 //        only the files the database lists for that run, and only while the run is fresh.
 //   POST /files/check   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the program
 //        of one hand-in being AI checked (submissions SUB-4a), the same way, behind ai_checks.
-//   POST /files/moderate {"run"}: the program and checked photos of one learner's formal work
-//        under AI first moderation (assessment ASM-8b1), the same way, behind ai_moderation.
+//   POST /files/moderate {"run"}: the program, checked photos and scanned script pages of one
+//        learner's formal work under AI first moderation (assessment ASM-8b1, ASM-9c), the same
+//        way, behind ai_moderation (and script_scans for the pages).
 //   GET  /files/library/<project>/<item>: a photo or the program of a published community project
 //        (project library PL-4, PL-b1), public and cached for five minutes; anything the
 //        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
@@ -62,6 +67,9 @@ export const LINK_SECONDS = 600;
 
 const SUBMISSION = /^[0-9a-f]{32,64}$/;
 const KEY = /^sub\/[0-9a-f]{32,64}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const SCAN_KEY =
+  /^scan\/[0-9a-f]{32}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const TYPES = new Set(['code', 'photo', 'file']);
 const FACE = new Set(['passed', 'blurred', 'off']);
 const SOURCES = new Set(['camera', 'gallery', 'editor', 'upload', 'collect']);
@@ -270,6 +278,71 @@ async function upload(request: Request, env: Env, deps: Deps, token: string) {
   return reply(201, { key, bytes: data.byteLength, sha256: hash });
 }
 
+interface Scan {
+  allocation: string;
+  learner: string;
+  page: number;
+}
+
+/** A scan's description, checked: the name area must have been covered. Null if anything is wrong. */
+export function checkScan(raw: string | null): Scan | null {
+  if (!raw || raw.length > 500) return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof v !== 'object' || v === null) return null;
+  const { allocation, learner, page, covered } = v as Record<string, unknown>;
+  if (typeof allocation !== 'string' || !UUID.test(allocation)) return null;
+  if (typeof learner !== 'string' || !UUID.test(learner)) return null;
+  if (typeof page !== 'number' || !Number.isInteger(page) || page < 1 || page > 20) return null;
+  if (covered !== true) return null;
+  return { allocation, learner, page };
+}
+
+async function scanUpload(request: Request, env: Env, deps: Deps, token: string) {
+  const scan = checkScan(request.headers.get('x-rfa-scan'));
+  if (!scan) return reply(400, { error: 'bad scan' });
+  const length = Number(request.headers.get('content-length') ?? '0');
+  if (length > MAX_BYTES) return reply(413, { error: 'too big' });
+  const data = await request.arrayBuffer();
+  if (data.byteLength === 0 || data.byteLength > MAX_BYTES) return reply(413, { error: 'too big' });
+  const bytes = new Uint8Array(data);
+  const kind = sniff(bytes);
+  if (!kind?.startsWith('image/')) return reply(415, { error: 'wrong kind of file' });
+  if (hasMetadata(bytes, kind)) return reply(422, { error: 'photo has metadata' });
+  const hash = await sha256(data);
+  const ticket = await rpc<string>(
+    env,
+    deps,
+    'begin_scan_upload',
+    {
+      p_allocation: scan.allocation,
+      p_learner: scan.learner,
+      p_page: scan.page,
+      p_content_type: kind,
+      p_bytes: data.byteLength,
+      p_sha256: hash,
+      p_name_covered: true
+    },
+    token
+  );
+  if (!ticket.ok) return reply(ticket.status, { error: ticket.message });
+  const key = `scan/${scan.allocation.replaceAll('-', '')}/${ticket.body}`;
+  await env.EVIDENCE.put(key, data, { httpMetadata: { contentType: kind } });
+  const done = await rpc<string>(env, deps, 'finish_scan_upload', {
+    p_ticket: ticket.body,
+    p_key: key
+  });
+  if (!done.ok) {
+    await env.EVIDENCE.delete(key);
+    return reply(400, { error: done.message });
+  }
+  return reply(201, { key, bytes: data.byteLength, sha256: hash });
+}
+
 /**
  * Signed links for the files the database allows: the signed-in person's own (token), or, for a
  * moderator outside the school (assessment ASM-6c2), the files their moderation link opens.
@@ -283,26 +356,45 @@ async function links(request: Request, env: Env, deps: Deps, token: string | nul
     return reply(400, { error: 'bad request' });
   }
   if (!Array.isArray(keys) || keys.length === 0 || keys.length > 50) return reply(400);
-  if (!keys.every((k) => typeof k === 'string' && KEY.test(k))) return reply(400);
+  const scanKeys = token === null ? [] : keys.filter((k) => SCAN_KEY.test(String(k)));
+  const subKeys = keys.filter((k) => !scanKeys.includes(k));
+  if (!subKeys.every((k) => typeof k === 'string' && KEY.test(k))) return reply(400);
   if (token === null && (typeof link !== 'string' || !/^[\w-]{20,200}$/.test(link))) {
     return reply(400);
   }
-  const fn = token === null ? 'moderation_link_files' : 'files_i_may_see';
-  const allowed = await rpc<(string | Record<string, string>)[]>(
-    env,
-    deps,
-    fn,
-    token === null ? { p_token: link, p_keys: keys } : { p_keys: keys },
-    token ?? undefined
-  );
-  if (!allowed.ok) return reply(allowed.status, { error: allowed.message });
+  const ask = async (fn: string, args: Record<string, unknown>) => {
+    const res = await rpc<(string | Record<string, string>)[]>(
+      env,
+      deps,
+      fn,
+      args,
+      token ?? undefined
+    );
+    if (!res.ok) return res;
+    return {
+      ok: true as const,
+      keys: (res.body ?? []).map((r) => (typeof r === 'string' ? r : (r[fn] ?? '')))
+    };
+  };
+  const allowed: string[] = [];
+  if (subKeys.length) {
+    const fn = token === null ? 'moderation_link_files' : 'files_i_may_see';
+    const res = await ask(
+      fn,
+      token === null ? { p_token: link, p_keys: subKeys } : { p_keys: subKeys }
+    );
+    if (!res.ok) return reply(res.status, { error: res.message });
+    allowed.push(...res.keys.filter((k) => KEY.test(k)));
+  }
+  if (scanKeys.length) {
+    const res = await ask('scan_files_i_may_see', { p_keys: scanKeys });
+    if (!res.ok) return reply(res.status, { error: res.message });
+    allowed.push(...res.keys.filter((k) => SCAN_KEY.test(k)));
+  }
   const now = Math.floor((deps.now?.() ?? Date.now()) / 1000);
   const expires = now + LINK_SECONDS;
   const out: Record<string, string> = {};
-  for (const row of allowed.body ?? []) {
-    const key = typeof row === 'string' ? row : (row[fn] ?? '');
-    if (KEY.test(key)) out[key] = await signedLink(env, key, expires);
-  }
+  for (const key of allowed) out[key] = await signedLink(env, key, expires);
   return reply(200, { links: out, expires });
 }
 
@@ -310,7 +402,8 @@ async function download(url: URL, env: Env, deps: Deps) {
   const key = decodeURIComponent(url.pathname.slice('/files/get/'.length));
   const e = Number(url.searchParams.get('e'));
   const s = url.searchParams.get('s') ?? '';
-  if (!KEY.test(key) || !Number.isInteger(e) || !/^[0-9a-f]{64}$/.test(s)) return reply(404);
+  if (!(KEY.test(key) || SCAN_KEY.test(key)) || !Number.isInteger(e) || !/^[0-9a-f]{64}$/.test(s))
+    return reply(404);
   const now = Math.floor((deps.now?.() ?? Date.now()) / 1000);
   if (e < now || e > now + LINK_SECONDS) return reply(410, { error: 'link expired' });
   if (!sameHex(await hmac(env.LINK_KEY, `${key}|${e}`), s)) return reply(404);
@@ -367,7 +460,8 @@ async function judgeFiles(
   const files: { key: string; type: string; data: string }[] = [];
   for (const row of keys.body ?? []) {
     const key = typeof row === 'string' ? row : (row[list] ?? '');
-    if (!KEY.test(key)) continue;
+    // Scanned script pages go only to AI first moderation of marking (ASM-9c).
+    if (!(KEY.test(key) || (list === 'ai_marking_run_keys' && SCAN_KEY.test(key)))) continue;
     const object = await env.EVIDENCE.get(key);
     if (!object?.body) continue;
     files.push({
@@ -426,6 +520,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   const token = /^Bearer ([\w.-]+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!token) return reply(401);
   if (url.pathname === '/files/upload') return upload(request, env, deps, token);
+  if (url.pathname === '/files/scan') return scanUpload(request, env, deps, token);
   if (url.pathname === '/files/links') return links(request, env, deps, token);
   return reply(404);
 }
@@ -448,6 +543,8 @@ export async function makerSweep(env: Env, deps: Deps): Promise<number> {
 }
 
 export async function cleanUp(env: Env, deps: Deps): Promise<number> {
+  // Scans of schools that turned opt-in C off (ASM-9a) join the queue first.
+  await rpc(env, deps, 'script_scans_sweep', {});
   const due = await rpc<(string | { files_to_remove: string })[]>(env, deps, 'files_to_remove', {
     p_limit: 500
   });

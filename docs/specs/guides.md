@@ -1,0 +1,61 @@
+# Spec: How-to guides inside the tools
+
+> **Version:** 0.1 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> Depends on: the electronics lab (`docs/specs/electronics-lab.md`, `lab_view`), Voice (`docs/specs/voice.md`), the AI helper (`docs/specs/M6-ai-helper.md`), modules, impact reporting. First tool: the electronics lab.
+
+## 1. Purpose
+
+The labs do a lot, so finding your way round them is hard, above all on a small phone. Help appears inside the tool at the moment it is needed, and the tool shows less until the learner is ready. No manual to read, no video to download.
+
+## 2. Owner decisions (2026-12-16)
+
+- **Help inside the tools,** in three layers: a first-time tour, *How do I…?* walkthroughs, and hints in context.
+- **Show less at first:** tools reveal more as lessons move on.
+- **A *Lab basics* lesson** before the first lab lesson.
+- **One guide system for every complex tool,** the electronics lab first.
+
+## 3. Requirements
+
+| ID | Requirement |
+|---|---|
+| GD-1 | **One guide engine** in `packages/ui`: steps that highlight a real control on screen (the rest dimmed), with a short sentence, *Back*, *Next* and *Skip*; works by touch and keyboard, announced to screen readers, and never covers the control it points at. Every tool uses it; none builds its own. |
+| GD-2 | **Guides are content:** `content/guides/<tool>/<id>.json` (steps naming a control by a stable `data-guide` id, words in `content/i18n`), checked at build (every named control exists in the tool, 3–8 steps, at most 25 words a step), reviewed and withdrawn like lessons, translatable. |
+| GD-3 | **First-time tour:** about 5 steps the first time someone opens a tool on a device; skippable; replayable from the help button. Seen or skipped is remembered on the device only. |
+| GD-4 | **How do I…?:** a help button on every tool opens a short list of tasks (for the lab: add a part, connect a wire, use the breadboard, switch views, run and stop, read the serial window, take a snapshot, hand it in). Each is a 3–6 step walkthrough on the real controls. The list shows only the tasks for what is visible at the learner's stage (GD-7). |
+| GD-5 | **Hints in context:** a small *?* on each panel (one line, then *Show me* opens the matching walkthrough); empty-state hints (*Drag a part here to start*); error messages that say what to do next, building on the lab's explained mistakes. |
+| GD-6 | **Read aloud and Junior:** every step can be read aloud (Voice VO-8, the phone's voice until a reviewed file exists). Junior tools get picture-only guides: a pointing finger and the control, no words. |
+| GD-7 | **Show less at first:** each tool has stages (for the lab: 1 one view and a few parts; 2 all three views; 3 serial window and snapshots; 4 extension boards and other controllers). A lesson sets the stage (with `lab_view` where it locks a view); outside lessons a learner's stage follows the lessons they have done, and an adult or a learner in free play can choose *Show everything*. |
+| GD-8 | **Lab basics lesson:** a short lesson before the first lab lesson (as *Microcontroller basics* comes before coding), Grade 4 and up, whose program and circuit checks tick off as the learner does each step; Junior gets a picture version. |
+| GD-9 | **Printable:** each tool's guides print as a one-page cheat sheet (pictures with numbered callouts, no words in pictures, words from i18n) for classrooms without devices; a teacher guide per tool in the lesson's teacher notes. |
+| GD-10 | **The AI helper knows the guides:** the helper's lesson context includes the guide for the tool on the page, so *How do I connect the buzzer?* gets the right steps and a *Show me* link. |
+| GD-11 | **Low data, offline:** guides are text and highlights; at most a small animated SVG per task (under 20 KB), never video. Cached with the tool. |
+| GD-12 | **Finding the hard parts without trackers:** anonymous counts of guides opened, completed and skipped, per tool and step, groups of 10 or more only, in the back office. No learner is linked to a count. The most-opened guides show where the tool needs a simpler design. |
+| GD-13 | **Module switch:** Guides is a module with a platform switch and sub-switches (first-time tour, hints, counts); switching it off leaves the tools working. |
+| GD-14 | **Other tools, in order:** electronics lab, simulator, code editor, Machines Try it, then for adults the event builder, the teacher's class tools and the back office. |
+
+## 4. Threat notes
+
+A guide pointing at the wrong control after a redesign (build check on `data-guide` ids, GD-2); counts that could single out a child (groups of 10+, nothing per learner, GD-12); a guide used to show children something unsafe (reviewed like lessons; safety notes stay on the lesson).
+
+## 5. Acceptance criteria
+
+1. Opening the lab for the first time on a phone starts a 5-step tour that can be skipped and replayed.
+2. *How do I… connect a wire?* highlights the real pins in turn and finishes when a wire is made.
+3. A Grade 4 learner at stage 1 sees one view and a few parts; the *How do I…?* list shows only the tasks for those.
+4. Renaming a lab control without updating its guide fails the build.
+5. A step is read aloud on request; a Junior guide has no words.
+6. The lab cheat sheet prints on one A4 page.
+7. No guide count is shown for a group under 10.
+
+## 6. Work plan (queued in `docs/next.md`)
+
+- GD-a: the engine, guides as content with build checks, the help button, first-time tour and *How do I…?* for the electronics lab (GD-1 to GD-4, GD-11, GD-13).
+- GD-b: hints in context, stages in the lab, the *Lab basics* lesson (GD-5, GD-7, GD-8).
+- GD-c: read aloud, Junior picture guides, cheat sheet and teacher guide, the helper, counts (GD-6, GD-9, GD-10, GD-12).
+- GD-d: the other tools in GD-14's order.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
