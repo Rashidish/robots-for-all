@@ -29,11 +29,11 @@
   }: Props = $props();
 
   const LED_FILL: Record<string, string> = {
-    red: '#e53935',
-    yellow: '#fdd835',
-    green: '#43a047',
-    blue: '#1e88e5',
-    white: '#f5f5f5'
+    red: '#e53935', // real colour: the LED's
+    yellow: '#fdd835', // real colour: the LED's
+    green: '#43a047', // real colour: the LED's
+    blue: '#1e88e5', // real colour: the LED's
+    white: '#f5f5f5' // real colour: the LED's
   };
 
   /** Where the symbol sits: between the two lines, or beside the line when both legs share it. */
@@ -152,7 +152,7 @@
               d={`M${String(cx - 9)} ${String(r.y - 9)} L${String(cx + 7)} ${String(r.y)} L${String(cx - 9)} ${String(r.y + 9)} Z`}
               class="triangle"
               fill={burnt(r.part.id)
-                ? '#777'
+                ? 'var(--color-control)'
                 : (state?.level ?? 0) > 0.05
                   ? LED_FILL[r.part.props?.colour ?? 'red']
                   : 'var(--color-bg)'}

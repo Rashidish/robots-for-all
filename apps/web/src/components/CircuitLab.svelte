@@ -677,11 +677,11 @@
   const hot = (id: string) =>
     result.problems.some((q) => q.part === id && q.key === 'circuit_battery_short');
   const LED_FILL: Record<LedColour, string> = {
-    red: '#e53935',
-    yellow: '#fdd835',
-    green: '#43a047',
-    blue: '#1e88e5',
-    white: '#f5f5f5'
+    red: '#e53935', // real colour: the LED's
+    yellow: '#fdd835', // real colour: the LED's
+    green: '#43a047', // real colour: the LED's
+    blue: '#1e88e5', // real colour: the LED's
+    white: '#f5f5f5' // real colour: the LED's
   };
 </script>
 
@@ -1662,7 +1662,7 @@
   }
 
   .plastic {
-    fill: #f4f4f0;
+    fill: #f4f4f0; /* real colour: plastic as on a real breadboard */
   }
 
   .rail-plus,
@@ -1687,7 +1687,7 @@
   }
 
   .pin {
-    fill: #b0b0a8;
+    fill: #b0b0a8; /* real colour: pin as on a real breadboard */
   }
 
   .probe {
@@ -1708,8 +1708,8 @@
   }
 
   .pin.joined {
-    fill: #f7c11a;
-    stroke: #0b2e33;
+    fill: var(--color-gold);
+    stroke: var(--color-on-soft);
     stroke-width: 1;
   }
   .pin.from {
@@ -1737,12 +1737,12 @@
   }
 
   .leg {
-    stroke: #8a8a8a;
+    stroke: #8a8a8a; /* real colour: leg as on a real breadboard */
     stroke-width: 2;
   }
 
   .battery {
-    fill: #333;
+    fill: #333; /* real colour: battery as on a real breadboard */
   }
 
   .battery.hot {
@@ -1754,12 +1754,12 @@
   }
 
   .resistor {
-    fill: #d9c7a3;
-    stroke: #8a7a5a;
+    fill: #d9c7a3; /* real colour: resistor as on a real breadboard */
+    stroke: #8a7a5a; /* real colour: resistor as on a real breadboard */
   }
 
   .band {
-    stroke: #6d4c41;
+    stroke: #6d4c41; /* real colour: band as on a real breadboard */
     stroke-width: 2;
   }
 
@@ -1770,12 +1770,12 @@
   .ldr,
   .pot,
   .switch {
-    stroke: #555;
+    stroke: #555; /* real colour: switch as on a real breadboard */
     stroke-width: 1.5;
   }
 
   .burnt {
-    fill: #777;
+    fill: #777; /* real colour: burnt as on a real breadboard */
   }
 
   .burnt-x,
@@ -1783,7 +1783,7 @@
   .waves,
   .ldr-line {
     fill: none;
-    stroke: #222;
+    stroke: #222; /* real colour: ldr-line as on a real breadboard */
     stroke-width: 2;
   }
 
@@ -1792,28 +1792,28 @@
   }
 
   .buzzer {
-    fill: #333;
+    fill: #333; /* real colour: buzzer as on a real breadboard */
   }
 
   .motor {
-    fill: #cfd8dc;
+    fill: #cfd8dc; /* real colour: motor as on a real breadboard */
   }
 
   .ldr {
-    fill: #fff3e0;
+    fill: #fff3e0; /* real colour: ldr as on a real breadboard */
   }
 
   .ldr-line {
-    stroke: #b71c1c;
+    stroke: #b71c1c; /* real colour: ldr-line as on a real breadboard */
     stroke-width: 1.2;
   }
 
   .pot {
-    fill: #90a4ae;
+    fill: #90a4ae; /* real colour: pot as on a real breadboard */
   }
 
   .chip {
-    fill: #263238;
+    fill: #263238; /* real colour: chip as on a real breadboard */
   }
 
   .chip.microbit {
@@ -1827,7 +1827,7 @@
   }
 
   .switch {
-    fill: #eceff1;
+    fill: #eceff1; /* real colour: switch as on a real breadboard */
   }
 
   .knob {
