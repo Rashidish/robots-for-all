@@ -551,7 +551,16 @@ export const RPC = new Set([
   'live_coach_status',
   // Live session reminders by WhatsApp, the parent's switch (LS-7c2; migration 0242).
   'my_live_reminders',
-  'save_live_reminders'
+  'save_live_reminders',
+  // Inventory (IN-a2; migration 0243): kits, parts and consumables for adults only.
+  'inventory_list',
+  'inventory_save',
+  'inventory_count',
+  'inventory_clear_flag',
+  'inventory_remove',
+  'inventory_stocktake_start',
+  'inventory_stocktake_finish',
+  'inventory_alert_seen'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

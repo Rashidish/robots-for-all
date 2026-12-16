@@ -18,6 +18,8 @@ const formal = featureOn('formal_assessment') || __RFA_SHOW_DRAFTS__;
 const guests = featureOn('guest_teams') || __RFA_SHOW_DRAFTS__;
 // Live help session reminders by WhatsApp (LS-7c2), with the live pages.
 const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
+// Inventory (IN-a2): kits, parts and consumables for adults.
+const inventory = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
@@ -95,6 +97,11 @@ const labels = Object.fromEntries(
         <p>{m.account_loading()}</p>
       </div>
       <HelperPanel />
+      {inventory && (
+        <p>
+          <a href="/inventory/">{m.inventory_link()}</a>
+        </p>
+      )}
       <p class="muted">{m.account_privacy()}</p>
     </>
   ) : (

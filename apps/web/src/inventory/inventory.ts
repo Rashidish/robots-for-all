@@ -1,0 +1,329 @@
+// Inventory (docs/specs/inventory.md IN-1, IN-3, IN-4, IN-10, IN-11; IN-a2): the page's logic.
+// The last list seen is kept on the phone for each adult and organisation, so the page opens
+// offline; counts made offline wait in the adult's own outbox and are sent when a connection
+// returns, each with the time the phone last saw the item (the server keeps the lower quantity
+// and flags the item when it changed since; migration 0243). Nothing here names a learner.
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+
+export const CACHE_KEY = 'rfa-inventory';
+export const OUTBOX_KEY = 'rfa-inventory-outbox';
+
+export const KINDS = ['kit', 'part', 'consumable'] as const;
+export type Kind = (typeof KINDS)[number];
+export const CONDITIONS = ['good', 'worn', 'broken'] as const;
+export const SOURCES = ['bought', 'sponsored', 'donated', 'made'] as const;
+export const MAX_QUANTITY = 100_000;
+export const MAX_PLACE = 40;
+export const MAX_NAME = 60;
+
+export interface KitPart {
+  part: string;
+  expected: number;
+  missing: number;
+}
+
+export interface Item {
+  id: string;
+  class_id: string | null;
+  kind: Kind;
+  part: string | null;
+  name: string | null;
+  quantity: number;
+  place: string | null;
+  condition: (typeof CONDITIONS)[number];
+  source: (typeof SOURCES)[number] | null;
+  reorder_level: number | null;
+  flagged: boolean;
+  updated_at: string;
+  kit_parts: KitPart[];
+  may_change: boolean;
+}
+
+export interface Alert {
+  id: number;
+  item_id: string;
+  quantity: number;
+  reorder_level: number;
+  at: string;
+}
+
+export interface Listing {
+  admin: boolean;
+  items: Item[];
+  alerts: Alert[];
+  stocktake: { id: string; started_at: string; finished_at: string | null; counted: number } | null;
+}
+
+// --- The list kept on the phone ---------------------------------------------------------------
+
+type Cache = Record<string, Record<string, { listing: Listing; at: string }>>;
+
+function readJson<T extends object>(store: Store | null, key: string): T {
+  try {
+    const raw: unknown = JSON.parse(store?.getItem(key) ?? '{}');
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as T) : ({} as T);
+  } catch {
+    return {} as T;
+  }
+}
+
+function writeJson(store: Store | null, key: string, value: unknown): void {
+  try {
+    store?.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage blocked or full: the page works while it is open.
+  }
+}
+
+/** Keeps the list just fetched, for this adult and organisation only. */
+export function cacheListing(
+  store: Store | null,
+  user: string,
+  org: string,
+  listing: Listing,
+  at: string
+): void {
+  const cache = readJson<Cache>(store, CACHE_KEY);
+  (cache[user] ??= {})[org] = { listing, at };
+  writeJson(store, CACHE_KEY, cache);
+}
+
+/** The list last fetched on this phone, or null. */
+export function cachedListing(
+  store: Store | null,
+  user: string,
+  org: string
+): { listing: Listing; at: string } | null {
+  const hit = readJson<Cache>(store, CACHE_KEY)[user]?.[org];
+  return hit && Array.isArray(hit.listing?.items) ? hit : null;
+}
+
+// --- Counts waiting to be sent ---------------------------------------------------------------
+
+export interface PendingCount {
+  item: string;
+  org: string;
+  quantity: number;
+  /** When the phone last saw the item (its updated_at then). */
+  seen: string;
+  stocktake: string | null;
+}
+
+type Outbox = Record<string, Record<string, Omit<PendingCount, 'item'>>>;
+
+const goodQuantity = (n: unknown): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= MAX_QUANTITY;
+
+/** Waits a count; a later count of the same item replaces it, keeping when it was first seen. */
+export function queueCount(
+  store: Store | null,
+  user: string,
+  org: string,
+  item: Pick<Item, 'id' | 'updated_at'>,
+  quantity: number,
+  stocktake: string | null = null
+): void {
+  if (!goodQuantity(quantity)) return;
+  const box = readJson<Outbox>(store, OUTBOX_KEY);
+  const mine = (box[user] ??= {});
+  const seen = mine[item.id]?.seen ?? item.updated_at;
+  mine[item.id] = { org, quantity, seen, stocktake };
+  writeJson(store, OUTBOX_KEY, box);
+}
+
+/** This adult's counts still waiting, for one organisation or all. */
+export function pendingCounts(store: Store | null, user: string, org?: string): PendingCount[] {
+  return Object.entries(readJson<Outbox>(store, OUTBOX_KEY)[user] ?? {})
+    .filter(([, v]) => goodQuantity(v?.quantity) && typeof v.seen === 'string')
+    .filter(([, v]) => org === undefined || v.org === org)
+    .map(([item, v]) => ({ item, ...v }));
+}
+
+function forget(store: Store | null, user: string, p: PendingCount): void {
+  const box = readJson<Outbox>(store, OUTBOX_KEY);
+  const now = box[user]?.[p.item];
+  // A newer count made while this one was sending stays.
+  if (!now || now.quantity !== p.quantity) return;
+  delete box[user]?.[p.item];
+  writeJson(store, OUTBOX_KEY, box);
+}
+
+export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<unknown>;
+export interface Sent {
+  sent: number;
+  left: number;
+  flagged: number;
+  /** The server refused for good (switched off, or the item is gone): dropped from the outbox. */
+  dropped: number;
+}
+
+/**
+ * Sends this adult's waiting counts. Stops at the first network failure (still offline); a
+ * count the server refuses (item removed, no longer allowed) is dropped so it can't block the rest.
+ */
+export async function sendCounts(store: Store | null, user: string, rpc: Rpc): Promise<Sent> {
+  const waiting = pendingCounts(store, user);
+  const out: Sent = { sent: 0, left: waiting.length, flagged: 0, dropped: 0 };
+  for (const p of waiting) {
+    let reply: unknown;
+    try {
+      reply = await rpc('inventory_count', {
+        p_item: p.item,
+        p_quantity: p.quantity,
+        p_seen: p.seen,
+        p_stocktake: p.stocktake
+      });
+    } catch (err) {
+      const status = (err as { status?: unknown }).status;
+      if (typeof status === 'number' && status >= 400 && status < 500 && status !== 401) {
+        forget(store, user, p);
+        out.dropped += 1;
+        out.left -= 1;
+        continue;
+      }
+      break;
+    }
+    forget(store, user, p);
+    out.sent += 1;
+    out.left -= 1;
+    if ((reply as { flagged?: unknown } | null)?.flagged === true) out.flagged += 1;
+  }
+  return out;
+}
+
+/** The list as the phone shows it: waiting counts in place of the last quantities seen. */
+export function withPending(listing: Listing, pending: PendingCount[]): Listing {
+  const by = new Map(pending.map((p) => [p.item, p.quantity]));
+  return {
+    ...listing,
+    items: listing.items.map((i) => (by.has(i.id) ? { ...i, quantity: by.get(i.id) ?? 0 } : i))
+  };
+}
+
+// --- Showing items --------------------------------------------------------------------------
+
+/** The item's name: its own name, else the catalogue part's name, else the part id. */
+export const itemName = (item: Pick<Item, 'name' | 'part'>, partName: (id: string) => string) =>
+  item.name ?? (item.part ? partName(item.part) : '');
+
+/** A consumable at or below its reorder level. */
+export const isLow = (item: Pick<Item, 'kind' | 'quantity' | 'reorder_level'>) =>
+  item.kind === 'consumable' && item.reorder_level !== null && item.quantity <= item.reorder_level;
+
+/** A kit's parts that are missing, with how many. */
+export const missingParts = (item: Pick<Item, 'kit_parts'>) =>
+  item.kit_parts.filter((p) => p.missing > 0);
+
+/** Items grouped by kind, in the page's order, sorted by name. */
+export function grouped(
+  items: Item[],
+  partName: (id: string) => string
+): { kind: Kind; items: Item[] }[] {
+  return KINDS.map((kind) => ({
+    kind,
+    items: items
+      .filter((i) => i.kind === kind)
+      .sort((a, b) => itemName(a, partName).localeCompare(itemName(b, partName)))
+  })).filter((g) => g.items.length > 0);
+}
+
+// --- The add and change form ----------------------------------------------------------------
+
+export interface ItemForm {
+  kind: Kind;
+  /** A catalogue part id, or '' for a named item. */
+  part: string;
+  name: string;
+  quantity: string;
+  place: string;
+  condition: (typeof CONDITIONS)[number];
+  source: string;
+  reorder_level: string;
+  class_id: string;
+  kit_parts: { part: string; expected: string; missing: string }[];
+}
+
+export const emptyForm = (classId = ''): ItemForm => ({
+  kind: 'part',
+  part: '',
+  name: '',
+  quantity: '0',
+  place: '',
+  condition: 'good',
+  source: '',
+  reorder_level: '',
+  class_id: classId,
+  kit_parts: []
+});
+
+export const formFrom = (i: Item): ItemForm => ({
+  kind: i.kind,
+  part: i.part ?? '',
+  name: i.name ?? '',
+  quantity: String(i.quantity),
+  place: i.place ?? '',
+  condition: i.condition,
+  source: i.source ?? '',
+  reorder_level: i.reorder_level === null ? '' : String(i.reorder_level),
+  class_id: i.class_id ?? '',
+  kit_parts: i.kit_parts.map((p) => ({
+    part: p.part,
+    expected: String(p.expected),
+    missing: String(p.missing)
+  }))
+});
+
+const whole = (s: string, min: number, max: number) => {
+  const t = s.trim();
+  if (!/^\d+$/.test(t)) return null;
+  const n = Number(t);
+  return n >= min && n <= max ? n : null;
+};
+
+/** What's wrong with the form, as message keys; empty when it can be saved. */
+export function formProblems(f: ItemForm, admin: boolean): string[] {
+  const out: string[] = [];
+  if (!f.part && !f.name.trim()) out.push('inventory_need_name');
+  if (f.name.trim().length > MAX_NAME) out.push('inventory_name_long');
+  if (whole(f.quantity, 0, MAX_QUANTITY) === null) out.push('inventory_bad_quantity');
+  if (f.place.trim().length > MAX_PLACE) out.push('inventory_place_long');
+  if (f.kind === 'consumable' && f.reorder_level.trim() !== '')
+    if (whole(f.reorder_level, 0, MAX_QUANTITY) === null) out.push('inventory_bad_reorder');
+  if (!admin && !f.class_id) out.push('inventory_need_class');
+  if (f.kind === 'kit')
+    for (const p of f.kit_parts)
+      if (
+        !p.part ||
+        whole(p.expected, 1, 1000) === null ||
+        whole(p.missing || '0', 0, MAX_QUANTITY) === null
+      ) {
+        out.push('inventory_bad_kit_part');
+        break;
+      }
+  return out;
+}
+
+/** The form as the server takes it (inventory_save's p_item). */
+export function toPayload(f: ItemForm): Record<string, unknown> {
+  return {
+    kind: f.kind,
+    part: f.part || null,
+    name: f.part ? null : f.name.trim(),
+    quantity: Number(f.quantity.trim()),
+    place: f.place.trim() || null,
+    condition: f.condition,
+    source: f.source || null,
+    reorder_level:
+      f.kind === 'consumable' && f.reorder_level.trim() !== '' ? Number(f.reorder_level) : null,
+    class_id: f.class_id || null,
+    kit_parts:
+      f.kind === 'kit'
+        ? f.kit_parts.map((p) => ({
+            part: p.part,
+            expected: Number(p.expected),
+            missing: Number(p.missing || '0')
+          }))
+        : []
+  };
+}
