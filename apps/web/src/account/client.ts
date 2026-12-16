@@ -224,6 +224,7 @@ export function accountClient(deps: Deps) {
       path:
         | 'certificate'
         | 'certificates'
+        | 'badge-poster'
         | 'course'
         | 'competition'
         | 'parent-badge'
