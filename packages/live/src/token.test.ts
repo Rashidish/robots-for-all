@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { grantFor, joinToken } from './token';
+import { adminToken, grantFor, joinToken } from './token';
 
 const decode = (part: string) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
@@ -36,5 +36,17 @@ describe('media server join tokens (ADR-0022, FR-4)', () => {
       canSubscribe: false
     });
     expect(grantFor('coach', 'r').canPublishData).toBe(true);
+  });
+
+  it('signs a one-minute room-admin token that never joins', async () => {
+    const token = await adminToken({ apiKey: 'key', apiSecret: 's', room: 'r', now: 1_000 });
+    const payload = decode(token.split('.')[1] ?? '');
+    expect(payload).toEqual({
+      iss: 'key',
+      sub: 'session-service',
+      nbf: 1,
+      exp: 61,
+      video: { room: 'r', roomAdmin: true }
+    });
   });
 });

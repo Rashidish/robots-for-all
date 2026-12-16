@@ -7,6 +7,7 @@
     "files": "public",
     "helper": "private",
     "lessonstore": "public",
+    "live": "public",
     "notify": "public",
     "rooms": "public",
     "shop": "public",

@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.9 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.10 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -396,5 +396,6 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.2 | 2026-11-22 | Owner: learner view choice and adaptive streaming can each be toggled on/off (admin default + per-session), for cost control and testing; §4a toggles and tests A–D; FR-18, FR-19 usage record |
 | 0.1 | 2026-11-22 | First draft. Owner: coach shows block code + overhead/desk camera (toggle), switch to or add device camera, 2+ views; learners choose views + adaptive streaming (both); extra cameras by phone QR or USB webcam |
 | 0.7 | 2026-12-02 | Queued in `docs/next.md` (LS-1 to LS-8). Video-stack ADR renumbered to **ADR-0022** (ADR-0019 is Junior's tap-to-add row). The media server chosen here is also used for Build together voice (`docs/specs/build-together.md` §5) |
+| 0.10 | 2026-12-16 | LS-2b built: the session Worker `apps/live` (join tokens, removing people and ending rooms on the media server) |
 | 0.9 | 2026-12-16 | LS-2a built: the session database (migration 0236) behind the `live_sessions` legal switch, off until the lawyer signs off coach verification |
 | 0.8 | 2026-12-10 | Step 1 built: `packages/live`, `npm run live-spike`, ADR-0022 proposed (self-hosted LiveKit); the owner approves the server and its cost before LS-2 |

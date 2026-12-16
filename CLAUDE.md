@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.06 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 1.07 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -145,6 +145,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/helper         AI helper: the only holder of AI provider keys (Worker on /helper/, ADR-0018); prompts, safety test set
 /apps/compete        Competition service: replays simulator entries and is the only writer of competition scores (Worker on /compete/, ADR-0025)
 /apps/lessonstore    Foundation lesson store: the only writer of foundations' own lessons, which members read through it (Worker on /lesson-store/, ADR-0028)
+/apps/live           Live help sessions: the only holder of the media server's key (Worker on /live/api/, ADR-0022)
 /packages/ui         Shared, accessible UI components
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
@@ -458,3 +459,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.04 | 2026-12-15 | Owner decision: ADR-0030 accepted (ESP32 firmware from a computer or from the phone); repo layout `content/controllers` (electronics lab EL-j2a) |
 | 1.05 | 2026-12-15 | Lesson format: `controllers` (the boards a lesson works with, electronics lab EL-j2e); controller profiles reviewed and withdrawn in the back office (migration 0221) |
 | 1.06 | 2026-12-16 | Commands: `npm run gallery`, the brand gallery for the owner (CI-1b) |
+| 1.07 | 2026-12-16 | Repo layout: `apps/live`, the live sessions service (LS-2b) |

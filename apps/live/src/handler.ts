@@ -1,0 +1,174 @@
+// The live sessions service (live sessions spec §10.2, FR-3, FR-4, FR-14, ADR-0022), on our own
+// hostname at /live/api/ (the pages live at /live/). The database (migration 0236) decides
+// everything: who may join, who waits, who was removed. This Worker is the only holder of the media server's key, so it turns the
+// database's answer into a join token, and takes people off the media server when they are
+// removed or the session ends.
+//   POST /live/api/join    {session}           as the person: waiting, or a 10-minute join token
+//   POST /live/api/remove  {session, identity} as the host or a co-host
+//   POST /live/api/end     {session}           as the host or a co-host
+// Waiting learners get no token at all, so they receive nothing until they are admitted.
+import { adminToken, joinToken, type LiveRole } from '../../../packages/live/src/token';
+
+export interface Env {
+  SUPABASE_URL: string;
+  /** The public key, to ask the database as the person. */
+  SUPABASE_ANON_KEY: string;
+  /** The media server's address for browsers (wss://…) and its API key and secret. */
+  LIVEKIT_URL: string;
+  LIVEKIT_API_KEY: string;
+  LIVEKIT_API_SECRET: string;
+}
+
+export interface Deps {
+  fetch: typeof fetch;
+  now?: () => number;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const IDENTITY = /^[0-9a-f]{18}$/;
+const ROLES = new Set<LiveRole>(['coach', 'cohost', 'learner', 'observer']);
+
+const reply = (status: number, body: unknown = null): Response =>
+  new Response(body === null ? null : JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer'
+    }
+  });
+
+/** Calls a database function as the person; the database's messages hold no names. */
+async function rpc<T>(
+  env: Env,
+  deps: Deps,
+  session: string,
+  name: string,
+  args: object
+): Promise<{ ok: true; body: T } | { ok: false; status: number; message: string }> {
+  const res = await deps.fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${session}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let body: unknown;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    return { ok: false, status: 502, message: 'database error' };
+  }
+  if (!res.ok) {
+    const message = String((body as { message?: unknown } | null)?.message ?? 'database error');
+    return { ok: false, status: res.status === 401 ? 401 : 403, message };
+  }
+  return { ok: true, body: body as T };
+}
+
+/** Asks the media server to do something to one room (Twirp API); false when it couldn't. */
+async function roomService(
+  env: Env,
+  deps: Deps,
+  method: 'RemoveParticipant' | 'DeleteRoom',
+  room: string,
+  args: object
+): Promise<boolean> {
+  try {
+    const token = await adminToken({
+      apiKey: env.LIVEKIT_API_KEY,
+      apiSecret: env.LIVEKIT_API_SECRET,
+      room,
+      now: (deps.now ?? Date.now)()
+    });
+    const base = env.LIVEKIT_URL.replace(/^ws/, 'http').replace(/\/+$/, '');
+    const res = await deps.fetch(`${base}/twirp/livekit.RoomService/${method}`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ room, ...args })
+    });
+    // Not found: they had already gone, or the room was already closed.
+    return res.ok || res.status === 404;
+  } catch {
+    return false;
+  }
+}
+
+interface Joined {
+  identity: string;
+  role: LiveRole;
+  status: 'waiting' | 'admitted';
+  room: string;
+  name: string | null;
+  view_choice: boolean;
+  adaptive: boolean;
+}
+
+export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
+  const path = new URL(request.url).pathname;
+  if (request.method !== 'POST') return reply(405);
+  if (!['/live/api/join', '/live/api/remove', '/live/api/end'].includes(path)) return reply(404);
+  const session = /^Bearer (\S{20,4096})$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  if (!session) return reply(401, { message: 'Sign in first' });
+  if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
+  let input: { session?: unknown; identity?: unknown };
+  try {
+    input = (await request.json()) as typeof input;
+  } catch {
+    return reply(400);
+  }
+  const id = typeof input.session === 'string' && UUID.test(input.session) ? input.session : null;
+  if (!id) return reply(400);
+
+  if (path === '/live/api/join') {
+    const r = await rpc<Joined[]>(env, deps, session, 'live_join', { p_session: id });
+    if (!r.ok) return reply(r.status, { message: r.message });
+    const me = r.body[0];
+    if (!me || !IDENTITY.test(me.identity) || !ROLES.has(me.role)) return reply(502);
+    if (me.status !== 'admitted') return reply(200, { status: 'waiting', role: me.role });
+    const token = await joinToken({
+      apiKey: env.LIVEKIT_API_KEY,
+      apiSecret: env.LIVEKIT_API_SECRET,
+      identity: me.identity,
+      name: me.name ?? '',
+      role: me.role,
+      room: me.room,
+      now: (deps.now ?? Date.now)()
+    });
+    return reply(200, {
+      status: 'admitted',
+      role: me.role,
+      identity: me.identity,
+      url: env.LIVEKIT_URL,
+      token,
+      viewChoice: me.view_choice,
+      adaptive: me.adaptive
+    });
+  }
+
+  if (path === '/live/api/remove') {
+    const who = typeof input.identity === 'string' && IDENTITY.test(input.identity);
+    if (!who) return reply(400);
+    const identity = input.identity as string;
+    const r = await rpc<string>(env, deps, session, 'live_remove', {
+      p_session: id,
+      p_identity: identity
+    });
+    if (!r.ok) return reply(r.status, { message: r.message });
+    // The database already keeps them out; the media server ends the connection they have.
+    const media = await roomService(env, deps, 'RemoveParticipant', r.body, { identity });
+    return reply(200, { media });
+  }
+
+  const r = await rpc<string>(env, deps, session, 'live_control', {
+    p_session: id,
+    p_action: 'end'
+  });
+  if (!r.ok) return reply(r.status, { message: r.message });
+  const media = await roomService(env, deps, 'DeleteRoom', r.body, {});
+  return reply(200, { media });
+}
