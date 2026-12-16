@@ -29,13 +29,14 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 
 | ID | Requirement |
 |---|---|
-| MB-1 | **Lesson *Meet your board*** (`p2-mcu-02`), short, right after *Microcontroller basics* (which keeps input, process and output). micro:bit V2 first. **Front:** the 5×5 LED grid (also senses light), buttons A and B, the touch logo, the microphone light. **Back:** the processor, motion sensor (accelerometer and compass), speaker and microphone, USB socket, battery socket, reset and power button; the temperature sensor inside the processor. **Edge connector:** big pins P0, P1, P2, 3V and GND for crocodile clips; small pins need a breakout board. **Shared pins:** some small pins drive the LED grid, two are buttons A and B, two are used by add-on boards, so using them for something else stops the screen or buttons. **Power limits:** 3 V, small current per pin (links to *Board care*). **Radio and Bluetooth:** boards can talk to each other. Checks that tick as the learner answers; history fact; CAPS codes. |
+| MB-1 | **Lesson *Meet your board*** (`p2-mcu-02`), short, right after *Microcontroller basics* (which keeps input, process and output). micro:bit V2 first. **Front:** the 5×5 LED grid (also senses light), buttons A and B, the touch logo, the microphone light. **Back:** the processor, motion sensor (accelerometer and compass), speaker and microphone, USB socket, battery socket, reset and power button; the temperature sensor inside the processor. **Edge connector:** big pins P0, P1, P2, 3V and GND for crocodile clips; small pins need a breakout board. **Shared pins:** some small pins drive the LED grid, two are buttons A and B, two are used by add-on boards, so using them for something else stops the screen or buttons. **Power limits:** 3 V, small current per pin (links to *Board care*). **Radio and Bluetooth:** boards can talk to each other. **Extension boards** (MB-9). Checks that tick as the learner answers; history fact; CAPS codes. |
 | MB-2 | **Tap-to-explore board map**, front and back, in the Electronics maps format (`content/electronics/maps/<id>/`): tap a part to highlight it, hear its name (Voice) and read what it does; reviewed and translated like other maps. |
 | MB-3 | **"Find it" challenges** on the map: e.g. *Tap the pin you'd use for a buzzer*, *Which part knows the board is being shaken?*; pictures, few words, no typing. |
 | MB-4 | **The on-screen micro:bit shows the part in use:** while a program runs in the editor or simulator, the part it uses (LED grid, a button, the speaker, a pin) is highlighted, with its name on tap. |
 | MB-5 | **Shared-pin warnings in the lab:** in the breakout view, pins shared with the LED grid or buttons are greyed out while those are in use, with the reason on tap; using one anyway shows a warning, not a block. |
 | MB-6 | **Printable pinout card:** one A5 page per board (pictures with numbered callouts, pin names as printed on the board), for classrooms and kit boxes; counted in paper use. |
 | MB-7 | **Other boards:** the lesson, map and pinout card for the Pico and ESP32 are generated from the controller profiles (`content/controllers`), so a lesson's `controllers` picks the right version; shared-pin and voltage facts come from the profile. |
+| MB-9 | **Extension boards** (last step of the lesson, plus a part on the board map): what a breakout or motor board is and why we use one: **more pins** (all edge pins brought out to headers), **more power** (its own battery input and a motor driver that switches battery power to the motor from the micro:bit's small signal, so a motor never connects straight to a pin), **easy plugs** (servo, motor, buzzer and sensor sockets). How the micro:bit talks to it: some pins pass straight through; others go over **I2C** (P19 and P20) to a helper chip that runs several motors and servos, which is why those pins are shared. Shown with the kit's own motor board (parts catalogue, brand-neutral picture, no maker's logo); a check: *Why does the motor plug into the motor board and not the micro:bit?* Links to *Board care* (never wire a motor to a pin). |
 | MB-8 | **Junior picture version** at the start of the Junior *Code* tile, after Board care: *these are the buttons, these are the lights, shake it and it knows*; pictures and voice only. |
 
 ## 4. Orientation videos
@@ -65,7 +66,7 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 
 - BC-a: the topic, the lesson and badge, the enforced order, the poster (BC-1 to BC-4, BC-8).
 - BC-b: lab and simulator warnings, the inventory care check (BC-6, BC-7).
-- MB-a: the *Meet your board* lesson, board map, Find it challenges, pinout card, Junior version (MB-1 to MB-3, MB-6, MB-8).
+- MB-a: the *Meet your board* lesson, board map, Find it challenges, pinout card, Junior version (MB-1 to MB-3, MB-6, MB-8, MB-9).
 - MB-b: the part in use on the on-screen micro:bit, shared-pin warnings in the lab, other boards from controller profiles (MB-4, MB-5, MB-7).
 - BC-c: kit additions in the parts catalogue and kit lists (BC-5).
 - OV-a: the video player and rules (OV-1 to OV-6), ready for RaF Marketing's videos (OV-7).
@@ -75,4 +76,4 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
-| 0.2 | 2026-12-17 | *Meet your board* (MB-1 to MB-8): pins, buttons and board features after *Microcontroller basics* (owner, 2026-12-17) |
+| 0.2 | 2026-12-17 | *Meet your board* (MB-1 to MB-9): pins, buttons, board features and extension boards after *Microcontroller basics* (owner, 2026-12-17) |
