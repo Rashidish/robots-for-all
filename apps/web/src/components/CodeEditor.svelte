@@ -144,6 +144,8 @@
   let status = $state('');
   let hasUsb = $state(false);
   let hasSerial = $state(false);
+  /** The connected board's label, for an admin of an organisation that has it (EL-j2c2). */
+  let boardTag = $state<string | null>(null);
   let name = $state('');
   let python = $state('');
   let programs = $state<SavedProgram[]>([]);
@@ -832,7 +834,11 @@
       const usb = createUSBConnection();
       await usb.connect();
       // The board register (EL-k1): only while its legal switch is on, never the person.
-      void import('../lab/boards').then((b) => b.recordConnectedBoard(usb)).catch(() => undefined);
+      boardTag = null;
+      void import('../lab/boards')
+        .then((b) => b.recordConnectedBoard(usb))
+        .then((label) => (boardTag = label))
+        .catch(() => undefined);
       status = t('code_sending');
       progress = 0;
       await usb.flash(createUniversalHexFlashDataSource(hex), {
@@ -860,6 +866,7 @@
       return;
     }
     const model = serialBoard.id === 'pico' ? 'pico' : 'esp32';
+    boardTag = null;
     const name = boardName;
     status = t('code_working');
     let port: import('../lab/port').BoardPort | null = null;
@@ -878,6 +885,7 @@
       if (id)
         void import('../lab/boards')
           .then((b) => b.recordConnectedBoard(id, model))
+          .then((label) => (boardTag = label))
           .catch(() => undefined);
     } catch (error) {
       progress = null;
@@ -1494,6 +1502,9 @@
       <progress max="100" value={progress} aria-label={t('code_progress')}>{progress}%</progress>
     {/if}
     <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
+    {#if boardTag}
+      <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
+    {/if}
   </div>
 </div>
 

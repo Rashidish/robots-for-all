@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { boardId, recordBoard } from './boards';
+import { boardId, boardLabel, recordBoard } from './boards';
 
 const who = async () => ({ owner: 'adult', token: 'tok' });
 const reply = (body: unknown, ok = true) => ({ ok, json: async () => body }) as unknown as Response;
@@ -50,6 +50,20 @@ describe('board register (EL-k1)', () => {
     const none = vi.fn(async () => reply(true));
     expect(await recordBoard('not hex', { who, fetch: none, model: 'esp32' })).toBe(false);
     expect(none).not.toHaveBeenCalled();
+  });
+
+  it('asks for the label of the connected board, and keeps only a six-character label (EL-j2c2)', async () => {
+    const fetch = vi.fn(async () => reply('3FA91C'));
+    expect(await boardLabel({ getDeviceId: () => 42 }, { who, fetch })).toBe('3FA91C');
+    const calls = fetch.mock.calls as unknown as [string, RequestInit][];
+    expect(calls[0]?.[0]).toBe('/db/rest/v1/rpc/board_label');
+    expect(JSON.parse(String(calls[0]?.[1].body))).toEqual({
+      p_model: 'microbit',
+      p_id: '0000002A'
+    });
+    expect(await boardLabel('E661', { who, fetch: vi.fn(async () => reply(null)) })).toBeNull();
+    expect(await boardLabel('E661', { who, fetch: vi.fn(async () => reply('<b>')) })).toBeNull();
+    expect(await boardLabel('E661', { who: async () => null, fetch })).toBeNull();
   });
 
   it('sends nothing signed out or offline', async () => {

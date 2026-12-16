@@ -56,11 +56,42 @@ export async function recordBoard(
   }
 }
 
-/** For the components: records the board in the background with the person on this phone. */
+/**
+ * The board's six-character label (EL-j2c2), for an admin of an organisation that has the board;
+ * null for anyone else, while the register is closed, signed out or offline.
+ */
+export async function boardLabel(
+  link: DeviceIdSource | string,
+  deps: { who: () => Promise<Entrant | null>; fetch: typeof fetch; model?: BoardModel }
+): Promise<string | null> {
+  try {
+    const id = typeof link === 'string' ? link : boardId(link);
+    if (!id) return null;
+    const who = await deps.who();
+    if (!who) return null;
+    const res = await deps.fetch('/db/rest/v1/rpc/board_label', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${who.token}` },
+      body: JSON.stringify({ p_model: deps.model ?? 'microbit', p_id: id })
+    });
+    if (!res.ok) return null;
+    const label: unknown = await res.json();
+    return typeof label === 'string' && /^[0-9A-F]{6}$/.test(label) ? label : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * For the components: records the board in the background with the person on this phone, then
+ * returns its label when they are an admin of an organisation that has it (else null).
+ */
 export async function recordConnectedBoard(
   link: DeviceIdSource | string,
   model: BoardModel = 'microbit'
-): Promise<void> {
+): Promise<string | null> {
   const { whoEnters } = await import('../competitions/entrant');
-  await recordBoard(link, { who: whoEnters, fetch: (...a) => fetch(...a), model });
+  const deps = { who: whoEnters, fetch: (...a: Parameters<typeof fetch>) => fetch(...a), model };
+  if (!(await recordBoard(link, deps))) return null;
+  return boardLabel(link, deps);
 }
