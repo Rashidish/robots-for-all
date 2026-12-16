@@ -302,7 +302,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **ASM-7c** counts into impact reporting: tasks set, marked and moderated, on-time rates, codes by grade; minimum group 10, never by gender below 10 (FR-R5) (2026-12-14, #528)
 - **Owner's go-ahead (2026-12-15) for SUB-4, ASM-8, ASM-9 and SUB-6:** build all four, each behind its switch, off on the live site until its row in `docs/legal/lawyer-review.md` §3.2 is signed off. The rules are in submissions §6.1. Nothing is sent to a provider until its checklist is filled in (`apps/helper/providers/README.md`).
 - **SUB-4: AI checks** (submissions S4, assessment §6.4): code, photos and notes checked through the helper service under random IDs; informal "AI checked"; appeals; remote build challenges for competitions (unblocks competitions' "later" item).
-  - [x] **SUB-4a1: the checking job** (2026-12-15, #PRUMak): the `ai_checks` legal switch and consent (migration 0223), hand-ins taken under random run IDs (programs and notes; photos in SUB-4b), the helper's verdict and tip from fixed lists (never the model's own words), `/files/check` for the program.
+  - [x] **SUB-4a1: the checking job** (2026-12-15, #597): the `ai_checks` legal switch and consent (migration 0223), hand-ins taken under random run IDs (programs and notes; photos in SUB-4b), the helper's verdict and tip from fixed lists (never the model's own words), `/files/check` for the program.
   - [ ] **SUB-4a2:** the parent's consent tick and "AI checked" on the learner's and teacher's views, with "ask the teacher instead".
   - [ ] **SUB-4b:** photos of builds checked, after the face check.
   - [ ] **SUB-4c:** appeals: a person checks the result again.
