@@ -366,6 +366,11 @@ export const RPC = new Set([
   'hand_in_task',
   // A solved Try it challenge handed in (migration 0211).
   'hand_in_challenge',
+  // Remote build challenges: team hand-ins and what judges see (SUB-4d, migration 0255).
+  'hand_in_competition',
+  'competition_hand_ins',
+  'my_competition_hand_ins',
+  'my_remote_builds',
   'collect_task',
   'save_mark',
   'release_marks',

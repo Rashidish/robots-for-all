@@ -33,6 +33,7 @@
     emptyForm,
     ENTRY,
     FORMATS,
+    hasEventDay,
     formFrom,
     challengeArgs,
     formProblems,
@@ -446,12 +447,12 @@
         {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
         {#if isRobot(c.format) && c.status === 'open'}
-          <CompetitionJudges id={c.id} {labels} {client} />
+          <CompetitionJudges id={c.id} {labels} {client} eventDays={hasEventDay(c.format)} />
         {/if}
         {#if c.format === 'robot_match' && c.status === 'open'}
           <MatchSetup id={c.id} {labels} {client} />
         {/if}
-        {#if isRobot(c.format) && c.status === 'open'}
+        {#if hasEventDay(c.format) && c.status === 'open'}
           <JudgingSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'draft' || c.status === 'open'}

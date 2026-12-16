@@ -123,12 +123,14 @@ describe('security headers', () => {
     });
   });
 
-  describe('hand-in screens (/lessons/:id/hand-in/*, /school-task/*)', () => {
+  describe('hand-in screens (/lessons/:id/hand-in/*, /school-task/*, /remote-build/*)', () => {
     const paths = [
       '/lessons/:id/hand-in/*',
       '/:lang/lessons/:id/hand-in/*',
       '/school-task/*',
-      '/:lang/school-task/*'
+      '/:lang/school-task/*',
+      '/remote-build/*',
+      '/:lang/remote-build/*'
     ];
     it('differ from the site policy only for the face check and playing back a video', () => {
       for (const path of paths) {

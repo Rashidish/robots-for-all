@@ -11,8 +11,10 @@
     id: string;
     labels: Record<string, string>;
     client: AccountClient;
+    /** A remote build challenge (SUB-4d) has no event day. */
+    eventDays?: boolean;
   }
-  let { id, labels, client }: Props = $props();
+  let { id, labels, client, eventDays = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   interface Choice {
@@ -158,24 +160,24 @@
     />
     {t('comp_judges_two')}
   </label>
-  <label class="check">
-    <input
-      type="checkbox"
-      checked={eventDay}
-      disabled={busy}
-      onchange={(e) =>
-        run(() =>
-          client.rpc('set_event_day', {
-            p_id: id,
-            p_on: e.currentTarget.checked,
-            p_walk_ins: null,
-            p_tables: null,
-            p_cycle_seconds: null
-          })
-        )}
-    />
-    {t('comp_event_day_on')}
-  </label>
+  {#if eventDays}<label class="check">
+      <input
+        type="checkbox"
+        checked={eventDay}
+        disabled={busy}
+        onchange={(e) =>
+          run(() =>
+            client.rpc('set_event_day', {
+              p_id: id,
+              p_on: e.currentTarget.checked,
+              p_walk_ins: null,
+              p_tables: null,
+              p_cycle_seconds: null
+            })
+          )}
+      />
+      {t('comp_event_day_on')}
+    </label>{/if}
   {#if eventDay}
     <p>
       <a href={`event/?c=${id}`}>{t('comp_event_link')}</a> ·

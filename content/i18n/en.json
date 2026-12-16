@@ -6501,5 +6501,20 @@
   "parent_listen": "Listen",
   "parent_listen_stop": "Stop",
   "parent_voice_ai": "Voice made with AI",
-  "stories_off": "Stories are switched off for now. The missions still work."
+  "stories_off": "Stories are switched off for now. The missions still work.",
+  "submit_build_title": "Hand in your build",
+  "submit_build_none": "Your team has no remote build challenge open right now.",
+  "submit_build_not_here": "That challenge isn't open for your team. Choose one below.",
+  "submit_build_choose": "Your team's challenges",
+  "submit_build_handed_in": "Your team has handed in {n} times. The judges see the latest.",
+  "submit_build_team": "You hand in for your whole team. Take photos of your robot, not of people.",
+  "submit_build_other": "Another challenge",
+  "learner_remote_build": "Hand in your team's build",
+  "comp_build_title": "What the team handed in",
+  "comp_build_loading": "Loading the team's hand-in…",
+  "comp_build_none": "This team hasn't handed in yet.",
+  "comp_build_photo": "A photo of the team's build",
+  "comp_build_offline": "The hand-ins need a connection. Try again when you're online.",
+  "comp_build_latest": "Latest hand-in",
+  "comp_build_score_latest": "Score the latest hand-in."
 }

@@ -44,9 +44,10 @@ async function asLearner<T = Record<string, unknown>>(
   }
 }
 const handIn = (who: string, id: string, team: string, files = 2) =>
-  asLearner<{ v: number }>(who, `select public.hand_in_competition($1, $2, now(), $3) as v`, [
+  asLearner<{ v: number }>(who, `select public.hand_in_competition($1, $2, now(), $3, $4) as v`, [
     id,
     team,
+    JSON.stringify([{ type: 'notes', prompt: 'made', body: 'We used two gears.' }]),
     files
   ]).then((r) => r[0]?.v);
 
@@ -152,12 +153,20 @@ describe('remote build challenges (SUB-4d1)', () => {
     expect(
       await asLearner(amo, `select * from public.my_competition_hand_ins($1)`, [bolts])
     ).toEqual([]);
+    // The hand-in page lists each learner's own teams only.
+    expect(await asLearner(zee, `select team, handed_in from public.my_remote_builds()`)).toEqual([
+      { team: 'Bolts', handed_in: 2 }
+    ]);
+    expect(await asLearner(amo, `select team, handed_in from public.my_remote_builds()`)).toEqual([
+      { team: 'Nuts', handed_in: 0 }
+    ]);
   });
 
   it('is refused while its kind is switched off, or once it has closed', async () => {
     await t.owner(
       `update public.competition_switches set is_on = false where key = 'remote_builds'`
     );
+    expect(await asLearner(zee, `select * from public.my_remote_builds()`)).toEqual([]);
     await expect(handIn(zee, ID1, bolts)).rejects.toThrow(/switched off/);
     await t.owner(
       `update public.competition_switches set is_on = true where key = 'remote_builds'`
@@ -189,6 +198,12 @@ describe('remote build challenges (SUB-4d1)', () => {
       [comp]
     );
     expect(list).toEqual([{ team: 'Bolts', submission_id: ID2, version: 2 }]);
+    const [items] = await t.as<{ items: { type: string; body: string }[] }>(
+      JUDGE,
+      `select items from public.competition_hand_ins($1)`,
+      [comp]
+    );
+    expect(items?.items).toMatchObject([{ type: 'notes', body: 'We used two gears.' }]);
     // Judges may see the hand-in's files; a stranger may not.
     const sees = (u: string) =>
       one(t.as<{ ok: boolean }>(u, `select public.sees_submission($1) as ok`, [ID2])).then(

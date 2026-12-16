@@ -104,7 +104,7 @@ revoke all on function public.submission_competition(text) from public, anon, au
  * version. Only while the competition is open and switched on, and inside its dates.
  */
 create function public.hand_in_competition(p_id text, p_team uuid, p_recorded_at timestamptz,
-  p_files int) returns int
+  p_items jsonb, p_files int) returns int
 language plpgsql security definer
 set search_path = ''
 as $$
@@ -113,6 +113,8 @@ declare
   c public.competitions;
   v_members uuid[];
   v_version int;
+  v_item jsonb;
+  v_pos int := 0;
 begin
   if v_learner is null then raise exception 'Sign in as a learner to hand in work'; end if;
   if not public.has_consent(v_learner, 'record') then
@@ -125,7 +127,8 @@ begin
    where t.id = p_team;
   if c.id is null or not exists (select 1 from public.competition_team_members m
                                   where m.team_id = p_team and m.learner_id = v_learner) then
-    raise exception 'You are not in this team' using errcode = '42501';
+    -- A plain refusal (400), not 42501: the phone's outbox reads 403 as signed out.
+    raise exception 'You are not in this team' using errcode = '22023';
   end if;
   if c.format::text <> 'build_remote' then
     raise exception 'Only a remote build challenge takes hand-ins' using errcode = '22023';
@@ -140,6 +143,10 @@ begin
   if p_files is null or p_files not between 1 and 12 then
     raise exception 'A build needs at least one photo or file' using errcode = '22023';
   end if;
+  p_items := coalesce(p_items, '[]'::jsonb);
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 3 then
+    raise exception 'Too many items' using errcode = '22023';
+  end if;
   select array_agg(m.learner_id order by m.learner_id) into v_members
     from public.competition_team_members m where m.team_id = p_team;
   select coalesce(max(s.version), 0) + 1 into v_version from public.submissions s
@@ -148,11 +155,22 @@ begin
       version, files_expected, recorded_at)
     values (p_id, 'competition', p_team::text, v_members, v_learner, v_version, p_files,
       p_recorded_at);
+  -- Written notes only: photos and code come through the files service.
+  for v_item in select * from jsonb_array_elements(p_items) loop
+    if v_item->>'type' is distinct from 'notes'
+       or v_item->>'prompt' is null or v_item->>'prompt' not in ('made', 'tested', 'improved')
+       or length(coalesce(v_item->>'body', '')) not between 1 and 500 then
+      raise exception 'Only written notes go with a hand-in' using errcode = '22023';
+    end if;
+    insert into public.submission_items (submission_id, type, position, prompt, body)
+      values (p_id, 'notes', v_pos, v_item->>'prompt', v_item->>'body');
+    v_pos := v_pos + 1;
+  end loop;
   return v_version;
 end;
 $$;
-revoke all on function public.hand_in_competition(text, uuid, timestamptz, int) from public, anon;
-grant execute on function public.hand_in_competition(text, uuid, timestamptz, int) to authenticated;
+revoke all on function public.hand_in_competition(text, uuid, timestamptz, jsonb, int) from public, anon;
+grant execute on function public.hand_in_competition(text, uuid, timestamptz, jsonb, int) to authenticated;
 
 -- Judges see the hand-ins of the competitions they judge; otherwise as before (migration 0094).
 create or replace function public.sees_submission(p_submission text) returns boolean
@@ -221,6 +239,32 @@ as $$
 $$;
 revoke all on function public.my_competition_hand_ins(uuid) from public, anon;
 grant execute on function public.my_competition_hand_ins(uuid) to authenticated;
+
+/**
+ * A learner's teams in remote build challenges they can see now (open, switched on, not hidden),
+ * soonest closing first, for the hand-in page. Team and competition names only.
+ */
+create function public.my_remote_builds()
+returns table (team_id uuid, team text, competition_id uuid, competition text, opens_at timestamptz,
+  closes_at timestamptz, handed_in int)
+language sql stable security definer
+set search_path = ''
+as $$
+  select t.id, t.name, c.id, c.name, c.opens_at, c.closes_at,
+         (select count(*)::int from public.submissions s
+           where s.context::text = 'competition' and s.context_ref = t.id::text)
+    from public.competition_team_members m
+    join public.competition_teams t on t.id = m.team_id
+    join public.competitions c on c.id = t.competition_id
+   where m.learner_id = public.current_learner()
+     and c.format::text = 'build_remote' and c.status = 'open' and c.hidden_at is null
+     and now() <= c.closes_at
+     and (select count(*) from public.competition_switches w
+           where w.key in ('competitions', 'remote_builds') and w.is_on) = 2
+   order by c.closes_at
+$$;
+revoke all on function public.my_remote_builds() from public, anon;
+grant execute on function public.my_remote_builds() to authenticated;
 
 /** Remote builds are scored with the showcase rubric; otherwise as in migration 0118. */
 create or replace function public.save_judge_scores(p_scores jsonb) returns int
