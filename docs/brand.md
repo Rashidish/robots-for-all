@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.17 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.18 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -133,6 +133,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | Version | Date | Change |
 |---|---|---|
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
+| 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.16 | 2026-12-10 | Every page title is a banner in its space colour (site and back office), after the owner found pages without the CI |
 | 1.15 | 2026-12-08 | Owner: the learner's fifth bottom-menu item reads **Inbox** (not News), as in §5b; it still opens the newsletter's child edition |
 | 1.14 | 2026-12-08 | The learner's bottom menu gets its fifth item: News (the newsletter's child edition) with the Inbox icon, between Learn and Profile; elsewhere News is in Menu for people signed in. A petrol dot marks a new issue (newsletter NL-a1) |
