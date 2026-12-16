@@ -20,6 +20,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-16 (planning chat): §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`).
+
 
 
 
@@ -632,6 +634,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
+
+### How-to guides (spec `docs/specs/guides.md` v0.1, approved in principle 2026-12-16)
+
+- [ ] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
+- [ ] **GD-b: hints, stages and Lab basics** (GD-5, GD-7, GD-8): *?* hints and empty-state hints, the lab's four stages set by lessons, the *Lab basics* lesson before the first lab lesson.
+- [ ] **GD-c: read aloud, Junior, print, helper, counts** (GD-6, GD-9, GD-10, GD-12).
+- [ ] **GD-d: the other tools** (GD-14): simulator, code editor, Machines Try it, then the event builder, class tools and back office.
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)
 
