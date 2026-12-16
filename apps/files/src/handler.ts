@@ -8,6 +8,10 @@
 //   POST /files/scan    body: one page of a paper script; headers: authorization (the
 //        teacher's session), x-rfa-scan: {"allocation", "learner", "page", "covered"} as JSON.
 //        Photos only, without metadata; the name area covered on the phone (assessment ASM-9a).
+//   POST /files/video   body: a clip of up to 15 seconds and 2 MB (WebM or MP4); headers:
+//        authorization, x-rfa-video: {"submission", "position", "duration_s", "has_audio",
+//        "face_check", "source", "captured_at"} as JSON (submissions SUB-6a). The database checks
+//        the video switch, the parent's consent, sound and the face check.
 //   POST /files/links   {"keys": [...]} with the caller's session: signed links, 10 minutes,
 //        for the files the database says they may see (hand-ins, and scans for the school's
 //        staff).
@@ -62,6 +66,7 @@ export interface Deps {
 
 /** Largest file: about 150 KB photos and 200 KB programs (spec §3.1, §3.2). */
 export const MAX_BYTES = 204_800;
+export const MAX_VIDEO_BYTES = 2_097_152;
 /** How long a download link works. */
 export const LINK_SECONDS = 600;
 
@@ -271,6 +276,126 @@ async function upload(request: Request, env: Env, deps: Deps, token: string) {
   const key = `sub/${up.submission}/${ticket.body}`;
   await env.EVIDENCE.put(key, data, { httpMetadata: { contentType: kind } });
   const done = await rpc<string>(env, deps, 'finish_upload', { p_ticket: ticket.body, p_key: key });
+  if (!done.ok) {
+    await env.EVIDENCE.delete(key);
+    return reply(400, { error: done.message });
+  }
+  return reply(201, { key, bytes: data.byteLength, sha256: hash });
+}
+
+/** What a clip really is, from its first bytes: WebM (EBML) or MP4 (ftyp). Null otherwise. */
+export function sniffVideo(bytes: Uint8Array): 'video/webm' | 'video/mp4' | null {
+  if (
+    bytes.length > 4 &&
+    bytes[0] === 0x1a &&
+    bytes[1] === 0x45 &&
+    bytes[2] === 0xdf &&
+    bytes[3] === 0xa3
+  )
+    return 'video/webm';
+  if (bytes.length > 12 && String.fromCharCode(...bytes.subarray(4, 8)) === 'ftyp')
+    return 'video/mp4';
+  return null;
+}
+
+/** True when an MP4 carries a location (the ©xyz atom some phones add). */
+export function videoHasLocation(bytes: Uint8Array): boolean {
+  for (let i = 0; i + 4 <= bytes.length; i++) {
+    if (
+      bytes[i] === 0xa9 &&
+      bytes[i + 1] === 0x78 &&
+      bytes[i + 2] === 0x79 &&
+      bytes[i + 3] === 0x7a
+    )
+      return true;
+  }
+  return false;
+}
+
+interface Clip {
+  submission: string;
+  position: number;
+  duration_s: number;
+  has_audio: boolean;
+  face_check: 'passed' | 'off';
+  source: 'camera' | 'collect';
+  captured_at: string | null;
+}
+
+/** A clip's description, checked. Null if anything is wrong. */
+export function checkClip(raw: string | null): Clip | null {
+  if (!raw || raw.length > 500) return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof v !== 'object' || v === null) return null;
+  const c = v as Record<string, unknown>;
+  const { submission, position, duration_s, has_audio, face_check, source } = c;
+  if (typeof submission !== 'string' || !SUBMISSION.test(submission)) return null;
+  if (typeof position !== 'number' || !Number.isInteger(position) || position < 8 || position > 20)
+    return null;
+  if (typeof duration_s !== 'number' || !(duration_s > 0) || duration_s > 15.5) return null;
+  if (typeof has_audio !== 'boolean') return null;
+  if (face_check !== 'passed' && face_check !== 'off') return null;
+  if (source !== 'camera' && source !== 'collect') return null;
+  const at = c['captured_at'];
+  if (at !== undefined && (typeof at !== 'string' || Number.isNaN(Date.parse(at)))) return null;
+  return {
+    submission,
+    position,
+    duration_s: Math.round(duration_s * 10) / 10,
+    has_audio,
+    face_check,
+    source,
+    captured_at: typeof at === 'string' ? at : null
+  };
+}
+
+async function videoUpload(request: Request, env: Env, deps: Deps, token: string) {
+  const clip = checkClip(request.headers.get('x-rfa-video'));
+  if (!clip) return reply(400, { error: 'bad video' });
+  const length = Number(request.headers.get('content-length') ?? '0');
+  if (length > MAX_VIDEO_BYTES) return reply(413, { error: 'too big' });
+  const data = await request.arrayBuffer();
+  if (data.byteLength === 0 || data.byteLength > MAX_VIDEO_BYTES)
+    return reply(413, { error: 'too big' });
+  const bytes = new Uint8Array(data);
+  const kind = sniffVideo(bytes);
+  if (!kind) return reply(415, { error: 'wrong kind of file' });
+  if (kind === 'video/mp4' && videoHasLocation(bytes))
+    return reply(422, { error: 'video has a location' });
+  const hash = await sha256(data);
+  const ticket = await rpc<string>(
+    env,
+    deps,
+    'begin_video_upload',
+    {
+      p_submission: clip.submission,
+      p_position: clip.position,
+      p_content_type: kind,
+      p_bytes: data.byteLength,
+      p_sha256: hash,
+      p_duration: clip.duration_s,
+      p_has_audio: clip.has_audio,
+      p_face_check: clip.face_check,
+      p_source: clip.source,
+      p_captured_at: clip.captured_at
+    },
+    token
+  );
+  if (!ticket.ok) {
+    const quota = /quota/.test(ticket.message);
+    return reply(quota ? 507 : ticket.status, { error: quota ? 'storage full' : ticket.message });
+  }
+  const key = `sub/${clip.submission}/${ticket.body}`;
+  await env.EVIDENCE.put(key, data, { httpMetadata: { contentType: kind } });
+  const done = await rpc<string>(env, deps, 'finish_video_upload', {
+    p_ticket: ticket.body,
+    p_key: key
+  });
   if (!done.ok) {
     await env.EVIDENCE.delete(key);
     return reply(400, { error: done.message });
@@ -521,6 +646,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (!token) return reply(401);
   if (url.pathname === '/files/upload') return upload(request, env, deps, token);
   if (url.pathname === '/files/scan') return scanUpload(request, env, deps, token);
+  if (url.pathname === '/files/video') return videoUpload(request, env, deps, token);
   if (url.pathname === '/files/links') return links(request, env, deps, token);
   return reply(404);
 }
