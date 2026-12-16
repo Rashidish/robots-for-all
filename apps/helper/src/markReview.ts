@@ -149,7 +149,10 @@ export async function runMarkReviews(
   if (!provider) return { ...report, skipped: 'provider' };
 
   const runs =
-    (await rpc<MarkRun[]>(env, deps, 'ai_marking_take', { p_limit: MARKS_PER_JOB })) ?? [];
+    (await rpc<MarkRun[]>(env, deps, 'ai_marking_take', {
+      p_limit: MARKS_PER_JOB,
+      p_prompt: MARK_REVIEW_PROMPT_VERSION
+    })) ?? [];
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   for (const run of runs) {
     let files: RunFile[] = [];

@@ -49,11 +49,16 @@ const FINDINGS = [
 
 const take = () =>
   t.service<{ run_id: string; title: string; memo: string; grade: number; term: number }>(
-    `select * from public.ai_task_review_take(5)`
+    `select * from public.ai_task_review_take(5, 'task-1')`
   );
 const switchOn = async () => {
   await t.as(ROOT, `select public.record_legal_signoff('ai_moderation', $1)`, ['Signed off']);
   await t.as(ROOT, `select public.set_legal_switch('ai_moderation', true)`);
+  // The calibration gate (ASM-8c1): practical tasks, this prompt.
+  await t.as(
+    ROOT,
+    `select public.record_ai_calibration('task', 'practical', null, 'task-1', 50, 47, null)`
+  );
 };
 const optIn = () =>
   t.owner(
@@ -138,9 +143,9 @@ describe('AI first moderation of tasks (ASM-8a)', () => {
     expect(runs[0]).toMatchObject({ title: 'Crank rhino build', grade: 5, term: 1 });
     expect(JSON.stringify(runs[0])).not.toMatch(/Sizwe|teacher@|principal@/);
     expect(await take()).toEqual([]); // taken: not again for 15 minutes
-    await expect(t.as(TEACHER, `select * from public.ai_task_review_take(5)`)).rejects.toThrow(
-      /permission denied/
-    );
+    await expect(
+      t.as(TEACHER, `select * from public.ai_task_review_take(5, 'task-1')`)
+    ).rejects.toThrow(/permission denied/);
   });
 
   it('records findings, shows them to staff only, and the DH agrees or not', async () => {
@@ -179,6 +184,20 @@ describe('AI first moderation of tasks (ASM-8a)', () => {
       { area: 'marks', agreed: true },
       { area: 'evidence', agreed: false },
       { area: 'caps', agreed: null }
+    ]);
+    // Agreement below the owner's floor (ASM-8c1): blocking findings show as advisory.
+    await t.as(ROOT, `select public.ai_moderation_settings_update($1::jsonb)`, [
+      JSON.stringify({ agreement_floor: 0.75, agreement_min: 2 })
+    ]);
+    const modes = await t.as<{ level: string; mode: string }>(
+      DH,
+      `select level, mode from public.task_ai_findings_for($1)`,
+      [task]
+    );
+    expect(modes.map((m) => [m.level, m.mode])).toEqual([
+      ['advisory', 'advisory'],
+      ['advisory', 'advisory'],
+      ['ok', 'advisory']
     ]);
     // The DH still decides: the findings don't stop them approving.
     await t.as(DH, `select public.moderate_task($1, true, null)`, [task]);

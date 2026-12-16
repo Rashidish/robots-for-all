@@ -98,6 +98,10 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
       skipped: null
     });
     expect(w.asked[0]?.images).toBe(1);
+    expect(w.calls.find((c) => c.fn === 'ai_marking_take')?.args).toEqual({
+      p_limit: 10,
+      p_prompt: 'mark-1'
+    });
     expect(w.calls.find((c) => c.fn === 'files/moderate')?.args).toEqual({ run: RUN.run_id });
     expect(w.calls.find((c) => c.fn === 'ai_marking_record')?.args).toMatchObject({
       p_run: RUN.run_id,

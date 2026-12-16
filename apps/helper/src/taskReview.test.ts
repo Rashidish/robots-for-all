@@ -99,6 +99,9 @@ describe('AI first moderation of tasks (ASM-8a)', () => {
   it('records the findings of a good answer and leaves a bad one waiting', async () => {
     const w = world({ answers: [GOOD] });
     expect(await runTaskReviews(w.env, w.deps)).toEqual({ reviewed: 1, waiting: 0, skipped: null });
+    expect(w.calls.find((c) => c.fn === 'ai_task_review_take')?.args).toMatchObject({
+      p_prompt: 'task-1'
+    });
     const rec = w.calls.find((c) => c.fn === 'ai_task_review_record');
     expect(rec?.args).toMatchObject({ p_run: RUN.run_id, p_prompt: 'task-1' });
     expect(rec?.args['p_findings']).toHaveLength(2);
