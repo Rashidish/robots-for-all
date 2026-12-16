@@ -4,7 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Bucket,
+  checkClip,
   checkScan,
+  sniffVideo,
+  videoHasLocation,
   checkUpload,
   cleanUp,
   featureShelf,
@@ -525,5 +528,79 @@ describe('scanned paper scripts (assessment ASM-9a)', () => {
     const d = db({ files_to_remove: { body: [] } });
     await cleanUp(envWith(), d);
     expect(d.calls.map((c) => c.fn)).toEqual(['script_scans_sweep', 'files_to_remove']);
+  });
+});
+
+describe('video hand-ins (submissions SUB-6a)', () => {
+  const META = {
+    submission: SUB,
+    position: 9,
+    duration_s: 12.34,
+    has_audio: false,
+    face_check: 'passed',
+    source: 'camera'
+  };
+  const webm = () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 1, 2, 3]);
+  const mp4 = (extra: number[] = []) =>
+    new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, ...extra]);
+  const clipRequest = (body: Uint8Array, meta: object) =>
+    new Request('https://robotsforall.org.za/files/video', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer learner.session.token',
+        'x-rfa-video': JSON.stringify(meta)
+      },
+      body: body as Uint8Array<ArrayBuffer>
+    });
+
+  it('checks the clip and what it really is', () => {
+    expect(checkClip(JSON.stringify(META))).toMatchObject({
+      duration_s: 12.3,
+      face_check: 'passed'
+    });
+    expect(checkClip(JSON.stringify({ ...META, duration_s: 16 }))).toBeNull();
+    expect(checkClip(JSON.stringify({ ...META, face_check: 'blurred' }))).toBeNull();
+    expect(checkClip(JSON.stringify({ ...META, source: 'gallery' }))).toBeNull();
+    expect(sniffVideo(webm())).toBe('video/webm');
+    expect(sniffVideo(mp4())).toBe('video/mp4');
+    expect(sniffVideo(webp())).toBeNull();
+    expect(videoHasLocation(mp4([0xa9, 0x78, 0x79, 0x7a]))).toBe(true);
+    expect(videoHasLocation(mp4())).toBe(false);
+  });
+
+  it("stores a clip under its ticket, and refuses photos, locations and the database's no", async () => {
+    const b = bucket();
+    const key = `sub/${SUB}/${TICKET}`;
+    const d = db({ begin_video_upload: { body: TICKET }, finish_video_upload: { body: key } });
+    const res = await handle(clipRequest(webm(), META), envWith(b), { fetch: d.fetch });
+    expect(res.status).toBe(201);
+    expect([...b.files.keys()]).toEqual([key]);
+    expect(d.calls.map((c) => [c.fn, c.auth])).toEqual([
+      ['begin_video_upload', 'Bearer learner.session.token'],
+      ['finish_video_upload', 'Bearer service']
+    ]);
+    expect(d.calls[0]?.args).toMatchObject({
+      p_content_type: 'video/webm',
+      p_duration: 12.3,
+      p_has_audio: false
+    });
+
+    const none = db({});
+    expect((await handle(clipRequest(webp(), META), envWith(), { fetch: none.fetch })).status).toBe(
+      415
+    );
+    expect(
+      (
+        await handle(clipRequest(mp4([0xa9, 0x78, 0x79, 0x7a]), META), envWith(), {
+          fetch: none.fetch
+        })
+      ).status
+    ).toBe(422);
+    expect(none.calls).toEqual([]);
+    const no = db({ begin_video_upload: { status: 403, body: { message: 'video: not on' } } });
+    const kept = bucket();
+    const refused = await handle(clipRequest(webm(), META), envWith(kept), { fetch: no.fetch });
+    expect(refused.status).toBe(403);
+    expect(kept.files.size).toBe(0);
   });
 });

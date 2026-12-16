@@ -55,6 +55,8 @@ export interface TaskForm {
   photosMin: number;
   /** 0: no photos. */
   photosMax: number;
+  /** A short video (SUB-6b2c): none, or one clip with sound allowed or locked off. */
+  video: 'none' | 'sound' | 'silent';
   notes: Need;
   answerSheet: 'optional' | 'off';
 }
@@ -77,6 +79,7 @@ export interface TaskRow {
   evidence: {
     code: Need;
     photos: { min: number; max: number } | null;
+    video?: { sound: 'on' | 'off' };
     notes: Need;
     answer_sheet: 'optional' | 'off';
   };
@@ -110,6 +113,7 @@ export const emptyTask = (title: string, language: string): TaskForm => ({
   code: 'off',
   photosMin: 0,
   photosMax: 0,
+  video: 'none',
   notes: 'off',
   answerSheet: 'off'
 });
@@ -129,6 +133,7 @@ export const formFrom = (r: TaskRow): TaskForm => ({
   code: r.evidence.code,
   photosMin: r.evidence.photos?.min ?? 0,
   photosMax: r.evidence.photos?.max ?? 0,
+  video: !r.evidence.video ? 'none' : r.evidence.video.sound === 'off' ? 'silent' : 'sound',
   notes: r.evidence.notes,
   answerSheet: r.evidence.answer_sheet
 });
@@ -178,6 +183,8 @@ export function toArgs(programme: string, slot: string, f: TaskForm) {
     p_evidence: {
       code: f.code,
       photos: f.photosMax > 0 ? { min: f.photosMin, max: f.photosMax } : null,
+      // No key at all when the task doesn't ask for a video (the database reads the key).
+      ...(f.video === 'none' ? {} : { video: { sound: f.video === 'silent' ? 'off' : 'on' } }),
       notes: f.notes,
       answer_sheet: f.answerSheet
     },

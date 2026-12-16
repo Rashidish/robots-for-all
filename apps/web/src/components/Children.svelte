@@ -123,6 +123,12 @@
   let checksSwitch = $state(false);
   let checksOn = $state<Record<string, boolean>>({});
   let checksConsent = $state<Record<string, boolean>>({});
+  // Video hand-ins (submissions SUB-6b2b): the parent's own consent, with the wording of lawyer
+  // review §2.2a, shown only while the `video` legal switch is on (the database checks it too).
+  const VIDEO_NOTICE = '1.0';
+  let videoSwitch = $state(false);
+  let videoOn = $state<Record<string, boolean>>({});
+  let videoConsent = $state<Record<string, boolean>>({});
 
   // Foundations FO-45 (migration 0194): the foundation's agreement has ended; the family chooses
   // to keep the profile with us or delete it (the portfolio is offered first).
@@ -183,7 +189,30 @@
           .catch(() => null)) ?? [];
       checksOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.ai_checks_on]));
     }
+    videoSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'video' })
+        .catch(() => null)) === true;
+    if (videoSwitch) {
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; video: boolean }[] | null>('my_children_video')
+          .catch(() => null)) ?? [];
+      videoOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.video]));
+    }
   }
+
+  const setVideo = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_video_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? VIDEO_NOTICE : null
+      });
+      videoOn[child.id] = on;
+      videoConsent[child.id] = false;
+      message = on ? t('children_video_turned_on') : t('children_video_turned_off');
+    });
 
   const setChecks = (child: Child, on: boolean) =>
     run(async () => {
@@ -683,6 +712,40 @@
                 onclick={() => setChecks(child, true)}
               >
                 {t('children_checks_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if videoSwitch}
+          <details class="helper-control" data-testid="video-control">
+            <summary>
+              {t('children_video_title')}:
+              <strong>
+                {videoOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_video_about')}</p>
+            {#if videoOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setVideo(child, false)}
+              >
+                {t('children_video_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={videoConsent[child.id]} />
+                {t('children_video_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !videoConsent[child.id]}
+                onclick={() => setVideo(child, true)}
+              >
+                {t('children_video_turn_on')}
               </button>
             {/if}
           </details>

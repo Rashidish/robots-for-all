@@ -18,12 +18,37 @@ export interface SheetItem {
   sheet_code: string;
 }
 export interface FileItem {
-  type: 'code' | 'photo' | 'file';
+  type: 'code' | 'photo' | 'file' | 'video';
   position: number;
-  /** The file: text for code; photos (SUB-1c) as bytes. */
+  /** The file: text for code; photos (SUB-1c) and videos (SUB-6b) as bytes. */
   text?: string;
   bytes?: Uint8Array;
-  meta: Record<string, string | boolean>;
+  meta: Record<string, string | boolean | number>;
+}
+
+/** A video waits for Wi-Fi unless the learner chose mobile data for it (submissions §3.3). */
+export function waitsForWifi(f: FileItem, onMobileData: boolean): boolean {
+  return f.type === 'video' && onMobileData && f.meta['mobile_data'] !== true;
+}
+
+/** The phone says it is on mobile data (only some browsers can tell; otherwise false). */
+export function onMobileData(): boolean {
+  const c = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } })
+    .connection;
+  return c?.type === 'cellular';
+}
+
+/** The x-rfa-video header for a clip: only the fields the files service accepts. */
+export function clipHeader(submission: string, f: FileItem): string {
+  return JSON.stringify({
+    submission,
+    position: f.position,
+    duration_s: f.meta['duration_s'],
+    has_audio: f.meta['has_audio'] === true,
+    face_check: f.meta['face_check'],
+    source: f.meta['source'],
+    ...(typeof f.meta['captured_at'] === 'string' ? { captured_at: f.meta['captured_at'] } : {})
+  });
 }
 
 /** Collect mode (§4.2, SUB-2b): a teacher hands in for a learner or a team of their class. */
@@ -102,11 +127,12 @@ export async function sendHandIns(
   store: HandInStore,
   learnerId: string,
   token: string,
-  doFetch: typeof fetch
+  doFetch: typeof fetch,
+  mobileData = false
 ): Promise<SendResult> {
   const waiting = (await store.pending(learnerId)).filter((h) => h.learner_id === learnerId);
   let sent = 0;
-  for (const h of waiting) {
+  hand_ins: for (const h of waiting) {
     try {
       if (!h.textSent) {
         const common = {
@@ -182,20 +208,32 @@ export async function sendHandIns(
       }
       for (const f of h.files) {
         if (h.filesSent.includes(f.position)) continue;
+        // A video on mobile data waits for Wi-Fi; the hand-in stays on the phone till then.
+        if (waitsForWifi(f, mobileData)) continue hand_ins;
         const body = f.bytes ?? new TextEncoder().encode(f.text ?? '');
-        const res = await doFetch('/files/upload', {
-          method: 'POST',
-          headers: {
-            authorization: `Bearer ${token}`,
-            'x-rfa-upload': JSON.stringify({
-              submission: h.id,
-              type: f.type,
-              position: f.position,
-              meta: f.meta
-            })
-          },
-          body: body as Uint8Array<ArrayBuffer>
-        });
+        const res =
+          f.type === 'video'
+            ? await doFetch('/files/video', {
+                method: 'POST',
+                headers: {
+                  authorization: `Bearer ${token}`,
+                  'x-rfa-video': clipHeader(h.id, f)
+                },
+                body: body as Uint8Array<ArrayBuffer>
+              })
+            : await doFetch('/files/upload', {
+                method: 'POST',
+                headers: {
+                  authorization: `Bearer ${token}`,
+                  'x-rfa-upload': JSON.stringify({
+                    submission: h.id,
+                    type: f.type,
+                    position: f.position,
+                    meta: f.meta
+                  })
+                },
+                body: body as Uint8Array<ArrayBuffer>
+              });
         if (res.status === 401 || res.status === 403)
           return { sent, left: waiting.length - sent, signedOut: true, full: false };
         if (res.status === 507)

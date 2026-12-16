@@ -9,6 +9,8 @@ export type Need = 'required' | 'optional' | 'off';
 export interface Evidence {
   code: Need;
   photos: { min: number; max: number; shots?: string[] } | null;
+  /** A short video (SUB-6b2c); shown only while video is allowed for the learner. */
+  video?: { sound: 'on' | 'off' };
   notes: Need;
   answer_sheet: 'optional' | 'off';
 }

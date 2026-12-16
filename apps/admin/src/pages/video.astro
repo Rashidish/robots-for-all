@@ -1,0 +1,222 @@
+---
+// Configuration → Video hand-ins (submissions spec §3.3, SUB-6c). The platform's video settings,
+// schools' and clubs' own switches and sound locks, the weekly monitoring and the purge of test
+// clips before launch. Owners only; every change needs a reason and is kept in the audit log, and
+// the database checks all of it (migration 0233). Video stays off on the live site until the
+// `video` legal switch is on (Legal switches).
+import Admin from '../layouts/Admin.astro';
+import { canManagePeople } from '../lib/roles';
+import {
+  SETTINGS,
+  SETTING_WORDS,
+  type VideoOverview,
+  settingsChanges,
+  size,
+  storageRand
+} from '../lib/video';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+const read = async () => {
+  const { data, error } = await supabase.rpc('video_overview');
+  return { view: (data as VideoOverview | null) ?? null, error };
+};
+let { view, error: readError } = await read();
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST' && view) {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const reason = String(form.get('reason') ?? '').trim();
+  let call: PromiseLike<{ error: { message: string } | null }> | null = null;
+  if (action === 'settings') {
+    const changes = settingsChanges(form, view.settings);
+    if (Object.keys(changes).length === 0) notice = 'Nothing changed.';
+    else call = supabase.rpc('video_settings_update', { p_changes: changes, p_reason: reason });
+  } else if (action === 'org') {
+    call = supabase.rpc('video_org_set', {
+      p_org: String(form.get('org') ?? ''),
+      p_enabled: form.get('enabled') === 'on',
+      p_force_sound_off: form.get('force_sound_off') === 'on',
+      p_reason: reason
+    });
+  } else if (action === 'purge') {
+    if (String(form.get('confirm') ?? '') !== 'PURGE') error = 'Type PURGE to delete test clips.';
+    else call = supabase.rpc('purge_test_videos', { p_reason: reason });
+  } else error = 'Unknown action.';
+  if (call) {
+    const { error: e } = await call;
+    if (e) error = e.message;
+    else notice = action === 'purge' ? 'Test clips deleted.' : 'Saved.';
+  }
+  if (error) Astro.response.status = 400;
+  ({ view, error: readError } = await read());
+}
+
+const { data: orgData } = await supabase
+  .from('organisations')
+  .select('id, name')
+  .neq('kind', 'family')
+  .order('name', { ascending: true })
+  .limit(1000);
+const orgs = (orgData ?? []) as { id: string; name: string }[];
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+const stored = (view?.weeks ?? []).reduce((n, w) => n + Number(w.bytes ?? 0), 0);
+---
+
+<Admin title="Video hand-ins">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Learners can hand in a clip of up to 15 seconds of their robot working. Sound is off unless the
+    learner turns it on. The phone checks every clip for faces and refuses one with a face. Clips
+    are seen only by the learner, their teachers and, for school tasks, the moderators. They are
+    never public and never sent to AI. Every change here needs a reason and goes into the audit log.
+  </p>
+  {view && (
+    <>
+      <h2>Now</h2>
+      <p>
+        <strong>
+          {view.switch_on
+            ? view.settings.enabled
+              ? 'On: learners whose parents agreed can hand in videos.'
+              : 'Off here: the legal switch is on, but video hand-ins are switched off.'
+            : 'Off: the video legal switch is off (Legal switches).'}
+        </strong>
+        {view.settings.updated_at && (
+          <span class="muted"> Settings changed {when(view.settings.updated_at)}.</span>
+        )}
+      </p>
+
+      <h2>Settings</h2>
+      <form method="post">
+        <input type="hidden" name="action" value="settings" />
+        {SETTINGS.map((k) => (
+          <label class="check">
+            <input type="checkbox" name={k} checked={view.settings[k]} />
+            {SETTING_WORDS[k]}
+          </label>
+        ))}
+        <label>
+          Reason (at least 10 characters; kept in the audit log)
+          <input type="text" name="reason" minlength="10" maxlength="500" required />
+        </label>
+        <button type="submit">Save the settings</button>
+      </form>
+
+      <h2>A school's or club's own switch</h2>
+      {view.organisations.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Organisation</th>
+              <th scope="col">Video</th>
+              <th scope="col">Sound</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.organisations.map((o) => (
+              <tr>
+                <td>{o.name}</td>
+                <td>{o.enabled ? 'On' : 'Off'}</td>
+                <td>{o.force_sound_off ? 'Always off' : 'Learner chooses'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="muted">Every school and club follows the platform settings.</p>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="org" />
+        <label>
+          Organisation
+          <select name="org" required>
+            {orgs.map((o) => (
+              <option value={o.id}>{o.name}</option>
+            ))}
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="enabled" checked />
+          Video hand-ins on for this organisation
+        </label>
+        <label class="check">
+          <input type="checkbox" name="force_sound_off" />
+          Sound always off for this organisation
+        </label>
+        <label>
+          Reason (at least 10 characters; kept in the audit log)
+          <input type="text" name="reason" minlength="10" maxlength="500" required />
+        </label>
+        <button type="submit">Save for this organisation</button>
+      </form>
+
+      <h2>The last 12 weeks</h2>
+      {view.weeks.length > 0 ? (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Week of</th>
+                <th scope="col">Clips</th>
+                <th scope="col">Size</th>
+                <th scope="col">With sound</th>
+                <th scope="col">Face check overridden</th>
+                <th scope="col">Test clips</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.weeks.map((w) => (
+                <tr>
+                  <td>{w.week}</td>
+                  <td>{w.clips}</td>
+                  <td>{size(Number(w.bytes ?? 0))}</td>
+                  <td>{w.with_sound}</td>
+                  <td>{w.face_override}</td>
+                  <td>{w.tests}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="muted">
+            Clips from these weeks take {size(stored)}: about R{storageRand(stored).toFixed(2)} a
+            month to store (R2 at US$0.015 per GB a month, R18 to the dollar).
+          </p>
+        </>
+      ) : (
+        <p class="muted">No clips yet.</p>
+      )}
+
+      <h2>Before launch: delete test clips</h2>
+      <p>
+        Clips recorded while "Label new clips test" is on are test clips. Delete them all before
+        launch, unless you are keeping a consented calibration set.
+      </p>
+      <form method="post">
+        <input type="hidden" name="action" value="purge" />
+        <label>
+          Type PURGE to confirm
+          <input type="text" name="confirm" required pattern="PURGE" />
+        </label>
+        <label>
+          Reason (at least 10 characters; kept in the audit log)
+          <input type="text" name="reason" minlength="10" maxlength="500" required />
+        </label>
+        <button type="submit">Delete every test clip</button>
+      </form>
+    </>
+  )}
+</Admin>

@@ -7,6 +7,7 @@
     "files": "public",
     "helper": "private",
     "lessonstore": "public",
+    "live": "public",
     "notify": "public",
     "rooms": "public",
     "shop": "public",
@@ -142,7 +143,12 @@
       "0229": "public",
       "0230": "public",
       "0231": "public",
-      "0232": "public"
+      "0232": "public",
+      "0233": "public",
+      "0234": "public",
+      "0235": "public",
+      "0236": "public",
+      "0237": "public"
     }
   }
 }

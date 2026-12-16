@@ -463,6 +463,27 @@ Every hour (Cron Trigger in `apps/lessonstore/wrangler.jsonc`) the Worker delete
 pictures the database no longer has: removed pictures and lessons, and those of a foundation that is
 gone. Logs are off.
 
+### 16. The live sessions service (live sessions LS-2b, ADR-0022)
+A small **Cloudflare Worker** (`robots-for-all-live`, `apps/live`) answers `robotsforall.org.za/live/api/*`. It is
+the only holder of the media server's key: it turns the database's answer (who may join, who waits, who was
+removed) into a 10-minute join token, and takes people off the media server when they are removed or the
+session ends. Do these once, after the media server is set up (ADR-0022, `scripts/live-spike/livekit.yaml`):
+
+1. **Worker secrets** (from `apps/live`):
+   ```
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put LIVEKIT_URL
+   npx wrangler secret put LIVEKIT_API_KEY
+   npx wrangler secret put LIVEKIT_API_SECRET
+   ```
+   `LIVEKIT_URL` is the media server's address for browsers (`wss://…` on our own domain); the key and
+   secret are the ones in the media server's `keys:` setting, used nowhere else.
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `LIVE_DEPLOY` = `true`. The deploy checks the live service refuses a join without a sign-in.
+3. Live sessions stay off until the lawyer signs off and the `live_sessions` legal switch is turned on in
+   the back office (LS-7). Logs are off.
+
 ## Security notes
 - The Pages token can only deploy Pages; the back-office token (`CLOUDFLARE_ADMIN_API_TOKEN`) is limited to Workers (and, if needed, DNS for the admin custom domain) on this account and zone.
 - Secrets are never exposed to pull requests from forks.

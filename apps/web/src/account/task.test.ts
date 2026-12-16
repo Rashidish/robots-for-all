@@ -48,6 +48,14 @@ describe('the task form (ASM-4b1)', () => {
       p_evidence: { code: 'off', photos: { min: 1, max: 3 }, notes: 'off', answer_sheet: 'off' }
     });
     expect(toArgs('p1', 't1-test', { ...ready, photosMax: 0 }).p_evidence.photos).toBeNull();
+    // A short video (SUB-6b2c): no key unless the task asks for one.
+    expect('video' in toArgs('p1', 't1-test', ready).p_evidence).toBe(false);
+    expect(toArgs('p1', 't1-test', { ...ready, video: 'silent' }).p_evidence).toMatchObject({
+      video: { sound: 'off' }
+    });
+    expect(toArgs('p1', 't1-test', { ...ready, video: 'sound' }).p_evidence).toMatchObject({
+      video: { sound: 'on' }
+    });
     const row = {
       title: 'Crank rhino build',
       caps_codes: ['R.5', 'C.2'],

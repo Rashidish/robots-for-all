@@ -123,17 +123,31 @@ describe('security headers', () => {
     });
   });
 
-  describe('hand-in screens (/lessons/:id/hand-in/*)', () => {
-    it('differ from the site policy only to run the face check in WebAssembly', () => {
-      for (const path of ['/lessons/:id/hand-in/*', '/:lang/lessons/:id/hand-in/*']) {
+  describe('hand-in screens (/lessons/:id/hand-in/*, /school-task/*)', () => {
+    const paths = [
+      '/lessons/:id/hand-in/*',
+      '/:lang/lessons/:id/hand-in/*',
+      '/school-task/*',
+      '/:lang/school-task/*'
+    ];
+    it('differ from the site policy only for the face check and playing back a video', () => {
+      for (const path of paths) {
         const policy = block(path)['content-security-policy'] ?? '';
         expect(policy).toBe(
-          (all['content-security-policy'] ?? '').replace(
-            "script-src 'self'",
-            "script-src 'self' 'wasm-unsafe-eval'"
-          )
+          (all['content-security-policy'] ?? '')
+            .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+            .replace("img-src 'self' data:;", "img-src 'self' data:; media-src 'self' blob:;")
         );
         expect(policy).not.toMatch(/unsafe-inline|'unsafe-eval'|\*|https?:/);
+      }
+    });
+    it('allow the camera and microphone for our own site there only (SUB-6b2a)', () => {
+      for (const path of paths) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(
+          perms.replace('camera=(self)', 'camera=()').replace('microphone=(self)', 'microphone=()')
+        ).toBe(all['permissions-policy']);
+        expect(perms).toContain('camera=(self)');
       }
     });
   });
