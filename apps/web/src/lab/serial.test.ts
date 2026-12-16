@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { addSerial, emptyLog, graphLines, numbersIn, SERIAL_LINES, serialCsv } from './serial';
+import {
+  addSerial,
+  emptyLog,
+  graphLines,
+  lastSerial,
+  MAX_SERIAL_CSV,
+  numbersIn,
+  readSerialFile,
+  SERIAL_FILE_FORMAT,
+  SERIAL_KEY,
+  SERIAL_LINES,
+  serialCsv,
+  serialFile
+} from './serial';
 
 describe('the serial window (EL-29)', () => {
   it('finds up to 3 numbers in a printed line', () => {
@@ -39,5 +52,36 @@ describe('the serial window (EL-29)', () => {
     expect(g.lines[0]).toBe('0.0,50.0 50.0,25.0 100.0,0.0');
     expect(g.lines[1]).toBe('0.0,0.0 50.0,0.0 100.0,0.0');
     expect(graphLines(emptyLog(), 100, 50).lines).toEqual([]);
+  });
+});
+
+describe('the serial log handed in (EL-i3c)', () => {
+  it('goes as a small JSON file and comes back as its CSV', () => {
+    const csv = 'Seconds,Line\n0.5,x:12\n';
+    expect(readSerialFile(JSON.parse(serialFile(csv)))).toBe(csv);
+    expect(readSerialFile({ format: 'robot-for-all-circuit', version: 1, csv })).toBeNull();
+    expect(readSerialFile({ format: SERIAL_FILE_FORMAT, version: 1, csv: '' })).toBeNull();
+    expect(
+      readSerialFile({
+        format: SERIAL_FILE_FORMAT,
+        version: 1,
+        csv: 'x'.repeat(MAX_SERIAL_CSV + 1)
+      })
+    ).toBeNull();
+  });
+
+  it('reads the last log kept on the phone, if any', () => {
+    const store = (v: string | null) => ({ getItem: (k: string) => (k === SERIAL_KEY ? v : null) });
+    expect(lastSerial(store('Seconds,Line\n'))).toBe('Seconds,Line\n');
+    expect(lastSerial(store(null))).toBeNull();
+    expect(lastSerial(store('x'.repeat(MAX_SERIAL_CSV + 1)))).toBeNull();
+    expect(lastSerial(undefined)).toBeNull();
+    expect(
+      lastSerial({
+        getItem: () => {
+          throw new Error('blocked');
+        }
+      })
+    ).toBeNull();
   });
 });

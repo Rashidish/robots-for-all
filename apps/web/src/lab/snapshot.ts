@@ -5,6 +5,7 @@
 // a learner gave it could hold a name). Handing a snapshot in comes with EL-31.
 import { type Circuit, circuitProblems } from '../../../../packages/circuit/src/model';
 import type { LabView } from './view';
+import { MAX_SERIAL_CSV } from './serial';
 
 export const SNAPSHOT_FORMAT = 'robot-for-all-snapshot';
 /** At most this many on the phone; the oldest goes when a new one is kept. */
@@ -19,6 +20,8 @@ export interface Snapshot {
   circuit: Circuit;
   /** The micro:bit's program as MicroPython, when one was chosen. */
   program: string | null;
+  /** The last serial log on the phone as CSV, when the circuit has a micro:bit (EL-i3c). */
+  serial?: string | null;
   /** Each view as a PNG data URL. */
   pictures: Record<LabView, string>;
 }
@@ -56,6 +59,9 @@ export function isSnapshot(s: unknown): s is Snapshot {
   return (
     typeof v['id'] === 'string' &&
     typeof v['at'] === 'number' &&
+    (v['serial'] === undefined ||
+      v['serial'] === null ||
+      (typeof v['serial'] === 'string' && v['serial'].length <= MAX_SERIAL_CSV)) &&
     readSnapshotFile({
       format: SNAPSHOT_FORMAT,
       version: 1,

@@ -90,3 +90,31 @@ export function graphLines(
   );
   return { lines, min, max };
 }
+
+/** The longest serial log kept with a snapshot or handed in (500 lines fit well inside). */
+export const MAX_SERIAL_CSV = 100_000;
+export const SERIAL_FILE_FORMAT = 'robot-for-all-serial';
+
+/** The last log kept on this phone (EL-31), or null when there is none or it is too long. */
+export function lastSerial(storage: Pick<Storage, 'getItem'> | null | undefined): string | null {
+  try {
+    const csv = storage?.getItem(SERIAL_KEY) ?? null;
+    return csv && csv.length <= MAX_SERIAL_CSV ? csv : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A serial log as a hand-in file (EL-i3c): a small JSON file, like a circuit or a program. */
+export function serialFile(csv: string): string {
+  return JSON.stringify({ format: SERIAL_FILE_FORMAT, version: 1, csv });
+}
+
+/** The CSV in a handed-in serial log file, or null if it isn't one. */
+export function readSerialFile(input: unknown): string | null {
+  if (typeof input !== 'object' || input === null) return null;
+  const f = input as Record<string, unknown>;
+  if (f['format'] !== SERIAL_FILE_FORMAT || f['version'] !== 1) return null;
+  const csv = f['csv'];
+  return typeof csv === 'string' && csv.length > 0 && csv.length <= MAX_SERIAL_CSV ? csv : null;
+}
