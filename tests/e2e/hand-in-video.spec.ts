@@ -85,9 +85,10 @@ async function signedIn(page: Page, allowed: boolean) {
 
 test('no video section unless the database allows video here', async ({ page }) => {
   await signedIn(page, false);
+  // Listen before the page opens: the answer can come back before the page is drawn.
+  const read = page.waitForResponse((r) => r.url().endsWith('/my_video_rules'));
   await page.goto('/lessons/p1-gear-01/hand-in/');
   await expect(page.getByText('Photograph the robot, not people.')).toBeVisible();
-  const read = page.waitForResponse((r) => r.url().endsWith('/my_video_rules'));
   await read;
   await expect(page.getByRole('heading', { name: 'A short video (optional)' })).toHaveCount(0);
 });
