@@ -1590,15 +1590,14 @@
   }
 
   .status {
-    border-left: 4px solid #087e8b;
-    background: #eef7f8;
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-surface-2);
     padding: 0.5rem 0.75rem;
     margin: 0.5rem 0;
     max-width: 40rem;
   }
   .status.bad {
-    border-left-color: #d32f2f;
-    background: #fdeeee;
+    border-left-color: var(--color-error);
   }
   .status p {
     margin: 0 0 0.25rem;

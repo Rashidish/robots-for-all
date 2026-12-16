@@ -1,7 +1,8 @@
 // The brand gallery for the owner (CI-1b, docs/next.md; docs/brand.md §5b): a 360 px screenshot
 // of every page of the built site, one per page file (a page made from data, such as a lesson,
 // shows its first one), each with the §5b checks that a browser can tick:
-//   frame   the shared header, and the bottom menu where the page has one (print views have none)
+//   frame   the shared header, and the bottom menu where the page has one (print views have none;
+//           a bare page, shown inside another, has no frame)
 //   width   no sideways scrolling at 360 px
 //   ink     no heading coloured petrol
 //   banner  text on a banner 24 px or larger
@@ -88,7 +89,10 @@ export function palette(tokensCss) {
 function inPage(colours) {
   const petrol = ['rgb(8, 126, 139)', 'rgb(6, 96, 106)', 'rgb(13, 100, 119)', 'rgb(45, 145, 156)'];
   const ok = new Set(colours);
-  const picture = (el) => el.closest('svg, canvas, img, picture, video, [data-real-colour]');
+  // Pictures, things marked as real colours, and the code editor's blocks (their MakeCode
+  // category colours are an owner decision, brand §2.6) keep their own colours.
+  const picture = (el) =>
+    el.closest('svg, canvas, img, picture, video, [data-real-colour], [class*="blockly"]');
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
@@ -112,9 +116,11 @@ function inPage(colours) {
     }
   }
   return {
+    // A bare page (an editor shown inside another page, data-bare) has no frame on purpose.
     frame:
-      !!document.querySelector('header.site-header') &&
-      (!!document.querySelector('nav.bottom') || !document.querySelector('.bottom-spacer')),
+      document.body.hasAttribute('data-bare') ||
+      (!!document.querySelector('header.site-header') &&
+        (!!document.querySelector('nav.bottom') || !document.querySelector('.bottom-spacer'))),
     width: document.documentElement.scrollWidth <= window.innerWidth,
     ink: headings.every((h) => !petrol.includes(getComputedStyle(h).color)),
     banner: bannerText.every((el) => parseFloat(getComputedStyle(el).fontSize) >= 24),

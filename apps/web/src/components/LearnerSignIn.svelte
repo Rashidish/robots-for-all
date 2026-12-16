@@ -258,10 +258,15 @@
 <style>
   .learner form {
     display: grid;
+    /* One column that can shrink: the class code box is wide by default (CI-1c1, /class/ at 360 px). */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     max-width: 20rem;
   }
   .learner input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
     font: inherit;
     font-size: 1.5rem;
     letter-spacing: 0.2em;

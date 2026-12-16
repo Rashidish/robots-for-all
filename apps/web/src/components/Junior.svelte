@@ -759,7 +759,8 @@
 
   {#if mission.kind !== 'choose' && editable}
     <p class="label">{t('junior_program')}</p>
-    <ol class="row" aria-label={t('junior_program')}>
+    <!-- The blocks keep their own colours (brand §2.6, Junior cards v1.7). -->
+    <ol class="row" aria-label={t('junior_program')} data-real-colour>
       <li>
         <span
           class="block start"
@@ -804,7 +805,7 @@
         {t('junior_left').replace('{n}', String(Math.max(0, allLeft)))}
       </p>
     {/if}
-    <div class="palette" aria-label={t('junior_blocks')} role="group">
+    <div class="palette" aria-label={t('junior_blocks')} role="group" data-real-colour>
       {#each palette as bs (bs.join(' '))}
         {@const b = bs.at(-1) as Block}
         {@const count = left?.get(bs.join(' '))}

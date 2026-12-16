@@ -1005,7 +1005,12 @@
     {/if}
 
     <p class="label">{t('stories_row').replace('{name}', name(actor.character))}</p>
-    <ol class="row" aria-label={t('stories_row').replace('{name}', name(actor.character))}>
+    <!-- The cards keep their own colours (brand §2.6, Junior cards v1.7). -->
+    <ol
+      class="row"
+      aria-label={t('stories_row').replace('{name}', name(actor.character))}
+      data-real-colour
+    >
       <li>
         <span class="card start" role="img" aria-label={t('junior_start')}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={START_ICON} /></svg>
@@ -1032,7 +1037,7 @@
       {/each}
     </ol>
 
-    <div class="palette" role="group" aria-label={t('junior_blocks')}>
+    <div class="palette" role="group" aria-label={t('junior_blocks')} data-real-colour>
       {#each CARDS as card (card)}
         <button
           type="button"
