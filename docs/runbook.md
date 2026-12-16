@@ -46,7 +46,7 @@ All are in the back office; each change is in the audit log. Switching back on f
 |---|---|---|
 | A whole module (any feature), for everyone at once | **Modules** → *Emergency stop* (`emergency_stop_module`, migration 0192) | The server refuses the module everywhere, whatever the grants; the site hides it |
 | A part of the public site | **Site** → *Parts of the public site* | Pages hide after the pull request merges (slower: use with an emergency stop) |
-| Anything waiting for the lawyer | **Legal switches** (`community_projects_children`, `formal_retention`, `foundations`, `guest_teams`, `kit_store`, `moderator_links`, `named_records`, `newsletter_subscriptions`) | The server refuses the feature |
+| Anything waiting for the lawyer | **Legal switches** (`community_projects_children`, `formal_retention`, `foundations`, `guest_teams`, `kit_store`, `moderator_links`, `named_records`, `newsletter_subscriptions`, `remote_build_gallery`) | The server refuses the feature |
 | The AI helper, or children's use of it | **AI helper** → *The helper is on* / children (`helper_settings`) | The helper Worker answers "not available"; the page falls back to the lesson |
 | Automatic publishing of community projects | **Community projects** → *Auto-publish* off (`library_auto_publish`) | New shares wait for a person |
 | A kind of competition, an organiser or an organisation | **Competition switches** | New entries and events refuse; the server checks |
