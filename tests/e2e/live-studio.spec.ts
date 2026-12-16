@@ -141,6 +141,8 @@ async function fake(page: Page, calls: Calls) {
         return route.fulfill(json(CLASS));
       case 'live_class_learners':
         return route.fulfill(json([{ identity: 'aaaaaaaaaaaaaaaaaa', learner_id: LEARNER }]));
+      case 'live_report':
+        return route.fulfill(json(3));
       case 'live_question_set':
       case 'live_hand_down':
         return route.fulfill(json(null));
@@ -312,6 +314,24 @@ test('the host adds a phone camera by QR code and removes it (LS-5b)', async ({ 
   await expect(page.getByText('Phone camera removed.')).toBeVisible();
   expect(calls.find((c) => c.url === '/live/api/uncam')?.body).toEqual({ session: S, camera: 9 });
   await expect(page.getByRole('img', { name: /QR code/ })).toHaveCount(0);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the coach reports a problem to the safety team (LS-7c1)', async ({ page }) => {
+  const calls: Calls = [];
+  await fake(page, calls);
+  await page.goto(`/live/studio/?s=${S}`);
+  await page.getByRole('button', { name: 'Report a problem' }).click();
+  await page.getByLabel('Someone behaved badly').check();
+  await page.getByLabel(/What happened/).fill('  Rude words in the questions  ');
+  await page.getByRole('button', { name: 'Send report' }).click();
+  await expect(page.getByText('The safety team will look at your report.')).toBeVisible();
+  expect(calls.find((c) => c.url === 'live_report')?.body).toEqual({
+    p_session: S,
+    p_kind: 'behaviour',
+    p_body: 'Rude words in the questions'
+  });
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

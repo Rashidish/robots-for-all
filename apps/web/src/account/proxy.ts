@@ -544,7 +544,11 @@ export const RPC = new Set([
   'live_names_class',
   'live_class_learners',
   'live_cam_new',
-  'live_cams_of'
+  'live_cams_of',
+  // Safeguarding on the site (LS-7c1; migration 0241): Report a problem and Coach with us.
+  'live_report',
+  'live_coach_apply',
+  'live_coach_status'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

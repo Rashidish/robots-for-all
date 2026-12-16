@@ -43,6 +43,7 @@
     type CodeMessage
   } from '../live/code';
   import type { BlocksView } from '../live/blocks-view';
+  import LiveReport from './LiveReport.svelte';
   import { toPython } from '../../../../packages/blocks/src/index';
 
   interface Props {
@@ -763,6 +764,7 @@
         </ul>
       {/if}
     {/if}
+    {#if current}<LiveReport {labels} {token} sessionId={current.id} />{/if}
     <p>
       <button type="button" class="secondary" onclick={() => void goOut()}>
         {t('live_leave')}

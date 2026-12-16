@@ -1,0 +1,39 @@
+---
+// Coach with us (docs/specs/live-sessions.md §8, FR-1; LS-7c1): adults apply to host live help
+// sessions and see which safeguarding checks are done. The code of conduct and the training words
+// are drafts for the owner and the lawyer (docs/legal/lawyer-review.md). Off on the live site with
+// the other live pages (the live_sessions site switch); the database checks the legal switch too.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { moduleShown } from '../../site';
+
+const open = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(
+      ([key]) => key.startsWith('live_coach_') || ['live_offline', 'live_problem'].includes(key)
+    )
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.live_coach_page_title()}>
+  <h1>{m.live_coach_page_title()}</h1>
+  <p>{m.live_coach_intro()}</p>
+  {open ? (
+    <div id="live-coach" data-labels={JSON.stringify(labels)}>
+      <p>{m.live_coach_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.live_closed()}</p>
+  )}
+  <p class="muted">{m.live_coach_privacy()}</p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('live-coach');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../live/start-coach').then(({ start }) => start(target, labels));
+  }
+</script>
