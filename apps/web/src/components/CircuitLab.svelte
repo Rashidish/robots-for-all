@@ -548,9 +548,9 @@
 
   /** Connect all grounds (EL-22) in one tap. */
   function grounds() {
-    const next = joinGrounds(circuit);
+    const { next, key } = joinGrounds(circuit);
     if (next) change(next);
-    notice = t('lab_grounds_done');
+    notice = t(key);
   }
 
   function saveAs(event: SubmitEvent) {

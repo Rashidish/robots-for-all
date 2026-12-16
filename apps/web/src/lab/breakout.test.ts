@@ -7,6 +7,7 @@ import {
   layoutBreakout,
   legChoices,
   MAIN_PINS,
+  mistakes,
   MORE_PINS
 } from './breakout';
 
@@ -110,6 +111,22 @@ describe('tap a leg, then pick where it goes (EL-21)', () => {
     expect(list.find((c) => c.name === 'r1' && c.pin === 'a')?.reason).toBeNull();
   });
 
+  it("greys out both legs on one point, and a battery's + on GND", () => {
+    expect(legChoices(loose, 'led1', 'anode').find((c) => c.name === 'GND')?.reason).toBe(
+      'lab_unsafe_bypassed'
+    );
+    const withPack: Circuit = {
+      parts: [
+        ...loose.parts,
+        { id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 3 } }
+      ],
+      wires: loose.wires
+    };
+    const plus = legChoices(withPack, 'bat1', '+');
+    expect(plus.find((c) => c.name === 'GND')?.reason).toBe('lab_unsafe_plus_ground');
+    expect(legChoices(withPack, 'bat1', '-').find((c) => c.name === 'GND')?.reason).toBeNull();
+  });
+
   it('marks where a leg is joined already', () => {
     const list = legChoices(loose, 'led1', 'cathode');
     expect(list.find((c) => c.name === 'GND')?.joined).toBe(true);
@@ -127,17 +144,42 @@ describe('tap a leg, then pick where it goes (EL-21)', () => {
 });
 
 describe('connect all grounds (EL-22)', () => {
+  const pack = {
+    id: 'bat1',
+    kind: 'battery',
+    at: { '+': '+t1', '-': '-t1' },
+    props: { volts: 4.5 }
+  } as const;
+
   it('joins the battery − and a driver GND to the micro:bit GND', () => {
-    const c: Circuit = {
-      parts: [
-        ...loose.parts,
-        { id: 'bat1', kind: 'battery', at: { '+': '+t1', '-': '-t1' }, props: { volts: 4.5 } }
-      ],
-      wires: loose.wires
-    };
-    const next = joinGrounds(c);
+    const c: Circuit = { parts: [...loose.parts, pack], wires: loose.wires };
+    const { next, key } = joinGrounds(c);
+    expect(key).toBe('lab_grounds_done');
     expect(next?.wires.at(-1)).toMatchObject({ to: 'mb.GND' });
-    expect(next && joinGrounds(next)).toBeNull();
-    expect(joinGrounds(loose)).toBeNull();
+    expect(next && joinGrounds(next)).toEqual({ next: null, key: 'lab_grounds_already' });
+    expect(joinGrounds(loose)).toEqual({ next: null, key: 'lab_grounds_already' });
+    // Only ever grounds: the battery's + and the LED's long leg stay where they were.
+    const after = next ? mistakes(next) : null;
+    expect(after).toEqual([]);
+  });
+
+  it('refuses when joining would short a battery whose + is on GND already', () => {
+    const c: Circuit = {
+      parts: [...loose.parts, pack],
+      wires: [...loose.wires, { id: 'w2', from: '+t2', to: 'mb.GND' }]
+    };
+    expect(mistakes(c)).toEqual([{ key: 'lab_warn_plus_ground', part: 'bat1' }]);
+    expect(joinGrounds(c)).toEqual({ next: null, key: 'lab_unsafe_battery_short' });
+  });
+});
+
+describe('wiring mistakes (EL-23)', () => {
+  it('finds a part with both legs on one point', () => {
+    const c: Circuit = {
+      parts: loose.parts,
+      wires: [...loose.wires, { id: 'w2', from: 'mb.GND', to: 'c20' }]
+    };
+    expect(mistakes(c)).toEqual([{ key: 'lab_warn_bypassed', part: 'led1' }]);
+    expect(mistakes(nightLight)).toEqual([]);
   });
 });

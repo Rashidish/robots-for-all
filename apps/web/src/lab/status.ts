@@ -1,13 +1,14 @@
 // The lab's status bar (electronics lab EL-23, EL-26): the first thing wrong with the circuit in
 // plain words, with what Fix would do, and the total current from the battery packs. Problems
-// come from the engine (EL-8); the lab adds three of its own that a real build gets wrong:
-// the battery's + joined to the micro:bit's 3V, grounds not joined, and a motor powered by the
-// micro:bit instead of a battery pack (EL-26).
+// come from the engine (EL-8); the lab adds its own that a real build gets wrong: a part with
+// both legs on one point, a battery's + on a ground, the battery's + joined to the micro:bit's
+// 3V, grounds not joined, and a motor powered by the micro:bit instead of a battery pack (EL-26).
 import type { Circuit, Part } from '../../../../packages/circuit/src/model';
 import { connections, type Solution } from '../../../../packages/circuit/src/solve';
-import { pointOf } from './breakout';
+import { mistakes, pointOf, type Mistake } from './breakout';
 
-export type Warning = 'lab_warn_rails_joined' | 'lab_warn_grounds' | 'lab_warn_motor_power';
+export type Warning =
+  Mistake | 'lab_warn_rails_joined' | 'lab_warn_grounds' | 'lab_warn_motor_power';
 
 /** What Fix does: turn a part round, join the grounds, undo the last change, or show the part. */
 export type Fix = 'turn' | 'grounds' | 'undo' | 'show';
@@ -26,7 +27,11 @@ export function warnings(circuit: Circuit): Array<{ key: Warning; part: string }
   const node = connections(circuit);
   const mb = circuit.parts.find((p) => p.kind === 'microbit');
   const packs = circuit.parts.filter((p) => p.kind === 'battery');
-  const out: Array<{ key: Warning; part: string }> = [];
+  // A part left out or a battery's + on a ground first: joining the grounds wouldn't help.
+  const out: Array<{ key: Warning; part: string }> = mistakes(circuit);
+  const plusOnGround = new Set(
+    out.filter((m) => m.key === 'lab_warn_plus_ground').map((m) => m.part)
+  );
   const at = (p: Part, pin: string) => node(pointOf(p, pin));
   // Everything a node touches, to tell whether a pack is in use at all.
   const touches = (n: number, self: Part) =>
@@ -36,7 +41,11 @@ export function warnings(circuit: Circuit): Array<{ key: Warning; part: string }
   if (mb)
     for (const pack of packs) {
       if (at(pack, '+') === at(mb, '3V')) out.push({ key: 'lab_warn_rails_joined', part: pack.id });
-      else if (touches(at(pack, '+'), pack) && at(pack, '-') !== at(mb, 'GND'))
+      else if (
+        !plusOnGround.has(pack.id) &&
+        touches(at(pack, '+'), pack) &&
+        at(pack, '-') !== at(mb, 'GND')
+      )
         out.push({ key: 'lab_warn_grounds', part: pack.id });
     }
   if (mb) {
