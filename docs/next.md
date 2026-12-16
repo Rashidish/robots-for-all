@@ -660,6 +660,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] VO-c1 (2026-12-16, #PRUMce): the phrase list format (`content/voice/phrases/<lang>.json`, reviewed clips of exact words, checked at build), the clip speaker on Junior's one-voice desk (a reviewed recording of the words plays, else the phone says them; an edited phrase no longer matches), *Voice made with AI* under the tools, and the speak button hidden when voice is off on the site or for the learner's school. No clips yet: they come from the VO-a pipeline.
   - [x] VO-c2 (2026-12-16, #PRUMcf): the same clip speaker on Junior stories (the helper's words; characters' own voices unchanged) and on part cards; with voice off on the site or for the learner's school, stories and part cards stay silent apart from their sounds.
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
+  - [x] VO-d1 (2026-12-16, #PRUMcg): Read to me on every lesson page, behind the voice module's new lessons sub-switch (`voice_lessons`, on; migration 0248): the safety notes are read first as a page of their own, then each step; a reviewed recording (`content/lessons/<id>/narration/<lang>.json`, tied to the hash of the safety notes and the body) plays before the phone's voice; plays counted anonymously as `lesson.<id>`.
+  - [ ] VO-d2: Cyber's parent discussion prompt, then parent voice notes (needs the VO-a pipeline for files).
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)

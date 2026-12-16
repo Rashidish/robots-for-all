@@ -9,7 +9,8 @@
 // (site switch `voice`, and hidden for members of an organisation that switched it off), with
 // Back 5 seconds, Slower and Faster, and "Phone's voice" when the phone reads. VO-b2 (VO-7,
 // VO-12): "Save audio" keeps every page's recording on the phone before playing, and each page
-// read is counted anonymously for impact reports (voice/plays.ts).
+// read is counted anonymously for impact reports (voice/plays.ts). VO-d1: lesson pages carry it
+// too, behind the voice module's lessons sub-switch, reading the safety notes first, then each step.
 import { m } from '../i18n';
 import type { PlayerNarration } from '../read/narration';
 import { featureOn } from '../site';
@@ -19,9 +20,16 @@ interface Props {
   item: string;
   /** The page's reviewed recording in the text's language, if any. */
   narration?: PlayerNarration | null;
+  /** The library it reads in, for its sub-switch: Cyber topics or lessons (VO-11). */
+  library?: 'cyber' | 'lessons';
+  /** The element holding the text, one page per `##` section. */
+  body?: string;
+  /** An element read first, as a page of its own (a lesson's safety notes). */
+  lead?: string;
 }
 
-const on = featureOn('voice') && featureOn('read_to_me');
+const library = Astro.props.library ?? 'cyber';
+const on = featureOn('voice') && featureOn(library === 'lessons' ? 'voice_lessons' : 'read_to_me');
 const narration = featureOn('narration') ? (Astro.props.narration ?? null) : null;
 ---
 
@@ -32,6 +40,8 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
     data-page-words={m.read_page({ n: '{n}', total: '{total}' })}
     data-narration={narration ? JSON.stringify(narration) : undefined}
     data-item={Astro.props.item}
+    data-body={Astro.props.body ?? '.topic-body'}
+    data-lead={Astro.props.lead}
     data-saved={m.read_saved_audio()}
     data-save-failed={m.read_save_failed()}
   >
@@ -95,7 +105,10 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
   import { today } from '../impact/prints';
 
   const root = document.querySelector<HTMLElement>('.read-aloud');
-  const body = document.querySelector<HTMLElement>('.topic-body');
+  const body = root ? document.querySelector<HTMLElement>(root.dataset['body'] ?? '') : null;
+  const lead = root?.dataset['lead']
+    ? document.querySelector<HTMLElement>(root.dataset['lead'])
+    : null;
   if (root && body) {
     // An organisation that switched voice off hides the player for its members (VO-11).
     try {
@@ -130,7 +143,8 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
       onPageStart: (voice) => {
         queuePlay(store, { item, voice, language: lang, day: today() });
         if (navigator.onLine) send();
-      }
+      },
+      lead
     });
     window.addEventListener('online', send);
     if (navigator.onLine) send();

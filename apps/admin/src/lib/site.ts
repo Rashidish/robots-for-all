@@ -54,6 +54,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'My inventory stored by Robots For All for individual adults who choose it (IN-8)',
   voice:
     'Voice: the shared Read to me player everywhere it is offered (VO-11; organisations can hide it for their members)',
+  voice_lessons: 'Read to me on lesson pages: the safety notes, then each step (VO-d1)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };

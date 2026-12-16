@@ -69,7 +69,10 @@ export const FEATURES = [
   'inventory_stored',
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player, on (the phone's own voice is
   // free and offline); the voice module is also switched per organisation.
-  'voice'
+  'voice',
+  // VO-d1 (VO-11): Read to me on lesson pages (safety notes, then each step); a sub-switch of the
+  // voice module, on.
+  'voice_lessons'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

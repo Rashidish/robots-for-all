@@ -97,8 +97,14 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'junior', group: 'learning', kind: 'core' }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player everywhere; per-library
-  // sub-switches come with each library's voice (VO-c, VO-d).
-  m({ id: 'voice', group: 'learning', kind: 'core', feature: 'voice' }),
+  // sub-switches come with each library's voice (lessons with VO-d1).
+  m({
+    id: 'voice',
+    group: 'learning',
+    kind: 'core',
+    feature: 'voice',
+    subFeatures: ['voice_lessons']
+  }),
   m({
     id: 'editor',
     group: 'learning',

@@ -28,6 +28,7 @@
     "inventory": false,
     "inventory_alerts": true,
     "inventory_stored": false,
-    "voice": true
+    "voice": true,
+    "voice_lessons": true
   }
 }

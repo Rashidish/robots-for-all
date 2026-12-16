@@ -103,6 +103,8 @@ export const audioOf = (rec: { audio: string; mp3?: string }, opus: boolean): st
 export interface Hooks {
   /** A page starts reading for the first time since the page loaded (voice VO-12 counts). */
   onPageStart?: (voice: 'recording' | 'phone') => void;
+  /** Read first, as its own page(s), before the body (a lesson's safety notes, VO-d1). */
+  lead?: HTMLElement | null;
 }
 
 export function startReader(
@@ -128,7 +130,7 @@ export function startReader(
     if (show) show.hidden = false;
     return;
   }
-  const pages = findPages(body);
+  const pages = [...(hooks.lead ? findPages(hooks.lead) : []), ...findPages(body)];
   if (pages.length === 0 || !controls) return;
   controls.hidden = false;
 
