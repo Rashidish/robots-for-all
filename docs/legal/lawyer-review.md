@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.39 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.40 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -205,6 +205,10 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 
 `/.well-known/security.txt` and a reporting page at `/security/` tell people how to report a security problem and what not to do (no real children's or other people's data, no denial of service, no social engineering). **Wording to check:** "We will not take legal action against anyone who reports a problem to us in good faith and follows this page." **For the lawyer:** whether we can make that promise, and on what conditions, given the Cybercrimes Act 19 of 2020 and POPIA (a researcher who sees personal data); what the page must say about personal data a reporter comes across; whether we must tell the Information Regulator about a reported flaw that exposed data. **Switch:** none; the page goes live without the clause, which is added once signed off.
 
+### 3.6 Access tiers and the learner profile for life (access and profile AP-1 to AP-17, owner 2026-12-16)
+
+Signed out, anyone may try the first 5 of everything; nothing is saved and no personal data is collected. Any adult may register free with *I'm 18 or older* and see every lesson read-only, never children's data. Learners sign in on any device with a robot name (or, in Grades R–2, two pictures and four number tiles) and a picture PIN; a parent is told when a new device signs in. When a learner moves school, the parent approves with a one-time code; badges and history move with the learner, while the old school keeps its formal marks. **For the lawyer:** whether self-declared *18 or older* is enough for the adult tier, given it opens no children's data; whether the new-device notice and the transfer approval meet POPIA s35 (consent of a competent person) and the conditions for further processing; what may and must move between schools, and what the old school must keep or delete (with SA-SAMS); whether an evaluation pass needs terms of its own. **Switch:** the transfer (AP-d) stays off until signed off.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -267,3 +271,4 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 | 0.37 | 2026-12-15 | §2.2a and §3.2: AI checks, AI first moderation, script scans and video (owner decision): draft consent wording, the enrolment notice that must change first |
 | 0.38 | 2026-12-15 | §3.4 lost and stolen boards (EL-41 to EL-47) |
 | 0.39 | 2026-12-16 | §3.5 reporting security problems: the safe-harbour wording (RS-31) |
+| 0.40 | 2026-12-16 | §3.6 access tiers and the learner profile for life |

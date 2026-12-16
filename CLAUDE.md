@@ -38,7 +38,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 3. **Offline-capable.** Lessons, templates and the code editor keep working after first load (service worker + local storage). Progress syncs when a connection returns.
 4. **Home languages.** All learner-facing text goes through i18n from day one. No hard-coded strings. English first; the language checklist is part of every project's "done".
 5. **Child safety and privacy (POPIA).** Collect the minimum data. See §7.
-6. **Free at the core.** Core learning never sits behind a paywall. Paid things (kits, certification, school dashboards) are add-ons.
+6. **Free at the core.** Core learning never sits behind a paywall: registering is free, and anyone can try the first 5 of everything without registering (`docs/specs/access-and-profile.md`). Paid things (kits, certification, school dashboards) are add-ons.
 7. **Accessible.** WCAG 2.2 AA: keyboard navigation, alt text, contrast, captions, readable fonts.
 8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence. Our own code (owner, 2026-12-12) will be **free for non-commercial use** in a public repository, split off in **version 2, after launch** (owner, 2026-12-14); the back office then stays closed in a private one. Content in `content/` is **CC BY-NC-SA 4.0** (owner, 2026-12-13).
 

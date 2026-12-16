@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.1 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -23,7 +23,7 @@ Junior content (Grades R–2) is spread across other tabs today: picture blocks 
 | JT-4 | **Junior home:** six big picture tiles, each speaking its name when tapped and opening on a second tap (or a long press): **Code** (picture blocks and missions), **Stories**, **Build** (cardboard picture lessons), **Parts** (picture part cards), **Stay safe** (the *Stop! Think! Ask!* picture story), **My badges**. No text menus or text links. |
 | JT-5 | **Spoken and shown:** every Junior screen reads its prompt aloud on arrival (Voice; the phone's voice until a reviewed file exists), with a *Say it again* button; picture guides (guides GD-6) show what to tap. Text appears only as a small caption for adults. |
 | JT-6 | **Always a way home:** one big Home button in the same corner on every Junior screen, back to the Junior home. A child can't leave the Junior tab from inside it: going to another tab needs a grown-up gate (a parent's or teacher's sign-in, or for a signed-out device a simple *ask a grown-up* hold-to-open). |
-| JT-7 | **Sign-in lands here:** a learner in Grade R, 1 or 2 who signs in with a QR card and picture PIN lands on the Junior home, not the general home page. A teacher can set a class to land on Junior; a parent can set it for a child. |
+| JT-7 | **Sign-in lands here:** a learner in Grade R, 1 or 2 signs in with their **two pictures and four number tiles, then the picture PIN** (access and profile AP-12; no card, no reading) and lands on the Junior home, not the general home page. A teacher can set a class to land on Junior; a parent can set it for a child. Signed out, the Junior tab gives the first 5 of each tile (AP-1). |
 | JT-8 | **Grown-ups' corner:** inside the Junior tab, a small *For grown-ups* button (behind the same gate) gives teachers and parents the lesson list by grade, teacher notes, the printable picture mission sheets, CAPS codes, the Junior picture check and class progress, all for Junior only. |
 | JT-9 | **The guide character:** one friendly character (the meerkat lookout from *Stop! Think! Ask!*, if the owner agrees) points and speaks on every Junior screen, so the tab has one face and one voice. Drawn as SVG paths without words. |
 | JT-10 | **Safe by design:** no AI helper, community library, chat, newsletter or outside links inside the Junior tab; Build together only with the teacher's switch as today. |
@@ -55,4 +55,5 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-16 | JT-7: Junior sign-in by two pictures and four number tiles plus the picture PIN; signed out, the first 5 of each tile (access and profile spec) |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |

@@ -1,0 +1,78 @@
+# Spec: Access tiers and the learner profile for life
+
+> **Version:** 0.1 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
+
+## 1. Purpose
+
+Learners must be able to learn on their own, on any device, at school, at home or after moving school, without carrying a card. Their badges and bragging rights must count in one place. Visitors should be able to try the platform before they register.
+
+## 2. Owner decisions (2026-12-16)
+
+- **Try first, register for the rest:** without registering, anyone gets **5 of everything** to try; registering (free) opens everything. Competitions, events, leaderboards, certificates and the like need registration.
+- **One profile for life** that follows the learner between schools and devices; badges and progress live on the profile, never only on a device.
+- **No card in daily use:** older learners sign in with a robot name and picture PIN; **Junior** with **two pictures and four number tiles**, then the picture PIN. QR cards stay only as a backup.
+- **A general adult tier** for any adult (18+), kept for all.
+- **Evaluation passes** for funders and evaluators.
+
+## 3. Requirements
+
+### 3.1 Access tiers
+
+| ID | Requirement |
+|---|---|
+| AP-1 | **Signed out (try):** the first **5** of everything in each tab or library: lessons, Junior missions, stories, Machines, Electronics and Cyber topics, recipes, simulator worlds, lab circuits, teacher-course modules (by the order they are listed). The code editor, simulator and lab work in try mode. **Nothing is saved:** no progress, badges, hand-ins or uploads. |
+| AP-2 | **Always open, signed out:** Cyber *Stay safe* content in full (child protection), the privacy and terms pages, `/impact/`, `/security/`, help pages and the enrolment pages. |
+| AP-3 | **Registration only:** competitions and events (taking part, leaderboards), badges, certificates, the badge wall, progress, hand-ins, the AI helper, Build together, the community project library, live help sessions, the newsletter sign-up, the kit store (adults only, as before). |
+| AP-4 | **The 6th item** shows a friendly *Register free to keep going* screen (picture-first and spoken in the Junior tab), with the way to register for a learner (through a parent, school or club) and for an adult. |
+| AP-5 | **Free at the core:** registering is free and fast; core learning is never behind a paywall (CLAUDE.md §2.6, reworded). The server enforces the tiers, not only the page. The limit (5) is a back-office setting, per platform and per kind of organisation (modules). |
+
+### 3.2 Who people are (identified at registration)
+
+| ID | Who | How they are identified | What they get |
+|---|---|---|---|
+| AP-6 | **Any adult (18+)** | Free registration with an email or WhatsApp one-time code, *I'm 18 or older*, the adult terms | Everything for themselves as an adult learner, and read-only access to every lesson, teacher note and printable; never children's data |
+| AP-7 | **Teacher or coach** | Joins a verified school or club (staff invite, or registering the organisation); SACE number optional later | Classes, progress and assessment for their learners |
+| AP-8 | **Parent** | Gives consent for a child (enrolment link or family group); the consent is the proof | The child's progress, badges and the weekly question |
+| AP-9 | **Foundation staff** | Invited by the foundation's verified admin; authenticator app | Their workspace and reports |
+| AP-10 | **Funders and evaluators** | An **evaluation pass** issued in the back office: a private link for a named person or organisation, 30 days by default, revocable, no account | Read-only everything, marked *Evaluation*; a guided tour and sample impact reports with no real children's data; each pass logged |
+
+### 3.3 The learner's profile for life
+
+| ID | Requirement |
+|---|---|
+| AP-11 | **One profile per learner for life,** owned by the family (M5): badges, certificates, projects, progress and lesson history wherever earned (school, club, home, competitions). Class, school and national leaderboards are views over the same profiles, nicknames only. |
+| AP-12 | **Sign-in on any device, no card:** **Grade 3 and up:** a **robot name** (a word and four digits, e.g. *Rhino-4721*, given at registration, never shown publicly) and the picture PIN. **Junior (Grades R–2):** a name of **two pictures and four number tiles**, chosen once with a parent or teacher, then the picture PIN; no reading needed. The class code, nickname list and QR card stay as backups (events, a visiting teacher). |
+| AP-13 | **Guessing protection:** the existing per-learner lockout (5 tries, 5 minutes, adult told), plus limits per device and per network address, and a back-office alert when failed tries spike (resilience RS-18). A new device signing in sends the parent a notice (a notice, not an approval, so the child is never blocked). |
+| AP-14 | **Lost or broken device:** nothing is lost, because it is all on the profile; the learner signs in on the new device; a parent or teacher can sign the old device out in one tap. |
+| AP-15 | **Moving school or club:** the new school asks to add the learner; the parent approves with a one-time code by WhatsApp or SMS (the consent names the new organisation). **Moves:** badges, certificates, projects, informal progress, lesson history. **Stays with the old school:** its formal assessment marks and records (the school's and SA-SAMS's); the old school loses access to the learner's new activity. |
+| AP-16 | **Forgotten sign-in:** the learner taps *I forgot*; the parent and teacher get a one-tap reset notice, so the child need not find them. |
+| AP-17 | **Minimal data:** nickname, robot name or picture name, grade band, the consents; no surname, photo or birthdate (CLAUDE.md §7). The family can export or delete the profile at any time. |
+
+## 4. Threat notes
+
+Guessing names and PINs across many learners (AP-13 limits and alerts); a child ticking *18 or older* (read-only lessons only, never children's data, no contact with anyone); evaluation passes shared onwards (named, expiring, revocable, logged); a school keeping access after a learner moves (AP-15); a robot name shared with a friend (little to take; the parent sees new devices).
+
+## 5. Acceptance criteria
+
+1. Signed out, the 6th lesson in a tab shows *Register free to keep going*; the server refuses its content too.
+2. Signed out, *Stay safe* opens in full and competitions ask to register.
+3. A Grade 5 learner signs in on a new phone with *Rhino-4721* and the picture PIN; the parent gets a new-device notice.
+4. A Grade 1 learner signs in with two pictures, four number tiles and the picture PIN, with no text needed.
+5. Moving school: after the parent's code, the new school sees the learner's badges and history; the old school keeps its formal marks and sees nothing new.
+6. An evaluation pass opens everything read-only for 30 days and stops at once when revoked.
+7. 200 failed sign-ins from one address in a minute are stopped and alert an admin.
+
+## 6. Work plan (queued in `docs/next.md`)
+
+- AP-a: the access tiers on the server and the pages (AP-1 to AP-5).
+- AP-b: the adult tier and evaluation passes (AP-6, AP-10).
+- AP-c: robot names and Junior picture names, guessing protection, new-device notices, forgotten sign-in (AP-12, AP-13, AP-16).
+- AP-d: moving school and lost-device sign-out (AP-14, AP-15).
+- ⏸ Lawyer (lawyer review §3.6) before AP-d's transfer goes live and before the adult tier's age wording is final.
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
