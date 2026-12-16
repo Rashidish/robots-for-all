@@ -343,6 +343,7 @@ export const RPC = new Set([
   'marking_ai_report',
   'request_ai_marking_review',
   'respond_ai_marking',
+  'agree_ai_mark',
   'agree_ai_finding',
   'programme_tasks',
   'publish_task_brief',

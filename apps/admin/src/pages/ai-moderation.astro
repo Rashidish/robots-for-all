@@ -1,0 +1,266 @@
+---
+// Owner → AI moderation (assessment §6.5, §6.6; ASM-8c2): calibration runs per kind, task type,
+// evidence kind and prompt version (the AI moderates nothing of a kind until its latest run
+// matched 90%), the agreement floor and fallback, and the caps per school. The database checks the
+// owner role and audits every change (migration 0230). No school, staff or learner names here.
+import Admin from '../layouts/Admin.astro';
+import {
+  agreementLine,
+  calibrationFromForm,
+  EVIDENCE_WORDS,
+  KIND_WORDS,
+  matchLine,
+  MODE_WORDS,
+  type Overview,
+  settingsFromForm,
+  TASK_TYPES
+} from '../lib/aiModeration';
+import { canManagePeople } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canManagePeople(roles)) return Astro.redirect('/', 303);
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'calibration') {
+    const c = calibrationFromForm(form);
+    if ('problem' in c) error = c.problem;
+    else {
+      const { error: e } = await supabase.rpc('record_ai_calibration', {
+        p_kind: c.kind,
+        p_type: c.type,
+        p_evidence: c.evidence ?? '',
+        p_prompt: c.prompt,
+        p_items: c.items,
+        p_matched: c.matched,
+        p_note: c.note
+      });
+      if (e) error = e.message;
+      else
+        notice =
+          c.matched * 10 >= c.items * 9
+            ? 'Calibration run recorded: it passed, so this kind of work can be moderated by AI.'
+            : 'Calibration run recorded: below 90%, so this kind of work waits for people.';
+    }
+  } else if (action === 'settings') {
+    const s = settingsFromForm(form);
+    if ('problem' in s) error = String(s.problem);
+    else {
+      const { error: e } = await supabase.rpc('ai_moderation_settings_update', { p_changes: s });
+      if (e) error = e.message;
+      else notice = 'Settings saved. They apply to the next work handed to the AI.';
+    }
+  } else error = 'Unknown action.';
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ai_moderation_overview');
+const overview = data as Overview | null;
+const s = overview?.settings;
+const evidenceOf = (e: keyof typeof EVIDENCE_WORDS | null) => (e ? EVIDENCE_WORDS[e] : '—');
+---
+
+<Admin title="AI moderation">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || 'Could not read the AI moderation settings. Try again in a minute.'}
+    </p>
+  )}
+  <p>
+    AI first moderation of formal tasks and marking runs only behind the
+    <a href="/legal-switches/">ai_moderation legal switch</a> and each school’s opt-in. It also
+    waits for a passed calibration: the AI looks at a kind of work only once its latest calibration
+    run of the prompt the helper uses matched people’s moderation on at least 90% of the set.
+  </p>
+
+  <h2>Agreement per task type</h2>
+  {overview && overview.agreement.length === 0 ? (
+    <p>No calibration runs yet, so the AI moderates nothing.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Work</th>
+            <th scope="col">Task type</th>
+            <th scope="col">The SMT’s answers</th>
+            <th scope="col">Mode</th>
+          </tr>
+        </thead>
+        <tbody>
+          {overview?.agreement.map((a) => (
+            <tr>
+              <td>{KIND_WORDS[a.kind]}</td>
+              <td>{a.task_type}</td>
+              <td>{agreementLine(a)}</td>
+              <td>{MODE_WORDS[a.mode]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  <h2>Settings</h2>
+  {s && (
+    <form method="post">
+      <input type="hidden" name="action" value="settings" />
+      <label>
+        Agreement floor (%)
+        <input
+          name="agreement_floor"
+          inputmode="decimal"
+          value={
+            s.agreement_floor === null ? '' : String(Math.round(s.agreement_floor * 1000) / 10)
+          }
+        />
+        <small>Empty: no fallback, whatever the agreement.</small>
+      </label>
+      <label>
+        Worked out over the last … answers
+        <input
+          name="agreement_window"
+          inputmode="numeric"
+          required
+          value={String(s.agreement_window)}
+        />
+      </label>
+      <label>
+        Only once there are at least … answers
+        <input name="agreement_min" inputmode="numeric" required value={String(s.agreement_min)} />
+      </label>
+      <fieldset>
+        <legend>Below the floor, the task type falls back to</legend>
+        <label class="check">
+          <input
+            type="radio"
+            name="fallback"
+            value="advisory"
+            checked={s.fallback === 'advisory'}
+          />
+          Advisory only (findings never block)
+        </label>
+        <label class="check">
+          <input type="radio" name="fallback" value="off" checked={s.fallback === 'off'} />
+          Off (nothing new goes to the AI)
+        </label>
+      </fieldset>
+      <label>
+        Daily cap per school
+        <input
+          name="school_daily_cap"
+          inputmode="numeric"
+          value={s.school_daily_cap === null ? '' : String(s.school_daily_cap)}
+        />
+        <small>Tasks and learners the AI looks at in a day. Empty: no cap.</small>
+      </label>
+      <label>
+        Term cap per school
+        <input
+          name="school_term_cap"
+          inputmode="numeric"
+          value={s.school_term_cap === null ? '' : String(s.school_term_cap)}
+        />
+        <small>The same, per calendar quarter. At a cap the AI step waits; people carry on.</small>
+      </label>
+      <button type="submit">Save settings</button>
+    </form>
+  )}
+
+  <h2>Record a calibration run</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="calibration" />
+    <label>
+      Work
+      <select name="kind" required>
+        <option value="task">{KIND_WORDS.task}</option>
+        <option value="marking">{KIND_WORDS.marking}</option>
+      </select>
+    </label>
+    <label>
+      Task type
+      <select name="task_type" required>
+        {TASK_TYPES.map((t) => (
+          <option value={t}>{t}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      Evidence (marking only)
+      <select name="evidence">
+        <option value="">—</option>
+        <option value="digital">{EVIDENCE_WORDS.digital}</option>
+        <option value="photo">{EVIDENCE_WORDS.photo}</option>
+        <option value="scan">{EVIDENCE_WORDS.scan}</option>
+      </select>
+    </label>
+    <label>
+      Prompt version
+      <input name="prompt" required pattern="[a-z]+-[0-9]+" placeholder="mark-1" />
+      <small>The helper uses task-1 for tasks and mark-1 for marking.</small>
+    </label>
+    <label>
+      Items in the set
+      <input name="items" inputmode="numeric" required />
+    </label>
+    <label>
+      Items where the AI matched people
+      <input name="matched" inputmode="numeric" required />
+    </label>
+    <label>
+      Note (optional)
+      <textarea name="note" maxlength="500" rows="2"></textarea>
+    </label>
+    <button type="submit">Record the run</button>
+  </form>
+
+  <h2>Calibration runs</h2>
+  {overview && overview.calibrations.length === 0 ? (
+    <p>None yet.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Work</th>
+            <th scope="col">Task type</th>
+            <th scope="col">Evidence</th>
+            <th scope="col">Prompt</th>
+            <th scope="col">Matched</th>
+            <th scope="col">Result</th>
+            <th scope="col">Recorded</th>
+          </tr>
+        </thead>
+        <tbody>
+          {overview?.calibrations.map((c) => (
+            <tr>
+              <td>{KIND_WORDS[c.kind]}</td>
+              <td>{c.task_type}</td>
+              <td>{evidenceOf(c.evidence)}</td>
+              <td>{c.prompt_version}</td>
+              <td>
+                {matchLine(c)}
+                {c.note && (
+                  <>
+                    <br />
+                    <small>{c.note}</small>
+                  </>
+                )}
+              </td>
+              <td>{c.passed ? 'Passed' : 'Below 90%'}</td>
+              <td>{c.recorded_at.slice(0, 10)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>
