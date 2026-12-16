@@ -307,6 +307,9 @@ export const RPC = new Set([
   'give_feedback',
   // The face blur switch (submissions SUB-1c2, migration 0076): read by the hand-in screen.
   'face_blur_on',
+  'my_video_rules',
+  'my_children_video',
+  'set_video_consent',
   // AI checks of hand-ins (submissions SUB-4a, migrations 0223, 0224).
   'set_ai_checks_consent',
   'my_children_ai_checks',

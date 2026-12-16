@@ -83,13 +83,19 @@ export interface Recording {
  */
 export async function record(
   opts: { audio: boolean; quality: Quality; type: string },
-  control: { stop: Promise<void>; onTick?: (seconds: number) => void },
+  control: {
+    stop: Promise<void>;
+    onTick?: (seconds: number) => void;
+    /** The camera's picture while recording, for the preview. */
+    onStream?: (stream: MediaStream | null) => void;
+  },
   media: Pick<MediaDevices, 'getUserMedia'> = navigator.mediaDevices
 ): Promise<Recording> {
   const stream = await media.getUserMedia({
     video: { facingMode: 'environment', height: { ideal: opts.quality.height } },
     audio: opts.audio
   });
+  control.onStream?.(stream);
   try {
     const rec = new MediaRecorder(stream, {
       mimeType: opts.type,
@@ -116,6 +122,7 @@ export async function record(
       hasAudio: opts.audio
     };
   } finally {
+    control.onStream?.(null);
     for (const t of stream.getTracks()) t.stop();
   }
 }

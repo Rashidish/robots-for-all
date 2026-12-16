@@ -228,4 +228,31 @@ describe('video hand-ins (SUB-6a)', () => {
       await t.owner(`select 1 from public.files_to_delete where object_key like 'sub/%'`)
     ).toHaveLength(1);
   });
+
+  it('tells the phone before recording whether video is allowed (SUB-6b2a)', async () => {
+    const rules = async () =>
+      (
+        await asLearner<{ allowed: boolean; sound_locked: boolean; max_clips: number }>(
+          learner,
+          `select allowed, sound_locked, max_clips from public.my_video_rules()`
+        )
+      )[0];
+    expect(await rules()).toMatchObject({ allowed: false, max_clips: 1 });
+    await switchOn();
+    expect((await rules())?.allowed).toBe(false);
+    await consent();
+    expect(await rules()).toMatchObject({ allowed: true, sound_locked: false });
+    const [org] = await t.owner<{ id: string }>(
+      `select organisation_id as id from public.classes where enrol_token = $1`,
+      [classToken]
+    );
+    await t.as(ROOT, `select public.video_org_set($1, true, true, 'sound off at this school')`, [
+      org?.id
+    ]);
+    expect(await rules()).toMatchObject({ allowed: true, sound_locked: true });
+    await t.as(ROOT, `select public.video_org_set($1, false, false, 'the school asked us')`, [
+      org?.id
+    ]);
+    expect((await rules())?.allowed).toBe(false);
+  });
 });

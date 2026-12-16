@@ -27,6 +27,7 @@
   import { lastSerial, serialFile } from '../lab/serial';
   import { browserSnapshots, type Snapshot } from '../lab/snapshot';
   import { LAB_VIEWS } from '../lab/view';
+  import VideoClip, { type Clip } from './VideoClip.svelte';
 
   type Need = 'required' | 'optional' | 'off';
   interface Shot {
@@ -197,6 +198,8 @@
     url: string;
   }
   let photos = $state<Taken[]>([]);
+  /** A short video (SUB-6b2a), when video is allowed here. */
+  let clip = $state<Clip | null>(null);
   /** The slot being checked, and a problem with the last photo. */
   let checking = $state<number | null>(null);
   let photoError = $state('');
@@ -532,6 +535,21 @@
         }
       });
     });
+    // A short video (SUB-6b2a) at position 19: sent to /files/video, never to AI.
+    if (clip)
+      files.push({
+        type: 'video',
+        position: 19,
+        bytes: clip.bytes,
+        meta: {
+          source: 'camera',
+          face_check: 'passed',
+          duration_s: clip.duration,
+          has_audio: clip.hasAudio,
+          mobile_data: clip.mobileData,
+          captured_at: clip.at
+        }
+      });
     if (items.length + files.length === 0) {
       busy = false;
       return;
@@ -553,6 +571,7 @@
     sheet = '';
     photos = [];
     slotKeys = [];
+    clip = null;
     busy = false;
     await refresh();
   }
@@ -750,6 +769,10 @@
           <p class="note">{t('submit_size').replace('{n}', String(kb(photoBytes + codeBytes)))}</p>
         {/if}
       </section>
+    {/if}
+
+    {#if learner && (evidence.photos || task)}
+      <VideoClip {labels} token={learner.token} allocation={task ? allocation : null} bind:clip />
     {/if}
 
     {#if evidence.notes !== 'off'}
