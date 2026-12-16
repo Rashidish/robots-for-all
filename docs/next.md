@@ -308,7 +308,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **SUB-4c: appeals** (2026-12-16, #600): "Ask my teacher to look" under every AI check (the learner, or their parent); the class's teachers see the request beside the hand-in, and their feedback answers it (migration 0226).
   - [ ] **SUB-4d:** remote build challenges for competitions.
 - [ ] **ASM-8: AI first moderation** (§6.2, §6.3, §6.5): tasks and marking, calibration gate, agreement tracking, caps.
-  - [x] **ASM-8a: tasks** (2026-12-16, #PRUMao): the `ai_moderation` legal switch (migration 0227); submitted tasks of schools with opt-in B taken under random run IDs (no school or staff names); a finding per area (blocking, advisory or OK, with a suggested fix) beside the task for the SMT, who agree or disagree with each and still decide (prompt `task-1`).
+  - [x] **ASM-8a: tasks** (2026-12-16, #601): the `ai_moderation` legal switch (migration 0227); submitted tasks of schools with opt-in B taken under random run IDs (no school or staff names); a finding per area (blocking, advisory or OK, with a suggested fix) beside the task for the SMT, who agree or disagree with each and still decide (prompt `task-1`).
   - [ ] **ASM-8b: marking** (§6.3): rule checks, the AI's report on learners' work under random IDs, authenticity flags, the suggested sample; in the `ai_moderation` layer only.
   - [ ] **ASM-8c: reliability and cost** (§6.5, §6.6): the calibration gate per task type and evidence kind, agreement falling back to advisory or off, caps per school.
 - [ ] **ASM-9: script scans** (opt-in C).
