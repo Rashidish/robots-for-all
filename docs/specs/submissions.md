@@ -1,6 +1,6 @@
 # Spec: Submission kit (one way to hand in work)
 
-> **Version:** 0.21 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
+> **Version:** 0.22 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved (v0.3 approved for build 2026-11-23; v0.4 changes approved 2026-11-30)
 > Used by: lessons (informal), assignments (formal tasks, `docs/specs/assessment.md`), remote build challenges (`docs/specs/competitions.md`), and later **community contributors** (the open project library, its own spec).
 > Depends on: M3 code editor (program files), M4 simulator, M5 accounts, learner sign-in, per-learner outboxes (ADR-0014) and answer-sheet records (`docs/specs/M5-teach.md`), the AI helper service (ADR-0018), CLAUDE.md §2 and §7.
 > v0.4 brings the spec into the repo and fits it to what was built after 23 Nov (owner decisions, 2026-11-30): **learners are identified the M5 way**, with a printed Learner ID added (assessment spec §4.6); **photos first, video later** (video becomes its own step, S6); the kit and formal assessment are **queued together**; files live in object storage on our own domain.
@@ -282,3 +282,4 @@ Queued together with the assessment steps (owner, 2026-11-30); the exact order i
 | 0.19 | 2026-12-15 | §6.1: owner decision, AI checks and video go ahead under the rules of shared projects and competitions (provider, consent, people decide, switches) |
 | 0.20 | 2026-12-15 | SUB-4a1 built: the checking job behind the `ai_checks` legal switch (migration 0223; `docs/legal/lawyer-review.md` §2.2a, §3.2), consent per learner, verdicts and tips from fixed lists |
 | 0.21 | 2026-12-15 | SUB-4a2 built: the parent's consent tick (shown only while `ai_checks` is on), "AI checked" for the learner and the class's teachers (migration 0224) |
+| 0.22 | 2026-12-15 | SUB-4b built: photos of builds in the AI check, only those the face check passed or blurred; photo tips (migration 0225) |

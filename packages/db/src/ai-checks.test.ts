@@ -169,7 +169,8 @@ describe('AI checks (SUB-4a1)', () => {
       lesson: 'p2-mcu-01',
       runs: null,
       notes: ['A robot that waves.'],
-      code_key: null
+      code_key: null,
+      photo_keys: []
     });
     expect(JSON.stringify(run)).not.toContain(learner);
     expect(JSON.stringify(run)).not.toContain('Thandi');
@@ -239,6 +240,52 @@ describe('AI checks (SUB-4a1)', () => {
     expect(await keys(run.run_id)).toEqual([{ k: key }]);
     await t.as(ROOT, `select public.set_legal_switch('ai_checks', false)`);
     expect(await keys(run.run_id)).toEqual([]);
+  });
+
+  it('sends only photos the face check passed or blurred, and records a photo tip (SUB-4b)', async () => {
+    await t.service(`select public.bootstrap_super_admin($1)`, [ROOT]);
+    await switchOn();
+    await consent();
+    await handIn(learner, ID, 3);
+    const photo = (position: number, face: string) =>
+      asLearner<{ ticket: string }>(
+        learner,
+        `select public.begin_upload($1, 'photo', $2, 'image/webp', 1000, $3,
+           jsonb_build_object('face_check', $4::text, 'description', 'The whole robot')) as ticket`,
+        [ID, position, SHA, face]
+      );
+    // A photo kept as taken needs the face blur switched off (owner, after the lawyer).
+    await t.as(ROOT, `select public.record_photo_wording_signoff('Signed 2027-01-10 by counsel')`);
+    await t.as(ROOT, `select public.set_face_blur(false, $1)`, [
+      'Robotics club photos for the parents evening, consent forms on file'
+    ]);
+    const keys: Record<string, string> = {};
+    for (const [position, face] of [
+      [10, 'passed'],
+      [11, 'blurred'],
+      [12, 'off']
+    ] as const) {
+      const [{ ticket }] = (await photo(position, face)) as [{ ticket: string }];
+      const key = `sub/${ID}/${ticket}`;
+      await t.service(`select public.finish_upload($1, $2)`, [ticket, key]);
+      keys[face] = key;
+    }
+    const [run] = (await take()) as unknown as [{ run_id: string; photo_keys: string[] }];
+    expect(run.photo_keys).toEqual([keys['passed'], keys['blurred']]);
+    const sent = await t.service<{ k: string }>(`select public.ai_check_run_keys($1) as k`, [
+      run.run_id
+    ]);
+    expect(sent.map((r) => r.k).sort()).toEqual([keys['passed'], keys['blurred']].sort());
+    expect(
+      await t.service(
+        `select public.ai_check_record($1, 'have_a_look', 'none', 'none', 0.7,
+           'claude-haiku-5-5', 'check-2', 'photo_unclear') as ok`,
+        [run.run_id]
+      )
+    ).toEqual([{ ok: true }]);
+    expect(
+      await asLearner(learner, `select photo_tip from public.my_hand_in_checks('p2-mcu-01')`)
+    ).toEqual([{ photo_tip: 'photo_unclear' }]);
   });
 
   it('is not open to learners or adults', async () => {

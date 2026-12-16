@@ -5932,7 +5932,7 @@
   "lab_board_why_input_only": "Use with care: this pin can only read. It can't switch an LED or a motor on.",
   "lesson_code_boards": "Works with: {n}.",
   "children_checks_title": "AI checks of hand-ins",
-  "children_checks_about": "When this is on, an AI checks the programs and notes your child hands in for a lesson and says whether the work looks good or is worth another look, with a short tip. We take names out first and never send your child's name, nickname, school or a video. The AI company's computers are outside South Africa. It is never a mark, and your child can always ask the teacher instead. If you say no, the teacher checks the work and your child loses nothing.",
+  "children_checks_about": "When this is on, an AI checks the programs, notes and photos of builds your child hands in for a lesson and says whether the work looks good or is worth another look, with a short tip. We take names out first, send only photos the face check passed or blurred, and never send your child's name, nickname, school or a video. The AI company's computers are outside South Africa. It is never a mark, and your child can always ask the teacher instead. If you say no, the teacher checks the work and your child loses nothing.",
   "children_checks_consent": "I'm this child's parent or guardian, I've read this, and I allow an AI to check the work my child hands in.",
   "children_checks_turn_on": "Turn AI checks on",
   "children_checks_turn_off": "Turn AI checks off",
@@ -5947,5 +5947,7 @@
   "submit_ai_tip_notes_short": "Say a bit more in your notes about what you made and tested.",
   "submit_ai_tip_notes_off_topic": "Write your notes about this work.",
   "submit_ai_note": "Written by AI. AI can be wrong. Not sure? Ask your teacher.",
-  "submit_ai_unsure": "the AI was not sure"
+  "submit_ai_unsure": "the AI was not sure",
+  "submit_ai_tip_photo_unclear": "Take a photo where the build and how it moves can be seen.",
+  "submit_ai_tip_photo_off_task": "Your photos don't seem to show the build for this lesson."
 }

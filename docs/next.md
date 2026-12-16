@@ -304,7 +304,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - **SUB-4: AI checks** (submissions S4, assessment §6.4): code, photos and notes checked through the helper service under random IDs; informal "AI checked"; appeals; remote build challenges for competitions (unblocks competitions' "later" item).
   - [x] **SUB-4a1: the checking job** (2026-12-15, #597): the `ai_checks` legal switch and consent (migration 0223), hand-ins taken under random run IDs (programs and notes; photos in SUB-4b), the helper's verdict and tip from fixed lists (never the model's own words), `/files/check` for the program.
   - [x] **SUB-4a2: what people see** (2026-12-15, #598): the parent's consent tick on the account page (only while the switch is on; notice 1.0), "AI checked" with its fixed tips on the learner's hand-in screen ("Not sure? Ask your teacher") and beside each hand-in for the class's teachers, with "the AI was not sure" under 0.6 (migration 0224).
-  - [ ] **SUB-4b:** photos of builds checked, after the face check.
+  - [x] **SUB-4b: photos of builds** (2026-12-15, #599): up to four photos a hand-in's face check passed or blurred (never one kept as taken) go to the check with the program and notes; a photo tip from a fixed list (migration 0225, prompt `check-2`).
   - [ ] **SUB-4c:** appeals: a person checks the result again.
   - [ ] **SUB-4d:** remote build challenges for competitions.
 - [ ] **ASM-8: AI first moderation** (§6.2, §6.3, §6.5): tasks and marking, calibration gate, agreement tracking, caps.

@@ -213,6 +213,7 @@ test('the teacher sees the AI check beside the hand-in, and when it was unsure',
                   verdict: 'have_a_look',
                   code_tip: 'none',
                   notes_tip: 'notes_short',
+                  photo_tip: 'photo_unclear',
                   confidence: 0.4
                 }
               ]
@@ -229,5 +230,8 @@ test('the teacher sees the AI check beside the hand-in, and when it was unsure',
   const checked = page.getByTestId('ai-checked');
   await expect(checked).toContainText('AI checked: have another look (the AI was not sure)');
   await expect(checked).toContainText('Say a bit more in your notes');
-  expect(select).toContain('submission_ai_checks(version,verdict,code_tip,notes_tip,confidence)');
+  await expect(checked).toContainText('Take a photo where the build and how it moves can be seen.');
+  expect(select).toContain(
+    'submission_ai_checks(version,verdict,code_tip,notes_tip,photo_tip,confidence)'
+  );
 });
