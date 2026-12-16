@@ -1155,6 +1155,7 @@
   "machine_used_in_title": "Used in",
   "machine_used_in_none": "No lessons use this part yet.",
   "machine_learn_first": "Good to know first",
+  "topic_picture_key": "In the picture",
   "machine_related_title": "Related topics",
   "lesson_machines_title": "Parts in this robot",
   "lesson_machines_hint": "Tap a part to see how it works.",

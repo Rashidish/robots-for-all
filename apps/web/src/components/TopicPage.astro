@@ -12,6 +12,7 @@ import { safetyFirst } from '../electronics/schema';
 import { getTopics, KINDS, topicPicture, type TopicEntry, type TopicKind } from '../topics/load';
 import { gradeRange, lessonsUsing } from '../topics/schema';
 import { localTopic } from '../topics/translations';
+import { hasCallouts, pictureKey } from '../topics/callouts';
 import { familyEmoji, familyName, libraryWords } from '../topics/words';
 import { isOff } from '../withdrawn';
 import { getRecipes, recipeName } from '../recipes/load';
@@ -111,8 +112,27 @@ const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRec
     </section>
   )}
 
-  <figure class="picture" role="img" aria-label={data.picture_alt} lang={textLang}>
-    <Fragment set:html={svg} />
+  <figure class="picture" lang={textLang}>
+    <div role="img" aria-label={data.picture_alt}>
+      <Fragment set:html={svg} />
+    </div>
+    {hasCallouts(data.picture_alt) && (
+      <figcaption class="key" aria-hidden="true" data-testid="picture-key">
+        <strong>{m.topic_picture_key()}:</strong>{' '}
+        {pictureKey(data.picture_alt).map((part) =>
+          'text' in part ? (
+            part.text
+          ) : (
+            <>
+              {' '}
+              {part.numbers.map((n) => (
+                <span class="mark">{n}</span>
+              ))}
+            </>
+          )
+        )}
+      </figcaption>
+    )}
   </figure>
 
   <p class="card-text" lang={textLang}>
@@ -328,6 +348,26 @@ const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRec
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  /* The picture key: what each numbered callout is, right under the picture. */
+  .key {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: 1.8;
+  }
+
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6em;
+    height: 1.6em;
+    margin-inline-end: 0.15em;
+    border: 2px solid var(--color-text);
+    border-radius: 999px;
+    background: var(--color-bg);
+    font-weight: 700;
+    line-height: 1;
   }
 
   .card-text {
