@@ -86,7 +86,7 @@ export function calibrationFromForm(form: FormData):
   }
   const prompt = String(form.get('prompt') ?? '').trim();
   if (!/^[a-z]+-[0-9]+$/.test(prompt))
-    return { problem: 'The prompt version looks like task-1 or mark-1.' };
+    return { problem: 'The prompt version looks like task-1 or mark-2.' };
   const items = Number(num(form.get('items')));
   const matched = Number(num(form.get('matched')));
   if (!Number.isInteger(items) || items < 1 || items > 10000)
