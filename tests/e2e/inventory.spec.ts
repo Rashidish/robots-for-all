@@ -210,8 +210,12 @@ test('my own inventory stays on the phone and survives export and import (IN-c1)
       JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
     );
   });
+  // Asking where the list is kept (IN-c2) is the only call; it says "on this phone".
+  await page.route('**/db/rest/v1/rpc/my_inventory_get', (route) =>
+    route.fulfill(json({ choice: 'phone', can_store: true, items: [] }))
+  );
   page.on('request', (r) => {
-    if (r.url().includes('/db/')) sent.push(r.url());
+    if (r.url().includes('/db/') && !r.url().endsWith('/rpc/my_inventory_get')) sent.push(r.url());
   });
   await page.goto('/inventory/mine/');
   await expect(page.getByText('Kept only on this phone')).toBeVisible();
@@ -251,6 +255,91 @@ test('my own inventory stays on the phone and survives export and import (IN-c1)
   await expect(page.getByText('Imported. Items added or updated: 2')).toBeVisible();
   await expect(page.getByText('MB-7Q2K')).toBeVisible();
   expect(sent).toEqual([]);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('my inventory stored by Robots For All: chosen once, moved either way (IN-c2)', async ({
+  page
+}) => {
+  const server = {
+    choice: null as string | null,
+    can_store: true,
+    items: [] as Record<string, unknown>[]
+  };
+  const calls: string[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  await page.route('**/db/rest/v1/rpc/my_inventory_*', (route) => {
+    const fn = route.request().url().split('/').pop() ?? '';
+    const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    calls.push(fn);
+    if (fn === 'my_inventory_get') return route.fulfill(json(server));
+    if (fn === 'my_inventory_store') {
+      if (!server.can_store) return route.fulfill({ status: 403, body: '{}' });
+      server.items = body['p_items'] as Record<string, unknown>[];
+      server.choice = 'stored';
+      return route.fulfill(json(server.items.length));
+    }
+    if (fn === 'my_inventory_keep_on_phone') {
+      server.items = [];
+      server.choice = 'phone';
+    }
+    return route.fulfill(json(null));
+  });
+  const onPhone = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((ok) => {
+          const req = indexedDB.open('rfa-my-inventory', 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('items', { keyPath: 'id' });
+          req.onsuccess = () => {
+            const count = req.result.transaction('items').objectStore('items').count();
+            count.onsuccess = () => ok(count.result);
+          };
+        })
+    );
+
+  // Asked once: on this phone first.
+  await page.goto('/inventory/mine/');
+  await expect(
+    page.getByRole('heading', { name: 'Where should we keep your inventory?' })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Keep it there' }).click();
+  await expect(page.getByText('Kept only on this phone')).toBeVisible();
+  expect(server.choice).toBe('phone');
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByLabel('Something that gets used up').check();
+  await page.getByLabel('Name', { exact: true }).fill('Glue sticks');
+  await page.getByLabel('How many').fill('12');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Glue sticks')).toBeVisible();
+
+  // To the account: copied there, then deleted from the phone.
+  await page.getByRole('button', { name: 'Store it on my account instead' }).click();
+  await expect(page.getByText('Stored on your account and deleted from this phone.')).toBeVisible();
+  expect(server.items.map((i) => i['name'])).toEqual(['Glue sticks']);
+  expect(await onPhone()).toBe(0);
+  await page.reload();
+  await expect(page.getByText('Glue sticks')).toBeVisible();
+  await expect(page.getByText('Your inventory is stored by Robots For All')).toBeVisible();
+
+  // Storing switched off: still readable and movable, but nothing new.
+  server.can_store = false;
+  await page.reload();
+  await expect(page.getByText('Storing is switched off for now.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add an item' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Move it to this phone' }).click();
+  await expect(page.getByText('Moved to this phone and deleted from your account.')).toBeVisible();
+  expect(server.items).toEqual([]);
+  expect(await onPhone()).toBe(1);
+  await expect(page.getByText('Glue sticks')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add an item' })).toBeVisible();
+  expect(calls).not.toContain('my_inventory_put');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

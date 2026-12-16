@@ -6467,5 +6467,20 @@
   "ready_not_counted": "Not counted (not in the parts catalogue): {items}",
   "ready_seen": "Worked out from your inventory as last seen on this phone.",
   "ready_update": "Update your inventory",
-  "foundation_impact_measure_inventory_kits": "Kits held (not broken), counted once a month"
+  "foundation_impact_measure_inventory_kits": "Kits held (not broken), counted once a month",
+  "inventory_mine_where_title": "Where should we keep your inventory?",
+  "inventory_mine_where": "Keep it",
+  "inventory_mine_where_phone": "On this phone",
+  "inventory_mine_where_phone_about": "Nothing is sent to Robots For All. Export it to a file now and then, so it survives a new phone.",
+  "inventory_mine_where_stored": "Stored by Robots For All",
+  "inventory_mine_where_stored_about": "Kept on your account, so you see it on any phone you sign in on. It is never linked to the board register or any report, and it is deleted with your account. You can move it back to this phone at any time.",
+  "inventory_mine_where_save": "Keep it there",
+  "inventory_mine_stored_notice": "Your inventory is stored by Robots For All on your account. It is never linked to the board register or any report.",
+  "inventory_mine_stored_off": "Storing is switched off for now. You can still look at your list, export it, delete items or move it to this phone.",
+  "inventory_mine_move_phone": "Move it to this phone",
+  "inventory_mine_move_stored": "Store it on my account instead",
+  "inventory_mine_moved_phone": "Moved to this phone and deleted from your account.",
+  "inventory_mine_moved_stored": "Stored on your account and deleted from this phone.",
+  "inventory_mine_move_failed": "That didn't work. Nothing was lost. Check your connection and try again.",
+  "inventory_mine_offline_stored": "Your inventory is stored on your account. Connect to the internet to see it."
 }

@@ -26,6 +26,7 @@
     "narration": true,
     "live_sessions": false,
     "inventory": false,
-    "inventory_alerts": true
+    "inventory_alerts": true,
+    "inventory_stored": false
   }
 }

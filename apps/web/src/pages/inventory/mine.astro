@@ -4,10 +4,12 @@
 // live site with the other inventory pages (the inventory site switch).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
-import { moduleShown } from '../../site';
+import { featureOn, moduleShown } from '../../site';
 import { getCatalogue } from '../../parts/load';
 
 const open = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
+// Storing on the account (IN-c2): offered only while its switch is on; the server checks too.
+const storedOpen = featureOn('inventory_stored') || __RFA_SHOW_DRAFTS__;
 const words = m as unknown as Record<string, () => string>;
 const labels = Object.fromEntries(
   Object.entries(words)
@@ -30,6 +32,7 @@ const partNames = Object.fromEntries(
       id="my-inventory"
       data-labels={JSON.stringify(labels)}
       data-parts={JSON.stringify(partNames)}
+      data-stored={storedOpen ? 'on' : 'off'}
     >
       <p>{m.inventory_loading()}</p>
     </div>
@@ -46,6 +49,9 @@ const partNames = Object.fromEntries(
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const parts = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
-    void import('../../inventory/start-mine').then(({ start }) => start(target, labels, parts));
+    const storedOpen = target.dataset['stored'] === 'on';
+    void import('../../inventory/start-mine').then(({ start }) =>
+      start(target, labels, parts, storedOpen)
+    );
   }
 </script>

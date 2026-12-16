@@ -560,7 +560,13 @@ export const RPC = new Set([
   'inventory_remove',
   'inventory_stocktake_start',
   'inventory_stocktake_finish',
-  'inventory_alert_seen'
+  'inventory_alert_seen',
+  // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
+  'my_inventory_get',
+  'my_inventory_store',
+  'my_inventory_put',
+  'my_inventory_remove',
+  'my_inventory_keep_on_phone'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

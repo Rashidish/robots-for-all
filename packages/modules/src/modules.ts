@@ -238,7 +238,7 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'addon',
     feature: 'inventory',
     dependsOn: ['accounts'],
-    subFeatures: ['inventory_alerts']
+    subFeatures: ['inventory_alerts', 'inventory_stored']
   }),
   m({
     id: 'kit_store',
