@@ -321,6 +321,12 @@
                 {#each [0, 1, 2, 3, 4, 5] as n (n)}<option value={n}>{n}</option>{/each}
               </select>
             {/if}
+            <label for={`task-video-${s.id}`}>{t('task_evidence_video')}</label>
+            <select id={`task-video-${s.id}`} bind:value={form.video}>
+              <option value="none">{t('task_video_none')}</option>
+              <option value="silent">{t('task_video_silent')}</option>
+              <option value="sound">{t('task_video_sound')}</option>
+            </select>
             <label for={`task-notes-${s.id}`}>{t('task_evidence_notes')}</label>
             <select id={`task-notes-${s.id}`} bind:value={form.notes}>
               {#each NEEDS as n (n)}<option value={n}>{t(`task_need_${n}`)}</option>{/each}

@@ -255,4 +255,20 @@ describe('video hand-ins (SUB-6a)', () => {
     ]);
     expect((await rules())?.allowed).toBe(false);
   });
+
+  it('lets a task ask for one short video, with sound allowed or locked off (SUB-6b2c)', async () => {
+    const ok = async (e: unknown) =>
+      (
+        await t.owner<{ ok: boolean }>(`select public.task_evidence_ok($1::jsonb) as ok`, [
+          JSON.stringify(e)
+        ])
+      )[0]?.ok;
+    const base = { code: 'off', notes: 'off', answer_sheet: 'off', photos: null };
+    expect(await ok(base)).toBe(true);
+    expect(await ok({ ...base, video: { sound: 'off' } })).toBe(true);
+    expect(await ok({ ...base, video: { sound: 'on' } })).toBe(true);
+    expect(await ok({ ...base, video: null })).toBe(false);
+    expect(await ok({ ...base, video: { sound: 'loud' } })).toBe(false);
+    expect(await ok({ ...base, video: { sound: 'on', max: 5 } })).toBe(false);
+  });
 });
