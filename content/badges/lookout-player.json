@@ -1,0 +1,18 @@
+{
+  "id": "lookout-player",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": [
+      "p2-chain-01",
+      "p2-codekeeper-01",
+      "p2-whosent-01",
+      "p2-redflag-01",
+      "p2-beacon-01",
+      "p2-challenge-01",
+      "p2-pause-01"
+    ]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

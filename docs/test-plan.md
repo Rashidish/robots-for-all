@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.31 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 3.32 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -77,6 +77,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B333 | **Recorded narration** (CY-b2), once the first reviewed recording is in: on a cheap Android phone, play a narrated Cyber topic; does the lit word keep up with the voice, does Pause carry on from the same word, and does Slower still sound natural? Is *Read by …* shown, with *Voice made with AI* when it is? Play it once online, then turn data off and play it again: does it still play? | Cyber CY-7, CY-9 | |
 | B334 | **Book 2 micro:bit activities, part 1** (CY-c1): review and teach *Chain message*, *Code keeper* and *Who sent this?* at 360 px with the on-screen pair, then with two real micro:bits on the class's radio group. Does the chain stop with one button, does a code work once and only for 30 seconds, and does a message without the code word get the confused face? Are the safety rules (made-up codes and code words only) clear to learners and parents? | Cyber CY-3, CY-5 | |
 | B338 | **Lookout talk kit** (CY-d3): run one session from `/cyber/talk-kit/` with a group of adults (a staff room, a parents' evening or a club) on one phone, keeping time: does it fit 15 minutes, does Read to me work for the Read step, do people leave with one thing to do this week, and would a foundation or workplace use it again? | Cyber CY-11 | |
+| B339 | **Lookout badges** (CY-d2a): look at *Lookout Player* and *Lookout Guard* on a 360 px phone and printed: do the magnifier and the shield with a lock read as "lookout" and "guard" without words, and is finishing all seven activities a fair ask for each age group? | Cyber CY-13 | |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -416,6 +417,7 @@ How to use this list: add a row whenever a step adds something only a person can
 
 | Version | Date | Change |
 |---|---|---|
+| 3.32 | 2026-12-15 | B339: Lookout badges (CY-d2a) |
 | 3.31 | 2026-12-15 | B338: Lookout talk kit (CY-d3) |
 | 3.30 | 2026-12-15 | B337: If it happens to you and the helper on online safety (CY-d1) |
 | 3.29 | 2026-12-15 | B336: Book 3 micro:bit activities (CY-c3) |
