@@ -32,7 +32,14 @@
   import { milliamps, statusOf, warnings } from '../lab/status';
   import { kitFor } from '../lab/library';
   import LabLibrary from './LabLibrary.svelte';
-  import { saveView, startView, type LabView } from '../lab/view';
+  import { LAB_VIEWS, saveView, startView, type LabView } from '../lab/view';
+  import {
+    browserSnapshots,
+    memorySnapshots,
+    type Snapshot,
+    type SnapshotStore,
+    svgPicture
+  } from '../lab/snapshot';
   import {
     clampZoom,
     distance,
@@ -47,7 +54,7 @@
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
-  import { type Outputs, pinInputs, withOutputs } from '../lab/program';
+  import { labPrograms, type Outputs, pinInputs, programCode, withOutputs } from '../lab/program';
   import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
   import { type Guide, guidedStart, guideStep, itemBuilt, itemPoints } from '../lab/guide';
 
@@ -174,6 +181,70 @@
   let saveName = $state('');
   let programId = $state('');
 
+  /**
+   * Snapshots (EL-30): the three views as pictures with the circuit and the program, kept on
+   * this phone. Taking one shows each view in turn for a moment, as the pictures are drawn
+   * from what is on screen.
+   */
+  let root = $state<HTMLDivElement | null>(null);
+  let snaps = $state<Snapshot[]>([]);
+  let snapping = $state(false);
+  let shelf: SnapshotStore | null = null;
+  function snapshots(): SnapshotStore {
+    return (shelf ??= typeof indexedDB === 'undefined' ? memorySnapshots() : browserSnapshots());
+  }
+  const VIEW_SVG: Record<LabView, string> = {
+    breakout: '.breakout-wrap > svg',
+    board: 'svg.board',
+    diagram: '.diagram-wrap > svg'
+  };
+  async function takeSnapshot() {
+    if (snapping || !root || !circuit.parts.length) return;
+    snapping = true;
+    notice = t('lab_snapshot_taking');
+    const was = { view, selected, tool, joinedTo };
+    selected = null;
+    tool = { kind: 'choose' };
+    joinedTo = null;
+    try {
+      const pictures: Partial<Record<LabView, string>> = {};
+      for (const v of LAB_VIEWS) {
+        view = v;
+        await tick();
+        const svg = root.querySelector<SVGSVGElement>(VIEW_SVG[v]);
+        if (!svg) throw new Error(v);
+        pictures[v] = await svgPicture(svg);
+      }
+      const chosen = hasMicrobit
+        ? labPrograms(store() ?? undefined).find((p) => p.id === programId)
+        : undefined;
+      snaps = await snapshots().put({
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        at: Date.now(),
+        circuit: copy(circuit),
+        program: chosen ? programCode(chosen.program) : null,
+        pictures: pictures as Record<LabView, string>
+      });
+      notice = t('lab_snapshot_done');
+    } catch {
+      notice = t('lab_snapshot_failed');
+    } finally {
+      view = was.view;
+      selected = was.selected;
+      tool = was.tool;
+      joinedTo = was.joinedTo;
+      snapping = false;
+    }
+  }
+  function openSnapshot(s: Snapshot) {
+    change(copy(s.circuit));
+    selected = null;
+    tool = { kind: 'choose' };
+    notice = t('lab_snapshot_opened');
+  }
+  const when = (at: number) =>
+    new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
   /** The pins the running micro:bit program set (EL-7), or null when no program runs. */
   let pinsOut = $state<Outputs | null>(null);
   const hasMicrobit = $derived(circuit.parts.some((p) => p.kind === 'microbit'));
@@ -246,6 +317,10 @@
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
     view = startView(store(), lockView);
+    void snapshots()
+      .list()
+      .then((l) => (snaps = l))
+      .catch(() => undefined);
     try {
       const saved: unknown = JSON.parse(store()?.getItem(storeKey) ?? 'null');
       if (saved && circuitProblems(saved).length === 0) circuit = saved as Circuit;
@@ -598,7 +673,7 @@
   };
 </script>
 
-<div class="lab">
+<div class="lab" bind:this={root} aria-busy={snapping}>
   <div class="controls">
     <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
       <button
@@ -784,6 +859,13 @@
       </button>
       <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
         {t('lab_print')}
+      </button>
+      <button
+        type="button"
+        disabled={!circuit.parts.length || snapping}
+        onclick={() => void takeSnapshot()}
+      >
+        {t('lab_snapshot')}
       </button>
     </div>
   </div>
@@ -1290,6 +1372,48 @@
     {/if}
   </section>
 
+  <section class="panel" aria-labelledby="lab-snaps-title">
+    <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
+    {#if snaps.length}
+      <ul class="list snaps">
+        {#each snaps as s (s.id)}
+          <li class="snap">
+            <p>
+              {when(s.at)} · {t(
+                s.program === null ? 'lab_snapshot_no_program' : 'lab_snapshot_program'
+              )}
+            </p>
+            <div class="pics">
+              {#each LAB_VIEWS as v (v)}
+                <a
+                  href={s.pictures[v]}
+                  download={`snapshot-${v}.png`}
+                  aria-label={t('lab_snapshot_save').replace('{n}', t(VIEW_NAMES[v]))}
+                >
+                  <img src={s.pictures[v]} alt={t(VIEW_NAMES[v])} />
+                </a>
+              {/each}
+            </div>
+            <button type="button" onclick={() => openSnapshot(s)}>{t('lab_snapshot_open')}</button>
+            <button
+              type="button"
+              aria-label={`${t('lab_remove')} ${when(s.at)}`}
+              onclick={() =>
+                void snapshots()
+                  .remove(s.id)
+                  .then((l) => (snaps = l))}
+            >
+              {t('lab_remove')}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="muted">{t('lab_snapshots_none')}</p>
+    {/if}
+    <p class="muted">{t('lab_snapshots_note')}</p>
+  </section>
+
   <p class="muted">{t('lab_saved_note')}</p>
   <p class="muted">{t('lab_real_safety')}</p>
 
@@ -1304,6 +1428,24 @@
 </div>
 
 <style>
+  .snap .pics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+  }
+  .snap img {
+    display: block;
+    width: 100%;
+    height: 5rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+  }
+  .snap p {
+    margin: 0;
+  }
   .goal {
     list-style: none;
     padding: 0;

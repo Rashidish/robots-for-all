@@ -45,18 +45,20 @@ export function editorProgram(storage: Pick<Storage, 'getItem'> | undefined): st
   return store.current && store.programs[store.current] ? store.current : null;
 }
 
+/** A saved program as MicroPython, or null if its blocks can't be read. */
+export function programCode(program: SavedProgram): string | null {
+  if (typeof program.python === 'string') return program.python;
+  try {
+    return toPython(parseProgram(fromBlockly(program.workspace as Record<string, unknown>)));
+  } catch {
+    return null;
+  }
+}
+
 /** The MicroPython files for a saved program, or null if its blocks can't be read. */
 export function programFiles(program: SavedProgram): Record<string, string> | null {
-  let code: string;
-  if (typeof program.python === 'string') code = program.python;
-  else {
-    try {
-      code = toPython(parseProgram(fromBlockly(program.workspace as Record<string, unknown>)));
-    } catch {
-      return null;
-    }
-  }
-  return filesFor(code, modulesFor('screen'));
+  const code = programCode(program);
+  return code === null ? null : filesFor(code, modulesFor('screen'));
 }
 
 /**

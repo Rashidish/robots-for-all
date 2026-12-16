@@ -496,6 +496,64 @@ test.describe('My circuits and Print wiring (electronics lab EL-d1)', () => {
   });
 });
 
+test.describe('Snapshots (electronics lab EL-30)', () => {
+  test('one tap keeps the three views as pictures; the circuit opens again after a reload', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    for (const [part, at] of [
+      ['Battery pack', 'a1'],
+      ['LED', 'b1']
+    ] as const) {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    }
+    const snaps = page.getByRole('region', { name: 'My snapshots' });
+    await expect(snaps).toContainText('No snapshots yet.');
+    const viewBefore = await page.getByRole('button', { pressed: true }).first().textContent();
+    await page.getByRole('button', { name: 'Snapshot', exact: true }).click();
+    await expect(page.getByText('Snapshot kept on this phone')).toBeVisible();
+    // The lab goes back to the view it was in.
+    expect(await page.getByRole('button', { pressed: true }).first().textContent()).toBe(
+      viewBefore
+    );
+    const item = snaps.getByRole('listitem');
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText('no program');
+    for (const name of ['Breakout', 'Breadboard', 'Circuit diagram']) {
+      const img = item.getByRole('img', { name });
+      await expect(img).toHaveAttribute('src', /^data:image\/png;base64,/);
+      // A real picture, drawn: wider than it is empty.
+      expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1080);
+    }
+    await expect(item.getByRole('link', { name: 'Save the Breadboard picture' })).toHaveAttribute(
+      'download',
+      'snapshot-board.png'
+    );
+
+    // Start again and reload: the snapshot is still there and its circuit opens.
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await page.reload();
+    await expect(page.getByText('Nothing on the board yet.').first()).toBeVisible();
+    await page
+      .getByRole('region', { name: 'My snapshots' })
+      .getByRole('button', { name: 'Open circuit' })
+      .click();
+    await expect(page.getByRole('list').getByRole('button', { name: /LED/ })).toBeVisible();
+    await page
+      .getByRole('region', { name: 'My snapshots' })
+      .getByRole('button', { name: /^Remove/ })
+      .click();
+    await expect(page.getByRole('region', { name: 'My snapshots' })).toContainText(
+      'No snapshots yet.'
+    );
+  });
+});
+
 test.describe('A handed-in circuit opens in the lab (electronics lab EL-d3)', () => {
   test("the teacher's link shows the learner's circuit, kept apart from the lab's own", async ({
     page
