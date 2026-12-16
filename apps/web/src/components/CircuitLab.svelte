@@ -52,6 +52,7 @@
     ZOOM_MIN
   } from '../lab/pinch';
   import LabMicrobit from './LabMicrobit.svelte';
+  import LabBoard from './LabBoard.svelte';
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
@@ -1143,6 +1144,7 @@
       onoutputs={(o) => (pinsOut = o)}
       inputs={pinsOut ? pinInputs(circuit, result, pinsOut) : []}
     />
+    <LabBoard {labels} showDrafts={__RFA_SHOW_DRAFTS__} />
   {/if}
 
   {#if tool.kind === 'meter' && tool.red}
