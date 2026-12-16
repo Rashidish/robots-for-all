@@ -1,6 +1,6 @@
 # Spec: Inventory (boards, kits, parts, consumables and tools)
 
-> **Version:** 0.2 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
 > Depends on: the electronics lab board IDs and lost boards (`docs/specs/electronics-lab.md` EL-37 to EL-47), the parts catalogue (`docs/specs/robot-parts-next.md`), the kit store (`docs/specs/kit-store.md`), modules (`docs/specs/modules.md`), impact reporting.
 
 ## 1. Purpose
@@ -49,7 +49,7 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 
 ## 6. Work plan (queued in `docs/next.md`)
 
-- IN-a: the page, who sees what, kits and parts, consumables with reorder levels, offline sync, module switch (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14).
+- IN-a (IN-a1 database, IN-a2 page, IN-a3 alerts to the admin): the page, who sees what, kits and parts, consumables with reorder levels, offline sync, module switch (IN-1, IN-3, IN-4, IN-10, IN-11, IN-13, IN-14).
 - IN-b: boards (with EL-k and EL-l), tools sign-out, sponsored kits loaded on delivery, reorder (IN-2, IN-5, IN-6, IN-7).
 - IN-c: individual adults' choice (phone or stored), lesson readiness, reports (IN-8, IN-9, IN-12).
 
@@ -57,5 +57,6 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-16 | IN-a split into IN-a1 (database), IN-a2 (page) and IN-a3 (alerts to the admin's inbox, foundation view); IN-a1 built (migration 0243). Lesson use-up (IN-4) gets its sub-switch when it is built |
 | 0.2 | 2026-12-15 | Owner: individual adults choose phone only or stored by us (IN-8); platform and per-part on/off switches in the back office (IN-13) |
 | 0.1 | 2026-12-15 | First draft from the planning chat (owner, 2026-12-15) |

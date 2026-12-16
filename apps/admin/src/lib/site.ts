@@ -47,6 +47,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'Recorded narration for Read to me, played before the phone’s voice (only reviewed recordings; CY-7)',
   live_sessions:
     'Live help sessions pages on /live/ (LS-3b; needs accounts on; the server also needs the live_sessions legal switch)',
+  inventory:
+    'Inventory pages for adults: kits, parts and consumables (IN-13; needs accounts on; the server also checks the inventory module)',
+  inventory_alerts: 'Inventory running-low alerts for consumables (IN-4)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'
 };
