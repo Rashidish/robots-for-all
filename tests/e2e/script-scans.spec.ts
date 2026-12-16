@@ -68,7 +68,7 @@ async function fake(page: Page, calls: Calls, role: 'teacher' | 'dh') {
         return route.fulfill(
           json([
             {
-              role: opts.role,
+              role,
               organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
             }
           ])
