@@ -33,6 +33,11 @@ const partNames = Object.fromEntries(
   ) : (
     <p>{m.inventory_closed()}</p>
   )}
+  {open && (
+    <p>
+      <a href="/inventory/mine/">{m.inventory_mine_link()}</a>
+    </p>
+  )}
   <p class="muted">{m.inventory_privacy()}</p>
 </BaseLayout>
 

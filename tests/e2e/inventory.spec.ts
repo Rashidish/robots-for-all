@@ -199,3 +199,58 @@ test('signed out, the page asks an adult to sign in', async ({ page }) => {
   await page.goto('/inventory/');
   await expect(page.getByText('Sign in as an adult to see your inventory.')).toBeVisible();
 });
+
+test('my own inventory stays on the phone and survives export and import (IN-c1)', async ({
+  page
+}) => {
+  const sent: string[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  page.on('request', (r) => {
+    if (r.url().includes('/db/')) sent.push(r.url());
+  });
+  await page.goto('/inventory/mine/');
+  await expect(page.getByText('Kept only on this phone')).toBeVisible();
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByLabel('A board (micro:bit or another controller)').check();
+  await page.getByLabel('Board code (on its sticker)').fill('mb-7q2k');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByLabel('Something that gets used up').check();
+  await page.getByLabel('Name', { exact: true }).fill('AA batteries');
+  await page.getByLabel('How many').fill('2');
+  await page.getByLabel('Reorder when it falls to').fill('4');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('MB-7Q2K')).toBeVisible();
+  await expect(page.getByText('Running low')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('AA batteries')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export to a file' }).click();
+  const file = await (await download).path();
+  expect(file).toBeTruthy();
+
+  // A new phone: empty, then the file brings everything back.
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok) => {
+        const req = indexedDB.deleteDatabase('rfa-my-inventory');
+        req.onsuccess = () => ok();
+        req.onerror = () => ok();
+        req.onblocked = () => ok();
+      })
+  );
+  await page.reload();
+  await expect(page.getByText('Nothing here yet.')).toBeVisible();
+  await page.getByLabel('Import from a file').setInputFiles(file ?? '');
+  await expect(page.getByText('Imported. Items added or updated: 2')).toBeVisible();
+  await expect(page.getByText('MB-7Q2K')).toBeVisible();
+  expect(sent).toEqual([]);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
