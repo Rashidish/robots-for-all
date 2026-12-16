@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.1 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -12,7 +12,7 @@ Learners must be able to learn on their own, on any device, at school, at home o
 - **Try first, register for the rest:** without registering, anyone gets **5 of everything** to try; registering (free) opens everything. Competitions, events, leaderboards, certificates and the like need registration.
 - **One profile for life** that follows the learner between schools and devices; badges and progress live on the profile, never only on a device.
 - **No card in daily use:** older learners sign in with a robot name and picture PIN; **Junior** with **two pictures and four number tiles**, then the picture PIN. QR cards stay only as a backup.
-- **A general adult tier** for any adult (18+), kept for all.
+- **A general adult tier** for any adult (18+), kept for all, behind a **neutral age screen**: the full birth date is asked to check 18+, and only the **year and month** are kept, for age groups in impact reports (owner, 2026-12-16).
 - **Evaluation passes** for funders and evaluators.
 
 ## 3. Requirements
@@ -31,11 +31,13 @@ Learners must be able to learn on their own, on any device, at school, at home o
 
 | ID | Who | How they are identified | What they get |
 |---|---|---|---|
-| AP-6 | **Any adult (18+)** | Free registration with an email or WhatsApp one-time code, *I'm 18 or older*, the adult terms | Everything for themselves as an adult learner, and read-only access to every lesson, teacher note and printable; never children's data |
+| AP-6 | **Any adult (18+)** | Free registration with an email or WhatsApp one-time code and a **neutral age screen** (AP-6a), the adult terms | Everything for themselves as an adult learner, and read-only access to every lesson, teacher note and printable; never children's data, no contact with learners, no public profile |
 | AP-7 | **Teacher or coach** | Joins a verified school or club (staff invite, or registering the organisation); SACE number optional later | Classes, progress and assessment for their learners |
 | AP-8 | **Parent** | Gives consent for a child (enrolment link or family group); the consent is the proof | The child's progress, badges and the weekly question |
 | AP-9 | **Foundation staff** | Invited by the foundation's verified admin; authenticator app | Their workspace and reports |
 | AP-10 | **Funders and evaluators** | An **evaluation pass** issued in the back office: a private link for a named person or organisation, 30 days by default, revocable, no account | Read-only everything, marked *Evaluation*; a guided tour and sample impact reports with no real children's data; each pass logged |
+
+**AP-6a The neutral age screen (owner, 2026-12-16).** It asks for the **full birth date** (day, month, year) with no default, no pre-filled year and no hint that 18 is the answer. Only the **birth year and month** are stored, with the same safeguards as the phone number and email (encrypted at rest, row-level security, never shown to others); the day is discarded at once. They give the adult's **age group** in impact reports (counts only, groups of 10+) and stay correct as people get older. A date under 18 shows *Ask a parent or your school to register you* and leads to the learner route; that device cannot try again for 24 hours. Signs that an adult account is a child (a teacher or parent reports it, or it tries to join a class as a learner) pause the account and move it to the learner route; without a parent's consent within 14 days its data is deleted. Higher-risk roles never rely on the age screen: teachers through a verified school, event organisers verified, foundation staff by invite, kit store buyers through the payment itself.
 
 ### 3.3 The learner's profile for life
 
@@ -47,11 +49,11 @@ Learners must be able to learn on their own, on any device, at school, at home o
 | AP-14 | **Lost or broken device:** nothing is lost, because it is all on the profile; the learner signs in on the new device; a parent or teacher can sign the old device out in one tap. |
 | AP-15 | **Moving school or club:** the new school asks to add the learner; the parent approves with a one-time code by WhatsApp or SMS (the consent names the new organisation). **Moves:** badges, certificates, projects, informal progress, lesson history. **Stays with the old school:** its formal assessment marks and records (the school's and SA-SAMS's); the old school loses access to the learner's new activity. |
 | AP-16 | **Forgotten sign-in:** the learner taps *I forgot*; the parent and teacher get a one-tap reset notice, so the child need not find them. |
-| AP-17 | **Minimal data:** nickname, robot name or picture name, grade band, the consents; no surname, photo or birthdate (CLAUDE.md §7). The family can export or delete the profile at any time. |
+| AP-17 | **Minimal data:** for learners, nickname, robot name or picture name, grade band, the consents; no surname, photo or birthdate (CLAUDE.md §7). For adults, the email or phone for the one-time code and the birth year and month (AP-6a). The family can export or delete the profile at any time. |
 
 ## 4. Threat notes
 
-Guessing names and PINs across many learners (AP-13 limits and alerts); a child ticking *18 or older* (read-only lessons only, never children's data, no contact with anyone); evaluation passes shared onwards (named, expiring, revocable, logged); a school keeping access after a learner moves (AP-15); a robot name shared with a friend (little to take; the parent sees new devices).
+Guessing names and PINs across many learners (AP-13 limits and alerts); a child giving a false birth date (the tier is low-risk: read-only lessons, never children's data, no contact with anyone; no quick retry; underage accounts paused and moved, AP-6a); evaluation passes shared onwards (named, expiring, revocable, logged); a school keeping access after a learner moves (AP-15); a robot name shared with a friend (little to take; the parent sees new devices).
 
 ## 5. Acceptance criteria
 
@@ -62,6 +64,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 5. Moving school: after the parent's code, the new school sees the learner's badges and history; the old school keeps its formal marks and sees nothing new.
 6. An evaluation pass opens everything read-only for 30 days and stops at once when revoked.
 7. 200 failed sign-ins from one address in a minute are stopped and alert an admin.
+8. An adult registers with a full birth date; the database holds only the year and month; a date under 18 leads to the learner route and the device cannot retry for 24 hours.
 
 ## 6. Work plan (queued in `docs/next.md`)
 
@@ -75,4 +78,5 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-16 | AP-6a (owner): the neutral age screen; full birth date asked, only year and month kept for impact age groups; no quick retry; underage adult accounts paused and moved; higher-risk roles never rely on it |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
