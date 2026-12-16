@@ -1,6 +1,6 @@
 # Spec: Inventory (boards, kits, parts, consumables and tools)
 
-> **Version:** 0.5 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
+> **Version:** 0.6 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
 > Depends on: the electronics lab board IDs and lost boards (`docs/specs/electronics-lab.md` EL-37 to EL-47), the parts catalogue (`docs/specs/robot-parts-next.md`), the kit store (`docs/specs/kit-store.md`), modules (`docs/specs/modules.md`), impact reporting.
 
 ## 1. Purpose
@@ -57,6 +57,7 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-16 | IN-c3 built: lesson readiness on lesson pages, worked out on the phone from My inventory or an organisation's inventory as last seen there (no request). A kit counts its parts times the number of kits, less the missing ones; broken things don't count; a line with a stand-in never limits the number of learners but is listed as short with its stand-in |
 | 0.5 | 2026-12-16 | IN-c split into c1 (My inventory on the phone, built), c2 (stored by us), c3 (lesson readiness) and c4 (reports) |
 | 0.4 | 2026-12-16 | IN-a2 built: the `/inventory/` page (offline list, offline counts, stock take) |
 | 0.3 | 2026-12-16 | IN-a split into IN-a1 (database), IN-a2 (page) and IN-a3 (alerts to the admin's inbox, foundation view); IN-a1 built (migration 0243). Lesson use-up (IN-4) gets its sub-switch when it is built |
