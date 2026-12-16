@@ -3,107 +3,107 @@
   background-image: url('/blockly-media/icons/basic.svg');
 }
 .rfaCategory-basic .rfaLabel {
-  color: #0073e2;
+  color: #0073e2; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-input {
   background-image: url('/blockly-media/icons/input.svg');
 }
 .rfaCategory-input .rfaLabel {
-  color: #cf00cf;
+  color: #cf00cf; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-music {
   background-image: url('/blockly-media/icons/music.svg');
 }
 .rfaCategory-music .rfaLabel {
-  color: #e2281a;
+  color: #e2281a; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-led {
   background-image: url('/blockly-media/icons/led.svg');
 }
 .rfaCategory-led .rfaLabel {
-  color: #5c2d91;
+  color: #5c2d91; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-radio {
   background-image: url('/blockly-media/icons/radio.svg');
 }
 .rfaCategory-radio .rfaLabel {
-  color: #e0008a;
+  color: #e0008a; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-loops {
   background-image: url('/blockly-media/icons/loops.svg');
 }
 .rfaCategory-loops .rfaLabel {
-  color: #008600;
+  color: #008600; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-logic {
   background-image: url('/blockly-media/icons/logic.svg');
 }
 .rfaCategory-logic .rfaLabel {
-  color: #008182;
+  color: #008182; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-variables {
   background-image: url('/blockly-media/icons/variables.svg');
 }
 .rfaCategory-variables .rfaLabel {
-  color: #dc143c;
+  color: #dc143c; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-math {
   background-image: url('/blockly-media/icons/math.svg');
 }
 .rfaCategory-math .rfaLabel {
-  color: #9400d3;
+  color: #9400d3; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-motors {
   background-image: url('/blockly-media/icons/motors.svg');
 }
 .rfaCategory-motors .rfaLabel {
-  color: #0d6477;
+  color: #0d6477; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-neopixel {
   background-image: url('/blockly-media/icons/neopixel.svg');
 }
 .rfaCategory-neopixel .rfaLabel {
-  color: #1f7e9d;
+  color: #1f7e9d; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-extensions {
   background-image: url('/blockly-media/icons/extensions.svg');
 }
 .rfaCategory-extensions .rfaLabel {
-  color: #717171;
+  color: #717171; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-advanced {
   background-image: url('/blockly-media/icons/advanced.svg');
 }
 .rfaCategory-advanced .rfaLabel {
-  color: #333333;
+  color: #333333; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-functions {
   background-image: url('/blockly-media/icons/functions.svg');
 }
 .rfaCategory-functions .rfaLabel {
-  color: #3455db;
+  color: #3455db; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-text {
   background-image: url('/blockly-media/icons/text.svg');
 }
 .rfaCategory-text .rfaLabel {
-  color: #966d09;
+  color: #966d09; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-pins {
   background-image: url('/blockly-media/icons/pins.svg');
 }
 .rfaCategory-pins .rfaLabel {
-  color: #b22222;
+  color: #b22222; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-serial {
   background-image: url('/blockly-media/icons/serial.svg');
 }
 .rfaCategory-serial .rfaLabel {
-  color: #002050;
+  color: #002050; /* real colour: block category (M3 §5) */
 }
 .rfaIcon-control {
   background-image: url('/blockly-media/icons/control.svg');
 }
 .rfaCategory-control .rfaLabel {
-  color: #333333;
+  color: #333333; /* real colour: block category (M3 §5) */
 }
