@@ -1,10 +1,7 @@
 {
   "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views). Inline <svg> per file likewise (icons come from the icon map). Lower a number when a file loses colours; never raise one.",
   "colours": {
-    "apps/admin/src/pages/communications/newsletter.astro": 2,
-    "apps/admin/src/pages/competitions/sponsor-report.astro": 1,
-    "apps/admin/src/pages/competitions/statistics.astro": 1,
-    "apps/admin/src/styles/admin.css": 12,
+    "apps/admin/src/styles/admin.css": 11,
     "apps/web/src/code/toolbox.css": 18,
     "apps/web/src/components/BrandSetup.svelte": 1,
     "apps/web/src/components/Children.svelte": 1,
@@ -19,7 +16,7 @@
     "apps/web/src/components/JuniorBoard.astro": 10,
     "apps/web/src/components/JuniorParts.astro": 3,
     "apps/web/src/components/LabBreakout.svelte": 21,
-    "apps/web/src/components/LabLibrary.svelte": 4,
+    "apps/web/src/components/LabLibrary.svelte": 1,
     "apps/web/src/components/LabMicrobit.svelte": 11,
     "apps/web/src/components/LabSheet.svelte": 14,
     "apps/web/src/components/Organisations.svelte": 1,
@@ -29,7 +26,6 @@
     "apps/web/src/components/TaskPrint.svelte": 3,
     "apps/web/src/components/TeacherFile.svelte": 2,
     "apps/web/src/components/TopicCards.astro": 1,
-    "apps/web/src/components/TopicLibrary.astro": 5,
     "apps/web/src/components/UpdateNotice.astro": 1,
     "apps/web/src/layouts/BaseLayout.astro": 2,
     "apps/web/src/pages/code/index.astro": 3,

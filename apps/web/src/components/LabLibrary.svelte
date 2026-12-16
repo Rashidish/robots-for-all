@@ -116,8 +116,8 @@
     border-radius: 12px 12px 0 0;
     padding: 0.75rem 1rem 1rem;
     box-sizing: border-box;
-    background: #fff;
-    color: #0b2e33;
+    background: var(--color-surface);
+    color: var(--color-text);
   }
   .library::backdrop {
     background: rgb(11 46 51 / 50%);
@@ -166,7 +166,7 @@
     gap: 0.5rem;
     align-items: center;
     padding: 0.5rem 0;
-    border-top: 1px solid #c9d3d4;
+    border-top: 1px solid var(--color-border);
   }
   .parts img {
     flex: none;

@@ -3,6 +3,7 @@
   --ink: #1e2a2c;
   --paper: #ffffff;
   --line: #5a6368;
+  --rule: #e1e4e6;
   --brand: #087e8b;
   --link: #06606a;
   --danger: #b3261e;
@@ -91,7 +92,7 @@ main > h1,
 .tiles a {
   display: flex;
   flex: 1;
-  border: 1px solid #e1e4e6;
+  border: 1px solid var(--rule);
   border-radius: 1rem;
   color: var(--ink);
   text-decoration: none;
@@ -214,7 +215,7 @@ td {
   text-align: left;
   vertical-align: top;
   padding: 0.4rem;
-  border-bottom: 1px solid #e1e4e6;
+  border-bottom: 1px solid var(--rule);
 }
 .table-wrap {
   overflow-x: auto;
