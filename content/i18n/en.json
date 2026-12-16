@@ -5888,5 +5888,13 @@
   "code_board_refused_second_core": "This program uses the board's second core ({n}). The board on screen has only one. Send it to a real board to try it.",
   "code_board_refused_board_module": "This program uses {n}, which only the real board has. Send it to a real board to try it.",
   "code_board_refused_pin": "Pin {n} isn't on the screen. Use one of the three pins named above the code.",
-  "code_board_refused_no_sim": "Programs for this board can't run on screen yet. Send it to a real board to try it."
+  "code_board_refused_no_sim": "Programs for this board can't run on screen yet. Send it to a real board to try it.",
+  "account_boards_title": "Boards",
+  "account_boards_intro": "The boards your organisation uses, by a short label. Mark a board lost or stolen: if it is used again anywhere, you see the date it was seen, never where or by whom.",
+  "account_boards_none": "No boards yet. A board appears here once it is connected in one of your classes.",
+  "account_boards_last_seen": "Last seen {n}",
+  "account_boards_lost_since": "Lost since {n}",
+  "account_boards_seen_again": "Seen again on {n}",
+  "account_boards_mark_lost": "Mark lost or stolen",
+  "account_boards_found": "Found it"
 }

@@ -20,7 +20,7 @@ const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
       ([key]) =>
-        /^(account|module|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|tryit_set|stories_story|stories_scene|formal|programme|task|assess|admission|modlink)_/.test(
+        /^(account|module|parent|children|comp_cert|comp_award|signin|progress|badge|family|enrol|personal|who|confidence|stories_sets|tryit_set|stories_story|stories_scene|formal|programme|task|assess|admission|modlink|controller)_/.test(
           key
         ) ||
         key === 'stories_scene' ||
