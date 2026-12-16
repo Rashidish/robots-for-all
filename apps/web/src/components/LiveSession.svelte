@@ -48,6 +48,7 @@
   let sessions = $state<MySession[]>([]);
   let current = $state<MySession | null>(null);
   let role = $state('learner');
+  let adult = $state(false);
 
   // In the session.
   let room: Room | null = null;
@@ -144,6 +145,7 @@
   onMount(async () => {
     const who = await whoEnters();
     token = who?.token ?? null;
+    adult = who?.owner === 'adult';
     if (!token) {
       phase = 'signin';
       return;
@@ -428,9 +430,15 @@
             <span>
               {when(s.starts_at)} · {t('live_minutes').replace('{n}', String(s.duration_minutes))}
             </span>
+            {#if s.my_role === 'coach' || s.my_role === 'cohost'}
+              <a href={`/live/studio/?s=${s.id}`}>{t('live_studio_open')}</a>
+            {/if}
           </li>
         {/each}
       </ul>
+    {/if}
+    {#if adult}
+      <p><a href="/live/studio/">{t('live_studio_link')}</a></p>
     {/if}
   {:else if phase === 'join' && current}
     <h2>{current.title}</h2>

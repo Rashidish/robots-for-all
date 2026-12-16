@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.13 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.14 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -227,7 +227,7 @@ The results set the platform defaults and the numbers in §5.
   - runs the waiting room;
   - records attendance and logs;
   - handles reports.
-- **Pages**: `/live/` (my sessions), `/live/<id>/` (learner view), `/live/<id>/studio/` (coach), `/live/cam/` (phone camera). Video code loads only on these pages.
+- **Pages**: `/live/` (my sessions; `/live/?s=<id>` the learner view), `/live/studio/` (the coach's sessions and schedule; `/live/studio/?s=<id>` the studio), `/live/cam/` (phone camera). The site is static, so the session is in the address's query. Video code loads only on these pages.
 
 ---
 
@@ -396,6 +396,7 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.2 | 2026-11-22 | Owner: learner view choice and adaptive streaming can each be toggled on/off (admin default + per-session), for cost control and testing; §4a toggles and tests A–D; FR-18, FR-19 usage record |
 | 0.1 | 2026-11-22 | First draft. Owner: coach shows block code + overhead/desk camera (toggle), switch to or add device camera, 2+ views; learners choose views + adaptive streaming (both); extra cameras by phone QR or USB webcam |
 | 0.7 | 2026-12-02 | Queued in `docs/next.md` (LS-1 to LS-8). Video-stack ADR renumbered to **ADR-0022** (ADR-0019 is Junior's tap-to-add row). The media server chosen here is also used for Build together voice (`docs/specs/build-together.md` §5) |
+| 0.14 | 2026-12-16 | LS-4b1 built: `/live/studio/` with scheduling and the studio's panels; the studio page is `/live/studio/?s=<id>` (a static site), not `/live/<id>/studio/`; LS-4 split further into 4b1, 4b2 and 4c |
 | 0.13 | 2026-12-16 | LS-4a built: learner mics allowed by the host through `/live/api/mic`, mute everyone, per-session streaming switches (migration 0238); LS-4 split into 4a and 4b |
 | 0.12 | 2026-12-16 | LS-3b built: the learner page on `/live/` behind the `live_sessions` site switch; the coach studio (LS-4) sets its main camera in the participant attribute `main` |
 | 0.11 | 2026-12-16 | LS-3a built: raised hands and moderated Q&A with automatic flags (migration 0237) |

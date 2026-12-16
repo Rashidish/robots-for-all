@@ -1,0 +1,825 @@
+<script lang="ts">
+  // The coach studio, its moderation side (live sessions spec §3 Thabo, §7, FR-1, FR-3,
+  // FR-12 to FR-14, FR-18, FR-20; LS-4b1): schedule a session, then the waiting room (admit one
+  // or all), the learners in (allow or stop a mic, remove), raised hands, questions (show to the
+  // group, answered, hide), the adults watching, and the session's controls (lock, waiting room,
+  // mute everyone, the two streaming switches, end). The panels open and close so a tablet in
+  // landscape keeps the main view large. Names are nicknames (FR-23). The cameras and the media
+  // connection come with LS-4b2.
+  import { onDestroy, onMount } from 'svelte';
+  import { whoEnters } from '../competitions/entrant';
+  import { mySessions, type MySession } from '../live/learner';
+  import {
+    admit,
+    cancel,
+    control,
+    end,
+    handDown,
+    hands as loadHands,
+    mic,
+    mics as loadMics,
+    myClasses,
+    mySchools,
+    people as loadPeople,
+    remove,
+    schedule,
+    scheduleArgs,
+    setQuestion,
+    setSwitches,
+    sortPeople,
+    STUDIO_POLL_MS,
+    studioError,
+    studioQuestions,
+    studioState,
+    type Hand,
+    type Person,
+    type Place,
+    type ScheduleForm,
+    type StudioQuestion,
+    type StudioState
+  } from '../live/studio';
+
+  interface Props {
+    labels: Record<string, string>;
+    /** The session from the address (?s=), or null for the list and the schedule form. */
+    sessionId: string | null;
+  }
+  let { labels, sessionId }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+
+  type Phase = 'loading' | 'signin' | 'list' | 'studio';
+  let phase = $state<Phase>('loading');
+  let token: string | null = null;
+  let message = $state('');
+  let news = $state('');
+
+  // The list and the schedule form.
+  let hosted = $state<MySession[]>([]);
+  let classes = $state<Place[]>([]);
+  let schools = $state<Place[]>([]);
+  let form = $state<ScheduleForm>({
+    title: '',
+    lessons: '',
+    grade: '',
+    date: '',
+    time: '',
+    duration: '45',
+    max: '30',
+    audience: 'class',
+    place: ''
+  });
+  let wrongField = $state<keyof ScheduleForm | null>(null);
+  let busy = $state(false);
+
+  // The studio.
+  let state = $state<StudioState | null>(null);
+  let everyone = $state<Person[]>([]);
+  let raised = $state<Hand[]>([]);
+  let asked = $state<StudioQuestion[]>([]);
+  let micOn = $state<string[]>([]);
+  let confirmRemove = $state<string | null>(null);
+  let confirmEnd = $state(false);
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  const lists = $derived(sortPeople(everyone));
+  const pending = $derived(asked.filter((q) => !q.answered));
+
+  function when(iso: string) {
+    return new Date(iso).toLocaleString(document.documentElement.lang || undefined, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  onMount(async () => {
+    const who = await whoEnters();
+    token = who?.owner === 'adult' ? who.token : null;
+    if (!token) {
+      phase = 'signin';
+      return;
+    }
+    if (sessionId) {
+      await refresh();
+      if (state) {
+        phase = 'studio';
+        timer = setInterval(() => void refresh(), STUDIO_POLL_MS);
+        return;
+      }
+    }
+    await loadList();
+  });
+
+  async function loadList() {
+    if (!token) return;
+    const [got, c, o] = await Promise.all([
+      mySessions(fetch, token),
+      myClasses(fetch, token),
+      mySchools(fetch, token)
+    ]);
+    if (got.ok) hosted = got.value.filter((s) => s.my_role === 'coach' || s.my_role === 'cohost');
+    else message = t(studioError(got.error));
+    if (c.ok) classes = c.value;
+    if (o.ok) schools = o.value;
+    if (!form.place && classes[0]) form.place = classes[0].id;
+    phase = 'list';
+  }
+
+  async function refresh() {
+    if (!token || !sessionId) return;
+    const [s, p, h, q, m] = await Promise.all([
+      studioState(fetch, token, sessionId),
+      loadPeople(fetch, token, sessionId),
+      loadHands(fetch, token, sessionId),
+      studioQuestions(fetch, token, sessionId),
+      loadMics(fetch, token, sessionId)
+    ]);
+    if (!s.ok) {
+      message = t(studioError(s.error));
+      return;
+    }
+    state = s.value[0] ?? null;
+    if (p.ok) everyone = p.value;
+    if (h.ok) raised = h.value;
+    if (q.ok) asked = q.value;
+    if (m.ok) micOn = m.value;
+    if (state?.ended) stop();
+  }
+
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  /** Runs one action, says what happened, and refreshes the panels. */
+  async function act(run: () => Promise<{ ok: boolean; error?: string }>, done: string) {
+    if (busy) return;
+    busy = true;
+    const r = await run();
+    busy = false;
+    news = r.ok ? t(done) : t(studioError(r.error ?? ''));
+    await refresh();
+  }
+
+  async function submit(e: SubmitEvent) {
+    e.preventDefault();
+    if (!token || busy) return;
+    const r = scheduleArgs(form, Date.now());
+    if (!r.ok) {
+      wrongField = r.field;
+      document.getElementById(`live-studio-${r.field}`)?.focus();
+      return;
+    }
+    wrongField = null;
+    busy = true;
+    const got = await schedule(fetch, token, r.args);
+    busy = false;
+    if (!got.ok) {
+      message = t(studioError(got.error));
+      return;
+    }
+    message = t('live_studio_scheduled');
+    form.title = '';
+    form.lessons = '';
+    await loadList();
+  }
+
+  async function cancelSession(id: string) {
+    if (!token || busy) return;
+    busy = true;
+    const got = await cancel(fetch, token, id);
+    busy = false;
+    message = got.ok ? t('live_studio_cancelled') : t(studioError(got.error));
+    await loadList();
+  }
+
+  const s = () => sessionId ?? '';
+  const tk = () => token ?? '';
+
+  onDestroy(stop);
+</script>
+
+<section class="studio-page" aria-live="polite">
+  {#if phase === 'loading'}
+    <p>{t('live_loading')}</p>
+  {:else if phase === 'signin'}
+    <p>{t('live_studio_sign_in')}</p>
+    <p><a href="/account/">{t('live_studio_sign_in_link')}</a></p>
+  {:else if phase === 'list'}
+    {#if message}<p class="note">{message}</p>{/if}
+    <h2>{t('live_studio_yours')}</h2>
+    {#if hosted.length > 0}
+      <ul class="sessions">
+        {#each hosted as h (h.id)}
+          <li>
+            <a href={`?s=${h.id}`}>{h.title}</a>
+            <span>
+              {when(h.starts_at)} · {t('live_minutes').replace('{n}', String(h.duration_minutes))}
+            </span>
+            {#if h.my_role === 'coach'}
+              <button
+                type="button"
+                class="button secondary"
+                disabled={busy}
+                onclick={() => void cancelSession(h.id)}
+              >
+                {t('live_studio_cancel')}
+              </button>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p>{t('live_studio_none')}</p>
+    {/if}
+
+    <h2>{t('live_studio_schedule')}</h2>
+    <form class="schedule" onsubmit={submit} novalidate>
+      <label for="live-studio-title">{t('live_studio_title_label')}</label>
+      <input
+        id="live-studio-title"
+        bind:value={form.title}
+        maxlength="120"
+        aria-invalid={wrongField === 'title'}
+        aria-describedby={wrongField === 'title' ? 'live-studio-wrong' : undefined}
+      />
+      <label for="live-studio-lessons">{t('live_studio_lessons_label')}</label>
+      <input
+        id="live-studio-lessons"
+        bind:value={form.lessons}
+        aria-invalid={wrongField === 'lessons'}
+        aria-describedby="live-studio-lessons-hint"
+      />
+      <p id="live-studio-lessons-hint" class="hint">{t('live_studio_lessons_hint')}</p>
+      <div class="row">
+        <span>
+          <label for="live-studio-date">{t('live_studio_date')}</label>
+          <input
+            id="live-studio-date"
+            type="date"
+            bind:value={form.date}
+            aria-invalid={wrongField === 'date'}
+          />
+        </span>
+        <span>
+          <label for="live-studio-time">{t('live_studio_time')}</label>
+          <input
+            id="live-studio-time"
+            type="time"
+            bind:value={form.time}
+            aria-invalid={wrongField === 'time'}
+          />
+        </span>
+      </div>
+      <div class="row">
+        <span>
+          <label for="live-studio-duration">{t('live_studio_duration')}</label>
+          <input
+            id="live-studio-duration"
+            type="number"
+            min="15"
+            max="180"
+            step="5"
+            bind:value={form.duration}
+            aria-invalid={wrongField === 'duration'}
+          />
+        </span>
+        <span>
+          <label for="live-studio-max">{t('live_studio_max')}</label>
+          <input
+            id="live-studio-max"
+            type="number"
+            min="1"
+            max="200"
+            bind:value={form.max}
+            aria-invalid={wrongField === 'max'}
+          />
+        </span>
+        <span>
+          <label for="live-studio-grade">{t('live_studio_grade')}</label>
+          <select id="live-studio-grade" bind:value={form.grade}>
+            <option value="">{t('live_studio_grade_any')}</option>
+            <option value="R">R</option>
+            {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as g (g)}
+              <option value={String(g)}>{g}</option>
+            {/each}
+          </select>
+        </span>
+      </div>
+      <fieldset>
+        <legend>{t('live_studio_audience')}</legend>
+        <label class="choice">
+          <input type="radio" bind:group={form.audience} value="class" />
+          {t('live_studio_audience_class')}
+        </label>
+        <label class="choice">
+          <input type="radio" bind:group={form.audience} value="organisation" />
+          {t('live_studio_audience_school')}
+        </label>
+        <label class="choice">
+          <input type="radio" bind:group={form.audience} value="public" />
+          {t('live_studio_audience_public')}
+        </label>
+      </fieldset>
+      {#if form.audience !== 'public'}
+        <label for="live-studio-place">
+          {form.audience === 'class' ? t('live_studio_which_class') : t('live_studio_which_school')}
+        </label>
+        <select
+          id="live-studio-place"
+          bind:value={form.place}
+          aria-invalid={wrongField === 'place'}
+        >
+          <option value="" disabled>{t('live_studio_choose')}</option>
+          {#each form.audience === 'class' ? classes : schools as p (p.id)}
+            <option value={p.id}>{p.name}</option>
+          {/each}
+        </select>
+      {:else}
+        <p class="hint">{t('live_studio_public_hint')}</p>
+      {/if}
+      {#if wrongField}
+        <p id="live-studio-wrong" class="note" role="alert">
+          {t(`live_studio_wrong_${wrongField}`)}
+        </p>
+      {/if}
+      <button class="button" type="submit" disabled={busy}>
+        {t('live_studio_schedule_button')}
+      </button>
+    </form>
+  {:else if phase === 'studio' && state}
+    <header class="top">
+      <h2>{state.title}</h2>
+      <p>
+        {when(state.starts_at)} · {t('live_minutes').replace('{n}', String(state.duration_minutes))}
+        {#if state.ended}· <strong>{t('live_studio_ended')}</strong>{/if}
+      </p>
+      {#if news}<p class="news" role="status">{news}</p>{/if}
+      {#if message}<p class="note">{message}</p>{/if}
+    </header>
+
+    {#if !state.ended}
+      <div class="controls" role="group" aria-label={t('live_studio_controls')}>
+        <button
+          type="button"
+          class="button secondary"
+          disabled={busy}
+          aria-pressed={state.locked}
+          onclick={() =>
+            void act(
+              () => control(fetch, tk(), s(), state?.locked ? 'unlock' : 'lock'),
+              state?.locked ? 'live_studio_unlocked' : 'live_studio_locked'
+            )}
+        >
+          {state.locked ? t('live_studio_unlock') : t('live_studio_lock')}
+        </button>
+        <button
+          type="button"
+          class="button secondary"
+          disabled={busy}
+          aria-pressed={state.waiting_room}
+          onclick={() =>
+            void act(
+              () => control(fetch, tk(), s(), state?.waiting_room ? 'waiting_off' : 'waiting_on'),
+              'live_studio_saved'
+            )}
+        >
+          {state.waiting_room ? t('live_studio_waiting_off') : t('live_studio_waiting_on')}
+        </button>
+        <button
+          type="button"
+          class="button secondary"
+          disabled={busy || micOn.length === 0}
+          onclick={() => void act(() => mic(fetch, tk(), s(), null, false), 'live_studio_muted')}
+        >
+          {t('live_studio_mute_all')}
+        </button>
+        {#if confirmEnd}
+          <button
+            type="button"
+            class="button danger"
+            disabled={busy}
+            onclick={() => {
+              confirmEnd = false;
+              void act(() => end(fetch, tk(), s()), 'live_studio_ended');
+            }}
+          >
+            {t('live_studio_end_yes')}
+          </button>
+          <button type="button" class="button secondary" onclick={() => (confirmEnd = false)}>
+            {t('live_studio_keep')}
+          </button>
+        {:else if state.is_host}
+          <button
+            type="button"
+            class="button danger"
+            disabled={busy}
+            onclick={() => (confirmEnd = true)}
+          >
+            {t('live_studio_end')}
+          </button>
+        {/if}
+      </div>
+
+      <fieldset class="switches">
+        <legend>{t('live_studio_switches')}</legend>
+        <label class="choice">
+          <input
+            type="checkbox"
+            checked={state.view_choice}
+            disabled={busy}
+            onchange={(e) =>
+              void act(
+                () =>
+                  setSwitches(
+                    fetch,
+                    tk(),
+                    s(),
+                    (e.currentTarget as HTMLInputElement).checked,
+                    state?.adaptive ?? true
+                  ),
+                'live_studio_saved'
+              )}
+          />
+          {t('live_studio_view_choice')}
+        </label>
+        <label class="choice">
+          <input
+            type="checkbox"
+            checked={state.adaptive}
+            disabled={busy}
+            onchange={(e) =>
+              void act(
+                () =>
+                  setSwitches(
+                    fetch,
+                    tk(),
+                    s(),
+                    state?.view_choice ?? true,
+                    (e.currentTarget as HTMLInputElement).checked
+                  ),
+                'live_studio_saved'
+              )}
+          />
+          {t('live_studio_adaptive')}
+        </label>
+        <p class="hint">{t('live_studio_switches_hint')}</p>
+      </fieldset>
+    {/if}
+
+    <div class="panels">
+      <details open>
+        <summary>
+          {t('live_studio_waiting')} ({lists.waiting.length})
+        </summary>
+        {#if lists.waiting.length > 0}
+          <p>
+            <button
+              class="button"
+              type="button"
+              disabled={busy}
+              onclick={() => void act(() => admit(fetch, tk(), s(), null), 'live_studio_admitted')}
+            >
+              {t('live_studio_admit_all')}
+            </button>
+          </p>
+          <ul class="people">
+            {#each lists.waiting as p (p.identity)}
+              <li>
+                <span>{p.name ?? t('live_studio_someone')}</span>
+                <button
+                  type="button"
+                  class="button secondary"
+                  disabled={busy}
+                  onclick={() =>
+                    void act(() => admit(fetch, tk(), s(), [p.identity]), 'live_studio_admitted')}
+                >
+                  {t('live_studio_admit')}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="hint">{t('live_studio_nobody_waiting')}</p>
+        {/if}
+      </details>
+
+      <details open>
+        <summary>{t('live_studio_hands')} ({raised.length})</summary>
+        {#if raised.length > 0}
+          <ul class="people">
+            {#each raised as h (h.identity)}
+              <li>
+                <span>✋ {h.name ?? t('live_studio_someone')}</span>
+                <button
+                  type="button"
+                  class="button secondary"
+                  disabled={busy}
+                  onclick={() =>
+                    void act(() => handDown(fetch, tk(), s(), h.identity), 'live_studio_saved')}
+                >
+                  {t('live_studio_hand_down')}
+                </button>
+              </li>
+            {/each}
+          </ul>
+          <button
+            type="button"
+            class="button secondary"
+            disabled={busy}
+            onclick={() => void act(() => handDown(fetch, tk(), s(), null), 'live_studio_saved')}
+          >
+            {t('live_studio_hands_down')}
+          </button>
+        {:else}
+          <p class="hint">{t('live_studio_no_hands')}</p>
+        {/if}
+      </details>
+
+      <details open>
+        <summary>{t('live_studio_questions')} ({pending.length})</summary>
+        {#if asked.length > 0}
+          <ul class="questions">
+            {#each asked as q (q.id)}
+              <li class:done={q.answered}>
+                <p>
+                  <strong>{q.name ?? t('live_studio_someone')}:</strong>
+                  {q.body}
+                  {#if q.shown}<span class="tag">{t('live_studio_shown')}</span>{/if}
+                  {#if q.answered}<span class="tag">{t('live_studio_answered')}</span>{/if}
+                </p>
+                <p class="actions">
+                  <button
+                    type="button"
+                    class="button secondary"
+                    disabled={busy}
+                    onclick={() =>
+                      void act(
+                        () => setQuestion(fetch, tk(), s(), q.id, q.shown ? 'unshow' : 'show'),
+                        'live_studio_saved'
+                      )}
+                  >
+                    {q.shown ? t('live_studio_unshow') : t('live_studio_show')}
+                  </button>
+                  {#if !q.answered}
+                    <button
+                      type="button"
+                      class="button secondary"
+                      disabled={busy}
+                      onclick={() =>
+                        void act(
+                          () => setQuestion(fetch, tk(), s(), q.id, 'answered'),
+                          'live_studio_saved'
+                        )}
+                    >
+                      {t('live_studio_mark_answered')}
+                    </button>
+                  {/if}
+                  <button
+                    type="button"
+                    class="button secondary"
+                    disabled={busy}
+                    onclick={() =>
+                      void act(
+                        () => setQuestion(fetch, tk(), s(), q.id, 'hide'),
+                        'live_studio_saved'
+                      )}
+                  >
+                    {t('live_studio_hide')}
+                  </button>
+                </p>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="hint">{t('live_studio_no_questions')}</p>
+        {/if}
+      </details>
+
+      <details open>
+        <summary>{t('live_studio_learners')} ({lists.learners.length})</summary>
+        {#if lists.learners.length > 0}
+          <ul class="people">
+            {#each lists.learners as p (p.identity)}
+              {@const on = micOn.includes(p.identity)}
+              <li>
+                <span>{p.name ?? t('live_studio_someone')}{on ? ' 🎙' : ''}</span>
+                {#if !state.ended}
+                  <button
+                    type="button"
+                    class="button secondary"
+                    disabled={busy}
+                    aria-pressed={on}
+                    onclick={() =>
+                      void act(
+                        () => mic(fetch, tk(), s(), p.identity, !on),
+                        on ? 'live_studio_mic_stopped' : 'live_studio_mic_allowed'
+                      )}
+                  >
+                    {on ? t('live_studio_mic_stop') : t('live_studio_mic_allow')}
+                  </button>
+                  {#if confirmRemove === p.identity}
+                    <button
+                      type="button"
+                      class="button danger"
+                      disabled={busy}
+                      onclick={() => {
+                        confirmRemove = null;
+                        void act(() => remove(fetch, tk(), s(), p.identity), 'live_studio_removed');
+                      }}
+                    >
+                      {t('live_studio_remove_yes')}
+                    </button>
+                  {:else}
+                    <button
+                      type="button"
+                      class="button secondary"
+                      disabled={busy}
+                      onclick={() => (confirmRemove = p.identity)}
+                    >
+                      {t('live_studio_remove')}
+                    </button>
+                  {/if}
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="hint">{t('live_studio_no_learners')}</p>
+        {/if}
+      </details>
+
+      <details>
+        <summary>{t('live_studio_adults')} ({lists.adults.length})</summary>
+        {#if lists.adults.length > 0}
+          <ul class="people">
+            {#each lists.adults as p (p.identity)}
+              <li>
+                <span>{p.name ?? t('live_studio_someone')}</span>
+                <span class="tag">
+                  {p.role === 'cohost' ? t('live_studio_cohost') : t('live_studio_observer')}
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <p class="hint">{t('live_studio_no_adults')}</p>
+        {/if}
+      </details>
+    </div>
+    <p><a href="/live/studio/">{t('live_studio_back')}</a></p>
+  {/if}
+</section>
+
+<style>
+  .studio-page {
+    margin: var(--space-3) 0;
+  }
+
+  .sessions,
+  .people,
+  .questions {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sessions li,
+  .people li,
+  .questions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .questions li {
+    display: block;
+  }
+
+  .questions li.done {
+    opacity: 0.75;
+  }
+
+  .questions p {
+    margin: 0 0 var(--space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .schedule {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 40rem;
+  }
+
+  .schedule input,
+  .schedule select {
+    min-height: 48px;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .row span {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  fieldset {
+    margin: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+  }
+
+  .switches {
+    margin-bottom: var(--space-3);
+  }
+
+  .panels {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  details {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* A laptop, or a tablet in landscape (FR-20): the panels side by side. */
+  @media (min-width: 900px) {
+    .panels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  .danger {
+    background: var(--color-error);
+    color: var(--color-on-accent);
+  }
+
+  .button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .note {
+    font-weight: 600;
+  }
+
+  .tag {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-card);
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+    font-size: var(--text-sm);
+  }
+
+  .hint {
+    font-size: var(--text-sm);
+  }
+</style>

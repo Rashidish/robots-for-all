@@ -1,0 +1,262 @@
+// The coach studio's calls and rules (live sessions spec §3 Thabo, §7, FR-1, FR-3, FR-12 to FR-14,
+// FR-18; LS-4b1). Everything goes to our own domain: /db/ for what the database answers as the
+// person (migrations 0236 to 0238), /live/api/ for what also touches the media server (remove,
+// end, a learner's mic: the session service holds its key). The database checks every call;
+// these helpers only shape the requests and the lists the studio shows.
+import type { Result } from './learner';
+
+type Fetch = typeof fetch;
+
+async function post<T>(
+  doFetch: Fetch,
+  token: string,
+  url: string,
+  body: unknown
+): Promise<Result<T>> {
+  try {
+    const res = await doFetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify(body)
+    });
+    const text = await res.text();
+    const parsed: unknown = text ? JSON.parse(text) : null;
+    if (!res.ok) {
+      const p = parsed as { message?: unknown } | null;
+      return { ok: false, error: String(p?.message ?? res.status) };
+    }
+    return { ok: true, value: parsed as T };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+const rpc = <T>(f: Fetch, token: string, name: string, body: unknown = {}) =>
+  post<T>(f, token, `/db/rest/v1/rpc/${name}`, body);
+
+async function read<T>(f: Fetch, token: string, path: string): Promise<Result<T>> {
+  try {
+    const res = await f(`/db/rest/v1/${path}`, {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/json' }
+    });
+    if (!res.ok) return { ok: false, error: String(res.status) };
+    return { ok: true, value: (await res.json()) as T };
+  } catch {
+    return { ok: false, error: 'offline' };
+  }
+}
+
+export interface Person {
+  identity: string;
+  role: 'coach' | 'cohost' | 'learner' | 'observer';
+  status: 'waiting' | 'admitted' | 'removed' | 'left';
+  name: string | null;
+  joined_at: string;
+}
+export interface Hand {
+  identity: string;
+  name: string | null;
+  up_at: string;
+}
+export interface StudioQuestion {
+  id: number;
+  asker: string | null;
+  name: string | null;
+  body: string;
+  shown: boolean;
+  answered: boolean;
+}
+export interface StudioState {
+  title: string;
+  starts_at: string;
+  duration_minutes: number;
+  audience: 'class' | 'organisation' | 'public';
+  locked: boolean;
+  waiting_room: boolean;
+  view_choice: boolean;
+  adaptive: boolean;
+  ended: boolean;
+  is_host: boolean;
+}
+export interface Place {
+  id: string;
+  name: string;
+}
+
+/** The classes and schools the person may schedule for (row-level security picks them). */
+export const myClasses = (f: Fetch, token: string) =>
+  read<Place[]>(f, token, 'classes?select=id,name&order=name');
+export const mySchools = (f: Fetch, token: string) =>
+  read<Place[]>(f, token, 'organisations?select=id,name&order=name');
+
+export const studioState = (f: Fetch, token: string, session: string) =>
+  rpc<StudioState[]>(f, token, 'live_studio_state', { p_session: session });
+export const people = (f: Fetch, token: string, session: string) =>
+  rpc<Person[]>(f, token, 'live_people_in', { p_session: session });
+export const hands = (f: Fetch, token: string, session: string) =>
+  rpc<Hand[]>(f, token, 'live_hands', { p_session: session });
+export const handDown = (f: Fetch, token: string, session: string, identity: string | null) =>
+  rpc<null>(f, token, 'live_hand_down', { p_session: session, p_identity: identity });
+export const studioQuestions = (f: Fetch, token: string, session: string) =>
+  rpc<StudioQuestion[]>(f, token, 'live_questions_for', { p_session: session });
+export const setQuestion = (
+  f: Fetch,
+  token: string,
+  session: string,
+  question: number,
+  action: 'show' | 'unshow' | 'answered' | 'hide'
+) =>
+  rpc<null>(f, token, 'live_question_set', {
+    p_session: session,
+    p_question: question,
+    p_action: action
+  });
+export const mics = (f: Fetch, token: string, session: string) =>
+  rpc<string[]>(f, token, 'live_mics', { p_session: session });
+/** Admit some waiting people, or everyone waiting with null. */
+export const admit = (f: Fetch, token: string, session: string, identities: string[] | null) =>
+  rpc<number>(f, token, 'live_admit', { p_session: session, p_identities: identities });
+export const control = (
+  f: Fetch,
+  token: string,
+  session: string,
+  action: 'lock' | 'unlock' | 'waiting_on' | 'waiting_off'
+) => rpc<string>(f, token, 'live_control', { p_session: session, p_action: action });
+export const setSwitches = (
+  f: Fetch,
+  token: string,
+  session: string,
+  viewChoice: boolean,
+  adaptive: boolean
+) =>
+  rpc<{ view_choice: boolean; adaptive: boolean }[]>(f, token, 'live_session_set', {
+    p_session: session,
+    p_view_choice: viewChoice,
+    p_adaptive: adaptive
+  });
+export const cancel = (f: Fetch, token: string, session: string) =>
+  rpc<null>(f, token, 'live_cancel', { p_session: session });
+
+/** Through the session service: it also tells the media server. */
+export const remove = (f: Fetch, token: string, session: string, identity: string) =>
+  post<{ media: boolean }>(f, token, '/live/api/remove', { session, identity });
+export const end = (f: Fetch, token: string, session: string) =>
+  post<{ media: boolean }>(f, token, '/live/api/end', { session });
+/** Allow or stop one learner's mic; identity null with on false mutes everyone. */
+export const mic = (
+  f: Fetch,
+  token: string,
+  session: string,
+  identity: string | null,
+  on: boolean
+) =>
+  post<{ media: boolean; changed: number }>(f, token, '/live/api/mic', { session, identity, on });
+
+/** Seconds between refreshes of the people, hands and questions panels. */
+export const STUDIO_POLL_MS = 5000;
+
+/** The studio's lists: who waits, who is in (learners first), and the adults watching. */
+export function sortPeople(list: readonly Person[]) {
+  const by = (a: Person, b: Person) => a.joined_at.localeCompare(b.joined_at);
+  return {
+    waiting: list.filter((p) => p.status === 'waiting').sort(by),
+    learners: list.filter((p) => p.status === 'admitted' && p.role === 'learner').sort(by),
+    adults: list
+      .filter((p) => p.status === 'admitted' && p.role !== 'learner' && p.role !== 'coach')
+      .sort(by)
+  };
+}
+
+/** The schedule form (FR-1), as the person filled it in. */
+export interface ScheduleForm {
+  title: string;
+  lessons: string;
+  grade: string;
+  date: string;
+  time: string;
+  duration: string;
+  max: string;
+  audience: 'class' | 'organisation' | 'public';
+  place: string;
+}
+
+export type ScheduleArgs = {
+  p_title: string;
+  p_lessons: string[];
+  p_grade: number | null;
+  p_starts_at: string;
+  p_duration: number;
+  p_max: number;
+  p_audience: 'class' | 'organisation' | 'public';
+  p_class: string | null;
+  p_org: string | null;
+  p_view_choice: boolean;
+  p_adaptive: boolean;
+};
+
+const LESSON = /^[a-z0-9][a-z0-9-]{1,60}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Checks the form and builds the database call, or names the field that is wrong (the database
+ * checks the same again, and who may host). The date and time are the person's own local time.
+ */
+export function scheduleArgs(
+  form: ScheduleForm,
+  nowMs: number
+): { ok: true; args: ScheduleArgs } | { ok: false; field: keyof ScheduleForm } {
+  const title = form.title.trim().replace(/\s+/g, ' ');
+  if (title.length < 3 || title.length > 120) return { ok: false, field: 'title' };
+  const lessons = form.lessons
+    .split(/[\s,]+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lessons.length > 5 || lessons.some((l) => !LESSON.test(l)))
+    return { ok: false, field: 'lessons' };
+  let grade: number | null = null;
+  if (form.grade !== '') {
+    grade = form.grade === 'R' ? 0 : Number(form.grade);
+    if (!Number.isInteger(grade) || grade < 0 || grade > 12) return { ok: false, field: 'grade' };
+  }
+  const starts = new Date(`${form.date}T${form.time}`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || Number.isNaN(starts.getTime()))
+    return { ok: false, field: 'date' };
+  if (!/^\d{2}:\d{2}$/.test(form.time) || starts.getTime() < nowMs - 5 * 60_000)
+    return { ok: false, field: 'time' };
+  const duration = Number(form.duration);
+  if (!Number.isInteger(duration) || duration < 15 || duration > 180)
+    return { ok: false, field: 'duration' };
+  const max = Number(form.max);
+  if (!Number.isInteger(max) || max < 1 || max > 200) return { ok: false, field: 'max' };
+  if (form.audience !== 'public' && !UUID.test(form.place)) return { ok: false, field: 'place' };
+  return {
+    ok: true,
+    args: {
+      p_title: title,
+      p_lessons: lessons,
+      p_grade: grade,
+      p_starts_at: starts.toISOString(),
+      p_duration: duration,
+      p_max: max,
+      p_audience: form.audience,
+      p_class: form.audience === 'class' ? form.place : null,
+      p_org: form.audience === 'organisation' ? form.place : null,
+      p_view_choice: true,
+      p_adaptive: true
+    }
+  };
+}
+
+export const schedule = (f: Fetch, token: string, args: ScheduleArgs) =>
+  rpc<string>(f, token, 'live_schedule', args);
+
+/** The studio's words for a refusal from the database or the session service. */
+export function studioError(error: string): string {
+  if (error === 'offline') return 'live_offline';
+  if (/not on/.test(error)) return 'live_studio_not_on';
+  if (/can't host/.test(error)) return 'live_studio_cant_host';
+  if (/start is in the past/.test(error)) return 'live_studio_past';
+  if (/has ended/.test(error)) return 'live_ended';
+  if (/Not your session/.test(error)) return 'live_studio_not_yours';
+  if (/co-host/.test(error)) return 'live_studio_cohost_bad';
+  return 'live_problem';
+}
