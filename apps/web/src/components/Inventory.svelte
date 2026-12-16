@@ -430,13 +430,7 @@
               {#if i.place}<p class="muted">{i.place}</p>{/if}
               <label class="field">
                 {t('inventory_count_now')}
-                <input
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
-                  max="100000"
-                  bind:value={countValue}
-                />
+                <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={countValue} />
               </label>
               <div class="row">
                 <button type="submit">{t('inventory_stock_next')}</button>
@@ -477,13 +471,7 @@
         {/if}
         <label class="field">
           {t('inventory_quantity')}
-          <input
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="100000"
-            bind:value={form.quantity}
-          />
+          <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={form.quantity} />
         </label>
         <label class="field">
           {t('inventory_place')}
@@ -509,7 +497,12 @@
         {#if form.kind === 'consumable'}
           <label class="field">
             {t('inventory_reorder')}
-            <input type="number" inputmode="numeric" min="0" bind:value={form.reorder_level} />
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              bind:value={form.reorder_level}
+            />
           </label>
         {/if}
         <label class="field">
@@ -536,17 +529,11 @@
                 </label>
                 <label class="field small">
                   {t('inventory_kit_expected')}
-                  <input
-                    type="number"
-                    inputmode="numeric"
-                    min="1"
-                    max="1000"
-                    bind:value={p.expected}
-                  />
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={p.expected} />
                 </label>
                 <label class="field small">
                   {t('inventory_kit_missing')}
-                  <input type="number" inputmode="numeric" min="0" bind:value={p.missing} />
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={p.missing} />
                 </label>
                 <button type="button" onclick={() => dropKitPart(n)}>
                   {t('inventory_kit_drop')}
@@ -649,10 +636,9 @@
                     <label class="field inline">
                       {t('inventory_count_now')}
                       <input
-                        type="number"
+                        type="text"
                         inputmode="numeric"
-                        min="0"
-                        max="100000"
+                        pattern="[0-9]*"
                         bind:value={countValue}
                       />
                     </label>
