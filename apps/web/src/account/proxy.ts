@@ -538,7 +538,8 @@ export const RPC = new Set([
   'live_hand_down',
   'live_question_set',
   'live_session_set',
-  'live_mics'
+  'live_mics',
+  'live_studio_state'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

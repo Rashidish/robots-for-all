@@ -173,6 +173,26 @@ describe('live studio (LS-4a)', () => {
     expect(
       await t.as(TEACHER, `select * from public.live_session_set($1, false, null)`, [s.id])
     ).toEqual([{ view_choice: false, adaptive: true }]);
+    expect(
+      await t.as(
+        TEACHER,
+        `select title, locked, waiting_room, view_choice, ended, is_host
+           from public.live_studio_state($1)`,
+        [s.id]
+      )
+    ).toEqual([
+      {
+        title: 'Gears help',
+        locked: false,
+        waiting_room: true,
+        view_choice: false,
+        ended: false,
+        is_host: true
+      }
+    ]);
+    await expect(
+      asLearner(thandi, `select * from public.live_studio_state($1)`, [s.id])
+    ).rejects.toThrow(/Not your session/);
     await t.owner(`update public.live_settings set adaptive = false`);
     expect(
       await t.as(TEACHER, `select * from public.live_session_set($1, true, true)`, [s.id])

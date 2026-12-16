@@ -80,6 +80,22 @@ begin
 end
 $$;
 
+/** The studio's view of its session: its times and switches (host and co-hosts only). */
+create function public.live_studio_state(p_session uuid) returns table (title text,
+  starts_at timestamptz, duration_minutes int, audience text, locked boolean,
+  waiting_room boolean, view_choice boolean, adaptive boolean, ended boolean, is_host boolean)
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  if not public.live_runs(p_session) then raise exception 'Not your session' using errcode = '42501'; end if;
+  return query select s.title, s.starts_at, s.duration_minutes, s.audience, s.locked,
+      s.waiting_room, s.view_choice, s.adaptive,
+      s.ended_at is not null or s.cancelled_at is not null, s.host = public.current_adult()
+    from public.live_sessions s where s.id = p_session;
+end
+$$;
+
 /** Who has the mic now (the studio's attendance list shows it). */
 create function public.live_mics(p_session uuid) returns setof text
 language plpgsql stable security definer
@@ -120,9 +136,9 @@ create trigger live_people_mic_reset before update of status on public.live_peop
 
 revoke all on function public.live_mic(uuid, text, boolean),
   public.live_session_set(uuid, boolean, boolean), public.live_mics(uuid),
-  public.live_my_mic(uuid), public.live_people_mic_reset()
+  public.live_my_mic(uuid), public.live_studio_state(uuid), public.live_people_mic_reset()
   from public, anon, authenticated;
 grant execute on function public.live_mic(uuid, text, boolean),
   public.live_session_set(uuid, boolean, boolean), public.live_mics(uuid),
-  public.live_my_mic(uuid)
+  public.live_my_mic(uuid), public.live_studio_state(uuid)
   to authenticated;
