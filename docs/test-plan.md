@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.66 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 3.67 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -112,6 +112,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B371 | **My inventory on the phone** (IN-c1, a low-end Android phone): add a board by its sticker code, a part and a consumable. Close the browser and reopen: is everything there? Export to a file, clear the site's data, import the file: is everything back? Watch the network panel (or a proxy): is nothing sent to Robots For All while you use it? Is the file easy to find in Downloads and to share by WhatsApp to yourself? | Inventory IN-8 | |
 | B372 | **Lesson readiness** (IN-c3, a low-end Android phone): with an inventory on the phone (My inventory, or the school's inventory opened once), open a lesson. Does *You have enough for N learners* match a count by hand? Change the class size: is the short list right, and are stand-ins clear? Turn on airplane mode and reopen the lesson: does it still show? Signed out, or as a learner: is it hidden? | Inventory IN-9 | |
 | B373 | **Inventory in reports** (IN-c4): with ten or more schools keeping inventories, run *Kits held* by Kind in back office → Reports and in a foundation's impact view. Do the numbers match the schools' inventory pages? Is a group under 10 shown as *fewer than 10*? Is no single school or person identifiable? | Inventory IN-12 | |
+| B374 | **My inventory stored by Robots For All** (IN-c2, with the `inventory_stored` switch on, two phones): is the once-only question clear to a parent and to a teacher? Store it on the account from phone A, then sign in on phone B: is the list there? Move it back to phone A: is it gone from the account? Switch storing off in the back office: can the person still export, delete and move it to the phone, and nothing more? Delete the account: is the list gone? | Inventory IN-8, IN-13 | |
 | B337 | **If it happens to you and the helper on online safety** (CY-d1): read `/cyber/help/` at 360 px as a worried parent and as a child: are the three first steps clear and right for South Africa (the bank on the number on the card or in the app, the police, SAFPS), is Childline's number right, and does every topic's section make sense on its own? Then, with the helper on `adult-v2` and `child-v2`, ask about red flags (it explains) and about a scam happening now (it sends you to the bank and the police and does not walk you through it). | Cyber CY-11, CY-12 | |
 | B336 | **Book 3 micro:bit activities** (CY-c3): review and teach the seven Book 3 lessons (*Read it to the end*, *Heartbeat*, *Call back and two to approve*, *Spot the difference*, *Double your money*, *Too cheap alarm*, *Family lock box*) with Grade 10–12 learners and once as a parent or staff session, at 360 px and with real micro:bits (two class radio groups for *Call back*; a micro servo on pin 0 for the lock box). Do the ideas land for adults as well as teens? Are the history facts right? Is *Double your money* handled with care where families have lost money? Are all numbers, codes and adverts clearly made up (CY-5)? | Cyber CY-3, CY-5, CY-11 | |
 | B335 | **Book 2 micro:bit activities, part 2** (CY-c2): review and teach *Red-flag counter*, *Hot and cold*, *Challenge and answer* and *Pause before you send* at 360 px and with real micro:bits on the class's radio group. Does the hide-and-find game work in a real classroom (where do messages stop)? Do learners trust the anonymous report button, and is the follow-up after a report clear to the teacher? | Cyber CY-3, CY-5 | |
@@ -464,6 +465,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.59 | 2026-12-16 | B366: blocks and the micro:bit in a live session (LS-6b) |
 | 3.60 | 2026-12-16 | B367: coach checks and live reports (LS-7a, LS-7b) |
 | 3.61 | 2026-12-16 | B368: Report a problem and Coach with us (LS-7c1) |
+| 3.67 | 2026-12-16 | B374: My inventory stored by Robots For All (IN-c2) |
 | 3.66 | 2026-12-16 | B373: inventory in reports (IN-c4) |
 | 3.65 | 2026-12-16 | B372: lesson readiness (IN-c3) |
 | 3.64 | 2026-12-16 | B371: My inventory on the phone (IN-c1) |
