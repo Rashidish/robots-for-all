@@ -518,7 +518,15 @@ export const RPC = new Set([
   'decide_guest_team',
   'renew_guest_teams',
   // EV-30 (migration 0105): the published template a draft event runs from.
-  'set_competition_template'
+  'set_competition_template',
+  // Live help sessions, the learner's page (LS-3b; migrations 0236, 0237). Joining goes through
+  // the session service on /live/api/, the only holder of the media server's key.
+  'live_my_sessions',
+  'live_leave',
+  'live_hand',
+  'live_my_hand',
+  'live_ask',
+  'live_questions_for'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

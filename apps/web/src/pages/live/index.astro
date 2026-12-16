@@ -1,0 +1,41 @@
+---
+// Live help sessions, the learner's page (docs/specs/live-sessions.md §3, FR-2, FR-3, FR-8 to
+// FR-10, FR-12; LS-3b): their sessions, the join page, the waiting room and the session. Off on the
+// live site until the owner switches live sessions on (after the lawyer's sign-off: the server
+// also checks the live_sessions legal switch); the drafts preview shows it for trying. The media
+// library loads only on this page, and only after the learner taps Join (ADR-0022).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { moduleShown } from '../../site';
+
+const open = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('live_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}' })
+    ])
+);
+---
+
+<BaseLayout title={m.live_title()}>
+  <h1>{m.live_title()}</h1>
+  <p>{m.live_intro()}</p>
+  {open ? (
+    <div id="live" data-labels={JSON.stringify(labels)}>
+      <p>{m.live_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.live_closed()}</p>
+  )}
+  <p class="muted">{m.live_privacy()}</p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('live');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../live/start').then(({ start }) => start(target, labels));
+  }
+</script>

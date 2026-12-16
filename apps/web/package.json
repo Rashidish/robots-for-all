@@ -20,6 +20,7 @@
     "@tensorflow/tfjs-core": "4.22.0",
     "astro": "^7.4.13",
     "blockly": "^13.5.0",
+    "livekit-client": "2.26.3",
     "qrcode-generator": "2.0.4",
     "svelte": "^5.59.1",
     "web-serial-polyfill": "1.0.15"

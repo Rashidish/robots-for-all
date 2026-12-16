@@ -32,7 +32,8 @@ describe('site settings (back-office spec §6.7)', () => {
       projects: false,
       project_kits: false,
       foundations: false,
-      competitions: false
+      competitions: false,
+      live_sessions: false
     });
   });
 

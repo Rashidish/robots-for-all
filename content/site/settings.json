@@ -23,6 +23,7 @@
     "class_wall": true,
     "posters": true,
     "read_to_me": true,
-    "narration": true
+    "narration": true,
+    "live_sessions": false
   }
 }

@@ -56,7 +56,10 @@ export const FEATURES = [
   'read_to_me',
   // Cyber CY-b2 (spec CY-7, CY-14): reviewed recorded narration plays before the device's voice;
   // a sub-switch of the libraries module, on (only narration a person has listened to is built).
-  'narration'
+  'narration',
+  // Live help sessions LS-3b (spec docs/specs/live-sessions.md): the /live/ pages (off until the
+  // lawyer signs off coach verification, like the live_sessions legal switch the server checks).
+  'live_sessions'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

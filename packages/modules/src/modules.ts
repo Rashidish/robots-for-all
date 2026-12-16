@@ -149,7 +149,13 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'projects',
     dependsOn: ['accounts']
   }),
-  m({ id: 'live_sessions', group: 'together', kind: 'addon', dependsOn: ['accounts'] }),
+  m({
+    id: 'live_sessions',
+    group: 'together',
+    kind: 'addon',
+    feature: 'live_sessions',
+    dependsOn: ['accounts']
+  }),
   // Competitions and events (CPT-8)
   m({
     id: 'competitions',
