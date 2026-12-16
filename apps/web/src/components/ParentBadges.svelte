@@ -204,6 +204,10 @@
                 <p>{t('parent_badge_home_how')}</p>
               {:else if id === 'steady-supporter'}
                 <p>{t('parent_badge_steady_how')}</p>
+              {:else if id === 'family-lookout'}
+                <p>
+                  <a href="/home/p2-lockbox-01/">{t('parent_badge_lookout_how')}</a>
+                </p>
               {:else if id === 'showcase-supporter'}
                 <fieldset>
                   <legend>{t('parent_showcase_went')}</legend>

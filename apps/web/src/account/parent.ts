@@ -36,12 +36,13 @@ export interface ParentMessage {
   can_tell_teacher: boolean;
 }
 
-/** The four parent badges (PE-18, migration 0067), in the order the account page shows them. */
+/** The parent badges (PE-18, migration 0067; Family Lookout: cyber CY-13, migration 0216), in the order the account page shows them. */
 export const PARENT_BADGES = [
   'curious-parent',
   'home-builder',
   'showcase-supporter',
-  'steady-supporter'
+  'steady-supporter',
+  'family-lookout'
 ] as const;
 export type ParentBadgeId = (typeof PARENT_BADGES)[number];
 

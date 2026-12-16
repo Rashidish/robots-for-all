@@ -27,12 +27,13 @@ export type Rule =
    * library (migration 0152), by learners and adults alike, never from a learner's records. */
   | { kind: 'maker' };
 
-/** The parent badges the database awards (migration 0067); a parent badge file must be one. */
+/** The parent badges the database awards (migrations 0067, 0216); a parent badge file must be one. */
 export const PARENT_BADGES = [
   'curious-parent',
   'home-builder',
   'showcase-supporter',
-  'steady-supporter'
+  'steady-supporter',
+  'family-lookout'
 ] as const;
 
 /** The maker badges the database awards (migrations 0152, 0153); a maker badge file must be one. */
