@@ -22,7 +22,7 @@ body {
 .skip:focus {
   left: 0.5rem;
   top: 0.5rem;
-  background: #fff;
+  background: var(--paper);
   padding: 0.5rem;
 }
 header {
@@ -32,7 +32,7 @@ header {
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 2px solid var(--brand);
-  background: #fff;
+  background: var(--paper);
 }
 .brand {
   display: flex;
@@ -64,7 +64,7 @@ main > h1,
   background-color: #2d919c;
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.3px);
   background-size: 12px 12px;
-  color: #fff;
+  color: var(--paper);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
@@ -181,11 +181,11 @@ button {
   border: 1px solid var(--brand);
   border-radius: 4px;
   background: var(--brand);
-  color: #fff;
+  color: var(--paper);
   cursor: pointer;
 }
 button.quiet {
-  background: #fff;
+  background: var(--paper);
   color: var(--danger);
   border-color: var(--danger);
   min-height: 2.25rem;
@@ -202,7 +202,7 @@ button.quiet {
 .error {
   padding: 0.6rem 0.8rem;
   border-left: 4px solid var(--danger);
-  background: #ffffff;
+  background: var(--paper);
 }
 table {
   width: 100%;
@@ -228,7 +228,7 @@ ul.roles {
   list-style: none;
 }
 .qr {
-  background: #fff;
+  background: var(--paper);
   padding: 0.5rem;
   border: 1px solid var(--line);
 }

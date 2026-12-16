@@ -600,8 +600,19 @@
       </select>
       <!-- The table above says the same for screen readers. -->
       <svg viewBox="0 0 300 80" aria-hidden="true" preserveAspectRatio="none">
-        <rect x="0" y="0" width="300" height="80" fill="#ffffff" stroke="#5a6368" />
-        <polyline points={graphPoints} fill="none" stroke="#087e8b" stroke-width="2" />
+        <rect
+          x="0"
+          y="0"
+          width="300"
+          height="80"
+          style="fill: var(--color-surface); stroke: var(--color-control)"
+        />
+        <polyline
+          points={graphPoints}
+          fill="none"
+          style="stroke: var(--color-accent)"
+          stroke-width="2"
+        />
       </svg>
       <p class="graph-note">{t('sim_graph_last')}</p>
     </div>
@@ -633,10 +644,10 @@
     gap: 0.6rem;
     align-items: center;
     padding: 0.4rem 0.6rem;
-    border: 1px solid #087e8b;
+    border: 1px solid var(--color-accent);
     border-radius: 6px;
-    background: #f6f7f8;
-    color: #1e2a2c;
+    background: var(--color-surface-2);
+    color: var(--color-text);
     font-size: 0.85rem;
   }
   .season img {
@@ -649,7 +660,7 @@
   }
   .season-state {
     font-weight: 600;
-    color: #06606a;
+    color: var(--color-link);
   }
   .stage {
     width: 100%;
@@ -657,9 +668,9 @@
   }
   canvas {
     display: block;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 4px;
-    background: #ffffff;
+    background: var(--color-surface);
   }
   .run-status {
     margin: 0;
@@ -670,10 +681,10 @@
     min-height: 1.5rem;
   }
   .run-status[data-status='done'] .result {
-    color: #06606a;
+    color: var(--color-link);
   }
   .run-status[data-status='failed'] .result {
-    color: #b3261e;
+    color: var(--color-error);
   }
   .world-controls {
     display: flex;
@@ -715,12 +726,12 @@
     font-size: 0.9rem;
   }
   .missions li[data-done='true'] {
-    color: #06606a;
+    color: var(--color-link);
     font-weight: 600;
   }
   .points {
     font-variant-numeric: tabular-nums;
-    color: #5a6368;
+    color: var(--color-muted);
   }
   .print-pages {
     display: none;
@@ -771,7 +782,7 @@
   .monitor td {
     text-align: left;
     padding: 0.2rem 0.25rem;
-    border-bottom: 1px solid #e1e4e6;
+    border-bottom: 1px solid var(--color-border);
     font-weight: normal;
   }
   .monitor td {
@@ -797,7 +808,7 @@
   .graph-note {
     grid-column: 1 / -1;
     margin: 0;
-    color: #5a6368;
+    color: var(--color-muted);
   }
   .world-controls button {
     min-height: 2.75rem; /* touch target */
@@ -811,10 +822,10 @@
   .plain {
     min-block-size: 44px;
     padding-inline: 1rem;
-    border: 1px solid #087e8b;
+    border: 1px solid var(--color-accent);
     border-radius: 6px;
-    background: #fff;
-    color: #06606a;
+    background: var(--color-surface);
+    color: var(--color-link);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
