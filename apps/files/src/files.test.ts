@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Bucket,
+  checkScan,
   checkUpload,
   cleanUp,
   featureShelf,
@@ -415,5 +416,95 @@ describe('a published project’s files (project library PL-b1)', () => {
       404
     );
     expect(none.calls).toHaveLength(1);
+  });
+});
+
+describe('scanned paper scripts (assessment ASM-9a)', () => {
+  const ALLOC = '33333333-3333-4333-8333-333333333333';
+  const LEARNER = '44444444-4444-4444-8444-444444444444';
+  const SCAN = `scan/${ALLOC.replaceAll('-', '')}/${TICKET}`;
+  const scanRequest = (body: Uint8Array, meta: object) =>
+    new Request('https://robotsforall.org.za/files/scan', {
+      method: 'POST',
+      headers: { authorization: 'Bearer teacher.session', 'x-rfa-scan': JSON.stringify(meta) },
+      body: body as Uint8Array<ArrayBuffer>
+    });
+  const META = { allocation: ALLOC, learner: LEARNER, page: 2, covered: true };
+
+  it('checks the scan description: the name area must be covered', () => {
+    expect(checkScan(JSON.stringify(META))).toEqual({
+      allocation: ALLOC,
+      learner: LEARNER,
+      page: 2
+    });
+    expect(checkScan(JSON.stringify({ ...META, covered: false }))).toBeNull();
+    expect(checkScan(JSON.stringify({ ...META, page: 21 }))).toBeNull();
+    expect(checkScan(JSON.stringify({ ...META, learner: 'Thandi' }))).toBeNull();
+    expect(checkScan(null)).toBeNull();
+  });
+
+  it('stores a page as the teacher, under the ticket, and links it for the school only', async () => {
+    const b = bucket();
+    const d = db({
+      begin_scan_upload: { body: TICKET },
+      finish_scan_upload: { body: SCAN },
+      scan_files_i_may_see: { body: [SCAN] }
+    });
+    const env = envWith(b);
+    const res = await handle(scanRequest(webp(), META), env, { fetch: d.fetch });
+    expect(res.status).toBe(201);
+    expect([...b.files.keys()]).toEqual([SCAN]);
+    expect(d.calls.map((c) => [c.fn, c.auth])).toEqual([
+      ['begin_scan_upload', 'Bearer teacher.session'],
+      ['finish_scan_upload', 'Bearer service']
+    ]);
+    expect(d.calls[0]?.args).toMatchObject({ p_page: 2, p_name_covered: true });
+
+    const now = Date.UTC(2027, 1, 10);
+    const linked = await handle(
+      new Request('https://robotsforall.org.za/files/links', {
+        method: 'POST',
+        headers: { authorization: 'Bearer dh.session' },
+        body: JSON.stringify({ keys: [SCAN] })
+      }),
+      env,
+      { fetch: d.fetch, now: () => now }
+    );
+    const { links } = (await linked.json()) as { links: Record<string, string> };
+    expect(d.calls.at(-1)?.fn).toBe('scan_files_i_may_see');
+    const got = await handle(new Request(`https://robotsforall.org.za${links[SCAN]}`), env, {
+      fetch: d.fetch,
+      now: () => now
+    });
+    expect(got.status).toBe(200);
+  });
+
+  it('refuses uncovered pages, non-photos and photos with metadata before asking', async () => {
+    const d = db({});
+    const env = envWith();
+    expect((await handle(scanRequest(webp(), { ...META, covered: false }), env, d)).status).toBe(
+      400
+    );
+    expect((await handle(scanRequest(new TextEncoder().encode('{}'), META), env, d)).status).toBe(
+      415
+    );
+    expect((await handle(scanRequest(jpeg(true), META), env, d)).status).toBe(422);
+    expect(d.calls).toEqual([]);
+  });
+
+  it('a refusal from the database stores nothing', async () => {
+    const b = bucket();
+    const d = db({
+      begin_scan_upload: { status: 403, body: { message: 'scans are not on for this school' } }
+    });
+    const res = await handle(scanRequest(webp(), META), envWith(b), d);
+    expect(res.status).toBe(403);
+    expect(b.files.size).toBe(0);
+  });
+
+  it('the clean-up first queues the scans of schools that turned scans off', async () => {
+    const d = db({ files_to_remove: { body: [] } });
+    await cleanUp(envWith(), d);
+    expect(d.calls.map((c) => c.fn)).toEqual(['script_scans_sweep', 'files_to_remove']);
   });
 });
