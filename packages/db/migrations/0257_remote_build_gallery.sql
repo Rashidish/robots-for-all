@@ -96,7 +96,9 @@ create function public.reviews_gallery(p_id uuid) returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select public.organises_competition(p_id) or public.has_role('competition_manager')
+  select public.organises_competition(p_id)
+      or exists (select 1 from public.competitions c
+                  where c.id = p_id and c.official and public.has_role('competition_manager'))
 $$;
 
 /** Every member of the team consents to the gallery. */
