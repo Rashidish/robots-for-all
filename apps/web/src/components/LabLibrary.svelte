@@ -120,7 +120,7 @@
     color: var(--color-text);
   }
   .library::backdrop {
-    background: rgb(11 46 51 / 50%);
+    background: color-mix(in srgb, var(--color-on-soft) 50%, transparent);
   }
   .head {
     display: flex;

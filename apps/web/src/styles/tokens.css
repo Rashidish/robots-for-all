@@ -30,6 +30,7 @@
   --color-banner-schools: #0d6477;
   --color-banner-families: #0e6f6c;
   --color-on-banner: #ffffff;
+  --color-banner-dots: rgb(255 255 255 / 16%); /* the white dot grid (brand §3) */
 
   /* Soft fills with dark text. */
   --color-soft: #52a5ae;

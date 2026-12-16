@@ -26,6 +26,7 @@
   let outsideLogo = $state<string | null>(null);
   let outsideName = $state('');
   let colour = $state('');
+  const EXAMPLE = '#00594f'; // real colour: an example in the empty box
   let busy = $state(false);
   let error = $state('');
   let message = $state('');
@@ -132,7 +133,7 @@
       {/if}
       <label>
         {t('comp_brand_colour')}
-        <input bind:value={colour} placeholder="#00594f" maxlength="7" />
+        <input bind:value={colour} placeholder={EXAMPLE} maxlength="7" />
       </label>
       {#if colour && !colourOk}
         <p class="error">{t('comp_brand_colour_light')} ({ratio.toFixed(1)} : 1)</p>

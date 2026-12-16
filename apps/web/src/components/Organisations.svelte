@@ -1022,7 +1022,7 @@
   .qr {
     display: block;
     image-rendering: pixelated;
-    background: #fff;
+    background: #fff; /* real colour: a QR code needs a white edge */
   }
   .error {
     color: var(--color-error);

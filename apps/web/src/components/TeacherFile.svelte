@@ -618,8 +618,8 @@
       position: absolute;
       inset: 0;
       border: 0;
-      color: #000;
-      background: #fff;
+      color: #000; /* real colour: printed ink */
+      background: #fff; /* real colour: printed paper */
     }
     .task {
       break-inside: avoid-page;
