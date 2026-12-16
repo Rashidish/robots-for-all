@@ -172,9 +172,9 @@ test('a count made offline waits on the phone and is sent when back online', asy
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Counts waiting to be sent: 1')).toBeVisible();
   expect(calls.filter((c) => c.fn === 'inventory_count')).toEqual([]);
-  await context.setOffline(false);
+  // Back online: the page's online listener sends the waiting count itself.
   net.offline = false;
-  await page.getByRole('button', { name: 'Send now' }).click();
+  await context.setOffline(false);
   await expect(page.getByText('Counts waiting to be sent')).toHaveCount(0);
   expect(calls.find((c) => c.fn === 'inventory_count')?.body).toEqual({
     p_item: 'mine',
