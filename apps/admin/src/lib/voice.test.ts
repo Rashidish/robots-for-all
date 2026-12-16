@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applyPronunciations, voiceFromForm, whyNotUsable, type VoiceRow } from './voice';
+import {
+  applyPronunciations,
+  pronunciationExport,
+  voiceFromForm,
+  whyNotUsable,
+  type VoiceRow
+} from './voice';
 
 const form = (fields: Record<string, string>) => ({ get: (k: string) => fields[k] ?? null });
 const good = {
@@ -77,5 +83,18 @@ describe('the pronunciation list (VO-6)', () => {
       'Plug the micro bit version two in. It costs rand 50.'
     );
     expect(applyPronunciations('Robots', list)).toBe('Robots');
+  });
+
+  it('exports one language for voice-make, longest words first (VO-a2b)', () => {
+    const list = [
+      { language: 'en', word: 'R', say_as: 'rand' },
+      { language: 'zu', word: 'micro:bit', say_as: 'mayikhro bit' },
+      { language: 'en', word: 'micro:bit', say_as: 'micro bit' }
+    ];
+    expect(pronunciationExport(list, 'en')).toEqual([
+      { word: 'micro:bit', say_as: 'micro bit' },
+      { word: 'R', say_as: 'rand' }
+    ]);
+    expect(pronunciationExport(list, 'xh')).toEqual([]);
   });
 });

@@ -113,3 +113,17 @@ export function applyPronunciations(
   }
   return out;
 }
+
+/**
+ * One language's pronunciation list as `npm run voice-make -- --pronunciations` reads it (VO-a2b):
+ * [{word, say_as}], longest words first so a reader sees the order they apply in.
+ */
+export function pronunciationExport(
+  list: readonly Pick<Pronunciation, 'language' | 'word' | 'say_as'>[],
+  language: string
+): { word: string; say_as: string }[] {
+  return list
+    .filter((p) => p.language === language)
+    .map((p) => ({ word: p.word, say_as: p.say_as }))
+    .sort((a, b) => b.word.length - a.word.length || a.word.localeCompare(b.word));
+}

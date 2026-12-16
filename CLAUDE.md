@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.09 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 1.10 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -319,7 +319,7 @@ translate: npm run translation-hash -- <lesson, topic or map id>   # translated_
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model> [adult prompt] [child prompt]   # the helper's safety test set, live
 calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
-voice:     npm run voice-make -- --kind cyber --id <topic> --voice <voice> --credit "…" [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2a)
+voice:     npm run voice-make -- --kind <cyber|machines|electronics|lessons> --id <topic or lesson> --voice <voice> --credit "…" [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2)
 load:      LOAD_TARGET=<staging> LOAD_CONFIRM=<its host> npm run load-test -- <scenario>   # load test, never the live site (RS-1, docs/load-tests.md)
 ```
 Always commit `package-lock.json` changes; CI installs with `npm ci` and fails if it is out of date.
@@ -464,3 +464,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.07 | 2026-12-16 | Repo layout: `apps/live`, the live sessions service (LS-2b) |
 | 1.08 | 2026-12-16 | Repo layout: `content/voice` (voice VO-c1: reviewed phrase recordings, played before the phone's voice) |
 | 1.09 | 2026-12-16 | Commands: `npm run voice-make`, Read to me files made on our own machine with Kokoro (voice VO-a2a) |
+| 1.10 | 2026-12-16 | Commands: `npm run voice-make` makes lesson files too (safety notes first; voice VO-a2b1) |

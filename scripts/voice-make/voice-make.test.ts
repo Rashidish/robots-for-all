@@ -1,11 +1,20 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { narrationProblems } from '../../apps/web/src/read/narration.ts';
 import { voiceTextHash } from '../../apps/web/src/voice/hash.ts';
-import { bodyOf, make, readPronunciations } from './voice-make.ts';
+import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
+import { bodyOf, make, readPronunciations, safetyNotes } from './voice-make.ts';
 
 // The script needs ffmpeg with Opus and MP3, as the machine that makes files has (VO-3).
 const ffmpeg = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' });
@@ -96,12 +105,73 @@ describe('voice-make (voice VO-a2a)', () => {
     }
   );
 
-  it('refuses a kind it does not read yet', () => {
+  it("reads a lesson's safety notes, in English and in a translation", () => {
+    const lesson = (lines: string) => `---\nid: x\n${lines}\nstatus: draft\n---\n## Predict\n`;
+    expect(
+      safetyNotes(
+        lesson(
+          'safety:\n  adult_help: true\n  notes:\n    - Cut away from you\n    - "Ask: is it safe?"'
+        ),
+        true
+      )
+    ).toEqual(['Cut away from you', 'Ask: is it safe?']);
+    expect(safetyNotes(lesson("safety_notes:\n  - 'It''s sharp'\n  - Sika kude"), false)).toEqual([
+      "It's sharp",
+      'Sika kude'
+    ]);
+    expect(safetyNotes(lesson('safety:\n  adult_help: false'), true)).toEqual([]);
+    // Every lesson in the repository gives at least one note (the lesson format asks for one).
+    const lessons = join(import.meta.dirname, '..', '..', 'content', 'lessons');
+    for (const id of readdirSync(lessons)) {
+      for (const name of readdirSync(join(lessons, id)).filter((n) =>
+        /^index(\.[a-z]+)?\.md$/.test(n)
+      )) {
+        const notes = safetyNotes(
+          readFileSync(join(lessons, id, name), 'utf8'),
+          name === 'index.md'
+        );
+        expect(notes.length, `${id}/${name}`).toBeGreaterThan(0);
+        for (const note of notes) expect(note, `${id}/${name}`).not.toMatch(/^["']|\s#/);
+      }
+    }
+  });
+
+  it.skipIf(!hasFfmpeg)("reads a lesson's safety notes first, as the lesson page does", () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    const folder = join(root, 'content', 'lessons', 'p1-demo-01');
+    mkdirSync(folder, { recursive: true });
+    const body = '\n## Predict\n\nWhat will it do?\n';
+    writeFileSync(
+      join(folder, 'index.md'),
+      `---\nid: p1-demo-01\nsafety:\n  adult_help: true\n  notes:\n    - Cut away from you\n---\n${body}`
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = make({
+      root,
+      kind: 'lessons',
+      id: 'p1-demo-01',
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    const data = JSON.parse(readFileSync(file, 'utf8')) as {
+      text_hash: string;
+      pages: { starts: number[] }[];
+    };
+    expect(data.text_hash).toBe(voiceTextHash(lessonVoiceText(['Cut away from you'], body)));
+    expect(data.pages.map((p) => p.starts.length)).toEqual([4, 5]);
+  });
+
+  it('refuses a kind it does not read', () => {
     expect(() =>
       make({
         root: tmpdir(),
-        kind: 'lessons',
-        id: 'p1-crank-01',
+        kind: 'worlds',
+        id: 'bump-maze',
         lang: 'en',
         voice: 'v',
         credit: 'c',

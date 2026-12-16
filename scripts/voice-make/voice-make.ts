@@ -1,15 +1,16 @@
-// Voice VO-a2a (docs/specs/voice.md VO-3, VO-5, VO-6): make a topic's Read to me files on our own
-// machine. Never run in CI or on the site: the voice (Kokoro by default) runs here, and the text
-// goes to no outside service.
+// Voice VO-a2 (docs/specs/voice.md VO-3, VO-5, VO-6): make a topic's or a lesson's Read to me
+// files on our own machine. Never run in CI or on the site: the voice (Kokoro by default) runs
+// here, and the text goes to no outside service.
 //
 //   npm run voice-make -- --kind cyber --id one-time-codes --lang en --voice af_heart \
 //     --credit "Kokoro voice af_heart, made by Robots For All" --pronunciations words.json
 //
-// It reads the topic's text (index.md, or index.<lang>.md), cuts it into the player's pages,
-// applies the pronunciation list exported from the back office (VO-6) to what the voice is given,
-// asks the voice for each page, turns the voice's WAV into Opus and MP3 with ffmpeg and writes
-// content/<kind>/<id>/narration/<lang>.json with the word timings and the text's hash. The file
-// says `reviewed_by: null`, so it stays off the site until a person listens to it all (VO-5).
+// It reads the text (index.md, or index.<lang>.md; a lesson's safety notes first, VO-d1), cuts it
+// into the player's pages, applies the pronunciation list exported from the back office (VO-6) to
+// what the voice is given, asks the voice for each page, turns the voice's WAV into Opus and MP3
+// with ffmpeg and writes content/<kind>/<id>/narration/<lang>.json with the word timings and the
+// text's hash. The file says `reviewed_by: null`, so it stays off the site until a person listens
+// to it all (VO-5).
 //
 // The voice is any command (--engine, default the Kokoro helper beside this file) that reads
 // {"text","voice","lang","wav"} as JSON on stdin, writes the WAV to "wav" and prints
@@ -28,11 +29,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
 import { voiceText } from '../../apps/web/src/voice/text.ts';
 import { pageStarts, pagesOf, spokenWords, type Pronunciation, type Timed } from './plan.ts';
 
-/** Topic kinds whose Read to me reads the body as it is (lessons come with VO-a2b). */
-export const KINDS = ['cyber', 'machines', 'electronics'] as const;
+/** What voice-make reads: topics (their body) and lessons (safety notes first, VO-d1). */
+export const KINDS = ['cyber', 'machines', 'electronics', 'lessons'] as const;
 /** The player's limit per page audio file (read/narration.ts PAGE_AUDIO_MAX_BYTES). */
 const PAGE_MAX = 600 * 1024;
 
@@ -41,6 +43,41 @@ export function bodyOf(markdown: string): string {
   const text = markdown.replace(/\r\n/g, '\n');
   const m = /^---\n[\s\S]*?\n---\n?/.exec(text);
   return m ? text.slice(m[0].length) : text;
+}
+
+/** A YAML list item as lesson files write it: plain, or in double or single quotes. */
+function listItem(raw: string): string {
+  const v = raw.trim();
+  if (v.startsWith('"')) return JSON.parse(v) as string;
+  if (v.startsWith("'")) return v.slice(1, -1).replace(/''/g, "'");
+  if (/^[|>]/.test(v)) throw new Error('a safety note must be on one line');
+  return v.replace(/\s+#.*$/, '');
+}
+
+/**
+ * A lesson's safety notes, in order: `safety.notes` in index.md, `safety_notes` in a translation.
+ * Read straight from the front matter, as the lesson files write them (one note per line).
+ */
+export function safetyNotes(markdown: string, english: boolean): string[] {
+  const front = /^---\n([\s\S]*?)\n---/.exec(markdown.replace(/\r\n/g, '\n'))?.[1] ?? '';
+  const lines = front.split('\n');
+  let at = lines.indexOf(english ? 'safety:' : 'safety_notes:');
+  if (at < 0) return [];
+  if (english) {
+    // `notes:` is one of the lines indented under `safety:`.
+    const end = lines.findIndex((l, i) => i > at && !/^\s/.test(l));
+    const block = lines.slice(at + 1, end < 0 ? lines.length : end);
+    const n = block.findIndex((l) => /^\s+notes:\s*$/.test(l));
+    if (n < 0) return [];
+    at += 1 + n;
+  }
+  const notes: string[] = [];
+  for (const line of lines.slice(at + 1)) {
+    const m = /^\s*- (.*)$/.exec(line);
+    if (!m) break;
+    notes.push(listItem(m[1] ?? ''));
+  }
+  return notes;
 }
 
 /** The hash a narration file carries (voice/hash.ts voiceTextHash). */
@@ -84,13 +121,16 @@ export function make(o: MakeOptions): string {
   if (!(KINDS as readonly string[]).includes(o.kind)) {
     throw new Error(`--kind must be one of ${KINDS.join(', ')}`);
   }
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error('--id is not a topic id');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error('--id is not a topic or lesson id');
   if (!/^[a-z]{2,3}$/.test(o.lang)) throw new Error('--lang is a language code, e.g. en');
   if (!o.credit.trim()) throw new Error('--credit is required (it shows under the player)');
   const folder = join(o.root, 'content', o.kind, o.id);
   const source = join(folder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
   if (!existsSync(source)) throw new Error(`${source} does not exist`);
-  const text = bodyOf(readFileSync(source, 'utf8'));
+  const markdown = readFileSync(source, 'utf8');
+  const body = bodyOf(markdown);
+  const text =
+    o.kind === 'lessons' ? lessonVoiceText(safetyNotes(markdown, o.lang === 'en'), body) : body;
   const pages = pagesOf(text);
   if (pages.length === 0) throw new Error(`${source} has no words to read`);
 
