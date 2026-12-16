@@ -66,6 +66,7 @@ export const SUB_HELP: Record<string, string> = {
   'voice.topics':
     'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3).',
   'voice.courses': 'Read to me on teacher course modules, to listen to offline (VO-d4).',
+  'voice.events': 'Spoken countdowns on the competition big screen (VO-d5).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':

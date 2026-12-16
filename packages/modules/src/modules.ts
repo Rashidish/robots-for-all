@@ -110,7 +110,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'voice',
-    subFeatures: ['voice_lessons', 'voice_home', 'voice_topics', 'voice_courses']
+    subFeatures: ['voice_lessons', 'voice_home', 'voice_topics', 'voice_courses', 'voice_events']
   }),
   m({
     id: 'editor',

@@ -83,6 +83,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'voice.home', module: 'voice', feature: 'voice_home' },
   { id: 'voice.topics', module: 'voice', feature: 'voice_topics' },
   { id: 'voice.courses', module: 'voice', feature: 'voice_courses' },
+  { id: 'voice.events', module: 'voice', feature: 'voice_events' },
   { id: 'junior.stories', module: 'junior', feature: 'junior_stories' },
   { id: 'lessons.answer_sheets', module: 'lessons', feature: 'answer_sheets' }
 ];

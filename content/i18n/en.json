@@ -6597,5 +6597,13 @@
   "comp_gallery_take_down": "Take it down",
   "comp_gallery_public_title": "Gallery",
   "comp_gallery_public_none": "No builds in the gallery yet.",
-  "comp_gallery_entry": "Build"
+  "comp_gallery_entry": "Build",
+  "comp_voice_sound_on": "🔊 Sound on",
+  "comp_voice_sound_off": "🔇 Sound off",
+  "comp_voice_minute": "One minute left.",
+  "comp_voice_ten": "Ten seconds.",
+  "comp_voice_three": "Three.",
+  "comp_voice_two": "Two.",
+  "comp_voice_one": "One.",
+  "comp_voice_time": "Time's up!"
 }
