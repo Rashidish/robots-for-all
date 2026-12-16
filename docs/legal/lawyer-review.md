@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.37 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.38 · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -199,6 +199,8 @@ The owner supplied a draft *Foundation SaaS Licensing Agreement Package (v3)* as
 
 The platform reads the hardware ID of every controller connected (a micro:bit's serial number, a Pico's unique ID, an ESP32's MAC address), stores it as a keyed hash with its context (organisation, funder, sponsor, province, age band), and **never links it to a person**; a board used outside any organisation is tagged *individual, 18+*. Counts go into impact, foundation and donor reports (groups under 10 hidden). **Switch:** `board_register` (the whole board register). **For the lawyer:** is a hashed board ID with its context personal information under POPIA when the group is small or a child used it; the wording in the privacy notice and enrolment consent; whether reports to funders by organisation need anything further.
 
+**Lost and stolen boards (EL-41 to EL-47, owner 2026-12-15):** an organisation can mark a board lost or stolen; when it reappears the owner sees only *seen again* and the month, never where; the finder's adult admin gets a neutral notice and can return it through us; contact details only with both sides' consent. **For the lawyer:** is even *seen again* personal information about the finder; how we answer police requests about a stolen board (what we may release, and on what authority); whether the finder must be told the board was reported stolen rather than lost; the notice wording; whether the 12-month expiry and the misuse check are enough to stop someone using a lost report to locate a person.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -259,3 +261,4 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 | 0.34 | 2026-12-13 | §3.3: owner decisions on review, subdomain, keeping the account and consent |
 | 0.33 | 2026-12-13 | §3.3: owner's draft foundation licence outline (v3) as input: matches, and ten points to change or decide |
 | 0.37 | 2026-12-15 | §2.2a and §3.2: AI checks, AI first moderation, script scans and video (owner decision): draft consent wording, the enrolment notice that must change first |
+| 0.38 | 2026-12-15 | §3.4 lost and stolen boards (EL-41 to EL-47) |
