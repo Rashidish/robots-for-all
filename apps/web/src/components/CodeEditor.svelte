@@ -143,6 +143,7 @@
   const simulatorSrc = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
   let status = $state('');
   let hasUsb = $state(false);
+  let hasSerial = $state(false);
   let name = $state('');
   let python = $state('');
   let programs = $state<SavedProgram[]>([]);
@@ -283,6 +284,29 @@
       ? [boardProfile.sim.pins.P0, boardProfile.sim.pins.P1, boardProfile.sim.pins.P2].join(', ')
       : ''
   );
+
+  /** A real Pico or ESP32 takes the typed program over the serial port (EL-j2c), not a .hex. */
+  const serialBoard = $derived(
+    mode === 'python' && boardProfile?.flash.route === 'raw-repl-serial' ? boardProfile : null
+  );
+  const boardName = $derived(serialBoard ? t(serialBoard.name) : '');
+
+  /** micro:bit-only modules a Pico or ESP32 hasn't got: the program would stop on the board. */
+  const MICROBIT_ONLY = ['microbit', 'radio', 'music', 'speech', 'audio', 'log', 'power'];
+
+  /** What stops the typed program going to the real board, in words, or null. */
+  function serialBlocker(code: string): string | null {
+    const found = checkPython(code);
+    problem = found;
+    if (found && !found.tip) return describe(found, t);
+    for (const m of code.matchAll(/^\s*(?:import\s+(\w+)|from\s+(\w+)\s+import\b)/gm)) {
+      const mod = m[1] ?? m[2] ?? '';
+      if (MICROBIT_ONLY.includes(mod)) return t('code_board_needs_microbit').replace('{n}', mod);
+    }
+    // Our own modules (game, rfa_robot…) are written for the micro:bit.
+    const own = Object.keys(filesFor(code)).find((f) => f !== 'main.py');
+    return own ? t('code_board_needs_microbit').replace('{n}', own.replace(/\.py$/, '')) : null;
+  }
 
   function filesOf(n: 1 | 2): Record<string, string> | null {
     const code = codeFor(n);
@@ -596,6 +620,7 @@
     setUpBlockly();
     await pause();
     hasUsb = 'usb' in navigator;
+    hasSerial = 'serial' in navigator;
     workspace = quietly(() =>
       Blockly.inject(host, {
         // An empty toolbox for now (PERF-1): the real one is built below for the first program's
@@ -775,6 +800,12 @@
   }
 
   async function download() {
+    if (serialBoard) {
+      // A Pico or ESP32 runs main.py as it is; Thonny or any file copy puts it on the board.
+      downloadText(typed, 'main.py', 'text/x-python');
+      status = t('code_downloaded');
+      return;
+    }
     status = t('code_working');
     try {
       const hex = await makeHex();
@@ -817,6 +848,47 @@
     } catch {
       progress = null;
       status = t('code_failed');
+    }
+  }
+
+  /** Copies the typed program to a Pico or ESP32 as main.py and restarts it (EL-j2c). */
+  async function sendSerial() {
+    if (!serialBoard) return;
+    const stop = serialBlocker(typed);
+    if (stop) {
+      status = stop;
+      return;
+    }
+    const model = serialBoard.id === 'pico' ? 'pico' : 'esp32';
+    const name = boardName;
+    status = t('code_working');
+    let port: import('../lab/port').BoardPort | null = null;
+    const { openBoard, cancelled } = await import('../lab/port');
+    try {
+      port = await openBoard();
+      const { copyProgram } = await import('../lab/rawrepl');
+      status = t('code_sending_board').replace('{n}', name);
+      progress = 0;
+      const { boardId: id } = await copyProgram(port.link, { 'main.py': typed }, (d) => {
+        progress = Math.round(d * 100);
+      });
+      progress = null;
+      status = t('code_sent_board').replace('{n}', name);
+      // The board register (EL-k1): only while its legal switch is on, never the person.
+      if (id)
+        void import('../lab/boards')
+          .then((b) => b.recordConnectedBoard(id, model))
+          .catch(() => undefined);
+    } catch (error) {
+      progress = null;
+      const { ReplError } = await import('../lab/rawrepl');
+      if (cancelled(error)) status = '';
+      else if (error instanceof ReplError && error.kind === 'board_error')
+        status = t('code_board_said').replace('{n}', error.detail);
+      else if (error instanceof ReplError) status = t('code_board_no_answer');
+      else status = t('code_board_failed');
+    } finally {
+      await port?.close().catch(() => undefined);
     }
   }
 
@@ -1378,8 +1450,16 @@
       </fieldset>
     {/if}
     <div class="actions">
-      <button type="button" class="primary" onclick={download}>{t('code_download_hex')}</button>
-      {#if hasUsb && featureOn('send_to_microbit')}
+      <button type="button" class="primary" onclick={download}>
+        {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
+      </button>
+      {#if serialBoard}
+        {#if (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+          <button type="button" class="secondary" onclick={sendSerial}>
+            {t('code_send_board').replace('{n}', boardName)}
+          </button>
+        {/if}
+      {:else if hasUsb && featureOn('send_to_microbit')}
         <button type="button" class="secondary" onclick={send}>{t('code_send')}</button>
       {/if}
       <button type="button" class="plain" onclick={openDialog}>{t('code_programs')}</button>

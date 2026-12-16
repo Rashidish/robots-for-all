@@ -24,7 +24,7 @@ export function boardId(link: DeviceIdSource): string | null {
 }
 
 export async function recordBoard(
-  link: DeviceIdSource,
+  link: DeviceIdSource | string,
   deps: {
     who: () => Promise<Entrant | null>;
     fetch: typeof fetch;
@@ -32,7 +32,9 @@ export async function recordBoard(
   }
 ): Promise<boolean> {
   try {
-    const id = boardId(link);
+    // A Pico's or ESP32's ID comes as hex from the board itself (EL-j2c); a micro:bit's from USB.
+    const id =
+      typeof link === 'string' ? (/^[0-9A-F]{8,64}$/.test(link) ? link : null) : boardId(link);
     if (!id) return false;
     const who = await deps.who();
     if (!who) return false;
@@ -55,7 +57,10 @@ export async function recordBoard(
 }
 
 /** For the components: records the board in the background with the person on this phone. */
-export async function recordConnectedBoard(link: DeviceIdSource): Promise<void> {
+export async function recordConnectedBoard(
+  link: DeviceIdSource | string,
+  model: BoardModel = 'microbit'
+): Promise<void> {
   const { whoEnters } = await import('../competitions/entrant');
-  await recordBoard(link, { who: whoEnters, fetch: (...a) => fetch(...a) });
+  await recordBoard(link, { who: whoEnters, fetch: (...a) => fetch(...a), model });
 }

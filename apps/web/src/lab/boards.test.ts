@@ -39,6 +39,19 @@ describe('board register (EL-k1)', () => {
     expect((calls[1]?.[1].headers as Record<string, string>).authorization).toBe('Bearer tok');
   });
 
+  it('records a Pico or ESP32 by the hex ID the board printed (EL-j2c)', async () => {
+    const fetch = vi.fn(async () => reply(true));
+    expect(await recordBoard('E6614103E7452D2F', { who, fetch, model: 'pico' })).toBe(true);
+    const calls = fetch.mock.calls as unknown as [string, RequestInit][];
+    expect(JSON.parse(String(calls[1]?.[1].body))).toEqual({
+      p_model: 'pico',
+      p_id: 'E6614103E7452D2F'
+    });
+    const none = vi.fn(async () => reply(true));
+    expect(await recordBoard('not hex', { who, fetch: none, model: 'esp32' })).toBe(false);
+    expect(none).not.toHaveBeenCalled();
+  });
+
   it('sends nothing signed out or offline', async () => {
     const fetch = vi.fn(async () => reply(true));
     expect(await recordBoard({ getDeviceId: () => 42 }, { who: async () => null, fetch })).toBe(

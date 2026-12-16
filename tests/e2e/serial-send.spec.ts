@@ -1,0 +1,148 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+
+// Sending a program to a Pico or ESP32 (ADR-0030 point 4, electronics lab EL-j2c): the editor copies
+// main.py over the serial port with MicroPython's raw REPL. The browser's Web Serial is replaced by
+// a pretend board that answers like MicroPython and keeps the files it was given.
+
+declare global {
+  interface Window {
+    boardFiles: Record<string, string>;
+    boardRestarted: boolean;
+    boardFilters: unknown;
+  }
+}
+
+async function pretendBoard(page: Page, options: { full?: boolean } = {}) {
+  await page.addInitScript((full) => {
+    window.boardFiles = {};
+    window.boardRestarted = false;
+    const enc = new TextEncoder();
+    let raw = false;
+    let code = '';
+    let open: string | null = null;
+    let push: ((b: Uint8Array) => void) | null = null;
+    const queue: Uint8Array[] = [];
+    const say = (text: string) => {
+      const b = enc.encode(text);
+      if (push) push(b);
+      else queue.push(b);
+    };
+    const run = (src: string): [string, string] => {
+      if (src.includes('unique_id')) return ['e6614103e7452d2f\r\n', ''];
+      const o = /open\('([^']+)','wb'\)/.exec(src);
+      if (o) {
+        open = o[1] ?? null;
+        if (open) window.boardFiles[open] = '';
+        return ['', ''];
+      }
+      const p = /^w\(a\('([^']*)'\)\)$/.exec(src);
+      if (p && open) {
+        if (full) return ['', 'Traceback (most recent call last):\r\nOSError: 28\r\n'];
+        window.boardFiles[open] += atob(p[1] ?? '');
+        return ['', ''];
+      }
+      if (src === 'f.close()') return ['', ''];
+      return ['', 'NameError\r\n'];
+    };
+    const port = {
+      readable: new ReadableStream<Uint8Array>({
+        start(controller) {
+          push = (b) => controller.enqueue(b);
+          for (const b of queue.splice(0)) controller.enqueue(b);
+        }
+      }),
+      writable: new WritableStream<Uint8Array>({
+        write(bytes) {
+          for (const b of bytes) {
+            if (!raw) {
+              if (b === 1) {
+                raw = true;
+                code = '';
+                say('raw REPL; CTRL-B to exit\r\n>');
+              } else if (b === 4) window.boardRestarted = true;
+              continue;
+            }
+            if (b === 2) raw = false;
+            else if (b === 4) {
+              const [out, err] = run(code);
+              code = '';
+              say(`OK${out}\x04${err}\x04>`);
+            } else code += String.fromCharCode(b);
+          }
+        }
+      }),
+      open: async () => undefined,
+      close: async () => undefined
+    };
+    Object.defineProperty(navigator, 'serial', {
+      value: {
+        requestPort: async (options: unknown) => {
+          window.boardFiles = {};
+          window.boardFilters = options;
+          return port;
+        }
+      }
+    });
+  }, options.full ?? false);
+}
+
+async function pythonFor(page: Page, board: string) {
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.goto('/code/');
+  await expect(page.locator('.blocklySvg').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Python' }).click();
+  await page.getByRole('button', { name: 'Edit as Python' }).click();
+  await page.getByLabel('Board').selectOption({ label: board });
+}
+
+const program =
+  'from machine import Pin\nimport time\nled = Pin(25, Pin.OUT)\nwhile True:\n    led.toggle()\n    time.sleep(0.5)\n';
+
+test.describe('sending to a Pico or ESP32', () => {
+  test('a Pico program is copied as main.py and the board restarts', async ({ page }) => {
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    // Pin 25 is the Pico's own LED: not on screen, but fine on the real board.
+    await page.getByLabel('Your MicroPython program').fill(program);
+    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Sent' })).toContainText(
+      'Raspberry Pi Pico'
+    );
+    expect(await page.evaluate(() => window.boardFiles)).toEqual({ 'main.py': program });
+    expect(await page.evaluate(() => window.boardRestarted)).toBe(true);
+    expect(JSON.stringify(await page.evaluate(() => window.boardFilters))).toContain('11914'); // 0x2E8A
+  });
+
+  test('Download main.py gives the program as it is typed', async ({ page }) => {
+    await pythonFor(page, 'ESP32 development board');
+    await page.getByLabel('Your MicroPython program').fill(program);
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download main.py' }).click()
+    ]);
+    expect(file.suggestedFilename()).toBe('main.py');
+  });
+
+  test('what the board says goes back to the learner', async ({ page }) => {
+    await pretendBoard(page, { full: true });
+    await pythonFor(page, 'ESP32 development board');
+    await page.getByLabel('Your MicroPython program').fill(program);
+    await page.getByRole('button', { name: 'Send to the ESP32 development board' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'OSError: 28' })).toBeVisible();
+    expect(await page.evaluate(() => window.boardRestarted)).toBe(false);
+  });
+
+  test('a program for the micro:bit only is stopped before sending', async ({ page }) => {
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    await page
+      .getByLabel('Your MicroPython program')
+      .fill('from microbit import *\ndisplay.scroll("hi")\n');
+    await page.getByRole('button', { name: 'Send to the Raspberry Pi Pico' }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'only the micro:bit has' })
+    ).toBeVisible();
+    expect(await page.evaluate(() => window.boardFiles)).toEqual({});
+  });
+});
