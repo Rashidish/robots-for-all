@@ -149,7 +149,14 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'projects',
     dependsOn: ['accounts']
   }),
-  m({ id: 'live_sessions', group: 'together', kind: 'addon', dependsOn: ['accounts'] }),
+  // Behind the live_sessions legal switch (LS-2a, migration 0236).
+  m({
+    id: 'live_sessions',
+    group: 'together',
+    kind: 'addon',
+    legal: 'live_sessions',
+    dependsOn: ['accounts']
+  }),
   // Competitions and events (CPT-8)
   m({
     id: 'competitions',
