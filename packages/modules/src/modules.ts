@@ -36,7 +36,9 @@ export const COMPETITION_SWITCHES = [
   'simulator_challenges',
   'real_robot_events',
   'match_play',
-  'hosted_events'
+  'hosted_events',
+  // SUB-4d1: remote build challenges (migration 0255).
+  'remote_builds'
 ] as const;
 export type CompetitionSwitch = (typeof COMPETITION_SWITCHES)[number];
 
@@ -188,7 +190,8 @@ export const MODULES: readonly ModuleDef[] = [
       ['simulator_challenges', undefined],
       ['real_robot_events', undefined],
       ['match_play', undefined],
-      ['hosted_events', 'events']
+      ['hosted_events', 'events'],
+      ['remote_builds', undefined]
     ] as const
   ).map(([id, licence]) =>
     m({

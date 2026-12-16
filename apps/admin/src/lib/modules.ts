@@ -56,6 +56,7 @@ export const MODULE_LABELS: Record<string, string> = {
   simulator_challenges: 'Simulator challenges',
   real_robot_events: 'Real-robot events',
   match_play: 'Match play',
+  remote_builds: 'Remote build challenges',
   hosted_events: 'Hosted events (event builder)',
   guest_teams: 'Guest teams',
   sponsors: 'Sponsors',
