@@ -78,7 +78,7 @@ describe('Build together voice (BT-B2)', () => {
     expect(s.out).toEqual([{ to: 'ann', m: { t: 'voice_off', why: 'children' } }]);
     expect(s.voice.on).toBe(false);
 
-    const none = setUp([], { LIVEKIT_URL: undefined });
+    const none = setUp([], { LIVEKIT_URL: '' });
     await none.voice.ask('ann', adults);
     expect(none.out).toEqual([{ to: 'ann', m: { t: 'voice_off', why: 'unavailable' } }]);
     expect(none.calls).toEqual([]);
