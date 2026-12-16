@@ -1,9 +1,13 @@
 ---
 // An Electronics topic page (electronics spec EL-2), on the shared topic page.
 import type { CollectionEntry } from 'astro:content';
+import ReadAloud from '../../components/ReadAloud.astro';
 import TopicPage from '../../components/TopicPage.astro';
 import TopicLab from '../../components/TopicLab.astro';
 import { getTopics } from '../../topics/load';
+import { pageLang } from '../../i18n';
+import { narrationFor } from '../../read/narration';
+import { localTopic } from '../../topics/translations';
 
 export async function getStaticPaths() {
   const topics = await getTopics('electronics');
@@ -15,8 +19,18 @@ interface Props {
 }
 
 const { topic } = Astro.props;
+// Read to me (voice VO-d3): how it works, read aloud, from a reviewed recording of exactly the
+// text shown when there is one, else the phone's voice (voice module, topics sub-switch).
+const local = await localTopic('electronics', topic, pageLang());
+const narration = narrationFor('electronics', topic.id, local.lang, local.entry.body ?? '');
 ---
 
 <TopicPage kind="electronics" topic={topic}>
   <TopicLab slot="embed" topic={topic} />
+  <ReadAloud
+    slot="reader"
+    item={`electronics.${topic.id}`}
+    narration={narration}
+    library="topics"
+  />
 </TopicPage>

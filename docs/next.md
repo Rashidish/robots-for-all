@@ -681,6 +681,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
     - [x] VO-d2a (2026-12-16, #PRUMcx): Read to me on Try at home pages (`/home/<lesson>/`, Cyber's parent discussion prompts included), behind the voice module's new home sub-switch (`voice_home`, on; migration 0250): the question for the parent first, then the steps; recordings in `content/home/<lesson>/narration/<lang>.json`, made with `voice-make --kind home`; plays counted as `home.<lesson>`.
     - [x] VO-d2b (2026-12-16, #PRUMcy): parent voice notes in the inbox: *Listen* on the weekly question plays a reviewed recording of exactly its words (`content/home/voice/<lang>.json`, a phrase list made with `voice-make --kind weekly`), else the phone's voice; its Try at home has Read to me (VO-d2a). Behind the `voice_home` sub-switch, hidden when the organisation switched voice off.
     - [ ] VO-d2c: the same voice note on WhatsApp, once a WhatsApp provider exists (PE-e).
+  - [x] VO-d3 (2026-12-16, #PRUMcz): Read to me on Machines and Electronics topics (how it works, read aloud), behind the voice module's new topics sub-switch (`voice_topics`, on; migration 0251); recordings in each topic's `narration/<lang>.json` (`voice-make --kind machines|electronics`); plays counted as `machines.<id>` and `electronics.<id>`.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)

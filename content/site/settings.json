@@ -30,6 +30,7 @@
     "inventory_stored": false,
     "voice": true,
     "voice_lessons": true,
-    "voice_home": true
+    "voice_home": true,
+    "voice_topics": true
   }
 }

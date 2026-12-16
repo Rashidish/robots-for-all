@@ -59,6 +59,8 @@ export const SUB_HELP: Record<string, string> = {
   'voice.lessons': 'Read to me on lesson pages: the safety notes, then each step (VO-d1).',
   'voice.home':
     'Read to me for parents: Try at home pages (the question, then the steps; VO-d2a) and Listen on the weekly question in the inbox (VO-d2b).',
+  'voice.topics':
+    'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.individual_stored':
