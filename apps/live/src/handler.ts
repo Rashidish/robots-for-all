@@ -8,6 +8,8 @@
 //   POST /live/api/end     {session}           as the host or a co-host
 //   POST /live/api/mic     {session, identity, on} as the host or a co-host: allow or stop one
 //                          learner's mic; identity null and on false mutes everyone (FR-4, FR-14)
+//   POST /live/api/uncohost {session, user} as the host: take the co-host role back and end the
+//                          person's connection (FR-13, LS-4c)
 // Waiting learners get no token at all, so they receive nothing until they are admitted.
 import { adminToken, joinToken, type LiveRole } from '../../../packages/live/src/token';
 
@@ -113,13 +115,12 @@ interface Joined {
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (request.method !== 'POST') return reply(405);
-  if (!['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'].includes(path)) {
-    return reply(404);
-  }
+  const paths = ['/live/api/join', '/live/api/remove', '/live/api/end', '/live/api/mic'];
+  if (![...paths, '/live/api/uncohost'].includes(path)) return reply(404);
   const session = /^Bearer (\S{20,4096})$/.exec(request.headers.get('authorization') ?? '')?.[1];
   if (!session) return reply(401, { message: 'Sign in first' });
   if (Number(request.headers.get('content-length') ?? 0) > 1024) return reply(413);
-  let input: { session?: unknown; identity?: unknown; on?: unknown };
+  let input: { session?: unknown; identity?: unknown; on?: unknown; user?: unknown };
   try {
     input = (await request.json()) as typeof input;
   } catch {
@@ -190,6 +191,26 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
         )
     );
     return reply(200, { media: results.every(Boolean), changed: row.identities.length });
+  }
+
+  if (path === '/live/api/uncohost') {
+    if (typeof input.user !== 'string' || !UUID.test(input.user)) return reply(400);
+    const r = await rpc<{ room: string; identity: string | null }[]>(
+      env,
+      deps,
+      session,
+      'live_cohost_remove',
+      { p_session: id, p_user: input.user }
+    );
+    if (!r.ok) return reply(r.status, { message: r.message });
+    const row = r.body[0];
+    if (!row) return reply(502);
+    // Not in the room (never joined, or already left): nothing to end on the media server.
+    if (!row.identity || !IDENTITY.test(row.identity)) return reply(200, { media: true });
+    const media = await roomService(env, deps, 'RemoveParticipant', row.room, {
+      identity: row.identity
+    });
+    return reply(200, { media });
   }
 
   if (path === '/live/api/remove') {

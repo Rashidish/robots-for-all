@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   admit,
+  dataUse,
+  inviteCohost,
+  namesByIdentity,
+  uncohost,
   mic,
   remove,
   scheduleArgs,
@@ -143,5 +147,72 @@ describe('the studio calls', () => {
     );
     expect(studioError('The session has ended')).toBe('live_ended');
     expect(studioError('something else')).toBe('live_problem');
+  });
+});
+
+describe('co-hosts, names and the data meter (LS-4c)', () => {
+  it('asks the session service to take the co-host role back', async () => {
+    const calls: { url: string; body: unknown }[] = [];
+    const f = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, body: JSON.parse(String(init?.body)) });
+      return new Response(JSON.stringify({ media: true }), { status: 200 });
+    }) as typeof fetch;
+    const r = await uncohost(f, 'tok', 'sess', 'user-1');
+    expect(r).toEqual({ ok: true, value: { media: true } });
+    expect(calls).toEqual([
+      { url: '/live/api/uncohost', body: { session: 'sess', user: 'user-1' } }
+    ]);
+    await inviteCohost(f, 'tok', 'sess', 'user-2');
+    expect(calls[1]).toEqual({
+      url: '/db/rest/v1/rpc/live_control',
+      body: { p_session: 'sess', p_action: 'cohost', p_user: 'user-2' }
+    });
+  });
+
+  it('matches names to identities only through learner ids, skipping the rest', () => {
+    expect(
+      namesByIdentity(
+        [
+          { identity: 'aaa', learner_id: 'l1' },
+          { identity: 'bbb', learner_id: 'l2' }
+        ],
+        [
+          { learner: 'l1', name: 'Thandi R.' },
+          { learner: 'l9', name: 'Other P.' }
+        ]
+      )
+    ).toEqual({ aaa: 'Thandi R.' });
+  });
+
+  it('estimates what each learner has downloaded so far and the rate', () => {
+    const start = Date.parse('2026-12-16T10:00:00Z');
+    const none = dataUse({ viewChoice: true, adaptive: true }, ['Face'], 'Face', start, start);
+    expect(none.standard).toBe(0);
+    const half = dataUse(
+      { viewChoice: true, adaptive: true },
+      ['Face'],
+      'Face',
+      start,
+      start + 30 * 60_000
+    );
+    expect(half.standard).toBe(half.per30);
+    expect(half.dataSaver).toBeLessThan(half.standard);
+    expect(half.per30).toBeGreaterThan(0);
+    // Two cameras cost more than one.
+    const two = dataUse(
+      { viewChoice: true, adaptive: true },
+      ['Face', 'Desk'],
+      'Face',
+      start,
+      start
+    );
+    expect(two.per30).toBeGreaterThanOrEqual(half.per30);
+  });
+
+  it('says why names cannot be shown', () => {
+    expect(studioError('recent sign-in needed')).toBe('live_studio_names_signin');
+    expect(studioError('names can be shown once the school or club is verified')).toBe(
+      'live_studio_names_unverified'
+    );
   });
 });

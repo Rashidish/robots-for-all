@@ -1,4 +1,4 @@
-// The coach studio's moderation side (LS-4b1; docs/specs/live-sessions.md §3 Thabo, §7, FR-1,
+// The coach studio's moderation side (LS-4b1, co-hosts and names LS-4c; docs/specs/live-sessions.md §3 Thabo, §7, FR-1,
 // FR-3, FR-12 to FR-14, FR-18): schedule a session, then let learners in, allow a mic, answer
 // hands and questions, remove and end. The /db/ proxy and the session service on /live/api/ are
 // faked; the database checks every rule (packages/db live-sessions, live-questions and
@@ -8,6 +8,8 @@ import { expect, test } from './fixtures';
 
 const S = '11111111-2222-4333-8444-555555555555';
 const CLASS = '22222222-3333-4444-8555-666666666666';
+const COACH = '33333333-4444-4555-8666-777777777777';
+const LEARNER = '44444444-5555-4666-8777-888888888888';
 const json = (body: unknown) => ({
   status: 200,
   contentType: 'application/json',
@@ -40,6 +42,7 @@ async function fake(page: Page, calls: Calls) {
   };
   let waiting = true;
   let micOn: string[] = [];
+  let invited = false;
   await page.route('**/db/rest/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.replace('/db/rest/v1/', '').replace('rpc/', '');
@@ -117,9 +120,18 @@ async function fake(page: Page, calls: Calls) {
       case 'live_admit':
         waiting = false;
         return route.fulfill(json(1));
-      case 'live_control':
-        state.locked = (body as { p_action: string }).p_action === 'lock';
+      case 'live_control': {
+        const action = (body as { p_action: string }).p_action;
+        if (action === 'cohost') invited = true;
+        else state.locked = action === 'lock';
         return route.fulfill(json('room1'));
+      }
+      case 'live_cohost_choices':
+        return route.fulfill(json([{ user_id: COACH, name: 'Mr Ndlovu', kind: 'staff', invited }]));
+      case 'live_names_class':
+        return route.fulfill(json(CLASS));
+      case 'live_class_learners':
+        return route.fulfill(json([{ identity: 'aaaaaaaaaaaaaaaaaa', learner_id: LEARNER }]));
       case 'live_question_set':
       case 'live_hand_down':
         return route.fulfill(json(null));
@@ -136,6 +148,7 @@ async function fake(page: Page, calls: Calls) {
       return route.fulfill(json({ media: true, changed: 1 }));
     }
     if (url === '/live/api/end') state.ended = true;
+    if (url === '/live/api/uncohost') invited = false;
     if (url === '/live/api/join')
       return route.fulfill({
         status: 403,
@@ -143,6 +156,10 @@ async function fake(page: Page, calls: Calls) {
         body: JSON.stringify({ message: 'live sessions: not on' })
       });
     return route.fulfill(json({ media: true }));
+  });
+  await page.route('**/cert/show-names', async (route) => {
+    calls.push({ url: '/cert/show-names', body: route.request().postDataJSON() });
+    return route.fulfill(json({ names: [{ learner: LEARNER, name: 'Bongiwe M.' }] }));
   });
 }
 
@@ -229,4 +246,39 @@ test('the cameras start only through the session service, which can refuse', asy
   ).toBeVisible();
   expect(calls.find((c) => c.url === '/live/api/join')?.body).toEqual({ session: S });
   await expect(page.getByRole('button', { name: 'Start cameras' })).toBeVisible();
+});
+
+test("the host invites a co-host, and the class's teacher switches names on and off", async ({
+  page
+}) => {
+  const calls: Calls = [];
+  await fake(page, calls);
+  await page.goto(`/live/studio/?s=${S}`);
+  await page.getByRole('button', { name: 'Let everyone in' }).click();
+  await expect(page.getByText('✋ Bongi')).toBeVisible();
+
+  await page.getByText('Co-host', { exact: true }).click();
+  await page.getByLabel('Invite a co-host').selectOption(COACH);
+  await page.getByRole('button', { name: 'Invite', exact: true }).click();
+  await expect(page.getByText('Co-host invited.', { exact: false })).toBeVisible();
+  expect(calls.find((c) => c.url === 'live_control')?.body).toEqual({
+    p_session: S,
+    p_action: 'cohost',
+    p_user: COACH
+  });
+  await page.getByRole('button', { name: 'Take back' }).click();
+  await expect(page.getByText('No longer a co-host.')).toBeVisible();
+  expect(calls.find((c) => c.url === '/live/api/uncohost')?.body).toEqual({
+    session: S,
+    user: COACH
+  });
+
+  const names = page.getByLabel(/Show names/);
+  await names.check();
+  await expect(page.getByText('✋ Bongiwe M.')).toBeVisible();
+  expect(calls.find((c) => c.url === '/cert/show-names')?.body).toEqual({ class: CLASS });
+  await names.uncheck();
+  await expect(page.getByText('✋ Bongi', { exact: true })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
 });

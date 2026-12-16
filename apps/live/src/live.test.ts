@@ -216,3 +216,53 @@ describe('live studio: the mic (LS-4a)', () => {
     expect(calls).toHaveLength(before);
   });
 });
+
+describe('live studio: co-hosts (LS-4c)', () => {
+  const USER = '0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0';
+  it('takes the co-host role back and ends their connection', async () => {
+    const { deps, calls } = fake({
+      live_cohost_remove: { status: 200, body: [{ room: 'room1', identity: ID }] }
+    });
+    const res = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_user: USER });
+    expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/RemoveParticipant');
+    expect(calls[1]?.body).toEqual({ room: 'room1', identity: ID });
+  });
+
+  it('leaves the media server alone when they never joined or the database refuses', async () => {
+    const quiet = fake({
+      live_cohost_remove: { status: 200, body: [{ room: 'room1', identity: null }] }
+    });
+    const ok = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      quiet.deps
+    );
+    expect(await ok.json()).toEqual({ media: true });
+    expect(quiet.calls).toHaveLength(1);
+    const refused = fake({
+      live_cohost_remove: { status: 403, body: { message: 'Only the host invites a co-host' } }
+    });
+    const no = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      refused.deps
+    );
+    expect(no.status).toBe(403);
+    expect(refused.calls).toHaveLength(1);
+    expect(
+      (
+        await handle(
+          post('/live/api/uncohost', { session: SESSION, user: 'me' }),
+          env,
+          refused.deps
+        )
+      ).status
+    ).toBe(400);
+  });
+});

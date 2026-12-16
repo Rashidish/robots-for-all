@@ -3,7 +3,7 @@
 // person (migrations 0236 to 0238), /live/api/ for what also touches the media server (remove,
 // end, a learner's mic: the session service holds its key). The database checks every call;
 // these helpers only shape the requests and the lists the studio shows.
-import type { Joined, Result } from './learner';
+import { estimates, settingsFor, type Joined, type Result } from './learner';
 
 type Fetch = typeof fetch;
 
@@ -155,6 +155,70 @@ export const mic = (
 ) =>
   post<{ media: boolean; changed: number }>(f, token, '/live/api/mic', { session, identity, on });
 
+/** Someone the host may invite as co-host (FR-13): a display name, never an email. */
+export interface CohostChoice {
+  user_id: string;
+  name: string;
+  kind: 'staff' | 'coach';
+  invited: boolean;
+}
+export const cohostChoices = (f: Fetch, token: string, session: string) =>
+  rpc<CohostChoice[]>(f, token, 'live_cohost_choices', { p_session: session });
+export const inviteCohost = (f: Fetch, token: string, session: string, user: string) =>
+  rpc<string>(f, token, 'live_control', { p_session: session, p_action: 'cohost', p_user: user });
+/** Take the role back: through the session service, which also ends their connection. */
+export const uncohost = (f: Fetch, token: string, session: string, user: string) =>
+  post<{ media: boolean }>(f, token, '/live/api/uncohost', { session, user });
+
+/**
+ * The names switch (FR-23): the class whose names this person may see (null when they are not
+ * one of the class's own teachers or coaches), the learner ids behind the identities, and the
+ * names from the certificate service (it checks again, asks for a recent sign-in and logs it).
+ */
+export const namesClass = (f: Fetch, token: string, session: string) =>
+  rpc<string | null>(f, token, 'live_names_class', { p_session: session });
+export const classLearners = (f: Fetch, token: string, session: string) =>
+  rpc<{ identity: string; learner_id: string }[]>(f, token, 'live_class_learners', {
+    p_session: session
+  });
+export const classNames = (f: Fetch, token: string, classId: string) =>
+  post<{ names: { learner: string; name: string }[] }>(f, token, '/cert/show-names', {
+    class: classId
+  });
+
+/** Identity → first name + initial, for the identities the names cover. Kept in memory only. */
+export function namesByIdentity(
+  learners: readonly { identity: string; learner_id: string }[],
+  names: readonly { learner: string; name: string }[]
+): Record<string, string> {
+  const byLearner = new Map(names.map((n) => [n.learner, n.name]));
+  const out: Record<string, string> = {};
+  for (const l of learners) {
+    const name = byLearner.get(l.learner_id);
+    if (name) out[l.identity] = name;
+  }
+  return out;
+}
+
+/**
+ * The data-use meter (§7 top bar): about how much each learner has downloaded so far, in whole
+ * MB, at Standard and with Data saver, from what the studio is sending now; and the rate per 30
+ * minutes. An estimate from the layers' top bitrates, never a measurement of anyone's phone.
+ */
+export function dataUse(
+  switches: { viewChoice: boolean; adaptive: boolean },
+  cameras: string[],
+  main: string,
+  startedAt: number,
+  now: number
+) {
+  const s = settingsFor(switches);
+  const minutes = Math.max(0, (now - startedAt) / 60_000);
+  const so = estimates(s, cameras, main, minutes);
+  const rate = estimates(s, cameras, main, 30);
+  return { standard: so.standard, dataSaver: so.dataSaver, per30: rate.standard };
+}
+
 /** Seconds between refreshes of the people, hands and questions panels. */
 export const STUDIO_POLL_MS = 5000;
 
@@ -262,5 +326,7 @@ export function studioError(error: string): string {
   if (/has ended/.test(error)) return 'live_ended';
   if (/Not your session/.test(error)) return 'live_studio_not_yours';
   if (/co-host/.test(error)) return 'live_studio_cohost_bad';
+  if (/recent sign-in/.test(error)) return 'live_studio_names_signin';
+  if (/verified/.test(error)) return 'live_studio_names_unverified';
   return 'live_problem';
 }

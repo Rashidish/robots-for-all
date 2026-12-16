@@ -26,7 +26,11 @@
   import {
     admit,
     cancel,
+    classLearners,
+    classNames,
+    cohostChoices,
     control,
+    dataUse,
     end,
     handDown,
     hands as loadHands,
@@ -35,6 +39,9 @@
     mics as loadMics,
     myClasses,
     mySchools,
+    namesByIdentity,
+    namesClass,
+    inviteCohost,
     people as loadPeople,
     remove,
     schedule,
@@ -46,6 +53,8 @@
     studioError,
     studioQuestions,
     studioState,
+    uncohost,
+    type CohostChoice,
     type Hand,
     type Person,
     type Place,
@@ -97,6 +106,19 @@
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const lists = $derived(sortPeople(everyone));
+
+  // Co-hosts and names (LS-4c, FR-13, FR-23).
+  let choices = $state<CohostChoice[]>([]);
+  let pick = $state('');
+  let namesFor = $state<string | null>(null);
+  let namesOn = $state(false);
+  let named = $state<Record<string, string>>({});
+  /** The names the certificate service showed, in memory only, gone when the page closes. */
+  let shownNames: { learner: string; name: string }[] = [];
+  let nowMs = $state(Date.now());
+  /** What the studio shows for a person: their name when the switch is on, else the nickname. */
+  const label = (identity: string | null, nickname: string | null) =>
+    (namesOn && identity ? named[identity] : undefined) ?? nickname ?? t('live_studio_someone');
   const pending = $derived(asked.filter((q) => !q.answered));
 
   function when(iso: string) {
@@ -120,6 +142,7 @@
       await refresh();
       if (state) {
         phase = 'studio';
+        void loadExtras();
         timer = setInterval(() => void refresh(), STUDIO_POLL_MS);
         return;
       }
@@ -160,10 +183,58 @@
     if (h.ok) raised = h.value;
     if (q.ok) asked = q.value;
     if (m.ok) micOn = m.value;
+    nowMs = Date.now();
+    if (namesOn) await matchNames();
     if (state?.ended) {
       stop();
       void stopMedia();
     }
+  }
+
+  async function loadExtras() {
+    if (!token || !sessionId) return;
+    const [c, n] = await Promise.all([
+      state?.is_host ? cohostChoices(fetch, token, sessionId) : Promise.resolve(null),
+      namesClass(fetch, token, sessionId)
+    ]);
+    if (c?.ok) choices = c.value;
+    if (n.ok) namesFor = n.value;
+  }
+
+  async function matchNames() {
+    if (!token || !sessionId) return;
+    const l = await classLearners(fetch, token, sessionId);
+    if (l.ok) named = namesByIdentity(l.value, shownNames);
+  }
+
+  /** The names switch (FR-23): the certificate service checks and logs every time it is turned on. */
+  async function toggleNames() {
+    if (!token || !namesFor || busy) return;
+    if (namesOn) {
+      namesOn = false;
+      named = {};
+      shownNames = [];
+      return;
+    }
+    busy = true;
+    const r = await classNames(fetch, token, namesFor);
+    busy = false;
+    if (!r.ok) {
+      news = t(studioError(r.error));
+      return;
+    }
+    shownNames = r.value.names;
+    namesOn = true;
+    await matchNames();
+  }
+
+  async function cohost(user: string, on: boolean) {
+    await act(
+      () => (on ? inviteCohost : uncohost)(fetch, tk(), s(), user),
+      on ? 'live_studio_cohost_invited' : 'live_studio_cohost_removed'
+    );
+    pick = '';
+    await loadExtras();
   }
 
   function stop() {
@@ -224,6 +295,7 @@
   let mainView = $state('');
   let extraView = $state('');
   let micLive = $state(false);
+  let mediaSince = $state(0);
   // Not reactive on purpose: the page shows `previews`, copied from it after each change.
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   const sent = new Map<string, LocalVideoTrack>();
@@ -234,6 +306,17 @@
   });
   const liveNames = $derived(
     liveCameras(sources, PLATFORM_DEFAULTS.maxCoachCameras).map((c) => c.name)
+  );
+  const meter = $derived(
+    media === 'on' && state
+      ? dataUse(
+          { viewChoice: state.view_choice, adaptive: state.adaptive },
+          liveNames,
+          liveNames.includes(mainView) ? mainView : (liveNames[0] ?? ''),
+          mediaSince,
+          nowMs
+        )
+      : null
   );
 
   async function startMedia() {
@@ -280,6 +363,7 @@
       room = r;
       sources = found;
       media = 'on';
+      mediaSince = Date.now();
       await syncCameras();
       if (!mainView && liveNames[0]) mainView = liveNames[0];
       news = found.length ? t('live_studio_live') : t('live_studio_no_cameras');
@@ -563,9 +647,29 @@
         {when(state.starts_at)} · {t('live_minutes').replace('{n}', String(state.duration_minutes))}
         {#if state.ended}· <strong>{t('live_studio_ended')}</strong>{/if}
       </p>
+      {#if meter}
+        <p class="meter">
+          {t('live_studio_meter')
+            .replace('{mb}', String(meter.standard))
+            .replace('{saver}', String(meter.dataSaver))
+            .replace('{rate}', String(meter.per30))}
+        </p>
+      {/if}
       {#if news}<p class="news" role="status">{news}</p>{/if}
       {#if message}<p class="note">{message}</p>{/if}
     </header>
+
+    {#if namesFor}
+      <label class="choice names">
+        <input
+          type="checkbox"
+          checked={namesOn}
+          disabled={busy}
+          onchange={() => void toggleNames()}
+        />
+        {t('live_studio_names')}
+      </label>
+    {/if}
 
     {#if !state.ended}
       <div class="controls" role="group" aria-label={t('live_studio_controls')}>
@@ -790,7 +894,7 @@
           <ul class="people">
             {#each lists.waiting as p (p.identity)}
               <li>
-                <span>{p.name ?? t('live_studio_someone')}</span>
+                <span>{label(p.identity, p.name)}</span>
                 <button
                   type="button"
                   class="button secondary"
@@ -814,7 +918,7 @@
           <ul class="people">
             {#each raised as h (h.identity)}
               <li>
-                <span>✋ {h.name ?? t('live_studio_someone')}</span>
+                <span>✋ {label(h.identity, h.name)}</span>
                 <button
                   type="button"
                   class="button secondary"
@@ -847,7 +951,7 @@
             {#each asked as q (q.id)}
               <li class:done={q.answered}>
                 <p>
-                  <strong>{q.name ?? t('live_studio_someone')}:</strong>
+                  <strong>{label(q.asker, q.name)}:</strong>
                   {q.body}
                   {#if q.shown}<span class="tag">{t('live_studio_shown')}</span>{/if}
                   {#if q.answered}<span class="tag">{t('live_studio_answered')}</span>{/if}
@@ -907,7 +1011,7 @@
             {#each lists.learners as p (p.identity)}
               {@const on = micOn.includes(p.identity)}
               <li>
-                <span>{p.name ?? t('live_studio_someone')}{on ? ' 🎙' : ''}</span>
+                <span>{label(p.identity, p.name)}{on ? ' 🎙' : ''}</span>
                 {#if !state.ended}
                   <button
                     type="button"
@@ -959,7 +1063,7 @@
           <ul class="people">
             {#each lists.adults as p (p.identity)}
               <li>
-                <span>{p.name ?? t('live_studio_someone')}</span>
+                <span>{label(p.identity, p.name)}</span>
                 <span class="tag">
                   {p.role === 'cohost' ? t('live_studio_cohost') : t('live_studio_observer')}
                 </span>
@@ -970,6 +1074,53 @@
           <p class="hint">{t('live_studio_no_adults')}</p>
         {/if}
       </details>
+
+      {#if state.is_host && !state.ended}
+        <details>
+          <summary>{t('live_studio_cohosts')}</summary>
+          <p class="hint">{t('live_studio_cohosts_hint')}</p>
+          {#if choices.some((c) => c.invited)}
+            <ul class="people">
+              {#each choices.filter((c) => c.invited) as c (c.user_id)}
+                <li>
+                  <span>{c.name}</span>
+                  <button
+                    type="button"
+                    class="button secondary"
+                    disabled={busy}
+                    onclick={() => void cohost(c.user_id, false)}
+                  >
+                    {t('live_studio_cohost_remove')}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if choices.some((c) => !c.invited)}
+            <label for="live-studio-cohost">{t('live_studio_cohost_pick')}</label>
+            <select id="live-studio-cohost" bind:value={pick}>
+              <option value="">{t('live_studio_cohost_none')}</option>
+              {#each choices.filter((c) => !c.invited) as c (c.user_id)}
+                <option value={c.user_id}>
+                  {c.name} · {c.kind === 'staff'
+                    ? t('live_studio_cohost_staff')
+                    : t('live_studio_cohost_coach')}
+                </option>
+              {/each}
+            </select>
+            <button
+              type="button"
+              class="button"
+              disabled={busy || !pick}
+              onclick={() => void cohost(pick, true)}
+            >
+              {t('live_studio_cohost_invite')}
+            </button>
+          {:else if choices.length === 0}
+            <p class="hint">{t('live_studio_cohost_nobody')}</p>
+          {/if}
+        </details>
+      {/if}
     </div>
     <p><a href="/live/studio/">{t('live_studio_back')}</a></p>
   {/if}
@@ -978,6 +1129,10 @@
 <style>
   .studio-page {
     margin: var(--space-3) 0;
+  }
+
+  .meter {
+    font-size: 0.9rem;
   }
 
   .sessions,
