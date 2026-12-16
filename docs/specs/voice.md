@@ -1,6 +1,6 @@
 # Voice: read-aloud across the platform
 
-> **Version:** 0.1 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-14, planning chat)
 
 ## 1. Purpose
 
@@ -68,4 +68,5 @@ A provider keeping or training on our text (published text only; terms recorded,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-16 | VO-b1 built: the **voice module** (core learning, register and migration 0246; site switch `voice`, on), hidden for members of an organisation that switched it off (`apps/web/src/voice/module.ts`: the phone's kept module list, an adult's refreshed when online). The shared player is Cyber's Read to me (`components/ReadAloud.astro`, `read/player.ts`), now with Back 5 seconds (a recording goes back 5 s; the phone's voice starts its paragraph again), Slower and Faster (0.75 and 1.25×, one at a time) and a label for the voice reading the page: the recording's credit and *Voice made with AI*, or *Phone's voice*. The narration file (`content/<kind>/<id>/narration/<lang>.json`) is the voice file format: it now needs `text_hash`, the SHA-256 of the text it reads, whitespace-normalised (`voice/hash.ts`, VO-5); a recording of other words is left off the page and the phone's voice reads it. A page may carry an `mp3` beside its Opus, played where the phone can't play Opus (VO-7). Per-library sub-switches come with each library's voice (VO-c, VO-d). |
 | 0.1 | 2026-12-14 | First draft from the planning chat (owner, 2026-12-14) |

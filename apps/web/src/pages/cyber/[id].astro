@@ -20,7 +20,8 @@ interface Props {
 const { topic } = Astro.props;
 // The recording in the language the topic's text is shown in (CY-8).
 const local = await localTopic('cyber', topic, pageLang());
-const narration = narrationFor('cyber', topic.id, local.lang);
+// A recording of other words (the text was edited since) is left out (voice VO-5).
+const narration = narrationFor('cyber', topic.id, local.lang, local.entry.body ?? '');
 ---
 
 <TopicPage kind="cyber" topic={topic}>

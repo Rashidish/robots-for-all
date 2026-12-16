@@ -156,6 +156,21 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
       'aria-pressed',
       'true'
     );
+    // Faster (VO-8) is pressed instead of Slower; Back 5 seconds starts the paragraph again.
+    await reader.getByRole('button', { name: 'Faster' }).click();
+    await expect(reader.getByRole('button', { name: 'Faster' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(reader.getByRole('button', { name: 'Slower' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    await reader.getByRole('button', { name: 'Faster' }).click();
+    await reader.getByRole('button', { name: 'Slower' }).click();
+    await reader.getByRole('button', { name: 'Back 5 seconds' }).click();
+    // The phone reads, and says so (VO-9).
+    await expect(reader.getByText('Phone’s voice')).toBeVisible();
     await reader.getByRole('button', { name: /Replay page/ }).click();
     await expect
       .poll(async () =>
@@ -170,6 +185,34 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.locator('body')).toHaveClass(/ra-big/);
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scroll).toBeLessThanOrEqual(360);
+  });
+
+  test('a school that switched voice off hides Read to me for its members (VO-11)', async ({
+    page
+  }) => {
+    await page.addInitScript(fakeVoice);
+    // An adult whose kept module list says voice is off; the fresh list (offline here) can't come.
+    await page.route('**/db/**', (route) => route.abort());
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'rfa-session',
+        JSON.stringify({ userId: 'U1', accessToken: 'h.e30.s', refreshToken: 'r', expiresAt: 1 })
+      );
+      localStorage.setItem(
+        'rfa-modules:U1',
+        JSON.stringify([
+          {
+            organisation_id: 'o1',
+            organisation: 'A school',
+            module: 'voice',
+            stopped_by: 'organisation'
+          }
+        ])
+      );
+    });
+    await page.goto('/cyber/one-time-codes/');
+    await expect(page.locator('.topic-body')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Read to me' })).toBeHidden();
   });
 
   test('without a voice on the phone, Read to me says so (CY-6)', async ({ page }) => {

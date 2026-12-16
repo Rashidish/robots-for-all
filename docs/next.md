@@ -654,6 +654,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 - [ ] **VO-a: voice pipeline in the back office** (VO-1 to VO-6): voice register with licences, pronunciation list, generate with Kokoro on our own machine, listen and approve, text hash sends edited text back to review.
 - [ ] **VO-b: the shared "Read to me" player** (VO-7 to VO-9, VO-11, VO-12): Opus files from our domain, offline saving, phone's voice fallback, labels, module switch, anonymous play counts.
+  - [x] VO-b1 (2026-12-16, #PRUMcc): the voice module (core, site switch `voice` on, migration 0246; hidden for members of an organisation that switched it off, from the kept module list), `text_hash` on every recording (an edited text falls back to the phone's voice), an MP3 beside the Opus for old phones, Back 5 seconds, Slower and Faster (0.75 and 1.25×) and the "Phone's voice" label in the shared player.
+  - [ ] VO-b2: "Save audio" for offline before playing, and anonymous plays per file for impact reporting (VO-12).
 - [ ] **VO-c: Junior voiced** (missions, story pages, part cards).
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.

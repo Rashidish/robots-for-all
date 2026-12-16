@@ -7,6 +7,7 @@ const good = {
   voice: 'ai',
   credit: 'The owner’s own voice, made with AI',
   reviewed_by: 'A reviewer',
+  text_hash: 'a'.repeat(64),
   pages: [{ audio: 'page-1.opus', starts: [0.1, 0.4, 0.4, 1.2] }]
 };
 const present = new Set(['page-1.opus']);
@@ -37,8 +38,20 @@ describe('narration files (CY-7)', () => {
     expect(narrationProblems(null, present)).toEqual(['is not an object']);
   });
 
+  it('needs the text hash (VO-5) and checks an MP3 for old phones (VO-7)', () => {
+    expect(narrationProblems({ ...good, text_hash: 'abc' }, present)).toEqual([
+      'text_hash must be the SHA-256 of the text it reads (voiceTextHash)'
+    ]);
+    const withMp3 = { ...good, pages: [{ ...good.pages[0], mp3: 'page-1.mp3' }] };
+    expect(narrationProblems(withMp3, new Set(['page-1.opus', 'page-1.mp3']))).toEqual([]);
+    expect(narrationProblems(withMp3, present)).toEqual(['page 1: page-1.mp3 is missing']);
+    expect(
+      narrationProblems({ ...good, pages: [{ ...good.pages[0], mp3: 'page-1.ogg' }] }, present)
+    ).toEqual(['page 1: mp3 must be a file name ending in .mp3']);
+  });
+
   it('has no narration for a topic without one', () => {
-    expect(narrationFor('cyber', 'one-time-codes', 'en')).toBeNull();
+    expect(narrationFor('cyber', 'one-time-codes', 'en', 'Some text')).toBeNull();
   });
 
   it('keeps every narration in the content sound and small (about 1 MB per 5 minutes)', () => {
