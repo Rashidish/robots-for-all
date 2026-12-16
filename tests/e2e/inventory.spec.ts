@@ -44,7 +44,11 @@ const base = (over: Partial<FakeItem>): FakeItem => ({
   ...over
 });
 
+/** Set to true to make every faked call fail as if the phone were offline. */
+const net = { offline: false };
+
 async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = true) {
+  net.offline = false;
   const items: FakeItem[] = admin
     ? []
     : [
@@ -72,6 +76,7 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
     route.fulfill(json([{ id: 'c1', name: 'Grade 5', organisation_id: 'o1' }]))
   );
   await page.route('**/db/rest/v1/rpc/inventory_*', async (route) => {
+    if (net.offline) return route.abort('internetdisconnected');
     const fn = route.request().url().split('/').pop() ?? '';
     const body = route.request().postDataJSON() as Record<string, unknown>;
     calls.push({ fn, body });
@@ -160,6 +165,7 @@ test('a count made offline waits on the phone and is sent when back online', asy
   await page.goto('/inventory/');
   await expect(page.getByText('Glue sticks')).toBeVisible();
   await context.setOffline(true);
+  net.offline = true;
   const glue = page.getByRole('listitem').filter({ hasText: 'Glue sticks' });
   await glue.getByRole('button', { name: 'Count' }).click();
   await page.getByLabel('How many now?').fill('12');
@@ -167,6 +173,7 @@ test('a count made offline waits on the phone and is sent when back online', asy
   await expect(page.getByText('Counts waiting to be sent: 1')).toBeVisible();
   expect(calls.filter((c) => c.fn === 'inventory_count')).toEqual([]);
   await context.setOffline(false);
+  net.offline = false;
   await page.getByRole('button', { name: 'Send now' }).click();
   await expect(page.getByText('Counts waiting to be sent')).toHaveCount(0);
   expect(calls.find((c) => c.fn === 'inventory_count')?.body).toEqual({
