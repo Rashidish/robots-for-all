@@ -18,6 +18,8 @@
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-17: **Lab orientation videos** (board care spec OV-1 to OV-7): RaF Marketing to make 60–90 s videos of the electronics lab, simulator, code editor and Board care from one script (the same steps as the in-app tour), under 5 MB, captions, hands and screens only; **film only after** the breakout-view wiring fix (EL-FIX-1) and the how-to guides (GD-a, GD-b) are built. A longer version for social media and funders can live outside the platform. *Board care* becomes the first lesson for everyone.
+
 
 ## CLAUDE.md changes to log
 
@@ -664,6 +666,13 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **JT-b: Junior only in the Junior tab** (JT-2): every Junior item removed from other tabs, lesson lists, search, *Next lesson* links and topic pages; a build check that no page outside `/junior/` links to one.
 - [ ] **JT-c: spoken, safe and signed in** (JT-5 to JT-8, JT-10): screens read aloud, one Home button, the grown-up gate, Grade R–2 sign-in lands on Junior, the *For grown-ups* corner.
 - [ ] ⏸ **Owner:** choose the guide character (the meerkat lookout from *Stop! Think! Ask!* suggested); then **JT-d** draws it (JT-9).
+### Board care first, and lab orientation videos (spec `docs/specs/board-care.md` v0.1, approved in principle 2026-12-17)
+
+- [ ] **BC-a: Board care first** (BC-1 to BC-4, BC-8): the Electronics topic *Look after your board* (static, shorts, power, cables, storage, lithium cell safety), the *Board care* lesson and Board Keeper badge (Junior picture version), the enforced order (Board care before any coding, lab or hardware lesson; teacher can mark a class done; adults can test out), poster and checklist, teacher notes.
+- [ ] **BC-b: warnings and care checks** (BC-6, BC-7): *This would damage a real board* in the lab and simulator; bag, case and battery checks and broken reasons in the inventory stock take.
+- [ ] **BC-c: kit additions** (BC-5): anti-static bag, acrylic case, insulated battery holder, storage box in the parts catalogue, Sakha kit and class kit.
+- [ ] **OV-a: orientation video player** (OV-1 to OV-6): light videos from our own domain, tap to play, offline save, captions and transcript; ready for RaF Marketing's videos (OV-7) after EL-FIX-1 and GD-a/GD-b.
+
 ### How-to guides (spec `docs/specs/guides.md` v0.1, approved in principle 2026-12-16)
 
 - [ ] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
