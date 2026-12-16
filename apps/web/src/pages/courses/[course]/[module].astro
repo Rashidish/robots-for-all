@@ -4,6 +4,8 @@
 // passed in another course says so, with the next module and Repeat module (PD-11, TPD-3).
 import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ReadAloud from '../../../components/ReadAloud.astro';
+import { narrationFor } from '../../../read/narration';
 import { localHref, m } from '../../../i18n';
 import { getCourses, type LoadedCourse, type ModuleEntry } from '../../../courses/load';
 import { checkLabels } from '../../../courses/labels';
@@ -29,6 +31,9 @@ const { Content } = await render(entry);
 const nextHref = localHref(
   next ? `/courses/${course.id}/${next.id}/` : `/courses/${course.id}/final/`
 );
+// Read to me (voice VO-d4): the module read aloud, a page per section, so a teacher can listen on
+// the way to school; a reviewed recording of exactly these words plays before the phone's voice.
+const narration = narrationFor('courses', entry.id, 'en', entry.body ?? '');
 const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c.id, c.title]));
 ---
 
@@ -67,7 +72,15 @@ const titles = Object.fromEntries((await getCourses()).map(({ course: c }) => [c
       <li>{o}</li>
     ))}
   </ul>
-  <Content />
+  <ReadAloud
+    item={`courses.${entry.id}`}
+    narration={narration}
+    library="courses"
+    body=".module-body"
+  />
+  <div class="module-body" lang="en">
+    <Content />
+  </div>
 
   <section aria-labelledby="check-title">
     <h2 id="check-title">{m.course_check_title()}</h2>

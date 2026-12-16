@@ -33,6 +33,7 @@
     "voice_home": true,
     "voice_topics": true,
     "junior_stories": true,
-    "answer_sheets": true
+    "answer_sheets": true,
+    "voice_courses": true
   }
 }

@@ -5,15 +5,22 @@
 // GitHub after CI, and the site's build checks the file again (read/narration.ts).
 
 /** Kinds that have Read to me files. */
-export const NARRATION_KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home'] as const;
+export const NARRATION_KINDS = [
+  'cyber',
+  'machines',
+  'electronics',
+  'lessons',
+  'home',
+  'courses'
+] as const;
 export type NarrationKind = (typeof NARRATION_KINDS)[number];
 
-/** content/<kind>/<id>/narration/<lang>.json */
+/** content/<kind>/<id>/narration/<lang>.json (a course module: content/courses/modules/<id>, VO-d4) */
 export const NARRATION_FILE =
-  /^content\/(cyber|machines|electronics|lessons|home)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z]{2,3})\.json$/;
+  /^content\/(cyber|machines|electronics|lessons|home|courses\/modules)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z]{2,3})\.json$/;
 /** A recording beside it (the same names the site accepts). */
 export const NARRATION_AUDIO =
-  /^content\/(cyber|machines|electronics|lessons|home)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z0-9]+(?:-[a-z0-9]+)*\.(?:opus|ogg|mp3|m4a))$/;
+  /^content\/(cyber|machines|electronics|lessons|home|courses\/modules)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/narration\/([a-z0-9]+(?:-[a-z0-9]+)*\.(?:opus|ogg|mp3|m4a))$/;
 const AUDIO_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(opus|ogg|mp3|m4a)$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LANG = /^[a-z]{2,3}$/;
@@ -57,8 +64,9 @@ export interface NarrationRef {
 export function narrationRef(path: string): NarrationRef | null {
   const m = NARRATION_FILE.exec(path);
   if (!m) return null;
-  const [, kind, id, lang] = m as unknown as [string, NarrationKind, string, string];
-  return { kind, id, lang, folder: `content/${kind}/${id}/narration`, path };
+  const [, at, id, lang] = m as unknown as [string, string, string, string];
+  const kind = (at === 'courses/modules' ? 'courses' : at) as NarrationKind;
+  return { kind, id, lang, folder: `content/${at}/${id}/narration`, path };
 }
 
 /** The ref for a kind, id and language typed on the upload form, or the first thing wrong. */
@@ -67,7 +75,8 @@ export function refFor(kind: string, id: string, lang: string): NarrationRef | {
   if (!ID.test(id))
     return { error: 'The id is the topic or lesson folder name, e.g. one-time-codes.' };
   if (!LANG.test(lang)) return { error: 'The language is a code, e.g. en.' };
-  return narrationRef(`content/${kind}/${id}/narration/${lang}.json`) as NarrationRef;
+  const at = kind === 'courses' ? 'courses/modules' : kind;
+  return narrationRef(`content/${at}/${id}/narration/${lang}.json`) as NarrationRef;
 }
 
 /** Every audio file a narration names (Opus and MP3), in page order. */

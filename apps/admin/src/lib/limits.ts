@@ -61,6 +61,7 @@ export const SUB_HELP: Record<string, string> = {
     'Read to me for parents: Try at home pages (the question, then the steps; VO-d2a) and Listen on the weekly question in the inbox (VO-d2b).',
   'voice.topics':
     'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3).',
+  'voice.courses': 'Read to me on teacher course modules, to listen to offline (VO-d4).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':

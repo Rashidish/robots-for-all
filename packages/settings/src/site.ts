@@ -83,7 +83,9 @@ export const FEATURES = [
   'junior_stories',
   // Modules MOD-g4d (§5.8): the lesson page's answer sheet link, a sub-switch of the lessons
   // module, on (sheets already printed keep their codes).
-  'answer_sheets'
+  'answer_sheets',
+  // VO-d4 (VO-11): Read to me on teacher course modules; a sub-switch of the voice module, on.
+  'voice_courses'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
