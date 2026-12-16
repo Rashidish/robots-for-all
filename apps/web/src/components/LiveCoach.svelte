@@ -19,6 +19,8 @@
   let { labels }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const known = new Set<string>(CHECK_KINDS);
+  /** The code of conduct's points, in order (draft words for the owner and the lawyer). */
+  const CONDUCT = ['camera', 'contact', 'respect', 'safe', 'report', 'stop'];
 
   type Phase = 'loading' | 'signin' | 'child' | 'ready' | 'problem';
   let phase = $state<Phase>('loading');
@@ -83,8 +85,8 @@
   {:else if stage === 'new'}
     <h2>{t('live_coach_conduct_title')}</h2>
     <ul class="conduct">
-      {#each [1, 2, 3, 4, 5, 6] as n (n)}
-        <li>{t(`live_coach_conduct_${n}`)}</li>
+      {#each CONDUCT as c (c)}
+        <li>{t(`live_coach_conduct_${c}`)}</li>
       {/each}
     </ul>
     <p class="hint">{t('live_coach_checks_intro')}</p>
