@@ -357,12 +357,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **LS-6: live code sharing** (§10.6): program changes over the data channel, read-only editor, Copy to my programs, micro:bit state.
   - [x] **LS-6a: the program to learners** (2026-12-16, #PRUMbq): the code editor hands the program to the studio tab (same browser); the studio checks it and sends it on the data channel (to late joiners too); learners take it only from the coach or a co-host, see it as Python, and Copy to my programs.
   - [x] **LS-6b: blocks and the micro:bit** (2026-12-16, #PRUMbr): a read-only blocks view on the learner's page, and the on-screen micro:bit's state (LEDs, pins).
-- [ ] **LS-7: safeguarding and back office** (§10.7): coach verification, reports queue, retention jobs, WhatsApp reminder opt-in.
+- [x] **LS-7: safeguarding and back office** (§10.7): coach verification, reports queue, retention jobs, WhatsApp reminder opt-in.
   - [x] **LS-7a: the database** (2026-12-16, #PRUMbs, migration 0241): coach applications and the code of conduct, checks recorded by date only from a list the owner changes once the lawyer confirms it (§8), verification by another person, checks that run out, revoking (their public sessions cancelled); reports from anyone in a session; the reports queue; the log opened on request with a reason (audited); logs kept while a report is open; the daily purge.
   - [x] **LS-7b: back office** (2026-12-16, #PRUMbt): Coaches (applications, checks, verify, revoke) and Live reports (queue, close, open a session's log with a reason).
-  - [ ] **LS-7c: the site**: Coach with us (apply, the code of conduct, status), Report a problem on the learner's page and in the studio, reminders as in-platform notices and the parents' WhatsApp opt-in (time and link only). The code of conduct's and the training module's words wait for the owner and the lawyer.
+  - [x] **LS-7c: the site**: Coach with us (apply, the code of conduct, status), Report a problem on the learner's page and in the studio, reminders as in-platform notices and the parents' WhatsApp opt-in (time and link only). The code of conduct's and the training module's words wait for the owner and the lawyer.
     - [x] **LS-7c1: Report a problem and Coach with us** (2026-12-16, #PRUMbu): a report form for everyone in a session (learner's page and studio) going to the safety team; `/live/coach/` with the draft code of conduct, apply and the check list.
-    - [ ] **LS-7c2: reminders**: in-platform notices and the parents' WhatsApp opt-in (time and link only, no names).
+    - [x] **LS-7c2: reminders** (2026-12-16, #PRUMbv): about an hour before a class or school session, a reminder in each parent's inbox (start time only, a link to /live/); by WhatsApp too for parents who switch it on; late ones aren't sent. The owner adds a WhatsApp template for the new message kind `live` (Communications → Templates) once Meta approves it.
 - [ ] ⏸ **LS-8: pilot** with two coaches at two schools or clubs; test-plan rows completed.
 
 ### Build together (spec `docs/specs/build-together.md` v0.3, approved in principle 2026-12-02)

@@ -548,7 +548,10 @@ export const RPC = new Set([
   // Safeguarding on the site (LS-7c1; migration 0241): Report a problem and Coach with us.
   'live_report',
   'live_coach_apply',
-  'live_coach_status'
+  'live_coach_status',
+  // Live session reminders by WhatsApp, the parent's switch (LS-7c2; migration 0242).
+  'my_live_reminders',
+  'save_live_reminders'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

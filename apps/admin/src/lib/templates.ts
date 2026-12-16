@@ -2,7 +2,7 @@
 // they reach the database (migration 0066), which checks roles, the second person and the audit.
 import { PROVINCES } from '../../../web/src/account/classes';
 
-export const KINDS = ['question', 'badge', 'notice', 'plan', 'report'] as const;
+export const KINDS = ['question', 'badge', 'notice', 'plan', 'report', 'live'] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABELS: Record<Kind, string> = {
   question: 'Weekly question',

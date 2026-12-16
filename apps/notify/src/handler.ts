@@ -141,7 +141,8 @@ export interface NotifyConfig {
 
 /**
  * Where the message links to: the family page of the lesson, the school assessment plan (ASM-4a),
- * the child's report entries (ASM-7b), or the parent's account.
+ * the child's report entries (ASM-7b), live help sessions (a reminder, LS-7c2), or the parent's
+ * account.
  */
 export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'>) {
   const site = (env.SITE_URL ?? 'https://robotsforall.org.za').replace(/\/$/, '');
@@ -152,7 +153,9 @@ export function linkFor(env: Env, d: Pick<Due, 'kind' | 'lesson_id' | 'language'
       ? `${site}${lang}/plan/`
       : d.kind === 'report'
         ? `${site}${lang}/report/`
-        : `${site}${lang}/account/`;
+        : d.kind === 'live'
+          ? `${site}${lang}/live/`
+          : `${site}${lang}/account/`;
 }
 
 /** A published template from the back office (Communications → Templates, migration 0066). */
@@ -204,6 +207,15 @@ async function sendOne(
     default:
       return { ok: false, final: true, error: 'not set up' };
   }
+}
+
+/**
+ * Live help session reminders (LS-7c2): the database writes one to each parent's inbox about an
+ * hour before a class or school session, queued by WhatsApp only for parents who opted in. The
+ * message holds only the start time. Returns how many were written.
+ */
+export async function queueLiveReminders(env: Env, deps: Deps): Promise<number> {
+  return (await rpc<number>(env, deps, 'live_queue_reminders', {})) ?? 0;
 }
 
 /** The cron job: send what is due and report each result. Returns how many were sent. Nothing

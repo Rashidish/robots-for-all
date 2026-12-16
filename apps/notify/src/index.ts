@@ -6,6 +6,7 @@ import {
   receiveAlert,
   recordDatabaseFigures,
   sendDistrictMail,
+  queueLiveReminders,
   sendDue,
   sendFoundationReportMail,
   sendNewsletterConfirmations,
@@ -30,7 +31,9 @@ export default {
       Promise.allSettled([
         event.cron === WEEKLY_CRON
           ? writeWeek(env, deps).then(() => sendDue(env, deps))
-          : sendDue(env, deps),
+          : queueLiveReminders(env, deps)
+              .catch(() => 0)
+              .then(() => sendDue(env, deps)),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
         recordDatabaseFigures(env, deps)

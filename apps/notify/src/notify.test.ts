@@ -164,6 +164,9 @@ describe('sending (PE-8 to PE-12)', () => {
     expect(linkFor(env, { kind: 'report', lesson_id: null, language: 'zu' })).toBe(
       'https://robotsforall.org.za/zu/report/'
     );
+    expect(linkFor(env, { kind: 'live', lesson_id: null, language: 'en' })).toBe(
+      'https://robotsforall.org.za/live/'
+    );
     expect(linkFor(env, { kind: 'badge', lesson_id: null, language: 'en' })).toBe(
       'https://robotsforall.org.za/account/'
     );

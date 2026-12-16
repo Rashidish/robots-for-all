@@ -6341,5 +6341,14 @@
   "live_coach_check_training": "Coach training",
   "live_coach_check_done": "Done",
   "live_coach_check_waiting": "Not yet",
-  "live_coach_studio": "Go to your studio"
+  "live_coach_studio": "Go to your studio",
+  "parent_live_message": "A live help session starts at",
+  "parent_live_link": "Go to live help sessions",
+  "parent_live_title": "Live help session reminders",
+  "parent_live_about": "About an hour before a live help session for your child's class or school, we put a reminder in your inbox. It says only when the session starts.",
+  "parent_live_whatsapp": "Also send me the reminder by WhatsApp",
+  "parent_live_need_whatsapp": "Choose WhatsApp above first.",
+  "parent_live_on": "You'll get live session reminders by WhatsApp.",
+  "parent_live_off": "Live session reminders by WhatsApp are off.",
+  "parent_live_failed": "That didn't save. Please try again."
 }
