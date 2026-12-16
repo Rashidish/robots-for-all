@@ -31,6 +31,14 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
+# The code panel (electronics lab EL-27): the code editor at /code/lab/ is shown inside the lab
+# page, so it may be framed by our own pages only. The code editor's policy otherwise.
+/code/lab/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-T0FgI68exbsB63wO17aNhklkM8DeXs5ck81H6uODSoM=' 'sha256-vvjIrx5VHZOl8g16hyeT78QMN4qaCvDoERwT8RAeguo=' 'sha256-2zQ+Nc1Xb1pH6DFnGGGzqesb4+faJVAzaURqXNIUbNI=' 'sha256-wZscWfTKK4+5F6tjmZAMS1HrYQjdzRGUdQL3iJDKWAc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  X-Frame-Options: SAMEORIGIN
+
 # On-screen micro:bit (ADR-0006): the micro:bit Foundation's MicroPython simulator, built from
 # source and served here. It runs MicroPython compiled to WebAssembly, which needs
 # 'wasm-unsafe-eval' (WebAssembly only; JavaScript eval stays blocked). It is shown inside the

@@ -12,6 +12,8 @@ export type Rule =
   | { kind: 'phase_done'; phase: 1 | 2 | 3; count: number }
   /** Every published lesson of one mechanism done. */
   | { kind: 'mechanism_done'; mechanism: string }
+  /** Every one of these lessons done, of those on the site (cyber CY-13: a book's activities). */
+  | { kind: 'lessons_all'; lessons: string[] }
   /** Every published Python pathway lesson of one stage done (python-pathway PY-7). */
   | { kind: 'python_stage'; stage: 1 | 2 | 3 | 4 }
   /** Every published Python pathway lesson done: the *Python with micro:bit* certificate. */
@@ -25,12 +27,13 @@ export type Rule =
    * library (migration 0152), by learners and adults alike, never from a learner's records. */
   | { kind: 'maker' };
 
-/** The parent badges the database awards (migration 0067); a parent badge file must be one. */
+/** The parent badges the database awards (migrations 0067, 0216); a parent badge file must be one. */
 export const PARENT_BADGES = [
   'curious-parent',
   'home-builder',
   'showcase-supporter',
-  'steady-supporter'
+  'steady-supporter',
+  'family-lookout'
 ] as const;
 
 /** The maker badges the database awards (migrations 0152, 0153); a maker badge file must be one. */
@@ -165,6 +168,28 @@ export function checkBadge(
         err('$.rule.mechanism', 'no published lesson has this mechanism');
       }
       break;
+    case 'lessons_all': {
+      for (const k of Object.keys(r)) {
+        if (!['kind', 'lessons'].includes(k)) err(`$.rule.${k}`, 'is not a rule field');
+      }
+      const list = r['lessons'];
+      if (
+        !Array.isArray(list) ||
+        list.length < 1 ||
+        list.length > 20 ||
+        new Set(list).size !== list.length
+      ) {
+        err('$.rule.lessons', 'must be 1 to 20 different lesson ids');
+        break;
+      }
+      const ids = new Set(lessons.map((l) => l.id));
+      list.forEach((id, i) => {
+        if (typeof id !== 'string' || !ids.has(id)) {
+          err(`$.rule.lessons[${String(i)}]`, 'is not a lesson on the site');
+        }
+      });
+      break;
+    }
     case 'python_stage': {
       const stage = r['stage'];
       if (stage !== 1 && stage !== 2 && stage !== 3 && stage !== 4) {
@@ -203,7 +228,7 @@ export function checkBadge(
     default:
       err(
         '$.rule.kind',
-        'must be lessons_done, all_ican, phase_done, mechanism_done, python_stage, python_track or challenges_solved'
+        'must be lessons_done, all_ican, phase_done, mechanism_done, lessons_all, python_stage, python_track or challenges_solved'
       );
   }
   return out;
@@ -243,15 +268,18 @@ export function earns(
       );
     }
     case 'mechanism_done':
+    case 'lessons_all':
     case 'python_stage':
     case 'python_track': {
       const need = lessons
         .filter((l) =>
           rule.kind === 'mechanism_done'
             ? l.mechanism === rule.mechanism
-            : rule.kind === 'python_stage'
-              ? l.stage === rule.stage
-              : l.stage !== undefined
+            : rule.kind === 'lessons_all'
+              ? rule.lessons.includes(l.id)
+              : rule.kind === 'python_stage'
+                ? l.stage === rule.stage
+                : l.stage !== undefined
         )
         .map((l) => l.id);
       const have = new Set(done.map((r) => r.lesson));
@@ -322,6 +350,8 @@ export function stillToDo(
       return pick((l) => l.phase === rule.phase, done, rule.count);
     case 'mechanism_done':
       return pick((l) => l.mechanism === rule.mechanism, done, null);
+    case 'lessons_all':
+      return pick((l) => rule.lessons.includes(l.id), done, null);
     case 'python_stage':
       return pick((l) => l.stage === rule.stage, done, null);
     case 'python_track':

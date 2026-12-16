@@ -3,6 +3,8 @@
   // with dates; Save as picture (a PNG drawn on this phone) and Print poster (A4, printed from this
   // phone). Both carry the child's nickname only; nothing is sent to us or stored by us. Never
   // public, never compared with other children (BW-8, BW-9).
+  // The poster with the certificate name (BW-b2) is a PDF made by the certificate service, the
+  // only holder of the name key (ADR-0015); the account page asks for it, online only.
   import { wall } from '../learner/badge-wall';
   import { drawWall, pictureName } from '../account/badge-picture';
   import { badgeSwitchOn } from '../account/badge-switches';
@@ -11,9 +13,28 @@
   interface Props {
     labels: Record<string, string>;
     nickname: string;
-    awards: { badge_id: string; awarded_at: string }[];
+    awards: { id?: string; badge_id: string; awarded_at: string }[];
+    /** Asks the certificate service for the poster with the certificate name (BW-b2). */
+    onnamedposter?: (awards: string[]) => Promise<void>;
   }
-  let { labels, nickname, awards }: Props = $props();
+  let { labels, nickname, awards, onnamedposter }: Props = $props();
+  /** The award ids for the named poster, newest first (the service draws the newest 20). */
+  const awardIds = $derived(
+    [...awards]
+      .sort((a, b) => b.awarded_at.localeCompare(a.awarded_at))
+      .flatMap((a) => (a.id ? [a.id] : []))
+      .slice(0, 60)
+  );
+  async function namedPoster() {
+    if (!onnamedposter) return;
+    busy = true;
+    note = '';
+    try {
+      await onnamedposter(awardIds);
+    } finally {
+      busy = false;
+    }
+  }
   const t = (key: string) => labels[key] ?? key;
   const name = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   const date = (iso: string) => new Date(iso).toLocaleDateString();
@@ -84,7 +105,15 @@
         <button type="button" class="button" disabled={busy} onclick={printPoster}>
           {t('badge_wall_print_poster')}
         </button>
+        {#if onnamedposter && awardIds.length > 0}
+          <button type="button" class="button" disabled={busy} onclick={namedPoster}>
+            {t('badge_wall_poster_named')}
+          </button>
+        {/if}
       </p>
+      {#if onnamedposter && awardIds.length > 0}
+        <p class="note">{t('badge_wall_poster_named_note')}</p>
+      {/if}
     {/if}
     {#if note}<p role="status">{note}</p>{/if}
   </section>
@@ -107,6 +136,9 @@
 {/if}
 
 <style>
+  .note {
+    font-size: 0.875rem;
+  }
   .grid {
     list-style: none;
     padding: 0;

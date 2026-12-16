@@ -23,6 +23,8 @@
   import { nameWarning, SHEET_CODE } from '../submit/checks';
   import { allocationFrom, readTasks, saveTasks, type TaskCopy, taskState } from '../submit/tasks';
   import { circuitChoices, circuitFile, type CircuitChoice } from '../lab/evidence';
+  import { browserSnapshots, type Snapshot } from '../lab/snapshot';
+  import { LAB_VIEWS } from '../lab/view';
 
   type Need = 'required' | 'optional' | 'off';
   interface Shot {
@@ -111,6 +113,16 @@
   let circuitId = $state('');
   const needCircuit = $derived<Need>(task ? 'off' : (evidence.circuit ?? 'off'));
   const chosenCircuit = $derived(circuits.find((c) => c.id === circuitId) ?? null);
+  /**
+   * Snapshots from the lab (EL-31): a snapshot is offered as a circuit; handing it in also sends
+   * its three pictures, each through the same face check and shrinking as a photo.
+   */
+  let snapshots = $state<Snapshot[]>([]);
+  const chosenSnapshot = $derived(
+    circuitId.startsWith('snap:')
+      ? (snapshots.find((s) => `snap:${s.id}` === circuitId) ?? null)
+      : null
+  );
   const circuitText = $derived(chosenCircuit ? circuitFile(chosenCircuit) : null);
   let notes = $state<Record<string, string>>({ made: '', tested: '', improved: '' });
   let sheet = $state('');
@@ -321,6 +333,51 @@
     }
   }
 
+  const when = (at: number) =>
+    new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  async function loadSnapshots() {
+    try {
+      snapshots = (await browserSnapshots().list()).filter((s) => s.circuit.parts.length);
+    } catch {
+      return; // No IndexedDB: circuits only.
+    }
+    circuits = [
+      ...circuits,
+      ...snapshots.map((s) => ({
+        id: `snap:${s.id}`,
+        name: t('submit_circuit_snapshot').replace('{n}', when(s.at)),
+        circuit: s.circuit
+      }))
+    ];
+    if (!circuitId && needCircuit === 'required') circuitId = circuits[0]?.id ?? '';
+  }
+
+  /** A snapshot's pictures made ready like photos: shrunk, faces checked, no metadata. */
+  async function snapshotPictures(s: Snapshot): Promise<FileItem[]> {
+    const { preparePhoto } = await import('../submit/photo');
+    const find = faceBlur ? await (await import('../submit/faces')).loadFaceFinder() : null;
+    const out: FileItem[] = [];
+    for (const [i, v] of LAB_VIEWS.entries()) {
+      // Not fetch(): the site's security policy allows no data: requests.
+      const bin = atob(s.pictures[v].slice(s.pictures[v].indexOf(',') + 1));
+      const blob = new Blob([Uint8Array.from(bin, (c) => c.charCodeAt(0))], { type: 'image/png' });
+      const made = await preparePhoto(blob, find);
+      out.push({
+        type: 'photo',
+        position: 15 + i,
+        bytes: made.bytes,
+        meta: {
+          source: 'editor',
+          face_check: made.faceCheck,
+          shot: `lab-${v}`,
+          description: t(`submit_snapshot_${v}`),
+          captured_at: new Date(s.at).toISOString()
+        }
+      });
+    }
+    return out;
+  }
+
   onMount(() => {
     if (task) allocation = allocationFrom(window.location.hash);
     else {
@@ -328,6 +385,7 @@
       if (needCircuit !== 'off') {
         circuits = circuitChoices(local(), labKey, t('submit_circuit_lesson'));
         circuitId = circuits[0]?.id ?? '';
+        void loadSnapshots();
       }
     }
     void (async () => {
@@ -385,6 +443,16 @@
         text: circuitText,
         meta: { source: 'editor', description: t('submit_circuit') }
       });
+    // A snapshot's three pictures (EL-31) at positions 15 to 17, after the circuit.
+    if (chosenSnapshot && needCircuit !== 'off') {
+      try {
+        files.push(...(await snapshotPictures(chosenSnapshot)));
+      } catch {
+        message = t('submit_snapshot_failed');
+        busy = false;
+        return;
+      }
+    }
     // Photos at positions 9 to 13, in slot order, each with its face check (SUB-1c1).
     slots.forEach((_, i) => {
       const p = photoIn(i);
@@ -532,6 +600,14 @@
             <p class="note">
               {t('submit_circuit_parts').replace('{n}', String(chosenCircuit.circuit.parts.length))}
             </p>
+          {/if}
+          {#if chosenSnapshot}
+            <p class="note">{t('submit_snapshot_note')}</p>
+            <div class="snap-pics">
+              {#each LAB_VIEWS as v (v)}
+                <img src={chosenSnapshot.pictures[v]} alt={t(`submit_snapshot_${v}`)} />
+              {/each}
+            </div>
           {/if}
         {:else}
           <p>{t('submit_no_circuit')}</p>
@@ -694,6 +770,18 @@
 </div>
 
 <style>
+  .snap-pics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+  .snap-pics img {
+    width: 100%;
+    height: 4rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
   .hand-in {
     display: grid;
     gap: var(--space-3);

@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { Circuit } from '../../../../packages/circuit/src/model';
 import { solve } from '../../../../packages/circuit/src/solve';
 import { STORAGE_KEY } from '../code/storage';
-import { labPrograms, pinInputs, pinLevel, pinName, programFiles, withOutputs } from './program';
+import {
+  editorProgram,
+  labPrograms,
+  openInEditor,
+  pinInputs,
+  pinLevel,
+  pinName,
+  programFiles,
+  withOutputs
+} from './program';
 
 const storage = (value: unknown) => ({
   getItem: (key: string) => (key === STORAGE_KEY ? JSON.stringify(value) : null)
@@ -108,5 +117,34 @@ describe('the micro:bit reads the circuit (EL-c3b)', () => {
   it('leaves out the pins the program set, and circuits with no micro:bit', () => {
     expect(pinInputs(c, solve(c), { P0: 1 }).map((q) => q.pin)).toEqual([1, 2]);
     expect(pinInputs({ parts: [], wires: [] }, solve({ parts: [], wires: [] }), {})).toEqual([]);
+  });
+});
+
+describe('the code panel (EL-27)', () => {
+  const memory = (data: Record<string, string> = {}) => ({
+    getItem: (k: string) => data[k] ?? null,
+    setItem: (k: string, v: string) => {
+      data[k] = v;
+    },
+    data
+  });
+  const prog = (id: string) => ({ id, name: id, updated: 1, workspace: {} });
+  it('opens the chosen program in the editor, and Start runs the one the editor has open', () => {
+    const s = memory({
+      [STORAGE_KEY]: JSON.stringify({ current: 'a', programs: { a: prog('a'), b: prog('b') } })
+    });
+    expect(editorProgram(s)).toBe('a');
+    expect(openInEditor(s, 'b')).toBe(true);
+    expect(editorProgram(s)).toBe('b');
+    expect(Object.keys(JSON.parse(s.data[STORAGE_KEY] ?? '{}').programs)).toEqual(['a', 'b']);
+    expect(openInEditor(s, 'gone')).toBe(false);
+    expect(editorProgram(s)).toBe('b');
+  });
+  it('nothing open when the editor has no programs yet', () => {
+    expect(editorProgram(memory())).toBeNull();
+    expect(openInEditor(memory(), 'a')).toBe(false);
+    expect(
+      editorProgram(memory({ [STORAGE_KEY]: JSON.stringify({ current: 'x', programs: {} }) }))
+    ).toBeNull();
   });
 });
