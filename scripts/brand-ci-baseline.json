@@ -9,7 +9,7 @@
     "apps/web/src/components/BrandSetup.svelte": 1,
     "apps/web/src/components/Children.svelte": 1,
     "apps/web/src/components/CircuitDiagram.svelte": 6,
-    "apps/web/src/components/CircuitLab.svelte": 28,
+    "apps/web/src/components/CircuitLab.svelte": 24,
     "apps/web/src/components/ClassBadgeWall.svelte": 5,
     "apps/web/src/components/CodeEditor.svelte": 52,
     "apps/web/src/components/ElectronicsMaps.astro": 1,

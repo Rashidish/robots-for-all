@@ -99,6 +99,20 @@ a {
   border-radius: 2px;
 }
 
+/* Form controls on the palette (CI-1c1, brand §2): the browser's own greys and black are off the
+   corporate identity. :where() keeps these weaker than any class, so styled controls are unchanged. */
+:where(button, input, select, textarea) {
+  color: var(--color-text);
+  border-color: var(--color-control);
+  accent-color: var(--color-accent);
+}
+:where(button, select) {
+  background-color: var(--color-surface);
+}
+:where(button, input, select, textarea):disabled {
+  color: var(--color-muted);
+}
+
 .button {
   display: inline-flex;
   align-items: center;

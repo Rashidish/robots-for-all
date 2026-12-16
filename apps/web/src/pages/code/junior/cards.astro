@@ -79,7 +79,7 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
   <p class="about">{m.junior_cards_about()}</p>
   <PrintButton label={m.junior_print()} />
   {pages.map((cards) => (
-    <section class="sheet" aria-label={m.junior_cards_title()}>
+    <section class="sheet" aria-label={m.junior_cards_title()} data-real-colour>
       {cards.map((c) => (
         <div class:list={['card', kind(c)]}>
           {c.startsWith('x') ? (
