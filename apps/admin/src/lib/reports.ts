@@ -105,6 +105,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'voice_plays',
+    label: 'Read to me plays',
+    definition:
+      'Pages read aloud by Read to me, per item (cyber.<topic>, …), by the voice that read them (Kind: recording or phone) and language. Anonymous: counted on the phone and sent signed out, only noting whether a learner or an adult was signed in (VO-12).',
+    splits: ['item', 'kind', 'language', 'user_type'],
+    counting: 'sum'
+  },
+  {
     id: 'paper_sheets',
     label: 'Paper used (A4 sheets)',
     definition:

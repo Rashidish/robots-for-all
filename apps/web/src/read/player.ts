@@ -93,11 +93,30 @@ export interface Words {
   page: string;
 }
 
+/** Can this phone play Opus? Old phones get a page's MP3 when there is one (voice VO-7). */
+export function canPlayOpus(): boolean {
+  try {
+    return document.createElement('audio').canPlayType('audio/ogg; codecs=opus') !== '';
+  } catch {
+    return false;
+  }
+}
+
+/** The file a page's recording plays from on this phone. */
+export const audioOf = (rec: { audio: string; mp3?: string }, opus: boolean): string =>
+  opus || !rec.mp3 ? rec.audio : rec.mp3;
+
+export interface Hooks {
+  /** A page starts reading for the first time since the page loaded (voice VO-12 counts). */
+  onPageStart?: (voice: 'recording' | 'phone') => void;
+}
+
 export function startReader(
   root: HTMLElement,
   body: HTMLElement,
   words: Words,
-  narration: PlayerNarration | null = null
+  narration: PlayerNarration | null = null,
+  hooks: Hooks = {}
 ): void {
   const lang = body.lang || document.documentElement.lang || 'en';
   const synth =
@@ -124,14 +143,8 @@ export function startReader(
   const pageLabel = root.querySelector<HTMLElement>('.ra-page');
   const slower = button('slower');
   const faster = button('faster');
-  // Old phones that can't play Opus get the page's MP3 when there is one (voice VO-7).
-  const opusOk = (() => {
-    try {
-      return document.createElement('audio').canPlayType('audio/ogg; codecs=opus') !== '';
-    } catch {
-      return false;
-    }
-  })();
+  const opusOk = canPlayOpus();
+  const started = new Set<number>(); // pages counted once each while the page is open
   const big = button('big');
 
   let page = 0;
@@ -237,7 +250,11 @@ export function startReader(
   const readPage = () => {
     showSource();
     const rec = recordingFor(page);
-    if (rec) playRecording(opusOk || !rec.mp3 ? rec.audio : rec.mp3, rec.starts);
+    if (!started.has(page)) {
+      started.add(page);
+      if (rec || device) hooks.onPageStart?.(rec ? 'recording' : 'phone');
+    }
+    if (rec) playRecording(audioOf(rec, opusOk), rec.starts);
     else if (device) speakNext();
     else nextPage();
   };

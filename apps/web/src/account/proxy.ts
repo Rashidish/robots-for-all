@@ -173,6 +173,7 @@ export const RPC = new Set([
   'set_organisation_place',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
+  'count_voice_plays',
   // Kit store KS-a2 (migration 0127): the kits on sale (nothing while kit_store is off).
   'store_kits',
   // Kit store KS-a3 (migration 0128): quotes for signed-in adults.

@@ -25,5 +25,5 @@ const narration = narrationFor('cyber', topic.id, local.lang, local.entry.body ?
 ---
 
 <TopicPage kind="cyber" topic={topic}>
-  <ReadAloud slot="reader" narration={narration} />
+  <ReadAloud slot="reader" item={`cyber.${topic.id}`} narration={narration} />
 </TopicPage>
