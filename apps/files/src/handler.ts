@@ -13,6 +13,8 @@
 //        only the files the database lists for that run, and only while the run is fresh.
 //   POST /files/check   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the program
 //        of one hand-in being AI checked (submissions SUB-4a), the same way, behind ai_checks.
+//   POST /files/moderate {"run"}: the program and checked photos of one learner's formal work
+//        under AI first moderation (assessment ASM-8b1), the same way, behind ai_moderation.
 //   GET  /files/library/<project>/<item>: a photo or the program of a published community project
 //        (project library PL-4, PL-b1), public and cached for five minutes; anything the
 //        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
@@ -347,7 +349,7 @@ async function judgeFiles(
   request: Request,
   env: Env,
   deps: Deps,
-  list: 'library_run_keys' | 'ai_check_run_keys'
+  list: 'library_run_keys' | 'ai_check_run_keys' | 'ai_marking_run_keys'
 ) {
   const given = request.headers.get('x-rfa-judge') ?? '';
   if (!env.JUDGE_KEY || env.JUDGE_KEY.length < 32 || !sameHex(given, env.JUDGE_KEY)) {
@@ -414,6 +416,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (request.method !== 'POST') return reply(405);
   if (url.pathname === '/files/judge') return judgeFiles(request, env, deps, 'library_run_keys');
   if (url.pathname === '/files/check') return judgeFiles(request, env, deps, 'ai_check_run_keys');
+  if (url.pathname === '/files/moderate')
+    return judgeFiles(request, env, deps, 'ai_marking_run_keys');
   const address = request.headers.get('cf-connecting-ip') ?? 'unknown';
   if (env.BY_ADDRESS && !(await env.BY_ADDRESS.limit({ key: address })).success)
     return reply(429, { error: 'too many requests' });

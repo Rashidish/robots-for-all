@@ -2,12 +2,13 @@
 // and, every five minutes, the community project library's AI judge (project library PL-a2) and
 // the back office's CAPS code suggestions (caps-reference CR-5) and foundations' AI lesson
 // drafts (foundations FO-26 to FO-29), AI checks of hand-ins (submissions SUB-4a) and AI first
-// moderation of formal tasks (assessment ASM-8a).
+// moderation of formal tasks and marking (assessment ASM-8a, ASM-8b).
 import { CAPS_SCHEMA, runCapsSuggest } from './caps.ts';
 import { CHECK_SCHEMA, runChecks } from './checks.ts';
 import { type DailyEnv, runDaily } from './daily.ts';
 import { DRAFT_SCHEMA, runFoundationDrafts } from './draft.ts';
 import { handle } from './handler.ts';
+import { MARK_REVIEW_SCHEMA, runMarkReviews } from './markReview.ts';
 import { CHECKLIST_SCHEMA, type JudgeEnv, runJudge } from './judge.ts';
 import { anthropicJudge } from './providers/anthropic.ts';
 import { TASK_REVIEW_SCHEMA, runTaskReviews } from './taskReview.ts';
@@ -53,6 +54,12 @@ export default {
         : undefined;
       ctx.waitUntil(
         runTaskReviews(env, { fetch, now: Date.now, ...(moderator ? { judge: moderator } : {}) })
+      );
+      const marker = env.ANTHROPIC_API_KEY
+        ? anthropicJudge(env.ANTHROPIC_API_KEY, MARK_REVIEW_SCHEMA)
+        : undefined;
+      ctx.waitUntil(
+        runMarkReviews(env, { fetch, now: Date.now, ...(marker ? { judge: marker } : {}) })
       );
       return;
     }

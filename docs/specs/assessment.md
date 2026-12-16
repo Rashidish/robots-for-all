@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.37 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.38 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -54,6 +54,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.35 | 2026-12-14 | ASM-7b built: learners and parents read signed-off entries on `/report/`; the inbox message carries a link only (migration 0203) |
 | 0.36 | 2026-12-14 | ASM-7c built: formal assessment counts into impact reporting (migration 0204) |
 | 0.37 | 2026-12-16 | ASM-8 split into 8a–8c; ASM-8a built: AI first moderation of tasks (§6.2) behind the `ai_moderation` legal switch and opt-in B: findings per area, the DH's agree or disagree per finding (migration 0227, prompt `task-1`) |
+| 0.38 | 2026-12-16 | ASM-8b split into 8b1 and 8b2; ASM-8b1 built: AI first moderation of marking (§6.3), rule flags, the AI's view per learner under random run IDs, the report and the suggested sample (migration 0228, prompt `mark-1`) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -347,6 +348,7 @@ Before the DH sees a task, the AI checks CAPS alignment (codes), brief–rubric�
 
 ### 6.3 Formal: AI first moderation of marking
 On every learner's work for the task: arithmetic and recording (rules); memo and rubric consistency against code, photos, notes and opted-in scans; consistency across the class; statistical checks; authenticity signals (near-identical code, reused photos) as **flags** only. Output: a report and a suggested sample (all flagged plus a stratified random set including unflagged). The teacher responds, then **the DH moderates**. AI suggestions live only in the `ai_moderation` layer.
+*Built (ASM-8b1, migration 0228):* behind the `ai_moderation` legal switch and opt-in B. Once every learner on a task is marked, the class teacher asks for AI moderation. Rule flags are worked out for every learner, free: `same_code` (the same program as another learner's), `same_photo` (a photo used by another learner), `no_evidence` (marked with nothing handed in) and, once the AI has answered, `mark_far` (its percentage 20 or more points from the teacher's). Learners with a locked hand-in and a parent's consent to AI checks (SUB-4) go to the helper one at a time under a random run ID, with the task, memo and the teacher's marks, their program, notes and up to four photos whose faces were checked (`/files/moderate`); the AI answers *agree*, *higher*, *lower* or *unsure*, a percentage, a confidence and a short note, never shown to the learner. The report for the class's staff and the SMT marks the suggested sample: every flagged, unsure or low-confidence (below 0.6) learner, plus one in five of the rest from each third of the marks. The teacher's marks are never changed. The screens come with ASM-8b2.
 
 ### 6.4 Informal mode: AI as the moderator
 - **Lesson submissions and answer-sheet records:** AI checks against the lesson → "AI checked" → progress and badges.
