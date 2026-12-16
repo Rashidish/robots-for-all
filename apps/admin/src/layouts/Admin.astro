@@ -6,6 +6,7 @@ import logo from '../../../../brand/logo/RFA_logo_horizontal_color_no-tagline.sv
 import {
   canConfirmDeletions,
   canBuildEventTemplates,
+  canEditPronunciations,
   canEditSeasons,
   canCommunicate,
   canManagePeople,
@@ -68,6 +69,7 @@ const nav = [
   { href: '/status/', label: 'Status page', show: canManagePeople(roles) },
   { href: '/photos/', label: 'Photo face blur', show: canManagePeople(roles) },
   { href: '/video/', label: 'Video hand-ins', show: canManagePeople(roles) },
+  { href: '/voices/', label: 'Voices', show: canEditPronunciations(roles) },
   { href: '/legal-switches/', label: 'Legal switches', show: canManagePeople(roles) },
   { href: '/modules/', label: 'Modules', show: canManagePeople(roles) },
   { href: '/capacity/', label: 'Capacity', show: canManagePeople(roles) },

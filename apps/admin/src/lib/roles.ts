@@ -61,6 +61,10 @@ export function grantableRoles(mine: readonly Role[]): Role[] {
   return [];
 }
 
+/** Configuration → Voices (voice VO-a1): owners change the register; content editors and owners the pronunciations. */
+export const canEditPronunciations = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'content_editor') || hasRole(mine, 'owner');
+
 /** Owners and super admins see the roles screen and the audit log. */
 export const canManagePeople = (mine: readonly Role[]): boolean => hasRole(mine, 'owner');
 
