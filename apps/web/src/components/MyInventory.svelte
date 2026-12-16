@@ -202,7 +202,8 @@
   async function toPhone() {
     moving = true;
     try {
-      store = await moveToPhone(phoneStore, items, rpc);
+      // A plain copy: the phone's store can't keep the page's live list objects.
+      store = await moveToPhone(phoneStore, $state.snapshot(items), rpc);
       place = 'phone';
       remember('phone');
       if (remote) remote = { ...remote, choice: 'phone', items: [] };
@@ -232,7 +233,7 @@
       note = t('inventory_mine_bad_file');
       return;
     }
-    const merged = mergeImport(items, read.items);
+    const merged = mergeImport($state.snapshot(items), read.items);
     try {
       items = await store.replaceAll(merged.items);
       note = `${t('inventory_mine_imported')} ${merged.added + merged.updated}`;
