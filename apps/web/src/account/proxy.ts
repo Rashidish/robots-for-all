@@ -369,6 +369,7 @@ export const RPC = new Set([
   // Remote build challenges: team hand-ins and what judges see (SUB-4d, migration 0255).
   'hand_in_competition',
   'competition_hand_ins',
+  'competition_ai_first_scores',
   'my_competition_hand_ins',
   'my_remote_builds',
   'collect_task',

@@ -6516,5 +6516,16 @@
   "comp_build_photo": "A photo of the team's build",
   "comp_build_offline": "The hand-ins need a connection. Try again when you're online.",
   "comp_build_latest": "Latest hand-in",
-  "comp_build_score_latest": "Score the latest hand-in."
+  "comp_build_score_latest": "Score the latest hand-in.",
+  "comp_build_ai_title": "The AI's first score",
+  "comp_build_ai_note": "Written by AI. AI can be wrong. It counts only until a person scores this team.",
+  "comp_build_ai_works": "Works",
+  "comp_build_ai_design": "Design",
+  "comp_build_ai_explain": "Explains",
+  "comp_build_ai_teamwork": "Teamwork",
+  "comp_build_ai_total": "Total",
+  "comp_build_ai_sure": "How sure the AI is",
+  "comp_build_ai_top": "A person must score this team: it is in the top three.",
+  "comp_build_ai_near": "A person must score this team: it is close to the top three.",
+  "comp_build_ai_unsure": "A person must score this team: the AI wasn't sure."
 }

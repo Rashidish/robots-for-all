@@ -151,6 +151,19 @@ test('a judge sees the team’s latest hand-in and scores it once, without a run
           ]
         }
       ]);
+    if (url.pathname.endsWith('/competition_ai_first_scores'))
+      return reply([
+        {
+          team_id: TEAM,
+          works: 4,
+          design: 3,
+          explain: 5,
+          teamwork: 2,
+          total: 14,
+          confidence: 0.55,
+          needs_person: 'top3'
+        }
+      ]);
     if (url.pathname.endsWith('/save_judge_scores')) {
       sent.push(route.request().postDataJSON());
       return reply(1);
@@ -181,6 +194,14 @@ test('a judge sees the team’s latest hand-in and scores it once, without a run
   await expect(build.getByText(/Latest hand-in: 2 · /)).toBeVisible();
   await expect(build.getByRole('img', { name: 'Our bridge' })).toBeVisible();
   await expect(build.getByText('Straws and tape.')).toBeVisible();
+  // SUB-4d3: the AI's first score, provisional, and why a person must score this team.
+  const ai = build.getByTestId('ai-first-score');
+  await expect(ai.getByText('14/20')).toBeVisible();
+  await expect(ai.getByText('55%')).toBeVisible();
+  await expect(
+    ai.getByText('A person must score this team: it is in the top three.')
+  ).toBeVisible();
+  await expect(ai.getByText(/Written by AI\. AI can be wrong\./)).toBeVisible();
   await expect(page.getByLabel('Run')).toHaveCount(0);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
