@@ -61,12 +61,20 @@ export function warnings(circuit: Circuit): Array<{ key: Warning; part: string }
 
 const FIX: Record<string, Fix> = {
   circuit_led_backwards: 'turn',
+  lab_warn_reversed: 'turn',
   lab_warn_grounds: 'grounds'
 };
 
 /** The status bar for a solved circuit; `canUndo` when there is a change to undo. */
 export function statusOf(circuit: Circuit, result: Solution, canUndo: boolean): Status {
-  const all: Array<{ key: string; part: string }> = [...result.problems, ...warnings(circuit)];
+  // A reversed part the engine already sees (current flowing backwards) is shown once.
+  const backwards = new Set(
+    result.problems.filter((q) => q.key === 'circuit_led_backwards').map((q) => q.part)
+  );
+  const all: Array<{ key: string; part: string }> = [
+    ...result.problems,
+    ...warnings(circuit).filter((w) => !(w.key === 'lab_warn_reversed' && backwards.has(w.part)))
+  ];
   const packs = circuit.parts.filter((p) => p.kind === 'battery');
   const amps = packs.length
     ? packs.reduce((sum, p) => sum + Math.max(result.parts[p.id]?.amps ?? 0, 0), 0)

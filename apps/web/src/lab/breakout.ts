@@ -251,21 +251,36 @@ const TWO_LEGS: Partial<Record<Part['kind'], readonly [string, string]>> = {
   motor: ['a', 'b']
 };
 
-export type Mistake = 'lab_warn_bypassed' | 'lab_warn_plus_ground';
+/** Parts with a + and a − leg, which work only one way round. */
+const POLES: Partial<Record<Part['kind'], readonly [string, string]>> = {
+  led: ['anode', 'cathode'],
+  buzzer: ['+', '-']
+};
+
+/** The supply of each part that has one: the micro:bit's 3V, a battery's +. */
+const SUPPLY_PINS: Partial<Record<Part['kind'], string>> = { microbit: '3V', battery: '+' };
+
+export type Mistake = 'lab_warn_bypassed' | 'lab_warn_plus_ground' | 'lab_warn_reversed';
 
 /**
  * Two wiring mistakes the engine can't see, as they make nothing hot (EL-23): a part with both
  * legs on one point, so it is left out of the circuit, and a battery's + joined to a ground, so
  * the battery pushes backwards into the micro:bit. A battery with + and − both on a ground is
- * the engine's short circuit instead.
+ * the engine's short circuit instead. A third the engine sees only while current flows: an LED or
+ * buzzer the wrong way round, its + leg on a ground or its − leg on a supply (3V, a battery's +).
  */
 export function mistakes(circuit: Circuit): Array<{ key: Mistake; part: string }> {
   const node = connections(circuit);
   const at = (p: Part, pin: string) => node(pointOf(p, pin));
   const grounds = new Set<number>();
+  const allGrounds = new Set<number>();
+  const supplies = new Set<number>();
   for (const p of circuit.parts) {
     const pin = GROUND_PINS[p.kind];
+    if (pin) allGrounds.add(at(p, pin));
     if (pin && p.kind !== 'battery') grounds.add(at(p, pin));
+    const supply = SUPPLY_PINS[p.kind];
+    if (supply) supplies.add(at(p, supply));
   }
   const out: Array<{ key: Mistake; part: string }> = [];
   for (const p of circuit.parts) {
@@ -274,6 +289,16 @@ export function mistakes(circuit: Circuit): Array<{ key: Mistake; part: string }
       out.push({ key: 'lab_warn_bypassed', part: p.id });
     if (p.kind === 'battery' && grounds.has(at(p, '+')) && at(p, '+') !== at(p, '-'))
       out.push({ key: 'lab_warn_plus_ground', part: p.id });
+    const poles = POLES[p.kind];
+    if (poles) {
+      const plus = at(p, poles[0]);
+      const minus = at(p, poles[1]);
+      // A node that is both a ground and a supply is the battery's mistake, not the part's.
+      const ground = (n: number) => allGrounds.has(n) && !supplies.has(n);
+      const supply = (n: number) => supplies.has(n) && !allGrounds.has(n);
+      if (plus !== minus && (ground(plus) || supply(minus)))
+        out.push({ key: 'lab_warn_reversed', part: p.id });
+    }
   }
   return out;
 }
