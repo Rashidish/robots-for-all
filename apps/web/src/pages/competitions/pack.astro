@@ -53,6 +53,11 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
   y: 20 + Math.floor(i / 9) * 10,
   dark: (i + Math.floor(i / 9)) % 2 === 0
 }));
+// Printed ink (brand §2.5: print in black and white): the course line, the cut guides and the
+// white marks on the sumo ring are what the robots' sensors see, so they never follow a theme.
+const INK = '#000'; // real colour: printed black, the line the robot follows
+const GUIDE = '#999'; // real colour: printed grey cut and join guides
+const PAPER = '#fff'; // real colour: the white paper and marks on a printed tile
 ---
 
 <BaseLayout title={m.comp_pack_title()}>
@@ -112,14 +117,14 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
             width={W - 1}
             height={H - 1}
             fill="none"
-            stroke="#999"
+            stroke={GUIDE}
             stroke-dasharray="4 3"
           />
           {tile === 'wiggle' ? (
             <path
               d={`M ${MID} ${H} C ${MID} ${H - 70}, ${MID + 55} ${H - 70}, ${MID + 55} ${H / 2} S ${MID} 70, ${MID} 0`}
               fill="none"
-              stroke="#000"
+              stroke={INK}
               stroke-width={LINE}
             />
           ) : (
@@ -128,13 +133,13 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
               y={tile === 'finish' ? 40 : 0}
               width={LINE}
               height={tile === 'start' ? H - 40 : tile === 'finish' ? H - 40 : H}
-              fill="#000"
+              fill={INK}
             />
           )}
-          {tile === 'start' && <rect x="40" y={H - 45} width="100" height="6" fill="#000" />}
+          {tile === 'start' && <rect x="40" y={H - 45} width="100" height="6" fill={INK} />}
           {tile === 'finish' &&
             checker.map(
-              (c) => c.dark && <rect x={c.x} y={c.y} width="10" height="10" fill="#000" />
+              (c) => c.dark && <rect x={c.x} y={c.y} width="10" height="10" fill={INK} />
             )}
           {tile === 'finish' && (
             <rect
@@ -143,20 +148,20 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
               width="90"
               height="20"
               fill="none"
-              stroke="#000"
+              stroke={INK}
               stroke-width="0.5"
             />
           )}
           <path
             d={`M ${MID - 6} 6 L ${MID} 1 L ${MID + 6} 6`}
             fill="none"
-            stroke="#999"
+            stroke={GUIDE}
             stroke-width="0.8"
           />
           <path
             d={`M ${MID - 6} ${H - 6} L ${MID} ${H - 1} L ${MID + 6} ${H - 6}`}
             fill="none"
-            stroke="#999"
+            stroke={GUIDE}
             stroke-width="0.8"
           />
         </svg>
@@ -244,14 +249,14 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
         role="img"
         aria-label={m.comp_pack_soccer_title()}
       >
-        <rect x="10" y="5" width="100" height="70" fill="none" stroke="#000" stroke-width="1" />
-        <line x1="60" y1="5" x2="60" y2="75" stroke="#000" stroke-width="0.8" />
-        <circle cx="60" cy="40" r="10" fill="none" stroke="#000" stroke-width="0.8" />
-        <circle cx="60" cy="40" r="1.5" fill="#000" />
-        <rect x="2" y="28" width="8" height="24" fill="none" stroke="#000" stroke-width="1" />
-        <rect x="110" y="28" width="8" height="24" fill="none" stroke="#000" stroke-width="1" />
-        <rect x="10" y="20" width="16" height="40" fill="none" stroke="#000" stroke-width="0.6" />
-        <rect x="94" y="20" width="16" height="40" fill="none" stroke="#000" stroke-width="0.6" />
+        <rect x="10" y="5" width="100" height="70" fill="none" stroke={INK} stroke-width="1" />
+        <line x1="60" y1="5" x2="60" y2="75" stroke={INK} stroke-width="0.8" />
+        <circle cx="60" cy="40" r="10" fill="none" stroke={INK} stroke-width="0.8" />
+        <circle cx="60" cy="40" r="1.5" fill={INK} />
+        <rect x="2" y="28" width="8" height="24" fill="none" stroke={INK} stroke-width="1" />
+        <rect x="110" y="28" width="8" height="24" fill="none" stroke={INK} stroke-width="1" />
+        <rect x="10" y="20" width="16" height="40" fill="none" stroke={INK} stroke-width="0.6" />
+        <rect x="94" y="20" width="16" height="40" fill="none" stroke={INK} stroke-width="0.6" />
       </svg>
     </section>
 
@@ -271,18 +276,18 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
           width={W - 1}
           height={H - 1}
           fill="none"
-          stroke="#999"
+          stroke={GUIDE}
           stroke-dasharray="4 3"
         />
-        <path d={`M 0 ${H} L ${RING} ${H} A ${RING} ${RING} 0 0 0 0 ${H - RING} Z`} fill="#000" />
+        <path d={`M 0 ${H} L ${RING} ${H} A ${RING} ${RING} 0 0 0 0 ${H - RING} Z`} fill={INK} />
         <path
           d={`M ${RING - EDGE / 2} ${H} A ${RING - EDGE / 2} ${RING - EDGE / 2} 0 0 0 0 ${H - RING + EDGE / 2}`}
           fill="none"
-          stroke="#fff"
+          stroke={PAPER}
           stroke-width={EDGE}
         />
-        <rect x="20" y={H - 30} width="2" height="22" fill="#fff" />
-        <circle cx="0" cy={H} r="6" fill="#fff" />
+        <rect x="20" y={H - 30} width="2" height="22" fill={PAPER} />
+        <circle cx="0" cy={H} r="6" fill={PAPER} />
       </svg>
     </section>
 
@@ -306,7 +311,7 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
             width={BOX_W}
             height={BOX_H}
             fill="none"
-            stroke="#000"
+            stroke={INK}
             stroke-width={b.round === 3 ? 1 : 0.5}
           />
         ))}
@@ -318,7 +323,7 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
                 boxY(b.round + 1, b.i >> 1) + BOX_H / 2
               } h 3`}
               fill="none"
-              stroke="#000"
+              stroke={INK}
               stroke-width="0.4"
             />
           ))}
@@ -369,7 +374,7 @@ const checker = Array.from({ length: 2 * 9 }, (_, i) => ({
     display: block;
     max-width: 100%;
     height: auto;
-    background: #fff;
+    background: #fff; /* real colour: the paper the tiles print on */
   }
   .ruler,
   .plan {

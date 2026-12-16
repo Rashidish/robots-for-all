@@ -110,7 +110,7 @@
   }
   th,
   td {
-    border: 1px solid #000;
+    border: 1px solid var(--color-text);
     padding: 0.25rem;
     vertical-align: top;
     text-align: start;
@@ -131,8 +131,8 @@
       display: block;
       position: absolute;
       inset: 0;
-      color: #000;
-      background: #fff;
+      color: #000; /* real colour: printed black on white */
+      background: #fff; /* real colour: printed black on white */
     }
   }
 </style>

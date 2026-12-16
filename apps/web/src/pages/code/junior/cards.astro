@@ -104,30 +104,31 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
     gap: 0;
     max-width: 30rem;
     margin-block: var(--space-4);
-    border: 1px dashed #777;
+    border: 1px dashed #777; /* real colour: printed card */
   }
   .card {
     aspect-ratio: 1;
-    border: 1px dashed #777;
+    border: 1px dashed #777; /* real colour: printed card */
     display: grid;
     place-items: center;
-    background: #fff;
+    --on: #fff; /* real colour: printed card */
+    background: #fff; /* real colour: printed card */
   }
   .k-start {
-    --c: #2e7d32;
+    --c: #2e7d32; /* real colour: printed card */
   }
   .k-move {
-    --c: #1c5fb8;
+    --c: #1c5fb8; /* real colour: printed card */
   }
   .k-turn {
-    --c: #6a35b0;
+    --c: #6a35b0; /* real colour: printed card */
   }
   .k-repeat {
-    --c: #f7c11a;
-    --on: #3b2e05;
+    --c: #f7c11a; /* real colour: printed card */
+    --on: #3b2e05; /* real colour: printed card */
   }
   .k-rule {
-    --c: #3b2e05;
+    --c: #3b2e05; /* real colour: printed card */
   }
   .card svg,
   .times {
@@ -135,8 +136,8 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
     height: 70%;
     background: var(--c);
     border-radius: 14%;
-    fill: var(--on, #fff);
-    color: var(--on, #fff);
+    fill: var(--on);
+    color: var(--on);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -147,7 +148,7 @@ const icon = (c: Card) => (c === 'start' ? START_ICON : BLOCK_ICON[c as keyof ty
   .times {
     display: grid;
     place-items: center;
-    color: var(--on, #fff);
+    color: var(--on);
     font-weight: 900;
     font-size: clamp(1.5rem, 8vw, 3rem);
   }

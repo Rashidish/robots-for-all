@@ -25,10 +25,11 @@ const name =
 // Room for the best program and a few more blocks.
 const boxes = Math.min(20, Math.max(8, mission.best + 4));
 const FACES = [
-  { mouth: 'M7 14c1.5 2.5 8.5 2.5 10 0', colour: '#2e7d32' },
-  { mouth: 'M7.5 15.5h9', colour: '#5a6368' },
-  { mouth: 'M7 16.5c1.5-2.5 8.5-2.5 10 0', colour: '#6a35b0' }
+  { mouth: 'M7 14c1.5 2.5 8.5 2.5 10 0', colour: '#2e7d32' }, // real colour: the feeling faces' colours, as on the Junior screen
+  { mouth: 'M7.5 15.5h9', colour: '#5a6368' }, // real colour: the feeling faces' colours, as on the Junior screen
+  { mouth: 'M7 16.5c1.5-2.5 8.5-2.5 10 0', colour: '#6a35b0' } // real colour: the feeling faces' colours, as on the Junior screen
 ];
+const STAR_INK = '#3b2e05'; // real colour: gold ink, the printed star's outline
 ---
 
 <BaseLayout title={`${name} · ${m.junior_sheet_title()}`}>
@@ -87,7 +88,7 @@ const FACES = [
       <div class="stars" role="img" aria-label={m.junior_sheet_stars()}>
         {[1, 2].map(() => (
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={STAR_ICON} fill="none" stroke="#3b2e05" stroke-width="1.2" />
+            <path d={STAR_ICON} fill="none" stroke={STAR_INK} stroke-width="1.2" />
           </svg>
         ))}
       </div>
@@ -125,7 +126,7 @@ const FACES = [
   }
   .box {
     aspect-ratio: 1;
-    border: 2px solid #74b9bd;
+    border: 2px solid var(--color-soft-2);
     border-radius: 10px;
   }
   .feel {
