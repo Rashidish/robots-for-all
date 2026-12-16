@@ -12,6 +12,7 @@
     SOURCES,
     cacheListing,
     cachedListing,
+    ORGS_KEY,
     emptyForm,
     formFrom,
     formProblems,
@@ -172,7 +173,6 @@
     return () => window.removeEventListener('online', online);
   });
 
-  const ORGS_KEY = 'rfa-inventory-orgs';
   function cacheOrgs() {
     try {
       store?.setItem(ORGS_KEY, JSON.stringify({ user, orgs, classes }));

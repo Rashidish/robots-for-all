@@ -6451,5 +6451,20 @@
   "inventory_mine_imported": "Imported. Items added or updated:",
   "inventory_mine_bad_file": "That isn't a My inventory file.",
   "inventory_kind_board": "A board (micro:bit or another controller)",
-  "inventory_group_board": "Boards"
+  "inventory_group_board": "Boards",
+  "ready_title": "Is your inventory enough?",
+  "ready_source": "Inventory",
+  "ready_mine": "My inventory",
+  "ready_learners": "Learners",
+  "ready_group": "Learners in a group",
+  "ready_enough": "You have enough for {n} learners.",
+  "ready_enough_all": "You have enough of the counted parts for any number of learners.",
+  "ready_enough_none": "You don't have enough for one learner yet.",
+  "ready_short": "Short for {n} learners:",
+  "ready_short_line": "{more} more × {item} (you have {have})",
+  "ready_stand_in": "or use {substitute}",
+  "ready_nothing_short": "Nothing is short for {n} learners.",
+  "ready_not_counted": "Not counted (not in the parts catalogue): {items}",
+  "ready_seen": "Worked out from your inventory as last seen on this phone.",
+  "ready_update": "Update your inventory"
 }

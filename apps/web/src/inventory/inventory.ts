@@ -8,6 +8,8 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 export const CACHE_KEY = 'rfa-inventory';
 export const OUTBOX_KEY = 'rfa-inventory-outbox';
+/** The organisations and classes seen last time on this phone: { user, orgs, classes }. */
+export const ORGS_KEY = 'rfa-inventory-orgs';
 
 export const KINDS = ['kit', 'part', 'consumable'] as const;
 export type Kind = (typeof KINDS)[number];

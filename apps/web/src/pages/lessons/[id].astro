@@ -32,7 +32,7 @@ import { getLessons, type LessonEntry } from '../../lessons/load';
 import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
-import { featureOn } from '../../site';
+import { featureOn, moduleShown } from '../../site';
 import { editorBoards } from '../../lab/profiles';
 
 export async function getStaticPaths() {
@@ -130,6 +130,45 @@ const basicsNote = basicsTitle && needsBasics(lesson.data);
 const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
 const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
+// Lesson readiness (inventory IN-9): from the inventory kept on the phone, for signed-in adults.
+const readyOpen =
+  (moduleShown('inventory') || __RFA_SHOW_DRAFTS__) && !junior && needs.some((n) => n.part);
+const readyNeeds = needs.map((n) => ({
+  item: n.item,
+  qty: n.qty,
+  substitute: n.substitute,
+  part: n.part ? { id: n.part.id, per: n.part.per } : undefined
+}));
+const readyWords = m as unknown as Record<string, (v?: Record<string, string>) => string>;
+const readyLabels = Object.fromEntries(
+  [
+    'ready_title',
+    'ready_source',
+    'ready_mine',
+    'ready_learners',
+    'ready_group',
+    'ready_enough',
+    'ready_enough_all',
+    'ready_enough_none',
+    'ready_short',
+    'ready_short_line',
+    'ready_stand_in',
+    'ready_nothing_short',
+    'ready_not_counted',
+    'ready_seen',
+    'ready_update'
+  ].map((k) => [
+    k,
+    readyWords[k]?.({
+      n: '{n}',
+      more: '{more}',
+      item: '{item}',
+      have: '{have}',
+      substitute: '{substitute}',
+      items: '{items}'
+    }) ?? k
+  ])
+);
 // The boards the lesson works with that learners can choose (EL-35): shown when there is a choice.
 const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
   data.controllers.includes(b.id)
@@ -315,6 +354,15 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       </p>
     )}
     <WhereToBuyAll parts={needs.map((n) => ({ name: n.item, links: whereToBuy(n.part) }))} />
+    {readyOpen && (
+      <div
+        class="ready"
+        data-ready
+        data-needs={JSON.stringify(readyNeeds)}
+        data-labels={JSON.stringify(readyLabels)}
+        hidden
+      />
+    )}
     <p class="kit-link">
       <a href={localHref(`/kit/?lessons=${lesson.id}`)}>{m.kit_make()}</a>
     </p>
@@ -449,6 +497,10 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
 </BaseLayout>
 
 <script>
+  const ready = document.querySelector<HTMLElement>('[data-ready]');
+  if (ready) void import('../../inventory/ready-start').then(({ start }) => start(ready));
+</script>
+<script>
   import '../../store/kit-link';
 </script>
 
@@ -505,6 +557,14 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  .ready {
+    margin-block: var(--space-4);
+    padding: var(--space-3);
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-soft);
+    color: var(--color-on-soft);
   }
 
   .missions {
