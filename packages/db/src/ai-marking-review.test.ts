@@ -333,3 +333,51 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
     expect(await report(TEACHER, alloc)).toEqual([]);
   });
 });
+
+describe('AI first moderation of marking, the screens (ASM-8b2)', () => {
+  it('tells the markbook whether it is open, and keeps the teacher’s response', async () => {
+    const { alloc, k1, k3 } = await marked();
+    await save(alloc, k3, 0, 'excused', null, 'illness');
+    const state = (who: string) =>
+      t.as<{ open: boolean; can_ask: boolean; requested_at: string | null }>(
+        who,
+        `select * from public.marking_ai_state($1)`,
+        [alloc]
+      );
+    expect(await state(TEACHER)).toEqual([{ open: false, can_ask: false, requested_at: null }]);
+    await switchOn();
+    expect(await state(DH)).toMatchObject([{ open: true, can_ask: false }]);
+    expect(await state(TEACHER)).toMatchObject([{ open: true, can_ask: true }]);
+    await expect(state(PARENT)).rejects.toThrow(/SMT/);
+
+    await t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc]);
+    expect((await state(TEACHER))[0]?.requested_at).not.toBeNull();
+    await t.as(TEACHER, `select public.respond_ai_marking($1, $2, $3)`, [
+      alloc,
+      k1,
+      'Same photo: they built it together, as the task allows.'
+    ]);
+    await expect(
+      t.as(DH, `select public.respond_ai_marking($1, $2, 'No')`, [alloc, k1])
+    ).rejects.toThrow(/teacher responds/);
+    await expect(
+      t.as(TEACHER, `select public.respond_ai_marking($1, $2, $3)`, [alloc, k1, 'x'.repeat(301)])
+    ).rejects.toThrow(/300/);
+    const rows = await t.as<{ learner_id: string; response: string | null }>(
+      DH,
+      `select learner_id, response from public.marking_ai_report($1)`,
+      [alloc]
+    );
+    expect(rows.find((r) => r.learner_id === k1)?.response).toMatch(/built it together/);
+    await t.as(TEACHER, `select public.respond_ai_marking($1, $2, '  ')`, [alloc, k1]);
+    expect(
+      (
+        await t.as<{ learner_id: string; response: string | null }>(
+          TEACHER,
+          `select learner_id, response from public.marking_ai_report($1)`,
+          [alloc]
+        )
+      ).find((r) => r.learner_id === k1)?.response
+    ).toBeNull();
+  });
+});

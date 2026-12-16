@@ -10,6 +10,7 @@
   // marks to the learners once every marked learner has feedback. Nicknames only.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
+  import MarkingAiReport from './MarkingAiReport.svelte';
   import ModerationReport from './ModerationReport.svelte';
   import IrregularityReport from './IrregularityReport.svelte';
   import {
@@ -356,6 +357,12 @@
     <p class="muted">{fill(t('task_mark_signed_off'), { date: signedAt.slice(0, 10) })}</p>
   {/if}
   {#if rows}<ModerationReport {client} {labels} {allocationId} />{/if}
+  {#if rows}<MarkingAiReport
+      {client}
+      {labels}
+      {allocationId}
+      names={Object.fromEntries(rows.map((r) => [r.learner_id, r.nickname]))}
+    />{/if}
   <ul class="rows">
     {#each rows ?? [] as r (r.learner_id)}
       <li>
