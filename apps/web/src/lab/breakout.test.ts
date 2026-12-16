@@ -182,4 +182,44 @@ describe('wiring mistakes (EL-23)', () => {
     expect(mistakes(c)).toEqual([{ key: 'lab_warn_bypassed', part: 'led1' }]);
     expect(mistakes(nightLight)).toEqual([]);
   });
+
+  it('finds an LED the wrong way round with no current flowing (the user report)', () => {
+    // + long leg on GND, − short leg on P0: P0 is off, so the engine sees nothing yet.
+    const c: Circuit = {
+      parts: [
+        ...nightLight.parts.slice(0, 1),
+        { id: 'led1', kind: 'led', at: { anode: 'b9', cathode: 'b12' }, props: { colour: 'red' } }
+      ],
+      wires: [
+        { id: 'w1', from: 'mb.GND', to: 'c9' },
+        { id: 'w2', from: 'mb.P0', to: 'c12' }
+      ]
+    };
+    expect(mistakes(c)).toEqual([{ key: 'lab_warn_reversed', part: 'led1' }]);
+    // − leg on 3V is reversed too.
+    const onSupply: Circuit = {
+      parts: c.parts,
+      wires: [
+        { id: 'w1', from: 'mb.P0', to: 'c9' },
+        { id: 'w2', from: 'mb.3V', to: 'c12' }
+      ]
+    };
+    expect(mistakes(onSupply)).toEqual([{ key: 'lab_warn_reversed', part: 'led1' }]);
+  });
+
+  it('greys GND for an LED’s + leg and 3V for its − leg', () => {
+    const c: Circuit = {
+      parts: [
+        ...nightLight.parts.slice(0, 1),
+        { id: 'led1', kind: 'led', at: { anode: 'b9', cathode: 'b12' }, props: { colour: 'red' } }
+      ],
+      wires: []
+    };
+    const plus = legChoices(c, 'led1', 'anode');
+    expect(plus.find((t) => t.name === 'GND')?.reason).toBe('lab_unsafe_reversed');
+    expect(plus.find((t) => t.name === 'P0')?.reason).toBeNull();
+    const minus = legChoices(c, 'led1', 'cathode');
+    expect(minus.find((t) => t.name === '3V')?.reason).toBe('lab_unsafe_reversed');
+    expect(minus.find((t) => t.name === 'GND')?.reason).toBeNull();
+  });
 });

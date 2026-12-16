@@ -699,6 +699,10 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     // The short leg to GND.
     await page.getByRole('button', { name: 'led1 − short leg → not joined' }).click();
     await expect(picker).toBeVisible();
+    // The short leg on 3V would put the LED the wrong way round, so that choice is greyed.
+    const wrongWay = picker.getByRole('button', { name: /^3V/ });
+    await expect(wrongWay).toBeDisabled();
+    await expect(wrongWay).toContainText('wrong way round');
     await picker.getByRole('button', { name: /^GND/ }).click();
     await expect(picker).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'led1 − short leg → GND' })).toBeVisible();
