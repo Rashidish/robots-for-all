@@ -25,6 +25,9 @@
   import { mySessions, type MySession } from '../live/learner';
   import {
     admit,
+    camLink,
+    camStatus,
+    camsOf,
     cancel,
     classLearners,
     classNames,
@@ -41,6 +44,7 @@
     mySchools,
     namesByIdentity,
     namesClass,
+    newCam,
     inviteCohost,
     people as loadPeople,
     remove,
@@ -53,8 +57,10 @@
     studioError,
     studioQuestions,
     studioState,
+    uncam,
     uncohost,
     type CohostChoice,
+    type PhoneCam,
     type Hand,
     type Person,
     type Place,
@@ -167,12 +173,13 @@
 
   async function refresh() {
     if (!token || !sessionId) return;
-    const [s, p, h, q, m] = await Promise.all([
+    const [s, p, h, q, m, c] = await Promise.all([
       studioState(fetch, token, sessionId),
       loadPeople(fetch, token, sessionId),
       loadHands(fetch, token, sessionId),
       studioQuestions(fetch, token, sessionId),
-      loadMics(fetch, token, sessionId)
+      loadMics(fetch, token, sessionId),
+      camsOf(fetch, token, sessionId)
     ]);
     if (!s.ok) {
       message = t(studioError(s.error));
@@ -183,6 +190,8 @@
     if (h.ok) raised = h.value;
     if (q.ok) asked = q.value;
     if (m.ok) micOn = m.value;
+    if (c.ok) phones = c.value;
+    if (qr && !phones.some((x) => x.id === qr?.id && !x.claimed)) qr = null;
     nowMs = Date.now();
     if (namesOn) await matchNames();
     if (state?.ended) {
@@ -304,9 +313,17 @@
     viewChoice: state?.view_choice ?? true,
     adaptive: state?.adaptive ?? true
   });
-  const liveNames = $derived(
-    liveCameras(sources, PLATFORM_DEFAULTS.maxCoachCameras).map((c) => c.name)
+  // Phone cameras (FR-6, LS-5b): codes waiting for a scan, and phones in the room.
+  let phones = $state<PhoneCam[]>([]);
+  let inRoom = $state<string[]>([]);
+  let qr = $state<{ id: number; name: string; link: string; image: string } | null>(null);
+  const phoneNames = $derived(
+    phones.filter((c) => camStatus(c, inRoom, media === 'on') === 'live').map((c) => c.name)
   );
+  const liveNames = $derived([
+    ...liveCameras(sources, PLATFORM_DEFAULTS.maxCoachCameras).map((c) => c.name),
+    ...phoneNames
+  ]);
   const meter = $derived(
     media === 'on' && state
       ? dataUse(
@@ -330,7 +347,10 @@
     }
     const lk = await import('livekit-client');
     const r = new lk.Room({ dynacast: true, adaptiveStream: false });
+    const seen = () => (inRoom = [...r.remoteParticipants.values()].map((p) => p.identity));
+    r.on(lk.RoomEvent.ParticipantConnected, seen).on(lk.RoomEvent.ParticipantDisconnected, seen);
     r.on(lk.RoomEvent.Disconnected, () => {
+      inRoom = [];
       for (const tr of sent.values()) tr.stop();
       sent.clear();
       previews = {};
@@ -361,6 +381,7 @@
         });
       }
       room = r;
+      seen();
       sources = found;
       media = 'on';
       mediaSince = Date.now();
@@ -423,6 +444,35 @@
     previews = Object.fromEntries(sent);
     if (!liveNames.includes(mainView)) mainView = liveNames[0] ?? '';
     if (!liveNames.includes(extraView) || extraView === mainView) extraView = '';
+  }
+
+  /** A new single-use code for a phone, shown as a QR code for 5 minutes (FR-6). */
+  async function addPhone(name?: string) {
+    if (!token || !sessionId || busy) return;
+    const taken = [...sources.map((c) => c.name), ...phones.map((c) => c.name)];
+    const fallback = t('live_studio_phone_n').replace('{n}', String(phones.length + 1));
+    busy = true;
+    const got = await newCam(fetch, token, sessionId, name ?? cameraName('', fallback, taken));
+    busy = false;
+    const made = got.ok ? got.value[0] : undefined;
+    if (!made) {
+      news = t(studioError(got.ok ? '' : got.error));
+      return;
+    }
+    const link = camLink(location.origin, made.code);
+    const { default: qrcode } = await import('qrcode-generator');
+    const code = qrcode(0, 'M');
+    code.addData(link);
+    code.make();
+    qr = { id: made.id, name: name ?? '', link, image: code.createDataURL(5, 4) };
+    await refresh();
+    qr = qr && { ...qr, name: phones.find((c) => c.id === made.id)?.name ?? qr.name };
+  }
+
+  async function removePhone(c: PhoneCam, again = false) {
+    await act(() => uncam(fetch, tk(), s(), c.id), 'live_studio_phone_removed');
+    if (qr?.id === c.id) qr = null;
+    if (again) await addPhone(c.name);
   }
 
   async function toggleCamera(c: CameraSource) {
@@ -872,6 +922,56 @@
             </div>
           {/if}
         {/if}
+
+        <h4>{t('live_studio_phones')}</h4>
+        <p class="hint">{t('live_studio_phones_hint')}</p>
+        {#if phones.length > 0}
+          <ul class="people">
+            {#each phones as c (c.id)}
+              {@const status = camStatus(c, inRoom, media === 'on')}
+              <li>
+                <span>{c.name} · {t(`live_studio_phone_${status}`)}</span>
+                {#if status === 'offline'}
+                  <button
+                    type="button"
+                    class="button secondary"
+                    disabled={busy}
+                    onclick={() => void removePhone(c, true)}
+                  >
+                    {t('live_studio_phone_again')}
+                  </button>
+                {/if}
+                <button
+                  type="button"
+                  class="button secondary"
+                  disabled={busy}
+                  onclick={() => void removePhone(c)}
+                >
+                  {t('live_studio_phone_remove')}
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if qr}
+          <figure class="qr">
+            <img src={qr.image} alt={t('live_studio_phone_qr_alt').replace('{name}', qr.name)} />
+            <figcaption>
+              {t('live_studio_phone_scan').replace('{name}', qr.name)}
+              <a href={qr.link} target="_blank" rel="noopener noreferrer">
+                {t('live_studio_phone_link')}
+              </a>
+            </figcaption>
+          </figure>
+        {/if}
+        <button
+          type="button"
+          class="button secondary"
+          disabled={busy}
+          onclick={() => void addPhone()}
+        >
+          {t('live_studio_phone_add')}
+        </button>
       </section>
     {/if}
 
@@ -1133,6 +1233,14 @@
 
   .meter {
     font-size: 0.9rem;
+  }
+
+  .qr img {
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
   }
 
   .sessions,

@@ -219,6 +219,42 @@ export function dataUse(
   return { standard: so.standard, dataSaver: so.dataSaver, per30: rate.standard };
 }
 
+/** A phone camera (FR-6): a code waiting to be scanned, or a phone that joined. */
+export interface PhoneCam {
+  id: number;
+  name: string;
+  expires_at: string;
+  claimed: boolean;
+  identity: string | null;
+}
+export const newCam = (f: Fetch, token: string, session: string, name: string) =>
+  rpc<{ id: number; code: string; expires_at: string }[]>(f, token, 'live_cam_new', {
+    p_session: session,
+    p_name: name
+  });
+export const camsOf = (f: Fetch, token: string, session: string) =>
+  rpc<PhoneCam[]>(f, token, 'live_cams_of', { p_session: session });
+/** Through the session service: it also ends the phone's connection. */
+export const uncam = (f: Fetch, token: string, session: string, camera: number) =>
+  post<{ media: boolean }>(f, token, '/live/api/uncam', { session, camera });
+
+/**
+ * The phone's link. The code travels after `#`, so it never reaches a server log or the
+ * address the browser sends; the page hands it to the session service itself.
+ */
+export const camLink = (origin: string, code: string) => `${origin}/live/cam/#c=${code}`;
+
+/** How the studio shows a phone camera: waiting for its scan, live in the room, or offline. */
+export function camStatus(
+  c: PhoneCam,
+  inRoom: readonly string[],
+  mediaOn: boolean
+): 'waiting' | 'live' | 'offline' | 'joined' {
+  if (!c.claimed) return 'waiting';
+  if (!mediaOn) return 'joined';
+  return c.identity && inRoom.includes(c.identity) ? 'live' : 'offline';
+}
+
 /** Seconds between refreshes of the people, hands and questions panels. */
 export const STUDIO_POLL_MS = 5000;
 
@@ -326,6 +362,7 @@ export function studioError(error: string): string {
   if (/has ended/.test(error)) return 'live_ended';
   if (/Not your session/.test(error)) return 'live_studio_not_yours';
   if (/co-host/.test(error)) return 'live_studio_cohost_bad';
+  if (/Too many phone cameras/.test(error)) return 'live_studio_phone_too_many';
   if (/recent sign-in/.test(error)) return 'live_studio_names_signin';
   if (/verified/.test(error)) return 'live_studio_names_unverified';
   return 'live_problem';

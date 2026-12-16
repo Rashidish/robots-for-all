@@ -185,5 +185,16 @@ describe('security headers', () => {
         );
       }
     });
+
+    it("allow a phone camera's page the camera but never the mic (LS-5b)", () => {
+      for (const path of ['/live/cam/*', '/:lang/live/cam/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=(self)');
+        expect(perms).toContain('microphone=()');
+        expect(block(path)['content-security-policy']).toBe(
+          block('/live/*')['content-security-policy']
+        );
+      }
+    });
   });
 });
