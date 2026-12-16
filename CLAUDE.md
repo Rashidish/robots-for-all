@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.04 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
+> **Version:** 1.05 (draft) · **Date:** 2026-12-15 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -225,6 +225,7 @@ lab: null                # electronics lab on the page with this starting circui
 lab_view: null           # with lab: locks the lab to one view, breakout | board | diagram (electronics lab EL-16)
 machine_drive: null      # with a starter_program: a Machines topic whose Try it machine the motor turns in the editor (machines TI-16)
 hardware: none           # none | microbit | microbit-motor
+controllers: [microbit-v2] # boards it works with: ids in content/controllers (default micro:bit V2)
 track: blocks            # blocks | python (Python pathway, enrichment beyond CAPS)
 stage: null              # python track only: 1 Read | 2 Edit | 3 Write | 4 Build (sets the editor's mode)
 program_checks: []       # with a starter_program, at most 5, ticked in the editor: { check: runs } | { check: goal } (needs world) | { check: number, min, max }
@@ -454,3 +455,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.02 | 2026-12-15 | Repo layout: `content/cyber/<id>/narration/` (cyber CY-b2: reviewed recordings with word timings for Read to me) |
 | 1.03 | 2026-12-15 | Commands: `npm run helper-safety` takes the prompt versions to test (cyber CY-d1: `adult-v2`, `child-v2`) |
 | 1.04 | 2026-12-15 | Owner decision: ADR-0030 accepted (ESP32 firmware from a computer or from the phone); repo layout `content/controllers` (electronics lab EL-j2a) |
+| 1.05 | 2026-12-15 | Lesson format: `controllers` (the boards a lesson works with, electronics lab EL-j2e); controller profiles reviewed and withdrawn in the back office (migration 0221) |

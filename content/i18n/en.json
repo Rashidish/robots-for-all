@@ -5920,5 +5920,6 @@
   "lab_board_why_strapping": "Use with care: the board reads this pin as it starts up. Wiring something to it can stop the board starting or sending a program.",
   "lab_board_why_serial": "Leave it alone: the board talks to the phone or computer through it.",
   "lab_board_why_flash": "Leave it alone: the board's memory chip uses it.",
-  "lab_board_why_input_only": "Use with care: this pin can only read. It can't switch an LED or a motor on."
+  "lab_board_why_input_only": "Use with care: this pin can only read. It can't switch an LED or a motor on.",
+  "lesson_code_boards": "Works with: {n}."
 }

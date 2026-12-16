@@ -33,6 +33,7 @@ import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
 import { featureOn } from '../../site';
+import { editorBoards } from '../../lab/profiles';
 
 export async function getStaticPaths() {
   const lessons = await getLessons();
@@ -129,6 +130,10 @@ const basicsNote = basicsTitle && needsBasics(lesson.data);
 const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
 const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
+// The boards the lesson works with that learners can choose (EL-35): shown when there is a choice.
+const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
+  data.controllers.includes(b.id)
+);
 ---
 
 <BaseLayout title={data.title}>
@@ -391,6 +396,15 @@ const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
             ? m.lesson_code_microbit()
             : m.lesson_code_microbit_motor()}
       </p>
+      {data.hardware !== 'none' && editorBoards(__RFA_SHOW_DRAFTS__).length > 1 && (
+        <p data-testid="lesson-boards">
+          {m.lesson_code_boards({
+            n: lessonBoards
+              .map((b) => (m as unknown as Record<string, () => string>)[b.name]?.() ?? b.name)
+              .join(', ')
+          })}
+        </p>
+      )}
       <p>
         <a class="button" href={localHref(starter)}>
           {m.lesson_open_in_editor()}

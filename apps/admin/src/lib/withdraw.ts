@@ -18,6 +18,7 @@ import { ELECTRONICS, ELECTRONICS_MAP } from './electronics';
 import { MACHINE } from './machines';
 import { CIRCUIT } from './circuits';
 import { CYBER } from './cyber';
+import { CONTROLLER } from './controllers';
 import { readItems, readLessons } from './review';
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
@@ -30,7 +31,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   electronics: 'Electronics topic',
   electronics_map: 'Electronics map',
   circuit: 'Lab circuit',
-  cyber: 'Cyber topic'
+  cyber: 'Cyber topic',
+  controller: 'Controller profile'
 };
 
 export interface LiveItem {
@@ -47,10 +49,10 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
  * seasons, published Machines, Electronics and Cyber topics, published Electronics maps and
- * published lab circuits.
+ * published lab circuits and controller profiles.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
-  const [lessons, worlds, seasons, machines, electronics, maps, circuits, cyber] =
+  const [lessons, worlds, seasons, machines, electronics, maps, circuits, cyber, controllers] =
     await Promise.all([
       readLessons(gh),
       gh.listDir('content/worlds'),
@@ -59,7 +61,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
       readItems(gh, ELECTRONICS),
       readItems(gh, ELECTRONICS_MAP),
       readItems(gh, CIRCUIT),
-      readItems(gh, CYBER)
+      readItems(gh, CYBER),
+      readItems(gh, CONTROLLER)
     ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
@@ -85,6 +88,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'circuit', id: c.id, label: c.id });
   for (const t of cyber.filter((x) => x.status === 'published'))
     out.push({ type: 'cyber', id: t.id, label: `${t.title} (${t.id})` });
+  for (const c of controllers.filter((x) => x.status === 'published'))
+    out.push({ type: 'controller', id: c.id, label: c.id });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }
