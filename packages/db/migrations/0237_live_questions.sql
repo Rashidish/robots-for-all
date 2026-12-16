@@ -227,3 +227,6 @@ grant execute on function public.live_hand(uuid, boolean), public.live_ask(uuid,
   public.live_questions_for(uuid), public.live_question_set(uuid, bigint, text),
   public.live_hands(uuid), public.live_hand_down(uuid, text), public.live_my_hand(uuid)
   to authenticated;
+
+-- LS-3b: the module follows the site's live_sessions feature switch too.
+update public.modules set feature = 'live_sessions' where id = 'live_sessions';
