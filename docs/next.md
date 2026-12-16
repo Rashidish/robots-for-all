@@ -20,6 +20,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-16 (planning chat): §7 collect the minimum: learners' birth year and month, entered by the parent, approved for impact age groups and event age categories (access and profile AP-17a).
 - 2026-12-16 (planning chat): §2.6 free at the core: registering is free, and anyone can try the first 5 of everything without registering (spec `docs/specs/access-and-profile.md`).
 
 
@@ -631,11 +632,12 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **VO-d: lessons and safety notes voiced**; then Cyber, parent voice notes, Machines and Electronics topics, simulator phrases, teacher courses and events.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
 
-### Access tiers and the learner profile for life (spec `docs/specs/access-and-profile.md` v0.2, approved in principle 2026-12-16)
+### Access tiers and the learner profile for life (spec `docs/specs/access-and-profile.md` v0.3, approved in principle 2026-12-16)
 
 - [ ] **AP-a: access tiers** (AP-1 to AP-5): signed out, the first 5 of everything; *Stay safe* and the help, privacy and impact pages always open; competitions, events, leaderboards, badges, certificates, the helper and the rest need registration; *Register free to keep going* on the 6th item; enforced by the server; the limit a back-office setting.
 - [ ] **AP-b: the adult tier and evaluation passes** (AP-6, AP-10): free adult registration with a one-time code and a neutral age screen (full birth date asked, only year and month kept, no quick retry, underage accounts moved to the learner route; AP-6a); read-only every lesson; evaluation passes for funders (named, 30 days, revocable, logged).
 - [ ] **AP-c: sign-in without a card** (AP-12, AP-13, AP-16): robot names for Grade 3 and up, two pictures and four number tiles for Junior, the picture PIN; limits per device and address with alerts; new-device notices; *I forgot* resets.
+- [ ] **AP-e: learners' birth year and month** (AP-17a): entered by the parent (or the school) at enrolment, no day, encrypted; age groups for impact reports; age categories in competitions and events (organisers see only the category); replaces the age band at enrolment; existing learners asked at their next parent confirmation. Waits for the lawyer (lawyer review §3.6).
 - [ ] **AP-d: moving school and lost devices** (AP-14, AP-15): the new school asks, the parent approves by code; badges and history move, formal marks stay; one-tap sign-out of an old device. Waits for the lawyer (lawyer review §3.6).
 
 ### Junior tab (spec `docs/specs/junior-tab.md` v0.1, approved in principle 2026-12-16)

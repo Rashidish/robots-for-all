@@ -1,6 +1,6 @@
 # Spec: Access tiers and the learner profile for life
 
-> **Version:** 0.2 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: M5 (`docs/specs/M5-teach.md`: enrolment, consent, learner sign-in, one profile for life), family groups (`docs/specs/M5-family-and-personal.md`), foundations, the Junior tab (`docs/specs/junior-tab.md`), modules, impact reporting. Applies to everyone, every age.
 
 ## 1. Purpose
@@ -14,6 +14,7 @@ Learners must be able to learn on their own, on any device, at school, at home o
 - **No card in daily use:** older learners sign in with a robot name and picture PIN; **Junior** with **two pictures and four number tiles**, then the picture PIN. QR cards stay only as a backup.
 - **A general adult tier** for any adult (18+), kept for all, behind a **neutral age screen**: the full birth date is asked to check 18+, and only the **year and month** are kept, for age groups in impact reports (owner, 2026-12-16).
 - **Evaluation passes** for funders and evaluators.
+- **Learners' birth year and month** are collected too (by the parent, no day), because some competitions and events run by age group (owner, 2026-12-16).
 
 ## 3. Requirements
 
@@ -49,7 +50,8 @@ Learners must be able to learn on their own, on any device, at school, at home o
 | AP-14 | **Lost or broken device:** nothing is lost, because it is all on the profile; the learner signs in on the new device; a parent or teacher can sign the old device out in one tap. |
 | AP-15 | **Moving school or club:** the new school asks to add the learner; the parent approves with a one-time code by WhatsApp or SMS (the consent names the new organisation). **Moves:** badges, certificates, projects, informal progress, lesson history. **Stays with the old school:** its formal assessment marks and records (the school's and SA-SAMS's); the old school loses access to the learner's new activity. |
 | AP-16 | **Forgotten sign-in:** the learner taps *I forgot*; the parent and teacher get a one-tap reset notice, so the child need not find them. |
-| AP-17 | **Minimal data:** for learners, nickname, robot name or picture name, grade band, the consents; no surname, photo or birthdate (CLAUDE.md §7). For adults, the email or phone for the one-time code and the birth year and month (AP-6a). The family can export or delete the profile at any time. |
+| AP-17 | **Minimal data:** for learners, nickname, robot name or picture name, **birth year and month** (AP-17a), the consents; no surname, photo or full birthdate (CLAUDE.md §7). For adults, the email or phone for the one-time code and the birth year and month (AP-6a). The family can export or delete the profile at any time. |
+| AP-17a | **Learners' birth year and month (owner, 2026-12-16):** entered by the parent (or by the school from its records) at enrolment, never by the child; no day. Same safeguards as other personal data (encrypted at rest, row-level security). Used only to work out: the **age group** for impact reports (counts only, groups of 10+); **eligibility for age categories** in competitions and events (organisers see the category, such as *Under 12 on 1 March*, never the year or month); and the grade band check. It replaces the age band entered at enrolment today; existing learners get it at their next parent confirmation. |
 
 ## 4. Threat notes
 
@@ -64,6 +66,7 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 5. Moving school: after the parent's code, the new school sees the learner's badges and history; the old school keeps its formal marks and sees nothing new.
 6. An evaluation pass opens everything read-only for 30 days and stops at once when revoked.
 7. 200 failed sign-ins from one address in a minute are stopped and alert an admin.
+9. A parent enrols a child with a birth year and month; an event with an *Under 12* category accepts or refuses the child, and the organiser sees only the category.
 8. An adult registers with a full birth date; the database holds only the year and month; a date under 18 leads to the learner route and the device cannot retry for 24 hours.
 
 ## 6. Work plan (queued in `docs/next.md`)
@@ -78,5 +81,6 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-16 | AP-17a (owner): learners' birth year and month, entered by the parent, for impact age groups and age categories in competitions and events; organisers see only the category |
 | 0.2 | 2026-12-16 | AP-6a (owner): the neutral age screen; full birth date asked, only year and month kept for impact age groups; no quick retry; underage adult accounts paused and moved; higher-risk roles never rely on it |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |

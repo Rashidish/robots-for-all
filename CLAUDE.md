@@ -250,7 +250,7 @@ Teachers and content editors must be able to add a lesson without touching code.
 ## 7. Security, privacy and child safety
 
 - **POPIA first.** Learners under 18 are children under POPIA: get consent from a parent or guardian, and the school where relevant. Record the legal basis for every piece of personal data.
-- **Collect the minimum.** No learner surnames, photos, ID numbers, exact birthdates or locations unless a spec justifies it and it's approved.
+- **Collect the minimum.** No learner surnames, photos, ID numbers, exact birthdates or locations unless a spec justifies it and it's approved. Learners' **birth year and month** (no day), entered by the parent, are approved for age groups in impact reports and age categories in events (owner, 2026-12-16; `docs/specs/access-and-profile.md` AP-17a).
 - **Learner accounts** can be created by a teacher or parent; learners may use a nickname.
 - **No personal data to AI.** Strip names and identifiers before any call to the AI. Log prompts without personal data.
 - **Live sessions:** only verified coaches host; coach camera on, learner cameras off. No private 1:1 chat between adults and learners.
