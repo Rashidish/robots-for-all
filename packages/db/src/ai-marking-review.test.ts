@@ -212,6 +212,11 @@ const switchOn = async () => {
       where organisation_id = $1`,
     [school]
   );
+  // The calibration gate (ASM-8c1): practicals marked from photos, this prompt.
+  await t.as(
+    ROOT,
+    `select public.record_ai_calibration('marking', 'practical', 'photo', 'mark-1', 50, 46, null)`
+  );
 };
 const consent = (learner: string) =>
   t.as(PARENT, `select public.set_ai_checks_consent($1, true, '1.0')`, [learner]);
@@ -283,7 +288,7 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
     expect(rows.find((r) => r.learner_id === k3)).toBeUndefined(); // excused: nothing to look at
 
     const runs = await t.service<{ run_id: string; photo_keys: string[]; percent: number }>(
-      `select * from public.ai_marking_take(5)`
+      `select * from public.ai_marking_take(5, 'mark-1')`
     );
     expect(runs).toHaveLength(1);
     expect(runs[0]).toMatchObject({ percent: 77.5 });
@@ -294,10 +299,10 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
       runs[0]?.run_id
     ]);
     expect(keys.map((k) => k.key)).toEqual(runs[0]?.photo_keys);
-    expect(await t.service(`select * from public.ai_marking_take(5)`)).toEqual([]);
-    await expect(t.as(TEACHER, `select * from public.ai_marking_take(5)`)).rejects.toThrow(
-      /permission denied/
-    );
+    expect(await t.service(`select * from public.ai_marking_take(5, 'mark-1')`)).toEqual([]);
+    await expect(
+      t.as(TEACHER, `select * from public.ai_marking_take(5, 'mark-1')`)
+    ).rejects.toThrow(/permission denied/);
 
     // The AI would give less: 27.5 points off adds mark_far. The teacher's mark is unchanged.
     const [ok] = await t.service<{ ok: boolean }>(
@@ -321,7 +326,9 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
     await switchOn();
     await consent(k0);
     await t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc]);
-    const [run] = await t.service<{ run_id: string }>(`select * from public.ai_marking_take(5)`);
+    const [run] = await t.service<{ run_id: string }>(
+      `select * from public.ai_marking_take(5, 'mark-1')`
+    );
     await save(alloc, k0, 1, 'marked', marks([20]));
     const [res] = await t.service<{ ok: boolean }>(
       `select public.ai_marking_record($1, 'agree', 100, 0.9, null, 'm', 'mark-1') as ok`,
@@ -344,7 +351,9 @@ describe('AI first moderation of marking, the screens (ASM-8b2)', () => {
         `select * from public.marking_ai_state($1)`,
         [alloc]
       );
-    expect(await state(TEACHER)).toEqual([{ open: false, can_ask: false, requested_at: null }]);
+    expect(await state(TEACHER)).toMatchObject([
+      { open: false, can_ask: false, requested_at: null }
+    ]);
     await switchOn();
     expect(await state(DH)).toMatchObject([{ open: true, can_ask: false }]);
     expect(await state(TEACHER)).toMatchObject([{ open: true, can_ask: true }]);
@@ -379,5 +388,109 @@ describe('AI first moderation of marking, the screens (ASM-8b2)', () => {
         )
       ).find((r) => r.learner_id === k1)?.response
     ).toBeNull();
+  });
+});
+
+describe('AI first moderation, reliability and cost (ASM-8c1)', () => {
+  const take = () =>
+    t.service<{ run_id: string }>(`select * from public.ai_marking_take(5, 'mark-1')`);
+  const record = (run: string | undefined) =>
+    t.service(
+      `select public.ai_marking_record($1, 'agree', 75, 0.9, null, 'claude-haiku-5-5', 'mark-1')`,
+      [run]
+    );
+  const settings = (changes: unknown) =>
+    t.as(ROOT, `select public.ai_moderation_settings_update($1::jsonb)`, [JSON.stringify(changes)]);
+  const requested = async () => {
+    const { alloc, k1, k3 } = await marked();
+    await save(alloc, k3, 0, 'excused', null, 'illness');
+    await switchOn();
+    await consent(k0);
+    await consent(k1);
+    await t.as(TEACHER, `select public.request_ai_marking_review($1)`, [alloc]);
+    return { alloc, k1 };
+  };
+
+  it('hands out nothing until a calibration of that prompt and evidence matched 90%', async () => {
+    await requested();
+    expect(await t.service(`select * from public.ai_marking_take(5, 'mark-2')`)).toEqual([]);
+    await t.owner(`delete from public.ai_calibrations`);
+    expect(await take()).toEqual([]);
+    await t.as(
+      ROOT,
+      `select public.record_ai_calibration('marking', 'practical', 'photo', 'mark-1', 50, 44, null)`
+    );
+    expect(await take()).toEqual([]); // 88%
+    await t.as(
+      ROOT,
+      `select public.record_ai_calibration('marking', 'practical', 'digital', 'mark-1', 50, 50, null)`
+    );
+    expect(await take()).toEqual([]); // photos are not digital work
+    await t.as(
+      ROOT,
+      `select public.record_ai_calibration('marking', 'practical', 'photo', 'mark-1', 50, 45, null)`
+    );
+    expect(await take()).toHaveLength(2);
+    await expect(
+      t.as(
+        TEACHER,
+        `select public.record_ai_calibration('marking', 'practical', 'photo', 'mark-1', 5, 5, null)`
+      )
+    ).rejects.toThrow(/owner/);
+    const [o] = await t.as<{ o: { calibrations: { passed: boolean }[] } }>(
+      ROOT,
+      `select public.ai_moderation_overview() as o`
+    );
+    expect(o?.o.calibrations.map((c) => c.passed)).toEqual([true, true, false]);
+  });
+
+  it('falls back to advisory or off when the SMT disagrees too often', async () => {
+    const { alloc, k1 } = await requested();
+    const [run] = await take();
+    await record(run?.run_id);
+    const mode = () =>
+      t.as<{ smt: boolean; mode: string }>(
+        DH,
+        `select smt, mode from public.marking_ai_state($1)`,
+        [alloc]
+      );
+    expect(await mode()).toEqual([{ smt: true, mode: 'live' }]);
+    await expect(
+      t.as(TEACHER, `select public.agree_ai_mark($1, $2, false)`, [alloc, k0])
+    ).rejects.toThrow(/SMT/);
+    const looked = await t.owner<{ learner_id: string }>(
+      `select learner_id from public.mark_ai_reviews where view is not null`
+    );
+    const done = looked[0]?.learner_id;
+    await t.as(DH, `select public.agree_ai_mark($1, $2, false)`, [alloc, done]);
+    expect(await mode()).toMatchObject([{ mode: 'live' }]); // no floor set: no fallback
+    await settings({ agreement_floor: 0.8, agreement_min: 1 });
+    expect(await mode()).toMatchObject([{ mode: 'advisory' }]);
+    expect(await take()).toEqual([]); // the other run was taken already
+    await settings({ fallback: 'off' });
+    await t.owner(`delete from public.mark_ai_runs`);
+    expect(await take()).toEqual([]);
+    await t.as(DH, `select public.agree_ai_mark($1, $2, true)`, [alloc, done]);
+    expect(await mode()).toMatchObject([{ mode: 'live' }]);
+    expect(await take()).toHaveLength(1);
+    await expect(
+      t.as(DH, `select public.agree_ai_mark($1, $2, true)`, [alloc, k1 === done ? k0 : k1])
+    ).rejects.toThrow(/has not looked/);
+    await expect(settings({ price: 1 })).rejects.toThrow(/unknown setting/);
+    await expect(
+      t.as(TEACHER, `select public.ai_moderation_settings_update('{}'::jsonb)`)
+    ).rejects.toThrow(/owner/);
+  });
+
+  it('stops at a school’s daily cap and carries on once it is lifted', async () => {
+    await requested();
+    await settings({ school_daily_cap: 1 });
+    const [first] = await t.service<{ run_id: string }>(
+      `select * from public.ai_marking_take(1, 'mark-1')`
+    );
+    await record(first?.run_id);
+    expect(await take()).toEqual([]);
+    await settings({ school_daily_cap: null, school_term_cap: 5 });
+    expect(await take()).toHaveLength(1);
   });
 });

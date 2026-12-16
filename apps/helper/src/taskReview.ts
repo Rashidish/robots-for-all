@@ -175,7 +175,10 @@ export async function runTaskReviews(
   if (!provider) return { ...report, skipped: 'provider' };
 
   const runs =
-    (await rpc<TaskRun[]>(env, deps, 'ai_task_review_take', { p_limit: TASKS_PER_JOB })) ?? [];
+    (await rpc<TaskRun[]>(env, deps, 'ai_task_review_take', {
+      p_limit: TASKS_PER_JOB,
+      p_prompt: TASK_REVIEW_PROMPT_VERSION
+    })) ?? [];
   for (const run of runs) {
     let findings: Finding[] | null;
     try {
