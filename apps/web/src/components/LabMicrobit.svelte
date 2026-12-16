@@ -3,18 +3,21 @@
   // this phone and run it in the on-screen micro:bit (ADR-0006, the same simulator as the
   // editor). The pins it sets (P0, P1, P2) drive the circuit on the breadboard. The simulator
   // loads only when Run is pressed, so the lab stays light until then.
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import simulatorBuild from '../../simulator.json';
   import LabSerial from './LabSerial.svelte';
   import SimSensors from './SimSensors.svelte';
   import { type Sensor, sensorsFrom } from '../sim-sensors';
   import { addSerial, emptyLog, SERIAL_KEY, serialCsv } from '../lab/serial';
   import {
+    editorProgram,
     labPrograms,
+    openInEditor,
     type Outputs,
     type PinInput,
     pinLevel,
     pinName,
+    PROGRAMS_KEY,
     programFiles
   } from '../lab/program';
 
@@ -92,11 +95,63 @@
     programs = labPrograms(store());
     if (!programs.some((p) => p.id === chosen)) chosen = programs[0]?.id ?? '';
     window.addEventListener('message', onMessage);
+    window.addEventListener('storage', onStorage);
     return () => {
       window.removeEventListener('message', onMessage);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('keydown', onKey);
       onoutputs(null);
     };
   });
+
+  /** The code panel (EL-27): the code editor under the circuit, with one large Start/Stop. */
+  let codeOpen = $state(false);
+  let starting = $state(false);
+  let startButton: HTMLButtonElement | undefined = $state();
+
+  /** The editor in the panel saves to this phone; the lab keeps its list in step. */
+  function onStorage(event: StorageEvent) {
+    if (event.key !== PROGRAMS_KEY) return;
+    programs = labPrograms(store());
+    const open = codeOpen ? editorProgram(store()) : null;
+    if (open && !running) chosen = open;
+  }
+
+  async function openCode() {
+    if (chosen) openInEditor(store(), chosen);
+    codeOpen = true;
+    window.addEventListener('keydown', onKey);
+    await tick();
+    startButton?.focus();
+  }
+
+  function closeCode() {
+    codeOpen = false;
+    window.removeEventListener('keydown', onKey);
+    programs = labPrograms(store());
+    const open = editorProgram(store());
+    if (open && !running) chosen = open;
+  }
+
+  function onKey(event: KeyboardEvent) {
+    if (event.key === 'Escape') closeCode();
+  }
+
+  /** Start runs the program the editor has open; the editor saves 0.4 s after a change. */
+  function startFromPanel() {
+    if (running) {
+      stop();
+      return;
+    }
+    starting = true;
+    setTimeout(() => {
+      programs = labPrograms(store());
+      chosen = editorProgram(store()) ?? chosen;
+      starting = false;
+      if (programs.some((p) => p.id === chosen)) run();
+      else problem = t('lab_program_broken');
+    }, 500);
+  }
 
   function post(message: Record<string, unknown>) {
     frame?.contentWindow?.postMessage(message, window.location.origin);
@@ -195,7 +250,27 @@
   {:else}
     <p>{t('lab_program_none')}</p>
   {/if}
-  <p><a href="/code/">{t('lab_program_editor')}</a></p>
+  <p class="code-links">
+    <button type="button" onclick={openCode} aria-expanded={codeOpen}>{t('lab_code_open')}</button>
+    <a href="/code/">{t('lab_program_editor')}</a>
+  </p>
+  {#if codeOpen}
+    <div class="code-panel" role="region" aria-label={t('lab_code_title')}>
+      <div class="code-bar">
+        <button
+          bind:this={startButton}
+          type="button"
+          class={running ? 'start stop' : 'start primary'}
+          disabled={starting}
+          onclick={startFromPanel}
+        >
+          {running ? t('lab_code_stop') : t('lab_code_start')}
+        </button>
+        <button type="button" class="close" onclick={closeCode}>{t('lab_code_close')}</button>
+      </div>
+      <iframe class="editor" src="/code/lab/" title={t('lab_code_title')}></iframe>
+    </div>
+  {/if}
   {#if wanted}
     <iframe bind:this={frame} {src} title={t('lab_part_microbit')} allow="autoplay"></iframe>
     {#if running && sensors.length}
@@ -207,7 +282,7 @@
 </section>
 
 <style>
-  iframe {
+  iframe:not(.editor) {
     display: block;
     width: 100%;
     max-width: 280px;
@@ -218,6 +293,74 @@
 
   .problem {
     color: var(--color-error);
+  }
+  .code-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+  }
+  /* The code panel slides up over the bottom of the page, the circuit still in sight above it. */
+  .code-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    block-size: 62dvh;
+    background: #fff;
+    border-top: 1px solid #e7eaec;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 16px rgb(11 46 51 / 15%);
+    animation: slide-up 0.2s ease-out;
+  }
+  .code-bar {
+    display: flex;
+    gap: var(--space-2, 0.5rem);
+    padding: var(--space-2, 0.5rem);
+  }
+  .code-bar button {
+    min-block-size: 3rem;
+    padding-inline: var(--space-4, 1rem);
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .code-bar .start {
+    flex: 1;
+    font-size: 1.125rem;
+    border: none;
+    background: #087e8b;
+    color: #fff;
+  }
+  .code-bar .start:hover {
+    background: #06606a;
+  }
+  .code-bar .start.stop {
+    background: #0b2e33;
+  }
+  .code-bar .close {
+    border: 1px solid #087e8b;
+    background: #fff;
+    color: #06606a;
+  }
+  .editor {
+    flex: 1;
+    inline-size: 100%;
+    border: 0;
+    border-top: 1px solid #e7eaec;
+  }
+  @keyframes slide-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .code-panel {
+      animation: none;
+    }
   }
   .sensors-about {
     margin-block: var(--space-2, 0.5rem) 0;

@@ -299,6 +299,75 @@ test.describe('The micro:bit in the lab (electronics lab EL-7)', () => {
   });
 });
 
+test.describe('The code panel (electronics lab EL-27)', () => {
+  test('write the code under the circuit; one large Start runs it and lights the LED', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      if (window.localStorage.getItem('rfa-code-v1')) return;
+      window.localStorage.setItem(
+        'rfa-code-v1',
+        JSON.stringify({
+          current: 'p2',
+          programs: {
+            p1: {
+              id: 'p1',
+              name: 'Light P0',
+              updated: 2,
+              workspace: {},
+              python: 'from microbit import *\npin0.write_digital(1)\nwhile True:\n    sleep(100)\n'
+            },
+            p2: { id: 'p2', name: 'Other', updated: 1, workspace: {}, python: 'pass\n' }
+          }
+        })
+      );
+    });
+    await page.goto('/electronics/lab/');
+    const tray = page.getByRole('toolbar', { name: 'Parts' });
+    await page.getByText('Place by hole name').click();
+    const hole = page.getByRole('textbox', { name: 'Hole' });
+    const place = async (part: string, at: string) => {
+      await tray.getByRole('button', { name: part, exact: true }).click();
+      await hole.fill(at);
+      await page.getByRole('button', { name: 'Place', exact: true }).click();
+    };
+    await place('micro:bit', 'a1');
+    await place('Resistor', 'e3');
+    await place('LED', 'a6');
+    await page.getByRole('textbox', { name: 'From' }).fill('e7');
+    await page.getByRole('textbox', { name: 'To', exact: true }).fill('e2');
+    await page.getByRole('button', { name: 'Add wire' }).click();
+    const list = page.getByRole('list');
+
+    const program = page.getByRole('region', { name: 'micro:bit program' });
+    await expect(program.getByRole('combobox', { name: 'Program' })).toHaveValue('p1');
+    await program.getByRole('button', { name: 'Write the code here' }).click();
+    const panel = page.getByRole('region', { name: 'Code panel' });
+    // The editor opens the program chosen in the lab, without the site around it.
+    const editor = panel.frameLocator('iframe');
+    await expect(editor.locator('.blocklyWorkspace').first()).toBeAttached({ timeout: 30_000 });
+    await expect(editor.getByRole('navigation')).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () =>
+          (JSON.parse(localStorage.getItem('rfa-code-v1') ?? '{}') as { current?: string }).current
+      )
+    ).toBe('p1');
+
+    await panel.getByRole('button', { name: 'Start' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: lit/ })).toBeVisible({
+      timeout: 30_000
+    });
+    await panel.getByRole('button', { name: 'Stop' }).click();
+    await expect(list.getByRole('button', { name: /LED \(Red\).*: dark/ })).toBeVisible();
+
+    // Escape closes the panel; the lab still shows the program the editor had open.
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(program.getByRole('combobox', { name: 'Program' })).toHaveValue('p1');
+  });
+});
+
 test.describe('The micro:bit reads the circuit (electronics lab EL-c3b)', () => {
   test('a push button on P2 turns the LED on P0 on through the program', async ({ page }) => {
     await page.addInitScript(() => {
