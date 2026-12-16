@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { NEW_PROGRAM, type Program } from '../../../../packages/blocks/src/index';
 import { loadStore } from '../code/storage';
 import {
+  boardLights,
+  boardMessage,
   codeMessage,
   copyToMyPrograms,
   decodeCode,
@@ -69,5 +71,26 @@ describe('live code sharing (LS-6a)', () => {
     expect(store.current).toBe(b);
     expect(store.programs[a ?? '']?.name).toBe('Coach code');
     expect(copyToMyPrograms(undefined, m, 'Coach code')).toBeNull();
+  });
+
+  it('passes the micro:bit display and pins on, checked (LS-6b)', () => {
+    const heart = '.#.#./#####/#####/.###./..#..';
+    const m = boardMessage(heart, [0, 1, 50]);
+    expect(m).toEqual({ t: 'board', display: heart, pins: [0, 1, 50] });
+    expect(decodeCode(encodeCode(m as CodeMessage))).toEqual(m);
+    expect(boardLights(heart).filter(Boolean)).toHaveLength(16);
+    expect(boardLights(heart)).toHaveLength(25);
+    for (const [display, pins] of [
+      ['.#.#./#####/#####/.###.', [0, 0, 0]],
+      ['<img>/#####/#####/.###./..#..', [0, 0, 0]],
+      [heart, [0, 0]],
+      [heart, [0, 0, 101]],
+      [heart, [0, 0.5, 0]],
+      [heart, 'pins'],
+      [7, [0, 0, 0]]
+    ] as const) {
+      expect(boardMessage(display, pins)).toBeNull();
+    }
+    expect(decodeCode(JSON.stringify({ t: 'board', display: heart }))).toBeNull();
   });
 });

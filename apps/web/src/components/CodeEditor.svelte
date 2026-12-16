@@ -585,6 +585,10 @@
     const program = currentProgram();
     if (program) liveChannel.postMessage({ t: 'program', name, program });
   }
+  /** The on-screen micro:bit's display and pins, to the studio while sharing (LS-6b). */
+  function shareBoard(display: string, pins: [number, number, number]) {
+    if (liveShare && liveChannel) liveChannel.postMessage({ t: 'board', display, pins });
+  }
   onMount(() => {
     if (typeof BroadcastChannel === 'undefined') return;
     const channel = new BroadcastChannel(CODE_CHANNEL);
@@ -1422,6 +1426,7 @@
         onstop={() => sim2?.stop()}
         onresult={recordRun}
         machine={drivenMachine}
+        onboard={liveShare ? shareBoard : undefined}
       />
     {:else}
       <div class="sim-wait" aria-hidden="true"></div>

@@ -19,12 +19,40 @@ export const CODE_CHANNEL = 'rfa-live-code';
 /** How often the studio says it is listening while Show code is on. */
 export const STUDIO_HELLO_MS = 2000;
 
+/** The on-screen micro:bit's state (LS-6b): the 5 × 5 display as "#." rows joined by "/", and pins P0–P2. */
+export type BoardMessage = { t: 'board'; display: string; pins: [number, number, number] };
+
 export type CodeMessage =
-  { t: 'code'; name: string; program: Program; python?: string } | { t: 'hide' };
+  { t: 'code'; name: string; program: Program; python?: string } | { t: 'hide' } | BoardMessage;
 
 /** Between the editor and the studio tabs. */
 export type ChannelMessage =
-  { t: 'studio' } | { t: 'program'; name: string; program: unknown; python?: string };
+  | { t: 'studio' }
+  | { t: 'program'; name: string; program: unknown; python?: string }
+  | { t: 'board'; display: unknown; pins: unknown };
+
+/** How often, at most, the editor passes the micro:bit's state on (4 times a second). */
+export const BOARD_EVERY_MS = 250;
+const PICTURE = /^[#.]{5}(\/[#.]{5}){4}$/;
+
+/** A board message from parts that came from elsewhere, checked; null when they don't pass. */
+export function boardMessage(display: unknown, pins: unknown): BoardMessage | null {
+  if (typeof display !== 'string' || !PICTURE.test(display)) return null;
+  if (!Array.isArray(pins) || pins.length !== 3) return null;
+  const clean = pins.map((v) =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : null
+  );
+  if (clean.some((v) => v === null)) return null;
+  return { t: 'board', display, pins: clean as [number, number, number] };
+}
+
+/** The display's 25 lights, row by row: true when lit. */
+export const boardLights = (display: string): boolean[] =>
+  display
+    .split('/')
+    .join('')
+    .split('')
+    .map((c) => c === '#');
 
 export function encodeCode(m: CodeMessage): string {
   return JSON.stringify(m);
@@ -36,6 +64,7 @@ export function decodeCode(text: string): CodeMessage | null {
   try {
     const data = JSON.parse(text) as Record<string, unknown>;
     if (data['t'] === 'hide') return { t: 'hide' };
+    if (data['t'] === 'board') return boardMessage(data['display'], data['pins']);
     if (data['t'] !== 'code') return null;
     return codeMessage(data['name'], data['program'], data['python']);
   } catch {

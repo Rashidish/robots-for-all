@@ -5,7 +5,7 @@
   // main and one extra view), Data saver, Audio + code only, raise hand and questions. Learners
   // never publish anything: their token can't (FR-4). The media library loads only here, after
   // the learner taps Join. Observers (parents, teachers) see the views without hand or questions.
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
   import type { Room, RemoteTrack, RemoteTrackPublication } from 'livekit-client';
   import { moduleNotice, myModules } from '../account/modules';
   import { whoEnters } from '../competitions/entrant';
@@ -34,12 +34,15 @@
   import { publishLayers, type LiveSettings } from '../../../../packages/live/src/policy';
   import { coachExtra, lookOf, lookTransform, roleOf, switchesOf } from '../live/layout';
   import {
+    boardLights,
     CODE_TOPIC,
     copyToMyPrograms,
     decodeCode,
     mayShowCode,
+    type BoardMessage,
     type CodeMessage
   } from '../live/code';
+  import type { BlocksView } from '../live/blocks-view';
   import { toPython } from '../../../../packages/blocks/src/index';
 
   interface Props {
@@ -72,6 +75,43 @@
   let code = $state<Extract<CodeMessage, { t: 'code' }> | null>(null);
   let copied = $state(false);
   const codePython = $derived(code ? (code.python ?? toPython(code.program)) : '');
+  /** The coach's on-screen micro:bit (LS-6b): what its display and pins show. */
+  let board = $state<BoardMessage | null>(null);
+  const lights = $derived(board ? boardLights(board.display) : []);
+  /** Python (the default, no download) or blocks (Blockly loads on the first tap; LS-6b). */
+  let codeView = $state<'python' | 'blocks'>('python');
+  let blocksHost = $state<HTMLElement | null>(null);
+  let blocks: BlocksView | null = null;
+  let blocksLoading = $state(false);
+  async function showBlocks() {
+    codeView = 'blocks';
+    if (blocks || blocksLoading) return;
+    blocksLoading = true;
+    try {
+      const { blocksView } = await import('../live/blocks-view');
+      await tick();
+      if (blocksHost && code && codeView === 'blocks')
+        blocks = blocksView(blocksHost, code.program, labels);
+    } catch {
+      message = t('live_code_blocks_failed');
+      codeView = 'python';
+    } finally {
+      blocksLoading = false;
+    }
+  }
+  function showPython() {
+    codeView = 'python';
+    blocks?.dispose();
+    blocks = null;
+  }
+  $effect(() => {
+    const program = code?.program;
+    if (!program) {
+      untrack(showPython);
+      return;
+    }
+    untrack(() => blocks?.show(program));
+  });
   function copyCode() {
     if (!code) return;
     let store: Storage | undefined;
@@ -262,7 +302,12 @@
       if (!mayShowCode(roleOf(sender?.metadata))) return;
       const m = decodeCode(await reader.readAll());
       if (!m) return;
+      if (m.t === 'board') {
+        if (code) board = m;
+        return;
+      }
       code = m.t === 'code' ? m : null;
+      if (!code) board = null;
       copied = false;
     });
     const layers = () => publishLayers(settings).map((l) => l.quality);
@@ -575,7 +620,56 @@
         <h3 id="live-code-title">
           {t('live_code_title').replace('{name}', code.name || t('live_code_untitled'))}
         </h3>
-        <pre><code>{codePython}</code></pre>
+        <p class="views" role="group" aria-label={t('live_code_view')}>
+          <button
+            type="button"
+            class="plain"
+            aria-pressed={codeView === 'python'}
+            onclick={showPython}
+          >
+            {t('live_code_python')}
+          </button>
+          <button
+            type="button"
+            class="plain"
+            aria-pressed={codeView === 'blocks'}
+            onclick={() => void showBlocks()}
+          >
+            {t('live_code_blocks')}
+          </button>
+        </p>
+        {#if codeView === 'blocks'}
+          <div
+            class="blocks"
+            role="img"
+            aria-label={t('live_code_blocks_label')}
+            bind:this={blocksHost}
+          ></div>
+          {#if blocksLoading}<p role="status">{t('live_code_blocks_loading')}</p>{/if}
+        {:else}
+          <pre><code>{codePython}</code></pre>
+        {/if}
+        {#if board}
+          <h4>{t('live_code_board')}</h4>
+          <div
+            class="board"
+            role="img"
+            aria-label={t('live_code_board_label').replace(
+              '{n}',
+              String(lights.filter(Boolean).length)
+            )}
+          >
+            {#each lights as on, i (i)}
+              <span class={on ? 'led on' : 'led'}></span>
+            {/each}
+          </div>
+          <p class="hint">
+            {t('live_code_pins')
+              .replace('{p0}', String(board.pins[0]))
+              .replace('{p1}', String(board.pins[1]))
+              .replace('{p2}', String(board.pins[2]))}
+          </p>
+        {/if}
         {#if copied}
           <p role="status">
             {t('live_code_copied')} <a href="/code/">{t('live_code_open')}</a>
@@ -765,6 +859,44 @@
 
   .hint {
     font-size: var(--text-sm);
+  }
+
+  .views {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .views [aria-pressed='true'] {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .blocks {
+    height: 40vh;
+    min-height: 220px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1.5rem);
+    gap: 0.35rem;
+    padding: var(--space-2);
+    width: max-content;
+    background: var(--color-on-soft);
+    border-radius: var(--radius-card);
+  }
+
+  .led {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.2rem;
+    background: var(--color-control);
+  }
+
+  .led.on {
+    background: var(--color-error);
   }
 
   .code pre {

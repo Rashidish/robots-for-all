@@ -153,11 +153,12 @@ describe('security headers', () => {
   });
 
   describe('live help sessions (/live/*)', () => {
-    it('differ from the site policy only to reach our own media server', () => {
+    it("differ from the code editor's policy only to reach our own media server", () => {
+      // The code editor's style hashes are there for the read-only blocks view (LS-6b).
       for (const path of ['/live/*', '/:lang/live/*']) {
         const policy = block(path)['content-security-policy'] ?? '';
         expect(policy).toBe(
-          (all['content-security-policy'] ?? '').replace(
+          (block('/code/*')['content-security-policy'] ?? '').replace(
             "connect-src 'self';",
             "connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za;"
           )

@@ -354,9 +354,9 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **LS-5: phone as camera** (§10.5): QR flow, `/live/cam/`, expiry, reconnect.
   - [x] **LS-5a: codes and the session service** (2026-12-16, #PRUMbo, migration 0240): single-use, 5-minute codes for the host or a co-host; the phone claims one without signing in for a video-only token; remove a phone.
   - [x] **LS-5b: the pages** (2026-12-16, #PRUMbp): Add phone camera (QR) in the studio, `/live/cam/`, offline and new code, learners see phone cameras as the coach's.
-- [ ] **LS-6: live code sharing** (§10.6): program changes over the data channel, read-only editor, Copy to my programs, micro:bit state.
+- [x] **LS-6: live code sharing** (§10.6): program changes over the data channel, read-only editor, Copy to my programs, micro:bit state.
   - [x] **LS-6a: the program to learners** (2026-12-16, #PRUMbq): the code editor hands the program to the studio tab (same browser); the studio checks it and sends it on the data channel (to late joiners too); learners take it only from the coach or a co-host, see it as Python, and Copy to my programs.
-  - [ ] **LS-6b: blocks and the micro:bit**: a read-only blocks view on the learner's page, and the on-screen micro:bit's state (LEDs, pins).
+  - [x] **LS-6b: blocks and the micro:bit** (2026-12-16, #PRUMbr): a read-only blocks view on the learner's page, and the on-screen micro:bit's state (LEDs, pins).
 - [ ] **LS-7: safeguarding and back office** (§10.7): coach verification, reports queue, retention jobs, WhatsApp reminder opt-in.
 - [ ] ⏸ **LS-8: pilot** with two coaches at two schools or clubs; test-plan rows completed.
 

@@ -25,9 +25,11 @@
   import {
     CODE_CHANNEL,
     CODE_TOPIC,
+    boardMessage,
     codeMessage,
     encodeCode,
     STUDIO_HELLO_MS,
+    type BoardMessage,
     type CodeMessage
   } from '../live/code';
   import { mySessions, type MySession } from '../live/learner';
@@ -359,7 +361,8 @@
     r.on(lk.RoomEvent.ParticipantConnected, (p) => {
       seen();
       // Someone who joins while code is shown gets it straight away.
-      if (shown) void sendCode(shown, [p.identity]);
+      if (shown)
+        void sendCode(shown, [p.identity]).then(() => board && sendCode(board, [p.identity]));
     }).on(lk.RoomEvent.ParticipantDisconnected, seen);
     r.on(lk.RoomEvent.Disconnected, () => {
       inRoom = [];
@@ -531,6 +534,7 @@
   // joins later.
   let showing = $state(false);
   let shown = $state<Extract<CodeMessage, { t: 'code' }> | null>(null);
+  let board: BoardMessage | null = null;
   let codeChannel: BroadcastChannel | null = null;
   let hello: ReturnType<typeof setInterval> | null = null;
 
@@ -551,7 +555,22 @@
     const channel = new BroadcastChannel(CODE_CHANNEL);
     codeChannel = channel;
     channel.onmessage = (e: MessageEvent) => {
-      const d = e.data as { t?: unknown; name?: unknown; program?: unknown; python?: unknown };
+      const d = e.data as {
+        t?: unknown;
+        name?: unknown;
+        program?: unknown;
+        python?: unknown;
+        display?: unknown;
+        pins?: unknown;
+      };
+      if (d?.t === 'board') {
+        // The on-screen micro:bit (LS-6b): only alongside a program, and only as it changes.
+        const b = boardMessage(d.display, d.pins);
+        if (!b || !shown || JSON.stringify(board) === JSON.stringify(b)) return;
+        board = b;
+        void sendCode(b);
+        return;
+      }
       if (d?.t !== 'program') return;
       const m = codeMessage(d.name, d.program, d.python);
       if (!m || m.t !== 'code') return;
@@ -571,6 +590,7 @@
     if (showing && shown) void sendCode({ t: 'hide' });
     showing = false;
     shown = null;
+    board = null;
   }
 
   async function stopMedia() {

@@ -7,15 +7,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
 import { moduleShown } from '../../site';
+import { messageKeys } from '../../../../../packages/blocks/src/index';
 
 const open = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
+// The block words too, for the read-only blocks view (LS-6b).
+const blockWords = new Set(messageKeys().map((k) => k.toLowerCase()));
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('live_'))
+    .filter(([key]) => key.startsWith('live_') || blockWords.has(key))
     .map(([key, message]) => [
       key,
       // Placeholders stay as they are; the page fills them in.
-      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        name: '{name}',
+        p0: '{p0}',
+        p1: '{p1}',
+        p2: '{p2}'
+      })
     ])
 );
 ---
