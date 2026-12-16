@@ -16,11 +16,25 @@ export interface Player {
   onerror: (() => void) | null;
 }
 
+/** The phone's audio element behind the small Player the speaker needs. */
+function audioPlayer(src: string): Player {
+  const audio = new Audio(src);
+  const player: Player = {
+    play: () => audio.play(),
+    pause: () => audio.pause(),
+    onended: null,
+    onerror: null
+  };
+  audio.onended = () => player.onended?.();
+  audio.onerror = () => player.onerror?.();
+  return player;
+}
+
 export function clipSpeaker(
   phone: Speaker,
   phrases: Clips | null,
   opus: boolean,
-  makePlayer: (src: string) => Player = (src) => new Audio(src)
+  makePlayer: (src: string) => Player = audioPlayer
 ): Speaker {
   let playing: Player | null = null;
   let finish: (() => void) | null = null;
