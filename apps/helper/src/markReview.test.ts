@@ -22,10 +22,19 @@ const RUN: MarkRun = {
   runs: null,
   notes: ['My rhino nods. Call me on 082 555 1234.'],
   code_key: null,
-  photo_keys: ['sub/abc/99999999-9999-4999-8999-999999999999']
+  photo_keys: ['sub/abc/99999999-9999-4999-8999-999999999999'],
+  scan_keys: []
+};
+const SCANNED: MarkRun = {
+  ...RUN,
+  scan_keys: [
+    `scan/${'a'.repeat(32)}/77777777-7777-4777-8777-777777777771`,
+    `scan/${'a'.repeat(32)}/77777777-7777-4777-8777-777777777772`
+  ]
 };
 
-function world(opts: { answers?: string[]; filesOk?: boolean } = {}) {
+function world(opts: { answers?: string[]; filesOk?: boolean; run?: MarkRun } = {}) {
+  const run = opts.run ?? RUN;
   const calls: { fn: string; args: Record<string, unknown> }[] = [];
   const asked: { text: string; images: number }[] = [];
   const answers = [...(opts.answers ?? [])];
@@ -35,7 +44,11 @@ function world(opts: { answers?: string[]; filesOk?: boolean } = {}) {
       calls.push({ fn: 'files/moderate', args: JSON.parse(String(init?.body)) });
       if (opts.filesOk === false) return new Response('', { status: 502 });
       return Response.json({
-        files: RUN.photo_keys.map((key) => ({ key, type: 'image/webp', data: btoa('RIFF') }))
+        files: [...run.photo_keys, ...run.scan_keys].map((key) => ({
+          key,
+          type: key.startsWith('scan/') ? 'image/jpeg' : 'image/webp',
+          data: btoa('RIFF')
+        }))
       });
     }
     const fn = url.split('/rpc/')[1] ?? '';
@@ -46,7 +59,7 @@ function world(opts: { answers?: string[]; filesOk?: boolean } = {}) {
         : fn === 'helper_month_status'
           ? [{ spend_cents: 10, month_budget_cents: 1000 }]
           : fn === 'ai_marking_take'
-            ? [RUN]
+            ? [run]
             : null;
     return new Response(body === null ? '' : JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
@@ -100,15 +113,34 @@ describe('AI first moderation of marking (ASM-8b1)', () => {
     expect(w.asked[0]?.images).toBe(1);
     expect(w.calls.find((c) => c.fn === 'ai_marking_take')?.args).toEqual({
       p_limit: 10,
-      p_prompt: 'mark-1'
+      p_prompt: 'mark-2'
     });
     expect(w.calls.find((c) => c.fn === 'files/moderate')?.args).toEqual({ run: RUN.run_id });
     expect(w.calls.find((c) => c.fn === 'ai_marking_record')?.args).toMatchObject({
       p_run: RUN.run_id,
       p_view: 'agree',
       p_percent: 75,
-      p_prompt: 'mark-1'
+      p_prompt: 'mark-2'
     });
+  });
+
+  it('sends the scanned pages of a paper script after the photos (ASM-9c)', async () => {
+    expect(workText(SCANNED, [])).toContain('Scanned pages of the paper script: 2');
+    expect(workText(RUN, [])).toContain('Scanned pages of the paper script: none');
+    expect(MARK_REVIEW_PROMPT).toMatch(/never try to read a covered name/);
+    const w = world({
+      run: SCANNED,
+      answers: ['{"view":"agree","percent":75,"confidence":0.7,"note":"Steps match the memo."}']
+    });
+    expect(await runMarkReviews(w.env, w.deps)).toMatchObject({ reviewed: 1 });
+    expect(w.asked[0]?.images).toBe(3);
+    const paper = world({
+      run: { ...SCANNED, photo_keys: [] },
+      answers: ['{"view":"unsure","percent":60,"confidence":0.3,"note":"Hard to read."}']
+    });
+    await runMarkReviews(paper.env, paper.deps);
+    expect(paper.calls.some((c) => c.fn === 'files/moderate')).toBe(true);
+    expect(paper.asked[0]?.images).toBe(2);
   });
 
   it('leaves the work waiting when the files or the answer fail', async () => {

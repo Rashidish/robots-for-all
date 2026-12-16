@@ -17,8 +17,9 @@
 //        only the files the database lists for that run, and only while the run is fresh.
 //   POST /files/check   {"run"} with x-rfa-judge: JUDGE_KEY (the helper service only): the program
 //        of one hand-in being AI checked (submissions SUB-4a), the same way, behind ai_checks.
-//   POST /files/moderate {"run"}: the program and checked photos of one learner's formal work
-//        under AI first moderation (assessment ASM-8b1), the same way, behind ai_moderation.
+//   POST /files/moderate {"run"}: the program, checked photos and scanned script pages of one
+//        learner's formal work under AI first moderation (assessment ASM-8b1, ASM-9c), the same
+//        way, behind ai_moderation (and script_scans for the pages).
 //   GET  /files/library/<project>/<item>: a photo or the program of a published community project
 //        (project library PL-4, PL-b1), public and cached for five minutes; anything the
 //        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
@@ -459,7 +460,8 @@ async function judgeFiles(
   const files: { key: string; type: string; data: string }[] = [];
   for (const row of keys.body ?? []) {
     const key = typeof row === 'string' ? row : (row[list] ?? '');
-    if (!KEY.test(key)) continue;
+    // Scanned script pages go only to AI first moderation of marking (ASM-9c).
+    if (!(KEY.test(key) || (list === 'ai_marking_run_keys' && SCAN_KEY.test(key)))) continue;
     const object = await env.EVIDENCE.get(key);
     if (!object?.body) continue;
     files.push({

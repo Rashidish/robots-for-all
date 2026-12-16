@@ -365,7 +365,25 @@ describe('the program of a hand-in for the AI check (submissions SUB-4a)', () =>
     const b = bucket();
     b.files.set(KEY, webp().buffer);
     const env = { ...envWith(b), JUDGE_KEY: JUDGE };
-    const d = db({ ai_marking_run_keys: { body: [{ ai_marking_run_keys: KEY }] } });
+    // A scanned script page goes to AI moderation of marking (ASM-9c), and nowhere else.
+    const SCANNED = `scan/${'a'.repeat(32)}/${TICKET}`;
+    b.files.set(SCANNED, webp().buffer);
+    const d = db({
+      ai_marking_run_keys: {
+        body: [{ ai_marking_run_keys: KEY }, { ai_marking_run_keys: SCANNED }]
+      }
+    });
+    const check = db({ ai_check_run_keys: { body: [{ ai_check_run_keys: SCANNED }] } });
+    const checked = await handle(
+      new Request('https://robotsforall.org.za/files/check', {
+        method: 'POST',
+        headers: { 'x-rfa-judge': JUDGE },
+        body: JSON.stringify({ run: RUN })
+      }),
+      env,
+      check
+    );
+    expect(((await checked.json()) as { files: unknown[] }).files).toEqual([]);
     const req = (key: string | null) =>
       new Request('https://robotsforall.org.za/files/moderate', {
         method: 'POST',
@@ -375,7 +393,8 @@ describe('the program of a hand-in for the AI check (submissions SUB-4a)', () =>
     expect((await handle(req(null), env, d)).status).toBe(404);
     const res = await handle(req(JUDGE), env, d);
     expect(((await res.json()) as { files: { key: string }[] }).files.map((f) => f.key)).toEqual([
-      KEY
+      KEY,
+      SCANNED
     ]);
     expect(d.calls).toEqual([
       { fn: 'ai_marking_run_keys', args: { p_run: RUN }, auth: 'Bearer service' }

@@ -16,14 +16,14 @@ import { programForAi, strip } from './strip.ts';
 
 export const MARK_REVIEW_MODEL = 'claude-haiku-5-5';
 /** Change with every change to the prompt or schema. */
-export const MARK_REVIEW_PROMPT_VERSION = 'mark-1';
+export const MARK_REVIEW_PROMPT_VERSION = 'mark-2';
 export const MARKS_PER_JOB = 10;
 export const VIEWS = ['agree', 'higher', 'lower', 'unsure'] as const;
 export type View = (typeof VIEWS)[number];
 
 export const MARK_REVIEW_PROMPT = `You are the first moderator of a teacher's marking of a formal Coding and Robotics task (CAPS, South Africa) on Robots For All. A Departmental Head moderates after you and decides; your view is advice for the teacher and the Departmental Head, never shown to the learner.
 
-You are given the task (grade, title, total marks, the learner brief and the memo), the teacher's marks (per question, rubric criterion or checklist item, and the percentage), and the learner's work: whether the program ran in the simulator, the program, the learner's notes and up to four photos of what they built. Faces in the photos have been checked for and blurred; never describe a person. Some work has only some of these, or was done partly on paper you can't see.
+You are given the task (grade, title, total marks, the learner brief and the memo), the teacher's marks (per question, rubric criterion or checklist item, and the percentage), and the learner's work: whether the program ran in the simulator, the program, the learner's notes, up to four photos of what they built, and up to six scanned pages of the learner's paper script (grey, with the name covered). Faces in the photos have been checked for and blurred; never describe a person, and never try to read a covered name. Some work has only some of these, or was done partly on paper you can't see.
 
 Decide:
 - view: agree when the teacher's mark is fair for this work against the memo (within about 10 percentage points); higher when the work deserves clearly more; lower when it deserves clearly less; unsure when you can't judge from what you see (for example, the marked work was on paper).
@@ -59,6 +59,8 @@ export interface MarkRun {
   notes: string[];
   code_key: string | null;
   photo_keys: string[];
+  /** Scanned pages of the learner's paper script, in page order (ASM-9c). */
+  scan_keys: string[];
 }
 
 export interface MarkView {
@@ -116,6 +118,7 @@ export function workText(run: MarkRun, files: RunFile[]): string {
     `Ran in the simulator without an error: ${run.runs === null ? 'no program' : run.runs ? 'yes' : 'no'}`,
     `Program:\n${run.code_key ? (program ? strip(program) : '(could not be read)') : '(none handed in)'}`,
     `Photos of the build: ${run.photo_keys.length || 'none handed in'}`,
+    `Scanned pages of the paper script: ${run.scan_keys.length || 'none'}${run.scan_keys.length ? ' (the images after the photos, in page order)' : ''}`,
     `Notes:\n${run.notes.length ? run.notes.map((n) => `- ${strip(n)}`).join('\n') : '(none handed in)'}`
   ].join('\n\n');
 }
@@ -156,7 +159,7 @@ export async function runMarkReviews(
   const site = env.SITE_URL ?? 'https://robotsforall.org.za';
   for (const run of runs) {
     let files: RunFile[] = [];
-    if (run.code_key || run.photo_keys.length) {
+    if (run.code_key || run.photo_keys.length || run.scan_keys.length) {
       const res = await deps.fetch(`${site}/files/moderate`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-rfa-judge': env.JUDGE_KEY },
@@ -173,7 +176,7 @@ export async function runMarkReviews(
       const answer = await provider.judge({
         model: MARK_REVIEW_MODEL,
         system: MARK_REVIEW_PROMPT,
-        images: run.photo_keys.flatMap((k) => {
+        images: [...run.photo_keys, ...run.scan_keys].flatMap((k) => {
           const f = files.find((x) => x.key === k);
           return f && (f.type === 'image/webp' || f.type === 'image/jpeg')
             ? [{ type: f.type as JudgeImage['type'], data: f.data }]

@@ -493,4 +493,47 @@ describe('AI first moderation, reliability and cost (ASM-8c1)', () => {
     await settings({ school_daily_cap: null, school_term_cap: 5 });
     expect(await take()).toHaveLength(1);
   });
+
+  it('sends scanned pages as their own evidence, behind both switches (ASM-9c)', async () => {
+    const { alloc, k1 } = await requested();
+    const page = `scan/${'a'.repeat(32)}/77777777-7777-4777-8777-777777777771`;
+    await t.owner(
+      `insert into public.script_scans (id, allocation_id, learner_id, page, object_key,
+         content_type, bytes, sha256, name_covered)
+       values (gen_random_uuid(), $1, $2, 1, $3, 'image/jpeg', 1000, $4, true)`,
+      [alloc, k0, page, 'c'.repeat(64)]
+    );
+    const takeScans = () =>
+      t.service<{ run_id: string; scan_keys: string[] }>(
+        `select run_id, scan_keys from public.ai_marking_take(5, 'mark-1')`
+      );
+    // Without the script_scans switch and opt-in C, the page is neither evidence nor sent.
+    expect((await takeScans()).map((r) => r.scan_keys)).toEqual([[], []]);
+    await t.owner(`delete from public.mark_ai_runs`);
+    await t.as(ROOT, `select public.record_legal_signoff('script_scans', $1)`, ['Signed off']);
+    await t.as(ROOT, `select public.set_legal_switch('script_scans', true)`);
+    await t.owner(`update public.formal_enrolments set scans = true where organisation_id = $1`, [
+      school
+    ]);
+    // Work with scans waits for its own calibration; the other learner's photos go on.
+    const [other] = await takeScans();
+    expect(other?.scan_keys).toEqual([]);
+    expect(await takeScans()).toEqual([]);
+    await t.as(
+      ROOT,
+      `select public.record_ai_calibration('marking', 'practical', 'scan', 'mark-1', 40, 37, null)`
+    );
+    const [scanned] = await takeScans();
+    expect(scanned?.scan_keys).toEqual([page]);
+    const keys = await t.service<{ k: string }>(`select public.ai_marking_run_keys($1) as k`, [
+      scanned?.run_id
+    ]);
+    expect(keys.map((r) => r.k)).toContain(page);
+    await t.as(ROOT, `select public.set_legal_switch('script_scans', false)`);
+    const after = await t.service<{ k: string }>(`select public.ai_marking_run_keys($1) as k`, [
+      scanned?.run_id
+    ]);
+    expect(after.map((r) => r.k)).not.toContain(page);
+    expect(k1).toBeTruthy();
+  });
 });
