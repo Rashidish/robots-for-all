@@ -72,7 +72,10 @@ test('an adult sees how many learners their inventory is enough for, offline', a
   await expect(ready.getByText('Nothing is short for 5 learners.')).toBeVisible();
 
   // Offline after the first load, the panel still works.
+  // Lesson pages are cached when visited with the service worker running.
   await waitForServiceWorker(page);
+  await page.reload();
+  await expect(page.locator('[data-ready]').getByText('Is your inventory enough?')).toBeVisible();
   await context.setOffline(true);
   await page.reload();
   await expect(
