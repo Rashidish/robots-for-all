@@ -3,7 +3,9 @@
   // asks once every learner is marked; the report shows each learner's mark beside the rule flags
   // and the AI's view, the suggested sample for the DH, and the teacher's response per learner.
   // Shown only while the `ai_moderation` switch is on for the school (opt-in B). Advice only: the
-  // teacher's marks don't change and the DH moderates. Needs a connection.
+  // teacher's marks don't change and the DH moderates. The SMT says whether they agree with each
+  // view of the AI (ASM-8c2, §6.5): falling agreement turns the task type to advisory only or off.
+  // Needs a connection.
   import type { AccountClient } from '../account/client';
 
   interface Props {
@@ -22,6 +24,8 @@
     open: boolean;
     can_ask: boolean;
     requested_at: string | null;
+    smt: boolean;
+    mode: 'live' | 'advisory' | 'off';
   }
   interface Row {
     learner_id: string;
@@ -34,6 +38,7 @@
     note: string | null;
     in_sample: boolean;
     response: string | null;
+    agreed: boolean | null;
   }
   let state = $state<State | null>(null);
   let rows = $state<Row[]>([]);
@@ -87,6 +92,15 @@
       });
       return t('task_aimark_saved');
     });
+  const agree = (learner: string, yes: boolean) =>
+    run(async () => {
+      await client.rpc('agree_ai_mark', {
+        p_allocation: allocationId,
+        p_learner: learner,
+        p_agree: yes
+      });
+      return t('task_aimark_agree_saved');
+    });
   const mark = (r: Row) =>
     r.status === 'marked' ? `${Math.round(r.percent ?? 0)}%` : t(`task_mark_status_${r.status}`);
   const sampled = $derived(rows.filter((r) => r.in_sample).length);
@@ -102,6 +116,9 @@
         {fill(t('task_aimark_requested'), { date: state.requested_at.slice(0, 10) })}
         {t('task_aimark_note')}
       </p>
+      {#if state.mode !== 'live'}
+        <p class="mode" role="note">{t(`task_ai_mode_${state.mode}`)}</p>
+      {/if}
       <p>{fill(t('task_aimark_count'), { n: sampled })}</p>
       <ul>
         {#each rows as r (r.learner_id)}
@@ -124,6 +141,30 @@
                   now: `${Math.round(r.ai_percent ?? 0)}%`
                 })}
                 {#if r.note}<br /><span class="muted">{r.note}</span>{/if}
+                {#if state.smt}
+                  {@const id = r.learner_id}
+                  <span class="agree" role="group" aria-label={t('task_aimark_agree_q')}>
+                    {t('task_aimark_agree_q')}
+                    <button
+                      type="button"
+                      class="plain"
+                      aria-pressed={r.agreed === true}
+                      disabled={busy}
+                      onclick={() => agree(id, true)}
+                    >
+                      {t('task_ai_agree')}
+                    </button>
+                    <button
+                      type="button"
+                      class="plain"
+                      aria-pressed={r.agreed === false}
+                      disabled={busy}
+                      onclick={() => agree(id, false)}
+                    >
+                      {t('task_ai_disagree')}
+                    </button>
+                  </span>
+                {/if}
               {:else if r.for_ai}
                 <span class="muted">{t('task_aimark_waiting')}</span>
               {:else}
@@ -205,5 +246,20 @@
   }
   .response {
     white-space: pre-line;
+  }
+  .agree {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-block-start: 0.25rem;
+  }
+  .agree [aria-pressed='true'] {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .mode {
+    border-inline-start: 4px solid var(--color-accent);
+    padding-inline-start: 0.5rem;
   }
 </style>

@@ -63,6 +63,8 @@
     finding: string;
     fix: string | null;
     agreed: boolean | null;
+    /** The task type's mode (ASM-8c1): below the owner's agreement floor, advisory only. */
+    mode: 'live' | 'advisory' | 'off';
   }
   let aiFindings = $state<Record<string, AiFinding[]>>({});
 
@@ -372,6 +374,11 @@
         <section class="ai card" data-testid="task-ai-findings" aria-label={t('task_ai_title')}>
           <h5>{t('task_ai_title')}</h5>
           <p class="muted">{t('task_ai_note')}</p>
+          {#if (aiFindings[x.id]?.[0]?.mode ?? 'live') !== 'live'}
+            <p class="mode" role="note">
+              {t(`task_ai_mode_${aiFindings[x.id]?.[0]?.mode}`)}
+            </p>
+          {/if}
           <ul>
             {#each aiFindings[x.id] ?? [] as f (f.area)}
               <li class={f.level}>
@@ -490,6 +497,10 @@
     padding: 0.75rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
+  }
+  .ai .mode {
+    border-inline-start: 4px solid var(--color-accent);
+    padding-inline-start: 0.5rem;
   }
   .ai h5 {
     margin: 0 0 0.25rem;

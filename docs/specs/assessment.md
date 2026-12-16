@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.40 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.41 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -57,6 +57,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.38 | 2026-12-16 | ASM-8b split into 8b1 and 8b2; ASM-8b1 built: AI first moderation of marking (§6.3), rule flags, the AI's view per learner under random run IDs, the report and the suggested sample (migration 0228, prompt `mark-1`) |
 | 0.39 | 2026-12-16 | ASM-8b2 built: the markbook's AI moderation of marking (ask, report, sample, the teacher's response for the DH; migration 0229) |
 | 0.40 | 2026-12-16 | ASM-8c1 built: the calibration gate, agreement fallback and caps per school in the database and helper (migration 0230) |
+| 0.41 | 2026-12-16 | ASM-8c2 built: the back-office AI moderation screen, the SMT's agree or not on marking, the advisory note |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -363,6 +364,8 @@ On every learner's work for the task: arithmetic and recording (rules); memo and
 - Versioned prompts and rubrics, reviewed like lessons; bias checks across schools, LoLT, alternate-assessment learners, handwriting and photo quality.
 
 *Built (ASM-8c1, migration 0230):* the helper names its prompt version (`task-1`, `mark-1`) when it takes work, and nothing of a kind (tasks, or marking) and task type, and for marking of an evidence kind (digital, or photo), is handed out until the owner's latest calibration run of that prompt version matched at least 90% (`record_ai_calibration`, audited; the set itself stays with the owner). The DH answers agree or not for each task finding (migration 0227) and the SMT for the AI's view of each learner's mark. Once at least the owner's minimum number of answers is reached and agreement over the last window (default 50) falls below the owner's floor, the task type falls back to the owner's choice: *advisory* (blocking findings show as advisory, and the screens say why) or *off* (nothing new is handed out). The floor starts empty: no fallback until the owner sets it. Scanned evidence has no path yet, so it is never handed out.
+
+*Built (ASM-8c2):* owners record calibration runs, read agreement and the mode per task type and set the floor, window, fallback and caps on the back office's *AI moderation* screen. In the markbook report the SMT answers *I agree* or *I don't agree* for each view of the AI; the task and marking screens say when a task type is advice only or off, and why.
 
 ### 6.6 Cost controls
 Rule checks first (free); AI only for judgements, batched per task, smallest suitable model, cached per task and memo version; photos at reduced resolution; daily and term caps per school, after which the AI step waits (H-5). Who pays above the free cap is decided by the funding model (on hold).

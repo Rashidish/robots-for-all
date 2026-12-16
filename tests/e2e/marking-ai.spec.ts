@@ -1,6 +1,7 @@
 // AI first moderation of marking (assessment §6.3, ASM-8b2): in the markbook the class teacher
 // asks for it, sees each learner's mark beside the rule flags, the AI's view and the suggested
 // sample, and writes a response for the DH. /db/ is faked.
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const SESSION = JSON.stringify({
@@ -37,21 +38,25 @@ const mark = (learner_id: string, nickname: string, percent: number) => ({
   hand_in_locked: null
 });
 
-test('the teacher asks for AI moderation of their marking and responds for the DH', async ({
-  page
-}) => {
-  const calls: { fn: string; body: Record<string, unknown> }[] = [];
+type Calls = { fn: string; body: Record<string, unknown> }[];
+interface Opts {
+  role: 'teacher' | 'dh';
+  mode: 'live' | 'advisory' | 'off';
+  asked: boolean;
+}
+
+async function fake(page: Page, calls: Calls, opts: Opts) {
   await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
   await page.route('**/db/**', async (route) => {
     const url = new URL(route.request().url());
     const fn = url.pathname.replace('/db/rest/v1/rpc/', '');
-    const asked = calls.some((c) => c.fn === 'request_ai_marking_review');
+    const asked = opts.asked || calls.some((c) => c.fn === 'request_ai_marking_review');
     switch (url.pathname) {
       case '/db/rest/v1/organisation_staff':
         return route.fulfill(
           json([
             {
-              role: 'teacher',
+              role: opts.role,
               organisations: { id: 'o1', name: 'Sizwe Primary', kind: 'school', verified_at: 'x' }
             }
           ])
@@ -117,7 +122,15 @@ test('the teacher asks for AI moderation of their marking and responds for the D
         return route.fulfill(json([mark('l1', 'Thandi R', 80), mark('l2', 'Sipho M', 60)]));
       case '/db/rest/v1/rpc/marking_ai_state':
         return route.fulfill(
-          json([{ open: true, can_ask: true, requested_at: asked ? '2027-02-11T08:00:00Z' : null }])
+          json([
+            {
+              open: true,
+              can_ask: opts.role === 'teacher',
+              requested_at: asked ? '2027-02-11T08:00:00Z' : null,
+              smt: opts.role === 'dh',
+              mode: opts.mode
+            }
+          ])
         );
       case '/db/rest/v1/rpc/marking_ai_report':
         return route.fulfill(
@@ -136,7 +149,8 @@ test('the teacher asks for AI moderation of their marking and responds for the D
               in_sample: true,
               requested_at: '2027-02-11T08:00:00Z',
               response: null,
-              responded_at: null
+              responded_at: null,
+              agreed: null
             },
             {
               learner_id: 'l1',
@@ -159,6 +173,7 @@ test('the teacher asks for AI moderation of their marking and responds for the D
       case '/db/rest/v1/rpc/request_ai_marking_review':
         calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
         return route.fulfill(json(2));
+      case '/db/rest/v1/rpc/agree_ai_mark':
       case '/db/rest/v1/rpc/respond_ai_marking':
         calls.push({ fn, body: route.request().postDataJSON() as Record<string, unknown> });
         return route.fulfill(json(null));
@@ -166,7 +181,13 @@ test('the teacher asks for AI moderation of their marking and responds for the D
         return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
     }
   });
+}
 
+test('the teacher asks for AI moderation of their marking and responds for the DH', async ({
+  page
+}) => {
+  const calls: Calls = [];
+  await fake(page, calls, { role: 'teacher', mode: 'live', asked: false });
   await page.goto('/account/');
   await page.locator('summary', { hasText: 'Grade 5A' }).click();
   await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
@@ -193,4 +214,22 @@ test('the teacher asks for AI moderation of their marking and responds for the D
   });
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the DH says whether they agree, and sees when the AI is advice only', async ({ page }) => {
+  const calls: Calls = [];
+  await fake(page, calls, { role: 'dh', mode: 'advisory', asked: true });
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 5A' }).click();
+  await page.locator('summary', { hasText: 'Formal tasks for this class' }).click();
+  await page.locator('summary', { hasText: 'Markbook' }).click();
+  const ai = page.getByTestId('marking-ai');
+  await expect(ai.getByText(/advice only for now/)).toBeVisible();
+  await expect(ai.getByRole('button', { name: 'Ask for AI moderation' })).toHaveCount(0);
+  await ai.getByRole('button', { name: "I don't agree" }).click();
+  await expect(ai.getByText(/Your answers help decide/)).toBeVisible();
+  expect(calls[0]).toMatchObject({
+    fn: 'agree_ai_mark',
+    body: { p_allocation: 'a1', p_learner: 'l2', p_agree: false }
+  });
 });
