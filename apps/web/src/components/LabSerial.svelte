@@ -37,6 +37,8 @@
       const usb = createUSBConnection();
       usb.addEventListener('serialdata', (e: { data: string }) => onchunk(e.data));
       await usb.connect();
+      // The board register (EL-k1): only while its legal switch is on, never the person.
+      void import('../lab/boards').then((b) => b.recordConnectedBoard(usb)).catch(() => undefined);
       link = usb;
       phase = 'on';
     } catch {

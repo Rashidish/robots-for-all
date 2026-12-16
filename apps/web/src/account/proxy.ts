@@ -395,6 +395,9 @@ export const RPC = new Set([
   'held_marks',
   // Legal switches (migration 0091): may a page offer a lawyer-gated feature?
   'legal_switch_on',
+  // Board register (EL-k1, migration 0218): only while `board_register` is on.
+  'board_register_open',
+  'board_seen',
   // Admission numbers (ASM-6b3, migration 0093): which learners have one, never the number.
   'class_admission_state',
   'my_marks',
