@@ -1,6 +1,6 @@
 # Spec: Build together (live co-editing and voice)
 
-> **Version:** 0.11 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
+> **Version:** 0.12 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner decisions 2026-12-02); voice for children is built now but stays switched off until the lawyer's confirmation is recorded (BT-18)
 > Depends on: M3 code editor (Blockly, program files), M4 simulator, M5 accounts, classes, teams and family groups (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), live sessions (`docs/specs/live-sessions.md`), competitions teams (`docs/specs/competitions.md`), the submission kit (`docs/specs/submissions.md`), impact reporting, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -162,3 +162,4 @@ None in rooms for now. Later, with the owner's approval: the helper could explai
 | 0.9 | 2026-12-16 | BT-B2 built: the phone asks over the room's connection; the rooms service checks the database and gives a 10-minute microphone-only token for the media server room `together-<room>` (identity a keyed hash, no name); a minute is added each minute while voice is on; voice ends for everyone (media room deleted) on Report, a switch turned off, a join or leave that changes the answer, the time cap, or the room closing. Without the media server's key voice says "not available" |
 | 0.10 | 2026-12-16 | BT-B3 built: *Talk by voice* in the Build together panel; on mobile data (or data saver) an estimate (about 0.12 MB a minute per voice) and *Use mobile data* first; *Hold to talk* (pointer or Space/Enter) turns the microphone on only while held; who is talking; *Leave voice*; the minutes left; each reason voice is off in plain words. The media client loads only when someone joins voice. BT-B done; people checks in `docs/test-plan.md` B395 |
 | 0.11 | 2026-12-16 | BT-C1 built: the `children_voice` legal switch with the lawyer's sign-off tied to the consent wording version (a new wording turns it off), parent consent per child, the teacher's voice switch per class or team room, children's reasons (teacher, consent, daily time) and each child's daily minutes (30 by default, platform setting); migration 0259 |
+| 0.12 | 2026-12-16 | BT-C2 built: the rooms service counts children's minutes per child while they talk, passes the children's reasons on, and tells every phone when children are talking (for the 🔴 sign) |

@@ -26,13 +26,27 @@ export interface VoiceDeps {
 
 /** Why voice is off, as the database (or this service) says. The phone has words for each. */
 export type VoiceWhy =
-  'closed' | 'module' | 'switch' | 'children' | 'guardian' | 'reported' | 'time' | 'unavailable';
+  | 'closed'
+  | 'module'
+  | 'switch'
+  | 'children'
+  | 'guardian'
+  | 'reported'
+  | 'time'
+  | 'unavailable'
+  // Children's voice (BT-C, migration 0259): the teacher hasn't switched voice on for this room,
+  // a child present has no parent consent on file, or a child present has used today's minutes.
+  | 'teacher'
+  | 'consent'
+  | 'child_time';
 
 export interface VoiceCheck {
   allowed: boolean;
   why: VoiceWhy | null;
   maxMinutes: number;
   usedMinutes: number;
+  /** Children are talking (BT-C): every phone shows the 🔴 sign, and their minutes are counted. */
+  children: boolean;
 }
 
 export interface Present {
@@ -55,7 +69,10 @@ const WHYS = new Set<string>([
   'guardian',
   'reported',
   'time',
-  'unavailable'
+  'unavailable',
+  'teacher',
+  'consent',
+  'child_time'
 ]);
 
 async function serviceRpc(
@@ -96,7 +113,8 @@ export async function voiceCheck(
     allowed,
     why: allowed ? null : ((why as VoiceWhy | null) ?? 'closed'),
     maxMinutes: Number(body?.['max_minutes'] ?? 0) || 0,
-    usedMinutes: Number(body?.['used_minutes'] ?? 0) || 0
+    usedMinutes: Number(body?.['used_minutes'] ?? 0) || 0,
+    children: allowed && body?.['children'] === true
   };
 }
 
@@ -117,7 +135,13 @@ export async function voiceIdentity(roomKey: string, room: string, id: string): 
 
 export type VoiceOut =
   | { t: 'voice_token'; url: string; token: string; identity: string; minutesLeft: number }
-  | { t: 'voice_on'; minutesLeft: number; identities: Record<string, string> }
+  | {
+      t: 'voice_on';
+      minutesLeft: number;
+      identities: Record<string, string>;
+      /** Children are talking: the teacher can listen in, and every phone shows the 🔴 sign. */
+      children: boolean;
+    }
   | { t: 'voice_off'; why: VoiceWhy };
 
 /** How the controller talks to the room's phones (the Durable Object's sockets). */
@@ -134,6 +158,8 @@ export class Voice {
   on = false;
   private ended: VoiceWhy | null = null;
   private lastMinuteAt = 0;
+  /** The last answer said children are talking: their minutes count towards each one's day. */
+  private children = false;
   /** The people holding a token, by member id, with their media server identity. */
   private readonly talkers = new Map<string, string>();
   private queue: Promise<unknown> = Promise.resolve();
@@ -193,6 +219,7 @@ export class Voice {
       });
       const minutesLeft = Math.max(0, check.maxMinutes - check.usedMinutes);
       this.talkers.set(member, identity);
+      this.children = check.children;
       if (!this.on) {
         this.on = true;
         this.lastMinuteAt = this.now();
@@ -207,7 +234,8 @@ export class Voice {
       this.wire.broadcast({
         t: 'voice_on',
         minutesLeft,
-        identities: Object.fromEntries(this.talkers)
+        identities: Object.fromEntries(this.talkers),
+        children: check.children
       });
     });
   }
@@ -223,7 +251,8 @@ export class Voice {
         this.wire.broadcast({
           t: 'voice_on',
           minutesLeft: Math.max(0, check.maxMinutes - check.usedMinutes),
-          identities: Object.fromEntries(this.talkers)
+          identities: Object.fromEntries(this.talkers),
+          children: check.children
         });
       }
     });
@@ -235,10 +264,16 @@ export class Voice {
       if (!this.on || this.now() - this.lastMinuteAt < VOICE_MINUTE_MS) return;
       this.lastMinuteAt += VOICE_MINUTE_MS;
       try {
-        await serviceRpc(this.env, this.deps, 'room_voice_used', {
-          p_room: this.room,
-          p_minutes: 1
-        });
+        // Children's minutes also count towards each child's day (BT-C); family voice doesn't.
+        await (this.children
+          ? serviceRpc(this.env, this.deps, 'room_voice_minute', {
+              p_room: this.room,
+              p_learners: present.learners
+            })
+          : serviceRpc(this.env, this.deps, 'room_voice_used', {
+              p_room: this.room,
+              p_minutes: 1
+            }));
       } catch {
         // Counted at the next minute's check; the database's cap still holds.
       }
@@ -288,12 +323,14 @@ export class Voice {
       await this.stop(check.why ?? 'closed');
       return null;
     }
+    this.children = check.children;
     return check;
   }
 
   private async stop(why: VoiceWhy): Promise<void> {
     const wasOn = this.on;
     this.on = false;
+    this.children = false;
     this.talkers.clear();
     this.wire.broadcast({ t: 'voice_off', why });
     if (wasOn && this.configured) await this.deleteMediaRoom();
