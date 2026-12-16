@@ -545,10 +545,19 @@
   );
   const target = $derived(parseCell(mission.target) ?? { col: 0, row: 0 });
   const theme = $derived(THEME[mission.theme]);
+  // The board's picture colours: fire, logs, rocks, the robot's arrow and body, the gold ring.
+  const PIC = {
+    fire: '#c43c00', // real colour
+    log: '#8a5a2b', // real colour
+    rock: '#7d6e5e', // real colour
+    arrow: '#222', // real colour
+    robot: '#fff', // real colour
+    gold: '#f7c11a' // real colour: the gold token's value
+  };
   const angle = { N: 0, E: 90, S: 180, W: 270 } as const;
 </script>
 
-<div class="junior" class:big bind:this={root}>
+<div class="junior light-only" class:big bind:this={root}>
   <nav class="missions" aria-label={t('junior_missions')}>
     {#each missions as m, i (m.id)}
       <button
@@ -659,7 +668,7 @@
               rx="8"
             />
             <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={FIRE_ICON} fill="#c43c00" />
+              <path d={FIRE_ICON} fill={PIC.fire} />
             </g>
           {/if}
         {/each}
@@ -667,7 +676,7 @@
           {@const p = parseCell(o)}
           {#if p}
             <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
+              <path d={LOG_ICON} fill={PIC.log} fill-rule="evenodd" />
             </g>
           {/if}
         {/each}
@@ -686,7 +695,7 @@
           {@const p = parseCell(o)}
           {#if p}
             <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-              <path d={ROCK_ICON} fill="#7d6e5e" />
+              <path d={ROCK_ICON} fill={PIC.rock} />
             </g>
           {/if}
         {/each}
@@ -718,9 +727,16 @@
           style={`transform: translate(${robot.col * SIZE}px, ${robot.row * SIZE}px)`}
         >
           <g transform={`rotate(${angle[robot.heading]} 32 32)`}>
-            <path d="M32 1l7 9H25z" fill="#222" />
+            <path d="M32 1l7 9H25z" fill={PIC.arrow} />
           </g>
-          <circle cx="32" cy="32" r="22" fill="#fff" stroke={theme.robotColour} stroke-width="4" />
+          <circle
+            cx="32"
+            cy="32"
+            r="22"
+            fill={PIC.robot}
+            stroke={theme.robotColour}
+            stroke-width="4"
+          />
           <g transform="translate(16 16) scale(1.333)">
             <path
               d={theme.robot}
@@ -730,7 +746,7 @@
             />
           </g>
           {#if flash === 'light'}
-            <circle cx="32" cy="32" r="28" fill="none" stroke="#f7c11a" stroke-width="6" />
+            <circle cx="32" cy="32" r="28" fill="none" stroke={PIC.gold} stroke-width="6" />
           {/if}
         </g>
       </svg>
@@ -993,7 +1009,7 @@
     /* Full screen shows only this element: let it scroll when there are many missions. */
     overflow-y: auto;
     max-height: 100vh;
-    background: #ffffff;
+    background: var(--color-bg);
     padding: var(--space-4);
   }
   .junior.big .block {
@@ -1035,6 +1051,10 @@
     max-width: 30rem;
     margin-inline: auto;
     padding: var(--space-2);
+    /* Light only, like the code editor: a white panel in dark mode too. */
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    color: var(--color-text);
   }
   .missions {
     display: flex;
@@ -1046,9 +1066,9 @@
     min-width: 56px;
     min-height: 56px;
     border-radius: 14px;
-    border: 3px solid #74b9bd;
-    background: #fff;
-    color: #1e2a2c;
+    border: 3px solid var(--color-soft-2);
+    background: var(--color-surface);
+    color: var(--color-text);
     font: inherit;
     font-weight: 800;
     font-size: 1.3rem;
@@ -1057,8 +1077,8 @@
     cursor: pointer;
   }
   .mission[aria-current='true'] {
-    background: #ffe7a3;
-    border-color: #087e8b;
+    background: var(--color-gold-tint);
+    border-color: var(--color-accent);
   }
   .earned {
     display: flex;
@@ -1066,11 +1086,11 @@
   .earned svg {
     width: 16px;
     height: 16px;
-    fill: #ddd;
+    fill: var(--color-border);
   }
   .earned svg.on,
   .won svg {
-    fill: #f7c11a;
+    fill: var(--color-gold);
   }
   .title {
     margin: 0;
@@ -1081,7 +1101,7 @@
     display: block;
     width: 100%;
     height: auto;
-    background: #f6f7f8;
+    background: var(--color-surface-2);
     border-radius: 12px;
   }
   .board.bump {
@@ -1096,10 +1116,10 @@
     }
   }
   .cell {
-    fill: #e4efd6;
+    fill: #e4efd6; /* real colour */
   }
   .goal {
-    fill: #d6ebf7;
+    fill: #d6ebf7; /* real colour */
   }
   .robot {
     transition: transform 0.45s ease;
@@ -1126,22 +1146,22 @@
     list-style: none;
   }
   .block.picked {
-    outline: 4px solid #087e8b;
+    outline: 4px solid var(--color-accent);
     outline-offset: 2px;
   }
   .tile {
-    fill: #f7c11a;
-    stroke: #3b2e05;
+    fill: var(--color-gold);
+    stroke: var(--color-on-gold);
     stroke-width: 2;
   }
   .fire {
-    fill: #ffd9c2;
+    fill: #ffd9c2; /* real colour */
   }
   .order {
     font:
       800 16px system-ui,
       sans-serif;
-    fill: #222;
+    fill: #222; /* real colour */
     text-anchor: middle;
   }
   .boardwrap {
@@ -1167,13 +1187,13 @@
   }
   .square:focus-visible,
   .square.chosen {
-    outline: 4px solid #087e8b;
+    outline: 4px solid var(--color-accent);
     outline-offset: -6px;
     border-radius: 8px;
   }
   .guess {
     fill: none;
-    stroke: #087e8b;
+    stroke: var(--color-accent);
     stroke-width: 5;
     stroke-dasharray: 8 5;
   }
@@ -1186,7 +1206,7 @@
     margin: 0;
     padding: var(--space-2) var(--space-3);
     border-radius: 12px;
-    background: #f6f7f8;
+    background: var(--color-surface-2);
     text-align: center;
     font-weight: 700;
   }
@@ -1201,11 +1221,11 @@
     font-weight: 700;
   }
   .block.gap {
-    border: 3px dashed #5a6368;
-    background: #fff;
+    border: 3px dashed var(--color-control);
+    background: var(--color-surface);
   }
   .block.kept {
-    outline: 3px solid #333;
+    outline: 3px solid var(--color-text);
     outline-offset: 1px;
   }
   .count {
@@ -1214,8 +1234,8 @@
     right: 4px;
     min-width: 1.4em;
     border-radius: 999px;
-    background: #fff;
-    color: #111;
+    background: var(--color-surface);
+    color: var(--color-text);
     font-weight: 800;
     font-size: 0.9rem;
     line-height: 1.4em;
@@ -1232,13 +1252,13 @@
     gap: 6px;
     min-height: 56px;
     padding: 6px 8px;
-    border: 3px solid #e1e4e6;
+    border: 3px solid var(--color-border);
     border-radius: 12px;
-    background: #fff;
+    background: var(--color-surface);
     cursor: pointer;
   }
   .option.picked {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .way {
     font-weight: 800;
@@ -1263,9 +1283,9 @@
     min-height: 68px;
     width: 100%;
     box-sizing: border-box;
-    border: 3px dashed #74b9bd;
+    border: 3px dashed var(--color-soft-2);
     border-radius: 14px;
-    background: #fff;
+    background: var(--color-surface);
   }
   .block {
     width: 52px;
@@ -1273,7 +1293,7 @@
     border-radius: 12px;
     border: 0;
     background: var(--c);
-    color: var(--on, #fff);
+    color: var(--on, #fff); /* real colour */
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -1282,13 +1302,13 @@
   .block svg {
     width: 34px;
     height: 34px;
-    fill: var(--on, #fff);
+    fill: var(--on, #fff); /* real colour */
   }
   .block.start {
     cursor: default;
   }
   .block.lit {
-    outline: 5px solid #087e8b;
+    outline: 5px solid var(--color-accent);
     outline-offset: 2px;
     transform: scale(1.1);
   }
@@ -1308,9 +1328,9 @@
     min-width: 24px;
     height: 24px;
     border-radius: 12px;
-    border: 2px solid #3b2e05;
-    background: #fff;
-    color: #1e2a2c;
+    border: 2px solid var(--color-on-gold);
+    background: var(--color-surface);
+    color: var(--color-text);
     font-weight: 900;
     font-size: 0.95rem;
     line-height: 20px;
@@ -1345,36 +1365,36 @@
     cursor: pointer;
   }
   .tool {
-    background: #f6f7f8;
+    background: var(--color-surface-2);
   }
   .tool svg {
     width: 28px;
     height: 28px;
-    fill: #1e2a2c;
-    stroke: #1e2a2c;
+    fill: var(--color-text);
+    stroke: var(--color-text);
     stroke-width: 0.5;
   }
   .tool[aria-pressed='true'] {
-    background: #1e2a2c;
+    background: var(--color-text);
   }
   .tool[aria-pressed='true'] svg {
-    fill: #fff;
-    stroke: #fff;
+    fill: var(--color-bg);
+    stroke: var(--color-bg);
   }
   .play {
-    background: #2e7d32;
+    background: #2e7d32; /* real colour */
   }
   .play svg {
     width: 36px;
     height: 36px;
-    fill: #fff;
+    fill: #fff; /* real colour */
   }
   button:disabled {
     opacity: 0.55;
     cursor: default;
   }
   button:focus-visible {
-    outline: 4px solid #087e8b;
+    outline: 4px solid var(--color-accent);
     outline-offset: 2px;
   }
   .result {

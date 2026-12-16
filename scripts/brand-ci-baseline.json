@@ -1,9 +1,6 @@
 {
   "about": "CI-1 ratchet (scripts/brand-ci.test.ts): colours written straight into each file, which may only go down, and pages outside the shared frame (print and projector views). Inline <svg> per file likewise (icons come from the icon map). Lower a number when a file loses colours; never raise one.",
-  "colours": {
-    "apps/web/src/components/Junior.svelte": 50,
-    "apps/web/src/components/Stories.svelte": 65
-  },
+  "colours": {},
   "unframed": [],
   "svgs": {
     "apps/admin/src/pages/index.astro": 1,
