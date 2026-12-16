@@ -34,7 +34,10 @@ export const VOICE_WHYS = [
   'guardian',
   'reported',
   'time',
-  'unavailable'
+  'unavailable',
+  'teacher',
+  'consent',
+  'child_time'
 ] as const;
 export type VoiceWhy = (typeof VOICE_WHYS)[number];
 export const voiceWhy = (why: unknown): VoiceWhy =>

@@ -85,6 +85,8 @@
   let voiceOn = $state(false);
   let voiceState = $state<'off' | 'asking' | 'connecting' | 'in'>('off');
   let voiceNote = $state('');
+  // Children are talking (BT-C): everyone sees the 🔴 sign, because the teacher can listen in.
+  let voiceChildren = $state(false);
   let minutesLeft = $state<number | null>(null);
   let identities = $state<Record<string, string>>({});
   let speaking = $state<string[]>([]);
@@ -257,6 +259,7 @@
         voiceOn = true;
         minutesLeft = m.minutesLeft;
         identities = m.identities;
+        voiceChildren = m.children === true;
         return;
       case 'voice_token':
         minutesLeft = m.minutesLeft;
@@ -264,6 +267,7 @@
         return;
       case 'voice_off': {
         voiceOn = false;
+        voiceChildren = false;
         identities = {};
         speaking = [];
         void leaveVoice();
@@ -525,6 +529,12 @@
 
     <section class="voice" aria-labelledby="voice-title">
       <h3 id="voice-title">{t('rooms_voice_title')}</h3>
+      {#if voiceOn && voiceChildren}
+        <p class="listen" role="status" data-testid="voice-listen">
+          <span aria-hidden="true">🔴</span>
+          {t('rooms_voice_listen')}
+        </p>
+      {/if}
       {#if voiceState === 'in'}
         <button
           type="button"
@@ -640,6 +650,9 @@
     background: var(--color-surface);
   }
 
+  .voice .listen {
+    font-weight: 700;
+  }
   .voice .talk {
     width: 100%;
     min-height: calc(var(--tap) * 1.5);

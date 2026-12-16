@@ -28,7 +28,13 @@ export type FromRoom =
   | { t: 'report' }
   // Voice (BT-B2, apps/rooms/src/voice.ts): identities are keyed hashes, mapped to member ids.
   | { t: 'voice_token'; url: string; token: string; identity: string; minutesLeft: number }
-  | { t: 'voice_on'; minutesLeft: number; identities: Record<string, string> }
+  | {
+      t: 'voice_on';
+      minutesLeft: number;
+      identities: Record<string, string>;
+      /** Children are talking (BT-C): the 🔴 sign, as the teacher can listen in. */
+      children?: boolean;
+    }
   | { t: 'voice_off'; why: string };
 
 /** Messages to the room. */
