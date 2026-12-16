@@ -32,7 +32,7 @@
     type Question
   } from '../live/learner';
   import { publishLayers, type LiveSettings } from '../../../../packages/live/src/policy';
-  import { coachExtra, lookOf, lookTransform, switchesOf } from '../live/layout';
+  import { coachExtra, lookOf, lookTransform, roleOf, switchesOf } from '../live/layout';
 
   interface Props {
     labels: Record<string, string>;
@@ -245,11 +245,10 @@
       const cams: string[] = [];
       let attrs: Record<string, string> | undefined;
       for (const p of r.remoteParticipants.values()) {
+        // The layout comes from the coach, never from a phone camera (LS-5b).
+        if (roleOf(p.metadata) === 'coach') attrs = p.attributes;
         for (const pub of p.trackPublications.values()) {
-          if (pub.kind === lk.Track.Kind.Video) {
-            cams.push(pub.trackName);
-            attrs ??= p.attributes;
-          }
+          if (pub.kind === lk.Track.Kind.Video) cams.push(pub.trackName);
         }
       }
       cameras = cams;

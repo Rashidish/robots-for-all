@@ -43,6 +43,8 @@ async function fake(page: Page, calls: Calls) {
   let waiting = true;
   let micOn: string[] = [];
   let invited = false;
+  let phones: { id: number; name: string; expires_at: string; claimed: boolean; identity: null }[] =
+    [];
   await page.route('**/db/rest/v1/**', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.replace('/db/rest/v1/', '').replace('rpc/', '');
@@ -128,6 +130,13 @@ async function fake(page: Page, calls: Calls) {
       }
       case 'live_cohost_choices':
         return route.fulfill(json([{ user_id: COACH, name: 'Mr Ndlovu', kind: 'staff', invited }]));
+      case 'live_cam_new': {
+        const name = (body as { p_name: string }).p_name;
+        phones = [{ id: 9, name, expires_at: state.starts_at, claimed: false, identity: null }];
+        return route.fulfill(json([{ id: 9, code: 'ab'.repeat(32), expires_at: state.starts_at }]));
+      }
+      case 'live_cams_of':
+        return route.fulfill(json(phones));
       case 'live_names_class':
         return route.fulfill(json(CLASS));
       case 'live_class_learners':
@@ -149,6 +158,7 @@ async function fake(page: Page, calls: Calls) {
     }
     if (url === '/live/api/end') state.ended = true;
     if (url === '/live/api/uncohost') invited = false;
+    if (url === '/live/api/uncam') phones = [];
     if (url === '/live/api/join')
       return route.fulfill({
         status: 403,
@@ -279,6 +289,29 @@ test("the host invites a co-host, and the class's teacher switches names on and 
   expect(calls.find((c) => c.url === '/cert/show-names')?.body).toEqual({ class: CLASS });
   await names.uncheck();
   await expect(page.getByText('✋ Bongi', { exact: true })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the host adds a phone camera by QR code and removes it (LS-5b)', async ({ page }) => {
+  const calls: Calls = [];
+  await fake(page, calls);
+  await page.goto(`/live/studio/?s=${S}`);
+  await page.getByRole('button', { name: 'Add phone camera' }).click();
+  await expect(page.getByRole('img', { name: 'QR code to join as Phone 1' })).toBeVisible();
+  expect(calls.find((c) => c.url === 'live_cam_new')?.body).toEqual({
+    p_session: S,
+    p_name: 'Phone 1'
+  });
+  await expect(page.getByRole('link', { name: 'Or open this link on the phone' })).toHaveAttribute(
+    'href',
+    /\/live\/cam\/#c=(ab){32}$/
+  );
+  await expect(page.getByText('Phone 1 · waiting for the scan')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove', exact: true }).first().click();
+  await expect(page.getByText('Phone camera removed.')).toBeVisible();
+  expect(calls.find((c) => c.url === '/live/api/uncam')?.body).toEqual({ session: S, camera: 9 });
+  await expect(page.getByRole('img', { name: /QR code/ })).toHaveCount(0);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

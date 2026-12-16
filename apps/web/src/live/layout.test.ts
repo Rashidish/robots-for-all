@@ -8,6 +8,7 @@ import {
   liveCameras,
   lookOf,
   lookTransform,
+  roleOf,
   switchesOf,
   turn,
   type CameraSource
@@ -97,5 +98,15 @@ describe('the encoding (FR-9)', () => {
         lower: []
       }
     );
+  });
+});
+
+describe('roleOf (LS-5b)', () => {
+  it("reads the role from a participant's token, and nothing else", () => {
+    expect(roleOf(JSON.stringify({ role: 'coach' }))).toBe('coach');
+    expect(roleOf(JSON.stringify({ role: 'phone' }))).toBe('phone');
+    expect(roleOf(JSON.stringify({ role: 'admin' }))).toBeNull();
+    expect(roleOf('not json')).toBeNull();
+    expect(roleOf(undefined)).toBeNull();
   });
 });

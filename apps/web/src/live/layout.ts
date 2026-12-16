@@ -115,3 +115,15 @@ export function encodingFor(s: LiveSettings) {
     lower: layers.slice(0, -1).map((l) => l.quality as Quality)
   };
 }
+
+/** The role the session service put in a participant's token (metadata), if it is one we know. */
+export function roleOf(metadata: string | undefined): string | null {
+  try {
+    const role: unknown = (JSON.parse(metadata ?? 'null') as { role?: unknown } | null)?.role;
+    return typeof role === 'string' && /^(coach|cohost|learner|observer|phone)$/.test(role)
+      ? role
+      : null;
+  } catch {
+    return null;
+  }
+}
