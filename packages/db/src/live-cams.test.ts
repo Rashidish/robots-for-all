@@ -12,7 +12,6 @@ let t: TestDb;
 let cls: string;
 let org: string;
 let thandi: string;
-let sipho: string;
 
 const one = async <T>(p: Promise<T[]>): Promise<T> => {
   const [row] = await p;
@@ -71,7 +70,7 @@ beforeEach(async () => {
       )
     ).id;
   thandi = await enrol('Thandi R');
-  sipho = await enrol('Sipho M');
+  await enrol('Sipho M');
 });
 
 const switchOn = async () => {
