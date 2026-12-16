@@ -1511,6 +1511,8 @@
   "part_protractor_name": "Protractor",
   "part_torch_name": "Torch with a button",
   "part_microbit_name": "BBC micro:bit",
+  "part_raspberry_pi_pico_name": "Raspberry Pi Pico",
+  "part_esp_devkit_name": "ESP32 development board",
   "part_usb_cable_name": "Micro USB cable",
   "part_aa_battery_name": "AA battery",
   "part_battery_holder_two_aa_name": "Battery holder for 2 AA batteries",
@@ -5874,5 +5876,8 @@
   "read_no_voice": "This phone or browser can’t read aloud. Read the words together instead.",
   "read_not_in_language": "Read to me isn’t ready in this language yet. Read the words together instead.",
   "read_credit": "Read by {credit}",
-  "read_voice_ai": "Voice made with AI"
+  "read_voice_ai": "Voice made with AI",
+  "controller_microbit": "BBC micro:bit V2",
+  "controller_pico": "Raspberry Pi Pico",
+  "controller_esp": "ESP32 development board"
 }

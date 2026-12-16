@@ -1,0 +1,213 @@
+{
+  "id": "esp32",
+  "status": "in_review",
+  "reviewed_by": null,
+  "name": "controller_esp",
+  "part": "esp-devkit",
+  "logic_volts": 3.3,
+  "max_supply_volts": 5,
+  "pins": [
+    {
+      "name": "GPIO0",
+      "number": 0,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO2",
+      "number": 2,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO4",
+      "number": 4,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO5",
+      "number": 5,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO12",
+      "number": 12,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO13",
+      "number": 13,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO14",
+      "number": 14,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO15",
+      "number": 15,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO16",
+      "number": 16,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO17",
+      "number": 17,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO18",
+      "number": 18,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO19",
+      "number": 19,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO21",
+      "number": 21,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GPIO22",
+      "number": 22,
+      "abilities": ["digital_in", "digital_out", "pwm", "i2c"]
+    },
+    {
+      "name": "GPIO23",
+      "number": 23,
+      "abilities": ["digital_in", "digital_out", "pwm"]
+    },
+    {
+      "name": "GPIO25",
+      "number": 25,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in"]
+    },
+    {
+      "name": "GPIO26",
+      "number": 26,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in"]
+    },
+    {
+      "name": "GPIO27",
+      "number": 27,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO32",
+      "number": 32,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO33",
+      "number": 33,
+      "abilities": ["digital_in", "digital_out", "pwm", "analog_in", "touch"]
+    },
+    {
+      "name": "GPIO34",
+      "number": 34,
+      "abilities": ["digital_in", "analog_in"]
+    },
+    {
+      "name": "GPIO35",
+      "number": 35,
+      "abilities": ["digital_in", "analog_in"]
+    },
+    {
+      "name": "GPIO36",
+      "number": 36,
+      "abilities": ["digital_in", "analog_in"]
+    },
+    {
+      "name": "GPIO39",
+      "number": 39,
+      "abilities": ["digital_in", "analog_in"]
+    }
+  ],
+  "avoid": [
+    {
+      "pin": "GPIO0",
+      "reason": "strapping"
+    },
+    {
+      "pin": "GPIO2",
+      "reason": "strapping"
+    },
+    {
+      "pin": "GPIO5",
+      "reason": "strapping"
+    },
+    {
+      "pin": "GPIO12",
+      "reason": "strapping"
+    },
+    {
+      "pin": "GPIO15",
+      "reason": "strapping"
+    },
+    {
+      "pin": "GPIO1",
+      "reason": "serial"
+    },
+    {
+      "pin": "GPIO3",
+      "reason": "serial"
+    },
+    {
+      "pin": "GPIO6",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO7",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO8",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO9",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO10",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO11",
+      "reason": "flash"
+    },
+    {
+      "pin": "GPIO34",
+      "reason": "input_only"
+    },
+    {
+      "pin": "GPIO35",
+      "reason": "input_only"
+    },
+    {
+      "pin": "GPIO36",
+      "reason": "input_only"
+    },
+    {
+      "pin": "GPIO39",
+      "reason": "input_only"
+    }
+  ],
+  "flash": {
+    "route": "raw-repl-serial",
+    "firmware": null,
+    "setup": ["computer", "phone"]
+  },
+  "sim": {
+    "pins": {
+      "P0": "GPIO25",
+      "P1": "GPIO26",
+      "P2": "GPIO27"
+    }
+  }
+}
