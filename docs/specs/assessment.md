@@ -1,6 +1,6 @@
 # Spec: Assessment framework (DBE / CAPS aligned)
 
-> **Version:** 0.36 · **Date:** 2026-12-14 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
+> **Version:** 0.37 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (decisions of 2026-11-23 and 2026-11-30); the weighting stays *pending* until the pilot district confirms it (§2.4)
 > Depends on: M5 Teach (accounts, organisations, classes, sign-in, the certificate service and name key; `docs/specs/M5-teach.md`), M6 AI helper (ADR-0018), the submission kit (`docs/specs/submissions.md`), answer sheets (`docs/specs/answer-sheets.md`), Junior observations (`docs/specs/junior.md`), CAPS codes (`docs/caps-foundation-codes.md`, `docs/caps-senior-codes.md`, `docs/caps-intermediate-senior-codes.md`), impact reporting (`docs/specs/impact-reporting.md`), CLAUDE.md §2, §7 and §8.
 > Companion: `docs/school-compliance-statement.md` (shown to principals at enrolment).
 > v0.7 brings the spec into the repo and fits it to what was built after 23 Nov. **Owner decisions (2026-11-30):** identity and names **reuse M5** (one sign-in, one vaulted name key in the certificate service; a printed Learner ID and Staff IDs are added; the separate school key is dropped); **full names appear on the formal record sheet and the SA-SAMS capture sheet, printed only**; video comes later (submissions S6); the kit and formal assessment are **queued together**. Gender: now collected for impact reporting, never used in assessment (§8).
@@ -53,6 +53,7 @@ Clubs, coaches, parents and homeschool families use the same tools in a lighter 
 | 0.34 | 2026-12-14 | ASM-7 split into 7a–7c; ASM-7a built: subject entries per term and the DH's term sign-off (migration 0202) |
 | 0.35 | 2026-12-14 | ASM-7b built: learners and parents read signed-off entries on `/report/`; the inbox message carries a link only (migration 0203) |
 | 0.36 | 2026-12-14 | ASM-7c built: formal assessment counts into impact reporting (migration 0204) |
+| 0.37 | 2026-12-16 | ASM-8 split into 8a–8c; ASM-8a built: AI first moderation of tasks (§6.2) behind the `ai_moderation` legal switch and opt-in B: findings per area, the DH's agree or disagree per finding (migration 0227, prompt `task-1`) |
 | **DBE Circular S33 of 2022** (SBA and exam weightings from 2023, until repealed) | Current | Weighting conflict (§2.4) |
 | National Protocol on Assessment for Schools 2005; NCS Assessment Guidelines 2007 | Replaced / pre-CAPS | Background only |
 | Provincial circulars | Procedure | Provincial overlay (moderation levels and samples, irregularity committees, SA-SAMS capture) |
@@ -342,6 +343,7 @@ All calls go through the **helper service** (ADR-0018), to providers that pass i
 
 ### 6.2 Formal: AI first moderation of tasks
 Before the DH sees a task, the AI checks CAPS alignment (codes), brief–rubric–memo consistency, mark totals, cognitive demand and variety, language level in the LoLT, alternate-assessment versions, a printable version, no unavailable equipment, and evidence requirements that match the rubric. Findings: **blocking / advisory / OK**, each with a suggested fix. **The DH decides.**
+*Built (ASM-8a, migration 0227):* behind the `ai_moderation` legal switch and only for schools with opt-in B (the district's agreement). The helper takes each submitted task under a random run id, with no school or staff names (contact details taken out), and records one finding per area: `caps`, `consistency`, `marks`, `demand`, `language`, `alternates`, `printable`, `equipment`, `evidence`. The SMT sees them beside the task with "Written by AI. AI can be wrong."; the principal or DH records **I agree / I don't agree** per finding (the agreement record §6.5 reads), and approves or returns the task as before. The rubric goes by its id only for now; the calibration gate per task type and caps per school come with ASM-8c.
 
 ### 6.3 Formal: AI first moderation of marking
 On every learner's work for the task: arithmetic and recording (rules); memo and rubric consistency against code, photos, notes and opted-in scans; consistency across the class; statistical checks; authenticity signals (near-identical code, reused photos) as **flags** only. Output: a report and a suggested sample (all flagged plus a stratified random set including unflagged). The teacher responds, then **the DH moderates**. AI suggestions live only in the `ai_moderation` layer.
