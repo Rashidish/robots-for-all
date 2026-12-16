@@ -14,6 +14,7 @@ import catalogue from '../../../content/parts/catalogue.json' with { type: 'json
 import { type Deps, type Env, rpc } from './handler.ts';
 import { ALLOWED, costCents } from './providers/models.ts';
 import { strip, programForAi } from './strip.ts';
+import { LED_VOLTS, PARTS as LAB_PARTS } from '../../../packages/circuit/src/parts.ts';
 
 /** The model the judge runs on; calibration (PL-22) is recorded for this model and prompt. */
 export const JUDGE_MODEL = 'claude-haiku-5-5';
@@ -129,6 +130,8 @@ export interface Run {
   steps: string[];
   photo_keys: string[];
   code_key: string | null;
+  /** The lab circuit of the hand-in (electronics lab EL-i3a), or null. */
+  circuit_key?: string | null;
   strict_rules: boolean;
   appeal: boolean;
 }
@@ -180,7 +183,72 @@ export function filesGate(run: Run, files: RunFile[]): string[] {
     if (!f || f.type !== 'application/json' || f.data.length > MAX_FILE_BASE64)
       return ['file_rules'];
   }
+  if (run.circuit_key) {
+    const f = byKey.get(run.circuit_key);
+    if (!f || f.type !== 'application/json' || f.data.length > MAX_FILE_BASE64) return ['circuit'];
+    try {
+      const bytes = Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0));
+      if (!circuitFileOk(JSON.parse(new TextDecoder().decode(bytes)))) return ['circuit'];
+    } catch {
+      return ['circuit'];
+    }
+  }
   return [];
+}
+
+const PART_ID = /^[a-z]{1,4}[0-9]{1,3}$/;
+const WIRE_ID = /^w[0-9]{1,3}$/;
+const HOLE = /^([a-j][0-9]{1,2}|[+-][tb][0-9]{1,2})$/;
+const PIN = /^[A-Za-z0-9+-]{1,6}$/;
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isPoint = (v: unknown) => {
+  if (typeof v !== 'string') return false;
+  if (HOLE.test(v)) return true;
+  const [part, pin, more] = v.split('.');
+  return more === undefined && PART_ID.test(part ?? '') && PIN.test(pin ?? '');
+};
+
+/**
+ * A shared circuit file (electronics lab EL-i3a): the lab's own format, with only its part
+ * kinds, its short ids, holes and numbers, so it can't carry a name or other words.
+ */
+export function circuitFileOk(file: unknown): boolean {
+  const only = (o: Record<string, unknown>, keys: string[]) =>
+    Object.keys(o).every((k) => keys.includes(k));
+  if (!isObject(file) || file['format'] !== 'robot-for-all-circuit' || file['version'] !== 1)
+    return false;
+  const c = file['circuit'];
+  if (!only(file, ['format', 'version', 'circuit']) || !isObject(c) || !only(c, ['parts', 'wires']))
+    return false;
+  if (!Array.isArray(c['parts']) || !Array.isArray(c['wires'])) return false;
+  if (c['parts'].length > 60 || c['wires'].length > 200) return false;
+  const partOk = (p: unknown) => {
+    if (!isObject(p) || !only(p, ['id', 'kind', 'at', 'props'])) return false;
+    if (typeof p['id'] !== 'string' || !PART_ID.test(p['id'])) return false;
+    if (typeof p['kind'] !== 'string' || !Object.hasOwn(LAB_PARTS, p['kind'])) return false;
+    if (!isObject(p['at']) || !Object.entries(p['at']).every(([k, v]) => PIN.test(k) && isPoint(v)))
+      return false;
+    const props = p['props'] ?? {};
+    if (!isObject(props)) return false;
+    return Object.entries(props).every(([k, v]) => {
+      if (k === 'colour') return typeof v === 'string' && Object.hasOwn(LED_VOLTS, v);
+      if (k === 'outputs')
+        return (
+          isObject(v) &&
+          Object.entries(v).every(([pin, n]) => PIN.test(pin) && (n === 0 || n === 1))
+        );
+      return /^[a-z]{1,8}$/.test(k) && (typeof v === 'number' || typeof v === 'boolean');
+    });
+  };
+  const wireOk = (w: unknown) =>
+    isObject(w) &&
+    only(w, ['id', 'from', 'to']) &&
+    typeof w['id'] === 'string' &&
+    WIRE_ID.test(w['id']) &&
+    isPoint(w['from']) &&
+    isPoint(w['to']);
+  return c['parts'].every(partOk) && c['wires'].every(wireOk);
 }
 
 const tidy = (s: string) => s.normalize('NFC').replace(/\s+/g, ' ').trim();

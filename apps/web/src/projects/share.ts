@@ -28,6 +28,8 @@ export interface HandInChoice {
   handed_in_at: string;
   photos: { id: string; description: string | null; shot: string | null }[];
   code_item: string | null;
+  /** The hand-in's lab circuit (electronics lab EL-i3a), when it has one. */
+  circuit_item?: string | null;
 }
 
 export interface Step {
@@ -46,6 +48,7 @@ export interface Draft {
   adult_help: boolean;
   photo_items: string[];
   code_item: string | null;
+  circuit_item: string | null;
   steps: Step[];
   credit_name: string;
   show_org: boolean;
@@ -68,6 +71,7 @@ export const emptyDraft = (): Draft => ({
   adult_help: false,
   photo_items: [],
   code_item: null,
+  circuit_item: null,
   steps: [{ body: '', photo_item: null }],
   credit_name: '',
   show_org: false
@@ -112,6 +116,7 @@ export function payload(d: Draft, learner: boolean): Record<string, unknown> {
     adult_help: d.adult_help,
     photo_items: learner ? d.photo_items : [],
     code_item: learner ? d.code_item : null,
+    circuit_item: learner ? d.circuit_item : null,
     steps: d.steps
       .map((s) => ({ body: tidy(s.body), photo_item: learner ? s.photo_item : null }))
       .filter((s) => s.body.length > 0),
@@ -137,6 +142,7 @@ export function draftFrom(p: Record<string, unknown>): Draft {
     adult_help: p['adult_help'] === true,
     photo_items: strings(p['photo_items']),
     code_item: typeof p['code_item'] === 'string' ? p['code_item'] : null,
+    circuit_item: typeof p['circuit_item'] === 'string' ? p['circuit_item'] : null,
     steps: steps.length ? steps : d.steps,
     credit_name: String(p['credit_name'] ?? ''),
     show_org: p['show_org'] === true
@@ -148,6 +154,7 @@ export const REASONS = [
   'parent',
   'photo_unchecked',
   'program',
+  'circuit',
   'name',
   'unsafe_part',
   'file_rules',
@@ -179,7 +186,7 @@ export type Hint = 'look here' | 'your turn' | 'help' | 'review';
  */
 export function reasonHint(code: string): Hint {
   if (['photo_unchecked', 'person', 'face', 'file_rules'].includes(code)) return 'look here';
-  if (['name', 'location', 'low_quality', 'unkind', 'copied', 'program'].includes(code))
+  if (['name', 'location', 'low_quality', 'unkind', 'copied', 'program', 'circuit'].includes(code))
     return 'your turn';
   if (['unsafe_part', 'unsafe_design', 'adult_help'].includes(code)) return 'help';
   return 'review';
