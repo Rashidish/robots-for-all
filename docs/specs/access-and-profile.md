@@ -66,8 +66,8 @@ Guessing names and PINs across many learners (AP-13 limits and alerts); a child 
 5. Moving school: after the parent's code, the new school sees the learner's badges and history; the old school keeps its formal marks and sees nothing new.
 6. An evaluation pass opens everything read-only for 30 days and stops at once when revoked.
 7. 200 failed sign-ins from one address in a minute are stopped and alert an admin.
-9. A parent enrols a child with a birth year and month; an event with an *Under 12* category accepts or refuses the child, and the organiser sees only the category.
 8. An adult registers with a full birth date; the database holds only the year and month; a date under 18 leads to the learner route and the device cannot retry for 24 hours.
+9. A parent enrols a child with a birth year and month; an event with an *Under 12* category accepts or refuses the child, and the organiser sees only the category.
 
 ## 6. Work plan (queued in `docs/next.md`)
 
