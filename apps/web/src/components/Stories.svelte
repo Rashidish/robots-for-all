@@ -906,6 +906,7 @@
     <button
       type="button"
       class="tool go"
+      data-real-colour
       aria-label={t('stories_play')}
       disabled={running}
       onclick={play}
@@ -1069,6 +1070,7 @@
         <button
           type="button"
           class="tool mic"
+          data-real-colour
           class:has={!!actor.line}
           aria-label={actor.line
             ? `${t('stories_record')}: ${t(`stories_voice_${actor.line.voice}`)}`
@@ -1118,6 +1120,7 @@
           <button
             type="button"
             class="tool go"
+            data-real-colour
             aria-label={t('stories_keep')}
             disabled={!chosenVoice}
             onclick={keepVoice}
@@ -1297,7 +1300,7 @@
     background: #ffffff;
   }
   .strip li.done {
-    border-color: #2e7d32;
+    border-color: #087e8b;
   }
   .strip li.next {
     border-color: #c62828;
@@ -1553,7 +1556,7 @@
     height: 56px;
     border: 0;
     border-radius: 50%;
-    background: #5d6b75;
+    background: #5a6368;
     cursor: pointer;
   }
   .tool svg {
@@ -1663,7 +1666,7 @@
     height: 44px;
     border: 0;
     border-radius: 50%;
-    background: #5d6b75;
+    background: #5a6368;
     cursor: pointer;
   }
   .drop svg {
