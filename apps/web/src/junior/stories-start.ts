@@ -2,6 +2,7 @@
 import { mount } from 'svelte';
 import Stories from '../components/Stories.svelte';
 import type { Character, Prop, Scene } from './story-looks';
+import type { PageVoice } from '../voice/clip-speaker';
 import type { RetellStory } from '../../../../packages/sim/src/stories';
 
 export function start(
@@ -11,8 +12,12 @@ export function start(
   characters: Character[],
   stories: RetellStory[],
   props: Prop[],
-  language: string
+  language: string,
+  voice?: PageVoice
 ): void {
   target.replaceChildren();
-  mount(Stories, { target, props: { labels, scenes, characters, stories, props, language } });
+  mount(Stories, {
+    target,
+    props: { labels, scenes, characters, stories, props, language, ...(voice ? { voice } : {}) }
+  });
 }

@@ -79,3 +79,9 @@ export function clipSpeaker(
     }
   };
 }
+
+/** What a Junior page hands its script (VO-c): the voice switch and its reviewed phrases. */
+export interface PageVoice {
+  on: boolean;
+  phrases: (Clips & { ai: boolean }) | null;
+}

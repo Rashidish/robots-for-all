@@ -2,6 +2,9 @@
 // name and the "find it at home" sentence, one voice at a time (junior-stories S-10).
 import { browserClock, browserLog, browserSpeaker, oneVoice } from './one-voice';
 import { PART_SOUNDS, type PartSound, soundLength } from './part-sounds';
+import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
+import { voiceOffForMe } from '../voice/module';
+import { canPlayOpus } from '../voice/opus';
 
 let audio: AudioContext | null = null;
 
@@ -35,7 +38,28 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function start(): void {
   for (const section of document.querySelectorAll<HTMLElement>('.junior-parts')) {
     const lang = section.dataset['lang'] === 'zu' ? 'zu-ZA' : 'en-ZA';
-    const voice = oneVoice(browserSpeaker(lang), browserClock, browserLog);
+    let setup: PageVoice = { on: true, phrases: null };
+    try {
+      setup = JSON.parse(section.dataset['voice'] ?? '') as PageVoice;
+    } catch {
+      // No voice data: the phone's voice, as before.
+    }
+    // VO-c2: a reviewed recording of the words when there is one; none with voice off.
+    let speak = setup.on;
+    if (setup.on) {
+      try {
+        voiceOffForMe(window.localStorage, window.sessionStorage, fetch, (off) => {
+          speak = !off;
+        });
+      } catch {
+        // Storage blocked: the voice stays.
+      }
+    }
+    const voice = oneVoice(
+      clipSpeaker(browserSpeaker(lang), setup.phrases, canPlayOpus()),
+      browserClock,
+      browserLog
+    );
     window.addEventListener('pagehide', () => voice.clear());
     const buttons = [...section.querySelectorAll<HTMLButtonElement>('button[data-part]')];
     for (const button of buttons) {
@@ -47,7 +71,7 @@ export function start(): void {
         play(sound);
         await wait(soundLength(sound) + 100);
         end();
-        voice.helper(button.getAttribute('aria-label') ?? '', 'part');
+        if (speak) voice.helper(button.getAttribute('aria-label') ?? '', 'part');
       });
     }
   }

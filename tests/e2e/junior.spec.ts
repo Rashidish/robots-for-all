@@ -707,6 +707,39 @@ test.describe('Junior part cards (robot-parts-next §5)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('with voice off for the school, part cards play their sound but say nothing (VO-c2)', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'L1', at: Date.now() }));
+      localStorage.setItem(
+        'rfa-modules:L1',
+        JSON.stringify([
+          {
+            organisation_id: 'o1',
+            organisation: 'A school',
+            module: 'voice',
+            stopped_by: 'organisation'
+          }
+        ])
+      );
+    });
+    await page.route('**/db/**', (route) => route.abort());
+    await page.goto('/code/junior/parts/');
+    const parts = page.getByRole('region', { name: 'Robot parts' });
+    await parts.getByRole('button', { name: 'Lever. A door handle is a lever.' }).click();
+    const log = () =>
+      page.evaluate(() =>
+        (window as unknown as { rfaVoiceLog: { who: string; at: string }[] }).rfaVoiceLog.map(
+          (e) => `${e.who} ${e.at}`
+        )
+      );
+    await expect.poll(log).toContain('character end');
+    await page.waitForTimeout(800);
+    expect(await log()).not.toContain('helper start');
+  });
+
   test('show in Junior lessons on CAPS R.3, and not in others', async ({ page }) => {
     await page.goto('/lessons/j-build-01/');
     await expect(page.getByRole('region', { name: 'Robot parts' }).getByRole('button')).toHaveCount(

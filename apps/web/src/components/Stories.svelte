@@ -46,6 +46,9 @@
   import { type Voice, VOICES } from '../../../../packages/sim/src/stories';
   import { HAIR, HAIR_COLOUR, SKIN } from '../junior/story-looks';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
+  import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
+  import { voiceOffForMe } from '../voice/module';
+  import { canPlayOpus } from '../voice/opus';
   import {
     BLOCK_ICON,
     BIG_ICON,
@@ -65,8 +68,18 @@
     stories: RetellStory[];
     props: Prop[];
     language: string;
+    /** Voice VO-c2: the voice switch and the reviewed phrases for the helper's messages. */
+    voice?: PageVoice;
   }
-  let { labels, scenes, characters, stories, props, language }: Props = $props();
+  let {
+    labels,
+    scenes,
+    characters,
+    stories,
+    props,
+    language,
+    voice: voiceSetup = { on: true, phrases: null }
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const STEP_MS = 700;
   const REPEAT_WORD = ['', '', 'two', 'three', 'four', 'five'];
@@ -482,11 +495,29 @@
   );
 
   // One voice at a time (S-10): helper messages wait for the story and every character sound.
+  // A reviewed recording of the helper's words plays when there is one (VO-c2); with voice off
+  // for the site or the learner's school, helper messages are shown, not spoken. Characters'
+  // own voices are part of the story and stay.
   const voice = oneVoice(
-    browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+    clipSpeaker(
+      browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+      voiceSetup.phrases,
+      canPlayOpus()
+    ),
     browserClock,
     browserLog
   );
+  let helperVoice = voiceSetup.on;
+  $effect(() => {
+    if (!voiceSetup.on) return;
+    try {
+      voiceOffForMe(window.localStorage, window.sessionStorage, fetch, (off) => {
+        helperVoice = !off;
+      });
+    } catch {
+      // Storage blocked: nothing is kept about the learner, so the voice stays.
+    }
+  });
   // Leaving the story drops any waiting helper message.
   $effect(() => {
     const leave = () => voice.clear();
@@ -499,7 +530,7 @@
   /** A helper message: shown at once for screen readers, spoken when no character is sounding. */
   function say(text: string, kind = 'other') {
     announce = text;
-    voice.helper(text, kind);
+    if (helperVoice) voice.helper(text, kind);
   }
 
   function fill(f: string, a: Actor) {

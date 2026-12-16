@@ -6,8 +6,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { juniorMissions } from '../../../junior/missions';
 import { getPartCards } from '../../../junior/part-cards';
-import { featureOn } from '../../../site';
-import { phrasesFor } from '../../../voice/phrases';
+import { pageVoice } from '../../../voice/page-voice';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
@@ -22,9 +21,7 @@ const missionsForPage = juniorMissions().map((m) => {
   return page;
 });
 // Voice VO-c1: the voice module's switch and the reviewed phrase recordings in the page's language.
-const voiceOn = featureOn('voice');
-const phrases = voiceOn ? phrasesFor(pageLang()) : null;
-const voice = { on: voiceOn, phrases: phrases ? { ai: phrases.ai, clips: phrases.clips } : null };
+const voice = pageVoice(pageLang());
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',

@@ -6,7 +6,7 @@
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
   import { onMount } from 'svelte';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
-  import { clipSpeaker, type Clips } from '../voice/clip-speaker';
+  import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
   import { voiceOffForMe } from '../voice/module';
   import { canPlayOpus } from '../voice/opus';
   import {
@@ -55,7 +55,7 @@
      * Voice VO-c1: the voice module's site switch, and the reviewed phrase recordings in the
      * page's language (played before the phone's voice; `ai` when made with AI).
      */
-    voice?: { on: boolean; phrases: (Clips & { ai: boolean }) | null };
+    voice?: PageVoice;
   }
   let {
     labels,

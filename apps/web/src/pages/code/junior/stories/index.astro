@@ -9,6 +9,7 @@ import {
   storyProps,
   storyScenes
 } from '../../../../junior/stories';
+import { pageVoice } from '../../../../voice/page-voice';
 
 const BLOCKS = [
   'junior_block_north',
@@ -59,6 +60,7 @@ const labels = Object.fromEntries(
     data-stories={JSON.stringify(retellStories())}
     data-props={JSON.stringify(storyProps())}
     data-language={pageLang()}
+    data-voice={JSON.stringify(pageVoice(pageLang()))}
   >
     <p>{m.junior_loading()}</p>
   </div>
@@ -75,8 +77,9 @@ const labels = Object.fromEntries(
     const stories = JSON.parse(target.dataset['stories'] ?? '[]') as RetellStory[];
     const props = JSON.parse(target.dataset['props'] ?? '[]') as Prop[];
     const language = target.dataset['language'] ?? 'en';
+    const voice = target.dataset['voice'] ? JSON.parse(target.dataset['voice']) : undefined;
     void import('../../../../junior/stories-start').then(({ start }) =>
-      start(target, labels, scenes, characters, stories, props, language)
+      start(target, labels, scenes, characters, stories, props, language, voice)
     );
   }
 </script>
