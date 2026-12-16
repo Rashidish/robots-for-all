@@ -31,8 +31,8 @@
     // Every part's picture once, so the whole library works offline afterwards (EL-19).
     if (!fetched) {
       fetched = true;
-      for (const topic of new Set(LIBRARY.map((p) => p.topic)))
-        void fetch(`/electronics/${topic}/picture.svg`).catch(() => undefined);
+      for (const picture of new Set(LIBRARY.map((p) => p.picture)))
+        void fetch(picture).catch(() => undefined);
     }
     if (dialog?.showModal) dialog.showModal();
   }
@@ -83,7 +83,7 @@
     <ul class="parts">
       {#each parts as p (p.kind)}
         <li>
-          <img src={`/electronics/${p.topic}/picture.svg`} alt="" width="56" height="56" />
+          <img src={p.picture} alt="" width="56" height="56" />
           <div class="about">
             <strong>{partName(p.kind)}</strong>
             <span class="volts">{p.volts}</span>
@@ -181,7 +181,11 @@
   .about strong {
     font-size: 1rem;
   }
+  /* With a phone's larger text the button may not fit beside the words: it wraps instead of
+     pushing past the screen's edge. */
   .add {
-    flex: none;
+    flex: 0 1 auto;
+    max-width: 40%;
+    overflow-wrap: anywhere;
   }
 </style>

@@ -19,6 +19,21 @@ describe('the lab’s parts library (EL-17 to EL-19)', () => {
     }
   });
 
+  it('never shows another part’s picture: parts sharing a topic have their own', () => {
+    const byPicture = new Map<string, string[]>();
+    for (const p of LIBRARY)
+      byPicture.set(p.picture, [...(byPicture.get(p.picture) ?? []), p.kind]);
+    expect([...byPicture.values()].filter((kinds) => kinds.length > 1)).toEqual([]);
+    for (const p of LIBRARY.filter((x) => x.picture.startsWith('/lab/parts/'))) {
+      const svg = readFileSync(`apps/web/public${p.picture}`, 'utf8');
+      expect(svg).toContain('<svg');
+      expect(svg).not.toMatch(/<text/); // pictures carry no words
+    }
+    expect(LIBRARY.find((p) => p.kind === 'resistor')?.picture).toBe(
+      '/lab/parts/resistor/picture.svg'
+    );
+  });
+
   it('never has mains, coin cells or 9 V batteries (CLAUDE.md §8)', () => {
     for (const p of LIBRARY) expect(p.volts).not.toMatch(/230|9 V|coin/);
   });

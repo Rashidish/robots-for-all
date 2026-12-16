@@ -138,8 +138,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Electronics topic pictures for the lab's parts library (electronics lab EL-19): fetched when
-  // the library first opens, then kept so the library works offline. Fresh when online.
-  if (/^\/electronics\/[a-z0-9-]+\/picture\.svg$/.test(url.pathname)) {
+  // the library first opens, then kept so the library works offline. Fresh when online. The
+  // lab's own part pictures (/lab/parts/<kind>/picture.svg) are kept the same way.
+  if (/^\/(electronics|lab\/parts)\/[a-z0-9-]+\/picture\.svg$/.test(url.pathname)) {
     event.respondWith(
       fromNetworkAndStore(request, PAGES_CACHE).catch(
         async () => (await caches.match(request)) || Response.error()

@@ -1494,8 +1494,10 @@
     flex: 1 1 8rem;
   }
 
+  /* minmax(0, 1fr): with a phone's larger text, nothing in the lab may widen the page. */
   .lab {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
 
@@ -1623,6 +1625,8 @@
   .board {
     display: block;
     min-width: 100%;
+    /* The site keeps pictures inside their box (base.css); the board is zoomed in its own. */
+    max-width: none;
     height: auto;
     /* One finger scrolls the box; two fingers zoom the board, not the page (EL-22). */
     touch-action: pan-x pan-y;
@@ -1635,6 +1639,7 @@
   /* Landscape on a phone (EL-22): the tools on the left, the board beside them on the right. */
   .controls {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
@@ -1880,7 +1885,16 @@
     margin-top: var(--space-2);
   }
 
+  /* With a phone's larger text a box shrinks to fit rather than widening the page. */
+  form > label {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   input:not([type]) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
     min-height: var(--tap);
     padding: 0 var(--space-2);
     font: inherit;
