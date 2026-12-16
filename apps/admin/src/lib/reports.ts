@@ -239,6 +239,22 @@ export const MEASURES: readonly Measure[] = [
     counting: 'month'
   },
   {
+    id: 'inventory_kits',
+    label: 'Kits held',
+    definition:
+      "Kits an organisation holds that are not broken, as last counted in the month, by where they came from (Kind: bought, sponsored, donated or made; empty when not given), so sponsored kits can be set against all kits in use. Organisations only: an individual adult's own inventory stays on their phone (IN-12).",
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'inventory_organisations',
+    label: 'Organisations keeping an inventory',
+    definition:
+      'Schools, clubs and other organisations with at least one item in their inventory during the month, by kind (IN-12).',
+    splits: ['kind', 'province', 'quintile', 'area'],
+    counting: 'month'
+  },
+  {
     id: 'adults_active',
     label: 'Teachers, coaches and parents active',
     definition:

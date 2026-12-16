@@ -26,7 +26,8 @@
     'work_on_paper',
     'work_on_screen',
     'competition_entrants',
-    'boards_in_use'
+    'boards_in_use',
+    'inventory_kits'
   ] as const;
   const SPLITS = ['gender', 'age_band', 'grade', 'language'] as const;
 

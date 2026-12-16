@@ -6466,5 +6466,6 @@
   "ready_nothing_short": "Nothing is short for {n} learners.",
   "ready_not_counted": "Not counted (not in the parts catalogue): {items}",
   "ready_seen": "Worked out from your inventory as last seen on this phone.",
-  "ready_update": "Update your inventory"
+  "ready_update": "Update your inventory",
+  "foundation_impact_measure_inventory_kits": "Kits held (not broken), counted once a month"
 }
