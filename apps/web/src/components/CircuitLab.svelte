@@ -56,6 +56,7 @@
   import LabSheet from './LabSheet.svelte';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
+  import { featureOn } from '../site';
   import { labPrograms, type Outputs, pinInputs, programCode, withOutputs } from '../lab/program';
   import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
   import { type Guide, guidedStart, guideStep, itemBuilt, itemPoints } from '../lab/guide';
@@ -178,7 +179,8 @@
   let keyFrom = $state('');
   let keyTo = $state('');
 
-  /** My circuits (EL-9): saved on this phone, with the program each runs with. */
+  /** My circuits (EL-9): saved on this phone, with the program each runs with; MOD-g4e switch. */
+  const saving = featureOn('lab_saving');
   let saved = $state<SavedCircuit[]>([]);
   let saveName = $state('');
   let programId = $state('');
@@ -1353,37 +1355,39 @@
     </form>
   </details>
 
-  <section class="panel" aria-labelledby="lab-mine-title">
-    <h2 id="lab-mine-title">{t('lab_mine')}</h2>
-    <form class="keys" onsubmit={saveAs}>
-      <label>
-        {t('lab_save_name')}
-        <input bind:value={saveName} maxlength="60" autocomplete="off" />
-      </label>
-      <button type="submit" disabled={!saveName.trim() || !circuit.parts.length}>
-        {t('lab_save')}
-      </button>
-    </form>
-    {#if saved.length}
-      <ul class="list">
-        {#each saved as c (c.id)}
-          <li class="saved">
-            <span>{c.name}</span>
-            <button type="button" onclick={() => open(c)}>{t('lab_open_saved')}</button>
-            <button
-              type="button"
-              aria-label={`${t('lab_remove')} ${c.name}`}
-              onclick={() => (saved = deleteCircuit(store() ?? undefined, c.id))}
-            >
-              {t('lab_remove')}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="muted">{t('lab_mine_none')}</p>
-    {/if}
-  </section>
+  {#if saving}
+    <section class="panel" aria-labelledby="lab-mine-title">
+      <h2 id="lab-mine-title">{t('lab_mine')}</h2>
+      <form class="keys" onsubmit={saveAs}>
+        <label>
+          {t('lab_save_name')}
+          <input bind:value={saveName} maxlength="60" autocomplete="off" />
+        </label>
+        <button type="submit" disabled={!saveName.trim() || !circuit.parts.length}>
+          {t('lab_save')}
+        </button>
+      </form>
+      {#if saved.length}
+        <ul class="list">
+          {#each saved as c (c.id)}
+            <li class="saved">
+              <span>{c.name}</span>
+              <button type="button" onclick={() => open(c)}>{t('lab_open_saved')}</button>
+              <button
+                type="button"
+                aria-label={`${t('lab_remove')} ${c.name}`}
+                onclick={() => (saved = deleteCircuit(store() ?? undefined, c.id))}
+              >
+                {t('lab_remove')}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('lab_mine_none')}</p>
+      {/if}
+    </section>
+  {/if}
 
   <section class="panel" aria-labelledby="lab-snaps-title">
     <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>

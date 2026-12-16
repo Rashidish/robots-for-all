@@ -60,6 +60,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   voice_topics: 'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3)',
   voice_courses: 'Read to me on teacher course modules, to listen to offline (VO-d4)',
   voice_events: 'Spoken countdowns on the competition big screen (VO-d5)',
+  lab_saving: 'My circuits saved on the phone in the electronics lab (MOD-g4e)',
+  lab_hand_in: 'Circuits from the electronics lab handed in with lesson work (MOD-g4e)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
   competitions:

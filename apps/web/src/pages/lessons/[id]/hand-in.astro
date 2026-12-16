@@ -64,7 +64,8 @@ const props = {
     code: evidence.code,
     notes: evidence.notes,
     answer_sheet: evidence.answer_sheet,
-    circuit: evidence.circuit,
+    // MOD-g4e: with the lab's hand-in switch off, no circuit is asked for.
+    circuit: featureOn('lab_hand_in') ? evidence.circuit : 'off',
     photos:
       evidence.photos && evidence.photos.max > 0
         ? {

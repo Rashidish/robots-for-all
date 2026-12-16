@@ -621,6 +621,12 @@ test.describe('The micro:bit lab lessons (electronics lab EL-e3)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page).toHaveURL(/\/code\//);
     await expect(page.locator('.blocklySvg').first()).toBeVisible({ timeout: 15_000 });
+    // The editor starts in frame-sized steps (PERF-1): wait until the starter is in My programs.
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('rfa-code-v1') ?? ''), {
+        timeout: 15_000
+      })
+      .toContain('LED on P0');
 
     await page.goto('/lessons/p2-lab-06/');
     const section = page.getByRole('region', { name: 'Try it in the lab' });
