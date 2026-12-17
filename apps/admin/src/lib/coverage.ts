@@ -16,6 +16,8 @@ export const WORD_AREAS: { area: string; prefixes: string[] }[] = [
     area: 'Lessons, answer sheets and templates',
     prefixes: ['lesson', 'sheet_', 'template_', 'slides_']
   },
+  /** The how-to guides inside the tools (guides GD-a2): tours, How do I…? and hints. */
+  { area: 'Guides in the tools', prefixes: ['guide_'] },
   { area: 'Site pages and menus', prefixes: [] }
 ];
 

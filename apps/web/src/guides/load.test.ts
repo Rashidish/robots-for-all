@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guidesProblems, toolGuides } from './load';
+import { guideId, guideLive, guidesProblems, toolGuides } from './load';
 
 describe('how-to guides (GD-2)', () => {
   it('every guide points at controls the tool has, within the limits', () => {
@@ -41,5 +41,23 @@ describe('how-to guides (GD-2)', () => {
     const live = toolGuides('lab', false, (key) => key);
     const all = toolGuides('lab', true, (key) => key);
     expect(live.length).toBeLessThanOrEqual(all.length);
+  });
+
+  it('a withdrawn guide leaves the live site, not the drafts preview (GD-a2)', () => {
+    const off = (id: string) => id === 'lab-add-part';
+    expect(guideId('lab', 'add-part')).toBe('lab-add-part');
+    expect(guideLive('published', 'lab-add-part', off)).toBe(false);
+    expect(guideLive('published', 'lab-serial', off)).toBe(true);
+    expect(guideLive('in_review', 'lab-serial', off)).toBe(false);
+    const drafts = toolGuides('lab', true, (key) => key, off);
+    expect(drafts.some((g) => g.id === 'add-part')).toBe(true);
+    expect(
+      toolGuides(
+        'lab',
+        false,
+        (key) => key,
+        () => true
+      )
+    ).toEqual([]);
   });
 });
