@@ -257,8 +257,14 @@ describe('the data rules for every table and function (RS-17)', () => {
     );
     expect([...new Set(fns.map((f) => f.name))]).toEqual([...ANON_FUNCTIONS].sort());
     // Called with no arguments, each refuses or returns nothing (no row, null, false, 0 or {}),
-    // apart from the public switches that say whether a feature is on.
-    const SWITCHES = new Set(['face_blur_on', 'module_stopped_by']);
+    // apart from the public switches that say whether a feature is on (and the children's voice
+    // consent notice, public wording; BT-C, migration 0259).
+    const SWITCHES = new Set([
+      'children_voice_notice',
+      'children_voice_on',
+      'face_blur_on',
+      'module_stopped_by'
+    ]);
     const empty = (v: unknown) =>
       v === null ||
       v === false ||
