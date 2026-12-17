@@ -1,0 +1,119 @@
+---
+// Content → Lessons → CAPS page preview (owner, 2026-12-17): the public /caps/ page is switched off
+// (caps_page) after a drafts link reached people outside the team, so reviewers read the same page
+// here, behind Cloudflare Access. Built from the same data as the public page
+// (packages/settings/src/caps-page.ts), with every lesson whatever its status, read from GitHub.
+// Read-only: codes are changed on the CAPS codes page, and the switch on Site settings.
+import Admin from '../../layouts/Admin.astro';
+import { AREA_LABELS, capsPreviewLessons, PHASE_LABELS } from '../../lib/caps';
+import { githubFromEnv } from '../../lib/github-env';
+import { summarise } from '../../lib/lessons';
+import { SITE_SETTINGS_PATH } from '../../lib/site';
+import { canSeeLessons } from '../../lib/roles';
+import { gradeName } from '../../../../../packages/settings/src/caps';
+import { CAPS_PHASES } from '../../../../../packages/settings/src/caps-data';
+import { capsPage, type CapsPhaseView } from '../../../../../packages/settings/src/caps-page';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'draft', in_review: 'in review', published: 'published' } as const;
+const gh = githubFromEnv();
+let phases: CapsPhaseView[] = [];
+let status = new Map<string, keyof typeof STATUS_LABELS>();
+let publicOn: boolean | null = null;
+let error = '';
+if (gh) {
+  try {
+    const ids = await gh.listDirs('content/lessons');
+    const [read, settings] = await Promise.all([
+      Promise.all(
+        ids.map(async (id) => {
+          const { text } = await gh.readFile(`content/lessons/${id}/index.md`);
+          return { summary: summarise(id, text), text };
+        })
+      ),
+      gh.readFile(SITE_SETTINGS_PATH)
+    ]);
+    const lessons = capsPreviewLessons(read);
+    status = new Map(lessons.map((l) => [l.id, l.status]));
+    phases = capsPage(CAPS_PHASES, lessons);
+    const features = (JSON.parse(settings.text) as { features?: Record<string, boolean> }).features;
+    publicOn = features?.['caps_page'] === true;
+  } catch {
+    error = 'Could not read the lessons from GitHub. Try again in a minute.';
+  }
+}
+const grades = (gs: readonly number[]) =>
+  gs.length > 1 ? `Grades ${gradeName(gs[0] ?? 0)}–${gradeName(gs.at(-1) ?? 0)}` : '';
+---
+
+<Admin title="CAPS page preview">
+  <p>
+    The teachers' CAPS reference as it would show at <code>/caps/</code>, for review here. Every
+    lesson is listed, whatever its status. <a href="/lessons/caps/">Change a lesson's CAPS codes</a>
+  </p>
+  {publicOn === false && (
+    <p class="notice">
+      The public page is switched off (<a href="/site/">Site settings</a>, “CAPS reference page”):
+      it is not on the live site or the drafts preview.
+    </p>
+  )}
+  {publicOn === true && (
+    <p class="notice">The public page is switched on: anyone can see it at /caps/.</p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  {phases.map((p) => (
+    <section aria-labelledby={`phase-${p.phase}`}>
+      <h2 id={`phase-${p.phase}`}>{PHASE_LABELS[p.phase] ?? p.phase}</h2>
+      {p.draft && (
+        <p class="notice">Built from the 2021 draft CAPS (shown to teachers as a draft).</p>
+      )}
+      <p>
+        Source: {p.source}. Updated {p.updated}. {grades(p.grades.map((g) => g.grade))}
+      </p>
+      {p.grades.map((g) => (
+        <details>
+          <summary>
+            Grade {gradeName(g.grade)}: {g.codes} codes, {g.covered} lessons
+          </summary>
+          {g.areas.map((a) => (
+            <>
+              <h3>{AREA_LABELS[a.area] ?? a.area}</h3>
+              <ul>
+                {a.rows.map((r) => (
+                  <li>
+                    <strong>{r.code}</strong> {r.summary}
+                    {r.terms.length > 0 && <> (Terms: {r.terms.join(', ')})</>}
+                    <br />
+                    {r.lessons.length > 0 ? (
+                      <>
+                        Lessons:{' '}
+                        {r.lessons.map((l, i) => (
+                          <>
+                            {i > 0 && ', '}
+                            <a href={`/lessons/${l.id}/`}>{l.title}</a>
+                            {status.get(l.id) !== 'published' && (
+                              <> ({STATUS_LABELS[status.get(l.id) ?? 'draft']})</>
+                            )}
+                          </>
+                        ))}
+                      </>
+                    ) : (
+                      <em>No lesson yet.</em>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </details>
+      ))}
+    </section>
+  ))}
+</Admin>
