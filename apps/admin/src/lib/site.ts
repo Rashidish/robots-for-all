@@ -68,6 +68,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   guides_tour: 'The first-time tour when someone opens a tool on a phone for the first time (GD-3)',
   guides_hints:
     'The small ? on each panel of a tool: one line, then Show me opens the walkthrough (GD-5)',
+  guides_counts:
+    'Anonymous counts of guides opened, finished and skipped, per tool and step; the back office shows groups of 10 or more (GD-12)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   caps_page:
     'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',

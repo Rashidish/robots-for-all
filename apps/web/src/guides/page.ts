@@ -44,6 +44,8 @@ export interface ToolHelp {
   tour: boolean;
   /** The ? hints on the tool's panels (GD-5, switch guides_hints). */
   hints: boolean;
+  /** Anonymous counts of guides opened, finished and skipped (GD-12, switch guides_counts). */
+  counts: boolean;
   /** The tool's printable cheat sheet (GD-9), when it has one and a guide is live. */
   printHref: string | null;
   /** Read aloud (GD-6, VO-8): null when the voice module is off on this site. */
@@ -60,7 +62,15 @@ export const sheetHref = (tool: string): string | null =>
 
 export function toolHelp(tool: string): ToolHelp {
   if (!featureOn('guides'))
-    return { howTo: [], howToWords: {}, tour: false, hints: false, voice: null, printHref: null };
+    return {
+      howTo: [],
+      howToWords: {},
+      tour: false,
+      hints: false,
+      counts: false,
+      voice: null,
+      printHref: null
+    };
   const howTo = toolGuides(tool, __RFA_SHOW_DRAFTS__, say);
   const lang = pageLang();
   const page = pageVoice(lang);
@@ -74,6 +84,7 @@ export function toolHelp(tool: string): ToolHelp {
     howToWords: Object.fromEntries(UI.map((key) => [key, say(key)])),
     tour: featureOn('guides_tour'),
     hints: featureOn('guides_hints'),
+    counts: featureOn('guides_counts'),
     printHref: sheetHref(tool),
     voice: page.on ? { on: true, lang, phrases: guidePhrases(page.phrases, texts) } : null
   };

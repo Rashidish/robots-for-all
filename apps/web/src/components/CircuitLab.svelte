@@ -103,6 +103,8 @@
     stage?: number | null;
     /** Show a ? on panels with a guide's hint (GD-5, switch guides_hints). */
     hints?: boolean;
+    /** Anonymous counts of guides opened, finished and skipped (GD-12, switch guides_counts). */
+    counts?: boolean;
     /** The lab's printable cheat sheet (guides GD-9), shown in Help. */
     printHref?: string | null;
     /** Read aloud for the guides' steps and hints (GD-6, VO-8); null when voice is off. */
@@ -123,6 +125,7 @@
     tour = false,
     stage = null,
     hints = false,
+    counts = false,
     printHref = null,
     voice = null
   }: Props = $props();
@@ -815,6 +818,7 @@
             guides={howTo}
             words={howToWords}
             {tour}
+            {counts}
             stage={stageNow}
             scope={root ?? undefined}
             signal={guideSignal}

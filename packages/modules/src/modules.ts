@@ -131,7 +131,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'guides',
-    subFeatures: ['guides_tour', 'guides_hints']
+    subFeatures: ['guides_tour', 'guides_hints', 'guides_counts']
   }),
   m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
   // Teaching

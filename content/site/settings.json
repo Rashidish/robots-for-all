@@ -42,6 +42,7 @@
     "guides": true,
     "guides_tour": true,
     "guides_hints": true,
+    "guides_counts": true,
     "caps_page": false
   }
 }

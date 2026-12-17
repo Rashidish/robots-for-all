@@ -72,6 +72,7 @@ export const SUB_HELP: Record<string, string> = {
   'certificates.check_page': 'The public page that checks a certificate or badge code (MOD-g4f).',
   'guides.tour': 'The first-time tour the first time a tool opens on a phone (GD-3).',
   'guides.hints': 'The small ? on each panel of a tool, with Show me (GD-5).',
+  'guides.counts': 'Anonymous counts of guides opened, finished and skipped (GD-12).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
   'lessons.caps_page': 'The CAPS reference page /caps/ and its links (off until further notice).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',

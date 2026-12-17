@@ -181,3 +181,47 @@ test('each guide step can be read aloud, and the next step stops the reading (GD
   ).toBeGreaterThan(0);
   expect(await said()).toHaveLength(1);
 });
+
+test('a guide opened and skipped is counted signed out, with only the month (GD-12)', async ({
+  page
+}) => {
+  const sent: { auth: string | undefined; cookie: string | undefined; body: unknown }[] = [];
+  await page.route('**/db/rest/v1/rpc/count_guide_events', async (route) => {
+    const req = route.request();
+    sent.push({
+      auth: req.headers()['authorization'],
+      cookie: req.headers()['cookie'],
+      body: req.postDataJSON()
+    });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '2' });
+  });
+  await page.addInitScript(() => localStorage.setItem('rfa-guide-tour:lab', '1'));
+  await page.goto('/electronics/lab/');
+  await page.getByRole('button', { name: 'Help' }).click();
+  await page
+    .getByRole('region', { name: 'Help' })
+    .getByRole('button', { name: 'Connect a wire' })
+    .click();
+  const bubble = page.getByTestId('guide-bubble');
+  await bubble.getByRole('button', { name: 'Next' }).click();
+  await bubble.getByRole('button', { name: 'Skip' }).click();
+  await expect(bubble).toBeHidden();
+
+  await expect
+    .poll(() => sent.flatMap((s) => (s.body as { p_events: unknown[] }).p_events).length)
+    .toBe(2);
+  const month = await page.evaluate(() => {
+    const d = new Date();
+    return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  expect(sent.flatMap((s) => (s.body as { p_events: unknown[] }).p_events)).toEqual([
+    { tool: 'lab', guide: 'connect-wire', step: 1, event: 'opened', month },
+    { tool: 'lab', guide: 'connect-wire', step: 2, event: 'skipped', month }
+  ]);
+  for (const s of sent) {
+    expect(s.auth).toBeUndefined();
+    expect(s.cookie).toBeUndefined();
+  }
+  // Sent: nothing waits on the phone.
+  expect(await page.evaluate(() => localStorage.getItem('rfa-guide-counts'))).toBeNull();
+});
