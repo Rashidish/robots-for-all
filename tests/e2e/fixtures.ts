@@ -13,7 +13,7 @@ export const test = base.extend<{ problems: string[] }>({
       // page shows its own message, which the tests check (and services-down.spec.ts, RS-7).
       const accountRefusal = (msg: import('@playwright/test').ConsoleMessage) =>
         /^Failed to load resource/.test(msg.text()) &&
-        /\/(db|cert|signin|helper|notify|rooms|files|compete|shop|lesson-store)\//.test(
+        /\/(db|cert|signin|helper|notify|rooms|files|compete|shop|lesson-store|live\/api)\//.test(
           new URL(msg.location().url || 'about:blank', origin).pathname
         );
       page.on('console', (msg) => {

@@ -151,4 +151,51 @@ describe('security headers', () => {
       }
     });
   });
+
+  describe('live help sessions (/live/*)', () => {
+    it("differ from the code editor's policy only to reach our own media server", () => {
+      // The code editor's style hashes are there for the read-only blocks view (LS-6b).
+      for (const path of ['/live/*', '/:lang/live/*']) {
+        const policy = block(path)['content-security-policy'] ?? '';
+        expect(policy).toBe(
+          (block('/code/*')['content-security-policy'] ?? '').replace(
+            "connect-src 'self';",
+            "connect-src 'self' https://live.robotsforall.org.za wss://live.robotsforall.org.za;"
+          )
+        );
+        expect(policy).not.toMatch(/unsafe|\*/);
+      }
+    });
+
+    it('allow the mic for a learner the coach lets talk, never the camera (LS-4b2)', () => {
+      for (const path of ['/live/*', '/:lang/live/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=()');
+        expect(perms).toContain('microphone=(self)');
+        expect(perms).toContain('usb=()');
+      }
+    });
+
+    it('allow cameras and the mic in the coach studio only', () => {
+      for (const path of ['/live/studio/*', '/:lang/live/studio/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=(self)');
+        expect(perms).toContain('microphone=(self)');
+        expect(block(path)['content-security-policy']).toBe(
+          block('/live/*')['content-security-policy']
+        );
+      }
+    });
+
+    it("allow a phone camera's page the camera but never the mic (LS-5b)", () => {
+      for (const path of ['/live/cam/*', '/:lang/live/cam/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms).toContain('camera=(self)');
+        expect(perms).toContain('microphone=()');
+        expect(block(path)['content-security-policy']).toBe(
+          block('/live/*')['content-security-policy']
+        );
+      }
+    });
+  });
 });

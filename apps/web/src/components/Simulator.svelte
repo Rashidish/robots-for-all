@@ -23,6 +23,8 @@
   import { runVerdict, RUNS_AFTER_MS } from '../submit/run';
   import { describe, explainTraceback } from '../code/pyerrors';
   import type { CheckEvent } from '../code/lesson-checks';
+  import { BOARD_EVERY_MS } from '../live/code';
+  import { untrack } from 'svelte';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -73,6 +75,8 @@
     onstop?: () => void;
     /** A Try it machine the motor turns (machines TI-16), from the lesson that opened the editor. */
     machine?: Machine | null;
+    /** The display and pins P0–P2 while running, at most 4 times a second, for a live session (LS-6b). */
+    onboard?: (display: string, pins: [number, number, number]) => void;
   }
   let {
     src,
@@ -85,7 +89,8 @@
     onrun,
     onstop,
     onresult,
-    machine = null
+    machine = null,
+    onboard
   }: Props = $props();
   /** Why Run did nothing: a mistake found before running. */
   let blocked = $state<string | null>(null);
@@ -291,15 +296,29 @@
   /** While running, tells a lesson's checks what the display shows each time it changes. */
   function watchDisplay() {
     clearInterval(displayTimer);
-    if (!onevent) return;
+    if (!onevent && !onboard) return;
     // A picture counts once it stands still for four looks in a row (at least 0.3 s). A
     // scrolling number moves on every 0.15 s, so it never passes a check by chance.
     let seen = '';
     let same = 0;
     let sent = '';
+    let shared = '';
+    let sharedAt = 0;
     displayTimer = setInterval(() => {
       if (!running) return clearInterval(displayTimer);
       const picture = displayPicture() ?? '';
+      if (onboard && picture) {
+        // For a live session (LS-6b): every change, but no more than 4 times a second.
+        const now = Date.now();
+        const state: [number, number, number] = [pins[0] ?? 0, pins[1] ?? 0, pins[2] ?? 0];
+        const key = `${picture}|${state.join(',')}`;
+        if (key !== shared && now - sharedAt >= BOARD_EVERY_MS) {
+          shared = key;
+          sharedAt = now;
+          onboard(picture, state);
+        }
+      }
+      if (!onevent) return;
       same = picture === seen ? same + 1 : 1;
       seen = picture;
       if (picture && same >= 4 && picture !== sent) {
@@ -308,6 +327,11 @@
       }
     }, 100);
   }
+
+  // Sharing switched on while the program runs (LS-6b): start watching straight away.
+  $effect(() => {
+    if (onboard && running) untrack(watchDisplay);
+  });
 
   /** Restarts with the latest code, but only once the learner has started the simulator. */
   export function update(): void {

@@ -132,3 +132,199 @@ describe('live sessions service (LS-2b)', () => {
     expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/DeleteRoom');
   });
 });
+
+describe('live studio: the mic (LS-4a)', () => {
+  const ID2 = 'f0e1d2c3b4a5968778';
+  it('gives a learner the mic in a new token only while the database allows it', async () => {
+    const { deps, calls } = fake({
+      live_join: { status: 200, body: row() },
+      live_my_mic: { status: 200, body: true }
+    });
+    const out = (await (
+      await handle(post('/live/api/join', { session: SESSION }), env, deps)
+    ).json()) as { token: string; mic: boolean };
+    expect(out.mic).toBe(true);
+    expect(calls[1]).toMatchObject({ auth: `Bearer ${PERSON}`, body: { p_session: SESSION } });
+    expect(decode(out.token.split('.')[1] ?? '').video).toMatchObject({
+      canPublish: true,
+      canPublishSources: ['microphone'],
+      canPublishData: false
+    });
+  });
+
+  it('never asks about the mic for a coach', async () => {
+    const { deps, calls } = fake({
+      live_join: { status: 200, body: row({ role: 'coach' }) },
+      live_my_mic: { status: 200, body: true }
+    });
+    await handle(post('/live/api/join', { session: SESSION }), env, deps);
+    expect(calls.map((c) => c.url)).toEqual(['https://db.example/rest/v1/rpc/live_join']);
+  });
+
+  it('allows one learner, then changes their permission on the media server', async () => {
+    const { deps, calls } = fake({
+      live_mic: { status: 200, body: [{ room: 'room1', identities: [ID] }] }
+    });
+    const res = await handle(
+      post('/live/api/mic', { session: SESSION, identity: ID, on: true }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true, changed: 1 });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_identity: ID, p_on: true });
+    expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/UpdateParticipant');
+    expect(calls[1]?.body).toEqual({
+      room: 'room1',
+      identity: ID,
+      permission: {
+        canSubscribe: true,
+        canPublish: true,
+        canPublishData: false,
+        canPublishSources: ['MICROPHONE'],
+        canUpdateMetadata: false
+      }
+    });
+  });
+
+  it('mutes everyone the database names, and refuses bad input before asking it', async () => {
+    const { deps, calls } = fake({
+      live_mic: { status: 200, body: [{ room: 'room1', identities: [ID, ID2] }] }
+    });
+    const res = await handle(
+      post('/live/api/mic', { session: SESSION, identity: null, on: false }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true, changed: 2 });
+    expect(
+      calls
+        .slice(1)
+        .map((c) => (c.body as { identity: string }).identity)
+        .sort()
+    ).toEqual([ID, ID2].sort());
+    expect((calls[1]?.body as { permission: { canPublish: boolean } }).permission.canPublish).toBe(
+      false
+    );
+    const before = calls.length;
+    for (const body of [
+      { session: SESSION, identity: 'Bongi', on: true },
+      { session: SESSION, identity: ID },
+      { session: SESSION, on: false }
+    ]) {
+      expect((await handle(post('/live/api/mic', body), env, deps)).status).toBe(400);
+    }
+    expect(calls).toHaveLength(before);
+  });
+});
+
+describe('live studio: co-hosts (LS-4c)', () => {
+  const USER = '0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0';
+  it('takes the co-host role back and ends their connection', async () => {
+    const { deps, calls } = fake({
+      live_cohost_remove: { status: 200, body: [{ room: 'room1', identity: ID }] }
+    });
+    const res = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      deps
+    );
+    expect(await res.json()).toEqual({ media: true });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_user: USER });
+    expect(calls[1]?.url).toBe('https://media.example/twirp/livekit.RoomService/RemoveParticipant');
+    expect(calls[1]?.body).toEqual({ room: 'room1', identity: ID });
+  });
+
+  it('leaves the media server alone when they never joined or the database refuses', async () => {
+    const quiet = fake({
+      live_cohost_remove: { status: 200, body: [{ room: 'room1', identity: null }] }
+    });
+    const ok = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      quiet.deps
+    );
+    expect(await ok.json()).toEqual({ media: true });
+    expect(quiet.calls).toHaveLength(1);
+    const refused = fake({
+      live_cohost_remove: { status: 403, body: { message: 'Only the host invites a co-host' } }
+    });
+    const no = await handle(
+      post('/live/api/uncohost', { session: SESSION, user: USER }),
+      env,
+      refused.deps
+    );
+    expect(no.status).toBe(403);
+    expect(refused.calls).toHaveLength(1);
+    expect(
+      (
+        await handle(
+          post('/live/api/uncohost', { session: SESSION, user: 'me' }),
+          env,
+          refused.deps
+        )
+      ).status
+    ).toBe(400);
+  });
+});
+
+describe('phone cameras (LS-5a)', () => {
+  const CODE = 'ab'.repeat(32);
+  it('claims a code as anon and gives a video-only token named after the camera', async () => {
+    const { deps, calls } = fake({
+      live_cam_claim: {
+        status: 200,
+        body: [
+          { room: 'room1', identity: ID, name: 'Desk phone', view_choice: true, adaptive: false }
+        ]
+      }
+    });
+    const res = await handle(post('/live/api/cam', { code: CODE }, null), env, deps);
+    const out = (await res.json()) as { token: string; name: string; adaptive: boolean };
+    expect(out).toMatchObject({ name: 'Desk phone', adaptive: false, viewChoice: true });
+    expect(calls[0]?.auth).toBe(`Bearer ${env.SUPABASE_ANON_KEY}`);
+    expect(calls[0]?.body).toEqual({ p_code: CODE });
+    const claims = decode(out.token.split('.')[1] ?? '');
+    expect(claims.sub).toBe(ID);
+    expect(claims.video).toMatchObject({
+      room: 'room1',
+      canPublish: true,
+      canSubscribe: false,
+      canPublishData: false,
+      canPublishSources: ['camera']
+    });
+    expect(JSON.parse(claims.metadata as string)).toEqual({ role: 'phone' });
+  });
+
+  it('refuses a bad or used code without a token', async () => {
+    const { deps, calls } = fake({
+      live_cam_claim: {
+        status: 400,
+        body: { message: 'This code has expired. Ask for a new one.' }
+      }
+    });
+    expect((await handle(post('/live/api/cam', { code: 'nope' }, null), env, deps)).status).toBe(
+      400
+    );
+    expect(calls).toHaveLength(0);
+    const res = await handle(post('/live/api/cam', { code: CODE }, null), env, deps);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ message: 'This code has expired. Ask for a new one.' });
+  });
+
+  it('removes a phone camera and ends its connection', async () => {
+    const { deps, calls } = fake({
+      live_cam_remove: { status: 200, body: [{ room: 'room1', identity: ID }] }
+    });
+    const res = await handle(post('/live/api/uncam', { session: SESSION, camera: 4 }), env, deps);
+    expect(await res.json()).toEqual({ media: true });
+    expect(calls[0]?.body).toEqual({ p_session: SESSION, p_id: 4 });
+    expect(calls[1]?.body).toEqual({ room: 'room1', identity: ID });
+    expect(
+      (await handle(post('/live/api/uncam', { session: SESSION, camera: '4' }), env, deps)).status
+    ).toBe(400);
+    expect(
+      (await handle(post('/live/api/uncam', { session: SESSION, camera: 4 }, null), env, deps))
+        .status
+    ).toBe(401);
+  });
+});

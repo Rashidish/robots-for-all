@@ -1,0 +1,49 @@
+---
+// The coach studio (docs/specs/live-sessions.md §3 Thabo, §7, FR-1, FR-3, FR-12 to FR-14,
+// FR-18, FR-20; LS-4b1): a host's sessions, the schedule form, and the studio's panels for one
+// session (waiting room, learners, hands, questions, adults watching) with its controls. Off on
+// the live site with the learner's page (the live_sessions site switch); the database checks the
+// legal switch, the module and who may host on every call. For adults only: a learner's sign-in
+// gets the sign-in message.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { moduleShown } from '../../site';
+
+const open = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('live_'))
+    .map(([key, message]) => [
+      key,
+      // Placeholders stay as they are; the studio fills them in.
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        name: '{name}',
+        mb: '{mb}',
+        saver: '{saver}',
+        rate: '{rate}'
+      })
+    ])
+);
+---
+
+<BaseLayout title={m.live_studio_page_title()}>
+  <h1>{m.live_studio_page_title()}</h1>
+  <p>{m.live_studio_intro()}</p>
+  {open ? (
+    <div id="live-studio" data-labels={JSON.stringify(labels)}>
+      <p>{m.live_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.live_closed()}</p>
+  )}
+  <p class="muted">{m.live_studio_privacy()}</p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('live-studio');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../live/start-studio').then(({ start }) => start(target, labels));
+  }
+</script>

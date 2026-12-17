@@ -518,7 +518,33 @@ export const RPC = new Set([
   'decide_guest_team',
   'renew_guest_teams',
   // EV-30 (migration 0105): the published template a draft event runs from.
-  'set_competition_template'
+  'set_competition_template',
+  // Live help sessions, the learner's page (LS-3b; migrations 0236, 0237). Joining goes through
+  // the session service on /live/api/, the only holder of the media server's key.
+  'live_my_sessions',
+  'live_leave',
+  'live_hand',
+  'live_my_hand',
+  'live_ask',
+  'live_questions_for',
+  // The coach studio (LS-4a; migrations 0236 to 0238): scheduling, the waiting room, people,
+  // hands, questions and the session's switches. Remove, end and the mic go through /live/api/.
+  'live_schedule',
+  'live_cancel',
+  'live_admit',
+  'live_control',
+  'live_people_in',
+  'live_hands',
+  'live_hand_down',
+  'live_question_set',
+  'live_session_set',
+  'live_mics',
+  'live_studio_state',
+  'live_cohost_choices',
+  'live_names_class',
+  'live_class_learners',
+  'live_cam_new',
+  'live_cams_of'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

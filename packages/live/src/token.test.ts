@@ -36,6 +36,27 @@ describe('media server join tokens (ADR-0022, FR-4)', () => {
       canSubscribe: false
     });
     expect(grantFor('coach', 'r').canPublishData).toBe(true);
+    expect(grantFor('coach', 'r').canUpdateOwnMetadata).toBe(true);
+    expect(grantFor('learner', 'r').canUpdateOwnMetadata).toBeUndefined();
+  });
+
+  it('gives a learner the mic only when allowed, never a camera, and no other role the switch', async () => {
+    expect(grantFor('learner', 'r', true)).toMatchObject({
+      canPublish: true,
+      canPublishData: false,
+      canPublishSources: ['microphone']
+    });
+    expect(grantFor('observer', 'r', true).canPublish).toBe(false);
+    const observer = await joinToken({
+      apiKey: 'k',
+      apiSecret: 's',
+      identity: 'x',
+      name: '',
+      role: 'observer',
+      room: 'r',
+      mic: true
+    });
+    expect(decode(observer.split('.')[1] ?? '').video.canPublish).toBe(false);
   });
 
   it('signs a one-minute room-admin token that never joins', async () => {

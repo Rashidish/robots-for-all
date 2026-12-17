@@ -1,6 +1,6 @@
 # Spec: Live help sessions (virtual classroom)
 
-> **Version:** 0.11 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
+> **Version:** 0.20 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-27)
 > Milestone: *Later* (after M6 AI helper). Depends on: M3 (block editor, program JSON), M5 (accounts, classes, roles, learner sign-in), back office (coach verification, reports). Proposes ADR-0022 (video stack). Keep the version line current; log changes at the bottom.
 
 ---
@@ -227,7 +227,7 @@ The results set the platform defaults and the numbers in §5.
   - runs the waiting room;
   - records attendance and logs;
   - handles reports.
-- **Pages**: `/live/` (my sessions), `/live/<id>/` (learner view), `/live/<id>/studio/` (coach), `/live/cam/` (phone camera). Video code loads only on these pages.
+- **Pages**: `/live/` (my sessions; `/live/?s=<id>` the learner view), `/live/studio/` (the coach's sessions and schedule; `/live/studio/?s=<id>` the studio), `/live/cam/` (phone camera). The site is static, so the session is in the address's query. Video code loads only on these pages.
 
 ---
 
@@ -396,6 +396,15 @@ One PR per step. CI must pass before merging. ⏸ marks a stop for review.
 | 0.2 | 2026-11-22 | Owner: learner view choice and adaptive streaming can each be toggled on/off (admin default + per-session), for cost control and testing; §4a toggles and tests A–D; FR-18, FR-19 usage record |
 | 0.1 | 2026-11-22 | First draft. Owner: coach shows block code + overhead/desk camera (toggle), switch to or add device camera, 2+ views; learners choose views + adaptive streaming (both); extra cameras by phone QR or USB webcam |
 | 0.7 | 2026-12-02 | Queued in `docs/next.md` (LS-1 to LS-8). Video-stack ADR renumbered to **ADR-0022** (ADR-0019 is Junior's tap-to-add row). The media server chosen here is also used for Build together voice (`docs/specs/build-together.md` §5) |
+| 0.19 | 2026-12-16 | LS-6a built: the coach ticks "Show this program in my live session" in the code editor (offered only while the studio is open in another tab of the same browser, over a BroadcastChannel); the studio checks the program with `parseProgram` and sends it on the data channel (topic `rfa-code`), again to anyone who joins; learners accept it only from the coach or a co-host, show it as Python and can Copy to my programs. The whole checked program goes on each change (a few KB) rather than Blockly's change events, which can't be checked against the program's shape (FR-11 "changes only" read as "only when it changes") |
+| 0.20 | 2026-12-16 | LS-6b built: a learner can switch the coach's program between Python (the default) and a read-only blocks view; Blockly loads only on that tap, under the code editor's exact style hashes. While the coach shares, the code editor passes the on-screen micro:bit's display and pins P0–P2 to the studio at most 4 times a second, only when they change; the studio checks them and sends them on the same topic (to late joiners too), and learners see the 25 lights and the pin values under the code |
+| 0.18 | 2026-12-16 | LS-5b built: "Add phone camera" in the studio shows a QR code (the code after `#`, never in a server log); `/live/cam/` takes the code once, drops it from the address and sends the back camera only (Permissions-Policy camera only); the studio lists phones as waiting, live or offline, with New code and Remove; phones join the main and extra view choices; learners take the layout from the coach's participant only |
+| 0.17 | 2026-12-16 | LS-5a built: phone camera codes (192 random bits, stored as SHA-256, single use, 5 minutes, at most 3 per session; migration 0240); `POST /live/api/cam` claims a code without sign-in for a video-only token named after the camera; `POST /live/api/uncam` removes a phone |
+| 0.16 | 2026-12-16 | LS-4c built: the host invites a co-host from a list (the class's and school's staff; verified coaches for a public session; display names only) and takes the role back (`/live/api/uncohost` ends their connection); the names switch (FR-23) only for the class's own teachers and coaches, names from the certificate service matched in memory through learner ids (migration 0239); a data-use meter in the top bar estimated from what the studio sends |
+| 0.15 | 2026-12-16 | LS-4b2 built: the studio's cameras (name, on/off, mirror, turn, at most the admin's number), simulcast from `publishLayers`, the host's mic, main and extra views; layout and switches travel as the host's participant attributes (`main`, `extra`, `looks`, `switches`); a learner the coach allows gets a Talk button. Permissions-Policy: camera and mic on `/live/studio/`, mic only on `/live/` |
+| 0.14 | 2026-12-16 | LS-4b1 built: `/live/studio/` with scheduling and the studio's panels; the studio page is `/live/studio/?s=<id>` (a static site), not `/live/<id>/studio/`; LS-4 split further into 4b1, 4b2 and 4c |
+| 0.13 | 2026-12-16 | LS-4a built: learner mics allowed by the host through `/live/api/mic`, mute everyone, per-session streaming switches (migration 0238); LS-4 split into 4a and 4b |
+| 0.12 | 2026-12-16 | LS-3b built: the learner page on `/live/` behind the `live_sessions` site switch; the coach studio (LS-4) sets its main camera in the participant attribute `main` |
 | 0.11 | 2026-12-16 | LS-3a built: raised hands and moderated Q&A with automatic flags (migration 0237) |
 | 0.10 | 2026-12-16 | LS-2b built: the session Worker `apps/live` (join tokens, removing people and ending rooms on the media server) |
 | 0.9 | 2026-12-16 | LS-2a built: the session database (migration 0236) behind the `live_sessions` legal switch, off until the lawyer signs off coach verification |
