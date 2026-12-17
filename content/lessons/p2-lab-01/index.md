@@ -38,7 +38,7 @@ assessment:
   - I can explain why the LED burnt out without a resistor
   - I can measure the current through the LED with the meter
   - I can say which way round an LED must go
-prerequisites: []
+prerequisites: [p2-labbasics-01]
 next: p2-lab-02
 templates: []
 status: in_review
