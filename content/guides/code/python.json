@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_code_python_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "code-tabs",
+      "say": "guide_code_python_tab"
+    },
+    {
+      "control": "code-python",
+      "say": "guide_code_python_text"
+    },
+    {
+      "control": "code-tabs",
+      "say": "guide_code_python_back"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

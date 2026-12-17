@@ -69,8 +69,11 @@
     labels: Record<string, string>;
     /** The simulator's How do I…? guides (guides GD-d1); null where Help isn't offered. */
     simHelp?: ToolHelp | null;
+    /** The code editor's How do I…? guides (guides GD-d2); null where Help isn't offered. */
+    codeHelp?: ToolHelp | null;
   }
-  let { labels, simHelp = null }: Props = $props();
+  let { labels, simHelp = null, codeHelp = null }: Props = $props();
+  let editorRoot: HTMLDivElement | undefined = $state();
   let simArea: HTMLDivElement | undefined = $state();
   const t = (key: string) => labels[key] ?? key;
 
@@ -1220,9 +1223,9 @@
   }
 </script>
 
-<div class="editor light-only">
+<div class="editor light-only" bind:this={editorRoot}>
   <div class="tabs">
-    <label class="search" hidden={tab !== 'blocks'}>
+    <label class="search" hidden={tab !== 'blocks'} data-guide="code-search">
       <span class="visually-hidden">{t('code_search')}</span>
       <input
         type="search"
@@ -1231,7 +1234,7 @@
         oninput={onSearch}
       />
     </label>
-    <div class="tablist" role="tablist" aria-label={t('code_title')}>
+    <div class="tablist" role="tablist" aria-label={t('code_title')} data-guide="code-tabs">
       <button
         type="button"
         role="tab"
@@ -1282,6 +1285,7 @@
       <div
         class="blockly"
         bind:this={host}
+        data-guide="code-workspace"
         role="application"
         aria-label={t('code_workspace')}
       ></div>
@@ -1289,6 +1293,7 @@
     <div
       id="panel-python"
       class="python"
+      data-guide="code-python"
       role="tabpanel"
       aria-labelledby="tab-python"
       hidden={tab !== 'python' && stage !== 1}
@@ -1437,17 +1442,32 @@
         {/each}
       </div>
     {/if}
-    {#if simReady && simHelp && simHelp.howTo.length}
-      <div class="sim-help">
-        <GuideHelp
-          tool="sim"
-          guides={simHelp.howTo}
-          words={simHelp.howToWords}
-          tour={false}
-          counts={simHelp.counts}
-          scope={simArea}
-          voice={simHelp.voice}
-        />
+    {#if (codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length)}
+      <!-- The editor's Help and the simulator's in one row (guides GD-d1, GD-d2): both menus
+           open from the row's end, over the simulator, and the simulator stays where it was. -->
+      <div class="guide-row">
+        {#if codeHelp && codeHelp.howTo.length}
+          <GuideHelp
+            tool="code"
+            guides={codeHelp.howTo}
+            words={codeHelp.howToWords}
+            tour={false}
+            counts={codeHelp.counts}
+            scope={editorRoot}
+            voice={codeHelp.voice}
+          />
+        {/if}
+        {#if simReady && simHelp && simHelp.howTo.length}
+          <GuideHelp
+            tool="sim"
+            guides={simHelp.howTo}
+            words={simHelp.howToWords}
+            tour={false}
+            counts={simHelp.counts}
+            scope={simArea}
+            voice={simHelp.voice}
+          />
+        {/if}
       </div>
     {/if}
     {#if simReady}
@@ -1505,7 +1525,7 @@
     {:else}
       <button type="button" class="plain" onclick={addSecond}>{t('code_second_add')}</button>
     {/if}
-    <label class="name">
+    <label class="name" data-guide="code-name">
       <span>{t('code_program_name')}</span>
       <input type="text" bind:value={name} oninput={rename} maxlength="60" />
     </label>
@@ -1528,8 +1548,8 @@
         {/each}
       </fieldset>
     {/if}
-    <div class="actions">
-      <button type="button" class="primary" onclick={download}>
+    <div class="actions" data-guide="code-actions">
+      <button type="button" class="primary" onclick={download} data-guide="code-download">
         {t(serialBoard ? 'code_download_main' : 'code_download_hex')}
       </button>
       {#if serialBoard}
@@ -1541,7 +1561,9 @@
       {:else if hasUsb && featureOn('send_to_microbit')}
         <button type="button" class="secondary" onclick={send}>{t('code_send')}</button>
       {/if}
-      <button type="button" class="plain" onclick={openDialog}>{t('code_programs')}</button>
+      <button type="button" class="plain" onclick={openDialog} data-guide="code-programs">
+        {t('code_programs')}
+      </button>
       {#if handInLesson}
         <button type="button" class="secondary" onclick={handIn}>{t('code_hand_in')}</button>
       {/if}
@@ -1923,10 +1945,16 @@
     line-height: 1.5;
   }
   /* Holds the simulator's place for the moment before it joins (PERF-1). */
-  /* Help sits at the simulator's end, so its menu opens over the simulator, not off screen. */
-  .sim-help {
+  /* Help sits at the simulator's end; each menu opens from the row's end, over the simulator,
+     never off screen. */
+  .guide-row {
+    position: relative;
     display: flex;
     justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .guide-row :global(.guide-help) {
+    position: static;
   }
   .sim-wait {
     min-block-size: 15rem;

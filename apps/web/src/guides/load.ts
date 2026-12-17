@@ -43,6 +43,14 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
       { eager: true, query: '?raw', import: 'default' }
     ),
     events: []
+  },
+  // The code editor on /code/ (GD-14, GD-d2).
+  code: {
+    sources: import.meta.glob<string>(
+      ['../components/CodeEditor.svelte', '../components/GuideHelp.svelte'],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
   }
 };
 

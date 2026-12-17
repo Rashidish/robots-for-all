@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_code_microbit_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "code-download",
+      "say": "guide_code_microbit_download"
+    },
+    {
+      "control": "code-actions",
+      "say": "guide_code_microbit_send"
+    },
+    {
+      "control": "code-actions",
+      "say": "guide_code_microbit_drag"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
