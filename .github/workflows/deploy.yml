@@ -87,6 +87,9 @@ jobs:
         env:
           SHOW_DRAFTS: 'true'
           PREVIEW_VOICES: 'true'
+          # The wipe (owner, 2026-12-17; docs/deploy.md §8a): devices that open the drafts preview
+          # again delete what they kept. Remove this line once Cloudflare Access protects drafts.
+          WIPE_DEVICES: 'true'
       - name: The brand gallery on the drafts preview (CI-1b; never on the live site)
         if: env.HAS_TOKEN == 'true' && github.event_name == 'push'
         # A 360 px picture of every page with the docs/brand.md §5b checks, at /gallery/ on the
