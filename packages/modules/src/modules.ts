@@ -99,7 +99,7 @@ export const MODULES: readonly ModuleDef[] = [
     id: 'lessons',
     group: 'learning',
     kind: 'core',
-    subFeatures: ['print_course', 'counting', 'answer_sheets']
+    subFeatures: ['print_course', 'counting', 'answer_sheets', 'caps_page']
   }),
   m({ id: 'junior', group: 'learning', kind: 'core', subFeatures: ['junior_stories'] }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
