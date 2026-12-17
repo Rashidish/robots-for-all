@@ -10,9 +10,10 @@ const [buildDir, pagePath, label, budget] = process.argv.slice(2);
 const root = resolve(buildDir);
 const pageFile = join(root, pagePath, 'index.html');
 const seen = new Map();
-// The face check (submissions SUB-1c1) loads only when a learner adds a photo, never with the
-// page: it has its own budget (scripts/measure-facecheck.mjs).
-const ON_TAP = /[\\/]_astro[\\/]facecheck\./;
+// The face check (submissions SUB-1c1) loads only when a learner adds a photo, and the media
+// client only when someone joins voice or a live session (Build together §5, ADR-0022), never with
+// the page: each has its own budget (scripts/measure-facecheck.mjs, scripts/measure-ontap.mjs).
+const ON_TAP = /[\\/]_astro[\\/](facecheck|livekit-client)\./;
 
 function add(file) {
   if (seen.has(file) || !existsSync(file) || ON_TAP.test(file)) return;

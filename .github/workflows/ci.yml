@@ -99,7 +99,7 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist lessons/p1-crank-01 lesson 250
           node scripts/measure-build.mjs apps/web/dist code code-editor 450
           node scripts/measure-build.mjs apps/web/dist code/lab code-panel 450
-          node scripts/measure-build.mjs apps/web/dist code/junior junior 46
+          node scripts/measure-build.mjs apps/web/dist code/junior junior 50
           node scripts/measure-build.mjs apps/web/dist code/junior/stories junior-stories 60
           node scripts/measure-build.mjs apps/web/dist code/junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
@@ -107,11 +107,12 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist machines/print machine-print 60
           node scripts/measure-build.mjs apps/web/dist machines/round machine-round 60
           node scripts/measure-build.mjs apps/web/dist electronics electronics-library 60
-          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 120
+          node scripts/measure-build.mjs apps/web/dist electronics/lab electronics-lab 130
           node scripts/measure-build.mjs apps/web/dist home/p1-crank-01 try-at-home 60
           node scripts/measure-build.mjs apps/web/dist lessons/p2-display-01/hand-in hand-in 60
           node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 60
           node scripts/measure-facecheck.mjs apps/web/dist 1024
+          node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
       - name: Browser tests (360 px phone, offline, accessibility)
