@@ -6654,5 +6654,6 @@
   "guide_lab_snapshot_title": "Take a snapshot",
   "guide_lab_snapshot_button": "Tap Snapshot to keep a picture of all three views and your code.",
   "guide_lab_snapshot_list": "Your snapshots are listed here, newest first.",
-  "guide_lab_snapshot_hand_in": "Open one to look again, or save a view to hand in from a lesson page."
+  "guide_lab_snapshot_hand_in": "Open one to look again, or save a view to hand in from a lesson page.",
+  "lab_show_everything": "Show everything"
 }

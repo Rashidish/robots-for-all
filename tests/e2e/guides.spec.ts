@@ -5,6 +5,8 @@ import { expect, test } from './fixtures';
 // it, and a task that ends when the learner has done it.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    // The full lab (guides GD-7: a new device starts at stage 1; tests/e2e/lab-stages.spec.ts).
+    localStorage.setItem('rfa-lab-everything', '1');
     if (!localStorage.getItem('rfa-lab-view')) localStorage.setItem('rfa-lab-view', 'board');
   });
 });

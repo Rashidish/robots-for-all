@@ -451,6 +451,7 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       page={`lessons/${lesson.id}`}
       kitTopics={data.electronics}
       lockView={data.lab_view}
+      stage={data.lab_stage ?? 4}
     />
   )}
 

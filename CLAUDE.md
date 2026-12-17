@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.14 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
+> **Version:** 1.15 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -226,6 +226,7 @@ starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson fold
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
 lab: null                # electronics lab on the page with this starting circuit: content/circuits/<id>.json
 lab_view: null           # with lab: locks the lab to one view, breakout | board | diagram (electronics lab EL-16)
+lab_stage: null          # with lab: how much of the lab shows, 1–4 (guides GD-7; null shows everything)
 machine_drive: null      # with a starter_program: a Machines topic whose Try it machine the motor turns in the editor (machines TI-16)
 hardware: none           # none | microbit | microbit-motor
 controllers: [microbit-v2] # boards it works with: ids in content/controllers (default micro:bit V2)
@@ -470,3 +471,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.12 | 2026-12-16 | Repo layout: `content/home/voice` (voice VO-d2b: the weekly questions' voice notes); commands: `voice-make --kind weekly` |
 | 1.13 | 2026-12-16 | Commands: `voice-make --kind courses` makes teacher course module files (in `content/courses/modules/<id>/narration`; voice VO-d4) |
 | 1.14 | 2026-12-17 | Logged from the planning chat: §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`); guides GD-a: the guide engine in `packages/ui` |
+| 1.15 | 2026-12-17 | Lesson format: `lab_stage` (guides GD-b1: the lab's four stages; a lesson sets the stage and raises the device's) |
