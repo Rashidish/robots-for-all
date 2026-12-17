@@ -3,7 +3,6 @@
 // so a young learner's phone doesn't download the Grade 3+ editor; the editor links to it as a tab.
 // Started from a bundled module script, like the code editor (our CSP blocks inline scripts).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import JuniorBack from '../../../components/JuniorBack.astro';
 import { localHref, m, pageLang } from '../../../i18n';
 import { juniorMissions } from '../../../junior/missions';
 import { getPartCards } from '../../../junior/part-cards';
@@ -59,8 +58,7 @@ const escapeText = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
 
-<BaseLayout title={m.junior_title()}>
-  <JuniorBack />
+<BaseLayout title={m.junior_title()} junior={{ say: m.junior_say_code() }}>
   <h1>{m.junior_title()}</h1>
   <p>{m.junior_intro()}</p>
   {featureOn('junior_stories') && (

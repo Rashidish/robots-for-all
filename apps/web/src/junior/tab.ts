@@ -71,3 +71,9 @@ export function tapAction(
 /** How long a tile stays ready to open after it spoke, and how long a press opens it at once. */
 export const ARMED_MS = 5000;
 export const LONG_PRESS_MS = 600;
+
+/**
+ * How long a grown-up holds the *For grown-ups* button before it opens (JT-6, signed out: "ask a
+ * grown-up" hold-to-open). Long enough that a quick tap from a child does nothing.
+ */
+export const GATE_MS = 2000;

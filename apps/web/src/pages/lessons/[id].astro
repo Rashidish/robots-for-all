@@ -445,7 +445,8 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
     {basicsDone && <BasicsNote mode="done" title={basicsTitle} />}
   </section>
 
-  <HelperPanel lesson={lesson.id} />
+  {/* No AI helper on Junior lessons (junior-tab JT-10). */}
+  {data.phase !== 0 && <HelperPanel lesson={lesson.id} />}
 
   {tryItMachines.length > 0 && <TryItEmbed machines={tryItMachines} challenges={tryItChallenges} />}
 

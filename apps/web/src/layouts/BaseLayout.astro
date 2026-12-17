@@ -2,6 +2,7 @@
 import '../styles/base.css';
 import Banner from '../components/Banner.astro';
 import BottomNav from '../components/BottomNav.astro';
+import JuniorFrame from '../components/JuniorFrame.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import UpdateNotice from '../components/UpdateNotice.astro';
@@ -25,6 +26,9 @@ interface Props {
   /** Only the page itself: no header, banner, footer or bottom menu (a page shown inside another,
    * such as the code editor in the electronics lab's code panel, EL-27). */
   bare?: boolean;
+  /** A Junior screen (junior-tab JT-5, JT-6): the Junior frame with its Home button, spoken prompt
+   * and grown-up gate, in place of the header, banner, footer, bottom menu and back links. */
+  junior?: { say: string };
 }
 
 const {
@@ -33,7 +37,8 @@ const {
   wide = false,
   bottomNav = true,
   space,
-  bare = false
+  bare = false,
+  junior
 } = Astro.props;
 const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.app_tagline()}`;
 ---
@@ -60,17 +65,22 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
         />
       ))}
   </head>
-  <body data-back-label={m.nav_back_to({ page: '{page}' })} data-bare={bare ? '' : undefined}>
+  <body
+    data-back-label={m.nav_back_to({ page: '{page}' })}
+    data-bare={bare ? '' : undefined}
+    data-junior={junior ? '' : undefined}
+  >
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
-    {!bare && <SiteHeader />}
-    {!bare && <Banner />}
+    {!bare && junior && <JuniorFrame say={junior.say} />}
+    {!bare && !junior && <SiteHeader />}
+    {!bare && !junior && <Banner />}
     <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>
       <slot />
     </main>
-    {!bare && <SiteFooter />}
-    {!bare && bottomNav && <BottomNav />}
+    {!bare && !junior && <SiteFooter />}
+    {!bare && !junior && bottomNav && <BottomNav />}
     {!bare && <UpdateNotice />}
   </body>
 </html>
@@ -92,14 +102,17 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
       return null;
     }
   })();
-  if (store) {
+  // Junior screens have one way back, their Home button (junior-tab JT-6): no back links that could
+  // lead a child out of the Junior tab.
+  const juniorScreen = document.body.dataset['junior'] !== undefined;
+  if (store && !juniorScreen) {
     const nav = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
     const from = cameFrom(store, here, (nav?.type ?? 'navigate') as NavType);
     setupBack(document, from, document.body.dataset['backLabel'] ?? '{page}', history.length > 1);
   }
   // The back button again at the bottom of the page.
-  addBottomBack(document);
+  if (!juniorScreen) addBottomBack(document);
   if (store) {
     // A link on our site that really navigates (not one a card or dialog took over) is noted.
     const tab = store;

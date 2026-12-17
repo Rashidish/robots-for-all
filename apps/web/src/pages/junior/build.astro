@@ -3,7 +3,6 @@
 // their mark (phase 0). Each opens its lesson page.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import JuniorBack from '../../components/JuniorBack.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
@@ -16,8 +15,7 @@ const junior = on ? all.filter((l) => isJuniorLesson(l.data)) : [];
 const local = await Promise.all(junior.map((l) => localLesson(l, pageLang(), all)));
 ---
 
-<BaseLayout title={m.junior_tile_build()}>
-  <JuniorBack />
+<BaseLayout title={m.junior_tile_build()} junior={{ say: m.junior_say_build() }}>
   <h1>{m.junior_tile_build()}</h1>
   {junior.length === 0 ? (
     <p class="muted">{on ? m.junior_build_empty() : m.junior_home_off()}</p>

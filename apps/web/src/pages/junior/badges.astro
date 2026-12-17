@@ -3,12 +3,10 @@
 // Junior (picture badges for Grades R–2). Until then it says so.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
-import JuniorBack from '../../components/JuniorBack.astro';
 import { m } from '../../i18n';
 ---
 
-<BaseLayout title={m.junior_tile_badges()}>
-  <JuniorBack />
+<BaseLayout title={m.junior_tile_badges()} junior={{ say: m.junior_say_badges() }}>
   <h1>{m.junior_tile_badges()}</h1>
   <p class="coming">
     <Icon name="badges" size={56} />
