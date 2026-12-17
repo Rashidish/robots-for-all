@@ -127,7 +127,7 @@ test('the organiser reviews a team’s build and shows it in the gallery', async
   await expect(show).toBeDisabled();
   await team.getByLabel(/I checked: nothing in the photos or notes I chose/).check();
   await show.click();
-  await expect(team.getByText('In the gallery')).toBeVisible();
+  await expect(team.getByText('In the gallery', { exact: true })).toBeVisible();
   expect(calls.find((c) => c.fn === 'review_gallery_entry')?.body).toEqual({
     p_id: COMP,
     p_team: TEAM,
