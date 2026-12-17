@@ -188,6 +188,11 @@ export const lessonSchema = z
     /** Locks the lab to one view (EL-16), e.g. `board` for a lesson about the breadboard. */
     lab_view: z.enum(['breakout', 'board', 'diagram']).nullable().default(null),
     /**
+     * How much of the lab shows (guides GD-7): 1 one view and a few parts, 2 all views, the
+     * library and micro:bit, 3 serial window and snapshots, 4 everything. Null: everything.
+     */
+    lab_stage: z.number().int().min(1).max(4).nullable().default(null),
+    /**
      * The controllers the lesson works with (electronics lab EL-35, ADR-0030): ids in
      * content/controllers. The micro:bit V2 unless the lesson says otherwise.
      */
@@ -307,6 +312,10 @@ export const lessonSchema = z
         new Set(l.junior_check).size === l.junior_check.length),
     { message: 'A junior_check has 3 to 5 different missions', path: ['junior_check'] }
   )
+  .refine((l) => l.lab_stage === null || l.lab !== null, {
+    message: 'lab_stage needs a lab (it sets how much of the lab shows)',
+    path: ['lab_stage']
+  })
   .refine((l) => l.lab_view === null || l.lab !== null, {
     message: 'lab_view needs a lab (it locks the lab to one view)',
     path: ['lab_view']

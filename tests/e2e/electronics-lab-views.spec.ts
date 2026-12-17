@@ -1,5 +1,11 @@
 import { expect, test } from './fixtures';
 
+// These tests use every view, so the lab shows everything (guides GD-7: a new device starts at
+// stage 1, with one view).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-lab-everything', '1'));
+});
+
 // The lab's first view and a lesson's view lock on a 360 px phone (electronics lab EL-16, EL-f2).
 test.describe('The lab opens in Breakout; a lesson can lock the view (EL-f2)', () => {
   test('with no view picked yet, the lab opens in the breakout view', async ({ page }) => {

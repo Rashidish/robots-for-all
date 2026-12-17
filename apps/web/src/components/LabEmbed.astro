@@ -24,6 +24,8 @@ interface Props {
   kitTopics?: string[];
   /** The lesson's `lab_view` (EL-16): the lab stays in that view. */
   lockView?: 'breakout' | 'board' | 'diagram' | null;
+  /** The lesson's `lab_stage` (guides GD-7); null on topic pages (the device's own stage). */
+  stage?: number | null;
 }
 const {
   id,
@@ -32,7 +34,8 @@ const {
   goal = null,
   guide = null,
   kitTopics = [],
-  lockView = null
+  lockView = null,
+  stage = null
 } = Astro.props;
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
@@ -66,6 +69,7 @@ const help = toolHelp('lab');
     data-topics={JSON.stringify(topics)}
     data-kit={JSON.stringify(kitTopics)}
     data-lock={lockView ?? ''}
+    data-stage={stage ?? ''}
     data-help={JSON.stringify(help)}
   >
     <button type="button" class="button lab-embed-open">
@@ -85,6 +89,8 @@ const help = toolHelp('lab');
       const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
       const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
       const lock = target.dataset['lock'];
+      const stageText = target.dataset['stage'];
+      const stage = stageText ? Number(stageText) : null;
       const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
       const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
@@ -105,6 +111,7 @@ const help = toolHelp('lab');
               topics,
               kitTopics,
               lockView,
+              stage,
               ...help,
               ...(storeKey ? { storeKey } : {})
             }

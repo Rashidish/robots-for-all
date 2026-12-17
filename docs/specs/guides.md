@@ -1,6 +1,6 @@
 # Spec: How-to guides inside the tools
 
-> **Version:** 0.2 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Depends on: the electronics lab (`docs/specs/electronics-lab.md`, `lab_view`), Voice (`docs/specs/voice.md`), the AI helper (`docs/specs/M6-ai-helper.md`), modules, impact reporting. First tool: the electronics lab.
 
 ## 1. Purpose
@@ -60,3 +60,4 @@ A guide pointing at the wrong control after a redesign (build check on `data-gui
 |---|---|---|
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
 | 0.2 | 2026-12-17 | GD-a built: the engine's logic in `packages/ui/src/guide.ts`, its screen part in `apps/web/src/components/GuideHelp.svelte` (every tool mounts it); guide files carry `status` and `reviewed_by` like circuits, and a task may name `done_when` (what the tool reports, e.g. `wire`) to end when the learner has done it. The highlighted control stays usable, the rest dimmed; a control taller than the screen starts just below the bubble. The guides module (migration 0264) has the tour sub-switch now; hints and counts come with GD-b and GD-c. Review in the back office is GD-a2 |
+| 0.3 | 2026-12-17 | GD-b1 built: the lab's stages (GD-7) in `apps/web/src/lab/stage.ts`. Stage 1 is the Breakout view (where the lab opens first, EL-f2) with five parts; a lesson's `lab_stage` sets the stage and raises the device's (kept on the device only, never sent); *Show everything* is a choice kept on the device; a guide step whose control is hidden is skipped, and *How do I…?* lists only the tasks at or below the stage. GD-b is split into b1 (stages), b2 (hints) and b3 (*Lab basics*) |

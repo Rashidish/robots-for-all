@@ -59,8 +59,10 @@
   function begin(g: PageGuide) {
     menuOpen = false;
     finished = false;
-    guide = g;
-    run = startRun(g.steps.length);
+    // Steps for controls the tool isn't showing at this stage are left out (GD-7).
+    const here = g.steps.filter((s) => scope?.querySelector(`[data-guide="${s.control}"]`));
+    guide = here.length ? { ...g, steps: here } : g;
+    run = startRun(guide.steps.length);
     if (g.kind === 'tour') remember();
     void show();
   }
@@ -173,7 +175,8 @@
       } catch {
         seen = true; // storage blocked: don't start a tour that can't be remembered
       }
-      if (!seen) begin(tourGuide);
+      // After the tool has mounted and set its stage, so hidden steps are left out (GD-7).
+      if (!seen) void tick().then(() => tourGuide && begin(tourGuide));
     }
     return () => {
       window.removeEventListener('resize', again);

@@ -29,8 +29,10 @@
     inputs?: PinInput[];
     /** The chosen program's id (kept with a saved circuit, EL-9). */
     chosen?: string;
+    /** The serial window shows from the lab's stage 3 (guides GD-7). */
+    serial?: boolean;
   }
-  let { labels, onoutputs, inputs = [], chosen = $bindable('') }: Props = $props();
+  let { labels, onoutputs, inputs = [], chosen = $bindable(''), serial = true }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   const src = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
@@ -278,7 +280,9 @@
       <SimSensors {labels} {sensors} onset={setSensor} ongesture={gesture} tilt open />
     {/if}
   {/if}
-  <LabSerial {labels} {log} {paused} onpause={(p) => (paused = p)} onclear={clearLog} {onchunk} />
+  {#if serial}
+    <LabSerial {labels} {log} {paused} onpause={(p) => (paused = p)} onclear={clearLog} {onchunk} />
+  {/if}
 </section>
 
 <style>

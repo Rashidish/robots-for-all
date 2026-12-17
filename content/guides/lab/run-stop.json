@@ -1,7 +1,7 @@
 {
   "kind": "task",
   "title": "guide_lab_run_title",
-  "stage": 1,
+  "stage": 2,
   "steps": [
     {
       "control": "library",

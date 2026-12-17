@@ -34,6 +34,16 @@
   import LabLibrary from './LabLibrary.svelte';
   import { LAB_VIEWS, saveView, startView, type LabView } from '../lab/view';
   import {
+    EVERYTHING_KEY,
+    labStage,
+    LAB_STAGES,
+    reach,
+    readStage,
+    STAGE_KEY,
+    stageShows,
+    trayAt
+  } from '../lab/stage';
+  import {
     browserSnapshots,
     memorySnapshots,
     type Snapshot,
@@ -87,6 +97,8 @@
     howToWords?: Record<string, string>;
     /** Start the first-time tour on this device (GD-3, switch guides_tour). */
     tour?: boolean;
+    /** The lesson's `lab_stage` (GD-7): how much of the lab shows. Null outside lessons. */
+    stage?: number | null;
   }
   let {
     labels,
@@ -100,7 +112,8 @@
     lockView = null,
     howTo = [],
     howToWords = {},
-    tour = false
+    tour = false,
+    stage = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -202,6 +215,34 @@
    * from what is on screen.
    */
   let root = $state<HTMLDivElement | null>(null);
+  // Show less at first (GD-7): the lesson's stage, else Show everything, else the highest stage
+  // this device reached in a lesson. Read when the lab opens; stage 1 keeps one view.
+  let everything = $state(false);
+  let reached = $state<number | null>(null);
+  const stageNow = $derived(labStage(stage, everything, reached));
+  const shows = $derived(stageShows(stageNow));
+  const tray = $derived(trayAt(TRAY, stageNow));
+  const lock = $derived<LabView | null>(lockView ?? (shows.views ? null : 'breakout'));
+  function readStages() {
+    try {
+      const local = window.localStorage;
+      reached = readStage(local.getItem(STAGE_KEY));
+      everything = local.getItem(EVERYTHING_KEY) === '1';
+      if (stage !== null) local.setItem(STAGE_KEY, String(reach(reached, stage)));
+    } catch {
+      // storage blocked: the lab follows the lesson, or starts at stage 1
+    }
+  }
+  function showEverything(on: boolean) {
+    everything = on;
+    try {
+      if (on) window.localStorage.setItem(EVERYTHING_KEY, '1');
+      else window.localStorage.removeItem(EVERYTHING_KEY);
+    } catch {
+      // storage blocked: it holds until the page closes
+    }
+    if (!stageShows(labStage(stage, on, reached)).views && lockView === null) setView('breakout');
+  }
   // What the guides hear (GD-4): a part placed or a wire made, so a task ends once it's done.
   let guideSignal = $state<{ kind: string; n: number } | null>(null);
   let guideCounts = { parts: -1, wires: -1, n: 0 };
@@ -353,7 +394,11 @@
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
-    view = startView(store(), lockView);
+    readStages();
+    view = startView(
+      store(),
+      lockView ?? (stageShows(labStage(stage, everything, reached)).views ? null : 'breakout')
+    );
     void snapshots()
       .list()
       .then((l) => (snaps = l))
@@ -441,7 +486,7 @@
     selected = null;
     tool = { kind: 'choose' };
     // The outlines are drawn on the breadboard.
-    if (lockView === null) setView('board');
+    if (lock === null) setView('board');
   }
 
   function clear() {
@@ -712,16 +757,29 @@
 
 <div class="lab" bind:this={root} aria-busy={snapping}>
   <div class="controls">
-    {#if howTo.length}
+    {#if howTo.length || stage === null}
       <div class="guides">
-        <GuideHelp
-          tool="lab"
-          guides={howTo}
-          words={howToWords}
-          {tour}
-          scope={root ?? undefined}
-          signal={guideSignal}
-        />
+        {#if stage === null && (everything || (reached ?? 1) < LAB_STAGES)}
+          <button
+            type="button"
+            class="everything"
+            aria-pressed={everything}
+            onclick={() => showEverything(!everything)}
+          >
+            {t('lab_show_everything')}
+          </button>
+        {/if}
+        {#if howTo.length}
+          <GuideHelp
+            tool="lab"
+            guides={howTo}
+            words={howToWords}
+            {tour}
+            stage={stageNow}
+            scope={root ?? undefined}
+            signal={guideSignal}
+          />
+        {/if}
       </div>
     {/if}
     <div class="tray" role="toolbar" aria-label={t('lab_tray')} data-guide="tray">
@@ -732,7 +790,7 @@
       >
         {t('lab_choose')}
       </button>
-      {#if lockView !== 'breakout'}<button
+      {#if lock !== 'breakout'}<button
           type="button"
           data-guide="wire"
           aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
@@ -747,7 +805,7 @@
         >
           {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
         </button>{/if}
-      {#if meter && (lockView === null || lockView === 'board')}
+      {#if meter && shows.meter && (lock === null || lock === 'board')}
         <button
           type="button"
           aria-pressed={tool.kind === 'meter'}
@@ -760,7 +818,7 @@
           {t('lab_meter_probes')}
         </button>
       {/if}
-      {#each TRAY as kind (kind)}
+      {#each tray as kind (kind)}
         <button
           type="button"
           aria-pressed={tool.kind === 'place' && tool.part === kind}
@@ -775,7 +833,9 @@
       {/each}
     </div>
 
-    <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
+    {#if shows.library}
+      <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
+    {/if}
 
     <p class="hint" aria-live="polite">{notice || hint}</p>
 
@@ -841,7 +901,12 @@
       <p class="view-lock" data-guide="views">
         {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
       </p>
-    {:else}<div class="views" role="group" aria-label={t('lab_view')} data-guide="views">
+    {:else if shows.views}<div
+        class="views"
+        role="group"
+        aria-label={t('lab_view')}
+        data-guide="views"
+      >
         <button
           type="button"
           aria-pressed={view === 'breakout'}
@@ -891,16 +956,16 @@
       >
         {t('lab_zoom_out')}
       </button>
-      <button
-        type="button"
-        aria-pressed={meter}
-        onclick={() => {
-          meter = !meter;
-          if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
-        }}
-      >
-        {t('lab_meter')}
-      </button>
+      {#if shows.meter}<button
+          type="button"
+          aria-pressed={meter}
+          onclick={() => {
+            meter = !meter;
+            if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
+          }}
+        >
+          {t('lab_meter')}
+        </button>{/if}
       <button
         type="button"
         disabled={!circuit.parts.length && !circuit.wires.length}
@@ -911,14 +976,16 @@
       <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
         {t('lab_print')}
       </button>
-      <button
-        type="button"
-        data-guide="snapshot"
-        disabled={!circuit.parts.length || snapping}
-        onclick={() => void takeSnapshot()}
-      >
-        {t('lab_snapshot')}
-      </button>
+      {#if shows.snapshots}
+        <button
+          type="button"
+          data-guide="snapshot"
+          disabled={!circuit.parts.length || snapping}
+          onclick={() => void takeSnapshot()}
+        >
+          {t('lab_snapshot')}
+        </button>
+      {/if}
     </div>
   </div>
 
@@ -1184,6 +1251,7 @@
       bind:chosen={programId}
       onoutputs={(o) => (pinsOut = o)}
       inputs={pinsOut ? pinInputs(circuit, result, pinsOut) : []}
+      serial={shows.serial}
     />
     <LabBoard {labels} showDrafts={__RFA_SHOW_DRAFTS__} />
   {/if}
@@ -1428,52 +1496,58 @@
     </section>
   {/if}
 
-  <section class="panel" aria-labelledby="lab-snaps-title" data-guide="snapshots">
-    <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
-    {#if snaps.length}
-      <ul class="list snaps">
-        {#each snaps as s (s.id)}
-          <li class="snap">
-            <p>
-              {when(s.at)} · {t(
-                s.program === null ? 'lab_snapshot_no_program' : 'lab_snapshot_program'
-              )}
-            </p>
-            <div class="pics">
-              {#each LAB_VIEWS as v (v)}
-                <a
-                  href={s.pictures[v]}
-                  download={`snapshot-${v}.png`}
-                  aria-label={t('lab_snapshot_save').replace('{n}', t(VIEW_NAMES[v]))}
-                >
-                  <img src={s.pictures[v]} alt={t(VIEW_NAMES[v])} />
-                </a>
-              {/each}
-            </div>
-            {#if s.serial}
-              <button type="button" onclick={() => s.serial && saveSerial(s.serial)}>
-                {t('lab_snapshot_serial')}
+  {#if shows.snapshots}<section
+      class="panel"
+      aria-labelledby="lab-snaps-title"
+      data-guide="snapshots"
+    >
+      <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
+      {#if snaps.length}
+        <ul class="list snaps">
+          {#each snaps as s (s.id)}
+            <li class="snap">
+              <p>
+                {when(s.at)} · {t(
+                  s.program === null ? 'lab_snapshot_no_program' : 'lab_snapshot_program'
+                )}
+              </p>
+              <div class="pics">
+                {#each LAB_VIEWS as v (v)}
+                  <a
+                    href={s.pictures[v]}
+                    download={`snapshot-${v}.png`}
+                    aria-label={t('lab_snapshot_save').replace('{n}', t(VIEW_NAMES[v]))}
+                  >
+                    <img src={s.pictures[v]} alt={t(VIEW_NAMES[v])} />
+                  </a>
+                {/each}
+              </div>
+              {#if s.serial}
+                <button type="button" onclick={() => s.serial && saveSerial(s.serial)}>
+                  {t('lab_snapshot_serial')}
+                </button>
+              {/if}
+              <button type="button" onclick={() => openSnapshot(s)}>
+                {t('lab_snapshot_open')}
               </button>
-            {/if}
-            <button type="button" onclick={() => openSnapshot(s)}>{t('lab_snapshot_open')}</button>
-            <button
-              type="button"
-              aria-label={`${t('lab_remove')} ${when(s.at)}`}
-              onclick={() =>
-                void snapshots()
-                  .remove(s.id)
-                  .then((l) => (snaps = l))}
-            >
-              {t('lab_remove')}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="muted">{t('lab_snapshots_none')}</p>
-    {/if}
-    <p class="muted">{t('lab_snapshots_note')}</p>
-  </section>
+              <button
+                type="button"
+                aria-label={`${t('lab_remove')} ${when(s.at)}`}
+                onclick={() =>
+                  void snapshots()
+                    .remove(s.id)
+                    .then((l) => (snaps = l))}
+              >
+                {t('lab_remove')}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('lab_snapshots_none')}</p>
+      {/if}
+      <p class="muted">{t('lab_snapshots_note')}</p>
+    </section>{/if}
 
   <p class="muted">{t('lab_saved_note')}</p>
   <p class="muted">{t('lab_real_safety')}</p>
@@ -1588,6 +1662,8 @@
   /* One row that scrolls sideways, so the board stays near the top on a phone. */
   .guides {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     justify-content: flex-end;
   }
 
