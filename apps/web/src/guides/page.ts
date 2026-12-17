@@ -1,10 +1,13 @@
 // A tool's guides for its page (guides spec GD-2, GD-3, GD-13), in the page's language: nothing
-// when the Guides switch is off, so the tool shows no Help and works as before.
-import { localHref, m } from '../i18n';
+// when the Guides switch is off, so the tool shows no Help and works as before. Read aloud
+// (GD-6): the voice switch and the reviewed recordings of the guides' own words.
+import { localHref, m, pageLang } from '../i18n';
 import { featureOn } from '../site';
 import type { PageGuide } from '../../../../packages/ui/src/guide';
 import { toolGuides } from './load';
+import { type GuideVoice, guidePhrases } from './read-aloud';
 import { SHEET_LAYOUTS, sheetPath } from './sheet';
+import { pageVoice } from '../voice/page-voice';
 
 const UI = [
   'guide_help',
@@ -21,7 +24,11 @@ const UI = [
   'guide_finished',
   'guide_hint',
   'guide_show_me',
-  'guide_print'
+  'guide_print',
+  'guide_read_aloud',
+  'guide_read_stop',
+  'read_phone_voice',
+  'read_voice_ai'
 ] as const;
 
 export const say = (key: string): string => {
@@ -39,6 +46,8 @@ export interface ToolHelp {
   hints: boolean;
   /** The tool's printable cheat sheet (GD-9), when it has one and a guide is live. */
   printHref: string | null;
+  /** Read aloud (GD-6, VO-8): null when the voice module is off on this site. */
+  voice: GuideVoice | null;
 }
 
 /** A tool's live guides for its cheat sheet (GD-9): none when the Guides switch is off. */
@@ -51,12 +60,21 @@ export const sheetHref = (tool: string): string | null =>
 
 export function toolHelp(tool: string): ToolHelp {
   if (!featureOn('guides'))
-    return { howTo: [], howToWords: {}, tour: false, hints: false, printHref: null };
+    return { howTo: [], howToWords: {}, tour: false, hints: false, voice: null, printHref: null };
+  const howTo = toolGuides(tool, __RFA_SHOW_DRAFTS__, say);
+  const lang = pageLang();
+  const page = pageVoice(lang);
+  // Only the recordings of words a guide can say travel with the page.
+  const texts = [
+    say('guide_finished'),
+    ...howTo.flatMap((g) => [...g.steps.map((s) => s.say), ...(g.hint ? [g.hint.say] : [])])
+  ];
   return {
-    howTo: toolGuides(tool, __RFA_SHOW_DRAFTS__, say),
+    howTo,
     howToWords: Object.fromEntries(UI.map((key) => [key, say(key)])),
     tour: featureOn('guides_tour'),
     hints: featureOn('guides_hints'),
-    printHref: sheetHref(tool)
+    printHref: sheetHref(tool),
+    voice: page.on ? { on: true, lang, phrases: guidePhrases(page.phrases, texts) } : null
   };
 }

@@ -125,3 +125,59 @@ test('an empty board offers Show me for adding a part (GD-5)', async ({ page }) 
   await empty.getByRole('button', { name: 'Show me' }).click();
   await expect(page.getByTestId('guide-bubble')).toContainText('Step 1 of 3');
 });
+
+test('each guide step can be read aloud, and the next step stops the reading (GD-6)', async ({
+  page
+}) => {
+  // The phone's voice, recorded instead of spoken: what was read and when it was stopped.
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    let cancels = 0;
+    (window as unknown as { __said: string[]; __cancels: () => number }).__said = said;
+    (window as unknown as { __cancels: () => number }).__cancels = () => cancels;
+    class Utterance {
+      text: string;
+      lang = '';
+      rate = 1;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speak: (u: Utterance) => said.push(u.text),
+        cancel: () => {
+          cancels++;
+        },
+        getVoices: () => [],
+        // Still talking until stopped, as a long step would be.
+        speaking: true,
+        pending: false,
+        addEventListener: () => {},
+        removeEventListener: () => {}
+      }
+    });
+  });
+  await page.goto('/electronics/lab/');
+  const bubble = page.getByTestId('guide-bubble');
+  await expect(bubble).toContainText('Step 1 of 6');
+  const read = bubble.getByTestId('guide-read-aloud');
+  await expect(read).toHaveText(/Read aloud/);
+  await read.click();
+  await expect(read).toHaveText(/Stop reading/);
+  const said = () => page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+  await expect.poll(said).toEqual(['Tap a part here, then tap the board to put it there.']);
+  await expect(bubble).toContainText(/Phone.s voice/);
+
+  // The next step stops the reading; its own words are read only when asked.
+  await bubble.getByRole('button', { name: 'Next' }).click();
+  await expect(bubble).toContainText('Step 2 of 6');
+  await expect(read).toHaveText(/Read aloud/);
+  expect(
+    await page.evaluate(() => (window as unknown as { __cancels: () => number }).__cancels())
+  ).toBeGreaterThan(0);
+  expect(await said()).toHaveLength(1);
+});

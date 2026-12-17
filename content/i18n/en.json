@@ -6628,6 +6628,8 @@
   "guide_step": "Step {n} of {m}",
   "guide_not_here": "This part of the tool is not showing yet.",
   "guide_finished": "Well done, that's it.",
+  "guide_read_aloud": "Read aloud",
+  "guide_read_stop": "Stop reading",
   "guide_lab_tour_title": "Find your way round the lab",
   "guide_lab_tour_tray": "Tap a part here, then tap the board to put it there.",
   "guide_lab_tour_library": "Open the library to find more parts and what each one does.",
