@@ -765,7 +765,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [ ] **GD-d: the other tools** (GD-14): simulator, code editor, Machines Try it, then the event builder, class tools and back office. In parts:
   - [x] **GD-d1: the simulator's How do I…?** (2026-12-17, #643): four tasks in `content/guides/sim/` (run and stop, shake or tilt, light, temperature and sound, the robot view), checked against the simulator's `data-guide` ids at build; *Help* beside the on-screen micro:bit on `/code/` (not in the lab's code panel), with read aloud and counts; in the back office's Guides list.
   - [ ] **GD-d1b: the simulator's first-time tour** (GD-3): needs the browser tests on `/code/` to start with the tour already seen, so it doesn't cover the editor in every test.
-  - [x] **GD-d2: the code editor** (2026-12-17, #PRUMek): four tasks in `content/guides/code/` (find and add a block, the Python view, save and open, put a program on a micro:bit), checked against the editor's `data-guide` ids at build; the editor's *Help* and *Simulator help* share one row above the simulator on `/code/`, so the simulator stays where it was; each Help's menu has its own id.
+  - [x] **GD-d2: the code editor** (2026-12-17, #644): four tasks in `content/guides/code/` (find and add a block, the Python view, save and open, put a program on a micro:bit), checked against the editor's `data-guide` ids at build; the editor's *Help* and *Simulator help* share one row above the simulator on `/code/`, so the simulator stays where it was; each Help's menu has its own id.
   - [ ] **GD-d3: Machines Try it.**
   - [ ] **GD-d4: for adults**: the event builder, the teacher's class tools and the back office.
 
