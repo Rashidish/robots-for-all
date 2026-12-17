@@ -18,12 +18,17 @@
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
+- 2026-12-17: **Lab orientation videos** (board care spec OV-1 to OV-7): RaF Marketing to make 60–90 s videos of the electronics lab, simulator, code editor and Board care from one script (the same steps as the in-app tour), under 5 MB, captions, hands and screens only; **film only after** the breakout-view wiring fix (EL-FIX-1) and the how-to guides (GD-a, GD-b) are built. A longer version for social media and funders can live outside the platform. *Board care* becomes the first lesson for everyone.
+
 
 ## CLAUDE.md changes to log
 
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-17 (planning chat): §7 full names: an event's results may show children's names only under `docs/specs/event-names.md`.
+- 2026-12-16 (planning chat): §7 collect the minimum: learners' birth year and month, entered by the parent, approved for impact age groups and event age categories (access and profile AP-17a).
+- 2026-12-16 (planning chat): §2.6 free at the core: registering is free, and anyone can try the first 5 of everything without registering (spec `docs/specs/access-and-profile.md`).
 - 2026-12-16 (planning chat): §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`).
 
 
@@ -712,6 +717,36 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] VO-d4 (2026-12-16, #PRUMdc): Read to me on teacher course modules (each section a page, saved for listening offline), behind the voice module's new courses sub-switch (`voice_courses`, on; migration 0254); recordings in `content/courses/modules/<id>/narration/en.json` (`voice-make --kind courses`); plays counted as `courses.<module>`.
   - [x] VO-d5 (2026-12-16, #PRUMds): spoken countdowns on the competition big screen (use case 9): *Sound on* at the screen, then *One minute left*, *Ten seconds*, three, two, one and *Time's up*, each said once however many tables cross it together (`competitions/callouts.ts`); a reviewed phrase recording plays before the phone's voice. Behind the voice module's new events sub-switch (`voice_events`, on; migration 0261). Simulator phrases still to come.
 - ⏸ **Owner:** choose the home-language voice provider after its terms check and native-speaker listening tests; decide whether to clone your own voice.
+
+### Children's names at events (spec `docs/specs/event-names.md` v0.1, approved in principle 2026-12-16)
+
+- [ ] **EN-a: the switch and requests** (EN-1 to EN-3, EN-9): legal switch `child_names_at_events` (off); an organiser's request with justification, where and how long; our approval with a reason; audit log.
+- [ ] **EN-b: parents and display** (EN-4 to EN-6, EN-8): per-child, per-event Yes/No to the parent, withdrawal at any time, name levels, names only on that event's pages, revert after the results period.
+- [ ] **EN-c: names to other bodies** (EN-7): listed and told to parents; outside South Africa only after the lawyer's transfer check.
+- ⏸ Lawyer (lawyer review §3.7) before the switch can be turned on.
+
+### Access tiers and the learner profile for life (spec `docs/specs/access-and-profile.md` v0.3, approved in principle 2026-12-16)
+
+- [ ] **AP-a: access tiers** (AP-1 to AP-5): signed out, the first 5 of everything; *Stay safe* and the help, privacy and impact pages always open; competitions, events, leaderboards, badges, certificates, the helper and the rest need registration; *Register free to keep going* on the 6th item; enforced by the server; the limit a back-office setting.
+- [ ] **AP-b: the adult tier and evaluation passes** (AP-6, AP-10): free adult registration with a one-time code and a neutral age screen (full birth date asked, only year and month kept, no quick retry, underage accounts moved to the learner route; AP-6a); read-only every lesson; evaluation passes for funders (named, 30 days, revocable, logged).
+- [ ] **AP-c: sign-in without a card** (AP-12, AP-13, AP-16): robot names for Grade 3 and up, two pictures and four number tiles for Junior, the picture PIN; limits per device and address with alerts; new-device notices; *I forgot* resets.
+- [ ] **AP-e: learners' birth year and month** (AP-17a): entered by the parent (or the school) at enrolment, no day, encrypted; age groups for impact reports; age categories in competitions and events (organisers see only the category); replaces the age band at enrolment; existing learners asked at their next parent confirmation. Waits for the lawyer (lawyer review §3.6).
+- [ ] **AP-d: moving school and lost devices** (AP-14, AP-15): the new school asks, the parent approves by code; badges and history move, formal marks stay; one-tap sign-out of an old device. Waits for the lawyer (lawyer review §3.6).
+
+### Junior tab (spec `docs/specs/junior-tab.md` v0.1, approved in principle 2026-12-16)
+
+- [ ] **JT-a: the Junior tab and home** (JT-1, JT-3, JT-4, JT-11, JT-12): a Junior tab on the home page at `/junior/`, six picture tiles (Code, Stories, Build, Parts, Stay safe, My badges), the picture-block editor moved to `/junior/code/` with a redirect, Junior items gathered from their marks, module switch.
+- [ ] **JT-b: Junior only in the Junior tab** (JT-2): every Junior item removed from other tabs, lesson lists, search, *Next lesson* links and topic pages; a build check that no page outside `/junior/` links to one.
+- [ ] **JT-c: spoken, safe and signed in** (JT-5 to JT-8, JT-10): screens read aloud, one Home button, the grown-up gate, Grade R–2 sign-in lands on Junior, the *For grown-ups* corner.
+- [ ] ⏸ **Owner:** choose the guide character (the meerkat lookout from *Stop! Think! Ask!* suggested); then **JT-d** draws it (JT-9).
+### Board care first, Meet your board, and lab orientation videos (spec `docs/specs/board-care.md` v0.2, approved in principle 2026-12-17)
+
+- [ ] **BC-a: Board care first** (BC-1 to BC-4, BC-8): the Electronics topic *Look after your board* (static, shorts, power, cables, storage, lithium cell safety), the *Board care* lesson and Board Keeper badge (Junior picture version), the enforced order (Board care before any coding, lab or hardware lesson; teacher can mark a class done; adults can test out), poster and checklist, teacher notes.
+- [ ] **MB-a: Meet your board** (MB-1 to MB-3, MB-6, MB-8, MB-9): lesson `p2-mcu-02` after *Microcontroller basics* (front, back, edge connector, shared pins, power limits, radio, extension boards: more pins, motor power, easy plugs, I2C), the tap-to-explore front-and-back board map, Find it challenges, the A5 pinout card, the Junior picture version.
+- [ ] **MB-b: the board in use** (MB-4, MB-5, MB-7): the on-screen micro:bit highlights the part a program uses; shared pins greyed out with the reason in the lab's breakout view; Pico and ESP32 versions generated from the controller profiles.
+- [ ] **BC-b: warnings and care checks** (BC-6, BC-7): *This would damage a real board* in the lab and simulator; bag, case and battery checks and broken reasons in the inventory stock take.
+- [ ] **BC-c: kit additions** (BC-5): anti-static bag, acrylic case, insulated battery holder, storage box in the parts catalogue, Sakha kit and class kit.
+- [ ] **OV-a: orientation video player** (OV-1 to OV-6): light videos from our own domain, tap to play, offline save, captions and transcript; ready for RaF Marketing's videos (OV-7) after EL-FIX-1 and GD-a/GD-b.
 
 ### How-to guides (spec `docs/specs/guides.md` v0.1, approved in principle 2026-12-16)
 
