@@ -31,6 +31,18 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
       { eager: true, query: '?raw', import: 'default' }
     ),
     events: ['part', 'wire']
+  },
+  // The simulator on /code/ (GD-14, GD-d1).
+  sim: {
+    sources: import.meta.glob<string>(
+      [
+        '../components/Simulator.svelte',
+        '../components/SimSensors.svelte',
+        '../components/GuideHelp.svelte'
+      ],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
   }
 };
 

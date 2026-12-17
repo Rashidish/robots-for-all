@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_sim_robot_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "sim-views",
+      "say": "guide_sim_robot_tab"
+    },
+    {
+      "control": "sim-run",
+      "say": "guide_sim_robot_run"
+    },
+    {
+      "control": "sim-views",
+      "say": "guide_sim_robot_back"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
