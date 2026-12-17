@@ -54,6 +54,8 @@
   import LabMicrobit from './LabMicrobit.svelte';
   import LabBoard from './LabBoard.svelte';
   import LabSheet from './LabSheet.svelte';
+  import GuideHelp from './GuideHelp.svelte';
+  import type { PageGuide } from '../../../../packages/ui/src/guide';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { featureOn } from '../site';
@@ -79,6 +81,12 @@
     guide?: Guide | null;
     /** The lesson's `lab_view` (EL-16): the lab stays in this view and the switch is hidden. */
     lockView?: LabView | null;
+    /** The lab's how-to guides (guides spec GD-2), words filled in; none when Guides is off. */
+    howTo?: PageGuide[];
+    /** Words for the guide buttons (guide_* keys). */
+    howToWords?: Record<string, string>;
+    /** Start the first-time tour on this device (GD-3, switch guides_tour). */
+    tour?: boolean;
   }
   let {
     labels,
@@ -89,7 +97,10 @@
     topics = [],
     kitTopics = [],
     guide = null,
-    lockView = null
+    lockView = null,
+    howTo = [],
+    howToWords = {},
+    tour = false
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -191,6 +202,18 @@
    * from what is on screen.
    */
   let root = $state<HTMLDivElement | null>(null);
+  // What the guides hear (GD-4): a part placed or a wire made, so a task ends once it's done.
+  let guideSignal = $state<{ kind: string; n: number } | null>(null);
+  let guideCounts = { parts: -1, wires: -1, n: 0 };
+  $effect(() => {
+    const parts = circuit.parts.length;
+    const wires = circuit.wires.length;
+    const was = guideCounts;
+    guideCounts = { parts, wires, n: was.n };
+    if (was.parts < 0) return;
+    if (wires > was.wires) guideSignal = { kind: 'wire', n: (guideCounts.n += 1) };
+    else if (parts > was.parts) guideSignal = { kind: 'part', n: (guideCounts.n += 1) };
+  });
   let snaps = $state<Snapshot[]>([]);
   let snapping = $state(false);
   let shelf: SnapshotStore | null = null;
@@ -689,7 +712,19 @@
 
 <div class="lab" bind:this={root} aria-busy={snapping}>
   <div class="controls">
-    <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
+    {#if howTo.length}
+      <div class="guides">
+        <GuideHelp
+          tool="lab"
+          guides={howTo}
+          words={howToWords}
+          {tour}
+          scope={root ?? undefined}
+          signal={guideSignal}
+        />
+      </div>
+    {/if}
+    <div class="tray" role="toolbar" aria-label={t('lab_tray')} data-guide="tray">
       <button
         type="button"
         aria-pressed={tool.kind === 'choose'}
@@ -699,6 +734,7 @@
       </button>
       {#if lockView !== 'breakout'}<button
           type="button"
+          data-guide="wire"
           aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
           onclick={() => {
             // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
@@ -778,6 +814,7 @@
 
     <div
       class="status"
+      data-guide="status"
       class:bad={status.first !== null}
       role="status"
       aria-label={t('lab_status')}
@@ -801,10 +838,10 @@
     </div>
 
     {#if lockView}
-      <p class="view-lock">
+      <p class="view-lock" data-guide="views">
         {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
       </p>
-    {:else}<div class="views" role="group" aria-label={t('lab_view')}>
+    {:else}<div class="views" role="group" aria-label={t('lab_view')} data-guide="views">
         <button
           type="button"
           aria-pressed={view === 'breakout'}
@@ -876,6 +913,7 @@
       </button>
       <button
         type="button"
+        data-guide="snapshot"
         disabled={!circuit.parts.length || snapping}
         onclick={() => void takeSnapshot()}
       >
@@ -885,7 +923,7 @@
   </div>
 
   {#if breakout}
-    <div class="board-wrap breakout-wrap">
+    <div class="board-wrap breakout-wrap" data-guide="board">
       {#if breakout.hub?.kind === 'microbit'}
         <label class="all-pins">
           <input type="checkbox" bind:checked={allPins} />
@@ -909,7 +947,7 @@
       <p class="muted">{t('lab_empty')}</p>
     {/if}
   {:else if diagram}
-    <div class="board-wrap diagram-wrap">
+    <div class="board-wrap diagram-wrap" data-guide="board">
       <CircuitDiagram
         {diagram}
         {result}
@@ -927,6 +965,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="board-wrap pinch"
+      data-guide="board"
       bind:this={boardWrap}
       onpointerdown={touchDown}
       onpointermove={touchMove}
@@ -1389,7 +1428,7 @@
     </section>
   {/if}
 
-  <section class="panel" aria-labelledby="lab-snaps-title">
+  <section class="panel" aria-labelledby="lab-snaps-title" data-guide="snapshots">
     <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
     {#if snaps.length}
       <ul class="list snaps">
@@ -1547,6 +1586,11 @@
   }
 
   /* One row that scrolls sideways, so the board stays near the top on a phone. */
+  .guides {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .tray {
     flex-wrap: nowrap;
     overflow-x: auto;

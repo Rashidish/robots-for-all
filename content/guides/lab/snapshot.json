@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_lab_snapshot_title",
+  "stage": 3,
+  "steps": [
+    {
+      "control": "snapshot",
+      "say": "guide_lab_snapshot_button"
+    },
+    {
+      "control": "snapshots",
+      "say": "guide_lab_snapshot_list"
+    },
+    {
+      "control": "snapshots",
+      "say": "guide_lab_snapshot_hand_in"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

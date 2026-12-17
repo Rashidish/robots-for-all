@@ -1,0 +1,422 @@
+<script lang="ts">
+  // The guide engine on screen (guides spec GD-1, GD-3, GD-4): a Help button, a menu with the
+  // first-time tour and How do I…? tasks, and steps that point at a real control (the rest of
+  // the tool dimmed) with Back, Next and Skip. The highlighted control stays usable, so a task can
+  // finish when the learner has done it. Nothing is sent anywhere; the device remembers only that
+  // the tour was seen or skipped.
+  import { onMount, tick, untrack } from 'svelte';
+  import {
+    backStep,
+    type GuideRun,
+    nextStep,
+    type PageGuide,
+    placeBubble,
+    skipRun,
+    startRun,
+    tasksAt,
+    tourKey
+  } from '../../../../packages/ui/src/guide';
+
+  interface Props {
+    /** The tool, e.g. "lab". */
+    tool: string;
+    guides: PageGuide[];
+    /** Words for the buttons (guide_* keys). */
+    words: Record<string, string>;
+    /** The learner's stage in the tool (GD-7); How do I…? shows tasks up to it. */
+    stage?: number;
+    /** Start the tour the first time the tool opens on this device (GD-3, switch guides_tour). */
+    tour?: boolean;
+    /** Where the tool's controls are. */
+    scope: HTMLElement | undefined;
+    /** What the tool just reported (e.g. a wire was made), for tasks that end when done. */
+    signal?: { kind: string; n: number } | null;
+  }
+  let { tool, guides, words, stage = 4, tour = true, scope, signal = null }: Props = $props();
+  const t = (key: string) => words[key] ?? key;
+
+  const tourGuide = $derived(guides.find((g) => g.kind === 'tour') ?? null);
+  const tasks = $derived(tasksAt(guides, stage));
+
+  let menuOpen = $state(false);
+  let guide = $state<PageGuide | null>(null);
+  let run = $state<GuideRun | null>(null);
+  let finished = $state(false);
+  let ring = $state<{ x: number; y: number; width: number; height: number } | null>(null);
+  let place = $state<{ x: number; y: number; maxHeight: number } | null>(null);
+  let bubble: HTMLElement | undefined = $state();
+
+  const step = $derived(guide && run && !run.ended ? (guide.steps[run.at] ?? null) : null);
+
+  function remember() {
+    try {
+      window.localStorage.setItem(tourKey(tool), '1');
+    } catch {
+      // storage blocked: the tour shows again next time
+    }
+  }
+
+  function begin(g: PageGuide) {
+    menuOpen = false;
+    finished = false;
+    guide = g;
+    run = startRun(g.steps.length);
+    if (g.kind === 'tour') remember();
+    void show();
+  }
+
+  function end() {
+    guide = null;
+    run = null;
+    ring = null;
+    place = null;
+    finished = false;
+  }
+
+  function move(next: GuideRun) {
+    run = next;
+    if (next.ended === 'skipped') end();
+    else if (next.ended === 'done') {
+      // A task that waits for the learner (done_when) says well done only once they've done it.
+      if (guide?.done_when) {
+        run = { ...next, at: next.steps - 1, ended: null };
+        return;
+      }
+      end();
+    } else void show();
+  }
+
+  function target(): HTMLElement | null {
+    if (!step || !scope) return null;
+    return scope.querySelector<HTMLElement>(`[data-guide="${step.control}"]`);
+  }
+
+  async function show() {
+    await tick();
+    const el = target();
+    if (el && el.getClientRects().length) {
+      // A control too tall to share the screen with the bubble (a whole board): it starts just
+      // below the bubble, which sits above it, so the bubble never covers it.
+      const room = (bubble?.scrollHeight ?? 160) + 24;
+      const box = el.getBoundingClientRect();
+      if (box.height + room + 16 > window.innerHeight) {
+        window.scrollBy({ top: box.top - room, behavior: 'instant' });
+      } else el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+    measure();
+    bubble?.focus();
+  }
+
+  function measure() {
+    const view = { width: window.innerWidth, height: window.innerHeight };
+    const size = bubble
+      ? { width: Math.min(320, view.width - 16), height: bubble.scrollHeight }
+      : { width: 320, height: 160 };
+    const el = target();
+    const box = el?.getBoundingClientRect();
+    if (!box || (!box.width && !box.height)) {
+      ring = null;
+      place = {
+        x: Math.max(8, (view.width - size.width) / 2),
+        y: Math.max(8, (view.height - size.height) / 2),
+        maxHeight: view.height - 16
+      };
+      return;
+    }
+    const pad = 4;
+    // Only the part of the control on screen is ringed.
+    const top = Math.max(box.y - pad, 0);
+    const bottom = Math.min(box.y + box.height + pad, view.height);
+    ring = {
+      x: box.x - pad,
+      y: top,
+      width: box.width + 2 * pad,
+      height: Math.max(bottom - top, 0)
+    };
+    place = placeBubble(ring, size, view);
+  }
+
+  // A task that waits for the learner ends when the tool reports it done (only the signal is
+  // watched; the guide's own state is read untracked).
+  $effect(() => {
+    const s = signal;
+    untrack(() => {
+      if (!s || !guide?.done_when || s.kind !== guide.done_when || !run || run.ended) return;
+      finished = true;
+      run = { ...run, at: run.steps - 1, ended: 'done' };
+      ring = null;
+      void tick().then(() => {
+        measure();
+        bubble?.focus();
+      });
+    });
+  });
+
+  function keys(event: KeyboardEvent) {
+    if (!run) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      end();
+    }
+  }
+
+  onMount(() => {
+    const again = () => {
+      if (run) measure();
+    };
+    window.addEventListener('resize', again);
+    window.addEventListener('scroll', again, true);
+    if (tour && tourGuide) {
+      let seen: boolean;
+      try {
+        seen = window.localStorage.getItem(tourKey(tool)) !== null;
+      } catch {
+        seen = true; // storage blocked: don't start a tour that can't be remembered
+      }
+      if (!seen) begin(tourGuide);
+    }
+    return () => {
+      window.removeEventListener('resize', again);
+      window.removeEventListener('scroll', again, true);
+    };
+  });
+</script>
+
+<svelte:window onkeydown={keys} />
+
+<div class="guide-help">
+  <button
+    type="button"
+    class="help"
+    data-guide="help"
+    aria-expanded={menuOpen}
+    aria-controls="guide-menu"
+    onclick={() => (menuOpen = !menuOpen)}
+  >
+    {t('guide_help')}
+  </button>
+  {#if menuOpen}
+    <div class="menu" id="guide-menu" role="region" aria-label={t('guide_help_title')}>
+      {#if tourGuide}
+        <button type="button" class="link" onclick={() => tourGuide && begin(tourGuide)}>
+          {t('guide_tour_replay')}
+        </button>
+      {/if}
+      {#if tasks.length}
+        <h3>{t('guide_how_do_i')}</h3>
+        <ul>
+          {#each tasks as g (g.id)}
+            <li>
+              <button type="button" class="link" data-task={g.id} onclick={() => begin(g)}>
+                {g.title}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <button type="button" onclick={() => (menuOpen = false)}>{t('guide_close')}</button>
+    </div>
+  {/if}
+</div>
+
+{#if guide && run}
+  <div class="scrim" class:whole={!ring} aria-hidden="true"></div>
+  {#if ring}
+    <div
+      class="ring"
+      aria-hidden="true"
+      style:left={`${String(ring.x)}px`}
+      style:top={`${String(ring.y)}px`}
+      style:width={`${String(ring.width)}px`}
+      style:height={`${String(ring.height)}px`}
+    ></div>
+  {/if}
+  <div
+    class="bubble"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="guide-bubble-title"
+    tabindex="-1"
+    data-testid="guide-bubble"
+    bind:this={bubble}
+    style:left={place ? `${String(place.x)}px` : undefined}
+    style:top={place ? `${String(place.y)}px` : undefined}
+    style:max-height={place ? `${String(place.maxHeight)}px` : undefined}
+  >
+    <p class="title" id="guide-bubble-title">{guide.title}</p>
+    <div aria-live="polite">
+      {#if finished}
+        <p>{t('guide_finished')}</p>
+      {:else if step}
+        <p class="count">
+          {t('guide_step')
+            .replace('{n}', String(run.at + 1))
+            .replace('{m}', String(guide.steps.length))}
+        </p>
+        <p class="say">{step.say}</p>
+        {#if !ring}<p class="muted">{t('guide_not_here')}</p>{/if}
+      {/if}
+    </div>
+    <div class="buttons">
+      {#if finished}
+        <button type="button" class="primary" onclick={end}>{t('guide_done')}</button>
+      {:else}
+        <button type="button" onclick={() => move(skipRun(run ?? startRun(0)))}>
+          {t('guide_skip')}
+        </button>
+        <button
+          type="button"
+          disabled={run.at === 0}
+          onclick={() => move(backStep(run ?? startRun(0)))}
+        >
+          {t('guide_back')}
+        </button>
+        {#if run.at < run.steps - 1}
+          <button type="button" class="primary" onclick={() => move(nextStep(run ?? startRun(0)))}>
+            {t('guide_next')}
+          </button>
+        {:else if !guide.done_when}
+          <button type="button" class="primary" onclick={() => move(nextStep(run ?? startRun(0)))}>
+            {t('guide_done')}
+          </button>
+        {/if}
+      {/if}
+    </div>
+  </div>
+{/if}
+
+<style>
+  .guide-help {
+    position: relative;
+    display: inline-block;
+  }
+
+  .help,
+  .menu > button,
+  .buttons button {
+    min-height: var(--tap);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .buttons .primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .buttons button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 30;
+    inset-inline-end: 0;
+    margin-top: var(--space-2);
+    width: min(18rem, calc(100vw - 2rem));
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  .menu h3 {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--text-base);
+  }
+
+  .menu ul {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .scrim.whole {
+    background: color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
+
+  .ring {
+    position: fixed;
+    z-index: 41;
+    pointer-events: none;
+    border: 3px solid var(--color-focus);
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
+
+  .bubble {
+    position: fixed;
+    z-index: 42;
+    left: 0.5rem;
+    top: 0.5rem;
+    width: min(20rem, calc(100vw - 1rem));
+    overflow-y: auto;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+
+  /* The bubble takes focus so its words are read first; the ring, not an outline, marks the control. */
+  .bubble:focus {
+    outline: none;
+  }
+
+  .bubble p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .title {
+    font-weight: 700;
+  }
+
+  .count,
+  .muted {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ring {
+      transition:
+        left 0.2s,
+        top 0.2s,
+        width 0.2s,
+        height 0.2s;
+    }
+  }
+</style>

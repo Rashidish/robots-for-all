@@ -1,0 +1,22 @@
+{
+  "kind": "task",
+  "title": "guide_lab_part_title",
+  "stage": 1,
+  "done_when": "part",
+  "steps": [
+    {
+      "control": "tray",
+      "say": "guide_lab_part_tray"
+    },
+    {
+      "control": "library",
+      "say": "guide_lab_part_library"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_part_board"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

@@ -38,6 +38,8 @@
     "voice_events": true,
     "lab_saving": true,
     "lab_hand_in": true,
-    "cert_check": true
+    "cert_check": true,
+    "guides": true,
+    "guides_tour": true
   }
 }

@@ -7,6 +7,7 @@ import '../../../styles/components.css';
 import { m } from '../../../i18n';
 import { labShop } from '../../../parts/lab-shop';
 import { getTopics } from '../../../topics/load';
+import { toolHelp } from '../../../guides/page';
 
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -23,6 +24,7 @@ const labels = Object.fromEntries(
 );
 const shop = await labShop();
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
+const help = toolHelp('lab');
 ---
 
 <BaseLayout title={m.lab_title()} description={m.lab_intro()}>
@@ -33,6 +35,7 @@ const topics = (await getTopics('electronics')).map((topic) => topic.id);
     data-labels={JSON.stringify(labels)}
     data-shop={JSON.stringify(shop)}
     data-topics={JSON.stringify(topics)}
+    data-help={JSON.stringify(help)}
   >
     <p>{m.lab_loading()}</p>
   </div>
@@ -47,6 +50,7 @@ const topics = (await getTopics('electronics')).map((topic) => topic.id);
       { name: string; zar: [number, number] }
     >;
     const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
+    const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
     void Promise.all([
       import('svelte'),
       import('../../../components/CircuitLab.svelte'),
@@ -67,8 +71,8 @@ const topics = (await getTopics('electronics')).map((topic) => topic.id);
       mount(CircuitLab, {
         target,
         props: opened
-          ? { labels, shop, topics, start: opened, storeKey: key }
-          : { labels, shop, topics }
+          ? { labels, shop, topics, start: opened, storeKey: key, ...help }
+          : { labels, shop, topics, ...help }
       });
     });
   }

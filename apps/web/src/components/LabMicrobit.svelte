@@ -225,7 +225,7 @@
   }
 </script>
 
-<section class="panel microbit" aria-labelledby="lab-program-title">
+<section class="panel microbit" aria-labelledby="lab-program-title" data-guide="run">
   <h2 id="lab-program-title">{t('lab_program')}</h2>
   {#if programs.length}
     <p>{t('lab_program_about')}</p>

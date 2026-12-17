@@ -63,7 +63,7 @@
   }
 </script>
 
-<section class="serial" aria-labelledby="lab-serial-title">
+<section class="serial" aria-labelledby="lab-serial-title" data-guide="serial">
   <h3 id="lab-serial-title">{t('lab_serial_title')}</h3>
   <p class="muted">{t('lab_serial_about')}</p>
   {#if graph.lines.length}

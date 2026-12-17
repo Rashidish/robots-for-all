@@ -63,6 +63,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   lab_saving: 'My circuits saved on the phone in the electronics lab (MOD-g4e)',
   lab_hand_in: 'Circuits from the electronics lab handed in with lesson work (MOD-g4e)',
   cert_check: 'The public certificate check page, /verify/ (MOD-g4f)',
+  guides:
+    'How-to guides in the tools: Help, How do I…? and the tour (GD-13; the tools work without them)',
+  guides_tour: 'The first-time tour when someone opens a tool on a phone for the first time (GD-3)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
   competitions:

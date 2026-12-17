@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_lab_serial_title",
+  "stage": 3,
+  "steps": [
+    {
+      "control": "run",
+      "say": "guide_lab_serial_run"
+    },
+    {
+      "control": "serial",
+      "say": "guide_lab_serial_window"
+    },
+    {
+      "control": "serial",
+      "say": "guide_lab_serial_buttons"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

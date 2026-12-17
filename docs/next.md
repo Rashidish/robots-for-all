@@ -19,14 +19,13 @@
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
+- 2026-12-17 (GD-a): the electronics lab has a *Help* button, a short first-time tour and *How do I…?* walkthroughs that point at the real buttons (once the guides are reviewed). Lab screenshots can show Help.
 - 2026-12-16 (EL-FIX-1): the electronics lab's breakout view now draws joins between two parts (for example the resistor to the LED's long leg) as wires, so a complete circuit looks complete. Breakout screenshots and lab pictures can be retaken.
 
 ## CLAUDE.md changes to log
 
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
-
-- 2026-12-16 (planning chat): §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`).
 
 
 
@@ -716,7 +715,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### How-to guides (spec `docs/specs/guides.md` v0.1, approved in principle 2026-12-16)
 
-- [ ] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
+- [x] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13; 2026-12-17, #PRUMdw: the engine in `packages/ui` (guide checks, Back/Next/Skip, where the bubble goes so it never covers its control); `GuideHelp` in the lab with *Help*, a 6-step first-time tour (seen or skipped remembered on the device only) and seven *How do I…?* tasks, *Connect a wire* and *Add a part* ending when the learner has done it; guides in `content/guides/lab/` checked at build against the lab's `data-guide` ids (a renamed control fails the build), 3–8 steps (tasks 3–6), at most 25 words a step; drafted `in_review`, so the live site shows them once reviewed; the guides module with its tour sub-switch (`guides`, `guides_tour`, on; migration 0264)): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
+- [ ] **GD-a2: guides in the back office** (GD-2): review and publish guides like circuits (`status`, `reviewed_by`), guides in the withdrawn list, translations of their words.
 - [ ] **GD-b: hints, stages and Lab basics** (GD-5, GD-7, GD-8): *?* hints and empty-state hints, the lab's four stages set by lessons, the *Lab basics* lesson before the first lab lesson.
 - [ ] **GD-c: read aloud, Junior, print, helper, counts** (GD-6, GD-9, GD-10, GD-12).
 - [ ] **GD-d: the other tools** (GD-14): simulator, code editor, Machines Try it, then the event builder, class tools and back office.

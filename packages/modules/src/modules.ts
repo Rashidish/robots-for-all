@@ -125,6 +125,14 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'core',
     subFeatures: ['lab_saving', 'lab_hand_in']
   }),
+  // Guides GD-13 (docs/specs/guides.md): how-to guides inside the tools; off, the tools still work.
+  m({
+    id: 'guides',
+    group: 'learning',
+    kind: 'core',
+    feature: 'guides',
+    subFeatures: ['guides_tour']
+  }),
   m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
   // Teaching
   m({ id: 'accounts', group: 'teaching', kind: 'core', feature: 'accounts' }),

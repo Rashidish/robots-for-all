@@ -8,6 +8,7 @@ import { labShop } from '../parts/lab-shop';
 import type { GoalCheck } from '../lab/goal';
 import type { Guide } from '../lab/guide';
 import { getTopics } from '../topics/load';
+import { toolHelp } from '../guides/page';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -48,6 +49,7 @@ const labels = Object.fromEntries(
     ])
 );
 const shop = await labShop();
+const help = toolHelp('lab');
 ---
 
 <section class="lab-embed" aria-labelledby="lab-embed-title">
@@ -64,6 +66,7 @@ const shop = await labShop();
     data-topics={JSON.stringify(topics)}
     data-kit={JSON.stringify(kitTopics)}
     data-lock={lockView ?? ''}
+    data-help={JSON.stringify(help)}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -82,6 +85,7 @@ const shop = await labShop();
       const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
       const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
       const lock = target.dataset['lock'];
+      const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
       const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
@@ -101,6 +105,7 @@ const shop = await labShop();
               topics,
               kitTopics,
               lockView,
+              ...help,
               ...(storeKey ? { storeKey } : {})
             }
           });

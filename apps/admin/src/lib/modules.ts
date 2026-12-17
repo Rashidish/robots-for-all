@@ -33,6 +33,7 @@ export const MODULE_LABELS: Record<string, string> = {
   junior: 'Junior (picture blocks, missions, stories)',
   libraries: 'Machines and Electronics libraries',
   voice: 'Voice: Read to me player (recordings and the phone’s voice)',
+  guides: 'Guides: Help, How do I…? and the first-time tour inside the tools',
   editor: 'Block editor, micro:bit flashing, simulator and robot worlds',
   python: 'Python pathway',
   electronics_lab: 'Electronics lab',
