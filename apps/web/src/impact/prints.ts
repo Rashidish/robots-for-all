@@ -11,7 +11,8 @@ export type PrintKind =
   | 'template'
   | 'mission_sheet'
   | 'moderation_pack'
-  | 'badge_poster';
+  | 'badge_poster'
+  | 'guide_sheet';
 
 export interface PrintEvent {
   item: string;

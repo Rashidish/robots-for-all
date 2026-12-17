@@ -1,0 +1,182 @@
+---
+// A tool's how-to guides on one printable page (guides spec GD-9), for classrooms without devices:
+// a wordless picture of the tool's screen with its controls numbered, the key to the numbers, then
+// each live guide (published, not withdrawn) as numbered steps naming the control's number. With
+// no live guide the page says so. Prints are counted anonymously (paper use, kind guide_sheet).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../components/PrintButton.astro';
+import { localHref, m } from '../../../i18n';
+import { calloutAt, cheatSheet, SHEET_LAYOUTS, type SheetLayout } from '../../../guides/sheet';
+import { say, sheetGuides } from '../../../guides/page';
+
+export function getStaticPaths() {
+  return Object.entries(SHEET_LAYOUTS).map(([tool, layout]) => ({
+    params: { tool },
+    props: { tool, layout }
+  }));
+}
+interface Props {
+  tool: string;
+  layout: SheetLayout;
+}
+const { tool, layout } = Astro.props;
+const sheet = cheatSheet(layout, sheetGuides(tool), say);
+const toolName = say(layout.name);
+const title = m.guide_sheet_title({ tool: toolName });
+---
+
+<BaseLayout title={title}>
+  <p class="back">
+    <a href={localHref(layout.href)}>← {m.guide_sheet_back()}</a>
+  </p>
+  <h1>{title}</h1>
+  <p class="about">{m.guide_sheet_about()}</p>
+  {sheet.guides.length === 0 ? (
+    <p data-testid="guide-sheet-none">{m.guide_sheet_none()}</p>
+  ) : (
+    <>
+      <PrintButton
+        label={m.guide_sheet_print()}
+        count={{ item: tool, kind: 'guide_sheet', sheets: 1 }}
+      />
+      <div class="top">
+        <svg
+          class="picture"
+          viewBox={`0 0 ${layout.width} ${layout.height}`}
+          role="img"
+          aria-label={m.guide_sheet_picture()}
+          data-testid="guide-sheet-picture"
+        >
+          <rect
+            class="phone"
+            x="1"
+            y="1"
+            width={layout.width - 2}
+            height={layout.height - 2}
+            rx="8"
+          />
+          {sheet.controls.map((c) => (
+            <rect
+              class:list={['control', { named: c.n !== null }]}
+              x={c.box[0]}
+              y={c.box[1]}
+              width={c.box[2]}
+              height={c.box[3]}
+              rx="2"
+            />
+          ))}
+          {sheet.callouts.map((c) => {
+            const [x, y] = calloutAt(c.box);
+            return (
+              <g class="callout">
+                <circle cx={x} cy={y} r="4.5" />
+                <text x={x} y={y} dy="1.8" text-anchor="middle">
+                  {c.n}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <div class="key">
+          <h2>{m.guide_sheet_key()}</h2>
+          <ol data-testid="guide-sheet-key">
+            {sheet.callouts.map((c) => (
+              <li value={c.n}>{c.name}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+      {sheet.guides.map((g) => (
+        <section class="guide" data-testid="guide-sheet-guide">
+          <h2>{g.title}</h2>
+          <ol>
+            {g.steps.map((s) => (
+              <li>
+                {s.n !== null && (
+                  <strong class="ref">{m.guide_sheet_control_n({ n: String(s.n) })}</strong>
+                )}{' '}
+                {s.say}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </>
+  )}
+</BaseLayout>
+
+<style>
+  .about {
+    color: var(--color-muted);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: flex-start;
+    margin-block: var(--space-4);
+  }
+  .picture {
+    width: 9rem;
+    max-width: 100%;
+    flex: none;
+  }
+  .phone {
+    fill: var(--color-surface);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+  .control {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+  .control.named {
+    stroke: var(--color-text);
+  }
+  .callout circle {
+    fill: var(--color-text);
+  }
+  .callout text {
+    fill: var(--color-surface);
+    font-size: 6px;
+    font-weight: 700;
+  }
+  .key {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .key h2 {
+    margin-top: 0;
+  }
+  .guide {
+    break-inside: avoid;
+  }
+  .guide h2 {
+    margin-block: var(--space-3) var(--space-1);
+    font-size: var(--text-md, 1.1rem);
+  }
+  .guide ol {
+    margin: 0;
+  }
+  .ref {
+    white-space: nowrap;
+  }
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+    .back,
+    .about {
+      display: none !important;
+    }
+    .guide h2 {
+      font-size: 11pt;
+    }
+    .guide li,
+    .key li {
+      font-size: 9.5pt;
+    }
+  }
+</style>
