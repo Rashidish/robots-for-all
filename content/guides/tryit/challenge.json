@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_tryit_challenge_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "tryit-challenges",
+      "say": "guide_tryit_challenge_goal"
+    },
+    {
+      "control": "tryit-sliders",
+      "say": "guide_tryit_challenge_change"
+    },
+    {
+      "control": "tryit-challenges",
+      "say": "guide_tryit_challenge_check"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

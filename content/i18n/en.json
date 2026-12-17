@@ -6721,5 +6721,22 @@
   "guide_sheet_control_serial": "Serial window",
   "guide_sheet_control_snapshots": "My snapshots",
   "guide_sheet_teacher_title": "Teacher guide:",
-  "guide_sheet_teacher_link": "print the lab's how-to guides on one page for learners without devices."
+  "guide_sheet_teacher_link": "print the lab's how-to guides on one page for learners without devices.",
+  "guide_tryit_predict_title": "Guess what the machine will do",
+  "guide_tryit_predict_pick": "Read the question, then tap the answer you think is right.",
+  "guide_tryit_predict_watch": "Look at the machine. Which part turns first?",
+  "guide_tryit_predict_start": "Tap Start to see if your guess was right.",
+  "guide_tryit_run_title": "Start, pause and step the machine",
+  "guide_tryit_run_start": "Tap Start to make the machine move, and Pause to stop it.",
+  "guide_tryit_run_watch": "Watch how each part moves as the machine turns.",
+  "guide_tryit_run_step": "Tap Step to move a little at a time, or Reset to start again.",
+  "guide_tryit_sliders_title": "Change the machine",
+  "guide_tryit_sliders_move": "Slide to change a size, such as the number of teeth or the crank length.",
+  "guide_tryit_sliders_watch": "Watch the machine change as you slide.",
+  "guide_tryit_sliders_numbers": "These numbers show what changed, such as how fast or how far it moves.",
+  "guide_tryit_challenge_title": "Do a challenge",
+  "guide_tryit_challenge_goal": "Read the goal: it says what the machine must do.",
+  "guide_tryit_challenge_change": "Change the sliders until you think the machine does it.",
+  "guide_tryit_challenge_check": "Tap Check. If it is not right yet, try again or open a hint.",
+  "guide_tryit_help": "Machine help"
 }

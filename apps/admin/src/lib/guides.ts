@@ -14,7 +14,8 @@ export const GUIDES_FOLDER = 'content/guides';
 export const GUIDE_TOOL_PAGES: Record<string, string> = {
   lab: '/electronics/lab/',
   sim: '/code/',
-  code: '/code/'
+  code: '/code/',
+  tryit: '/machines/crank/'
 };
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */

@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_tryit_sliders_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "tryit-sliders",
+      "say": "guide_tryit_sliders_move"
+    },
+    {
+      "control": "tryit-machine",
+      "say": "guide_tryit_sliders_watch"
+    },
+    {
+      "control": "tryit-measures",
+      "say": "guide_tryit_sliders_numbers"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
