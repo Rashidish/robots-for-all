@@ -3,8 +3,10 @@
   // first-time tour and How do I…? tasks, and steps that point at a real control (the rest of
   // the tool dimmed) with Back, Next and Skip. The highlighted control stays usable, so a task can
   // finish when the learner has done it. Nothing is sent anywhere; the device remembers only that
-  // the tour was seen or skipped.
+  // the tour was seen or skipped. Each step can be read aloud (GD-6, GuideSpeak).
   import { onMount, tick, untrack } from 'svelte';
+  import GuideSpeak from './GuideSpeak.svelte';
+  import type { GuideVoice } from '../guides/read-aloud';
   import {
     backStep,
     type GuideRun,
@@ -33,6 +35,10 @@
     signal?: { kind: string; n: number } | null;
     /** A panel's Show me (GD-5): start this task's walkthrough. */
     ask?: { id: string; n: number } | null;
+    /** The tool's printable cheat sheet (GD-9), when it has one. */
+    print?: string | null;
+    /** Read aloud (GD-6, VO-8): the voice switch and reviewed recordings; null when off. */
+    voice?: GuideVoice | null;
   }
   let {
     tool,
@@ -42,7 +48,9 @@
     tour = true,
     scope,
     signal = null,
-    ask = null
+    ask = null,
+    print = null,
+    voice = null
   }: Props = $props();
   const t = (key: string) => words[key] ?? key;
 
@@ -237,6 +245,9 @@
           {/each}
         </ul>
       {/if}
+      {#if print}
+        <p class="print"><a href={print}>{t('guide_print')}</a></p>
+      {/if}
       <button type="button" onclick={() => (menuOpen = false)}>{t('guide_close')}</button>
     </div>
   {/if}
@@ -280,6 +291,9 @@
         {#if !ring}<p class="muted">{t('guide_not_here')}</p>{/if}
       {/if}
     </div>
+    {#if finished || step}
+      <GuideSpeak text={finished ? t('guide_finished') : (step?.say ?? '')} {voice} {words} />
+    {/if}
     <div class="buttons">
       {#if finished}
         <button type="button" class="primary" onclick={end}>{t('guide_done')}</button>
@@ -359,6 +373,16 @@
     margin: 0 0 var(--space-3);
     padding: 0;
     list-style: none;
+  }
+
+  .menu .print {
+    margin: 0 0 var(--space-3);
+  }
+
+  .menu .print a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
 
   .link {

@@ -64,6 +64,7 @@ const pages = [
   '/code/junior/teacher/checklist/',
   '/code/junior/teacher/rubrics/',
   '/code/junior/sheet/rhino-to-water/',
+  '/guides/lab/print/',
   '/lessons/j-robot-01/',
   '/lessons/j-robot-01/slides/',
   '/machines/',
