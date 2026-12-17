@@ -1,0 +1,67 @@
+---
+// Hand in a team's build for a remote build challenge (submissions SUB-4d2, competitions §9):
+// /remote-build/ lists the learner's teams in open challenges; /remote-build/#t=<team> is the
+// hand-in screen for one. Photos and notes, sent through the outbox like any hand-in; the
+// database checks the team, the dates and the remote_builds switch, so the page can't get round
+// them. No video: judges don't see videos.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localHref, m } from '../i18n';
+import { competitionsShown, featureOn } from '../site';
+import '../styles/components.css';
+
+const open = (featureOn('accounts') && competitionsShown()) || __RFA_SHOW_DRAFTS__;
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => /^submit_/.test(key))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        s: '{s}',
+        mb: '{mb}',
+        name: '{name}',
+        used: '{used}',
+        limit: '{limit}',
+        fb: '{fb}',
+        shot: '{shot}',
+        date: '{date}',
+        why: '{why}',
+        title: '{title}'
+      })
+    ])
+);
+const props = {
+  labels,
+  lesson: '',
+  evidence: {
+    code: 'off',
+    notes: 'optional',
+    answer_sheet: 'off',
+    photos: { min: 1, max: 5, shots: [] }
+  },
+  editorHref: localHref('/code/'),
+  signInHref: localHref('/class/'),
+  team: true
+};
+---
+
+<BaseLayout title={m.submit_build_title()}>
+  <p class="back">
+    <a href={localHref('/me/')}>← {m.submit_task_back()}</a>
+  </p>
+  <div class="banner schools">
+    <h1>{m.submit_build_title()}</h1>
+  </div>
+  {open ? (
+    <div id="hand-in" data-props={JSON.stringify(props)}>
+      <p>{m.submit_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.enrol_soon()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('hand-in');
+  if (target) void import('../submit/start').then(({ start }) => start(target));
+</script>

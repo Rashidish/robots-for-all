@@ -2,7 +2,8 @@
 // Configuration → Build together (build together spec BT-22, BT-A3b): the platform switch, a
 // switch per organisation, and monitoring (rooms open, minutes, reports). Owners switch; support
 // sees the monitoring. The database checks the role and audits every switch (migrations 0120,
-// 0123). Counts only: rooms keep no programs, messages or names (BT-21).
+// 0123). Counts only: rooms keep no programs, messages or names (BT-21). Voice (BT-B, migration
+// 0258): the adults and family voice switches, and who reported voice when (no audio, ever).
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople, canMonitorRooms } from '../lib/roles';
 
@@ -21,7 +22,12 @@ if (Astro.request.method === 'POST' && owner) {
       ? supabase.rpc('set_build_together', { p_on: action === 'on' })
       : action === 'org_off' || action === 'org_on'
         ? supabase.rpc('admin_set_org_build_together', { p_org: org, p_off: action === 'org_off' })
-        : null;
+        : action === 'voice_adults' || action === 'voice_family'
+          ? supabase.rpc('set_build_together_voice', {
+              p_adults: action === 'voice_adults' ? form.get('on') === '1' : null,
+              p_family: action === 'voice_family' ? form.get('on') === '1' : null
+            })
+          : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -34,7 +40,9 @@ if (Astro.request.method === 'POST' && owner) {
           ? 'Build together is off for everyone. Open rooms close within 20 seconds.'
           : action === 'org_off'
             ? 'Switched off for this organisation. Its open rooms close within 20 seconds.'
-            : 'Switched back on for this organisation.';
+            : action.startsWith('voice_')
+              ? 'Voice switch saved. Talking in open rooms stops at the next check if it is now off.'
+              : 'Switched back on for this organisation.';
 }
 
 interface Totals {
@@ -55,6 +63,21 @@ interface Monitor {
 }
 const { data, error: readError } = await supabase.rpc('rooms_monitor');
 const view = (data as Monitor | null) ?? null;
+
+interface Voice {
+  adults: boolean;
+  family: boolean;
+}
+const voice = ((await supabase.rpc('build_together_voice_settings')).data as Voice | null) ?? null;
+interface VoiceReport {
+  reported_at: string;
+  circle_kind: string;
+  organisation: string;
+  reported_by: string;
+}
+const voiceReports =
+  ((await supabase.rpc('room_voice_reports_list', { p_days: 30 })).data as VoiceReport[] | null) ??
+  [];
 
 const q = owner ? (Astro.url.searchParams.get('q') ?? '').trim() : '';
 interface Found {
@@ -162,9 +185,72 @@ const CIRCLES = [
         </tbody>
       </table>
       <p class="muted">
-        A report tells the adults in the room at once. Voice comes later (BT-B, BT-C); until then
-        rooms cost nothing beyond the Worker's free tier. Counts by circle, school and province are
-        in Reports.
+        A report tells the adults in the room at once. Voice minutes are the cost: talking goes
+        through the live sessions media server. Counts by circle, school and province are in
+        Reports.
+      </p>
+
+      <h2>Voice</h2>
+      <p>
+        Push to talk, never recorded. Adults talk with adults of the same school or club; a parent
+        talks with their own child in a family group. Children's voice in class and team rooms comes
+        with BT-C, behind its own legal switch. Each room's talking time is capped (Limits: minutes
+        people may talk in a Build together room, 30 by default).
+      </p>
+      {voice && (
+        <table>
+          <tbody>
+            {(
+              [
+                ['voice_adults', 'Adults with adults', voice.adults],
+                ['voice_family', 'A parent with their own child', voice.family]
+              ] as const
+            ).map(([action, label, on]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>{on ? 'On' : 'Off'}</td>
+                <td>
+                  {owner && (
+                    <form method="post" class="inline">
+                      <input type="hidden" name="action" value={action} />
+                      <input type="hidden" name="on" value={on ? '0' : '1'} />
+                      <button type="submit">{on ? 'Switch off' : 'Switch on'}</button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h3>Voice reports, last 30 days</h3>
+      {voiceReports.length === 0 ? (
+        <p class="muted">None.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Room</th>
+              <th scope="col">Organisation</th>
+              <th scope="col">Reported by</th>
+            </tr>
+          </thead>
+          <tbody>
+            {voiceReports.map((r) => (
+              <tr>
+                <td>{when(r.reported_at)}</td>
+                <td>{r.circle_kind}</td>
+                <td>{r.organisation}</td>
+                <td>{r.reported_by === 'learner' ? 'A learner' : 'An adult'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p class="muted">
+        A report ends voice in that room for good. Who reported is kept for a year; no audio or
+        words are ever kept.
       </p>
 
       <h2>Organisations switched off</h2>

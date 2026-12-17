@@ -220,6 +220,32 @@ describe('voice-make (voice VO-a2a)', () => {
     expect(data.pages).toHaveLength(2);
   });
 
+  it.skipIf(!hasFfmpeg)('writes a course module recording in its module folder (VO-d4)', () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    const folder = join(root, 'content', 'courses', 'modules', 'demo-module');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, 'index.md'),
+      '---\nid: demo-module\n---\n\n## Example\n\nWatch.\n\n## Your turn\n\nTry it.\n'
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = make({
+      root,
+      kind: 'courses',
+      id: 'demo-module',
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    expect(file).toBe(join(folder, 'narration', 'en.json'));
+    const data = JSON.parse(readFileSync(file, 'utf8')) as { pages: unknown[] };
+    expect(data.pages).toHaveLength(2);
+  });
+
   it('names a weekly clip by week and band (VO-d2b)', () => {
     expect(weeklyClipName('2027-W03', 'R-2')).toBe('2027-w03-r-2');
   });

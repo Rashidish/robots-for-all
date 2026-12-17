@@ -38,6 +38,8 @@ export const LIMIT_HELP: Record<string, string> = {
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
     'How long a Build together room stays open, in minutes (15 to 120).',
+  'build_together_voice.minutes_per_room':
+    'How long people may talk in one Build together room, in minutes (5 to 120).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
@@ -61,6 +63,7 @@ export const SUB_HELP: Record<string, string> = {
     'Read to me for parents: Try at home pages (the question, then the steps; VO-d2a) and Listen on the weekly question in the inbox (VO-d2b).',
   'voice.topics':
     'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3).',
+  'voice.courses': 'Read to me on teacher course modules, to listen to offline (VO-d4).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':
@@ -147,6 +150,11 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation', 'unit'],
     file: 'packages/db/migrations/0200_room_length.sql',
     find: /'build_together\.room_minutes'/
+  },
+  'build_together_voice.minutes_per_room': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0258_build_together_voice.sql',
+    find: /'build_together_voice\.minutes_per_room'/
   },
   'submissions.file_bytes': {
     levels: [],

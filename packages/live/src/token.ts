@@ -3,7 +3,8 @@
 // library. The permissions are set by role: learners and observers never publish, a phone camera
 // publishes video only, and only the coach and co-host may send data (code changes, FR-11).
 
-export type LiveRole = 'coach' | 'cohost' | 'learner' | 'observer' | 'phone';
+/** `talker`: Build together voice (build together spec BT-B): push to talk, microphone only. */
+export type LiveRole = 'coach' | 'cohost' | 'learner' | 'observer' | 'phone' | 'talker';
 
 export interface VideoGrant {
   room: string;
@@ -43,6 +44,15 @@ export function grantFor(role: LiveRole, room: string, mic = false): VideoGrant 
         canSubscribe: false,
         canPublishData: false,
         canPublishSources: ['camera']
+      };
+    case 'talker':
+      return {
+        room,
+        roomJoin: true,
+        canPublish: true,
+        canSubscribe: true,
+        canPublishData: false,
+        canPublishSources: ['microphone']
       };
     case 'observer':
       return {

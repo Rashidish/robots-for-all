@@ -21,10 +21,10 @@ const sql = (name: string) => readFileSync(join(ROOT, 'packages/db/migrations', 
 
 describe("built-in templates match today's competitions", () => {
   it('has a template for every format', () => {
-    // A Try it round (machines TI-c2d2) is one Try it challenge, not an event built from blocks,
-    // so it has no event template.
+    // A Try it round (machines TI-c2d2) is one Try it challenge and a remote build (SUB-4d) is
+    // judged from hand-ins, not events built from blocks, so neither has an event template.
     expect(Object.keys(events.FORMAT_TEMPLATES).sort()).toEqual(
-      FORMATS.filter((f) => f !== 'tryit_round').sort()
+      FORMATS.filter((f) => f !== 'tryit_round' && f !== 'build_remote').sort()
     );
   });
   it('shares the brackets, entry kinds, criteria and awards', () => {

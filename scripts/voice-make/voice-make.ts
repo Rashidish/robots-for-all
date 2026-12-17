@@ -41,7 +41,7 @@ import { pageStarts, pagesOf, spokenWords, type Pronunciation, type Timed } from
  * What voice-make reads: topics (their body), lessons (safety notes first, VO-d1) and Try at home
  * pages (`home`: the lesson's question for the parent, then its `## Try at home` section, VO-d2a).
  */
-export const KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home'] as const;
+export const KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home', 'courses'] as const;
 /** The player's limit per page audio file (read/narration.ts PAGE_AUDIO_MAX_BYTES). */
 const PAGE_MAX = 600 * 1024;
 
@@ -219,7 +219,11 @@ export function make(o: MakeOptions): string {
   if (!o.credit.trim()) throw new Error('--credit is required (it shows under the player)');
   // A Try at home page reads its lesson's file; its recording sits in content/home/<lesson>/.
   const home = o.kind === 'home';
-  const folder = join(o.root, 'content', o.kind, o.id);
+  // A teacher course module (VO-d4) lives in content/courses/modules/<id>.
+  const folder =
+    o.kind === 'courses'
+      ? join(o.root, 'content', 'courses', 'modules', o.id)
+      : join(o.root, 'content', o.kind, o.id);
   const lessonFolder = home ? join(o.root, 'content', 'lessons', o.id) : folder;
   const source = join(lessonFolder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
   if (!existsSync(source)) throw new Error(`${source} does not exist`);

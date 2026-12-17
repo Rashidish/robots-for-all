@@ -30,6 +30,7 @@
   import MissionSheet from './MissionSheet.svelte';
   import { scoreSheet, sheetFor } from '../../../../packages/events/src/scoring';
   import JudgeInterviews from './JudgeInterviews.svelte';
+  import RemoteBuildView from './RemoteBuildView.svelte';
   import RoleGate from './RoleGate.svelte';
   import TimingGate from './TimingGate.svelte';
 
@@ -256,8 +257,13 @@
               </option>
             {/each}
           </select>
-          <label for="judge-run">{t('comp_judge_run')}</label>
-          <input id="judge-run" type="number" min="1" max="10" bind:value={run} />
+          {#if event.format === 'build_remote'}
+            <!-- One score per team for a remote build: the latest hand-in (SUB-4d2). -->
+            <RemoteBuildView id={event.id} {team} {labels} />
+          {:else}
+            <label for="judge-run">{t('comp_judge_run')}</label>
+            <input id="judge-run" type="number" min="1" max="10" bind:value={run} />
+          {/if}
 
           {#if event.format === 'robot_timed'}
             <p class="time" aria-live="off">{clock(shown)}</p>

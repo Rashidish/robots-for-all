@@ -9,13 +9,24 @@ export const FORMATS = [
   'robot_showcase',
   'robot_match',
   'robot_missions',
-  'tryit_round'
+  'tryit_round',
+  'build_remote'
 ] as const;
-export type Format = (typeof FORMATS)[number] | 'build_remote';
+export type Format = (typeof FORMATS)[number];
 
-/** Real-robot formats (CPT-4, CPT-4c): teams, judges or referees, event day; no world. */
+/**
+ * Real-robot formats (CPT-4, CPT-4c): teams, judges or referees; no world. A remote build
+ * challenge (SUB-4d) is judged like a showcase from its hand-ins, but has no event day.
+ */
 export const isRobot = (f: string): boolean =>
-  f === 'robot_timed' || f === 'robot_showcase' || f === 'robot_match' || f === 'robot_missions';
+  f === 'robot_timed' ||
+  f === 'robot_showcase' ||
+  f === 'robot_match' ||
+  f === 'robot_missions' ||
+  f === 'build_remote';
+
+/** Real-robot formats run on an event day at a venue (CPT-4b); not a remote build. */
+export const hasEventDay = (f: string): boolean => isRobot(f) && f !== 'build_remote';
 
 /** Simulator formats run on a world or course (or a season), so they need one chosen. */
 export const needsWorld = (f: Format): boolean =>

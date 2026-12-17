@@ -27,6 +27,8 @@
 //   GET  /files/library/<project>/<item>: a photo or the program of a published community project
 //        (project library PL-4, PL-b1), public and cached for five minutes; anything the
 //        database doesn't list for that project, or once it is withdrawn or hidden, is a 404.
+//   GET  /files/gallery/<entry>/<item>: a photo of a remote build gallery entry (SUB-4d4), the same
+//        way: only while the database shows that entry (reviewed, switched on, consent current).
 // Clean-up (scheduled): files of deleted work are removed from the bucket.
 
 export interface RateLimiter {
@@ -598,17 +600,25 @@ async function judgeFiles(
   return reply(200, { files });
 }
 
-const LIBRARY =
-  /^\/files\/library\/([0-9a-f]{32})\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const ITEM = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';
+const LIBRARY = new RegExp(`^/files/library/([0-9a-f]{32})/${ITEM}$`);
+const GALLERY = new RegExp(`^/files/gallery/([0-9a-f]{32})/${ITEM}$`);
 
-/** A published project's photo or program, for anyone (project library PL-4). */
-async function libraryFile(url: URL, env: Env, deps: Deps) {
-  const [, project, item] = LIBRARY.exec(url.pathname) ?? [];
-  if (!project || !item) return reply(404);
-  const found = await rpc<string | null>(env, deps, 'library_public_file', {
-    p_project: project,
-    p_item: item
-  });
+/**
+ * A file anyone may see, as the database says: a published project's photo or program (project
+ * library PL-4) or a photo of a remote build gallery entry a person reviewed (SUB-4d4).
+ */
+async function publicFile(
+  url: URL,
+  env: Env,
+  deps: Deps,
+  pattern: RegExp,
+  fn: 'library_public_file' | 'gallery_public_file',
+  arg: 'p_project' | 'p_entry'
+) {
+  const [, owner, item] = pattern.exec(url.pathname) ?? [];
+  if (!owner || !item) return reply(404);
+  const found = await rpc<string | null>(env, deps, fn, { [arg]: owner, p_item: item });
   const key = found.ok ? found.body : null;
   if (typeof key !== 'string' || !KEY.test(key)) return reply(404);
   const object = await env.EVIDENCE.get(key);
@@ -617,7 +627,7 @@ async function libraryFile(url: URL, env: Env, deps: Deps) {
     status: 200,
     headers: {
       ...headers,
-      // Short, so a withdrawn or hidden project's files leave the edge within minutes.
+      // Short, so a withdrawn, hidden or taken-down file leaves the edge within minutes.
       'cache-control': 'public, max-age=300',
       'content-type': object.httpMetadata?.contentType ?? 'application/octet-stream',
       'content-security-policy': "default-src 'none'; sandbox",
@@ -631,7 +641,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   if (request.method === 'GET' && url.pathname.startsWith('/files/get/'))
     return download(url, env, deps);
   if (request.method === 'GET' && url.pathname.startsWith('/files/library/'))
-    return libraryFile(url, env, deps);
+    return publicFile(url, env, deps, LIBRARY, 'library_public_file', 'p_project');
+  if (request.method === 'GET' && url.pathname.startsWith('/files/gallery/'))
+    return publicFile(url, env, deps, GALLERY, 'gallery_public_file', 'p_entry');
   if (request.method !== 'POST') return reply(405);
   if (url.pathname === '/files/judge') return judgeFiles(request, env, deps, 'library_run_keys');
   if (url.pathname === '/files/check') return judgeFiles(request, env, deps, 'ai_check_run_keys');

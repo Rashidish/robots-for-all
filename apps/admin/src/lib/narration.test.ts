@@ -36,6 +36,14 @@ describe('Read to me files in the back office (voice VO-a2b2)', () => {
       kind: 'home',
       folder: 'content/home/p1-crank-01/narration'
     });
+    // Teacher course modules (VO-d4): one folder deeper, in content/courses/modules.
+    expect(refFor('courses', 'ai-what-it-is', 'en')).toMatchObject({
+      kind: 'courses',
+      id: 'ai-what-it-is',
+      folder: 'content/courses/modules/ai-what-it-is/narration',
+      path: 'content/courses/modules/ai-what-it-is/narration/en.json'
+    });
+    expect(narrationRef('content/courses/ai-what-it-is/narration/en.json')).toBeNull();
     expect(refFor('worlds', 'x', 'en')).toEqual({ error: 'Choose a kind.' });
     expect(refFor('cyber', 'Bad Id', 'en')).toHaveProperty('error');
   });

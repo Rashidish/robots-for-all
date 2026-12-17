@@ -48,6 +48,8 @@
     home?: LearnerHome | null;
   }
   let { labels, formal = false, home = null }: Props = $props();
+  /** How many remote build challenges the learner's team can hand in to (SUB-4d2). */
+  let remoteBuilds = $state(0);
   // The Continue card: the lesson last opened on this phone, if any.
   const last = readLastLesson(browserStorage());
   const today = new Date();
@@ -226,6 +228,18 @@
       if (res.ok) void prune(me.learnerId, me.token, browserCopies(), fetch).catch(() => 0);
     } catch {
       // Offline: the programme shows next time.
+    }
+    // Remote build challenges the learner's team can hand in to (SUB-4d2); none when off.
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_remote_builds', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${me.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      const list: unknown = res.ok ? await res.json() : [];
+      remoteBuilds = Array.isArray(list) ? list.length : 0;
+    } catch {
+      // Offline: the link shows next time.
     }
     if (formal) {
       try {
@@ -619,6 +633,9 @@
             </article>
           {/each}
         </section>
+      {/if}
+      {#if remoteBuilds > 0}
+        <p><a class="button" href="/remote-build/">{t('learner_remote_build')}</a></p>
       {/if}
       {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
       <p class="muted">{t('learner_idle_note')}</p>

@@ -20,7 +20,7 @@ export interface JudgeTeam {
 export interface JudgeEvent {
   id: string;
   name: string;
-  format: 'robot_timed' | 'robot_showcase' | 'robot_match' | 'robot_missions';
+  format: 'robot_timed' | 'robot_showcase' | 'robot_match' | 'robot_missions' | 'build_remote';
   opens_at: string;
   closes_at: string;
   two_judges: boolean;
