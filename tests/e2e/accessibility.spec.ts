@@ -56,6 +56,8 @@ const pages = [
   '/help-at-home/',
   '/zu/home/p1-crank-01/',
   '/code/junior/',
+  '/junior/',
+  '/junior/build/',
   '/code/junior/parts/',
   '/code/junior/cards/',
   '/code/junior/stories/',

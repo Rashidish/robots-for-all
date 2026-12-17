@@ -6738,5 +6738,19 @@
   "guide_tryit_challenge_goal": "Read the goal: it says what the machine must do.",
   "guide_tryit_challenge_change": "Change the sliders until you think the machine does it.",
   "guide_tryit_challenge_check": "Tap Check. If it is not right yet, try again or open a hint.",
-  "guide_tryit_help": "Machine help"
+  "guide_tryit_help": "Machine help",
+  "tile_junior": "Junior",
+  "junior_home_title": "Junior",
+  "junior_home_intro": "For Grades R to 2. Tap a picture to hear its name, then tap it again to open it.",
+  "junior_home_off": "Junior is switched off on this site.",
+  "junior_tile_code": "Code",
+  "junior_tile_stories": "Stories",
+  "junior_tile_build": "Build",
+  "junior_tile_parts": "Parts",
+  "junior_tile_safe": "Stay safe",
+  "junior_tile_badges": "My badges",
+  "junior_back_home": "Junior home",
+  "junior_build_empty": "Picture lessons for building come here soon.",
+  "junior_safe_coming": "The Stop! Think! Ask! picture story comes here soon.",
+  "junior_badges_coming": "Picture badges for Junior come here soon."
 }
