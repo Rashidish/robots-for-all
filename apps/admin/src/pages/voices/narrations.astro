@@ -166,7 +166,7 @@ if (gh) {
         {waiting.map((w) => (
           <tr>
             <td>
-              <a href={`/voices/listen?path=${encodeURIComponent(w.path)}`}>
+              <a href={`/voices/listen/?path=${encodeURIComponent(w.path)}`}>
                 {w.kind}/{w.id} ({w.lang})
               </a>
             </td>
