@@ -31,6 +31,7 @@ const ANON_FUNCTIONS = [
   'competition_branding_of',
   'competition_display',
   'competition_event_results',
+  'competition_gallery_public',
   'competition_leaderboard',
   'competition_running',
   'competition_sponsor',
