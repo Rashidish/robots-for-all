@@ -72,12 +72,14 @@ describe('class badge wall switch (migration 0205)', () => {
 });
 
 describe('badge wall sub-switches and posters (migration 0206)', () => {
-  it('registers the three sub-switches under certificates', async () => {
+  it('registers the badge wall sub-switches under certificates', async () => {
     const rows = await t.owner<{ id: string; feature: string }>(
       `select id, feature from public.module_subs where module = 'certificates' order by id`
     );
     expect(rows).toEqual([
       { id: 'certificates.badge_wall', feature: 'badge_wall' },
+      // The certificate check page (MOD-g4f, migration 0263).
+      { id: 'certificates.check_page', feature: 'cert_check' },
       { id: 'certificates.class_wall', feature: 'class_wall' },
       { id: 'certificates.posters', feature: 'posters' }
     ]);
