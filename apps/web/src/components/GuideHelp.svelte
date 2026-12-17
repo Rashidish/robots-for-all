@@ -2,6 +2,7 @@
   // Each Help on a page has its own menu id: a page can show one tool more than once (several
   // Try it machines, GD-d3). A counter: $props.id() would add to every page's shared Svelte code.
   let made = 0;
+  const nextMenuId = (tool: string) => `guide-menu-${tool}-${(made += 1)}`;
 </script>
 
 <script lang="ts">
@@ -63,7 +64,7 @@
     counts = false
   }: Props = $props();
   const t = (key: string) => words[key] ?? key;
-  const menuId = `guide-menu-${tool}-${(made += 1)}`;
+  const menuId = nextMenuId(untrack(() => tool));
 
   const tourGuide = $derived(guides.find((g) => g.kind === 'tour') ?? null);
   const tasks = $derived(tasksAt(guides, stage));
