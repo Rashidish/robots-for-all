@@ -407,6 +407,8 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
   test('the code keeper accepts a one-time code once, then refuses it (CY-c1)', async ({
     page
   }) => {
+    // Two simulated micro:bits and a six-digit number scrolled across the phone: slow on CI.
+    test.slow();
     await page.goto('/lessons/p2-codekeeper-01/');
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Code keeper');
@@ -417,11 +419,13 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
       await board(page, 1).locator('#ButtonA').click();
       await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBeGreaterThan(0);
     }).toPass({ timeout: 30_000 });
+    // Let the phone finish scrolling the number before its button is pressed.
+    await expect.poll(() => lit(page, 2), { timeout: 30_000 }).toBe(0);
     // The phone sends it back: ✔ (5 lights) the first time, ✗ (9 lights) the second.
     await board(page, 2).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(5);
+    await expect.poll(() => lit(page, 1), { timeout: 30_000 }).toBe(5);
     await board(page, 2).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(9);
+    await expect.poll(() => lit(page, 1), { timeout: 30_000 }).toBe(9);
   });
 
   test('a message without the team code word is not trusted (CY-c1)', async ({ page }) => {
