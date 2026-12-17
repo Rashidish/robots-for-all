@@ -26,6 +26,17 @@ describe('how-to guides (GD-2)', () => {
     expect(lab.find((g) => g.id === 'connect-wire')?.done_when).toBe('wire');
   });
 
+  it('the lab panels each have one hint, words filled in (GD-5)', () => {
+    const lab = toolGuides('lab', true, (key) => `<${key}>`);
+    const hints = lab.flatMap((g) => (g.hint ? [g.hint] : []));
+    expect(hints.map((h) => h.at).sort()).toEqual(
+      ['board', 'run', 'serial', 'snapshots', 'tray', 'views'].sort()
+    );
+    expect(new Set(hints.map((h) => h.at)).size).toBe(hints.length);
+    expect(hints.every((h) => h.say.startsWith('<guide_lab_'))).toBe(true);
+    expect(lab.find((g) => g.kind === 'tour')?.hint).toBeNull();
+  });
+
   it('the live site shows only published guides', () => {
     const live = toolGuides('lab', false, (key) => key);
     const all = toolGuides('lab', true, (key) => key);

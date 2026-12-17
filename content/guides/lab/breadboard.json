@@ -16,6 +16,10 @@
       "say": "guide_lab_breadboard_rails"
     }
   ],
+  "hint": {
+    "at": "board",
+    "say": "guide_lab_breadboard_hint"
+  },
   "status": "in_review",
   "reviewed_by": null
 }

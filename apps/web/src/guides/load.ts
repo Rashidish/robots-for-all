@@ -34,7 +34,7 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
 
 export const GUIDE_TOOLS = Object.keys(TOOLS);
 
-const FIELDS = ['kind', 'title', 'stage', 'done_when', 'steps', 'status', 'reviewed_by'];
+const FIELDS = ['kind', 'title', 'stage', 'done_when', 'steps', 'hint', 'status', 'reviewed_by'];
 const STATUSES = ['draft', 'in_review', 'published'];
 
 export interface StoredGuide extends GuideFile {
@@ -70,6 +70,16 @@ function shapeProblems(spec: unknown): string[] {
     )
   )
     out.push('steps is a list of { control, say }');
+  const hint = s['hint'];
+  if (
+    hint !== undefined &&
+    (typeof hint !== 'object' ||
+      hint === null ||
+      typeof (hint as Record<string, unknown>)['at'] !== 'string' ||
+      typeof (hint as Record<string, unknown>)['say'] !== 'string' ||
+      Object.keys(hint).length !== 2)
+  )
+    out.push('hint is { at, say }');
   return out;
 }
 
@@ -81,6 +91,8 @@ const parse = (path: string) => {
 /** Every problem in every guide, for the build (GD-2). */
 export function guidesProblems(): string[] {
   const tours = new Map<string, number>();
+  // One hint per panel (GD-5): a panel's ? opens one walkthrough.
+  const hints = new Map<string, string>();
   const out = Object.entries(files).flatMap(([path, spec]) => {
     const { tool, id } = parse(path);
     const name = `content/guides/${tool}/${id}.json`;
@@ -92,14 +104,15 @@ export function guidesProblems(): string[] {
     if (shape.length) return shape.map((p) => `${name}: ${p}`);
     const guide = spec as StoredGuide;
     if (guide.kind === 'tour') tours.set(tool, (tours.get(tool) ?? 0) + 1);
+    const panel = guide.hint ? `${tool}/${guide.hint.at}` : null;
+    const other = panel ? hints.get(panel) : undefined;
+    if (panel) hints.set(panel, id);
+    const shared = other ? [`${name}: its hint is at the same panel as ${other}'s`] : [];
     const controls = guideControls(Object.values(def.sources).join('\n'));
-    return guideProblems(
-      name,
-      guide,
-      controls,
-      words as Record<string, string>,
-      new Set(def.events)
-    );
+    return [
+      ...shared,
+      ...guideProblems(name, guide, controls, words as Record<string, string>, new Set(def.events))
+    ];
   });
   for (const [tool, n] of tours)
     if (n > 1) out.push(`content/guides/${tool}: has ${String(n)} tours; a tool has one`);
@@ -127,6 +140,7 @@ export function toolGuides(
       title: say(guide.title),
       stage: guide.stage ?? 1,
       done_when: guide.done_when ?? null,
-      steps: guide.steps.map((step) => ({ control: step.control, say: say(step.say) }))
+      steps: guide.steps.map((step) => ({ control: step.control, say: say(step.say) })),
+      hint: guide.hint ? { at: guide.hint.at, say: say(guide.hint.say) } : null
     }));
 }

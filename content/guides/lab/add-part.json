@@ -17,6 +17,10 @@
       "say": "guide_lab_part_board"
     }
   ],
+  "hint": {
+    "at": "tray",
+    "say": "guide_lab_part_hint"
+  },
   "status": "in_review",
   "reviewed_by": null
 }

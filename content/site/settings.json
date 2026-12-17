@@ -40,6 +40,7 @@
     "lab_hand_in": true,
     "cert_check": true,
     "guides": true,
-    "guides_tour": true
+    "guides_tour": true,
+    "guides_hints": true
   }
 }

@@ -17,7 +17,9 @@ const UI = [
   'guide_close',
   'guide_step',
   'guide_not_here',
-  'guide_finished'
+  'guide_finished',
+  'guide_hint',
+  'guide_show_me'
 ] as const;
 
 const say = (key: string): string => {
@@ -31,13 +33,16 @@ export interface ToolHelp {
   howTo: PageGuide[];
   howToWords: Record<string, string>;
   tour: boolean;
+  /** The ? hints on the tool's panels (GD-5, switch guides_hints). */
+  hints: boolean;
 }
 
 export function toolHelp(tool: string): ToolHelp {
-  if (!featureOn('guides')) return { howTo: [], howToWords: {}, tour: false };
+  if (!featureOn('guides')) return { howTo: [], howToWords: {}, tour: false, hints: false };
   return {
     howTo: toolGuides(tool, __RFA_SHOW_DRAFTS__, say),
     howToWords: Object.fromEntries(UI.map((key) => [key, say(key)])),
-    tour: featureOn('guides_tour')
+    tour: featureOn('guides_tour'),
+    hints: featureOn('guides_hints')
   };
 }

@@ -31,8 +31,19 @@
     scope: HTMLElement | undefined;
     /** What the tool just reported (e.g. a wire was made), for tasks that end when done. */
     signal?: { kind: string; n: number } | null;
+    /** A panel's Show me (GD-5): start this task's walkthrough. */
+    ask?: { id: string; n: number } | null;
   }
-  let { tool, guides, words, stage = 4, tour = true, scope, signal = null }: Props = $props();
+  let {
+    tool,
+    guides,
+    words,
+    stage = 4,
+    tour = true,
+    scope,
+    signal = null,
+    ask = null
+  }: Props = $props();
   const t = (key: string) => words[key] ?? key;
 
   const tourGuide = $derived(guides.find((g) => g.kind === 'tour') ?? null);
@@ -151,6 +162,15 @@
         measure();
         bubble?.focus();
       });
+    });
+  });
+
+  // Show me on a panel's hint starts that task (only the request is watched).
+  $effect(() => {
+    const a = ask;
+    untrack(() => {
+      const g = a ? tasks.find((x) => x.id === a.id) : undefined;
+      if (g) begin(g);
     });
   });
 

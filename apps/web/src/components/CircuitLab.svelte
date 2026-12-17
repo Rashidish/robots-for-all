@@ -65,6 +65,7 @@
   import LabBoard from './LabBoard.svelte';
   import LabSheet from './LabSheet.svelte';
   import GuideHelp from './GuideHelp.svelte';
+  import PanelHint, { setHints } from './PanelHint.svelte';
   import type { PageGuide } from '../../../../packages/ui/src/guide';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
@@ -99,6 +100,8 @@
     tour?: boolean;
     /** The lesson's `lab_stage` (GD-7): how much of the lab shows. Null outside lessons. */
     stage?: number | null;
+    /** Show a ? on panels with a guide's hint (GD-5, switch guides_hints). */
+    hints?: boolean;
   }
   let {
     labels,
@@ -113,7 +116,8 @@
     howTo = [],
     howToWords = {},
     tour = false,
-    stage = null
+    stage = null,
+    hints = false
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -244,6 +248,24 @@
     if (!stageShows(labStage(stage, on, reached)).views && lockView === null) setView('breakout');
   }
   // What the guides hear (GD-4): a part placed or a wire made, so a task ends once it's done.
+  // The panels' ? hints (GD-5) read the guides through context, so LabMicrobit and LabSerial
+  // need no extra props; Show me asks GuideHelp to start the task.
+  let guideAsk = $state<{ id: string; n: number } | null>(null);
+  setHints({
+    get on() {
+      return hints && howTo.length > 0;
+    },
+    get guides() {
+      return howTo;
+    },
+    get stage() {
+      return stageNow;
+    },
+    get words() {
+      return howToWords;
+    },
+    show: (id) => (guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 })
+  });
   let guideSignal = $state<{ kind: string; n: number } | null>(null);
   let guideCounts = { parts: -1, wires: -1, n: 0 };
   $effect(() => {
@@ -778,6 +800,7 @@
             stage={stageNow}
             scope={root ?? undefined}
             signal={guideSignal}
+            ask={guideAsk}
           />
         {/if}
       </div>
@@ -832,6 +855,7 @@
         </button>
       {/each}
     </div>
+    <PanelHint at="tray" />
 
     {#if shows.library}
       <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
@@ -937,6 +961,7 @@
         >
           {t('lab_diagram')}
         </button>
+        <PanelHint at="views" />
       </div>{/if}
 
     <div class="actions">
@@ -988,6 +1013,7 @@
       {/if}
     </div>
   </div>
+  <PanelHint at="board" />
 
   {#if breakout}
     <div class="board-wrap breakout-wrap" data-guide="board">
@@ -1011,7 +1037,7 @@
       />
     </div>
     {#if !circuit.parts.length}
-      <p class="muted">{t('lab_empty')}</p>
+      <p class="muted">{t('lab_empty')} <PanelHint show="add-part" /></p>
     {/if}
   {:else if diagram}
     <div class="board-wrap diagram-wrap" data-guide="board">
@@ -1026,7 +1052,7 @@
       />
     </div>
     {#if !circuit.parts.length}
-      <p class="muted">{t('lab_empty')}</p>
+      <p class="muted">{t('lab_empty')} <PanelHint show="add-part" /></p>
     {/if}
   {:else}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -1501,7 +1527,7 @@
       aria-labelledby="lab-snaps-title"
       data-guide="snapshots"
     >
-      <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
+      <h2 id="lab-snaps-title">{t('lab_snapshots')} <PanelHint at="snapshots" /></h2>
       {#if snaps.length}
         <ul class="list snaps">
           {#each snaps as s (s.id)}

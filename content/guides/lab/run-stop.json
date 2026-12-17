@@ -16,6 +16,10 @@
       "say": "guide_lab_run_board"
     }
   ],
+  "hint": {
+    "at": "run",
+    "say": "guide_lab_run_hint"
+  },
   "status": "in_review",
   "reviewed_by": null
 }
