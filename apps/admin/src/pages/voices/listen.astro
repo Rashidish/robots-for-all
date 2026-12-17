@@ -1,0 +1,167 @@
+---
+// Configuration → Voices → Read to me files → Listen (docs/specs/voice.md VO-5; VO-a2b2). A
+// reviewer listens to every page in full, beside the page on the drafts preview, and ticks each
+// one; approving opens a pull request that sets `reviewed_by` to their reviewer name, and nothing
+// else. A home language needs a reviewer who reads it (native speakers review their language).
+import { DRAFTS_URL } from 'astro:env/server';
+import Admin from '../../layouts/Admin.astro';
+import { GitHubError } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { type Narration, approved, narrationBranch, narrationRef } from '../../lib/narration';
+import { canSeeNarrations, hasRole } from '../../lib/roles';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canSeeNarrations(roles)) return Astro.redirect('/', 303);
+const path = Astro.url.searchParams.get('path') ?? '';
+const ref = narrationRef(path);
+if (!ref) return Astro.redirect('/voices/narrations/', 303);
+
+const gh = githubFromEnv();
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_name ?? null;
+const readsIt =
+  ref.lang === 'en' || (await supabase.rpc('reads_language', { p_code: ref.lang })).data === true;
+const canApprove = hasRole(roles, 'reviewer') && Boolean(reviewerName) && readsIt;
+
+let narration: Narration | null = null;
+let sha = '';
+let text = '';
+let notice: { text: string; url: string } | null = null;
+let error = '';
+if (gh) {
+  try {
+    ({ text, sha } = await gh.readFile(ref.path));
+    narration = JSON.parse(text) as Narration;
+  } catch {
+    error = 'Could not read this file from GitHub.';
+  }
+}
+
+if (gh && narration && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const heard = narration.pages.every((_, i) => form.get(`heard_${i + 1}`) === 'on');
+  if (!canApprove || !reviewerName) error = 'Only a reviewer who reads this language can approve.';
+  else if (narration.reviewed_by !== null) error = 'This file is already approved.';
+  else if (!heard) error = 'Tick every page once you have heard all of it.';
+  else {
+    const title = `Read to me: ${ref.kind}/${ref.id} (${ref.lang}) heard in full by ${reviewerName}`;
+    try {
+      const url = await gh.proposeChange({
+        branch: narrationBranch(ref, 'approve'),
+        path: ref.path,
+        text: approved(text, reviewerName),
+        sha,
+        message: `${title} (back office)`,
+        title,
+        body:
+          `${reviewerName} listened to all ${narration.pages.length} pages in the back office and ` +
+          'approved them (voice VO-5). Only `reviewed_by` changes. Merge after CI passes; the site ' +
+          'plays it while its text is unchanged.'
+      });
+      await supabase.rpc('log_action', {
+        p_action: 'voice.narration_approved',
+        p_target: ref.path,
+        p_before: { reviewed_by: null },
+        p_after: { reviewed_by: reviewerName, pull_request: url }
+      });
+      notice = { text: `Approved: ${title}.`, url };
+    } catch (err) {
+      error =
+        err instanceof GitHubError && err.status === 409
+          ? 'The file changed in the meantime. Reload the page and listen again.'
+          : 'GitHub did not accept the change. Nothing was changed; try again in a minute.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const langPrefix = ref.lang === 'en' ? '' : `/${ref.lang}`;
+const preview = `${DRAFTS_URL}${langPrefix}/${ref.kind}/${ref.id}/`;
+const audioUrl = (name: string) =>
+  `/voices/audio/?path=${encodeURIComponent(`${ref.folder}/${name}`)}`;
+---
+
+<Admin title={`Listen: ${ref.kind}/${ref.id} (${ref.lang})`}>
+  {notice && (
+    <p class="notice" role="status">
+      {notice.text} <a href={notice.url}>The pull request</a> can be merged once the automatic
+      checks pass.
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    <a href="/voices/narrations/">Back to Read to me files</a>
+  </p>
+
+  {narration && (
+    <>
+      <p>
+        {narration.voice === 'ai' ? 'Voice made with AI' : 'A person’s recording'} ·{' '}
+        {narration.credit} · Reviewed by: {narration.reviewed_by ?? '—'}
+      </p>
+      <p>
+        Listen to every page in full beside <a href={preview}>the page on the drafts preview</a>:
+        every word said, said the right way, in the right order, nothing added. Each tick opens once
+        its page has played to the end.
+      </p>
+      <form method="post">
+        <ol class="listen-pages">
+          {narration.pages.map((p, i) => (
+            <li>
+              <audio controls preload="none" src={audioUrl(p.audio)} data-page={i + 1} />
+              {p.mp3 && (
+                <p class="muted">
+                  MP3 for phones without Opus: <a href={audioUrl(p.mp3)}>{p.mp3}</a>
+                </p>
+              )}
+              <label>
+                <input
+                  type="checkbox"
+                  name={`heard_${i + 1}`}
+                  required
+                  disabled={narration?.reviewed_by !== null || !canApprove}
+                  data-heard={i + 1}
+                />
+                I heard all of page {i + 1} ({p.starts.length} words)
+              </label>
+            </li>
+          ))}
+        </ol>
+        {narration.reviewed_by === null &&
+          (canApprove ? (
+            <button type="submit">Approve: I heard every page</button>
+          ) : (
+            <p class="muted">
+              {!hasRole(roles, 'reviewer')
+                ? 'A reviewer approves files.'
+                : !reviewerName
+                  ? 'Choose your public reviewer name on your Profile before approving.'
+                  : 'Only a reviewer who reads this language can approve it.'}
+            </p>
+          ))}
+      </form>
+    </>
+  )}
+</Admin>
+
+<script>
+  // A tick opens only once its page has played to the end (no tick without listening).
+  for (const audio of document.querySelectorAll<HTMLAudioElement>('audio[data-page]')) {
+    const box = document.querySelector<HTMLInputElement>(
+      `input[data-heard="${audio.dataset.page}"]`
+    );
+    if (!box || box.disabled) continue;
+    box.disabled = true;
+    audio.addEventListener('ended', () => {
+      box.disabled = false;
+    });
+  }
+</script>

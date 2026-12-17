@@ -79,12 +79,12 @@
 
   // Red for 3 V or battery +, black for GND or battery −, one colour per signal pin (EL-13).
   const COLOUR: Record<Job, string> = {
-    power: '#d32f2f',
-    ground: '#0b2e33',
-    p0: '#1565c0',
-    p1: '#2e7d32',
-    p2: '#6a1b9a',
-    other: '#5f6b6d'
+    power: '#d32f2f', // real colour: the red wire for +
+    ground: '#0b2e33', // real colour: the black wire for ground
+    p0: '#1565c0', // real colour: the wire for P0
+    p1: '#2e7d32', // real colour: the wire for P1
+    p2: '#6a1b9a', // real colour: the wire for P2
+    other: '#5f6b6d' // real colour: the wire for other pins
   };
   const pinLabel = (name: string) =>
     name === '+' ? t('lab_breakout_plus') : name === '-' ? t('lab_breakout_minus') : name;
@@ -261,27 +261,27 @@
     max-width: 40rem;
   }
   .controller {
-    fill: #0b2e33;
+    fill: var(--color-on-soft);
   }
   .pack {
-    fill: #5f6b6d;
+    fill: #5f6b6d; /* real colour: a battery pack's grey box */
   }
   .hub-name {
-    fill: #fff;
+    fill: var(--color-on-banner);
     font-size: 11px;
     font-weight: 600;
   }
   .pad {
-    fill: #f7c11a;
+    fill: var(--color-gold);
   }
   .pad.unused {
-    fill: #c9d3d4;
+    fill: var(--color-control);
   }
   .pad {
     cursor: pointer;
   }
   .pad.fact {
-    stroke: #fff;
+    stroke: var(--color-on-banner);
     stroke-width: 2;
   }
   .pin-facts {
@@ -299,7 +299,7 @@
     max-width: 40rem;
   }
   .pin-name {
-    fill: #0b2e33;
+    fill: var(--color-on-gold);
     font-size: 11px;
     font-weight: 700;
   }
@@ -308,25 +308,25 @@
     stroke-width: 3;
   }
   .card {
-    fill: #fff;
-    stroke: #087e8b;
+    fill: var(--color-surface);
+    stroke: var(--color-accent);
     stroke-width: 1.5;
   }
   .chosen .card {
-    stroke: #f7c11a;
+    stroke: var(--color-gold);
     stroke-width: 3;
   }
   .part {
     cursor: pointer;
   }
   .part-name {
-    fill: #0b2e33;
+    fill: var(--color-text);
     font-size: 11px;
     font-weight: 600;
   }
   .leg,
   .tag {
-    fill: #0b2e33;
+    fill: var(--color-text);
     font-size: 10px;
   }
   .breakout-list {
@@ -347,7 +347,7 @@
     text-align: left;
   }
   .picker {
-    border: 2px solid #087e8b;
+    border: 2px solid var(--color-accent);
     border-radius: 8px;
     padding: 0.75rem;
     margin: 0.5rem 0;
@@ -371,8 +371,8 @@
     font: inherit;
   }
   .choice:disabled {
-    color: #5f6b6d;
-    background: #f1f4f4;
+    color: var(--color-muted);
+    background: var(--color-surface-2);
   }
   .why {
     display: block;

@@ -1,7 +1,9 @@
 // The lab's picture library (electronics lab EL-17 to EL-19): every lab part in one of the five
 // Electronics families, with its voltage and a one-line job, the lesson's kit first. The words
 // are translation keys (lab_part_<kind>, lab_job_<kind>); pictures are the Electronics topics'
-// own (content/electronics/<topic>/picture.svg), fetched when the library opens.
+// own (content/electronics/<topic>/picture.svg), fetched when the library opens. A part with no
+// topic of its own (a resistor, a potentiometer) has its own picture in /lab/parts/<kind>/
+// instead, so it never shows another part's; named picture.svg so it is kept for offline use.
 import type { Circuit } from '../../../../packages/circuit/src/model';
 import { PARTS, type PartKind } from '../../../../packages/circuit/src/parts';
 import { TRAY } from './layout';
@@ -16,7 +18,12 @@ export interface LibraryPart {
   volts: string;
   /** The Electronics topic it belongs to. */
   topic: string;
+  /** Its picture: its own when it shares a topic with another part, else the topic's. */
+  picture: string;
 }
+
+/** Parts drawn on their own, as their topic's picture is of another part. */
+export const OWN_PICTURE: ReadonlySet<PartKind> = new Set(['resistor', 'potentiometer']);
 
 const FAMILY: Record<PartKind, Family> = {
   microbit: 'brain',
@@ -51,7 +58,10 @@ export const LIBRARY: LibraryPart[] = TRAY.map((kind) => ({
   kind,
   family: FAMILY[kind],
   volts: VOLTS[kind],
-  topic: PARTS[kind].topic
+  topic: PARTS[kind].topic,
+  picture: OWN_PICTURE.has(kind)
+    ? `/lab/parts/${kind}/picture.svg`
+    : `/electronics/${PARTS[kind].topic}/picture.svg`
 }));
 
 /**

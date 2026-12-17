@@ -206,7 +206,7 @@ export function legChoices(circuit: Circuit, partId: string, pin: string): LegCh
   if (!part) return [];
   const nodeOf = connections(circuit);
   const here = nodeOf(pointOf(part, pin));
-  const before = new Set(solve(circuit).problems.map((q) => `${q.key}:${q.part}`));
+  const before = new Set(issues(circuit).map((q) => `${q.key}:${q.part}`));
   const hub =
     circuit.parts.find((p) => p.kind === 'microbit') ??
     circuit.parts.find((p) => p.kind === 'battery') ??
@@ -233,12 +233,7 @@ export function legChoices(circuit: Circuit, partId: string, pin: string): LegCh
       return { ...target, joined, reason: 'lab_unsafe_same_part' };
     const next = joinLeg(circuit, partId, pin, target.point);
     if (!next) return { ...target, joined, reason: 'lab_no_room' };
-    const fresh = solve(next).problems.find((q) => !before.has(`${q.key}:${q.part}`));
-    return {
-      ...target,
-      joined,
-      reason: fresh ? `lab_unsafe_${fresh.key.replace(/^circuit_/, '')}` : null
-    };
+    return { ...target, joined, reason: unsafe(next, before) };
   });
 }
 
@@ -249,24 +244,95 @@ const GROUND_PINS: Partial<Record<Part['kind'], string>> = {
   'motor-driver': 'GND'
 };
 
+/** Parts whose two legs must never meet: no current would go through them. */
+const TWO_LEGS: Partial<Record<Part['kind'], readonly [string, string]>> = {
+  led: ['anode', 'cathode'],
+  buzzer: ['+', '-'],
+  motor: ['a', 'b']
+};
+
+/** Parts with a + and a − leg, which work only one way round. */
+const POLES: Partial<Record<Part['kind'], readonly [string, string]>> = {
+  led: ['anode', 'cathode'],
+  buzzer: ['+', '-']
+};
+
+/** The supply of each part that has one: the micro:bit's 3V, a battery's +. */
+const SUPPLY_PINS: Partial<Record<Part['kind'], string>> = { microbit: '3V', battery: '+' };
+
+export type Mistake = 'lab_warn_bypassed' | 'lab_warn_plus_ground' | 'lab_warn_reversed';
+
 /**
- * Connect all grounds (EL-22): every ground joined to the first one with a wire. Null when they
- * are joined already (or there is only one), or when a strip is full.
+ * Two wiring mistakes the engine can't see, as they make nothing hot (EL-23): a part with both
+ * legs on one point, so it is left out of the circuit, and a battery's + joined to a ground, so
+ * the battery pushes backwards into the micro:bit. A battery with + and − both on a ground is
+ * the engine's short circuit instead. A third the engine sees only while current flows: an LED or
+ * buzzer the wrong way round, its + leg on a ground or its − leg on a supply (3V, a battery's +).
  */
-export function joinGrounds(circuit: Circuit): Circuit | null {
+export function mistakes(circuit: Circuit): Array<{ key: Mistake; part: string }> {
+  const node = connections(circuit);
+  const at = (p: Part, pin: string) => node(pointOf(p, pin));
+  const grounds = new Set<number>();
+  const allGrounds = new Set<number>();
+  const supplies = new Set<number>();
+  for (const p of circuit.parts) {
+    const pin = GROUND_PINS[p.kind];
+    if (pin) allGrounds.add(at(p, pin));
+    if (pin && p.kind !== 'battery') grounds.add(at(p, pin));
+    const supply = SUPPLY_PINS[p.kind];
+    if (supply) supplies.add(at(p, supply));
+  }
+  const out: Array<{ key: Mistake; part: string }> = [];
+  for (const p of circuit.parts) {
+    const legs = TWO_LEGS[p.kind];
+    if (legs && at(p, legs[0]) === at(p, legs[1]))
+      out.push({ key: 'lab_warn_bypassed', part: p.id });
+    if (p.kind === 'battery' && grounds.has(at(p, '+')) && at(p, '+') !== at(p, '-'))
+      out.push({ key: 'lab_warn_plus_ground', part: p.id });
+    const poles = POLES[p.kind];
+    if (poles) {
+      const plus = at(p, poles[0]);
+      const minus = at(p, poles[1]);
+      // A node that is both a ground and a supply is the battery's mistake, not the part's.
+      const ground = (n: number) => allGrounds.has(n) && !supplies.has(n);
+      const supply = (n: number) => supplies.has(n) && !allGrounds.has(n);
+      if (plus !== minus && (ground(plus) || supply(minus)))
+        out.push({ key: 'lab_warn_reversed', part: p.id });
+    }
+  }
+  return out;
+}
+
+/** The engine's problems and the lab's mistakes together. */
+const issues = (c: Circuit) => [...solve(c).problems, ...mistakes(c)];
+
+/** Why a change is refused: the first problem it makes that wasn't there `before`, or null. */
+function unsafe(next: Circuit, before: Set<string>): string | null {
+  const fresh = issues(next).find((q) => !before.has(`${q.key}:${q.part}`));
+  return fresh ? `lab_unsafe_${fresh.key.replace(/^(circuit|lab_warn)_/, '')}` : null;
+}
+
+/**
+ * Connect all grounds (EL-22): every ground joined to the first one with a wire. `next` is null
+ * when nothing changes, and `key` says why: joined already (or only one ground), a strip is full,
+ * or joining would make a problem the circuit didn't have (`lab_unsafe_…`), which is refused.
+ */
+export function joinGrounds(circuit: Circuit): { next: Circuit | null; key: string } {
   const grounds = circuit.parts.flatMap((p) => {
     const pin = GROUND_PINS[p.kind];
     return pin ? [{ part: p.id, pin, point: pointOf(p, pin) }] : [];
   });
   const first = grounds[0];
-  if (!first) return null;
+  if (!first) return { next: null, key: 'lab_grounds_already' };
   let next = circuit;
   for (const g of grounds.slice(1)) {
     const nodeOf = connections(next);
     if (nodeOf(g.point) === nodeOf(first.point)) continue;
     const joined = joinLeg(next, g.part, g.pin, first.point);
-    if (!joined) return null;
+    if (!joined) return { next: null, key: 'lab_no_room' };
     next = joined;
   }
-  return next === circuit ? null : next;
+  if (next === circuit) return { next: null, key: 'lab_grounds_already' };
+  const why = unsafe(next, new Set(issues(circuit).map((q) => `${q.key}:${q.part}`)));
+  return why ? { next: null, key: why } : { next, key: 'lab_grounds_done' };
 }

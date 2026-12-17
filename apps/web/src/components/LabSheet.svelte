@@ -112,8 +112,8 @@
       display: block;
       position: absolute;
       inset: 0 0 auto 0;
-      color: #000;
-      background: #fff;
+      color: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
+      background: #fff; /* real colour: printed ink, black and white or petrol (brand §2.5) */
       font-size: 11pt;
     }
 
@@ -147,51 +147,51 @@
   }
 
   .outline {
-    fill: #fff;
-    stroke: #000;
+    fill: #fff; /* real colour: printed ink, black and white or petrol (brand §2.5) */
+    stroke: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 
   .plus {
-    stroke: #c62828;
+    stroke: #c62828; /* real colour: the red + rail of a real breadboard */
   }
 
   .minus {
-    stroke: #1e2a2c;
+    stroke: #1e2a2c; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 
   .hole {
-    fill: #888;
+    fill: #888; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 
   .part {
     fill: none;
-    stroke: #000;
+    stroke: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
     stroke-width: 3;
   }
 
   .leg {
-    fill: #000;
+    fill: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 
   .label {
     font-size: 9px;
-    fill: #000;
+    fill: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 
   .wire {
-    stroke: #087e8b;
+    stroke: #087e8b; /* real colour: printed ink, black and white or petrol (brand §2.5) */
     stroke-width: 2.5;
   }
 
   .number {
-    fill: #fff;
-    stroke: #087e8b;
+    fill: #fff; /* real colour: printed ink, black and white or petrol (brand §2.5) */
+    stroke: #087e8b; /* real colour: printed ink, black and white or petrol (brand §2.5) */
     stroke-width: 1.5;
   }
 
   .number-text {
     font-size: 9px;
     text-anchor: middle;
-    fill: #000;
+    fill: #000; /* real colour: printed ink, black and white or petrol (brand §2.5) */
   }
 </style>

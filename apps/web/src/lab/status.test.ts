@@ -72,6 +72,14 @@ describe('the lab’s own warnings (EL-23, EL-26)', () => {
     expect(statusOf(c, solve(c), true).first?.fix).toBe('grounds');
   });
 
+  it('warns about a battery’s + on GND instead of asking to join the grounds', () => {
+    const c: Circuit = {
+      parts: [mb, ...light.parts],
+      wires: [...light.wires, { id: 'w9', from: '+t9', to: 'mb.GND' }]
+    };
+    expect(warnings(c).map((w) => w.key)).toEqual(['lab_warn_plus_ground']);
+  });
+
   it('warns when the battery’s + is joined to the micro:bit’s 3V', () => {
     const c: Circuit = {
       parts: [mb, light.parts[0] ?? mb],

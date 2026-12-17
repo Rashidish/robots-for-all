@@ -139,6 +139,18 @@ export class GitHub {
     return { text: base64ToUtf8(file.content), sha: file.sha };
   }
 
+  /** A file's bytes on main, e.g. a recording to listen to (VO-a2b2); at most 100 MB. */
+  async readBytes(path: string): Promise<ArrayBuffer> {
+    const res = await this.fetchFn(`${API}/repos/${this.config.repo}/contents/${path}?ref=main`, {
+      headers: {
+        ...this.headers(await this.token()),
+        Accept: 'application/vnd.github.raw'
+      }
+    });
+    if (!res.ok) throw new GitHubError(`GitHub GET ${path} failed`, res.status);
+    return res.arrayBuffer();
+  }
+
   /** Open pull requests from back-office branches (admin/…). */
   async openAdminPulls(): Promise<Pull[]> {
     const pulls = await this.api<Pull[]>('/pulls?state=open&base=main&per_page=100');
@@ -219,7 +231,8 @@ export class GitHub {
    */
   async proposeChanges(change: {
     branch: string;
-    files: { path: string; text?: string; sha?: string; remove?: boolean }[];
+    /** `text` for words, `base64` for a binary file such as a recording (VO-a2b2). */
+    files: { path: string; text?: string; base64?: string; sha?: string; remove?: boolean }[];
     message: string;
     title: string;
     body: string;
@@ -236,7 +249,7 @@ export class GitHub {
           ? { message: change.message, sha: f.sha, branch: change.branch }
           : {
               message: change.message,
-              content: utf8ToBase64(f.text ?? ''),
+              content: f.base64 ?? utf8ToBase64(f.text ?? ''),
               ...(f.sha ? { sha: f.sha } : {}),
               branch: change.branch
             }

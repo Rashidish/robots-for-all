@@ -32,6 +32,29 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.getByRole('complementary', { name: 'From history' })).toContainText('1882');
   });
 
+  test('the numbers in a topic picture are explained right under it (owner report)', async ({
+    page
+  }) => {
+    await page.goto('/cyber/account-takeover/');
+    // Screen readers still get the picture's description once, from the picture itself.
+    await expect(page.getByRole('img', { name: /A person \(1\) locked out/ })).toBeVisible();
+    const key = page.getByTestId('picture-key');
+    await expect(key).toBeVisible();
+    await expect(key).toContainText('In the picture:');
+    await expect(key.locator('.mark')).toHaveText(['1', '2', '3']);
+    // The key sits straight after the picture, before the card text.
+    const gap = await page.evaluate(() => {
+      const pic = document.querySelector('figure.picture [role="img"]');
+      const k = document.querySelector('[data-testid="picture-key"]');
+      return pic && k ? k.getBoundingClientRect().top - pic.getBoundingClientRect().bottom : -1;
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(40);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360
+    );
+  });
+
   test('Grade R shows as R (Book 1 starts at Grade R)', async ({ page }) => {
     await page.goto('/cyber/passwords-and-code-words/');
     await expect(page.getByText('Grades R–12')).toBeVisible();

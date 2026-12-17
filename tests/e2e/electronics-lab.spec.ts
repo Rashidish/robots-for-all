@@ -699,7 +699,11 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     // The short leg to GND.
     await page.getByRole('button', { name: 'led1 − short leg → not joined' }).click();
     await expect(picker).toBeVisible();
-    await picker.getByRole('button', { name: 'GND', exact: true }).click();
+    // The short leg on 3V would put the LED the wrong way round, so that choice is greyed.
+    const wrongWay = picker.getByRole('button', { name: /^3V/ });
+    await expect(wrongWay).toBeDisabled();
+    await expect(wrongWay).toContainText('wrong way round');
+    await picker.getByRole('button', { name: /^GND/ }).click();
     await expect(picker).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'led1 − short leg → GND' })).toBeVisible();
     // The long leg: straight to 3V would burn the LED out, so that choice is greyed.
@@ -732,6 +736,19 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await tray.getByRole('button', { name: 'Battery pack', exact: true }).click();
     await page.getByRole('button', { name: 'Connect all grounds' }).click();
     await expect(page.getByRole('button', { name: 'bat1 - → GND' })).toBeVisible();
+    // Only grounds are joined: the battery's + stays free, and a second tap says so.
+    await expect(page.getByRole('button', { name: 'bat1 + → not joined' })).toBeVisible();
+    await page.getByRole('button', { name: 'Connect all grounds' }).click();
+    await expect(page.getByText('The grounds are joined already.')).toBeVisible();
+    // Both legs of an LED on GND would leave it out, and the battery's + on GND is greyed too.
+    await tray.getByRole('button', { name: 'LED', exact: true }).click();
+    const picker = page.getByRole('region', { name: /^Where does/ });
+    await page.getByRole('button', { name: 'led1 − short leg → not joined' }).click();
+    await picker.getByRole('button', { name: /^GND/ }).click();
+    await page.getByRole('button', { name: 'led1 + long leg → not joined' }).click();
+    await expect(picker.getByRole('button', { name: /^GND/ })).toBeDisabled();
+    await page.getByRole('button', { name: 'bat1 + → not joined' }).click();
+    await expect(picker.getByRole('button', { name: /^GND/ })).toBeDisabled();
   });
 
   test('the status bar names the first problem and Fix joins the grounds; pin facts', async ({
@@ -775,7 +792,7 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await page.getByRole('button', { name: 'm1 a → not joined' }).click();
     await picker.getByRole('button', { name: '3V', exact: true }).click();
     await page.getByRole('button', { name: 'm1 b → not joined' }).click();
-    await picker.getByRole('button', { name: 'GND', exact: true }).click();
+    await picker.getByRole('button', { name: /^GND/ }).click();
     await expect(page.getByRole('region', { name: "What's happening" })).toContainText(
       'A motor needs more current than the micro:bit can give.'
     );

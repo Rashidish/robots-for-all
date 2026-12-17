@@ -25,6 +25,19 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
   col: i % mission.grid.cols,
   row: Math.floor(i / mission.grid.cols)
 }));
+// The picture's own colours, the same as Junior's screen pictures (brand §2.6), never a theme.
+const PIC = {
+  target: '#d6ebf7', // real colour: the target square
+  cell: '#e4efd6', // real colour: a grass square
+  cellEdge: '#9aa58c', // real colour: the squares' edges
+  gold: '#f7c11a', // real colour: the gold to collect
+  goldInk: '#3b2e05', // real colour: its outline
+  fire: '#c43c00', // real colour: fire
+  log: '#8a5a2b', // real colour: a log
+  rock: '#7d6e5e', // real colour: a rock
+  arrow: '#222', // real colour: the robot's heading arrow
+  robot: '#fff' // real colour: the robot's body
+};
 ---
 
 <svg
@@ -40,8 +53,8 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
       width={SIZE - 4}
       height={SIZE - 4}
       rx="8"
-      fill={c.col === target.col && c.row === target.row ? '#d6ebf7' : '#e4efd6'}
-      stroke="#9aa58c"
+      fill={c.col === target.col && c.row === target.row ? PIC.target : PIC.cell}
+      stroke={PIC.cellEdge}
     />
   ))}
   {at(mission.tiles).map((p) => (
@@ -51,19 +64,19 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
       width={SIZE - 4}
       height={SIZE - 4}
       rx="8"
-      fill="#f7c11a"
-      stroke="#3b2e05"
+      fill={PIC.gold}
+      stroke={PIC.goldInk}
       stroke-width="2"
     />
   ))}
   {at(mission.no_go).map((p) => (
     <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-      <path d={FIRE_ICON} fill="#c43c00" />
+      <path d={FIRE_ICON} fill={PIC.fire} />
     </g>
   ))}
   {at(mission.logs).map((p) => (
     <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-      <path d={LOG_ICON} fill="#8a5a2b" fill-rule="evenodd" />
+      <path d={LOG_ICON} fill={PIC.log} fill-rule="evenodd" />
     </g>
   ))}
   {at(mission.collect).map((p) => (
@@ -89,7 +102,7 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
     return p
       ? [
           <g transform={`translate(${p.col * SIZE + 8} ${p.row * SIZE + 8}) scale(2)`}>
-            <path d={ROCK_ICON} fill="#7d6e5e" />
+            <path d={ROCK_ICON} fill={PIC.rock} />
           </g>
         ]
       : [];
@@ -99,9 +112,9 @@ const cells = Array.from({ length: mission.grid.rows * mission.grid.cols }, (_, 
   </g>
   <g transform={`translate(${start.col * SIZE} ${start.row * SIZE})`}>
     <g transform={`rotate(${angle} 32 32)`}>
-      <path d="M32 1l7 9H25z" fill="#222" />
+      <path d="M32 1l7 9H25z" fill={PIC.arrow} />
     </g>
-    <circle cx="32" cy="32" r="22" fill="#fff" stroke={theme.robotColour} stroke-width="4" />
+    <circle cx="32" cy="32" r="22" fill={PIC.robot} stroke={theme.robotColour} stroke-width="4" />
     <g transform="translate(16 16) scale(1.333)">
       <path d={theme.robot} fill={theme.robotColour} fill-rule="evenodd" />
     </g>

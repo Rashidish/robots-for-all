@@ -64,6 +64,38 @@ test.describe('Zoom and landscape (electronics lab EL-22)', () => {
     for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Bigger' }).click();
     await expect(board).toHaveAttribute('width', '300%');
     await expect(page.getByRole('button', { name: 'Bigger' })).toBeDisabled();
+    // The board really is three times as wide on screen, inside its box: the page doesn't scroll sideways.
+    const wide = await board.evaluate((el) => ({
+      board: el.getBoundingClientRect().width,
+      box: el.parentElement?.getBoundingClientRect().width ?? 0,
+      page: document.documentElement.scrollWidth
+    }));
+    expect(wide.board).toBeGreaterThan(wide.box * 2.5);
+    expect(wide.page).toBeLessThanOrEqual(360);
+    await page.getByRole('button', { name: 'Smaller' }).click();
+    await expect(board).toHaveAttribute('width', '250%');
+  });
+
+  test('with the phone’s larger text the lab and its parts library still fit the screen', async ({
+    page
+  }) => {
+    await page.goto('/electronics/lab/');
+    await page.getByRole('button', { name: 'Parts library' }).waitFor();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '130%';
+    });
+    const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+    expect(await width()).toBeLessThanOrEqual(360);
+    await page.getByRole('button', { name: 'Parts library' }).click();
+    const sheet = page.getByRole('dialog');
+    const add = sheet.getByRole('button', { name: 'Add Resistor' });
+    const box = await add.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    // The resistor has its own picture, not the LED's.
+    const row = sheet.locator('li', {
+      has: page.getByRole('button', { name: 'Add Resistor' })
+    });
+    await expect(row.locator('img')).toHaveAttribute('src', '/lab/parts/resistor/picture.svg');
   });
 
   test('in landscape the board sits beside the tools, with no sideways scroll', async ({

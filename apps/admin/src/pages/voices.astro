@@ -2,8 +2,8 @@
 // Configuration → Voices (docs/specs/voice.md VO-2, VO-6, VO-10; VO-a1). The voice register, with
 // each voice's licence and whether it may make files, and the pronunciation list applied before a
 // file is made. Owners change the register (with a reason); owners and content editors change the
-// pronunciations. The database checks every rule and keeps every change in the audit log
-// (migration 0249). Files are made by the pipeline that comes next (VO-a2).
+// pronunciations, and download a language's list for `npm run voice-make` (VO-a2b). The database
+// checks every rule and keeps every change in the audit log (migration 0249).
 import Admin from '../layouts/Admin.astro';
 import { canEditPronunciations, canManagePeople } from '../lib/roles';
 import { type VoiceOverview, voiceFromForm, whyNotUsable } from '../lib/voice';
@@ -186,6 +186,12 @@ if (Astro.request.method === 'POST') {
         </>
       )}
 
+      <p>
+        <a href="/voices/narrations/">Read to me files</a>: send what{' '}
+        <code>npm run voice-make</code>
+        made, and listen to files waiting for review.
+      </p>
+
       <h2>Pronunciation list</h2>
       <p>
         How to say names, “micro:bit”, rand amounts and part names, per language. Applied to the
@@ -225,6 +231,13 @@ if (Astro.request.method === 'POST') {
       ) : (
         <p class="muted">No words yet.</p>
       )}
+      <form method="get" action="/voices/pronunciations/">
+        <label>
+          Download a language's list for making files (code)
+          <input type="text" name="language" required pattern="[a-z]{2,3}" value="en" />
+        </label>
+        <button type="submit">Download</button>
+      </form>
       <form method="post">
         <input type="hidden" name="action" value="say" />
         <label>

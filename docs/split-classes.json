@@ -62,7 +62,8 @@
     "split-classes.test.ts": "public",
     "supply-chain.test.ts": "public",
     "translation-hash.ts": "public",
-    "vendor-simulator.mjs": "public"
+    "vendor-simulator.mjs": "public",
+    "voice-make": "private"
   },
   "specs": {
     "M1-offline-shell.md": "public",

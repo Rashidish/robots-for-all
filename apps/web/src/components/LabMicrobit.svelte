@@ -309,10 +309,10 @@
     display: flex;
     flex-direction: column;
     block-size: 62dvh;
-    background: #fff;
-    border-top: 1px solid #e7eaec;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
     border-radius: 12px 12px 0 0;
-    box-shadow: 0 -4px 16px rgb(11 46 51 / 15%);
+    box-shadow: 0 -4px 16px color-mix(in srgb, var(--color-on-soft) 15%, transparent);
     animation: slide-up 0.2s ease-out;
   }
   .code-bar {
@@ -332,25 +332,26 @@
     flex: 1;
     font-size: 1.125rem;
     border: none;
-    background: #087e8b;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
   .code-bar .start:hover {
-    background: #06606a;
+    background: var(--color-link);
   }
   .code-bar .start.stop {
-    background: #0b2e33;
+    background: var(--color-text);
+    color: var(--color-bg);
   }
   .code-bar .close {
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
   .editor {
     flex: 1;
     inline-size: 100%;
     border: 0;
-    border-top: 1px solid #e7eaec;
+    border-top: 1px solid var(--color-border);
   }
   @keyframes slide-up {
     from {
