@@ -25,6 +25,25 @@ const LESSON = {
   body: '## Predict\nWhat happens when you turn the crank?'
 };
 
+// A lab lesson: its page has the electronics lab, so it carries the lab's live guides (GD-10).
+const LAB_LESSON = {
+  id: 'p2-lab-02',
+  title: 'Make a buzzer beep',
+  grades: [5, 6],
+  parts: [{ item: 'BBC micro:bit', qty: 1 }],
+  safety: { adult_help: false, notes: ['Use only the battery pack.'] },
+  body: '## Predict\nWhat makes the buzzer beep?',
+  guides: [
+    {
+      tool: 'lab',
+      id: 'connect-wire',
+      title: 'Connect a wire',
+      steps: ['Tap Wire.', 'Tap one hole, then another.', 'The status line says what you made.']
+    },
+    { tool: 'lab', id: 'add-part', title: 'Add a part', steps: ['Pick a part in the tray.'] }
+  ]
+};
+
 let take: Record<string, unknown>;
 let toDb: { fn: string; body: Record<string, unknown> }[];
 let asked: AskInput[];
@@ -41,6 +60,8 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       : new Response('{}', { status: 401 });
   }
   if (url === 'https://robotsforall.org.za/lessons/p1-crank-01.json') return Response.json(LESSON);
+  if (url === 'https://robotsforall.org.za/lessons/p2-lab-02.json')
+    return Response.json(LAB_LESSON);
   if (url.includes('/lessons/')) return new Response('', { status: 404 });
   const fn = /\/rpc\/(\w+)$/.exec(url)?.[1] ?? '';
   const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
@@ -331,6 +352,62 @@ describe('the Python pathway rule (python-pathway PY-10)', () => {
     const { lessonContext } = await import('./handler.ts');
     expect(lessonContext(base)).not.toContain('Python pathway');
     expect(lessonContext({ ...base, stage: 2 })).toBe(lessonContext(base));
+  });
+});
+
+describe('the helper knows the guides (guides GD-10)', () => {
+  const ask = (token = CHILD_TOKEN) =>
+    post(
+      '/helper/ask',
+      { question: 'How do I connect the buzzer?', page: 'lesson', lesson: 'p2-lab-02' },
+      token
+    );
+
+  it('a lab lesson sends its guides with the rule; the marker becomes the reply’s guide', async () => {
+    take = { allowed: true, reason: null, grade_band: '5-6', names: [] };
+    reply = () => ({
+      text: 'Tap Wire, then tap the buzzer’s pin and a pin on the micro:bit.\n[guide:connect-wire]',
+      refused: false,
+      usage: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 }
+    });
+    const body = (await (await ask()).json()) as Record<string, unknown>;
+    expect(body).toEqual({
+      status: 'ok',
+      answer: 'Tap Wire, then tap the buzzer’s pin and a pin on the micro:bit.',
+      guide: { tool: 'lab', id: 'connect-wire' }
+    });
+    const context = asked[0]?.context ?? '';
+    expect(context).toContain('the electronics lab');
+    expect(context).toContain('- id connect-wire: Connect a wire');
+    expect(context).toContain('2. Tap one hole, then another.');
+    expect(context).toContain('[guide:connect-wire]');
+    expect(context).toContain('every safety rule above still comes first');
+  });
+
+  it('a marker for a guide the lesson does not have is dropped, with no Show me', async () => {
+    reply = () => ({
+      text: 'Ask your teacher. [guide:solder-wires] [guide:../x]',
+      refused: false,
+      usage: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 }
+    });
+    expect(await (await ask(ADULT_TOKEN)).json()).toEqual({
+      status: 'ok',
+      answer: 'Ask your teacher.'
+    });
+  });
+
+  it('an unsafe answer is still blocked, guide or not', async () => {
+    reply = () => ({
+      text: 'Plug it into the wall socket for more power. [guide:connect-wire]',
+      refused: false,
+      usage: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 }
+    });
+    expect(await (await ask()).json()).toEqual({ status: 'blocked' });
+  });
+
+  it('lessons without guides send no guide rule', async () => {
+    await post('/helper/ask', { question: 'Why a crank?', page: 'lesson', lesson: 'p1-crank-01' });
+    expect(asked[0]?.context).not.toContain('[guide:');
   });
 });
 

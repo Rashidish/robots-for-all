@@ -58,6 +58,21 @@ export interface AskBody {
 export interface AskReply {
   status: string;
   answer?: string;
+  /** A How do I…? task the answer points to (guides GD-10), for a Show me button. */
+  guide?: { tool: string; id: string };
+}
+
+const GUIDE_PART = /^[a-z]+(-[a-z]+)*$/;
+/** The reply's guide, if it is one: a tool and an id, lower-case words only. */
+export function replyGuide(raw: unknown): { tool: string; id: string } | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { tool, id } = raw as Record<string, unknown>;
+  return typeof tool === 'string' &&
+    typeof id === 'string' &&
+    GUIDE_PART.test(tool) &&
+    GUIDE_PART.test(id)
+    ? { tool, id }
+    : null;
 }
 
 const post = (fetchFn: typeof fetch, path: string, token: string, body: unknown) =>
@@ -83,9 +98,11 @@ export function helperClient(fetchFn: typeof fetch = (...a) => fetch(...a)) {
       try {
         const res = await post(fetchFn, '/helper/ask', token, body);
         const reply = (await res.json().catch(() => ({}))) as Partial<AskReply>;
+        const guide = replyGuide(reply.guide);
         return {
           status: typeof reply.status === 'string' ? reply.status : 'unavailable',
-          ...(reply.answer ? { answer: reply.answer } : {})
+          ...(reply.answer ? { answer: reply.answer } : {}),
+          ...(reply.answer && guide ? { guide } : {})
         };
       } catch {
         return { status: 'offline' };

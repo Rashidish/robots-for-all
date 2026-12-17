@@ -66,7 +66,7 @@
   import LabSheet from './LabSheet.svelte';
   import GuideHelp from './GuideHelp.svelte';
   import PanelHint, { setHints } from './PanelHint.svelte';
-  import type { PageGuide } from '../../../../packages/ui/src/guide';
+  import { onGuideAsk, type PageGuide } from '../../../../packages/ui/src/guide';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { featureOn } from '../site';
@@ -266,6 +266,14 @@
     },
     show: (id) => (guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 })
   });
+  // The AI helper's Show me (guides GD-10): start the named task here, with the lab in view.
+  onMount(() =>
+    onGuideAsk(document, 'lab', (id) => {
+      if (!howTo.some((g) => g.id === id)) return;
+      root?.scrollIntoView({ block: 'start' });
+      guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 };
+    })
+  );
   let guideSignal = $state<{ kind: string; n: number } | null>(null);
   let guideCounts = { parts: -1, wires: -1, n: 0 };
   $effect(() => {

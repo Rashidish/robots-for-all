@@ -22,7 +22,7 @@ const UI = [
   'guide_show_me'
 ] as const;
 
-const say = (key: string): string => {
+export const say = (key: string): string => {
   const message = (
     m as unknown as Record<string, ((i: Record<string, string>) => string) | undefined>
   )[key];
