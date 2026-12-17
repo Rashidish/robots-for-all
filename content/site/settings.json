@@ -35,6 +35,9 @@
     "junior_stories": true,
     "answer_sheets": true,
     "voice_courses": true,
-    "voice_events": true
+    "voice_events": true,
+    "lab_saving": true,
+    "lab_hand_in": true,
+    "cert_check": true
   }
 }

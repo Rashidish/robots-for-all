@@ -119,7 +119,12 @@ export const MODULES: readonly ModuleDef[] = [
     subFeatures: ['robot_world', 'send_to_microbit']
   }),
   m({ id: 'python', group: 'learning', kind: 'core', dependsOn: ['editor'] }),
-  m({ id: 'electronics_lab', group: 'learning', kind: 'core' }),
+  m({
+    id: 'electronics_lab',
+    group: 'learning',
+    kind: 'core',
+    subFeatures: ['lab_saving', 'lab_hand_in']
+  }),
   m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
   // Teaching
   m({ id: 'accounts', group: 'teaching', kind: 'core', feature: 'accounts' }),
@@ -128,7 +133,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['badge_wall', 'class_wall', 'posters']
+    subFeatures: ['badge_wall', 'class_wall', 'posters', 'cert_check']
   }),
   m({ id: 'submissions', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
   m({
