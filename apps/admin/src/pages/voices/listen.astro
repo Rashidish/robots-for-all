@@ -14,7 +14,7 @@ const { supabase, user, roles } = Astro.locals;
 if (!canSeeNarrations(roles)) return Astro.redirect('/', 303);
 const path = Astro.url.searchParams.get('path') ?? '';
 const ref = narrationRef(path);
-if (!ref) return Astro.redirect('/voices/narrations', 303);
+if (!ref) return Astro.redirect('/voices/narrations/', 303);
 
 const gh = githubFromEnv();
 const { data: profile } = await supabase
@@ -82,7 +82,7 @@ if (gh && narration && Astro.request.method === 'POST') {
 const langPrefix = ref.lang === 'en' ? '' : `/${ref.lang}`;
 const preview = `${DRAFTS_URL}${langPrefix}/${ref.kind}/${ref.id}/`;
 const audioUrl = (name: string) =>
-  `/voices/audio?path=${encodeURIComponent(`${ref.folder}/${name}`)}`;
+  `/voices/audio/?path=${encodeURIComponent(`${ref.folder}/${name}`)}`;
 ---
 
 <Admin title={`Listen: ${ref.kind}/${ref.id} (${ref.lang})`}>
@@ -98,7 +98,7 @@ const audioUrl = (name: string) =>
     </p>
   )}
   <p>
-    <a href="/voices/narrations">Back to Read to me files</a>
+    <a href="/voices/narrations/">Back to Read to me files</a>
   </p>
 
   {narration && (
