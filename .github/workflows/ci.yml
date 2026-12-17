@@ -86,6 +86,8 @@ jobs:
         run: npm run build
       - name: No inline scripts or styles (strict CSP)
         run: node scripts/check-no-inline.mjs apps/web/dist
+      - name: Junior items only in the Junior tab (junior-tab JT-2)
+        run: node scripts/check-junior-only.mjs apps/web/dist
       - name: Build the back office (ADR-0009, ADR-0011)
         run: npm run build:admin
       - name: Back office refuses every page without Cloudflare Access

@@ -42,6 +42,8 @@
     "brand-words.test.ts": "public",
     "build-simulator.sh": "public",
     "check-admin-gate.sh": "private",
+    "check-junior-only.mjs": "public",
+    "check-junior-only.test.ts": "public",
     "check-no-inline.mjs": "public",
     "compete-firmware.mjs": "public",
     "foundation-path.test.ts": "public",
