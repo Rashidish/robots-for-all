@@ -128,6 +128,19 @@ export default defineConfig({
                 test: (id: string) => /[\\/]node_modules[\\/]blockly[\\/]/.test(id)
               },
               {
+                // Shared by the editor and the lab: the site's switches and the withdrawn list,
+                // and the controller profiles. Their own chunks, so the lab never imports the
+                // editor's chunk (which would bring Blockly and Build together with it).
+                name: 'site-switches',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/](site|withdrawn)\.ts$/.test(id)
+              },
+              {
+                name: 'controllers',
+                priority: 14,
+                test: (id: string) => /[\\/]src[\\/]lab[\\/](controllers|profiles)\.ts$/.test(id)
+              },
+              {
                 name: 'editor-vendor',
                 priority: 10,
                 test: (id: string) =>
