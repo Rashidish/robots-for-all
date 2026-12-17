@@ -256,17 +256,17 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       <ul class="missions">
         {data.junior_missions.map((id) => (
           <li>
-            <a class="button" href={localHref(`/code/junior/#${id}`)}>
+            <a class="button" href={localHref(`/junior/code/#${id}`)}>
               {m.lesson_junior_open({ mission: missionName(id) })}
             </a>
-            <a href={localHref(`/code/junior/sheet/${id}/`)} data-offline>
+            <a href={localHref(`/junior/code/sheet/${id}/`)} data-offline>
               {m.lesson_junior_sheet({ mission: missionName(id) })}
             </a>
           </li>
         ))}
       </ul>
       <p>
-        <a href={localHref('/code/junior/cards/')} data-offline>
+        <a href={localHref('/junior/code/cards/')} data-offline>
           {m.lesson_junior_cards()}
         </a>
       </p>
@@ -281,16 +281,14 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       <ol class="missions">
         {data.junior_check.map((id) => (
           <li>
-            <a href={localHref(`/code/junior/sheet/${id}/`)} data-offline>
+            <a href={localHref(`/junior/code/sheet/${id}/`)} data-offline>
               {m.lesson_junior_sheet({ mission: missionName(id) })}
             </a>
           </li>
         ))}
       </ol>
       <p>
-        <a href={localHref('/code/junior/teacher/#jcheck-title')}>
-          {m.lesson_junior_check_record()}
-        </a>
+        <a href={localHref('/junior/teacher/#jcheck-title')}>{m.lesson_junior_check_record()}</a>
       </p>
     </section>
   )}

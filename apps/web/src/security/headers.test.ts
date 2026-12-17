@@ -94,18 +94,13 @@ describe('security headers', () => {
     });
   });
 
-  describe('Junior stories (/code/junior/stories/*)', () => {
+  describe('Junior stories (/junior/stories/*)', () => {
     it('allows the microphone for our own site there only, and nothing else new', () => {
-      for (const path of ['/code/junior/stories/*', '/:lang/code/junior/stories/*']) {
+      for (const path of ['/junior/stories/*', '/:lang/junior/stories/*']) {
         const perms = block(path)['permissions-policy'] ?? '';
         expect(perms).toContain('microphone=(self)');
-        expect(
-          perms.replace('microphone=(self)', 'microphone=()').replace('usb=(self)', 'usb=()')
-        ).toBe(all['permissions-policy']);
+        expect(perms.replace('microphone=(self)', 'microphone=()')).toBe(all['permissions-policy']);
       }
-      expect(headersFile.indexOf('/code/junior/stories/*')).toBeGreaterThan(
-        headersFile.indexOf('/code/*')
-      );
     });
   });
 

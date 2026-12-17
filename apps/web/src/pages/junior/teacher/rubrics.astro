@@ -2,9 +2,9 @@
 // Printable rubrics following CAPS Annexure B (spec FR-15): problem solving (coding), pair
 // programming and cooperative learning, each on a 4-level scale. The teacher turns what they
 // saw into a 1–7 reporting level; Junior never does.
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import PrintButton from '../../../../components/PrintButton.astro';
-import { localHref, m } from '../../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../components/PrintButton.astro';
+import { localHref, m } from '../../../i18n';
 
 const words = m as unknown as Record<string, () => string>;
 const say = (key: string) => words[key]?.() ?? key;
@@ -18,7 +18,7 @@ const RUBRICS = [
 
 <BaseLayout title={m.teacher_rubrics_title()} space="schools">
   <p class="back">
-    <a href={localHref('/code/junior/teacher/')}>← {m.teacher_back()}</a>
+    <a href={localHref('/junior/teacher/')}>← {m.teacher_back()}</a>
   </p>
   <PrintButton label={m.junior_print()} />
   <article class="sheet">

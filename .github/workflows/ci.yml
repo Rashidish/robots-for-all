@@ -99,9 +99,10 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist lessons/p1-crank-01 lesson 250
           node scripts/measure-build.mjs apps/web/dist code code-editor 450
           node scripts/measure-build.mjs apps/web/dist code/lab code-panel 450
-          node scripts/measure-build.mjs apps/web/dist code/junior junior 50
-          node scripts/measure-build.mjs apps/web/dist code/junior/stories junior-stories 60
-          node scripts/measure-build.mjs apps/web/dist code/junior/parts junior-parts 15
+          node scripts/measure-build.mjs apps/web/dist junior junior-home 30
+          node scripts/measure-build.mjs apps/web/dist junior/code junior 50
+          node scripts/measure-build.mjs apps/web/dist junior/stories junior-stories 60
+          node scripts/measure-build.mjs apps/web/dist junior/parts junior-parts 15
           node scripts/measure-build.mjs apps/web/dist machines machine-library 60
           node scripts/measure-build.mjs apps/web/dist machines/gear-train machine-topic 80
           node scripts/measure-build.mjs apps/web/dist machines/print machine-print 60

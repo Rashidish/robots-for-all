@@ -45,3 +45,20 @@ test('the keyboard opens a tile at once', async ({ page }) => {
   await expect(page).toHaveURL(/\/junior\/safe\/$/);
   await expect(page.getByText('picture story comes here soon')).toBeVisible();
 });
+
+test('the picture blocks, stories and part cards live under /junior/ and lead back home (JT-a2)', async ({
+  page
+}) => {
+  for (const [tile, url] of [
+    ['code', /\/junior\/code\/$/],
+    ['stories', /\/junior\/stories\/$/],
+    ['parts', /\/junior\/parts\/$/]
+  ] as const) {
+    await page.goto('/junior/');
+    await page.getByTestId(`junior-tile-${tile}`).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(url);
+    await page.getByTestId('junior-home').click();
+    await expect(page).toHaveURL(/\/junior\/$/);
+  }
+});

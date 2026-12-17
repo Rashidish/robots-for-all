@@ -26,14 +26,14 @@ const ICONS: Record<JuniorTileId, IconName> = {
 };
 
 /**
- * Where each tile opens today. Code, Stories and Parts open the Junior pages that exist under
- * /code/junior/ (they move under /junior/ in JT-a2); the rest are the tab's own pages.
+ * Where each tile opens: every page lives under /junior/ (JT-a2 moved the editor, stories and part
+ * cards there from /code/junior/, which redirects).
  */
 const HREFS: Record<JuniorTileId, string> = {
-  code: '/code/junior/',
-  stories: '/code/junior/stories/',
+  code: '/junior/code/',
+  stories: '/junior/stories/',
   build: '/junior/build/',
-  parts: '/code/junior/parts/',
+  parts: '/junior/parts/',
   safe: '/junior/safe/',
   badges: '/junior/badges/'
 };
