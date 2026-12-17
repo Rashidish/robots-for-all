@@ -3,12 +3,19 @@
 // content/caps, grouped by phase, grade and area, with the lessons that cover it in that grade.
 // Static and offline like the lessons list; the summaries are reference data in English.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { featureOn } from '../site';
 import { localHref, m, pageLang } from '../i18n';
 import { capsPage } from '../caps/page';
 import { gradesLabel } from '../lessons/labels';
 import { getLessons } from '../lessons/load';
 import { localLesson } from '../lessons/translations';
 import { CAPS_PHASES } from '../../../../packages/settings/src/caps-data';
+
+// Behind the caps_page switch (owner, 2026-12-17: blocked until further notice). Off, the page is
+// not built at all, on the live site and the drafts preview alike.
+export function getStaticPaths() {
+  return featureOn('caps_page') ? [{ params: { caps: 'caps' } }] : [];
+}
 
 const lessons = await getLessons();
 const lang = pageLang();

@@ -36,7 +36,8 @@ describe('Configuration → Site', () => {
             'feature_competitions',
             'feature_live_sessions',
             'feature_inventory',
-            'feature_inventory_stored'
+            'feature_inventory_stored',
+            'feature_caps_page'
           ].includes(k)
       )
     );

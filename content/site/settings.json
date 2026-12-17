@@ -41,6 +41,7 @@
     "cert_check": true,
     "guides": true,
     "guides_tour": true,
-    "guides_hints": true
+    "guides_hints": true,
+    "caps_page": false
   }
 }
