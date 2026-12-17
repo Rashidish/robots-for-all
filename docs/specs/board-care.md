@@ -1,0 +1,79 @@
+# Spec: Board care first, Meet your board, and lab orientation videos
+
+> **Version:** 0.1 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
+
+## 1. Purpose
+
+Most broken boards in schools die from handling: shorts, wrong power, static, bent pins, torn USB ports, water, and lithium cells treated badly. Every learner learns to look after their board **before** any code or electronics, and short orientation videos show each lab at a glance.
+
+## 2. Owner decisions (2026-12-17)
+
+- **Board care is the first lesson for everyone** before any code or electronics.
+- **Orientation videos of the labs,** made with marketing.
+
+## 3. Board care
+
+| ID | Requirement |
+|---|---|
+| BC-1 | **Electronics topic *Look after your board*** (same format: How it works, Red flags, Do this instead, If it already happened): static (touch metal first, hold by the edges, keep it in its bag; worst in dry Highveld winters, on carpet and nylon); shorts (loose wires and clips, metal desks, foil); power and polarity (never more than the board takes, batteries the right way round); cables (pull the plug, not the cable); storage and water; **lithium cell safety** (charging only with the right charger, never when swollen, hot or damaged, how to store, carry and dispose of cells). Picture without words, history fact, CAPS codes. |
+| BC-2 | **Lesson *Board care*** (`p2-care-01`), short, before every other hardware, coding and lab lesson, with checks that tick as the learner answers; the **Board Keeper** badge. Junior: a picture version at the start of the Junior *Code* tile (hands on the table, hold the edges, back in the bag). |
+| BC-3 | **The order for everyone, enforced:** 1 *Board care*, 2 *Microcontroller basics*, 3 *Meet your board* (MB-1), 4 *Lab basics*, then coding and electronics lessons. Signed in or in the 5 free tries, a coding, lab or hardware lesson does not open until *Board care* is done (on this profile, or on this device in try mode); *Microcontroller basics*, *Meet your board* and *Lab basics* stay strong suggestions as today. A teacher can mark *Board care* done for a class that did it on paper; an adult can choose *I've done this before* and pass a 3-question check instead. |
+| BC-4 | **Classroom poster and checklist** (printable A4/A3, pictures with numbered callouts): start of lesson (count boards out, check bags and batteries) and end of lesson (count boards in, every board in its bag, batteries out, report anything broken). |
+| BC-5 | **Kit additions** (kit design rules, parts catalogue): an anti-static bag per board; a laser-cut acrylic case for the micro:bit and the motor board that protects the pins; an insulated battery holder; a storage box with a slot per board. Added to the Sakha kit's parts list and the class kit. |
+| BC-6 | **The lab and simulator warn:** wiring a short, reversing a battery or exceeding a board's voltage shows *This would damage a real board* with the reason and a link to the topic, so the mistake is made on screen, not on hardware. |
+| BC-7 | **Inventory care check:** the stock take (inventory IN-10) adds bag, case and battery condition; *broken* asks a reason (short, power, static, dropped, water, cable, unknown) so we learn what breaks boards and improve the kit (counts only in reports). |
+| BC-8 | **Teacher notes:** what to do with a swollen or hot cell (stop, move it to a non-flammable surface outdoors, never charge it again), where to recycle cells and boards, and how to check boards at the start of term. |
+
+## 3a. Meet your board
+
+| ID | Requirement |
+|---|---|
+| MB-1 | **Lesson *Meet your board*** (`p2-mcu-02`), short, right after *Microcontroller basics* (which keeps input, process and output). micro:bit V2 first. **Front:** the 5×5 LED grid (also senses light), buttons A and B, the touch logo, the microphone light. **Back:** the processor, motion sensor (accelerometer and compass), speaker and microphone, USB socket, battery socket, reset and power button; the temperature sensor inside the processor. **Edge connector:** big pins P0, P1, P2, 3V and GND for crocodile clips; small pins need a breakout board. **Shared pins:** some small pins drive the LED grid, two are buttons A and B, two are used by add-on boards, so using them for something else stops the screen or buttons. **Power limits:** 3 V, small current per pin (links to *Board care*). **Radio and Bluetooth:** boards can talk to each other. **Extension boards** (MB-9). Checks that tick as the learner answers; history fact; CAPS codes. |
+| MB-2 | **Tap-to-explore board map**, front and back, in the Electronics maps format (`content/electronics/maps/<id>/`): tap a part to highlight it, hear its name (Voice) and read what it does; reviewed and translated like other maps. |
+| MB-3 | **"Find it" challenges** on the map: e.g. *Tap the pin you'd use for a buzzer*, *Which part knows the board is being shaken?*; pictures, few words, no typing. |
+| MB-4 | **The on-screen micro:bit shows the part in use:** while a program runs in the editor or simulator, the part it uses (LED grid, a button, the speaker, a pin) is highlighted, with its name on tap. |
+| MB-5 | **Shared-pin warnings in the lab:** in the breakout view, pins shared with the LED grid or buttons are greyed out while those are in use, with the reason on tap; using one anyway shows a warning, not a block. |
+| MB-6 | **Printable pinout card:** one A5 page per board (pictures with numbered callouts, pin names as printed on the board), for classrooms and kit boxes; counted in paper use. |
+| MB-7 | **Other boards:** the lesson, map and pinout card for the Pico and ESP32 are generated from the controller profiles (`content/controllers`), so a lesson's `controllers` picks the right version; shared-pin and voltage facts come from the profile. |
+| MB-9 | **Extension boards** (last step of the lesson, plus a part on the board map): what a breakout or motor board is and why we use one: **more pins** (all edge pins brought out to headers), **more power** (its own battery input and a motor driver that switches battery power to the motor from the micro:bit's small signal, so a motor never connects straight to a pin), **easy plugs** (servo, motor, buzzer and sensor sockets). How the micro:bit talks to it: some pins pass straight through; others go over **I2C** (P19 and P20) to a helper chip that runs several motors and servos, which is why those pins are shared. Shown with the kit's own motor board (parts catalogue, brand-neutral picture, no maker's logo); a check: *Why does the motor plug into the motor board and not the micro:bit?* Links to *Board care* (never wire a motor to a pin). |
+| MB-8 | **Junior picture version** at the start of the Junior *Code* tile, after Board care: *these are the buttons, these are the lights, shake it and it knows*; pictures and voice only. |
+
+## 4. Orientation videos
+
+| ID | Requirement |
+|---|---|
+| OV-1 | **One short video per lab and for Board care:** electronics lab, simulator, code editor, Board care; 60–90 seconds each. |
+| OV-2 | **Light and our own:** about 2–5 MB each (480p, efficient codec), served from our own domain (no outside video player), tap to play, never autoplay, can be saved for offline use; counted in the page's data budget only when played. |
+| OV-3 | **Captions** (English first, home languages later) and a spoken track in line with Voice; a text transcript below the video. |
+| OV-4 | **One script:** the video follows the same steps and words as the first-time tour and the cheat sheet (guides GD-3, GD-9), so all three teach the same thing. |
+| OV-5 | **The picture-and-text guide stays the default;** the video is an optional extra for those who can afford the data. |
+| OV-6 | **No children's faces:** hands and screens only (brand and child-safety rules); no real names, no school logos without permission. |
+| OV-7 | **Made by RaF Marketing** from the script, after the breakout-view wiring fix (EL-FIX-1) and the guides (GD-a, GD-b) are built, so the screens shown don't change; reviewed in the back office like other content before it goes live. A longer marketing version for social media and funders lives outside the platform. |
+
+## 5. Acceptance criteria
+
+1. A new learner opening a coding lesson is sent to *Board care* first; after it, the coding lesson opens.
+2. A teacher marks *Board care* done for a class; the class's learners can open coding lessons.
+3. In the lab, connecting 5 V across a micro:bit pin shows *This would damage a real board* with the reason.
+4. The stock take asks for bag, case and battery condition; a broken board asks for a reason.
+5. After *Microcontroller basics*, *Meet your board* is suggested next; tapping a part on the board map highlights it and says its name; a "Find it" challenge ticks when the right part is tapped.
+6. In the lab breakout view, a pin shared with the LED grid is greyed out while the grid is in use, with the reason.
+7. A lesson for the ESP32 shows the ESP32 board map and pinout card.
+8. Each orientation video is under 5 MB, has captions and a transcript, and does not autoplay.
+
+## 6. Work plan (queued in `docs/next.md`)
+
+- BC-a: the topic, the lesson and badge, the enforced order, the poster (BC-1 to BC-4, BC-8).
+- BC-b: lab and simulator warnings, the inventory care check (BC-6, BC-7).
+- MB-a: the *Meet your board* lesson, board map, Find it challenges, pinout card, Junior version (MB-1 to MB-3, MB-6, MB-8, MB-9).
+- MB-b: the part in use on the on-screen micro:bit, shared-pin warnings in the lab, other boards from controller profiles (MB-4, MB-5, MB-7).
+- BC-c: kit additions in the parts catalogue and kit lists (BC-5).
+- OV-a: the video player and rules (OV-1 to OV-6), ready for RaF Marketing's videos (OV-7).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.2 | 2026-12-17 | *Meet your board* (MB-1 to MB-9): pins, buttons, board features and extension boards after *Microcontroller basics* (owner, 2026-12-17) |
