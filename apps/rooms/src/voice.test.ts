@@ -25,7 +25,10 @@ function setUp(answers: Record<string, unknown>[], over: Partial<VoiceEnv> = {})
       const a = answers.shift() ?? { allowed: true, why: null, max_minutes: 30, used_minutes: 0 };
       return new Response(JSON.stringify(a), { status: 200 });
     }
-    return new Response(url.endsWith('/room_voice_used') ? '1' : '', { status: 200 });
+    return new Response(
+      url.endsWith('/room_voice_used') || url.endsWith('/room_voice_minute') ? '1' : '',
+      { status: 200 }
+    );
   }) as typeof fetch;
   const voice = new Voice({ ...env, ...over }, { fetch: fetchFake, now: () => clock }, ROOM, {
     send: (to, m) => out.push({ to, m }),
@@ -67,7 +70,7 @@ describe('Build together voice (BT-B2)', () => {
     expect(claims.name).toBe('');
     expect(s.out.at(-1)).toEqual({
       to: '*',
-      m: { t: 'voice_on', minutesLeft: 26, identities: { ann: token.m.identity } }
+      m: { t: 'voice_on', minutesLeft: 26, identities: { ann: token.m.identity }, children: false }
     });
     expect(s.voice.on).toBe(true);
   });
@@ -107,6 +110,35 @@ describe('Build together voice (BT-B2)', () => {
     await s.voice.ask('ben', adults);
     expect(s.calls.length).toBe(before);
     expect(s.out.at(-1)).toEqual({ to: 'ben', m: { t: 'voice_off', why: 'time' } });
+  });
+
+  it("children's voice: the sign on every phone, each child's minutes, the teacher's reasons (BT-C2)", async () => {
+    const kids = { learners: ['kim', 'lee'], adults: ['tess'] };
+    const s = setUp([
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 0, children: true },
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 1, children: true },
+      { allowed: false, why: 'child_time', max_minutes: 30, used_minutes: 2, children: false }
+    ]);
+    await s.voice.ask('kim', kids);
+    expect(s.out.at(-1)?.m).toMatchObject({ t: 'voice_on', children: true });
+    s.tick(60_000);
+    await s.voice.tick(kids);
+    const minute = s.calls.filter((c) => c.url.endsWith('/room_voice_minute'));
+    expect(minute).toHaveLength(1);
+    expect(minute[0]?.body).toEqual({ p_room: ROOM, p_learners: ['kim', 'lee'] });
+    expect(s.calls.filter((c) => c.url.endsWith('/room_voice_used'))).toHaveLength(0);
+    s.tick(60_000);
+    await s.voice.tick(kids);
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'child_time' } });
+    // A child's day is not the room's: another group may still ask (the database decides).
+    await s.voice.ask('lee', { learners: ['lee'], adults: ['tess'] });
+    expect(s.out.at(-2)?.m).toMatchObject({ t: 'voice_token' });
+    // The teacher's and the parent's reasons reach the phone as they are.
+    for (const why of ['teacher', 'consent'] as const) {
+      const t = setUp([{ allowed: false, why, max_minutes: 30, used_minutes: 0 }]);
+      await t.voice.ask('kim', kids);
+      expect(t.out).toEqual([{ to: 'kim', m: { t: 'voice_off', why } }]);
+    }
   });
 
   it('someone joining who changes the answer ends voice for everyone', async () => {

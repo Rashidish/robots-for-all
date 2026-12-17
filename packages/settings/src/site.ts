@@ -85,7 +85,10 @@ export const FEATURES = [
   // module, on (sheets already printed keep their codes).
   'answer_sheets',
   // VO-d4 (VO-11): Read to me on teacher course modules; a sub-switch of the voice module, on.
-  'voice_courses'
+  'voice_courses',
+  // VO-d5 (VO-11): spoken countdowns on the competition big screen; a sub-switch of the voice
+  // module, on.
+  'voice_events'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

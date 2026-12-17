@@ -96,6 +96,12 @@ const when = (iso: string | null) =>
             <button type="submit">Withdraw the sign-off (switches it off)</button>
           </form>
         </>
+      ) : r.key === 'children_voice' ? (
+        <p>
+          Record the lawyer's confirmation (BT-18) on{' '}
+          <a href="/build-together#children-voice">Build together</a>: it is tied to the parents'
+          consent wording version.
+        </p>
       ) : (
         <form method="post">
           <input type="hidden" name="key" value={r.key} />

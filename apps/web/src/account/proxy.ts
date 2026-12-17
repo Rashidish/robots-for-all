@@ -312,6 +312,12 @@ export const RPC = new Set([
   'my_children_video',
   'my_children_build_gallery',
   'set_build_gallery_consent',
+  // Voice for children in Build together (BT-C, migration 0259).
+  'children_voice_notice',
+  'my_children_build_voice',
+  'set_build_voice_consent',
+  'class_room_voice',
+  'set_room_voice',
   'set_video_consent',
   // AI checks of hand-ins (submissions SUB-4a, migrations 0223, 0224).
   'set_ai_checks_consent',

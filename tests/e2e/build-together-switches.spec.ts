@@ -116,6 +116,109 @@ test('a teacher sees the class’s open rooms and switches Build together off', 
   expect(overflow).toBe(false);
 });
 
+test('a teacher turns voice for children on and off per room, only while the switch is on (BT-C3b)', async ({
+  page
+}) => {
+  await signedIn(page);
+  const calls: Call[] = [];
+  let switchOn = false;
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    const rpc = /^\/db\/rest\/v1\/rpc\/(\w+)$/.exec(url.pathname)?.[1];
+    if (rpc) calls.push({ fn: rpc, body: route.request().postDataJSON() });
+    switch (url.pathname) {
+      case '/db/rest/v1/adults':
+        return reply([{ display_name: 'Mrs Dlamini' }]);
+      case '/db/rest/v1/organisation_staff':
+        return reply([
+          {
+            role: 'teacher',
+            organisations: {
+              id: 'o1',
+              name: 'Sizwe Primary',
+              kind: 'school',
+              verified_at: '2026-11-25',
+              build_together_off: false
+            }
+          }
+        ]);
+      case '/db/rest/v1/classes':
+        return reply(
+          url.searchParams.get('select') === 'build_together_off'
+            ? [{ build_together_off: false }]
+            : [
+                {
+                  id: 'c1',
+                  organisation_id: 'o1',
+                  name: 'Grade 4B',
+                  grade_band: '3-4',
+                  language: 'en',
+                  class_code: 'BCDFGH',
+                  enrol_token: 'f'.repeat(32)
+                }
+              ]
+        );
+      case '/db/rest/v1/rpc/class_rooms':
+        return reply([
+          {
+            room: 'r1',
+            circle_kind: 'class',
+            circle_id: 'c1',
+            opened_by: 'Thandi',
+            opened_at: new Date().toISOString()
+          },
+          {
+            room: 'r2',
+            circle_kind: 'team',
+            circle_id: 't1',
+            opened_by: 'Sipho',
+            opened_at: new Date().toISOString()
+          }
+        ]);
+      case '/db/rest/v1/rpc/build_together_on':
+        return reply(true);
+      case '/db/rest/v1/rpc/legal_switch_on':
+        return reply(
+          (route.request().postDataJSON() as { p_key: string }).p_key === 'children_voice' &&
+            switchOn
+        );
+      case '/db/rest/v1/rpc/class_room_voice':
+        return reply([
+          { room: 'r1', voice_children_on: false, voice_minutes: 0 },
+          { room: 'r2', voice_children_on: true, voice_minutes: 4 }
+        ]);
+      default:
+        return reply(rpc ? null : []);
+    }
+  });
+
+  await page.goto('/account/');
+  await page.locator('summary', { hasText: 'Grade 4B' }).click();
+  await page.locator('details.class-rooms summary').click();
+  const panel = page.locator('details.class-rooms');
+  await expect(panel.getByText('Thandi')).toBeVisible();
+  await expect(panel.getByTestId('room-voice')).toHaveCount(0);
+
+  switchOn = true;
+  await page.reload();
+  await page.locator('summary', { hasText: 'Grade 4B' }).click();
+  await page.locator('details.class-rooms summary').click();
+  const voices = panel.getByTestId('room-voice');
+  await expect(voices).toHaveCount(2);
+  await expect(voices.nth(0).getByRole('checkbox')).not.toBeChecked();
+  await expect(voices.nth(1).getByRole('checkbox')).toBeChecked();
+  await voices.nth(0).getByRole('checkbox').check();
+  await expect(panel.getByText('Voice is on for children in this room.')).toBeVisible();
+  expect(calls).toContainEqual({ fn: 'set_room_voice', body: { p_room: 'r1', p_on: true } });
+  await voices.nth(1).getByRole('checkbox').uncheck();
+  await expect(panel.getByText('Voice is off for children in this room.')).toBeVisible();
+  expect(calls).toContainEqual({ fn: 'set_room_voice', body: { p_room: 'r2', p_on: false } });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+});
+
 test('a parent switches Build together off for their child', async ({ page }) => {
   await signedIn(page);
   const calls: Call[] = [];

@@ -198,11 +198,11 @@ test('voice: push to talk asks the rooms service; its answer and Report show on 
   await panelS.getByRole('button', { name: 'Join' }).click();
   await expect(panelS.getByText('Thandi is driving.')).toBeVisible();
 
-  // A room with children: no voice until BT-C, in plain words.
+  // A room where children may not talk: in plain words.
   voice.answer = () => [{ t: 'voice_off', why: 'children' }];
   await expect(panelT.getByText('Push to talk: hold the button while you speak.')).toBeVisible();
   await panelT.getByRole('button', { name: 'Talk by voice' }).click();
-  await expect(panelT.getByText("Voice isn't available yet in rooms with children.")).toBeVisible();
+  await expect(panelT.getByText("Voice isn't available for children in this room.")).toBeVisible();
   expect(voice.asks).toEqual(['ask:thandi']);
 
   // Allowed: everyone hears voice is on; the media server here can't be reached, so this phone
@@ -216,6 +216,8 @@ test('voice: push to talk asks the rooms service; its answer and Report show on 
   await panelT.getByRole('button', { name: 'Talk by voice' }).click();
   await expect(panelS.getByText('Voice is on in this room. Join to hear and talk.')).toBeVisible();
   await expect(panelS.getByText('30 minutes of voice left in this room.')).toBeVisible();
+  // Adults only: no listen-in sign.
+  await expect(panelS.getByTestId('voice-listen')).toHaveCount(0);
   await expect(panelT.getByText("Voice isn't available right now.")).toBeVisible({
     timeout: 20_000
   });
@@ -226,6 +228,20 @@ test('voice: push to talk asks the rooms service; its answer and Report show on 
     panelT.getByText('Someone reported a problem, so voice has ended in this room.')
   ).toBeVisible();
   expect(voice.asks).toContain('report:sipho');
+
+  // Children talking (BT-C): the teacher's reasons in plain words, then the 🔴 sign on every phone.
+  voice.answer = () => [{ t: 'voice_off', why: 'teacher' }];
+  await thandi.waitForTimeout(1100);
+  await panelT.getByRole('button', { name: 'Talk by voice' }).click();
+  await expect(
+    panelT.getByText("Your teacher hasn't switched voice on for this room.")
+  ).toBeVisible();
+  voice.answer = (to) => [
+    { to: '*', t: 'voice_on', minutesLeft: 12, identities: { [to]: 'vabc' }, children: true }
+  ];
+  await thandi.waitForTimeout(1100);
+  await panelT.getByRole('button', { name: 'Talk by voice' }).click();
+  await expect(panelS.getByTestId('voice-listen')).toContainText('Your teacher can listen in.');
   await expect(
     panelT.getByText('You are driving: your changes go to everyone.').first()
   ).toBeVisible();

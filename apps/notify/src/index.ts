@@ -4,6 +4,7 @@ import {
   type Env,
   handle,
   receiveAlert,
+  recordCloudflareFigures,
   recordDatabaseFigures,
   sendDistrictMail,
   queueLiveReminders,
@@ -36,9 +37,10 @@ export default {
               .then(() => sendDue(env, deps)),
         sendDistrictMail(env, deps),
         sendSponsorMail(env, deps),
-        recordDatabaseFigures(env, deps)
-          .catch(() => 0)
-          .then(() => sendTelemetryAlerts(env, deps)),
+        Promise.allSettled([
+          recordDatabaseFigures(env, deps),
+          recordCloudflareFigures(env, deps)
+        ]).then(() => sendTelemetryAlerts(env, deps)),
         sendFoundationReportMail(env, deps),
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),

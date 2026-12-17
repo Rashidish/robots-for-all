@@ -23,11 +23,16 @@
     tableNow,
     venueTime
   } from '../competitions/eventday';
+  import { callout, type ScreenVoice } from '../competitions/callouts';
+  import { browserSpeaker, type Speaker } from '../junior/one-voice';
+  import { clipSpeaker } from '../voice/clip-speaker';
+  import { canPlayOpus } from '../voice/opus';
 
   interface Props {
     labels: Record<string, string>;
+    voice?: ScreenVoice | null;
   }
-  let { labels }: Props = $props();
+  let { labels, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const store = () => {
     try {
@@ -128,6 +133,32 @@
       )
       .slice(0, 8);
 
+  // Voice VO-d5: spoken countdowns, off until someone at the screen turns Sound on (browsers
+  // only let a page speak after a tap). Each call is said once, however many tables cross it.
+  let sound = $state(false);
+  let speaker: Speaker | null = null;
+  let lastLeft = new Map<number, number>();
+  function toggleSound() {
+    sound = !sound;
+    if (sound && voice)
+      speaker ??= clipSpeaker(browserSpeaker(voice.lang), voice.phrases, canPlayOpus());
+    if (!sound) speaker?.cancel();
+  }
+  function tick() {
+    now = Date.now();
+    const d = display;
+    if (!d) return;
+    const left = new Map(
+      (table !== null ? [table] : arenas(d.slots)).map((a) => [
+        a,
+        tableNow(d.slots, a, d.cycle_seconds, now).secondsLeft
+      ])
+    );
+    const say = sound ? callout(lastLeft, left) : null;
+    lastLeft = left;
+    if (say && speaker) speaker.speak(t(say), () => {});
+  }
+
   let ticker: ReturnType<typeof setInterval> | undefined;
   let poller: ReturnType<typeof setInterval> | undefined;
   let turner: ReturnType<typeof setInterval> | undefined;
@@ -141,7 +172,7 @@
       return;
     }
     void refresh();
-    ticker = setInterval(() => (now = Date.now()), 1000);
+    ticker = setInterval(tick, 1000);
     poller = setInterval(() => void refresh(), 20_000);
     turner = setInterval(() => (view += 1), 15_000);
   });
@@ -149,6 +180,7 @@
     clearInterval(ticker);
     clearInterval(poller);
     clearInterval(turner);
+    speaker?.cancel();
   });
 </script>
 
@@ -159,6 +191,17 @@
       {#if shows(branding, 'big_screen')}<EventBrand {branding} {labels} big />{/if}
       <h2>{display.name}</h2>
       {#if stale}<p class="stale">{t('comp_screen_stale')}</p>{/if}
+      {#if voice?.on}
+        <button
+          type="button"
+          class="sound"
+          aria-pressed={sound}
+          data-testid="screen-sound"
+          onclick={toggleSound}
+        >
+          {sound ? t('comp_voice_sound_off') : t('comp_voice_sound_on')}
+        </button>
+      {/if}
     </header>
     {#if current === 'deck'}
       <div class="tables">
@@ -252,6 +295,10 @@
   }
   .stale {
     font-size: 0.7em;
+  }
+  .sound {
+    font-size: 0.6em;
+    min-height: 44px;
   }
   ol {
     padding-left: 0;

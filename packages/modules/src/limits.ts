@@ -83,6 +83,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'voice.home', module: 'voice', feature: 'voice_home' },
   { id: 'voice.topics', module: 'voice', feature: 'voice_topics' },
   { id: 'voice.courses', module: 'voice', feature: 'voice_courses' },
+  { id: 'voice.events', module: 'voice', feature: 'voice_events' },
   { id: 'junior.stories', module: 'junior', feature: 'junior_stories' },
   { id: 'lessons.answer_sheets', module: 'lessons', feature: 'answer_sheets' }
 ];
@@ -269,6 +270,21 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 120,
     levels: ALL_LEVELS,
     source: 'room_voice_check max_minutes'
+  },
+  {
+    id: 'build_together_voice.child_minutes_day',
+    module: 'build_together_voice',
+    kind: 'quota',
+    unit: 'minutes',
+    per: 'child',
+    window: 'day',
+    direction: 'max',
+    default: 30,
+    floor: 0,
+    ceiling: 120,
+    safety: true,
+    levels: ['platform'],
+    source: 'room_voice_check child_time'
   },
   {
     id: 'submissions.file_bytes',

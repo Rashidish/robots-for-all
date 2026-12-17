@@ -170,6 +170,50 @@ test('the big screen shows now, next and on deck, and keeps the last state offli
   await expect(page.getByRole('region', { name: 'Table 1' })).toContainText('Bolts');
 });
 
+// Voice VO-d5: the big screen says the countdown once someone turns Sound on (and only then).
+test('the big screen says "One minute left" once Sound is on', async ({ page }) => {
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    (window as unknown as { said: string[] }).said = said;
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        speaking: false,
+        pending: false,
+        speak: (u: { text: string }) => said.push(u.text),
+        cancel: () => {}
+      }
+    });
+  });
+  // The run started 57 seconds ago in a two-minute cycle: one minute left in about 3 seconds.
+  const started = new Date(Date.now() - 57_000).toISOString();
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (fn === 'competition_display')
+      return reply({
+        name: 'Robot Race',
+        format: 'robot_timed',
+        tables: 1,
+        cycle_seconds: 120,
+        confirmed: false,
+        slots: [{ arena: 1, slot: 1, starts_at: started, kind: 'run', run: 1, team: 'Bolts' }]
+      });
+    if (fn === 'competition_leaderboard') return reply([]);
+    return reply(null);
+  });
+  await page.goto(`/competitions/screen/?c=${ID}&table=1`);
+  const sound = page.getByTestId('screen-sound');
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said), {
+      timeout: 10_000
+    })
+    .toEqual(['One minute left.']);
+});
+
 // Event builder EV-13 to EV-16: the template's own checklist (a measurement and a note that
 // doesn't stop the robot), the practice and round plans, and the badges page.
 test('event day from a template: its checklist, plans and badges', async ({ page }) => {

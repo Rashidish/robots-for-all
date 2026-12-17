@@ -2,6 +2,8 @@
   // Build together for one class (build together spec BT-5): the rooms open now (who opened each
   // and how long ago) with a way to join from the code editor, and the class's on/off switch. Off
   // works at once: nobody can join, and the rooms service ends open rooms within 20 seconds.
+  // Voice for children (BT-C3b): while the `children_voice` legal switch is on, the teacher turns
+  // voice on or off for each open class or team room; the database checks it's their class.
   import type { AccountClient } from '../account/client';
 
   interface Props {
@@ -24,6 +26,8 @@
   let busy = $state(false);
   let message = $state('');
   let loaded = false;
+  let voiceSwitch = $state(false);
+  let roomVoice = $state<Record<string, boolean>>({});
 
   async function load() {
     try {
@@ -39,6 +43,18 @@
       rooms = list ?? [];
       classOn = !(cls?.build_together_off ?? false);
       platformOn = on !== false;
+      voiceSwitch =
+        (await client
+          .rpc<boolean | null>('legal_switch_on', { p_key: 'children_voice' })
+          .catch(() => null)) === true;
+      if (voiceSwitch) {
+        const rows =
+          (await client.rpc<{ room: string; voice_children_on: boolean }[] | null>(
+            'class_room_voice',
+            { p_class: classId }
+          )) ?? [];
+        roomVoice = Object.fromEntries(rows.map((v) => [v.room, v.voice_children_on]));
+      }
     } catch {
       message = t('account_error');
     }
@@ -59,6 +75,20 @@
       classOn = on;
       message = on ? t('account_rooms_turned_on') : t('account_rooms_turned_off');
       if (!on) rooms = [];
+    } catch {
+      message = t('account_error');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function setVoice(room: string, on: boolean) {
+    busy = true;
+    message = '';
+    try {
+      await client.rpc('set_room_voice', { p_room: room, p_on: on });
+      roomVoice[room] = on;
+      message = on ? t('account_rooms_voice_turned_on') : t('account_rooms_voice_turned_off');
     } catch {
       message = t('account_error');
     } finally {
@@ -98,9 +128,23 @@
           <li>
             {r.circle_kind === 'team' ? t('account_rooms_team') : t('account_rooms_class')}:
             <strong>{r.opened_by}</strong> · {minutes(r.opened_at)}
+            {#if voiceSwitch && r.circle_kind !== 'staff'}
+              <label class="check" data-testid="room-voice">
+                <input
+                  type="checkbox"
+                  checked={roomVoice[r.room] === true}
+                  disabled={busy}
+                  onchange={(e) => setVoice(r.room, (e.currentTarget as HTMLInputElement).checked)}
+                />
+                {t('account_rooms_voice')}
+              </label>
+            {/if}
           </li>
         {/each}
       </ul>
+      {#if voiceSwitch}
+        <p class="muted">{t('account_rooms_voice_about')}</p>
+      {/if}
       <p><a href="/code/?together">{t('account_rooms_join')}</a></p>
     {/if}
   {/if}
