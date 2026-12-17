@@ -30,6 +30,7 @@ const COURSE_MODULE_FILE = /^content\/courses\/modules\/[a-z]+(?:-[a-z]+)*\/inde
 const PACK_FILE = /^content\/assessment-packs\/(?:foundation|intermediate|senior)\/\d{4}\.json$/;
 const RUBRIC_FILE = /^content\/assessment-packs\/rubrics\/[a-z]+(?:-[a-z]+)*\.json$/;
 const CIRCUIT_FILE = /^content\/circuits\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+const CONTROLLER_FILE = /^content\/controllers\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const GUIDE_FILE = /^content\/guides\/[a-z]+\/[a-z]+(?:-[a-z]+)*\.json$/;
 const EVENT_TEMPLATE_FILE = /^content\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/template\.json$/;
 
@@ -77,6 +78,7 @@ export async function checkMerge(
           : BADGE_FILE.test(file.filename) ||
               CIRCUIT_FILE.test(file.filename) ||
               GUIDE_FILE.test(file.filename) ||
+              CONTROLLER_FILE.test(file.filename) ||
               MAP_FILE.test(file.filename) ||
               COURSE_FILE.test(file.filename)
             ? 'badge'

@@ -29,9 +29,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-12-17 (planning chat): §7 full names: an event's results may show children's names only under `docs/specs/event-names.md`.
-- 2026-12-16 (planning chat): §7 collect the minimum: learners' birth year and month, entered by the parent, approved for impact age groups and event age categories (access and profile AP-17a).
-- 2026-12-16 (planning chat): §2.6 free at the core: registering is free, and anyone can try the first 5 of everything without registering (spec `docs/specs/access-and-profile.md`).
 
 
 
