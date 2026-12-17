@@ -757,6 +757,11 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **GD-b3a: the lesson** (2026-12-17, #633): `p2-labbasics-01` *Lab basics* (Grades 4–6, 30 minutes, `in_review`), at `lab_stage` 1 on the breadboard, with the circuit `lab-basics`: the tour, a panel hint, then *Build it step by step* (four steps, each ticked as it is built where its outline shows) and the challenge; *Light an LED safely* now lists it as its prerequisite.
   - [ ] **GD-b3b: the Junior picture version**: a Junior mission or picture card that teaches the lab's few controls without words, for Grades R–2 (needs the Junior tab's picture style).
 - [ ] **GD-c: read aloud, Junior, print, helper, counts** (GD-6, GD-9, GD-10, GD-12).
+  - [x] **GD-c1: read aloud** (GD-6; 2026-12-17, #PRUMef): a *Read aloud* button on every step of the lab's tour and *How do I…?* walkthroughs, on the closing *Well done* and on each panel hint, reading the words in the page's language: a reviewed recording of exactly those words when the phrase lists have one (VO-c1), otherwise the phone's voice, labelled as such; tapped again it stops, and the next step or closing the guide stops it; hidden when voice is off (site or organisation) or the phone has no voice and there is no recording; only the recordings of the guides' own words travel with the page.
+  - [ ] **GD-c2: printable guides** (GD-9): a one-page cheat sheet per tool, and a teacher guide in the teacher notes of lessons that use the tool.
+  - [ ] **GD-c3: the helper knows the guides** (GD-10): the tool's live guides in the helper's lesson context, and a *Show me* button in its answers.
+  - [ ] **GD-c4: counts** (GD-12): anonymous counts of guides opened, completed and skipped, per tool and step, groups of 10 or more, in the back office.
+  - [ ] **GD-c5: Junior picture guides** (GD-6): a pointing finger and the control, no words (needs the Junior tab's picture style, with GD-b3b).
 - [ ] **GD-d: the other tools** (GD-14): simulator, code editor, Machines Try it, then the event builder, class tools and back office.
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)
