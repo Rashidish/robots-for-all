@@ -127,9 +127,6 @@
       // Full screen not allowed here: the big layout is enough.
     }
   }
-  // Links for adults, in this page's language (/zu/junior/code/ → /zu/junior/code/cards/).
-  const home = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/junior\/)/.exec(location.pathname)?.[0] ?? '')}/junior/`;
-  const base = `${home}code/`;
 
   const place = () => {
     // Pattern missions have no board, and so no robot.
@@ -581,10 +578,7 @@
   <h2 class="title">{missionName(mission)}</h2>
   <p class="task">{taskText(mission)}</p>
   {#if pairs}
-    <p class="pairs" role="note">
-      {t('junior_pairs_on')}
-      <a href={`${home}teacher/#pairs`}>{t('junior_pairs_how')}</a>
-    </p>
+    <p class="pairs" role="note">{t('junior_pairs_on')}</p>
   {/if}
 
   {#if mission.kind === 'pattern'}
@@ -983,27 +977,9 @@
       <span class="visually-hidden">{announce}</span>
     {/if}
   </p>
-
-  <p class="adults">
-    <a href={`${base}cards/`}>{t('junior_cards_title')}</a>
-    <a href={`${base}sheet/${mission.id}/`}>{t('junior_print_mission')}</a>
-  </p>
 </div>
 
 <style>
-  .adults {
-    display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-    justify-content: center;
-    font-size: 0.9rem;
-    margin: 0;
-  }
-  .adults a {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
   /* Projector layout: board beside the blocks on a wide screen, everything bigger. */
   .junior.big {
     max-width: none;

@@ -128,6 +128,38 @@ test('the keyboard holds the grown-up gate too, and Escape closes it', async ({ 
   await expect(page.getByTestId('junior-leave')).toBeHidden();
 });
 
+test("the grown-ups' corner: lessons by grade, sheets, codes; Junior lessons in the frame (JT-8)", async ({
+  page
+}) => {
+  await page.goto('/junior/code/');
+  // The editor's grown-ups' links are behind the gate, not on the child's screen.
+  await expect(page.getByRole('link', { name: 'Arrow cards' })).toBeHidden();
+  const gate = page.getByTestId('junior-gate');
+  await gate.focus();
+  await page.keyboard.down('Enter');
+  await page.waitForTimeout(2300);
+  await page.keyboard.up('Enter');
+  const grown = page.locator('#junior-grown');
+  await expect(grown.getByRole('link', { name: 'Arrow cards' })).toBeVisible();
+  await grown.getByTestId('junior-corner').click();
+  await expect(page).toHaveURL(/\/junior\/teacher\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Junior lessons by grade', level: 2 })
+  ).toBeVisible();
+  const gradeR = page.getByTestId('junior-lessons-0');
+  await expect(gradeR.getByRole('link', { name: 'What is a robot?' })).toHaveAttribute(
+    'href',
+    '/lessons/j-robot-01/'
+  );
+  await gradeR.getByRole('link', { name: 'What is a robot?' }).click();
+  await expect(page.getByTestId('junior-home')).toBeVisible();
+  await expect(page.locator('nav.bottom')).toHaveCount(0);
+  await expect(page.locator('p.back')).toHaveCount(0);
+  await expect(page.locator('#junior-grown a[href="/junior/teacher/#lessons"]')).toHaveCount(1);
+  const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scroll).toBeLessThanOrEqual(360);
+});
+
 test('Junior lessons have no AI helper (JT-10)', async ({ page }) => {
   await page.goto('/lessons/j-robot-01/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What is a robot?');

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.96 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
+> **Version:** 3.97 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -133,6 +133,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B403 | **Guides in the back office** (GD-a2, staging, a content editor, a reviewer and an owner): send the lab's *Add a part* guide for review; as the reviewer, open it at 360 px: are its words shown in English and in isiZulu, with the words still in English flagged? Try it on the drafts preview from the link, tick the checklist and approve: after the merge, does the guide appear in the live lab's *How do I…?* Then withdraw it as the owner: does it leave the list while the other guides stay? |
 | B404 | **Junior tab** (JT-a1): with a Grade R child who can't read yet, on a budget phone: from the home page they find Junior, a tap says each tile's name and a second tap opens it; try a long press, and TalkBack reads each tile's name | |
 | B405 | **Junior frame and grown-up gate** (JT-c1): with Grade R–2 children on a budget phone, can they always get back with Home, and do they hear each screen's prompt (with *Say it again* when the phone waits for a tap)? Can they open *For grown-ups* by tapping (they shouldn't), and can a parent or teacher open it by holding? With TalkBack, is the hold explained? | |
+| B406 | **Grown-ups' corner** (JT-c2): can a teacher and a parent find the lesson list by grade, the mission sheets, the CAPS codes, the picture check and class progress from *For grown-ups*, without help? On a Junior lesson page with a Grade R child, is there anything a child could tap to leave the Junior tab? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -517,6 +518,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.93 | 2026-12-17 | B402: the Lab basics lesson (GD-b3a) |
 | 3.94 | 2026-12-17 | B403: guides in the back office (GD-a2) |
 | 3.95 | 2026-12-17 | B404: the Junior tab home (JT-a1) |
+| 3.97 | 2026-12-17 | B406: the grown-ups' corner (JT-c2) |
 | 3.96 | 2026-12-17 | B405: the Junior frame and grown-up gate (JT-c1) |
 | 3.90 | 2026-12-17 | B399: how-to guides in the electronics lab (GD-a) |
 | 3.89 | 2026-12-16 | B396: children's voice in Build together (BT-C), with the lawyer review as an owner action |

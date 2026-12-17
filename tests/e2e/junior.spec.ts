@@ -185,7 +185,8 @@ test.describe('Junior printables and projector (step 2)', () => {
   };
 
   test('arrow cards print on two A4 pages; each mission sheet on one', async ({ page }) => {
-    await page.goto('/junior/code/');
+    // The cards are in the grown-ups' corner (junior-tab JT-8).
+    await page.goto('/junior/teacher/');
     await page.getByRole('link', { name: 'Arrow cards' }).click();
     await expect(page).toHaveURL(/\/junior\/code\/cards\/$/);
     await expect(page.getByRole('heading', { name: 'Arrow cards' })).toBeVisible();
@@ -197,12 +198,16 @@ test.describe('Junior printables and projector (step 2)', () => {
     }
   });
 
-  test('each mission links to its sheet; Big screen makes the blocks bigger', async ({ page }) => {
-    await page.goto('/junior/code/#rhino-to-water');
-    await expect(page.getByRole('link', { name: 'Print this mission' })).toHaveAttribute(
-      'href',
-      '/junior/code/sheet/rhino-to-water/'
+  test('each mission has its sheet in the corner; Big screen makes the blocks bigger', async ({
+    page
+  }) => {
+    // The sheets are grown-ups' links (junior-tab JT-8): in the corner's mission planner.
+    await page.goto('/junior/teacher/');
+    await expect(page.locator('a[href="/junior/code/sheet/rhino-to-water/"]')).toHaveText(
+      'Print this mission'
     );
+    await page.goto('/junior/code/#rhino-to-water');
+    await expect(page.getByRole('link', { name: 'Print this mission' })).toHaveCount(0);
     const forward = page
       .getByRole('group', { name: 'Blocks' })
       .getByRole('button', { name: 'Go right', exact: true });
@@ -449,12 +454,13 @@ test.describe('Junior patterns (step 6)', () => {
 test.describe('Junior for teachers (step 7a)', () => {
   test('the mission planner filters by grade, term and CAPS code', async ({ page }) => {
     await page.goto('/junior/code/');
-    // Seen early: under the intro, above the missions.
-    const link = page.getByRole('link', { name: 'For teachers' });
-    const linkTop = (await link.boundingBox())?.y ?? Infinity;
-    const boardTop = (await page.locator('#junior').boundingBox())?.y ?? 0;
-    expect(linkTop).toBeLessThan(boardTop);
-    await link.click();
+    // Behind the grown-up gate (junior-tab JT-8): held, then the corner.
+    await expect(page.getByRole('link', { name: 'For teachers' })).toHaveCount(0);
+    await page.getByTestId('junior-gate').focus();
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(2300);
+    await page.keyboard.up('Enter');
+    await page.getByTestId('junior-corner').click();
     await expect(page).toHaveURL(/\/junior\/teacher\/$/);
     await expect(
       page.getByRole('heading', { name: 'Junior: for teachers', level: 1 })
@@ -462,7 +468,7 @@ test.describe('Junior for teachers (step 7a)', () => {
     const rows = page.locator('[data-mission]');
     const all = await rows.count();
     expect(all).toBeGreaterThan(20);
-    await page.getByLabel('Grade').selectOption('0');
+    await page.locator('select[name="grade"]').selectOption('0');
     await expect(rows.filter({ visible: true }).first()).toContainText('Bee to the flower');
     expect(await rows.filter({ visible: true }).count()).toBeLessThan(all);
     await page.getByLabel('CAPS codes').selectOption('C.6');
@@ -501,9 +507,9 @@ test.describe('Junior for teachers (step 7a)', () => {
     await pairs.click();
     await expect(pairs).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('One of you is the robot, one is the programmer.')).toBeVisible();
-    // The teacher's guide to pairs mode is one tap away.
+    // The teacher's guide to pairs mode is in the grown-ups' corner (junior-tab JT-8).
     await expect(
-      page.getByRole('link', { name: 'How pairs mode works (for teachers)' })
+      page.locator('#junior-grown a', { hasText: 'How pairs mode works (for teachers)' })
     ).toHaveAttribute('href', '/junior/teacher/#pairs');
     await page
       .getByRole('group', { name: 'Blocks' })

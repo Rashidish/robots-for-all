@@ -11,8 +11,10 @@ import { pageVoice } from '../voice/page-voice';
 interface Props {
   /** The screen's prompt, said on arrival and on Say it again. */
   say: string;
+  /** This screen's own links for grown-ups (paths before the language), after the corner. */
+  grown?: { href: string; label: string }[];
 }
-const { say } = Astro.props;
+const { say, grown = [] } = Astro.props;
 const ask = m.junior_gate_ask();
 // Only the recordings of these words travel with the page (Voice VO-8).
 const voice = pageVoice(pageLang());
@@ -50,11 +52,23 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask
   <p id="junior-gate-how" class="jf-how">
     {m.junior_gate_hold()}
   </p>
-  <div id="junior-grown" class="jf-grown" data-grown hidden>
-    <a href={localHref('/')} data-testid="junior-leave">
-      {m.junior_gate_leave()}
-    </a>
-  </div>
+  <ul id="junior-grown" class="jf-grown" data-grown hidden>
+    <li>
+      <a href={localHref('/junior/teacher/')} data-testid="junior-corner">
+        {m.junior_gate_corner()}
+      </a>
+    </li>
+    {grown.map((link) => (
+      <li>
+        <a href={localHref(link.href)}>{link.label}</a>
+      </li>
+    ))}
+    <li>
+      <a href={localHref('/')} data-testid="junior-leave">
+        {m.junior_gate_leave()}
+      </a>
+    </li>
+  </ul>
 </div>
 
 <script>
@@ -139,8 +153,17 @@ const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask
   }
 
   .jf-grown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
     flex-basis: 100%;
+    margin: 0;
     padding: var(--space-2) 0;
+    list-style: none;
+  }
+
+  .jf-grown[hidden] {
+    display: none;
   }
 
   .jf-grown a {
