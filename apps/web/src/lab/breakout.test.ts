@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Circuit } from '../../../../packages/circuit/src/model';
+import { connections } from '../../../../packages/circuit/src/solve';
 import {
+  BREAKOUT,
   jobOf,
   joinGrounds,
   joinLeg,
   layoutBreakout,
+  JOIN_LANE,
+  pointOf,
   legChoices,
   MAIN_PINS,
   mistakes,
@@ -221,5 +226,62 @@ describe('wiring mistakes (EL-23)', () => {
     const minus = legChoices(c, 'led1', 'cathode');
     expect(minus.find((t) => t.name === '3V')?.reason).toBe('lab_unsafe_reversed');
     expect(minus.find((t) => t.name === 'GND')?.reason).toBeNull();
+  });
+});
+
+describe('part-to-part joins are wires (EL-13a)', () => {
+  it("draws the night light's resistor-to-LED join as a wire in its own lane", () => {
+    const b = layoutBreakout(nightLight);
+    expect(b.joins).toHaveLength(1);
+    const j = b.joins[0];
+    expect([j?.from.part, j?.to.part].sort()).toEqual(['led1', 'r1']);
+    expect(j?.job).toBe('other');
+    // Left of the parts, right of the board: never through a part.
+    expect(j?.x).toBeLessThan(BREAKOUT.partX);
+    expect(j?.x).toBeGreaterThan(BREAKOUT.boardX + BREAKOUT.boardW);
+  });
+
+  // Every starter circuit: each leg that meets another part's leg away from the board's pins is
+  // reached by a drawn wire, and the legs of each such net are all joined to one another.
+  const dir = new URL('../../../../content/circuits/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+  it.each(files)('%s: every join between parts has a wire', (file) => {
+    const { circuit } = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as {
+      circuit: Circuit;
+    };
+    const b = layoutBreakout(circuit);
+    const node = connections(circuit);
+    const nets = new Map<number, string[]>();
+    for (const bp of b.parts) {
+      const part = circuit.parts.find((p) => p.id === bp.id);
+      if (!part) continue;
+      for (const leg of bp.legs) {
+        if (leg.to) continue;
+        const n = node(pointOf(part, leg.pin));
+        nets.set(n, [...(nets.get(n) ?? []), `${bp.id}.${leg.pin}`]);
+      }
+    }
+    for (const legs of nets.values()) {
+      if (legs.length < 2) continue;
+      // The join wires make one connected chain over exactly these legs.
+      const seen = new Set([legs[0]]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const j of b.joins) {
+          const a = `${j.from.part}.${j.from.pin}`;
+          const c = `${j.to.part}.${j.to.pin}`;
+          if (seen.has(a) !== seen.has(c)) {
+            seen.add(a);
+            seen.add(c);
+            grew = true;
+          }
+        }
+      }
+      expect([...seen].sort()).toEqual([...legs].sort());
+    }
+    expect(b.joins.every((j) => j.x >= BREAKOUT.partX - 10 - JOIN_LANE.gap * JOIN_LANE.count)).toBe(
+      true
+    );
   });
 });

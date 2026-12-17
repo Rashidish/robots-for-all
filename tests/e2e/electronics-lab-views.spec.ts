@@ -12,6 +12,8 @@ test.describe('The lab opens in Breakout; a lesson can lock the view (EL-f2)', (
     );
     await expect(section.getByRole('img', { name: 'Breakout' })).toBeVisible();
     await expect(section.getByRole('img', { name: 'Breadboard' })).toHaveCount(0);
+    // EL-13a: the resistor's leg b meets the LED's + leg on the breadboard: a wire, not a label.
+    await expect(section.locator('path.join[data-join="r1.b led1.anode"]')).toHaveCount(1);
   });
 
   test('a lesson locked to the breadboard keeps it there and hides the switch', async ({
