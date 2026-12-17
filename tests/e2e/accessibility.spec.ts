@@ -17,6 +17,7 @@ const pages = [
   '/district/',
   '/moderate/',
   '/impact/',
+  '/caps/',
   '/status/',
   '/foundation/',
   '/courses/',

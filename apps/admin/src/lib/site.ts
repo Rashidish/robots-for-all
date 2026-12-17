@@ -70,7 +70,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The small ? on each panel of a tool: one line, then Show me opens the walkthrough (GD-5)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   caps_page:
-    'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',
+    'The CAPS reference page /caps/ and its links (off hides it on the drafts preview too)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
   competitions:
     'Competitions pages, links and event pages (CPT-8; needs accounts on; each kind of competition, who may organise and each organisation are switched on the Competition switches page, which the server checks)'

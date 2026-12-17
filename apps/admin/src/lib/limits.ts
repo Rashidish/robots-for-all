@@ -73,7 +73,7 @@ export const SUB_HELP: Record<string, string> = {
   'guides.tour': 'The first-time tour the first time a tool opens on a phone (GD-3).',
   'guides.hints': 'The small ? on each panel of a tool, with Show me (GD-5).',
   'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
-  'lessons.caps_page': 'The CAPS reference page /caps/ and its links (off until further notice).',
+  'lessons.caps_page': 'The CAPS reference page /caps/ and its links.',
   'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
