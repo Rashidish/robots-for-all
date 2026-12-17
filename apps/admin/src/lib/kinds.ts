@@ -39,7 +39,8 @@ export interface ContentKind<T extends Item> {
     | 'event_template'
     | 'circuit'
     | 'cyber'
-    | 'controller';
+    | 'controller'
+    | 'guide';
   noun: string;
   path(id: string): string;
   /**

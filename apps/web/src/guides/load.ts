@@ -1,8 +1,10 @@
 // How-to guides (guides spec GD-2): content/guides/<tool>/<id>.json, checked when the site is
 // built. Every step must point at a control the tool really has (its `data-guide` id), so
-// renaming a control without its guide fails the build. Guides are reviewed like lessons: the
-// live site shows only published ones; the drafts preview shows them all.
+// renaming a control without its guide fails the build. Guides are reviewed like lessons (in the
+// back office, GD-a2): the live site shows only published ones that are not withdrawn (id
+// "<tool>-<file>" in content/site/withdrawn.json); the drafts preview shows them all.
 import words from '../../../../content/i18n/en.json';
+import { isOff } from '../withdrawn';
 import {
   type GuideFile,
   guideControls,
@@ -33,6 +35,9 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
 };
 
 export const GUIDE_TOOLS = Object.keys(TOOLS);
+
+/** A guide's id in the back office and the withdrawn list: "<tool>-<file>", e.g. lab-add-part. */
+export const guideId = (tool: string, file: string): string => `${tool}-${file}`;
 
 const FIELDS = ['kind', 'title', 'stage', 'done_when', 'steps', 'hint', 'status', 'reviewed_by'];
 const STATUSES = ['draft', 'in_review', 'published'];
@@ -98,6 +103,8 @@ export function guidesProblems(): string[] {
     const name = `content/guides/${tool}/${id}.json`;
     const def = TOOLS[tool];
     if (!def) return [`${name}: no tool "${tool}" (one of ${GUIDE_TOOLS.join(', ')})`];
+    // The tool is one word, so "<tool>-<file>" names one guide in the back office (GD-a2).
+    if (!/^[a-z]+$/.test(tool)) return [`${name}: a tool's folder is one lower-case word`];
     if (!/^[a-z]+(-[a-z]+)*$/.test(id))
       return [`${name}: the file name is lower-case words joined by -`];
     const shape = shapeProblems(spec);
@@ -119,20 +126,29 @@ export function guidesProblems(): string[] {
   return out;
 }
 
+/** Is a guide on the live site? Published and not withdrawn (GD-a2). */
+export const guideLive = (
+  status: StoredGuide['status'],
+  id: string,
+  withdrawn: (id: string) => boolean = (id) => isOff('guide', id)
+): boolean => status === 'published' && !withdrawn(id);
+
 /**
  * A tool's guides for its page, words filled in (GD-2): published ones, or all of them on the
- * drafts preview. `say` turns a word key into the page's words.
+ * drafts preview, leaving out withdrawn ones (GD-a2). `say` turns a word key into the page's
+ * words.
  */
 export function toolGuides(
   tool: string,
   showDrafts: boolean,
-  say: (key: string) => string
+  say: (key: string) => string,
+  withdrawn: (id: string) => boolean = (id) => isOff('guide', id)
 ): PageGuide[] {
   return Object.entries(files)
     .map(([path, spec]) => ({ ...parse(path), spec }))
     .filter((g) => g.tool === tool && shapeProblems(g.spec).length === 0)
     .map(({ id, spec }) => ({ id, guide: spec as StoredGuide }))
-    .filter(({ guide }) => showDrafts || guide.status === 'published')
+    .filter(({ id, guide }) => showDrafts || guideLive(guide.status, guideId(tool, id), withdrawn))
     .sort((a, b) => (a.guide.stage ?? 1) - (b.guide.stage ?? 1) || a.id.localeCompare(b.id))
     .map(({ id, guide }) => ({
       id,

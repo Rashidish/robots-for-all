@@ -19,6 +19,7 @@ import { MACHINE } from './machines';
 import { CIRCUIT } from './circuits';
 import { CYBER } from './cyber';
 import { CONTROLLER } from './controllers';
+import { GUIDE } from './guides';
 import { readItems, readLessons } from './review';
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
@@ -32,7 +33,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   electronics_map: 'Electronics map',
   circuit: 'Lab circuit',
   cyber: 'Cyber topic',
-  controller: 'Controller profile'
+  controller: 'Controller profile',
+  guide: 'Guide'
 };
 
 export interface LiveItem {
@@ -49,21 +51,32 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
  * seasons, published Machines, Electronics and Cyber topics, published Electronics maps and
- * published lab circuits and controller profiles.
+ * published lab circuits, controller profiles and guides.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
-  const [lessons, worlds, seasons, machines, electronics, maps, circuits, cyber, controllers] =
-    await Promise.all([
-      readLessons(gh),
-      gh.listDir('content/worlds'),
-      gh.listDir('content/seasons'),
-      readItems(gh, MACHINE),
-      readItems(gh, ELECTRONICS),
-      readItems(gh, ELECTRONICS_MAP),
-      readItems(gh, CIRCUIT),
-      readItems(gh, CYBER),
-      readItems(gh, CONTROLLER)
-    ]);
+  const [
+    lessons,
+    worlds,
+    seasons,
+    machines,
+    electronics,
+    maps,
+    circuits,
+    cyber,
+    controllers,
+    guides
+  ] = await Promise.all([
+    readLessons(gh),
+    gh.listDir('content/worlds'),
+    gh.listDir('content/seasons'),
+    readItems(gh, MACHINE),
+    readItems(gh, ELECTRONICS),
+    readItems(gh, ELECTRONICS_MAP),
+    readItems(gh, CIRCUIT),
+    readItems(gh, CYBER),
+    readItems(gh, CONTROLLER),
+    readItems(gh, GUIDE)
+  ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
     out.push({ type: 'lesson', id: l.id, label: `${l.title} (${l.id})` });
@@ -90,6 +103,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'cyber', id: t.id, label: `${t.title} (${t.id})` });
   for (const c of controllers.filter((x) => x.status === 'published'))
     out.push({ type: 'controller', id: c.id, label: c.id });
+  for (const g of guides.filter((x) => x.status === 'published'))
+    out.push({ type: 'guide', id: g.id, label: g.id });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }

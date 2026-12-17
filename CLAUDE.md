@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.15 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
+> **Version:** 1.16 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -472,3 +472,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.13 | 2026-12-16 | Commands: `voice-make --kind courses` makes teacher course module files (in `content/courses/modules/<id>/narration`; voice VO-d4) |
 | 1.14 | 2026-12-17 | Logged from the planning chat: §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`); guides GD-a: the guide engine in `packages/ui` |
 | 1.15 | 2026-12-17 | Lesson format: `lab_stage` (guides GD-b1: the lab's four stages; a lesson sets the stage and raises the device's) |
+| 1.16 | 2026-12-17 | Guides reviewed and withdrawn in the back office (guides GD-a2, migration 0266) |
