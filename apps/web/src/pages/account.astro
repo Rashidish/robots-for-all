@@ -3,10 +3,11 @@
 // the owner switches "accounts" on (Site settings); the drafts preview shows it for trying.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HelperPanel from '../components/HelperPanel.astro';
-import { m } from '../i18n';
+import { m, pageLang } from '../i18n';
 import { featureOn, moduleShown } from '../site';
 import { siteLanguages } from '../site-languages';
 import '../styles/components.css';
+import { weeklyVoiceFor } from '../voice/weekly';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // The AI helper's parent and class controls (M6 step 6) show only when the helper is on.
@@ -20,6 +21,20 @@ const guests = featureOn('guest_teams') || __RFA_SHOW_DRAFTS__;
 const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 // Inventory (IN-a2): kits, parts and consumables for adults.
 const inventory = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
+// Voice VO-d2b: the weekly question in the parent's inbox can be listened to (the voice module's
+// home sub-switch), from a reviewed recording of exactly its words, else the phone's voice. The
+// page's language and English, since a question may arrive in either.
+const weeklyVoice = (() => {
+  if (!featureOn('voice') || !featureOn('voice_home')) return null;
+  const lists = [weeklyVoiceFor(pageLang()), pageLang() === 'en' ? null : weeklyVoiceFor('en')];
+  return {
+    ai: lists.some((l) => l?.ai),
+    clips: Object.assign({}, ...lists.map((l) => l?.clips ?? {})) as Record<
+      string,
+      { audio: string; mp3?: string }
+    >
+  };
+})();
 const labels = Object.fromEntries(
   Object.entries(m)
     .filter(
@@ -85,6 +100,7 @@ const labels = Object.fromEntries(
         data-formal={formal ? 'on' : 'off'}
         data-guests={guests ? 'on' : 'off'}
         data-live={live ? 'on' : 'off'}
+        data-weekly-voice={weeklyVoice ? JSON.stringify(weeklyVoice) : undefined}
         data-counting={featureOn('counting') ? 'on' : 'off'}
         data-badge-wall={featureOn('badge_wall') ? 'on' : 'off'}
         data-class-wall={featureOn('class_wall') ? 'on' : 'off'}
@@ -110,6 +126,7 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
+  import type { WeeklyVoice } from '../voice/weekly-voice';
   const target = document.getElementById('account');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
@@ -122,8 +139,11 @@ const labels = Object.fromEntries(
     const formal = target.dataset['formal'] === 'on';
     const guests = target.dataset['guests'] === 'on';
     const live = target.dataset['live'] === 'on';
+    const weeklyVoice = target.dataset['weeklyVoice']
+      ? (JSON.parse(target.dataset['weeklyVoice']) as WeeklyVoice)
+      : null;
     void import('../account/start').then(({ start }) =>
-      start(target, labels, languages, helper, channels, formal, guests, live)
+      start(target, labels, languages, helper, channels, formal, guests, live, weeklyVoice)
     );
   }
 </script>

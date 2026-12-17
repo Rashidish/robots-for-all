@@ -1,14 +1,18 @@
 ---
 // Try at home (parent engagement PE-1, PE-3): a short page for families, in the parent's
 // language: the question to ask, a picture of the part the lesson is about, the lesson's own
-// `## Try at home` steps, and a voice reading by the phone's own speech engine (nothing is sent
-// anywhere; an adult volunteer's recording can replace it later). Small, so it is cheap to open
+// `## Try at home` steps, and Read to me (voice VO-d2a): a reviewed recording of the question and
+// the steps, else the phone's own voice (nothing is sent anywhere but an anonymous play count). Small, so it is cheap to open
 // from a message, and cached for offline once opened (the service worker keeps visited pages).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons, type LessonEntry } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
-import { hasHome, homeSection, readingText } from '../../lessons/home';
+import { hasHome, homeSection } from '../../lessons/home';
+import { HOME_STEP } from '../../lessons/steps';
+import ReadAloud from '../../components/ReadAloud.astro';
+import { narrationFor } from '../../read/narration';
+import { homeMarkdown, homeVoiceText } from '../../voice/home';
 import { resolveImages } from '../../lessons/slides';
 import { topicPicture } from '../../topics/load';
 import '../../styles/components.css';
@@ -51,7 +55,17 @@ const picture =
   (data.machines[0] && topicPicture('machines', data.machines[0])) ||
   (data.electronics[0] && topicPicture('electronics', data.electronics[0])) ||
   '';
-const reading = readingText(data.home_question, section.html);
+// Read to me (voice VO-d2a): the question, then the steps; a reviewed recording of exactly these
+// words plays before the phone's voice.
+const narration = narrationFor(
+  'home',
+  lesson.id,
+  local.lang,
+  homeVoiceText(
+    data.home_question,
+    homeMarkdown(local.entry.body ?? '', local.steps, HOME_STEP) ?? ''
+  )
+);
 ---
 
 <BaseLayout title={`${m.home_title()}: ${data.title}`} description={m.home_about()}>
@@ -68,19 +82,20 @@ const reading = readingText(data.home_question, section.html);
 
   <section class="ask" aria-labelledby="ask-title">
     <h2 id="ask-title">{m.home_ask_title()}</h2>
-    <p class="question" lang={textLang}>
-      {data.home_question}
-    </p>
+    <div class="ask-read">
+      <p class="question" lang={textLang}>
+        {data.home_question}
+      </p>
+    </div>
   </section>
 
-  <p class="voice" data-voice hidden>
-    <button type="button" class="button" data-read data-text={reading} data-lang={local.lang}>
-      🔊 {m.home_read_aloud()}
-    </button>
-    <button type="button" class="button" data-stop hidden>
-      ⏹ {m.home_stop_reading()}
-    </button>
-  </p>
+  <ReadAloud
+    item={`home.${lesson.id}`}
+    narration={narration}
+    library="home"
+    body=".steps"
+    lead=".ask-read"
+  />
 
   {picture && (
     <div class="picture" aria-hidden="true">
@@ -150,37 +165,6 @@ const reading = readingText(data.home_question, section.html);
   }
 </script>
 
-<script>
-  // The phone's own speech engine reads the page aloud (PE-3); no engine, no button.
-  const box = document.querySelector<HTMLElement>('[data-voice]');
-  const read = document.querySelector<HTMLButtonElement>('[data-read]');
-  const stop = document.querySelector<HTMLButtonElement>('[data-stop]');
-  if (box && read && stop && 'speechSynthesis' in window) {
-    box.hidden = false;
-    const done = () => {
-      stop.hidden = true;
-      read.hidden = false;
-    };
-    read.addEventListener('click', () => {
-      speechSynthesis.cancel();
-      const say = new SpeechSynthesisUtterance(read.dataset.text ?? '');
-      say.lang = read.dataset.lang ?? 'en';
-      say.rate = 0.9;
-      say.onend = done;
-      say.onerror = done;
-      read.hidden = true;
-      stop.hidden = false;
-      speechSynthesis.speak(say);
-      stop.focus();
-    });
-    stop.addEventListener('click', () => {
-      speechSynthesis.cancel();
-      done();
-      read.focus();
-    });
-  }
-</script>
-
 <style>
   .back {
     margin-bottom: 0;
@@ -202,15 +186,6 @@ const reading = readingText(data.home_question, section.html);
     font-size: 1.375rem;
     font-weight: 600;
     margin-bottom: 0;
-  }
-  .voice {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .voice[hidden],
-  .voice [hidden] {
-    display: none;
   }
   .button {
     min-height: 48px;

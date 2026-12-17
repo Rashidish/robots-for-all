@@ -161,14 +161,14 @@
   .shake {
     padding-inline: 1rem;
     border: none;
-    background: #087e8b;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font-weight: 600;
     cursor: pointer;
   }
   .gestures select {
-    border: 1px solid #5a6368;
-    background: #fff;
+    border: 1px solid var(--color-control);
+    background: var(--color-surface);
     padding-inline: 0.25rem;
   }
   .problem {

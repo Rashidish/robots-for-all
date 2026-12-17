@@ -2,18 +2,24 @@
   // The parent's in-app inbox (parent engagement PE-7): the weekly question with *We did it*,
   // *Not yet* and *Help*, badge news and notices. One-way from Robots For All; no typing. *Help*
   // opens the guide and offers to tell the teacher with one tap. The last inbox is kept on the
-  // phone, so it still shows with no signal.
+  // phone, so it still shows with no signal. Voice VO-d2b: *Listen* reads the weekly question aloud,
+  // from a reviewed recording of exactly its words when there is one, else the phone's own voice.
   import { onMount } from 'svelte';
   import type { AccountClient } from '../account/client';
   import { moduleNotice, myModules } from '../account/modules';
   import type { ParentMessage, Reply } from '../account/parent';
+  import type { Speaker } from '../junior/one-voice';
+  import { voiceOffForMe } from '../voice/module';
+  import { hasClip, weeklySpeaker, type WeeklyVoice } from '../voice/weekly-voice';
 
   interface Props {
     client: AccountClient;
     labels: Record<string, string>;
     lang: string;
+    /** The weekly question's voice note (voice module, home sub-switch), or null when off. */
+    voice?: WeeklyVoice | null;
   }
-  let { client, labels, lang }: Props = $props();
+  let { client, labels, lang, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const KEY = 'rfa-parent-inbox';
   const REPLIES: Reply[] = ['did_it', 'not_yet', 'help'];
@@ -65,9 +71,34 @@
       // Private mode or signed out: no notice.
     }
   }
+  // Voice: hidden when the parent's organisation switched the voice module off (VO-11).
+  let voiceOff = $state(false);
+  let speaking = $state<string | null>(null);
+  let speaker: Speaker | null = null;
+  function listen(msg: ParentMessage) {
+    if (!voice) return;
+    speaker?.cancel();
+    if (speaking === msg.id) {
+      speaking = null;
+      return;
+    }
+    speaker = weeklySpeaker(voice, msg.language || lang);
+    speaking = msg.id;
+    speaker.speak(msg.body, () => {
+      if (speaking === msg.id) speaking = null;
+    });
+  }
   onMount(() => {
     void load();
     void checkModule();
+    if (voice) {
+      try {
+        voiceOffForMe(localStorage, sessionStorage, fetch, (off) => (voiceOff = off));
+      } catch {
+        // Private mode: voice stays.
+      }
+    }
+    return () => speaker?.cancel();
   });
 
   async function act(fn: string, args: Record<string, unknown>) {
@@ -129,6 +160,21 @@
           <p><a href={`${prefix}/live/`}>{t('parent_live_link')}</a></p>
         {:else}
           <p class="body" lang={msg.language === lang ? undefined : msg.language}>{msg.body}</p>
+          {#if msg.kind === 'question' && voice && !voiceOff}
+            <p class="listen">
+              <button
+                type="button"
+                class="button"
+                aria-pressed={speaking === msg.id}
+                onclick={() => listen(msg)}
+              >
+                {speaking === msg.id ? `⏹ ${t('parent_listen_stop')}` : `🔊 ${t('parent_listen')}`}
+              </button>
+              {#if voice.ai && hasClip(voice, msg.body)}
+                <span class="muted">{t('parent_voice_ai')}</span>
+              {/if}
+            </p>
+          {/if}
         {/if}
         {#if msg.lesson_id}
           <p><a href={`${prefix}/home/${msg.lesson_id}/`}>{t('parent_try_link')}</a></p>
@@ -185,6 +231,15 @@
     align-items: center;
     gap: var(--space-2);
     flex-wrap: wrap;
+  }
+  .listen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .listen .button {
+    min-height: 48px;
   }
   .replies {
     display: flex;

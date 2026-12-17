@@ -30,6 +30,7 @@
   --color-banner-schools: #0d6477;
   --color-banner-families: #0e6f6c;
   --color-on-banner: #ffffff;
+  --color-banner-dots: rgb(255 255 255 / 16%); /* the white dot grid (brand §3) */
 
   /* Soft fills with dark text. */
   --color-soft: #52a5ae;
@@ -83,4 +84,22 @@
     --color-focus: #7fc9d0;
     --color-error: #f2b8b5;
   }
+}
+
+/* Light-only areas (the code editor and its bar, brand v1.10): the light values in both modes. */
+.light-only {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f7f8;
+  --color-border: #e1e4e6;
+  --color-control: #5a6368;
+  --color-track: #e1e4e6;
+  --color-text: #1e2a2c;
+  --color-muted: #5a6368;
+  --color-link: #06606a;
+  --color-accent: #087e8b;
+  --color-on-accent: #ffffff;
+  --color-focus: #06606a;
+  --color-error: #b3261e;
 }

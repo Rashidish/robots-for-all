@@ -233,7 +233,8 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
     <a class="button" href={localHref(`/lessons/${lesson.id}/slides/`)} data-offline>
       {m.lesson_slides_link()}
     </a>
-    {!junior && (
+    {/* Modules MOD-g4d: answer sheets are a sub-switch of the lessons module (answer_sheets). */}
+    {!junior && featureOn('answer_sheets') && (
       <a class="button" href={localHref(`/lessons/${lesson.id}/answer-sheet/`)} data-offline>
         {m.lesson_answer_sheet_link()}
       </a>

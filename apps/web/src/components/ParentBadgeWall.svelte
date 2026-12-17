@@ -183,8 +183,8 @@
       display: block;
       position: absolute;
       inset: 0;
-      background: #fff;
-      color: #0b2e33;
+      background: #fff; /* real colour: printed paper */
+      color: #0b2e33; /* real colour: printed ink */
       text-align: center;
     }
     .poster h2 {
@@ -205,7 +205,7 @@
     }
     .poster .footer {
       margin-top: 10mm;
-      color: #087e8b;
+      color: #087e8b; /* real colour: printed petrol (brand §2.5) */
       font-weight: 600;
     }
   }

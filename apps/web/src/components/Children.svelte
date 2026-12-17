@@ -928,7 +928,7 @@
   }
   .button.danger {
     background: var(--color-error);
-    color: #fff;
+    color: var(--color-bg);
   }
   .button:disabled {
     opacity: 0.6;

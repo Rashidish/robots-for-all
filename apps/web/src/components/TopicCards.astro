@@ -70,7 +70,7 @@ const href = (t: { kind: TopicKind; id: string }) => localHref(`${KINDS[t.kind].
   }
 
   dialog::backdrop {
-    background: rgb(0 0 0 / 50%);
+    background: color-mix(in srgb, var(--color-on-soft) 50%, transparent);
   }
 
   dialog h3 {

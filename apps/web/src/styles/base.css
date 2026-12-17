@@ -57,7 +57,7 @@ h1 {
     padding: var(--space-5) var(--space-4);
     border-radius: var(--radius-banner);
     background-color: var(--space-banner, var(--color-banner));
-    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.3px);
+    background-image: radial-gradient(var(--color-banner-dots) 1.2px, transparent 1.3px);
     background-size: 12px 12px;
     color: var(--color-on-banner);
     font-size: max(1.5rem, 1em);
@@ -162,8 +162,8 @@ a {
   }
 
   body {
-    background: #fff;
-    color: #000;
+    background: #fff; /* real colour: printed paper */
+    color: #000; /* real colour: printed ink */
   }
 
   main {

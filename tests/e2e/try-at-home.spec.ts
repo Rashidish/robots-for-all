@@ -32,36 +32,6 @@ test.describe('Try at home', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
-  test('reads the page aloud on the phone, and stops', async ({ page }) => {
-    await page.addInitScript(() => {
-      const said: { text: string; lang: string }[] = [];
-      (window as unknown as { said: typeof said }).said = said;
-      Object.defineProperty(window, 'speechSynthesis', {
-        value: {
-          speak: (u: SpeechSynthesisUtterance) => said.push({ text: u.text, lang: u.lang }),
-          cancel: () => undefined
-        }
-      });
-      (window as unknown as { SpeechSynthesisUtterance: unknown }).SpeechSynthesisUtterance =
-        class {
-          lang = '';
-          rate = 1;
-          constructor(public text: string) {}
-        };
-    });
-    await page.goto(HOME);
-    await page.getByRole('button', { name: /Read it to me/ }).click();
-    await expect(page.getByRole('button', { name: /Stop reading/ })).toBeFocused();
-    const said = await page.evaluate(
-      () => (window as unknown as { said: { text: string; lang: string }[] }).said
-    );
-    expect(said).toHaveLength(1);
-    expect(said[0]?.lang).toBe('en');
-    expect(said[0]?.text).toMatch(/^What did the crank do .*nod\? Find a round bottle lid/);
-    await page.getByRole('button', { name: /Stop reading/ }).click();
-    await expect(page.getByRole('button', { name: /Read it to me/ })).toBeFocused();
-  });
-
   test('shows the page in isiZulu', async ({ page }) => {
     await page.goto(`/zu${HOME}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zama ekhaya');
@@ -98,6 +68,10 @@ test.describe('Try at home', () => {
     });
     await page.goto(HOME);
     await expect.poll(() => sent.length).toBe(1);
+    // The tab notes the view once the answer arrives; reloading before that would count again.
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem('rfa-home-viewed-p1-crank-01-en')))
+      .toBe('1');
     // Once per tab: a reload doesn't count again.
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Ask your child' })).toBeVisible();

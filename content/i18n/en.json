@@ -2668,8 +2668,6 @@
   "home_title": "Try at home",
   "home_about": "A 10-minute activity to do together, with things you have at home. No computer or robot kit needed.",
   "home_ask_title": "Ask your child",
-  "home_read_aloud": "Read it to me",
-  "home_stop_reading": "Stop reading",
   "home_safety": "Do it together. Keep small parts, sharp points and plastic bags away from young children.",
   "lesson_home_link": "Try at home (for families)",
   "parent_channels_title": "Weekly question about your child",
@@ -6498,5 +6496,9 @@
   "inventory_mine_move_failed": "That didn't work. Nothing was lost. Check your connection and try again.",
   "inventory_mine_offline_stored": "Your inventory is stored on your account. Connect to the internet to see it.",
   "lab_warn_reversed": "A part is the wrong way round: its + leg is on a ground (GND or −) or its − leg is on + or 3V. Tap the part, then Turn round.",
-  "lab_unsafe_reversed": "The part would be the wrong way round: + goes towards + or a pin, − towards GND."
+  "lab_unsafe_reversed": "The part would be the wrong way round: + goes towards + or a pin, − towards GND.",
+  "parent_listen": "Listen",
+  "parent_listen_stop": "Stop",
+  "parent_voice_ai": "Voice made with AI",
+  "stories_off": "Stories are switched off for now. The missions still work."
 }

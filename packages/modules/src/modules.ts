@@ -93,8 +93,13 @@ const m = (def: Omit<ModuleDef, 'defaults'> & { defaults?: ModuleDef['defaults']
 /** The register (spec §4). New features add their module here, in their own PR. */
 export const MODULES: readonly ModuleDef[] = [
   // Learning
-  m({ id: 'lessons', group: 'learning', kind: 'core', subFeatures: ['print_course', 'counting'] }),
-  m({ id: 'junior', group: 'learning', kind: 'core' }),
+  m({
+    id: 'lessons',
+    group: 'learning',
+    kind: 'core',
+    subFeatures: ['print_course', 'counting', 'answer_sheets']
+  }),
+  m({ id: 'junior', group: 'learning', kind: 'core', subFeatures: ['junior_stories'] }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player everywhere; per-library
   // sub-switches come with each library's voice (lessons with VO-d1).
@@ -103,7 +108,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'voice',
-    subFeatures: ['voice_lessons']
+    subFeatures: ['voice_lessons', 'voice_home', 'voice_topics']
   }),
   m({
     id: 'editor',

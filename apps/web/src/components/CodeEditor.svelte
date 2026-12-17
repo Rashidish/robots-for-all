@@ -197,18 +197,19 @@
     }
   };
 
-  // Workspace colours from the brand greys (brand §2.1), laid out like MakeCode.
+  // Workspace colours from the brand greys (brand §2.1), laid out like MakeCode. Blockly takes
+  // colours, not CSS tokens, so these are the light tokens' values (the editor is light only).
   const theme = Blockly.Theme.defineTheme('robot-for-all', {
     name: 'robot-for-all',
     base: Blockly.Themes.Classic,
     componentStyles: {
-      workspaceBackgroundColour: '#f6f7f8',
-      toolboxBackgroundColour: '#ffffff',
-      toolboxForegroundColour: '#000000',
-      flyoutBackgroundColour: '#e1e4e6',
+      workspaceBackgroundColour: '#f6f7f8', // real colour
+      toolboxBackgroundColour: '#ffffff', // real colour
+      toolboxForegroundColour: '#000000', // real colour
+      flyoutBackgroundColour: '#e1e4e6', // real colour
       flyoutOpacity: 1,
-      scrollbarColour: '#8fa3a6',
-      insertionMarkerColour: '#000000'
+      scrollbarColour: '#8fa3a6', // real colour
+      insertionMarkerColour: '#000000' // real colour
     }
   });
 
@@ -1214,7 +1215,7 @@
   }
 </script>
 
-<div class="editor">
+<div class="editor light-only">
   <div class="tabs">
     <label class="search" hidden={tab !== 'blocks'}>
       <span class="visually-hidden">{t('code_search')}</span>
@@ -1564,7 +1565,7 @@
   </div>
 </div>
 
-<dialog bind:this={dialog} aria-labelledby="programs-title">
+<dialog bind:this={dialog} class="light-only" aria-labelledby="programs-title">
   <h2 id="programs-title">{t('code_programs')}</h2>
   <p class="note">{t('code_saved_here')}</p>
   <ul class="list">
@@ -1606,9 +1607,8 @@
     grid-template-rows: auto minmax(22rem, 1fr) auto;
     /* Grows on phones so the buttons under the blocks never spill over the page footer. */
     min-block-size: max(32rem, calc(100dvh - 11rem));
-    background: #ffffff;
-    color: #000;
-    color-scheme: light;
+    background: var(--color-bg);
+    color: var(--color-text);
   }
   @media (min-width: 48rem) {
     .editor {
@@ -1623,7 +1623,7 @@
       flex-direction: column;
       gap: 0.5rem;
       border-block-start: none !important;
-      border-inline-end: 1px solid #e1e4e6;
+      border-inline-end: 1px solid var(--color-border);
     }
   }
   .tabs {
@@ -1634,15 +1634,15 @@
     justify-content: center;
     gap: 0.375rem 0.75rem;
     padding: 0.375rem;
-    background: #f6f7f8;
-    border-block-end: 1px solid #e1e4e6;
+    background: var(--color-surface-2);
+    border-block-end: 1px solid var(--color-border);
   }
   .tabs button {
     min-block-size: 36px;
     padding-inline: 1.25rem;
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -1654,8 +1654,8 @@
     border-radius: 0 18px 18px 0;
   }
   .tabs button[aria-selected='true'] {
-    background: #087e8b;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
   .main {
     grid-area: main;
@@ -1694,7 +1694,7 @@
     flex: 1;
     min-block-size: 0;
     inline-size: 100%;
-    background: #f6f7f8;
+    background: var(--color-surface-2);
   }
   /* Search sits in the top bar, beside the Blocks / Python switch, so the blocks can never
      cover it (it used to float over the toolbox). */
@@ -1711,8 +1711,8 @@
     min-block-size: 44px;
     padding-inline: 0.75rem;
     font-weight: 700;
-    color: #3b2e05;
-    background: #f7c11a;
+    color: var(--color-on-gold);
+    background: var(--color-gold);
     border-radius: 6px;
     text-decoration: none;
   }
@@ -1723,20 +1723,20 @@
     inline-size: 100%;
     min-block-size: 36px;
     padding-inline: 0.5rem;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 6px;
     font: inherit;
     font-size: 0.875rem;
   }
   .search input:focus-visible {
-    outline: 3px solid #000;
+    outline: 3px solid var(--color-focus);
     outline-offset: 1px;
   }
   progress {
     inline-size: 100%;
     block-size: 0.75rem;
     margin-block-start: 0.5rem;
-    accent-color: #087e8b;
+    accent-color: var(--color-accent);
   }
   .visually-hidden {
     position: absolute;
@@ -1747,7 +1747,7 @@
   }
   /* MakeCode-style toolbox: white, a coloured bar, an icon and a coloured name per category. */
   :global(.blocklyToolbox) {
-    background: #fff;
+    background: var(--color-surface);
   }
   :global(.rfaCategory) {
     min-block-size: 2.5rem;
@@ -1778,7 +1778,7 @@
     gap: 0.5rem;
     margin: 0;
     padding: 0.5rem 1rem;
-    background: #ffe7a3;
+    background: var(--color-gold-tint);
     font-size: 0.875rem;
   }
   .code-label {
@@ -1788,7 +1788,7 @@
   }
   .code-wrap {
     display: flex;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 6px;
     font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
     line-height: 1.5;
@@ -1801,9 +1801,9 @@
     max-block-size: 18rem;
     overflow: hidden;
     padding: 0.75rem 0.375rem;
-    border-inline-end: 1px solid #d0d5d8;
-    background: #f6f7f8;
-    color: #4a5258;
+    border-inline-end: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-muted);
     text-align: end;
     user-select: none;
   }
@@ -1859,10 +1859,10 @@
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
     padding: 0 0.5rem;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 6px;
-    background: #fff;
-    color: #000;
+    background: var(--color-surface);
+    color: var(--color-text);
     font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
     font-size: 1rem;
     white-space: pre;
@@ -1882,7 +1882,7 @@
     white-space: pre;
   }
   .code:focus-visible {
-    outline: 3px solid #000;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   .python .actions {
@@ -1891,13 +1891,13 @@
   .python {
     overflow: auto;
     padding: var(--space-4, 1rem);
-    background: #fff;
+    background: var(--color-surface);
   }
   .python pre {
     margin: 0 0 var(--space-4, 1rem);
     padding: var(--space-4, 1rem);
     border-radius: 6px;
-    background: #f6f7f8;
+    background: var(--color-surface-2);
     overflow: auto;
     font-size: 0.9rem;
     line-height: 1.5;
@@ -1912,7 +1912,7 @@
     min-inline-size: 0;
     max-inline-size: 100vw;
     padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
-    border-block-start: 1px solid #e1e4e6;
+    border-block-start: 1px solid var(--color-border);
   }
   .talk-tabs {
     display: flex;
@@ -1931,7 +1931,7 @@
   .name input {
     min-block-size: 40px;
     padding-inline: 0.5rem;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 6px;
     font: inherit;
   }
@@ -1953,30 +1953,30 @@
   }
   .primary {
     border: none;
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .primary {
     flex: 1 1 auto;
-    background: #087e8b;
+    background: var(--color-accent);
   }
   .primary:hover {
-    background: #06606a;
+    background: var(--color-link);
   }
   .secondary {
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
   .secondary:hover {
-    background: #f6f7f8;
+    background: var(--color-surface-2);
   }
   .plain,
   .file {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
   .file input {
     position: absolute;
@@ -1985,12 +1985,12 @@
     opacity: 0;
   }
   .file:focus-within {
-    outline: 3px solid #000;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   button:focus-visible,
   .name input:focus-visible {
-    outline: 3px solid #000;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   .note,
@@ -2006,12 +2006,11 @@
     padding: var(--space-4, 1rem);
     border: none;
     border-radius: 8px;
-    background: #fff;
-    color: #000;
-    color-scheme: light;
+    background: var(--color-bg);
+    color: var(--color-text);
   }
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.4);
+    background: color-mix(in srgb, var(--color-on-soft) 40%, transparent);
   }
   dialog h2 {
     margin-block-start: 0;
@@ -2026,7 +2025,7 @@
     align-items: center;
     gap: var(--space-2, 0.5rem);
     padding-block: 0.25rem;
-    border-block-end: 1px solid #e1e4e6;
+    border-block-end: 1px solid var(--color-border);
   }
   .list li span {
     flex: 1;

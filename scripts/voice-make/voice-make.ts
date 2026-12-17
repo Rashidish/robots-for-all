@@ -5,6 +5,8 @@
 //   npm run voice-make -- --kind cyber --id one-time-codes --lang en --voice af_heart \
 //     --credit "Kokoro voice af_heart, made by Robots For All" --pronunciations words.json
 //
+// `--kind weekly` (no --id) makes the weekly questions' voice notes for parents (VO-d2b).
+//
 // It reads the text (index.md, or index.<lang>.md; a lesson's safety notes first, VO-d1), cuts it
 // into the player's pages, applies the pronunciation list exported from the back office (VO-6) to
 // what the voice is given, asks the voice for each page, turns the voice's WAV into Opus and MP3
@@ -29,12 +31,17 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { HOME_STEP } from '../../apps/web/src/lessons/steps.ts';
+import { homeMarkdown, homeVoiceText, markdownSections } from '../../apps/web/src/voice/home.ts';
 import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
 import { voiceText } from '../../apps/web/src/voice/text.ts';
 import { pageStarts, pagesOf, spokenWords, type Pronunciation, type Timed } from './plan.ts';
 
-/** What voice-make reads: topics (their body) and lessons (safety notes first, VO-d1). */
-export const KINDS = ['cyber', 'machines', 'electronics', 'lessons'] as const;
+/**
+ * What voice-make reads: topics (their body), lessons (safety notes first, VO-d1) and Try at home
+ * pages (`home`: the lesson's question for the parent, then its `## Try at home` section, VO-d2a).
+ */
+export const KINDS = ['cyber', 'machines', 'electronics', 'lessons', 'home'] as const;
 /** The player's limit per page audio file (read/narration.ts PAGE_AUDIO_MAX_BYTES). */
 const PAGE_MAX = 600 * 1024;
 
@@ -80,6 +87,29 @@ export function safetyNotes(markdown: string, english: boolean): string[] {
   return notes;
 }
 
+/** One plain front matter value (`home_question: "…"`), as the lesson files write it. */
+export function frontValue(markdown: string, key: string): string | null {
+  const front = /^---\n([\s\S]*?)\n---/.exec(markdown.replace(/\r\n/g, '\n'))?.[1] ?? '';
+  const line = front.split('\n').find((l) => l.startsWith(`${key}:`));
+  if (!line) return null;
+  const v = line.slice(key.length + 1).trim();
+  return v ? listItem(v) : null;
+}
+
+/**
+ * A Try at home page's words (VO-d2a), as the page reads them: the question, then the section,
+ * found by position against the English lesson's headings so a translated heading works too.
+ */
+export function homeText(markdown: string, english: string): string {
+  const question = frontValue(markdown, 'home_question');
+  const steps = markdownSections(bodyOf(english)).map((s) =>
+    (s.split('\n')[0] ?? '').replace(/^##\s+/, '').trim()
+  );
+  const section = homeMarkdown(bodyOf(markdown), steps, HOME_STEP);
+  if (!question || !section) throw new Error('the lesson has no home_question or ## Try at home');
+  return homeVoiceText(question, section);
+}
+
 /** The hash a narration file carries (voice/hash.ts voiceTextHash). */
 export const textHash = (text: string): string =>
   createHash('sha256').update(voiceText(text), 'utf8').digest('hex');
@@ -116,6 +146,69 @@ export interface MakeOptions {
   engine: string[];
 }
 
+/** The largest weekly question clip (voice/phrases.ts PHRASE_AUDIO_MAX_BYTES). */
+const CLIP_MAX = 120 * 1024;
+
+/** A weekly question's clip name: its week and band, e.g. 2027-w03-r-2. */
+export const weeklyClipName = (week: string, band: string): string =>
+  `${week}-${band}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+interface WeeklyQuestion {
+  week: string;
+  band: string;
+  question: Record<string, string>;
+  reviewed_by: string | null;
+}
+
+/**
+ * The weekly questions' voice notes (VO-d2b): one clip per reviewed question in `lang`, written as
+ * a phrase list in content/home/voice/<lang>.json (`reviewed_by: null` until a person has listened
+ * to every clip). Returns the list's path.
+ */
+export function makeWeekly(o: Omit<MakeOptions, 'kind' | 'id'>): string {
+  if (!/^[a-z]{2,3}$/.test(o.lang)) throw new Error('--lang is a language code, e.g. en');
+  if (!o.credit.trim()) throw new Error('--credit is required (it shows beside the player)');
+  const data = JSON.parse(
+    readFileSync(join(o.root, 'content', 'home', 'questions.json'), 'utf8')
+  ) as { questions: WeeklyQuestion[] };
+  const wanted = data.questions.filter((q) => q.reviewed_by && q.question[o.lang]?.trim());
+  if (wanted.length === 0) throw new Error(`no reviewed weekly questions in ${o.lang} yet`);
+  const out = join(o.root, 'content', 'home', 'voice');
+  mkdirSync(out, { recursive: true });
+  const work = mkdtempSync(join(tmpdir(), 'voice-make-'));
+  try {
+    const clips = wanted.map((q) => {
+      const text = q.question[o.lang] ?? '';
+      const name = weeklyClipName(q.week, q.band);
+      const wav = join(work, `${name}.wav`);
+      const words = text.match(/\S+/g) ?? [];
+      const said = spokenWords(words, o.pronunciations)
+        .map((s) => s.text)
+        .filter(Boolean)
+        .join(' ');
+      const [cmd = '', ...args] = o.engine;
+      run(cmd, args, JSON.stringify({ text: said, voice: o.voice, lang: o.lang, wav }));
+      if (!existsSync(wav)) throw new Error(`the voice wrote no audio for ${name}`);
+      const quiet = ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-ac', '1'];
+      run('ffmpeg', [...quiet, '-c:a', 'libopus', '-b:a', '24k', join(out, `${name}.opus`)]);
+      run('ffmpeg', [...quiet, '-c:a', 'libmp3lame', '-b:a', '48k', join(out, `${name}.mp3`)]);
+      for (const f of [`${name}.opus`, `${name}.mp3`]) {
+        const size = statSync(join(out, f)).size;
+        if (size > CLIP_MAX) {
+          throw new Error(`${f} is ${Math.round(size / 1024)} KB; a clip may be at most 120 KB`);
+        }
+      }
+      return { text, audio: `${name}.opus`, mp3: `${name}.mp3` };
+    });
+    const file = join(out, `${o.lang}.json`);
+    const list = { voice: 'ai', credit: o.credit.trim(), reviewed_by: null, clips };
+    writeFileSync(file, `${JSON.stringify(list, null, 2)}\n`);
+    return file;
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
 /** Make the files; returns the narration file's path. */
 export function make(o: MakeOptions): string {
   if (!(KINDS as readonly string[]).includes(o.kind)) {
@@ -124,13 +217,19 @@ export function make(o: MakeOptions): string {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error('--id is not a topic or lesson id');
   if (!/^[a-z]{2,3}$/.test(o.lang)) throw new Error('--lang is a language code, e.g. en');
   if (!o.credit.trim()) throw new Error('--credit is required (it shows under the player)');
+  // A Try at home page reads its lesson's file; its recording sits in content/home/<lesson>/.
+  const home = o.kind === 'home';
   const folder = join(o.root, 'content', o.kind, o.id);
-  const source = join(folder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
+  const lessonFolder = home ? join(o.root, 'content', 'lessons', o.id) : folder;
+  const source = join(lessonFolder, o.lang === 'en' ? 'index.md' : `index.${o.lang}.md`);
   if (!existsSync(source)) throw new Error(`${source} does not exist`);
   const markdown = readFileSync(source, 'utf8');
   const body = bodyOf(markdown);
-  const text =
-    o.kind === 'lessons' ? lessonVoiceText(safetyNotes(markdown, o.lang === 'en'), body) : body;
+  const text = home
+    ? homeText(markdown, readFileSync(join(lessonFolder, 'index.md'), 'utf8'))
+    : o.kind === 'lessons'
+      ? lessonVoiceText(safetyNotes(markdown, o.lang === 'en'), body)
+      : body;
   const pages = pagesOf(text);
   if (pages.length === 0) throw new Error(`${source} has no words to read`);
 
@@ -203,17 +302,22 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const engine = values.engine
       ? values.engine.split(/\s+/).filter(Boolean)
       : ['python3', join(import.meta.dirname, 'kokoro_say.py')];
-    const file = make({
+    const common = {
       root: join(import.meta.dirname, '..', '..'),
-      kind: values.kind ?? '',
-      id: values.id ?? '',
       lang: values.lang ?? 'en',
       voice: values.voice,
       credit: values.credit ?? '',
       pronunciations: list,
       engine
-    });
-    console.log(`Made ${file}. Listen to every page, then approve it in the back office (VO-5).`);
+    };
+    if (values.kind === 'weekly') {
+      // VO-d2b: the weekly questions' voice notes, a phrase list; no --id.
+      const file = makeWeekly(common);
+      console.log(`Made ${file}. Listen to every clip, then set reviewed_by (VO-5).`);
+    } else {
+      const file = make({ ...common, kind: values.kind ?? '', id: values.id ?? '' });
+      console.log(`Made ${file}. Listen to every page, then approve it in the back office (VO-5).`);
+    }
   } catch (e) {
     console.error((e as Error).message);
     process.exit(1);
