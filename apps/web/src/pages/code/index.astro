@@ -8,8 +8,20 @@ import { m } from '../../i18n';
 import { toolHelp } from '../../guides/page';
 
 const labels = editorLabels(m);
-// The simulator's How do I…? guides (guides GD-14, GD-d1), only the live ones.
-const help = toolHelp('sim');
+// The simulator's and the editor's How do I…? guides (guides GD-14, GD-d1, GD-d2), only the
+// live ones. Two Help buttons on one page, so the simulator's says whose it is.
+const sim = toolHelp('sim');
+const help = {
+  sim: {
+    ...sim,
+    howToWords: {
+      ...sim.howToWords,
+      guide_help: m.guide_sim_help(),
+      guide_help_title: m.guide_sim_help()
+    }
+  },
+  code: toolHelp('code')
+};
 ---
 
 <BaseLayout title={m.code_title()} wide>

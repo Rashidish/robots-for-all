@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_code_block_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "code-search",
+      "say": "guide_code_block_search"
+    },
+    {
+      "control": "code-workspace",
+      "say": "guide_code_block_drag"
+    },
+    {
+      "control": "code-workspace",
+      "say": "guide_code_block_snap"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

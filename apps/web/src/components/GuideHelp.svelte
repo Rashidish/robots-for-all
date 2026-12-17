@@ -247,13 +247,13 @@
     class="help"
     data-guide="help"
     aria-expanded={menuOpen}
-    aria-controls="guide-menu"
+    aria-controls={`guide-menu-${tool}`}
     onclick={() => (menuOpen = !menuOpen)}
   >
     {t('guide_help')}
   </button>
   {#if menuOpen}
-    <div class="menu" id="guide-menu" role="region" aria-label={t('guide_help_title')}>
+    <div class="menu" id={`guide-menu-${tool}`} role="region" aria-label={t('guide_help_title')}>
       {#if tourGuide}
         <button type="button" class="link" onclick={() => tourGuide && begin(tourGuide)}>
           {t('guide_tour_replay')}

@@ -13,7 +13,8 @@ export const GUIDES_FOLDER = 'content/guides';
 /** Where each tool is on the site, to try its guides on the drafts preview. */
 export const GUIDE_TOOL_PAGES: Record<string, string> = {
   lab: '/electronics/lab/',
-  sim: '/code/'
+  sim: '/code/',
+  code: '/code/'
 };
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */
