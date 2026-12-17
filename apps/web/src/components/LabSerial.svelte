@@ -3,6 +3,7 @@
   // on-screen micro:bit (passed in by LabMicrobit) or a real micro:bit over USB. Text, a live
   // graph of up to 3 numbers per line, pause, clear and save as CSV on the phone. Nothing is sent
   // anywhere; the last log stays on this phone for a hand-in (EL-31).
+  import PanelHint from './PanelHint.svelte';
   import { onDestroy } from 'svelte';
   import { graphLines, serialCsv, type SerialLog } from '../lab/serial';
 
@@ -63,8 +64,8 @@
   }
 </script>
 
-<section class="serial" aria-labelledby="lab-serial-title">
-  <h3 id="lab-serial-title">{t('lab_serial_title')}</h3>
+<section class="serial" aria-labelledby="lab-serial-title" data-guide="serial">
+  <h3 id="lab-serial-title">{t('lab_serial_title')} <PanelHint at="serial" /></h3>
   <p class="muted">{t('lab_serial_about')}</p>
   {#if graph.lines.length}
     <svg

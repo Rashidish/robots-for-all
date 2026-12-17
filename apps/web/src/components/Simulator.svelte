@@ -495,7 +495,7 @@
 
 <div class="simulator">
   {#if robotOn}
-    <div class="views" role="group" aria-label={t('sim_title')}>
+    <div class="views" role="group" aria-label={t('sim_title')} data-guide="sim-views">
       <button
         type="button"
         class="view"
@@ -535,12 +535,13 @@
     src={frameSrc}
     title={second ? `${t('sim_title')} 2` : t('sim_title')}
     allow="autoplay"
+    data-guide="sim-screen"
     class:behind={view === 'robot'}
   ></iframe>
   {#if received}
     <p class="received" aria-hidden="true">📶</p>
   {/if}
-  <div class="controls">
+  <div class="controls" data-guide="sim-run">
     {#if running}
       <button
         type="button"
@@ -569,7 +570,7 @@
     {/if}
   </p>
 
-  <div class="gestures" role="group" aria-label={t('sim_gesture')}>
+  <div class="gestures" role="group" aria-label={t('sim_gesture')} data-guide="sim-gestures">
     <button type="button" class="shake" onclick={() => gesture('shake')}>
       {t('gesture_shake')}
     </button>
@@ -603,7 +604,7 @@
     {/each}
   </details>
 
-  <div class="outputs" aria-label={t('sim_outputs')}>
+  <div class="outputs" aria-label={t('sim_outputs')} data-guide="sim-outputs">
     <p>
       <span class="tag">{hasMotorB ? t('sim_motor_left') : t('sim_motor')}</span>
       <strong class="motor" data-motor={motor}>{motor}</strong>

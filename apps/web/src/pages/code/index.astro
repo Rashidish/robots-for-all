@@ -5,16 +5,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { editorLabels } from '../../code/labels';
 import { m } from '../../i18n';
+import { toolHelp } from '../../guides/page';
 
 const labels = editorLabels(m);
+// The simulator's How do I…? guides (guides GD-14, GD-d1), only the live ones.
+const help = toolHelp('sim');
 ---
 
 <BaseLayout title={m.code_title()} wide>
-  <div class="app-bar">
+  <div class="app-bar light-only">
     <h1>{m.code_title()}</h1>
     <p>{m.code_intro()}</p>
   </div>
-  <div id="code-editor" data-labels={JSON.stringify(labels)}>
+  <div id="code-editor" data-labels={JSON.stringify(labels)} data-help={JSON.stringify(help)}>
     <p class="loading">{m.code_loading()}</p>
   </div>
 </BaseLayout>
@@ -28,14 +31,13 @@ const labels = editorLabels(m);
     align-items: baseline;
     gap: 0 var(--space-4);
     padding: var(--space-2) var(--space-4);
-    background: #087e8b;
-    color: #fff;
-    color-scheme: light;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
   .app-bar h1 {
     margin: 0;
     font-size: 1.25rem;
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .app-bar p {
     margin: 0;
@@ -71,7 +73,8 @@ const labels = editorLabels(m);
     await pause();
     const { start } = await import('../../code/start');
     await pause();
-    start(target, labels);
+    const help = JSON.parse(target.dataset['help'] ?? 'null') as unknown;
+    start(target, labels, help as never);
   };
   const whenIdle = () =>
     'requestIdleCallback' in window

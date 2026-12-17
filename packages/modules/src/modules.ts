@@ -36,7 +36,9 @@ export const COMPETITION_SWITCHES = [
   'simulator_challenges',
   'real_robot_events',
   'match_play',
-  'hosted_events'
+  'hosted_events',
+  // SUB-4d1: remote build challenges (migration 0255).
+  'remote_builds'
 ] as const;
 export type CompetitionSwitch = (typeof COMPETITION_SWITCHES)[number];
 
@@ -93,8 +95,13 @@ const m = (def: Omit<ModuleDef, 'defaults'> & { defaults?: ModuleDef['defaults']
 /** The register (spec §4). New features add their module here, in their own PR. */
 export const MODULES: readonly ModuleDef[] = [
   // Learning
-  m({ id: 'lessons', group: 'learning', kind: 'core', subFeatures: ['print_course', 'counting'] }),
-  m({ id: 'junior', group: 'learning', kind: 'core' }),
+  m({
+    id: 'lessons',
+    group: 'learning',
+    kind: 'core',
+    subFeatures: ['print_course', 'counting', 'answer_sheets', 'caps_page']
+  }),
+  m({ id: 'junior', group: 'learning', kind: 'core', subFeatures: ['junior_stories'] }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player everywhere; per-library
   // sub-switches come with each library's voice (lessons with VO-d1).
@@ -103,7 +110,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'learning',
     kind: 'core',
     feature: 'voice',
-    subFeatures: ['voice_lessons']
+    subFeatures: ['voice_lessons', 'voice_home', 'voice_topics', 'voice_courses', 'voice_events']
   }),
   m({
     id: 'editor',
@@ -112,7 +119,20 @@ export const MODULES: readonly ModuleDef[] = [
     subFeatures: ['robot_world', 'send_to_microbit']
   }),
   m({ id: 'python', group: 'learning', kind: 'core', dependsOn: ['editor'] }),
-  m({ id: 'electronics_lab', group: 'learning', kind: 'core' }),
+  m({
+    id: 'electronics_lab',
+    group: 'learning',
+    kind: 'core',
+    subFeatures: ['lab_saving', 'lab_hand_in']
+  }),
+  // Guides GD-13 (docs/specs/guides.md): how-to guides inside the tools; off, the tools still work.
+  m({
+    id: 'guides',
+    group: 'learning',
+    kind: 'core',
+    feature: 'guides',
+    subFeatures: ['guides_tour', 'guides_hints', 'guides_counts']
+  }),
   m({ id: 'seasons', group: 'learning', kind: 'addon', feature: 'seasons' }),
   // Teaching
   m({ id: 'accounts', group: 'teaching', kind: 'core', feature: 'accounts' }),
@@ -121,7 +141,7 @@ export const MODULES: readonly ModuleDef[] = [
     group: 'teaching',
     kind: 'addon',
     dependsOn: ['accounts'],
-    subFeatures: ['badge_wall', 'class_wall', 'posters']
+    subFeatures: ['badge_wall', 'class_wall', 'posters', 'cert_check']
   }),
   m({ id: 'submissions', group: 'teaching', kind: 'addon', dependsOn: ['accounts'] }),
   m({
@@ -183,7 +203,8 @@ export const MODULES: readonly ModuleDef[] = [
       ['simulator_challenges', undefined],
       ['real_robot_events', undefined],
       ['match_play', undefined],
-      ['hosted_events', 'events']
+      ['hosted_events', 'events'],
+      ['remote_builds', undefined]
     ] as const
   ).map(([id, licence]) =>
     m({

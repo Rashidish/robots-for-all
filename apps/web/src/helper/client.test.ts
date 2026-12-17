@@ -1,7 +1,7 @@
 // Who asks the helper, and what the page says for each reply (M6 spec FR-1 to FR-3).
 import { describe, expect, it } from 'vitest';
 import type { LearnerSession, SessionStore } from '../learner/sessions';
-import { findAsker, helperClient, statusKey } from './client';
+import { findAsker, helperClient, replyGuide, statusKey } from './client';
 
 const store = (sessions: LearnerSession[]): SessionStore => ({
   all: async () => sessions,
@@ -79,5 +79,19 @@ describe('helperClient', () => {
   it('every status has a message key; unknown ones read as "unavailable"', () => {
     expect(statusKey('daily_cap')).toBe('helper_status_daily_cap');
     expect(statusKey('something new')).toBe('helper_status_unavailable');
+  });
+});
+
+describe('replyGuide (guides GD-c3)', () => {
+  it('keeps a guide named in lower-case words only', () => {
+    expect(replyGuide({ tool: 'lab', id: 'connect-wire' })).toEqual({
+      tool: 'lab',
+      id: 'connect-wire'
+    });
+    expect(replyGuide({ tool: 'lab', id: 'Connect wire' })).toBeNull();
+    expect(replyGuide({ tool: 'lab', id: '../x' })).toBeNull();
+    expect(replyGuide({ tool: 'lab' })).toBeNull();
+    expect(replyGuide('lab')).toBeNull();
+    expect(replyGuide(null)).toBeNull();
   });
 });

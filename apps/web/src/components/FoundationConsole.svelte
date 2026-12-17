@@ -26,6 +26,8 @@
     type MyFoundation,
     stageOf
   } from '../foundation/console';
+  // Examples shown in the empty colour boxes.
+  const EXAMPLES = ['#005f73', '#9b2226']; // real colour
 
   interface Props {
     labels: Record<string, string>;
@@ -511,7 +513,7 @@
           <label for="fo-colour">{t('foundation_colour')}</label>
           <input
             id="fo-colour"
-            placeholder="#005f73"
+            placeholder={EXAMPLES[0]}
             maxlength="7"
             bind:value={colour}
             aria-describedby="fo-colour-note"
@@ -522,7 +524,7 @@
           <label for="fo-colour-2">{t('foundation_colour_second')}</label>
           <input
             id="fo-colour-2"
-            placeholder="#9b2226"
+            placeholder={EXAMPLES[1]}
             maxlength="7"
             bind:value={colour2}
             aria-describedby="fo-colour-2-note"

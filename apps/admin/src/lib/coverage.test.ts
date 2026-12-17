@@ -21,6 +21,9 @@ describe('what still needs translating', () => {
     expect(
       areas.find((a) => a.area.startsWith('Code editor'))?.missing.map((m) => m.key)
     ).toContain('block_forever');
+    expect(
+      areas.find((a) => a.area === 'Guides in the tools')?.missing.map((m) => m.key)
+    ).toContain('guide_lab_part_title');
   });
 
   it('counts a word as missing when it is absent or blank', () => {

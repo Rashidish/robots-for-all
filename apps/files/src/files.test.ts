@@ -441,6 +441,33 @@ describe('a published project’s files (project library PL-b1)', () => {
   });
 });
 
+describe('a remote build gallery photo (SUB-4d4)', () => {
+  const ENTRY = '2'.repeat(32);
+  const get = (path: string) => new Request(`https://robotsforall.org.za${path}`);
+
+  it('serves only a photo the database shows for the entry, publicly and briefly cached', async () => {
+    const b = bucket();
+    b.files.set(KEY, webp().buffer);
+    const d = db({ gallery_public_file: { body: KEY } });
+    const res = await handle(get(`/files/gallery/${ENTRY}/${TICKET}`), envWith(b), d);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(d.calls).toEqual([
+      {
+        fn: 'gallery_public_file',
+        args: { p_entry: ENTRY, p_item: TICKET },
+        auth: 'Bearer service'
+      }
+    ]);
+    const none = db({ gallery_public_file: { body: null } });
+    expect((await handle(get(`/files/gallery/${ENTRY}/${TICKET}`), envWith(b), none)).status).toBe(
+      404
+    );
+    expect((await handle(get(`/files/gallery/x/${TICKET}`), envWith(b), none)).status).toBe(404);
+    expect(none.calls).toHaveLength(1);
+  });
+});
+
 describe('scanned paper scripts (assessment ASM-9a)', () => {
   const ALLOC = '33333333-3333-4333-8333-333333333333';
   const LEARNER = '44444444-4444-4444-8444-444444444444';

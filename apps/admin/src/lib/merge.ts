@@ -1,7 +1,7 @@
 // ADR-0012: the back office merges a pull request itself only when all four hold, checked just
 // before merging: (1) the App opened it, from an admin/ branch, into main; (2) it changes only the
 // status lines of one lesson, lesson translation, Machines or Electronics topic, Electronics map,
-// course, course module, world, lab circuit, assessment pack, rubric or event template file (a pack's or rubric's own
+// course, course module, world, lab circuit, guide, assessment pack, rubric or event template file (a pack's or rubric's own
 // top-level lines only: the "status" of a rule inside a pack never merges by itself), one language's entry, or one
 // item of the withdrawn list; (3) CI passed on its latest commit; (4) the decision it carries was
 // recorded in the back office by a person with the right role. Anything else waits for a person
@@ -30,6 +30,8 @@ const COURSE_MODULE_FILE = /^content\/courses\/modules\/[a-z]+(?:-[a-z]+)*\/inde
 const PACK_FILE = /^content\/assessment-packs\/(?:foundation|intermediate|senior)\/\d{4}\.json$/;
 const RUBRIC_FILE = /^content\/assessment-packs\/rubrics\/[a-z]+(?:-[a-z]+)*\.json$/;
 const CIRCUIT_FILE = /^content\/circuits\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+const CONTROLLER_FILE = /^content\/controllers\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
+const GUIDE_FILE = /^content\/guides\/[a-z]+\/[a-z]+(?:-[a-z]+)*\.json$/;
 const EVENT_TEMPLATE_FILE = /^content\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/template\.json$/;
 
 export interface MergeCheck {
@@ -75,6 +77,8 @@ export async function checkMerge(
           ? 'world'
           : BADGE_FILE.test(file.filename) ||
               CIRCUIT_FILE.test(file.filename) ||
+              GUIDE_FILE.test(file.filename) ||
+              CONTROLLER_FILE.test(file.filename) ||
               MAP_FILE.test(file.filename) ||
               COURSE_FILE.test(file.filename)
             ? 'badge'
@@ -90,7 +94,7 @@ export async function checkMerge(
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines, Electronics or Cyber topic, map, world, lab circuit, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines, Electronics or Cyber topic, map, world, lab circuit, guide, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([

@@ -177,10 +177,37 @@ describe('telemetry (RS-g1)', () => {
       'intake.warning',
       'security.bulk_reads',
       'security.new_admin_role',
+      'services.ai_spend',
+      'services.message_spend',
+      'services.queue_length',
+      'supabase.auth_events',
       'supabase.connections',
       'supabase.db_size'
     ]);
     expect(Number(figures.find((f) => f.metric === 'supabase.db_size')?.value)).toBeGreaterThan(0);
+  });
+
+  it("the services' own figures: AI spend this month in rand, with no tokens needed (RS-g2a)", async () => {
+    const value = async (metric: string) =>
+      Number(
+        (
+          await t.service<{ value: string }>(
+            `select value from public.telemetry_db_figures() where metric = $1`,
+            [metric]
+          )
+        )[0]?.value
+      );
+    expect(await value('services.ai_spend')).toBe(0);
+    await t.owner(
+      `insert into public.helper_month (month, questions, spend_cents)
+       values (date_trunc('month', public.helper_today())::date, 3, 1250)
+       on conflict (month) do update set spend_cents = 1250`
+    );
+    expect(await value('services.ai_spend')).toBe(12.5);
+    expect(await value('services.queue_length')).toBe(0);
+    expect(await value('services.message_spend')).toBe(0);
+    // No Supabase Auth audit log in a bare Postgres: nothing, not an error.
+    expect(await value('supabase.auth_events')).toBe(0);
   });
 
   it('keeps 90 days', async () => {

@@ -27,6 +27,7 @@ import {
   type WhatsAppEnv
 } from './whatsapp';
 import { type AlertDue, alertEmail } from './alerts';
+import { type CloudflareEnv, cloudflareConfigured, fetchCloudflare } from './cloudflare';
 import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
@@ -45,7 +46,7 @@ import {
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type DueChild, type HomeWords, questionsFor, quiet } from './weekly';
 
-export interface Env extends WhatsAppEnv {
+export interface Env extends WhatsAppEnv, CloudflareEnv {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
   WHATSAPP_APP_SECRET?: string;
@@ -311,6 +312,21 @@ export function receiveAlert(message: AlertEmail, env: Env, deps: Deps) {
  */
 export async function recordDatabaseFigures(env: Env, deps: Deps): Promise<number> {
   return (await rpc<number>(env, deps, 'telemetry_record_db', {})) ?? 0;
+}
+
+/**
+ * The telemetry job's Cloudflare figures (RS-g2b): read with the owner's read-only token and
+ * recorded, then the 'telemetry' heartbeat. Nothing while the token and ids are unset. Returns
+ * how many readings were recorded.
+ */
+export async function recordCloudflareFigures(env: Env, deps: Deps, now = new Date()) {
+  if (!cloudflareConfigured(env)) return 0;
+  const readings = await fetchCloudflare(env, deps.fetch, now);
+  const n = readings.length
+    ? ((await rpc<number>(env, deps, 'record_readings', { p_readings: readings })) ?? 0)
+    : 0;
+  await rpc(env, deps, 'telemetry_heartbeat', { p_job: 'telemetry' });
+  return n;
 }
 
 /**

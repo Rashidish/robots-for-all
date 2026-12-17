@@ -1,5 +1,11 @@
 import { expect, test } from './fixtures';
 
+// These tests use every view, so the lab shows everything (guides GD-7: a new device starts at
+// stage 1, with one view).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-lab-everything', '1'));
+});
+
 // The lab's first view and a lesson's view lock on a 360 px phone (electronics lab EL-16, EL-f2).
 test.describe('The lab opens in Breakout; a lesson can lock the view (EL-f2)', () => {
   test('with no view picked yet, the lab opens in the breakout view', async ({ page }) => {
@@ -12,6 +18,8 @@ test.describe('The lab opens in Breakout; a lesson can lock the view (EL-f2)', (
     );
     await expect(section.getByRole('img', { name: 'Breakout' })).toBeVisible();
     await expect(section.getByRole('img', { name: 'Breadboard' })).toHaveCount(0);
+    // EL-13a: the resistor's leg b meets the LED's + leg on the breadboard: a wire, not a label.
+    await expect(section.locator('path.join[data-join="r1.b led1.anode"]')).toHaveCount(1);
   });
 
   test('a lesson locked to the breadboard keeps it there and hides the switch', async ({

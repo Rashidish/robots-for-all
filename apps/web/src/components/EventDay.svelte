@@ -570,7 +570,7 @@
     gap: 1cm;
   }
   .card-print {
-    border: 1px dashed #000;
+    border: 1px dashed #000; /* real colour: printed cut line */
     padding: 0.5cm;
     text-align: center;
     break-inside: avoid;

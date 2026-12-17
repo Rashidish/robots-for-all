@@ -2,7 +2,11 @@
 // Configuration → Build together (build together spec BT-22, BT-A3b): the platform switch, a
 // switch per organisation, and monitoring (rooms open, minutes, reports). Owners switch; support
 // sees the monitoring. The database checks the role and audits every switch (migrations 0120,
-// 0123). Counts only: rooms keep no programs, messages or names (BT-21).
+// 0123). Counts only: rooms keep no programs, messages or names (BT-21). Voice (BT-B, migration
+// 0258): the adults and family voice switches, and who reported voice when (no audio, ever).
+// Children's voice (BT-C3c, migration 0259): the owner records the lawyer's confirmation with the
+// BT-18 fields for the consent wording in use, and sets the wording's version (a new version
+// turns children's voice off and clears the sign-off). Switching on is on Legal switches.
 import Admin from '../layouts/Admin.astro';
 import { canManagePeople, canMonitorRooms } from '../lib/roles';
 
@@ -16,12 +20,28 @@ if (Astro.request.method === 'POST' && owner) {
   const form = await Astro.request.formData();
   const action = String(form.get('action') ?? '');
   const org = String(form.get('organisation') ?? '');
+  const text = (name: string) => String(form.get(name) ?? '').trim();
   const call =
     action === 'on' || action === 'off'
       ? supabase.rpc('set_build_together', { p_on: action === 'on' })
       : action === 'org_off' || action === 'org_on'
         ? supabase.rpc('admin_set_org_build_together', { p_org: org, p_off: action === 'org_off' })
-        : null;
+        : action === 'voice_adults' || action === 'voice_family'
+          ? supabase.rpc('set_build_together_voice', {
+              p_adults: action === 'voice_adults' ? form.get('on') === '1' : null,
+              p_family: action === 'voice_family' ? form.get('on') === '1' : null
+            })
+          : action === 'child_signoff'
+            ? supabase.rpc('record_children_voice_signoff', {
+                p_confirmed: form.get('confirmed') === '1',
+                p_lawyer: text('lawyer'),
+                p_firm: text('firm'),
+                p_date: text('date') || null,
+                p_reference: text('reference') || null
+              })
+            : action === 'child_notice'
+              ? supabase.rpc('set_children_voice_notice', { p_version: text('version') })
+              : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -34,7 +54,13 @@ if (Astro.request.method === 'POST' && owner) {
           ? 'Build together is off for everyone. Open rooms close within 20 seconds.'
           : action === 'org_off'
             ? 'Switched off for this organisation. Its open rooms close within 20 seconds.'
-            : 'Switched back on for this organisation.';
+            : action.startsWith('voice_')
+              ? 'Voice switch saved. Talking in open rooms stops at the next check if it is now off.'
+              : action === 'child_signoff'
+                ? "The lawyer's confirmation is recorded. Switch children's voice on under Legal switches."
+                : action === 'child_notice'
+                  ? "The consent wording's version is saved. If it changed, children's voice is off until a lawyer confirms the new wording."
+                  : 'Switched back on for this organisation.';
 }
 
 interface Totals {
@@ -55,6 +81,28 @@ interface Monitor {
 }
 const { data, error: readError } = await supabase.rpc('rooms_monitor');
 const view = (data as Monitor | null) ?? null;
+
+interface Voice {
+  adults: boolean;
+  family: boolean;
+}
+const voice = ((await supabase.rpc('build_together_voice_settings')).data as Voice | null) ?? null;
+interface VoiceReport {
+  reported_at: string;
+  circle_kind: string;
+  organisation: string;
+  reported_by: string;
+}
+// Children's voice (BT-C): the switch, whether it's signed off for the wording in use, the version.
+const childSwitch =
+  ((await supabase.rpc('legal_switch_on', { p_key: 'children_voice' })).data as boolean | null) ===
+  true;
+const childOn = ((await supabase.rpc('children_voice_on')).data as boolean | null) === true;
+const childNotice = ((await supabase.rpc('children_voice_notice')).data as string | null) ?? '1.0';
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+const voiceReports =
+  ((await supabase.rpc('room_voice_reports_list', { p_days: 30 })).data as VoiceReport[] | null) ??
+  [];
 
 const q = owner ? (Astro.url.searchParams.get('q') ?? '').trim() : '';
 interface Found {
@@ -162,9 +210,131 @@ const CIRCLES = [
         </tbody>
       </table>
       <p class="muted">
-        A report tells the adults in the room at once. Voice comes later (BT-B, BT-C); until then
-        rooms cost nothing beyond the Worker's free tier. Counts by circle, school and province are
-        in Reports.
+        A report tells the adults in the room at once. Voice minutes are the cost: talking goes
+        through the live sessions media server. Counts by circle, school and province are in
+        Reports.
+      </p>
+
+      <h2>Voice</h2>
+      <p>
+        Push to talk, never recorded. Adults talk with adults of the same school or club; a parent
+        talks with their own child in a family group. Children's voice in class and team rooms is
+        below, behind its own legal switch. Each room's talking time is capped (Limits: minutes
+        people may talk in a Build together room, 30 by default).
+      </p>
+      {voice && (
+        <table>
+          <tbody>
+            {(
+              [
+                ['voice_adults', 'Adults with adults', voice.adults],
+                ['voice_family', 'A parent with their own child', voice.family]
+              ] as const
+            ).map(([action, label, on]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>{on ? 'On' : 'Off'}</td>
+                <td>
+                  {owner && (
+                    <form method="post" class="inline">
+                      <input type="hidden" name="action" value={action} />
+                      <input type="hidden" name="on" value={on ? '0' : '1'} />
+                      <button type="submit">{on ? 'Switch off' : 'Switch on'}</button>
+                    </form>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <h3 id="children-voice">Children's voice</h3>
+      <p>
+        Children talk in class and team rooms only when their teacher switches voice on for the room
+        and a parent has agreed to the consent wording in use. Teachers can listen in, and everyone
+        sees a red sign. Each child's daily time is capped (Limits: minutes a child may talk a day,
+        30 by default). It stays off until a lawyer confirms it (BT-18,
+        <code>docs/legal/lawyer-review.md</code>).
+      </p>
+      <p data-testid="children-voice-state">
+        Legal switch: <strong>{childSwitch ? 'on' : 'off'}</strong>. Children's voice:{' '}
+        <strong>{childOn ? 'on' : 'off'}</strong>
+        {childSwitch && !childOn && ' (no lawyer confirmation for the wording in use)'}. Consent
+        wording version: <strong>{childNotice}</strong>.
+      </p>
+      {owner && (
+        <>
+          <form method="post" class="stack">
+            <input type="hidden" name="action" value="child_signoff" />
+            <label class="check">
+              <input type="checkbox" name="confirmed" value="1" required />A lawyer has confirmed
+              that children's live voice and the parent consent wording (version {childNotice}) meet
+              POPIA.
+            </label>
+            <label>
+              Lawyer's name
+              <input type="text" name="lawyer" minlength="2" maxlength="100" required />
+            </label>
+            <label>
+              Firm
+              <input type="text" name="firm" minlength="2" maxlength="100" required />
+            </label>
+            <label>
+              Date of the confirmation
+              <input type="date" name="date" max={today} required />
+            </label>
+            <label>
+              Reference (optional)
+              <input type="text" name="reference" maxlength="100" />
+            </label>
+            <button type="submit">Record the lawyer's confirmation</button>
+          </form>
+          <form method="post" class="stack">
+            <input type="hidden" name="action" value="child_notice" />
+            <label>
+              Consent wording version (change it when the parents' wording changes: children's voice
+              turns off and needs a new confirmation)
+              <input
+                type="text"
+                name="version"
+                value={childNotice}
+                pattern="[0-9]+(\.[0-9]+)*"
+                maxlength="20"
+                required
+              />
+            </label>
+            <button type="submit">Save the version</button>
+          </form>
+        </>
+      )}
+      <h3>Voice reports, last 30 days</h3>
+      {voiceReports.length === 0 ? (
+        <p class="muted">None.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Room</th>
+              <th scope="col">Organisation</th>
+              <th scope="col">Reported by</th>
+            </tr>
+          </thead>
+          <tbody>
+            {voiceReports.map((r) => (
+              <tr>
+                <td>{when(r.reported_at)}</td>
+                <td>{r.circle_kind}</td>
+                <td>{r.organisation}</td>
+                <td>{r.reported_by === 'learner' ? 'A learner' : 'An adult'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p class="muted">
+        A report ends voice in that room for good. Who reported is kept for a year; no audio or
+        words are ever kept.
       </p>
 
       <h2>Organisations switched off</h2>

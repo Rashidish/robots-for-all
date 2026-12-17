@@ -12,9 +12,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { narrationProblems } from '../../apps/web/src/read/narration.ts';
+import { phraseProblems } from '../../apps/web/src/voice/phrases.ts';
 import { voiceTextHash } from '../../apps/web/src/voice/hash.ts';
 import { lessonVoiceText } from '../../apps/web/src/voice/lesson.ts';
-import { bodyOf, make, readPronunciations, safetyNotes } from './voice-make.ts';
+import { homeVoiceText } from '../../apps/web/src/voice/home.ts';
+import {
+  bodyOf,
+  frontValue,
+  homeText,
+  make,
+  makeWeekly,
+  weeklyClipName,
+  readPronunciations,
+  safetyNotes
+} from './voice-make.ts';
 
 // The script needs ffmpeg with Opus and MP3, as the machine that makes files has (VO-3).
 const ffmpeg = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' });
@@ -164,6 +175,120 @@ describe('voice-make (voice VO-a2a)', () => {
     };
     expect(data.text_hash).toBe(voiceTextHash(lessonVoiceText(['Cut away from you'], body)));
     expect(data.pages.map((p) => p.starts.length)).toEqual([4, 5]);
+  });
+
+  it("reads a Try at home page's question, then its section, from the lesson (VO-d2a)", () => {
+    const en =
+      '---\nid: p1-demo-01\nhome_question: "What made it nod?"\n---\n\n## Predict\n\nGuess.\n\n## Try at home\n\nUse a lid.\n';
+    expect(frontValue(en, 'home_question')).toBe('What made it nod?');
+    expect(homeText(en, en)).toBe(
+      homeVoiceText('What made it nod?', '## Try at home\n\nUse a lid.')
+    );
+    // A translation's heading is translated: the section is found by position.
+    const zu =
+      "---\nhome_question: 'Yini?'\n---\n\n## Qagela\n\nQagela.\n\n## Zama ekhaya\n\nSebenzisa isivalo.\n";
+    expect(homeText(zu, en)).toBe(homeVoiceText('Yini?', '## Zama ekhaya\n\nSebenzisa isivalo.'));
+    expect(() => homeText('---\nid: x\n---\n\n## Predict\n', en)).toThrow(/home_question/);
+  });
+
+  it.skipIf(!hasFfmpeg)('writes a Try at home recording beside the parent page (VO-d2a)', () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    const folder = join(root, 'content', 'lessons', 'p1-demo-01');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, 'index.md'),
+      '---\nid: p1-demo-01\nhome_question: "What made it nod?"\n---\n\n## Predict\n\nGuess.\n\n## Try at home\n\nUse a lid.\n'
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = make({
+      root,
+      kind: 'home',
+      id: 'p1-demo-01',
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    expect(file).toBe(join(root, 'content', 'home', 'p1-demo-01', 'narration', 'en.json'));
+    const data = JSON.parse(readFileSync(file, 'utf8')) as { text_hash: string; pages: unknown[] };
+    expect(data.text_hash).toBe(
+      voiceTextHash(homeVoiceText('What made it nod?', '## Try at home\n\nUse a lid.'))
+    );
+    expect(data.pages).toHaveLength(2);
+  });
+
+  it.skipIf(!hasFfmpeg)('writes a course module recording in its module folder (VO-d4)', () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    const folder = join(root, 'content', 'courses', 'modules', 'demo-module');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, 'index.md'),
+      '---\nid: demo-module\n---\n\n## Example\n\nWatch.\n\n## Your turn\n\nTry it.\n'
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = make({
+      root,
+      kind: 'courses',
+      id: 'demo-module',
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    expect(file).toBe(join(folder, 'narration', 'en.json'));
+    const data = JSON.parse(readFileSync(file, 'utf8')) as { pages: unknown[] };
+    expect(data.pages).toHaveLength(2);
+  });
+
+  it('names a weekly clip by week and band (VO-d2b)', () => {
+    expect(weeklyClipName('2027-W03', 'R-2')).toBe('2027-w03-r-2');
+  });
+
+  it.skipIf(!hasFfmpeg)('makes a voice note for each reviewed weekly question (VO-d2b)', () => {
+    root = mkdtempSync(join(tmpdir(), 'voice-make-test-'));
+    mkdirSync(join(root, 'content', 'home'), { recursive: true });
+    const q = (week: string, en: string, reviewed: string | null) => ({
+      week,
+      band: '3-4',
+      question: { en },
+      lesson: 'p1-demo-01',
+      ai_generated: true,
+      reviewed_by: reviewed
+    });
+    writeFileSync(
+      join(root, 'content', 'home', 'questions.json'),
+      JSON.stringify({
+        questions: [
+          q('2027-W03', 'What did you build?', 'A reviewer'),
+          q('2027-W04', 'Not yet.', null)
+        ]
+      })
+    );
+    const engine = join(root, 'voice.cjs');
+    writeFileSync(engine, STAND_IN);
+    process.env.SAID = join(root, 'said.txt');
+    const file = makeWeekly({
+      root,
+      lang: 'en',
+      voice: 'stand-in',
+      credit: 'A stand-in voice',
+      pronunciations: [],
+      engine: ['node', engine]
+    });
+    const list = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+    const folder = join(root, 'content', 'home', 'voice');
+    // A phrase list the site's own check accepts; only the reviewed question is made.
+    expect(phraseProblems(list, new Set(readdirSync(folder)))).toEqual([]);
+    expect(list).toMatchObject({
+      reviewed_by: null,
+      clips: [{ text: 'What did you build?', audio: '2027-w03-3-4.opus', mp3: '2027-w03-3-4.mp3' }]
+    });
   });
 
   it('refuses a kind it does not read', () => {

@@ -703,7 +703,7 @@
   };
 </script>
 
-<div class="stories" class:big bind:this={root}>
+<div class="stories light-only" class:big bind:this={root}>
   <div class="modes" role="group" aria-label={t('stories_title_short')}>
     <button
       type="button"
@@ -1219,13 +1219,17 @@
   .stories {
     display: grid;
     gap: var(--space-3);
+    /* Light only, like the code editor: a white panel in dark mode too. */
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    color: var(--color-text);
   }
   /* Big screen: everything bigger; on a wide projector the stage sits beside the cards. */
   .stories.big {
     max-width: none;
     overflow-y: auto;
     max-height: 100vh;
-    background: #ffffff;
+    background: var(--color-bg);
     padding: var(--space-4);
   }
   .stories.big .card {
@@ -1272,16 +1276,16 @@
   }
   .modes button {
     min-height: 48px;
-    border: 3px solid #74b9bd;
+    border: 3px solid var(--color-soft-2);
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--color-surface);
     font: inherit;
     font-weight: 700;
     cursor: pointer;
   }
   .modes button[aria-pressed='true'] {
-    border-color: #087e8b;
-    background: #ffe7a3;
+    border-color: var(--color-accent);
+    background: var(--color-gold-tint);
   }
   .picker {
     display: grid;
@@ -1289,8 +1293,8 @@
     gap: var(--space-2);
   }
   .who.story.set {
-    border-color: #087e8b;
-    background: #ffe7a3;
+    border-color: var(--color-accent);
+    background: var(--color-gold-tint);
   }
   .who.story {
     position: relative;
@@ -1312,7 +1316,7 @@
     position: absolute;
     bottom: 0;
     right: 4px;
-    color: #06606a;
+    color: var(--color-link);
     font-size: 0.8rem;
   }
   .strip {
@@ -1326,15 +1330,15 @@
   .strip li {
     position: relative;
     padding: 4px;
-    border: 3px solid #74b9bd;
+    border: 3px solid var(--color-soft-2);
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--color-surface);
   }
   .strip li.done {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .strip li.next {
-    border-color: #c62828;
+    border-color: #c62828; /* real colour */
     border-style: dashed;
   }
   .strip svg {
@@ -1343,45 +1347,45 @@
     height: auto;
   }
   .strip-card {
-    fill: #6a35b0;
+    fill: #6a35b0; /* real colour */
   }
   .strip-card.speak,
   .strip-card.sound {
-    fill: #ad1457;
+    fill: #ad1457; /* real colour */
   }
   .strip-card.jump {
-    fill: #1c5fb8;
+    fill: #1c5fb8; /* real colour */
   }
   .strip-icon,
   .strip-flag {
-    fill: #fff;
+    fill: #fff; /* real colour */
     fill-rule: evenodd;
   }
   .strip-flag {
-    fill: #c62828;
+    fill: #c62828; /* real colour */
   }
   .strip-flag.reached {
-    fill: #2e7d32;
+    fill: #2e7d32; /* real colour */
   }
   .flag .pole {
-    fill: #5d4037;
+    fill: #5d4037; /* real colour */
   }
   .flag .cloth {
-    fill: #c62828;
-    stroke: #fff;
+    fill: #c62828; /* real colour */
+    stroke: #fff; /* real colour */
     stroke-width: 1;
   }
   .flag.reached .cloth {
-    fill: #2e7d32;
+    fill: #2e7d32; /* real colour */
   }
   .flag .badge {
-    fill: #fff;
+    fill: #fff; /* real colour */
   }
   .flag-num {
     font:
       700 11px system-ui,
       sans-serif;
-    fill: #1a1a1a;
+    fill: #1a1a1a; /* real colour */
   }
   @media print {
     /* The printed sheet (S-11): the strip and the stage with its numbered flags, nothing to tap. */
@@ -1408,7 +1412,7 @@
     cursor: pointer;
   }
   .scene[aria-pressed='true'] {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .scene svg {
     display: block;
@@ -1420,7 +1424,7 @@
     width: 100%;
     height: auto;
     border-radius: 12px;
-    border: 2px solid #74b9bd;
+    border: 2px solid var(--color-soft-2);
     overflow: hidden;
   }
   .actor {
@@ -1432,11 +1436,11 @@
     opacity: 0;
   }
   .actor.chosen {
-    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #087e8b);
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px var(--color-accent)); /* real colour */
   }
   .bubble {
-    fill: #fff;
-    stroke: #333;
+    fill: #fff; /* real colour */
+    stroke: #333; /* real colour */
     stroke-width: 1.2;
   }
   .label {
@@ -1453,15 +1457,15 @@
     width: 56px;
     height: 56px;
     padding: 4px;
-    border: 3px solid #74b9bd;
+    border: 3px solid var(--color-soft-2);
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--color-surface);
     font-size: 2rem;
     line-height: 1;
     cursor: pointer;
   }
   .who[aria-pressed='true'] {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .who svg {
     width: 100%;
@@ -1480,13 +1484,13 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 3px solid #74b9bd;
-    background: var(--c, #fff);
+    border: 3px solid var(--color-soft-2);
+    background: var(--c, #fff); /* real colour */
     cursor: pointer;
     padding: 4px;
   }
   .swatch[aria-pressed='true'] {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .swatch.hair svg {
     width: 100%;
@@ -1509,8 +1513,8 @@
     height: 48px;
     border: 0;
     border-radius: 10px;
-    background: var(--card, #1c5fb8);
-    color: var(--card-on, #fff);
+    background: var(--card, #1c5fb8); /* real colour */
+    color: var(--card-on, #fff); /* real colour */
     cursor: pointer;
     font: inherit;
     font-weight: 700;
@@ -1519,7 +1523,7 @@
   .card svg {
     width: 30px;
     height: 30px;
-    fill: #fff;
+    fill: #fff; /* real colour */
     fill-rule: evenodd;
   }
   .card.big {
@@ -1527,31 +1531,31 @@
     height: 56px;
   }
   .card.start {
-    background: #2e7d32;
+    background: #2e7d32; /* real colour */
   }
   .card.jump,
   .card.wait {
-    --card: #1c5fb8;
+    --card: #1c5fb8; /* real colour */
   }
   .card.grow,
   .card.shrink,
   .card.hide,
   .card.show {
-    --card: #6a35b0;
+    --card: #6a35b0; /* real colour */
   }
   .card.wait {
-    --card: #5d6b75;
+    --card: #5d6b75; /* real colour */
   }
   .card.sound,
   .card.speak {
-    --card: #ad1457;
+    --card: #ad1457; /* real colour */
   }
   .card.repeat {
-    --card: #f7c11a;
-    --card-on: #3b2e05;
+    --card: var(--color-gold);
+    --card-on: var(--color-on-gold);
   }
   .card.lit {
-    outline: 4px solid #087e8b;
+    outline: 4px solid var(--color-accent);
     outline-offset: 2px;
   }
   .card:disabled {
@@ -1563,9 +1567,9 @@
     right: -6px;
     min-width: 22px;
     border-radius: 11px;
-    background: #f7c11a;
-    color: #3b2e05;
-    border: 2px solid #fff;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    border: 2px solid var(--color-bg);
     font-size: 0.9rem;
     line-height: 18px;
   }
@@ -1587,13 +1591,13 @@
     height: 56px;
     border: 0;
     border-radius: 50%;
-    background: #5a6368;
+    background: var(--color-control);
     cursor: pointer;
   }
   .tool svg {
     width: 28px;
     height: 28px;
-    fill: #fff;
+    fill: var(--color-bg);
   }
   .voice {
     display: flex;
@@ -1608,28 +1612,28 @@
   .tool.mic,
   .tool.stop {
     font-size: 1.6rem;
-    color: #fff;
+    color: #fff; /* real colour */
   }
   .tool.mic {
-    background: #ad1457;
+    background: #ad1457; /* real colour */
   }
   .tool.mic.has {
-    outline: 4px solid #087e8b;
+    outline: 4px solid var(--color-accent);
   }
   .tool.stop {
-    background: #c62828;
+    background: #c62828; /* real colour */
   }
   .bar {
     flex: 1;
     height: 12px;
     border-radius: 6px;
-    background: #e1e4e6;
+    background: var(--color-border);
     overflow: hidden;
   }
   .bar span {
     display: block;
     height: 100%;
-    background: #c62828;
+    background: #c62828; /* real colour */
     animation-name: fill;
     animation-timing-function: linear;
     animation-fill-mode: forwards;
@@ -1646,7 +1650,7 @@
     gap: var(--space-2);
   }
   .tool.save {
-    background: #087e8b;
+    background: var(--color-accent);
   }
   .shelf {
     display: grid;
@@ -1664,14 +1668,14 @@
     display: block;
     width: 100%;
     padding: 0;
-    border: 3px solid #74b9bd;
+    border: 3px solid var(--color-soft-2);
     border-radius: 12px;
     background: none;
     overflow: hidden;
     cursor: pointer;
   }
   .thumb[aria-pressed='true'] {
-    border-color: #087e8b;
+    border-color: var(--color-accent);
   }
   .thumb svg {
     display: block;
@@ -1684,7 +1688,7 @@
     left: 6px;
     padding: 0 6px;
     border-radius: 8px;
-    background: #ffffff;
+    background: var(--color-surface);
     font-weight: 700;
   }
   .drop {
@@ -1697,16 +1701,16 @@
     height: 44px;
     border: 0;
     border-radius: 50%;
-    background: #5a6368;
+    background: var(--color-control);
     cursor: pointer;
   }
   .drop svg {
     width: 22px;
     height: 22px;
-    fill: #fff;
+    fill: var(--color-bg);
   }
   .tool.go {
-    background: #2e7d32;
+    background: #2e7d32; /* real colour */
     width: 64px;
     height: 64px;
   }

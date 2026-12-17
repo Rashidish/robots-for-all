@@ -1,0 +1,25 @@
+{
+  "kind": "task",
+  "title": "guide_lab_breadboard_title",
+  "stage": 2,
+  "steps": [
+    {
+      "control": "views",
+      "say": "guide_lab_breadboard_views"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_breadboard_rows"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_breadboard_rails"
+    }
+  ],
+  "hint": {
+    "at": "board",
+    "say": "guide_lab_breadboard_hint"
+  },
+  "status": "in_review",
+  "reviewed_by": null
+}

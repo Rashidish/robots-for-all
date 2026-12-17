@@ -97,16 +97,26 @@ export function narrationProblems(data: unknown, present: ReadonlySet<string>): 
   return out;
 }
 
-const files = import.meta.glob<unknown>('../../../../content/*/*/narration/*.json', {
-  eager: true,
-  import: 'default'
-});
+// Teacher course modules live one folder deeper, in content/courses/modules/<id> (VO-d4).
+const files = import.meta.glob<unknown>(
+  [
+    '../../../../content/*/*/narration/*.json',
+    '../../../../content/courses/modules/*/narration/*.json'
+  ],
+  { eager: true, import: 'default' }
+);
 // Each audio file becomes a hashed file on our domain; the service worker keeps it once played.
-const audio = import.meta.glob<string>('../../../../content/*/*/narration/*.{opus,ogg,mp3,m4a}', {
-  eager: true,
-  query: '?url',
-  import: 'default'
-});
+const audio = import.meta.glob<string>(
+  [
+    '../../../../content/*/*/narration/*.{opus,ogg,mp3,m4a}',
+    '../../../../content/courses/modules/*/narration/*.{opus,ogg,mp3,m4a}'
+  ],
+  { eager: true, query: '?url', import: 'default' }
+);
+
+/** The folder a kind's item lives in: a teacher course module is in content/courses/modules. */
+export const narrationHome = (kind: string, id: string): string =>
+  `content/${kind === 'courses' ? 'courses/modules' : kind}/${id}`;
 
 const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
 
@@ -121,7 +131,7 @@ export function narrationFor(
   lang: string,
   text: string
 ): PlayerNarration | null {
-  const path = `../../../../content/${kind}/${id}/narration/${lang}.json`;
+  const path = `../../../../${narrationHome(kind, id)}/narration/${lang}.json`;
   const data = files[path];
   if (data === undefined) return null;
   const folder = folderOf(path);
@@ -132,7 +142,7 @@ export function narrationFor(
   );
   const problems = narrationProblems(data, present);
   if (problems.length > 0) {
-    throw new Error(`content/${kind}/${id}/narration/${lang}.json: ${problems.join('; ')}`);
+    throw new Error(`${narrationHome(kind, id)}/narration/${lang}.json: ${problems.join('; ')}`);
   }
   const n = data as NarrationFile;
   if (!n.reviewed_by || n.text_hash !== voiceTextHash(text)) return null;

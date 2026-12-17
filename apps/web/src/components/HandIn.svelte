@@ -60,6 +60,8 @@
     labHref?: string;
     /** My projects (PL-a3): share a handed-in lesson build to the project library. */
     shareHref?: string;
+    /** A remote build challenge's team hand-in screen (SUB-4d2, /remote-build/#t=<team>). */
+    team?: boolean;
   }
   let {
     labels,
@@ -71,7 +73,8 @@
     editorLinks = {},
     labKey,
     labHref = '/electronics/lab/',
-    shareHref
+    shareHref,
+    team = false
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -80,6 +83,21 @@
   let allocation = $state<string | null>(null);
   /** Why the database refused this task's hand-in waiting on the phone. */
   let refused = $state('');
+  /** Remote build challenges (SUB-4d2): the learner's teams, and the one chosen by the link. */
+  interface Build {
+    team_id: string;
+    team: string;
+    competition: string;
+    closes_at: string;
+    handed_in: number;
+  }
+  let builds = $state<Build[]>([]);
+  let teamId = $state<string | null>(null);
+  const build = $derived(builds.find((b) => b.team_id === teamId) ?? null);
+  const teamFrom = (hash: string) => {
+    const id = new URLSearchParams(hash.replace(/^#/, '')).get('t') ?? '';
+    return /^[0-9a-f-]{36}$/.test(id) ? id : null;
+  };
   const lesson = $derived(task ? (current?.lesson_id ?? '') : lessonProp);
   const editorHref = $derived(
     task ? (lesson && editorLinks[lesson]) || editorLinks[''] || '/code/' : lessonEditor
@@ -324,6 +342,11 @@
       refused = mine.find((h) => h.refused)?.refused ?? '';
       await loadTask();
     }
+    if (team) {
+      const mine = (await box.pending(learner.id)).filter((h) => h.team && h.team === teamId);
+      refused = mine.find((h) => h.refused)?.refused ?? '';
+      await loadBuilds();
+    }
     try {
       const blur = await fetch('/db/rest/v1/rpc/face_blur_on', {
         method: 'POST',
@@ -342,7 +365,7 @@
         body: '{}'
       });
       if (res.ok) storage = ((await res.json()) as (typeof storage)[]).at(0) ?? null;
-      if (task) return;
+      if (task || team) return;
       const mine = await fetch('/db/rest/v1/rpc/my_hand_ins', {
         method: 'POST',
         headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
@@ -362,6 +385,32 @@
         );
     } catch {
       // Offline: storage shows next time.
+    }
+  }
+
+  /** The learner's remote build teams, kept on the phone for when there is no connection. */
+  async function loadBuilds() {
+    if (!learner) return;
+    const key = `rfa-remote-builds-${learner.id}`;
+    try {
+      builds = JSON.parse(local()?.getItem(key) ?? '[]') as Build[];
+    } catch {
+      builds = [];
+    }
+    if (!navigator.onLine) return;
+    try {
+      const res = await fetch('/db/rest/v1/rpc/my_remote_builds', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${learner.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      if (!res.ok) return;
+      const list: unknown = await res.json();
+      if (!Array.isArray(list)) return;
+      builds = list as Build[];
+      local()?.setItem(key, JSON.stringify(builds));
+    } catch {
+      // Offline: the phone's copy.
     }
   }
 
@@ -436,6 +485,7 @@
 
   onMount(() => {
     if (task) allocation = allocationFrom(window.location.hash);
+    else if (team) teamId = teamFrom(window.location.hash);
     else {
       draft = readDraft(local(), lesson);
       if (needCircuit !== 'off') {
@@ -460,13 +510,21 @@
       await refresh();
     })();
     const online = () => void refresh();
+    const moved = () => {
+      if (team) teamId = teamFrom(window.location.hash);
+    };
     window.addEventListener('online', online);
-    return () => window.removeEventListener('online', online);
+    window.addEventListener('hashchange', moved);
+    return () => {
+      window.removeEventListener('online', online);
+      window.removeEventListener('hashchange', moved);
+    };
   });
 
   async function handIn() {
     if (!learner || busy || missing.length > 0 || !sheetOk || closed) return;
     if (task && (!current || !allocation)) return;
+    if (team && (!build || !teamId)) return;
     busy = true;
     const at = new Date().toISOString();
     const items: (NoteItem | SheetItem)[] = [
@@ -555,9 +613,14 @@
       return;
     }
     const h: HandIn = {
-      id: await handInId(learner.id, task ? `task:${allocation}` : lesson, at),
+      id: await handInId(
+        learner.id,
+        task ? `task:${allocation}` : team ? `team:${teamId}` : lesson,
+        at
+      ),
       learner_id: learner.id,
       ...(task && allocation ? { allocation } : {}),
+      ...(team && teamId ? { team: teamId } : {}),
       lesson,
       recorded_at: at,
       items,
@@ -586,10 +649,48 @@
   {:else if task && !current}
     <p>{allocation ? t('submit_task_not_here') : t('submit_task_none')}</p>
     <p><a href="/me/">{t('submit_task_back')}</a></p>
+  {:else if team && !build}
+    <p class="who">{t('submit_as').replace('{name}', learner.nickname)}</p>
+    {#if builds.length === 0}
+      <p>{t('submit_build_none')}</p>
+    {:else}
+      {#if teamId}<p role="note">{t('submit_build_not_here')}</p>{/if}
+      <h2>{t('submit_build_choose')}</h2>
+      <ul class="builds">
+        {#each builds as b (b.team_id)}
+          <li>
+            <a href={`#t=${b.team_id}`}>{b.competition}</a> · {b.team} · {t(
+              'submit_task_due'
+            ).replace('{date}', new Date(b.closes_at).toLocaleDateString())}
+            {#if b.handed_in > 0}
+              · {t('submit_version').replace('{n}', String(b.handed_in))}{/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {:else}
     <p class="who">{t('submit_as').replace('{name}', learner.nickname)}</p>
     {#if !task}
       <ModuleNotice module="submissions" token={async () => learner?.token ?? null} {labels} />
+    {/if}
+    {#if team && build}
+      <h2>{build.competition}</h2>
+      <p class="note">
+        {build.team} · {t('submit_task_due').replace(
+          '{date}',
+          new Date(build.closes_at).toLocaleDateString()
+        )}
+      </p>
+      {#if build.handed_in > 0}
+        <p class="status">
+          {t('submit_build_handed_in').replace('{n}', String(build.handed_in))}
+        </p>
+      {/if}
+      {#if refused}
+        <p class="warn" role="alert">{t('submit_task_refused').replace('{why}', refused)}</p>
+      {/if}
+      <p class="note">{t('submit_build_team')}</p>
+      <p><a href="#">{t('submit_build_other')}</a></p>
     {/if}
     {#if task && current}
       <h2>{current.title}</h2>
@@ -771,7 +872,7 @@
       </section>
     {/if}
 
-    {#if learner && (evidence.photos || task)}
+    {#if learner && !team && (evidence.photos || task)}
       <VideoClip {labels} token={learner.token} allocation={task ? allocation : null} bind:clip />
     {/if}
 

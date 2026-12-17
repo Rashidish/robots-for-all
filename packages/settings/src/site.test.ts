@@ -35,7 +35,8 @@ describe('site settings (back-office spec §6.7)', () => {
       competitions: false,
       live_sessions: false,
       inventory: false,
-      inventory_stored: false
+      inventory_stored: false,
+      caps_page: false
     });
   });
 

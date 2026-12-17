@@ -38,6 +38,10 @@ export const LIMIT_HELP: Record<string, string> = {
   'build_together.learners_per_room': 'Learners in one Build together room.',
   'build_together.room_minutes':
     'How long a Build together room stays open, in minutes (15 to 120).',
+  'build_together_voice.minutes_per_room':
+    'How long people may talk in one Build together room, in minutes (5 to 120).',
+  'build_together_voice.child_minutes_day':
+    'How many minutes one child may talk by voice in Build together in a day (safety; children’s voice is behind its legal switch).',
   'submissions.file_bytes': 'The size of one handed-in file (fixed for now).',
   'electronics_lab.volts': 'The electronics lab’s battery voltage cap (safety, fixed).',
   'impact_reports.min_group': 'The smallest group a report shows a count for (safety).'
@@ -57,6 +61,21 @@ export const SUB_HELP: Record<string, string> = {
     'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).',
   'libraries.narration': 'Recorded narration, played before the phone’s voice (CY-7).',
   'voice.lessons': 'Read to me on lesson pages: the safety notes, then each step (VO-d1).',
+  'voice.home':
+    'Read to me for parents: Try at home pages (the question, then the steps; VO-d2a) and Listen on the weekly question in the inbox (VO-d2b).',
+  'voice.topics':
+    'Read to me on Machines and Electronics topics: how it works, read aloud (VO-d3).',
+  'voice.courses': 'Read to me on teacher course modules, to listen to offline (VO-d4).',
+  'voice.events': 'Spoken countdowns on the competition big screen (VO-d5).',
+  'electronics_lab.saving': 'My circuits: circuits saved by name on the phone (MOD-g4e).',
+  'electronics_lab.hand_in': 'Circuits from the lab handed in with lesson work (MOD-g4e).',
+  'certificates.check_page': 'The public page that checks a certificate or badge code (MOD-g4f).',
+  'guides.tour': 'The first-time tour the first time a tool opens on a phone (GD-3).',
+  'guides.hints': 'The small ? on each panel of a tool, with Show me (GD-5).',
+  'guides.counts': 'Anonymous counts of guides opened, finished and skipped (GD-12).',
+  'junior.stories': 'Junior Stories: characters act out a story on a scene (MOD-g4c).',
+  'lessons.caps_page': 'The CAPS reference page /caps/ and its links (off until further notice).',
+  'lessons.answer_sheets': 'Answer sheets: the one-page printable sheet on each lesson (MOD-g4d).',
   'inventory.consumable_alerts':
     'Running-low alerts when a consumable falls to its reorder level (IN-4).',
   'inventory.individual_stored':
@@ -141,6 +160,16 @@ export const ENFORCED: Record<
     levels: ['platform', 'kind', 'organisation', 'unit'],
     file: 'packages/db/migrations/0200_room_length.sql',
     find: /'build_together\.room_minutes'/
+  },
+  'build_together_voice.minutes_per_room': {
+    levels: ['platform', 'kind', 'organisation', 'unit'],
+    file: 'packages/db/migrations/0258_build_together_voice.sql',
+    find: /'build_together_voice\.minutes_per_room'/
+  },
+  'build_together_voice.child_minutes_day': {
+    levels: ['platform'],
+    file: 'packages/db/migrations/0259_children_voice.sql',
+    find: /'build_together_voice\.child_minutes_day'/
   },
   'submissions.file_bytes': {
     levels: [],

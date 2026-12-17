@@ -29,6 +29,20 @@
     "inventory_alerts": true,
     "inventory_stored": false,
     "voice": true,
-    "voice_lessons": true
+    "voice_lessons": true,
+    "voice_home": true,
+    "voice_topics": true,
+    "junior_stories": true,
+    "answer_sheets": true,
+    "voice_courses": true,
+    "voice_events": true,
+    "lab_saving": true,
+    "lab_hand_in": true,
+    "cert_check": true,
+    "guides": true,
+    "guides_tour": true,
+    "guides_hints": true,
+    "guides_counts": true,
+    "caps_page": false
   }
 }

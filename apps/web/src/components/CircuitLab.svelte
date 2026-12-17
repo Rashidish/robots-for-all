@@ -34,6 +34,16 @@
   import LabLibrary from './LabLibrary.svelte';
   import { LAB_VIEWS, saveView, startView, type LabView } from '../lab/view';
   import {
+    EVERYTHING_KEY,
+    labStage,
+    LAB_STAGES,
+    reach,
+    readStage,
+    STAGE_KEY,
+    stageShows,
+    trayAt
+  } from '../lab/stage';
+  import {
     browserSnapshots,
     memorySnapshots,
     type Snapshot,
@@ -54,8 +64,13 @@
   import LabMicrobit from './LabMicrobit.svelte';
   import LabBoard from './LabBoard.svelte';
   import LabSheet from './LabSheet.svelte';
+  import GuideHelp from './GuideHelp.svelte';
+  import PanelHint, { setHints } from './PanelHint.svelte';
+  import { onGuideAsk, type PageGuide } from '../../../../packages/ui/src/guide';
+  import type { GuideVoice } from '../guides/read-aloud';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
+  import { featureOn } from '../site';
   import { labPrograms, type Outputs, pinInputs, programCode, withOutputs } from '../lab/program';
   import { type GoalCheck, goalMet, goalWords } from '../lab/goal';
   import { type Guide, guidedStart, guideStep, itemBuilt, itemPoints } from '../lab/guide';
@@ -78,6 +93,22 @@
     guide?: Guide | null;
     /** The lesson's `lab_view` (EL-16): the lab stays in this view and the switch is hidden. */
     lockView?: LabView | null;
+    /** The lab's how-to guides (guides spec GD-2), words filled in; none when Guides is off. */
+    howTo?: PageGuide[];
+    /** Words for the guide buttons (guide_* keys). */
+    howToWords?: Record<string, string>;
+    /** Start the first-time tour on this device (GD-3, switch guides_tour). */
+    tour?: boolean;
+    /** The lesson's `lab_stage` (GD-7): how much of the lab shows. Null outside lessons. */
+    stage?: number | null;
+    /** Show a ? on panels with a guide's hint (GD-5, switch guides_hints). */
+    hints?: boolean;
+    /** Anonymous counts of guides opened, finished and skipped (GD-12, switch guides_counts). */
+    counts?: boolean;
+    /** The lab's printable cheat sheet (guides GD-9), shown in Help. */
+    printHref?: string | null;
+    /** Read aloud for the guides' steps and hints (GD-6, VO-8); null when voice is off. */
+    voice?: GuideVoice | null;
   }
   let {
     labels,
@@ -88,7 +119,15 @@
     topics = [],
     kitTopics = [],
     guide = null,
-    lockView = null
+    lockView = null,
+    howTo = [],
+    howToWords = {},
+    tour = false,
+    stage = null,
+    hints = false,
+    counts = false,
+    printHref = null,
+    voice = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -178,7 +217,8 @@
   let keyFrom = $state('');
   let keyTo = $state('');
 
-  /** My circuits (EL-9): saved on this phone, with the program each runs with. */
+  /** My circuits (EL-9): saved on this phone, with the program each runs with; MOD-g4e switch. */
+  const saving = featureOn('lab_saving');
   let saved = $state<SavedCircuit[]>([]);
   let saveName = $state('');
   let programId = $state('');
@@ -189,6 +229,75 @@
    * from what is on screen.
    */
   let root = $state<HTMLDivElement | null>(null);
+  // Show less at first (GD-7): the lesson's stage, else Show everything, else the highest stage
+  // this device reached in a lesson. Read when the lab opens; stage 1 keeps one view.
+  let everything = $state(false);
+  let reached = $state<number | null>(null);
+  const stageNow = $derived(labStage(stage, everything, reached));
+  const shows = $derived(stageShows(stageNow));
+  const tray = $derived(trayAt(TRAY, stageNow));
+  const lock = $derived<LabView | null>(lockView ?? (shows.views ? null : 'breakout'));
+  function readStages() {
+    try {
+      const local = window.localStorage;
+      reached = readStage(local.getItem(STAGE_KEY));
+      everything = local.getItem(EVERYTHING_KEY) === '1';
+      if (stage !== null) local.setItem(STAGE_KEY, String(reach(reached, stage)));
+    } catch {
+      // storage blocked: the lab follows the lesson, or starts at stage 1
+    }
+  }
+  function showEverything(on: boolean) {
+    everything = on;
+    try {
+      if (on) window.localStorage.setItem(EVERYTHING_KEY, '1');
+      else window.localStorage.removeItem(EVERYTHING_KEY);
+    } catch {
+      // storage blocked: it holds until the page closes
+    }
+    if (!stageShows(labStage(stage, on, reached)).views && lockView === null) setView('breakout');
+  }
+  // What the guides hear (GD-4): a part placed or a wire made, so a task ends once it's done.
+  // The panels' ? hints (GD-5) read the guides through context, so LabMicrobit and LabSerial
+  // need no extra props; Show me asks GuideHelp to start the task.
+  let guideAsk = $state<{ id: string; n: number } | null>(null);
+  setHints({
+    get on() {
+      return hints && howTo.length > 0;
+    },
+    get guides() {
+      return howTo;
+    },
+    get stage() {
+      return stageNow;
+    },
+    get words() {
+      return howToWords;
+    },
+    get voice() {
+      return voice;
+    },
+    show: (id) => (guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 })
+  });
+  // The AI helper's Show me (guides GD-10): start the named task here, with the lab in view.
+  onMount(() =>
+    onGuideAsk(document, 'lab', (id) => {
+      if (!howTo.some((g) => g.id === id)) return;
+      root?.scrollIntoView({ block: 'start' });
+      guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 };
+    })
+  );
+  let guideSignal = $state<{ kind: string; n: number } | null>(null);
+  let guideCounts = { parts: -1, wires: -1, n: 0 };
+  $effect(() => {
+    const parts = circuit.parts.length;
+    const wires = circuit.wires.length;
+    const was = guideCounts;
+    guideCounts = { parts, wires, n: was.n };
+    if (was.parts < 0) return;
+    if (wires > was.wires) guideSignal = { kind: 'wire', n: (guideCounts.n += 1) };
+    else if (parts > was.parts) guideSignal = { kind: 'part', n: (guideCounts.n += 1) };
+  });
   let snaps = $state<Snapshot[]>([]);
   let snapping = $state(false);
   let shelf: SnapshotStore | null = null;
@@ -328,7 +437,11 @@
   onMount(() => {
     still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     saved = loadCircuits(store() ?? undefined);
-    view = startView(store(), lockView);
+    readStages();
+    view = startView(
+      store(),
+      lockView ?? (stageShows(labStage(stage, everything, reached)).views ? null : 'breakout')
+    );
     void snapshots()
       .list()
       .then((l) => (snaps = l))
@@ -416,7 +529,7 @@
     selected = null;
     tool = { kind: 'choose' };
     // The outlines are drawn on the breadboard.
-    if (lockView === null) setView('board');
+    if (lock === null) setView('board');
   }
 
   function clear() {
@@ -687,7 +800,36 @@
 
 <div class="lab" bind:this={root} aria-busy={snapping}>
   <div class="controls">
-    <div class="tray" role="toolbar" aria-label={t('lab_tray')}>
+    {#if howTo.length || stage === null}
+      <div class="guides">
+        {#if stage === null && (everything || (reached ?? 1) < LAB_STAGES)}
+          <button
+            type="button"
+            class="everything"
+            aria-pressed={everything}
+            onclick={() => showEverything(!everything)}
+          >
+            {t('lab_show_everything')}
+          </button>
+        {/if}
+        {#if howTo.length}
+          <GuideHelp
+            tool="lab"
+            guides={howTo}
+            words={howToWords}
+            {tour}
+            {counts}
+            stage={stageNow}
+            scope={root ?? undefined}
+            signal={guideSignal}
+            ask={guideAsk}
+            print={printHref}
+            {voice}
+          />
+        {/if}
+      </div>
+    {/if}
+    <div class="tray" role="toolbar" aria-label={t('lab_tray')} data-guide="tray">
       <button
         type="button"
         aria-pressed={tool.kind === 'choose'}
@@ -695,8 +837,9 @@
       >
         {t('lab_choose')}
       </button>
-      {#if lockView !== 'breakout'}<button
+      {#if lock !== 'breakout'}<button
           type="button"
+          data-guide="wire"
           aria-pressed={tool.kind === 'wire' || tool.kind === 'join'}
           onclick={() => {
             // On the diagram, wiring joins two lines (EL-c4); the wire goes on the breadboard. The
@@ -709,7 +852,7 @@
         >
           {t(view === 'diagram' ? 'lab_join' : 'lab_wire')}
         </button>{/if}
-      {#if meter && (lockView === null || lockView === 'board')}
+      {#if meter && shows.meter && (lock === null || lock === 'board')}
         <button
           type="button"
           aria-pressed={tool.kind === 'meter'}
@@ -722,7 +865,7 @@
           {t('lab_meter_probes')}
         </button>
       {/if}
-      {#each TRAY as kind (kind)}
+      {#each tray as kind (kind)}
         <button
           type="button"
           aria-pressed={tool.kind === 'place' && tool.part === kind}
@@ -736,8 +879,11 @@
         </button>
       {/each}
     </div>
+    <PanelHint at="tray" />
 
-    <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
+    {#if shows.library}
+      <LabLibrary {labels} {kit} {topics} {partName} onplace={placeFromDiagram} />
+    {/if}
 
     <p class="hint" aria-live="polite">{notice || hint}</p>
 
@@ -776,6 +922,7 @@
 
     <div
       class="status"
+      data-guide="status"
       class:bad={status.first !== null}
       role="status"
       aria-label={t('lab_status')}
@@ -799,10 +946,15 @@
     </div>
 
     {#if lockView}
-      <p class="view-lock">
+      <p class="view-lock" data-guide="views">
         {t('lab_view_locked').replace('{n}', t(VIEW_NAMES[lockView]))}
       </p>
-    {:else}<div class="views" role="group" aria-label={t('lab_view')}>
+    {:else if shows.views}<div
+        class="views"
+        role="group"
+        aria-label={t('lab_view')}
+        data-guide="views"
+      >
         <button
           type="button"
           aria-pressed={view === 'breakout'}
@@ -833,6 +985,7 @@
         >
           {t('lab_diagram')}
         </button>
+        <PanelHint at="views" />
       </div>{/if}
 
     <div class="actions">
@@ -852,16 +1005,16 @@
       >
         {t('lab_zoom_out')}
       </button>
-      <button
-        type="button"
-        aria-pressed={meter}
-        onclick={() => {
-          meter = !meter;
-          if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
-        }}
-      >
-        {t('lab_meter')}
-      </button>
+      {#if shows.meter}<button
+          type="button"
+          aria-pressed={meter}
+          onclick={() => {
+            meter = !meter;
+            if (!meter && tool.kind === 'meter') tool = { kind: 'choose' };
+          }}
+        >
+          {t('lab_meter')}
+        </button>{/if}
       <button
         type="button"
         disabled={!circuit.parts.length && !circuit.wires.length}
@@ -872,18 +1025,22 @@
       <button type="button" disabled={!circuit.parts.length} onclick={printWiring}>
         {t('lab_print')}
       </button>
-      <button
-        type="button"
-        disabled={!circuit.parts.length || snapping}
-        onclick={() => void takeSnapshot()}
-      >
-        {t('lab_snapshot')}
-      </button>
+      {#if shows.snapshots}
+        <button
+          type="button"
+          data-guide="snapshot"
+          disabled={!circuit.parts.length || snapping}
+          onclick={() => void takeSnapshot()}
+        >
+          {t('lab_snapshot')}
+        </button>
+      {/if}
     </div>
   </div>
+  <PanelHint at="board" />
 
   {#if breakout}
-    <div class="board-wrap breakout-wrap">
+    <div class="board-wrap breakout-wrap" data-guide="board">
       {#if breakout.hub?.kind === 'microbit'}
         <label class="all-pins">
           <input type="checkbox" bind:checked={allPins} />
@@ -904,10 +1061,10 @@
       />
     </div>
     {#if !circuit.parts.length}
-      <p class="muted">{t('lab_empty')}</p>
+      <p class="muted">{t('lab_empty')} <PanelHint show="add-part" /></p>
     {/if}
   {:else if diagram}
-    <div class="board-wrap diagram-wrap">
+    <div class="board-wrap diagram-wrap" data-guide="board">
       <CircuitDiagram
         {diagram}
         {result}
@@ -919,12 +1076,13 @@
       />
     </div>
     {#if !circuit.parts.length}
-      <p class="muted">{t('lab_empty')}</p>
+      <p class="muted">{t('lab_empty')} <PanelHint show="add-part" /></p>
     {/if}
   {:else}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="board-wrap pinch"
+      data-guide="board"
       bind:this={boardWrap}
       onpointerdown={touchDown}
       onpointermove={touchMove}
@@ -1143,6 +1301,7 @@
       bind:chosen={programId}
       onoutputs={(o) => (pinsOut = o)}
       inputs={pinsOut ? pinInputs(circuit, result, pinsOut) : []}
+      serial={shows.serial}
     />
     <LabBoard {labels} showDrafts={__RFA_SHOW_DRAFTS__} />
   {/if}
@@ -1353,84 +1512,92 @@
     </form>
   </details>
 
-  <section class="panel" aria-labelledby="lab-mine-title">
-    <h2 id="lab-mine-title">{t('lab_mine')}</h2>
-    <form class="keys" onsubmit={saveAs}>
-      <label>
-        {t('lab_save_name')}
-        <input bind:value={saveName} maxlength="60" autocomplete="off" />
-      </label>
-      <button type="submit" disabled={!saveName.trim() || !circuit.parts.length}>
-        {t('lab_save')}
-      </button>
-    </form>
-    {#if saved.length}
-      <ul class="list">
-        {#each saved as c (c.id)}
-          <li class="saved">
-            <span>{c.name}</span>
-            <button type="button" onclick={() => open(c)}>{t('lab_open_saved')}</button>
-            <button
-              type="button"
-              aria-label={`${t('lab_remove')} ${c.name}`}
-              onclick={() => (saved = deleteCircuit(store() ?? undefined, c.id))}
-            >
-              {t('lab_remove')}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="muted">{t('lab_mine_none')}</p>
-    {/if}
-  </section>
-
-  <section class="panel" aria-labelledby="lab-snaps-title">
-    <h2 id="lab-snaps-title">{t('lab_snapshots')}</h2>
-    {#if snaps.length}
-      <ul class="list snaps">
-        {#each snaps as s (s.id)}
-          <li class="snap">
-            <p>
-              {when(s.at)} · {t(
-                s.program === null ? 'lab_snapshot_no_program' : 'lab_snapshot_program'
-              )}
-            </p>
-            <div class="pics">
-              {#each LAB_VIEWS as v (v)}
-                <a
-                  href={s.pictures[v]}
-                  download={`snapshot-${v}.png`}
-                  aria-label={t('lab_snapshot_save').replace('{n}', t(VIEW_NAMES[v]))}
-                >
-                  <img src={s.pictures[v]} alt={t(VIEW_NAMES[v])} />
-                </a>
-              {/each}
-            </div>
-            {#if s.serial}
-              <button type="button" onclick={() => s.serial && saveSerial(s.serial)}>
-                {t('lab_snapshot_serial')}
+  {#if saving}
+    <section class="panel" aria-labelledby="lab-mine-title">
+      <h2 id="lab-mine-title">{t('lab_mine')}</h2>
+      <form class="keys" onsubmit={saveAs}>
+        <label>
+          {t('lab_save_name')}
+          <input bind:value={saveName} maxlength="60" autocomplete="off" />
+        </label>
+        <button type="submit" disabled={!saveName.trim() || !circuit.parts.length}>
+          {t('lab_save')}
+        </button>
+      </form>
+      {#if saved.length}
+        <ul class="list">
+          {#each saved as c (c.id)}
+            <li class="saved">
+              <span>{c.name}</span>
+              <button type="button" onclick={() => open(c)}>{t('lab_open_saved')}</button>
+              <button
+                type="button"
+                aria-label={`${t('lab_remove')} ${c.name}`}
+                onclick={() => (saved = deleteCircuit(store() ?? undefined, c.id))}
+              >
+                {t('lab_remove')}
               </button>
-            {/if}
-            <button type="button" onclick={() => openSnapshot(s)}>{t('lab_snapshot_open')}</button>
-            <button
-              type="button"
-              aria-label={`${t('lab_remove')} ${when(s.at)}`}
-              onclick={() =>
-                void snapshots()
-                  .remove(s.id)
-                  .then((l) => (snaps = l))}
-            >
-              {t('lab_remove')}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="muted">{t('lab_snapshots_none')}</p>
-    {/if}
-    <p class="muted">{t('lab_snapshots_note')}</p>
-  </section>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('lab_mine_none')}</p>
+      {/if}
+    </section>
+  {/if}
+
+  {#if shows.snapshots}<section
+      class="panel"
+      aria-labelledby="lab-snaps-title"
+      data-guide="snapshots"
+    >
+      <h2 id="lab-snaps-title">{t('lab_snapshots')} <PanelHint at="snapshots" /></h2>
+      {#if snaps.length}
+        <ul class="list snaps">
+          {#each snaps as s (s.id)}
+            <li class="snap">
+              <p>
+                {when(s.at)} · {t(
+                  s.program === null ? 'lab_snapshot_no_program' : 'lab_snapshot_program'
+                )}
+              </p>
+              <div class="pics">
+                {#each LAB_VIEWS as v (v)}
+                  <a
+                    href={s.pictures[v]}
+                    download={`snapshot-${v}.png`}
+                    aria-label={t('lab_snapshot_save').replace('{n}', t(VIEW_NAMES[v]))}
+                  >
+                    <img src={s.pictures[v]} alt={t(VIEW_NAMES[v])} />
+                  </a>
+                {/each}
+              </div>
+              {#if s.serial}
+                <button type="button" onclick={() => s.serial && saveSerial(s.serial)}>
+                  {t('lab_snapshot_serial')}
+                </button>
+              {/if}
+              <button type="button" onclick={() => openSnapshot(s)}>
+                {t('lab_snapshot_open')}
+              </button>
+              <button
+                type="button"
+                aria-label={`${t('lab_remove')} ${when(s.at)}`}
+                onclick={() =>
+                  void snapshots()
+                    .remove(s.id)
+                    .then((l) => (snaps = l))}
+              >
+                {t('lab_remove')}
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('lab_snapshots_none')}</p>
+      {/if}
+      <p class="muted">{t('lab_snapshots_note')}</p>
+    </section>{/if}
 
   <p class="muted">{t('lab_saved_note')}</p>
   <p class="muted">{t('lab_real_safety')}</p>
@@ -1543,6 +1710,13 @@
   }
 
   /* One row that scrolls sideways, so the board stays near the top on a phone. */
+  .guides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: flex-end;
+  }
+
   .tray {
     flex-wrap: nowrap;
     overflow-x: auto;

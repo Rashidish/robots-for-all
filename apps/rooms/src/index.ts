@@ -2,9 +2,10 @@
 // Durable Object that is one room (ADR-0024). The room's rules are in room.ts; this file carries
 // WebSocket messages in and out, ticks every few seconds, and tells the database when the room
 // closes (counts and times only). Nothing is written to Durable Object storage: a room lives in
-// memory while people are in it and is gone when they leave.
+// memory while people are in it and is gone when they leave. Voice (BT-B) is in voice.ts.
 import { type Env, handle, roomCheck, roomClosed, type Ticket } from './handler';
 import { Room } from './room';
+import { Voice } from './voice';
 
 interface Socket {
   accept(): void;
@@ -21,6 +22,7 @@ const CHECK_EVERY = 4;
 
 export class RoomObject {
   private room: Room | null = null;
+  private voice: Voice | null = null;
   private roomId = '';
   private readonly sockets = new Map<string, Socket>();
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -44,6 +46,15 @@ export class RoomObject {
     }
     if (!this.room) {
       this.roomId = ticket.room;
+      const send = (to: string, message: object) =>
+        this.sockets.get(to)?.send(JSON.stringify(message));
+      const voice = new Voice(this.env, { fetch }, ticket.room, {
+        send,
+        broadcast: (message) => {
+          for (const id of this.sockets.keys()) send(id, message);
+        }
+      });
+      this.voice = voice;
       this.room = new Room(
         {
           send: (to, message) => this.sockets.get(to)?.send(JSON.stringify(message)),
@@ -51,6 +62,15 @@ export class RoomObject {
             const s = this.sockets.get(to);
             this.sockets.delete(to);
             s?.close(4000, reason);
+          },
+          voice: (event, from) => {
+            const present = this.room?.present() ?? { learners: [], adults: [] };
+            this.state.waitUntil?.(
+              (event === 'ask'
+                ? voice.ask(from.id, present)
+                : voice.report(from.id, from.kind)
+              ).catch(() => undefined)
+            );
           }
         },
         Date.now,
@@ -63,6 +83,8 @@ export class RoomObject {
       );
       this.timer = setInterval(() => {
         this.room?.tick();
+        if (this.room)
+          this.state.waitUntil?.(voice.tick(this.room.present()).catch(() => undefined));
         this.closeIfEmpty();
         this.ticks += 1;
         if (this.ticks % CHECK_EVERY === 0) this.state.waitUntil?.(this.checkSwitches());
@@ -85,6 +107,7 @@ export class RoomObject {
       // A rejoin replaces the old connection (BT-12).
       this.sockets.get(ticket.id)?.close(4000, 'replaced');
       this.sockets.set(ticket.id, server);
+      this.voiceChanged();
       server.addEventListener('message', (event) => {
         if (typeof event.data === 'string') this.room?.message(ticket.id, event.data);
       });
@@ -92,6 +115,7 @@ export class RoomObject {
         if (this.sockets.get(ticket.id) !== server) return;
         this.sockets.delete(ticket.id);
         this.room?.leave(ticket.id);
+        this.voiceChanged(ticket.id);
         this.closeIfEmpty();
       };
       server.addEventListener('close', gone);
@@ -107,8 +131,13 @@ export class RoomObject {
     try {
       const result = await roomCheck(this.env, { fetch }, this.roomId, this.room.learnerIds());
       if (!result || !this.room) return;
-      if (!result.open) this.room.closeAll('off');
-      else for (const id of result.off) this.room.remove(id, 'off');
+      if (!result.open) {
+        await this.voice?.close();
+        this.room.closeAll('off');
+      } else {
+        for (const id of result.off) this.room.remove(id, 'off');
+        if (result.off.length > 0) this.voiceChanged();
+      }
       this.closeIfEmpty();
     } catch {
       // The database couldn't be reached: try again at the next check.
@@ -117,10 +146,18 @@ export class RoomObject {
     }
   }
 
+  /** Someone joined or left: voice, if on, is checked again for the people now present (BT-14). */
+  private voiceChanged(gone?: string): void {
+    if (!this.voice || !this.room) return;
+    this.state.waitUntil?.(this.voice.changed(this.room.present(), gone).catch(() => undefined));
+  }
+
   private closeIfEmpty(): void {
     if (!this.room || !this.room.isEmpty) return;
     const stats = this.room.stats();
     this.room = null;
+    if (this.voice) this.state.waitUntil?.(this.voice.close().catch(() => undefined));
+    this.voice = null;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     const done = roomClosed(this.env, { fetch }, this.roomId, stats).catch(() => undefined);

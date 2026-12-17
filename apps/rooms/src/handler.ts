@@ -18,6 +18,10 @@ export interface Env {
   /** Signs tickets and room QR codes (a long random secret, `wrangler secret put ROOM_KEY`). */
   ROOM_KEY: string;
   ROOMS: RoomNamespace;
+  /** The live sessions media server, for Build together voice (BT-B); unset: no voice. */
+  LIVEKIT_URL?: string;
+  LIVEKIT_API_KEY?: string;
+  LIVEKIT_API_SECRET?: string;
 }
 
 export interface RoomNamespace {

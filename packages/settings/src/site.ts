@@ -72,7 +72,40 @@ export const FEATURES = [
   'voice',
   // VO-d1 (VO-11): Read to me on lesson pages (safety notes, then each step); a sub-switch of the
   // voice module, on.
-  'voice_lessons'
+  'voice_lessons',
+  // VO-d2a, VO-d2b (VO-11): Read to me for parents, on Try at home pages (the question, then the
+  // steps) and Listen on the weekly question in the inbox; a sub-switch of the voice module, on.
+  'voice_home',
+  // VO-d3 (VO-11): Read to me on Machines and Electronics topics (how it works, read aloud); a
+  // sub-switch of the voice module, on.
+  'voice_topics',
+  // Modules MOD-g4c (§5.8): Junior's Stories, a sub-switch of the Junior module, on.
+  'junior_stories',
+  // Modules MOD-g4d (§5.8): the lesson page's answer sheet link, a sub-switch of the lessons
+  // module, on (sheets already printed keep their codes).
+  'answer_sheets',
+  // VO-d4 (VO-11): Read to me on teacher course modules; a sub-switch of the voice module, on.
+  'voice_courses',
+  // VO-d5 (VO-11): spoken countdowns on the competition big screen; a sub-switch of the voice
+  // module, on.
+  'voice_events',
+  // Modules MOD-g4e (§5.8): the electronics lab's sub-switches, on. Saving: My circuits on the
+  // phone. Hand in: a lesson's hand-in asks for a circuit from the lab.
+  'lab_saving',
+  'lab_hand_in',
+  // Modules MOD-g4f (§5.8): the public certificate check page (/verify/), a sub-switch of the
+  // certificates module, on.
+  'cert_check',
+  // Guides GD-13 (docs/specs/guides.md): how-to guides in the tools, and the first-time tour.
+  'guides',
+  'guides_tour',
+  // Guides GD-5: the ? hints on a tool's panels, with Show me.
+  'guides_hints',
+  // Guides GD-12: anonymous counts of guides opened, finished and skipped (migration 0269).
+  'guides_counts',
+  // The teachers' CAPS reference page /caps/ and its links (owner, 2026-12-17: blocked until
+  // further notice, on the live site and the drafts preview alike).
+  'caps_page'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

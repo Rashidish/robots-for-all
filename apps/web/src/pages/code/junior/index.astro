@@ -7,6 +7,7 @@ import { localHref, m, pageLang } from '../../../i18n';
 import { juniorMissions } from '../../../junior/missions';
 import { getPartCards } from '../../../junior/part-cards';
 import { pageVoice } from '../../../voice/page-voice';
+import { featureOn } from '../../../site';
 
 // The page needs the boards and programs, not the planning facts (grades, term, CAPS codes): those
 // are for teachers (the build checks them; teacher tools list them), and leaving them out keeps the
@@ -64,9 +65,11 @@ const escapeText = (text: string) =>
   </p>
   <h1>{m.junior_title()}</h1>
   <p>{m.junior_intro()}</p>
-  <p class="for-stories">
-    <a href={localHref('/code/junior/stories/')}>{m.stories_link()} →</a>
-  </p>
+  {featureOn('junior_stories') && (
+    <p class="for-stories">
+      <a href={localHref('/code/junior/stories/')}>{m.stories_link()} →</a>
+    </p>
+  )}
   <p class="for-teachers">
     <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
   </p>

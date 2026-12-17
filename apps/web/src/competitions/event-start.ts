@@ -6,15 +6,17 @@ import Badges from '../components/Badges.svelte';
 import BigScreen from '../components/BigScreen.svelte';
 import EventDay from '../components/EventDay.svelte';
 import EventExports from '../components/EventExports.svelte';
+import type { ScreenVoice } from './callouts';
 
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  page: 'event' | 'screen' | 'badges' | 'exports'
+  page: 'event' | 'screen' | 'badges' | 'exports',
+  voice: ScreenVoice | null = null
 ): void {
   target.replaceChildren();
   if (page === 'event') mount(EventDay, { target, props: { labels } });
   else if (page === 'badges') mount(Badges, { target, props: { labels } });
   else if (page === 'exports') mount(EventExports, { target, props: { labels } });
-  else mount(BigScreen, { target, props: { labels } });
+  else mount(BigScreen, { target, props: { labels, voice } });
 }

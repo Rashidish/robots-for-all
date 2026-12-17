@@ -8,6 +8,8 @@
 // Alert intake (RS-g4a): Email Routing on alerts.robotsforall.org.za sends alerts@ to this Worker
 // (set in the dashboard, docs/deploy.md §11 step 6); ALERTS_FORWARD_TO, a verified destination, gets a
 // copy of each email.
+// Telemetry (RS-g2b): CLOUDFLARE_API_TOKEN (read-only analytics), CLOUDFLARE_ACCOUNT_ID and
+// CLOUDFLARE_ZONE_ID are secrets too (docs/deploy.md §11 step 7); unset, the Cloudflare figures are skipped.
 {
   "name": "robots-for-all-notify",
   "main": "src/index.ts",

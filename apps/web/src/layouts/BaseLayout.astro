@@ -8,6 +8,10 @@ import UpdateNotice from '../components/UpdateNotice.astro';
 import { localHref, m, pageLang } from '../i18n';
 import { basePath, siteLanguages } from '../site-languages';
 
+// The phone's browser bar, matched to the page background in each mode.
+const BAR_LIGHT = '#ffffff'; // real colour: --color-bg, light
+const BAR_DARK = '#0f1a1c'; // real colour: --color-bg, dark
+
 interface Props {
   /** Page title; the site name is added after it. Leave out on the home page. */
   title?: string;
@@ -41,8 +45,8 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1a1c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={BAR_LIGHT} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={BAR_DARK} media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

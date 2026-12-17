@@ -79,7 +79,20 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'libraries.narration', module: 'libraries', feature: 'narration' },
   { id: 'inventory.consumable_alerts', module: 'inventory', feature: 'inventory_alerts' },
   { id: 'inventory.individual_stored', module: 'inventory', feature: 'inventory_stored' },
-  { id: 'voice.lessons', module: 'voice', feature: 'voice_lessons' }
+  { id: 'voice.lessons', module: 'voice', feature: 'voice_lessons' },
+  { id: 'voice.home', module: 'voice', feature: 'voice_home' },
+  { id: 'voice.topics', module: 'voice', feature: 'voice_topics' },
+  { id: 'voice.courses', module: 'voice', feature: 'voice_courses' },
+  { id: 'voice.events', module: 'voice', feature: 'voice_events' },
+  { id: 'junior.stories', module: 'junior', feature: 'junior_stories' },
+  { id: 'lessons.answer_sheets', module: 'lessons', feature: 'answer_sheets' },
+  { id: 'lessons.caps_page', module: 'lessons', feature: 'caps_page' },
+  { id: 'electronics_lab.saving', module: 'electronics_lab', feature: 'lab_saving' },
+  { id: 'electronics_lab.hand_in', module: 'electronics_lab', feature: 'lab_hand_in' },
+  { id: 'certificates.check_page', module: 'certificates', feature: 'cert_check' },
+  { id: 'guides.tour', module: 'guides', feature: 'guides_tour' },
+  { id: 'guides.hints', module: 'guides', feature: 'guides_hints' },
+  { id: 'guides.counts', module: 'guides', feature: 'guides_counts' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */
@@ -251,6 +264,34 @@ export const LIMITS: readonly LimitDef[] = [
     ceiling: 120,
     levels: ALL_LEVELS,
     source: 'apps/rooms ROOM_MS'
+  },
+  {
+    id: 'build_together_voice.minutes_per_room',
+    module: 'build_together_voice',
+    kind: 'size',
+    unit: 'minutes',
+    per: 'class',
+    direction: 'max',
+    default: 30,
+    floor: 5,
+    ceiling: 120,
+    levels: ALL_LEVELS,
+    source: 'room_voice_check max_minutes'
+  },
+  {
+    id: 'build_together_voice.child_minutes_day',
+    module: 'build_together_voice',
+    kind: 'quota',
+    unit: 'minutes',
+    per: 'child',
+    window: 'day',
+    direction: 'max',
+    default: 30,
+    floor: 0,
+    ceiling: 120,
+    safety: true,
+    levels: ['platform'],
+    source: 'room_voice_check child_time'
   },
   {
     id: 'submissions.file_bytes',

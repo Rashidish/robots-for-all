@@ -1,0 +1,194 @@
+// Build together voice in the rooms service (build together spec BT-B2): tokens only while the
+// database allows, minutes added, voice ended for everyone on Report, a change or the cap.
+import { describe, expect, it } from 'vitest';
+import { Room } from './room';
+import { Voice, type VoiceEnv, type VoiceOut, voiceIdentity, voiceRoomName } from './voice';
+
+const ROOM = '11111111-1111-4111-8111-111111111111';
+const env: VoiceEnv = {
+  SUPABASE_URL: 'https://db.example',
+  SUPABASE_SERVICE_KEY: 'service',
+  ROOM_KEY: 'a-long-room-key-for-tests',
+  LIVEKIT_URL: 'wss://media.example',
+  LIVEKIT_API_KEY: 'key',
+  LIVEKIT_API_SECRET: 'secret-secret-secret-secret-secret'
+};
+
+function setUp(answers: Record<string, unknown>[], over: Partial<VoiceEnv> = {}) {
+  let clock = 1_000_000;
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const out: { to: string; m: VoiceOut }[] = [];
+  const fetchFake = (async (url: string, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+    calls.push({ url, body });
+    if (url.endsWith('/room_voice_check')) {
+      const a = answers.shift() ?? { allowed: true, why: null, max_minutes: 30, used_minutes: 0 };
+      return new Response(JSON.stringify(a), { status: 200 });
+    }
+    return new Response(
+      url.endsWith('/room_voice_used') || url.endsWith('/room_voice_minute') ? '1' : '',
+      { status: 200 }
+    );
+  }) as typeof fetch;
+  const voice = new Voice({ ...env, ...over }, { fetch: fetchFake, now: () => clock }, ROOM, {
+    send: (to, m) => out.push({ to, m }),
+    broadcast: (m) => out.push({ to: '*', m })
+  });
+  return {
+    voice,
+    calls,
+    out,
+    tick: (ms: number) => {
+      clock += ms;
+    }
+  };
+}
+const adults = { learners: [], adults: ['ann', 'ben'] };
+
+describe('Build together voice (BT-B2)', () => {
+  it('gives a microphone-only token for the room only when the database allows', async () => {
+    const s = setUp([{ allowed: true, why: null, max_minutes: 30, used_minutes: 4 }]);
+    await s.voice.ask('ann', adults);
+    const check = s.calls.find((c) => c.url.endsWith('/room_voice_check'));
+    expect(check?.body).toEqual({ p_room: ROOM, p_learners: [], p_adults: ['ann', 'ben'] });
+    const token = s.out.find((o) => o.m.t === 'voice_token');
+    expect(token?.to).toBe('ann');
+    if (token?.m.t !== 'voice_token') throw new Error('no token');
+    expect(token.m.minutesLeft).toBe(26);
+    expect(token.m.identity).toBe(await voiceIdentity(env.ROOM_KEY, ROOM, 'ann'));
+    expect(token.m.identity).not.toContain('ann');
+    const [, payload] = token.m.token.split('.');
+    const claims = JSON.parse(atob((payload ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as {
+      video: { room: string; canPublishSources: string[]; canPublishData: boolean };
+      name: string;
+    };
+    expect(claims.video).toMatchObject({
+      room: voiceRoomName(ROOM),
+      canPublishSources: ['microphone'],
+      canPublishData: false
+    });
+    expect(claims.name).toBe('');
+    expect(s.out.at(-1)).toEqual({
+      to: '*',
+      m: { t: 'voice_on', minutesLeft: 26, identities: { ann: token.m.identity }, children: false }
+    });
+    expect(s.voice.on).toBe(true);
+  });
+
+  it('refuses with the database’s reason; no media server, no voice', async () => {
+    const s = setUp([{ allowed: false, why: 'children', max_minutes: 30, used_minutes: 0 }]);
+    await s.voice.ask('ann', { learners: ['kid'], adults: ['ann'] });
+    expect(s.out).toEqual([{ to: 'ann', m: { t: 'voice_off', why: 'children' } }]);
+    expect(s.voice.on).toBe(false);
+
+    const none = setUp([], { LIVEKIT_URL: '' });
+    await none.voice.ask('ann', adults);
+    expect(none.out).toEqual([{ to: 'ann', m: { t: 'voice_off', why: 'unavailable' } }]);
+    expect(none.calls).toEqual([]);
+  });
+
+  it('adds a minute a minute and stops at the cap, deleting the media room', async () => {
+    const s = setUp([
+      { allowed: true, why: null, max_minutes: 2, used_minutes: 0 },
+      { allowed: true, why: null, max_minutes: 2, used_minutes: 1 },
+      { allowed: false, why: 'time', max_minutes: 2, used_minutes: 2 }
+    ]);
+    await s.voice.ask('ann', adults);
+    s.tick(30_000);
+    await s.voice.tick(adults);
+    expect(s.calls.filter((c) => c.url.endsWith('/room_voice_used'))).toHaveLength(0);
+    s.tick(30_000);
+    await s.voice.tick(adults);
+    s.tick(60_000);
+    await s.voice.tick(adults);
+    expect(s.calls.filter((c) => c.url.endsWith('/room_voice_used'))).toHaveLength(2);
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'time' } });
+    expect(s.calls.at(-1)?.url).toBe('https://media.example/twirp/livekit.RoomService/DeleteRoom');
+    expect(s.calls.at(-1)?.body).toEqual({ room: voiceRoomName(ROOM) });
+    // Asking again after the cap: refused without asking the database.
+    const before = s.calls.length;
+    await s.voice.ask('ben', adults);
+    expect(s.calls.length).toBe(before);
+    expect(s.out.at(-1)).toEqual({ to: 'ben', m: { t: 'voice_off', why: 'time' } });
+  });
+
+  it("children's voice: the sign on every phone, each child's minutes, the teacher's reasons (BT-C2)", async () => {
+    const kids = { learners: ['kim', 'lee'], adults: ['tess'] };
+    const s = setUp([
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 0, children: true },
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 1, children: true },
+      { allowed: false, why: 'child_time', max_minutes: 30, used_minutes: 2, children: false }
+    ]);
+    await s.voice.ask('kim', kids);
+    expect(s.out.at(-1)?.m).toMatchObject({ t: 'voice_on', children: true });
+    s.tick(60_000);
+    await s.voice.tick(kids);
+    const minute = s.calls.filter((c) => c.url.endsWith('/room_voice_minute'));
+    expect(minute).toHaveLength(1);
+    expect(minute[0]?.body).toEqual({ p_room: ROOM, p_learners: ['kim', 'lee'] });
+    expect(s.calls.filter((c) => c.url.endsWith('/room_voice_used'))).toHaveLength(0);
+    s.tick(60_000);
+    await s.voice.tick(kids);
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'child_time' } });
+    // A child's day is not the room's: another group may still ask (the database decides).
+    await s.voice.ask('lee', { learners: ['lee'], adults: ['tess'] });
+    expect(s.out.at(-2)?.m).toMatchObject({ t: 'voice_token' });
+    // The teacher's and the parent's reasons reach the phone as they are.
+    for (const why of ['teacher', 'consent'] as const) {
+      const t = setUp([{ allowed: false, why, max_minutes: 30, used_minutes: 0 }]);
+      await t.voice.ask('kim', kids);
+      expect(t.out).toEqual([{ to: 'kim', m: { t: 'voice_off', why } }]);
+    }
+  });
+
+  it('someone joining who changes the answer ends voice for everyone', async () => {
+    const s = setUp([
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 0 },
+      { allowed: true, why: null, max_minutes: 30, used_minutes: 0 },
+      { allowed: false, why: 'guardian', max_minutes: 30, used_minutes: 0 }
+    ]);
+    await s.voice.ask('mum', { learners: ['kid'], adults: ['mum'] });
+    // A second parent of the same child: still on, and the newcomer hears that.
+    await s.voice.changed({ learners: ['kid'], adults: ['mum', 'dad'] });
+    expect(s.out.at(-1)?.m.t).toBe('voice_on');
+    // Another family's adult: off at once.
+    await s.voice.changed({ learners: ['kid'], adults: ['mum', 'dad', 'stranger'] });
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'guardian' } });
+    expect(s.voice.on).toBe(false);
+  });
+
+  it('Report logs who, ends voice for the rest of the room and never asks again', async () => {
+    const s = setUp([{ allowed: true, why: null, max_minutes: 30, used_minutes: 0 }]);
+    await s.voice.ask('ann', adults);
+    await s.voice.report('ben', 'adult');
+    const report = s.calls.find((c) => c.url.endsWith('/room_voice_report'));
+    expect(report?.body).toEqual({ p_room: ROOM, p_learner: null, p_user: 'ben' });
+    expect(s.out.at(-1)).toEqual({ to: '*', m: { t: 'voice_off', why: 'reported' } });
+    const before = s.calls.length;
+    await s.voice.ask('ann', adults);
+    expect(s.calls.length).toBe(before);
+    expect(s.out.at(-1)).toEqual({ to: 'ann', m: { t: 'voice_off', why: 'reported' } });
+  });
+
+  it('the room passes voice asks and reports to the service', () => {
+    const events: string[] = [];
+    let clock = 5_000_000;
+    const room = new Room(
+      {
+        send: () => undefined,
+        close: () => undefined,
+        voice: (event, from) => events.push(`${event}:${from.id}`)
+      },
+      () => clock,
+      'staff'
+    );
+    room.join({ id: 'ann', kind: 'adult', name: 'Ann', avatar: 'robot', guardianOf: [] });
+    room.join({ id: 'ben', kind: 'adult', name: 'Ben', avatar: 'robot', guardianOf: [] });
+    room.message('ann', JSON.stringify({ t: 'voice' }));
+    room.message('ann', JSON.stringify({ t: 'voice' })); // too soon: ignored
+    clock += 1500;
+    room.message('ben', JSON.stringify({ t: 'report' }));
+    expect(events).toEqual(['ask:ann', 'report:ben']);
+    expect(room.present()).toEqual({ learners: [], adults: ['ann', 'ben'] });
+  });
+});

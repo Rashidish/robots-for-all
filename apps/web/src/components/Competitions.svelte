@@ -9,6 +9,8 @@
   import CompetitionJudges from './CompetitionJudges.svelte';
   import CompetitionResults from './CompetitionResults.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
+  import BuildGallery from './BuildGallery.svelte';
+  import GalleryReview from './GalleryReview.svelte';
   import Leaderboard from './Leaderboard.svelte';
   import type { RoundChoice } from '../competitions/rounds';
   import MatchSetup from './MatchSetup.svelte';
@@ -33,6 +35,7 @@
     emptyForm,
     ENTRY,
     FORMATS,
+    hasEventDay,
     formFrom,
     challengeArgs,
     formProblems,
@@ -112,6 +115,8 @@
   let loaded = $state(false);
   // Leaderboards open under their card (CPT-3); ?c=<id> opens one from a shared link.
   let boards = $state<Record<string, boolean>>({});
+  // Remote build galleries opened on the page (SUB-4d4b).
+  let galleries = $state<Record<string, boolean>>({});
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -396,8 +401,18 @@
               {#if c.state === 'open' && isTryIt(c.format)}
                 <a href="../machines/round/">{t('comp_round_enter')}</a>
               {/if}
+              {#if c.format === 'build_remote' && c.state === 'closed'}
+                <button
+                  type="button"
+                  aria-expanded={galleries[c.id] ?? false}
+                  onclick={() => (galleries[c.id] = !galleries[c.id])}
+                >
+                  {t('comp_gallery_public_title')}
+                </button>
+              {/if}
             </div>
             {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} {switches} />{/if}
+            {#if galleries[c.id]}<BuildGallery id={c.id} {labels} {client} />{/if}
           {/if}
         </li>
       {/each}
@@ -446,12 +461,12 @@
         {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
         {#if isRobot(c.format) && c.status === 'open'}
-          <CompetitionJudges id={c.id} {labels} {client} />
+          <CompetitionJudges id={c.id} {labels} {client} eventDays={hasEventDay(c.format)} />
         {/if}
         {#if c.format === 'robot_match' && c.status === 'open'}
           <MatchSetup id={c.id} {labels} {client} />
         {/if}
-        {#if isRobot(c.format) && c.status === 'open'}
+        {#if hasEventDay(c.format) && c.status === 'open'}
           <JudgingSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'draft' || c.status === 'open'}
@@ -463,6 +478,9 @@
         {/if}
         {#if switches.guests && (c.status === 'draft' || c.status === 'open')}
           <GuestTeams id={c.id} status={c.status} {labels} {client} />
+        {/if}
+        {#if c.format === 'build_remote' && c.status !== 'draft'}
+          <GalleryReview id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
           <CompetitionResults id={c.id} {labels} {client} />

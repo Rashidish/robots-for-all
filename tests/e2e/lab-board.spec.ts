@@ -5,6 +5,8 @@ import { expect, test } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    // These tests use every tool, so the lab shows everything (guides GD-7: a new device starts at stage 1).
+    localStorage.setItem('rfa-lab-everything', '1');
     if (!localStorage.getItem('rfa-lab-view')) localStorage.setItem('rfa-lab-view', 'board');
   });
 });

@@ -6,6 +6,7 @@
   import Children from './Children.svelte';
   import Family from './Family.svelte';
   import ParentPanel from './ParentPanel.svelte';
+  import type { WeeklyVoice } from '../voice/weekly-voice';
   import Personal from './Personal.svelte';
   import Organisations from './Organisations.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
@@ -24,6 +25,8 @@
     guests?: boolean;
     /** Live help sessions are on (LS-7c2): parents may get reminders by WhatsApp. */
     live?: boolean;
+    /** Listen to the weekly question in the inbox (voice VO-d2b), or null when off. */
+    weeklyVoice?: WeeklyVoice | null;
   }
   let {
     labels,
@@ -32,7 +35,8 @@
     channels = false,
     formal = false,
     guests = false,
-    live = false
+    live = false,
+    weeklyVoice = null
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -249,7 +253,7 @@
       <WhoPrompt {client} {labels} />
       <ConfidencePrompt {client} {labels} />
       <Children {client} {labels} {helper} />
-      <ParentPanel {client} {labels} {channels} {live} />
+      <ParentPanel {client} {labels} {channels} {live} {weeklyVoice} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
       {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} {guests} />{/key}

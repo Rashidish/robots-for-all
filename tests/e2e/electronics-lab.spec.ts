@@ -8,6 +8,8 @@ import type { Circuit } from '../../packages/circuit/src/model';
 // opening in Breakout first and a lesson's lock are in electronics-lab-views.spec.ts (EL-f2).
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    // These tests use every tool, so the lab shows everything (guides GD-7: a new device starts at stage 1).
+    localStorage.setItem('rfa-lab-everything', '1');
     if (!localStorage.getItem('rfa-lab-view')) localStorage.setItem('rfa-lab-view', 'board');
   });
 });
@@ -621,6 +623,12 @@ test.describe('The micro:bit lab lessons (electronics lab EL-e3)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page).toHaveURL(/\/code\//);
     await expect(page.locator('.blocklySvg').first()).toBeVisible({ timeout: 15_000 });
+    // The editor starts in frame-sized steps (PERF-1): wait until the starter is in My programs.
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('rfa-code-v1') ?? ''), {
+        timeout: 15_000
+      })
+      .toContain('LED on P0');
 
     await page.goto('/lessons/p2-lab-06/');
     const section = page.getByRole('region', { name: 'Try it in the lab' });
@@ -669,7 +677,9 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     // The battery pack stands in for the board: its + and − are the pins; the resistor and the
     // LED are beside it, each leg tagged with what it joins.
     await expect(breakout.locator('g.part')).toHaveCount(2);
-    await expect(breakout.locator('path.wire')).toHaveCount(2);
+    await expect(breakout.locator('path.wire:not(.join)')).toHaveCount(2);
+    // EL-13a: the resistor and the LED meet on the breadboard: one wire between them.
+    await expect(breakout.locator('path.join')).toHaveCount(1);
     await expect(section.getByRole('button', { name: 'r1 a → +' })).toBeVisible();
     await expect(section.getByRole('button', { name: 'led1 − short leg → −' })).toBeVisible();
     // Tap a part to choose it.
@@ -718,7 +728,8 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await expect(page.getByRole('button', { name: 'r1 b → P0' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'led1 + long leg → r1 a' })).toBeVisible();
     const breakout = page.getByRole('img', { name: 'Breakout' });
-    await expect(breakout.locator('path.wire')).toHaveCount(2);
+    await expect(breakout.locator('path.wire:not(.join)')).toHaveCount(2);
+    await expect(breakout.locator('path.join')).toHaveCount(1);
     // Every change can be undone.
     await page.getByRole('button', { name: 'Undo' }).first().click();
     await expect(page.getByRole('button', { name: 'r1 b → not joined' })).toBeVisible();

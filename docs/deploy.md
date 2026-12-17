@@ -132,6 +132,19 @@ Do these once, in this order:
    which show drafts). Then add the custom domain `drafts.robotsforall.org.za` as a CNAME to
    `drafts.robot-for-all.pages.dev`, and add it to the same Cloudflare Access application as the
    back office.
+8a. **The drafts wipe** (owner, 2026-12-17, after a drafts link reached people outside the
+   team): the drafts preview is built with `WIPE_DEVICES=true` (`.github/workflows/deploy.yml`).
+   Its `sw.js` is then a wipe worker (`apps/web/src/sw/wipe-template.js`): a device that opens
+   the drafts preview again, online, takes it on its usual update check, deletes every page and
+   file the site kept on it, and drops the service worker, so the next page comes fresh from the
+   network (and a page that is no longer built, such as `/caps/` while `caps_page` is off, is
+   gone). `/sw.js` also sends `Clear-Site-Data: "cache"`. Learners' own saved work is not
+   touched, and the live site is never wiped (the build refuses `WIPE_DEVICES` with
+   `SHOW_DRAFTS=false`). **Order:** leave the wipe running for a few days, *then* switch on the
+   Access policy in step 8; once Access is on, an old device can no longer fetch the wipe, so it
+   only keeps what it already had. With Access on, remove the `WIPE_DEVICES` line so reviewers
+   get offline pages again. Nothing can remove copies, prints or screenshots already taken, or
+   reach a device that stays offline.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
 10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add
@@ -354,6 +367,21 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
    - The Worker accepts only mail whose DKIM and SPF passed for a listed sender domain (from the
      `Authentication-Results` header Cloudflare's mail servers add). If the test is refused, check that
      header in the forwarded copy's source and tell the builder: the check is in `apps/notify/src/intake.ts`.
+7. **Telemetry from Cloudflare (resilience and security RS-g2b, RS-5):** every five minutes the
+   Worker reads the site's and Workers' figures (requests, bandwidth, firewall events, Worker errors and
+   CPU time) for the back office's **Capacity**. Until these are set the job is skipped and Capacity
+   shows *telemetry* as never run.
+   - In Cloudflare, **My Profile → API Tokens → Create Token → Custom token** with only **Account →
+     Account Analytics → Read** and **Zone → Analytics → Read** for `robotsforall.org.za`. Nothing else.
+   - Then, in `apps/notify`:
+     ```
+     npx wrangler secret put CLOUDFLARE_API_TOKEN
+     npx wrangler secret put CLOUDFLARE_ACCOUNT_ID
+     npx wrangler secret put CLOUDFLARE_ZONE_ID
+     ```
+     (the account id and zone id are on the domain's **Overview** page, under *API*).
+   - Within ten minutes, Capacity's *telemetry* heartbeat should show a time and the Cloudflare figures a
+     value. If not, tell the builder: the query is in `apps/notify/src/cloudflare.ts`.
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between
@@ -410,6 +438,15 @@ Do these once:
    `ROOMS_DEPLOY` = `true`. The deploy checks that the live service refuses a ticket without a sign-in.
 4. **Switch Build together on** in the back office when the editor side is ready (BT-A2 and BT-A3). It
    starts off.
+5. **Voice (BT-B, optional):** the rooms service hands out push-to-talk tokens for the same media server
+   as live sessions (§ live sessions above). Give it the same three values, from `apps/rooms`:
+   ```
+   npx wrangler secret put LIVEKIT_URL
+   npx wrangler secret put LIVEKIT_API_KEY
+   npx wrangler secret put LIVEKIT_API_SECRET
+   ```
+   Without them voice says "not available" and everything else works. Then switch voice on for adults
+   and/or families in the back office (Configuration → Build together → Voice); both start off.
 
 Costs (ADR-0024): each room is a Durable Object that is awake only while people are connected; edits are
 small WebSocket messages. Logs are off.

@@ -310,6 +310,14 @@ export const RPC = new Set([
   'face_blur_on',
   'my_video_rules',
   'my_children_video',
+  'my_children_build_gallery',
+  'set_build_gallery_consent',
+  // Voice for children in Build together (BT-C, migration 0259).
+  'children_voice_notice',
+  'my_children_build_voice',
+  'set_build_voice_consent',
+  'class_room_voice',
+  'set_room_voice',
   'set_video_consent',
   // AI checks of hand-ins (submissions SUB-4a, migrations 0223, 0224).
   'set_ai_checks_consent',
@@ -366,6 +374,18 @@ export const RPC = new Set([
   'hand_in_task',
   // A solved Try it challenge handed in (migration 0211).
   'hand_in_challenge',
+  // Remote build challenges: team hand-ins and what judges see (SUB-4d, migration 0255).
+  'hand_in_competition',
+  'competition_hand_ins',
+  'competition_ai_first_scores',
+  'competition_gallery_public',
+  'competition_gallery_state',
+  'competition_gallery_queue',
+  'set_competition_gallery',
+  'review_gallery_entry',
+  'remove_gallery_entry',
+  'my_competition_hand_ins',
+  'my_remote_builds',
   'collect_task',
   'save_mark',
   'release_marks',

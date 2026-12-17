@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.10 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 1.17 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -147,7 +147,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/compete        Competition service: replays simulator entries and is the only writer of competition scores (Worker on /compete/, ADR-0025)
 /apps/lessonstore    Foundation lesson store: the only writer of foundations' own lessons, which members read through it (Worker on /lesson-store/, ADR-0028)
 /apps/live           Live help sessions: the only holder of the media server's key (Worker on /live/api/, ADR-0022)
-/packages/ui         Shared, accessible UI components
+/packages/ui         Shared, accessible UI: the guide engine (guides GD-1)
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
 /packages/events     Event blocks: settings schemas, scoring, ranking, pairing and knockout logic (event builder spec)
@@ -177,7 +177,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
 /content/parts       Parts catalogue (catalogue.json): every buyable part once, with a dated rand range, how it's shared, voltage and battery; lessons name parts by id; stores.json: the shops Where to buy links to (shown once a person checks them)
-/content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson
+/content/home        Weekly national questions for parents (questions.json); Try at home lives in each lesson; voice/<lang>.json: reviewed voice notes of the weekly questions (VO-d2b)
 /content/events      Event templates: <id>/template.json built from event blocks, plus pictures and printable sheets (reviewed)
 /content/seasons     Seasons: three courses per theme, one per grade band, plus badge (JSON + SVG)
 /content/badges      Badges: rule (JSON) + picture without words (SVG); words in content/i18n as badge_<id>_name/_about
@@ -229,6 +229,7 @@ starter_program: null    # Phase 2+: programs/<name>.rfa.json in the lesson fold
 world: null              # Phase 2+: robot world it opens in: content/worlds/<id>.json
 lab: null                # electronics lab on the page with this starting circuit: content/circuits/<id>.json
 lab_view: null           # with lab: locks the lab to one view, breakout | board | diagram (electronics lab EL-16)
+lab_stage: null          # with lab: how much of the lab shows, 1–4 (guides GD-7; null shows everything)
 machine_drive: null      # with a starter_program: a Machines topic whose Try it machine the motor turns in the editor (machines TI-16)
 hardware: none           # none | microbit | microbit-motor
 controllers: [microbit-v2] # boards it works with: ids in content/controllers (default micro:bit V2)
@@ -323,7 +324,7 @@ translate: npm run translation-hash -- <lesson, topic or map id>   # translated_
 sheets:    npm run build && npm run sheet-codes   # after changing a lesson: keep its new sheet code
 safety:    ANTHROPIC_API_KEY=... npm run helper-safety -- <model> [adult prompt] [child prompt]   # the helper's safety test set, live
 calibrate: ANTHROPIC_API_KEY=... npm run library-calibrate -- --photos <folder> [--record]   # the library judge's calibration set, live (PL-22)
-voice:     npm run voice-make -- --kind <cyber|machines|electronics|lessons> --id <topic or lesson> --voice <voice> --credit "…" [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2)
+voice:     npm run voice-make -- --kind <cyber|machines|electronics|lessons|home|weekly|courses> --id <topic or lesson> --voice <voice> --credit "…" [--pronunciations <list.json>]   # Read to me files, own machine only (VO-a2)
 load:      LOAD_TARGET=<staging> LOAD_CONFIRM=<its host> npm run load-test -- <scenario>   # load test, never the live site (RS-1, docs/load-tests.md)
 ```
 Always commit `package-lock.json` changes; CI installs with `npm ci` and fails if it is out of date.
@@ -469,3 +470,10 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.08 | 2026-12-16 | Repo layout: `content/voice` (voice VO-c1: reviewed phrase recordings, played before the phone's voice) |
 | 1.09 | 2026-12-16 | Commands: `npm run voice-make`, Read to me files made on our own machine with Kokoro (voice VO-a2a) |
 | 1.10 | 2026-12-16 | Commands: `npm run voice-make` makes lesson files too (safety notes first; voice VO-a2b1) |
+| 1.11 | 2026-12-16 | Commands: `npm run voice-make --kind home` makes Try at home files (the parent's question, then the steps; voice VO-d2a) |
+| 1.12 | 2026-12-16 | Repo layout: `content/home/voice` (voice VO-d2b: the weekly questions' voice notes); commands: `voice-make --kind weekly` |
+| 1.13 | 2026-12-16 | Commands: `voice-make --kind courses` makes teacher course module files (in `content/courses/modules/<id>/narration`; voice VO-d4) |
+| 1.14 | 2026-12-17 | Logged from the planning chat: §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`); guides GD-a: the guide engine in `packages/ui` |
+| 1.15 | 2026-12-17 | Lesson format: `lab_stage` (guides GD-b1: the lab's four stages; a lesson sets the stage and raises the device's) |
+| 1.16 | 2026-12-17 | Guides reviewed and withdrawn in the back office (guides GD-a2, migration 0266) |
+| 1.17 | 2026-12-17 | Logged from the planning chat (#619): §2.6 registering is free and anyone can try the first 5 of everything (`docs/specs/access-and-profile.md`); §7 learners' birth year and month approved for impact age groups and event categories; §7 full names at events only under `docs/specs/event-names.md` |

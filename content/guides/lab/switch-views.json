@@ -1,0 +1,25 @@
+{
+  "kind": "task",
+  "title": "guide_lab_views_title",
+  "stage": 2,
+  "steps": [
+    {
+      "control": "views",
+      "say": "guide_lab_views_breakout"
+    },
+    {
+      "control": "views",
+      "say": "guide_lab_views_board"
+    },
+    {
+      "control": "views",
+      "say": "guide_lab_views_diagram"
+    }
+  ],
+  "hint": {
+    "at": "views",
+    "say": "guide_lab_views_hint"
+  },
+  "status": "in_review",
+  "reviewed_by": null
+}

@@ -8,6 +8,7 @@ import { labShop } from '../parts/lab-shop';
 import type { GoalCheck } from '../lab/goal';
 import type { Guide } from '../lab/guide';
 import { getTopics } from '../topics/load';
+import { toolHelp } from '../guides/page';
 
 interface Props {
   /** The circuit's id (content/circuits/<id>.json), for keeping each page's circuit apart. */
@@ -23,6 +24,8 @@ interface Props {
   kitTopics?: string[];
   /** The lesson's `lab_view` (EL-16): the lab stays in that view. */
   lockView?: 'breakout' | 'board' | 'diagram' | null;
+  /** The lesson's `lab_stage` (guides GD-7); null on topic pages (the device's own stage). */
+  stage?: number | null;
 }
 const {
   id,
@@ -31,7 +34,8 @@ const {
   goal = null,
   guide = null,
   kitTopics = [],
-  lockView = null
+  lockView = null,
+  stage = null
 } = Astro.props;
 const topics = (await getTopics('electronics')).map((topic) => topic.id);
 const labels = Object.fromEntries(
@@ -48,6 +52,7 @@ const labels = Object.fromEntries(
     ])
 );
 const shop = await labShop();
+const help = toolHelp('lab');
 ---
 
 <section class="lab-embed" aria-labelledby="lab-embed-title">
@@ -64,6 +69,8 @@ const shop = await labShop();
     data-topics={JSON.stringify(topics)}
     data-kit={JSON.stringify(kitTopics)}
     data-lock={lockView ?? ''}
+    data-stage={stage ?? ''}
+    data-help={JSON.stringify(help)}
   >
     <button type="button" class="button lab-embed-open">
       {m.lab_embed_open()}
@@ -72,8 +79,21 @@ const shop = await labShop();
 </section>
 
 <script>
+  import { askGuide, GUIDE_ASK_EVENT } from '../../../../packages/ui/src/guide';
+
   for (const target of document.querySelectorAll<HTMLElement>('.lab-embed-target')) {
-    target.querySelector('.lab-embed-open')?.addEventListener('click', () => {
+    // Show me from the helper before the lab is open (guides GD-c3): open it, then pass the ask
+    // on. Only guides this lab has are taken, so the helper's button goes for any other.
+    const help = JSON.parse(target.dataset['help'] ?? '{}') as { howTo?: { id: string }[] };
+    const ids = new Set((help.howTo ?? []).map((g) => g.id));
+    const waiting = (event: Event) => {
+      const detail = (event as CustomEvent<{ tool?: string; id?: string } | null>).detail;
+      if (detail?.tool !== 'lab' || !detail.id || !ids.has(detail.id)) return;
+      event.preventDefault();
+      const id = detail.id;
+      void open().then(() => askGuide(document, { tool: 'lab', id }));
+    };
+    const open = () => {
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
@@ -82,13 +102,17 @@ const shop = await labShop();
       const topics = JSON.parse(target.dataset['topics'] ?? '[]') as string[];
       const kitTopics = JSON.parse(target.dataset['kit'] ?? '[]') as string[];
       const lock = target.dataset['lock'];
+      const stageText = target.dataset['stage'];
+      const stage = stageText ? Number(stageText) : null;
+      const help = JSON.parse(target.dataset['help'] ?? '{}') as Record<string, unknown>;
       const lockView = lock === 'breakout' || lock === 'board' || lock === 'diagram' ? lock : null;
       const shop = JSON.parse(target.dataset['shop'] ?? '{}') as Record<
         string,
         { name: string; zar: [number, number] }
       >;
-      void Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
-        ([{ mount }, { default: CircuitLab }]) => {
+      return Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
+        ([{ mount, flushSync }, { default: CircuitLab }]) => {
+          document.removeEventListener(GUIDE_ASK_EVENT, waiting);
           target.replaceChildren();
           mount(CircuitLab, {
             target,
@@ -101,12 +125,18 @@ const shop = await labShop();
               topics,
               kitTopics,
               lockView,
+              stage,
+              ...help,
               ...(storeKey ? { storeKey } : {})
             }
           });
+          // The lab's own listener for the helper's Show me is now in place (guides GD-c3).
+          flushSync();
         }
       );
-    });
+    };
+    target.querySelector('.lab-embed-open')?.addEventListener('click', () => void open());
+    if (ids.size) document.addEventListener(GUIDE_ASK_EVENT, waiting);
   }
 </script>
 

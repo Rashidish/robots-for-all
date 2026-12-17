@@ -1,14 +1,16 @@
 // Cloudflare Worker entry for the AI helper (route robotsforall.org.za/helper/*), its daily job
 // and, every five minutes, the community project library's AI judge (project library PL-a2) and
 // the back office's CAPS code suggestions (caps-reference CR-5) and foundations' AI lesson
-// drafts (foundations FO-26 to FO-29), AI checks of hand-ins (submissions SUB-4a) and AI first
-// moderation of formal tasks and marking (assessment ASM-8a, ASM-8b).
+// drafts (foundations FO-26 to FO-29), AI checks of hand-ins (submissions SUB-4a), the AI's first
+// score of remote builds (SUB-4d3) and AI first moderation of formal tasks and marking
+// (assessment ASM-8a, ASM-8b).
 import { CAPS_SCHEMA, runCapsSuggest } from './caps.ts';
 import { CHECK_SCHEMA, runChecks } from './checks.ts';
 import { type DailyEnv, runDaily } from './daily.ts';
 import { DRAFT_SCHEMA, runFoundationDrafts } from './draft.ts';
 import { handle } from './handler.ts';
 import { MARK_REVIEW_SCHEMA, runMarkReviews } from './markReview.ts';
+import { BUILD_SCHEMA, runRemoteBuilds } from './remote-builds.ts';
 import { CHECKLIST_SCHEMA, type JudgeEnv, runJudge } from './judge.ts';
 import { anthropicJudge } from './providers/anthropic.ts';
 import { TASK_REVIEW_SCHEMA, runTaskReviews } from './taskReview.ts';
@@ -48,6 +50,12 @@ export default {
         : undefined;
       ctx.waitUntil(
         runChecks(env, { fetch, now: Date.now, ...(checker ? { judge: checker } : {}) })
+      );
+      const scorer = env.ANTHROPIC_API_KEY
+        ? anthropicJudge(env.ANTHROPIC_API_KEY, BUILD_SCHEMA)
+        : undefined;
+      ctx.waitUntil(
+        runRemoteBuilds(env, { fetch, now: Date.now, ...(scorer ? { judge: scorer } : {}) })
       );
       const moderator = env.ANTHROPIC_API_KEY
         ? anthropicJudge(env.ANTHROPIC_API_KEY, TASK_REVIEW_SCHEMA)

@@ -129,6 +129,19 @@
   let videoSwitch = $state(false);
   let videoOn = $state<Record<string, boolean>>({});
   let videoConsent = $state<Record<string, boolean>>({});
+  // The remote build gallery (submissions SUB-4d4b): the parent's own consent, shown only while
+  // the `remote_build_gallery` legal switch is on (the database checks it on every read too).
+  const GALLERY_NOTICE = '1.0';
+  // Voice for children in Build together (BT-C3a): the parent's consent, shown only while the
+  // `children_voice` legal switch is on. The wording's version comes from the database, because a
+  // new wording turns the switch off and old consents stop counting (BT-18).
+  let buildVoiceSwitch = $state(false);
+  let buildVoiceNotice = $state<string | null>(null);
+  let buildVoiceOn = $state<Record<string, boolean>>({});
+  let buildVoiceConsent = $state<Record<string, boolean>>({});
+  let gallerySwitch = $state(false);
+  let galleryOn = $state<Record<string, boolean>>({});
+  let galleryConsent = $state<Record<string, boolean>>({});
 
   // Foundations FO-45 (migration 0194): the foundation's agreement has ended; the family chooses
   // to keep the profile with us or delete it (the portfolio is offered first).
@@ -200,7 +213,55 @@
           .catch(() => null)) ?? [];
       videoOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.video]));
     }
+    gallerySwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'remote_build_gallery' })
+        .catch(() => null)) === true;
+    if (gallerySwitch) {
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; gallery_on: boolean }[] | null>('my_children_build_gallery')
+          .catch(() => null)) ?? [];
+      galleryOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.gallery_on]));
+    }
+    buildVoiceSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'children_voice' })
+        .catch(() => null)) === true;
+    if (buildVoiceSwitch) {
+      buildVoiceNotice =
+        (await client.rpc<string | null>('children_voice_notice').catch(() => null)) ?? null;
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; voice_on: boolean }[] | null>('my_children_build_voice')
+          .catch(() => null)) ?? [];
+      buildVoiceOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.voice_on]));
+    }
   }
+
+  const setBuildVoice = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_build_voice_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? buildVoiceNotice : null
+      });
+      buildVoiceOn[child.id] = on;
+      buildVoiceConsent[child.id] = false;
+      message = on ? t('children_build_voice_turned_on') : t('children_build_voice_turned_off');
+    });
+
+  const setGallery = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_build_gallery_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? GALLERY_NOTICE : null
+      });
+      galleryOn[child.id] = on;
+      galleryConsent[child.id] = false;
+      message = on ? t('children_gallery_turned_on') : t('children_gallery_turned_off');
+    });
 
   const setVideo = (child: Child, on: boolean) =>
     run(async () => {
@@ -716,6 +777,74 @@
             {/if}
           </details>
         {/if}
+        {#if buildVoiceSwitch && buildVoiceNotice}
+          <details class="helper-control" data-testid="build-voice-control">
+            <summary>
+              {t('children_build_voice_title')}:
+              <strong>
+                {buildVoiceOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_build_voice_about')}</p>
+            {#if buildVoiceOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setBuildVoice(child, false)}
+              >
+                {t('children_build_voice_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={buildVoiceConsent[child.id]} />
+                {t('children_build_voice_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !buildVoiceConsent[child.id]}
+                onclick={() => setBuildVoice(child, true)}
+              >
+                {t('children_build_voice_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if gallerySwitch}
+          <details class="helper-control" data-testid="gallery-control">
+            <summary>
+              {t('children_gallery_title')}:
+              <strong>
+                {galleryOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_gallery_about')}</p>
+            {#if galleryOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setGallery(child, false)}
+              >
+                {t('children_gallery_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={galleryConsent[child.id]} />
+                {t('children_gallery_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !galleryConsent[child.id]}
+                onclick={() => setGallery(child, true)}
+              >
+                {t('children_gallery_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
         {#if videoSwitch}
           <details class="helper-control" data-testid="video-control">
             <summary>
@@ -928,7 +1057,7 @@
   }
   .button.danger {
     background: var(--color-error);
-    color: #fff;
+    color: var(--color-bg);
   }
   .button:disabled {
     opacity: 0.6;

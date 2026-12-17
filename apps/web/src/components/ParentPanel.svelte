@@ -12,6 +12,7 @@
   import ParentInbox from './ParentInbox.svelte';
   import ParentLiveReminders from './ParentLiveReminders.svelte';
   import ParentProjects from './ParentProjects.svelte';
+  import type { WeeklyVoice } from '../voice/weekly-voice';
 
   interface Props {
     client: AccountClient;
@@ -22,8 +23,17 @@
     channels?: boolean;
     /** Live help sessions are on: reminders by WhatsApp (LS-7c2). */
     live?: boolean;
+    /** Listen to the weekly question (voice VO-d2b), or null when off. */
+    weeklyVoice?: WeeklyVoice | null;
   }
-  let { client, labels, inbox = true, channels = false, live = false }: Props = $props();
+  let {
+    client,
+    labels,
+    inbox = true,
+    channels = false,
+    live = false,
+    weeklyVoice = null
+  }: Props = $props();
   let settings = $state<ParentSettings | null>(null);
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
@@ -41,7 +51,7 @@
   {#if inbox}
     <ParentProjects {client} {labels} />
     <ParentBoards {client} {labels} />
-    <ParentInbox {client} {labels} {lang} />
+    <ParentInbox {client} {labels} {lang} voice={weeklyVoice} />
     <ParentBadges {client} {labels} {lang} />
   {/if}
   {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}

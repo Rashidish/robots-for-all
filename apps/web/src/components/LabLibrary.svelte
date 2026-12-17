@@ -45,7 +45,7 @@
   }
 </script>
 
-<button type="button" class="open" onclick={show}>{t('lab_library')}</button>
+<button type="button" class="open" data-guide="library" onclick={show}>{t('lab_library')}</button>
 
 <dialog
   bind:this={dialog}
@@ -120,7 +120,7 @@
     color: var(--color-text);
   }
   .library::backdrop {
-    background: rgb(11 46 51 / 50%);
+    background: color-mix(in srgb, var(--color-on-soft) 50%, transparent);
   }
   .head {
     display: flex;

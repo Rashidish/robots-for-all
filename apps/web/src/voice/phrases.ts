@@ -85,23 +85,32 @@ const audio = import.meta.glob<string>('../../../../content/voice/phrases/*.{opu
 });
 const FOLDER = '../../../../content/voice/phrases/';
 
-/** The reviewed phrases in a language for a page, or null. A list with problems fails the build. */
-export function phrasesFor(lang: string): PagePhrases | null {
-  const data = lists[`${FOLDER}${lang}.json`];
+/**
+ * A phrase list as a page gets it (only once reviewed), its audio as built URLs; null when absent
+ * or unreviewed. A list with problems fails the build. Shared with the weekly questions (VO-d2b).
+ */
+export function pagePhrases(
+  name: string,
+  data: unknown,
+  audio: Record<string, string>,
+  folder: string
+): PagePhrases | null {
   if (data === undefined) return null;
-  const present = new Set(Object.keys(audio).map((p) => p.slice(FOLDER.length)));
+  const present = new Set(Object.keys(audio).map((p) => p.slice(folder.length)));
   const problems = phraseProblems(data, present);
-  if (problems.length > 0) {
-    throw new Error(`content/voice/phrases/${lang}.json: ${problems.join('; ')}`);
-  }
+  if (problems.length > 0) throw new Error(`${name}: ${problems.join('; ')}`);
   const list = data as PhraseList;
   if (!list.reviewed_by) return null;
   const clips: PagePhrases['clips'] = {};
   for (const c of list.clips) {
     clips[voiceText(c.text)] = {
-      audio: audio[`${FOLDER}${c.audio}`] ?? '',
-      ...(c.mp3 ? { mp3: audio[`${FOLDER}${c.mp3}`] ?? '' } : {})
+      audio: audio[`${folder}${c.audio}`] ?? '',
+      ...(c.mp3 ? { mp3: audio[`${folder}${c.mp3}`] ?? '' } : {})
     };
   }
   return { ai: list.voice === 'ai', credit: list.credit, clips };
 }
+
+/** The reviewed phrases in a language for a page, or null. A list with problems fails the build. */
+export const phrasesFor = (lang: string): PagePhrases | null =>
+  pagePhrases(`content/voice/phrases/${lang}.json`, lists[`${FOLDER}${lang}.json`], audio, FOLDER);

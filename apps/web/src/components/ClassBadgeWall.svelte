@@ -218,8 +218,8 @@
     z-index: 50;
     overflow: auto;
     padding: 2rem;
-    background: #fff;
-    color: #0b2e33;
+    background: #fff; /* real colour: the projected page stays white */
+    color: #0b2e33; /* real colour: dark ink, readable from the back */
     font-size: 1.75rem;
   }
   .wall.projector h2 {
@@ -263,8 +263,8 @@
       display: block;
       position: absolute;
       inset: 0;
-      background: #fff;
-      color: #0b2e33;
+      background: #fff; /* real colour: printed paper */
+      color: #0b2e33; /* real colour: printed ink */
       text-align: center;
     }
     .class-poster.a3 {
@@ -283,7 +283,7 @@
     }
     .class-poster .footer {
       margin-top: 10mm;
-      color: #087e8b;
+      color: #087e8b; /* real colour: printed petrol (brand §2.5) */
       font-weight: 600;
     }
   }
