@@ -1276,6 +1276,39 @@
       "I can make the motor go forwards, backwards and stop from my program"
     ]
   },
+  "p2-labbasics-01-dc6414": {
+    "lesson": "p2-labbasics-01",
+    "lang": "en",
+    "title": "Lab basics",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 1
+      },
+      {
+        "label": "Investigate",
+        "steps": 2
+      },
+      {
+        "label": "Modify",
+        "steps": 1
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can find the parts row and place a part on the breadboard",
+      "I can join two holes with a wire",
+      "I can follow the step-by-step guide until every step is ticked",
+      "I can use Help to find out how to do something in the lab"
+    ]
+  },
   "p2-light-01-7af5b5": {
     "lesson": "p2-light-01",
     "lang": "en",
