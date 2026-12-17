@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_sim_run_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "sim-run",
+      "say": "guide_sim_run_button"
+    },
+    {
+      "control": "sim-screen",
+      "say": "guide_sim_run_screen"
+    },
+    {
+      "control": "sim-run",
+      "say": "guide_sim_run_stop"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_sim_shake_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "sim-gestures",
+      "say": "guide_sim_shake_button"
+    },
+    {
+      "control": "sim-screen",
+      "say": "guide_sim_shake_screen"
+    },
+    {
+      "control": "sim-outputs",
+      "say": "guide_sim_shake_outputs"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

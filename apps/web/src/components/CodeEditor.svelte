@@ -24,6 +24,8 @@
     type LessonCheck
   } from '../code/lesson-checks';
   import { onMount, tick } from 'svelte';
+  import GuideHelp from './GuideHelp.svelte';
+  import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
   import * as BlocklyEnglish from 'blockly/msg/en';
   import {
@@ -65,8 +67,11 @@
 
   interface Props {
     labels: Record<string, string>;
+    /** The simulator's How do I…? guides (guides GD-d1); null where Help isn't offered. */
+    simHelp?: ToolHelp | null;
   }
-  let { labels }: Props = $props();
+  let { labels, simHelp = null }: Props = $props();
+  let simArea: HTMLDivElement | undefined = $state();
   const t = (key: string) => labels[key] ?? key;
 
   let host: HTMLDivElement;
@@ -1432,21 +1437,36 @@
         {/each}
       </div>
     {/if}
+    {#if simReady && simHelp && simHelp.howTo.length}
+      <div class="sim-help">
+        <GuideHelp
+          tool="sim"
+          guides={simHelp.howTo}
+          words={simHelp.howToWords}
+          tour={false}
+          counts={simHelp.counts}
+          scope={simArea}
+          voice={simHelp.voice}
+        />
+      </div>
+    {/if}
     {#if simReady}
-      <Simulator
-        bind:this={sim}
-        src={simulatorSrc}
-        {labels}
-        files={() => filesOf(1)}
-        check={() => blocker(1)}
-        onevent={checks.length ? onCheckEvent : undefined}
-        onradio={(d) => relay(1, d)}
-        onrun={() => sim2?.flash(true)}
-        onstop={() => sim2?.stop()}
-        onresult={recordRun}
-        machine={drivenMachine}
-        onboard={liveShare ? shareBoard : undefined}
-      />
+      <div class="sim-area" bind:this={simArea}>
+        <Simulator
+          bind:this={sim}
+          src={simulatorSrc}
+          {labels}
+          files={() => filesOf(1)}
+          check={() => blocker(1)}
+          onevent={checks.length ? onCheckEvent : undefined}
+          onradio={(d) => relay(1, d)}
+          onrun={() => sim2?.flash(true)}
+          onstop={() => sim2?.stop()}
+          onresult={recordRun}
+          machine={drivenMachine}
+          onboard={liveShare ? shareBoard : undefined}
+        />
+      </div>
     {:else}
       <div class="sim-wait" aria-hidden="true"></div>
     {/if}
@@ -1903,6 +1923,11 @@
     line-height: 1.5;
   }
   /* Holds the simulator's place for the moment before it joins (PERF-1). */
+  /* Help sits at the simulator's end, so its menu opens over the simulator, not off screen. */
+  .sim-help {
+    display: flex;
+    justify-content: flex-end;
+  }
   .sim-wait {
     min-block-size: 15rem;
   }

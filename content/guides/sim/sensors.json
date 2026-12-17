@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_sim_sensors_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "sim-run",
+      "say": "guide_sim_sensors_run"
+    },
+    {
+      "control": "sim-sensors",
+      "say": "guide_sim_sensors_open"
+    },
+    {
+      "control": "sim-screen",
+      "say": "guide_sim_sensors_screen"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

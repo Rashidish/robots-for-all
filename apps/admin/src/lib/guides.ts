@@ -11,7 +11,10 @@ import type { ContentKind, Item } from './kinds';
 export const GUIDES_FOLDER = 'content/guides';
 
 /** Where each tool is on the site, to try its guides on the drafts preview. */
-export const GUIDE_TOOL_PAGES: Record<string, string> = { lab: '/electronics/lab/' };
+export const GUIDE_TOOL_PAGES: Record<string, string> = {
+  lab: '/electronics/lab/',
+  sim: '/code/'
+};
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */
 export function splitGuideId(id: string): { tool: string; file: string } | null {

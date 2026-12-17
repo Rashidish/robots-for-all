@@ -69,7 +69,7 @@
   });
 </script>
 
-<details class="sensors" {open}>
+<details class="sensors" {open} data-guide="sim-sensors">
   <summary>{t('sim_sensors')}</summary>
   {#if ongesture}
     <div class="gestures" role="group" aria-label={t('sim_gesture')}>
