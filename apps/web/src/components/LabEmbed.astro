@@ -79,8 +79,21 @@ const help = toolHelp('lab');
 </section>
 
 <script>
+  import { askGuide, GUIDE_ASK_EVENT } from '../../../../packages/ui/src/guide';
+
   for (const target of document.querySelectorAll<HTMLElement>('.lab-embed-target')) {
-    target.querySelector('.lab-embed-open')?.addEventListener('click', () => {
+    // Show me from the helper before the lab is open (guides GD-c3): open it, then pass the ask
+    // on. Only guides this lab has are taken, so the helper's button goes for any other.
+    const help = JSON.parse(target.dataset['help'] ?? '{}') as { howTo?: { id: string }[] };
+    const ids = new Set((help.howTo ?? []).map((g) => g.id));
+    const waiting = (event: Event) => {
+      const detail = (event as CustomEvent<{ tool?: string; id?: string } | null>).detail;
+      if (detail?.tool !== 'lab' || !detail.id || !ids.has(detail.id)) return;
+      event.preventDefault();
+      const id = detail.id;
+      void open().then(() => askGuide(document, { tool: 'lab', id }));
+    };
+    const open = () => {
       const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
       const start = JSON.parse(target.dataset['circuit'] ?? 'null') as unknown;
       const goal = JSON.parse(target.dataset['goal'] ?? 'null') as unknown;
@@ -97,8 +110,9 @@ const help = toolHelp('lab');
         string,
         { name: string; zar: [number, number] }
       >;
-      void Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
-        ([{ mount }, { default: CircuitLab }]) => {
+      return Promise.all([import('svelte'), import('./CircuitLab.svelte')]).then(
+        ([{ mount, flushSync }, { default: CircuitLab }]) => {
+          document.removeEventListener(GUIDE_ASK_EVENT, waiting);
           target.replaceChildren();
           mount(CircuitLab, {
             target,
@@ -116,9 +130,13 @@ const help = toolHelp('lab');
               ...(storeKey ? { storeKey } : {})
             }
           });
+          // The lab's own listener for the helper's Show me is now in place (guides GD-c3).
+          flushSync();
         }
       );
-    });
+    };
+    target.querySelector('.lab-embed-open')?.addEventListener('click', () => void open());
+    if (ids.size) document.addEventListener(GUIDE_ASK_EVENT, waiting);
   }
 </script>
 

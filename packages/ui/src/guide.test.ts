@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  askGuide,
   backStep,
+  GUIDE_ASK_EVENT,
   guideControls,
   guideProblems,
   type GuideFile,
   hintAt,
   nextStep,
+  onGuideAsk,
   placeBubble,
   skipRun,
   startRun,
@@ -210,5 +213,32 @@ describe('hints on panels (GD-5)', () => {
     expect(hintAt([g], 'serial', 2)).toBeUndefined();
     expect(hintAt([g], 'serial', 3)?.id).toBe('serial');
     expect(hintAt([g], 'board', 4)).toBeUndefined();
+  });
+});
+
+describe('starting a walkthrough from another island (GD-10)', () => {
+  it('reaches the named tool, which says it took the ask', () => {
+    const page = new EventTarget();
+    const heard: string[] = [];
+    const stop = onGuideAsk(page, 'lab', (id) => heard.push(id));
+    expect(askGuide(page, { tool: 'lab', id: 'connect-wire' })).toBe(true);
+    expect(heard).toEqual(['connect-wire']);
+    stop();
+    expect(askGuide(page, { tool: 'lab', id: 'connect-wire' })).toBe(false);
+    expect(heard).toEqual(['connect-wire']);
+  });
+
+  it('ignores other tools and ids that are not guide ids', () => {
+    const page = new EventTarget();
+    const heard: string[] = [];
+    onGuideAsk(page, 'lab', (id) => heard.push(id));
+    expect(askGuide(page, { tool: 'sim', id: 'connect-wire' })).toBe(false);
+    expect(askGuide(page, { tool: 'lab', id: '../evil' })).toBe(false);
+    page.dispatchEvent(new CustomEvent(GUIDE_ASK_EVENT, { detail: null, cancelable: true }));
+    expect(heard).toEqual([]);
+  });
+
+  it('says nothing took it when no tool listens', () => {
+    expect(askGuide(new EventTarget(), { tool: 'lab', id: 'add-part' })).toBe(false);
   });
 });

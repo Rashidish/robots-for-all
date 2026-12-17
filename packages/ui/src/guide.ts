@@ -217,3 +217,41 @@ export function placeBubble(
 export function tourKey(tool: string): string {
   return `rfa-guide-tour:${tool}`;
 }
+
+/**
+ * Starting a walkthrough from outside the tool (GD-10): the AI helper's *Show me* asks the tool
+ * on the page to start one of its tasks. The tool listens with `onGuideAsk` and calls
+ * `preventDefault()` to say it took the ask, so `askGuide` tells the caller whether anything
+ * on the page could show it. Only a guide's id travels, never anything the learner typed.
+ */
+export const GUIDE_ASK_EVENT = 'rfa-guide-ask';
+
+export interface GuideAsk {
+  tool: string;
+  id: string;
+}
+
+export function askGuide(target: EventTarget, ask: GuideAsk): boolean {
+  const event = new CustomEvent<GuideAsk>(GUIDE_ASK_EVENT, {
+    detail: { tool: ask.tool, id: ask.id },
+    cancelable: true
+  });
+  return !target.dispatchEvent(event);
+}
+
+/** Listen for asks to start one of `tool`'s guides; returns the way to stop listening. */
+export function onGuideAsk(
+  target: EventTarget,
+  tool: string,
+  listener: (id: string) => void
+): () => void {
+  const handler = (event: Event) => {
+    const detail = (event as CustomEvent<Partial<GuideAsk> | null>).detail;
+    if (!detail || detail.tool !== tool || typeof detail.id !== 'string') return;
+    if (!/^[a-z]+(-[a-z]+)*$/.test(detail.id)) return;
+    event.preventDefault();
+    listener(detail.id);
+  };
+  target.addEventListener(GUIDE_ASK_EVENT, handler);
+  return () => target.removeEventListener(GUIDE_ASK_EVENT, handler);
+}

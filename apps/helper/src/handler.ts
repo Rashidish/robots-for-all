@@ -8,9 +8,11 @@
 //   POST /helper/faq-down {lesson, language, item}   👎 on a Common question; 3 hide it
 //   POST /helper/newsletter {month, lessons, competitions, results, language}   the back office's
 //        newsletter writer (owner or communications) gets two short openings (newsletter NL-c2)
-// Every reply is no-store JSON: {status, answer?}. A status other than "ok" is a reason the page
+// Every reply is no-store JSON: {status, answer?, guide?} (guide: {tool, id}, a How do I…? task
+// the answer points to, guides GD-10). A status other than "ok" is a reason the page
 // shows in the person's language (off, daily_cap, refused, blocked, safety, ...).
 import { checkAnswer, soundsUnsafe } from '../../../packages/safety/src/check.ts';
+import { guidesContext, takeGuide, usableGuides } from './guides.ts';
 import { LANGUAGE_NAMES } from './languages.ts';
 import { NEWSLETTER_PROMPT, factsText, parseOpenings, readFacts } from './newsletter.ts';
 import { promptFor } from './prompts.ts';
@@ -69,6 +71,8 @@ export interface LessonJson {
   /** Python pathway lessons only: 1 Read, 2 Edit, 3 Write, 4 Build. */
   stage?: number;
   hash?: string;
+  /** The live How do I…? tasks of the tool on the lesson's page (guides GD-10); not hashed. */
+  guides?: unknown;
 }
 
 /**
@@ -93,8 +97,11 @@ const reply = (status: number, body: unknown): Response =>
       'referrer-policy': 'no-referrer'
     }
   });
-const answer = (status: string, text?: string) =>
-  reply(200, text === undefined ? { status } : { status, answer: text });
+const answer = (status: string, text?: string, guide?: { tool: string; id: string } | null) =>
+  reply(
+    200,
+    text === undefined ? { status } : { status, answer: text, ...(guide ? { guide } : {}) }
+  );
 
 export async function rpc<T>(
   env: Env,
@@ -321,6 +328,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 
   // Context: the lesson (cached), plus the program and run for adults in the editor or world.
   const pieces = [lesson ? lessonContext(lesson) : 'No lesson: a general STEM question.'];
+  // The guides of the tool on the lesson's page (GD-10): the model may name one by its marker.
+  const guides = usableGuides(lesson?.guides);
+  if (guides.length) pieces.push(guidesContext(guides));
   if (who.audience === 'adult') {
     const program = programForAi(body['program']);
     if (program) pieces.push(`The program on screen (blocks as JSON):\n${program}`);
@@ -375,7 +385,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     });
     return answer('refused');
   }
-  const checked = checkAnswer(out.text, MAX_ANSWER[who.audience]);
+  const taken = takeGuide(out.text, guides);
+  const checked = checkAnswer(taken.text, MAX_ANSWER[who.audience]);
   await rpc(env, deps, 'helper_record', {
     p_subject: who.id,
     p_audience: who.audience,
@@ -383,7 +394,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     p_blocked: checked.blocked,
     p_cost_cents: cents
   });
-  return checked.blocked ? answer('blocked') : answer('ok', checked.text);
+  return checked.blocked ? answer('blocked') : answer('ok', checked.text, taken.guide);
 }
 
 /**

@@ -4,6 +4,7 @@
   // adult's home page, the question box only. Nothing typed is kept: the question and answer live
   // in this panel and are gone when the page closes. Every answer carries the AI disclaimer.
   import { onMount } from 'svelte';
+  import { askGuide } from '../../../../packages/ui/src/guide';
   import {
     type Asker,
     browserAsker,
@@ -29,6 +30,8 @@
   let question = $state('');
   let busy = $state(false);
   let answer = $state('');
+  // The How do I…? task the answer points to (guides GD-10): Show me starts it in the tool.
+  let guide = $state<{ tool: string; id: string } | null>(null);
   let status = $state('');
   let earlier = $state<{ question: string; answer: string } | null>(null);
   let followUpUsed = $state(false);
@@ -79,6 +82,7 @@
       if (answer) followUpUsed = true;
       earlier = { question: q, answer: reply.answer };
       answer = reply.answer;
+      guide = reply.guide ?? null;
       question = '';
       thumbed = false;
     } else {
@@ -143,6 +147,20 @@
     {#if answer}
       <div class="answer" aria-live="polite">
         <p>{answer}</p>
+        {#if guide}
+          <p>
+            <button
+              type="button"
+              data-testid="helper-show-me"
+              onclick={() => {
+                // Only the guide's id travels; if no tool on the page takes it, the button goes.
+                if (guide && !askGuide(document, guide)) guide = null;
+              }}
+            >
+              {t('helper_show_me')}
+            </button>
+          </p>
+        {/if}
         <p class="disclaimer">
           {t('helper_disclaimer')}
           {#if asker.kind === 'child'}{t('helper_disclaimer_child')}{/if}
