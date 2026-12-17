@@ -55,6 +55,7 @@
     "make-icons.mjs": "public",
     "measure-build.mjs": "public",
     "measure-facecheck.mjs": "public",
+    "measure-ontap.mjs": "public",
     "neutral-logo.mjs": "public",
     "no-personal-logs.test.ts": "public",
     "sheet-codes.mjs": "public",
