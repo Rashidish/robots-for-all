@@ -67,6 +67,7 @@
   import GuideHelp from './GuideHelp.svelte';
   import PanelHint, { setHints } from './PanelHint.svelte';
   import type { PageGuide } from '../../../../packages/ui/src/guide';
+  import type { GuideVoice } from '../guides/read-aloud';
   import type { Shop } from '../lab/wiring';
   import { deleteCircuit, loadCircuits, saveCircuit, type SavedCircuit } from '../lab/saved';
   import { featureOn } from '../site';
@@ -102,6 +103,8 @@
     stage?: number | null;
     /** Show a ? on panels with a guide's hint (GD-5, switch guides_hints). */
     hints?: boolean;
+    /** Read aloud for the guides' steps and hints (GD-6, VO-8); null when voice is off. */
+    voice?: GuideVoice | null;
   }
   let {
     labels,
@@ -117,7 +120,8 @@
     howToWords = {},
     tour = false,
     stage = null,
-    hints = false
+    hints = false,
+    voice = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -263,6 +267,9 @@
     },
     get words() {
       return howToWords;
+    },
+    get voice() {
+      return voice;
     },
     show: (id) => (guideAsk = { id, n: (guideAsk?.n ?? 0) + 1 })
   });
@@ -801,6 +808,7 @@
             scope={root ?? undefined}
             signal={guideSignal}
             ask={guideAsk}
+            {voice}
           />
         {/if}
       </div>

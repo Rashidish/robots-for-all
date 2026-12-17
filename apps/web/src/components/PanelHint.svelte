@@ -1,6 +1,7 @@
 <script lang="ts" module>
   import { getContext, setContext } from 'svelte';
   import type { PageGuide } from '../../../../packages/ui/src/guide';
+  import type { GuideVoice } from '../guides/read-aloud';
 
   /** What a tool shares with its panels' hints (guides spec GD-5). */
   export interface HintContext {
@@ -8,6 +9,8 @@
     readonly guides: readonly PageGuide[];
     readonly stage: number;
     readonly words: Readonly<Record<string, string>>;
+    /** Read aloud for the hint's line (GD-6); null when voice is off. */
+    readonly voice?: GuideVoice | null;
     /** Start a task's walkthrough (Show me). */
     show: (id: string) => void;
   }
@@ -22,6 +25,7 @@
   // How do I…? walkthrough. With `show`, only a Show me for that task (an empty-state hint). Nothing shows when the hints switch is off, the guide isn't on this
   // site, or its task is beyond the learner's stage (GD-7).
   import { hintAt, tasksAt } from '../../../../packages/ui/src/guide';
+  import GuideSpeak from './GuideSpeak.svelte';
 
   interface Props {
     /** The panel's `data-guide` id, as named in a guide's `hint.at`. */
@@ -69,6 +73,7 @@
         >
           {say('guide_show_me')}
         </button>
+        <GuideSpeak text={task.hint.say} voice={hints?.voice ?? null} words={hints?.words ?? {}} />
       </span>
     {/if}
   </span>
