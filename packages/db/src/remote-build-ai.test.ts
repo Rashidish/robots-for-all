@@ -28,7 +28,6 @@ const one = async <T>(p: Promise<T[]>): Promise<T> => {
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
 const ID1 = 'a'.repeat(32);
 const ID2 = 'b'.repeat(32);
-const ID3 = 'c'.repeat(32);
 const SHA = 'f'.repeat(64);
 
 async function asLearner<T = Record<string, unknown>>(
