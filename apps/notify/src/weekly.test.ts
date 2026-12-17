@@ -1,6 +1,6 @@
 // The weekly question chooser and the daily job (parent engagement PE-2, PE-5, PE-6).
 import { describe, expect, it } from 'vitest';
-import { type Env, sendDue, writeWeek } from './handler';
+import { type Env, queueLiveReminders, sendDue, writeWeek } from './handler';
 import { bandOf, type DueChild, type HomeWords, questionFor, questionsFor, quiet } from './weekly';
 
 const words: HomeWords = {
@@ -147,5 +147,18 @@ describe('the daily job', () => {
     expect(await sendDue(env, { fetch: fetcher }, 50, new Date('2027-01-16T20:00:00Z'))).toBe(0);
     // Only the settings were read: nothing was taken from the queue.
     expect(calls).toEqual(['https://db.test/rest/v1/rpc/notify_config']);
+  });
+});
+
+describe('live help session reminders (LS-7c2)', () => {
+  it('asks the database to write the reminders that are due', async () => {
+    const env: Env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'service' };
+    const urls: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      urls.push(String(input));
+      return new Response('4', { status: 200 });
+    }) as typeof fetch;
+    expect(await queueLiveReminders(env, { fetch: fetcher })).toBe(4);
+    expect(urls).toEqual(['https://db.test/rest/v1/rpc/live_queue_reminders']);
   });
 });

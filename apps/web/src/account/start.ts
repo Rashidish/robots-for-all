@@ -9,8 +9,9 @@ export function start(
   helper = false,
   channels = false,
   formal = false,
-  guests = false
+  guests = false,
+  live = false
 ): void {
   target.replaceChildren();
-  mount(Account, { target, props: { labels, languages, helper, channels, formal, guests } });
+  mount(Account, { target, props: { labels, languages, helper, channels, formal, guests, live } });
 }

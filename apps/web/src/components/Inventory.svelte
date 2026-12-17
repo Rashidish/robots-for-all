@@ -1,0 +1,773 @@
+<script lang="ts">
+  // Inventory (docs/specs/inventory.md IN-1, IN-3, IN-4, IN-10, IN-11; IN-a2): an organisation's
+  // kits, parts and consumables for its admins, teachers and coaches, and a family group's parents.
+  // The last list opens offline; counts made offline wait on the phone and are sent when a
+  // connection returns. Adding and changing items needs a connection. The server checks who may
+  // do what, refuses learners, and refuses everything while the inventory module is off.
+  import { onMount } from 'svelte';
+  import { browserClient } from '../account/client';
+  import {
+    CONDITIONS,
+    KINDS,
+    SOURCES,
+    cacheListing,
+    cachedListing,
+    ORGS_KEY,
+    emptyForm,
+    formFrom,
+    formProblems,
+    grouped,
+    isLow,
+    itemName,
+    missingParts,
+    pendingCounts,
+    queueCount,
+    sendCounts,
+    toPayload,
+    withPending,
+    type Item,
+    type ItemForm,
+    type Listing
+  } from '../inventory/inventory';
+
+  interface Props {
+    labels: Record<string, string>;
+    /** Catalogue part ids and their names, for the part picker and item names. */
+    partNames: Record<string, string>;
+  }
+  let { labels, partNames }: Props = $props();
+  const t = (key: string) => labels[key] ?? key;
+  const partName = (id: string) => partNames[id] ?? id;
+  const partIds = $derived(
+    Object.keys(partNames).sort((a, b) => partName(a).localeCompare(partName(b)))
+  );
+
+  interface Org {
+    id: string;
+    name: string;
+  }
+  interface Cls {
+    id: string;
+    name: string;
+    organisation_id: string;
+  }
+
+  const client = browserClient();
+  const store = (() => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  })();
+
+  type Phase = 'loading' | 'signin' | 'none' | 'ready' | 'off' | 'problem';
+  let phase = $state<Phase>('loading');
+  let user = '';
+  let orgs = $state<Org[]>([]);
+  let org = $state('');
+  let classes = $state<Cls[]>([]);
+  let base = $state<Listing | null>(null);
+  let savedAt = $state('');
+  let offline = $state(false);
+  let waiting = $state(0);
+  let note = $state('');
+  let busy = $state(false);
+
+  // `waiting` is read so the list updates as counts are queued and sent.
+  const shown = $derived.by(() => {
+    void waiting;
+    return base ? withPending(base, pendingCounts(store, user, org)) : null;
+  });
+  const admin = $derived(shown?.admin ?? false);
+  const orgClasses = $derived(classes.filter((c) => c.organisation_id === org));
+  const className = (id: string | null) =>
+    id ? (classes.find((c) => c.id === id)?.name ?? '') : t('inventory_shared');
+  const lowItems = $derived((shown?.items ?? []).filter(isLow));
+  const alertFor = (itemId: string) => shown?.alerts.find((a) => a.item_id === itemId);
+
+  // --- Loading and sending ----------------------------------------------------------------------
+
+  function refreshWaiting() {
+    waiting = pendingCounts(store, user).length;
+  }
+
+  async function send() {
+    if (!user || pendingCounts(store, user).length === 0) return;
+    const r = await sendCounts(store, user, (fn, args) => client.rpc(fn, args));
+    refreshWaiting();
+    if (r.flagged > 0) note = t('inventory_flagged_note');
+    if (r.dropped > 0) note = t('inventory_dropped_note');
+  }
+
+  async function load() {
+    if (!org) return;
+    const hit = cachedListing(store, user, org);
+    if (hit) {
+      base = hit.listing;
+      savedAt = hit.at;
+    }
+    try {
+      await send();
+      const fresh = await client.rpc<Listing>('inventory_list', { p_org: org });
+      const at = new Date().toISOString();
+      cacheListing(store, user, org, fresh, at);
+      base = fresh;
+      savedAt = at;
+      offline = false;
+      phase = 'ready';
+    } catch (err) {
+      const status = (err as { status?: unknown }).status;
+      const message = err instanceof Error ? err.message : '';
+      if (/switched off/.test(message)) {
+        phase = 'off';
+      } else if (typeof status === 'number') {
+        phase = base ? 'ready' : 'problem';
+        note = t('inventory_problem');
+      } else {
+        offline = true;
+        phase = base ? 'ready' : 'problem';
+        note = t('inventory_offline');
+      }
+    }
+    refreshWaiting();
+  }
+
+  onMount(() => {
+    void (async () => {
+      const s = await client.session().catch(() => null);
+      if (!s) {
+        phase = 'signin';
+        return;
+      }
+      user = s.userId;
+      refreshWaiting();
+      try {
+        const [o, k] = await Promise.all([
+          client.select<{ organisations: Org | null }>(
+            'organisation_staff',
+            'organisations(id,name)'
+          ),
+          client.select<Cls>('classes', 'id,name,organisation_id', 'order=name')
+        ]);
+        orgs = o.flatMap((x) => (x.organisations ? [x.organisations] : []));
+        classes = k;
+        cacheOrgs();
+      } catch {
+        // Offline: the organisations seen last time on this phone.
+        const kept = keptOrgs();
+        orgs = kept.orgs;
+        classes = kept.classes;
+        offline = true;
+      }
+      if (orgs.length === 0) {
+        phase = offline ? 'problem' : 'none';
+        if (offline) note = t('inventory_offline');
+        return;
+      }
+      org = orgs[0]?.id ?? '';
+      await load();
+    })();
+    const online = () => void load();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  });
+
+  function cacheOrgs() {
+    try {
+      store?.setItem(ORGS_KEY, JSON.stringify({ user, orgs, classes }));
+    } catch {
+      // Not kept: the page needs a connection next time.
+    }
+  }
+  function keptOrgs(): { orgs: Org[]; classes: Cls[] } {
+    try {
+      const k = JSON.parse(store?.getItem(ORGS_KEY) ?? '{}') as {
+        user?: string;
+        orgs?: Org[];
+        classes?: Cls[];
+      };
+      return k.user === user
+        ? { orgs: k.orgs ?? [], classes: k.classes ?? [] }
+        : { orgs: [], classes: [] };
+    } catch {
+      return { orgs: [], classes: [] };
+    }
+  }
+
+  // --- Adding and changing ------------------------------------------------------------------------
+
+  let editing = $state<string | null>(null);
+  let form = $state<ItemForm>(emptyForm());
+  let problems = $state<string[]>([]);
+  let removing = $state<string | null>(null);
+
+  function startAdd() {
+    form = emptyForm(admin ? '' : (orgClasses[0]?.id ?? ''));
+    problems = [];
+    editing = 'new';
+  }
+  function startEdit(i: Item) {
+    form = formFrom(i);
+    problems = [];
+    editing = i.id;
+  }
+  function addKitPart() {
+    form.kit_parts = [...form.kit_parts, { part: partIds[0] ?? '', expected: '1', missing: '0' }];
+  }
+  function dropKitPart(n: number) {
+    form.kit_parts = form.kit_parts.filter((_, i) => i !== n);
+  }
+
+  async function save(e: SubmitEvent) {
+    e.preventDefault();
+    problems = formProblems(form, admin);
+    if (problems.length || busy) return;
+    busy = true;
+    try {
+      await client.rpc('inventory_save', {
+        p_org: org,
+        p_id: editing === 'new' ? null : editing,
+        p_item: toPayload(form)
+      });
+      editing = null;
+      note = t('inventory_saved');
+      await load();
+    } catch (err) {
+      note = t(
+        typeof (err as { status?: unknown }).status === 'number'
+          ? 'inventory_save_failed'
+          : 'inventory_need_connection'
+      );
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function act(fn: string, args: Record<string, unknown>, done: string) {
+    if (busy) return;
+    busy = true;
+    try {
+      await client.rpc(fn, args);
+      note = t(done);
+      await load();
+    } catch (err) {
+      note = t(
+        typeof (err as { status?: unknown }).status === 'number'
+          ? 'inventory_save_failed'
+          : 'inventory_need_connection'
+      );
+    } finally {
+      busy = false;
+      removing = null;
+    }
+  }
+
+  // --- Counting and stock take --------------------------------------------------------------------
+
+  let counting = $state<string | null>(null);
+  let countValue = $state('');
+  let stock = $state<{ id: string | null; items: Item[]; at: number } | null>(null);
+  let stockClass = $state('');
+
+  function startCount(i: Item) {
+    counting = i.id;
+    countValue = String(i.quantity);
+  }
+
+  async function record(i: Item, value: string, stocktake: string | null) {
+    const n = Number(value.trim());
+    if (!/^\d+$/.test(value.trim()) || n > 100000) {
+      note = t('inventory_bad_quantity');
+      return false;
+    }
+    const seenItem = base?.items.find((x) => x.id === i.id) ?? i;
+    queueCount(store, user, org, seenItem, n, stocktake);
+    refreshWaiting();
+    try {
+      await send();
+    } catch {
+      // Waits on the phone.
+    }
+    if (pendingCounts(store, user, org).length > 0) note = t('inventory_waiting_note');
+    return true;
+  }
+
+  async function saveCount(e: SubmitEvent, i: Item) {
+    e.preventDefault();
+    if (await record(i, countValue, null)) {
+      counting = null;
+      await load();
+    }
+  }
+
+  async function startStock() {
+    if (!shown) return;
+    const cls = admin ? null : stockClass || orgClasses[0]?.id || null;
+    if (!admin && !cls) return;
+    let id: string | null = null;
+    try {
+      id = await client.rpc<string>('inventory_stocktake_start', { p_org: org, p_class: cls });
+    } catch (err) {
+      if (typeof (err as { status?: unknown }).status === 'number') {
+        note = t('inventory_save_failed');
+        return;
+      }
+      // Offline: the counts still wait and are sent later, without a dated stock take.
+    }
+    const items = shown.items.filter((i) => admin || i.class_id === cls);
+    stock = { id, items, at: 0 };
+    countValue = String(items[0]?.quantity ?? 0);
+  }
+
+  async function stockNext(e: SubmitEvent) {
+    e.preventDefault();
+    if (!stock) return;
+    const i = stock.items[stock.at];
+    if (i && !(await record(i, countValue, stock.id))) return;
+    if (stock.at + 1 < stock.items.length) {
+      stock.at += 1;
+      countValue = String(stock.items[stock.at]?.quantity ?? 0);
+      return;
+    }
+    await finishStock();
+  }
+
+  async function finishStock() {
+    if (!stock) return;
+    const id = stock.id;
+    stock = null;
+    if (id && pendingCounts(store, user, org).length === 0) {
+      try {
+        const n = await client.rpc<number>('inventory_stocktake_finish', { p_id: id });
+        note = `${t('inventory_stock_done')} ${n}`;
+      } catch {
+        note = t('inventory_waiting_note');
+      }
+    } else {
+      note = t('inventory_waiting_note');
+    }
+    await load();
+  }
+
+  const when = (iso: string) => (iso ? iso.slice(0, 16).replace('T', ' ') : '');
+</script>
+
+<section class="inventory" aria-live="polite">
+  {#if phase === 'loading'}
+    <p>{t('inventory_loading')}</p>
+  {:else if phase === 'signin'}
+    <p>{t('inventory_signin')}</p>
+    <p><a href="/me/">{t('inventory_signin_link')}</a></p>
+  {:else if phase === 'none'}
+    <p>{t('inventory_none')}</p>
+  {:else if phase === 'off'}
+    <p>{t('inventory_off')}</p>
+  {:else if phase === 'problem'}
+    <p>{note || t('inventory_problem')}</p>
+  {:else if shown}
+    {#if orgs.length > 1}
+      <label class="field">
+        {t('inventory_organisation')}
+        <select bind:value={org} onchange={() => void load()}>
+          {#each orgs as o (o.id)}
+            <option value={o.id}>{o.name}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+
+    {#if offline}
+      <p class="notice">{t('inventory_offline')} {t('inventory_saved_at')} {when(savedAt)}</p>
+    {/if}
+    {#if waiting > 0}
+      <p class="notice">
+        {t('inventory_waiting')}
+        {waiting}
+        <button type="button" onclick={() => void load()}>{t('inventory_sync')}</button>
+      </p>
+    {/if}
+    {#if note}<p class="note">{note}</p>{/if}
+
+    {#if lowItems.length > 0}
+      <section class="low">
+        <h2>{t('inventory_low_title')}</h2>
+        <ul>
+          {#each lowItems as i (i.id)}
+            {@const a = alertFor(i.id)}
+            <li>
+              {itemName(i, partName)}: {i.quantity} ({t('inventory_reorder_at')}
+              {i.reorder_level})
+              {#if a && admin}
+                <button
+                  type="button"
+                  onclick={() =>
+                    void act('inventory_alert_seen', { p_alert: a.id }, 'inventory_alert_done')}
+                >
+                  {t('inventory_alert_seen')}
+                </button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
+
+    {#if stock}
+      <section class="stock">
+        <h2>{t('inventory_stock_title')}</h2>
+        {#if stock.items.length === 0}
+          <p>{t('inventory_empty')}</p>
+          <button type="button" onclick={() => void finishStock()}>
+            {t('inventory_stock_finish')}
+          </button>
+        {:else}
+          {@const i = stock.items[stock.at]}
+          {#if i}
+            <p class="muted">{stock.at + 1} / {stock.items.length}</p>
+            <form onsubmit={stockNext}>
+              <p class="name">{itemName(i, partName)}</p>
+              {#if i.place}<p class="muted">{i.place}</p>{/if}
+              <label class="field">
+                {t('inventory_count_now')}
+                <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={countValue} />
+              </label>
+              <div class="row">
+                <button type="submit">{t('inventory_stock_next')}</button>
+                <button type="button" onclick={() => void finishStock()}>
+                  {t('inventory_stock_finish')}
+                </button>
+              </div>
+            </form>
+          {/if}
+        {/if}
+      </section>
+    {:else if editing}
+      <form class="edit" onsubmit={save}>
+        <h2>{t(editing === 'new' ? 'inventory_add_title' : 'inventory_change_title')}</h2>
+        <fieldset>
+          <legend>{t('inventory_kind')}</legend>
+          {#each KINDS as k (k)}
+            <label class="choice">
+              <input type="radio" bind:group={form.kind} value={k} />
+              {t(`inventory_kind_${k}`)}
+            </label>
+          {/each}
+        </fieldset>
+        <label class="field">
+          {t('inventory_part')}
+          <select bind:value={form.part}>
+            <option value="">{t('inventory_part_none')}</option>
+            {#each partIds as p (p)}
+              <option value={p}>{partName(p)}</option>
+            {/each}
+          </select>
+        </label>
+        {#if !form.part}
+          <label class="field">
+            {t('inventory_name')}
+            <input type="text" maxlength="60" bind:value={form.name} />
+          </label>
+        {/if}
+        <label class="field">
+          {t('inventory_quantity')}
+          <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={form.quantity} />
+        </label>
+        <label class="field">
+          {t('inventory_place')}
+          <input type="text" maxlength="40" bind:value={form.place} />
+        </label>
+        <label class="field">
+          {t('inventory_condition')}
+          <select bind:value={form.condition}>
+            {#each CONDITIONS as c (c)}
+              <option value={c}>{t(`inventory_condition_${c}`)}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="field">
+          {t('inventory_source')}
+          <select bind:value={form.source}>
+            <option value="">{t('inventory_source_none')}</option>
+            {#each SOURCES as s (s)}
+              <option value={s}>{t(`inventory_source_${s}`)}</option>
+            {/each}
+          </select>
+        </label>
+        {#if form.kind === 'consumable'}
+          <label class="field">
+            {t('inventory_reorder')}
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              bind:value={form.reorder_level}
+            />
+          </label>
+        {/if}
+        <label class="field">
+          {t('inventory_class')}
+          <select bind:value={form.class_id}>
+            {#if admin}<option value="">{t('inventory_shared')}</option>{/if}
+            {#each orgClasses as c (c.id)}
+              <option value={c.id}>{c.name}</option>
+            {/each}
+          </select>
+        </label>
+        {#if form.kind === 'kit'}
+          <fieldset>
+            <legend>{t('inventory_kit_parts')}</legend>
+            {#each form.kit_parts as p, n (n)}
+              <div class="kitpart">
+                <label class="field">
+                  {t('inventory_part')}
+                  <select bind:value={p.part}>
+                    {#each partIds as id (id)}
+                      <option value={id}>{partName(id)}</option>
+                    {/each}
+                  </select>
+                </label>
+                <label class="field small">
+                  {t('inventory_kit_expected')}
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={p.expected} />
+                </label>
+                <label class="field small">
+                  {t('inventory_kit_missing')}
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={p.missing} />
+                </label>
+                <button type="button" onclick={() => dropKitPart(n)}>
+                  {t('inventory_kit_drop')}
+                </button>
+              </div>
+            {/each}
+            <button type="button" onclick={addKitPart}>{t('inventory_kit_add')}</button>
+          </fieldset>
+        {/if}
+        {#if problems.length}
+          <ul class="problems">
+            {#each problems as p (p)}<li>{t(p)}</li>{/each}
+          </ul>
+        {/if}
+        <div class="row">
+          <button type="submit" disabled={busy}>{t('inventory_save')}</button>
+          <button type="button" onclick={() => (editing = null)}>{t('inventory_cancel')}</button>
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        <button
+          type="button"
+          onclick={startAdd}
+          disabled={offline || (!admin && orgClasses.length === 0)}
+        >
+          {t('inventory_add')}
+        </button>
+        {#if !admin && orgClasses.length > 1}
+          <label class="field inline">
+            {t('inventory_class')}
+            <select bind:value={stockClass}>
+              {#each orgClasses as c (c.id)}
+                <option value={c.id}>{c.name}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+        <button
+          type="button"
+          onclick={() => void startStock()}
+          disabled={!admin && orgClasses.length === 0}
+        >
+          {t('inventory_stock_start')}
+        </button>
+      </div>
+      {#if shown.stocktake?.finished_at}
+        <p class="muted">
+          {t('inventory_last_stock')}
+          {when(shown.stocktake.finished_at)} ({shown.stocktake.counted})
+        </p>
+      {/if}
+
+      {#if shown.items.length === 0}
+        <p>{t('inventory_empty')}</p>
+      {/if}
+      {#each grouped(shown.items, partName) as g (g.kind)}
+        <section class="group">
+          <h2>{t(`inventory_group_${g.kind}`)}</h2>
+          <ul class="items">
+            {#each g.items as i (i.id)}
+              <li class:low={isLow(i)}>
+                <div class="top">
+                  <span class="name">{itemName(i, partName)}</span>
+                  <span class="qty">{i.quantity}</span>
+                </div>
+                <p class="muted">
+                  {className(i.class_id)}{#if i.place}
+                    · {i.place}{/if} · {t(`inventory_condition_${i.condition}`)}{#if i.source}
+                    · {t(`inventory_source_${i.source}`)}{/if}
+                </p>
+                {#if missingParts(i).length > 0}
+                  <p>
+                    {t('inventory_kit_missing_list')}
+                    {missingParts(i)
+                      .map((p) => `${partName(p.part)} × ${p.missing}`)
+                      .join(', ')}
+                  </p>
+                {/if}
+                {#if i.flagged}
+                  <p class="flag">
+                    {t('inventory_flagged')}
+                    {#if i.may_change}
+                      <button
+                        type="button"
+                        onclick={() =>
+                          void act(
+                            'inventory_clear_flag',
+                            { p_item: i.id },
+                            'inventory_flag_cleared'
+                          )}
+                      >
+                        {t('inventory_flag_ok')}
+                      </button>
+                    {/if}
+                  </p>
+                {/if}
+                {#if counting === i.id}
+                  <form class="row" onsubmit={(e) => void saveCount(e, i)}>
+                    <label class="field inline">
+                      {t('inventory_count_now')}
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        bind:value={countValue}
+                      />
+                    </label>
+                    <button type="submit">{t('inventory_save')}</button>
+                    <button type="button" onclick={() => (counting = null)}>
+                      {t('inventory_cancel')}
+                    </button>
+                  </form>
+                {:else}
+                  <div class="row">
+                    <button type="button" onclick={() => startCount(i)}>
+                      {t('inventory_count')}
+                    </button>
+                    {#if i.may_change && !offline}
+                      <button type="button" onclick={() => startEdit(i)}>
+                        {t('inventory_change')}
+                      </button>
+                    {/if}
+                    {#if admin && !offline}
+                      {#if removing === i.id}
+                        <button
+                          type="button"
+                          onclick={() =>
+                            void act('inventory_remove', { p_item: i.id }, 'inventory_removed')}
+                        >
+                          {t('inventory_remove_sure')}
+                        </button>
+                      {:else}
+                        <button type="button" onclick={() => (removing = i.id)}>
+                          {t('inventory_remove')}
+                        </button>
+                      {/if}
+                    {/if}
+                  </div>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    {/if}
+  {/if}
+</section>
+
+<style>
+  .inventory {
+    max-width: 40rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+  }
+  .field.inline {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .field.small input {
+    max-width: 6rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.5rem 0;
+  }
+  .items {
+    list-style: none;
+    padding: 0;
+  }
+  .items li {
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0;
+    background: var(--color-surface);
+  }
+  .items li.low {
+    border-color: var(--color-error);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .qty {
+    font-weight: 700;
+  }
+  .muted {
+    color: var(--color-muted);
+  }
+  .notice,
+  .flag {
+    background: var(--color-soft);
+    color: var(--color-on-soft);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+  }
+  .problems {
+    color: var(--color-error);
+  }
+  .kitpart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.5rem;
+  }
+  .choice {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-right: 1rem;
+  }
+  fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    margin: 0.5rem 0;
+    min-width: 0;
+  }
+  select,
+  input {
+    max-width: 100%;
+  }
+</style>

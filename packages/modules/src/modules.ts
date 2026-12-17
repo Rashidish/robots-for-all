@@ -233,6 +233,14 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'where_to_buy', group: 'parts', kind: 'addon' }),
   m({ id: 'class_kits', group: 'parts', kind: 'addon' }),
   m({
+    id: 'inventory',
+    group: 'parts',
+    kind: 'addon',
+    feature: 'inventory',
+    dependsOn: ['accounts'],
+    subFeatures: ['inventory_alerts']
+  }),
+  m({
     id: 'kit_store',
     group: 'parts',
     kind: 'addon',

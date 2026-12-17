@@ -22,6 +22,8 @@
     formal?: boolean;
     /** Event organisers (EV-30): the guest_teams site switch. */
     guests?: boolean;
+    /** Live help sessions are on (LS-7c2): parents may get reminders by WhatsApp. */
+    live?: boolean;
   }
   let {
     labels,
@@ -29,7 +31,8 @@
     helper = false,
     channels = false,
     formal = false,
-    guests = false
+    guests = false,
+    live = false
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -246,7 +249,7 @@
       <WhoPrompt {client} {labels} />
       <ConfidencePrompt {client} {labels} />
       <Children {client} {labels} {helper} />
-      <ParentPanel {client} {labels} {channels} />
+      <ParentPanel {client} {labels} {channels} {live} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
       {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} {guests} />{/key}

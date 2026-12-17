@@ -1,0 +1,51 @@
+---
+// Inventory (docs/specs/inventory.md IN-1, IN-3, IN-4, IN-10, IN-11; IN-a2): kits, parts and
+// consumables for an organisation's adults and a family group's parents. Off on the live site
+// until the owner opens it (the inventory site switch); the server checks the inventory module
+// and refuses learners on every call.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { moduleShown } from '../../site';
+import { getCatalogue } from '../../parts/load';
+
+const open = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
+const words = m as unknown as Record<string, () => string>;
+const labels = Object.fromEntries(
+  Object.entries(words)
+    .filter(([key]) => key.startsWith('inventory_'))
+    .map(([key, message]) => [key, message()])
+);
+const partNames = Object.fromEntries(
+  [...(await getCatalogue()).keys()].map((id) => [
+    id,
+    words[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id
+  ])
+);
+---
+
+<BaseLayout title={m.inventory_page_title()}>
+  <h1>{m.inventory_page_title()}</h1>
+  <p>{m.inventory_intro()}</p>
+  {open ? (
+    <div id="inventory" data-labels={JSON.stringify(labels)} data-parts={JSON.stringify(partNames)}>
+      <p>{m.inventory_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.inventory_closed()}</p>
+  )}
+  {open && (
+    <p>
+      <a href="/inventory/mine/">{m.inventory_mine_link()}</a>
+    </p>
+  )}
+  <p class="muted">{m.inventory_privacy()}</p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('inventory');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const parts = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
+    void import('../../inventory/start').then(({ start }) => start(target, labels, parts));
+  }
+</script>

@@ -10,6 +10,7 @@
   import ParentBoards from './ParentBoards.svelte';
   import ParentChannels from './ParentChannels.svelte';
   import ParentInbox from './ParentInbox.svelte';
+  import ParentLiveReminders from './ParentLiveReminders.svelte';
   import ParentProjects from './ParentProjects.svelte';
 
   interface Props {
@@ -19,8 +20,10 @@
     inbox?: boolean;
     /** The choice of WhatsApp, SMS or email (site switch "parent_channels"). */
     channels?: boolean;
+    /** Live help sessions are on: reminders by WhatsApp (LS-7c2). */
+    live?: boolean;
   }
-  let { client, labels, inbox = true, channels = false }: Props = $props();
+  let { client, labels, inbox = true, channels = false, live = false }: Props = $props();
   let settings = $state<ParentSettings | null>(null);
   const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
 
@@ -42,4 +45,7 @@
     <ParentBadges {client} {labels} {lang} />
   {/if}
   {#if channels}<ParentChannels {client} {labels} initial={settings} />{/if}
+  {#if channels && live && inbox}
+    <ParentLiveReminders {client} {labels} whatsapp={settings.channels.includes('whatsapp')} />
+  {/if}
 {/if}

@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cacheListing,
+  cachedListing,
+  emptyForm,
+  formFrom,
+  formProblems,
+  grouped,
+  isLow,
+  itemName,
+  missingParts,
+  pendingCounts,
+  queueCount,
+  sendCounts,
+  toPayload,
+  withPending,
+  type Item,
+  type Listing
+} from './inventory';
+
+const memory = () => {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v)
+  };
+};
+
+const item = (over: Partial<Item> = {}): Item => ({
+  id: 'i1',
+  class_id: null,
+  kind: 'part',
+  part: 'dc-motor',
+  name: null,
+  quantity: 12,
+  place: 'Lab cupboard',
+  condition: 'good',
+  source: null,
+  reorder_level: null,
+  flagged: false,
+  updated_at: '2026-12-16T08:00:00Z',
+  kit_parts: [],
+  may_change: true,
+  ...over
+});
+const listing = (items: Item[]): Listing => ({ admin: true, items, alerts: [], stocktake: null });
+const partName = (id: string) => ({ 'dc-motor': 'DC motor' })[id] ?? id;
+
+describe('the list kept on the phone', () => {
+  it('is kept per adult and organisation', () => {
+    const s = memory();
+    cacheListing(s, 'u1', 'o1', listing([item()]), '2026-12-16T08:00:00Z');
+    expect(cachedListing(s, 'u1', 'o1')?.listing.items).toHaveLength(1);
+    expect(cachedListing(s, 'u2', 'o1')).toBeNull();
+    expect(cachedListing(s, 'u1', 'o2')).toBeNull();
+    expect(cachedListing(null, 'u1', 'o1')).toBeNull();
+  });
+});
+
+describe('counts made offline', () => {
+  it('wait per adult, a later count replacing the earlier but keeping when it was first seen', () => {
+    const s = memory();
+    queueCount(s, 'u1', 'o1', item(), 10);
+    queueCount(s, 'u1', 'o1', { id: 'i1', updated_at: '2026-12-16T09:00:00Z' }, 9);
+    queueCount(s, 'u1', 'o1', item(), -1);
+    queueCount(s, 'u1', 'o1', item(), 1.5);
+    expect(pendingCounts(s, 'u1')).toEqual([
+      { item: 'i1', org: 'o1', quantity: 9, seen: '2026-12-16T08:00:00Z', stocktake: null }
+    ]);
+    expect(pendingCounts(s, 'u2')).toEqual([]);
+    expect(pendingCounts(s, 'u1', 'o2')).toEqual([]);
+    expect(withPending(listing([item()]), pendingCounts(s, 'u1')).items[0]?.quantity).toBe(9);
+  });
+
+  it('are sent with when they were seen; refused ones are dropped, offline stops', async () => {
+    const s = memory();
+    queueCount(s, 'u1', 'o1', item(), 10, 'st1');
+    queueCount(s, 'u1', 'o1', item({ id: 'i2' }), 4);
+    queueCount(s, 'u1', 'o1', item({ id: 'i3' }), 7);
+    const calls: Record<string, unknown>[] = [];
+    const rpc = async (fn: string, args: Record<string, unknown>) => {
+      expect(fn).toBe('inventory_count');
+      calls.push(args);
+      if (args['p_item'] === 'i2') throw Object.assign(new Error('not found'), { status: 404 });
+      if (args['p_item'] === 'i3') throw new TypeError('Failed to fetch');
+      return { quantity: 8, flagged: true };
+    };
+    expect(await sendCounts(s, 'u1', rpc)).toEqual({ sent: 1, left: 1, flagged: 1, dropped: 1 });
+    expect(calls[0]).toEqual({
+      p_item: 'i1',
+      p_quantity: 10,
+      p_seen: '2026-12-16T08:00:00Z',
+      p_stocktake: 'st1'
+    });
+    expect(pendingCounts(s, 'u1').map((p) => p.item)).toEqual(['i3']);
+  });
+});
+
+describe('showing items', () => {
+  it('names, low consumables, missing kit parts and groups', () => {
+    expect(itemName(item(), partName)).toBe('DC motor');
+    expect(itemName(item({ part: null, name: 'Straws' }), partName)).toBe('Straws');
+    expect(isLow(item({ kind: 'consumable', quantity: 3, reorder_level: 5 }))).toBe(true);
+    expect(isLow(item({ kind: 'consumable', quantity: 6, reorder_level: 5 }))).toBe(false);
+    expect(isLow(item({ quantity: 0 }))).toBe(false);
+    expect(
+      missingParts(
+        item({
+          kit_parts: [
+            { part: 'dc-motor', expected: 1, missing: 2 },
+            { part: 'led', expected: 2, missing: 0 }
+          ]
+        })
+      )
+    ).toEqual([{ part: 'dc-motor', expected: 1, missing: 2 }]);
+    const g = grouped(
+      [
+        item({ id: 'a', kind: 'consumable', part: null, name: 'Glue' }),
+        item({ id: 'b', part: null, name: 'Straws' }),
+        item({ id: 'c' }),
+        item({ id: 'd', kind: 'kit', part: null, name: 'Sakha kit' })
+      ],
+      partName
+    );
+    expect(g.map((x) => [x.kind, x.items.map((i) => i.id)])).toEqual([
+      ['kit', ['d']],
+      ['part', ['c', 'b']],
+      ['consumable', ['a']]
+    ]);
+  });
+});
+
+describe('the add and change form', () => {
+  it('checks what the server checks', () => {
+    expect(formProblems(emptyForm(), true)).toEqual(['inventory_need_name']);
+    expect(formProblems({ ...emptyForm(), name: 'Straws' }, false)).toEqual([
+      'inventory_need_class'
+    ]);
+    expect(formProblems({ ...emptyForm('c1'), name: 'Straws', quantity: 'x' }, false)).toEqual([
+      'inventory_bad_quantity'
+    ]);
+    expect(
+      formProblems({ ...emptyForm(), kind: 'consumable', name: 'Glue', reorder_level: '-2' }, true)
+    ).toEqual(['inventory_bad_reorder']);
+    expect(
+      formProblems(
+        {
+          ...emptyForm(),
+          kind: 'kit',
+          name: 'Kit',
+          kit_parts: [{ part: 'dc-motor', expected: '0', missing: '' }]
+        },
+        true
+      )
+    ).toEqual(['inventory_bad_kit_part']);
+    expect(formProblems({ ...emptyForm(), place: 'x'.repeat(41), part: 'led' }, true)).toEqual([
+      'inventory_place_long'
+    ]);
+  });
+
+  it('round-trips an item and sends only what applies', () => {
+    const kit = item({
+      kind: 'kit',
+      part: null,
+      name: 'Sakha kit',
+      kit_parts: [{ part: 'dc-motor', expected: 1, missing: 2 }]
+    });
+    expect(toPayload(formFrom(kit))).toEqual({
+      kind: 'kit',
+      part: null,
+      name: 'Sakha kit',
+      quantity: 12,
+      place: 'Lab cupboard',
+      condition: 'good',
+      source: null,
+      reorder_level: null,
+      class_id: null,
+      kit_parts: [{ part: 'dc-motor', expected: 1, missing: 2 }]
+    });
+    const glue = { ...emptyForm('c1'), kind: 'part' as const, name: 'Glue', reorder_level: '5' };
+    expect(toPayload(glue)).toMatchObject({ reorder_level: null, class_id: 'c1', kit_parts: [] });
+  });
+});

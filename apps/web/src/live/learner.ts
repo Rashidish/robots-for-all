@@ -39,7 +39,7 @@ async function post<T>(
     return { ok: false, error: 'offline' };
   }
 }
-const rpc = <T>(doFetch: Fetch, token: string, name: string, body: unknown = {}) =>
+export const rpc = <T>(doFetch: Fetch, token: string, name: string, body: unknown = {}) =>
   post<T>(doFetch, token, `/db/rest/v1/rpc/${name}`, body);
 
 export interface MySession {

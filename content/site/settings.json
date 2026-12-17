@@ -24,6 +24,8 @@
     "posters": true,
     "read_to_me": true,
     "narration": true,
-    "live_sessions": false
+    "live_sessions": false,
+    "inventory": false,
+    "inventory_alerts": true
   }
 }

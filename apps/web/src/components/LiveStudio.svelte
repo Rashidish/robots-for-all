@@ -22,6 +22,7 @@
     type CameraSource
   } from '../live/layout';
   import { whoEnters } from '../competitions/entrant';
+  import LiveReport from './LiveReport.svelte';
   import {
     CODE_CHANNEL,
     CODE_TOPIC,
@@ -1324,6 +1325,7 @@
         </details>
       {/if}
     </div>
+    {#if sessionId}<LiveReport {labels} {token} {sessionId} />{/if}
     <p><a href="/live/studio/">{t('live_studio_back')}</a></p>
   {/if}
 </section>

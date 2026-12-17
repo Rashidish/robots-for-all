@@ -64,6 +64,7 @@ beforeEach(async () => {
     build_stats: 7,
     delete_expired_guest_teams: 2,
     close_stale_rooms: 1,
+    live_purge: 2,
     expire_formal_records: 4,
     foundation_agreements_end: 1,
     foundation_exit_emails_due: [
@@ -105,6 +106,7 @@ describe('the daily job', () => {
       stats: 7,
       guestTeams: 2,
       staleRooms: 1,
+      liveSessions: 2,
       formalExpired: 4,
       foundationEnded: 1,
       foundationEmails: 0,

@@ -67,6 +67,7 @@ export const MODULE_LABELS: Record<string, string> = {
   price_list: 'Price list',
   where_to_buy: 'Where to buy',
   class_kits: 'Class kits',
+  inventory: 'Inventory (kits, parts, consumables)',
   kit_store: 'Kit store and sponsor a kit',
   foundations: 'Foundation workspace, own lessons, programmes',
   impact_reports: 'Impact reports for the organisation',

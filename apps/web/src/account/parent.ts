@@ -24,7 +24,7 @@ export type Reply = 'did_it' | 'not_yet' | 'help';
 
 export interface ParentMessage {
   id: string;
-  kind: 'question' | 'badge' | 'notice' | 'plan' | 'report';
+  kind: 'question' | 'badge' | 'notice' | 'plan' | 'report' | 'live';
   nickname: string | null;
   lesson_id: string | null;
   body: string;

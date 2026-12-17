@@ -1,0 +1,51 @@
+---
+// My inventory (docs/specs/inventory.md IN-8; IN-c1): an individual adult's own kits, parts,
+// consumables and boards, kept only on this phone. Nothing is sent to our servers. Off on the
+// live site with the other inventory pages (the inventory site switch).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { moduleShown } from '../../site';
+import { getCatalogue } from '../../parts/load';
+
+const open = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
+const words = m as unknown as Record<string, () => string>;
+const labels = Object.fromEntries(
+  Object.entries(words)
+    .filter(([key]) => key.startsWith('inventory_'))
+    .map(([key, message]) => [key, message()])
+);
+const partNames = Object.fromEntries(
+  [...(await getCatalogue()).keys()].map((id) => [
+    id,
+    words[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id
+  ])
+);
+---
+
+<BaseLayout title={m.inventory_mine_title()}>
+  <h1>{m.inventory_mine_title()}</h1>
+  <p>{m.inventory_mine_intro()}</p>
+  {open ? (
+    <div
+      id="my-inventory"
+      data-labels={JSON.stringify(labels)}
+      data-parts={JSON.stringify(partNames)}
+    >
+      <p>{m.inventory_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.inventory_closed()}</p>
+  )}
+  <p>
+    <a href="/inventory/">{m.inventory_mine_back()}</a>
+  </p>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('my-inventory');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const parts = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
+    void import('../../inventory/start-mine').then(({ start }) => start(target, labels, parts));
+  }
+</script>

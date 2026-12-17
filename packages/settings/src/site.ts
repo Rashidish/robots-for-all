@@ -59,7 +59,11 @@ export const FEATURES = [
   'narration',
   // Live help sessions LS-3b (spec docs/specs/live-sessions.md): the /live/ pages (off until the
   // lawyer signs off coach verification, like the live_sessions legal switch the server checks).
-  'live_sessions'
+  'live_sessions',
+  // Inventory IN-a1 (spec docs/specs/inventory.md IN-13): the inventory pages (off until the owner
+  // opens them; the server checks the inventory module), and its running-low alerts, on.
+  'inventory',
+  'inventory_alerts'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

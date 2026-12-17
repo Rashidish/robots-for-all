@@ -70,6 +70,20 @@ export interface Enrolment {
 }
 
 /** The session's sign-in level from its token: "aal2" once an authenticator code was checked. */
+/**
+ * Who is signed in on this phone, read from the kept session without a request (it may have
+ * expired): for pages that only show what this person already keeps on the phone.
+ */
+export function storedUserId(storage: Pick<Storage, 'getItem'> | null): string | null {
+  try {
+    const raw = storage?.getItem(KEY);
+    const s = raw ? (JSON.parse(raw) as Partial<Session>) : null;
+    return typeof s?.userId === 'string' && s.userId ? s.userId : null;
+  } catch {
+    return null;
+  }
+}
+
 export function signInLevel(accessToken: string): 'aal1' | 'aal2' {
   try {
     const part = accessToken.split('.')[1] ?? '';

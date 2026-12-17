@@ -1,0 +1,177 @@
+---
+// People → Live reports (live sessions spec FR-14, FR-15, §8; LS-7b). Problems reported in live
+// sessions, safety first; close one with what was done. A session's log (who was there, what
+// happened, the questions and reports) opens only on request, by support or the data protection
+// officer, with the reason, and every opening goes into the audit log. The database checks all
+// of it (migration 0241); a session with an open report is kept past its 12 months.
+import Admin from '../layouts/Admin.astro';
+import { canOpenLiveLogs, canSeeLiveReports } from '../lib/roles';
+import {
+  REPORT_KINDS,
+  namesOf,
+  reasonOk,
+  sortReports,
+  type OpenedLog,
+  type ReportRow
+} from '../lib/live';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeLiveReports(roles)) return Astro.redirect('/', 303);
+const mayOpen = canOpenLiveLogs(roles);
+
+const url = new URL(Astro.request.url);
+const showClosed = url.searchParams.get('closed') === '1';
+let notice = '';
+let error = '';
+let opened: OpenedLog | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  if (action === 'close') {
+    const { error: e } = await supabase.rpc('live_report_close', {
+      p_id: Number(form.get('report')),
+      p_outcome: String(form.get('outcome') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Report closed.';
+  } else if (action === 'open' && mayOpen) {
+    const why = String(form.get('why') ?? '');
+    if (!reasonOk(why)) error = 'Say who asked and why, in 10 to 300 characters.';
+    else {
+      const { data, error: e } = await supabase.rpc('live_log_open', {
+        p_session: String(form.get('session') ?? ''),
+        p_why: why.trim()
+      });
+      if (e) error = e.message;
+      else opened = data as OpenedLog;
+    }
+  } else error = 'Unknown action.';
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: listError } = await supabase.rpc('live_reports_queue', {
+  p_open: !showClosed
+});
+const reports = sortReports((data ?? []) as ReportRow[]);
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' }) : '';
+const name = opened ? namesOf(opened) : () => '';
+---
+
+<Admin title="Live reports">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || listError) && (
+    <p class="error" role="alert">
+      {error || listError?.message}
+    </p>
+  )}
+  <p>
+    Anyone in a live session can report a problem. Safety reports come first. A session's log is
+    opened only when someone asks: a report or complaint, a parent, a school, the learner, or the
+    law. Say who asked and why; it goes into the audit log.
+  </p>
+  <p>
+    {showClosed ? (
+      <a href="/live-reports/">Open reports</a>
+    ) : (
+      <a href="/live-reports/?closed=1">Closed reports</a>
+    )}
+  </p>
+
+  {opened && (
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">Log: {opened.session?.title ?? 'session'}</h2>
+      <p>
+        {when(opened.session?.starts_at)}; host {opened.session?.host ?? '?'};{' '}
+        {opened.session?.audience}
+      </p>
+      <h3>People</h3>
+      <ul>
+        {opened.people.map((p) => (
+          <li>
+            {p.name ?? '?'} ({p.role}, {p.status}): {when(p.joined_at)}
+            {p.left_at && ` to ${when(p.left_at)}`}
+          </li>
+        ))}
+      </ul>
+      <h3>What happened</h3>
+      <ul>
+        {opened.log.map((g) => (
+          <li>
+            {when(g.at)}: {name(g.actor)} {g.action}
+            {g.target && ` ${name(g.target)}`}
+          </li>
+        ))}
+      </ul>
+      <h3>Questions</h3>
+      <ul>
+        {opened.questions.map((q) => (
+          <li>
+            {when(q.at)}: {name(q.asker)}: {q.body}
+            {q.flag && <strong> (held back: {q.flag})</strong>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {reports.length > 0 ? (
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Reported</th>
+          <th scope="col">Session</th>
+          <th scope="col">What</th>
+          <th scope="col">{showClosed ? 'Outcome' : 'Close'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {reports.map((r) => (
+          <tr>
+            <td>{when(r.created_at)}</td>
+            <td>
+              {r.title} ({when(r.starts_at)}; host {r.host_name ?? '?'})
+              {mayOpen && (
+                <form method="post">
+                  <input type="hidden" name="action" value="open" />
+                  <input type="hidden" name="session" value={r.session_id} />
+                  <label>
+                    Who asked to open the log, and why
+                    <input type="text" name="why" minlength="10" maxlength="300" required />
+                  </label>
+                  <button type="submit">Open the log</button>
+                </form>
+              )}
+            </td>
+            <td>
+              <strong>{REPORT_KINDS[r.kind]}</strong>
+              {r.body && <p>{r.body}</p>}
+            </td>
+            <td>
+              {r.status === 'closed' ? (
+                `${r.outcome ?? ''} (${when(r.closed_at)})`
+              ) : (
+                <form method="post">
+                  <input type="hidden" name="action" value="close" />
+                  <input type="hidden" name="report" value={String(r.id)} />
+                  <label>
+                    What was done
+                    <input type="text" name="outcome" minlength="3" maxlength="500" required />
+                  </label>
+                  <button type="submit">Close</button>
+                </form>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <p>{showClosed ? 'No closed reports.' : 'No open reports.'}</p>
+  )}
+</Admin>

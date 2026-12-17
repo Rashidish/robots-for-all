@@ -12,7 +12,9 @@
 //   8. Build together rooms left open past 2 hours are closed (migration 0120);
 //   9. foundations whose agreement has ended: learners taken out of its classes, families asked to
 //      keep or delete the profile (email with a one-time link, reminders at 30, 40 and 50 days),
-//      no answer in 60 days put on the data protection officer's list (migration 0194).
+//      no answer in 60 days put on the data protection officer's list (migration 0194);
+//  10. live sessions' logs deleted 12 months after the session, unless a report is still open
+//      (migrations 0236, 0241).
 // Steps 1, 3 never need email; 2 and 4 run once a provider is set up. Nothing personal is
 // returned or logged: only counts.
 import { checkLearner } from './badges';
@@ -37,6 +39,8 @@ export interface DailyReport {
   stats: number;
   /** Build together rooms left open past 2 hours, closed (migration 0120). */
   staleRooms: number;
+  /** Live sessions whose logs were deleted after 12 months (migration 0241). */
+  liveSessions: number;
   /** Guest teams deleted 12 (or, renewed, 24) months after their event (event builder EV-c). */
   guestTeams: number;
   /** Formal tasks deleted 5 years and 90 days after they were due (ASM-6e2a; switch on only). */
@@ -83,6 +87,7 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
     stats: 0,
     guestTeams: 0,
     staleRooms: 0,
+    liveSessions: 0,
     formalExpired: 0,
     foundationEnded: 0,
     foundationEmails: 0,
@@ -237,6 +242,8 @@ export async function runDaily(env: Env, deps: Deps): Promise<DailyReport> {
   report.guestTeams = await count(env, deps, 'delete_expired_guest_teams');
   // Build together rooms a stopped service left open past their 2 hours (migration 0120).
   report.staleRooms = await count(env, deps, 'close_stale_rooms');
+  // Live sessions' logs past 12 months, kept while a report is open (migration 0241).
+  report.liveSessions = await count(env, deps, 'live_purge');
   // Formal records past their 5 years and the archive window (migration 0134; 0 while off).
   report.formalExpired = await count(env, deps, 'expire_formal_records');
   // Impact statistics last, so they include today's changes; raw print events go with this run.
