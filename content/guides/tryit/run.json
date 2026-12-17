@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_tryit_run_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "tryit-controls",
+      "say": "guide_tryit_run_start"
+    },
+    {
+      "control": "tryit-machine",
+      "say": "guide_tryit_run_watch"
+    },
+    {
+      "control": "tryit-controls",
+      "say": "guide_tryit_run_step"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

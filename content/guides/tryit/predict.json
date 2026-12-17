@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_tryit_predict_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "tryit-predict",
+      "say": "guide_tryit_predict_pick"
+    },
+    {
+      "control": "tryit-machine",
+      "say": "guide_tryit_predict_watch"
+    },
+    {
+      "control": "tryit-controls",
+      "say": "guide_tryit_predict_start"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
