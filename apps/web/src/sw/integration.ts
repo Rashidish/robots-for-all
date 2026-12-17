@@ -1,11 +1,11 @@
 // Astro integration: after the build, writes dist/sw.js with a content-hash version and
 // the exact list of shell files to keep offline.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
-import { precacheList, renderServiceWorker } from './precache';
+import { precacheList, renderServiceWorker, WIPE_HEADERS } from './precache';
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -24,6 +24,18 @@ export function serviceWorker(): AstroIntegration {
       },
       'astro:build:done': ({ dir, logger }) => {
         const root = fileURLToPath(dir);
+        // The drafts preview's wipe (docs/deploy.md §8a): a worker that deletes what devices kept,
+        // and a header that clears the browser's cache when a device asks for it. Never production.
+        if (process.env['WIPE_DEVICES'] === 'true') {
+          if (process.env['SHOW_DRAFTS'] === 'false') {
+            throw new Error('WIPE_DEVICES is for the drafts preview only, never the live site');
+          }
+          const wipe = readFileSync(new URL('src/sw/wipe-template.js', projectRoot), 'utf8');
+          writeFileSync(join(root, 'sw.js'), wipe);
+          appendFileSync(join(root, '_headers'), WIPE_HEADERS);
+          logger.info('sw.js written: the wipe worker (drafts preview)');
+          return;
+        }
         const files = walk(root).map((f) => relative(root, f).split(sep).join('/'));
         const urls = precacheList(files);
 
