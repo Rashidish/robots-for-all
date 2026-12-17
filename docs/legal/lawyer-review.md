@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.42 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.43 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -217,6 +217,10 @@ Children appear by nickname everywhere. Any event (school, club, local, district
 
 Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): sounds such as claps and knocks are turned into numbers on the device as they come in; the raw audio is never stored, played back or uploaded, and speech is out of scope. **Camera** (`ai_lab_camera`): objects only; frames are turned into numbers on the device, kept in memory only during the session, never saved or uploaded, and any sample with a face is refused. Children only when the switch is on, the teacher (or parent) switches it on and a parent has consented. **For the lawyer:** is processing a child's microphone or camera input on the device only, with nothing stored or sent, processing of personal information under POPIA, and does it need consent beyond the enrolment consent; the parent consent and notice wording; whether a voice briefly picked up by the microphone breaks our rule that children's voices are never recorded; whether the face refusal is enough when a face is missed. **Switches:** `ai_lab_sound`, `ai_lab_camera`.
 
+### 3.9 Event tickets, door sales and booking fees (event builder EV-39 to EV-50, owner 2026-12-18)
+
+Adults buy event tickets in the app or on a public event page (name and email only), through the payment provider's hosted checkout; walk-ins pay at the door by payment link, card machine or cash. For our own events the money comes to Robots For All (free by default); for outside organisers' events it goes **straight to the organiser's own provider account**, and our booking fee comes off as a split payment or is invoiced monthly. **For the lawyer:** the checkout, ticket terms and refund wording under the Consumer Protection Act and ECTA (whether the cooling-off period applies to tickets for an event on a set date; change-of-mind refunds; cancelled or postponed events); who the supplier is to the buyer on an outside organiser's event (the organiser, with Robots For All as the platform) and the terms between us and the organiser; tax on booking fees and ticket income (VAT, and what the NPC/PBO structure allows); any rules on handling cash at the door; whether split payments make us a payment intermediary needing anything further. **Switches:** `event_payments` (paid tickets and door sales), `event_payments_external` (outside organisers selling paid tickets).
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -282,3 +286,4 @@ Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): 
 | 0.40 | 2026-12-16 | §3.6 access tiers and the learner profile for life |
 | 0.41 | 2026-12-17 | §3.7 children's names at events (EN-1 to EN-10) |
 | 0.42 | 2026-12-17 | §3.8 AI Lab sound and camera trainers (`ai_lab_sound`, `ai_lab_camera`) |
+| 0.43 | 2026-12-18 | §3.9 event tickets, door sales and booking fees (`event_payments`, `event_payments_external`) |
