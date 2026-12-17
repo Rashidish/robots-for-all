@@ -44,7 +44,7 @@ export function colourCount(text: string): number {
     if (/real colour/i.test(line)) continue;
     // Not colours: comments (they name PRs such as #576), and links to ids such as href="#top".
     const cleaned = line
-      .replace(/\/\*.*?\*\/|<!--.*?-->|(?:^|\s)\/\/.*$/g, '')
+      .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?--!?>|(?:^|\s)\/\/.*$/g, '')
       .replace(/(?:href|url)\s*=?\s*\(?["']?#[\w-]+/gi, '');
     n += (cleaned.match(COLOUR) ?? []).length;
   }
