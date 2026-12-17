@@ -24,7 +24,6 @@
     type LessonCheck
   } from '../code/lesson-checks';
   import { onMount, tick } from 'svelte';
-  import GuideHelp from './GuideHelp.svelte';
   import type { ToolHelp } from '../guides/page';
   import * as Blockly from 'blockly/core';
   import * as BlocklyEnglish from 'blockly/msg/en';
@@ -75,6 +74,13 @@
   let { labels, simHelp = null, codeHelp = null }: Props = $props();
   let editorRoot: HTMLDivElement | undefined = $state();
   let simArea: HTMLDivElement | undefined = $state();
+  // Help loads after the editor (GD-d1): a static import would put the guide engine, and the
+  // voice code it shares with every page's Read aloud, in the editor's chunk.
+  let GuideHelp = $state<typeof import('./GuideHelp.svelte').default | null>(null);
+  $effect(() => {
+    if ((simHelp?.howTo.length || codeHelp?.howTo.length) && !GuideHelp)
+      void import('./GuideHelp.svelte').then((m) => (GuideHelp = m.default));
+  });
   const t = (key: string) => labels[key] ?? key;
 
   let host: HTMLDivElement;
@@ -1442,7 +1448,7 @@
         {/each}
       </div>
     {/if}
-    {#if (codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length)}
+    {#if GuideHelp && ((codeHelp && codeHelp.howTo.length) || (simReady && simHelp && simHelp.howTo.length))}
       <!-- The editor's Help and the simulator's in one row (guides GD-d1, GD-d2): both menus
            open from the row's end, over the simulator, and the simulator stays where it was. -->
       <div class="guide-row">
