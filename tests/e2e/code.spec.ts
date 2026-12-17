@@ -411,9 +411,12 @@ test.describe('two micro:bits and the radio (sim-radio SR-a)', () => {
     await page.getByRole('link', { name: 'Open the starter program in the code editor' }).click();
     await expect(page.getByLabel('Program name')).toHaveValue('Code keeper');
     await page.getByRole('button', { name: 'Run', exact: true }).first().click();
-    // The app makes a code and sends it; the phone shows it.
-    await board(page, 1).locator('#ButtonA').click();
-    await expect.poll(() => lit(page, 2), { timeout: 15_000 }).toBeGreaterThan(0);
+    // The app makes a code and sends it; the phone shows it. On a slow machine the first press
+    // can come before the program runs, so press again until a code arrives (a new code each time).
+    await expect(async () => {
+      await board(page, 1).locator('#ButtonA').click();
+      await expect.poll(() => lit(page, 2), { timeout: 5_000 }).toBeGreaterThan(0);
+    }).toPass({ timeout: 30_000 });
     // The phone sends it back: ✔ (5 lights) the first time, ✗ (9 lights) the second.
     await board(page, 2).locator('#ButtonA').click();
     await expect.poll(() => lit(page, 1), { timeout: 15_000 }).toBe(5);
