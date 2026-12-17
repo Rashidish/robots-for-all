@@ -6,6 +6,7 @@
   // the tour was seen or skipped. Each step can be read aloud (GD-6, GuideSpeak).
   import { onMount, tick, untrack } from 'svelte';
   import GuideSpeak from './GuideSpeak.svelte';
+  import { countGuide, type GuideEvent } from '../guides/counts';
   import type { GuideVoice } from '../guides/read-aloud';
   import {
     backStep,
@@ -39,6 +40,8 @@
     print?: string | null;
     /** Read aloud (GD-6, VO-8): the voice switch and reviewed recordings; null when off. */
     voice?: GuideVoice | null;
+    /** Anonymous counts of guides opened, finished and skipped (GD-12, switch guides_counts). */
+    counts?: boolean;
   }
   let {
     tool,
@@ -50,7 +53,8 @@
     signal = null,
     ask = null,
     print = null,
-    voice = null
+    voice = null,
+    counts = false
   }: Props = $props();
   const t = (key: string) => words[key] ?? key;
 
@@ -59,6 +63,8 @@
 
   let menuOpen = $state(false);
   let guide = $state<PageGuide | null>(null);
+  // Each shown step's place in the guide's file, so a count names it (GD-12).
+  let fileGuide: { id: string; places: number[] } | null = null;
   let run = $state<GuideRun | null>(null);
   let finished = $state(false);
   let ring = $state<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -75,19 +81,34 @@
     }
   }
 
+  /** Counts the guide at the step on screen: no person, no day, only the month (GD-12). */
+  function count(event: GuideEvent) {
+    if (!counts || !fileGuide || !guide || !run) return;
+    const at = fileGuide.places[Math.min(run.at, fileGuide.places.length - 1)] ?? 0;
+    countGuide({ tool, guide: fileGuide.id, step: at + 1, event });
+  }
+
   function begin(g: PageGuide) {
     menuOpen = false;
     finished = false;
     // Steps for controls the tool isn't showing at this stage are left out (GD-7).
-    const here = g.steps.filter((s) => scope?.querySelector(`[data-guide="${s.control}"]`));
+    const places = g.steps.flatMap((s, i) =>
+      scope?.querySelector(`[data-guide="${s.control}"]`) ? [i] : []
+    );
+    const here = places.flatMap((i) => g.steps[i] ?? []);
     guide = here.length ? { ...g, steps: here } : g;
     run = startRun(guide.steps.length);
+    fileGuide = { id: g.id, places: here.length ? places : g.steps.map((_, i) => i) };
+    count('opened');
     if (g.kind === 'tour') remember();
     void show();
   }
 
   function end() {
+    // Closed before the end (Skip, Escape): counted as skipped at the step on screen.
+    if (run && !run.ended && !finished) count('skipped');
     guide = null;
+    fileGuide = null;
     run = null;
     ring = null;
     place = null;
@@ -95,14 +116,18 @@
   }
 
   function move(next: GuideRun) {
+    if (next.ended === 'skipped') {
+      end();
+      return;
+    }
     run = next;
-    if (next.ended === 'skipped') end();
-    else if (next.ended === 'done') {
+    if (next.ended === 'done') {
       // A task that waits for the learner (done_when) says well done only once they've done it.
       if (guide?.done_when) {
         run = { ...next, at: next.steps - 1, ended: null };
         return;
       }
+      count('completed');
       end();
     } else void show();
   }
@@ -165,6 +190,7 @@
       if (!s || !guide?.done_when || s.kind !== guide.done_when || !run || run.ended) return;
       finished = true;
       run = { ...run, at: run.steps - 1, ended: 'done' };
+      count('completed');
       ring = null;
       void tick().then(() => {
         measure();

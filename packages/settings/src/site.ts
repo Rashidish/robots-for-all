@@ -101,6 +101,8 @@ export const FEATURES = [
   'guides_tour',
   // Guides GD-5: the ? hints on a tool's panels, with Show me.
   'guides_hints',
+  // Guides GD-12: anonymous counts of guides opened, finished and skipped (migration 0269).
+  'guides_counts',
   // The teachers' CAPS reference page /caps/ and its links (owner, 2026-12-17: blocked until
   // further notice, on the live site and the drafts preview alike).
   'caps_page'
