@@ -87,6 +87,16 @@ export default defineConfig({
                   id.includes('preload-helper')
               },
               {
+                // The withdrawn list (more content spec §2.4): shared by the editor, the lab's board
+                // list and the simulator, kept out of the editor's bundle so the lab stays small.
+                name: 'withdrawn',
+                priority: 15,
+                test: (id: string) =>
+                  /[\\/]apps[\\/]web[\\/]src[\\/]withdrawn\.ts$/.test(id) ||
+                  /[\\/]packages[\\/]settings[\\/]src[\\/](withdrawn|json)\.ts$/.test(id) ||
+                  /[\\/]content[\\/]site[\\/]withdrawn\.json$/.test(id)
+              },
+              {
                 // The Try it engine and its drawing (machines TI-4): shared by the Machines pages
                 // and the code editor's driven machine (TI-16), kept out of the editor's bundle so
                 // the Machines pages never load the editor.
