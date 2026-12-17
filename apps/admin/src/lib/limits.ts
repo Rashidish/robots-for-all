@@ -56,8 +56,11 @@ export const SUB_HELP: Record<string, string> = {
   'libraries.read_to_me':
     'Read to me: the phone’s voice reads Cyber topics aloud, lighting up each word (CY-6).',
   'libraries.narration': 'Recorded narration, played before the phone’s voice (CY-7).',
+  'voice.lessons': 'Read to me on lesson pages: the safety notes, then each step (VO-d1).',
   'inventory.consumable_alerts':
-    'Running-low alerts when a consumable falls to its reorder level (IN-4).'
+    'Running-low alerts when a consumable falls to its reorder level (IN-4).',
+  'inventory.individual_stored':
+    'Individual adults may keep My inventory on their account instead of only on their phone (IN-8). While off, lists already stored stay readable for export, moving to the phone and deletion.'
 };
 
 /**

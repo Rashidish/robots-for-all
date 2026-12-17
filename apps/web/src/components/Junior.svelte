@@ -6,6 +6,9 @@
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
   import { onMount } from 'svelte';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
+  import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
+  import { voiceOffForMe } from '../voice/module';
+  import { canPlayOpus } from '../voice/opus';
   import {
     type Action,
     type Block,
@@ -48,8 +51,18 @@
     labels: Record<string, string>;
     missions: Mission[];
     language: string;
+    /**
+     * Voice VO-c1: the voice module's site switch, and the reviewed phrase recordings in the
+     * page's language (played before the phone's voice; `ai` when made with AI).
+     */
+    voice?: PageVoice;
   }
-  let { labels, missions, language }: Props = $props();
+  let {
+    labels,
+    missions,
+    language,
+    voice: voiceSetup = { on: true, phrases: null }
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const STARS_KEY = 'rfa-junior-stars';
   const STEP_MS = 600;
@@ -96,6 +109,8 @@
   let result = $state<Run | null>(null);
   let stars = $state<Record<string, number>>({});
   let speak = $state(false);
+  /** Voice VO-11: off on the site, or for the learner's school (from the kept module list). */
+  let voiceOn = $state(voiceSetup.on);
   let announce = $state('');
   // Projector layout (FR-8): a big board and blocks, full screen where the browser allows it.
   let big = $state(false);
@@ -161,11 +176,31 @@
   });
 
   // One voice at a time (junior-stories S-10): directions wait while the robot runs and beeps.
+  // A reviewed recording of the words plays when there is one, else the phone says them (VO-c1).
   const voice = oneVoice(
-    browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+    clipSpeaker(
+      browserSpeaker(language === 'zu' ? 'zu-ZA' : 'en-ZA'),
+      voiceSetup.phrases,
+      canPlayOpus()
+    ),
     browserClock,
     browserLog
   );
+  const aiVoice = Object.keys(voiceSetup.phrases?.clips ?? {}).length > 0 && voiceSetup.phrases?.ai;
+  onMount(() => {
+    if (!voiceSetup.on) return;
+    try {
+      voiceOffForMe(window.localStorage, window.sessionStorage, fetch, (off) => {
+        voiceOn = !off;
+        if (off) {
+          speak = false;
+          voice.clear();
+        }
+      });
+    } catch {
+      // Storage blocked: nothing is kept about the learner, so the voice stays.
+    }
+  });
   $effect(() => {
     const leave = () => voice.clear();
     window.addEventListener('pagehide', leave);
@@ -871,15 +906,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={CLEAR_ICON} /></svg>
       </button>
     {/if}
-    <button
-      type="button"
-      class="tool"
-      aria-label={t('junior_say')}
-      aria-pressed={speak}
-      onclick={() => (speak = !speak)}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SPEAK_ICON} /></svg>
-    </button>
+    {#if voiceOn}
+      <button
+        type="button"
+        class="tool"
+        aria-label={t('junior_say')}
+        aria-pressed={speak}
+        onclick={() => (speak = !speak)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SPEAK_ICON} /></svg>
+      </button>
+    {/if}
     <button
       type="button"
       class="tool"
@@ -911,6 +948,9 @@
       </button>
     {/if}
   </div>
+  {#if speak && voiceOn && aiVoice}
+    <p class="ai-voice">{t('junior_voice_ai')}</p>
+  {/if}
 
   <p class="result" aria-live="polite">
     {#if result}
@@ -1348,5 +1388,10 @@
   .won svg {
     width: 32px;
     height: 32px;
+  }
+  .ai-voice {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
   }
 </style>

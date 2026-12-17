@@ -6,6 +6,7 @@
 import { m, pageLang } from '../i18n';
 import { getPartCards } from '../junior/part-cards';
 import { partCardKey } from '../junior/parts';
+import { pageVoice } from '../voice/page-voice';
 
 interface Props {
   /** h1 on the Robot parts page, h2 inside a lesson. */
@@ -18,7 +19,12 @@ const word = (key: string) =>
 ---
 
 {cards && (
-  <section class="junior-parts" aria-labelledby="robot-parts-title" data-lang={pageLang()}>
+  <section
+    class="junior-parts"
+    aria-labelledby="robot-parts-title"
+    data-lang={pageLang()}
+    data-voice={JSON.stringify(pageVoice(pageLang()))}
+  >
     <Heading id="robot-parts-title">{m.junior_parts_title()}</Heading>
     <p class="muted">{m.junior_parts_hint()}</p>
     {cards.status !== 'published' && <p class="muted">{m.junior_parts_draft()}</p>}

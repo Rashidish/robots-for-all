@@ -63,7 +63,16 @@ export const FEATURES = [
   // Inventory IN-a1 (spec docs/specs/inventory.md IN-13): the inventory pages (off until the owner
   // opens them; the server checks the inventory module), and its running-low alerts, on.
   'inventory',
-  'inventory_alerts'
+  'inventory_alerts',
+  // IN-c2 (IN-8, IN-13): individual adults may keep My inventory on their account; off until the
+  // owner opens it (the server checks the inventory.individual_stored sub-switch).
+  'inventory_stored',
+  // Voice VO-11 (docs/specs/voice.md): the shared Read to me player, on (the phone's own voice is
+  // free and offline); the voice module is also switched per organisation.
+  'voice',
+  // VO-d1 (VO-11): Read to me on lesson pages (safety notes, then each step); a sub-switch of the
+  // voice module, on.
+  'voice_lessons'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

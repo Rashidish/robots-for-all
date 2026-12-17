@@ -34,6 +34,9 @@ import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
 import { featureOn, moduleShown } from '../../site';
 import { editorBoards } from '../../lab/profiles';
+import ReadAloud from '../../components/ReadAloud.astro';
+import { narrationFor } from '../../read/narration';
+import { lessonVoiceText } from '../../voice/lesson';
 
 export async function getStaticPaths() {
   const lessons = await getLessons();
@@ -56,6 +59,14 @@ const prerequisites = lesson.data.prerequisites.filter((id) => titles[id]);
 const next = lesson.data.next && titles[lesson.data.next] ? lesson.data.next : null;
 const { data } = local;
 const { Content } = await render(local.entry);
+// Read to me (voice VO-d1): the safety notes, then each step; a reviewed recording of exactly
+// these words plays before the phone's voice.
+const narration = narrationFor(
+  'lessons',
+  lesson.id,
+  local.lang,
+  lessonVoiceText(data.safety.notes, local.entry.body ?? '')
+);
 const sheets = data.templates
   .filter((name) => !hidden('template', `${lesson.id}/${name}`))
   .flatMap((name) => findTemplate(lesson.id, name) ?? []);
@@ -297,6 +308,14 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       ))}
     </ul>
   </section>
+
+  <ReadAloud
+    item={`lesson.${lesson.id}`}
+    narration={narration}
+    library="lessons"
+    body=".lesson-body"
+    lead=".safety"
+  />
 
   <section aria-labelledby="outcomes-title">
     <h2 id="outcomes-title">{m.lesson_outcomes_title()}</h2>

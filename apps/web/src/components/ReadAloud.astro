@@ -5,16 +5,31 @@
 // is small and runs only on pages that carry this; the words are the page's own, so it works
 // offline once the page is. A reviewed recording (CY-7, CY-b2) plays before the device's voice,
 // behind its own Narration sub-switch, with who read it and "voice made with AI" when it is.
+// Voice VO-b1 (docs/specs/voice.md VO-8, VO-9, VO-11): the shared player, behind the voice module
+// (site switch `voice`, and hidden for members of an organisation that switched it off), with
+// Back 5 seconds, Slower and Faster, and "Phone's voice" when the phone reads. VO-b2 (VO-7,
+// VO-12): "Save audio" keeps every page's recording on the phone before playing, and each page
+// read is counted anonymously for impact reports (voice/plays.ts). VO-d1: lesson pages carry it
+// too, behind the voice module's lessons sub-switch, reading the safety notes first, then each step.
 import { m } from '../i18n';
 import type { PlayerNarration } from '../read/narration';
 import { featureOn } from '../site';
 
 interface Props {
+  /** What is read, `<kind>.<id>` (e.g. cyber.one-time-codes), for the anonymous play count. */
+  item: string;
   /** The page's reviewed recording in the text's language, if any. */
   narration?: PlayerNarration | null;
+  /** The library it reads in, for its sub-switch: Cyber topics or lessons (VO-11). */
+  library?: 'cyber' | 'lessons';
+  /** The element holding the text, one page per `##` section. */
+  body?: string;
+  /** An element read first, as a page of its own (a lesson's safety notes). */
+  lead?: string;
 }
 
-const on = featureOn('read_to_me');
+const library = Astro.props.library ?? 'cyber';
+const on = featureOn('voice') && featureOn(library === 'lessons' ? 'voice_lessons' : 'read_to_me');
 const narration = featureOn('narration') ? (Astro.props.narration ?? null) : null;
 ---
 
@@ -24,6 +39,11 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
     aria-label={m.read_title()}
     data-page-words={m.read_page({ n: '{n}', total: '{total}' })}
     data-narration={narration ? JSON.stringify(narration) : undefined}
+    data-item={Astro.props.item}
+    data-body={Astro.props.body ?? '.topic-body'}
+    data-lead={Astro.props.lead}
+    data-saved={m.read_saved_audio()}
+    data-save-failed={m.read_save_failed()}
   >
     <p class="ra-note ra-note-voice muted" hidden>
       {m.read_no_voice()}
@@ -32,9 +52,18 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
       {m.read_not_in_language()}
     </p>
     {narration && (
-      <p class="ra-credit muted">
+      <p class="ra-credit ra-label-recording muted">
         {m.read_credit({ credit: narration.credit })}
         {narration.voice === 'ai' && <strong class="ra-ai"> · {m.read_voice_ai()}</strong>}
+      </p>
+    )}
+    <p class="ra-credit ra-label-phone muted">{m.read_phone_voice()}</p>
+    {narration && (
+      <p class="ra-save-row">
+        <button type="button" class="ra-small" data-ra="save">
+          {m.read_save_audio()}
+        </button>
+        <span class="ra-save-status muted" role="status"></span>
       </p>
     )}
     <div class="ra-controls" hidden>
@@ -49,11 +78,17 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
       <button type="button" class="ra-small" data-ra="next" aria-label={m.read_next()}>
         ▶
       </button>
+      <button type="button" class="ra-small" data-ra="back5" aria-label={m.read_back_five()}>
+        ⟲ 5
+      </button>
       <button type="button" class="ra-small" data-ra="replay">
         ↺ {m.read_replay()}
       </button>
       <button type="button" class="ra-small" data-ra="slower" aria-pressed="false">
         {m.read_slower()}
+      </button>
+      <button type="button" class="ra-small" data-ra="faster" aria-pressed="false">
+        {m.read_faster()}
       </button>
       <button type="button" class="ra-small" data-ra="big" aria-pressed="false">
         {m.read_big()}
@@ -64,15 +99,75 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
 
 <script>
   import type { PlayerNarration } from '../read/narration';
-  import { startReader } from '../read/player';
+  import { audioOf, canPlayOpus, startReader } from '../read/player';
+  import { voiceOffForMe } from '../voice/module';
+  import { queuePlay, sendPlays } from '../voice/plays';
+  import { today } from '../impact/prints';
 
   const root = document.querySelector<HTMLElement>('.read-aloud');
-  const body = document.querySelector<HTMLElement>('.topic-body');
+  const body = root ? document.querySelector<HTMLElement>(root.dataset['body'] ?? '') : null;
+  const lead = root?.dataset['lead']
+    ? document.querySelector<HTMLElement>(root.dataset['lead'])
+    : null;
   if (root && body) {
+    // An organisation that switched voice off hides the player for its members (VO-11).
+    try {
+      voiceOffForMe(window.localStorage, window.sessionStorage, fetch, (off) => {
+        root.hidden = off;
+      });
+    } catch {
+      // Storage blocked: nothing kept about the person, so the player stays.
+    }
     const narration = root.dataset['narration']
       ? (JSON.parse(root.dataset['narration']) as PlayerNarration)
       : null;
-    startReader(root, body, { page: root.dataset['pageWords'] ?? '{n} / {total}' }, narration);
+    const lang = body.lang || document.documentElement.lang || 'en';
+    const item = root.dataset['item'] ?? '';
+    const store = (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return null;
+      }
+    })();
+    const tab = (() => {
+      try {
+        return window.sessionStorage;
+      } catch {
+        return null;
+      }
+    })();
+    const send = () => void sendPlays(store, fetch, tab);
+    startReader(root, body, { page: root.dataset['pageWords'] ?? '{n} / {total}' }, narration, {
+      // One anonymous play per page read (VO-12), sent when online.
+      onPageStart: (voice) => {
+        queuePlay(store, { item, voice, language: lang, day: today() });
+        if (navigator.onLine) send();
+      },
+      lead
+    });
+    window.addEventListener('online', send);
+    if (navigator.onLine) send();
+
+    // Save audio (VO-7): every page's recording fetched now, so the service worker keeps it.
+    const save = root.querySelector<HTMLButtonElement>('[data-ra="save"]');
+    const status = root.querySelector<HTMLElement>('.ra-save-status');
+    save?.addEventListener('click', async () => {
+      if (!narration || !status) return;
+      save.disabled = true;
+      const opus = canPlayOpus();
+      try {
+        for (const page of narration.pages) {
+          const r = await fetch(audioOf(page, opus));
+          if (!r.ok) throw new Error('not saved');
+          await r.blob();
+        }
+        status.textContent = root.dataset['saved'] ?? '';
+      } catch {
+        status.textContent = root.dataset['saveFailed'] ?? '';
+        save.disabled = false;
+      }
+    });
   }
 </script>
 
@@ -114,6 +209,20 @@ const narration = featureOn('narration') ? (Astro.props.narration ?? null) : nul
 
   .ra-credit {
     font-size: var(--text-sm);
+    margin: 0 0 var(--space-2);
+  }
+
+  /* The label shows which voice reads the page (VO-8, VO-9). */
+  .read-aloud:not([data-source='recording']) .ra-label-recording,
+  .read-aloud:not([data-source='phone']) .ra-label-phone {
+    display: none;
+  }
+
+  .ra-save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0 0 var(--space-2);
   }
 

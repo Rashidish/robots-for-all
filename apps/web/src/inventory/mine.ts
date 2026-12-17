@@ -239,3 +239,76 @@ export function browserMine(): MineStore {
     }
   };
 }
+
+// --- Stored by Robots For All (IN-c2; inventory spec IN-8) ----------------------------------------
+
+/** Where My inventory is kept, and the stored list, as the account sends it. */
+export interface MineRemote {
+  /** Null until the person has chosen. */
+  choice: 'phone' | 'stored' | null;
+  /** Whether storing is switched on (inventory.individual_stored). */
+  can_store: boolean;
+  items: MyItem[];
+}
+
+export type MineRpc = <T>(fn: string, args?: Record<string, unknown>) => Promise<T>;
+
+/** The account's answer, with bad items left out. */
+export function readRemote(raw: unknown): MineRemote | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const choice = r['choice'] === 'phone' || r['choice'] === 'stored' ? r['choice'] : null;
+  const items = Array.isArray(r['items']) ? r['items'].filter(isMyItem) : [];
+  return { choice, can_store: r['can_store'] === true, items };
+}
+
+/** The list kept on the account: the same calls as the phone's, sent through /db/. */
+export function serverMine(rpc: MineRpc, start: readonly MyItem[]): MineStore {
+  let items = [...start];
+  return {
+    list: () => Promise.resolve(items),
+    async put(item) {
+      await rpc('my_inventory_put', { p_item: item });
+      items = [...items.filter((i) => i.id !== item.id), item];
+      return items;
+    },
+    async remove(id) {
+      await rpc('my_inventory_remove', { p_id: id });
+      items = items.filter((i) => i.id !== id);
+      return items;
+    },
+    async replaceAll(next) {
+      const kept = next.slice(0, MAX_MINE);
+      await rpc('my_inventory_store', { p_items: kept });
+      items = [...kept];
+      return items;
+    }
+  };
+}
+
+/**
+ * Moves the list to the account: copies it there first, then empties the phone. If the copy
+ * fails, nothing on the phone is touched.
+ */
+export async function moveToAccount(phone: MineStore, rpc: MineRpc): Promise<MineStore> {
+  const items = await phone.list();
+  const stored = serverMine(rpc, []);
+  await stored.replaceAll(items);
+  await phone.replaceAll([]);
+  return stored;
+}
+
+/**
+ * Moves the list to the phone: copies it there first (adding to anything already on the phone,
+ * newer items winning), then deletes it from the account.
+ */
+export async function moveToPhone(
+  phone: MineStore,
+  stored: readonly MyItem[],
+  rpc: MineRpc
+): Promise<MineStore> {
+  const merged = mergeImport(await phone.list(), stored);
+  await phone.replaceAll(merged.items);
+  await rpc('my_inventory_keep_on_phone');
+  return phone;
+}

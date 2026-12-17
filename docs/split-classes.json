@@ -55,6 +55,7 @@
     "make-icons.mjs": "public",
     "measure-build.mjs": "public",
     "measure-facecheck.mjs": "public",
+    "measure-ontap.mjs": "public",
     "neutral-logo.mjs": "public",
     "no-personal-logs.test.ts": "public",
     "sheet-codes.mjs": "public",
@@ -155,7 +156,12 @@
       "0241": "public",
       "0242": "public",
       "0243": "public",
-      "0244": "public"
+      "0244": "public",
+      "0245": "public",
+      "0246": "public",
+      "0247": "public",
+      "0248": "public",
+      "0249": "private"
     }
   }
 }

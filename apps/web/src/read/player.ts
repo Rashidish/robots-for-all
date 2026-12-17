@@ -3,6 +3,7 @@
 // word lights up as it is read. A recording is fetched the first time its page plays and kept on
 // the phone by the service worker; the device voice needs nothing, so both work offline. A page
 // whose words no longer match its recording (the text changed) is read by the device voice.
+import { canPlayOpus } from '../voice/opus';
 import type { PlayerNarration } from './narration';
 import {
   deviceVoiceAllowed,
@@ -93,11 +94,25 @@ export interface Words {
   page: string;
 }
 
+export { canPlayOpus };
+
+/** The file a page's recording plays from on this phone. */
+export const audioOf = (rec: { audio: string; mp3?: string }, opus: boolean): string =>
+  opus || !rec.mp3 ? rec.audio : rec.mp3;
+
+export interface Hooks {
+  /** A page starts reading for the first time since the page loaded (voice VO-12 counts). */
+  onPageStart?: (voice: 'recording' | 'phone') => void;
+  /** Read first, as its own page(s), before the body (a lesson's safety notes, VO-d1). */
+  lead?: HTMLElement | null;
+}
+
 export function startReader(
   root: HTMLElement,
   body: HTMLElement,
   words: Words,
-  narration: PlayerNarration | null = null
+  narration: PlayerNarration | null = null,
+  hooks: Hooks = {}
 ): void {
   const lang = body.lang || document.documentElement.lang || 'en';
   const synth =
@@ -115,7 +130,7 @@ export function startReader(
     if (show) show.hidden = false;
     return;
   }
-  const pages = findPages(body);
+  const pages = [...(hooks.lead ? findPages(hooks.lead) : []), ...findPages(body)];
   if (pages.length === 0 || !controls) return;
   controls.hidden = false;
 
@@ -123,6 +138,9 @@ export function startReader(
   const play = button('play');
   const pageLabel = root.querySelector<HTMLElement>('.ra-page');
   const slower = button('slower');
+  const faster = button('faster');
+  const opusOk = canPlayOpus();
+  const started = new Set<number>(); // pages counted once each while the page is open
   const big = button('big');
 
   let page = 0;
@@ -175,6 +193,7 @@ export function startReader(
         .replace('{total}', String(pages.length));
     }
     root.dataset['page'] = String(page);
+    showSource();
   };
   const showPlaying = () => {
     play?.setAttribute('aria-pressed', String(playing));
@@ -219,10 +238,19 @@ export function startReader(
     showPage();
     readPage();
   };
+  /** Which voice reads the page: its recording or the phone's own (voice VO-8, VO-9 labels). */
+  const showSource = () => {
+    root.dataset['source'] = recordingFor(page) ? 'recording' : 'phone';
+  };
   /** Reads the current page from where it stopped: its recording, else the device's voice. */
   const readPage = () => {
+    showSource();
     const rec = recordingFor(page);
-    if (rec) playRecording(rec.audio, rec.starts);
+    if (!started.has(page)) {
+      started.add(page);
+      if (rec || device) hooks.onPageStart?.(rec ? 'recording' : 'phone');
+    }
+    if (rec) playRecording(audioOf(rec, opusOk), rec.starts);
     else if (device) speakNext();
     else nextPage();
   };
@@ -355,12 +383,26 @@ export function startReader(
   });
   button('prev')?.addEventListener('click', () => goTo(turn(page, -1, pages.length)));
   button('next')?.addEventListener('click', () => goTo(turn(page, 1, pages.length)));
-  slower?.addEventListener('click', () => {
-    rate = rate === RATES.normal ? RATES.slower : RATES.normal;
-    slower.setAttribute('aria-pressed', String(rate !== RATES.normal));
+  /** Slower and Faster (0.75 and 1.25 times) are pressed one at a time; again goes back to 1. */
+  const setRate = (to: number) => {
+    rate = rate === to ? RATES.normal : to;
+    slower?.setAttribute('aria-pressed', String(rate === RATES.slower));
+    faster?.setAttribute('aria-pressed', String(rate === RATES.faster));
     if (audio) audio.playbackRate = rate;
     // The device's voice starts its piece again at the new speed.
     else if (playing) start();
+  };
+  slower?.addEventListener('click', () => setRate(RATES.slower));
+  faster?.addEventListener('click', () => setRate(RATES.faster));
+  // Back 5 seconds (VO-8): the recording goes back 5 seconds; the phone's voice, which has no
+  // clock, starts the paragraph it is reading again.
+  button('back5')?.addEventListener('click', () => {
+    if (audio && audioPage === page) {
+      audio.currentTime = Math.max(0, audio.currentTime - 5);
+      return;
+    }
+    piece = 0;
+    if (playing) start();
   });
   big?.addEventListener('click', () => {
     const on = !document.body.classList.contains('ra-big');

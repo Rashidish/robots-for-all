@@ -173,6 +173,7 @@ export const RPC = new Set([
   'set_organisation_place',
   // Impact reporting IR-2: the anonymous print counter and "I taught this" (migration 0038).
   'count_prints',
+  'count_voice_plays',
   // Kit store KS-a2 (migration 0127): the kits on sale (nothing while kit_store is off).
   'store_kits',
   // Kit store KS-a3 (migration 0128): quotes for signed-in adults.
@@ -560,7 +561,13 @@ export const RPC = new Set([
   'inventory_remove',
   'inventory_stocktake_start',
   'inventory_stocktake_finish',
-  'inventory_alert_seen'
+  'inventory_alert_seen',
+  // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
+  'my_inventory_get',
+  'my_inventory_store',
+  'my_inventory_put',
+  'my_inventory_remove',
+  'my_inventory_keep_on_phone'
 ]);
 
 /** Tables the account pages read (row-level security decides which rows). */

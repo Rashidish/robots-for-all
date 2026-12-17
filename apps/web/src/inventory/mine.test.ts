@@ -9,7 +9,11 @@ import {
   mineFormFrom,
   mineFromForm,
   mineProblems,
+  moveToAccount,
+  moveToPhone,
   readMineFile,
+  readRemote,
+  serverMine,
   type MyItem
 } from './mine';
 
@@ -113,5 +117,62 @@ describe('the store', () => {
     expect(await s.list()).toHaveLength(MAX_MINE);
     expect(await s.remove('item-0000')).toHaveLength(MAX_MINE - 1);
     expect(await s.replaceAll([item()])).toEqual([item()]);
+  });
+});
+
+describe('stored by Robots For All (IN-c2)', () => {
+  const fakeRpc = (fail = false) => {
+    const calls: { fn: string; args: unknown }[] = [];
+    const rpc = <T>(fn: string, args?: Record<string, unknown>): Promise<T> => {
+      calls.push({ fn, args });
+      return fail ? Promise.reject(new Error('offline')) : Promise.resolve(null as T);
+    };
+    return { calls, rpc };
+  };
+
+  it("reads the account's answer, leaving out bad items", () => {
+    expect(readRemote({ choice: 'stored', can_store: true, items: [item(), { id: 'x' }] })).toEqual(
+      { choice: 'stored', can_store: true, items: [item()] }
+    );
+    expect(readRemote({ choice: 'elsewhere' })).toEqual({
+      choice: null,
+      can_store: false,
+      items: []
+    });
+    expect(readRemote(null)).toBeNull();
+  });
+
+  it('sends each change to the account', async () => {
+    const { calls, rpc } = fakeRpc();
+    const stored = serverMine(rpc, [item()]);
+    await stored.put(item({ id: 'item-0002' }));
+    expect((await stored.remove('item-0001')).map((i) => i.id)).toEqual(['item-0002']);
+    expect(calls.map((c) => c.fn)).toEqual(['my_inventory_put', 'my_inventory_remove']);
+  });
+
+  it('moves to the account: copies first, then empties the phone', async () => {
+    const phone = memoryMine([item()]);
+    const { calls, rpc } = fakeRpc();
+    const stored = await moveToAccount(phone, rpc);
+    expect(calls).toEqual([{ fn: 'my_inventory_store', args: { p_items: [item()] } }]);
+    expect(await phone.list()).toEqual([]);
+    expect(await stored.list()).toEqual([item()]);
+  });
+
+  it('keeps the phone untouched when the copy fails', async () => {
+    const phone = memoryMine([item()]);
+    await expect(moveToAccount(phone, fakeRpc(true).rpc)).rejects.toThrow();
+    expect(await phone.list()).toEqual([item()]);
+  });
+
+  it('moves to the phone: copies first (newer wins), then deletes from the account', async () => {
+    const phone = memoryMine([item({ quantity: 1, at: 5 })]);
+    const { calls, rpc } = fakeRpc();
+    await moveToPhone(phone, [item({ quantity: 9, at: 9 }), item({ id: 'item-0002' })], rpc);
+    expect((await phone.list()).map((i) => [i.id, i.quantity])).toEqual([
+      ['item-0001', 9],
+      ['item-0002', 2]
+    ]);
+    expect(calls.map((c) => c.fn)).toEqual(['my_inventory_keep_on_phone']);
   });
 });

@@ -1,6 +1,6 @@
 # Spec: Impact reporting — numbers that show the platform's value, without tracking anyone
 
-> **Version:** 0.19 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
+> **Version:** 0.20 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-11-29; build after the queue items before it)
 > Depends on: back office (`docs/specs/back-office.md`, ADR-0009–0011), M5 accounts and records (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`), account data through `/db/` (ADR-0017), answer sheets (`docs/specs/answer-sheets.md`), CAPS reference (`docs/specs/caps-reference.md`), Junior teacher observations (Junior J-7b).
 
 ## 1. Purpose
@@ -286,4 +286,5 @@ One PR per step; ⏸ marks a stop for review.
 | 0.15 | 2026-12-05 | Parent measures built (parent engagement PE-f3, §3 Engagement), replacing `whatsapp_replies`: ten measures, anonymous Try at home page counts |
 | 0.17 | 2026-12-10 | Community project library measures built (project library PL-e3c, §3 Engagement): six measures |
 | 0.18 | 2026-12-10 | Community project library measures (project library PL-d3, PL-11): `library_published` by phase, plus `library_shared` and `library_built` |
+| 0.20 | 2026-12-16 | Read to me plays built (voice VO-b2, VO-12): `voice_plays`, one per page read, counted anonymously on the phone and sent signed out, by item, voice (recording or phone), language and learner or adult |
 | 0.19 | 2026-12-16 | Inventory measures built (inventory IN-c4, IN-12): `inventory_kits` (kits held, not broken, by source, so sponsored kits can be set against all kits) and `inventory_organisations`, once a month; kits held in foundation reports too. An individual adult's My inventory is never counted |

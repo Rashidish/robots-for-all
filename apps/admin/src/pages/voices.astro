@@ -1,0 +1,246 @@
+---
+// Configuration → Voices (docs/specs/voice.md VO-2, VO-6, VO-10; VO-a1). The voice register, with
+// each voice's licence and whether it may make files, and the pronunciation list applied before a
+// file is made. Owners change the register (with a reason); owners and content editors change the
+// pronunciations. The database checks every rule and keeps every change in the audit log
+// (migration 0249). Files are made by the pipeline that comes next (VO-a2).
+import Admin from '../layouts/Admin.astro';
+import { canEditPronunciations, canManagePeople } from '../lib/roles';
+import { type VoiceOverview, voiceFromForm, whyNotUsable } from '../lib/voice';
+
+const { supabase, roles } = Astro.locals;
+if (!canEditPronunciations(roles)) return Astro.redirect('/', 303);
+const owner = canManagePeople(roles);
+
+const read = async () => {
+  const { data, error } = await supabase.rpc('voice_overview');
+  return { view: (data as VoiceOverview | null) ?? null, error };
+};
+let { view, error: readError } = await read();
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let call: PromiseLike<{ error: { message: string } | null }> | null = null;
+  if (action === 'voice' && owner) {
+    const parsed = voiceFromForm(form);
+    if ('error' in parsed) error = parsed.error;
+    else
+      call = supabase.rpc('voice_save', {
+        p_voice: parsed.voice,
+        p_reason: String(form.get('reason') ?? '').trim()
+      });
+  } else if (action === 'say') {
+    call = supabase.rpc('voice_pronunciation_save', {
+      p_language: String(form.get('language') ?? '')
+        .trim()
+        .toLowerCase(),
+      p_word: String(form.get('word') ?? '').trim(),
+      p_say_as: String(form.get('say_as') ?? '').trim()
+    });
+  } else if (action === 'unsay') {
+    call = supabase.rpc('voice_pronunciation_delete', { p_id: String(form.get('id') ?? '') });
+  } else error = 'Unknown action.';
+  if (call) {
+    const { error: e } = await call;
+    if (e) error = e.message;
+    else notice = 'Saved.';
+  }
+  if (error) Astro.response.status = 400;
+  ({ view, error: readError } = await read());
+}
+---
+
+<Admin title="Voices">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    Every voice that reads on the site is listed here with its licence. A voice can make files only
+    once its licence is recorded and allows commercial redistribution. Piper, XTTS and F5-TTS wait
+    until their licences allow it. Never a child's voice: a person's recording needs the reader
+    confirmed as an adult, and only the owner's own voice may be cloned, with their consent
+    recorded.
+  </p>
+  {view && (
+    <>
+      <h2>Voice register</h2>
+      {view.voices.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Voice</th>
+              <th scope="col">Provider</th>
+              <th scope="col">Languages</th>
+              <th scope="col">Licence</th>
+              <th scope="col">Can make files</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.voices.map((v) => (
+              <tr>
+                <td>
+                  {v.name} <span class="muted">({v.id})</span>
+                  <br />
+                  <span class="muted">
+                    {v.kind === 'ai' ? 'AI' : 'A person’s recording'}
+                    {v.owner_clone && ` · the owner’s voice, consent ${v.clone_consent_on}`}
+                  </span>
+                </td>
+                <td>{v.provider}</td>
+                <td>{v.languages.join(', ')}</td>
+                <td>
+                  {v.licence_url ? (
+                    <a href={v.licence_url} rel="noopener noreferrer">
+                      {v.licence_name}
+                    </a>
+                  ) : (
+                    <span class="muted">Not recorded</span>
+                  )}
+                </td>
+                <td>{whyNotUsable(v) ?? 'Yes'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="muted">No voices yet. The phone's own voice reads until one is added.</p>
+      )}
+
+      {owner && (
+        <>
+          <h2>Add or change a voice</h2>
+          <form method="post">
+            <input type="hidden" name="action" value="voice" />
+            <label>
+              Id (lower-case, dashes; the same id changes that voice)
+              <input
+                type="text"
+                name="id"
+                required
+                maxlength="40"
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              />
+            </label>
+            <label>
+              Name
+              <input type="text" name="name" required maxlength="80" />
+            </label>
+            <label>
+              Provider (for example kokoro, qfrency)
+              <input type="text" name="provider" required maxlength="40" />
+            </label>
+            <label>
+              Kind
+              <select name="kind">
+                <option value="ai">AI</option>
+                <option value="recorded">A person’s recording</option>
+              </select>
+            </label>
+            <label>
+              Languages (codes, for example en, zu)
+              <input type="text" name="languages" required />
+            </label>
+            <label>
+              Licence name
+              <input type="text" name="licence_name" maxlength="120" />
+            </label>
+            <label>
+              Link to the licence (https://)
+              <input type="url" name="licence_url" />
+            </label>
+            <label class="check">
+              <input type="checkbox" name="commercial_ok" />
+              The licence allows commercial redistribution of what it makes
+            </label>
+            <label class="check">
+              <input type="checkbox" name="adult_confirmed" />
+              The reader is an adult (needed for a person’s recording or a clone)
+            </label>
+            <label class="check">
+              <input type="checkbox" name="owner_clone" />A clone of the owner’s own voice
+            </label>
+            <label>
+              Date the owner’s consent was recorded (clones only)
+              <input type="date" name="clone_consent_on" />
+            </label>
+            <label>
+              Notes
+              <input type="text" name="notes" maxlength="500" />
+            </label>
+            <label>
+              Reason (at least 10 characters; kept in the audit log)
+              <input type="text" name="reason" minlength="10" maxlength="500" required />
+            </label>
+            <button type="submit">Save the voice</button>
+          </form>
+        </>
+      )}
+
+      <h2>Pronunciation list</h2>
+      <p>
+        How to say names, “micro:bit”, rand amounts and part names, per language. Applied to the
+        text, whole words only, before a file is made.
+      </p>
+      {view.pronunciations.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Language</th>
+              <th scope="col">Word</th>
+              <th scope="col">Say it as</th>
+              <th scope="col">
+                <span class="visually-hidden">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.pronunciations.map((p) => (
+              <tr>
+                <td>{p.language}</td>
+                <td>{p.word}</td>
+                <td>{p.say_as}</td>
+                <td>
+                  <form method="post">
+                    <input type="hidden" name="action" value="unsay" />
+                    <input type="hidden" name="id" value={p.id} />
+                    <button type="submit" aria-label={`Remove ${p.word} (${p.language})`}>
+                      Remove
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="muted">No words yet.</p>
+      )}
+      <form method="post">
+        <input type="hidden" name="action" value="say" />
+        <label>
+          Language (code)
+          <input type="text" name="language" required pattern="[a-z]{2,3}" value="en" />
+        </label>
+        <label>
+          Word
+          <input type="text" name="word" required maxlength="60" />
+        </label>
+        <label>
+          Say it as
+          <input type="text" name="say_as" required maxlength="120" />
+        </label>
+        <button type="submit">Save the word</button>
+      </form>
+    </>
+  )}
+</Admin>

@@ -6,7 +6,8 @@
 // word to light up.
 
 /** Reading speeds: normal and Slower (CY-6). */
-export const RATES = { normal: 1, slower: 0.7 } as const;
+/** Reading speeds (CY-9 Slower; voice VO-8: 0.75 to 1.25 times). */
+export const RATES = { normal: 1, slower: 0.75, faster: 1.25 } as const;
 
 /**
  * Languages whose device voice is good enough to read our text (CY-8): a person listens before a

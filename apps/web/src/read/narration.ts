@@ -6,6 +6,8 @@
 // Audio is served from our own domain, saved on the phone the first time it plays (never all at
 // install), and no learner data reaches a voice provider: narration is made once, never live.
 
+import { voiceTextHash } from '../voice/hash';
+
 /** Audio a narration may use: small, compressed, played by phone browsers. */
 export const NARRATION_AUDIO = ['opus', 'ogg', 'mp3', 'm4a'] as const;
 /** The largest audio file for one page (CY-7: about 1 MB for a 5-minute chapter). */
@@ -16,6 +18,8 @@ export type NarrationVoice = 'recorded' | 'ai';
 export interface NarrationPage {
   /** The audio file in the same folder, e.g. "page-1.opus". */
   audio: string;
+  /** An MP3 of the same page for phones that can't play Opus (VO-7), e.g. "page-1.mp3". */
+  mp3?: string;
   /** When each word of the page starts, in seconds, in reading order. */
   starts: number[];
 }
@@ -27,6 +31,8 @@ export interface NarrationFile {
   credit: string;
   /** Who listened to it in full before publishing; null keeps it off the site. */
   reviewed_by: string | null;
+  /** SHA-256 of the text it reads (voice/hash.ts, VO-5): an edited text leaves it out. */
+  text_hash: string;
   pages: NarrationPage[];
 }
 
@@ -34,7 +40,7 @@ export interface NarrationFile {
 export interface PlayerNarration {
   voice: NarrationVoice;
   credit: string;
-  pages: { audio: string; starts: number[] }[];
+  pages: { audio: string; mp3?: string; starts: number[] }[];
 }
 
 const AUDIO_NAME = new RegExp(`^[a-z0-9]+(-[a-z0-9]+)*\\.(${NARRATION_AUDIO.join('|')})$`);
@@ -49,6 +55,9 @@ export function narrationProblems(data: unknown, present: ReadonlySet<string>): 
   if (n.reviewed_by !== null && (typeof n.reviewed_by !== 'string' || !n.reviewed_by.trim())) {
     out.push('reviewed_by must be a name or null');
   }
+  if (typeof n.text_hash !== 'string' || !/^[0-9a-f]{64}$/.test(n.text_hash)) {
+    out.push('text_hash must be the SHA-256 of the text it reads (voiceTextHash)');
+  }
   if (!Array.isArray(n.pages) || n.pages.length === 0) {
     out.push('pages must list at least one page');
     return out;
@@ -59,6 +68,17 @@ export function narrationProblems(data: unknown, present: ReadonlySet<string>): 
       out.push(`${at}: audio must be a file name ending in ${NARRATION_AUDIO.join(', ')}`);
     } else if (!present.has(page.audio)) {
       out.push(`${at}: ${page.audio} is missing`);
+    }
+    if (page?.mp3 !== undefined) {
+      if (
+        typeof page.mp3 !== 'string' ||
+        !AUDIO_NAME.test(page.mp3) ||
+        !page.mp3.endsWith('.mp3')
+      ) {
+        out.push(`${at}: mp3 must be a file name ending in .mp3`);
+      } else if (!present.has(page.mp3)) {
+        out.push(`${at}: ${page.mp3} is missing`);
+      }
     }
     const starts = page?.starts;
     if (!Array.isArray(starts) || starts.length === 0) {
@@ -92,9 +112,15 @@ const folderOf = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
 
 /**
  * The reviewed narration for a topic in a language, ready for the player, or null. A narration
- * file with problems fails the build.
+ * file with problems fails the build. `text` is the text it reads: a recording of other words
+ * (the text was edited since) is left out, so the phone's voice reads it (VO-5).
  */
-export function narrationFor(kind: string, id: string, lang: string): PlayerNarration | null {
+export function narrationFor(
+  kind: string,
+  id: string,
+  lang: string,
+  text: string
+): PlayerNarration | null {
   const path = `../../../../content/${kind}/${id}/narration/${lang}.json`;
   const data = files[path];
   if (data === undefined) return null;
@@ -109,10 +135,14 @@ export function narrationFor(kind: string, id: string, lang: string): PlayerNarr
     throw new Error(`content/${kind}/${id}/narration/${lang}.json: ${problems.join('; ')}`);
   }
   const n = data as NarrationFile;
-  if (!n.reviewed_by) return null;
+  if (!n.reviewed_by || n.text_hash !== voiceTextHash(text)) return null;
   return {
     voice: n.voice,
     credit: n.credit,
-    pages: n.pages.map((p) => ({ audio: audio[`${folder}${p.audio}`] ?? '', starts: p.starts }))
+    pages: n.pages.map((p) => ({
+      audio: audio[`${folder}${p.audio}`] ?? '',
+      ...(p.mp3 ? { mp3: audio[`${folder}${p.mp3}`] ?? '' } : {}),
+      starts: p.starts
+    }))
   };
 }

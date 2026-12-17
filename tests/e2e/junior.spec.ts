@@ -36,6 +36,105 @@ test.describe('Junior (Grades R–2)', () => {
     ).toBeVisible();
   });
 
+  test('a reviewed recording says the words when there is one; the phone says the rest (VO-c1)', async ({
+    page
+  }) => {
+    // No phrase recordings exist until the owner approves them (VO-a), so this test gives the page
+    // one, for "Oops, a rock! Try again.", the way the build would.
+    await page.addInitScript(() => {
+      const spoken: string[] = [];
+      const audios: string[] = [];
+      const synth = {
+        speaking: false,
+        pending: false,
+        getVoices: () => [],
+        cancel() {},
+        speak(u: { text: string; onend?: () => void }) {
+          spoken.push(u.text);
+          window.setTimeout(() => u.onend?.(), 20);
+        }
+      };
+      class Utterance {
+        text: string;
+        lang = '';
+        onend: unknown = null;
+        onerror: unknown = null;
+        constructor(text: string) {
+          this.text = text;
+        }
+      }
+      class FakeAudio {
+        onended: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        constructor(src: string) {
+          audios.push(src);
+        }
+        play() {
+          window.setTimeout(() => this.onended?.(), 50);
+          return Promise.resolve();
+        }
+        pause() {}
+      }
+      Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+        value: Utterance,
+        configurable: true
+      });
+      Object.defineProperty(window, 'Audio', { value: FakeAudio, configurable: true });
+      Object.assign(window, { spoken, audios });
+    });
+    const phrases = {
+      on: true,
+      phrases: {
+        ai: true,
+        clips: { 'Oops, a rock! Try again.': { audio: '/_astro/test-oops.opus' } }
+      }
+    };
+    await page.route('**/code/junior/', async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        /data-voice='[^']*'/,
+        `data-voice='${JSON.stringify(phrases)}'`
+      );
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto('/code/junior/#rhino-to-water');
+    await page.getByRole('button', { name: 'Say the block names' }).click();
+    await expect(page.getByText('Voice made with AI')).toBeVisible();
+    for (const b of ['Go down', 'Go right']) await tap(page, b);
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByText('Oops, a rock! Try again.')).toBeVisible({ timeout: 10_000 });
+    const heard = () => page.evaluate(() => (window as unknown as { audios: string[] }).audios);
+    await expect.poll(heard, { timeout: 10_000 }).toContain('/_astro/test-oops.opus');
+    // The block names have no recording, so the phone said them; never the recorded words.
+    const said = await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken);
+    expect(said).toContain('Go down');
+    expect(said).not.toContain('Oops, a rock! Try again.');
+  });
+
+  test('a school that switched voice off has no speak button in Junior (VO-11)', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'L1', at: Date.now() }));
+      localStorage.setItem(
+        'rfa-modules:L1',
+        JSON.stringify([
+          {
+            organisation_id: 'o1',
+            organisation: 'A school',
+            module: 'voice',
+            stopped_by: 'organisation'
+          }
+        ])
+      );
+    });
+    await page.route('**/db/**', (route) => route.abort());
+    await page.goto('/code/junior/#rhino-to-water');
+    await expect(page.getByRole('button', { name: 'Big screen' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Say the block names' })).toHaveCount(0);
+  });
+
   test('bumping a rock says try again and the robot stays put', async ({ page }) => {
     await page.goto('/code/junior/#rhino-to-water');
     for (const b of ['Go down', 'Go right']) await tap(page, b);
@@ -606,6 +705,39 @@ test.describe('Junior part cards (robot-parts-next §5)', () => {
     expect(characterEnd).toBeLessThan(firstHelper);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
+  });
+
+  test('with voice off for the school, part cards play their sound but say nothing (VO-c2)', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
+      sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'L1', at: Date.now() }));
+      localStorage.setItem(
+        'rfa-modules:L1',
+        JSON.stringify([
+          {
+            organisation_id: 'o1',
+            organisation: 'A school',
+            module: 'voice',
+            stopped_by: 'organisation'
+          }
+        ])
+      );
+    });
+    await page.route('**/db/**', (route) => route.abort());
+    await page.goto('/code/junior/parts/');
+    const parts = page.getByRole('region', { name: 'Robot parts' });
+    await parts.getByRole('button', { name: 'Lever. A door handle is a lever.' }).click();
+    const log = () =>
+      page.evaluate(() =>
+        (window as unknown as { rfaVoiceLog: { who: string; at: string }[] }).rfaVoiceLog.map(
+          (e) => `${e.who} ${e.at}`
+        )
+      );
+    await expect.poll(log).toContain('character end');
+    await page.waitForTimeout(800);
+    expect(await log()).not.toContain('helper start');
   });
 
   test('show in Junior lessons on CAPS R.3, and not in others', async ({ page }) => {

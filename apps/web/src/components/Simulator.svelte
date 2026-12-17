@@ -474,7 +474,7 @@
         // NeoPixels take green, red, blue for each light.
         const next: string[] = [];
         for (let i = 0; i + 2 < bytes.length; i += 3) {
-          next.push(`rgb(${bytes[i + 1]}, ${bytes[i]}, ${bytes[i + 2]})`);
+          next.push(`rgb(${bytes[i + 1]}, ${bytes[i]}, ${bytes[i + 2]})`); // real colour: the NeoPixel's own
         }
         pixels = next.slice(0, 64);
         break;
@@ -630,7 +630,7 @@
       <div class="pixels" role="img" aria-label={`${t('sim_neopixels')}: ${pixels.length}`}>
         {#each pixels as colour, i (i)}
           <svg viewBox="0 0 10 10" width="18" height="18" aria-hidden="true">
-            <circle cx="5" cy="5" r="4.5" fill={colour} stroke="#5a6368" stroke-width="0.5" />
+            <circle cx="5" cy="5" r="4.5" fill={colour} class="pixel-edge" stroke-width="0.5" />
           </svg>
         {/each}
       </div>
@@ -661,15 +661,15 @@
   .view {
     flex: 1;
     min-height: 2.75rem;
-    border: 1px solid #5a6368;
-    background: #ffffff;
-    color: #1e2a2c;
+    border: 1px solid var(--color-control);
+    background: var(--color-surface);
+    color: var(--color-text);
     border-radius: 4px;
     font: inherit;
   }
   .view[aria-pressed='true'] {
-    background: #087e8b;
-    color: #ffffff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font-weight: 600;
   }
   /* The micro:bit keeps running behind the Robot view: moved off screen, not removed. */
@@ -684,7 +684,7 @@
     aspect-ratio: 1 / 0.8;
     max-block-size: 15rem;
     border: none;
-    background: #ffffff;
+    background: var(--color-surface);
   }
   .received {
     margin: -0.25rem 0 0;
@@ -706,20 +706,20 @@
     cursor: pointer;
   }
   .secondary {
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
   .plain {
-    border: 1px solid #087e8b;
-    background: #fff;
-    color: #06606a;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface);
+    color: var(--color-link);
   }
   button:focus-visible,
   select:focus-visible,
   input:focus-visible,
   summary:focus-visible {
-    outline: 3px solid #000;
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
   .sound {
@@ -759,14 +759,14 @@
   .shake {
     padding-inline: 1rem;
     border: none;
-    background: #087e8b;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font-weight: 600;
     cursor: pointer;
   }
   .gestures select {
-    border: 1px solid #5a6368;
-    background: #fff;
+    border: 1px solid var(--color-control);
+    background: var(--color-surface);
     padding-inline: 0.25rem;
   }
   .sensors summary {
@@ -795,17 +795,17 @@
     font-size: 0.8rem;
   }
   .tag {
-    color: #5a6368;
+    color: var(--color-muted);
   }
   .pin {
     padding: 0 0.25rem;
-    border: 1px solid #5a6368;
+    border: 1px solid var(--color-control);
     border-radius: 4px;
   }
   .pin.on {
-    background: #087e8b;
-    border-color: #087e8b;
-    color: #fff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
   .pixels {
     display: flex;
@@ -818,13 +818,16 @@
     color: var(--color-error);
     font-weight: 600;
   }
+  .pixel-edge {
+    stroke: var(--color-control);
+  }
   .serial {
     max-block-size: 6rem;
     overflow: auto;
     margin: 0.25rem 0 0;
     padding: 0.25rem;
-    background: #0b2e33;
-    color: #e8f0f1;
+    background: var(--color-on-soft);
+    color: var(--color-gold-tint);
     font-size: 0.75rem;
   }
   .visually-hidden {

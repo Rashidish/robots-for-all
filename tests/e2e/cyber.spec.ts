@@ -156,6 +156,21 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
       'aria-pressed',
       'true'
     );
+    // Faster (VO-8) is pressed instead of Slower; Back 5 seconds starts the paragraph again.
+    await reader.getByRole('button', { name: 'Faster' }).click();
+    await expect(reader.getByRole('button', { name: 'Faster' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(reader.getByRole('button', { name: 'Slower' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
+    await reader.getByRole('button', { name: 'Faster' }).click();
+    await reader.getByRole('button', { name: 'Slower' }).click();
+    await reader.getByRole('button', { name: 'Back 5 seconds' }).click();
+    // The phone reads, and says so (VO-9).
+    await expect(reader.getByText('Phone’s voice')).toBeVisible();
     await reader.getByRole('button', { name: /Replay page/ }).click();
     await expect
       .poll(async () =>
@@ -170,6 +185,67 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     await expect(page.locator('body')).toHaveClass(/ra-big/);
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scroll).toBeLessThanOrEqual(360);
+  });
+
+  test('each page read is counted anonymously (VO-12)', async ({ page }) => {
+    await page.addInitScript(fakeVoice);
+    const sent: { body: unknown; auth: string | undefined }[] = [];
+    await page.route('**/db/rest/v1/rpc/count_voice_plays', async (route) => {
+      sent.push({
+        body: route.request().postDataJSON(),
+        auth: route.request().headers()['authorization']
+      });
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '1' });
+    });
+    await page.goto('/cyber/one-time-codes/');
+    const reader = page.getByRole('region', { name: 'Read to me' });
+    await reader.getByRole('button', { name: /Read to me/ }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    const body = sent[0]?.body as { p_events: Record<string, unknown>[]; p_who: unknown };
+    expect(body.p_events).toEqual([
+      expect.objectContaining({ item: 'cyber.one-time-codes', voice: 'phone', language: 'en' })
+    ]);
+    expect(Object.keys(body.p_events[0] ?? {}).sort()).toEqual([
+      'day',
+      'item',
+      'language',
+      'voice'
+    ]);
+    expect(body.p_who).toBeNull();
+    expect(sent[0]?.auth).toBeUndefined();
+    // Pausing and playing the same page again isn't another play.
+    await reader.getByRole('button', { name: /Pause/ }).click();
+    await reader.getByRole('button', { name: /Read to me/ }).click();
+    await page.waitForTimeout(300);
+    expect(sent).toHaveLength(1);
+  });
+
+  test('a school that switched voice off hides Read to me for its members (VO-11)', async ({
+    page
+  }) => {
+    await page.addInitScript(fakeVoice);
+    // An adult whose kept module list says voice is off; the fresh list (offline here) can't come.
+    await page.route('**/db/**', (route) => route.abort());
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'rfa-session',
+        JSON.stringify({ userId: 'U1', accessToken: 'h.e30.s', refreshToken: 'r', expiresAt: 1 })
+      );
+      localStorage.setItem(
+        'rfa-modules:U1',
+        JSON.stringify([
+          {
+            organisation_id: 'o1',
+            organisation: 'A school',
+            module: 'voice',
+            stopped_by: 'organisation'
+          }
+        ])
+      );
+    });
+    await page.goto('/cyber/one-time-codes/');
+    await expect(page.locator('.topic-body')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Read to me' })).toBeHidden();
   });
 
   test('without a voice on the phone, Read to me says so (CY-6)', async ({ page }) => {
@@ -247,14 +323,28 @@ test.describe('Cyber on a 360 px phone (cyber spec CY-a1)', () => {
     );
     await page.route(`**${url}`, async (route) => {
       const response = await route.fetch();
-      const html = (await response.text()).replace(
-        'class="read-aloud"',
-        `class="read-aloud" data-narration='${JSON.stringify(narration)}'`
-      );
+      const html = (await response.text())
+        .replace(
+          'class="read-aloud"',
+          `class="read-aloud" data-narration='${JSON.stringify(narration)}'`
+        )
+        // The Save audio row the page shows when it has a recording (VO-b2).
+        .replace(
+          '<div class="ra-controls"',
+          '<p class="ra-save-row"><button type="button" class="ra-small" data-ra="save">Save audio</button><span class="ra-save-status" role="status"></span></p><div class="ra-controls"'
+        );
       await route.fulfill({ response, body: html });
     });
     await page.reload();
     const reader = page.getByRole('region', { name: 'Read to me' });
+    // Save audio fetches every page's recording now, so the phone keeps it for offline (VO-7).
+    let fetched = 0;
+    page.on('request', (r) => {
+      if (r.url().endsWith('/_astro/test-page-1.opus')) fetched++;
+    });
+    await reader.getByRole('button', { name: 'Save audio' }).click();
+    await expect(reader.getByRole('status')).toHaveText('Saved on this phone for offline.');
+    expect(fetched).toBeGreaterThan(0);
     const play = reader.getByRole('button', { name: /Read to me|Pause/ });
     await play.click();
     // The recording plays (the device voice says nothing) and the lit word moves with its clock.

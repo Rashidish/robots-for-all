@@ -77,7 +77,9 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'certificates.posters', module: 'certificates', feature: 'posters' },
   { id: 'libraries.read_to_me', module: 'libraries', feature: 'read_to_me' },
   { id: 'libraries.narration', module: 'libraries', feature: 'narration' },
-  { id: 'inventory.consumable_alerts', module: 'inventory', feature: 'inventory_alerts' }
+  { id: 'inventory.consumable_alerts', module: 'inventory', feature: 'inventory_alerts' },
+  { id: 'inventory.individual_stored', module: 'inventory', feature: 'inventory_stored' },
+  { id: 'voice.lessons', module: 'voice', feature: 'voice_lessons' }
 ];
 
 /** Limits that exist today (MOD-31), with today's values. */

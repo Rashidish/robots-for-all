@@ -1,8 +1,8 @@
 <script lang="ts">
-  // My inventory (inventory spec IN-8; IN-c1): an individual adult's own kits, parts,
-  // consumables and boards, kept only on this phone, with export and import as a file. Nothing is
-  // sent to our servers. Adults only: the page asks for an adult's sign-in, which never leaves the
-  // phone here either.
+  // My inventory (inventory spec IN-8; IN-c1, IN-c2): an individual adult's own kits, parts,
+  // consumables and boards, with export and import as a file. Kept on this phone (nothing is sent
+  // to our servers), or, when they choose it and storing is switched on, on their account.
+  // Moving either way copies the list first, then deletes it from the old place. Adults only.
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import { saveFile } from '../account/download';
@@ -15,24 +15,34 @@
     mineFormFrom,
     mineFromForm,
     mineProblems,
+    moveToAccount,
+    moveToPhone,
     readMineFile,
+    readRemote,
+    serverMine,
     type MineForm,
+    type MineRemote,
+    type MineRpc,
+    type MineStore,
     type MyItem
   } from '../inventory/mine';
 
   interface Props {
     labels: Record<string, string>;
     partNames: Record<string, string>;
+    /** Storing on the account is open on this site (inventory_stored); the server checks too. */
+    storedOpen?: boolean;
   }
-  let { labels, partNames }: Props = $props();
+  let { labels, partNames, storedOpen = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const partName = (id: string) => partNames[id] ?? id;
   const partIds = $derived(
     Object.keys(partNames).sort((a, b) => partName(a).localeCompare(partName(b)))
   );
 
-  const store = browserMine();
-  type Phase = 'loading' | 'signin' | 'ready';
+  const phoneStore = browserMine();
+  let store: MineStore = phoneStore;
+  type Phase = 'loading' | 'signin' | 'offline' | 'ready';
   let phase = $state<Phase>('loading');
   let items = $state<MyItem[]>([]);
   let note = $state('');
@@ -40,6 +50,36 @@
   let form = $state<MineForm>(emptyMine());
   let problems = $state<string[]>([]);
   let removing = $state<string | null>(null);
+
+  // Where it is kept (IN-c2). Remembered on the phone so an offline visit knows.
+  let place = $state<'phone' | 'stored'>('phone');
+  let remote = $state<MineRemote | null>(null);
+  let asking = $state(false);
+  let choosing = $state<'phone' | 'stored'>('phone');
+  let moving = $state(false);
+  let user = '';
+  let rpc: MineRpc = () => Promise.reject(new Error('not signed in'));
+  const PLACE_KEY = 'rfa-my-inventory-place';
+  function remember(where: 'phone' | 'stored' | null) {
+    try {
+      if (where) localStorage.setItem(PLACE_KEY, JSON.stringify({ user, place: where }));
+    } catch {
+      // Not remembered: an offline visit shows the phone's list.
+    }
+  }
+  function recalled(): string | null {
+    try {
+      const k = JSON.parse(localStorage.getItem(PLACE_KEY) ?? '{}') as {
+        user?: string;
+        place?: string;
+      };
+      return k.user === user ? (k.place ?? null) : null;
+    } catch {
+      return null;
+    }
+  }
+  // Stored, while storing is switched off: readable, exportable, movable and deletable only.
+  const readOnly = $derived(place === 'stored' && remote !== null && !remote.can_store);
 
   const isLow = (i: MyItem) =>
     i.kind === 'consumable' && i.reorder_level !== null && i.quantity <= i.reorder_level;
@@ -62,6 +102,24 @@
       if (!s) {
         phase = 'signin';
         return;
+      }
+      user = s.userId;
+      const client = browserClient();
+      rpc = <T,>(fn: string, args?: Record<string, unknown>) => client.rpc<T>(fn, args ?? {});
+      if (storedOpen) {
+        const got = readRemote(await rpc('my_inventory_get').catch(() => undefined));
+        remote = got;
+        if (got) {
+          remember(got.choice);
+          if (got.choice === 'stored') {
+            store = serverMine(rpc, got.items);
+            place = 'stored';
+          }
+          asking = got.choice === null && got.can_store;
+        } else if (recalled() === 'stored') {
+          phase = 'offline';
+          return;
+        }
       }
       items = await store.list().catch(() => []);
       phase = 'ready';
@@ -89,15 +147,72 @@
     problems = mineProblems(form);
     if (problems.length) return;
     const id = editing === 'new' || editing === null ? newId() : editing;
-    items = await store.put(mineFromForm(form, id, Date.now()));
-    editing = null;
-    note = t('inventory_saved');
+    try {
+      items = await store.put(mineFromForm(form, id, Date.now()));
+      editing = null;
+      note = t('inventory_saved');
+    } catch {
+      note = t('inventory_mine_move_failed');
+    }
   }
 
   async function remove(id: string) {
-    items = await store.remove(id);
+    try {
+      items = await store.remove(id);
+      note = t('inventory_removed');
+    } catch {
+      note = t('inventory_mine_move_failed');
+    }
     removing = null;
-    note = t('inventory_removed');
+  }
+
+  async function choose(e: SubmitEvent) {
+    e.preventDefault();
+    if (choosing === 'stored') await toAccount();
+    else {
+      moving = true;
+      try {
+        await rpc('my_inventory_keep_on_phone');
+        remember('phone');
+        if (remote) remote = { ...remote, choice: 'phone' };
+        asking = false;
+      } catch {
+        note = t('inventory_mine_move_failed');
+      }
+      moving = false;
+    }
+  }
+
+  async function toAccount() {
+    moving = true;
+    try {
+      store = await moveToAccount(phoneStore, rpc);
+      place = 'stored';
+      remember('stored');
+      if (remote) remote = { ...remote, choice: 'stored' };
+      asking = false;
+      items = await store.list();
+      note = t('inventory_mine_moved_stored');
+    } catch {
+      note = t('inventory_mine_move_failed');
+    }
+    moving = false;
+  }
+
+  async function toPhone() {
+    moving = true;
+    try {
+      // A plain copy: the phone's store can't keep the page's live list objects.
+      store = await moveToPhone(phoneStore, $state.snapshot(items), rpc);
+      place = 'phone';
+      remember('phone');
+      if (remote) remote = { ...remote, choice: 'phone', items: [] };
+      items = await store.list();
+      note = t('inventory_mine_moved_phone');
+    } catch {
+      note = t('inventory_mine_move_failed');
+    }
+    moving = false;
   }
 
   function exportFile() {
@@ -118,9 +233,13 @@
       note = t('inventory_mine_bad_file');
       return;
     }
-    const merged = mergeImport(items, read.items);
-    items = await store.replaceAll(merged.items);
-    note = `${t('inventory_mine_imported')} ${merged.added + merged.updated}`;
+    const merged = mergeImport($state.snapshot(items), read.items);
+    try {
+      items = await store.replaceAll(merged.items);
+      note = `${t('inventory_mine_imported')} ${merged.added + merged.updated}`;
+    } catch {
+      note = t('inventory_mine_move_failed');
+    }
   }
 </script>
 
@@ -130,8 +249,51 @@
   {:else if phase === 'signin'}
     <p>{t('inventory_signin')}</p>
     <p><a href="/me/">{t('inventory_signin_link')}</a></p>
+  {:else if phase === 'offline'}
+    <p>{t('inventory_mine_offline_stored')}</p>
+  {:else if asking}
+    <form class="edit" onsubmit={(e) => void choose(e)}>
+      <h2>{t('inventory_mine_where_title')}</h2>
+      <fieldset>
+        <legend>{t('inventory_mine_where')}</legend>
+        <label class="choice">
+          <input type="radio" bind:group={choosing} value="phone" />
+          <span>
+            <strong>{t('inventory_mine_where_phone')}</strong><br />
+            {t('inventory_mine_where_phone_about')}
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" bind:group={choosing} value="stored" />
+          <span>
+            <strong>{t('inventory_mine_where_stored')}</strong><br />
+            {t('inventory_mine_where_stored_about')}
+          </span>
+        </label>
+      </fieldset>
+      {#if note}<p class="note">{note}</p>{/if}
+      <button type="submit" disabled={moving}>{t('inventory_mine_where_save')}</button>
+    </form>
   {:else}
-    <p class="notice">{t('inventory_mine_phone_only')}</p>
+    {#if place === 'stored'}
+      <p class="notice">{t('inventory_mine_stored_notice')}</p>
+      {#if readOnly}<p class="notice">{t('inventory_mine_stored_off')}</p>{/if}
+    {:else}
+      <p class="notice">{t('inventory_mine_phone_only')}</p>
+    {/if}
+    {#if remote && (place === 'stored' || remote.can_store) && !editing}
+      <div class="row">
+        {#if place === 'stored'}
+          <button type="button" disabled={moving} onclick={() => void toPhone()}>
+            {t('inventory_mine_move_phone')}
+          </button>
+        {:else}
+          <button type="button" disabled={moving} onclick={() => void toAccount()}>
+            {t('inventory_mine_move_stored')}
+          </button>
+        {/if}
+      </div>
+    {/if}
     {#if note}<p class="note">{note}</p>{/if}
 
     {#if editing}
@@ -203,14 +365,22 @@
       </form>
     {:else}
       <div class="row">
-        <button type="button" onclick={startAdd}>{t('inventory_add')}</button>
+        {#if !readOnly}
+          <button type="button" onclick={startAdd}>{t('inventory_add')}</button>
+        {/if}
         <button type="button" onclick={exportFile} disabled={items.length === 0}>
           {t('inventory_mine_export')}
         </button>
-        <label class="file">
-          {t('inventory_mine_import')}
-          <input type="file" accept="application/json,.json" onchange={(e) => void importFile(e)} />
-        </label>
+        {#if !readOnly}
+          <label class="file">
+            {t('inventory_mine_import')}
+            <input
+              type="file"
+              accept="application/json,.json"
+              onchange={(e) => void importFile(e)}
+            />
+          </label>
+        {/if}
       </div>
       {#if items.length === 0}
         <p>{t('inventory_empty')}</p>
@@ -230,9 +400,11 @@
                   <p class="muted">{t('inventory_low_title')}</p>
                 {/if}
                 <div class="row">
-                  <button type="button" onclick={() => startEdit(i)}>
-                    {t('inventory_change')}
-                  </button>
+                  {#if !readOnly}
+                    <button type="button" onclick={() => startEdit(i)}>
+                      {t('inventory_change')}
+                    </button>
+                  {/if}
                   {#if removing === i.id}
                     <button type="button" onclick={() => void remove(i.id)}>
                       {t('inventory_remove_sure')}
