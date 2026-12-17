@@ -21,6 +21,7 @@
 - 2026-12-17: **Lab orientation videos** (board care spec OV-1 to OV-7): RaF Marketing to make 60–90 s videos of the electronics lab, simulator, code editor and Board care from one script (the same steps as the in-app tour), under 5 MB, captions, hands and screens only; **film only after** the breakout-view wiring fix (EL-FIX-1) and the how-to guides (GD-a, GD-b) are built. A longer version for social media and funders can live outside the platform. *Board care* becomes the first lesson for everyone.
 
 
+- 2026-12-17 (GD-a): the electronics lab has a *Help* button, a short first-time tour and *How do I…?* walkthroughs that point at the real buttons (once the guides are reviewed). Lab screenshots can show Help.
 - 2026-12-16 (EL-FIX-1): the electronics lab's breakout view now draws joins between two parts (for example the resistor to the LED's long leg) as wires, so a complete circuit looks complete. Breakout screenshots and lab pictures can be retaken.
 
 ## CLAUDE.md changes to log
@@ -31,7 +32,6 @@
 - 2026-12-17 (planning chat): §7 full names: an event's results may show children's names only under `docs/specs/event-names.md`.
 - 2026-12-16 (planning chat): §7 collect the minimum: learners' birth year and month, entered by the parent, approved for impact age groups and event age categories (access and profile AP-17a).
 - 2026-12-16 (planning chat): §2.6 free at the core: registering is free, and anyone can try the first 5 of everything without registering (spec `docs/specs/access-and-profile.md`).
-- 2026-12-16 (planning chat): §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`).
 
 
 
@@ -752,7 +752,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### How-to guides (spec `docs/specs/guides.md` v0.1, approved in principle 2026-12-16)
 
-- [ ] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
+- [x] **GD-a: the guide engine and the lab's guides** (GD-1 to GD-4, GD-11, GD-13; 2026-12-17, #630: the engine in `packages/ui` (guide checks, Back/Next/Skip, where the bubble goes so it never covers its control); `GuideHelp` in the lab with *Help*, a 6-step first-time tour (seen or skipped remembered on the device only) and seven *How do I…?* tasks, *Connect a wire* and *Add a part* ending when the learner has done it; guides in `content/guides/lab/` checked at build against the lab's `data-guide` ids (a renamed control fails the build), 3–8 steps (tasks 3–6), at most 25 words a step; drafted `in_review`, so the live site shows them once reviewed; the guides module with its tour sub-switch (`guides`, `guides_tour`, on; migration 0264)): highlight-a-control steps in `packages/ui`, guides as content in `content/guides/` checked at build, a help button, the first-time tour and *How do I…?* walkthroughs for the electronics lab, module switch.
+- [ ] **GD-a2: guides in the back office** (GD-2): review and publish guides like circuits (`status`, `reviewed_by`), guides in the withdrawn list, translations of their words.
 - [ ] **GD-b: hints, stages and Lab basics** (GD-5, GD-7, GD-8): *?* hints and empty-state hints, the lab's four stages set by lessons, the *Lab basics* lesson before the first lab lesson.
 - [ ] **GD-c: read aloud, Junior, print, helper, counts** (GD-6, GD-9, GD-10, GD-12).
 - [ ] **GD-d: the other tools** (GD-14): simulator, code editor, Machines Try it, then the event builder, class tools and back office.

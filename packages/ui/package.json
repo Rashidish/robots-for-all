@@ -1,0 +1,10 @@
+{
+  "name": "@robots-for-all/ui",
+  "private": true,
+  "description": "Shared, accessible UI logic: the guide engine (guides spec GD-1): steps that point at a real control, the checks every guide passes, and where a step's bubble goes so it never covers its control",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/guide.ts"
+  }
+}

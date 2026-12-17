@@ -1,0 +1,132 @@
+// How-to guides (guides spec GD-2): content/guides/<tool>/<id>.json, checked when the site is
+// built. Every step must point at a control the tool really has (its `data-guide` id), so
+// renaming a control without its guide fails the build. Guides are reviewed like lessons: the
+// live site shows only published ones; the drafts preview shows them all.
+import words from '../../../../content/i18n/en.json';
+import {
+  type GuideFile,
+  guideControls,
+  guideProblems,
+  type PageGuide
+} from '../../../../packages/ui/src/guide';
+
+const files = import.meta.glob<unknown>('../../../../content/guides/*/*.json', {
+  eager: true,
+  import: 'default'
+});
+
+/** Each tool's source files (read for their `data-guide` ids) and what it reports (`done_when`). */
+const TOOLS: Record<string, { sources: Record<string, string>; events: string[] }> = {
+  lab: {
+    sources: import.meta.glob<string>(
+      [
+        '../components/CircuitLab.svelte',
+        '../components/LabLibrary.svelte',
+        '../components/LabMicrobit.svelte',
+        '../components/LabSerial.svelte',
+        '../components/GuideHelp.svelte'
+      ],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: ['part', 'wire']
+  }
+};
+
+export const GUIDE_TOOLS = Object.keys(TOOLS);
+
+const FIELDS = ['kind', 'title', 'stage', 'done_when', 'steps', 'status', 'reviewed_by'];
+const STATUSES = ['draft', 'in_review', 'published'];
+
+export interface StoredGuide extends GuideFile {
+  status: 'draft' | 'in_review' | 'published';
+  reviewed_by: string | null;
+}
+
+function shapeProblems(spec: unknown): string[] {
+  if (typeof spec !== 'object' || spec === null || Array.isArray(spec))
+    return ['must be an object'];
+  const s = spec as Record<string, unknown>;
+  const out = Object.keys(s)
+    .filter((k) => !FIELDS.includes(k))
+    .map((k) => `${k} is not a field`);
+  if (s['kind'] !== 'tour' && s['kind'] !== 'task') out.push('kind is tour or task');
+  if (typeof s['title'] !== 'string') out.push('title is a word key');
+  if (!STATUSES.includes(String(s['status']))) out.push('status is draft, in_review or published');
+  const by = s['reviewed_by'];
+  if (by !== null && (typeof by !== 'string' || !by.trim()))
+    out.push("reviewed_by is null or the reviewer's name");
+  else if (s['status'] === 'published' && by === null)
+    out.push('a published guide names its reviewer');
+  const steps = s['steps'];
+  if (
+    !Array.isArray(steps) ||
+    !steps.every(
+      (step: unknown) =>
+        typeof step === 'object' &&
+        step !== null &&
+        typeof (step as Record<string, unknown>)['control'] === 'string' &&
+        typeof (step as Record<string, unknown>)['say'] === 'string' &&
+        Object.keys(step).length === 2
+    )
+  )
+    out.push('steps is a list of { control, say }');
+  return out;
+}
+
+const parse = (path: string) => {
+  const [tool = '', name = ''] = path.split('/').slice(-2);
+  return { tool, id: name.replace(/\.json$/, '') };
+};
+
+/** Every problem in every guide, for the build (GD-2). */
+export function guidesProblems(): string[] {
+  const tours = new Map<string, number>();
+  const out = Object.entries(files).flatMap(([path, spec]) => {
+    const { tool, id } = parse(path);
+    const name = `content/guides/${tool}/${id}.json`;
+    const def = TOOLS[tool];
+    if (!def) return [`${name}: no tool "${tool}" (one of ${GUIDE_TOOLS.join(', ')})`];
+    if (!/^[a-z]+(-[a-z]+)*$/.test(id))
+      return [`${name}: the file name is lower-case words joined by -`];
+    const shape = shapeProblems(spec);
+    if (shape.length) return shape.map((p) => `${name}: ${p}`);
+    const guide = spec as StoredGuide;
+    if (guide.kind === 'tour') tours.set(tool, (tours.get(tool) ?? 0) + 1);
+    const controls = guideControls(Object.values(def.sources).join('\n'));
+    return guideProblems(
+      name,
+      guide,
+      controls,
+      words as Record<string, string>,
+      new Set(def.events)
+    );
+  });
+  for (const [tool, n] of tours)
+    if (n > 1) out.push(`content/guides/${tool}: has ${String(n)} tours; a tool has one`);
+  return out;
+}
+
+/**
+ * A tool's guides for its page, words filled in (GD-2): published ones, or all of them on the
+ * drafts preview. `say` turns a word key into the page's words.
+ */
+export function toolGuides(
+  tool: string,
+  showDrafts: boolean,
+  say: (key: string) => string
+): PageGuide[] {
+  return Object.entries(files)
+    .map(([path, spec]) => ({ ...parse(path), spec }))
+    .filter((g) => g.tool === tool && shapeProblems(g.spec).length === 0)
+    .map(({ id, spec }) => ({ id, guide: spec as StoredGuide }))
+    .filter(({ guide }) => showDrafts || guide.status === 'published')
+    .sort((a, b) => (a.guide.stage ?? 1) - (b.guide.stage ?? 1) || a.id.localeCompare(b.id))
+    .map(({ id, guide }) => ({
+      id,
+      kind: guide.kind,
+      title: say(guide.title),
+      stage: guide.stage ?? 1,
+      done_when: guide.done_when ?? null,
+      steps: guide.steps.map((step) => ({ control: step.control, say: say(step.say) }))
+    }));
+}

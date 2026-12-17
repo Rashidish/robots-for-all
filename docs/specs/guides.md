@@ -1,6 +1,6 @@
 # Spec: How-to guides inside the tools
 
-> **Version:** 0.1 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Depends on: the electronics lab (`docs/specs/electronics-lab.md`, `lab_view`), Voice (`docs/specs/voice.md`), the AI helper (`docs/specs/M6-ai-helper.md`), modules, impact reporting. First tool: the electronics lab.
 
 ## 1. Purpose
@@ -59,3 +59,4 @@ A guide pointing at the wrong control after a redesign (build check on `data-gui
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
+| 0.2 | 2026-12-17 | GD-a built: the engine's logic in `packages/ui/src/guide.ts`, its screen part in `apps/web/src/components/GuideHelp.svelte` (every tool mounts it); guide files carry `status` and `reviewed_by` like circuits, and a task may name `done_when` (what the tool reports, e.g. `wire`) to end when the learner has done it. The highlighted control stays usable, the rest dimmed; a control taller than the screen starts just below the bubble. The guides module (migration 0264) has the tour sub-switch now; hints and counts come with GD-b and GD-c. Review in the back office is GD-a2 |

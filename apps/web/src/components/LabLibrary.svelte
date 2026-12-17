@@ -45,7 +45,7 @@
   }
 </script>
 
-<button type="button" class="open" onclick={show}>{t('lab_library')}</button>
+<button type="button" class="open" data-guide="library" onclick={show}>{t('lab_library')}</button>
 
 <dialog
   bind:this={dialog}

@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_lab_run_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "library",
+      "say": "guide_lab_run_library"
+    },
+    {
+      "control": "run",
+      "say": "guide_lab_run_button"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_run_board"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

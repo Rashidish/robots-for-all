@@ -1,0 +1,22 @@
+{
+  "kind": "task",
+  "title": "guide_lab_wire_title",
+  "stage": 1,
+  "done_when": "wire",
+  "steps": [
+    {
+      "control": "wire",
+      "say": "guide_lab_wire_button"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_wire_board"
+    },
+    {
+      "control": "status",
+      "say": "guide_lab_wire_status"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

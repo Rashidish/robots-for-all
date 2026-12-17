@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.13 (draft) · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail
+> **Version:** 1.14 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -146,7 +146,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /apps/compete        Competition service: replays simulator entries and is the only writer of competition scores (Worker on /compete/, ADR-0025)
 /apps/lessonstore    Foundation lesson store: the only writer of foundations' own lessons, which members read through it (Worker on /lesson-store/, ADR-0028)
 /apps/live           Live help sessions: the only holder of the media server's key (Worker on /live/api/, ADR-0022)
-/packages/ui         Shared, accessible UI components
+/packages/ui         Shared, accessible UI: the guide engine (guides GD-1)
 /packages/sim        2D simulator
 /packages/rerun      Headless rerun of a competition entry's program (simulator firmware on a virtual clock), shared by apps/compete and the organiser's device
 /packages/events     Event blocks: settings schemas, scoring, ranking, pairing and knockout logic (event builder spec)
@@ -469,3 +469,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.11 | 2026-12-16 | Commands: `npm run voice-make --kind home` makes Try at home files (the parent's question, then the steps; voice VO-d2a) |
 | 1.12 | 2026-12-16 | Repo layout: `content/home/voice` (voice VO-d2b: the weekly questions' voice notes); commands: `voice-make --kind weekly` |
 | 1.13 | 2026-12-16 | Commands: `voice-make --kind courses` makes teacher course module files (in `content/courses/modules/<id>/narration`; voice VO-d4) |
+| 1.14 | 2026-12-17 | Logged from the planning chat: §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`); guides GD-a: the guide engine in `packages/ui` |

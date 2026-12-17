@@ -1,0 +1,32 @@
+{
+  "kind": "tour",
+  "title": "guide_lab_tour_title",
+  "steps": [
+    {
+      "control": "tray",
+      "say": "guide_lab_tour_tray"
+    },
+    {
+      "control": "library",
+      "say": "guide_lab_tour_library"
+    },
+    {
+      "control": "board",
+      "say": "guide_lab_tour_board"
+    },
+    {
+      "control": "views",
+      "say": "guide_lab_tour_views"
+    },
+    {
+      "control": "status",
+      "say": "guide_lab_tour_status"
+    },
+    {
+      "control": "help",
+      "say": "guide_lab_tour_help"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

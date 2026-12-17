@@ -95,7 +95,10 @@ export const FEATURES = [
   'lab_hand_in',
   // Modules MOD-g4f (§5.8): the public certificate check page (/verify/), a sub-switch of the
   // certificates module, on.
-  'cert_check'
+  'cert_check',
+  // Guides GD-13 (docs/specs/guides.md): how-to guides in the tools, and the first-time tour.
+  'guides',
+  'guides_tour'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
