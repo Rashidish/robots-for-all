@@ -33,6 +33,8 @@
     signal?: { kind: string; n: number } | null;
     /** A panel's Show me (GD-5): start this task's walkthrough. */
     ask?: { id: string; n: number } | null;
+    /** The tool's printable cheat sheet (GD-9), when it has one. */
+    print?: string | null;
   }
   let {
     tool,
@@ -42,7 +44,8 @@
     tour = true,
     scope,
     signal = null,
-    ask = null
+    ask = null,
+    print = null
   }: Props = $props();
   const t = (key: string) => words[key] ?? key;
 
@@ -237,6 +240,9 @@
           {/each}
         </ul>
       {/if}
+      {#if print}
+        <p class="print"><a href={print}>{t('guide_print')}</a></p>
+      {/if}
       <button type="button" onclick={() => (menuOpen = false)}>{t('guide_close')}</button>
     </div>
   {/if}
@@ -359,6 +365,16 @@
     margin: 0 0 var(--space-3);
     padding: 0;
     list-style: none;
+  }
+
+  .menu .print {
+    margin: 0 0 var(--space-3);
+  }
+
+  .menu .print a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
 
   .link {

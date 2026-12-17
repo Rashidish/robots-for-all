@@ -10,6 +10,7 @@ import BasicsNote from '../../components/BasicsNote.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import LabEmbed from '../../components/LabEmbed.astro';
+import { sheetHref } from '../../guides/page';
 import TryItEmbed from '../../components/TryItEmbed.astro';
 import { topicTryIt } from '../../tryit/load';
 import { startingCircuit, startingGoal, startingGuide } from '../../lab/circuits';
@@ -80,6 +81,8 @@ const world =
 const labCircuit = data.lab ? startingCircuit(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const labGoal = data.lab ? startingGoal(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const labGuide = data.lab ? startingGuide(data.lab, __RFA_SHOW_DRAFTS__) : null;
+// The teacher guide (guides GD-9): the lab's how-to guides on one printable page, when one is live.
+const labSheet = data.lab && labCircuit ? sheetHref('lab') : null;
 const starter = data.starter_program
   ? starterLink(
       lesson.id,
@@ -425,6 +428,12 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
   <div class="lesson-body" lang={textLang}>
     <Content />
   </div>
+  {labSheet && (
+    <p class="teacher-guide" data-testid="lesson-guide-sheet">
+      <strong>{m.guide_sheet_teacher_title()}</strong>{' '}
+      <a href={labSheet}>{m.guide_sheet_teacher_link()}</a>
+    </p>
+  )}
 
   <LessonCheck lesson={lesson.id} moment="after" checks={data.checks} lang={textLang} />
 
@@ -669,5 +678,9 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
     .lesson-body p {
       break-inside: avoid;
     }
+  }
+  .teacher-guide {
+    padding: var(--space-3);
+    border-left: 4px solid var(--color-border);
   }
 </style>

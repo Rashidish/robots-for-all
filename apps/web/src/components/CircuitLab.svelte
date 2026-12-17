@@ -102,6 +102,8 @@
     stage?: number | null;
     /** Show a ? on panels with a guide's hint (GD-5, switch guides_hints). */
     hints?: boolean;
+    /** The lab's printable cheat sheet (guides GD-9), shown in Help. */
+    printHref?: string | null;
   }
   let {
     labels,
@@ -117,7 +119,8 @@
     howToWords = {},
     tour = false,
     stage = null,
-    hints = false
+    hints = false,
+    printHref = null
   }: Props = $props();
   const kit = $derived(kitFor(start, kitTopics));
   const t = (key: string) => labels[key] ?? key;
@@ -801,6 +804,7 @@
             scope={root ?? undefined}
             signal={guideSignal}
             ask={guideAsk}
+            print={printHref}
           />
         {/if}
       </div>
