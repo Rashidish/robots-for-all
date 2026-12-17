@@ -170,7 +170,7 @@ describe('hints on panels (GD-5)', () => {
     kind: 'task',
     title: 'guide_lab_tour_title',
     steps: [ok, ok, ok],
-    hint
+    ...(hint ? { hint } : {})
   });
 
   it('passes a hint at a control with a short line', () => {
