@@ -21,11 +21,23 @@ export interface GuideFile {
   /** A task that ends when the learner has done it (e.g. "wire": a wire is made). */
   done_when?: string;
   steps: GuideStep[];
+  /**
+   * A task's hint on a panel (GD-5): `at` is the panel's `data-guide` id, `say` the key of one
+   * short line. The panel's ? shows the line, then Show me starts this task.
+   */
+  hint?: GuideHint;
+}
+
+export interface GuideHint {
+  at: string;
+  say: string;
 }
 
 export const GUIDE_STEPS = { min: 3, max: 8 } as const;
 export const TASK_STEPS = { min: 3, max: 6 } as const;
 export const STEP_WORDS = 25;
+/** A hint is one line (GD-5). */
+export const HINT_WORDS = 15;
 export const STAGES = 4;
 const KEY = /^[a-z]+(_[a-z]+)+$/;
 const CONTROL = /^[a-z]+(-[a-z]+)*$/;
@@ -66,6 +78,17 @@ export function guideProblems(
     say(`done_when "${guide.done_when}" is not something the tool reports`);
   }
   if (guide.kind === 'tour' && guide.done_when !== undefined) say('a tour has no done_when');
+  if (guide.hint !== undefined) {
+    if (guide.kind === 'tour') say('a tour has no hint');
+    if (!CONTROL.test(guide.hint.at) || !controls.has(guide.hint.at)) {
+      say(`hint is at "${guide.hint.at}", which the tool has no data-guide for`);
+    }
+    const line = words[guide.hint.say];
+    if (!KEY.test(guide.hint.say) || line === undefined)
+      say(`hint: "${guide.hint.say}" is not a word key in content/i18n`);
+    else if (wordCount(line) > HINT_WORDS)
+      say(`hint has ${String(wordCount(line))} words; at most ${String(HINT_WORDS)}`);
+  }
   guide.steps.forEach((step, i) => {
     const n = `step ${String(i + 1)}`;
     if (!CONTROL.test(step.control) || !controls.has(step.control)) {
@@ -93,6 +116,17 @@ export interface PageGuide {
   stage: number;
   done_when: string | null;
   steps: { control: string; say: string }[];
+  /** The hint's panel and its line, words filled in (GD-5); null for none. */
+  hint: GuideHint | null;
+}
+
+/** The task whose hint sits on a panel, if it is shown at this stage (GD-5, GD-7). */
+export function hintAt(
+  guides: readonly PageGuide[],
+  at: string,
+  stage: number
+): PageGuide | undefined {
+  return tasksAt(guides, stage).find((guide) => guide.hint?.at === at);
 }
 
 /** The tasks shown in How do I…? at a stage (GD-4, GD-7): those of that stage and earlier. */

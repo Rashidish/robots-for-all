@@ -16,6 +16,10 @@
       "say": "guide_lab_serial_buttons"
     }
   ],
+  "hint": {
+    "at": "serial",
+    "say": "guide_lab_serial_hint"
+  },
   "status": "in_review",
   "reviewed_by": null
 }

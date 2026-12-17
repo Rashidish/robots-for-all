@@ -98,7 +98,9 @@ export const FEATURES = [
   'cert_check',
   // Guides GD-13 (docs/specs/guides.md): how-to guides in the tools, and the first-time tour.
   'guides',
-  'guides_tour'
+  'guides_tour',
+  // Guides GD-5: the ? hints on a tool's panels, with Show me.
+  'guides_hints'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

@@ -3,6 +3,7 @@
   // this phone and run it in the on-screen micro:bit (ADR-0006, the same simulator as the
   // editor). The pins it sets (P0, P1, P2) drive the circuit on the breadboard. The simulator
   // loads only when Run is pressed, so the lab stays light until then.
+  import PanelHint from './PanelHint.svelte';
   import { onMount, tick } from 'svelte';
   import simulatorBuild from '../../simulator.json';
   import LabSerial from './LabSerial.svelte';
@@ -228,7 +229,7 @@
 </script>
 
 <section class="panel microbit" aria-labelledby="lab-program-title" data-guide="run">
-  <h2 id="lab-program-title">{t('lab_program')}</h2>
+  <h2 id="lab-program-title">{t('lab_program')} <PanelHint at="run" /></h2>
   {#if programs.length}
     <p>{t('lab_program_about')}</p>
     <label>

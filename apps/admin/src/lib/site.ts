@@ -66,6 +66,8 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   guides:
     'How-to guides in the tools: Help, How do I…? and the tour (GD-13; the tools work without them)',
   guides_tour: 'The first-time tour when someone opens a tool on a phone for the first time (GD-3)',
+  guides_hints:
+    'The small ? on each panel of a tool: one line, then Show me opens the walkthrough (GD-5)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   answer_sheets: 'Answer sheets: the printable sheet link on each lesson page (MOD-g4d)',
   competitions:

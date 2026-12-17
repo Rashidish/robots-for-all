@@ -16,6 +16,10 @@
       "say": "guide_lab_snapshot_hand_in"
     }
   ],
+  "hint": {
+    "at": "snapshots",
+    "say": "guide_lab_snapshot_hint"
+  },
   "status": "in_review",
   "reviewed_by": null
 }

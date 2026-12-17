@@ -91,3 +91,37 @@ test('How do I… connect a wire? points at Wire and the board, and ends when a 
   await bubble.getByRole('button', { name: 'Done' }).click();
   await expect(bubble).toBeHidden();
 });
+
+test('a panel ? shows one line, and Show me starts that walkthrough (GD-5)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-guide-tour:lab', '1'));
+  await page.goto('/electronics/lab/');
+  // The ? after the parts row; it says which task it explains.
+  const hints = page.getByRole('button', { name: 'Hint', exact: true });
+  const hint = hints.first();
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveAccessibleDescription('Add a part');
+  await expect(hint).toHaveAttribute('aria-expanded', 'false');
+  await hint.click();
+  await expect(hint).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Pick a part here, then tap the board to place it.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show me' }).click();
+  const bubble = page.getByTestId('guide-bubble');
+  await expect(bubble).toBeVisible();
+  await expect(bubble).toContainText('Step 1 of 3');
+  // Each panel with a guide has its own ?, and nothing scrolls sideways at 360 px.
+  expect(await hints.count()).toBeGreaterThan(1);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(wide).toBe(false);
+});
+
+test('an empty board offers Show me for adding a part (GD-5)', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('rfa-guide-tour:lab', '1');
+    localStorage.setItem('rfa-lab-view', 'breakout');
+  });
+  await page.goto('/electronics/lab/');
+  const empty = page.locator('p.muted', { hasText: 'Nothing on the board yet.' });
+  await expect(empty).toBeVisible();
+  await empty.getByRole('button', { name: 'Show me' }).click();
+  await expect(page.getByTestId('guide-bubble')).toContainText('Step 1 of 3');
+});

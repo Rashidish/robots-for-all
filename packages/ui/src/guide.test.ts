@@ -4,6 +4,7 @@ import {
   guideControls,
   guideProblems,
   type GuideFile,
+  hintAt,
   nextStep,
   placeBubble,
   skipRun,
@@ -124,7 +125,8 @@ describe('How do I…? at a stage (GD-4, GD-7)', () => {
       title: id,
       stage,
       done_when: null,
-      steps: []
+      steps: [],
+      hint: null
     });
     const list = tasksAt([g('tour', 'tour', 1), g('a', 'task', 1), g('b', 'task', 3)], 2);
     expect(list.map((x) => x.id)).toEqual(['a']);
@@ -160,5 +162,53 @@ describe('where the bubble goes (GD-1: never over the control)', () => {
     expect(
       overlaps(control, { x: place.x, y: place.y, width: bubble.width, height: place.maxHeight })
     ).toBe(false);
+  });
+});
+
+describe('hints on panels (GD-5)', () => {
+  const task = (hint: GuideFile['hint']): GuideFile => ({
+    kind: 'task',
+    title: 'guide_lab_tour_title',
+    steps: [ok, ok, ok],
+    hint
+  });
+
+  it('passes a hint at a control with a short line', () => {
+    expect(
+      guideProblems('lab/a', task({ at: 'board', say: 'guide_lab_tour_tray' }), controls, words)
+    ).toEqual([]);
+  });
+
+  it('fails a hint at a missing control, a long line, and a hint on a tour', () => {
+    const long = { ...words, guide_lab_hint_long: Array.from({ length: 16 }, () => 'w').join(' ') };
+    expect(
+      guideProblems('lab/a', task({ at: 'meter', say: 'guide_lab_tour_tray' }), controls, words)
+    ).toEqual(['lab/a: hint is at "meter", which the tool has no data-guide for']);
+    expect(
+      guideProblems('lab/a', task({ at: 'board', say: 'guide_lab_hint_long' }), controls, long)
+    ).toEqual(['lab/a: hint has 16 words; at most 15']);
+    expect(
+      guideProblems(
+        'lab/t',
+        tour([ok, ok, ok], { hint: { at: 'board', say: 'guide_lab_tour_tray' } }),
+        controls,
+        words
+      )
+    ).toEqual(['lab/t: a tour has no hint']);
+  });
+
+  it("finds a panel's task only from its stage on", () => {
+    const g = {
+      id: 'serial',
+      kind: 'task' as const,
+      title: 'Serial',
+      stage: 3,
+      done_when: null,
+      steps: [],
+      hint: { at: 'serial', say: 'Read what the program prints.' }
+    };
+    expect(hintAt([g], 'serial', 2)).toBeUndefined();
+    expect(hintAt([g], 'serial', 3)?.id).toBe('serial');
+    expect(hintAt([g], 'board', 4)).toBeUndefined();
   });
 });
