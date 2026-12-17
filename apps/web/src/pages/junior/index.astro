@@ -1,0 +1,115 @@
+---
+// The Junior tab's home (junior-tab spec JT-1, JT-4, JT-12): six big picture tiles for Grades
+// R–2. Tap a tile to hear its name, tap again (or hold) to open it. The words are a small caption
+// for grown-ups; children go by the pictures. Hidden with the Junior module's switch.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { localHref, m, pageLang } from '../../i18n';
+import { juniorCounts } from '../../junior/counts';
+import { juniorTiles, type JuniorTileId } from '../../junior/tab';
+import { guidePhrases } from '../../guides/read-aloud';
+import { featureOn, moduleShown } from '../../site';
+import { pageVoice } from '../../voice/page-voice';
+
+const on = moduleShown('junior');
+const names: Record<JuniorTileId, string> = {
+  code: m.junior_tile_code(),
+  stories: m.junior_tile_stories(),
+  build: m.junior_tile_build(),
+  parts: m.junior_tile_parts(),
+  safe: m.junior_tile_safe(),
+  badges: m.junior_tile_badges()
+};
+const tiles = on ? juniorTiles(await juniorCounts(), featureOn('junior_stories')) : [];
+// Only the recordings of the tiles' names travel with the page (Voice VO-8).
+const voice = pageVoice(pageLang());
+const pageVoiceData = {
+  on: voice.on,
+  phrases: guidePhrases(
+    voice.phrases,
+    tiles.map((t) => names[t.id])
+  )
+};
+---
+
+<BaseLayout title={m.junior_home_title()}>
+  <h1>{m.junior_home_title()}</h1>
+  {on ? (
+    <>
+      <p class="muted">{m.junior_home_intro()}</p>
+      <nav
+        aria-label={m.junior_home_title()}
+        data-junior-home
+        data-lang={pageLang()}
+        data-voice={JSON.stringify(pageVoiceData)}
+      >
+        <ul class="junior-tiles">
+          {tiles.map((tile) => (
+            <li>
+              <a
+                class="junior-tile"
+                href={localHref(tile.href)}
+                data-tile={tile.id}
+                data-say={names[tile.id]}
+                data-testid={`junior-tile-${tile.id}`}
+              >
+                <Icon name={tile.icon} size={56} />
+                <span>{names[tile.id]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <script>
+        import '../../junior/home-start';
+      </script>
+    </>
+  ) : (
+    <p>{m.junior_home_off()}</p>
+  )}
+</BaseLayout>
+
+<style>
+  .junior-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .junior-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 8.5rem;
+    padding: var(--space-3) var(--space-2);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-sm, 0.875rem);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .junior-tile :global(svg) {
+    color: var(--color-accent);
+  }
+
+  .junior-tile:hover,
+  .junior-tile:global(.armed) {
+    border-color: var(--color-accent);
+  }
+
+  .junior-tile:global(.armed) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+</style>

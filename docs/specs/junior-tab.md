@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.2 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -55,5 +55,6 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-17 | JT-a1 built: the tab and home at `/junior/` (tiles say their name on the first tap, open on the second, a long press or Enter); the pages under `/code/junior/` move in JT-a2 |
 | 0.2 | 2026-12-16 | JT-7: Junior sign-in by two pictures and four number tiles plus the picture PIN; signed out, the first 5 of each tile (access and profile spec) |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |
