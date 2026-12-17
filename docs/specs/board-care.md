@@ -1,6 +1,6 @@
 # Spec: Board care first, Meet your board, and lab orientation videos
 
-> **Version:** 0.1 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
 
 ## 1. Purpose
@@ -76,4 +76,5 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.3 | 2026-12-17 | BC-a1 built: the topic `look-after-your-board`, the lesson `p2-care-01` and the Board Keeper badge (in review); BC-a split into a1 to a3 |
 | 0.2 | 2026-12-17 | *Meet your board* (MB-1 to MB-9): pins, buttons, board features and extension boards after *Microcontroller basics* (owner, 2026-12-17) |
