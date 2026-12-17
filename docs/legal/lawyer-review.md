@@ -205,6 +205,10 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 
 `/.well-known/security.txt` and a reporting page at `/security/` tell people how to report a security problem and what not to do (no real children's or other people's data, no denial of service, no social engineering). **Wording to check:** "We will not take legal action against anyone who reports a problem to us in good faith and follows this page." **For the lawyer:** whether we can make that promise, and on what conditions, given the Cybercrimes Act 19 of 2020 and POPIA (a researcher who sees personal data); what the page must say about personal data a reporter comes across; whether we must tell the Information Regulator about a reported flaw that exposed data. **Switch:** none; the page goes live without the clause, which is added once signed off.
 
+### 3.8 AI Lab sound and camera trainers (AI Lab AI-12, AI-13, owner 2026-12-17)
+
+Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): sounds such as claps and knocks are turned into numbers on the device as they come in; the raw audio is never stored, played back or uploaded, and speech is out of scope. **Camera** (`ai_lab_camera`): objects only; frames are turned into numbers on the device, kept in memory only during the session, never saved or uploaded, and any sample with a face is refused. Children only when the switch is on, the teacher (or parent) switches it on and a parent has consented. **For the lawyer:** is processing a child's microphone or camera input on the device only, with nothing stored or sent, processing of personal information under POPIA, and does it need consent beyond the enrolment consent; the parent consent and notice wording; whether a voice briefly picked up by the microphone breaks our rule that children's voices are never recorded; whether the face refusal is enough when a face is missed. **Switches:** `ai_lab_sound`, `ai_lab_camera`.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -267,3 +271,4 @@ The platform reads the hardware ID of every controller connected (a micro:bit's 
 | 0.37 | 2026-12-15 | §2.2a and §3.2: AI checks, AI first moderation, script scans and video (owner decision): draft consent wording, the enrolment notice that must change first |
 | 0.38 | 2026-12-15 | §3.4 lost and stolen boards (EL-41 to EL-47) |
 | 0.39 | 2026-12-16 | §3.5 reporting security problems: the safe-harbour wording (RS-31) |
+| 0.42 | 2026-12-17 | §3.8 AI Lab sound and camera trainers (`ai_lab_sound`, `ai_lab_camera`) |

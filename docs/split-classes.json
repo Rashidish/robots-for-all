@@ -66,6 +66,7 @@
     "voice-make": "private"
   },
   "specs": {
+    "ai-lab.md": "public",
     "M1-offline-shell.md": "public",
     "M2-make-and-learn.md": "public",
     "M3-code.md": "public",

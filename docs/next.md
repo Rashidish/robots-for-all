@@ -19,12 +19,15 @@
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
+- 2026-12-17: **AI Lab** (spec `docs/specs/ai-lab.md`) approved: its own tab and home tile; learners train small AI models on their own phone (movement, drawing, words, sensors, prediction; sound and camera later behind switches), use them in robot programs, and learn what AI is. Nothing leaves the device. Not built yet; don't show screens until AI-a and AI-b are built.
+
 ## CLAUDE.md changes to log
 
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
 - 2026-12-16 (planning chat): §6 repo layout `content/guides`, how-to guides for the tools (spec `docs/specs/guides.md`).
+- 2026-12-17 (planning chat): §3 front office "AI Lab" line (spec `docs/specs/ai-lab.md`); §6 repo layout `content/ai` (AI topics, same format as Cyber); lesson format `ai: []` (AI topics and trainers a lesson uses).
 
 
 
@@ -703,6 +706,17 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **IN-c2: stored by Robots For All** (2026-12-16, #622) (IN-8, second half; IN-13): the once-only choice, opt-in storage on the account behind its own sub-switch (off: stored lists stay readable for export and deletion), moving either way copies then deletes, deleted with the account, never joined to the board register.
   - [x] **IN-c3: lesson readiness** (2026-12-16, #621) (IN-9): "You have enough for N learners" or what is short on lesson pages, from the parts list and the teacher's or parent's inventory. Built: worked out on the phone from My inventory or an organisation's inventory as last seen there, for a signed-in adult; no request.
   - [x] **IN-c4: reports** (2026-12-16, #621) (IN-12): counts only in impact and foundation reports, groups under 10 hidden. Built: `inventory_kits` by source and `inventory_organisations`, once a month (migration 0244); kits held in foundation reports.
+
+### AI Lab (spec `docs/specs/ai-lab.md` v0.1, approved in principle 2026-12-17)
+
+- [ ] **AI-a: the AI Lab tab and switches** (AI-1 to AI-6, AI-15): `/ai/` in *Menu*, home page tiles (Machines, Electronics, Cyber, AI Lab, Junior), modules `ai_lab`, `ai_lab_sound`, `ai_lab_camera` and platform switches for `ai_lab` and `junior`, on-device model storage, the shared trainer screens (collect, train, test, improve), the *when the AI sees* blocks, model card, `ai: []` in lesson front matter.
+- [ ] **AI-b: movement** (AI-7, AI-27): the phone's motion sensor and the micro:bit, models running on the micro:bit V2 in MicroPython, Pico and ESP32 from controller profiles, the strap in the parts catalogue.
+- [ ] **AI-c: drawing, words, prediction** (AI-8, AI-9, AI-11): drawing trainer, word trainer and the scam detector, line fitting.
+- [ ] **AI-d: sensors and the phone as the brain** (AI-10, AI-14).
+- [ ] **AI-e: robots that learn** (AI-16 to AI-18): maze learner, path finding, self-tuning line follower in the simulator.
+- [ ] **AI-f: understand AI** (AI-19 to AI-26): AI topics in `content/ai`, the next-word game, AI lessons, unplugged cards, Junior AI, badges, teacher notes, impact counts.
+- [ ] **AI-g: sound trainer** (AI-12) behind `ai_lab_sound` (lawyer §3.8).
+- [ ] **AI-h: camera trainer** (AI-13) behind `ai_lab_camera` (lawyer §3.8).
 
 ### Before go-live: volume and resilience (spec `docs/specs/resilience-security.md` v0.1, owner 2026-12-13)
 
