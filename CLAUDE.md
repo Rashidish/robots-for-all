@@ -38,7 +38,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 3. **Offline-capable.** Lessons, templates and the code editor keep working after first load (service worker + local storage). Progress syncs when a connection returns.
 4. **Home languages.** All learner-facing text goes through i18n from day one. No hard-coded strings. English first; the language checklist is part of every project's "done".
 5. **Child safety and privacy (POPIA).** Collect the minimum data. See §7.
-6. **Free at the core.** Core learning never sits behind a paywall. Paid things (kits, certification, school dashboards) are add-ons.
+6. **Free at the core.** Core learning never sits behind a paywall: registering is free, and anyone can try the first 5 of everything without registering (`docs/specs/access-and-profile.md`). Paid things (kits, certification, school dashboards) are add-ons.
 7. **Accessible.** WCAG 2.2 AA: keyboard navigation, alt text, contrast, captions, readable fonts.
 8. **Open where possible.** Prefer open-source dependencies with permissive licences. Record every licence. Our own code (owner, 2026-12-12) will be **free for non-commercial use** in a public repository, split off in **version 2, after launch** (owner, 2026-12-14); the back office then stays closed in a private one. Content in `content/` is **CC BY-NC-SA 4.0** (owner, 2026-12-13).
 
@@ -253,12 +253,12 @@ Teachers and content editors must be able to add a lesson without touching code.
 ## 7. Security, privacy and child safety
 
 - **POPIA first.** Learners under 18 are children under POPIA: get consent from a parent or guardian, and the school where relevant. Record the legal basis for every piece of personal data.
-- **Collect the minimum.** No learner surnames, photos, ID numbers, exact birthdates or locations unless a spec justifies it and it's approved.
+- **Collect the minimum.** No learner surnames, photos, ID numbers, exact birthdates or locations unless a spec justifies it and it's approved. Learners' **birth year and month** (no day), entered by the parent, are approved for age groups in impact reports and age categories in events (owner, 2026-12-16; `docs/specs/access-and-profile.md` AP-17a).
 - **Learner accounts** can be created by a teacher or parent; learners may use a nickname.
 - **No personal data to AI.** Strip names and identifiers before any call to the AI. Log prompts without personal data.
 - **Live sessions:** only verified coaches host; coach camera on, learner cameras off. No private 1:1 chat between adults and learners.
 - **Build together voice** follows `docs/specs/build-together.md` §6: never recorded; children only when the teacher switches it on and a parent consents.
-- **Full names** appear only where a spec says so: badges, certificates and the teacher's console (M5), and the printed record sheet and SA-SAMS capture sheet (assessment §4.6).
+- **Full names** appear only where a spec says so: badges, certificates and the teacher's console (M5), the printed record sheet and SA-SAMS capture sheet (assessment §4.6), and an event's results only under `docs/specs/event-names.md` (legal switch, a justified and approved request, each parent's opt-in).
 - **User-generated content** (projects, challenge entries, comments) is moderated before it's public (community projects: fully automated by the AI judge with strict publish rules, a calibration gate and a kill switch; `docs/specs/project-library.md` §4b).
 - **Foundation lessons** (owner decision 2026-12-11; `docs/specs/foundations.md`): the foundation is accountable for its own lessons under its licence. They are locked to its members, signed off by its own content checker, and pass the same automatic safety checks as our lessons; Robots For All can take any of them down at once, and reviews every one before it enters the public library. Everything is behind the `foundations` legal switch and per-foundation switches set from the licence.
 - **Secrets** live in environment variables only. Never commit keys. Use least-privilege database roles and row-level security.
