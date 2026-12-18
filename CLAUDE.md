@@ -48,6 +48,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 
 **Front office (public)**
 - Lesson player: handbook (printable PDF) and on-screen slides views of the same lesson, plus a one-page printable answer sheet per lesson (spec: `docs/specs/answer-sheets.md`); recording sheets in the app comes with M5
+- **Learn your way** (spec `docs/specs/learn-your-way.md`): two big buttons on Lessons, **For School** (by grade, with CAPS) and **For You** (by level, interest, time and kit, at your own pace), over the same lessons; five levels (Explorer, Builder, Maker, Innovator, Entrepreneur), a start quiz, learning paths with badges, family and club projects
 - Project library filtered by phase, grade, subject, mechanism, cost and language, plus the **community project library** (share, remix, reviewed before public; spec `docs/specs/project-library.md`)
 - Printable cutout templates (A4, true scale, fold/cut lines)
 - **Machines** tab (Machine library): one topic per part or mechanism (gears, cranks, bushings…) with how it works, a cheap stand-in, the real part and its own lessons; every lesson links to the topics it uses (spec `docs/specs/machines.md`)
@@ -173,6 +174,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins); narration/<lang>.json + one audio file per page: reviewed Read to me recordings
 /content/voice       Voice recordings of short fixed words: phrases/<lang>.json (reviewed clips of exact words) + one audio file per clip (voice VO-c1)
 /content/ai          AI Lab topics (same format as Cyber) and trainer settings (AI Lab spec)
+/content/paths       Learning paths: <id>/path.json (level, interests, kit, ordered lesson ids, badge), checked at build; words in content/i18n (learn your way LW-14)
 /content/guides      How-to guides for the tools: <tool>/<id>.json (steps naming controls by `data-guide` id, checked at build); words in content/i18n (guides spec)
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
@@ -207,6 +209,8 @@ machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); no
 electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
 cyber: []                # Cyber topics it uses (content/cyber/<id>); not words
 ai: []                   # AI Lab topics and trainers it uses (content/ai/<id>); not words
+level: null              # optional: explorer | builder | maker | innovator | entrepreneur; worked out from grades and prerequisites when null (learn your way LW-8)
+interests: []            # For You filters, from a checked list (animals, games, music, home, transport, space, nature)
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Design a simple artefact based on design specifications
