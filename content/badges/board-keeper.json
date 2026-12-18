@@ -1,0 +1,10 @@
+{
+  "id": "board-keeper",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": ["p2-care-01"]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

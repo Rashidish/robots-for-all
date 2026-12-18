@@ -110,7 +110,7 @@ Then pick one input and one output from your map and make them work on the on-sc
 ## Teacher notes
 
 - **Timing**: 5 min predict, 10 min run, 10 min investigate, 10 min modify, 10 min make and share.
-- **Where it fits**: do this lesson before any other coding lesson. Lessons that use the micro:bit show a "Do Microcontroller basics first" note until the learner has finished it; the note never stops anyone.
+- **Where it fits**: do this lesson after *Board care* and before any other coding lesson. Lessons that use the micro:bit show a "Do Microcontroller basics first" note until the learner has finished it; the note never stops anyone.
 - **Big idea**: input → process → output. The microcontroller is the "process" in the middle. In the sort, the micro:bit goes in **Process**; the button and light sensor are **inputs**; the LEDs, buzzer and motor are **outputs**.
 - **No micro:bits?** The whole lesson works on the on-screen micro:bit. Learners without a device can do the sort and the brain map on paper.
 - **Sound**: browsers only play sound after a tap, so tap **Run** first. On a quiet classroom, turn the phone's sound down.

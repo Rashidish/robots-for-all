@@ -690,6 +690,39 @@
       "I can say who in my family or team checks a big payment with me"
     ]
   },
+  "p2-care-01-a3878a": {
+    "lesson": "p2-care-01",
+    "lang": "en",
+    "title": "Board care: look after your board",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 6
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can hold a board by its edges after touching metal first",
+      "I can say what a short circuit is and how to stop one",
+      "I can pack a board away safely at the end of a lesson",
+      "I can say what to do if a battery is hot or swollen"
+    ]
+  },
   "p2-chain-01-db8c54": {
     "lesson": "p2-chain-01",
     "lang": "en",
