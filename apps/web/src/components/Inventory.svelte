@@ -7,6 +7,14 @@
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import {
+    BROKEN_REASONS,
+    CARE_STATES,
+    CARE_THINGS,
+    type CareForm,
+    careChanged,
+    careFrom,
+    carePayload,
+    needsCare,
     CONDITIONS,
     KINDS,
     SOURCES,
@@ -268,6 +276,25 @@
   let counting = $state<string | null>(null);
   let countValue = $state('');
   let stock = $state<{ id: string | null; items: Item[]; at: number } | null>(null);
+  /** The stock take's care check for the item on screen (board care BC-7). */
+  let care = $state<CareForm | null>(null);
+  const stepCare = (i: Item | undefined) => {
+    care = i ? careFrom(i) : null;
+  };
+
+  /** The care check goes straight to the server; offline, it waits for the next stock take. */
+  async function recordCare(i: Item, stocktake: string | null) {
+    if (!care || !careChanged(i, care)) return;
+    try {
+      await client.rpc('inventory_care', {
+        p_item: i.id,
+        p_care: carePayload(care, needsCare(i)),
+        p_stocktake: stocktake
+      });
+    } catch {
+      note = t('inventory_care_waiting');
+    }
+  }
   let stockClass = $state('');
 
   function startCount(i: Item) {
@@ -318,6 +345,7 @@
     const items = shown.items.filter((i) => admin || i.class_id === cls);
     stock = { id, items, at: 0 };
     countValue = String(items[0]?.quantity ?? 0);
+    stepCare(items[0]);
   }
 
   async function stockNext(e: SubmitEvent) {
@@ -325,9 +353,11 @@
     if (!stock) return;
     const i = stock.items[stock.at];
     if (i && !(await record(i, countValue, stock.id))) return;
+    if (i && !offline) await recordCare(i, stock.id);
     if (stock.at + 1 < stock.items.length) {
       stock.at += 1;
       countValue = String(stock.items[stock.at]?.quantity ?? 0);
+      stepCare(stock.items[stock.at]);
       return;
     }
     await finishStock();
@@ -352,6 +382,44 @@
 
   const when = (iso: string) => (iso ? iso.slice(0, 16).replace('T', ' ') : '');
 </script>
+
+{#snippet careFields(c: CareForm, things: boolean)}
+  <label class="field">
+    {t('inventory_condition')}
+    <select bind:value={c.condition}>
+      {#each CONDITIONS as v (v)}
+        <option value={v}>{t(`inventory_condition_${v}`)}</option>
+      {/each}
+    </select>
+  </label>
+  {#if c.condition === 'broken'}
+    <label class="field">
+      {t('inventory_broken_reason')}
+      <select bind:value={c.broken_reason}>
+        <option value="">{t('inventory_broken_choose')}</option>
+        {#each BROKEN_REASONS as r (r)}
+          <option value={r}>{t(`inventory_broken_${r}`)}</option>
+        {/each}
+      </select>
+    </label>
+  {/if}
+  {#if things}
+    <fieldset class="care" data-testid="inventory-care">
+      <legend>{t('inventory_care_title')}</legend>
+      {#each CARE_THINGS as thing (thing)}
+        <label class="field">
+          {t(`inventory_${thing}`)}
+          <select bind:value={c[thing]}>
+            <option value="">{t('inventory_care_none')}</option>
+            {#each CARE_STATES as v (v)}
+              <option value={v}>{t(`inventory_care_${v}`)}</option>
+            {/each}
+          </select>
+        </label>
+      {/each}
+    </fieldset>
+  {/if}
+{/snippet}
 
 <section class="inventory" aria-live="polite">
   {#if phase === 'loading'}
@@ -432,6 +500,9 @@
                 {t('inventory_count_now')}
                 <input type="text" inputmode="numeric" pattern="[0-9]*" bind:value={countValue} />
               </label>
+              {#if care && !offline}
+                {@render careFields(care, needsCare(i))}
+              {/if}
               <div class="row">
                 <button type="submit">{t('inventory_stock_next')}</button>
                 <button type="button" onclick={() => void finishStock()}>
@@ -477,14 +548,7 @@
           {t('inventory_place')}
           <input type="text" maxlength="40" bind:value={form.place} />
         </label>
-        <label class="field">
-          {t('inventory_condition')}
-          <select bind:value={form.condition}>
-            {#each CONDITIONS as c (c)}
-              <option value={c}>{t(`inventory_condition_${c}`)}</option>
-            {/each}
-          </select>
-        </label>
+        {@render careFields(form, needsCare({ kind: form.kind, part: form.part || null }))}
         <label class="field">
           {t('inventory_source')}
           <select bind:value={form.source}>

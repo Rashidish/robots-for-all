@@ -255,6 +255,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'month'
   },
   {
+    id: 'care_broken',
+    label: 'Broken boards and kits, by why they broke',
+    definition:
+      "Boards and kits marked broken in organisations' inventories, as last checked in the month, by reason (Kind: short, power, static, dropped, water, cable or unknown), so we learn what breaks boards and improve the kit (board care BC-7). Counts only.",
+    splits: ['kind', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'month'
+  },
+  {
     id: 'inventory_organisations',
     label: 'Organisations keeping an inventory',
     definition:

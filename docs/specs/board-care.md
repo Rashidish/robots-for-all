@@ -1,6 +1,6 @@
 # Spec: Board care first, Meet your board, and lab orientation videos
 
-> **Version:** 0.9 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
 
 ## 1. Purpose
@@ -76,6 +76,7 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.10 | 2026-12-18 | BC-b built: the lab's status bar and *What's happening* say *This would damage a real board* for a short, a battery's + on a ground, too much current through a pin, a motor on the micro:bit's power and a battery on the 3V pin, with *Find out why* linking to *Battery safety*, *Motor driver* or *Look after your board*. The robot simulator has no wires to get wrong (robot profiles, ADR-0008). The inventory's care check: bag, case and battery holder (there and fine, missing, damaged, or not part of this kit) on kits and boards, and *Why did it break?* (short, too much power, static, dropped, water, cable or socket, don't know) for broken items, in the item form and each stock take step (migration 0273, `inventory_care`). Offline, the count waits on the phone and the care check is asked again next time. Why boards break goes into reports as `care_broken`, counts only |
 | 0.9 | 2026-12-18 | BC-c built: `anti-static-bag`, `board-case`, `battery-holder-insulated` and `board-storage-box` in the parts catalogue (AI price estimates, dated) and in *Board care*'s *What you need* with free stand-ins, so the class kit lists one bag, case and holder per group and one box per class; the Sakha kit is set up in the back office (*Shop → Kits*), where the owner adds them |
 | 0.8 | 2026-12-18 | MB-a3 built: the A5 pinout card at `/electronics/maps/microbit-board/card/` (the board's front and back, the key to its 15 numbers in order, the big pins 0, 1, 2, 3V and GND as printed), linked from the board map and *Meet your board*, printed copies counted anonymously as `pinout_card` (migration 0272); the Junior picture version (buttons, lights, shake it) after Board care at the top of Junior *Code*, said aloud with the screen and kept offline |
 | 0.7 | 2026-12-18 | MB-a2 built: the board map `microbit-board` (front and back, 15 numbered parts in all five families, in review) on the Electronics page, opened straight from `/electronics/#map-microbit-board` and linked from *Meet your board*; maps can carry optional *Find it* questions (1–8, each naming the part that answers it, translated with the map): tap the right part on the picture or the list, a wrong part says try again and opens no card |

@@ -580,6 +580,7 @@ export const RPC = new Set([
   'inventory_list',
   'inventory_save',
   'inventory_count',
+  'inventory_care',
   'inventory_clear_flag',
   'inventory_remove',
   'inventory_stocktake_start',

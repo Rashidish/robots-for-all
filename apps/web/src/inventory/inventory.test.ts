@@ -175,9 +175,57 @@ describe('the add and change form', () => {
       source: null,
       reorder_level: null,
       class_id: null,
+      broken_reason: null,
+      care_bag: null,
+      care_case: null,
+      care_battery: null,
       kit_parts: [{ part: 'dc-motor', expected: 1, missing: 2 }]
     });
     const glue = { ...emptyForm('c1'), kind: 'part' as const, name: 'Glue', reorder_level: '5' };
     expect(toPayload(glue)).toMatchObject({ reorder_level: null, class_id: 'c1', kit_parts: [] });
+  });
+});
+
+describe('the care check (board care BC-7)', () => {
+  it('is for kits and boards, not straws', async () => {
+    const { needsCare, BOARD_PARTS } = await import('./inventory');
+    const { readFileSync } = await import('node:fs');
+    const catalogue = JSON.parse(readFileSync('content/parts/catalogue.json', 'utf8')) as {
+      parts: { id: string }[];
+    };
+    for (const id of BOARD_PARTS) expect(catalogue.parts.map((p) => p.id)).toContain(id);
+    expect(needsCare({ kind: 'kit', part: null })).toBe(true);
+    expect(needsCare({ kind: 'part', part: 'microbit' })).toBe(true);
+    expect(needsCare({ kind: 'part', part: 'drinking-straw' })).toBe(false);
+  });
+  it('sends a reason only when broken, and bag, case and battery only for kits and boards', async () => {
+    const { carePayload, emptyForm, formProblems, toPayload } = await import('./inventory');
+    const c = {
+      condition: 'broken' as const,
+      broken_reason: '',
+      care_bag: 'ok',
+      care_case: '',
+      care_battery: 'damaged'
+    };
+    expect(carePayload(c, true)).toEqual({
+      condition: 'broken',
+      broken_reason: 'unknown',
+      care_bag: 'ok',
+      care_case: null,
+      care_battery: 'damaged'
+    });
+    expect(carePayload({ ...c, condition: 'good', broken_reason: 'water' }, false)).toEqual({
+      condition: 'good',
+      broken_reason: null,
+      care_bag: null,
+      care_case: null,
+      care_battery: null
+    });
+    const f = { ...emptyForm(), name: 'Straws', condition: 'broken' as const, care_bag: 'ok' };
+    expect(formProblems(f, true)).toContain('inventory_need_reason');
+    expect(toPayload({ ...f, broken_reason: 'water' })).toMatchObject({
+      broken_reason: 'water',
+      care_bag: null
+    });
   });
 });
