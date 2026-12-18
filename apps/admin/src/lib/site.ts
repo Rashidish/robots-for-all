@@ -70,6 +70,9 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
     'The small ? on each panel of a tool: one line, then Show me opens the walkthrough (GD-5)',
   guides_counts:
     'Anonymous counts of guides opened, finished and skipped, per tool and step; the back office shows groups of 10 or more (GD-12)',
+  ai_lab:
+    'AI Lab: the /ai/ tab, its home tile, lessons and blocks (AI-3; off until its trainers are in)',
+  junior: 'The Junior tab for Grades R–2: /junior/, its home tile and Junior lessons (AI-3, JT-1)',
   junior_stories: 'Junior Stories: characters act out a story on a scene (MOD-g4c)',
   caps_page:
     'The CAPS reference page /caps/ and its links (owner, 2026-12-17: off until further notice; off hides it on the drafts preview too)',

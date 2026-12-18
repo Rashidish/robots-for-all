@@ -105,7 +105,12 @@ export const FEATURES = [
   'guides_counts',
   // The teachers' CAPS reference page /caps/ and its links (owner, 2026-12-17: blocked until
   // further notice, on the live site and the drafts preview alike).
-  'caps_page'
+  'caps_page',
+  // AI Lab AI-3 (docs/specs/ai-lab.md): the AI Lab tab, its home tile, lessons and blocks (the
+  // ai_lab module's platform switch on the site; off until its trainers are in), and the Junior
+  // tab's (the junior module's; on).
+  'ai_lab',
+  'junior'
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
