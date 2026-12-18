@@ -1,0 +1,4 @@
+# ZAP baseline scan: accepted findings (resilience and security RS-30, RS-h1).
+# One line per accepted finding, tab-separated: the ZAP rule id, IGNORE (or WARN), then
+# "name: why we accept it (YYYY-MM-DD, who)". Lines starting with # are ignored.
+# A high-risk finding not listed here fails the scan (scripts/zap-check.mjs).

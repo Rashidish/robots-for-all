@@ -1,0 +1,79 @@
+name: ZAP scan
+
+# Resilience and security RS-30 (RS-h1): an OWASP ZAP baseline scan of the drafts site as Cloudflare
+# serves it (security headers, cookie flags, information in errors, mixed content). Passive only:
+# zap-baseline.py spiders and reads responses, it never attacks. Never the live site or the back
+# office. A new high-risk finding fails the run; accepted findings live in .zap/rules.tsv.
+# Once Cloudflare Access protects the drafts site, the owner adds an Access service token as the
+# secrets ZAP_ACCESS_CLIENT_ID and ZAP_ACCESS_CLIENT_SECRET (docs/deploy.md §5 step 8b); until then the run
+# skips with a notice when Access refuses it.
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+  schedule:
+    - cron: '41 3 * * 1' # Mondays, 05:41 South African time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Baseline scan of the drafts site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # After a deploy of main only (the drafts site follows main), never a pull request's preview.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
+    env:
+      TARGET: https://drafts.robot-for-all.pages.dev
+      # The "stable" tag as it was on 2026-12-18, pinned to its digest. Update the digest on purpose, not by tag.
+      IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+      ACCESS_ID: ${{ secrets.ZAP_ACCESS_CLIENT_ID }}
+      ACCESS_SECRET: ${{ secrets.ZAP_ACCESS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Can the scanner reach the drafts site?
+        id: reach
+        run: |
+          headers=()
+          if [ -n "$ACCESS_ID" ] && [ -n "$ACCESS_SECRET" ]; then
+            headers=(-H "CF-Access-Client-Id: $ACCESS_ID" -H "CF-Access-Client-Secret: $ACCESS_SECRET")
+          fi
+          where=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "${headers[@]}" "$TARGET/")
+          echo "Drafts site: $where"
+          if echo "$where" | grep -q 'cloudflareaccess.com'; then
+            echo "::notice::Cloudflare Access protects the drafts site. Add an Access service token as ZAP_ACCESS_CLIENT_ID and ZAP_ACCESS_CLIENT_SECRET to scan it (docs/deploy.md §5 step 8b)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Scan (passive only)
+        if: steps.reach.outputs.go == 'true'
+        run: |
+          mkdir -p zap && chmod 777 zap && cp .zap/rules.tsv zap/rules.tsv
+          extra=""
+          if [ -n "$ACCESS_ID" ] && [ -n "$ACCESS_SECRET" ]; then
+            # ZAP's replacer adds the Access token to every request it sends.
+            extra="-config replacer.full_list(0).description=access-id -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstring=CF-Access-Client-Id -config replacer.full_list(0).regex=false -config replacer.full_list(0).replacement=$ACCESS_ID -config replacer.full_list(1).description=access-secret -config replacer.full_list(1).enabled=true -config replacer.full_list(1).matchtype=REQ_HEADER -config replacer.full_list(1).matchstring=CF-Access-Client-Secret -config replacer.full_list(1).regex=false -config replacer.full_list(1).replacement=$ACCESS_SECRET"
+          fi
+          # Exit codes 1 and 2 mean findings; the verdict comes from scripts/zap-check.mjs below.
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" "$IMAGE" zap-baseline.py \
+            -t "$TARGET" -c rules.tsv -m 3 -J report.json -r report.html -I ${extra:+-z "$extra"} || code=$?
+          if [ "${code:-0}" -gt 2 ]; then echo "::error::The scan itself failed (exit $code)"; exit 1; fi
+      - name: Verdict
+        if: steps.reach.outputs.go == 'true'
+        run: node scripts/zap-check.mjs zap/report.json .zap/rules.tsv | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+      - name: Keep the report for 90 days
+        if: always() && steps.reach.outputs.go == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zap-report
+          path: |
+            zap/report.html
+            zap/report.json
+          retention-days: 90
