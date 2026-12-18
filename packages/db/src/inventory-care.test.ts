@@ -14,7 +14,6 @@ const LEARNER = '00000000-0000-4000-8000-000000000051';
 let t: TestDb;
 let org: string;
 let cls: string;
-let cls2: string;
 
 const one = async <T>(p: Promise<T[]>): Promise<T> => {
   const [row] = await p;
@@ -69,16 +68,6 @@ const save = async (who: string, item: Record<string, unknown>, id: string | nul
   ).id;
 const list = async (who: string) =>
   (await one(t.as<{ l: List }>(who, `select public.inventory_list($1) as l`, [org]))).l;
-const count = async (who: string, item: string, qty: number, seen: string | null = null) =>
-  (
-    await one(
-      t.as<{ r: { quantity: number; flagged: boolean } }>(
-        who,
-        `select public.inventory_count($1, $2, $3) as r`,
-        [item, qty, seen]
-      )
-    )
-  ).r;
 
 beforeEach(async () => {
   t = await TestDb.create({
@@ -107,11 +96,7 @@ beforeEach(async () => {
       org
     ])
   ));
-  ({ id: cls2 } = await one(
-    t.as<{ id: string }>(TEACHER2, `select public.create_class($1, 'Grade 6', '5-6', 'en') as id`, [
-      org
-    ])
-  ));
+  await t.as(TEACHER2, `select public.create_class($1, 'Grade 6', '5-6', 'en')`, [org]);
 });
 
 interface Care {
