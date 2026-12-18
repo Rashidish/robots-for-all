@@ -8,6 +8,8 @@ import {
   type CapsPhase
 } from '../../../../packages/settings/src/caps';
 import { CAPS_PHASES } from '../../../../packages/settings/src/caps-data';
+import type { LessonSummary } from './lessons';
+import type { CapsLessonRef } from '../../../../packages/settings/src/caps-page';
 
 export interface CapsChoice {
   code: string;
@@ -159,4 +161,23 @@ export function notOffered(codes: readonly string[], choices: readonly CapsChoic
 export function capsBranch(id: string, now: Date): string {
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
   return `admin/caps-${id}-${stamp}`;
+}
+
+/**
+ * The lessons as the CAPS page needs them (Lessons → CAPS page preview, owner 2026-12-17): the
+ * public /caps/ page is switched off, so reviewers read the same page here, behind Access. Every
+ * lesson is listed whatever its status, with the status so the reviewer can see drafts.
+ */
+export function capsPreviewLessons(
+  lessons: readonly { summary: LessonSummary; text: string }[]
+): (CapsLessonRef & { status: LessonSummary['status'] })[] {
+  return lessons
+    .map(({ summary, text }) => ({
+      id: summary.id,
+      title: summary.title,
+      grades: summary.grades,
+      caps: capsOf(text),
+      status: summary.status
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id));
 }
