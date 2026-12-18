@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.2 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -110,3 +110,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
 | 0.2 | 2026-12-18 | AI-a1 built: the tab, switches, modules and `ai` in lesson front matter (Claude Code) |
+| 0.3 | 2026-12-18 | AI-a2a built: the model (nearest class average, each number scaled by how much it wobbles inside a class; certainty from one over the distance squared) and its storage on the phone (Claude Code) |
