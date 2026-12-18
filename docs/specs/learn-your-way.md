@@ -1,0 +1,96 @@
+# Spec: Learn your way (For School and For You)
+
+> **Version:** 0.1 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
+
+## 1. Purpose
+
+The site is organised around school: lessons are found by grade, with CAPS on every lesson. Parents, families, clubs, community centres and adult beginners don't follow grades and shouldn't have to pick "Grade 5" to start. **Learn your way** gives two clearly labelled ways into the same lessons: **For School** (by grade, with CAPS) and **For You** (by level, interest and time, at your own pace). No lesson is written twice.
+
+## 2. Owner decisions (2026-12-18)
+
+1. Two ways to find lessons, side by side, as two big buttons: **For School** and **For You**.
+2. Levels, a start quiz, interest and kit filters, learning paths with badges, a learning style setting, and family and club projects.
+
+## 3. The two ways in
+
+| ID | Requirement |
+|---|---|
+| LW-1 | **Two big buttons** on the Lessons page, side by side at 360 px, each with a picture (a classroom; a family or club) and a short line under the label: **For School**, *By grade, with CAPS*; **For You**, *By level, interest and time, at your own pace*. Shown in full on the first visit. |
+| LW-2 | **The switch:** after the first choice, a two-part switch at the top of the Lessons page (*For School \| For You*) moves between them in one tap. The choice is remembered on the device, and on the profile when signed in. |
+| LW-3 | **Defaults:** learners in a school class open on *For School*; parents, families, clubs, community centres, foundations' non-school centres and adults open on *For You*; signed-out visitors see both buttons until they choose. Teachers see both (many also run clubs). |
+| LW-4 | **Same lessons, two arrangements:** every published lesson appears in both. *For School* shows grade and the CAPS badge, grouped by grade and term. *For You* shows level, time, cost and what you need, grouped by level, path and interest. Search finds a lesson in either view. |
+| LW-5 | **Junior** gets the same pair in simpler form on the Junior tab: *Grade R–2* and *Ages 5–8*. |
+| LW-6 | **School-only parts stay in school:** CAPS codes, the markbook and formal assessment are shown only in *For School* or in a school class; *For You* never asks for a grade. |
+
+## 4. Levels
+
+| ID | Requirement |
+|---|---|
+| LW-7 | **Five levels:** **Explorer** (first steps, cardboard, unplugged), **Builder** (mechanisms, simple electronics, blocks), **Maker** (sensors, motors, real robots), **Innovator** (AI, IoT, bigger projects), **Entrepreneur** (product ideas, pitching your robot). Each with a picture and one line, no grades or ages shown. |
+| LW-8 | **Every lesson has a level, worked out at build** from its grades, phase and prerequisites by one checked rule; an optional `level` in front matter overrides it (reviewed like other fields). The build report lists each lesson's level so reviewers can spot odd ones. |
+| LW-9 | **Level badges:** finishing the lessons a level needs earns its badge (Explorer, Builder…); badges and certificates in *For You* show the level, never a grade. |
+
+## 5. Where should I start?
+
+| ID | Requirement |
+|---|---|
+| LW-10 | **A 30-second picture quiz** on *For You*: the learner's age band (not grade); built or coded before (never, a little, yes); what you have (cardboard only, phone only, micro:bit, motor board). It suggests a level and a first project or path. No answers are stored except the suggested level and the kit choice on the profile (or on the device when signed out). |
+| LW-11 | **Test out:** adults and older learners can take a short check (3–5 questions, as lesson `checks`) to start at a higher level. |
+
+## 6. Finding a lesson in For You
+
+| ID | Requirement |
+|---|---|
+| LW-12 | **Filters:** interest (animals, games, music, helping at home, cars and transport, space, nature), time (15 minutes, one lesson, a weekend project), what you have (from the parts catalogue: cardboard only, phone only, micro:bit, motor board), cost (free, under R50, under R200, from the lesson's catalogue total). Filters combine; the chosen kit is remembered. |
+| LW-13 | **Interest and time are lesson data:** `interests` and a time band come from front matter (interests chosen from a checked list; time from `duration_minutes`), so editors tag lessons without code. |
+
+## 7. Learning paths
+
+| ID | Requirement |
+|---|---|
+| LW-14 | **Paths** are short ordered lists of lesson ids leading to something to show (for example *Build a robot pet in 6 sessions*, *From cardboard to coding*, *My first AI robot*), stored in `content/paths/<id>/path.json` (level, interests, kit, lesson list, badge) with words in `content/i18n`; checked at build (every lesson exists and is published), reviewed and withdrawn in the back office like other content. |
+| LW-15 | **Each path has its own badge** and a progress bar; finishing a path counts towards its level badge. |
+| LW-16 | **Club leaders, parents and community centres pick a path** for their group instead of a grade (as foundations build programmes); the group sees the path's next lesson first. |
+
+## 8. Learning style, families and clubs
+
+| ID | Requirement |
+|---|---|
+| LW-17 | **Learning style setting** on each profile: *I follow school grades* or *I learn at my own pace*; it sets the default view (LW-3) and can be changed at any time. A learner in a school class can still use *For You* at home. |
+| LW-18 | **Family projects:** some lessons and paths are marked for families, with two roles in the same build: a younger role (decorate, press the buttons, test) and an older role (wire, code, measure); shown together on the lesson page. |
+| LW-19 | **Clubs set an age range, not a grade;** progress, badges and certificates for clubs and families show levels and paths. |
+
+## 9. Reports
+
+| ID | Requirement |
+|---|---|
+| LW-20 | **Impact reporting** counts learners and lessons by view (*For School*, *For You*), level, path and kind of organisation (clubs, families, adults), groups under 10 hidden, so we can show learning outside schools. |
+
+## 10. Threat and privacy notes
+
+- The start quiz asks an age band, never a birth date or grade; only the suggested level and kit are kept.
+- No new personal data; the learning style and kit choice are settings, not profile facts.
+- *For You* never shows CAPS marks or formal assessment, so school records don't leak into home use.
+
+## 11. Acceptance criteria
+
+1. A first-time visitor opening Lessons at 360 px sees *For School* and *For You* side by side, each with its line; after choosing *For You*, the switch shows at the top and the choice is remembered after a reload.
+2. A learner in a school class opens on *For School*; a parent with no school opens on *For You*.
+3. The same lesson appears in both views: with grade and CAPS in one, with level, time, cost and kit in the other.
+4. The start quiz with *age 9–12, never built, cardboard only* suggests Explorer and a cardboard path.
+5. Filtering *phone only* and *15 minutes* shows only lessons that need no board and take 15 minutes or less.
+6. Finishing every lesson in a path awards its badge; the club's certificate shows the level, not a grade.
+7. A path naming a lesson that doesn't exist fails the build.
+
+## 12. Work plan (queued in `docs/next.md`)
+
+- LW-a: the two buttons and the switch, defaults, levels worked out at build, the *For You* view with level grouping, Junior's pair (LW-1 to LW-8, LW-17).
+- LW-b: the start quiz and test out, filters, `interests` in front matter (LW-10 to LW-13).
+- LW-c: learning paths with badges, level badges, paths for groups, family projects, clubs by age range, reports (LW-9, LW-14 to LW-16, LW-18 to LW-20).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-18 | First draft from the planning chat (owner, 2026-12-18) |
