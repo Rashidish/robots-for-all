@@ -724,6 +724,83 @@
       ]
     },
     {
+      "id": "anti-static-bag",
+      "zar": [3, 10],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-18",
+      "source": "AI estimate: check in two shops",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-18"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "board-case",
+      "zar": [40, 90],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-18",
+      "source": "AI estimate: check in two shops",
+      "electronic": "microcontroller",
+      "buy": [
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-18"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "battery-holder-insulated",
+      "zar": [25, 60],
+      "per": "group",
+      "kind": "electronics",
+      "checked": "2026-12-18",
+      "source": "AI estimate: check in two shops",
+      "voltage": "3 V (2 × AA)",
+      "battery": "aa",
+      "electronic": "battery-pack",
+      "buy": [
+        {
+          "store": "communica",
+          "url": "https://www.communica.co.za/",
+          "checked": "2026-12-18"
+        },
+        {
+          "store": "micro-robotics",
+          "url": "https://www.robotics.org.za/",
+          "checked": "2026-12-18"
+        },
+        {
+          "store": "diyelectronics",
+          "url": "https://www.diyelectronics.co.za/",
+          "checked": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "board-storage-box",
+      "zar": [60, 150],
+      "per": "class",
+      "kind": "tool",
+      "checked": "2026-12-18",
+      "source": "AI estimate: check in two shops"
+    },
+    {
       "id": "hobby-motor",
       "zar": [15, 40],
       "per": "group",

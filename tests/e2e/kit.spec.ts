@@ -25,6 +25,18 @@ test.describe('Class kit', () => {
     expect(overflow).toBe(false);
   });
 
+  test('Board care lists the board protection: bags, cases, battery holders, one box', async ({
+    page
+  }) => {
+    await page.goto('/kit/?lessons=p2-care-01');
+    const list = page.getByRole('region', { name: 'Shopping list' });
+    await expect(list).toContainText('30 learners · 8 groups');
+    await expect(list).toContainText('8 × Anti-static bag, one per board');
+    await expect(list).toContainText('8 × Clear case for the micro:bit and motor board');
+    await expect(list).toContainText('8 × Insulated battery holder for 2 AA batteries');
+    await expect(list).toContainText('1 × Storage box with a slot for each board');
+  });
+
   test('a set of lessons makes one list and stays in the address', async ({ page }) => {
     await page.goto('/lessons/');
     await page.getByRole('link', { name: 'Make a class kit for several lessons' }).click();
