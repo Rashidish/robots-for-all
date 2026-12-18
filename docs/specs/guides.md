@@ -1,6 +1,6 @@
 # Spec: How-to guides inside the tools
 
-> **Version:** 0.10 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.11 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Depends on: the electronics lab (`docs/specs/electronics-lab.md`, `lab_view`), Voice (`docs/specs/voice.md`), the AI helper (`docs/specs/M6-ai-helper.md`), modules, impact reporting. First tool: the electronics lab.
 
 ## 1. Purpose
@@ -68,3 +68,4 @@ A guide pointing at the wrong control after a redesign (build check on `data-gui
 | 0.8 | 2026-12-17 | GD-d1 built: the simulator is the second tool (`sim`). Its *How do I…?* tasks point at the simulator's controls (`sim-run`, `sim-screen`, `sim-gestures`, `sim-sensors`, `sim-outputs`, `sim-views`); *Help* sits beside the on-screen micro:bit on `/code/`. Its first-time tour is GD-d1b |
 | 0.9 | 2026-12-17 | GD-d2 built: the code editor is the third tool (`code`), its tasks pointing at `code-search`, `code-tabs`, `code-workspace`, `code-python`, `code-name`, `code-programs`, `code-download` and `code-actions`. With two tools on `/code/`, the simulator's button reads *Simulator help*; both sit in one row above the simulator |
 | 0.10 | 2026-12-17 | GD-d3 built: Try it is the fourth tool (`tryit`), its tasks pointing at `tryit-levels`, `tryit-machine`, `tryit-predict`, `tryit-controls`, `tryit-sliders`, `tryit-measures` and `tryit-challenges`; *Machine help* sits by each machine's name (the menu ids are numbered, so a page with several machines keeps them apart), and the back office tries the guides on `/machines/crank/`. The code editor loads Help after it opens (GD-d1, GD-d2), keeping the guide engine and the voice code out of the editor's chunk. |
+| 0.11 | 2026-12-18 | GD-d1b built: the on-screen micro:bit's first-time tour on `/code/` (5 steps: the board, Run and Stop, shake and tilt, sensors, pins and motors), in `content/guides/sim/tour.json`, behind `guides_tour`; seen or skipped remembered on the device only, and *Show me round again* in *Simulator help*. Browser tests start with it seen (`simTourSeen`), so it never covers the editor in other tests |

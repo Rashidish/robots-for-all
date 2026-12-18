@@ -43,3 +43,35 @@ test('Help in the editor walks from blocks to Python and back', async ({ page })
   await bubble.getByRole('button', { name: 'Done' }).click();
   await expect(bubble).toBeHidden();
 });
+
+// The simulator's first-time tour (guides GD-d1b): it starts on the first visit, Skip is
+// remembered on this device only, and Help can show it again.
+test.describe('the on-screen micro:bit tour', () => {
+  test.use({ simTourSeen: false });
+
+  test('starts once, is remembered when skipped and replays from Help', async ({ page }) => {
+    await page.goto('/code/');
+    const bubble = page.getByTestId('guide-bubble');
+    await expect(bubble).toContainText('It runs your program just like a real one', {
+      timeout: 15_000
+    });
+    await expect(bubble).toContainText('Step 1 of 5');
+    await bubble.getByRole('button', { name: 'Next' }).click();
+    await expect(bubble).toContainText('Tap Run to start your program');
+    await bubble.getByRole('button', { name: 'Skip' }).click();
+    await expect(bubble).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('rfa-guide-tour:sim'))).toBe('1');
+
+    await page.reload();
+    await expect(page.locator('.sim-area [data-guide="sim-run"]')).toBeVisible({
+      timeout: 15_000
+    });
+    await expect(bubble).toBeHidden();
+    await page.getByRole('button', { name: 'Simulator help' }).click();
+    await page
+      .getByRole('region', { name: 'Simulator help' })
+      .getByRole('button', { name: 'Show me round again' })
+      .click();
+    await expect(bubble).toContainText('Step 1 of 5');
+  });
+});

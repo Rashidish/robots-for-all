@@ -1,0 +1,28 @@
+{
+  "kind": "tour",
+  "title": "guide_sim_tour_title",
+  "steps": [
+    {
+      "control": "sim-screen",
+      "say": "guide_sim_tour_screen"
+    },
+    {
+      "control": "sim-run",
+      "say": "guide_sim_tour_run"
+    },
+    {
+      "control": "sim-gestures",
+      "say": "guide_sim_tour_gestures"
+    },
+    {
+      "control": "sim-sensors",
+      "say": "guide_sim_tour_sensors"
+    },
+    {
+      "control": "sim-outputs",
+      "say": "guide_sim_tour_outputs"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

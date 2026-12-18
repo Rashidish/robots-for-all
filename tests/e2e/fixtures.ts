@@ -6,6 +6,8 @@ export const test = base.extend<{
   problems: string[];
   boardCareDone: boolean;
   careFlag: undefined;
+  simTourSeen: boolean;
+  simTourFlag: undefined;
 }>({
   // Board care first (board-care BC-3): coding, lab and hardware lessons open only after Board care.
   // Tests start with it done on the device; the gate's own tests set boardCareDone to false.
@@ -18,6 +20,24 @@ export const test = base.extend<{
             localStorage.setItem('rfa-board-care-done', '1');
           } catch {
             // Storage blocked in this test: the gate shows.
+          }
+        });
+      }
+      await use(undefined);
+    },
+    { auto: true }
+  ],
+  // The on-screen micro:bit's first-time tour (guides GD-d1b) would cover the editor in every
+  // test on /code/, so tests start with it seen; the tour's own test sets simTourSeen to false.
+  simTourSeen: [true, { option: true }],
+  simTourFlag: [
+    async ({ page, simTourSeen }, use) => {
+      if (simTourSeen) {
+        await page.addInitScript(() => {
+          try {
+            localStorage.setItem('rfa-guide-tour:sim', '1');
+          } catch {
+            // Storage blocked in this test: the tour shows.
           }
         });
       }
