@@ -6890,5 +6890,11 @@
   "video_save": "Save the video for offline",
   "video_saved": "Saved: it plays without internet on this phone.",
   "video_save_failed": "Couldn't save it. Try again with a connection.",
-  "video_transcript": "Read what the video says"
+  "video_transcript": "Read what the video says",
+  "guide_sim_tour_title": "Find your way round the on-screen micro:bit",
+  "guide_sim_tour_screen": "This is a micro:bit on the screen. It runs your program just like a real one.",
+  "guide_sim_tour_run": "Tap Run to start your program, and Stop to end it.",
+  "guide_sim_tour_gestures": "Shake or tilt the micro:bit from here, without a real board.",
+  "guide_sim_tour_sensors": "Set the light, temperature and sound the sensors feel.",
+  "guide_sim_tour_outputs": "See what your program does to the pins and motors here."
 }

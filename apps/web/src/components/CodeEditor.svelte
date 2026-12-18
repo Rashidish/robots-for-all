@@ -1469,7 +1469,8 @@
             tool="sim"
             guides={simHelp.howTo}
             words={simHelp.howToWords}
-            tour={false}
+            tour={simHelp.tour}
+            tourOnTouch
             counts={simHelp.counts}
             scope={simArea}
             voice={simHelp.voice}
