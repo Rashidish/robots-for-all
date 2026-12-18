@@ -60,6 +60,14 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
     ),
     events: []
   },
+  // The event builder on /competitions/ (GD-14, GD-d4b).
+  event: {
+    sources: import.meta.glob<string>(
+      ['../components/Competitions.svelte', '../components/GuideHelp.svelte'],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
+  },
   // The teacher's class tools on /account/ (GD-14, GD-d4a).
   class: {
     sources: import.meta.glob<string>(

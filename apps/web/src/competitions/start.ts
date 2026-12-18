@@ -3,6 +3,7 @@ import { mount } from 'svelte';
 import Competitions from '../components/Competitions.svelte';
 import type { EventTemplateChoice } from './event-templates';
 import type { RoundChoice } from './rounds';
+import type { ToolHelp } from '../guides/page';
 
 export function start(
   target: HTMLElement,
@@ -15,11 +16,12 @@ export function start(
     prizes: false
   },
   templates: EventTemplateChoice[] = [],
-  challenges: RoundChoice[] = []
+  challenges: RoundChoice[] = [],
+  eventHelp: ToolHelp | null = null
 ): void {
   target.replaceChildren();
   mount(Competitions, {
     target,
-    props: { labels, worlds, seasons, language, switches, templates, challenges }
+    props: { labels, worlds, seasons, language, switches, templates, challenges, eventHelp }
   });
 }

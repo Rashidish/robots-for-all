@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_event_results_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "event-invite",
+      "say": "guide_event_results_invite"
+    },
+    {
+      "control": "event-results",
+      "say": "guide_event_results_results"
+    },
+    {
+      "control": "event-stats",
+      "say": "guide_event_results_stats"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

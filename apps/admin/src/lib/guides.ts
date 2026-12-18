@@ -16,7 +16,8 @@ export const GUIDE_TOOL_PAGES: Record<string, string> = {
   sim: '/code/',
   code: '/code/',
   tryit: '/machines/crank/',
-  class: '/account/'
+  class: '/account/',
+  event: '/competitions/'
 };
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */
