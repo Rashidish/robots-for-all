@@ -37,6 +37,12 @@
     stage?: number;
     /** Start the tour the first time the tool opens on this device (GD-3, switch guides_tour). */
     tour?: boolean;
+    /**
+     * Wait for the learner's first tap or key in the tool before starting the tour, for a tool
+     * that appears late (the simulator loads after the page): a bubble arriving seconds after the
+     * page would startle, and would count as the page's slowest paint.
+     */
+    tourOnTouch?: boolean;
     /** Where the tool's controls are. */
     scope: HTMLElement | undefined;
     /** What the tool just reported (e.g. a wire was made), for tasks that end when done. */
@@ -56,6 +62,7 @@
     words,
     stage = 4,
     tour = true,
+    tourOnTouch = false,
     scope,
     signal = null,
     ask = null,
@@ -224,6 +231,50 @@
     }
   }
 
+  // A tool that appears late starts its tour at the learner's first tap or key in it
+  // (tourOnTouch), once its controls are on the page.
+  $effect(() => {
+    const area = scope;
+    if (!tour || !tourOnTouch || !area || !untrack(() => tourGuide)) return;
+    try {
+      if (window.localStorage.getItem(tourKey(untrack(() => tool))) !== null) return;
+    } catch {
+      return; // storage blocked: don't start a tour that can't be remembered
+    }
+    const stop = () => {
+      area.removeEventListener('pointerdown', first, true);
+      area.removeEventListener('keydown', first, true);
+      area.removeEventListener('focusin', first, true);
+      window.removeEventListener('blur', intoFrame);
+    };
+    // A tap inside a frame (the simulator's screen) stays in the frame: the page only sees its
+    // own window lose focus to that frame.
+    function intoFrame() {
+      setTimeout(() => {
+        if (document.activeElement && area.contains(document.activeElement))
+          first(new Event('focusin'));
+      }, 0);
+    }
+    function first(e: Event) {
+      // Help itself is not the tool: the learner asked for a guide, so leave the tour be.
+      if (
+        e.target instanceof Element &&
+        e.target.closest('.guide-help, [data-testid="guide-bubble"]')
+      )
+        return;
+      stop();
+      // After the tap has done its own work; not over a guide the learner already opened.
+      setTimeout(() => {
+        if (!run && !menuOpen && tourGuide) begin(tourGuide);
+      }, 0);
+    }
+    area.addEventListener('pointerdown', first, true);
+    area.addEventListener('keydown', first, true);
+    area.addEventListener('focusin', first, true);
+    window.addEventListener('blur', intoFrame);
+    return stop;
+  });
+
   onMount(() => {
     const again = () => {
       if (run) measure();
@@ -238,7 +289,7 @@
         seen = true; // storage blocked: don't start a tour that can't be remembered
       }
       // After the tool has mounted and set its stage, so hidden steps are left out (GD-7).
-      if (!seen) void tick().then(() => tourGuide && begin(tourGuide));
+      if (!seen && !tourOnTouch) void tick().then(() => tourGuide && begin(tourGuide));
     }
     return () => {
       window.removeEventListener('resize', again);
