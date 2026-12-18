@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.26 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.27 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -89,6 +89,7 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 | EV-47 | **Event services as a priced menu:** every event function offered to organisers (QR check-in, ticket sales, door sales, judging app, timers and score sheets, knockouts, big screen, branding, badges and certificates, results exports, and other blocks) is an item with its **own on/off switch and its own price** in the back office: free, fixed per event, per participant or per ticket sold; **packages** (for example Basic, Standard, Pro) on top of the module packages (modules spec); discounts per kind of organiser and sponsor-paid events. The organiser picks the items, sees the total, and pays before the event opens (online, or by invoice and EFT for schools). |
 | EV-48 | **Our own events are free by default**, with a back-office setting per event to charge when needed (tickets, entry fees or a booking fee). Schools' in-class and class competitions stay free, so taking part in learning is never paid (CLAUDE.md §2.6). |
 | EV-49 | **Organiser dashboard:** tickets sold by type, money in, door sales, refunds, no-shows, booking fees, the services bought, and a payout statement for their books (CSV and PDF). |
+| EV-51 | **Projector mode for the big screen** (RaF Marketing, 2026-12-18): the big-screen page (`/competitions/screen/`, CP-18) gets a **full-screen mode** for TVs and projectors: no site header or bottom menu, large text readable from the back of a hall, and the timer, current run, leaderboard, bracket and award slides filling the screen (landscape, 16:9 and 4:3). A *Full screen* button (the browser's full-screen view where available) and a URL option `?full=1` that opens straight into it; the screen stays awake while shown; the event's branding (EV-26) applies. |
 | EV-50 | **Switches:** modules `event_checkin_qr`, `event_tickets`, `event_door_sales`, `event_booking_fee` and `event_services_pricing`, each on or off for the platform and per kind of organiser and organisation (modules spec). **Paid tickets and door sales** are behind the legal switch `event_payments`, off until the lawyer signs off the checkout, refund and cash wording; **outside organisers selling paid tickets** are behind their own switch `event_payments_external`. Free events, free tickets and QR check-in work with both legal switches off. |
 
 ## 5. Non-functional requirements
@@ -150,6 +151,7 @@ One PR per step; ⏸ marks a stop for review.
 6. **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27).
 7. **EV-g: the Robotics for Good 2026–27 template** in `content/events/rfg-2026-27/`, from the rulebook (V11) and organiser guidelines, `in_review`.
 8. ⏸ **Owner review**, then a rehearsal event with an external organiser.
+8a. **EV-BS: projector mode** (EV-51).
 9. **EV-h: QR check-in** (EV-33 to EV-38, EV-40): event passes, desk and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, the public page link.
 10. **EV-i: tickets and payments** (EV-39, EV-41 to EV-46, EV-48, EV-49): ticket types, buying online through the shop service, door sales and cash-up, refunds and transfers, booking fees, organiser dashboard; behind `event_payments` and `event_payments_external`.
 11. **EV-j: event services menu** (EV-47, EV-50): priced items with their own switches, packages, discounts, the organiser's order and payment before the event opens.
@@ -201,4 +203,5 @@ One PR per step; ⏸ marks a stop for review.
 | 0.23 | 2026-12-07 | EV-g2 part 2 built: each category ranked and knocked out on its own (EV-11: teams compete only within their category). Migration 0119: `qualifying_ranking` gives each team's category and starts places at 1 within each, with the penalty tie-breaker counted on each team's own sheet; knockout heats are recorded per category (`competition_knockout_heats.category`, `record_knockout_heat` takes the category), and `knockout_bracket` plays each category's top 4/8/16 from its own ranking, with its own final and third-place match; the results screen shows each category under its name when there are two or more. An event with one category works as before |
 | 0.25 | 2026-12-12 | EV-32 built with competitions CPT-8: the `hosted_events` switch covers every competition made from an event template |
 | 0.24 | 2026-12-12 | Owner: EV-32, hosted events behind switches (competitions §4.7) |
+| 0.27 | 2026-12-18 | RaF Marketing: EV-51 projector mode for the big screen; EV-BS, EV-h, EV-i and EV-j moved to the front of the queue for the events video |
 | 0.26 | 2026-12-18 | Owner (2026-12-17, 2026-12-18): §4.4 QR check-in, tickets and payments (EV-33 to EV-50): event passes scanned at the desk, team passes, paid and free tickets, public page linked from the app, door sales with cash-up, money straight to outside organisers, booking fees, event services as a priced menu with switches, our own events free by default |
