@@ -39,10 +39,10 @@ describe('parts catalogue (robot-parts-next §2.1, §2.4)', () => {
           .map((d) => d.name)
       );
     expect(
-      catalogueProblems(real, '2026-12-15', {
+      catalogueProblems(real, '2026-12-18', {
         machines: topics('machines'),
         electronics: topics('electronics'),
-        stores: new Map(storesProblems(shops, '2026-12-15').stores.map((s) => [s.id, s]))
+        stores: new Map(storesProblems(shops, '2026-12-18').stores.map((s) => [s.id, s]))
       }).problems
     ).toEqual([]);
   });
