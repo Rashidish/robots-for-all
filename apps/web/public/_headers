@@ -23,13 +23,13 @@
 
 # Junior stories (junior-stories spec §5): the microphone is allowed for this site on the
 # Stories page only, so a child can record a 5-second line (filtered on the phone, never
-# uploaded). Same as the code editor otherwise. Comes after /code/* so it replaces that policy.
-/code/junior/stories/*
+# uploaded). Same as the rest of the site otherwise (the stories moved out of /code/ in junior-tab JT-a2).
+/junior/stories/*
   ! Permissions-Policy
-  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
-/:lang/code/junior/stories/*
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/junior/stories/*
   ! Permissions-Policy
-  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
 # The code panel (electronics lab EL-27): the code editor at /code/lab/ is shown inside the lab
 # page, so it may be framed by our own pages only. The code editor's policy otherwise.

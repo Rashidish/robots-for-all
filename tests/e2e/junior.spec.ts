@@ -10,7 +10,7 @@ test.describe('Junior (Grades R–2)', () => {
   test('a Grade 1 mission: direction arrows with the repeat number under the card (CAPS)', async ({
     page
   }) => {
-    await page.goto('/code/junior/#rhino-to-water');
+    await page.goto('/junior/code/#rhino-to-water');
     await expect(page.getByRole('heading', { name: 'Rhino to the water' })).toBeVisible();
     const row = page.getByRole('list', { name: 'Your program' });
     // A number needs a card to go under first.
@@ -90,7 +90,7 @@ test.describe('Junior (Grades R–2)', () => {
         clips: { 'Oops, a rock! Try again.': { audio: '/_astro/test-oops.opus' } }
       }
     };
-    await page.route('**/code/junior/', async (route) => {
+    await page.route('**/junior/code/', async (route) => {
       const response = await route.fetch();
       const html = (await response.text()).replace(
         /data-voice='[^']*'/,
@@ -98,7 +98,7 @@ test.describe('Junior (Grades R–2)', () => {
       );
       await route.fulfill({ response, body: html });
     });
-    await page.goto('/code/junior/#rhino-to-water');
+    await page.goto('/junior/code/#rhino-to-water');
     await page.getByRole('button', { name: 'Say the block names' }).click();
     await expect(page.getByText('Voice made with AI')).toBeVisible();
     for (const b of ['Go down', 'Go right']) await tap(page, b);
@@ -130,13 +130,13 @@ test.describe('Junior (Grades R–2)', () => {
       );
     });
     await page.route('**/db/**', (route) => route.abort());
-    await page.goto('/code/junior/#rhino-to-water');
+    await page.goto('/junior/code/#rhino-to-water');
     await expect(page.getByRole('button', { name: 'Big screen' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Say the block names' })).toHaveCount(0);
   });
 
   test('bumping a rock says try again and the robot stays put', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-to-water');
+    await page.goto('/junior/code/#rhino-to-water');
     for (const b of ['Go down', 'Go right']) await tap(page, b);
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText('Oops, a rock! Try again.')).toBeVisible({ timeout: 10_000 });
@@ -144,7 +144,7 @@ test.describe('Junior (Grades R–2)', () => {
   });
 
   test('a Grade 2 mission uses forward and turns', async ({ page }) => {
-    await page.goto('/code/junior/#bus-to-school');
+    await page.goto('/junior/code/#bus-to-school');
     const blocks = page.getByRole('group', { name: 'Blocks' });
     for (const b of ['Forward', 'Turn left', 'Turn right']) {
       await expect(blocks.getByRole('button', { name: b, exact: true })).toBeVisible();
@@ -158,7 +158,7 @@ test.describe('Junior (Grades R–2)', () => {
   }) => {
     await page.goto('/code/');
     await page.getByRole('link', { name: 'Junior' }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/$/);
+    await expect(page).toHaveURL(/\/junior\/code\/$/);
     await expect(page.getByRole('heading', { name: 'Bee to the flower' })).toBeVisible();
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.reload();
@@ -181,23 +181,23 @@ test.describe('Junior printables and projector (step 2)', () => {
   };
 
   test('arrow cards print on two A4 pages; each mission sheet on one', async ({ page }) => {
-    await page.goto('/code/junior/');
+    await page.goto('/junior/code/');
     await page.getByRole('link', { name: 'Arrow cards' }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/cards\/$/);
+    await expect(page).toHaveURL(/\/junior\/code\/cards\/$/);
     await expect(page.getByRole('heading', { name: 'Arrow cards' })).toBeVisible();
     expect(await pdfPages(page)).toBe(3);
     for (const id of ['bee-to-flower', 'rhino-to-water', 'bus-to-school']) {
-      await page.goto(`/code/junior/sheet/${id}/`);
+      await page.goto(`/junior/code/sheet/${id}/`);
       await expect(page.getByRole('img').first()).toBeVisible();
       expect(await pdfPages(page), `${id} sheet pages`).toBe(1);
     }
   });
 
   test('each mission links to its sheet; Big screen makes the blocks bigger', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-to-water');
+    await page.goto('/junior/code/#rhino-to-water');
     await expect(page.getByRole('link', { name: 'Print this mission' })).toHaveAttribute(
       'href',
-      '/code/junior/sheet/rhino-to-water/'
+      '/junior/code/sheet/rhino-to-water/'
     );
     const forward = page
       .getByRole('group', { name: 'Blocks' })
@@ -219,7 +219,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
     page.getByRole('group', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
 
   test('predict: tap the square where the bee stops, then watch', async ({ page }) => {
-    await page.goto('/code/junior/#bee-where-it-stops');
+    await page.goto('/junior/code/#bee-where-it-stops');
     await expect(page.locator('.task')).toHaveText('Where will it stop? Tap the square.');
     await expect(page.getByRole('group', { name: 'Blocks' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Square B2' }).click();
@@ -233,7 +233,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
   });
 
   test('choose: the shortest way that works', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-shortest-way');
+    await page.goto('/junior/code/#rhino-shortest-way');
     await page.getByRole('button', { name: /^Way 3:/ }).click();
     await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible({
       timeout: 15_000
@@ -243,7 +243,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
   });
 
   test('complete: the given cards stay; fill the empty box', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-fill-the-gap');
+    await page.goto('/junior/code/#rhino-fill-the-gap');
     const row = page.getByRole('list', { name: 'Your program' });
     await expect(row.getByRole('img', { name: 'Empty box' })).toHaveCount(1);
     await page.getByRole('button', { name: 'Play' }).click();
@@ -262,7 +262,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
   test('Parsons cards: each card once, with a count; a card limit says how many are left', async ({
     page
   }) => {
-    await page.goto('/code/junior/#bee-pack-the-cards');
+    await page.goto('/junior/code/#bee-pack-the-cards');
     const blocks = page.getByRole('group', { name: 'Blocks' });
     await blocks.getByRole('button', { name: 'Go right, 2 left' }).click();
     await blocks.getByRole('button', { name: 'Go down, 1 left' }).click();
@@ -277,7 +277,7 @@ test.describe('Junior mission kinds and card limits (step 4)', () => {
   });
 
   test('shorten: it works already; fewer cards earn the stars', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-make-it-shorter');
+    await page.goto('/junior/code/#rhino-make-it-shorter');
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText('It works. Can you use fewer cards?')).toBeVisible({
       timeout: 15_000
@@ -308,7 +308,7 @@ test.describe('Junior lessons (step 8)', () => {
     await expect(page.getByRole('link', { name: 'Print the answer sheet' })).toHaveCount(0);
     expect((await page.request.get('/lessons/j-robot-01/answer-sheet/')).status()).toBe(404);
     await page.getByRole('link', { name: 'Print the “Three steps to the flower” sheet' }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/sheet\/bee-first-steps\/$/);
+    await expect(page).toHaveURL(/\/junior\/code\/sheet\/bee-first-steps\/$/);
     await page.goBack();
     await page.getByRole('link', { name: 'Open “Three steps to the flower”' }).click();
     await expect(page.getByRole('heading', { name: 'Three steps to the flower' })).toBeVisible();
@@ -351,7 +351,7 @@ test.describe('Junior Grade 2 board features (step 5)', () => {
   };
 
   test('goals in order, with fire to keep away from', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-water-then-home');
+    await page.goto('/junior/code/#rhino-water-then-home');
     await expect(page.getByRole('heading', { name: 'First the water, then home' })).toBeVisible();
     // Straight home first: the water hasn't been collected yet.
     await play(page, ['Turn right', 'Forward', 'Three times']);
@@ -373,7 +373,7 @@ test.describe('Junior Grade 2 board features (step 5)', () => {
   });
 
   test('jump the log, coming in from outside and leaving from the goal', async ({ page }) => {
-    await page.goto('/code/junior/#bus-jump-the-log');
+    await page.goto('/junior/code/#bus-jump-the-log');
     await expect(page.getByRole('img', { name: /The robot is outside the board/ })).toBeVisible();
     // Walking into the log bumps.
     await play(page, ['Forward', 'Two times']);
@@ -383,7 +383,7 @@ test.describe('Junior Grade 2 board features (step 5)', () => {
   });
 
   test('the IF tile: one rule turns the bus on every yellow square', async ({ page }) => {
-    await page.goto('/code/junior/#bus-yellow-means-turn');
+    await page.goto('/junior/code/#bus-yellow-means-turn');
     await expect(page.getByText('3 left', { exact: true })).toBeVisible();
     await play(page, ['On yellow, turn right', 'Forward', 'Five times', 'Forward', 'Two times']);
     await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 20_000 });
@@ -395,7 +395,7 @@ test.describe('Junior patterns (step 6)', () => {
     page.getByRole('group', { name: 'Blocks' }).getByRole('button', { name, exact: true }).click();
 
   test('copy a pattern, with no board', async ({ page }) => {
-    await page.goto('/code/junior/#bee-copy-the-pattern');
+    await page.goto('/junior/code/#bee-copy-the-pattern');
     await expect(page.locator('.board')).toHaveCount(0);
     await expect(page.getByRole('list', { name: 'The pattern' }).getByRole('img')).toHaveCount(4);
     for (const c of ['Go right', 'Go up', 'Go right']) await tap(page, c);
@@ -407,7 +407,7 @@ test.describe('Junior patterns (step 6)', () => {
   });
 
   test('finish a pattern by filling the gaps', async ({ page }) => {
-    await page.goto('/code/junior/#rhino-finish-the-pattern');
+    await page.goto('/junior/code/#rhino-finish-the-pattern');
     const row = page.getByRole('list', { name: 'Your program' });
     await expect(row.getByRole('img', { name: 'Empty box' })).toHaveCount(2);
     await tap(page, 'Go down');
@@ -417,7 +417,7 @@ test.describe('Junior patterns (step 6)', () => {
   });
 
   test('find the odd one: tap the card that breaks the pattern', async ({ page }) => {
-    await page.goto('/code/junior/#bus-find-the-odd-one');
+    await page.goto('/junior/code/#bus-find-the-odd-one');
     const strip = page.getByRole('list', { name: 'The pattern' });
     await strip.getByRole('button', { name: '6. Go down' }).click();
     await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible();
@@ -426,28 +426,28 @@ test.describe('Junior patterns (step 6)', () => {
   });
 
   test('make your own pattern: the same cards again and again', async ({ page }) => {
-    await page.goto('/code/junior/#bee-make-a-pattern');
+    await page.goto('/junior/code/#bee-make-a-pattern');
     for (const c of ['Beep', 'Light', 'Beep']) await tap(page, c);
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText('Not quite. Watch, then try again.')).toBeVisible();
     await tap(page, 'Light');
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.getByText("Yes, that's right!")).toBeVisible();
-    await page.goto('/code/junior/sheet/bee-copy-the-pattern/');
+    await page.goto('/junior/code/sheet/bee-copy-the-pattern/');
     await expect(page.getByRole('img', { name: 'The pattern' })).toBeVisible();
   });
 });
 
 test.describe('Junior for teachers (step 7a)', () => {
   test('the mission planner filters by grade, term and CAPS code', async ({ page }) => {
-    await page.goto('/code/junior/');
+    await page.goto('/junior/code/');
     // Seen early: under the intro, above the missions.
     const link = page.getByRole('link', { name: 'For teachers' });
     const linkTop = (await link.boundingBox())?.y ?? Infinity;
     const boardTop = (await page.locator('#junior').boundingBox())?.y ?? 0;
     expect(linkTop).toBeLessThan(boardTop);
     await link.click();
-    await expect(page).toHaveURL(/\/code\/junior\/teacher\/$/);
+    await expect(page).toHaveURL(/\/junior\/teacher\/$/);
     await expect(
       page.getByRole('heading', { name: 'Junior: for teachers', level: 1 })
     ).toBeVisible();
@@ -475,18 +475,18 @@ test.describe('Junior for teachers (step 7a)', () => {
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       return (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
     };
-    await page.goto('/code/junior/teacher/checklist/');
+    await page.goto('/junior/teacher/checklist/');
     await expect(page.getByRole('columnheader', { name: 'Nickname' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'C.7' })).toBeVisible();
     expect(await pdfPages()).toBe(1);
-    await page.goto('/code/junior/teacher/rubrics/');
+    await page.goto('/junior/teacher/rubrics/');
     for (const name of ['Problem solving (coding)', 'Pair programming', 'Cooperative learning'])
       await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
     expect(await pdfPages()).toBeLessThanOrEqual(2);
   });
 
   test('pairs mode says who is the robot, and to swap after each run', async ({ page }) => {
-    await page.goto('/code/junior/#bee-to-flower');
+    await page.goto('/junior/code/#bee-to-flower');
     const pairs = page.getByRole('button', {
       name: 'Pairs: one is the robot, one is the programmer'
     });
@@ -496,7 +496,7 @@ test.describe('Junior for teachers (step 7a)', () => {
     // The teacher's guide to pairs mode is one tap away.
     await expect(
       page.getByRole('link', { name: 'How pairs mode works (for teachers)' })
-    ).toHaveAttribute('href', '/code/junior/teacher/#pairs');
+    ).toHaveAttribute('href', '/junior/teacher/#pairs');
     await page
       .getByRole('group', { name: 'Blocks' })
       .getByRole('button', { name: 'Go down' })
@@ -555,7 +555,7 @@ test.describe('Junior for teachers (step 7a)', () => {
           return route.fulfill(json([]));
       }
     });
-    await page.goto('/code/junior/teacher/');
+    await page.goto('/junior/teacher/');
     const form = page.locator('#observations');
     await form.getByLabel('Class').selectOption({ label: 'Grade R Bees' });
     await form.getByLabel('CAPS code').selectOption('C.1');
@@ -631,7 +631,7 @@ test.describe('Junior for teachers (step 7a)', () => {
     const check = page.getByRole('region', { name: 'Picture check, before and after' });
     await expect(check.getByRole('listitem')).toHaveCount(3);
     await check.getByRole('link', { name: 'Record the scores on the Junior teacher page' }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/teacher\/#jcheck-title$/);
+    await expect(page).toHaveURL(/\/junior\/teacher\/#jcheck-title$/);
 
     const form = page.locator('#junior-checks');
     await form.getByLabel('Class').selectOption({ label: 'Grade R Bees' });
@@ -675,10 +675,10 @@ test.describe('Junior part cards (robot-parts-next §5)', () => {
     await page.addInitScript(() => {
       (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
     });
-    await page.goto('/code/junior/');
+    await page.goto('/junior/code/');
     // Junior links to the cards' own page with a big picture link.
     await page.getByRole('link', { name: 'Robot parts' }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/parts\/$/);
+    await expect(page).toHaveURL(/\/junior\/parts\/$/);
     const parts = page.getByRole('region', { name: 'Robot parts' });
     const cards = parts.getByRole('button');
     await expect(cards).toHaveCount(8);
@@ -726,7 +726,7 @@ test.describe('Junior part cards (robot-parts-next §5)', () => {
       );
     });
     await page.route('**/db/**', (route) => route.abort());
-    await page.goto('/code/junior/parts/');
+    await page.goto('/junior/parts/');
     const parts = page.getByRole('region', { name: 'Robot parts' });
     await parts.getByRole('button', { name: 'Lever. A door handle is a lever.' }).click();
     const log = () =>

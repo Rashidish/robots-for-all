@@ -1,4 +1,4 @@
-// Starts Junior on /code/junior/ (loaded as a module script, like the code editor).
+// Starts Junior on /junior/code/ (loaded as a module script, like the code editor).
 import { mount } from 'svelte';
 import Junior from '../components/Junior.svelte';
 import type { PageVoice } from '../voice/clip-speaker';

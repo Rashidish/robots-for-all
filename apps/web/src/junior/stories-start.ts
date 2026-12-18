@@ -1,4 +1,4 @@
-// Starts Junior stories on /code/junior/stories/ (loaded as a module script, like Junior).
+// Starts Junior stories on /junior/stories/ (loaded as a module script, like Junior).
 import { mount } from 'svelte';
 import Stories from '../components/Stories.svelte';
 import type { Character, Prop, Scene } from './story-looks';

@@ -1,4 +1,4 @@
-# Cloudflare Pages rewrites (200: the address stays as typed). Checked by
+# Cloudflare Pages rewrites (200: the address stays as typed) and moves (301). Checked by
 # apps/web/src/security/redirects.test.ts.
 # Newsletter NL-d1: each month of the public archive is one page that reads the month itself.
 /newsletter/:month/ /newsletter-issue/ 200
@@ -6,3 +6,13 @@
 # Project library PL-b2: each community project is one page that reads the project itself.
 /project/:id/ /project-page/ 200
 /:lang/project/:id/ /:lang/project-page/ 200
+# Junior tab JT-a2: the Junior pages moved from /code/junior/ to /junior/ (old links and
+# printed QR codes keep working). Most specific first: Cloudflare uses the first rule that matches.
+/code/junior/stories/* /junior/stories/:splat 301
+/code/junior/parts/* /junior/parts/:splat 301
+/code/junior/teacher/* /junior/teacher/:splat 301
+/code/junior/* /junior/code/:splat 301
+/:lang/code/junior/stories/* /:lang/junior/stories/:splat 301
+/:lang/code/junior/parts/* /:lang/junior/parts/:splat 301
+/:lang/code/junior/teacher/* /:lang/junior/teacher/:splat 301
+/:lang/code/junior/* /:lang/junior/code/:splat 301

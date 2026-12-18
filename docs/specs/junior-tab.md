@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.3 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.4 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -18,7 +18,7 @@ Junior content (Grades R–2) is spread across other tabs today: picture blocks 
 | ID | Requirement |
 |---|---|
 | JT-1 | **The tab:** *Junior* sits on the home page with the other tabs (Lessons, Code, Simulate, Machines, Electronics, Cyber, Compete, Together, Badges), with its own picture icon from the brand icon set, at `/junior/`. Everyone sees it; nobody needs to sign in to open it. |
-| JT-2 | **Only here:** every Junior item is shown in the Junior tab and nowhere else: phase 0 lessons, Junior missions and the picture-block editor (today `/code/junior/`, which moves to `/junior/code/` with a redirect), Junior stories and Retell, the Cyber Book 1 picture story, Junior part cards, Junior badges and the Junior picture check. Other tabs, lesson lists, search, *Next lesson* links and topic pages no longer list or link to them. A build check fails if a page outside `/junior/` links to a Junior item. |
+| JT-2 | **Only here:** every Junior item is shown in the Junior tab and nowhere else: phase 0 lessons, Junior missions and the picture-block editor (at `/junior/code/`; the old `/code/junior/` addresses redirect, JT-a2), Junior stories and Retell, the Cyber Book 1 picture story, Junior part cards, Junior badges and the Junior picture check. Other tabs, lesson lists, search, *Next lesson* links and topic pages no longer list or link to them. A build check fails if a page outside `/junior/` links to a Junior item. |
 | JT-3 | **One source:** content stays where it is stored today (`content/lessons` phase 0, `content/junior`, `content/cyber`, the Junior part cards); each item is marked Junior once, and the Junior tab is built from those marks. Nothing is copied. |
 | JT-4 | **Junior home:** six big picture tiles, each speaking its name when tapped and opening on a second tap (or a long press): **Code** (picture blocks and missions), **Stories**, **Build** (cardboard picture lessons), **Parts** (picture part cards), **Stay safe** (the *Stop! Think! Ask!* picture story), **My badges**. No text menus or text links. |
 | JT-5 | **Spoken and shown:** every Junior screen reads its prompt aloud on arrival (Voice; the phone's voice until a reviewed file exists), with a *Say it again* button; picture guides (guides GD-6) show what to tap. Text appears only as a small caption for adults. |
@@ -55,6 +55,7 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-17 | JT-a2 built: the editor at `/junior/code/`, stories at `/junior/stories/`, part cards at `/junior/parts/`, the teacher's page at `/junior/teacher/`; `/code/junior/…` redirects (301) |
 | 0.3 | 2026-12-17 | JT-a1 built: the tab and home at `/junior/` (tiles say their name on the first tap, open on the second, a long press or Enter); the pages under `/code/junior/` move in JT-a2 |
 | 0.2 | 2026-12-16 | JT-7: Junior sign-in by two pictures and four number tiles plus the picture PIN; signed out, the first 5 of each tile (access and profile spec) |
 | 0.1 | 2026-12-16 | First draft from the planning chat (owner, 2026-12-16) |

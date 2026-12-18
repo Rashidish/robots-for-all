@@ -13,7 +13,7 @@ test.use({
 
 test.describe('Junior stories voices (step 4)', () => {
   test('free play gets ready-made sounds only; nothing is recorded', async ({ page }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: 'Make your own' }).click();
     await page.getByRole('button', { name: 'Add a character' }).click();
     await page.getByRole('button', { name: 'Dog' }).click();
@@ -37,7 +37,7 @@ test.describe('Junior stories voices (step 4)', () => {
         })
       )
     );
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: 'Make your own' }).click();
     for (const who of ['Robot', 'Dog']) {
       await page.getByRole('button', { name: 'Add a character' }).click();
@@ -143,7 +143,7 @@ test.describe('Junior stories voices (step 4)', () => {
         })
       );
     });
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: 'Make your own' }).click();
     await page.getByRole('button', { name: 'Add a character' }).click();
     await page.getByRole('button', { name: 'Dog', exact: true }).click();

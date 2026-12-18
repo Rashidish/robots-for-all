@@ -127,8 +127,9 @@
       // Full screen not allowed here: the big layout is enough.
     }
   }
-  // Links for adults, in this page's language (/zu/code/junior/ → /zu/code/junior/cards/).
-  const base = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/code/junior/`;
+  // Links for adults, in this page's language (/zu/junior/code/ → /zu/junior/code/cards/).
+  const home = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/junior\/)/.exec(location.pathname)?.[0] ?? '')}/junior/`;
+  const base = `${home}code/`;
 
   const place = () => {
     // Pattern missions have no board, and so no robot.
@@ -582,7 +583,7 @@
   {#if pairs}
     <p class="pairs" role="note">
       {t('junior_pairs_on')}
-      <a href={`${base}teacher/#pairs`}>{t('junior_pairs_how')}</a>
+      <a href={`${home}teacher/#pairs`}>{t('junior_pairs_how')}</a>
     </p>
   {/if}
 
