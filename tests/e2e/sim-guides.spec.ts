@@ -44,17 +44,20 @@ test('Help in the editor walks from blocks to Python and back', async ({ page })
   await expect(bubble).toBeHidden();
 });
 
-// The simulator's first-time tour (guides GD-d1b): it starts on the first visit, Skip is
-// remembered on this device only, and Help can show it again.
+// The simulator's first-time tour (guides GD-d1b): it starts at the learner's first tap in the
+// simulator on the first visit (not on its own seconds after the page), Skip is remembered on
+// this device only, and Help can show it again.
 test.describe('the on-screen micro:bit tour', () => {
   test.use({ simTourSeen: false });
 
   test('starts once, is remembered when skipped and replays from Help', async ({ page }) => {
     await page.goto('/code/');
     const bubble = page.getByTestId('guide-bubble');
-    await expect(bubble).toContainText('It runs your program just like a real one', {
-      timeout: 15_000
-    });
+    const screen = page.locator('.sim-area [data-guide="sim-screen"]');
+    await expect(screen).toBeVisible({ timeout: 15_000 });
+    await expect(bubble).toBeHidden();
+    await screen.click();
+    await expect(bubble).toContainText('It runs your program just like a real one');
     await expect(bubble).toContainText('Step 1 of 5');
     await bubble.getByRole('button', { name: 'Next' }).click();
     await expect(bubble).toContainText('Tap Run to start your program');
@@ -66,6 +69,7 @@ test.describe('the on-screen micro:bit tour', () => {
     await expect(page.locator('.sim-area [data-guide="sim-run"]')).toBeVisible({
       timeout: 15_000
     });
+    await page.locator('.sim-area [data-guide="sim-screen"]').click();
     await expect(bubble).toBeHidden();
     await page.getByRole('button', { name: 'Simulator help' }).click();
     await page
