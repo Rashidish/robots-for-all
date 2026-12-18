@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130" width="360" height="130" font-family="system-ui, sans-serif">
+  <!-- 1: hands flat on the table -->
+  <rect x="2" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <rect x="10" y="84" width="98" height="14" rx="3" fill="#c98d5a" stroke="#1f1a14" stroke-width="2"/>
+  <path d="M22 84 v-22 a5 5 0 0 1 10 0 v-6 a5 5 0 0 1 10 0 v6 a5 5 0 0 1 10 0 v22 z" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  <path d="M66 84 v-22 a5 5 0 0 1 10 0 v-6 a5 5 0 0 1 10 0 v6 a5 5 0 0 1 10 0 v22 z" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  <!-- 2: two fingers hold a board by its edges -->
+  <rect x="123" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <rect x="148" y="46" width="64" height="48" rx="6" fill="#2b2b2b" stroke="#1f1a14" stroke-width="2.5"/>
+  <rect x="148" y="84" width="64" height="10" fill="#d9b25f"/>
+  <circle cx="170" cy="62" r="4" fill="#e2c37a"/>
+  <circle cx="190" cy="62" r="4" fill="#e2c37a"/>
+  <circle cx="144" cy="70" r="10" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  <circle cx="216" cy="70" r="10" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  <!-- 3: the board back in its bag -->
+  <rect x="244" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <path d="M266 52 h70 v52 a6 6 0 0 1 -6 6 h-58 a6 6 0 0 1 -6 -6 z" fill="#c9d6e3" stroke="#1f1a14" stroke-width="2.5"/>
+  <rect x="281" y="30" width="40" height="34" rx="4" fill="#2b2b2b" stroke="#1f1a14" stroke-width="2"/>
+  <path d="M301 18 v-8 M295 14 l6 -6 l6 6" fill="none" stroke="#2e7d32" stroke-width="3" transform="rotate(180 301 14)"/>
+  <!-- numbered callouts -->
+  <g fill="#ffffff" stroke="#1f1a14" stroke-width="2">
+    <circle cx="18" cy="18" r="11"/>
+    <circle cx="139" cy="18" r="11"/>
+    <circle cx="260" cy="18" r="11"/>
+  </g>
+  <g fill="#1f1a14" font-size="14" font-weight="700" text-anchor="middle">
+    <text x="18" y="23">1</text>
+    <text x="139" y="23">2</text>
+    <text x="260" y="23">3</text>
+  </g>
+</svg>

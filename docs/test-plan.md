@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 3.99 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.00 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -136,6 +136,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B406 | **Grown-ups' corner** (JT-c2): can a teacher and a parent find the lesson list by grade, the mission sheets, the CAPS codes, the picture check and class progress from *For grown-ups*, without help? On a Junior lesson page with a Grade R child, is there anything a child could tap to leave the Junior tab? | |
 | B407 | **Board care** (BC-a1, a Grade 4 class and a Grade 8 class, with real micro:bits in bags): teach *Board care* in 20 minutes. Do learners touch metal first, hold boards by the edges and pack them away with batteries out without being reminded at the end of the next lesson? Is the picture clear without words? A reviewer with electronics knowledge checks the lithium cell advice and the teacher notes (swollen or hot cells, recycling) and the history fact. | |
 | B408 | **Board care first** (BC-a2, a Grade 5 teacher with a class on shared tablets, and a parent at home): a new learner opens a coding lesson and is sent to *Board care*; after *I've finished* the lesson opens. The teacher marks the class done on paper and a signed-in learner's coding lesson opens. An adult passes the three-question check. Is the gate clear, and is it a problem that one finished device opens lessons for the next learner on it? Does a screen reader announce the gate and the check result? | |
+| B409 | **Board care poster and checklist** (BC-a3; a teacher with an A4 printer and a print shop for A3): print the poster on A4 and on A3 and the checklist on A4. Is the picture sharp and the key to its numbers readable from the back of the classroom on A3? Does the checklist fit one page and get used at the start and end of two lessons? In Grade R, does the Junior picture (hands on the table, hold the edges, back in the bag) make sense to children without reading, with the screen said aloud? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -520,6 +521,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.93 | 2026-12-17 | B402: the Lab basics lesson (GD-b3a) |
 | 3.94 | 2026-12-17 | B403: guides in the back office (GD-a2) |
 | 3.95 | 2026-12-17 | B404: the Junior tab home (JT-a1) |
+| 4.00 | 2026-12-18 | B409: Board care poster, checklist and Junior picture (BC-a3) |
 | 3.99 | 2026-12-18 | B408: Board care first (BC-a2) |
 | 3.98 | 2026-12-17 | B407: Board care (BC-a1) |
 | 3.97 | 2026-12-17 | B406: the grown-ups' corner (JT-c2) |
