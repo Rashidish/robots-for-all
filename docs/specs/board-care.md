@@ -1,6 +1,6 @@
 # Spec: Board care first, Meet your board, and lab orientation videos
 
-> **Version:** 0.3 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.4 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
 
 ## 1. Purpose
@@ -76,5 +76,6 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.4 | 2026-12-18 | BC-a2 built: Phase 2+ lessons with a micro:bit or motor board, a starter program or a lab circuit show *Do Board care first* in place of the lesson's steps, checks, lab and editor link until Board care is done on this device or on the signed-in learner's profile (their own *I've finished*, a finished answer sheet, or the teacher's class mark, migration 0270); adults pass Board care's first three checks instead; the lesson stays whole without JavaScript and on paper, and the slides page is not gated. A device that has finished Board care opens these lessons for everyone using it |
 | 0.3 | 2026-12-17 | BC-a1 built: the topic `look-after-your-board`, the lesson `p2-care-01` and the Board Keeper badge (in review); BC-a split into a1 to a3 |
 | 0.2 | 2026-12-17 | *Meet your board* (MB-1 to MB-9): pins, buttons, board features and extension boards after *Microcontroller basics* (owner, 2026-12-17) |

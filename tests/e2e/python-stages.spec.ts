@@ -3,6 +3,11 @@
 // blocks kept as a picture; stages 3 and 4 are Python only.
 import { expect, test, type Page } from '@playwright/test';
 
+// Board care first (board-care BC-3): these lessons open only after Board care.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+});
+
 async function openAt(page: Page, stage: number) {
   await page.goto('/lessons/p2-art-01/');
   const href = await page

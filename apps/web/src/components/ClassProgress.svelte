@@ -47,13 +47,18 @@
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
   let busy = $state(false);
   let error = $state('');
-  // Microcontroller basics (electronics spec EL-11): done from the answer sheet, or marked "taught
-  // on paper" by the teacher for chosen learners or the whole class. Never a gate.
-  const BASICS = 'p2-mcu-01';
-  let paper = $state<Set<string>>(new Set());
-  let chosenForPaper = $state<string[]>([]);
-  const basicsOf = (learner: string): 'sheet' | 'paper' | null =>
-    grid.get(learner)?.get(BASICS)?.done ? 'sheet' : paper.has(learner) ? 'paper' : null;
+  // Board care (board-care spec BC-3: coding, lab and hardware lessons open only after it) and
+  // Microcontroller basics (electronics spec EL-11: a reminder, never a gate): done from the answer
+  // sheet, or marked "taught on paper" by the teacher for chosen learners or the whole class.
+  const PAPER = [
+    { lesson: 'p2-care-01', key: 'care' },
+    { lesson: 'p2-mcu-01', key: 'basics' }
+  ] as const;
+  let paper = $state<Record<string, Set<string>>>({});
+  let chosenForPaper = $state<Record<string, string[]>>({});
+  const paperOf = (lesson: string, learner: string): 'sheet' | 'paper' | null =>
+    grid.get(learner)?.get(lesson)?.done ? 'sheet' : paper[lesson]?.has(learner) ? 'paper' : null;
+  const chosenOf = (lesson: string) => chosenForPaper[lesson] ?? [];
 
   const grid = $derived(progressGrid(records, sheets));
   const lessons = $derived(gridLessons(grid, phase));
@@ -95,12 +100,17 @@
         'id,learner_id,badge_id,awarded_at',
         `learner_id=in.(${roster.map((r) => r.id).join(',')})&revoked_at=is.null`
       );
-      const marks = await client.select<{ learner_id: string }>(
+      const marks = await client.select<{ learner_id: string; lesson_id: string }>(
         'taught_on_paper',
-        'learner_id',
-        `class_id=eq.${classId}&lesson_id=eq.${BASICS}`
+        'learner_id,lesson_id',
+        `class_id=eq.${classId}&lesson_id=in.(${PAPER.map((x) => x.lesson).join(',')})`
       );
-      paper = new Set(marks.map((x) => x.learner_id));
+      paper = Object.fromEntries(
+        PAPER.map((x) => [
+          x.lesson,
+          new Set(marks.filter((r) => r.lesson_id === x.lesson).map((r) => r.learner_id))
+        ])
+      );
       records = await client.select<ProgressRecord>(
         'sheet_records',
         'id,learner_id,lesson_id,sheet_code,steps_done,i_can,built_working,team_sheet,recorded_at,checked_at,revoked_at',
@@ -135,33 +145,32 @@
     });
   };
 
-  const markPaper = (all: boolean) => {
-    if (all && !confirm(t('progress_basics_mark_all_confirm'))) return;
+  const markPaper = (lesson: string, key: string, all: boolean) => {
+    if (all && !confirm(t(`progress_${key}_mark_all_confirm`))) return;
     return run(async () => {
       await client.rpc('mark_taught_on_paper', {
         p_class: classId,
-        p_learners: all ? null : chosenForPaper,
-        p_lesson: BASICS
+        p_learners: all ? null : chosenOf(lesson),
+        p_lesson: lesson
       });
-      chosenForPaper = [];
+      chosenForPaper = { ...chosenForPaper, [lesson]: [] };
       await load();
     });
   };
 
-  const unmarkPaper = (learner: string) =>
+  const unmarkPaper = (lesson: string, learner: string) =>
     run(async () => {
       await client.rpc('unmark_taught_on_paper', {
         p_class: classId,
         p_learner: learner,
-        p_lesson: BASICS
+        p_lesson: lesson
       });
       await load();
     });
 
-  const toggleChosen = (learner: string, on: boolean) => {
-    chosenForPaper = on
-      ? [...chosenForPaper.filter((x) => x !== learner), learner]
-      : chosenForPaper.filter((x) => x !== learner);
+  const toggleChosen = (lesson: string, learner: string, on: boolean) => {
+    const rest = chosenOf(lesson).filter((x) => x !== learner);
+    chosenForPaper = { ...chosenForPaper, [lesson]: on ? [...rest, learner] : rest };
   };
 
   const setNeedCheck = (on: boolean) =>
@@ -261,59 +270,65 @@
       </p>
     {/if}
     {#if roster && roster.length > 0}
-      <section class="basics" aria-labelledby={`basics-${classId}`}>
-        <h4 id={`basics-${classId}`}>{t('progress_basics_title')}</h4>
-        <p class="muted">{t('progress_basics_about')}</p>
-        <ul>
-          {#each roster as l (l.id)}
-            {@const state = basicsOf(l.id)}
-            <li>
-              {#if state === null}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={chosenForPaper.includes(l.id)}
-                    disabled={busy}
-                    onchange={(e) =>
-                      toggleChosen(l.id, (e.currentTarget as HTMLInputElement).checked)}
-                  />
-                  {l.nickname}: {t('progress_basics_not_yet')}
-                </label>
-              {:else}
-                <span>
-                  {state === 'sheet' ? '✓' : '📄'}
-                  {l.nickname}: {state === 'sheet'
-                    ? t('progress_basics_sheet')
-                    : t('progress_basics_paper')}
-                </span>
-                {#if state === 'paper'}
-                  <button
-                    type="button"
-                    class="link"
-                    disabled={busy}
-                    onclick={() => unmarkPaper(l.id)}
-                  >
-                    {t('progress_basics_unmark')}
-                    <span class="visually-hidden">{l.nickname}</span>
-                  </button>
+      {#each PAPER as p (p.lesson)}
+        <section
+          class="basics"
+          aria-labelledby={`${p.key}-${classId}`}
+          data-testid={`paper-${p.lesson}`}
+        >
+          <h4 id={`${p.key}-${classId}`}>{t(`progress_${p.key}_title`)}</h4>
+          <p class="muted">{t(`progress_${p.key}_about`)}</p>
+          <ul>
+            {#each roster as l (l.id)}
+              {@const state = paperOf(p.lesson, l.id)}
+              <li>
+                {#if state === null}
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={chosenOf(p.lesson).includes(l.id)}
+                      disabled={busy}
+                      onchange={(e) =>
+                        toggleChosen(p.lesson, l.id, (e.currentTarget as HTMLInputElement).checked)}
+                    />
+                    {l.nickname}: {t('progress_basics_not_yet')}
+                  </label>
+                {:else}
+                  <span>
+                    {state === 'sheet' ? '✓' : '📄'}
+                    {l.nickname}: {state === 'sheet'
+                      ? t('progress_basics_sheet')
+                      : t('progress_basics_paper')}
+                  </span>
+                  {#if state === 'paper'}
+                    <button
+                      type="button"
+                      class="link"
+                      disabled={busy}
+                      onclick={() => unmarkPaper(p.lesson, l.id)}
+                    >
+                      {t('progress_basics_unmark')}
+                      <span class="visually-hidden">{l.nickname}</span>
+                    </button>
+                  {/if}
                 {/if}
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        <div class="basics-actions">
-          <button
-            type="button"
-            disabled={busy || chosenForPaper.length === 0}
-            onclick={() => markPaper(false)}
-          >
-            {t('progress_basics_mark_chosen')}
-          </button>
-          <button type="button" disabled={busy} onclick={() => markPaper(true)}>
-            {t('progress_basics_mark_all')}
-          </button>
-        </div>
-      </section>
+              </li>
+            {/each}
+          </ul>
+          <div class="basics-actions">
+            <button
+              type="button"
+              disabled={busy || chosenOf(p.lesson).length === 0}
+              onclick={() => markPaper(p.lesson, p.key, false)}
+            >
+              {t('progress_basics_mark_chosen')}
+            </button>
+            <button type="button" disabled={busy} onclick={() => markPaper(p.lesson, p.key, true)}>
+              {t('progress_basics_mark_all')}
+            </button>
+          </div>
+        </section>
+      {/each}
     {/if}
     <p class="muted legend">{t('progress_legend')}</p>
     {#if lessons.length === 0}

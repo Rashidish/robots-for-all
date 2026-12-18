@@ -2,6 +2,11 @@
 // phone and sent when the connection returns; the score shown is the competition service's.
 import { expect, test, type Page } from '@playwright/test';
 
+// Board care first (board-care BC-3): these lessons open only after Board care.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+});
+
 const simulator = (page: Page) => page.frameLocator('iframe[title="On-screen micro:bit"]');
 
 test('an offline entry is kept and sent when back online', async ({ page, context }) => {

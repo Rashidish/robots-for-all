@@ -2,6 +2,11 @@
 // on-screen micro:bit, through robot calls (ADR-0008), and it answers the robot's sensors.
 import { expect, test, type Page } from '@playwright/test';
 
+// Board care first (board-care BC-3): these lessons open only after Board care.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+});
+
 const simulator = (page: Page) => page.frameLocator('iframe[title="On-screen micro:bit"]');
 
 async function pressA(page: Page) {
