@@ -1,0 +1,168 @@
+{
+  "id": "microbit-board",
+  "title": "The micro:bit V2, front and back",
+  "alt": "The front of a micro:bit on the left, with its LED grid, two buttons, touch logo and microphone light, and its back on the right, with the processor, sensors, speaker, sockets and aerial. The gold edge connector runs along the bottom of both.",
+  "history": "The BBC gave a micro:bit to every Year 7 child in the UK in 2016, about a million boards.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "muscles",
+      "topic": "led",
+      "x": 90,
+      "y": 100,
+      "r": 26,
+      "alt": "The 5 × 5 LED grid: 25 lights that show pictures, and sense light"
+    },
+    {
+      "n": 2,
+      "family": "senses",
+      "topic": "button",
+      "x": 34,
+      "y": 108,
+      "r": 16,
+      "alt": "Button A"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": "button",
+      "x": 146,
+      "y": 108,
+      "r": 16,
+      "alt": "Button B"
+    },
+    {
+      "n": 4,
+      "family": "senses",
+      "topic": "touch-force-sensor",
+      "x": 90,
+      "y": 54,
+      "r": 16,
+      "alt": "The touch logo"
+    },
+    {
+      "n": 5,
+      "family": "muscles",
+      "topic": "led",
+      "x": 118,
+      "y": 56,
+      "r": 12,
+      "alt": "The microphone light: on when the microphone listens"
+    },
+    {
+      "n": 6,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 48,
+      "y": 210,
+      "r": 22,
+      "alt": "The big pins P0, P1 and P2 for crocodile clips"
+    },
+    {
+      "n": 7,
+      "family": "power",
+      "topic": "voltage-current",
+      "x": 138,
+      "y": 210,
+      "r": 22,
+      "alt": "The 3V and GND pins: 3 volts, a small current"
+    },
+    {
+      "n": 8,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 265,
+      "y": 103,
+      "r": 20,
+      "alt": "The processor, with a temperature sensor inside"
+    },
+    {
+      "n": 9,
+      "family": "senses",
+      "topic": "motion-sensor",
+      "x": 314,
+      "y": 104,
+      "r": 14,
+      "alt": "The motion sensor: feels shaking and tilting, and finds north"
+    },
+    {
+      "n": 10,
+      "family": "muscles",
+      "topic": "speaker",
+      "x": 222,
+      "y": 140,
+      "r": 16,
+      "alt": "The speaker"
+    },
+    {
+      "n": 11,
+      "family": "senses",
+      "topic": "microphone",
+      "x": 304,
+      "y": 150,
+      "r": 12,
+      "alt": "The microphone"
+    },
+    {
+      "n": 12,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 264,
+      "y": 33,
+      "r": 14,
+      "alt": "The USB socket for the cable"
+    },
+    {
+      "n": 13,
+      "family": "power",
+      "topic": "battery-pack",
+      "x": 321,
+      "y": 50,
+      "r": 14,
+      "alt": "The battery socket for the 2 × AA pack"
+    },
+    {
+      "n": 14,
+      "family": "senses",
+      "topic": "button",
+      "x": 214,
+      "y": 52,
+      "r": 12,
+      "alt": "The reset and power button"
+    },
+    {
+      "n": 15,
+      "family": "nerves",
+      "topic": "radio-bluetooth",
+      "x": 331,
+      "y": 152,
+      "r": 14,
+      "alt": "The radio aerial: boards talk by radio and Bluetooth"
+    }
+  ],
+  "find": [
+    {
+      "q": "Which part knows the board is being shaken?",
+      "n": 9
+    },
+    {
+      "q": "Tap the pin you would clip a buzzer's wire to.",
+      "n": 6
+    },
+    {
+      "q": "Where does the battery pack plug in?",
+      "n": 13
+    },
+    {
+      "q": "Which part runs your program?",
+      "n": 8
+    },
+    {
+      "q": "Tap the part that can play a sound.",
+      "n": 10
+    }
+  ]
+}

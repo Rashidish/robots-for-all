@@ -54,7 +54,7 @@ const link = (topic: string | null) =>
     <h2 id="maps-title">{m.electronics_maps_title()}</h2>
     <p class="muted">{m.electronics_maps_hint()}</p>
     {maps.map(({ map, svg, viewBox }, i) => (
-      <details class="map" open={i === 0} data-map={map.id}>
+      <details class="map" open={i === 0} data-map={map.id} id={`map-${map.id}`}>
         <summary lang={langOf(i)}>{words[i]?.title ?? map.title}</summary>
         {map.status !== 'published' && <p class="muted">{m.electronics_map_draft_notice()}</p>}
         <div class="picture">
@@ -67,6 +67,7 @@ const link = (topic: string | null) =>
                 <a
                   href={link(h.topic)}
                   data-machine-card={cardKey('electronics', h.topic ?? '')}
+                  data-n={h.n}
                   tabindex="-1"
                 >
                   <circle cx={h.x} cy={h.y} r={h.r} />
@@ -87,6 +88,7 @@ const link = (topic: string | null) =>
                     <a
                       href={link(h.topic)}
                       data-machine-card={cardKey('electronics', h.topic ?? '')}
+                      data-n={h.n}
                       lang={langOf(i)}
                     >
                       {words[i]?.parts.get(h.n) ?? h.alt}
@@ -101,6 +103,36 @@ const link = (topic: string | null) =>
               ))
           )}
         </ol>
+        {map.find && map.find.length > 0 && (
+          <div class="find" data-find={map.find.map((f) => f.n).join(',')} hidden>
+            <h3>{m.electronics_find_title()}</h3>
+            <p class="muted">{m.electronics_find_about()}</p>
+            <ol class="find-questions" hidden lang={langOf(i)}>
+              {(words[i]?.find ?? []).map((q) => (
+                <li>{q}</li>
+              ))}
+            </ol>
+            <p class="find-q" data-find-q lang={langOf(i)} />
+            <p class="find-status" role="status" data-find-status />
+            <p class="find-buttons">
+              <button type="button" class="button" data-find-start>
+                {m.electronics_find_start()}
+              </button>
+              <button type="button" class="button" data-find-stop hidden>
+                {m.electronics_find_stop()}
+              </button>
+            </p>
+            <span
+              hidden
+              data-find-words={JSON.stringify({
+                right: m.electronics_find_right(),
+                wrong: m.electronics_find_wrong(),
+                done: m.electronics_find_done(),
+                progress: m.electronics_find_progress({ n: '{n}', total: '{total}' })
+              })}
+            />
+          </div>
+        )}
         <HistoryFact fact={words[i]?.history} lang={langOf(i)} />
         {recipesFor(map.id).map((r) => (
           <p class="map-recipe">
@@ -124,6 +156,14 @@ const link = (topic: string | null) =>
 )}
 
 <script>
+  import { setupFindIt } from '../electronics/find-it';
+  // Find it (board-care MB-3), and a link to /electronics/#map-<id> opens that map.
+  setupFindIt(document);
+  const target = location.hash.startsWith('#map-')
+    ? document.getElementById(location.hash.slice(1))
+    : null;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+
   // "Close this map" at the bottom of an open map (owner, 2026-11-29): folds it away and takes
   // the reader back to its title. Without JavaScript the title still opens and closes it.
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-map-close]')) {
@@ -140,6 +180,35 @@ const link = (topic: string | null) =>
 </script>
 
 <style>
+  .find {
+    margin-block: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  .find[hidden],
+  .find [hidden] {
+    display: none;
+  }
+  .find h3 {
+    margin-top: 0;
+  }
+  .find-q {
+    font-weight: 700;
+  }
+  .find-q:empty,
+  .find-status:empty {
+    display: none;
+  }
+  .find-buttons button.button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .finding .spots a circle {
+    stroke-dasharray: 4 3;
+  }
   .maps {
     margin-bottom: var(--space-6);
   }

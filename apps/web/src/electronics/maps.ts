@@ -13,7 +13,7 @@ import { historyField } from '../topics/schema';
 import { ELECTRONICS_FAMILIES } from './schema';
 
 /** The three maps, in the order the library shows them (§5). */
-export const MAP_ORDER = ['robot-body', 'two-wheel-car', 'rhino-collar'];
+export const MAP_ORDER = ['robot-body', 'two-wheel-car', 'rhino-collar', 'microbit-board'];
 
 /** The most a map's picture may weigh, uncompressed (§6: under 30 KB). */
 export const MAP_MAX_BYTES = 30_000;
@@ -53,7 +53,13 @@ export const mapSchema = z
             message: 'a part has a topic, or (while it is a placeholder) a planned topic'
           })
       )
-      .min(5)
+      .min(5),
+    /** "Find it" challenges (board-care MB-3): a question and the callout number that answers it. */
+    find: z
+      .array(z.object({ q: z.string().min(5).max(120), n: z.number().int().min(1) }).strict())
+      .min(1)
+      .max(8)
+      .optional()
   })
   .strict()
   .refine((m) => m.status !== 'published' || m.reviewed_by !== null, {
@@ -95,6 +101,8 @@ export function mapProblems(
     if (h.planned !== undefined && topics.has(h.planned))
       out.push(`${at}: part ${h.n}: "${h.planned}" is written now: set topic and remove planned`);
   }
+  for (const f of map.find ?? [])
+    if (!ns.includes(f.n)) out.push(`${at}: Find it "${f.q}": part ${f.n} is not on the map`);
   if (map.status === 'published' && map.hotspots.some((h) => h.topic === null))
     out.push(`${at}: a published map has a topic for every part (no placeholders)`);
   const words = diagramWords(svg);
@@ -167,6 +175,8 @@ export const mapTranslationSchema = z
     alt: z.string().min(10).max(500),
     /** Each part's words, in the order of map.json's hotspots. */
     hotspots: z.array(z.string().min(2).max(160)),
+    /** Each Find it question, in the order of map.json's find. */
+    find: z.array(z.string().min(3).max(160)).optional(),
     history: historyField(),
     /** `npm run translation-hash -- <map id>`. */
     translated_from: z.string().regex(/^[0-9a-f]{16}$/, 'translated_from is 16 hex characters'),
@@ -196,6 +206,10 @@ export function mapTranslationProblems(map: ElectronicsMap, t: MapTranslation): 
         ];
   if (Boolean(map.history) !== Boolean(t.history))
     out.push('history: give it when, and only when, the English map has one');
+  if ((map.find?.length ?? 0) !== (t.find?.length ?? 0))
+    out.push(
+      `find: the English map has ${map.find?.length ?? 0} Find it questions, this has ${t.find?.length ?? 0}`
+    );
   return out;
 }
 
@@ -210,6 +224,8 @@ export interface MapWords {
   /** Each part's words, by callout number. */
   parts: Map<number, string>;
   history?: string | undefined;
+  /** Each Find it question, in map.json's order. */
+  find: string[];
   /** The language the words are in. */
   lang: string;
   notice: 'english' | 'draft' | 'stale' | null;
@@ -231,6 +247,7 @@ export async function mapWords(
     alt: map.alt,
     parts: new Map(map.hotspots.map((h) => [h.n, h.alt])),
     history: map.history,
+    find: (map.find ?? []).map((f) => f.q),
     lang: 'en',
     notice: lang === 'en' ? null : 'english'
   };
@@ -265,6 +282,7 @@ export async function mapWords(
     alt: t.alt,
     parts: new Map(map.hotspots.map((h, i) => [h.n, t.hotspots[i] ?? h.alt])),
     history: t.history ?? map.history,
+    find: (map.find ?? []).map((f, i) => t.find?.[i] ?? f.q),
     lang,
     notice: view === 'live' ? null : view
   };

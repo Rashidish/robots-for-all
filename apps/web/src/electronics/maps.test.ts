@@ -82,6 +82,15 @@ describe('electronics maps', () => {
     ).toEqual(['maps/car: a published map has a topic for every part (no placeholders)']);
   });
 
+  it('a Find it question points at a part on the map (MB-3)', () => {
+    const m = map({ find: [{ q: 'Which part lights up?', n: 2 }] });
+    expect(mapSchema.safeParse(m).success).toBe(true);
+    expect(mapProblems('car', m, svg([1, 2, 3, 4, 5]), topics)).toEqual([]);
+    const bad = map({ find: [{ q: 'Which part lights up?', n: 9 }] });
+    expect(mapProblems('car', bad, svg([1, 2, 3, 4, 5]), topics)).toEqual([
+      'maps/car: Find it "Which part lights up?": part 9 is not on the map'
+    ]);
+  });
   it('numbers used twice are named', () => {
     const m = map();
     const last = m.hotspots[4];

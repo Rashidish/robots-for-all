@@ -57,7 +57,7 @@ With a partner, guess: how many different parts can you find on the **front**? H
 
 ## Run
 
-Touch metal first, then take the board out of its bag and hold it by the edges. Find each part and tick it on paper.
+Touch metal first, then take the board out of its bag and hold it by the edges. Find each part and tick it on paper. No board? Use the [micro:bit board map](/electronics/#map-microbit-board): tap a part to read what it does.
 
 **Front**
 
@@ -95,12 +95,15 @@ Some pins pass straight through to the headers. Others go over **I2C** (P19 and 
 
 ## Make
 
+On the [board map](/electronics/#map-microbit-board), press **Start Find it** and answer the five questions by tapping the right part.
+
+
 Draw your own **board map**: the front on one side of the page and the back on the other. Number each part and write what it does under the picture. Add a third picture of the motor board and draw an arrow from the motor to the board, not to the micro:bit.
 
 ## Teacher notes
 
 - **Timing**: 3 min predict, 10 min run, 7 min investigate, 5 min modify, 5 min make.
-- **Where it fits**: after *Board care* and *Microcontroller basics*, before the first coding lesson. The board map and the *Find it* challenges come with the Electronics map for this board.
+- **Where it fits**: after *Board care* and *Microcontroller basics*, before the first coding lesson. The board map (front and back) with its *Find it* challenges is on the Electronics page.
 - **No micro:bits?** Use the on-screen micro:bit in the code editor and the pictures on the *Microcontroller* and *Breakout board* pages.
 - **micro:bit V1**: older boards have no touch logo, speaker, microphone or microphone light; everything else is the same.
 - **Answers**: using a grid pin switches part of the screen off; a motor needs far more current than a pin can give, so it would damage the pin or the board, which is why a motor driver switches the battery's power instead; radio lets one board be a remote control for another, or lets robots in a race report to a timer.

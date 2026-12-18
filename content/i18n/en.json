@@ -6805,5 +6805,13 @@
   "junior_care_hands": "Hands on the table",
   "junior_care_edges": "Hold the edges",
   "junior_care_bag": "Back in the bag",
-  "junior_say_care": "First, look after the board: hands on the table, hold the edges, and put it back in the bag."
+  "junior_say_care": "First, look after the board: hands on the table, hold the edges, and put it back in the bag.",
+  "electronics_find_title": "Find it",
+  "electronics_find_about": "Answer each question by tapping the right part on the picture or in the list.",
+  "electronics_find_start": "Start Find it",
+  "electronics_find_stop": "Stop Find it",
+  "electronics_find_right": "✓ Right!",
+  "electronics_find_wrong": "Not that one. Try again.",
+  "electronics_find_done": "You found them all.",
+  "electronics_find_progress": "Question {n} of {total}:"
 }

@@ -160,4 +160,33 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scroll).toBeLessThanOrEqual(360);
   });
+
+  test('the micro:bit board map: tap a part, then Find it (MB-2, MB-3)', async ({ page }) => {
+    await page.goto('/electronics/#map-microbit-board');
+    const map = page.locator('details#map-microbit-board');
+    await expect(map).toHaveAttribute('open', '');
+    const parts = map.locator('ol.parts');
+    await expect(parts.getByRole('link', { name: 'The speaker' })).toBeVisible();
+    await map.getByRole('button', { name: 'Start Find it' }).click();
+    await expect(
+      map.getByText('Question 1 of 5: Which part knows the board is being shaken?')
+    ).toBeVisible();
+    // A wrong part says try again and opens no card.
+    await parts.getByRole('link', { name: 'The speaker' }).click();
+    await expect(map.getByRole('status')).toHaveText('Not that one. Try again.');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await parts.getByRole('link', { name: /The motion sensor/ }).click();
+    await expect(map.getByRole('status')).toHaveText('✓ Right!');
+    await expect(map.getByText(/^Question 2 of 5:/)).toBeVisible();
+    // The picture's parts answer too.
+    await map.locator('.spots a[data-n="6"]').dispatchEvent('click');
+    await expect(map.getByText(/^Question 3 of 5:/)).toBeVisible();
+    await parts.getByRole('link', { name: /battery socket/ }).click();
+    await parts.getByRole('link', { name: /The processor/ }).click();
+    await parts.getByRole('link', { name: 'The speaker' }).click();
+    await expect(map.getByRole('status')).toHaveText('✓ Right! You found them all.');
+    await expect(map.getByRole('button', { name: 'Start Find it' })).toBeVisible();
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
 });
