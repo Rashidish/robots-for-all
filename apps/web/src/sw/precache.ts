@@ -41,6 +41,8 @@ export function precacheList(distFiles: readonly string[]): string[] {
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).
         f === 'sheets.json' ||
+        // Board care's Junior picture (board-care BC-2), at the top of the Junior Code tile.
+        f === 'junior/care/picture.svg' ||
         // Try it machines the code editor's motor can drive (machines TI-16): small, so the
         // editor shows them offline.
         /^tryit\/[a-z]+(-[a-z]+)*\.json$/.test(f)

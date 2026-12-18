@@ -22,6 +22,7 @@ import { lessonNeeds } from '../../parts/needs';
 import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
 import { CARE_LESSON, CARE_TEST_SIZE, needsBoardCare } from '../../lessons/board-care';
+import { CARE_TOPIC } from '../../topics/care-poster';
 import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
 import PrintButton from '../../components/PrintButton.astro';
@@ -474,6 +475,11 @@ const juniorFrame =
     </ul>
     {basicsDone && <BasicsNote mode="done" title={basicsTitle} />}
     {careTitle && lesson.id === CARE_LESSON && <BoardCareGate mode="done" title={careTitle} />}
+    {lesson.id === CARE_LESSON && parts.some((p) => p.id === CARE_TOPIC) && (
+      <p data-testid="care-poster-link">
+        <a href={localHref(`/electronics/${CARE_TOPIC}/poster/`)}>{m.care_poster_link()}</a>
+      </p>
+    )}
   </section>
 
   {/* No AI helper on Junior lessons (junior-tab JT-10). */}

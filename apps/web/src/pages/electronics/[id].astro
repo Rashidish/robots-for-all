@@ -5,9 +5,10 @@ import ReadAloud from '../../components/ReadAloud.astro';
 import TopicPage from '../../components/TopicPage.astro';
 import TopicLab from '../../components/TopicLab.astro';
 import { getTopics } from '../../topics/load';
-import { pageLang } from '../../i18n';
 import { narrationFor } from '../../read/narration';
 import { localTopic } from '../../topics/translations';
+import { CARE_TOPIC } from '../../topics/care-poster';
+import { localHref, m, pageLang } from '../../i18n';
 
 export async function getStaticPaths() {
   const topics = await getTopics('electronics');
@@ -27,6 +28,12 @@ const narration = narrationFor('electronics', topic.id, local.lang, local.entry.
 
 <TopicPage kind="electronics" topic={topic}>
   <TopicLab slot="embed" topic={topic} />
+  {/* Board care BC-4: the classroom poster and checklist. */}
+  {topic.id === CARE_TOPIC && (
+    <p slot="embed" class="care-poster-link">
+      <a href={localHref(`/electronics/${topic.id}/poster/`)}>{m.care_poster_link()}</a>
+    </p>
+  )}
   <ReadAloud
     slot="reader"
     item={`electronics.${topic.id}`}
