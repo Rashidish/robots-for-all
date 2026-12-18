@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { lessonSchema, translationSchema } from './lessons/schema';
 import { cyberSchema, cyberTranslationSchema } from './cyber/schema';
+import { aiTopicSchema, aiTopicTranslationSchema } from './aitopics/schema';
 import { electronicsSchema, electronicsTranslationSchema } from './electronics/schema';
 import { machineSchema, machineTranslationSchema } from './machines/schema';
 import { moduleSchema } from './courses/schema';
@@ -114,6 +115,29 @@ const cyberTranslations = defineCollection({
   schema: cyberTranslationSchema
 });
 
+// Understand AI topics (AI Lab spec AI-19): content/ai/<id>/index.md, on the same engine.
+const ai = defineCollection({
+  loader: glob({
+    base: '../../content/ai',
+    pattern: '*/index.md',
+    generateId: ({ entry }) => entry.split('/')[0] ?? entry
+  }),
+  schema: aiTopicSchema
+});
+
+// Understand AI topic translations, e.g. content/ai/what-ai-is/index.zu.md.
+const aiTranslations = defineCollection({
+  loader: glob({
+    base: '../../content/ai',
+    pattern: '*/index.*.md',
+    generateId: ({ entry }) => {
+      const [topic = entry, file = ''] = entry.split('/');
+      return `${topic}.${file.replace(/^index\./, '').replace(/\.md$/, '')}`;
+    }
+  }),
+  schema: aiTopicTranslationSchema
+});
+
 export const collections = {
   lessons,
   translations,
@@ -123,5 +147,7 @@ export const collections = {
   electronicsTranslations,
   cyber,
   cyberTranslations,
+  ai,
+  aiTranslations,
   courseModules
 };

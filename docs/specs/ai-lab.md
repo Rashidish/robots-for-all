@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.13 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.14 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -121,3 +121,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.11 | 2026-12-18 | AI-e1 built: robots that learn on a grid at `/ai/robots/` (path finding step by step, AI-17; a maze learner with rewards the learner sets, AI-16); the line follower (AI-18) is AI-e2 (Claude Code) |
 | 0.12 | 2026-12-18 | AI-e2a built: the self-tuning line follower at `/ai/line/` (hill climbing on the turn, every try a simulator run, AI-18); the tuning world and competition category are AI-e2b (Claude Code) |
 | 0.13 | 2026-12-18 | AI-f1 built: guess the next word at `/ai/next/` (a bigram model from the class's sentences, top three guesses, writing on by the top word or by chance, AI-20) (Claude Code) |
+| 0.14 | 2026-12-18 | AI-f2a built: Understand AI topics in `content/ai` on the shared topic engine, `/ai/topics/`, three drafts for review (AI-19) (Claude Code) |

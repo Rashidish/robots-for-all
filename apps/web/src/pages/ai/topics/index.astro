@@ -1,0 +1,19 @@
+---
+// Understand AI (docs/specs/ai-lab.md AI-19): every AI topic by family, on the shared topic
+// library. Shown with the AI Lab switch, like the rest of the tab.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import TopicLibrary from '../../../components/TopicLibrary.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+---
+
+{open ? (
+  <TopicLibrary kind="ai" />
+) : (
+  <BaseLayout title={m.ai_topics_title()}>
+    <h1>{m.ai_topics_title()}</h1>
+    <p>{m.ai_closed()}</p>
+  </BaseLayout>
+)}

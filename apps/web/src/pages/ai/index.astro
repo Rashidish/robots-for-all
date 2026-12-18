@@ -27,7 +27,12 @@ const sections = [
     ]
   },
   { id: 'robots', title: m.ai_robots_title(), body: m.ai_robots_body() },
-  { id: 'understand', title: m.ai_understand_title(), body: m.ai_understand_body() },
+  {
+    id: 'understand',
+    title: m.ai_understand_title(),
+    body: m.ai_understand_body(),
+    links: [{ href: localHref('/ai/topics/'), label: m.ai_topics_link() }]
+  },
   { id: 'unplugged', title: m.ai_unplugged_title(), body: m.ai_unplugged_body() }
 ];
 ---

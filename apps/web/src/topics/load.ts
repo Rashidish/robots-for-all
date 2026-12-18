@@ -5,6 +5,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { showDrafts } from '../lessons/load';
 import { isVisible } from '../lessons/schema';
 import { hidden } from '../withdrawn';
+import { AI_FAMILIES, AI_SECTIONS } from '../aitopics/schema';
 import { CYBER_FAMILIES, CYBER_SECTIONS } from '../cyber/schema';
 import { ELECTRONICS_FAMILIES } from '../electronics/schema';
 import { circuitIds } from '../lab/circuits';
@@ -12,9 +13,12 @@ import { MACHINE_FAMILIES } from '../machines/schema';
 import { checkSections, linkProblems, TOPIC_SECTIONS } from './schema';
 import { getTopicTranslations } from './translations';
 
-export type TopicKind = 'machines' | 'electronics' | 'cyber';
+export type TopicKind = 'machines' | 'electronics' | 'cyber' | 'ai';
 export type TopicEntry =
-  CollectionEntry<'machines'> | CollectionEntry<'electronics'> | CollectionEntry<'cyber'>;
+  | CollectionEntry<'machines'>
+  | CollectionEntry<'electronics'>
+  | CollectionEntry<'cyber'>
+  | CollectionEntry<'ai'>;
 
 export const KINDS = {
   machines: {
@@ -45,6 +49,17 @@ export const KINDS = {
     title: 'Cyber',
     what: 'Cyber topic',
     lessonParts: (l: CollectionEntry<'lessons'>) => l.data.cyber
+  },
+  ai: {
+    route: '/ai/topics/',
+    families: AI_FAMILIES as readonly string[],
+    withdrawn: 'ai_topic' as const,
+    /** The same four sections as Cyber (AI-19). */
+    sections: AI_SECTIONS as readonly string[],
+    title: 'Understand AI',
+    what: 'AI topic',
+    /** Lessons name AI topics once the AI lessons come (AI-21). */
+    lessonParts: (): string[] => []
   }
 } satisfies Record<TopicKind, unknown>;
 
@@ -65,6 +80,11 @@ const pictures: Record<TopicKind, Record<string, string>> = {
     import: 'default'
   }),
   cyber: import.meta.glob<string>('../../../../content/cyber/*/picture.svg', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
+  }),
+  ai: import.meta.glob<string>('../../../../content/ai/*/picture.svg', {
     eager: true,
     query: '?raw',
     import: 'default'

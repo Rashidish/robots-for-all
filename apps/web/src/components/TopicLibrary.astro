@@ -35,8 +35,8 @@ const families = KINDS[kind].families
 const grades = [...new Set(topics.flatMap((t) => t.data.grades))].sort((a, b) => a - b);
 // The grade filter sits under "Robots and how they're made" when there are recipes (RP-6), and
 // filters them too; otherwise it stays above the topics.
-// Cyber topics have no robots, so no recipes.
-const recipes = kind !== 'cyber';
+// Cyber and AI topics have no robots, so no recipes.
+const recipes = kind !== 'cyber' && kind !== 'ai';
 const filterInRecipes = recipes && topics.length > 0 && (await getRecipes()).length > 0;
 ---
 

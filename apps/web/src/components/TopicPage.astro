@@ -54,7 +54,8 @@ const svg = topicPicture(kind, topic.id) ?? '';
 const emoji = familyEmoji(kind, data.family);
 // "Used in these robots" (robot-parts-next spec §4.2): the recipes this part is in.
 // Cyber topics are in no robot.
-const robots = kind === 'cyber' ? [] : recipesUsing(kind, topic.id, await getRecipes());
+const robots =
+  kind === 'cyber' || kind === 'ai' ? [] : recipesUsing(kind, topic.id, await getRecipes());
 ---
 
 <BaseLayout title={data.title}>
