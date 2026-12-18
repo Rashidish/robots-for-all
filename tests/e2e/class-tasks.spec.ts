@@ -117,7 +117,7 @@ test('a teacher gives a formal task to the class in pairs', async ({ page }) => 
   await page.getByLabel('In pairs').check();
   await expect(page.getByLabel('Thandi R')).toHaveValue('1');
   await expect(page.getByLabel('Ayanda N')).toHaveValue('2');
-  await page.getByLabel('Opens on').fill('2027-02-01');
+  await page.getByLabel('Opens on', { exact: true }).fill('2027-02-01');
   await page.getByLabel('Due on').fill('2027-01-20');
   await expect(page.getByText('Choose an opening day and a due day')).toBeVisible();
   await page.getByLabel('Due on').fill('2027-02-08');
