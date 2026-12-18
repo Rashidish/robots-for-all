@@ -24,6 +24,8 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-18 (planning chat): §3 front office "Learn your way" line (spec `docs/specs/learn-your-way.md`); §6 repo layout `content/paths`; lesson format `level` (optional override) and `interests`.
+
 - 2026-12-18 (planning chat): §3 front office "Event builder" line: QR check-in, tickets (free and paid) and door sales, money straight to outside organisers, booking fees, event services priced with switches (event builder §4.4).
 - 2026-12-17 (planning chat): §3 front office "AI Lab" line (spec `docs/specs/ai-lab.md`); §6 repo layout `content/ai` (AI topics, same format as Cyber); lesson format `ai: []` (AI topics and trainers a lesson uses).
 
@@ -255,6 +257,12 @@
   - [x] Part 1: field draw per category (`field_draw` version 2) and each team scored on its own category's sheet on the referee's phone and in the database (migration 0118) (2026-12-07, #366)
   - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
+
+### Learn your way: For School and For You (spec `docs/specs/learn-your-way.md` v0.1, approved in principle 2026-12-18)
+
+- [ ] **LW-a: two ways in** (LW-1 to LW-8, LW-17): the *For School* and *For You* buttons with their lines, the remembered switch, defaults by kind of user, levels worked out at build (optional `level` override), the *For You* view by level, Junior's *Grade R–2* and *Ages 5–8* pair, the learning style setting.
+- [ ] **LW-b: start quiz and filters** (LW-10 to LW-13): *Where should I start?*, test out, filters by interest, time, kit and cost, `interests` in front matter.
+- [ ] **LW-c: paths and badges** (LW-9, LW-14 to LW-16, LW-18 to LW-20): `content/paths`, path and level badges, paths for clubs and families, family projects with two roles, clubs by age range, impact counts.
 
 ### Event check-in, tickets and payments (event builder spec v0.26 §4.4, approved in principle 2026-12-18)
 
