@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.27 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.28 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -65,7 +65,7 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 | ID | Requirement |
 |---|---|
 | EV-30 | **External organisers:** a verified organisation (back office: Organisations) gets an organiser account that can run events from published templates, with the same roles and training as CPT-4d (referee, inspector, scorekeeper, plus accreditation and floater from the template). **Owner decision (2026-12-06):** an external organiser is a new kind of organisation, *event organiser*, registered with its register number, never holding classes. **Owner rule:** nobody runs an event or takes part until they are verified and their consent is received: an event organiser makes or opens an event only once verified, and a guest team is approved only once every member's consents are recorded (without list approval, it is approved when the last consent arrives). |
-| EV-31 | Only competition managers make, change and publish templates; organisers change only organiser settings. |
+| EV-31 | Competition managers make, change and publish **shared templates** (reviewed). **Changed 2026-12-18 (owner):** verified organisers (event organisers, schools, clubs, foundations) also build **their own events** from the blocks they are granted (§4.5, self-service); their own events need no review by us, and a template they want to share with others is reviewed first (EV-60). |
 | EV-32 | **Switches** (owner, 2026-12-12): hosted events need the competitions master switch and their own `hosted_events` switch; who may run them follows competitions CP-38 (per kind of organiser and per organisation); switching off mid-event follows CP-39. `guest_teams` is unchanged. |
 
 ### 4.4 QR check-in, tickets and payments (owner, 2026-12-17 and 2026-12-18)
@@ -91,6 +91,35 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 | EV-49 | **Organiser dashboard:** tickets sold by type, money in, door sales, refunds, no-shows, booking fees, the services bought, and a payout statement for their books (CSV and PDF). |
 | EV-51 | **Projector mode for the big screen** (RaF Marketing, 2026-12-18): the big-screen page (`/competitions/screen/`, CP-18) gets a **full-screen mode** for TVs and projectors: no site header or bottom menu, large text readable from the back of a hall, and the timer, current run, leaderboard, bracket and award slides filling the screen (landscape, 16:9 and 4:3). A *Full screen* button (the browser's full-screen view where available) and a URL option `?full=1` that opens straight into it; the screen stays awake while shown; the event's branding (EV-26) applies. |
 | EV-50 | **Switches:** modules `event_checkin_qr`, `event_tickets`, `event_door_sales`, `event_booking_fee` and `event_services_pricing`, each on or off for the platform and per kind of organiser and organisation (modules spec). **Paid tickets and door sales** are behind the legal switch `event_payments`, off until the lawyer signs off the checkout, refund and cash wording; **outside organisers selling paid tickets** are behind their own switch `event_payments_external`. Free events, free tickets and QR check-in work with both legal switches off. |
+
+### 4.5 Build any event from a shopping list (owner, 2026-12-18)
+
+The event builder is our strong point against other event platforms: ticketing sites sell tickets but don't run competitions, and robotics tools run matches but don't sell tickets or run expos. We do both, offline on cheap phones, with child consent built in and linked to learning.
+
+| ID | Requirement |
+|---|---|
+| EV-52 | **Self-service building:** a verified organiser builds their own event in the app: choose a **starter**, add or remove **blocks** in a cart, set each block's settings, preview, pay or ask for an invoice, open the event. |
+| EV-53 | **Starters** that pre-fill a sensible cart: robotics competition (simulator, real robot, match play), hackathon, workshop or training day, science fair or expo, holiday camp, open day, talk or webinar, fundraiser, and blank. Starters are content in `content/events/starters/`, reviewed like templates. |
+| EV-54 | **The cart:** every block shows its picture, one line on what it does, its price (EV-47) and whether it is included in the organiser's package or licence; the running total and any discount show as blocks are added. Only blocks the organiser is granted (modules, packages, licence) can be added; others show *Not included* with a way to ask. |
+| EV-55 | **Automatic checks:** blocks a choice needs are added with a note (for example knockouts add ranking; paid tickets add the public page); clashes are flagged and must be resolved (for example two scoring systems for one round); a block that touches children's data shows its consent rules and can't be set to an unsafe setting (EV-61). |
+| EV-56 | **Preview of event day:** the event's flow from registration to certificates as steps, with each role's screens (desk, judge, organiser, big screen), and a dry run (EV-4) before opening. |
+| EV-57 | **Self-contained blocks:** every block in `packages/events` carries its own settings schema, price item, switch, roles, data it collects (with its consent rules and retention) and the reports it feeds, so a new block is added without changing other blocks or the builder. |
+| EV-58 | **New blocks** so almost any event fits (each its own module and price item; first set chosen by demand, about ten at a time): **programme** (agenda, sessions, rooms, capacity per session, speakers); **exhibitions** (stands, stand judging with a rubric, people's choice vote by passes, one vote each); **hackathons** (team forming, project hand-in through the submission kit, demo slots); **volunteer shifts and rosters**; **dietary needs** (adults only, deleted after the event); **merchandise sales** and **donations** (through the shop service, EV-42); **sponsor packages** (behind the sponsors switch, CPT-7); **feedback survey** (no free text from children); **photo gallery** (consent rules, faces blurred as submissions, organiser and parents only unless the legal switch allows public); **stream link** for hybrid events (a link to the organiser's own stream, never embedded from a third party on our pages); **post-event impact report**. |
+| EV-59 | **Save as my template:** an organiser saves an event as their own template to reuse (next year's event), kept in their organisation. |
+| EV-60 | **Shared templates:** an organiser can offer their template to others; it is reviewed by our competition managers before it is listed (as EV-3), credited to them, and can be taken down at once. |
+| EV-61 | **Safe settings for children's data:** blocks that collect or show children's data have fixed limits in their schema (nicknames only by default, names only under the event-names rules, no photos of children unless the photo rules apply, no free text from children to outsiders); an organiser can't turn a limit off. |
+| EV-62 | **Co-hosted events:** an event can have co-hosts (Robots For All, a school, a club, a foundation, an event organiser). Each co-host sees its own people, money and reports; the lead host sets which branding leads (EV-26), as their agreement or licence allows. |
+
+### 4.6 Foundations and events (owner, 2026-12-18; foundations FO-38 to FO-42)
+
+| ID | Requirement |
+|---|---|
+| EV-63 | **The licence sets the foundation's menu:** the licence lists which event blocks the foundation may use and whether each is included in the licence or paid per event; the foundation admin sees only those in the cart and can grant them on to its centres, so a centre manager runs centre events within the foundation's grant (as modules MOD-11). |
+| EV-64 | **Three ring-fence levels per event:** **members only** (seen only inside the workspace; no public page, no public tickets), **invite only** (a private link for named partner schools, parents or sponsors; not listed, not indexed by search engines), **open** (public page and public tickets). The licence's `events` switch sets the highest level allowed (off, members only, invite only, open); the foundation picks per event. |
+| EV-65 | **Money goes to the foundation:** tickets, door sales, merchandise and donations go straight to the foundation's own payment account (as outside organisers, EV-42); booking fees for foundations have their own rate in the back office (may be zero); event services are included in the licence or invoiced monthly. |
+| EV-66 | **Templates stay ring-fenced:** events and templates a foundation builds stay in its workspace; sharing with other foundations or the public only as the licence allows and after our review (EV-60); we can take any down at once. |
+| EV-67 | **Members' data stays in the workspace:** outsiders at an open or invite-only event join under `guest_teams` and consent; children's names at results follow `docs/specs/event-names.md`. |
+| EV-68 | **Reports and the end of an agreement:** the foundation sees full figures for its own events, we see counts only (FO-41); when the agreement ends, past events stay read-only and future paid events are refunded or handed over as the licence says (FO-25). |
 
 ## 5. Non-functional requirements
 
@@ -139,6 +168,12 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 - [ ] Guest members' names never appear on public pages and are deleted after the retention period (database test).
 - [ ] People checks: the ITU template checked against the printed rulebook by a person; a rehearsal event with real referees on phones.
 
+- [ ] An organiser picks the *Science fair* starter, adds people's choice voting, removes certificates, sees the total change, and opens the event after a dry run.
+- [ ] Adding knockouts adds ranking with a note; two scoring systems for one round are flagged and the event can't open until resolved.
+- [ ] An organiser can't set a children's-data block to show full names or take children's photos outside the rules.
+- [ ] A foundation with `events` set to *members only* can't make a public page or sell public tickets; set to *invite only*, the event's link works for invited people and the page isn't listed or indexed.
+- [ ] A template a foundation shares isn't listed for others until reviewed; taking it down removes it at once.
+
 ## 9. Work plan for Claude Code
 
 One PR per step; ⏸ marks a stop for review.
@@ -154,7 +189,9 @@ One PR per step; ⏸ marks a stop for review.
 8a. **EV-BS: projector mode** (EV-51).
 9. **EV-h: QR check-in** (EV-33 to EV-38, EV-40): event passes, desk and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, the public page link.
 10. **EV-i: tickets and payments** (EV-39, EV-41 to EV-46, EV-48, EV-49): ticket types, buying online through the shop service, door sales and cash-up, refunds and transfers, booking fees, organiser dashboard; behind `event_payments` and `event_payments_external`.
-11. **EV-j: event services menu** (EV-47, EV-50): priced items with their own switches, packages, discounts, the organiser's order and payment before the event opens.
+11. **EV-j: event services menu** (EV-47, EV-50): priced items with their own switches, packages, discounts, the organiser's order and payment before the event opens; the self-service cart (EV-52 to EV-56, EV-59, EV-61, EV-31 changed): starters, automatic checks, preview, *save as my template*.
+12. **EV-k: new blocks** (EV-57, EV-58), about ten at a time by demand: programme, exhibitions and people's choice, hackathons, volunteer shifts, dietary needs, merchandise and donations, sponsor packages, feedback, photo gallery, stream link, impact report.
+13. **EV-l: shared templates, co-hosts and foundations** (EV-60, EV-62 to EV-68).
 
 ## 10. AI · Revenue · Risks · Owner actions
 
@@ -203,5 +240,6 @@ One PR per step; ⏸ marks a stop for review.
 | 0.23 | 2026-12-07 | EV-g2 part 2 built: each category ranked and knocked out on its own (EV-11: teams compete only within their category). Migration 0119: `qualifying_ranking` gives each team's category and starts places at 1 within each, with the penalty tie-breaker counted on each team's own sheet; knockout heats are recorded per category (`competition_knockout_heats.category`, `record_knockout_heat` takes the category), and `knockout_bracket` plays each category's top 4/8/16 from its own ranking, with its own final and third-place match; the results screen shows each category under its name when there are two or more. An event with one category works as before |
 | 0.25 | 2026-12-12 | EV-32 built with competitions CPT-8: the `hosted_events` switch covers every competition made from an event template |
 | 0.24 | 2026-12-12 | Owner: EV-32, hosted events behind switches (competitions §4.7) |
+| 0.28 | 2026-12-18 | Owner: §4.5 build any event from a shopping list (self-service cart, starters, automatic checks, preview, self-contained blocks, new block types, own and shared templates, safe settings for children's data, co-hosts; EV-31 changed) and §4.6 foundations and events (licence menu, members only, invite only and open, money to the foundation, ring-fenced templates; EV-52 to EV-68) |
 | 0.27 | 2026-12-18 | RaF Marketing: EV-51 projector mode for the big screen; EV-BS, EV-h, EV-i and EV-j moved to the front of the queue for the events video |
 | 0.26 | 2026-12-18 | Owner (2026-12-17, 2026-12-18): §4.4 QR check-in, tickets and payments (EV-33 to EV-50): event passes scanned at the desk, team passes, paid and free tickets, public page linked from the app, door sales with cash-up, money straight to outside organisers, booking fees, event services as a priced menu with switches, our own events free by default |

@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.25 · **Date:** 2026-12-13 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.26 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -150,6 +150,7 @@ Admins, editors and checkers sign in with an authenticator app (MFA).
 | FO-40 | The foundation's branding (FO-4) on its competition and event pages, big screen, sheets and certificates. |
 | FO-41 | Competition and event figures in the foundation's impact report and monthly performance report (FO-31, FO-32), counts only. |
 | FO-42 | Competitions and events for members are part of the workspace; open events can be a paid add-on (an amount set in the back office; the funding model is parked). |
+| FO-46 | **Events as a shopping list** (owner, 2026-12-18): the licence sets which event blocks a foundation may use and whether each is included or paid per event; ring-fence levels per event (members only, invite only, open; the `events` switch gains *invite only*); money from tickets and donations straight to the foundation's own payment account; its event templates stay ring-fenced; co-hosting with others. Detailed in event builder §4.6 (EV-63 to EV-68). |
 
 ### 6.10 Learners after a programme or agreement ends (owner, 2026-12-13)
 
@@ -219,6 +220,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-11 | First draft from the planning chat (owner decisions 2026-12-11) |
+| 0.26 | 2026-12-18 | Owner: FO-46, events as a shopping list for foundations (event builder §4.6) |
 | 0.2 | 2026-12-11 | FO-a1 built (migration 0161): staff invited by a one-time link the admin sends (no invitee email stored, as M5) |
 | 0.3 | 2026-12-11 | FO-a2 built: the Foundation console on `/foundation/` and authenticator-app sign-in on the main site |
 | 0.4 | 2026-12-11 | FO-b1 built (migration 0162): one programme per centre and per class, a class's own first; CAPS coverage against the CAPS reference for the band |
