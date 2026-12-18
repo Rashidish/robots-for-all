@@ -6878,5 +6878,11 @@
   "board_use_radio": "Radio",
   "board_use_radio_about": "The aerial on the back sends and receives messages from other micro:bits.",
   "board_use_pin": "Pin {n}",
-  "board_use_pin_about": "A pin on the gold edge. Your program switches it on and off, or reads it."
+  "board_use_pin_about": "A pin on the gold edge. Your program switches it on and off, or reads it.",
+  "pinout_card_profile_about": "One A5 page for the classroom wall or the kit box, made from the board's own facts: every pin as printed on the board, what it can do, and which pins to leave alone.",
+  "pinout_card_volts": "Pins work at {logic} V. Power it with at most {supply} V from a battery pack, never from the mains.",
+  "pinout_card_pin": "Pin",
+  "pinout_card_can": "What it can do",
+  "pinout_card_profile_note": "✕ leave it alone. ⚠ use with care. Never put more than the pin voltage into a pin.",
+  "pinout_card_other": "Other boards:"
 }

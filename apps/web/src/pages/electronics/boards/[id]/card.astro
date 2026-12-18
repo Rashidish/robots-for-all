@@ -1,0 +1,136 @@
+---
+// The A5 pinout card for the other boards (board-care spec MB-7, step MB-b3): made from the
+// board's controller profile (content/controllers), so the Pico's and the ESP32's cards always
+// match the facts the lab and the editor use. Every pin as printed on the board, what it can do,
+// and which pins to leave alone or use with care, with why. Copies are counted anonymously
+// (paper use, pinout_card).
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../../components/PrintButton.astro';
+import { localHref, m } from '../../../../i18n';
+import { PROFILE_CARD_SKIP, profileCardPins } from '../../../../electronics/board-card';
+import { CAUTIONS, type ControllerProfile } from '../../../../lab/controllers';
+import { editorBoards } from '../../../../lab/profiles';
+import { showDrafts } from '../../../../lessons/load';
+
+export function getStaticPaths() {
+  return editorBoards(showDrafts)
+    .filter((p) => p.id !== PROFILE_CARD_SKIP)
+    .map((profile) => ({ params: { id: profile.id }, props: { profile } }));
+}
+
+interface Props {
+  profile: ControllerProfile;
+}
+const { profile } = Astro.props;
+const words = m as unknown as Record<
+  string,
+  ((inputs?: Record<string, string>) => string) | undefined
+>;
+const word = (key: string) => words[key]?.() ?? key;
+const name = word(profile.name);
+const pins = profileCardPins(profile, CAUTIONS);
+---
+
+<BaseLayout title={`${m.pinout_card_title()}: ${name}`}>
+  <p class="back">
+    <a href={localHref('/electronics/maps/microbit-board/card/')}>← {m.pinout_card_title()}</a>
+  </p>
+  <h1>{m.pinout_card_title()}</h1>
+  <p class="about">{m.pinout_card_profile_about()}</p>
+  <PrintButton
+    label={m.pinout_card_print()}
+    count={{ item: `board-${profile.id}`, kind: 'pinout_card', sheets: 1 }}
+  />
+
+  <section class="sheet" data-testid="board-card">
+    <h2>{name}</h2>
+    <p class="volts" data-testid="board-card-volts">
+      {m.pinout_card_volts({
+        logic: String(profile.logic_volts),
+        supply: String(profile.max_supply_volts)
+      })}
+    </p>
+    <table class="pins">
+      <thead>
+        <tr>
+          <th scope="col">{m.pinout_card_pin()}</th>
+          <th scope="col">{m.pinout_card_can()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pins.map((p) => (
+          <tr class={p.why ? (p.caution ? 'caution' : 'avoid') : undefined} data-pin={p.name}>
+            <th scope="row">
+              {p.name}
+              {p.why && <span aria-hidden="true">{p.caution ? ' ⚠' : ' ✕'}</span>}
+            </th>
+            <td>
+              {p.can.map(word).join(', ')}
+              {p.why && <span class="why">{word(p.why)}</span>}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note">{m.pinout_card_profile_note()}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    color: var(--color-muted);
+  }
+  .sheet {
+    margin-block: var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  .pins {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .pins th,
+  .pins td {
+    text-align: start;
+    vertical-align: top;
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .pins tbody th {
+    white-space: nowrap;
+  }
+  .avoid th {
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+  .why {
+    display: block;
+    font-weight: 600;
+  }
+  .note {
+    font-weight: 600;
+  }
+  @page a5 {
+    size: A5 portrait;
+    margin: 8mm;
+  }
+  @media print {
+    .back,
+    .about,
+    h1 {
+      display: none;
+    }
+    .sheet {
+      page: a5;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font-size: 8pt;
+    }
+    .sheet h2 {
+      margin-top: 0;
+    }
+  }
+</style>

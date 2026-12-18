@@ -12,6 +12,8 @@ import { BOARD_CARDS, hasCard } from '../../../../electronics/board-card';
 import { type LoadedMap, loadMaps, mapWords } from '../../../../electronics/maps';
 import { showDrafts } from '../../../../lessons/load';
 import { hidden } from '../../../../withdrawn';
+import { PROFILE_CARD_SKIP } from '../../../../electronics/board-card';
+import { editorBoards } from '../../../../lab/profiles';
 
 export async function getStaticPaths() {
   const all = new Set((await getCollection('electronics')).map((t) => t.id));
@@ -30,6 +32,14 @@ const words = await mapWords(loaded, pageLang(), codes, showDrafts);
 const textLang = words.lang === pageLang() ? undefined : words.lang;
 const parts = [...map.hotspots].sort((a, b) => a.n - b.n);
 const pins = BOARD_CARDS[map.id] ?? [];
+// MB-7: the other boards' cards, made from their controller profiles.
+const msgs = m as unknown as Record<string, (() => string) | undefined>;
+const others =
+  map.id === 'microbit-board'
+    ? editorBoards(showDrafts)
+        .filter((p) => p.id !== PROFILE_CARD_SKIP)
+        .map((p) => ({ id: p.id, name: msgs[p.name]?.() ?? p.id }))
+    : [];
 ---
 
 <BaseLayout title={`${m.pinout_card_title()}: ${words.title}`}>
@@ -62,6 +72,17 @@ const pins = BOARD_CARDS[map.id] ?? [];
     </p>
     <p class="note">{m.pinout_card_pins_note()}</p>
   </section>
+  {others.length > 0 && (
+    <p class="others" data-testid="pinout-others">
+      {m.pinout_card_other()}{' '}
+      {others.map((o, i) => (
+        <>
+          {i > 0 && ' · '}
+          <a href={localHref(`/electronics/boards/${o.id}/card/`)}>{o.name}</a>
+        </>
+      ))}
+    </p>
+  )}
 </BaseLayout>
 
 <style>
@@ -115,6 +136,7 @@ const pins = BOARD_CARDS[map.id] ?? [];
   @media print {
     .back,
     .about,
+    .others,
     h1 {
       display: none;
     }
