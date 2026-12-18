@@ -18,12 +18,6 @@
 ## Tell marketing
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
-- 2026-12-17: **Lab orientation videos** (board care spec OV-1 to OV-7): RaF Marketing to make 60–90 s videos of the electronics lab, simulator, code editor and Board care from one script (the same steps as the in-app tour), under 5 MB, captions, hands and screens only; **film only after** the breakout-view wiring fix (EL-FIX-1) and the how-to guides (GD-a, GD-b) are built. A longer version for social media and funders can live outside the platform. *Board care* becomes the first lesson for everyone.
-
-
-- 2026-12-17 (GD-a): the electronics lab has a *Help* button, a short first-time tour and *How do I…?* walkthroughs that point at the real buttons (once the guides are reviewed). Lab screenshots can show Help.
-- 2026-12-16 (EL-FIX-1): the electronics lab's breakout view now draws joins between two parts (for example the resistor to the LED's long leg) as wires, so a complete circuit looks complete. Breakout screenshots and lab pictures can be retaken.
-- 2026-12-17: **AI Lab** (spec `docs/specs/ai-lab.md`) approved: its own tab and home tile; learners train small AI models on their own phone (movement, drawing, words, sensors, prediction; sound and camera later behind switches), use them in robot programs, and learn what AI is. Nothing leaves the device. Not built yet; don't show screens until AI-a and AI-b are built.
 
 ## CLAUDE.md changes to log
 
