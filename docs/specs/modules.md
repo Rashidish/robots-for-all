@@ -37,7 +37,10 @@ Personal learners and families with no organisation get the defaults for their k
 | Group | Module | Kind | Notes |
 |---|---|---|---|
 | Learning | Lessons and library, templates and answer sheets | Core | |
-| | Junior (picture blocks, missions, stories) | Core | |
+| | Junior (picture blocks, missions, stories) | Core | Platform switch in the back office (AI Lab AI-3) |
+| | AI Lab: trainers, robots that learn, AI topics (`ai_lab`) | Core | Platform switch (`docs/specs/ai-lab.md` AI-3) |
+| | AI Lab sound trainer (`ai_lab_sound`) | Add-on + legal | `ai_lab_sound`; teacher's switch and parent consent for children |
+| | AI Lab camera trainer (`ai_lab_camera`) | Add-on + legal | `ai_lab_camera`; objects only, faces refused |
 | | Machines and Electronics libraries | Core | |
 | | Block editor, micro:bit flashing, simulator and robot worlds | Core | |
 | | Python pathway | Core | |

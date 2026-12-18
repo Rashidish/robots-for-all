@@ -1,0 +1,111 @@
+# Spec: AI Lab
+
+> **Version:** 0.1 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
+> Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
+
+## 1. Purpose
+
+Let every learner train a small AI model themselves, use it in a robot program and understand what AI is, with or without a micro:bit. **AI Lab** is its own place on the site (`/ai/`), next to Cyber and Electronics, not a page inside Code.
+
+## 2. Owner decisions (2026-12-17)
+
+1. AI Lab is its own menu item (in *Menu*, next to Electronics and Cyber) and gets a tile on the home page, so visitors see it at first sight. Nothing is added to Code's menu.
+2. **Junior** and **AI Lab** each have an on/off switch in the back office.
+3. Build everything: movement, drawing, words, sensors, prediction, robots that learn, understanding AI, unplugged, Junior. **Sound and camera too, each behind its own switch.**
+
+## 3. Where it lives
+
+| ID | Requirement |
+|---|---|
+| AI-1 | **`/ai/`** in *Menu* next to Electronics and Cyber (the bottom bar keeps its five items at 360 px). Three sections: *Train it*, *Robots that learn*, *Understand AI*, plus *Unplugged* (printable). |
+| AI-2 | **Home page tiles:** a row of big tiles for Machines, Electronics, Cyber, AI Lab and Junior, so each is one tap from the home page. A tile is hidden when its module is off. |
+| AI-3 | **Modules** (`docs/specs/modules.md` §4): `ai_lab` (Core: the whole tab), `ai_lab_sound` (Add-on + legal switch `ai_lab_sound`), `ai_lab_camera` (Add-on + legal switch `ai_lab_camera`); both depend on `ai_lab`. **Junior** keeps its Core module `junior`. Both `ai_lab` and `junior` have a **platform switch** on the back office's platform switches screen (MOD-8), off or on with a reason in the audit log; when off, the tab, home tile, lessons and blocks disappear and nothing is deleted (MOD-14, MOD-15). Being Core, they are never sold or withheld from one organisation. |
+| AI-4 | **Use it in code:** a trained model opens in the block editor with its own blocks: *when the AI sees [move]*, *the AI's guess*, *how sure it is (%)*, and a *sure enough at* setting. The editor's own menus don't change. |
+| AI-5 | Lessons can list the AI topics and trainers they use (`ai: []` in front matter, like `cyber: []`); topics link back to their lessons. |
+
+## 4. Train it
+
+Every trainer follows the same steps and screens: **choose what to teach** (2–6 classes with a name and picture) → **collect samples** (at least 5 per class, live graph or preview) → **train** (seconds, on the device) → **test** (live certainty bars per class, the *sure enough* slider) → **improve** (add or remove samples, retrain) → **use it in code** or save.
+
+| ID | Requirement |
+|---|---|
+| AI-6 | **On the device only.** Samples and models are made and kept on the device (IndexedDB), never uploaded; no server, no AI provider. A model can be saved into a program file (numbers only) and shared like a program. Works offline after first load. |
+| AI-7 | **Movement:** from the **phone's own motion sensor** (no board needed) or a micro:bit (V1 or V2) over USB or Bluetooth. A strap-on mode for wrist or ankle. Models for movement run **on the micro:bit V2 itself** in MicroPython (small features plus a small model as data in the program), so the robot works away from the phone. Pico and ESP32 versions where their controller profile has a motion sensor. |
+| AI-8 | **Drawing:** draw a shape on screen a few times per class (circle, star, arrow, own shapes); recognised as you draw. No camera and no microphone. Junior-friendly. |
+| AI-9 | **Words:** type or pick example messages for each class (for example *scam* and *safe*, *happy* and *sad*); a tiny word model learns them. **Scam detector** project linked to Cyber. Typed words stay on the device and are never stored after the session unless saved as a lesson example by the learner. |
+| AI-10 | **Sensors:** light, temperature, loudness level (a number, never a recording), compass and button data from the micro:bit or phone, for questions like *day or night*, *too noisy*, *door open*. Runs on the micro:bit V2 too. |
+| AI-11 | **Prediction:** enter or collect numbers (plant height by day, cost of parts) and fit a line or a simple curve; predict the next value and see how wrong it can be. |
+| AI-12 | **Sound** (module `ai_lab_sound`, legal switch): sounds like clap, knock, whistle, a bell. The sound is turned into numbers on the device as it comes in; **the raw audio is never stored, saved or uploaded**, and nothing is played back. Speech and words are out of scope (no voice recognition). Off for children unless the switch is on, the teacher (or parent, for families) switches it on for the class or child and a parent has consented; adults can use it once the switch is on. A clear microphone-on light while listening; listening stops when the screen is left. |
+| AI-13 | **Camera** (module `ai_lab_camera`, legal switch): **objects only** (sort recycling, leaves, parts in the kit). Each frame is turned into numbers on the device by a small image model served from our own domain; frames and thumbnails are kept only in memory during the session and never saved or uploaded. **Faces are refused:** the face check from submissions (SUB-1c1) runs on every sample, and a sample with a face is dropped with a plain message. Children only when the switch is on, the teacher (or parent) switches it on and a parent has consented; rear camera by default. Camera-on light; the camera stops when the screen is left. |
+| AI-14 | **Phone as the brain:** for sound and camera models (too big for a micro:bit), the phone runs the model and sends the result to the micro:bit over USB or Bluetooth (*when the AI sees [can] → sort left*), so a robot can use them while connected. |
+| AI-15 | **Model card:** every trained model shows what it was trained on (classes, samples per class, who it was tested on) and a reminder: *This AI only knows the examples you gave it.* |
+
+## 5. Robots that learn (simulator)
+
+| ID | Requirement |
+|---|---|
+| AI-16 | **Maze learner:** a robot tries a maze in the simulator, earns points for progress and loses them for bumps, and gets better each round (learning by reward); learners watch the score rise and change the rewards. A world in `content/worlds`, and a possible competition category (competitions spec). |
+| AI-17 | **Path finding:** the robot finds the shortest path through a grid, step by step, with the search shown. |
+| AI-18 | **Self-tuning line follower:** the robot adjusts its own turning to stay on the line, learners see the numbers change. |
+
+## 6. Understand AI
+
+| ID | Requirement |
+|---|---|
+| AI-19 | **AI topics** in `content/ai/<id>/` (same engine and review flow as Cyber: How it works, Red flags, Do this instead, If it already happened, where it fits; no stand-ins), with history facts, CAPS codes, translations and Read to me (Voice). Starting list: what AI is (and isn't); how AI learns from examples; data and more data; bias and fairness; testing and how sure is sure; when not to trust AI; how chatbots work; fake pictures, videos and voices (linked to Cyber); privacy and who owns your data; AI at home, school and work; AI jobs and careers in South Africa; robots and AI together. |
+| AI-20 | **Guess the next word:** build a tiny next-word model from sentences the class types, to show how chatbots predict words. Sentences stay on the device. |
+| AI-21 | **Lessons:** AI lessons in PRIMM form for Grades 4–9 and adults (movement trainer, gesture-steered robot, step counter, fall alarm, rhino collar that tells grazing from running, scam detector, recycling sorter, maze learner), each with assessment *I can* items, before-and-after checks on key lessons, and evidence for submissions. |
+
+## 7. Unplugged and Junior
+
+| ID | Requirement |
+|---|---|
+| AI-22 | **Unplugged** (printable, counted in paper use): a paper "brain" made of decision cards; a human decision tree; *Is it AI?* sorting cards; a "train your partner" game with picture cards. For schools without devices. |
+| AI-23 | **Junior AI** (inside the Junior tab, picture-only, voice): a two-move trainer (shake or still), a two-shape drawing trainer, and *Is it AI?* picture cards. Shown only when both `junior` and `ai_lab` are on. Sound and camera never appear in Junior. |
+
+## 8. Teachers, reports and kit
+
+| ID | Requirement |
+|---|---|
+| AI-24 | **Teacher notes** per lesson and a link to the *AI and robotics with CAPS* course; a class view of who has trained a model (counts and badges, never the samples). |
+| AI-25 | **Badges:** *AI Trainer* (first model used in code), *Fair Tester* (tested on someone else), *Robot Coach* (maze learner). |
+| AI-26 | **Impact reporting:** counts of models trained by kind, lessons done and before-and-after checks, groups under 10 hidden; never samples, words, sounds or pictures. |
+| AI-27 | **Kit:** a wrist and ankle strap with a case for the micro:bit and battery holder in the parts catalogue, kit lists and class kit (kit design rules). |
+
+## 9. Threat and privacy notes
+
+- **No personal data leaves the device:** movement, drawing, words, sensors, sound features and camera features stay on the phone; no uploads, no AI provider, no server. A shared program carries only the model's numbers and class names; class names are checked by the automatic safety check (`packages/safety`) before a program is shared.
+- **Sound and camera** are the two places a child's voice or face could be captured. Both are off until the lawyer signs off (legal switches), raw audio and frames are never stored, faces are refused, speech is out of scope, and children need the teacher's switch and a parent's consent (CLAUDE.md §7; children's voices never recorded or uploaded).
+- **Shared devices:** samples and models are tied to the profile on the device and cleared with it; a *clear my samples* button on every trainer.
+- **Dependencies:** any image or sound model is served from our own domain, lazy-loaded only when the trainer opens, with its size, licence and low-end Android check recorded in the PR (CLAUDE.md §5).
+- **Misuse:** words and drawings could be rude; nothing is public unless shared through the community library, which judges it as usual.
+
+## 10. Acceptance criteria
+
+1. With `ai_lab` on, *AI Lab* appears in *Menu* and as a home tile; switched off on the back office's platform switches screen, both disappear and the editor's AI blocks are hidden; switched on again, saved models are still there.
+2. Switching `junior` off on the same screen hides the Junior tab, its home tile and Junior AI.
+3. On a phone with no micro:bit, a learner trains *wave* and *still* from the phone's motion sensor, sees certainty bars, and uses *when the AI sees [wave]* in a program.
+4. A movement model downloaded to a micro:bit V2 recognises the moves with the phone disconnected.
+5. A drawing model recognises a circle from a star; a scam detector sorts a new message.
+6. With `ai_lab_sound` off, the Sound trainer isn't shown; with it on, a child without the teacher's switch and parent consent can't open it; nothing playable or audio file exists on the device after training.
+7. With `ai_lab_camera` on, a sample showing a face is refused; no image is saved after the session.
+8. The maze learner's score rises over rounds in the simulator.
+9. Offline after first load, every trainer except camera and sound model downloads still works; nothing is sent to a server while training (checked in an end-to-end test).
+
+## 11. Work plan (queued in `docs/next.md`)
+
+- AI-a: the tab, home tiles, modules and platform switches for `ai_lab` and `junior`, model storage, the shared trainer screens, blocks *when the AI sees* (AI-1 to AI-6, AI-15).
+- AI-b: movement from the phone and micro:bit, running on the micro:bit V2, strap (AI-7, AI-27).
+- AI-c: drawing, words and the scam detector, prediction (AI-8, AI-9, AI-11).
+- AI-d: sensors, and the phone as the brain (AI-10, AI-14).
+- AI-e: robots that learn in the simulator (AI-16 to AI-18).
+- AI-f: Understand AI topics, next-word game, lessons, unplugged cards, Junior AI, badges, teacher notes, reports (AI-19 to AI-26).
+- AI-g: sound, behind `ai_lab_sound` (AI-12).
+- AI-h: camera, behind `ai_lab_camera` (AI-13).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |

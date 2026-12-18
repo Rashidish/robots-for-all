@@ -53,6 +53,7 @@ Every change must keep these true. If one can't be met, say so in the PR and pro
 - **Machines** tab (Machine library): one topic per part or mechanism (gears, cranks, bushings…) with how it works, a cheap stand-in, the real part and its own lessons; every lesson links to the topics it uses (spec `docs/specs/machines.md`)
 - **Robot parts next** (spec `docs/specs/robot-parts-next.md`): "What you need" kit lists with dated rand ranges and class kits from `content/parts/catalogue.json`; robot recipes (`content/recipes`) showing how parts combine; Junior part cards
 - **Electronics** tab (Electronics library): the same format for electronic parts, in five families (brain, senses, muscles, nerves, power), with tap-to-explore maps; the lesson **Microcontroller basics** comes before any coding lesson (spec `docs/specs/electronics.md`)
+- **AI Lab** tab (spec `docs/specs/ai-lab.md`): learners train small AI models on their own device (movement, drawing, words, sensors, prediction; sound and camera behind legal switches `ai_lab_sound` and `ai_lab_camera`), use them in programs, run robots that learn in the simulator, and learn what AI is through topics and unplugged cards; nothing leaves the device; AI Lab and Junior each have a platform switch in the back office
 - Block coding editor plus micro:bit flashing from the browser
 - **Build together** (spec `docs/specs/build-together.md`): live co-editing of block programs inside a class, team or family circle (driver and navigator, picture messages); voice for adults and families, and for children only when the teacher switches it on
 - **Submission kit** (spec `docs/specs/submissions.md`): one way to hand in work (code, photos, notes, answer-sheet codes), with Collect mode
@@ -171,6 +172,7 @@ Before adding any dependency, check: bundle size, licence, works offline, works 
 /content/electronics Electronics topics (same format as machines) and maps/<id>/ (map.svg + map.json)
 /content/cyber       Cyber topics (same engine; sections How it works, Red flags, Do this instead, If it already happened; no stand-ins); narration/<lang>.json + one audio file per page: reviewed Read to me recordings
 /content/voice       Voice recordings of short fixed words: phrases/<lang>.json (reviewed clips of exact words) + one audio file per clip (voice VO-c1)
+/content/ai          AI Lab topics (same format as Cyber) and trainer settings (AI Lab spec)
 /content/guides      How-to guides for the tools: <tool>/<id>.json (steps naming controls by `data-guide` id, checked at build); words in content/i18n (guides spec)
 /content/courses     Teacher courses: <id>/course.json (SACE profile, module list), questions.json, sources.md; modules/<id>/index.md, each module once, shared by every course that lists it
 /content/recipes     Robot recipes: one folder per robot (recipe.json + picture.svg without words); words in content/i18n as recipe_<id>_…
@@ -204,6 +206,7 @@ home_question: "What did the crank do to make the rhino's head nod?" # with a ##
 machines: [crank, bushing] # Machines topics it uses (content/machines/<id>); not words, so no translation
 electronics: []          # Electronics topics it uses (content/electronics/<id>); not words
 cyber: []                # Cyber topics it uses (content/cyber/<id>); not words
+ai: []                   # AI Lab topics and trainers it uses (content/ai/<id>); not words
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5 Design a simple artefact based on design specifications

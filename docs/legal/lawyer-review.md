@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.41 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.42 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -213,6 +213,10 @@ Signed out, anyone may try the first 5 of everything; nothing is saved and no pe
 
 Children appear by nickname everywhere. Any event (school, club, local, district, national or international) may ask to show children's names, with a justification, where and for how long; Robots For All approves each request; then each parent says Yes or No per child and per event, and can withdraw at any time; the least name level is used; names revert to nicknames after the results period; names sent to a body outside South Africa need a transfer check. **Wording to check:** the parent's message ("[Event] run by [organiser] would like to show [first name / first name and initial / full name] on [results, big screen, certificates] until [date]. Yes / No. You can change your mind at any time."). **For the lawyer:** whether per-child, per-event opt-in by the parent is valid consent under POPIA s35 for publishing a child's name; whether showing names at all is acceptable for under-12s or needs extra limits; the s72 conditions for sending names to a body outside South Africa; how long names may stay up; what to tell parents about copies held by other bodies. **Switch:** `child_names_at_events`, off until signed off.
 
+### 3.8 AI Lab sound and camera trainers (AI Lab AI-12, AI-13, owner 2026-12-17)
+
+Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): sounds such as claps and knocks are turned into numbers on the device as they come in; the raw audio is never stored, played back or uploaded, and speech is out of scope. **Camera** (`ai_lab_camera`): objects only; frames are turned into numbers on the device, kept in memory only during the session, never saved or uploaded, and any sample with a face is refused. Children only when the switch is on, the teacher (or parent) switches it on and a parent has consented. **For the lawyer:** is processing a child's microphone or camera input on the device only, with nothing stored or sent, processing of personal information under POPIA, and does it need consent beyond the enrolment consent; the parent consent and notice wording; whether a voice briefly picked up by the microphone breaks our rule that children's voices are never recorded; whether the face refusal is enough when a face is missed. **Switches:** `ai_lab_sound`, `ai_lab_camera`.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -277,3 +281,4 @@ Children appear by nickname everywhere. Any event (school, club, local, district
 | 0.39 | 2026-12-16 | §3.5 reporting security problems: the safe-harbour wording (RS-31) |
 | 0.40 | 2026-12-16 | §3.6 access tiers and the learner profile for life |
 | 0.41 | 2026-12-17 | §3.7 children's names at events (EN-1 to EN-10) |
+| 0.42 | 2026-12-17 | §3.8 AI Lab sound and camera trainers (`ai_lab_sound`, `ai_lab_camera`) |
