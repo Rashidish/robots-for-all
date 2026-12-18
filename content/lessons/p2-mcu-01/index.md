@@ -45,7 +45,7 @@ checks:
     choices: [The ears hearing the clap, The program deciding to wave, The arm waving]
     answer: 1
 prerequisites: []
-next: p2-display-01
+next: p2-mcu-02
 templates: []
 status: in_review
 ai_generated: true

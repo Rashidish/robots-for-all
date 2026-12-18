@@ -147,4 +147,17 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scroll).toBeLessThanOrEqual(360);
   });
+
+  test('Meet your board comes after Microcontroller basics (MB-1, MB-9)', async ({ page }) => {
+    await page.goto('/lessons/p2-mcu-01/');
+    await page.locator('a[href="/lessons/p2-mcu-02/"]').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Meet your board: the micro:bit, front and back'
+    );
+    await expect(page.getByText('The motor never connects straight to a pin.')).toBeVisible();
+    await expect(page.locator('a[href="/electronics/motor-driver/"]').first()).toBeVisible();
+    await expect(page.locator('a[href="/lessons/p2-display-01/"]').first()).toBeVisible();
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
 });
