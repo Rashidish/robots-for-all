@@ -1539,6 +1539,72 @@
       "I can change what happens when I press a button"
     ]
   },
+  "p2-mcu-02-987b32": {
+    "lesson": "p2-mcu-02",
+    "lang": "en",
+    "title": "Meet your board: the micro:bit, front and back",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 9
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the LED grid, buttons A and B, the touch logo and the microphone light",
+      "I can find the processor, the motion sensor, the speaker and the USB and battery sockets on the back",
+      "I can name the big pins for crocodile clips",
+      "I can say why a motor needs a motor board"
+    ]
+  },
+  "p2-mcu-02-aa6152": {
+    "lesson": "p2-mcu-02",
+    "lang": "en",
+    "title": "Meet your board: the micro:bit, front and back",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 9
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can point to the LED grid, buttons A and B, the touch logo and the microphone light",
+      "I can find the processor, the motion sensor, the speaker and the USB and battery sockets on the back",
+      "I can name the big pins for crocodile clips",
+      "I can say why a motor needs a motor board"
+    ]
+  },
   "p2-motor-01-373a03": {
     "lesson": "p2-motor-01",
     "lang": "en",

@@ -52,6 +52,8 @@ const labels = Object.fromEntries(
         !key.startsWith('junior_gate') &&
         // Board care's picture (board-care BC-2) is on the server too.
         !key.startsWith('junior_care') &&
+        // So is Meet your board's (board-care MB-8).
+        !key.startsWith('junior_board') &&
         !key.startsWith('junior_say_')
     )
     // Words with a number or a square in them keep "{n}" and "{cell}", filled in on the page.
@@ -71,7 +73,7 @@ const escapeText = (text: string) =>
 <BaseLayout
   title={m.junior_title()}
   junior={{
-    say: `${m.junior_say_care()} ${m.junior_say_code()}`,
+    say: `${m.junior_say_care()} ${m.junior_say_board()} ${m.junior_say_code()}`,
     grown: [
       { href: '/junior/code/cards/', label: m.junior_cards_title() },
       { href: '/junior/teacher/#pairs', label: m.junior_pairs_how() }
@@ -89,6 +91,18 @@ const escapeText = (text: string) =>
         <li>{m.junior_care_hands()}</li>
         <li>{m.junior_care_edges()}</li>
         <li>{m.junior_care_bag()}</li>
+      </ol>
+    </figcaption>
+  </figure>
+  {/* Then Meet your board (board-care MB-8): buttons, lights, shake. */}
+  <figure class="care" data-testid="junior-board">
+    <img src="/junior/board/picture.svg" width="360" height="130" alt={m.junior_board_alt()} />
+    <figcaption>
+      <strong>{m.junior_board_title()}</strong>
+      <ol>
+        <li>{m.junior_board_buttons()}</li>
+        <li>{m.junior_board_lights()}</li>
+        <li>{m.junior_board_shake()}</li>
       </ol>
     </figcaption>
   </figure>

@@ -121,11 +121,14 @@ export function mapWordsSource(map: {
   alt: string;
   history?: string | undefined;
   hotspots: readonly { alt: string }[];
+  find?: readonly { q: string }[] | undefined;
 }): string {
   return JSON.stringify({
     title: map.title,
     alt: map.alt,
     parts: map.hotspots.map((h) => h.alt),
-    ...(map.history ? { history: map.history } : {})
+    ...(map.history ? { history: map.history } : {}),
+    // Find it questions (board-care MB-3), only on maps that have them, so other hashes stay.
+    ...(map.find?.length ? { find: map.find.map((f) => f.q) } : {})
   });
 }

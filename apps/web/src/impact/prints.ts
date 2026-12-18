@@ -13,7 +13,8 @@ export type PrintKind =
   | 'moderation_pack'
   | 'badge_poster'
   | 'guide_sheet'
-  | 'care_poster';
+  | 'care_poster'
+  | 'pinout_card';
 
 export interface PrintEvent {
   item: string;
