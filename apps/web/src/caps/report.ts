@@ -1,6 +1,6 @@
-// The CAPS report at build time (spec docs/specs/caps-reference.md §3, CR-6): lessons, Machines and
-// Electronics topics and robot recipes are checked against the reference together, so a reference
-// update lists every item to fix at once. Junior missions and stories check theirs on load.
+// The CAPS report at build time (spec docs/specs/caps-reference.md §3, CR-6): lessons, Machines,
+// Electronics, Cyber and Understand AI topics and robot recipes are checked against the reference
+// together, so a reference update lists every item to fix at once. Junior missions and stories check theirs on load.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { capsReport, type CapsItem } from '../../../../packages/settings/src/caps';
 import { CAPS_PHASES } from '../../../../packages/settings/src/caps-data';
@@ -16,10 +16,11 @@ const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 export async function capsReportLines(lessons: CollectionEntry<'lessons'>[]): Promise<string[]> {
-  const [machines, electronics, cyber] = await Promise.all([
+  const [machines, electronics, cyber, ai] = await Promise.all([
     getCollection('machines'),
     getCollection('electronics'),
-    getCollection('cyber')
+    getCollection('cyber'),
+    getCollection('ai')
   ]);
   const items: CapsItem[] = [
     ...lessons.map((l) => ({
@@ -39,6 +40,11 @@ export async function capsReportLines(lessons: CollectionEntry<'lessons'>[]): Pr
     })),
     ...cyber.map((t) => ({
       where: `content/cyber/${t.id}`,
+      codes: t.data.caps,
+      grades: t.data.grades
+    })),
+    ...ai.map((t) => ({
+      where: `content/ai/${t.id}`,
       codes: t.data.caps,
       grades: t.data.grades
     })),
