@@ -8,6 +8,7 @@ import { featureOn, moduleShown } from '../site';
 import { siteLanguages } from '../site-languages';
 import '../styles/components.css';
 import { weeklyVoiceFor } from '../voice/weekly';
+import { toolHelp } from '../guides/page';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
 // The AI helper's parent and class controls (M6 step 6) show only when the helper is on.
@@ -21,6 +22,8 @@ const guests = featureOn('guest_teams') || __RFA_SHOW_DRAFTS__;
 const live = moduleShown('live_sessions') || __RFA_SHOW_DRAFTS__;
 // Inventory (IN-a2): kits, parts and consumables for adults.
 const inventory = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
+// How do I…? for the class tools (guides GD-d4a): empty when the Guides switch is off.
+const classHelp = toolHelp('class');
 // Voice VO-d2b: the weekly question in the parent's inbox can be listened to (the voice module's
 // home sub-switch), from a reviewed recording of exactly its words, else the phone's voice. The
 // page's language and English, since a question may arrive in either.
@@ -101,6 +104,7 @@ const labels = Object.fromEntries(
         data-guests={guests ? 'on' : 'off'}
         data-live={live ? 'on' : 'off'}
         data-weekly-voice={weeklyVoice ? JSON.stringify(weeklyVoice) : undefined}
+        data-class-help={classHelp.howTo.length ? JSON.stringify(classHelp) : undefined}
         data-counting={featureOn('counting') ? 'on' : 'off'}
         data-badge-wall={featureOn('badge_wall') ? 'on' : 'off'}
         data-class-wall={featureOn('class_wall') ? 'on' : 'off'}
@@ -127,6 +131,7 @@ const labels = Object.fromEntries(
 
 <script>
   import type { WeeklyVoice } from '../voice/weekly-voice';
+  import type { ToolHelp } from '../guides/page';
   const target = document.getElementById('account');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
@@ -142,8 +147,22 @@ const labels = Object.fromEntries(
     const weeklyVoice = target.dataset['weeklyVoice']
       ? (JSON.parse(target.dataset['weeklyVoice']) as WeeklyVoice)
       : null;
+    const classHelp = target.dataset['classHelp']
+      ? (JSON.parse(target.dataset['classHelp']) as ToolHelp)
+      : null;
     void import('../account/start').then(({ start }) =>
-      start(target, labels, languages, helper, channels, formal, guests, live, weeklyVoice)
+      start(
+        target,
+        labels,
+        languages,
+        helper,
+        channels,
+        formal,
+        guests,
+        live,
+        weeklyVoice,
+        classHelp
+      )
     );
   }
 </script>

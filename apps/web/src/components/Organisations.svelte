@@ -6,6 +6,8 @@
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
   import ClassRooms from './ClassRooms.svelte';
+  import GuideHelp from './GuideHelp.svelte';
+  import type { ToolHelp } from '../guides/page';
   import ClassJuniorLanding from './ClassJuniorLanding.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
@@ -45,6 +47,8 @@
     formal?: boolean;
     /** Event organisers (event builder EV-30), shown when the guest_teams switch is on. */
     guests?: boolean;
+    /** How do I…? for the class tools (guides GD-d4a); null when the Guides switch is off. */
+    classHelp?: ToolHelp | null;
   }
   let {
     client,
@@ -52,8 +56,11 @@
     languages,
     helper = false,
     formal = false,
-    guests = false
+    guests = false,
+    classHelp = null
   }: Props = $props();
+  // Each class's section, the scope its Help points into (GD-d4a).
+  let classEls = $state<Record<string, HTMLElement | undefined>>({});
   const t = (key: string) => labels[key] ?? key;
 
   interface Org {
@@ -540,32 +547,48 @@
         {#each classes.filter((c) => c.organisation_id === org.id) as c (c.id)}
           <details
             class="class"
+            bind:this={classEls[c.id]}
             ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && showQr(c)}
           >
             <summary>
               {c.name} · {c.grade_band} · {t('account_class_learners')}: {learners[c.id] ?? 0}
               {#if waiting[c.id]}· {t('account_class_waiting')}: {waiting[c.id]}{/if}
             </summary>
-            <p>
+            {#if classHelp && classHelp.howTo.length}
+              <div class="class-help">
+                <GuideHelp
+                  tool="class"
+                  guides={classHelp.howTo}
+                  words={classHelp.howToWords}
+                  tour={false}
+                  counts={classHelp.counts}
+                  scope={classEls[c.id]}
+                  voice={classHelp.voice}
+                />
+              </div>
+            {/if}
+            <p data-guide="class-code">
               {t('account_class_code')}: <strong class="code">{spacedCode(c.class_code)}</strong>
             </p>
-            <p>{t('account_class_link')}:</p>
-            <p class="link">{enrolLink(location.origin, c.enrol_token)}</p>
-            <p class="actions">
-              <button type="button" class="button" onclick={() => copy(c)}>
-                {copied === c.id ? t('account_class_copied') : t('account_class_copy')}
-              </button>
-              <a
-                class="plain"
-                href={whatsappShare(
-                  `${t('account_class_share_text')} ${c.name}: ${enrolLink(location.origin, c.enrol_token)}`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('account_class_whatsapp')}
-              </a>
-            </p>
+            <div data-guide="class-link">
+              <p>{t('account_class_link')}:</p>
+              <p class="link">{enrolLink(location.origin, c.enrol_token)}</p>
+              <p class="actions">
+                <button type="button" class="button" onclick={() => copy(c)}>
+                  {copied === c.id ? t('account_class_copied') : t('account_class_copy')}
+                </button>
+                <a
+                  class="plain"
+                  href={whatsappShare(
+                    `${t('account_class_share_text')} ${c.name}: ${enrolLink(location.origin, c.enrol_token)}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('account_class_whatsapp')}
+                </a>
+              </p>
+            </div>
             <div class="names">
               {#if !org.verified}
                 <p class="muted">{t('account_names_after_verify')}</p>
@@ -612,7 +635,9 @@
             <ClassRooms {client} {labels} classId={c.id} />
             <ClassJuniorLanding {client} {labels} classId={c.id} />
             <ClassModules {client} {labels} classId={c.id} />
-            <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
+            <p data-guide="class-collect">
+              <a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a>
+            </p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
             <ClassIds {client} {labels} classId={c.id} className={c.name} />
             {#if formal}<ClassTasks {client} {labels} classId={c.id} />{/if}
@@ -899,6 +924,10 @@
 </section>
 
 <style>
+  .class-help {
+    display: flex;
+    justify-content: flex-end;
+  }
   .orgs form {
     display: grid;
     gap: var(--space-2);

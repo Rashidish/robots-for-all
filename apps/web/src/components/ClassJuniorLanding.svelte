@@ -51,7 +51,12 @@
   }
 </script>
 
-<details class="class-junior" ontoggle={toggle} data-testid="class-junior-landing">
+<details
+  class="class-junior"
+  ontoggle={toggle}
+  data-testid="class-junior-landing"
+  data-guide="class-junior"
+>
   <summary>{t('account_junior_landing_title')}</summary>
   <p class="muted">{t('account_junior_landing_about')}</p>
   <label class="check">

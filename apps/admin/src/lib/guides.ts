@@ -15,7 +15,8 @@ export const GUIDE_TOOL_PAGES: Record<string, string> = {
   lab: '/electronics/lab/',
   sim: '/code/',
   code: '/code/',
-  tryit: '/machines/crank/'
+  tryit: '/machines/crank/',
+  class: '/account/'
 };
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */
