@@ -1,7 +1,8 @@
 // Orientation videos at build time (board-care spec OV-1 to OV-6): each folder in
 // content/videos checked (check.ts), its video and captions emitted as files on our own domain,
 // its transcript read as text. The live site shows published videos only; the drafts preview
-// shows them all. Back-office review and withdrawal come with OV-a2.
+// shows them all. A withdrawn video is left out of the live site (back office, OV-a2a).
+import { isOff } from '../withdrawn';
 import { captionLangs, type Place, type VideoSpec, videoProblems, videoSize } from './check';
 
 const ROOT = '../../../../content/videos/';
@@ -53,12 +54,20 @@ export interface PageVideo {
   transcriptLang: string;
 }
 
-/** The video for a place, if one may be shown (published, or any on the drafts preview). */
-export function videoFor(place: Place, lang: string, showDrafts: boolean): PageVideo | null {
+/**
+ * The video for a place, if one may be shown: published and not withdrawn, or any on the drafts
+ * preview.
+ */
+export function videoFor(
+  place: Place,
+  lang: string,
+  showDrafts: boolean,
+  withdrawn: (id: string) => boolean = (id) => isOff('video', id)
+): PageVideo | null {
   for (const [id, folder] of folders()) {
     const spec = specs[`${ROOT}${id}/video.json`] as VideoSpec | undefined;
     if (!spec || spec.place !== place) continue;
-    if (!showDrafts && spec.status !== 'published') continue;
+    if (!showDrafts && (spec.status !== 'published' || withdrawn(id))) continue;
     const src = urls[`${ROOT}${id}/${spec.file}`];
     if (!src) continue;
     const langs = captionLangs(folder);

@@ -20,6 +20,7 @@ import { CIRCUIT } from './circuits';
 import { CYBER } from './cyber';
 import { CONTROLLER } from './controllers';
 import { GUIDE } from './guides';
+import { VIDEO } from './videos';
 import { readItems, readLessons } from './review';
 
 export const TYPE_LABELS: Record<WithdrawType, string> = {
@@ -34,7 +35,8 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   circuit: 'Lab circuit',
   cyber: 'Cyber topic',
   controller: 'Controller profile',
-  guide: 'Guide'
+  guide: 'Guide',
+  video: 'Orientation video'
 };
 
 export interface LiveItem {
@@ -51,7 +53,7 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
  * seasons, published Machines, Electronics and Cyber topics, published Electronics maps and
- * published lab circuits, controller profiles and guides.
+ * published lab circuits, controller profiles, guides and orientation videos.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
   const [
@@ -64,7 +66,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     circuits,
     cyber,
     controllers,
-    guides
+    guides,
+    videos
   ] = await Promise.all([
     readLessons(gh),
     gh.listDir('content/worlds'),
@@ -75,7 +78,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     readItems(gh, CIRCUIT),
     readItems(gh, CYBER),
     readItems(gh, CONTROLLER),
-    readItems(gh, GUIDE)
+    readItems(gh, GUIDE),
+    readItems(gh, VIDEO)
   ]);
   const out: LiveItem[] = [];
   for (const l of lessons.filter((x) => x.status === 'published')) {
@@ -105,6 +109,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'controller', id: c.id, label: c.id });
   for (const g of guides.filter((x) => x.status === 'published'))
     out.push({ type: 'guide', id: g.id, label: g.id });
+  for (const v of videos.filter((x) => x.status === 'published'))
+    out.push({ type: 'video', id: v.id, label: `${v.title} (${v.id})` });
   const off = new Set(list.items.map((i) => `${i.type}:${i.id}`));
   return out.filter((i) => !off.has(`${i.type}:${i.id}`));
 }

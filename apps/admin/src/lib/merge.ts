@@ -32,6 +32,7 @@ const RUBRIC_FILE = /^content\/assessment-packs\/rubrics\/[a-z]+(?:-[a-z]+)*\.js
 const CIRCUIT_FILE = /^content\/circuits\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const CONTROLLER_FILE = /^content\/controllers\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 const GUIDE_FILE = /^content\/guides\/[a-z]+\/[a-z]+(?:-[a-z]+)*\.json$/;
+const VIDEO_FILE = /^content\/videos\/[a-z]+(?:-[a-z]+)*\/video\.json$/;
 const EVENT_TEMPLATE_FILE = /^content\/events\/[a-z0-9]+(?:-[a-z0-9]+)*\/template\.json$/;
 
 export interface MergeCheck {
@@ -78,6 +79,7 @@ export async function checkMerge(
           : BADGE_FILE.test(file.filename) ||
               CIRCUIT_FILE.test(file.filename) ||
               GUIDE_FILE.test(file.filename) ||
+              VIDEO_FILE.test(file.filename) ||
               CONTROLLER_FILE.test(file.filename) ||
               MAP_FILE.test(file.filename) ||
               COURSE_FILE.test(file.filename)
@@ -94,7 +96,7 @@ export async function checkMerge(
       : null;
   if (!file || !kind) {
     waiting.push(
-      'it changes more than one content file (lesson, translation, Machines, Electronics or Cyber topic, map, world, lab circuit, guide, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
+      'it changes more than one content file (lesson, translation, Machines, Electronics or Cyber topic, map, world, lab circuit, guide, video, badge, course, course module, assessment pack, rubric, event template, language status or the withdrawn list)'
     );
   } else {
     const [before, after] = await Promise.all([

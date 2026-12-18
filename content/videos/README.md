@@ -15,5 +15,6 @@ content/videos/<id>/
 - `bytes` is the video file's size; a test checks it against the file.
 - Hands and screens only: no children's faces, real names or school logos (OV-6).
 - The script follows the first-time tour and cheat sheet (OV-4).
-- The live site shows a video only once it is `published` with `reviewed_by` set; the drafts
-  preview shows them all. Nothing plays or downloads until the viewer presses Play.
+- The live site shows a video only once it is `published` with `reviewed_by` set and not
+  withdrawn; the drafts preview shows them all. Reviews happen in the back office, *Content →
+  Videos* (OV-a2a). Nothing plays or downloads until the viewer presses Play.

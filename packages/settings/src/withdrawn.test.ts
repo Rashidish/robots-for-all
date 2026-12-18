@@ -41,7 +41,7 @@ describe('withdrawn list (more content spec §2.4)', () => {
   });
 
   it.each([
-    ['an unknown type', { ...item, type: 'video' }, '.type'],
+    ['an unknown type', { ...item, type: 'podcast' }, '.type'],
     ['a template id without its lesson', { ...item, id: 'rhino-parts' }, '.id'],
     ['a short reason', { ...item, reason: 'bad' }, '.reason'],
     ['HTML in the reason', { ...item, reason: '<b>wrong fold line</b>' }, '.reason'],
