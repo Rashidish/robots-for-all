@@ -5298,6 +5298,8 @@
   "lab_pin_shared_button_a": "Shared with button A.",
   "lab_pin_shared_button_b": "Shared with button B.",
   "lab_pin_shared_sensors": "Shared with the board's own compass and motion sensor.",
+  "lab_pin_busy": "Busy now: your program (or the board itself) is using this, so it is greyed out. Using it anyway can make both jobs go wrong.",
+  "lab_pin_busy_short": "busy, shared with the board",
   "lab_pin_fact_power": "Power out at about 3 V for LEDs and sensors. Not for motors or servos: they need a battery pack.",
   "lab_pin_fact_gnd": "Ground (0 V). Every part's − side joins here, and so does a battery pack's −.",
   "lab_view_locked": "This lesson keeps the lab in the {n} view.",

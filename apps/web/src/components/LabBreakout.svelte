@@ -14,7 +14,7 @@
     legChoices,
     pinY
   } from '../lab/breakout';
-  import { pinFact } from '../lab/pin-facts';
+  import { pinBusy, pinFact, type Sharer } from '../lab/pin-facts';
   import type { Circuit } from '../../../../packages/circuit/src/model';
   import type { PartKind } from '../../../../packages/circuit/src/parts';
 
@@ -34,6 +34,8 @@
     onjoin: (part: string, pin: string, point: string) => boolean;
     /** Put a resistor in between: the resistor's free leg to pick next, or null. */
     onresistor: (part: string, pin: string) => Leg | null;
+    /** What the chosen program keeps busy: pins shared with it are greyed (MB-5). */
+    busy?: Set<Sharer>;
   }
   let {
     breakout,
@@ -44,7 +46,8 @@
     partName,
     onchoose,
     onjoin,
-    onresistor
+    onresistor,
+    busy = new Set<Sharer>()
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const B = BREAKOUT;
@@ -53,6 +56,7 @@
   /** The micro:bit pin whose facts are shown (EL-25). */
   let fact = $state<string | null>(null);
   const factText = $derived(fact ? pinFact(fact, t) : null);
+  const isBusy = (name: string) => breakout.hub?.kind === 'microbit' && pinBusy(name, busy);
   const showFact = (name: string) => (fact = fact === name ? null : name);
   const choices = $derived(picking ? legChoices(circuit, picking.part, picking.pin) : []);
   const kindOf = (id: string) => circuit.parts.find((p) => p.id === id)?.kind ?? null;
@@ -135,6 +139,8 @@
         rx="4"
         class={p.usable ? 'pad' : 'pad unused'}
         class:fact={fact === p.name}
+        class:busy={isBusy(p.name)}
+        data-busy={isBusy(p.name) ? 'true' : undefined}
         onclick={() => {
           if (breakout.hub?.kind === 'microbit') showFact(p.name);
         }}
@@ -194,13 +200,22 @@
   <div class="pin-facts" role="group" aria-label={t('lab_pin_facts')}>
     <span class="pin-facts-label">{t('lab_pin_facts')}:</span>
     {#each breakout.pins as p (p.name)}
-      <button type="button" aria-pressed={fact === p.name} onclick={() => showFact(p.name)}>
-        {p.name}
+      <button
+        type="button"
+        aria-pressed={fact === p.name}
+        class:busy={isBusy(p.name)}
+        aria-label={isBusy(p.name) ? `${p.name}: ${t('lab_pin_busy_short')}` : undefined}
+        onclick={() => showFact(p.name)}
+      >
+        {p.name}{#if isBusy(p.name)}<span aria-hidden="true"> ⚠</span>{/if}
       </button>
     {/each}
   </div>
   {#if fact && factText}
-    <p class="fact-text" aria-live="polite"><strong>{fact}</strong>: {factText}</p>
+    <p class="fact-text" aria-live="polite" data-testid="lab-pin-fact">
+      <strong>{fact}</strong>: {factText}
+      {#if isBusy(fact)}<span class="busy-note">⚠ {t('lab_pin_busy')}</span>{/if}
+    </p>
   {/if}
 {/if}
 
@@ -290,6 +305,20 @@
   }
   .pad {
     cursor: pointer;
+  }
+  .pad.busy {
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 2;
+    opacity: 0.6;
+  }
+  .pin-facts button.busy {
+    color: var(--color-muted);
+    background: var(--color-surface-2);
+  }
+  .busy-note {
+    display: block;
+    font-weight: 600;
   }
   .pad.fact {
     stroke: var(--color-on-banner);

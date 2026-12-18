@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.05 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.06 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -142,6 +142,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B412 | **Pinout card and Junior picture** (MB-a3): print the pinout card on A5 on a school printer. Does it fit one page? Can the numbers and pin names be read from arm's length? Stick it in a kit box lid. Show a Grade R–2 group the *Meet your board* picture on Junior *Code* with the sound on: can they point to the buttons and lights and shake a real board? | |
 | B413 | **Board protection parts** (BC-c): check the four new parts' prices in two shops (anti-static bag, clear case for the micro:bit and motor board, insulated battery holder with a switch and cover, storage box with a slot per board) and correct `content/parts/catalogue.json`. Does a case fit the micro:bit with the motor board and still leave the pins usable? Then add the four parts to the Sakha kit in the back office. | |
 | B414 | **Damage warnings and care check** (BC-b): in the lab, a Grade 6 learner wires a short and a motor on the micro:bit's 3V. Do they read *This would damage a real board* and follow *Find out why*? A teacher does a stock take of a cupboard of kits on a cheap phone. Is the care check quick (bag, case, battery holder), and is *Why did it break?* easy to answer? | |
+| B415 | **Shared pins** (MB-b1): with *Show all pins* on, a Grade 7 learner taps P3 and P5 in the lab. Do the greyed pins and *Busy now* make sense? Do they understand that `display.off()` frees the display pins? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -530,6 +531,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.02 | 2026-12-18 | B411: the micro:bit board map and Find it (MB-a2) |
 | 4.03 | 2026-12-18 | B412: the pinout card and the Junior Meet your board picture (MB-a3) |
 | 4.04 | 2026-12-18 | B413: board protection parts and prices (BC-c) |
+| 4.06 | 2026-12-18 | B415: shared pins greyed in the lab (MB-b1) |
 | 4.05 | 2026-12-18 | B414: damage warnings in the lab and the inventory care check (BC-b) |
 | 4.00 | 2026-12-18 | B409: Board care poster, checklist and Junior picture (BC-a3) |
 | 3.99 | 2026-12-18 | B408: Board care first (BC-a2) |

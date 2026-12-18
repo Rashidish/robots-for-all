@@ -31,6 +31,7 @@
   import { joinGrounds, joinLeg, layoutBreakout, pointOf } from '../lab/breakout';
   import { milliamps, statusOf, warnings } from '../lab/status';
   import { damageTopic } from '../lab/damage';
+  import { sharersInUse } from '../lab/pin-facts';
   import { kitFor } from '../lab/library';
   import LabLibrary from './LabLibrary.svelte';
   import { LAB_VIEWS, saveView, startView, type LabView } from '../lab/view';
@@ -223,6 +224,13 @@
   let saved = $state<SavedCircuit[]>([]);
   let saveName = $state('');
   let programId = $state('');
+  // MB-5: what the chosen program keeps busy, so the breakout greys the pins it shares.
+  const pinsBusy = $derived.by(() => {
+    const chosen = programId
+      ? labPrograms(store() ?? undefined).find((p) => p.id === programId)
+      : undefined;
+    return sharersInUse(chosen ? programCode(chosen.program) : null);
+  });
 
   /**
    * Snapshots (EL-30): the three views as pictures with the circuit and the program, kept on
@@ -1067,6 +1075,7 @@
         onchoose={(id) => (selected = id)}
         onjoin={joinFromBreakout}
         onresistor={resistorBetween}
+        busy={pinsBusy}
       />
     </div>
     {#if !circuit.parts.length}

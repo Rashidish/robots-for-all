@@ -49,3 +49,23 @@ export function pinFact(name: string, t: (key: string) => string): string | null
   const can = `${t('lab_pin_can')} ${f.can.map((c) => t(`lab_pin_${c}`)).join(', ')}.`;
   return f.shared ? `${can} ${t(f.shared)}` : can;
 }
+
+export type Sharer = NonNullable<PinFact['shared']>;
+
+/**
+ * What on the board a program keeps busy (board care MB-5): the display unless the program
+ * switches it off, a button when the program reads it, and the board's own sensors always.
+ */
+export function sharersInUse(code: string | null): Set<Sharer> {
+  const busy = new Set<Sharer>(['lab_pin_shared_sensors']);
+  if (!code || !/\bdisplay\.off\(\)/.test(code)) busy.add('lab_pin_shared_display');
+  if (code && /\bbutton_a\b/.test(code)) busy.add('lab_pin_shared_button_a');
+  if (code && /\bbutton_b\b/.test(code)) busy.add('lab_pin_shared_button_b');
+  return busy;
+}
+
+/** True when the pin's other job is busy, so the lab greys it out with the reason. */
+export function pinBusy(name: string, busy: Set<Sharer>): boolean {
+  const shared = PIN_FACTS[name]?.shared;
+  return !!shared && busy.has(shared);
+}
