@@ -25,6 +25,7 @@ const pages = [
   '/ai/words/',
   '/ai/predict/',
   '/ai/robots/',
+  '/ai/line/',
   '/ai/sensors/',
   '/foundation/',
   '/courses/',
