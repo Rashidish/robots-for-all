@@ -28,7 +28,7 @@ interface Props {
   bare?: boolean;
   /** A Junior screen (junior-tab JT-5, JT-6): the Junior frame with its Home button, spoken prompt
    * and grown-up gate, in place of the header, banner, footer, bottom menu and back links. */
-  junior?: { say: string };
+  junior?: { say: string; grown?: { href: string; label: string }[] };
 }
 
 const {
@@ -73,7 +73,7 @@ const fullTitle = title ? `${title} · ${m.app_name()}` : `${m.app_name()}: ${m.
     <a class="skip-link" href="#main">
       {m.skip_link()}
     </a>
-    {!bare && junior && <JuniorFrame say={junior.say} />}
+    {!bare && junior && <JuniorFrame say={junior.say} grown={junior.grown ?? []} />}
     {!bare && !junior && <SiteHeader />}
     {!bare && !junior && <Banner />}
     <main id="main" tabindex="-1" class:list={[{ wide }]} data-space={space}>

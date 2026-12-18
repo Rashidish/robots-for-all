@@ -187,12 +187,25 @@ const readyLabels = Object.fromEntries(
 const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
   data.controllers.includes(b.id)
 );
+// Junior lessons are Junior screens (junior-tab JT-8): the Junior frame, with the lesson list by
+// grade in its grown-ups' corner, in place of the site's header and back link.
+const juniorFrame =
+  data.phase === 0
+    ? {
+        junior: {
+          say: data.title,
+          grown: [{ href: '/junior/teacher/#lessons', label: m.teacher_lessons_title() }]
+        }
+      }
+    : {};
 ---
 
-<BaseLayout title={data.title}>
-  <p class="back">
-    <a href={localHref('/lessons/')}>← {m.lesson_back()}</a>
-  </p>
+<BaseLayout title={data.title} {...juniorFrame}>
+  {data.phase !== 0 && (
+    <p class="back">
+      <a href={localHref('/lessons/')}>← {m.lesson_back()}</a>
+    </p>
+  )}
 
   {withdrawnHere && (
     <p class="draft" role="note">

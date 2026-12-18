@@ -29,9 +29,15 @@ const obsLabels = Object.fromEntries(
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
 // Junior lessons with a picture check (impact reporting IR-5b), for the check recorder.
-const checkLessons = (await getLessons())
+const lessons = await getLessons();
+const checkLessons = lessons
   .filter((l) => l.data.junior_check.length > 0)
   .map((l) => ({ id: l.id, title: l.data.title, total: l.data.junior_check.length }));
+// The Junior lessons by grade (junior-tab JT-8): Grade R is 0. A lesson for two grades is under both.
+const juniorLessons = lessons.filter((l) => l.data.phase === 0);
+const lessonGrades = [...new Set(juniorLessons.flatMap((l) => l.data.grades))].sort(
+  (a, b) => a - b
+);
 const kindName = (x: (typeof missions)[number]) =>
   x.kind === 'pattern'
     ? m.teacher_kind_pattern()
@@ -49,10 +55,30 @@ const kindName = (x: (typeof missions)[number]) =>
 
 <BaseLayout title={m.teacher_title()} space="schools">
   <p class="back">
-    <a href={localHref('/junior/code/')}>← {m.junior_title()}</a>
+    <a href={localHref('/junior/')}>← {m.junior_back_home()}</a>
   </p>
   <h1>{m.teacher_title()}</h1>
   <p>{m.teacher_intro()}</p>
+
+  <section id="lessons" aria-labelledby="lessons-title">
+    <h2 id="lessons-title">{m.teacher_lessons_title()}</h2>
+    <p>{m.teacher_lessons_about()}</p>
+    {lessonGrades.map((g) => (
+      <>
+        <h3>{gradesText([g])}</h3>
+        <ul class="links" data-testid={`junior-lessons-${g}`}>
+          {juniorLessons
+            .filter((l) => l.data.grades.includes(g))
+            .map((l) => (
+              <li>
+                <a href={localHref(`/lessons/${l.id}/`)}>{l.data.title}</a>
+                {l.data.caps.length > 0 && <span class="muted"> · {l.data.caps.join(', ')}</span>}
+              </li>
+            ))}
+        </ul>
+      </>
+    ))}
+  </section>
 
   <section aria-labelledby="printables-title">
     <h2 id="printables-title">{m.teacher_printables_title()}</h2>
