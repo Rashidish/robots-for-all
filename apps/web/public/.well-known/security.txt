@@ -1,0 +1,8 @@
+# How to report a security problem in Robots For All (RFC 9116; resilience and security RS-31).
+# Please read the policy first: no real children's or other people's data, no denial of service,
+# no social engineering, no physical tests.
+Contact: mailto:security@robotsforall.org.za
+Policy: https://robotsforall.org.za/security/
+Preferred-Languages: en
+Canonical: https://robotsforall.org.za/.well-known/security.txt
+Expires: 2027-11-30T22:00:00.000Z

@@ -853,7 +853,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [ ] ⏸ **RS-f2 (owner):** a staging copy on the planned Supabase plan with pooling, test accounts for the signed-in calls, the runs from two or three machines, the breaking point and fix recorded in `docs/load-tests.md`, and the live server's capacity (RS-6, from the live sessions spike).
 - [ ] **RS-h: scan the running site and a way to report problems** (RS-30, RS-31):
   - [ ] **RS-h1: ZAP baseline scan** of the drafts site after each deploy and weekly (passive only, image pinned to its digest, new high-risk findings fail, `.zap/rules.tsv` for accepted ones with a reason, report kept 90 days); never the live site or the back office.
-  - [ ] **RS-h2: `security.txt` and `/security/`** (RFC 9116 fields, an expiry check in CI, the plain-words reporting page without the safe-harbour clause, reports to the owner and a critical back-office alert); the clause is added once the lawyer approves (lawyer review §3.5).
+  - [x] **RS-h2: `security.txt` and `/security/`** (2026-12-18, #PRUMfh; the safe-harbour clause waits for the lawyer) (RFC 9116 fields, an expiry check in CI, the plain-words reporting page without the safe-harbour clause, reports to the owner and a critical back-office alert); the clause is added once the lawyer approves (lawyer review §3.5).
   - ⏸ **Owner:** the `security@robotsforall.org.za` mailbox (with the own email on the domain).
 - [ ] ⏸ **Owner:** tabletop exercise, independent penetration test, provider security reviews (RS-19, RS-20).
 

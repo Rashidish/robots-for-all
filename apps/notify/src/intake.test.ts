@@ -7,19 +7,24 @@ import {
   cleanSubject,
   domainOf,
   MAX_EMAIL_BYTES,
-  receiveAlertEmail
+  receiveAlertEmail,
+  SECURITY_SENDER,
+  SECURITY_SUBJECT
 } from './intake';
 
 const PASS =
   'mx.cloudflare.net; dkim=pass header.d=cloudflare.com header.s=cf2024-1; dmarc=pass header.from=notify.cloudflare.com; spf=pass smtp.mailfrom=notify.cloudflare.com';
 
-const mail = (over: { from?: string; auth?: string; subject?: string; size?: number } = {}) => {
+const mail = (
+  over: { from?: string; to?: string; auth?: string; subject?: string; size?: number } = {}
+) => {
   const seen = { rejected: '', forwarded: '' };
   const headers = new Headers();
   if (over.auth !== '') headers.set('authentication-results', over.auth ?? PASS);
   headers.set('subject', over.subject ?? 'Your Worker is failing');
   const message: AlertEmail = {
     from: over.from ?? 'noreply@notify.cloudflare.com',
+    ...(over.to ? { to: over.to } : {}),
     headers,
     rawSize: over.size ?? 4000,
     setReject: (r) => {
@@ -126,5 +131,33 @@ describe('receiving', () => {
       Promise.resolve()
     );
     expect(r).toBe('recorded');
+  });
+});
+
+describe('security reports (RS-31)', () => {
+  it('records a critical alert from any sender, keeping nothing of the report', async () => {
+    const { message, seen } = mail({
+      from: 'Someone <someone@example.com>',
+      to: 'security@alerts.robotsforall.org.za',
+      auth: '',
+      subject: 'XSS on /projects/ by Jane Doe +27 82 000 0000'
+    });
+    const recorded: unknown[] = [];
+    const result = await receiveAlertEmail(message, {}, (...args) => {
+      recorded.push(args);
+      return Promise.resolve();
+    });
+    expect(result).toBe('recorded');
+    expect(recorded).toEqual([['critical', SECURITY_SENDER, SECURITY_SUBJECT]]);
+    expect(seen.rejected).toBe('');
+    expect(seen.forwarded).toBe('');
+  });
+
+  it('still sender-checks mail to the alerts address', async () => {
+    const { message } = mail({
+      from: 'someone@example.com',
+      to: 'alerts@alerts.robotsforall.org.za'
+    });
+    expect(await receiveAlertEmail(message, {}, () => Promise.resolve())).toBe('refused');
   });
 });
