@@ -1,0 +1,47 @@
+---
+// Robots that learn (docs/specs/ai-lab.md AI-16, AI-17): path finding and a maze learner on a grid; nothing leaves this phone
+// (AI-6). Shown with the AI Lab switch.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+// The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)(
+        Object.fromEntries(['n', 'col', 'row', 'what', 'score', 'best'].map((k) => [k, `{${k}}`]))
+      )
+    ])
+);
+---
+
+<BaseLayout title={m.ai_robots_title()}>
+  <h1>{m.ai_robots_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.ai_robots_intro()}</p>
+      <div class="ai-robots" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.ai_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.ai-robots');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../../../components/ai/RobotLab.svelte')]).then(
+      ([{ mount }, { default: RobotLab }]) => {
+        target.replaceChildren();
+        mount(RobotLab, { target, props: { labels } });
+      }
+    );
+  }
+</script>
