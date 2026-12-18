@@ -6,12 +6,15 @@ import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
 import { getMachines } from '../../machines/load';
-import { featureOn } from '../../site';
+import { featureOn, moduleShown } from '../../site';
+import { isJuniorLesson } from '../../junior/tab';
 
-const lessons = await getLessons();
+// Junior lessons (phase 0) live in the Junior tab only (junior-tab JT-2); this list links to the tab.
+const allLessons = await getLessons();
+const lessons = allLessons.filter((l) => !isJuniorLesson(l.data));
 const machines = (await getMachines()).map((t) => ({ id: t.id, title: t.data.title }));
 // Titles in this page's language where a translation may be shown (spec §2.7).
-const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), lessons)));
+const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), allLessons)));
 ---
 
 <BaseLayout title={m.lessons_title()}>
@@ -20,6 +23,11 @@ const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), le
   <p>
     <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
   </p>
+  {moduleShown('junior') && (
+    <p>
+      <a href={localHref('/junior/')}>{m.lessons_junior_link()}</a>
+    </p>
+  )}
   {featureOn('caps_page') && (
     <p>
       <a href={localHref('/caps/')}>{m.lessons_caps_link()}</a>

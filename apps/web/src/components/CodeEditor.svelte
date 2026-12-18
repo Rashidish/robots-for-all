@@ -89,8 +89,9 @@
   let workspace: Blockly.WorkspaceSvg | undefined;
 
   let tab = $state<'blocks' | 'python'>('blocks');
-  // Junior in the same language as this page (/zu/code/ → /zu/junior/code/).
-  const juniorHref = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/junior/code/`;
+  // The Junior tab in the same language as this page (/zu/code/ → /zu/junior/). Its home, not the
+  // picture blocks: Junior items are linked from the Junior tab only (junior-tab JT-2).
+  const juniorHref = `${typeof location === 'undefined' ? '' : (/^\/[a-z]{2,3}(?=\/code\/)/.exec(location.pathname)?.[0] ?? '')}/junior/`;
   /** 'python' once the learner chooses to type Python instead of using blocks. */
   let mode = $state<'blocks' | 'python'>('blocks');
   /**

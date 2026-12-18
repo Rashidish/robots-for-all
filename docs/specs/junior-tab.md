@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.4 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -55,6 +55,7 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-17 | JT-b built: Junior lessons out of the lessons list (with its CAPS code filter), the code editor links to the tab's home, and a build check in CI; a Junior lesson's Try at home page counts as part of the lesson |
 | 0.4 | 2026-12-17 | JT-a2 built: the editor at `/junior/code/`, stories at `/junior/stories/`, part cards at `/junior/parts/`, the teacher's page at `/junior/teacher/`; `/code/junior/…` redirects (301) |
 | 0.3 | 2026-12-17 | JT-a1 built: the tab and home at `/junior/` (tiles say their name on the first tap, open on the second, a long press or Enter); the pages under `/code/junior/` move in JT-a2 |
 | 0.2 | 2026-12-16 | JT-7: Junior sign-in by two pictures and four number tiles plus the picture PIN; signed out, the first 5 of each tile (access and profile spec) |

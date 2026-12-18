@@ -208,16 +208,17 @@ test.describe('pages on a 360 px phone', () => {
     await expect(page.getByText('No lessons match these filters.')).toBeVisible();
   });
 
-  test('the CAPS reference page is blocked until further notice; the lessons still filter by code', async ({
+  test('the CAPS reference page is blocked until further notice, with its links hidden', async ({
     page
   }) => {
     // Owner, 2026-12-17: /caps/ blocked behind the caps_page switch (off), with its links hidden.
     const res = await page.goto('/caps/');
     expect(res?.status()).toBe(404);
-    await page.goto('/lessons/?grade=1&caps=R.5');
-    await expect(page.getByLabel('CAPS code')).toHaveValue('R.5');
-    await expect(page.getByRole('link', { name: 'Build a robot model' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Crank-powered waving rhino' })).toBeHidden();
+    // Only Junior lessons carry CAPS Foundation codes, and they live in the Junior tab (JT-2), where
+    // the teacher's mission planner filters by code; the lessons list has no code filter now.
+    await page.goto('/lessons/');
+    await expect(page.getByRole('link', { name: 'Crank-powered waving rhino' })).toBeVisible();
+    await expect(page.getByLabel('CAPS code')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'What the CAPS codes mean' })).toHaveCount(0);
     await expect(page.locator('footer a[href$="/caps/"]')).toHaveCount(0);
   });

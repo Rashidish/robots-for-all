@@ -152,12 +152,16 @@ test.describe('Junior (Grades R–2)', () => {
     await expect(blocks.getByRole('button', { name: 'Go up', exact: true })).toHaveCount(0);
   });
 
-  test('the code editor links to Junior, and Junior works offline after a visit', async ({
+  test('the code editor links to the Junior tab, and Junior works offline after a visit', async ({
     page,
     context
   }) => {
     await page.goto('/code/');
+    // The Junior tab's home, not the picture blocks themselves (junior-tab JT-2).
     await page.getByRole('link', { name: 'Junior' }).click();
+    await expect(page).toHaveURL(/\/junior\/$/);
+    await page.getByTestId('junior-tile-code').focus();
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/junior\/code\/$/);
     await expect(page.getByRole('heading', { name: 'Bee to the flower' })).toBeVisible();
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -293,9 +297,8 @@ test.describe('Junior lessons (step 8)', () => {
   test('a Grade R lesson shows Junior, Grade R and its CAPS codes, and opens its mission and sheet', async ({
     page
   }) => {
-    await page.goto('/lessons/?grade=0');
-    await expect(page.getByRole('link', { name: 'What is a robot?' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Rolling cardboard cart' })).toBeHidden();
+    await page.goto('/junior/build/');
+    await expect(page.getByRole('link', { name: 'Rolling cardboard cart' })).toHaveCount(0);
     await page.getByRole('link', { name: 'What is a robot?' }).click();
     await expect(page.getByRole('heading', { name: 'What is a robot?', level: 1 })).toBeVisible();
     const facts = page.locator('.facts');
@@ -321,11 +324,16 @@ test.describe('Junior lessons (step 8)', () => {
     await expect(page.getByText('Well done! The best way!')).toBeVisible({ timeout: 10_000 });
   });
 
-  test('Junior lessons list first, by grade and along their chain, and lead to Grade 3', async ({
+  test('Junior lessons sit in the Junior tab, by grade and along their chain, and lead to Grade 3', async ({
     page
   }) => {
+    // The lessons list keeps them out and points to the Junior tab instead (junior-tab JT-2).
     await page.goto('/lessons/');
-    const titles = await page.locator('[data-lesson] h2').allTextContents();
+    await expect(page.getByRole('link', { name: 'What is a robot?' })).toHaveCount(0);
+    await page.getByRole('link', { name: /Grades R–2: the Junior tab/ }).click();
+    await expect(page).toHaveURL(/\/junior\/$/);
+    await page.goto('/junior/build/');
+    const titles = await page.getByTestId('junior-build').getByRole('link').allTextContents();
     expect(titles.slice(0, 6).map((t) => t.trim())).toEqual([
       'What is a robot?',
       'Tap it and it moves',
