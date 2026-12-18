@@ -796,6 +796,13 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await expect(page.getByText(/Not for motors or servos/)).toBeVisible();
     await facts.getByRole('button', { name: 'P0', exact: true }).click();
     await expect(page.getByText(/touch, servo and dimming/)).toBeVisible();
+    // MB-5: pins shared with the display or the board's sensors are greyed, with the reason.
+    await page.getByLabel('Show all pins').check();
+    await facts.getByRole('button', { name: 'P3: busy, shared with the board' }).click();
+    await expect(page.getByTestId('lab-pin-fact')).toContainText('Shared with the LED display');
+    await expect(page.getByTestId('lab-pin-fact')).toContainText('Busy now');
+    await facts.getByRole('button', { name: 'P8', exact: true }).click();
+    await expect(page.getByTestId('lab-pin-fact')).not.toContainText('Busy now');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
   });
