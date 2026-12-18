@@ -19,7 +19,8 @@ export const AI_TOPIC_CHECKLIST: { key: string; label: string }[] = [
   },
   {
     key: 'no_brands',
-    label: 'No AI products, companies or real people named or shown, and no made-up quotes'
+    label:
+      'No AI products or companies named, no real people shown or quoted (the history fact may name a person from history), and no made-up quotes'
   },
   {
     key: 'picture_no_words',
