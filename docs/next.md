@@ -807,8 +807,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### AI Lab (spec `docs/specs/ai-lab.md` v0.1, approved in principle 2026-12-17)
 
-- [x] **AI-a1: the AI Lab tab and switches** (AI-1, AI-15; 2026-12-18, #PRUMfk): `/ai/` in *Menu*, home page tiles (Machines, Electronics, Cyber, AI Lab, Junior), modules `ai_lab`, `ai_lab_sound`, `ai_lab_camera` (the last two behind legal switches) and platform switches for `ai_lab` (off until the trainers exist) and `junior`, `ai: []` in lesson front matter.
-- [ ] **AI-a2: trainers' shared parts** (AI-2 to AI-6): on-device model storage, the shared trainer screens (collect, train, test, improve), the *when the AI sees* blocks, model card.
+- [x] **AI-a1: the AI Lab tab and switches** (AI-1 to AI-3, AI-5; 2026-12-18, #PRUMfk): `/ai/` in *Menu*, home page tiles (Machines, Electronics, Cyber, AI Lab, Junior), modules `ai_lab`, `ai_lab_sound`, `ai_lab_camera` (the last two behind legal switches) and platform switches for `ai_lab` (off until the trainers exist) and `junior`, `ai: []` in lesson front matter.
+- [ ] **AI-a2: trainers' shared parts** (AI-4, AI-6, AI-15): on-device model storage, the shared trainer screens (collect, train, test, improve), the *when the AI sees* blocks, model card.
 - [ ] **AI-b: movement** (AI-7, AI-27): the phone's motion sensor and the micro:bit, models running on the micro:bit V2 in MicroPython, Pico and ESP32 from controller profiles, the strap in the parts catalogue.
 - [ ] **AI-c: drawing, words, prediction** (AI-8, AI-9, AI-11): drawing trainer, word trainer and the scam detector, line fitting.
 - [ ] **AI-d: sensors and the phone as the brain** (AI-10, AI-14).
