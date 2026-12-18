@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.18 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.19 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -155,6 +155,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B425 | **The security scan** (RS-h1, after the next deploy of `main`): open the *ZAP scan* run in GitHub Actions. Did it scan the drafts site (or skip with the Access notice until the service token is saved)? Is the summary readable, is the report kept, and are any medium findings worth fixing? With the token saved, does the next run get past Access? | |
 | B426 | **Back-office guides** (GD-d4c): on a phone and a laptop, open *How do I…?* in the back office. For each guide, does *Show me* land on the right part of the page, outlined, and do the words match what you see? Are the steps right for someone new to the back office? Approve each guide under *Guides* once it is right. | |
 | B427 | **AI Lab tab** (AI-a1): on a 360 px phone, open the home page on the drafts preview. Are the tiles in the right order (Machines, Electronics, Cyber, AI Lab, Junior)? Does *Menu* show AI Lab after Cyber, and does `/ai/` read clearly, with the device-only note? On the live site with `ai_lab` off, is the tile hidden? In the back office, do the `ai_lab_sound` and `ai_lab_camera` modules stay off until their legal switches are signed off? | |
+| B428 | **Drawing trainer** (AI-a2b): on a 360 px phone, open `/ai/draw/`. Draw five circles and five zig-zags with a finger, train, then test. Does the AI tell your shapes apart, and do the certainty bars and the *sure enough* slider make sense to a learner? Is the model card's wording clear? After *Clear my examples*, are the drawings gone from the phone? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -551,6 +552,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.16 | 2026-12-18 | B425: the security scan (RS-h1) |
 | 4.17 | 2026-12-18 | B426: back-office guides (GD-d4c) |
 | 4.18 | 2026-12-18 | B427: the AI Lab tab (AI-a1) |
+| 4.19 | 2026-12-18 | B428: the drawing trainer (AI-a2b) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |
