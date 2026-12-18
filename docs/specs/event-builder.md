@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.24 · **Date:** 2026-12-12 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.26 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -68,6 +68,29 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 | EV-31 | Only competition managers make, change and publish templates; organisers change only organiser settings. |
 | EV-32 | **Switches** (owner, 2026-12-12): hosted events need the competitions master switch and their own `hosted_events` switch; who may run them follows competitions CP-38 (per kind of organiser and per organisation); switching off mid-event follows CP-39. `guest_teams` is unchanged. |
 
+### 4.4 QR check-in, tickets and payments (owner, 2026-12-17 and 2026-12-18)
+
+| ID | Requirement |
+|---|---|
+| EV-33 | **Event pass:** everyone taking part or attending (participants, coaches, judges and referees, inspectors, volunteers, organisers, ticket holders) has an event pass in the app: a QR code holding only a random signed ID (never a name), changing every few seconds, good once per day, cancellable. A printed pass (from the confirmation message) works as a backup. |
+| EV-34 | **Desk scans the pass:** a volunteer with the *check-in* role scans passes with the desk phone's camera; this proves the person is there. **Self check-in** for queues: people scan a code on the desk screen that changes every 30 seconds, so a photographed code is useless. The existing tick box stays as the fallback for a flat or forgotten phone. |
+| EV-35 | **Team pass:** a coach (or a parent, for families) checks in the whole team with one scan and ticks off the members present on screen; learners never need their own phone. A guest team checks in through its team leader's pass only once every member's consent is recorded (EV-30). |
+| EV-36 | **The scan unlocks the role for the day:** judges and referees get their scoring screens and assigned rounds, coaches their team's schedule and results, volunteers their station, organisers the live dashboard; scanning out at the end checks them out. |
+| EV-37 | **Works offline:** the desk phone checks a pass's signature without signal (as the offline judge app does) and syncs when back online; a pass used twice is flagged when the scans meet. |
+| EV-38 | **Live attendance** for the organiser by role: checked in, not yet arrived, no-shows, arrival times; counts into impact reporting (groups under 10 hidden). |
+| EV-39 | **Ticket types** per event: free; paid (spectator tickets, team or learner entry fees, early-bird prices, end dates); group and school bookings (a teacher books a number of seats; *pay by invoice* holds them until payment is marked received, for schools paying by EFT or purchase order); complimentary (judges, volunteers, VIPs, sponsors); **sponsored tickets** (*Sponsor a ticket*, so a learner who can't pay gets in); capacity per ticket type, sold-out and a **waiting list** that offers freed seats in turn. Every ticket is an event pass (EV-33). |
+| EV-40 | **Public event page and the app link both ways:** every event in the app has *Public page* (opens the event's public page on our own site) and *Share* (WhatsApp, email, copy link); the public page has *Open in the app*. Anyone can open the public page from a link. |
+| EV-41 | **Buying online:** adults only (as the kit store). In the app, or on the public page with just an email address (no account needed); the ticket arrives as a link and QR pass with *Add to the app*, and appears in the app once the buyer signs in with that email. Children attend on an adult's ticket or through their team. Buyers give only name and email (and the number of seats). |
+| EV-42 | **Payments through the shop service** (`apps/shop`, the only holder of payment keys): the payment provider's hosted checkout; no card data ever reaches us. **Our own events:** money comes to Robots For All. **Outside organisers' events:** money goes **straight to the organiser's own payment account**, linked through the provider; we never hold their money. |
+| EV-43 | **Door sales on our platform:** volunteers with the *door sales* role sell walk-in tickets on the desk phone: **pay by link** (a payment QR the buyer scans and pays on their own phone; no card machine needed), **card machine** (the provider's, where the organiser has one), or **cash** (recorded, works offline, syncs later). The pass is issued at once. For outside organisers, card and link payments go to their account and the cash is theirs. |
+| EV-44 | **Cash-up** at the end of the day per desk and per person: tickets sold, card, link, cash, refunds, and what should be in the cash box; a difference must be explained; every door sale, refund and cash entry is in the audit log. |
+| EV-45 | **Refunds and transfers:** a cancelled event refunds every paid ticket automatically; a ticket holder can transfer a ticket to another person; change-of-mind refunds follow the event's refund rule, with wording checked by the lawyer (lawyer review §3.9). A refund or transfer cancels the old pass. |
+| EV-46 | **Booking fee:** set in the back office as a fixed amount or a percentage per paid ticket, with different rates per kind of organiser (for example zero for schools and NPOs); the organiser chooses whether the buyer or the organiser pays it. On outside organisers' events the fee comes off as a **split payment** at the provider before the money lands; where a provider can't split, we invoice the organiser monthly. |
+| EV-47 | **Event services as a priced menu:** every event function offered to organisers (QR check-in, ticket sales, door sales, judging app, timers and score sheets, knockouts, big screen, branding, badges and certificates, results exports, and other blocks) is an item with its **own on/off switch and its own price** in the back office: free, fixed per event, per participant or per ticket sold; **packages** (for example Basic, Standard, Pro) on top of the module packages (modules spec); discounts per kind of organiser and sponsor-paid events. The organiser picks the items, sees the total, and pays before the event opens (online, or by invoice and EFT for schools). |
+| EV-48 | **Our own events are free by default**, with a back-office setting per event to charge when needed (tickets, entry fees or a booking fee). Schools' in-class and class competitions stay free, so taking part in learning is never paid (CLAUDE.md §2.6). |
+| EV-49 | **Organiser dashboard:** tickets sold by type, money in, door sales, refunds, no-shows, booking fees, the services bought, and a payout statement for their books (CSV and PDF). |
+| EV-50 | **Switches:** modules `event_checkin_qr`, `event_tickets`, `event_door_sales`, `event_booking_fee` and `event_services_pricing`, each on or off for the platform and per kind of organiser and organisation (modules spec). **Paid tickets and door sales** are behind the legal switch `event_payments`, off until the lawyer signs off the checkout, refund and cash wording; **outside organisers selling paid tickets** are behind their own switch `event_payments_external`. Free events, free tickets and QR check-in work with both legal switches off. |
+
 ## 5. Non-functional requirements
 
 - **Phones:** every organiser and referee screen at 360 px; the template builder is a back-office (laptop) tool.
@@ -93,6 +116,12 @@ Today each format (timed run, showcase, match play, simulator challenge) is hard
 | A template with harmful settings (for example public names) | Settings that touch children's data are limited by the block schema; templates are reviewed before publishing |
 | Organiser misuse | Verified organisations only; audit log on every event change and export |
 | Outside branding misuse | Logos uploaded as plain SVG or small PNG (as sponsors, CPT-7), shown only from our domain |
+
+| Card data | Never touches us: the provider's hosted checkout and card machine only (EV-42, EV-43) |
+| Money for outside organisers | Goes straight to their own provider account; we never hold it (EV-42); our fee by split payment or monthly invoice (EV-46) |
+| Fake, copied or shared tickets | Signed passes that change every few seconds, good once a day, cancelled on refund or transfer; a pass used twice is flagged (EV-33, EV-37) |
+| Door cash going missing | Door sales only by the *door sales* role, every entry audited, cash-up per desk and person with differences explained (EV-44) |
+| Buyers' personal data | Name and email only, adults only; children never buy (EV-41) |
 
 **Legal switch** (CLAUDE.md §7): guest-team registration and external organisers are built behind the back-office legal switch **`guest_teams`**, off until the lawyer's sign-off is recorded; the server checks it. Platform teams (today's accounts) don't need it. The questions are in `docs/legal/lawyer-review.md` §3.2. The site switch **`guest_teams`** (back office: Site settings) also hides the registration page and the organiser's guest panel until it is switched on.
 
@@ -121,6 +150,9 @@ One PR per step; ⏸ marks a stop for review.
 6. **EV-f: branding, certificates, awards and exports** (EV-24 to EV-27).
 7. **EV-g: the Robotics for Good 2026–27 template** in `content/events/rfg-2026-27/`, from the rulebook (V11) and organiser guidelines, `in_review`.
 8. ⏸ **Owner review**, then a rehearsal event with an external organiser.
+9. **EV-h: QR check-in** (EV-33 to EV-38, EV-40): event passes, desk and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, the public page link.
+10. **EV-i: tickets and payments** (EV-39, EV-41 to EV-46, EV-48, EV-49): ticket types, buying online through the shop service, door sales and cash-up, refunds and transfers, booking fees, organiser dashboard; behind `event_payments` and `event_payments_external`.
+11. **EV-j: event services menu** (EV-47, EV-50): priced items with their own switches, packages, discounts, the organiser's order and payment before the event opens.
 
 ## 10. AI · Revenue · Risks · Owner actions
 
@@ -169,3 +201,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.23 | 2026-12-07 | EV-g2 part 2 built: each category ranked and knocked out on its own (EV-11: teams compete only within their category). Migration 0119: `qualifying_ranking` gives each team's category and starts places at 1 within each, with the penalty tie-breaker counted on each team's own sheet; knockout heats are recorded per category (`competition_knockout_heats.category`, `record_knockout_heat` takes the category), and `knockout_bracket` plays each category's top 4/8/16 from its own ranking, with its own final and third-place match; the results screen shows each category under its name when there are two or more. An event with one category works as before |
 | 0.25 | 2026-12-12 | EV-32 built with competitions CPT-8: the `hosted_events` switch covers every competition made from an event template |
 | 0.24 | 2026-12-12 | Owner: EV-32, hosted events behind switches (competitions §4.7) |
+| 0.26 | 2026-12-18 | Owner (2026-12-17, 2026-12-18): §4.4 QR check-in, tickets and payments (EV-33 to EV-50): event passes scanned at the desk, team passes, paid and free tickets, public page linked from the app, door sales with cash-up, money straight to outside organisers, booking fees, event services as a priced menu with switches, our own events free by default |

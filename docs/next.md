@@ -24,6 +24,7 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
+- 2026-12-18 (planning chat): §3 front office "Event builder" line: QR check-in, tickets (free and paid) and door sales, money straight to outside organisers, booking fees, event services priced with switches (event builder §4.4).
 - 2026-12-17 (planning chat): §3 front office "AI Lab" line (spec `docs/specs/ai-lab.md`); §6 repo layout `content/ai` (AI topics, same format as Cyber); lesson format `ai: []` (AI topics and trainers a lesson uses).
 
 
@@ -254,6 +255,12 @@
   - [x] Part 1: field draw per category (`field_draw` version 2) and each team scored on its own category's sheet on the referee's phone and in the database (migration 0118) (2026-12-07, #366)
   - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
+
+### Event check-in, tickets and payments (event builder spec v0.26 §4.4, approved in principle 2026-12-18)
+
+- [ ] **EV-h: QR check-in** (EV-33 to EV-38, EV-40): event passes (signed, changing every few seconds), desk scan and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, *Public page* and *Open in the app*.
+- [ ] **EV-i: tickets and payments** (EV-39, EV-41 to EV-46, EV-48, EV-49): ticket types (free, paid, group and invoice, complimentary, sponsored, waiting list), buying in the app or on the public page through the shop service, door sales (pay by link, card machine, cash) and cash-up, refunds and transfers, booking fees (split payment or monthly invoice), organiser dashboard; our own events free by default; behind `event_payments` and `event_payments_external` (lawyer §3.9).
+- [ ] **EV-j: event services menu** (EV-47, EV-50): every event function priced with its own switch, packages, discounts per kind of organiser, the organiser's order and payment before the event opens.
 
 ### Parent engagement (spec `docs/specs/parent-engagement.md` v0.2, approved 2026-11-30)
 

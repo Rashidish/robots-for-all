@@ -61,6 +61,11 @@ Personal learners and families with no organisation get the defaults for their k
 | | Live help sessions (coaching) | Add-on | Verified coaches only |
 | Competitions and events | Competitions: each kind (community, official, simulator, real-robot, match play) | Add-on | From CPT-8 |
 | | Hosted events (event builder) | Add-on | From CPT-8 / EV-32 |
+| | Event QR check-in (`event_checkin_qr`) | Add-on | EV-33 to EV-38 |
+| | Event tickets (`event_tickets`) | Add-on + legal | `event_payments` for paid tickets; `event_payments_external` for outside organisers (EV-39 to EV-50) |
+| | Event door sales (`event_door_sales`) | Add-on + legal | `event_payments` |
+| | Event booking fee (`event_booking_fee`) | Add-on | Rates per kind of organiser (EV-46) |
+| | Event services pricing (`event_services_pricing`) | Add-on | Each event function priced and switched (EV-47) |
 | | Guest teams | Add-on + legal | `guest_teams` |
 | | Sponsors, prizes | Add-on + legal | |
 | Families | Parent engagement: weekly question, Try at home | Add-on | |
