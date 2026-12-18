@@ -14,6 +14,10 @@ cost_estimate_zar: 0
 parts:
   - { item: BBC micro:bit in its bag (optional), qty: 1, part: microbit, substitute: the picture on the Look after your board page }
   - { item: paper and a pencil, qty: 1, part: paper }
+  - { item: anti-static bag for each board, qty: 1, part: anti-static-bag, substitute: the bag the board came in }
+  - { item: clear case for the board (optional), qty: 1, part: board-case, substitute: keep the board in its bag between lessons }
+  - { item: insulated battery holder with a switch and cover, qty: 1, part: battery-holder-insulated, substitute: a battery holder for 2 AA batteries with the batteries taken out after each lesson }
+  - { item: storage box with a slot for each board, qty: 1, part: board-storage-box, substitute: a shoebox with card dividers }
 outcomes:
   - Name four ways boards get broken (static, shorts, wrong power, pulled cables)
   - Hold, carry and put away a board safely
