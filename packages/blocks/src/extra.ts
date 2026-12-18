@@ -1178,6 +1178,17 @@ export const EXTRA_SPECS: readonly NodeSpec[] = [
     }
   },
   {
+    type: 'x_ai_send_readings',
+    role: 'stmt',
+    category: 'ai',
+    tip: 'BLOCK_AI_SEND_READINGS_TIP',
+    fields: [],
+    py: (_node, c) => {
+      c.use('rfa_ai');
+      return [`${c.pad}rfa_ai.send()`];
+    }
+  },
+  {
     type: 'x_ai_guess',
     role: 'expr',
     category: 'ai',

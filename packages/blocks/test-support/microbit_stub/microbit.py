@@ -103,3 +103,19 @@ class _Accelerometer:
 
 
 accelerometer = _Accelerometer()
+
+
+class _Compass:
+    def get_field_strength(self):
+        return SCENARIO.get("field", 50000)
+
+
+compass = _Compass()
+
+
+class _Microphone:
+    def sound_level(self):
+        return SCENARIO.get("sound", 0)
+
+
+microphone = _Microphone()

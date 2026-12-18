@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.8 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.9 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -116,3 +116,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.6 | 2026-12-18 | AI-b1 built: the movement trainer on `/ai/move/` with the phone's motion sensor, readings in micro:bit units and axes so a model runs on the micro:bit unchanged; the micro:bit as the sensor follows in AI-b2 (Claude Code) |
 | 0.7 | 2026-12-18 | AI-c1 built: the word trainer on `/ai/words/` (scam and safe to start, example messages, words hashed into 64 counts so the model holds no words; *sure enough* starts at 55% for words) (Claude Code) |
 | 0.8 | 2026-12-18 | AI-c2 built: prediction on `/ai/predict/` (least-squares line or parabola, the next value, how wrong it can be on the learner's own numbers; a canvas chart with a table that says the same) (Claude Code) |
+| 0.9 | 2026-12-18 | AI-d1 built: the sensors trainer on `/ai/sensors/` and the micro:bit as a sensor for movement (AI-b2a), through a sensor sender block that prints readings over USB; six sensor numbers (light, temperature, loudness level, magnet, buttons A and B, averaged over half a second) worked out the same on the phone and the micro:bit (Claude Code) |

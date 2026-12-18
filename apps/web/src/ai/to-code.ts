@@ -64,17 +64,45 @@ export function sendToCode(storage: Store | undefined, model: AiModel, name: str
   }
 }
 
-/** Takes the model left by a trainer (once), checked like a program file; null if none. */
+/**
+ * The sensor sender (AI-7, AI-10): a micro:bit program that prints its readings over USB for a
+ * trainer on the phone, about fifty times a second.
+ */
+export function senderProgram(): Program {
+  return {
+    version: 1,
+    handlers: [
+      { type: 'on_start', body: [{ type: 'show_icon', icon: 'TARGET' }] },
+      {
+        type: 'forever',
+        body: [{ type: 'x_ai_send_readings' }, { type: 'pause', ms: { type: 'number', value: 20 } }]
+      }
+    ]
+  } as unknown as Program;
+}
+
+/** Leaves the sensor sender for the editor; false if the phone's storage refused. */
+export function sendSenderToCode(storage: Store | undefined, name: string): boolean {
+  try {
+    storage?.setItem(TO_CODE_KEY, JSON.stringify({ name, sender: true }));
+    return Boolean(storage);
+  } catch {
+    return false;
+  }
+}
+
+/** Takes what a trainer left (once): a model, checked like a program file, or the sender. */
 export function takeForCode(
   storage: Store | undefined
-): { name: string; model: AiProgramModel } | null {
+): { name: string; model: AiProgramModel } | { name: string; sender: true } | null {
   try {
     const raw = storage?.getItem(TO_CODE_KEY);
     storage?.removeItem(TO_CODE_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as { name?: unknown; model?: unknown };
+    const data = JSON.parse(raw) as { name?: unknown; model?: unknown; sender?: unknown };
     const name =
       typeof data.name === 'string' && data.name.trim() ? data.name.trim().slice(0, 30) : 'AI';
+    if (data.sender === true) return { name, sender: true };
     return { name, model: parseAiModel(data.model) };
   } catch {
     return null;
