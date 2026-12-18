@@ -106,6 +106,13 @@ test.describe('Electronics lab (electronics lab EL-1, EL-2, EL-5)', () => {
     await expect(page.getByRole('region', { name: "What's happening" })).toContainText(
       'Short circuit!'
     );
+    // Board care BC-6: a short would damage a real battery, and the status bar says why.
+    const damage = page.getByTestId('lab-damage');
+    await expect(damage).toContainText('This would damage a real board.');
+    await expect(damage.getByRole('link', { name: 'Find out why' })).toHaveAttribute(
+      'href',
+      '/electronics/battery-safety/'
+    );
     await page.getByRole('button', { name: 'Start again' }).click();
   });
 });
@@ -806,6 +813,10 @@ test.describe('Three linked views (electronics lab EL-13 to EL-16)', () => {
     await picker.getByRole('button', { name: /^GND/ }).click();
     await expect(page.getByRole('region', { name: "What's happening" })).toContainText(
       'A motor needs more current than the micro:bit can give.'
+    );
+    await expect(page.getByTestId('lab-damage').getByRole('link')).toHaveAttribute(
+      'href',
+      '/electronics/motor-driver/'
     );
   });
 

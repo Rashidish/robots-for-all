@@ -145,6 +145,10 @@ test('an admin adds a consumable and counts it down to running low', async ({ pa
       source: null,
       reorder_level: 5,
       class_id: null,
+      broken_reason: null,
+      care_bag: null,
+      care_case: null,
+      care_battery: null,
       kit_parts: []
     }
   });
@@ -152,6 +156,49 @@ test('an admin adds a consumable and counts it down to running low', async ({ pa
   await page.getByLabel('How many now?').fill('3');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Running low' })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('the stock take checks a kit’s bag, case and battery and asks why it broke (BC-7)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.goto('/inventory/');
+  await page.getByRole('button', { name: 'Add an item' }).click();
+  await page.getByLabel('A kit', { exact: true }).check();
+  await page.getByLabel('Name', { exact: true }).fill('Sakha kit');
+  await page.getByLabel('How many').fill('4');
+  await expect(page.getByTestId('inventory-care')).toBeVisible();
+  await page.getByLabel('Condition').selectOption('broken');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText("Choose why it broke (or Don't know).")).toBeVisible();
+  await page.getByLabel('Condition').selectOption('good');
+  await page.getByTestId('inventory-care').getByLabel('Anti-static bag').selectOption('ok');
+  await page.getByRole('button', { name: 'Save' }).click();
+  expect(calls.find((c) => c.fn === 'inventory_save')?.body).toMatchObject({
+    p_item: { kind: 'kit', care_bag: 'ok', care_case: null, broken_reason: null }
+  });
+
+  await page.getByRole('button', { name: 'Start a stock take' }).click();
+  await page.getByLabel('Condition').selectOption('broken');
+  await page.getByLabel('Why did it break?').selectOption('static');
+  await page.getByTestId('inventory-care').getByLabel('Battery holder').selectOption('damaged');
+  await page.getByRole('button', { name: 'Save and next' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.fn === 'inventory_care')?.body)
+    .toEqual({
+      p_item: 'new1',
+      p_care: {
+        condition: 'broken',
+        broken_reason: 'static',
+        care_bag: null,
+        care_case: null,
+        care_battery: 'damaged'
+      },
+      p_stocktake: null
+    });
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

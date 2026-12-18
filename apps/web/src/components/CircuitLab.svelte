@@ -30,6 +30,7 @@
   import LabBreakout from './LabBreakout.svelte';
   import { joinGrounds, joinLeg, layoutBreakout, pointOf } from '../lab/breakout';
   import { milliamps, statusOf, warnings } from '../lab/status';
+  import { damageTopic } from '../lab/damage';
   import { kitFor } from '../lab/library';
   import LabLibrary from './LabLibrary.svelte';
   import { LAB_VIEWS, saveView, startView, type LabView } from '../lab/view';
@@ -375,6 +376,8 @@
   /** The status bar (EL-23) and the lab's own warnings (EL-26). */
   const warned = $derived(warnings(circuit));
   const status = $derived(statusOf(circuit, result, past.length > 0));
+  /** Board care BC-6: the first problem would damage a real board; the topic that says why. */
+  const damage = $derived(status.first ? damageTopic(status.first.key, topics) : null);
   const used = $derived(usedHoles(circuit));
   const diagram = $derived(view === 'diagram' ? layoutDiagram(circuit, result) : null);
   const breakout = $derived(view === 'breakout' ? layoutBreakout(circuit, allPins) : null);
@@ -928,6 +931,12 @@
       aria-label={t('lab_status')}
     >
       {#if status.first}
+        {#if damage}
+          <p class="damage" data-testid="lab-damage">
+            <strong>{t('lab_damage')}</strong>
+            <a href={`/electronics/${damage}/`}>{t('lab_damage_why')}</a>
+          </p>
+        {/if}
         <p>
           {t(status.first.key)}
           {#if status.count > 1}
@@ -1438,6 +1447,9 @@
       <ul class="problems">
         {#each [...result.problems, ...warned] as q (`${q.key}:${q.part}`)}
           <li>
+            {#if damageTopic(q.key, topics)}
+              <strong class="damage">{t('lab_damage')}</strong>
+            {/if}
             <span>{t(q.key)}</span>
             {#if past.length}
               <button type="button" onclick={undo}>{t('lab_undo')}</button>
@@ -1777,6 +1789,12 @@
   }
   .status p {
     margin: 0 0 0.25rem;
+  }
+  .damage {
+    color: var(--color-error);
+  }
+  .damage a {
+    margin-inline-start: 0.5rem;
   }
   .status .amps {
     font-size: 0.875rem;

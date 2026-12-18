@@ -15,6 +15,31 @@ export const KINDS = ['kit', 'part', 'consumable'] as const;
 export type Kind = (typeof KINDS)[number];
 export const CONDITIONS = ['good', 'worn', 'broken'] as const;
 export const SOURCES = ['bought', 'sponsored', 'donated', 'made'] as const;
+/** The care check (board care BC-7): a board's anti-static bag, case and battery holder. */
+export const CARE_STATES = ['ok', 'missing', 'damaged'] as const;
+export type CareState = (typeof CARE_STATES)[number];
+export const CARE_THINGS = ['care_bag', 'care_case', 'care_battery'] as const;
+/** Why a broken item broke, so we learn what breaks boards (counts only, in reports). */
+export const BROKEN_REASONS = [
+  'short',
+  'power',
+  'static',
+  'dropped',
+  'water',
+  'cable',
+  'unknown'
+] as const;
+/** Catalogue parts that are boards: they get the care check, like kits. */
+export const BOARD_PARTS = [
+  'microbit',
+  'raspberry-pi-pico',
+  'esp-devkit',
+  'motor-driver',
+  'edge-breakout'
+];
+/** Kits and boards get the care check (bag, case, battery holder). */
+export const needsCare = (i: { kind: string; part: string | null }): boolean =>
+  i.kind === 'kit' || (i.part !== null && BOARD_PARTS.includes(i.part));
 export const MAX_QUANTITY = 100_000;
 export const MAX_PLACE = 40;
 export const MAX_NAME = 60;
@@ -40,6 +65,11 @@ export interface Item {
   updated_at: string;
   kit_parts: KitPart[];
   may_change: boolean;
+  /** The care check (BC-7); missing in lists kept from before it. */
+  care_bag?: CareState | null;
+  care_case?: CareState | null;
+  care_battery?: CareState | null;
+  broken_reason?: (typeof BROKEN_REASONS)[number] | null;
 }
 
 export interface Alert {
@@ -244,6 +274,10 @@ export interface ItemForm {
   reorder_level: string;
   class_id: string;
   kit_parts: { part: string; expected: string; missing: string }[];
+  care_bag: string;
+  care_case: string;
+  care_battery: string;
+  broken_reason: string;
 }
 
 export const emptyForm = (classId = ''): ItemForm => ({
@@ -256,7 +290,11 @@ export const emptyForm = (classId = ''): ItemForm => ({
   source: '',
   reorder_level: '',
   class_id: classId,
-  kit_parts: []
+  kit_parts: [],
+  care_bag: '',
+  care_case: '',
+  care_battery: '',
+  broken_reason: ''
 });
 
 export const formFrom = (i: Item): ItemForm => ({
@@ -273,7 +311,11 @@ export const formFrom = (i: Item): ItemForm => ({
     part: p.part,
     expected: String(p.expected),
     missing: String(p.missing)
-  }))
+  })),
+  care_bag: i.care_bag ?? '',
+  care_case: i.care_case ?? '',
+  care_battery: i.care_battery ?? '',
+  broken_reason: i.broken_reason ?? ''
 });
 
 const whole = (s: string, min: number, max: number) => {
@@ -293,6 +335,7 @@ export function formProblems(f: ItemForm, admin: boolean): string[] {
   if (f.kind === 'consumable' && f.reorder_level.trim() !== '')
     if (whole(f.reorder_level, 0, MAX_QUANTITY) === null) out.push('inventory_bad_reorder');
   if (!admin && !f.class_id) out.push('inventory_need_class');
+  if (f.condition === 'broken' && !f.broken_reason) out.push('inventory_need_reason');
   if (f.kind === 'kit')
     for (const p of f.kit_parts)
       if (
@@ -319,6 +362,7 @@ export function toPayload(f: ItemForm): Record<string, unknown> {
     reorder_level:
       f.kind === 'consumable' && f.reorder_level.trim() !== '' ? Number(f.reorder_level) : null,
     class_id: f.class_id || null,
+    ...carePayload(f, needsCare({ kind: f.kind, part: f.part || null })),
     kit_parts:
       f.kind === 'kit'
         ? f.kit_parts.map((p) => ({
@@ -329,3 +373,41 @@ export function toPayload(f: ItemForm): Record<string, unknown> {
         : []
   };
 }
+
+// --- The care check (board care BC-7) ------------------------------------------------------
+
+export interface CareForm {
+  condition: (typeof CONDITIONS)[number];
+  broken_reason: string;
+  care_bag: string;
+  care_case: string;
+  care_battery: string;
+}
+
+export const careFrom = (i: Item): CareForm => ({
+  condition: i.condition,
+  broken_reason: i.broken_reason ?? '',
+  care_bag: i.care_bag ?? '',
+  care_case: i.care_case ?? '',
+  care_battery: i.care_battery ?? ''
+});
+
+/**
+ * The care check as the server takes it (inventory_care's p_care, and part of inventory_save's
+ * p_item): a reason only for a broken item, and bag, case and battery only for kits and boards.
+ */
+export function carePayload(c: CareForm, care: boolean): Record<string, string | null> {
+  return {
+    condition: c.condition,
+    broken_reason: c.condition === 'broken' ? c.broken_reason || 'unknown' : null,
+    care_bag: care ? c.care_bag || null : null,
+    care_case: care ? c.care_case || null : null,
+    care_battery: care ? c.care_battery || null : null
+  };
+}
+
+/** Whether the stock take changed anything in the care check. */
+export const careChanged = (i: Item, c: CareForm): boolean => {
+  const was = careFrom(i);
+  return (Object.keys(was) as (keyof CareForm)[]).some((k) => was[k] !== c[k]);
+};
