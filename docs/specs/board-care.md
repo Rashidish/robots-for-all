@@ -1,6 +1,6 @@
 # Spec: Board care first, Meet your board, and lab orientation videos
 
-> **Version:** 0.7 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.8 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Electronics (`docs/specs/electronics.md`, *Microcontroller basics* `p2-mcu-01`), the electronics lab, How-to guides (`docs/specs/guides.md`, *Lab basics* GD-8), Junior tab, access and profile (5 free tries), inventory, the kit line and Robot parts next, Voice.
 
 ## 1. Purpose
@@ -76,6 +76,7 @@ Most broken boards in schools die from handling: shorts, wrong power, static, be
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-17) |
+| 0.8 | 2026-12-18 | MB-a3 built: the A5 pinout card at `/electronics/maps/microbit-board/card/` (the board's front and back, the key to its 15 numbers in order, the big pins 0, 1, 2, 3V and GND as printed), linked from the board map and *Meet your board*, printed copies counted anonymously as `pinout_card` (migration 0272); the Junior picture version (buttons, lights, shake it) after Board care at the top of Junior *Code*, said aloud with the screen and kept offline |
 | 0.7 | 2026-12-18 | MB-a2 built: the board map `microbit-board` (front and back, 15 numbered parts in all five families, in review) on the Electronics page, opened straight from `/electronics/#map-microbit-board` and linked from *Meet your board*; maps can carry optional *Find it* questions (1–8, each naming the part that answers it, translated with the map): tap the right part on the picture or the list, a wrong part says try again and opens no card |
 | 0.6 | 2026-12-18 | MB-a1 built: the lesson *Meet your board* (`p2-mcu-02`, in review) after *Microcontroller basics*; MB-a split into a1 to a3 |
 | 0.5 | 2026-12-18 | BC-a3 built: the classroom poster and checklist at `/electronics/look-after-your-board/poster/` (A4 or A3; the topic's picture with the key to its numbers below, and its seven rules taken from the topic in the page's language; the start- and end-of-lesson checklist with boxes to tick and lines for boards out and in), linked from the topic and the *Board care* lesson, printed copies counted anonymously as `care_poster` (migration 0271); the Junior picture version (hands on the table, hold the edges, back in the bag) at the top of the Junior *Code* tile, said aloud with the screen |

@@ -17,6 +17,7 @@ import { hidden } from '../withdrawn';
 import TopicCards from './TopicCards.astro';
 import HistoryFact from './HistoryFact.astro';
 import { getRecipes, recipeName } from '../recipes/load';
+import { hasCard } from '../electronics/board-card';
 
 const all = new Set((await getCollection('electronics')).map((t) => t.id));
 // A withdrawn map (content/site/withdrawn.json) leaves production, like a withdrawn topic.
@@ -134,6 +135,13 @@ const link = (topic: string | null) =>
           </div>
         )}
         <HistoryFact fact={words[i]?.history} lang={langOf(i)} />
+        {hasCard(map.id) && (
+          <p class="map-card">
+            <a href={localHref(`/electronics/maps/${map.id}/card/`)} data-testid="pinout-card-link">
+              {m.pinout_card_link()}
+            </a>
+          </p>
+        )}
         {recipesFor(map.id).map((r) => (
           <p class="map-recipe">
             <a href={localHref(`/recipes/${r.id}/`)}>

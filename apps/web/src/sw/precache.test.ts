@@ -18,6 +18,7 @@ describe('precache list', () => {
     'manifest.webmanifest',
     'sheets.json',
     'junior/care/picture.svg',
+    'junior/board/picture.svg',
     'tryit/gear-train.json',
     'tryit-challenges.json',
     '_astro/page-1.a1b2c3.opus',
@@ -37,6 +38,7 @@ describe('precache list', () => {
     expect(list).toContain('/tryit/gear-train.json');
     // Board care's Junior picture (board-care BC-2).
     expect(list).toContain('/junior/care/picture.svg');
+    expect(list).toContain('/junior/board/picture.svg');
     expect(list).not.toContain('/tryit-challenges.json');
     // Recorded narration is kept the first time its page plays, not at install (cyber CY-7).
     expect(list).not.toContain('/_astro/page-1.a1b2c3.opus');

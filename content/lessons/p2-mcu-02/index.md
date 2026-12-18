@@ -103,7 +103,7 @@ Draw your own **board map**: the front on one side of the page and the back on t
 ## Teacher notes
 
 - **Timing**: 3 min predict, 10 min run, 7 min investigate, 5 min modify, 5 min make.
-- **Where it fits**: after *Board care* and *Microcontroller basics*, before the first coding lesson. The board map (front and back) with its *Find it* challenges is on the Electronics page.
+- **Where it fits**: after *Board care* and *Microcontroller basics*, before the first coding lesson. The board map (front and back) with its *Find it* challenges is on the Electronics page. Print the [pinout card](/electronics/maps/microbit-board/card/) (A5) for the wall or the kit box.
 - **No micro:bits?** Use the on-screen micro:bit in the code editor and the pictures on the *Microcontroller* and *Breakout board* pages.
 - **micro:bit V1**: older boards have no touch logo, speaker, microphone or microphone light; everything else is the same.
 - **Answers**: using a grid pin switches part of the screen off; a motor needs far more current than a pin can give, so it would damage the pin or the board, which is why a motor driver switches the battery's power instead; radio lets one board be a remote control for another, or lets robots in a race report to a timer.

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130" width="360" height="130">
+  <!-- 1: a finger presses button A -->
+  <rect x="2" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <rect x="17" y="40" width="84" height="62" rx="7" fill="#2b2b2b" stroke="#1f1a14" stroke-width="2.5"/>
+  <rect x="17" y="92" width="84" height="10" fill="#d9b25f"/>
+  <circle cx="30" cy="66" r="8" fill="#e2c37a" stroke="#1f1a14" stroke-width="2"/>
+  <circle cx="88" cy="66" r="8" fill="#e2c37a" stroke="#1f1a14" stroke-width="2"/>
+  <circle cx="30" cy="66" r="14" fill="none" stroke="#e8562a" stroke-width="3"/>
+  <path d="M22 40 v-22 a6 6 0 0 1 12 0 v24 l-4 10 h-4 z" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  <!-- 2: the lights make a smiley face -->
+  <rect x="123" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <rect x="138" y="34" width="84" height="68" rx="7" fill="#2b2b2b" stroke="#1f1a14" stroke-width="2.5"/>
+  <rect x="138" y="92" width="84" height="10" fill="#d9b25f"/>
+  <g fill="#5a1d14">
+    <circle cx="160" cy="44" r="3.5"/><circle cx="170" cy="44" r="3.5"/><circle cx="180" cy="44" r="3.5"/><circle cx="190" cy="44" r="3.5"/><circle cx="200" cy="44" r="3.5"/>
+    <circle cx="170" cy="54" r="3.5"/><circle cx="180" cy="54" r="3.5"/><circle cx="190" cy="54" r="3.5"/>
+    <circle cx="160" cy="64" r="3.5"/><circle cx="170" cy="64" r="3.5"/><circle cx="180" cy="64" r="3.5"/><circle cx="190" cy="64" r="3.5"/><circle cx="200" cy="64" r="3.5"/>
+    <circle cx="180" cy="74" r="3.5"/><circle cx="180" cy="84" r="3.5"/>
+  </g>
+  <g fill="#ff4a2a">
+    <circle cx="170" cy="44" r="3.5"/><circle cx="190" cy="44" r="3.5"/>
+    <circle cx="160" cy="64" r="3.5"/><circle cx="200" cy="64" r="3.5"/>
+    <circle cx="170" cy="74" r="3.5"/><circle cx="180" cy="74" r="3.5"/><circle cx="190" cy="74" r="3.5"/>
+  </g>
+  <!-- 3: hands shake the board -->
+  <rect x="244" y="2" width="114" height="126" rx="10" fill="#fffaf2" stroke="#d8cbb4" stroke-width="2"/>
+  <g transform="rotate(-12 301 68)">
+    <rect x="265" y="42" width="72" height="52" rx="6" fill="#2b2b2b" stroke="#1f1a14" stroke-width="2.5"/>
+    <rect x="265" y="84" width="72" height="10" fill="#d9b25f"/>
+    <circle cx="261" cy="68" r="10" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+    <circle cx="341" cy="68" r="10" fill="#f2c9a0" stroke="#1f1a14" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke="#e8562a" stroke-width="3" stroke-linecap="round">
+    <path d="M254 30 q-6 8 0 16"/><path d="M262 24 q-8 12 0 24"/>
+    <path d="M348 90 q6 8 0 16"/><path d="M340 84 q8 12 0 24"/>
+  </g>
+</svg>

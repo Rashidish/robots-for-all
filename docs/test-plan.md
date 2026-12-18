@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.02 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.03 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -139,6 +139,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B409 | **Board care poster and checklist** (BC-a3; a teacher with an A4 printer and a print shop for A3): print the poster on A4 and on A3 and the checklist on A4. Is the picture sharp and the key to its numbers readable from the back of the classroom on A3? Does the checklist fit one page and get used at the start and end of two lessons? In Grade R, does the Junior picture (hands on the table, hold the edges, back in the bag) make sense to children without reading, with the screen said aloud? | |
 | B410 | **Meet your board** (MB-a1, a Grade 5 class with micro:bit V2 boards in bags, after *Board care* and *Microcontroller basics*): teach it in 30 minutes. Can learners find each part on the front and back and say what it does? Do they say why a motor needs the motor board? A reviewer with electronics knowledge checks the facts (shared pins, P19 and P20 for I2C, 3 V and pin current, the V1 differences) and the history fact. | |
 | B411 | **The micro:bit board map and Find it** (MB-a2, a Grade 5 learner on a cheap phone, and a screen reader user): open the map from *Meet your board*. Do the numbers on the front and back pictures match real V2 boards (and say which differ on V1)? Can the learner answer the five *Find it* questions without help? Is the wrong-answer message kind? Does the screen reader say each question and result? A reviewer with electronics knowledge checks the part facts and the history fact. | |
+| B412 | **Pinout card and Junior picture** (MB-a3): print the pinout card on A5 on a school printer. Does it fit one page? Can the numbers and pin names be read from arm's length? Stick it in a kit box lid. Show a Grade R–2 group the *Meet your board* picture on Junior *Code* with the sound on: can they point to the buttons and lights and shake a real board? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -525,6 +526,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 3.95 | 2026-12-17 | B404: the Junior tab home (JT-a1) |
 | 4.01 | 2026-12-18 | B410: Meet your board (MB-a1) |
 | 4.02 | 2026-12-18 | B411: the micro:bit board map and Find it (MB-a2) |
+| 4.03 | 2026-12-18 | B412: the pinout card and the Junior Meet your board picture (MB-a3) |
 | 4.00 | 2026-12-18 | B409: Board care poster, checklist and Junior picture (BC-a3) |
 | 3.99 | 2026-12-18 | B408: Board care first (BC-a2) |
 | 3.98 | 2026-12-17 | B407: Board care (BC-a1) |

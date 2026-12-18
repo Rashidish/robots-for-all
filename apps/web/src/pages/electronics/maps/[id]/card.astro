@@ -1,0 +1,135 @@
+---
+// The A5 pinout card for a board map (board-care spec MB-6, step MB-a3): the board's front and
+// back with their numbered parts, the key to the numbers in order right under the picture, and the
+// big pins as printed on the board. One page, for the classroom wall or the kit box; printed
+// copies are counted anonymously (paper use, pinout_card).
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../../components/PrintButton.astro';
+import list from '../../../../../../../content/i18n/languages.json';
+import { localHref, m, pageLang } from '../../../../i18n';
+import { BOARD_CARDS, hasCard } from '../../../../electronics/board-card';
+import { type LoadedMap, loadMaps, mapWords } from '../../../../electronics/maps';
+import { showDrafts } from '../../../../lessons/load';
+import { hidden } from '../../../../withdrawn';
+
+export async function getStaticPaths() {
+  const all = new Set((await getCollection('electronics')).map((t) => t.id));
+  return loadMaps(all, (status) => status === 'published' || showDrafts)
+    .filter(({ map }) => hasCard(map.id) && !hidden('electronics_map', map.id))
+    .map((loaded) => ({ params: { id: loaded.map.id }, props: { loaded } }));
+}
+
+interface Props {
+  loaded: LoadedMap;
+}
+const { loaded } = Astro.props;
+const { map, svg } = loaded;
+const codes = new Set(list.languages.map((l) => l.code).filter((c) => c !== 'en'));
+const words = await mapWords(loaded, pageLang(), codes, showDrafts);
+const textLang = words.lang === pageLang() ? undefined : words.lang;
+const parts = [...map.hotspots].sort((a, b) => a.n - b.n);
+const pins = BOARD_CARDS[map.id] ?? [];
+---
+
+<BaseLayout title={`${m.pinout_card_title()}: ${words.title}`}>
+  <p class="back">
+    <a href={localHref(`/electronics/#map-${map.id}`)}>← {words.title}</a>
+  </p>
+  <h1>{m.pinout_card_title()}</h1>
+  <p class="about">{m.pinout_card_about()}</p>
+  <PrintButton
+    label={m.pinout_card_print()}
+    count={{ item: map.id, kind: 'pinout_card', sheets: 1 }}
+  />
+
+  <section class="sheet" data-testid="pinout-card">
+    <h2 lang={textLang}>{words.title}</h2>
+    <div class="picture" role="img" aria-label={words.alt} lang={textLang}>
+      <Fragment set:html={svg} />
+    </div>
+    <h3>{m.pinout_card_key()}</h3>
+    <ol class="key" data-testid="pinout-key" lang={textLang}>
+      {parts.map((h) => (
+        <li value={h.n}>{words.parts.get(h.n) ?? h.alt}</li>
+      ))}
+    </ol>
+    <h3>{m.pinout_card_pins()}</h3>
+    <p class="pins" data-testid="pinout-pins">
+      {pins.map((pin) => (
+        <span>{pin}</span>
+      ))}
+    </p>
+    <p class="note">{m.pinout_card_pins_note()}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .about {
+    color: var(--color-muted);
+  }
+  .sheet {
+    margin-block: var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  .picture :global(svg) {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    height: auto;
+    margin-inline: auto;
+  }
+  .key {
+    columns: 2 12rem;
+    column-gap: var(--space-4);
+    padding-inline-start: 2rem;
+    margin: 0;
+  }
+  .key li {
+    break-inside: avoid;
+    margin-block: 2px;
+  }
+  .pins {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .pins span {
+    min-width: 3rem;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--color-text);
+    border-radius: 6px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .note {
+    font-weight: 600;
+  }
+  @page a5 {
+    size: A5 portrait;
+    margin: 8mm;
+  }
+  @media print {
+    .back,
+    .about,
+    h1 {
+      display: none;
+    }
+    .sheet {
+      page: a5;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font-size: 9pt;
+    }
+    .sheet h2 {
+      margin-top: 0;
+    }
+    .sheet h3 {
+      margin-block: 2mm 1mm;
+    }
+  }
+</style>
