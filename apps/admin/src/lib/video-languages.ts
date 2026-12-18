@@ -113,7 +113,7 @@ export function uploadProblems(captions: string, transcript: string): string[] {
   if (!captions.trim()) out.push('Choose the captions file (.vtt).');
   else if (!/^\uFEFF?WEBVTT(?:[ \t].*)?\r?\n/.test(captions))
     out.push('The captions file must be WebVTT: its first line is WEBVTT.');
-  else if (!/-->/.test(captions))
+  else if (!captions.includes(' --> '))
     out.push('The captions file has no timed captions (00:00.000 --> …).');
   if (!transcript.trim()) out.push('Choose the transcript file (.md).');
   if (new TextEncoder().encode(captions).length > MAX_WORDS_BYTES)
