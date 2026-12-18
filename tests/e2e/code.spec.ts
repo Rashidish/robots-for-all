@@ -648,6 +648,17 @@ test.describe('on-screen micro:bit (M3 step 4)', () => {
     await expect.poll(() => litLeds(page), { timeout: 15_000 }).toBeGreaterThan(10);
   });
 
+  test('names the board parts the running program uses (MB-4)', async ({ page }) => {
+    await openEditor(page);
+    await importHeart(page);
+    await page.getByRole('button', { name: 'Run', exact: true }).first().click();
+    const inUse = page.getByRole('group', { name: 'In use' });
+    await expect(inUse).toBeVisible({ timeout: 15_000 });
+    await inUse.getByRole('button', { name: 'LED grid' }).click();
+    await expect(page.getByTestId('sim-in-use-about')).toContainText('25 red lights');
+    await expect(inUse.getByRole('button', { name: 'Speaker' })).toHaveCount(0);
+  });
+
   test('shows the motor turning from the robot calls the program makes', async ({ page }) => {
     await openEditor(page);
     await page.getByRole('button', { name: 'My programs' }).click();

@@ -25,6 +25,7 @@
   import type { CheckEvent } from '../code/lesson-checks';
   import { BOARD_EVERY_MS } from '../live/code';
   import { untrack } from 'svelte';
+  import { type BoardPart, boardPartsUsed, partNameKey, pinNumber } from '../code/board-use';
 
   // Worlds and courses from content/worlds, checked when the page is built (M4 spec FR-4).
   const worldFiles = import.meta.glob('../../../../content/worlds/*.json', {
@@ -160,6 +161,10 @@
   let frame: HTMLIFrameElement;
   let sensors = $state<Sensor[]>([]);
   let running = $state(false);
+  /** The board parts the running program uses (board care MB-4), and the one tapped. */
+  let using = $state<BoardPart[]>([]);
+  let shownPart = $state<BoardPart | null>(null);
+  const partName = (part: BoardPart) => t(partNameKey(part)).replace('{n}', pinNumber(part) ?? '');
   let pins = $state<Record<number, number>>({});
   let pixels = $state<string[]>([]);
   let serial = $state('');
@@ -255,6 +260,8 @@
     const filesystem = Object.fromEntries(
       Object.entries(current).map(([name, text]) => [name, encoder.encode(text)])
     );
+    using = boardPartsUsed(current['main.py']);
+    shownPart = null;
     pins = {};
     analog = {};
     robot = { left: 0, right: 0, usesRight: false, pen: null };
@@ -541,6 +548,26 @@
   {#if received}
     <p class="received" aria-hidden="true">📶</p>
   {/if}
+  {#if running && using.length}
+    <div class="in-use" role="group" aria-label={t('board_use_title')} data-testid="sim-in-use">
+      <span class="in-use-label">{t('board_use_title')}:</span>
+      {#each using as part (part)}
+        <button
+          type="button"
+          class="plain"
+          aria-pressed={shownPart === part}
+          onclick={() => (shownPart = shownPart === part ? null : part)}
+        >
+          {partName(part)}
+        </button>
+      {/each}
+    </div>
+    {#if shownPart}
+      <p class="in-use-about" aria-live="polite" data-testid="sim-in-use-about">
+        <strong>{partName(shownPart)}</strong>: {t(`${partNameKey(shownPart)}_about`)}
+      </p>
+    {/if}
+  {/if}
   <div class="controls" data-guide="sim-run">
     {#if running}
       <button
@@ -686,6 +713,27 @@
     max-block-size: 15rem;
     border: none;
     background: var(--color-surface);
+  }
+  .in-use {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: center;
+    margin: 0.25rem 0;
+  }
+  .in-use button {
+    min-height: 2.75rem;
+    border: 2px solid var(--color-gold);
+  }
+  .in-use button[aria-pressed='true'] {
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+  }
+  .in-use-label {
+    font-weight: 600;
+  }
+  .in-use-about {
+    margin: 0.25rem 0;
   }
   .received {
     margin: -0.25rem 0 0;
