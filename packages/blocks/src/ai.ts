@@ -1,0 +1,257 @@
+// AI Lab models in programs (docs/specs/ai-lab.md AI-4, AI-7): a trained model travels inside the
+// program as numbers and class names only (AI Lab §9), and its blocks (*when the AI sees*, *the
+// AI's guess*, *how sure it is*, *sure enough at*) run it on the micro:bit through rfa_ai.py.
+// The maths is the same as apps/web/src/ai/model.ts: each number is scaled the way the model was
+// trained, the closest class average wins, and certainty is one over the distance squared.
+import { ICON_NAMES } from './icons';
+
+/** The trainers whose models can sit in a program (apps/web/src/ai/trainers.ts). */
+export const AI_KINDS = [
+  'movement',
+  'drawing',
+  'words',
+  'sensors',
+  'prediction',
+  'sound',
+  'camera'
+] as const;
+export type AiKind = (typeof AI_KINDS)[number];
+
+/** Models the micro:bit can feed by itself; the others need the phone (AI-14, AI-d). */
+export const AI_ON_MICROBIT: readonly AiKind[] = ['movement'];
+
+/** Class ids, as the *when the AI sees* block stores them. */
+export const AI_CLASS_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const;
+export const AI_MAX_NAME = 24;
+export const AI_MAX_FEATURES = 64;
+
+export interface AiProgramClass {
+  id: (typeof AI_CLASS_IDS)[number];
+  name: string;
+  picture: string;
+}
+
+/** A model as a program carries it: what it needs to guess, nothing about the examples. */
+export interface AiProgramModel {
+  kind: AiKind;
+  classes: AiProgramClass[];
+  mean: number[];
+  scale: number[];
+  centres: number[][];
+  spread: number;
+}
+
+/** Movement samples: 25 readings 20 ms apart (half a second), a guess every 5 readings. */
+export const MOTION_WINDOW = 25;
+export const MOTION_STEP = 5;
+export const MOTION_PAUSE_MS = 20;
+
+/**
+ * A movement's numbers (AI-7), the same on the phone and on the micro:bit: for each of x, y and
+ * z (in milli-g, as the micro:bit gives them), the average and how much it wobbles, in g.
+ */
+export function motionFeatures(samples: readonly (readonly [number, number, number])[]): number[] {
+  const n = samples.length || 1;
+  const means: number[] = [];
+  const sds: number[] = [];
+  for (let a = 0; a < 3; a++) {
+    const m = samples.reduce((t, s) => t + (s[a] ?? 0), 0) / n;
+    const v = samples.reduce((t, s) => t + ((s[a] ?? 0) - m) ** 2, 0) / n;
+    means.push(m / 1000);
+    sds.push(Math.sqrt(v) / 1000);
+  }
+  return [...means, ...sds];
+}
+
+const NAME = /^[\p{L}\p{N} _'-]+$/u;
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const numbers = (v: unknown, length?: number): v is number[] =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.length <= AI_MAX_FEATURES &&
+  (length === undefined || v.length === length) &&
+  v.every((n) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < 1e9);
+
+/** Checks an untrusted model from a program file; returns a clean copy or throws. */
+export function parseAiModel(input: unknown): AiProgramModel {
+  const fail = (why: string): never => {
+    throw new Error(`ai: ${why}`);
+  };
+  if (!isObject(input)) return fail('expected an object');
+  for (const key of Object.keys(input)) {
+    if (!['kind', 'classes', 'mean', 'scale', 'centres', 'spread'].includes(key))
+      fail(`unknown field "${key}"`);
+  }
+  const kind = input['kind'];
+  if (!(AI_KINDS as readonly unknown[]).includes(kind)) fail('unknown kind');
+  const raw = input['classes'];
+  if (!Array.isArray(raw) || raw.length < 2 || raw.length > AI_CLASS_IDS.length)
+    fail('two to six classes');
+  const classes = (raw as unknown[]).map((c, i): AiProgramClass => {
+    if (!isObject(c)) return fail('class is not an object');
+    const name = c['name'];
+    const picture = c['picture'];
+    if (c['id'] !== AI_CLASS_IDS[i]) fail('classes are c1, c2 and so on');
+    if (typeof name !== 'string' || !name.trim() || name.length > AI_MAX_NAME || !NAME.test(name))
+      fail('class names use letters, numbers and spaces');
+    if (typeof picture !== 'string' || !(ICON_NAMES as readonly string[]).includes(picture))
+      fail('unknown picture');
+    return { id: AI_CLASS_IDS[i] ?? 'c1', name: String(name), picture: String(picture) };
+  });
+  const mean = input['mean'];
+  if (!numbers(mean)) return fail('bad numbers');
+  const scale = input['scale'];
+  if (!numbers(scale, mean.length) || scale.some((s) => s <= 0)) return fail('bad numbers');
+  const centres = input['centres'];
+  if (
+    !Array.isArray(centres) ||
+    centres.length !== classes.length ||
+    !centres.every((c) => numbers(c, mean.length))
+  )
+    return fail('bad numbers');
+  const spread = input['spread'];
+  if (typeof spread !== 'number' || !Number.isFinite(spread) || spread <= 0 || spread > 1e9)
+    return fail('bad numbers');
+  return {
+    kind: kind as AiKind,
+    classes,
+    mean: [...mean],
+    scale: [...scale],
+    centres: (centres as number[][]).map((c) => [...c]),
+    spread
+  };
+}
+
+/** The same guess the micro:bit makes: the class index, or -1 below *sure enough*, and how sure. */
+export function aiGuess(
+  model: AiProgramModel,
+  features: readonly number[],
+  sureAt = 70
+): { index: number; sure: number } {
+  const w = model.centres.map((c) => {
+    let d = 0;
+    for (let i = 0; i < model.mean.length; i++) {
+      const x = ((features[i] ?? 0) - (model.mean[i] ?? 0)) / (model.scale[i] ?? 1) - (c[i] ?? 0);
+      d += x * x;
+    }
+    return 1 / (d / (model.spread * model.spread) + 0.01);
+  });
+  const total = w.reduce((a, b) => a + b, 0);
+  let best = 0;
+  for (let i = 1; i < w.length; i++) if ((w[i] ?? 0) > (w[best] ?? 0)) best = i;
+  const sure = Math.floor((100 * (w[best] ?? 0)) / total);
+  return { index: sure >= sureAt ? best : -1, sure };
+}
+
+/** Short numbers for main.py: six significant figures are plenty for a guess. */
+const short = (n: number): string => String(Number(n.toPrecision(6)));
+const list = (xs: readonly number[]): string => `[${xs.map(short).join(', ')}]`;
+
+/** The line in main.py that loads the model (names are written as safe Python strings). */
+export function aiSetupLine(model: AiProgramModel, quote: (s: string) => string): string {
+  return (
+    `rfa_ai.setup(${quote(model.kind)}, [${model.classes.map((c) => quote(c.name)).join(', ')}], ` +
+    `${list(model.mean)}, ${list(model.scale)}, [${model.centres.map(list).join(', ')}], ` +
+    `${short(model.spread)})`
+  );
+}
+
+/** rfa_ai.py: runs the model on the micro:bit (added next to main.py when a program uses it). */
+export const AI_PY = `# rfa_ai.py - Robots For All AI Lab: runs a trained model on the micro:bit.
+# The model keeps the average of each group's examples; the closest group wins (AI Lab AI-4).
+from microbit import accelerometer, running_time
+
+WINDOW = ${MOTION_WINDOW}
+STEP = ${MOTION_STEP}
+PAUSE = ${MOTION_PAUSE_MS}
+
+kind = ""
+names = []
+sure_at = 70
+sure = 0
+seen = -1
+event = 0
+_mean = []
+_scale = []
+_centres = []
+_spread = 1
+_buf = []
+_last = -PAUSE
+_new = 0
+
+
+def setup(k, n, mean, scale, centres, spread):
+    global kind, names, _mean, _scale, _centres, _spread
+    kind = k
+    names = n
+    _mean = mean
+    _scale = scale
+    _centres = centres
+    _spread = spread
+
+
+def motion(samples):
+    n = len(samples)
+    means = []
+    sds = []
+    for a in range(3):
+        m = sum(s[a] for s in samples) / n
+        v = sum((s[a] - m) ** 2 for s in samples) / n
+        means.append(m / 1000)
+        sds.append(v ** 0.5 / 1000)
+    return means + sds
+
+
+def classify(features):
+    global sure, seen, event
+    w = []
+    for c in _centres:
+        d = 0
+        for i in range(len(_mean)):
+            x = (features[i] - _mean[i]) / _scale[i] - c[i]
+            d += x * x
+        w.append(1 / (d / (_spread * _spread) + 0.01))
+    best = 0
+    for i in range(len(w)):
+        if w[i] > w[best]:
+            best = i
+    sure = int(100 * w[best] / sum(w))
+    now = best if sure >= sure_at else -1
+    if now != seen:
+        seen = now
+        if now >= 0:
+            event += 1
+
+
+def tick():
+    global _last, _new
+    if kind != "movement" or not _centres:
+        return
+    t = running_time()
+    if t - _last < PAUSE:
+        return
+    _last = t
+    _buf.append((accelerometer.get_x(), accelerometer.get_y(), accelerometer.get_z()))
+    if len(_buf) > WINDOW:
+        _buf.pop(0)
+    _new += 1
+    if len(_buf) == WINDOW and _new >= STEP:
+        _new = 0
+        classify(motion(_buf))
+
+
+def guess():
+    tick()
+    return names[seen] if seen >= 0 else ""
+
+
+def how_sure():
+    tick()
+    return sure
+
+
+def set_sure(n):
+    global sure_at
+    sure_at = max(0, min(100, n))
+`;

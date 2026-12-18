@@ -15,7 +15,7 @@
   ];
 </script>
 
-<Trainer trainer="drawing" {labels} {starter}>
+<Trainer trainer="drawing" {labels} {starter} programName={t('ai_draw_program')}>
   {#snippet source({ take, clear }: { take: (f: number[] | null) => void; clear: number })}
     <DrawPad ondraw={take} {clear} label={t('ai_draw_area')} clearLabel={t('ai_clear_drawing')} />
   {/snippet}

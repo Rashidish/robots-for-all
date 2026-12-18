@@ -16,3 +16,14 @@ export {
   type Extension
 } from './blockly/toolbox';
 export { fromBlockly, toBlockly, NEW_PROGRAM, type WorkspaceJson } from './blockly/serialization';
+export {
+  AI_CLASS_IDS,
+  AI_KINDS,
+  AI_ON_MICROBIT,
+  aiGuess,
+  motionFeatures,
+  parseAiModel,
+  type AiKind,
+  type AiProgramClass,
+  type AiProgramModel
+} from './ai';

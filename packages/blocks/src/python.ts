@@ -8,6 +8,7 @@
 import type { Expr, GenericNode, Handler, Program, Stmt } from './program';
 import { EXTRA_BY_TYPE, type HandlerSpec, type PyContext } from './extra';
 import { MODULES } from './modules';
+import { aiSetupLine } from './ai';
 import { variableNames } from './program';
 
 const INDENT = '    ';
@@ -321,13 +322,15 @@ export function toPython(program: Program): string {
   }
   if (functions.length) body.push('');
   if (modules.has('radio')) body.push('', 'radio.on()');
+  // The program's AI model (AI Lab AI-4): without one the AI blocks run but never see anything.
+  if (modules.has('rfa_ai') && program.ai) body.push('', aiSetupLine(program.ai, pythonString));
   if (starts.length) body.push('', '# on start', ...starts);
   if (loop.length) {
     body.push('', ...setup, 'while True:', ...loop, `${INDENT}sleep(20)`);
   }
 
   const head = ['# Made with the Robots For All block editor', 'from microbit import *'];
-  for (const m of ['music', 'radio', 'math', 'neopixel', 'game', 'rfa_robot'])
+  for (const m of ['music', 'radio', 'math', 'neopixel', 'game', 'rfa_robot', 'rfa_ai'])
     if (modules.has(m)) head.push(`import ${m}`);
   if (uses.random) head.push('import random');
   if (uses.number) {

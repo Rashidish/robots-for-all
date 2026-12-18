@@ -3,6 +3,7 @@
 // micro:bit without Blockly. Everything here is pure TypeScript with no dependencies.
 import { ICON_NAMES, type IconName } from './icons';
 import { EXTRA_BY_TYPE, IDENT, type GenericNode } from './extra';
+import { parseAiModel, type AiProgramModel } from './ai';
 
 export type { GenericNode };
 
@@ -51,6 +52,8 @@ export type Handler =
 export interface Program {
   version: typeof PROGRAM_VERSION;
   handlers: Handler[];
+  /** A trained AI Lab model the program's AI blocks use (AI Lab AI-4): numbers and names only. */
+  ai?: AiProgramModel;
 }
 
 /** Limits for untrusted programs (imported files, M3 spec §8). */
@@ -367,15 +370,24 @@ export function parseProgram(input: unknown): Program {
     throw new ProgramError(`unknown event block "${String(t)}"`, path);
   };
 
-  const root = fields(input, 'program', ['version', 'handlers']);
+  const root = fields(input, 'program', ['version', 'handlers', 'ai']);
   if (root['version'] !== PROGRAM_VERSION) {
     throw new ProgramError(`unsupported version ${String(root['version'])}`, 'program.version');
   }
   if (!Array.isArray(root['handlers']))
     throw new ProgramError('expected a list', 'program.handlers');
+  let ai: AiProgramModel | undefined;
+  if (root['ai'] !== undefined) {
+    try {
+      ai = parseAiModel(root['ai']);
+    } catch (err) {
+      throw new ProgramError(err instanceof Error ? err.message : 'bad model', 'program.ai');
+    }
+  }
   return {
     version: PROGRAM_VERSION,
-    handlers: root['handlers'].map((h, i) => handler(h, `handlers[${i}]`))
+    handlers: root['handlers'].map((h, i) => handler(h, `handlers[${i}]`)),
+    ...(ai ? { ai } : {})
   };
 }
 

@@ -59,6 +59,12 @@
 .rfaCategory-motors .rfaLabel {
   color: #0d6477; /* real colour: block category (M3 §5) */
 }
+.rfaIcon-ai {
+  background-image: url('/blockly-media/icons/ai.svg');
+}
+.rfaCategory-ai .rfaLabel {
+  color: #6a3fb5; /* real colour: block category (M3 §5) */
+}
 .rfaIcon-neopixel {
   background-image: url('/blockly-media/icons/neopixel.svg');
 }

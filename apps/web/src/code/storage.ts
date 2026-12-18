@@ -18,6 +18,8 @@ export interface SavedProgram {
   python?: string;
   /** Extensions added to this program, e.g. "neopixel". */
   extensions?: string[];
+  /** Its AI Lab model (AI-4): numbers and group names only, checked again when loaded. */
+  ai?: unknown;
   /** micro:bit 2's program, when the project has two micro:bits (sim-radio spec SR-6). */
   second?: { workspace: unknown; python?: string };
   /** The lesson it was opened from, when that lesson asks for code to be handed in (SUB-1b). */

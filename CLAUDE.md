@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.20 (draft) · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 1.21 (draft) · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -484,3 +484,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.18 | 2026-12-18 | Logged from the planning chat: §3 front office "AI Lab" line (spec `docs/specs/ai-lab.md`); §6 repo layout `content/ai` (AI topics, same format as Cyber); lesson format `ai: []` (AI topics and trainers a lesson uses) |
 | 1.19 | 2026-12-18 | Logged from the planning chat: §3 front office "Event builder" line: QR check-in, tickets (free and paid) and door sales, money straight to outside organisers, booking fees, event services priced with switches (event builder §4.4) |
 | 1.20 | 2026-12-18 | AI Lab AI-a1: the `ai_lab` and `junior` site switches and modules, `ai_lab_sound` and `ai_lab_camera` behind their legal switches (migration 0277); `ai: []` names AI Lab trainers until the topics come |
+| 1.21 | 2026-12-18 | Logged from the planning chat: §3 front office "Learn your way" line (spec `docs/specs/learn-your-way.md`); §6 repo layout `content/paths`; lesson format `level` (optional override) and `interests` |

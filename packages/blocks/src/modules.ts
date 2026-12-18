@@ -1,3 +1,5 @@
+import { AI_PY } from './ai';
+
 // Small MicroPython modules our blocks need that MicroPython doesn't have. They are added to the
 // micro:bit's file system next to main.py (on screen and in the .hex).
 
@@ -85,4 +87,4 @@ def game_over():
         sleep(1000)
 `;
 
-export const MODULES: Record<string, string> = { game: GAME_PY };
+export const MODULES: Record<string, string> = { game: GAME_PY, rfa_ai: AI_PY };

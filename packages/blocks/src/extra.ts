@@ -5,6 +5,7 @@
 import type { Category } from './colours';
 import type { Expr, Stmt } from './program';
 import { ICON_NAMES } from './icons';
+import { AI_CLASS_IDS } from './ai';
 
 export type GenericNode = { type: `x_${string}`; [key: string]: unknown };
 
@@ -189,6 +190,11 @@ const COLOURS: readonly Option[] = [
   ['%{BKY_COLOUR_WHITE}', '255,255,255'],
   ['%{BKY_COLOUR_OFF}', '0,0,0']
 ];
+// The groups of a program's AI model (AI-4). The editor shows the learner's own group names in
+// place of these words; programs store c1 to c6.
+const AI_GROUPS: readonly Option[] = (['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'] as const).map(
+  (n, i) => [`%{BKY_BLOCK_AI_GROUP_${n}}`, AI_CLASS_IDS[i] ?? 'c1'] as const
+);
 const colourShadow: Expr = { type: 'x_colour', colour: '255,0,0' } as unknown as Expr;
 
 export const EXTRA_SPECS: readonly NodeSpec[] = [
@@ -1149,6 +1155,61 @@ export const EXTRA_SPECS: readonly NodeSpec[] = [
     py: (node, c) => {
       c.use('rfa_robot');
       return [`${c.pad}rfa_robot.pen(${node['pen'] === 'up' ? 'False' : 'True'})`];
+    }
+  },
+  // ---- AI Lab (AI-4): shown only when a program has a trained model and ai_lab is on.
+  {
+    type: 'x_ai_when_sees',
+    role: 'handler',
+    category: 'ai',
+    tip: 'BLOCK_AI_WHEN_SEES_TIP',
+    fields: [{ kind: 'enum', key: 'class', field: 'CLASS', options: AI_GROUPS }, body],
+    loop: (node, c) => {
+      c.use('rfa_ai');
+      const seen = c.unique('_ai_seen');
+      const index = Math.max(0, (AI_CLASS_IDS as readonly unknown[]).indexOf(node['class']));
+      // Each new guess is one event; every "when the AI sees" block looks at it once.
+      return {
+        setup: [`${seen} = 0`],
+        before: ['rfa_ai.tick()'],
+        cond: `rfa_ai.event != ${seen} and rfa_ai.seen == ${index}`,
+        after: [`${seen} = rfa_ai.event`]
+      };
+    }
+  },
+  {
+    type: 'x_ai_guess',
+    role: 'expr',
+    category: 'ai',
+    output: 'String',
+    tip: 'BLOCK_AI_GUESS_TIP',
+    fields: [],
+    py: (_node, c) => {
+      c.use('rfa_ai');
+      return 'rfa_ai.guess()';
+    }
+  },
+  {
+    type: 'x_ai_how_sure',
+    role: 'expr',
+    category: 'ai',
+    output: 'Number',
+    tip: 'BLOCK_AI_HOW_SURE_TIP',
+    fields: [],
+    py: (_node, c) => {
+      c.use('rfa_ai');
+      return 'rfa_ai.how_sure()';
+    }
+  },
+  {
+    type: 'x_ai_sure_enough',
+    role: 'stmt',
+    category: 'ai',
+    tip: 'BLOCK_AI_SURE_ENOUGH_TIP',
+    fields: [{ kind: 'int', key: 'percent', field: 'PERCENT', min: 0, max: 100, value: 70 }],
+    py: (node, c) => {
+      c.use('rfa_ai');
+      return [`${c.pad}rfa_ai.set_sure(${Math.round(Number(node['percent']))})`];
     }
   }
 ];
