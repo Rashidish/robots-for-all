@@ -3,7 +3,14 @@
 // its transcript read as text. The live site shows published videos only; the drafts preview
 // shows them all. A withdrawn video is left out of the live site (back office, OV-a2a).
 import { isOff } from '../withdrawn';
-import { captionLangs, type Place, type VideoSpec, videoProblems, videoSize } from './check';
+import {
+  captionLangs,
+  type Place,
+  shownLangs,
+  type VideoSpec,
+  videoProblems,
+  videoSize
+} from './check';
 
 const ROOT = '../../../../content/videos/';
 const specs = import.meta.glob<unknown>('../../../../content/videos/*/video.json', {
@@ -70,8 +77,11 @@ export function videoFor(
     if (!showDrafts && (spec.status !== 'published' || withdrawn(id))) continue;
     const src = urls[`${ROOT}${id}/${spec.file}`];
     if (!src) continue;
-    const langs = captionLangs(folder);
-    const textLang = transcripts[`${ROOT}${id}/transcript.${lang}.md`] ? lang : 'en';
+    // Other languages only once someone who reads them has approved them (OV-a2b).
+    const allowed = shownLangs(spec, showDrafts);
+    const langs = captionLangs(folder).filter((l) => allowed.includes(l));
+    const textLang =
+      allowed.includes(lang) && transcripts[`${ROOT}${id}/transcript.${lang}.md`] ? lang : 'en';
     const text = transcripts[`${ROOT}${id}/transcript.${textLang}.md`] ?? '';
     return {
       id,

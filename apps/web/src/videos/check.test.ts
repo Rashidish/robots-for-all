@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captionLangs, videoProblems, videoSize } from './check';
+import { captionLangs, shownLangs, videoProblems, videoSize } from './check';
 
 const good = {
   id: 'lab-tour',
@@ -39,6 +39,38 @@ describe('orientation videos (OV-1 to OV-6)', () => {
     expect(problems).toContain('$.reviewed_by: a published video names its reviewer');
     expect(problems).toContain('$.place: one of lab, editor, board-care');
     expect(problems).toContain('$.id: must match the folder name');
+  });
+
+  it('needs a review status for each other language, with both files (OV-a2b)', () => {
+    const zu = [...folder, 'captions.zu.vtt', 'transcript.zu.md'];
+    expect(videoProblems('lab-tour', good, zu)).toContain(
+      '$.languages.zu: every other language needs its review status'
+    );
+    const reviewed = { ...good, languages: { zu: { status: 'in_review', reviewed_by: null } } };
+    expect(videoProblems('lab-tour', reviewed, zu)).toEqual([]);
+    expect(videoProblems('lab-tour', reviewed, [...folder, 'captions.zu.vtt'])).toContain(
+      '$.languages.zu: transcript.zu.md is missing'
+    );
+    expect(
+      videoProblems(
+        'lab-tour',
+        { ...good, languages: { zu: { status: 'published', reviewed_by: null }, en: {} } },
+        zu
+      )
+    ).toEqual([
+      '$.languages.zu.reviewed_by: a published language names its reviewer',
+      '$.languages.en: a language code other than en'
+    ]);
+  });
+
+  it('shows other languages on the live site only once published (OV-a2b)', () => {
+    const languages = {
+      zu: { status: 'published' as const, reviewed_by: 'Thandi' },
+      xh: { status: 'in_review' as const, reviewed_by: null }
+    };
+    expect(shownLangs({ languages }, false)).toEqual(['en', 'zu']);
+    expect(shownLangs({ languages }, true)).toEqual(['en', 'xh', 'zu']);
+    expect(shownLangs({}, false)).toEqual(['en']);
   });
 
   it('lists caption languages English first', () => {

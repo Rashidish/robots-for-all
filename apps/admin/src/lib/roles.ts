@@ -84,6 +84,14 @@ export const canEditSeasons = (mine: readonly Role[]): boolean =>
 export const canSeeLessons = (mine: readonly Role[]): boolean =>
   (['content_editor', 'reviewer', 'build_tester', 'owner'] as const).some((r) => hasRole(mine, r));
 
+/** Content → Videos (OV-a2a, OV-a2b): translators also see them, for their languages' words. */
+export const canSeeVideos = (mine: readonly Role[]): boolean =>
+  canSeeLessons(mine) || hasRole(mine, 'translator');
+
+/** A video's captions and transcript in another language (OV-a2b): content editors, translators. */
+export const canUploadVideoWords = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'content_editor') || hasRole(mine, 'translator');
+
 /** Lessons → Start from a project (project library PL-10): content editors and owners. */
 export const canStartLessonFromProject = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'content_editor') || hasRole(mine, 'owner');

@@ -11,7 +11,7 @@ export const MAX_BYTES = 6 * 1024 * 1024;
 export const MIN_SECONDS = 30;
 export const MAX_SECONDS = 120;
 const VIDEO_FILE = /^video\.(webm|mp4)$/;
-const FIELDS = ['id', 'status', 'reviewed_by', 'place', 'file', 'bytes', 'seconds'];
+const FIELDS = ['id', 'status', 'reviewed_by', 'place', 'file', 'bytes', 'seconds', 'languages'];
 
 export interface VideoSpec {
   id: string;
@@ -22,6 +22,11 @@ export interface VideoSpec {
   /** The video's size, checked against the file by the content test. */
   bytes: number;
   seconds: number;
+  /**
+   * Each other language's captions and transcript, reviewed by someone who reads it (OV-a2b):
+   * the live site offers a language only once it is published.
+   */
+  languages?: Record<string, { status: (typeof STATUSES)[number]; reviewed_by: string | null }>;
 }
 
 /** The names of the files in a video's folder. */
@@ -61,6 +66,7 @@ export function videoProblems(id: string, spec: unknown, folder: Folder): string
     out.push('captions.en.vtt: English captions are required (OV-3)');
   if (!folder.includes('transcript.en.md'))
     out.push('transcript.en.md: an English transcript is required (OV-3)');
+  out.push(...languageProblems(spec['languages'], folder));
   for (const name of folder) {
     const lang = /^(?:captions|transcript)\.([a-z]{2,3})\.(?:vtt|md)$/.exec(name)?.[1];
     if (name === 'video.json' || VIDEO_FILE.test(name) || lang) continue;
@@ -69,6 +75,60 @@ export function videoProblems(id: string, spec: unknown, folder: Folder): string
     );
   }
   return out;
+}
+
+/** The languages other than English that the folder has a captions or transcript file for. */
+function fileLangs(folder: Folder): string[] {
+  const langs = folder
+    .map((n) => /^(?:captions|transcript)\.([a-z]{2,3})\.(?:vtt|md)$/.exec(n)?.[1])
+    .filter((l): l is string => !!l && l !== 'en');
+  return [...new Set(langs)].sort();
+}
+
+/** `languages`: one entry per other language present, each with both files and its review. */
+function languageProblems(value: unknown, folder: Folder): string[] {
+  const present = fileLangs(folder);
+  if (value === undefined)
+    return present.map((l) => `$.languages.${l}: every other language needs its review status`);
+  if (!isObject(value)) return ['$.languages: an object of languages'];
+  const out: string[] = [];
+  for (const l of present)
+    if (!(l in value)) out.push(`$.languages.${l}: every other language needs its review status`);
+  for (const [l, entry] of Object.entries(value)) {
+    const at = `$.languages.${l}`;
+    if (!/^[a-z]{2,3}$/.test(l) || l === 'en') {
+      out.push(`${at}: a language code other than en`);
+      continue;
+    }
+    if (!folder.includes(`captions.${l}.vtt`)) out.push(`${at}: captions.${l}.vtt is missing`);
+    if (!folder.includes(`transcript.${l}.md`)) out.push(`${at}: transcript.${l}.md is missing`);
+    if (!isObject(entry) || Object.keys(entry).some((k) => k !== 'status' && k !== 'reviewed_by')) {
+      out.push(`${at}: { status, reviewed_by }`);
+      continue;
+    }
+    if (!(STATUSES as readonly unknown[]).includes(entry['status']))
+      out.push(`${at}.status: draft, in_review or published`);
+    const by = entry['reviewed_by'];
+    if (by !== null && (typeof by !== 'string' || !by.trim()))
+      out.push(`${at}.reviewed_by: null, or the reviewer's name`);
+    else if (entry['status'] === 'published' && by === null)
+      out.push(`${at}.reviewed_by: a published language names its reviewer`);
+  }
+  return out;
+}
+
+/**
+ * The languages that may be shown: English always, others once published (or every one on the
+ * drafts preview).
+ */
+export function shownLangs(spec: Pick<VideoSpec, 'languages'>, showDrafts: boolean): string[] {
+  return [
+    'en',
+    ...Object.entries(spec.languages ?? {})
+      .filter(([, e]) => showDrafts || e.status === 'published')
+      .map(([l]) => l)
+      .sort()
+  ];
 }
 
 /** The languages a video has captions for, English first (from the files present). */
