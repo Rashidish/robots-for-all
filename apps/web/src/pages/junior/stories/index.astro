@@ -2,7 +2,6 @@
 // Junior stories (spec docs/specs/junior-stories.md): characters act out a story on a scene. Its
 // own page, so Junior's missions page stays within its size budget (S-9: under 60 KB here).
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import JuniorBack from '../../../components/JuniorBack.astro';
 import { m, pageLang } from '../../../i18n';
 import { retellStories, storyCharacters, storyProps, storyScenes } from '../../../junior/stories';
 import { pageVoice } from '../../../voice/page-voice';
@@ -47,8 +46,7 @@ const labels = Object.fromEntries(
 );
 ---
 
-<BaseLayout title={m.stories_title()}>
-  <JuniorBack />
+<BaseLayout title={m.stories_title()} junior={{ say: m.junior_say_stories() }}>
   <h1>{m.stories_title()}</h1>
   {!on && <p data-testid="stories-off">{m.stories_off()}</p>}
   {on && <p>{m.stories_intro()}</p>}

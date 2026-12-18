@@ -1,0 +1,151 @@
+---
+// The frame of every Junior screen (junior-tab JT-5, JT-6), in place of the site's header, footer
+// and bottom menu: one big Home button in the same corner on every screen, *Say it again* for the
+// screen's spoken prompt, and *For grown-ups*, which opens only after it is held (the signed-out
+// grown-up gate). Words are small captions for grown-ups; children go by the pictures.
+import Icon from './Icon.astro';
+import { localHref, m, pageLang } from '../i18n';
+import { guidePhrases } from '../guides/read-aloud';
+import { pageVoice } from '../voice/page-voice';
+
+interface Props {
+  /** The screen's prompt, said on arrival and on Say it again. */
+  say: string;
+}
+const { say } = Astro.props;
+const ask = m.junior_gate_ask();
+// Only the recordings of these words travel with the page (Voice VO-8).
+const voice = pageVoice(pageLang());
+const voiceData = { on: voice.on, phrases: guidePhrases(voice.phrases, [say, ask]) };
+---
+
+<div
+  class="junior-frame"
+  data-junior-frame
+  data-say={say}
+  data-ask={ask}
+  data-lang={pageLang()}
+  data-voice={JSON.stringify(voiceData)}
+>
+  <a class="jf-button jf-home" href={localHref('/junior/')} data-testid="junior-home">
+    <Icon name="junior" size={40} />
+    <span>{m.junior_back_home()}</span>
+  </a>
+  <button class="jf-button" type="button" data-say-again data-testid="junior-say-again">
+    <Icon name="say it again" size={32} />
+    <span>{m.junior_say_again()}</span>
+  </button>
+  <button
+    class="jf-button jf-gate"
+    type="button"
+    data-gate
+    data-testid="junior-gate"
+    aria-expanded="false"
+    aria-controls="junior-grown"
+    aria-describedby="junior-gate-how"
+  >
+    <Icon name="for grown-ups" size={24} />
+    <span>{m.junior_grownups()}</span>
+  </button>
+  <p id="junior-gate-how" class="jf-how">
+    {m.junior_gate_hold()}
+  </p>
+  <div id="junior-grown" class="jf-grown" data-grown hidden>
+    <a href={localHref('/')} data-testid="junior-leave">
+      {m.junior_gate_leave()}
+    </a>
+  </div>
+</div>
+
+<script>
+  import '../junior/frame-start';
+</script>
+
+<style>
+  .junior-frame {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .jf-button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 4.5rem;
+    min-height: 4.5rem;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .jf-button :global(svg) {
+    color: var(--color-accent);
+  }
+
+  /* Home: bigger, always first, so it is in the same corner on every screen. */
+  .jf-home {
+    min-width: 5.5rem;
+    min-height: 5.5rem;
+    border-color: var(--color-accent);
+  }
+
+  .jf-gate {
+    position: relative;
+    margin-inline-start: auto;
+    min-width: 3.5rem;
+    min-height: var(--tap);
+    overflow: hidden;
+  }
+
+  /* Filling while a grown-up holds it. */
+  .jf-gate::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 4px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .jf-gate:global(.holding)::after {
+    transform: scaleX(1);
+    transition: transform 2s linear;
+  }
+
+  .jf-how {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .jf-grown {
+    flex-basis: 100%;
+    padding: var(--space-2) 0;
+  }
+
+  .jf-grown a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+</style>

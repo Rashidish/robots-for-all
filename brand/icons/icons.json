@@ -271,6 +271,24 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Junior screens (junior-tab JT-5, JT-6)",
+      "label": "Say it again",
+      "lucide": "volume-2",
+      "file": "icon_say_again.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior screens (junior-tab JT-5, JT-6)",
+      "label": "For grown-ups",
+      "lucide": "lock",
+      "file": "icon_grown_ups.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }
