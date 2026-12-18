@@ -7,6 +7,7 @@ import DownloadLesson from '../../components/DownloadLesson.astro';
 import JuniorParts from '../../components/JuniorParts.astro';
 import HelperPanel from '../../components/HelperPanel.astro';
 import BasicsNote from '../../components/BasicsNote.astro';
+import BoardCareGate from '../../components/BoardCareGate.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
 import LabEmbed from '../../components/LabEmbed.astro';
@@ -20,6 +21,7 @@ import WhereToBuyAll from '../../components/WhereToBuyAll.astro';
 import { lessonNeeds } from '../../parts/needs';
 import { randRange, totals, type NeedLine } from '../../../../../packages/settings/src/parts';
 import { BASICS_LESSON, needsBasics } from '../../lessons/basics';
+import { CARE_LESSON, CARE_TEST_SIZE, needsBoardCare } from '../../lessons/board-care';
 import { getTopics, type TopicKind } from '../../topics/load';
 import { localTopic } from '../../topics/translations';
 import PrintButton from '../../components/PrintButton.astro';
@@ -142,6 +144,15 @@ const lineCost = (n: NeedLine) =>
 const basicsTitle = titles[BASICS_LESSON];
 const basicsNote = basicsTitle && needsBasics(lesson.data);
 const basicsDone = basicsTitle && lesson.id === BASICS_LESSON;
+// "Board care first" (board-care spec BC-3), when Board care is in this build: the gate, with the
+// adults' check made of Board care's own first questions in this page's language.
+const careTitle = titles[CARE_LESSON];
+const careGate = Boolean(careTitle) && needsBoardCare(lesson.data);
+const careEntry = careGate ? lessons.find((l) => l.id === CARE_LESSON) : undefined;
+const careLocal = careEntry ? await localLesson(careEntry, pageLang(), lessons) : undefined;
+const careChecks = careLocal?.data.checks.slice(0, CARE_TEST_SIZE) ?? [];
+const careLang = careLocal && careLocal.lang !== pageLang() ? careLocal.lang : undefined;
+const careLocked = careGate ? '' : undefined;
 // Kit store KS-a2: the kit link, while the store is on (or on the drafts preview).
 const storeOpen = featureOn('store') || __RFA_SHOW_DRAFTS__;
 // Lesson readiness (inventory IN-9): from the inventory kept on the phone, for signed-in adults.
@@ -240,6 +251,10 @@ const juniorFrame =
     <li>{m.lesson_cost({ amount: data.cost_estimate_zar })}</li>
     <li>{m.lesson_mechanism({ mechanism: data.mechanism })}</li>
   </ul>
+
+  {careGate && careTitle && (
+    <BoardCareGate mode="gate" title={careTitle} checks={careChecks} lang={careLang} />
+  )}
 
   {basicsNote && <BasicsNote mode="note" title={basicsTitle} />}
 
@@ -434,19 +449,21 @@ const juniorFrame =
     </section>
   )}
 
-  <LessonCheck lesson={lesson.id} moment="before" checks={data.checks} lang={textLang} />
+  <div class="care-locked" data-care-locked={careLocked}>
+    <LessonCheck lesson={lesson.id} moment="before" checks={data.checks} lang={textLang} />
 
-  <div class="lesson-body" lang={textLang}>
-    <Content />
+    <div class="lesson-body" lang={textLang}>
+      <Content />
+    </div>
+    {labSheet && (
+      <p class="teacher-guide" data-testid="lesson-guide-sheet">
+        <strong>{m.guide_sheet_teacher_title()}</strong>{' '}
+        <a href={labSheet}>{m.guide_sheet_teacher_link()}</a>
+      </p>
+    )}
+
+    <LessonCheck lesson={lesson.id} moment="after" checks={data.checks} lang={textLang} />
   </div>
-  {labSheet && (
-    <p class="teacher-guide" data-testid="lesson-guide-sheet">
-      <strong>{m.guide_sheet_teacher_title()}</strong>{' '}
-      <a href={labSheet}>{m.guide_sheet_teacher_link()}</a>
-    </p>
-  )}
-
-  <LessonCheck lesson={lesson.id} moment="after" checks={data.checks} lang={textLang} />
 
   <section class="assessment" aria-labelledby="assessment-title">
     <h2 id="assessment-title">{m.lesson_assessment_title()}</h2>
@@ -456,58 +473,63 @@ const juniorFrame =
       ))}
     </ul>
     {basicsDone && <BasicsNote mode="done" title={basicsTitle} />}
+    {careTitle && lesson.id === CARE_LESSON && <BoardCareGate mode="done" title={careTitle} />}
   </section>
 
   {/* No AI helper on Junior lessons (junior-tab JT-10). */}
   {data.phase !== 0 && <HelperPanel lesson={lesson.id} />}
 
-  {tryItMachines.length > 0 && <TryItEmbed machines={tryItMachines} challenges={tryItChallenges} />}
+  <div class="care-locked" data-care-locked={careLocked}>
+    {tryItMachines.length > 0 && (
+      <TryItEmbed machines={tryItMachines} challenges={tryItChallenges} />
+    )}
 
-  {data.lab && labCircuit && (
-    <LabEmbed
-      id={data.lab}
-      circuit={labCircuit}
-      goal={labGoal}
-      guide={labGuide}
-      page={`lessons/${lesson.id}`}
-      kitTopics={data.electronics}
-      lockView={data.lab_view}
-      stage={data.lab_stage ?? 4}
-    />
-  )}
+    {data.lab && labCircuit && (
+      <LabEmbed
+        id={data.lab}
+        circuit={labCircuit}
+        goal={labGoal}
+        guide={labGuide}
+        page={`lessons/${lesson.id}`}
+        kitTopics={data.electronics}
+        lockView={data.lab_view}
+        stage={data.lab_stage ?? 4}
+      />
+    )}
 
-  {starter && (
-    <section class="code-start" aria-labelledby="code-start-title">
-      <h2 id="code-start-title">{m.lesson_code_title()}</h2>
-      <p>
-        {data.hardware === 'none'
-          ? m.lesson_code_no_hardware()
-          : data.hardware === 'microbit'
-            ? m.lesson_code_microbit()
-            : m.lesson_code_microbit_motor()}
-      </p>
-      {data.hardware !== 'none' && editorBoards(__RFA_SHOW_DRAFTS__).length > 1 && (
-        <p data-testid="lesson-boards">
-          {m.lesson_code_boards({
-            n: lessonBoards
-              .map((b) => (m as unknown as Record<string, () => string>)[b.name]?.() ?? b.name)
-              .join(', ')
-          })}
+    {starter && (
+      <section class="code-start" aria-labelledby="code-start-title">
+        <h2 id="code-start-title">{m.lesson_code_title()}</h2>
+        <p>
+          {data.hardware === 'none'
+            ? m.lesson_code_no_hardware()
+            : data.hardware === 'microbit'
+              ? m.lesson_code_microbit()
+              : m.lesson_code_microbit_motor()}
         </p>
-      )}
-      <p>
-        <a class="button" href={localHref(starter)}>
-          {m.lesson_open_in_editor()}
-        </a>
-      </p>
-    </section>
-  )}
+        {data.hardware !== 'none' && editorBoards(__RFA_SHOW_DRAFTS__).length > 1 && (
+          <p data-testid="lesson-boards">
+            {m.lesson_code_boards({
+              n: lessonBoards
+                .map((b) => (m as unknown as Record<string, () => string>)[b.name]?.() ?? b.name)
+                .join(', ')
+            })}
+          </p>
+        )}
+        <p>
+          <a class="button" href={localHref(starter)}>
+            {m.lesson_open_in_editor()}
+          </a>
+        </p>
+      </section>
+    )}
 
-  {data.evidence && (
-    <p class="hand-in-link">
-      <a href={localHref(`/lessons/${lesson.id}/hand-in/`)}>{m.submit_lesson_link()}</a>
-    </p>
-  )}
+    {data.evidence && (
+      <p class="hand-in-link">
+        <a href={localHref(`/lessons/${lesson.id}/hand-in/`)}>{m.submit_lesson_link()}</a>
+      </p>
+    )}
+  </div>
 
   {(data.syllabus_links.length > 0 || data.caps.length > 0) && (
     <section aria-labelledby="syllabus-title">

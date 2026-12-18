@@ -2,7 +2,29 @@
 // or tries to load anything from another site.
 import { test as base, expect } from '@playwright/test';
 
-export const test = base.extend<{ problems: string[] }>({
+export const test = base.extend<{
+  problems: string[];
+  boardCareDone: boolean;
+  careFlag: undefined;
+}>({
+  // Board care first (board-care BC-3): coding, lab and hardware lessons open only after Board care.
+  // Tests start with it done on the device; the gate's own tests set boardCareDone to false.
+  boardCareDone: [true, { option: true }],
+  careFlag: [
+    async ({ page, boardCareDone }, use) => {
+      if (boardCareDone) {
+        await page.addInitScript(() => {
+          try {
+            localStorage.setItem('rfa-board-care-done', '1');
+          } catch {
+            // Storage blocked in this test: the gate shows.
+          }
+        });
+      }
+      await use(undefined);
+    },
+    { auto: true }
+  ],
   problems: [
     async ({ page, baseURL }, use) => {
       const problems: string[] = [];

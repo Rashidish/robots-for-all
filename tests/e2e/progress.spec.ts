@@ -155,7 +155,7 @@ test.describe('progress (M5)', () => {
     page
   }) => {
     await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
-    let marks: { learner_id: string }[] = [];
+    let marks: { learner_id: string; lesson_id: string }[] = [];
     const calls: unknown[] = [];
     await page.route('**/db/**', async (route) => {
       const url = new URL(route.request().url());
@@ -208,16 +208,21 @@ test.describe('progress (M5)', () => {
         case '/db/rest/v1/taught_on_paper':
           return route.fulfill(json(marks));
         case '/db/rest/v1/rpc/mark_taught_on_paper': {
-          const body = route.request().postDataJSON() as { p_learners: string[] | null };
+          const body = route.request().postDataJSON() as {
+            p_learners: string[] | null;
+            p_lesson: string;
+          };
           calls.push(body);
           const add = body.p_learners ?? ['l1', 'l2'];
-          marks = [...marks, ...add.map((l) => ({ learner_id: l }))];
+          marks = [...marks, ...add.map((l) => ({ learner_id: l, lesson_id: body.p_lesson }))];
           return route.fulfill(json(add.length));
         }
         case '/db/rest/v1/rpc/unmark_taught_on_paper': {
-          const body = route.request().postDataJSON() as { p_learner: string };
+          const body = route.request().postDataJSON() as { p_learner: string; p_lesson: string };
           calls.push(body);
-          marks = marks.filter((m) => m.learner_id !== body.p_learner);
+          marks = marks.filter(
+            (m) => m.learner_id !== body.p_learner || m.lesson_id !== body.p_lesson
+          );
           return route.fulfill(json(null));
         }
         default:
@@ -240,10 +245,18 @@ test.describe('progress (M5)', () => {
     page.once('dialog', (d) => void d.accept());
     await basics.getByRole('button', { name: 'Mark the whole class as taught on paper' }).click();
     await expect(basics.getByText('Rocket: taught on paper')).toBeVisible();
+    // Board care (board-care BC-3) is marked the same way, on its own.
+    const care = page.getByRole('region', { name: 'Board care' });
+    await expect(care.getByLabel(/Rocket: not yet/)).toBeVisible();
+    await care.getByLabel(/Rocket: not yet/).check();
+    await care.getByRole('button', { name: 'Mark chosen learners as taught on paper' }).click();
+    await expect(care.getByText('Rocket: taught on paper')).toBeVisible();
+    await expect(care.getByLabel(/Thandi R: not yet/)).toBeVisible();
     expect(calls).toEqual([
       { p_class: 'c1', p_learners: ['l1'], p_lesson: 'p2-mcu-01' },
       { p_class: 'c1', p_learner: 'l1', p_lesson: 'p2-mcu-01' },
-      { p_class: 'c1', p_learners: null, p_lesson: 'p2-mcu-01' }
+      { p_class: 'c1', p_learners: null, p_lesson: 'p2-mcu-01' },
+      { p_class: 'c1', p_learners: ['l2'], p_lesson: 'p2-care-01' }
     ]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);

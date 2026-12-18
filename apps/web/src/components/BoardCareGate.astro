@@ -1,0 +1,229 @@
+---
+// "Board care first" (board-care spec BC-3). On coding, lab and hardware lessons ("gate"): the
+// script hides the parts marked data-care-locked and shows this panel until Board care is done on
+// this device or on the signed-in learner's profile; an adult can pass a three-question check
+// instead. On Board care itself ("done"): the "I've finished" button. Both are hidden in the HTML,
+// so without JavaScript (and on paper) the lesson stays whole.
+import { localHref, m } from '../i18n';
+import { CARE_LESSON } from '../lessons/board-care';
+
+interface Props {
+  mode: 'gate' | 'done';
+  /** Board care's title in this page's language. */
+  title: string;
+  /** The adults' check: the first questions of Board care's own checks. */
+  checks?: readonly { q: string; choices: readonly string[]; answer: number }[];
+  lang?: string | undefined;
+}
+const { mode, title, checks = [], lang } = Astro.props;
+const id = (i: number, c?: number) => `care-q${i}${c === undefined ? '' : `-${c}`}`;
+---
+
+{mode === 'gate' ? (
+  <section
+    class="care-gate"
+    aria-labelledby="care-gate-title"
+    data-care-gate
+    data-testid="care-gate"
+    hidden
+  >
+    <h2 id="care-gate-title" tabindex="-1">
+      {m.lesson_care_gate_title()}
+    </h2>
+    <p>{m.lesson_care_gate_text()}</p>
+    <p>
+      <a class="button" href={localHref(`/lessons/${CARE_LESSON}/`)}>
+        {title}
+      </a>
+    </p>
+    {checks.length > 0 && (
+      <details class="care-test">
+        <summary>{m.lesson_care_test_summary()}</summary>
+        <p>{m.lesson_care_test_about()}</p>
+        <form
+          data-care-test
+          data-right={checks.map((c) => c.answer).join(',')}
+          data-wrong={m.lesson_care_test_wrong()}
+          lang={lang}
+        >
+          {checks.map((c, i) => (
+            <fieldset>
+              <legend>
+                {i + 1}. {c.q}
+              </legend>
+              {c.choices.map((choice, j) => (
+                <label for={id(i, j)}>
+                  <input type="radio" id={id(i, j)} name={id(i)} value={j} />
+                  {choice}
+                </label>
+              ))}
+            </fieldset>
+          ))}
+          <button class="button" type="submit">
+            {m.lesson_care_test_check()}
+          </button>
+          <p class="care-message" role="status" data-care-message></p>
+        </form>
+      </details>
+    )}
+  </section>
+) : (
+  <div class="care-done" data-care-done hidden>
+    <button type="button" class="button">
+      {m.lesson_care_done_button()}
+    </button>
+    <p data-care-saved tabindex="-1" role="status" hidden>
+      ✓ {m.lesson_care_done_saved()}
+    </p>
+  </div>
+)}
+
+<script>
+  import {
+    careDone,
+    carePasses,
+    learnerCareDone,
+    markCareDone,
+    recordCare
+  } from '../lessons/board-care';
+
+  let storage: Storage | null = null;
+  try {
+    storage = localStorage;
+  } catch {
+    // Storage blocked: the gate stays until a signed-in learner's profile says done.
+  }
+  const signedIn = async () => {
+    const { currentLearner, browserStore } = await import('../learner/sessions');
+    const id = (() => {
+      try {
+        return currentLearner(sessionStorage, Date.now());
+      } catch {
+        return null;
+      }
+    })();
+    return {
+      learnerId: id,
+      token: async (learner: string) =>
+        (await browserStore().all()).find((s) => s.learnerId === learner)?.token ?? null,
+      fetch: (...a: Parameters<typeof fetch>) => fetch(...a)
+    };
+  };
+
+  const gate = document.querySelector<HTMLElement>('[data-care-gate]');
+  if (gate && !careDone(storage)) {
+    const locked = document.querySelectorAll<HTMLElement>('[data-care-locked]');
+    gate.hidden = false;
+    for (const el of locked) el.hidden = true;
+    // Opening it again reloads the page, so the lab and the editor start in a visible page.
+    const open = () => {
+      markCareDone(storage);
+      location.reload();
+    };
+    void (async () => {
+      if (await learnerCareDone(await signedIn())) open();
+    })();
+    const form = gate.querySelector<HTMLFormElement>('[data-care-test]');
+    const message = gate.querySelector<HTMLElement>('[data-care-message]');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const right = (form.dataset.right ?? '').split(',').map(Number);
+      const answers = right.map((_, i) => {
+        const v = new FormData(form).get(`care-q${i}`);
+        return v === null ? null : Number(v);
+      });
+      if (carePasses(answers, right) && markCareDone(storage)) open();
+      else if (message) message.textContent = form.dataset.wrong ?? '';
+    });
+  }
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-care-done]')) {
+    const button = box.querySelector<HTMLButtonElement>('button');
+    const saved = box.querySelector<HTMLElement>('[data-care-saved]');
+    if (!button || !saved) continue;
+    const done = careDone(storage);
+    box.hidden = false;
+    button.hidden = done;
+    saved.hidden = !done;
+    button.addEventListener('click', () => {
+      markCareDone(storage);
+      void (async () => recordCare(await signedIn()))();
+      button.hidden = true;
+      saved.hidden = false;
+      saved.focus();
+    });
+  }
+</script>
+
+<style>
+  .care-gate {
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: 4px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+  .care-gate h2 {
+    margin-top: 0;
+  }
+  .care-test summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .care-test form {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .care-test fieldset {
+    display: grid;
+    gap: var(--space-1);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .care-test legend {
+    font-weight: 700;
+    margin-bottom: var(--space-1);
+  }
+  .care-test label {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  .care-test input {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+  }
+  .care-gate button,
+  .care-done button.button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    justify-self: start;
+  }
+  .care-message:empty {
+    display: none;
+  }
+  .care-message {
+    font-weight: 600;
+  }
+  .care-gate[hidden],
+  .care-done[hidden],
+  .care-done [hidden] {
+    display: none;
+  }
+  @media print {
+    .care-gate,
+    .care-done {
+      display: none !important;
+    }
+    :global([data-care-locked][hidden]) {
+      display: block !important;
+    }
+  }
+</style>

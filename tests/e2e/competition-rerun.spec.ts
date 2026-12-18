@@ -11,6 +11,11 @@ import { type Firmware, MAX_RUN_MS, rerunProgram } from '../../packages/rerun/sr
 import { SIMULATOR_RFA_ROBOT_PY } from '../../packages/robots/src/index';
 import { buildWorld, type CallRecord } from '../../packages/sim/src/index';
 
+// Board care first (board-care BC-3): these lessons open only after Board care.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rfa-board-care-done', '1'));
+});
+
 const simulator = (page: Page) => page.frameLocator('iframe[title="On-screen micro:bit"]');
 const root = process.cwd();
 

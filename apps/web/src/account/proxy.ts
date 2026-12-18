@@ -225,6 +225,9 @@ export const RPC = new Set([
   'mark_taught_on_paper',
   'unmark_taught_on_paper',
   'my_basics_done',
+  // Board care first (BC-a2, migration 0270).
+  'my_board_care_done',
+  'record_my_board_care',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
   'room_circle_members',
