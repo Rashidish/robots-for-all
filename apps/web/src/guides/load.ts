@@ -59,6 +59,23 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
       { eager: true, query: '?raw', import: 'default' }
     ),
     events: []
+  },
+  // The teacher's class tools on /account/ (GD-14, GD-d4a).
+  class: {
+    sources: import.meta.glob<string>(
+      [
+        '../components/Organisations.svelte',
+        '../components/ClassProgress.svelte',
+        '../components/ClassHandIns.svelte',
+        '../components/ClassSignIn.svelte',
+        '../components/ClassRooms.svelte',
+        '../components/ClassJuniorLanding.svelte',
+        '../components/ClassModules.svelte',
+        '../components/GuideHelp.svelte'
+      ],
+      { eager: true, query: '?raw', import: 'default' }
+    ),
+    events: []
   }
 };
 

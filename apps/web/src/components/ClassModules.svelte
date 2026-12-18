@@ -46,7 +46,7 @@
   }
 </script>
 
-<details class="class-modules">
+<details class="class-modules" data-guide="class-modules">
   <summary>{t('module_class_title')}</summary>
   <p class="muted">{t('module_class_intro')}</p>
   {#if error}<p role="alert">{error}</p>{/if}

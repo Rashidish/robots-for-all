@@ -202,7 +202,7 @@
   }
 </script>
 
-<details class="hand-ins" ontoggle={toggle}>
+<details class="hand-ins" ontoggle={toggle} data-guide="class-handins">
   <summary>{t('progress_handin_title')}</summary>
   {#if error}
     <p class="error" role="alert">{error}</p>

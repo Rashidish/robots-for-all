@@ -103,7 +103,7 @@
     );
 </script>
 
-<details class="class-rooms" ontoggle={toggle}>
+<details class="class-rooms" ontoggle={toggle} data-guide="class-rooms">
   <summary>{t('account_rooms_title')}</summary>
   <p class="muted">{t('account_rooms_about')}</p>
   {#if !platformOn}

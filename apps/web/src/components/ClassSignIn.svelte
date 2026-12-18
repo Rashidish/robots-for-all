@@ -99,6 +99,7 @@
 
 <details
   class="class-signin"
+  data-guide="class-signin"
   ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && !learners && run(load)}
 >
   <summary>{t('signin_title')}</summary>

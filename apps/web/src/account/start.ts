@@ -2,6 +2,7 @@
 import { mount } from 'svelte';
 import Account from '../components/Account.svelte';
 import type { WeeklyVoice } from '../voice/weekly-voice';
+import type { ToolHelp } from '../guides/page';
 
 export function start(
   target: HTMLElement,
@@ -12,11 +13,12 @@ export function start(
   formal = false,
   guests = false,
   live = false,
-  weeklyVoice: WeeklyVoice | null = null
+  weeklyVoice: WeeklyVoice | null = null,
+  classHelp: ToolHelp | null = null
 ): void {
   target.replaceChildren();
   mount(Account, {
     target,
-    props: { labels, languages, helper, channels, formal, guests, live, weeklyVoice }
+    props: { labels, languages, helper, channels, formal, guests, live, weeklyVoice, classHelp }
   });
 }

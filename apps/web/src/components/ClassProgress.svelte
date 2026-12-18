@@ -223,6 +223,7 @@
 
 <details
   class="progress"
+  data-guide="class-progress"
   ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && roster === null && run(load)}
 >
   <summary>{t('progress_title')}</summary>

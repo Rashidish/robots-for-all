@@ -8,6 +8,7 @@
   import ParentPanel from './ParentPanel.svelte';
   import type { WeeklyVoice } from '../voice/weekly-voice';
   import Personal from './Personal.svelte';
+  import type { ToolHelp } from '../guides/page';
   import Organisations from './Organisations.svelte';
   import WhoPrompt from './WhoPrompt.svelte';
   import ConfidencePrompt from './ConfidencePrompt.svelte';
@@ -27,6 +28,8 @@
     live?: boolean;
     /** Listen to the weekly question in the inbox (voice VO-d2b), or null when off. */
     weeklyVoice?: WeeklyVoice | null;
+    /** How do I…? for the class tools (guides GD-d4a). */
+    classHelp?: ToolHelp | null;
   }
   let {
     labels,
@@ -36,7 +39,8 @@
     formal = false,
     guests = false,
     live = false,
-    weeklyVoice = null
+    weeklyVoice = null,
+    classHelp = null
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
@@ -256,7 +260,15 @@
       <ParentPanel {client} {labels} {channels} {live} {weeklyVoice} />
       <Family {client} {labels} {languages} />
       <Personal {client} {labels} {languages} />
-      {#key joined}<Organisations {client} {labels} {languages} {helper} {formal} {guests} />{/key}
+      {#key joined}<Organisations
+          {client}
+          {labels}
+          {languages}
+          {helper}
+          {formal}
+          {guests}
+          {classHelp}
+        />{/key}
     {/if}
   {/if}
   {#if message}<p class="message" role="status">{message}</p>{/if}

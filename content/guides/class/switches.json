@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_class_switch_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "class-rooms",
+      "say": "guide_class_switch_rooms"
+    },
+    {
+      "control": "class-junior",
+      "say": "guide_class_switch_junior"
+    },
+    {
+      "control": "class-modules",
+      "say": "guide_class_switch_modules"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

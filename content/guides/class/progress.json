@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_class_progress_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "class-progress",
+      "say": "guide_class_progress_open"
+    },
+    {
+      "control": "class-handins",
+      "say": "guide_class_progress_handins"
+    },
+    {
+      "control": "class-collect",
+      "say": "guide_class_progress_collect"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
