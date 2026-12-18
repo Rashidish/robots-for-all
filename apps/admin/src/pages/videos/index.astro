@@ -1,0 +1,75 @@
+---
+// Content → Videos (board-care spec OV-6, OV-7; OV-a2a): every orientation video with its place,
+// size and length, status, reviewer and any change waiting to be merged. A published video is
+// offered (closed until tapped) where it belongs; the drafts preview shows them all.
+import Admin from '../../layouts/Admin.astro';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { pullsFor, readItems } from '../../lib/review';
+import { VIDEO, VIDEO_PLACE_PAGES, type VideoSummary, videoSizeLabel } from '../../lib/videos';
+import { canSeeLessons } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let videos: VideoSummary[] = [];
+let pulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [all, open] = await Promise.all([readItems(gh, VIDEO), gh.openAdminPulls()]);
+    videos = all;
+    pulls = pullsFor('video', open);
+  } catch {
+    error = 'Could not read the videos from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Videos">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    The short orientation videos for the lab, the code editor and Board care. A video goes live once
+    a reviewer approves it here: hands and screens only, the same steps as the first-time tour,
+    captions and a transcript. It has no build test. Nothing downloads until someone taps Play.
+  </p>
+  {videos.length === 0 ? (
+    <p>No videos yet. They arrive as folders in content/videos (see its README).</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Video</th>
+            <th scope="col">Where</th>
+            <th scope="col">Size</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reviewed</th>
+            <th scope="col">Waiting</th>
+          </tr>
+        </thead>
+        <tbody>
+          {videos.map((v) => (
+            <tr>
+              <td>
+                <a href={`/videos/${v.id}/`}>{v.title}</a> ({v.id})
+              </td>
+              <td>{VIDEO_PLACE_PAGES[v.place]?.label ?? v.place}</td>
+              <td>{videoSizeLabel(v)}</td>
+              <td>{STATUS_LABELS[v.status]}</td>
+              <td>{v.reviewedBy ?? '—'}</td>
+              <td>{pulls.has(v.id) ? 'A change is waiting' : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>
