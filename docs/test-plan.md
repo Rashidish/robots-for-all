@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.21 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.22 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -158,6 +158,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B428 | **Drawing trainer** (AI-a2b): on a 360 px phone, open `/ai/draw/`. Draw five circles and five zig-zags with a finger, train, then test. Does the AI tell your shapes apart, and do the certainty bars and the *sure enough* slider make sense to a learner? Is the model card's wording clear? After *Clear my examples*, are the drawings gone from the phone? | |
 | B429 | **AI in code** (AI-a2c): after training shapes on `/ai/draw/`, tap *Use it in code*. Does the editor open a new program with a *when the AI sees* block per group, named with your own group names? Is the *AI* group in the toolbox clear, and does the note about needing the phone make sense? With `ai_lab` off on the live site, is the AI group gone from the toolbox? | |
 | B430 | **Movement trainer** (AI-b1): on `/ai/move/` on a real Android phone and an iPhone, tap *Start* (the iPhone should ask permission). Record five waves and five still moves, train, then *Watch live*: is wave and still told apart? Does *how much it moves* react? Then *Use it in code*, flash to a micro:bit V2 and wave it: does the right block run (same directions as the phone)? | |
+| B431 | **Word trainer and scam detector** (AI-c1): on `/ai/words/`, train *scam* and *safe* with the example messages, then type real-looking messages of your own. Does it sort them sensibly, and is *not sure* shown when it should be? Are the example messages right for South African learners (airtime, parcels, jobs)? Try isiZulu or Afrikaans words too. Does the Cyber link fit the lesson? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -557,6 +558,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.19 | 2026-12-18 | B428: the drawing trainer (AI-a2b) |
 | 4.20 | 2026-12-18 | B429: AI blocks in the code editor (AI-a2c) |
 | 4.21 | 2026-12-18 | B430: the movement trainer on real phones and a micro:bit (AI-b1) |
+| 4.22 | 2026-12-18 | B431: the word trainer and scam detector (AI-c1) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |
