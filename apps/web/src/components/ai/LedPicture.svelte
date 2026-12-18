@@ -1,6 +1,6 @@
 <script lang="ts">
   // A micro:bit picture (5 × 5 LEDs) drawn small, for an AI Lab group: the same picture the
-  // micro:bit shows when the AI guesses that group (AI-4). A grid of squares, not an <svg>:
+  // micro:bit shows when the AI guesses that group (AI-4). A grid of squares, not an SVG:
   // icons come from the icon map (brand CI-1), and this is a picture of LEDs, not an icon.
   import { ICONS, type IconName } from '../../../../../packages/blocks/src/icons';
 
