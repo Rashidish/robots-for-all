@@ -13,6 +13,7 @@ import { seasonProblems } from './seasons';
 import { worldIds, worldProblems } from './worlds';
 import { circuitIds, circuitsProblems } from '../lab/circuits';
 import { guidesProblems } from '../guides/load';
+import { videosProblems } from '../videos/load';
 import { controllerProfiles, controllersProblems } from '../lab/controllers';
 import { tryItChallenges, tryItsProblems, tryItTopics } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
@@ -76,6 +77,8 @@ export async function getLessons(): Promise<LessonEntry[]> {
     ...circuitsProblems(),
     // How-to guides point at controls the tools really have (guides GD-2).
     ...guidesProblems(),
+    // Orientation videos: light, our own, captioned (board care OV-1 to OV-6).
+    ...videosProblems(),
     ...controllersProblems(),
     // Machines topics' Try its (machines spec §14, TI-2).
     ...tryItsProblems(),
