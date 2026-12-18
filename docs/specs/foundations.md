@@ -220,7 +220,6 @@ The licence template and its terms: accountability and indemnity for foundation 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-11 | First draft from the planning chat (owner decisions 2026-12-11) |
-| 0.26 | 2026-12-18 | Owner: FO-46, events as a shopping list for foundations (event builder §4.6) |
 | 0.2 | 2026-12-11 | FO-a1 built (migration 0161): staff invited by a one-time link the admin sends (no invitee email stored, as M5) |
 | 0.3 | 2026-12-11 | FO-a2 built: the Foundation console on `/foundation/` and authenticator-app sign-in on the main site |
 | 0.4 | 2026-12-11 | FO-b1 built (migration 0162): one programme per centre and per class, a class's own first; CAPS coverage against the CAPS reference for the band |
@@ -238,6 +237,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.16 | 2026-12-11 | FO-g1 built (migration 0172): foundation learners in our daily counts with their foundation, so our reports scope and filter by foundations; the foundation's own impact report in the console from the same counts, groups under 10 hidden, as CSV or print |
 | 0.17 | 2026-12-11 | FO-g2 built (migration 0173): the performance report on demand in the console, for any period, centre or programme; counts and percentages only, learner counts under 10 shown as *fewer than 10*; attendance waits for a way to record it |
 | 0.18 | 2026-12-11 | FO-g3 built (migration 0174): monthly reports made on the 1st for each foundation in force, kept, shown in the console's *Monthly reports* (new until opened, saved as PDF in the browser) and emailed to each admin with a link; the back office sees, resends and makes reports and compares foundations (counts only) |
+| 0.26 | 2026-12-18 | Owner: FO-46, events as a shopping list for foundations (event builder §4.6) |
 | 0.25 | 2026-12-13 | FO-j3 built (migration 0195): a leaver's progress on the foundation's own lessons kept only as a count, shown in the performance report for the whole foundation; FO-48 checked by `scripts/foundation-path.test.ts` |
 | 0.24 | 2026-12-13 | FO-j2 built: the keep-or-delete panel in *Children*, the one-time link page `/choose/` (keep only), *Who left* in the Foundation console, and the data protection officer's list on the back office's *Privacy* page |
 | 0.23 | 2026-12-13 | Owner answers on FO-45 (FO-45a to FO-45e); FO-j1 built (migration 0194) |
