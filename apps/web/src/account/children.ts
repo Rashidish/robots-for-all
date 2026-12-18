@@ -12,6 +12,8 @@ export interface Child {
   leaderboard_hidden?: boolean;
   /** Build together switched off by a parent (build together BT-5). */
   build_together_off?: boolean;
+  /** Lands on the Junior home after signing in, set by a parent (JT-c3a). */
+  junior_landing?: boolean;
 }
 export interface ChildClass {
   learner_id: string;

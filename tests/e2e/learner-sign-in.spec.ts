@@ -9,6 +9,36 @@ const json = (body: unknown, status = 200) => ({
 });
 
 test.describe('learner sign-in (M5)', () => {
+  test('a Junior learner lands on the Junior home after signing in (JT-c3a)', async ({ page }) => {
+    let asked = '';
+    await page.route('**/signin/roster', (route) =>
+      route.fulfill(
+        json({ learners: [{ learner_id: LEARNER, nickname: 'Sipho', avatar: 'rocket' }] })
+      )
+    );
+    await page.route('**/signin/pin', (route) =>
+      route.fulfill(
+        json({
+          token: 'header.payload.sig',
+          expires_at: Math.floor(Date.now() / 1000) + 86400 * 30,
+          learner: { id: LEARNER, nickname: 'Sipho', avatar: 'rocket' }
+        })
+      )
+    );
+    await page.route('**/db/rest/v1/rpc/my_landing', (route) => {
+      asked = route.request().headers()['authorization'] ?? '';
+      return route.fulfill(json('junior'));
+    });
+    await page.goto('/class/');
+    await page.getByLabel(/Class code/).fill('bcd fgh');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: /Sipho/ }).click();
+    for (const n of ['Sun', 'Moon', 'Star', 'Tree'])
+      await page.getByRole('button', { name: n, exact: true }).click();
+    await expect(page).toHaveURL(/\/junior\/$/);
+    expect(asked).toBe('Bearer header.payload.sig');
+  });
+
   test('first time: class code, name, choose secret pictures; then “who’s using this phone?”', async ({
     page
   }) => {

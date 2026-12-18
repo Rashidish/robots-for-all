@@ -4,6 +4,7 @@
   // their four secret pictures. The first time (or after a reset) they choose the pictures and
   // repeat them. Nothing to type but the class code; no names, only nicknames.
   import { onMount } from 'svelte';
+  import { landingPath } from '../account/landing';
   import { AVATARS } from '../account/enrol';
   import {
     browserStore,
@@ -63,12 +64,13 @@
       token: b.token,
       expiresAt: b.expires_at
     });
-    goToMe(b.learner.id);
+    await goToMe(b.learner.id, b.token);
   }
 
-  const goToMe = (id: string) => {
+  // Grades R–2, or a class or parent that chose Junior, land on the Junior home (JT-c3a).
+  const goToMe = async (id: string, token: string) => {
     setCurrentLearner(sessionStorage, id, Date.now());
-    location.href = '/me/';
+    location.href = await landingPath({ token, fetch });
   };
 
   async function call<T>(path: string, body: Record<string, unknown>) {
@@ -177,7 +179,7 @@
     <ul class="people">
       {#each saved as s (s.learnerId)}
         <li>
-          <button type="button" class="person" onclick={() => goToMe(s.learnerId)}>
+          <button type="button" class="person" onclick={() => goToMe(s.learnerId, s.token)}>
             <span aria-hidden="true">{emoji(s.avatar)}</span>
             {s.nickname}
           </button>
