@@ -28,7 +28,7 @@ const cat = JSON.parse(
   readFileSync(join(root, 'content/parts/catalogue.json'), 'utf8')
 ) as Catalogue;
 const ids = new Set(cat.parts.map((p) => p.id));
-const TODAY = '2026-12-15';
+const TODAY = '2026-12-18';
 
 describe('Shop → Price list', () => {
   it('reads a price list, header and all, and rejects what the spec rejects', () => {
