@@ -201,7 +201,7 @@ export function aiSetupLine(model: AiProgramModel, quote: (s: string) => string)
 export const AI_PY = `# rfa_ai.py - Robots For All AI Lab: runs a trained model on the micro:bit.
 # The model keeps the average of each group's examples; the closest group wins (AI Lab AI-4).
 from microbit import accelerometer, button_a, button_b, compass, display, running_time
-from microbit import temperature
+from microbit import temperature, uart
 
 try:
     from microbit import microphone
@@ -225,6 +225,7 @@ _spread = 1
 _buf = []
 _last = -PAUSE
 _new = 0
+_line = b""
 
 
 def setup(k, n, mean, scale, centres, spread):
@@ -297,9 +298,46 @@ def classify(features):
             event += 1
 
 
+def heard(text):
+    # The phone runs the model and sends what it sees (AI-14): "ai:<group>,<how sure>".
+    global sure, seen, event
+    if not text.startswith("ai:"):
+        return
+    try:
+        i, s = text[3:].split(",")
+        i = int(i)
+        s = int(s)
+    except ValueError:
+        return
+    sure = max(0, min(100, s))
+    now = i if 0 <= i < len(names) and sure >= sure_at else -1
+    if now != seen:
+        seen = now
+        if now >= 0:
+            event += 1
+
+
+def listen():
+    global _line
+    while uart.any():
+        b = uart.read(1)
+        if not b:
+            return
+        if b == b"\\n":
+            heard(str(_line, "utf-8"))
+            _line = b""
+        elif len(_line) < 40:
+            _line += b
+
+
 def tick():
     global _last, _new
-    if kind not in ("movement", "sensors") or not _centres:
+    if not names:
+        return
+    if kind not in ("movement", "sensors"):
+        listen()
+        return
+    if not _centres:
         return
     t = running_time()
     if t - _last < PAUSE:

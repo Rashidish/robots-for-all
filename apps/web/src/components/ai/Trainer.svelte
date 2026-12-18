@@ -33,6 +33,8 @@
   import { currentLearner } from '../../learner/sessions';
   import LedPicture from './LedPicture.svelte';
   import { sendToCode } from '../../ai/to-code';
+  import GuessLink from './GuessLink.svelte';
+  import { AI_ON_MICROBIT } from '../../../../../packages/blocks/src/ai';
 
   interface Props {
     trainer: AiTrainer;
@@ -85,6 +87,9 @@
   );
   const result = $derived(model && current ? guess(model, current, sure) : null);
   const card = $derived(model ? modelCard(model) : null);
+  // The best match whatever *sure enough* says: the micro:bit applies its own (AI-14).
+  const bestSure = $derived(result ? Math.max(...result.certainty) : 0);
+  const bestIndex = $derived(result ? result.certainty.indexOf(bestSure) : -1);
   const guessed = $derived(classes.find((c) => c.id === result?.classId) ?? null);
 
   onMount(() => {
@@ -364,6 +369,9 @@
         {t('ai_use_in_code')}
       </button>
     </p>
+    {#if !AI_ON_MICROBIT.includes(trainer)}
+      <GuessLink index={bestIndex} sure={bestSure} {labels} />
+    {/if}
   {/if}
   {#if note}
     <p class="note" role="status">{note}</p>

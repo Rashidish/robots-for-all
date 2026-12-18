@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.24 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.25 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -161,6 +161,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B431 | **Word trainer and scam detector** (AI-c1): on `/ai/words/`, train *scam* and *safe* with the example messages, then type real-looking messages of your own. Does it sort them sensibly, and is *not sure* shown when it should be? Are the example messages right for South African learners (airtime, parcels, jobs)? Try isiZulu or Afrikaans words too. Does the Cyber link fit the lesson? | |
 | B432 | **Prediction** (AI-c2): on `/ai/predict/` with a class's own measurements (a plant over two weeks, or a robot's distance against battery charge), does a learner understand *how wrong it can be* and why predicting far ahead is risky? Is the chart readable on a cheap phone in sunlight, and does a screen reader get everything from the table and the sentences? | |
 | B433 | **The micro:bit as a sensor** (AI-d1, AI-b2a): on an Android phone (Chrome) and a computer, open the sensor sender from `/ai/sensors/`, flash it, plug in and connect. Do the readings change with light, a hand over the micro:bit, a clap (V2), a magnet and the buttons? Train *day* and *night*, then *Use it in code* and flash: does the micro:bit V2 tell them apart by itself? Does the LED display flicker while it reads light, and is that a problem? Does the magnet reading start without asking to calibrate the compass? On a V1, does it still work without loudness? Then train two moves from a micro:bit in the movement trainer. | |
+| B434 | **The phone as the brain** (AI-d2): train shapes on `/ai/draw/`, *Use it in code*, flash the program to a micro:bit, plug it into the phone (Chrome on Android) and connect under *Use it with a micro:bit*. As you draw, does the micro:bit show the right picture within about a second? Does *sure enough at* on the micro:bit still work? Same with the word trainer. Does it recover after unplugging and connecting again? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -563,6 +564,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.22 | 2026-12-18 | B431: the word trainer and scam detector (AI-c1) |
 | 4.23 | 2026-12-18 | B432: prediction (AI-c2) |
 | 4.24 | 2026-12-18 | B433: the micro:bit as a sensor (AI-d1, AI-b2a) |
+| 4.25 | 2026-12-18 | B434: the phone as the brain (AI-d2) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |

@@ -119,3 +119,20 @@ class _Microphone:
 
 
 microphone = _Microphone()
+
+
+class _Uart:
+    # What the phone sends over USB, from the scenario ("uart"), read a byte at a time.
+    def __init__(self):
+        self._data = SCENARIO.get("uart", "").encode("utf-8")
+
+    def any(self):
+        return len(self._data)
+
+    def read(self, n=None):
+        n = len(self._data) if n is None else n
+        out, self._data = self._data[:n], self._data[n:]
+        return out or None
+
+
+uart = _Uart()

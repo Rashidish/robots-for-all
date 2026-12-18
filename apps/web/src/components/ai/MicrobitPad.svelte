@@ -1,32 +1,3 @@
-<script module lang="ts">
-  // One USB link for the whole page: the collect and test steps each show a pad, and the
-  // micro:bit stays connected between them.
-  import type { Reading } from '../../../../../packages/blocks/src/ai';
-
-  type Listener = (r: Reading) => void;
-  let listeners: Listener[] = [];
-  let link: { disconnect(): Promise<void> } | null = null;
-  let connected = $state({ on: false });
-
-  async function connectOnce(): Promise<void> {
-    if (link) return;
-    const [{ createUSBConnection }, { readSensorLines }] = await Promise.all([
-      import('@microbit/microbit-connection/usb'),
-      import('../../../../../packages/blocks/src/ai')
-    ]);
-    const usb = createUSBConnection();
-    let kept = '';
-    usb.addEventListener('serialdata', (e: { data: string }) => {
-      const r = readSensorLines(kept, e.data);
-      kept = r.rest;
-      for (const reading of r.readings) listeners.forEach((l) => l(reading));
-    });
-    await usb.connect();
-    link = usb;
-    connected.on = true;
-  }
-</script>
-
 <script lang="ts">
   // The micro:bit as the trainer's sensor (docs/specs/ai-lab.md AI-7, AI-10): the micro:bit runs
   // the sensor sender (opened in the code editor from here) and prints its readings over USB;
@@ -39,7 +10,9 @@
     motionFeatures,
     sensorFeatures
   } from '../../../../../packages/blocks/src/ai';
+  import type { Reading } from '../../../../../packages/blocks/src/ai';
   import { sendSenderToCode } from '../../ai/to-code';
+  import { canUseUsb, connect as connectUsb, isConnected, onReading } from '../../ai/usb-link';
 
   interface Props {
     kind: 'movement' | 'sensors';
@@ -52,7 +25,8 @@
   const t = (key: string, n?: number) =>
     (labels[key] ?? key).replace('{n}', n === undefined ? '' : String(n));
 
-  const usable = typeof navigator !== 'undefined' && typeof navigator.usb === 'object';
+  const usable = canUseUsb();
+  let connected = $state(isConnected());
   type Mode = 'ready' | 'countdown' | 'recording' | 'recorded' | 'live';
   let mode = $state<Mode>('ready');
   let busy = $state(false);
@@ -86,7 +60,8 @@
     problem = '';
     busy = true;
     try {
-      await connectOnce();
+      await connectUsb();
+      connected = true;
     } catch {
       problem = t('ai_microbit_failed');
     }
@@ -140,11 +115,12 @@
     }
   });
 
+  let stop = () => {};
   onMount(() => {
-    listeners = [...listeners, reading];
+    stop = onReading(reading);
   });
   onDestroy(() => {
-    listeners = listeners.filter((l) => l !== reading);
+    stop();
     timers.forEach(clearTimeout);
   });
 </script>
@@ -152,7 +128,7 @@
 <div class="microbit" data-testid="ai-microbit-pad">
   {#if !usable}
     <p class="problem" role="alert">{t('ai_microbit_no_usb')}</p>
-  {:else if !connected.on}
+  {:else if !connected}
     <p>{t('ai_microbit_steps')}</p>
     <div class="buttons">
       <button type="button" class="secondary" onclick={getSender}>
