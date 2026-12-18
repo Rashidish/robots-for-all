@@ -1,6 +1,6 @@
 # Spec: Volume, resilience and cyber resilience
 
-> **Version:** 0.17 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
+> **Version:** 0.18 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-13, planning chat)
 > Builds on: CLAUDE.md §2 and §7, modules and limits (`docs/specs/modules.md` §5.7), the back office, every Worker, Supabase (ADR-0010, ADR-0017), live sessions (ADR-0022). Maps to POPIA s19 and s22, NIST CSF 2.0 and CIS Controls IG1.
 
 ## 1. Purpose
@@ -100,6 +100,7 @@ Account takeover of a teacher or admin (RS-13, RS-18); a poisoned dependency or 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.18 | 2026-12-18 | RS-h2 built: `/.well-known/security.txt` with an expiry test (fails with fewer than 30 days left or more than 366 ahead), the `/security/` page (no safe-harbour clause until the lawyer approves), a footer link; mail forwarded to `security@` on the alerts subdomain becomes a critical alert with nothing of the report kept (`docs/deploy.md` §11 step 8) |
 | 0.17 | 2026-12-16 | RS-g2b built: the notify run reads Cloudflare's figures (requests, bandwidth, firewall events, Worker errors and CPU time) with a read-only token every five minutes and records the `telemetry` heartbeat; skipped until the owner sets the token (`docs/deploy.md` §11 step 7) |
 | 0.16 | 2026-12-16 | RS-g2a built: the services' own figures (queue, AI spend, message spend) and Supabase Auth's sign-ins from the database, every five minutes with no tokens (migration 0260); the Cloudflare pull (RS-g2b) follows |
 | 0.15 | 2026-12-16 | RS-30 (owner, planning chat): an OWASP ZAP baseline scan of the drafts site, passive only, after each deploy and weekly; RS-31: `security.txt` and a reporting page, the safe-harbour clause waiting for the lawyer; RS-h queued |

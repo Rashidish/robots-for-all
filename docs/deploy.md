@@ -382,6 +382,18 @@ providers' keys. WhatsApp goes through Meta's Cloud API only (never an unofficia
      (the account id and zone id are on the domain's **Overview** page, under *API*).
    - Within ten minutes, Capacity's *telemetry* heartbeat should show a time and the Cloudflare figures a
      value. If not, tell the builder: the query is in `apps/notify/src/cloudflare.ts`.
+8. **Security reports (resilience and security RS-h2, RS-31):** `/.well-known/security.txt` and the
+   `/security/` page tell people to write to `security@robotsforall.org.za`.
+   - Create that mailbox with Domains.co.za (the main domain's mail stays there) and read it, or make it
+     an alias of the owners' mailbox. Reply to each report within 5 working days.
+   - Optional, so the back office shows that a report is waiting: in the mailbox, forward a copy of
+     every message to `security@alerts.robotsforall.org.za`, and in Email Routing add the rule
+     `security@alerts.robotsforall.org.za` → *Send to a Worker* → `robots-for-all-notify`. The Worker
+     keeps nothing of the report (no sender, no subject) and records a critical alert, *A security
+     problem was reported*, on **Capacity**. It does not forward it again: the report is already in the
+     mailbox.
+   - `security.txt` expires on 1 December 2027; a test fails 30 days before. Move the date on by a year
+     then (at most 366 days ahead).
 
 Every day at 17:00 (South African time) the service also writes the weekly questions (parent engagement
 PE-d) from the site's `/home-questions.json`, so it needs the site deployed first. Nothing is sent between

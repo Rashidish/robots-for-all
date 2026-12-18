@@ -1,0 +1,32 @@
+---
+// Reporting a security problem (resilience and security RS-31): how to report, what is in scope,
+// what not to do, and what happens next, in plain words. /.well-known/security.txt points here.
+// The "no legal action for good-faith reports" clause stays out until the lawyer approves its
+// wording (docs/legal/lawyer-review.md §3.5).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { m } from '../i18n';
+---
+
+<BaseLayout title={m.security_title()}>
+  <h1>{m.security_title()}</h1>
+  <p>{m.security_intro()}</p>
+
+  <h2>{m.security_how_title()}</h2>
+  <p>{m.security_how_email()}</p>
+  <p>{m.security_how_short()}</p>
+
+  <h2>{m.security_scope_title()}</h2>
+  <p>{m.security_scope_body()}</p>
+
+  <h2>{m.security_dont_title()}</h2>
+  <ul>
+    <li>{m.security_dont_data()}</li>
+    <li>{m.security_dont_dos()}</li>
+    <li>{m.security_dont_social()}</li>
+    <li>{m.security_dont_physical()}</li>
+  </ul>
+
+  <h2>{m.security_after_title()}</h2>
+  <p>{m.security_after_reply()}</p>
+  <p>{m.security_after_owner()}</p>
+</BaseLayout>

@@ -11,6 +11,8 @@ export type IntakeKind = 'critical' | 'warning' | 'unrecognised';
 /** The parts of Cloudflare's ForwardableEmailMessage this handler uses. */
 export interface AlertEmail {
   readonly from: string;
+  /** The address it was sent to (Cloudflare's `to`); absent in older callers. */
+  readonly to?: string;
   readonly headers: Headers;
   readonly rawSize: number;
   setReject(reason: string): void;
@@ -75,6 +77,16 @@ export interface IntakeEnv {
 }
 
 /**
+ * A security report (RS-31) forwarded from the security@ mailbox to security@ on the alerts
+ * subdomain: anyone may send one, so it is not sender-checked, but nothing from it is kept (no
+ * sender, no subject, never read): only a critical alert saying a report is waiting in the mailbox.
+ */
+export const SECURITY_SUBJECT = 'A security problem was reported: read it in the security mailbox';
+export const SECURITY_SENDER = 'security-report';
+
+const isSecurityReport = (to: string | undefined) => /^\s*<?security@/i.test(to ?? '');
+
+/**
  * Handles one email. Refuses it (unread) when it is too big, from another sender, or failed DKIM
  * or SPF; otherwise records it through `record`, then forwards a copy. Returns what happened.
  */
@@ -88,6 +100,19 @@ export async function receiveAlertEmail(
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
   const domain = domainOf(message.from);
+  if (isSecurityReport(message.to)) {
+    if (message.rawSize > MAX_EMAIL_BYTES * 20) {
+      message.setReject('Too big');
+      return 'refused';
+    }
+    // The report itself is already in the owners' security mailbox: no copy, nothing kept.
+    try {
+      await record('critical', SECURITY_SENDER, SECURITY_SUBJECT);
+      return 'recorded';
+    } catch {
+      return 'forwarded only';
+    }
+  }
   if (
     message.rawSize > MAX_EMAIL_BYTES ||
     !senders.some((s) => domain === s || domain.endsWith(`.${s}`)) ||
