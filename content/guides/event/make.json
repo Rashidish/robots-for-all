@@ -1,0 +1,33 @@
+{
+  "kind": "task",
+  "title": "guide_event_make_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "event-format",
+      "say": "guide_event_make_format"
+    },
+    {
+      "control": "event-template",
+      "say": "guide_event_make_template"
+    },
+    {
+      "control": "event-dates",
+      "say": "guide_event_make_dates"
+    },
+    {
+      "control": "event-entry",
+      "say": "guide_event_make_entry"
+    },
+    {
+      "control": "event-visibility",
+      "say": "guide_event_make_visibility"
+    },
+    {
+      "control": "event-save",
+      "say": "guide_event_make_save"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

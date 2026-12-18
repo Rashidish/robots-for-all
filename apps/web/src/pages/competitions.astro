@@ -8,6 +8,7 @@ import { worldIds, worldPublished } from '../lessons/worlds';
 import { seasonIds } from '../lessons/seasons';
 import { competitionsShown, featureOn } from '../site';
 import { tryItChoices } from '../tryit/rounds';
+import { toolHelp } from '../guides/page';
 import { FORMAT_TEMPLATES, runsAs, Template } from '../../../../packages/events/src/template';
 
 const open = competitionsShown();
@@ -28,6 +29,7 @@ const worlds = [...worldIds()]
 const seasons = seasonIds().map((id) => named('season', id));
 // Try it challenges a round can use (machines TI-c2d2).
 const words = m as unknown as Record<string, (() => string) | undefined>;
+const eventHelp = toolHelp('event');
 const challenges = tryItChoices(__RFA_SHOW_DRAFTS__, (key) => words[key]?.());
 // Templates organisers may run an event from (EV-30): published ones (the drafts preview shows
 // all); the database refuses any it hasn't recorded as published.
@@ -67,6 +69,7 @@ const switches = {
       data-switches={JSON.stringify(switches)}
       data-templates={JSON.stringify(templates)}
       data-challenges={JSON.stringify(challenges)}
+      data-event-help={eventHelp.howTo.length ? JSON.stringify(eventHelp) : undefined}
     >
       <p>{m.comp_loading()}</p>
     </div>
@@ -77,6 +80,8 @@ const switches = {
 </BaseLayout>
 
 <script>
+  import type { ToolHelp } from '../guides/page';
+
   const target = document.getElementById('competitions');
   if (target) {
     const read = <T,>(name: string, fallback: T): T =>
@@ -93,7 +98,8 @@ const switches = {
           prizes: false
         }),
         read<{ id: string; version: number; title: string; format: string }[]>('templates', []),
-        read('challenges', [])
+        read('challenges', []),
+        read<ToolHelp | null>('eventHelp', null)
       )
     );
   }

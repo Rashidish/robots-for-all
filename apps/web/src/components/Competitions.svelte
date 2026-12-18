@@ -21,6 +21,8 @@
   import GuestTeams from './GuestTeams.svelte';
   import CompetitionStats from './CompetitionStats.svelte';
   import { countView } from '../competitions/views';
+  import GuideHelp from './GuideHelp.svelte';
+  import type { ToolHelp } from '../guides/page';
   import {
     choicesFor,
     choiceValue,
@@ -62,6 +64,8 @@
     templates?: EventTemplateChoice[];
     /** Try it challenges a round can use (machines TI-c2d2), with their targets. */
     challenges?: RoundChoice[];
+    /** How do I…? for organisers (guides GD-d4b); null when the Guides switch is off. */
+    eventHelp?: ToolHelp | null;
   }
   let {
     labels,
@@ -70,8 +74,13 @@
     language,
     switches = { sponsors: false, prizes: false },
     templates = [],
-    challenges = []
+    challenges = [],
+    eventHelp = null
   }: Props = $props();
+  // Each event's card and the form: the scopes their Help points into (GD-d4b).
+  let eventEls = $state<Record<string, HTMLElement | undefined>>({});
+  let formEl = $state<HTMLElement | undefined>();
+  const helpFor = (ids: string[]) => eventHelp?.howTo.filter((g) => ids.includes(g.id)) ?? [];
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
 
@@ -446,8 +455,21 @@
       <p class="muted">{t('comp_mine_none')}</p>
     {/if}
     {#each mine as c (c.id)}
-      <section class="card">
+      <section class="card" bind:this={eventEls[c.id]}>
         <h3>{c.name}</h3>
+        {#if eventHelp && helpFor(['ready', 'results']).length}
+          <div class="event-help">
+            <GuideHelp
+              tool="event"
+              guides={helpFor(['ready', 'results'])}
+              words={eventHelp.howToWords}
+              tour={false}
+              counts={eventHelp.counts}
+              scope={eventEls[c.id]}
+              voice={eventHelp.voice}
+            />
+          </div>
+        {/if}
         <p>
           <strong>{t(`comp_status_${c.status}`)}</strong> · {t(`comp_vis_${c.visibility}`)} ·
           {when(c.opens_at)} – {when(c.closes_at)}
@@ -461,7 +483,9 @@
         {/if}
         {#if c.needs_check}<p class="muted">{t('comp_needs_check')}</p>{/if}
         {#if isRobot(c.format) && c.status === 'open'}
-          <CompetitionJudges id={c.id} {labels} {client} eventDays={hasEventDay(c.format)} />
+          <div data-guide="event-judges">
+            <CompetitionJudges id={c.id} {labels} {client} eventDays={hasEventDay(c.format)} />
+          </div>
         {/if}
         {#if c.format === 'robot_match' && c.status === 'open'}
           <MatchSetup id={c.id} {labels} {client} />
@@ -470,8 +494,10 @@
           <JudgingSetup id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'draft' || c.status === 'open'}
-          <BrandSetup id={c.id} {labels} {client} />
-          <ExtraTerms id={c.id} status={c.status} {labels} {client} />
+          <div data-guide="event-brand"><BrandSetup id={c.id} {labels} {client} /></div>
+          <div data-guide="event-terms">
+            <ExtraTerms id={c.id} status={c.status} {labels} {client} />
+          </div>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />
@@ -483,12 +509,12 @@
           <GalleryReview id={c.id} {labels} {client} />
         {/if}
         {#if c.status === 'open'}
-          <CompetitionResults id={c.id} {labels} {client} />
-          <CompetitionStats id={c.id} {labels} {client} />
+          <div data-guide="event-results"><CompetitionResults id={c.id} {labels} {client} /></div>
+          <div data-guide="event-stats"><CompetitionStats id={c.id} {labels} {client} /></div>
         {/if}
         {#if c.hidden_reason}<p class="error">{t('comp_hidden')} {c.hidden_reason}</p>{/if}
         {#if c.entry === 'invited'}
-          <p>
+          <p data-guide="event-invite">
             {t('comp_invite_code')} <strong class="code">{spacedInvite(c.invite_code)}</strong>
           </p>
           <p class="muted">{t('comp_invite_share')}</p>
@@ -496,7 +522,12 @@
         <div class="actions">
           {#if c.status === 'draft'}
             <button type="button" disabled={busy} onclick={() => edit(c)}>{t('comp_edit')}</button>
-            <button type="button" disabled={busy} onclick={() => status(c.id, 'open')}>
+            <button
+              type="button"
+              data-guide="event-open"
+              disabled={busy}
+              onclick={() => status(c.id, 'open')}
+            >
               {t('comp_open')}
             </button>
           {:else if c.status === 'open'}
@@ -519,8 +550,21 @@
         {t('comp_new')}
       </button>
     {:else}
-      <form onsubmit={save} aria-labelledby="comp-form-title">
+      <form onsubmit={save} aria-labelledby="comp-form-title" bind:this={formEl}>
         <h3 id="comp-form-title">{form.id ? t('comp_edit') : t('comp_new')}</h3>
+        {#if eventHelp && helpFor(['make']).length}
+          <div class="event-help">
+            <GuideHelp
+              tool="event"
+              guides={helpFor(['make'])}
+              words={eventHelp.howToWords}
+              tour={false}
+              counts={eventHelp.counts}
+              scope={formEl}
+              voice={eventHelp.voice}
+            />
+          </div>
+        {/if}
         <label for="comp-organiser">{t('comp_organiser')}</label>
         <select id="comp-organiser" bind:value={form.organiser} disabled={form.id !== null}>
           {#each places as p (p.value)}<option value={p.value}>{p.name}</option>{/each}
@@ -531,12 +575,17 @@
         <textarea id="comp-description" bind:value={form.description} maxlength="600" rows="3"
         ></textarea>
         <label for="comp-format">{t('comp_format')}</label>
-        <select id="comp-format" bind:value={form.format} onchange={() => (template = '')}>
+        <select
+          id="comp-format"
+          data-guide="event-format"
+          bind:value={form.format}
+          onchange={() => (template = '')}
+        >
           {#each FORMATS as f (f)}<option value={f}>{formatName(f)}</option>{/each}
         </select>
         {#if templateChoices.length > 1}
           <label for="comp-template">{t('comp_template')}</label>
-          <select id="comp-template" bind:value={template}>
+          <select id="comp-template" data-guide="event-template" bind:value={template}>
             {#each templateChoices as tc (choiceValue(tc))}
               <option value={tc.id === BUILT_IN[form.format] ? '' : choiceValue(tc)}>
                 {tc.title}
@@ -589,7 +638,13 @@
           {/each}
         </fieldset>
         <label for="comp-opens">{t('comp_opens')}</label>
-        <input id="comp-opens" type="datetime-local" bind:value={form.opens} required />
+        <input
+          id="comp-opens"
+          data-guide="event-dates"
+          type="datetime-local"
+          bind:value={form.opens}
+          required
+        />
         <label for="comp-closes">{t('comp_closes')}</label>
         <input id="comp-closes" type="datetime-local" bind:value={form.closes} required />
         <label for="comp-team-min">{t('comp_team_min')}</label>
@@ -597,11 +652,11 @@
         <label for="comp-team-max">{t('comp_team_max')}</label>
         <input id="comp-team-max" type="number" min="1" max="4" bind:value={form.teamMax} />
         <label for="comp-entry">{t('comp_entry')}</label>
-        <select id="comp-entry" bind:value={form.entry}>
+        <select id="comp-entry" data-guide="event-entry" bind:value={form.entry}>
           {#each ENTRY as x (x)}<option value={x}>{t(`comp_entry_${x}`)}</option>{/each}
         </select>
         <label for="comp-visibility">{t('comp_visibility')}</label>
-        <select id="comp-visibility" bind:value={form.visibility}>
+        <select id="comp-visibility" data-guide="event-visibility" bind:value={form.visibility}>
           {#each VISIBILITY as v (v)}<option value={v}>{t(`comp_vis_${v}`)}</option>{/each}
         </select>
         <p class="muted">{t('comp_vis_note')}</p>
@@ -611,7 +666,9 @@
           </ul>
         {/if}
         <div class="actions">
-          <button type="submit" disabled={busy || problems.length > 0}>{t('comp_save')}</button>
+          <button type="submit" data-guide="event-save" disabled={busy || problems.length > 0}>
+            {t('comp_save')}
+          </button>
           <button type="button" onclick={() => (showForm = false)}>{t('comp_close')}</button>
         </div>
       </form>
@@ -664,11 +721,21 @@
 </div>
 
 <style>
+  .event-help {
+    display: flex;
+    justify-content: flex-end;
+  }
   .comps form {
     display: grid;
+    /* One column that never grows past the screen, whatever a choice's name (360 px). */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     max-width: 28rem;
     margin-block: var(--space-4);
+  }
+  .comps form > :global(*) {
+    min-width: 0;
+    max-width: 100%;
   }
   .comps input,
   .comps select,

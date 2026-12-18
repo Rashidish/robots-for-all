@@ -1,0 +1,25 @@
+{
+  "kind": "task",
+  "title": "guide_event_ready_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "event-brand",
+      "say": "guide_event_ready_brand"
+    },
+    {
+      "control": "event-terms",
+      "say": "guide_event_ready_terms"
+    },
+    {
+      "control": "event-judges",
+      "say": "guide_event_ready_judges"
+    },
+    {
+      "control": "event-open",
+      "say": "guide_event_ready_open"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

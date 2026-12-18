@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.12 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.13 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -149,6 +149,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B419 | **Sign-in lands on Junior** (JT-c3a): on a shared class phone, sign in a Grade 1 learner, then a Grade 4 learner in a class set to *opens on the Junior home*, then a Grade 4 learner whose parent did not set it. Do the first two land on the Junior home and the third on their own home page? In flight mode, does a saved learner still get in (on their own home page)? | |
 | B420 | **Reviewing a video** (OV-a2a, once RaF Marketing's first video is in): in the back office, open *Content → Videos* and the video. Are the size, length, captions and transcripts right? Does *Watch it on the drafts preview* open the right page? Approve it with every tick, merge, and check the live page offers it; then withdraw it and check the live page no longer does. | |
 | B421 | **Class guides** (GD-d4a): as a teacher on a phone, open a class on *Account* and tap *Help*. Do the three tasks (add learners, see progress, switch things on or off) each ring the right control of that class, not another class's? Are the words clear to a teacher new to the site? | |
+| B422 | **Event guides** (GD-d4b): as an organiser on a phone, on *Competitions*, tap *Help* in *Set up a competition* and on an event's card. Do *Make an event*, *Get your event ready* and *Follow your event and its results* ring the right controls of that event? Are the words clear to an organiser new to the site? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -539,6 +540,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.04 | 2026-12-18 | B413: board protection parts and prices (BC-c) |
 | 4.11 | 2026-12-18 | B420: reviewing an orientation video in the back office (OV-a2a) |
 | 4.12 | 2026-12-18 | B421: class guides on the account page (GD-d4a) |
+| 4.13 | 2026-12-18 | B422: event builder guides on the competitions page (GD-d4b) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |
