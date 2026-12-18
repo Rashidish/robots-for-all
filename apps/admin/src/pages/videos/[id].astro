@@ -2,7 +2,9 @@
 // One orientation video (board-care spec OV-2 to OV-7; OV-a2a): where it is offered, its size and
 // length, its captions and transcripts by language, the English transcript to check against the
 // tour, a link to watch it on the drafts preview, the review checklist and decisions, the history,
-// and the change waiting to be merged (ADR-0012). Approving publishes it. No build test.
+// and the change waiting to be merged (ADR-0012). Approving publishes it. No build test. Content
+// editors and translators add a language's captions and transcript here (OV-a2b): a pull request
+// with the two files and the language as a draft, then reviewed on the language's own page.
 import { DRAFTS_URL, GITHUB_APP_LOGIN, GITHUB_REPO } from 'astro:env/server';
 import Admin from '../../layouts/Admin.astro';
 import { GitHubError, type Pull } from '../../lib/github';
@@ -24,12 +26,16 @@ import {
   possibleDecisions,
   pullsFor
 } from '../../lib/review';
-import { canSeeLessons, hasRole } from '../../lib/roles';
+import { canSeeVideos, canUploadVideoWords, hasRole } from '../../lib/roles';
+import { LANGUAGES_PATH } from '../../lib/languages';
+import { uploadProblems, withLanguageDraft } from '../../lib/video-languages';
+import type { LanguageList } from '../../../../../packages/settings/src/languages';
 
 const CHECKLIST = VIDEO.checklist;
 
 const { supabase, user, roles } = Astro.locals;
-if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+if (!canSeeVideos(roles)) return Astro.redirect('/', 303);
+const canUpload = canUploadVideoWords(roles);
 const id = Astro.params.id ?? '';
 if (!isVideoId(id)) return Astro.redirect('/videos/', 303);
 
@@ -46,6 +52,8 @@ let transcript: string[] = [];
 let watchHref = '';
 let pull: Pull | undefined;
 let check: MergeCheck | null = null;
+let siteLanguages: { code: string; name: string }[] = [];
+let languageStatus: Record<string, { status: string; reviewed_by: string | null }> = {};
 
 const { data: profile } = await supabase
   .from('admin_profiles')
@@ -57,7 +65,64 @@ const reviewerName = (profile as { reviewer_name: string } | null)?.reviewer_nam
 if (gh && Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   try {
-    if (form.get('action') === 'merge') {
+    if (form.get('action') === 'words') {
+      // A language's captions and transcript (OV-a2b): both files and the language as a draft.
+      const lang = String(form.get('lang') ?? '');
+      const list = JSON.parse((await gh.readFile(LANGUAGES_PATH)).text) as LanguageList;
+      const known = list.languages.some((l) => l.code === lang && !l.source);
+      const captionsFile = form.get('captions');
+      const transcriptFile = form.get('transcript');
+      const captions = captionsFile instanceof File ? await captionsFile.text() : '';
+      const words = transcriptFile instanceof File ? await transcriptFile.text() : '';
+      const problems = !canUpload
+        ? ['Only content editors and translators add a language.']
+        : !known
+          ? ['Choose one of the site’s languages.']
+          : uploadProblems(captions, words);
+      if (problems.length) error = problems.join(' ');
+      else {
+        const folder = `${VIDEOS_FOLDER}/${id}`;
+        const spec = await gh.readFile(VIDEO.path(id));
+        const names = (await gh.listDir(folder)).map((n) => n.name);
+        const shaOf = async (name: string) =>
+          names.includes(name) ? (await gh.readFile(`${folder}/${name}`)).sha : undefined;
+        const [capSha, textSha] = await Promise.all([
+          shaOf(`captions.${lang}.vtt`),
+          shaOf(`transcript.${lang}.md`)
+        ]);
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+        const title = `Video ${id} in ${lang}: captions and transcript, waiting for review`;
+        const url = await gh.proposeChanges({
+          branch: `admin/video-words-${id}-${lang}-${stamp}`,
+          files: [
+            {
+              path: `${folder}/captions.${lang}.vtt`,
+              text: captions.replace(/\r\n/g, '\n'),
+              ...(capSha ? { sha: capSha } : {})
+            },
+            {
+              path: `${folder}/transcript.${lang}.md`,
+              text: words.replace(/\r\n/g, '\n'),
+              ...(textSha ? { sha: textSha } : {})
+            },
+            { path: VIDEO.path(id), text: withLanguageDraft(spec.text, lang), sha: spec.sha }
+          ],
+          message: `${title} (back office)`,
+          title,
+          body:
+            `Uploaded in the back office by ${reviewerName ?? user?.email ?? 'an admin'}.\n\n` +
+            `The language is a draft, so the live site leaves it out until a reviewer who reads it ` +
+            `approves it on the language's page in the back office (OV-a2b). Merge after CI passes.`
+        });
+        await supabase.rpc('log_action', {
+          p_action: 'content.video_words_uploaded',
+          p_target: `video_language:${id}/${lang}`,
+          p_before: null,
+          p_after: { pull_request: url }
+        });
+        notice = `Sent: ${title} (${url}). Once it is merged, send it for review on its page.`;
+      }
+    } else if (form.get('action') === 'merge') {
       const n = Number(form.get('pull'));
       const r = await mergeIfReady(gh, n, mergeOpts);
       if (r.ok) {
@@ -111,6 +176,11 @@ if (gh) {
     item = VIDEO.summarise(id, file.text);
     const files = names.map((n) => n.name);
     languages = videoLanguages(files);
+    languageStatus =
+      (JSON.parse(file.text) as { languages?: typeof languageStatus }).languages ?? {};
+    siteLanguages = (JSON.parse((await gh.readFile(LANGUAGES_PATH)).text) as LanguageList).languages
+      .filter((l) => !l.source)
+      .map((l) => ({ code: l.code, name: l.name }));
     if (files.includes('transcript.en.md'))
       transcript = (await gh.readFile(`${folder}/transcript.en.md`)).text
         .split(/\n\s*\n/)
@@ -173,11 +243,45 @@ const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Publ
       <ul>
         {languages.map((l) => (
           <li>
-            {l.code}: {l.captions ? 'captions' : <span class="flag">no captions</span>} ·{' '}
+            {l.code === 'en' ? l.code : <a href={`/videos/${id}/${l.code}/`}>{l.code}</a>}:{' '}
+            {l.captions ? 'captions' : <span class="flag">no captions</span>} ·{' '}
             {l.transcript ? 'transcript' : <span class="flag">no transcript</span>}
+            {l.code !== 'en' &&
+              ` · ${STATUS_LABELS[(languageStatus[l.code]?.status ?? 'draft') as keyof typeof STATUS_LABELS] ?? 'Draft'}`}
           </li>
         ))}
       </ul>
+      {canUpload && siteLanguages.length > 0 && (
+        <form method="post" enctype="multipart/form-data" aria-labelledby="add-words">
+          <h3 id="add-words">Add or replace a language</h3>
+          <p>
+            Both files, made from the English ones: the captions keep the same times. New words go
+            back to draft and are reviewed by someone who reads the language.
+          </p>
+          <input type="hidden" name="action" value="words" />
+          <label for="words-lang">Language</label>
+          <select id="words-lang" name="lang" required>
+            {siteLanguages.map((l) => (
+              <option value={l.code}>
+                {l.name} ({l.code})
+              </option>
+            ))}
+          </select>
+          <label for="words-captions">Captions (.vtt)</label>
+          <input id="words-captions" name="captions" type="file" accept=".vtt,text/vtt" required />
+          <label for="words-transcript">Transcript (.md)</label>
+          <input
+            id="words-transcript"
+            name="transcript"
+            type="file"
+            accept=".md,text/markdown,text/plain"
+            required
+          />
+          <div class="actions">
+            <button type="submit">Send the files</button>
+          </div>
+        </form>
+      )}
       <h2 id="transcript">What the video says (English transcript)</h2>
       {transcript.length === 0 ? (
         <p class="flag">No English transcript.</p>

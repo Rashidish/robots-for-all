@@ -176,7 +176,8 @@ export function pullsFor(
     | 'cyber'
     | 'controller'
     | 'guide'
-    | 'video',
+    | 'video'
+    | 'video_language',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

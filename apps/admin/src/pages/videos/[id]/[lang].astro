@@ -1,0 +1,347 @@
+---
+// A video's captions and transcript in one language (board-care spec OV-3, OV-7; OV-a2b): the
+// captions beside their times, the transcript beside the English one, a link to play it on the
+// drafts preview, the review checklist and decisions (only a reviewer who reads the language
+// approves, migration 0276), the history and the change waiting to be merged (ADR-0012).
+import { DRAFTS_URL, GITHUB_APP_LOGIN, GITHUB_REPO } from 'astro:env/server';
+import Admin from '../../../layouts/Admin.astro';
+import { GitHubError, type Pull } from '../../../lib/github';
+import { githubFromEnv } from '../../../lib/github-env';
+import { LANGUAGES_PATH } from '../../../lib/languages';
+import { checkMerge, type MergeCheck, mergeIfReady } from '../../../lib/merge';
+import {
+  type Decision,
+  DECISION_LABELS,
+  decide,
+  possibleDecisions,
+  pullsFor
+} from '../../../lib/review';
+import type { Item } from '../../../lib/kinds';
+import { canSeeVideos, hasRole } from '../../../lib/roles';
+import { makeVideoLanguageKind, splitVideoLanguageId } from '../../../lib/video-languages';
+import { VIDEO_PLACE_PAGES, VIDEOS_FOLDER, summariseVideo } from '../../../lib/videos';
+import type { LanguageList } from '../../../../../../packages/settings/src/languages';
+
+const { supabase, user, roles } = Astro.locals;
+if (!canSeeVideos(roles)) return Astro.redirect('/', 303);
+const itemId = `${Astro.params.id ?? ''}/${Astro.params.lang ?? ''}`;
+const parsed = (() => {
+  try {
+    return splitVideoLanguageId(itemId);
+  } catch {
+    return null;
+  }
+})();
+if (!parsed) return Astro.redirect('/videos/', 303);
+const { video, lang } = parsed;
+const KIND = makeVideoLanguageKind(lang);
+
+const gh = githubFromEnv();
+const decided = async (url: string) =>
+  (await supabase.rpc('approved_pull_request', { p_pull_request: url })).data === true;
+const mergeOpts = { appLogin: GITHUB_APP_LOGIN ?? '', decided };
+
+let notice = '';
+let error = '';
+let item: Item | null = null;
+let languageName = lang;
+let captions: { time: string; words: string }[] = [];
+let transcript: string[] = [];
+let english: string[] = [];
+let watchHref = '';
+let pull: Pull | undefined;
+let check: MergeCheck | null = null;
+
+const { data: profile } = await supabase
+  .from('admin_profiles')
+  .select('reviewer_name, languages')
+  .eq('user_id', user?.id ?? '')
+  .maybeSingle();
+const me = profile as { reviewer_name: string | null; languages: string[] } | null;
+const reviewerName = me?.reviewer_name ?? null;
+const readsIt = (me?.languages ?? []).includes(lang);
+
+if (gh && Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  try {
+    if (form.get('action') === 'merge') {
+      const r = await mergeIfReady(gh, Number(form.get('pull')), mergeOpts);
+      if (r.ok) {
+        notice = 'Merged. The site updates in a few minutes.';
+        await supabase.rpc('log_action', {
+          p_action: 'content.merged',
+          p_target: `video_language:${itemId}`,
+          p_before: null,
+          p_after: { pull_request: r.pull.html_url }
+        });
+      } else error = `Not merged yet: ${r.waiting.join('; ')}.`;
+    } else {
+      const decision = String(form.get('decision')) as Decision;
+      const checklist =
+        decision === 'approved'
+          ? Object.fromEntries(
+              KIND.checklist.map((c) => [c.key, form.get(`tick_${c.key}`) === 'on'])
+            )
+          : null;
+      const url = await decide(gh, supabase, KIND, {
+        id: itemId,
+        decision,
+        checklist,
+        notes: String(form.get('notes') ?? '').trim(),
+        overrideReason: String(form.get('override') ?? '').trim(),
+        reviewerName,
+        who: reviewerName ?? user?.email ?? 'an admin'
+      });
+      notice = `${DECISION_LABELS[decision]}: a change is waiting (${url}). It can be merged once the automatic checks pass.`;
+    }
+  } catch (err) {
+    error =
+      err instanceof GitHubError && err.status === 409
+        ? 'Someone changed this video in the meantime. Reload the page and try again.'
+        : err instanceof Error
+          ? err.message
+          : 'Something went wrong; nothing was changed.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+let history: {
+  at: string;
+  decision: Decision;
+  reviewer_name: string | null;
+  notes: string | null;
+  override_reason: string | null;
+}[] = [];
+if (gh) {
+  try {
+    const folder = `${VIDEOS_FOLDER}/${video}`;
+    const [file, list] = await Promise.all([
+      gh.readFile(KIND.path(itemId)),
+      gh.readFile(LANGUAGES_PATH)
+    ]);
+    item = KIND.summarise(itemId, file.text);
+    languageName =
+      (JSON.parse(list.text) as LanguageList).languages.find((l) => l.code === lang)?.name ?? lang;
+    const [vtt, words, en] = await Promise.all([
+      gh.readFile(`${folder}/captions.${lang}.vtt`),
+      gh.readFile(`${folder}/transcript.${lang}.md`),
+      gh.readFile(`${folder}/transcript.en.md`)
+    ]);
+    // Each cue: its time line and its words (shown as text, never as markup).
+    captions = vtt.text
+      .replace(/\r\n/g, '\n')
+      .split(/\n\s*\n/)
+      .flatMap((block) => {
+        const lines = block.split('\n');
+        const at = lines.findIndex((l) => l.includes('-->'));
+        return at < 0
+          ? []
+          : [
+              {
+                time: lines[at] ?? '',
+                words: lines
+                  .slice(at + 1)
+                  .join(' ')
+                  .trim()
+              }
+            ];
+      });
+    transcript = paragraphs(words.text);
+    english = paragraphs(en.text);
+    const place = summariseVideo(video, file.text).place;
+    watchHref = `${DRAFTS_URL}${VIDEO_PLACE_PAGES[place]?.href ?? '/'}`;
+    pull = pullsFor('video_language', await gh.openAdminPulls()).get(itemId);
+    if (pull) check = await checkMerge(gh, pull.number, mergeOpts);
+  } catch (err) {
+    error ||= err instanceof Error ? err.message : 'Could not read this video from GitHub.';
+  }
+  const { data } = await supabase
+    .from('content_reviews')
+    .select('at, decision, reviewer_name, notes, override_reason')
+    .eq('content_type', 'video_language')
+    .eq('content_id', itemId)
+    .order('at', { ascending: false })
+    .limit(20);
+  history = (data ?? []) as typeof history;
+}
+const options = item && !pull ? possibleDecisions(item) : [];
+const can: Record<Decision, boolean> = {
+  sent_for_review: hasRole(roles, 'content_editor') || hasRole(roles, 'translator'),
+  approved: hasRole(roles, 'reviewer') && readsIt,
+  changes_requested: hasRole(roles, 'reviewer') && readsIt,
+  build_tested: false,
+  unpublished: hasRole(roles, 'reviewer') || hasRole(roles, 'owner')
+};
+const when = (iso: string) =>
+  new Date(iso).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+---
+
+<Admin title={`Video ${video} in ${languageName}`}>
+  <p>
+    <a href={`/videos/${video}/`}>Back to the video</a>
+  </p>
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {item && (
+    <>
+      <p>
+        <strong>{STATUS_LABELS[item.status]}</strong> · {itemId}
+      </p>
+      <p>Reviewed by: {item.reviewedBy ?? '—'}</p>
+      {roles.includes('reviewer') && !readsIt && (
+        <p class="flag">
+          Only a reviewer who reads {languageName} approves it: add the language on your{' '}
+          <a href="/profile/">Profile</a> if you do.
+        </p>
+      )}
+      <h2 id="captions">Captions</h2>
+      <ol class="words">
+        {captions.map((c) => (
+          <li>
+            <strong>{c.time}</strong>: {c.words}
+          </li>
+        ))}
+      </ol>
+      <h2 id="transcript">Transcript, beside the English</h2>
+      <div class="side">
+        <section aria-label={languageName}>
+          {transcript.map((p) => (
+            <p class="words">{p}</p>
+          ))}
+        </section>
+        <section aria-label="English">
+          {english.map((p) => (
+            <p class="words">{p}</p>
+          ))}
+        </section>
+      </div>
+      <ul>
+        <li>
+          <a href={watchHref}>
+            Play it on the drafts preview in {languageName} (choose the language, then tap the
+            video's title)
+          </a>
+        </li>
+        <li>
+          <a href={`https://github.com/${GITHUB_REPO}/tree/main/${VIDEOS_FOLDER}/${video}`}>
+            The video's folder on GitHub
+          </a>
+        </li>
+      </ul>
+    </>
+  )}
+
+  {pull && check && (
+    <section aria-labelledby="waiting">
+      <h2 id="waiting">A change is waiting</h2>
+      <p>
+        <a href={pull.html_url}>{pull.title}</a>
+      </p>
+      {check.ok ? (
+        <form method="post">
+          <input type="hidden" name="action" value="merge" />
+          <input type="hidden" name="pull" value={pull.number} />
+          <p>Every check has passed.</p>
+          <button type="submit">Merge now</button>
+        </form>
+      ) : (
+        <p>Waiting: {check.waiting.join('; ')}.</p>
+      )}
+    </section>
+  )}
+
+  {!reviewerName && roles.includes('reviewer') && (
+    <p class="error">
+      Choose your public reviewer name on your <a href="/profile/">Profile</a> before approving.
+    </p>
+  )}
+
+  {options
+    .filter((d) => can[d])
+    .map((d) => (
+      <section aria-labelledby={`do-${d}`}>
+        <h2 id={`do-${d}`}>{DECISION_LABELS[d]}</h2>
+        <form method="post">
+          <input type="hidden" name="decision" value={d} />
+          {d === 'approved' && (
+            <fieldset>
+              <legend>Checklist (all required)</legend>
+              {KIND.checklist.map((c) => (
+                <label class="check">
+                  <input type="checkbox" name={`tick_${c.key}`} required /> {c.label}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {d !== 'sent_for_review' && (
+            <>
+              <label for={`notes-${d}`}>
+                {d === 'approved' ? 'Note (optional)' : 'Note (at least 10 characters)'}
+              </label>
+              <textarea id={`notes-${d}`} name="notes" rows="3" required={d !== 'approved'} />
+            </>
+          )}
+          {d === 'approved' && roles.includes('super_admin') && (
+            <>
+              <label for="override">
+                Only if you sent it for review yourself: why no one else can approve it
+              </label>
+              <input id="override" name="override" />
+            </>
+          )}
+          <div class="actions">
+            <button type="submit">{DECISION_LABELS[d]}</button>
+          </div>
+        </form>
+      </section>
+    ))}
+
+  <h2>History</h2>
+  {history.length === 0 ? (
+    <p>No decisions yet.</p>
+  ) : (
+    <ul>
+      {history.map((h) => (
+        <li>
+          {when(h.at)}: <strong>{DECISION_LABELS[h.decision]}</strong>
+          {h.reviewer_name && ` by ${h.reviewer_name}`}
+          {h.notes && `: ${h.notes}`}
+          {h.override_reason && ` (override: ${h.override_reason})`}
+        </li>
+      ))}
+    </ul>
+  )}
+</Admin>
+
+<style>
+  .flag {
+    color: var(--danger);
+  }
+  .words {
+    overflow-wrap: anywhere;
+  }
+  .side {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .side {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -41,7 +41,8 @@ export interface ContentKind<T extends Item> {
     | 'cyber'
     | 'controller'
     | 'guide'
-    | 'video';
+    | 'video'
+    | 'video_language';
   noun: string;
   path(id: string): string;
   /**
