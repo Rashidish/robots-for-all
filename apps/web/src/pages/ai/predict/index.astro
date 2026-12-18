@@ -1,0 +1,49 @@
+---
+// The prediction trainer (docs/specs/ai-lab.md AI-11): fit a line or a curve to numbers and predict; numbers stay on this phone
+// (AI-6). Shown with the AI Lab switch.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+// The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)(
+        Object.fromEntries(
+          ['n', 'name', 'x', 'y', 'across', 'up', 'miss', 'worst'].map((k) => [k, `{${k}}`])
+        )
+      )
+    ])
+);
+---
+
+<BaseLayout title={m.ai_predict_title()}>
+  <h1>{m.ai_predict_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.ai_predict_intro()}</p>
+      <div class="ai-predict" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.ai_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.ai-predict');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../../../components/ai/PredictLab.svelte')]).then(
+      ([{ mount }, { default: PredictLab }]) => {
+        target.replaceChildren();
+        mount(PredictLab, { target, props: { labels } });
+      }
+    );
+  }
+</script>

@@ -23,6 +23,7 @@ const pages = [
   '/ai/draw/',
   '/ai/move/',
   '/ai/words/',
+  '/ai/predict/',
   '/foundation/',
   '/courses/',
   '/competitions/',
