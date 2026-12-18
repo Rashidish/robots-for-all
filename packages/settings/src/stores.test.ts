@@ -20,12 +20,12 @@ describe('shops list', () => {
   it('accepts the shops list in the repo, and every buy link in the catalogue', () => {
     const read = (f: string) =>
       JSON.parse(readFileSync(new URL(`../../../content/parts/${f}`, import.meta.url), 'utf8'));
-    const r = storesProblems(read('stores.json'), '2026-12-15');
+    const r = storesProblems(read('stores.json'), '2026-12-18');
     expect(r.problems).toEqual([]);
     const cat = read('catalogue.json') as { parts: { machine?: string; electronic?: string }[] };
     const machines = new Set(cat.parts.flatMap((p) => (p.machine ? [p.machine] : [])));
     const electronics = new Set(cat.parts.flatMap((p) => (p.electronic ? [p.electronic] : [])));
-    const { problems } = catalogueProblems(cat, '2026-12-15', {
+    const { problems } = catalogueProblems(cat, '2026-12-18', {
       machines,
       electronics,
       stores: new Map(r.stores.map((s) => [s.id, s]))
