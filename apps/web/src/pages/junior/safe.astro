@@ -1,0 +1,28 @@
+---
+// The Junior tab's Stay safe tile (junior-tab JT-2): Cyber's Book 1 picture story *Stop! Think! Ask!*
+// comes here once the reviewed book is uploaded (Cyber CY-0, CY-e). Until then it says so.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { m } from '../../i18n';
+---
+
+<BaseLayout title={m.junior_tile_safe()} junior={{ say: m.junior_say_safe() }}>
+  <h1>{m.junior_tile_safe()}</h1>
+  <p class="coming">
+    <Icon name="stay safe" size={56} />
+    <span>{m.junior_safe_coming()}</span>
+  </p>
+</BaseLayout>
+
+<style>
+  .coming {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .coming :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+</style>

@@ -5,6 +5,8 @@
   // asks for less motion. Nothing leaves the phone, except a signed-in learner's challenge stars,
   // kept with their account (TI-14, migration 0208).
   import { onMount } from 'svelte';
+  import GuideHelp from './GuideHelp.svelte';
+  import type { ToolHelp } from '../guides/page';
   import {
     ANSWERS,
     type Challenge,
@@ -66,8 +68,16 @@
     challenges?: Challenge[];
     /** Where Print this machine opens (TI-15), in the page's language. */
     printBase?: string;
+    /** How do I…? (guides GD-d3): the Try it's guides, or null when there are none. */
+    help?: ToolHelp | null;
   }
-  let { labels, machine, challenges = [], printBase = '/machines/print/' }: Props = $props();
+  let {
+    labels,
+    machine,
+    challenges = [],
+    printBase = '/machines/print/',
+    help = null
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const fill = (key: string, n: string) => t(key).replace('{n}', n);
 
@@ -504,9 +514,22 @@
 </script>
 
 <div class="tryit" bind:this={root} aria-labelledby={`${uid}-name`}>
-  <h3 id={`${uid}-name`}>{t(machineKey(machine.kind))}</h3>
+  <div class="head">
+    <h3 id={`${uid}-name`}>{t(machineKey(machine.kind))}</h3>
+    {#if help && help.howTo.length}
+      <GuideHelp
+        tool="tryit"
+        guides={help.howTo}
+        words={help.howToWords}
+        tour={false}
+        counts={help.counts}
+        scope={root}
+        voice={help.voice}
+      />
+    {/if}
+  </div>
 
-  <fieldset class="levels">
+  <fieldset class="levels" data-guide="tryit-levels">
     <legend>{t('tryit_level')}</legend>
     {#each LEVELS as l (l)}
       <label>
@@ -523,6 +546,7 @@
 
   <svg
     class="machine"
+    data-guide="tryit-machine"
     viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
     role="img"
     aria-label={fill('tryit_picture', t(machineKey(machine.kind)))}
@@ -598,7 +622,7 @@
   </svg>
 
   {#if predicted === null}
-    <section class="predict" aria-labelledby={`${uid}-predict`}>
+    <section class="predict" data-guide="tryit-predict" aria-labelledby={`${uid}-predict`}>
       <h4 id={`${uid}-predict`}>{t('tryit_predict_title')}</h4>
       <p>{question}</p>
       {#if level === 'junior'}
@@ -623,7 +647,7 @@
         ? fill('tryit_right', t(answerKey(machine.predict, answer)))
         : fill('tryit_wrong', t(answerKey(machine.predict, answer)))}
     </p>
-    <div class="controls">
+    <div class="controls" data-guide="tryit-controls">
       {#if running}
         <button type="button" onclick={pause}>{t('tryit_pause')}</button>
       {:else}
@@ -645,7 +669,7 @@
     <p class="note">{t('tryit_rocks')}</p>
   {/if}
 
-  <div class="sliders">
+  <div class="sliders" data-guide="tryit-sliders">
     {#each shown as s (s.id)}
       {@const def = KIND_DEFS[machine.kind].params.find((p) => p.id === s.id)}
       {#if def?.unit === 'switch'}
@@ -689,7 +713,7 @@
   </div>
 
   {#if lines.length}
-    <dl class="measures">
+    <dl class="measures" data-guide="tryit-measures">
       {#each lines as l (l.id)}
         <div>
           <dt>{t(l.key)}</dt>
@@ -732,7 +756,7 @@
   {/if}
 
   {#if predicted !== null && offered.length > 0}
-    <section class="challenges" aria-labelledby={`${uid}-challenges`}>
+    <section class="challenges" data-guide="tryit-challenges" aria-labelledby={`${uid}-challenges`}>
       <h4 id={`${uid}-challenges`}>{t('tryit_challenges')}</h4>
       {#if go}
         <p class="goal"><strong>{t(`tryit_ch_${go.c.id}_name`)}:</strong> {goal}</p>
@@ -839,6 +863,13 @@
   .set {
     font-weight: 700;
     color: var(--color-link);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
   .tryit {
     border: 1px solid var(--color-border);

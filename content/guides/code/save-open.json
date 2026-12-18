@@ -1,0 +1,21 @@
+{
+  "kind": "task",
+  "title": "guide_code_save_title",
+  "stage": 1,
+  "steps": [
+    {
+      "control": "code-name",
+      "say": "guide_code_save_name"
+    },
+    {
+      "control": "code-programs",
+      "say": "guide_code_save_programs"
+    },
+    {
+      "control": "code-programs",
+      "say": "guide_code_save_file"
+    }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

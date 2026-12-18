@@ -123,7 +123,7 @@ test.describe('Junior stories sets (step 5)', () => {
       });
       sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'k1', at: Date.now() }));
     });
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     const picker = page.getByRole('group', { name: 'Choose a story' }).getByRole('button');
     await expect(picker.first()).toHaveAccessibleName(/^Set for you: 3\. My morning/);
     await expect(picker.first()).toHaveAttribute('aria-pressed', 'true');

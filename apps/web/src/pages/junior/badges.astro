@@ -1,0 +1,28 @@
+---
+// The Junior tab's My badges tile (junior-tab JT-2): Junior badges come here once badges are marked
+// Junior (picture badges for Grades R–2). Until then it says so.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { m } from '../../i18n';
+---
+
+<BaseLayout title={m.junior_tile_badges()} junior={{ say: m.junior_say_badges() }}>
+  <h1>{m.junior_tile_badges()}</h1>
+  <p class="coming">
+    <Icon name="badges" size={56} />
+    <span>{m.junior_badges_coming()}</span>
+  </p>
+</BaseLayout>
+
+<style>
+  .coming {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .coming :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+</style>

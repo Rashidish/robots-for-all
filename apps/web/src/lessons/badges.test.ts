@@ -30,7 +30,9 @@ const lessons = [
   { id: 'p2-lookalike-01', phase: 2, mechanism: 'radio' },
   { id: 'p2-double-01', phase: 2, mechanism: 'radio' },
   { id: 'p2-cheap-01', phase: 2, mechanism: 'radio' },
-  { id: 'p2-lockbox-01', phase: 2, mechanism: 'radio' }
+  { id: 'p2-lockbox-01', phase: 2, mechanism: 'radio' },
+  // Board care first (board care BC-2): the Board Keeper badge
+  { id: 'p2-care-01', phase: 2, mechanism: 'board-care' }
 ];
 
 describe('badge content (M5 FR-17)', () => {

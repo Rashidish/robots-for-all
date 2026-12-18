@@ -226,6 +226,69 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Junior tab (junior-tab JT-1, JT-4)",
+      "label": "Junior",
+      "lucide": "smile",
+      "file": "icon_junior.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior tab (junior-tab JT-1, JT-4)",
+      "label": "Stories",
+      "lucide": "book-open",
+      "file": "icon_stories.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior tab (junior-tab JT-1, JT-4)",
+      "label": "Build",
+      "lucide": "scissors",
+      "file": "icon_build.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior tab (junior-tab JT-1, JT-4)",
+      "label": "Parts",
+      "lucide": "puzzle",
+      "file": "icon_parts.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior tab (junior-tab JT-1, JT-4)",
+      "label": "Stay safe",
+      "lucide": "shield-check",
+      "file": "icon_stay_safe.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior screens (junior-tab JT-5, JT-6)",
+      "label": "Say it again",
+      "lucide": "volume-2",
+      "file": "icon_say_again.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior screens (junior-tab JT-5, JT-6)",
+      "label": "For grown-ups",
+      "lucide": "lock",
+      "file": "icon_grown_ups.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

@@ -1,0 +1,59 @@
+---
+// The Junior tab's Build tile (junior-tab JT-2, JT-3): the cardboard picture lessons, read from
+// their mark (phase 0). Each opens its lesson page.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { localHref, m, pageLang } from '../../i18n';
+import { getLessons } from '../../lessons/load';
+import { localLesson } from '../../lessons/translations';
+import { isJuniorLesson } from '../../junior/tab';
+import { moduleShown } from '../../site';
+
+const on = moduleShown('junior');
+const all = await getLessons();
+const junior = on ? all.filter((l) => isJuniorLesson(l.data)) : [];
+const local = await Promise.all(junior.map((l) => localLesson(l, pageLang(), all)));
+---
+
+<BaseLayout title={m.junior_tile_build()} junior={{ say: m.junior_say_build() }}>
+  <h1>{m.junior_tile_build()}</h1>
+  {junior.length === 0 ? (
+    <p class="muted">{on ? m.junior_build_empty() : m.junior_home_off()}</p>
+  ) : (
+    <ul class="build" data-testid="junior-build">
+      {junior.map((lesson, i) => (
+        <li>
+          <a class="card" href={localHref(`/lessons/${lesson.id}/`)}>
+            <Icon name="build" size={40} />
+            <span>{local[i]?.data.title ?? lesson.data.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
+
+<style>
+  .build {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .build a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 4.5rem;
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .build a :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+</style>

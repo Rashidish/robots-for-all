@@ -1,4 +1,4 @@
-// Starts the observation recorder on /code/junior/teacher/ (loaded on demand, like the account panel).
+// Starts the observation recorder on /junior/teacher/ (loaded on demand, like the account panel).
 import { mount } from 'svelte';
 import JuniorObservations from '../components/JuniorObservations.svelte';
 

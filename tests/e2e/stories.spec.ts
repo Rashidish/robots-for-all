@@ -11,9 +11,9 @@ test.describe('Junior stories (step 1)', () => {
     page,
     context
   }) => {
-    await page.goto('/code/junior/');
+    await page.goto('/junior/code/');
     await page.getByRole('link', { name: /Stories/ }).click();
-    await expect(page).toHaveURL(/\/code\/junior\/stories\/$/);
+    await expect(page).toHaveURL(/\/junior\/stories\/$/);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.reload();
     await context.setOffline(true);
@@ -83,7 +83,7 @@ test.describe('Junior stories (step 1)', () => {
   test('Retell: the strip is checked in order, with stars for the fewest cards (step 2)', async ({
     page
   }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await expect(page.getByRole('button', { name: 'Retell a story' })).toHaveAttribute(
       'aria-pressed',
       'true'
@@ -138,7 +138,7 @@ test.describe('Junior stories (step 1)', () => {
   test('Retell shows numbered flags on the stage where the strip says to go (S-11)', async ({
     page
   }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     // Story 1: the bird flies to the rhino (picture 1), sings, and the rhino goes to the waterhole (3).
     await page.getByRole('button', { name: /^1\. / }).click();
     const stage = page.locator('svg.stage');
@@ -179,7 +179,7 @@ test.describe('Junior stories (step 1)', () => {
     await page.addInitScript(() => {
       (window as unknown as { rfaVoiceLog: unknown[] }).rfaVoiceLog = [];
     });
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: /^5\. Robot tidies the classroom$/ }).click();
     const cards = page.getByRole('group', { name: 'Blocks' });
     const tap = (name: string) => cards.getByRole('button', { name, exact: true }).click();
@@ -230,7 +230,7 @@ test.describe('Junior stories (step 1)', () => {
     page,
     context
   }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.reload();
     await page.getByRole('button', { name: 'Make your own' }).click();
@@ -276,7 +276,7 @@ test.describe('Junior stories (step 1)', () => {
     page
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     const card = page.getByRole('group', { name: 'Blocks' }).getByRole('button').first();
     const before = (await card.boundingBox())?.width ?? 0;
     const big = page.getByRole('button', { name: 'Big screen' });
@@ -291,7 +291,7 @@ test.describe('Junior stories (step 1)', () => {
   });
 
   test('works with the keyboard alone (step 6)', async ({ page }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: /^5\. Robot tidies/ }).focus();
     await page.keyboard.press('Enter');
     await page
@@ -310,7 +310,7 @@ test.describe('Junior stories (step 1)', () => {
   test('layout: the control bar is under the stage, the microphone under the cards (step 6e)', async ({
     page
   }) => {
-    await page.goto('/code/junior/stories/');
+    await page.goto('/junior/stories/');
     await page.getByRole('button', { name: 'Make your own' }).click();
     await page.getByRole('button', { name: 'Add a character' }).click();
     await page.getByRole('button', { name: 'Robot' }).click();

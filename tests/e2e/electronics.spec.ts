@@ -131,4 +131,20 @@ test.describe('Electronics on a 360 px phone (electronics spec E-2)', () => {
     await page.goto('/lessons/p2-motor-01/');
     await expect(page.locator('.back a').first()).toHaveText('← All lessons');
   });
+
+  test('Board care: the topic, then the lesson, before Microcontroller basics (BC-1, BC-2)', async ({
+    page
+  }) => {
+    await page.goto('/electronics/look-after-your-board/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Look after your board');
+    await expect(page.getByText('Lithium cells.')).toBeVisible();
+    await page.locator('a[href="/lessons/p2-care-01/"]').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Board care: look after your board'
+    );
+    await expect(page.getByRole('heading', { name: 'Teacher notes' })).toBeVisible();
+    await expect(page.locator('a[href="/lessons/p2-mcu-01/"]').first()).toBeVisible();
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll).toBeLessThanOrEqual(360);
+  });
 });

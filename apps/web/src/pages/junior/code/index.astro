@@ -26,15 +26,17 @@ const voice = pageVoice(pageLang());
 const SERVER_ONLY = new Set([
   'junior_title',
   'junior_intro',
-  'junior_for_teachers',
   'junior_loading',
-  'junior_back_to_code',
   'junior_cards_about',
   'junior_print',
   'junior_sheet_title',
   'junior_sheet_boxes',
   'junior_sheet_faces',
-  'junior_sheet_stars'
+  'junior_sheet_stars',
+  // In the grown-ups' corner of the frame (junior-tab JT-8), rendered on the server.
+  'junior_cards_title',
+  'junior_print_mission',
+  'junior_pairs_how'
 ]);
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -43,7 +45,12 @@ const labels = Object.fromEntries(
     // The part cards' words are on the server too.
     .filter(
       ([key]) =>
-        key.startsWith('junior_') && !SERVER_ONLY.has(key) && !key.startsWith('junior_part')
+        key.startsWith('junior_') &&
+        !SERVER_ONLY.has(key) &&
+        !key.startsWith('junior_part') &&
+        // The frame's words (junior-tab JT-5, JT-6) are on the server too.
+        !key.startsWith('junior_gate') &&
+        !key.startsWith('junior_say_')
     )
     // Words with a number or a square in them keep "{n}" and "{cell}", filled in on the page.
     .map(([key, message]) => [
@@ -59,26 +66,29 @@ const escapeText = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
 
-<BaseLayout title={m.junior_title()}>
-  <p class="back">
-    <a href={localHref('/code/')}>← {m.junior_back_to_code()}</a>
-  </p>
+<BaseLayout
+  title={m.junior_title()}
+  junior={{
+    say: m.junior_say_code(),
+    grown: [
+      { href: '/junior/code/cards/', label: m.junior_cards_title() },
+      { href: '/junior/teacher/#pairs', label: m.junior_pairs_how() }
+    ]
+  }}
+>
   <h1>{m.junior_title()}</h1>
   <p>{m.junior_intro()}</p>
   {featureOn('junior_stories') && (
     <p class="for-stories">
-      <a href={localHref('/code/junior/stories/')}>{m.stories_link()} →</a>
+      <a href={localHref('/junior/stories/')}>{m.stories_link()} →</a>
     </p>
   )}
-  <p class="for-teachers">
-    <a href={localHref('/code/junior/teacher/')}>{m.junior_for_teachers()} →</a>
-  </p>
   <Fragment
     set:html={`<div id="junior" data-labels=${attr(labels)} data-missions=${attr(missionsForPage)} data-language=${attr(pageLang())} data-voice=${attr(voice)}><p>${escapeText(m.junior_loading())}</p></div>`}
   />
   {partCards && (
     <p class="for-parts">
-      <a href={localHref('/code/junior/parts/')}>
+      <a href={localHref('/junior/parts/')}>
         <span aria-hidden="true">⚙️</span>
         {m.junior_parts_title()}
       </a>
@@ -106,8 +116,7 @@ const escapeText = (text: string) =>
   }
 
   .for-parts a,
-  .for-stories a,
-  .for-teachers a {
+  .for-stories a {
     gap: var(--space-2);
     display: inline-flex;
     min-height: 44px;

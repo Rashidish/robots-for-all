@@ -2,12 +2,12 @@
 // Junior for teachers (spec docs/specs/junior.md FR-15; owner, 2026-11-28: a page of its own, so the
 // Junior page stays small). A mission planner by grade, term and CAPS code, for the Annual Teaching
 // Plan, and the printables for observing learners: no marks are worked out from stars.
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { localHref, m } from '../../../../i18n';
-import { juniorMissions, missionKey } from '../../../../junior/missions';
-import { getLessons } from '../../../../lessons/load';
-import { gradesText } from '../../../../lessons/schema';
-import { featureOn } from '../../../../site';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localHref, m } from '../../../i18n';
+import { juniorMissions, missionKey } from '../../../junior/missions';
+import { getLessons } from '../../../lessons/load';
+import { gradesText } from '../../../lessons/schema';
+import { featureOn } from '../../../site';
 
 const missions = juniorMissions().map((mission, i) => ({
   ...mission,
@@ -29,9 +29,15 @@ const obsLabels = Object.fromEntries(
     .map(([key, message]) => [key, (message as (i: typeof holes) => string)(holes)])
 );
 // Junior lessons with a picture check (impact reporting IR-5b), for the check recorder.
-const checkLessons = (await getLessons())
+const lessons = await getLessons();
+const checkLessons = lessons
   .filter((l) => l.data.junior_check.length > 0)
   .map((l) => ({ id: l.id, title: l.data.title, total: l.data.junior_check.length }));
+// The Junior lessons by grade (junior-tab JT-8): Grade R is 0. A lesson for two grades is under both.
+const juniorLessons = lessons.filter((l) => l.data.phase === 0);
+const lessonGrades = [...new Set(juniorLessons.flatMap((l) => l.data.grades))].sort(
+  (a, b) => a - b
+);
 const kindName = (x: (typeof missions)[number]) =>
   x.kind === 'pattern'
     ? m.teacher_kind_pattern()
@@ -49,22 +55,42 @@ const kindName = (x: (typeof missions)[number]) =>
 
 <BaseLayout title={m.teacher_title()} space="schools">
   <p class="back">
-    <a href={localHref('/code/junior/')}>← {m.junior_title()}</a>
+    <a href={localHref('/junior/')}>← {m.junior_back_home()}</a>
   </p>
   <h1>{m.teacher_title()}</h1>
   <p>{m.teacher_intro()}</p>
+
+  <section id="lessons" aria-labelledby="lessons-title">
+    <h2 id="lessons-title">{m.teacher_lessons_title()}</h2>
+    <p>{m.teacher_lessons_about()}</p>
+    {lessonGrades.map((g) => (
+      <>
+        <h3>{gradesText([g])}</h3>
+        <ul class="links" data-testid={`junior-lessons-${g}`}>
+          {juniorLessons
+            .filter((l) => l.data.grades.includes(g))
+            .map((l) => (
+              <li>
+                <a href={localHref(`/lessons/${l.id}/`)}>{l.data.title}</a>
+                {l.data.caps.length > 0 && <span class="muted"> · {l.data.caps.join(', ')}</span>}
+              </li>
+            ))}
+        </ul>
+      </>
+    ))}
+  </section>
 
   <section aria-labelledby="printables-title">
     <h2 id="printables-title">{m.teacher_printables_title()}</h2>
     <ul class="links">
       <li>
-        <a href={localHref('/code/junior/teacher/checklist/')}>{m.teacher_checklist_title()}</a>
+        <a href={localHref('/junior/teacher/checklist/')}>{m.teacher_checklist_title()}</a>
       </li>
       <li>
-        <a href={localHref('/code/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
+        <a href={localHref('/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
       </li>
       <li>
-        <a href={localHref('/code/junior/cards/')}>{m.junior_cards_title()}</a>
+        <a href={localHref('/junior/code/cards/')}>{m.junior_cards_title()}</a>
       </li>
     </ul>
     <p class="muted">{m.teacher_no_marks()}</p>
@@ -83,7 +109,7 @@ const kindName = (x: (typeof missions)[number]) =>
     </ol>
     <p>
       {m.teacher_pairs_tips()}{' '}
-      <a href={localHref('/code/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
+      <a href={localHref('/junior/teacher/rubrics/')}>{m.teacher_rubrics_title()}</a>
     </p>
   </section>
 
@@ -176,11 +202,11 @@ const kindName = (x: (typeof missions)[number]) =>
               data-codes={x.caps.join(' ')}
             >
               <td>
-                <a href={localHref(`/code/junior/#${x.id}`)}>
+                <a href={localHref(`/junior/code/#${x.id}`)}>
                   {x.n}. {x.name}
                 </a>
                 <br />
-                <a class="muted" href={localHref(`/code/junior/sheet/${x.id}/`)}>
+                <a class="muted" href={localHref(`/junior/code/sheet/${x.id}/`)}>
                   {m.junior_print_mission()}
                 </a>
               </td>
@@ -201,7 +227,7 @@ const kindName = (x: (typeof missions)[number]) =>
   if (obs) {
     const labels = JSON.parse(obs.dataset['labels'] ?? '{}') as Record<string, string>;
     const codes = JSON.parse(obs.dataset['codes'] ?? '[]') as string[];
-    void import('../../../../junior/observe-start').then(({ start }) => start(obs, labels, codes));
+    void import('../../../junior/observe-start').then(({ start }) => start(obs, labels, codes));
   }
   const checks = document.getElementById('junior-checks');
   if (checks) {
@@ -211,7 +237,7 @@ const kindName = (x: (typeof missions)[number]) =>
       title: string;
       total: number;
     }[];
-    void import('../../../../junior/observe-start').then(({ startChecks }) =>
+    void import('../../../junior/observe-start').then(({ startChecks }) =>
       startChecks(checks, labels, lessons)
     );
   }

@@ -187,12 +187,25 @@ const readyLabels = Object.fromEntries(
 const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
   data.controllers.includes(b.id)
 );
+// Junior lessons are Junior screens (junior-tab JT-8): the Junior frame, with the lesson list by
+// grade in its grown-ups' corner, in place of the site's header and back link.
+const juniorFrame =
+  data.phase === 0
+    ? {
+        junior: {
+          say: data.title,
+          grown: [{ href: '/junior/teacher/#lessons', label: m.teacher_lessons_title() }]
+        }
+      }
+    : {};
 ---
 
-<BaseLayout title={data.title}>
-  <p class="back">
-    <a href={localHref('/lessons/')}>← {m.lesson_back()}</a>
-  </p>
+<BaseLayout title={data.title} {...juniorFrame}>
+  {data.phase !== 0 && (
+    <p class="back">
+      <a href={localHref('/lessons/')}>← {m.lesson_back()}</a>
+    </p>
+  )}
 
   {withdrawnHere && (
     <p class="draft" role="note">
@@ -256,17 +269,17 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       <ul class="missions">
         {data.junior_missions.map((id) => (
           <li>
-            <a class="button" href={localHref(`/code/junior/#${id}`)}>
+            <a class="button" href={localHref(`/junior/code/#${id}`)}>
               {m.lesson_junior_open({ mission: missionName(id) })}
             </a>
-            <a href={localHref(`/code/junior/sheet/${id}/`)} data-offline>
+            <a href={localHref(`/junior/code/sheet/${id}/`)} data-offline>
               {m.lesson_junior_sheet({ mission: missionName(id) })}
             </a>
           </li>
         ))}
       </ul>
       <p>
-        <a href={localHref('/code/junior/cards/')} data-offline>
+        <a href={localHref('/junior/code/cards/')} data-offline>
           {m.lesson_junior_cards()}
         </a>
       </p>
@@ -281,16 +294,14 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
       <ol class="missions">
         {data.junior_check.map((id) => (
           <li>
-            <a href={localHref(`/code/junior/sheet/${id}/`)} data-offline>
+            <a href={localHref(`/junior/code/sheet/${id}/`)} data-offline>
               {m.lesson_junior_sheet({ mission: missionName(id) })}
             </a>
           </li>
         ))}
       </ol>
       <p>
-        <a href={localHref('/code/junior/teacher/#jcheck-title')}>
-          {m.lesson_junior_check_record()}
-        </a>
+        <a href={localHref('/junior/teacher/#jcheck-title')}>{m.lesson_junior_check_record()}</a>
       </p>
     </section>
   )}
@@ -447,7 +458,8 @@ const lessonBoards = editorBoards(__RFA_SHOW_DRAFTS__).filter((b) =>
     {basicsDone && <BasicsNote mode="done" title={basicsTitle} />}
   </section>
 
-  <HelperPanel lesson={lesson.id} />
+  {/* No AI helper on Junior lessons (junior-tab JT-10). */}
+  {data.phase !== 0 && <HelperPanel lesson={lesson.id} />}
 
   {tryItMachines.length > 0 && <TryItEmbed machines={tryItMachines} challenges={tryItChallenges} />}
 

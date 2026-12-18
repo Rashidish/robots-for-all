@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  // Each Help on a page has its own menu id: a page can show one tool more than once (several
+  // Try it machines, GD-d3). A counter: $props.id() would add to every page's shared Svelte code.
+  let made = 0;
+  const nextMenuId = (tool: string) => `guide-menu-${tool}-${(made += 1)}`;
+</script>
+
 <script lang="ts">
   // The guide engine on screen (guides spec GD-1, GD-3, GD-4): a Help button, a menu with the
   // first-time tour and How do I…? tasks, and steps that point at a real control (the rest of
@@ -57,6 +64,7 @@
     counts = false
   }: Props = $props();
   const t = (key: string) => words[key] ?? key;
+  const menuId = nextMenuId(untrack(() => tool));
 
   const tourGuide = $derived(guides.find((g) => g.kind === 'tour') ?? null);
   const tasks = $derived(tasksAt(guides, stage));
@@ -247,13 +255,13 @@
     class="help"
     data-guide="help"
     aria-expanded={menuOpen}
-    aria-controls="guide-menu"
+    aria-controls={menuId}
     onclick={() => (menuOpen = !menuOpen)}
   >
     {t('guide_help')}
   </button>
   {#if menuOpen}
-    <div class="menu" id="guide-menu" role="region" aria-label={t('guide_help_title')}>
+    <div class="menu" id={menuId} role="region" aria-label={t('guide_help_title')}>
       {#if tourGuide}
         <button type="button" class="link" onclick={() => tourGuide && begin(tourGuide)}>
           {t('guide_tour_replay')}

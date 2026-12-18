@@ -4,12 +4,15 @@ import { mount } from 'svelte';
 import type { ToolHelp } from '../guides/page';
 import CodeEditor from '../components/CodeEditor.svelte';
 
-/** `simHelp`: the simulator's guides (guides GD-d1), from the /code/ page only. */
+/** `help`: the simulator's and the editor's guides (guides GD-d1, GD-d2), from /code/ only. */
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  simHelp: ToolHelp | null = null
+  help: { sim: ToolHelp; code: ToolHelp } | null = null
 ): void {
   target.replaceChildren();
-  mount(CodeEditor, { target, props: { labels: labels as never, simHelp } });
+  mount(CodeEditor, {
+    target,
+    props: { labels: labels as never, simHelp: help?.sim ?? null, codeHelp: help?.code ?? null }
+  });
 }
