@@ -53,7 +53,7 @@ const mine = new Set(profile?.languages ?? []);
   <p>
     Signed in as <strong>{user?.email}</strong>.
   </p>
-  <form method="post">
+  <form method="post" id="admin-profile-name" data-guide="admin-profile-name">
     <label for="name">Your public reviewer name</label>
     <p>
       Shown on lessons you review or build-test, in the public repository. For example "R. Ishmail"

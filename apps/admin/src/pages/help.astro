@@ -1,0 +1,43 @@
+---
+// How do I…? (guides spec GD-14, GD-d4c): the back office's guides, as a plain page (the back
+// office runs no page scripts). "Show me" opens the page with the control and lands on it,
+// outlined (:target). Guides are reviewed under Content → Guides like the site's.
+import guidesData from 'virtual:admin-guides';
+import Admin from '../layouts/Admin.astro';
+import { helpGuides } from '../lib/admin-help';
+
+const { roles } = Astro.locals;
+if (roles.length === 0) return Astro.redirect('/', 303);
+const withdrawn = new Set(guidesData.withdrawn);
+const guides = helpGuides(guidesData, (id) => withdrawn.has(id));
+---
+
+<Admin title="How do I…?">
+  <p>
+    Short walkthroughs of the back office. <strong>Show me</strong> opens the page and outlines the
+    part to use. A page you have no role for sends you back home.
+  </p>
+  {guides.length === 0 && <p>No guides yet.</p>}
+  {guides.length > 0 && (
+    <ul>
+      {guides.map((g) => (
+        <li>
+          <a href={`#${g.id}`}>{g.title}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {guides.map((g) => (
+    <section aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.title}</h2>
+      {g.inReview && <p class="muted">In review: not checked by a reviewer yet.</p>}
+      <ol class="help-steps">
+        {g.steps.map((s) => (
+          <li>
+            {s.text} <a href={s.href}>{s.openOne ? 'Show me (open one first)' : 'Show me'}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Admin>

@@ -792,7 +792,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
   - [x] **GD-d3: Machines Try it** (2026-12-17, #646): four tasks in `content/guides/tryit/` (guess what the machine will do, start, pause and step, change the machine, do a challenge), checked against Try it's `data-guide` ids at build; *Machine help* by each machine's name on Machines topics and lessons (several machines on a page each have their own); steps for controls the machine isn't showing yet (Start before the guess, challenges) are left out. The editor now loads Help after it opens, so Read aloud on other pages never loads the editor's chunk.
   - [x] **GD-d4a: the teacher's class tools** (2026-12-18, #PRUMfe): three tasks in `content/guides/class/` (add learners to your class, see how your class is doing, switch things on or off for your class), checked against the class tools' `data-guide` ids at build; *Help* inside each class on `/account/`, its steps ringing that class's own controls.
   - [x] **GD-d4b: the event builder** (2026-12-18, #PRUMff): three tasks in `content/guides/event/` (make an event, get your event ready, follow your event and its results); *Help* in the set-up form on `/competitions/` for making one, and on each event's card for the rest, its steps ringing that event's own controls. The set-up form no longer grows past a 360 px screen.
-  - [ ] **GD-d4c: the back office**: How do I…? guides for reviewers and admins.
+  - [x] **GD-d4c: the back office**: How do I…? guides for reviewers and admins. (2026-12-18, #PRUMfj)
 
 ### Inventory (spec `docs/specs/inventory.md` v0.2, approved in principle 2026-12-15)
 

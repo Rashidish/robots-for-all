@@ -10,3 +10,9 @@ declare namespace App {
     roles: import('./lib/roles').Role[];
   }
 }
+
+// The back office's How do I…? guides, built by guides-plugin.ts (GD-d4c).
+declare module 'virtual:admin-guides' {
+  const data: import('../guides-plugin').AdminGuides;
+  export default data;
+}

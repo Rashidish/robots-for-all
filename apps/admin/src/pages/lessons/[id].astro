@@ -144,7 +144,7 @@ const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Publ
       <p>
         Reviewed by: {lesson.reviewedBy ?? '—'} · Built by: {lesson.buildTestedBy ?? '—'}
       </p>
-      <ul>
+      <ul id="admin-lesson-read" data-guide="admin-lesson-read">
         <li>
           <a href={`${DRAFTS_URL}/lessons/${id}/`}>Read it as learners will (drafts preview)</a>
         </li>
@@ -161,7 +161,7 @@ const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Publ
   )}
 
   {pull && check && (
-    <section aria-labelledby="waiting">
+    <section aria-labelledby="waiting" id="admin-lesson-merge" data-guide="admin-lesson-merge">
       <h2 id="waiting">A change is waiting</h2>
       <p>
         <a href={pull.html_url}>{pull.title}</a>
@@ -186,52 +186,54 @@ const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Publ
     </p>
   )}
 
-  {options
-    .filter((d) => can[d])
-    .map((d) => (
-      <section aria-labelledby={`do-${d}`}>
-        <h2 id={`do-${d}`}>{DECISION_LABELS[d]}</h2>
-        <form method="post">
-          <input type="hidden" name="decision" value={d} />
-          {d === 'approved' && (
-            <fieldset>
-              <legend>Checklist (all required)</legend>
-              {CHECKLIST.map((c) => (
-                <label class="check">
-                  <input type="checkbox" name={`tick_${c.key}`} required /> {c.label}
+  <div id="admin-lesson-decide" data-guide="admin-lesson-decide">
+    {options
+      .filter((d) => can[d])
+      .map((d) => (
+        <section aria-labelledby={`do-${d}`}>
+          <h2 id={`do-${d}`}>{DECISION_LABELS[d]}</h2>
+          <form method="post">
+            <input type="hidden" name="decision" value={d} />
+            {d === 'approved' && (
+              <fieldset>
+                <legend>Checklist (all required)</legend>
+                {CHECKLIST.map((c) => (
+                  <label class="check">
+                    <input type="checkbox" name={`tick_${c.key}`} required /> {c.label}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {d !== 'sent_for_review' && (
+              <>
+                <label for={`notes-${d}`}>
+                  {d === 'approved' ? 'Note (optional)' : 'Note (at least 10 characters)'}
                 </label>
-              ))}
-            </fieldset>
-          )}
-          {d !== 'sent_for_review' && (
-            <>
-              <label for={`notes-${d}`}>
-                {d === 'approved' ? 'Note (optional)' : 'Note (at least 10 characters)'}
-              </label>
-              <textarea id={`notes-${d}`} name="notes" rows="3" required={d !== 'approved'} />
-            </>
-          )}
-          {d === 'approved' && roles.includes('super_admin') && (
-            <>
-              <label for="override">
-                Only if you sent it for review yourself: why no one else can approve it
-              </label>
-              <input id="override" name="override" />
-            </>
-          )}
-          <div class="actions">
-            <button type="submit">{DECISION_LABELS[d]}</button>
-          </div>
-        </form>
-      </section>
-    ))}
+                <textarea id={`notes-${d}`} name="notes" rows="3" required={d !== 'approved'} />
+              </>
+            )}
+            {d === 'approved' && roles.includes('super_admin') && (
+              <>
+                <label for="override">
+                  Only if you sent it for review yourself: why no one else can approve it
+                </label>
+                <input id="override" name="override" />
+              </>
+            )}
+            <div class="actions">
+              <button type="submit">{DECISION_LABELS[d]}</button>
+            </div>
+          </form>
+        </section>
+      ))}
 
-  {lesson?.status === 'published' && canWithdraw(roles) && (
-    <p>
-      <a href={`/withdrawn/?item=lesson:${id}`}>Withdraw this lesson</a> or one of its templates
-      (takes it off the live site now, unchanged).
-    </p>
-  )}
+    {lesson?.status === 'published' && canWithdraw(roles) && (
+      <p>
+        <a href={`/withdrawn/?item=lesson:${id}`}>Withdraw this lesson</a> or one of its templates
+        (takes it off the live site now, unchanged).
+      </p>
+    )}
+  </div>
 
   <h2>History</h2>
   {history.length === 0 ? (

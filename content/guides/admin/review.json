@@ -1,0 +1,13 @@
+{
+  "kind": "task",
+  "title": "guide_admin_review_title",
+  "stage": 1,
+  "steps": [
+    { "control": "admin-lessons-list", "say": "guide_admin_review_open" },
+    { "control": "admin-lesson-read", "say": "guide_admin_review_read" },
+    { "control": "admin-lesson-decide", "say": "guide_admin_review_decide" },
+    { "control": "admin-lesson-merge", "say": "guide_admin_review_merge" }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

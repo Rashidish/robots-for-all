@@ -1,0 +1,12 @@
+{
+  "kind": "task",
+  "title": "guide_admin_roles_title",
+  "stage": 1,
+  "steps": [
+    { "control": "admin-people-grant", "say": "guide_admin_roles_grant" },
+    { "control": "admin-people-list", "say": "guide_admin_roles_list" },
+    { "control": "admin-profile-name", "say": "guide_admin_roles_name" }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}
