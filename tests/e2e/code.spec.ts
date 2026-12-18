@@ -196,6 +196,8 @@ test.describe('code editor (M3)', () => {
 
     test(`the blocks never cover the buttons (${name})`, async ({ browser }) => {
       const context = await browser.newContext(options);
+      // A new context skips the fixtures: mark the simulator's first-time tour seen (GD-d1b).
+      await context.addInitScript(() => localStorage.setItem('rfa-guide-tour:sim', '1'));
       const page = await context.newPage();
       await page.goto(CODE);
       await expect(page.locator('.blocklySvg').first()).toBeVisible();
