@@ -1,0 +1,107 @@
+---
+// An orientation video (board-care spec OV-1 to OV-6), when one is published for this place:
+// closed until tapped, then a plain <video> from our own domain that loads nothing until Play
+// (preload none, never autoplay), with captions and a transcript below. "Save for offline" puts
+// the video and its captions in the same cache the service worker reads from. The picture-and-
+// text guides stay the default (OV-5); with no video, nothing is shown.
+import { m, pageLang } from '../i18n';
+import type { Place } from '../videos/check';
+import { videoFor } from '../videos/load';
+import { showDrafts } from '../lessons/load';
+
+interface Props {
+  place: Place;
+}
+const lang = pageLang();
+const video = videoFor(Astro.props.place, lang, showDrafts);
+const defaultCaptions = video?.captions.find((c) => c.lang === lang) ?? video?.captions[0];
+---
+
+{video && (
+  <details class="video-guide" data-testid="video-guide" data-video={video.id}>
+    <summary>{m.video_watch({ minutes: video.minutes, mb: video.mb })}</summary>
+    <p class="video-note">{m.video_optional()}</p>
+    <video controls preload="none" playsinline width="480" height="270">
+      <source src={video.src} type={video.type} />
+      {video.captions.map((c) => (
+        <track
+          kind="captions"
+          srclang={c.lang}
+          src={c.src}
+          label={c.lang}
+          default={c === defaultCaptions}
+        />
+      ))}
+    </video>
+    <p>
+      <button
+        type="button"
+        class="video-save"
+        data-urls={JSON.stringify([video.src, ...video.captions.map((c) => c.src)])}
+      >
+        {m.video_save()}
+      </button>
+      <span class="video-saved" role="status" hidden>
+        {m.video_saved()}
+      </span>
+      <span class="video-failed" role="status" hidden>
+        {m.video_save_failed()}
+      </span>
+    </p>
+    <details class="video-transcript">
+      <summary>{m.video_transcript()}</summary>
+      <div lang={video.transcriptLang === lang ? undefined : video.transcriptLang}>
+        {video.transcript.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </details>
+  </details>
+)}
+
+<script>
+  // Must match PAGES_CACHE in src/sw/sw-template.js: saved copies are served from there.
+  const PAGES_CACHE = 'rfa-pages';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.video-save')) {
+    button.addEventListener('click', () => {
+      const box = button.parentElement;
+      const urls = JSON.parse(button.dataset['urls'] ?? '[]') as string[];
+      const show = (cls: string) => {
+        box?.querySelector<HTMLElement>(cls)?.removeAttribute('hidden');
+      };
+      button.disabled = true;
+      void caches
+        .open(PAGES_CACHE)
+        .then((cache) => cache.addAll(urls))
+        .then(() => show('.video-saved'))
+        .catch(() => {
+          button.disabled = false;
+          show('.video-failed');
+        });
+    });
+  }
+</script>
+
+<style>
+  .video-guide {
+    margin-block: var(--space-3);
+    max-width: 40rem;
+  }
+  .video-guide summary {
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .video-guide video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--color-text);
+  }
+  .video-note {
+    color: var(--color-muted);
+  }
+  .video-save {
+    min-height: 2.75rem;
+  }
+</style>

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.08 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.09 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -145,6 +145,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B415 | **Shared pins** (MB-b1): with *Show all pins* on, a Grade 7 learner taps P3 and P5 in the lab. Do the greyed pins and *Busy now* make sense? Do they understand that `display.off()` frees the display pins? | |
 | B416 | **The part in use** (MB-b2): a Grade 5 learner runs a program with buttons and sound on the on-screen micro:bit. Does the *In use* row help them find the button and speaker on a real board? | |
 | B417 | **Pico and ESP32 pinout cards** (MB-b3a): print both cards on A5 and hold them next to the real boards. Do the pin names match the board's printing, and are the ✕ and ⚠ pins the right ones? | |
+| B418 | **Orientation videos** (OV-a1, once RaF Marketing's first video is in): on a cheap phone on mobile data, open the lab. Does nothing download until Play? Do captions show, does the transcript match, and after *Save the video for offline* does it play in flight mode? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -533,6 +534,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.02 | 2026-12-18 | B411: the micro:bit board map and Find it (MB-a2) |
 | 4.03 | 2026-12-18 | B412: the pinout card and the Junior Meet your board picture (MB-a3) |
 | 4.04 | 2026-12-18 | B413: board protection parts and prices (BC-c) |
+| 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |
 | 4.07 | 2026-12-18 | B416: the part in use on the on-screen micro:bit (MB-b2) |
 | 4.06 | 2026-12-18 | B415: shared pins greyed in the lab (MB-b1) |

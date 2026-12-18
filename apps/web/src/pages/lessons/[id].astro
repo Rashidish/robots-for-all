@@ -210,6 +210,7 @@ const juniorFrame =
         }
       }
     : {};
+import VideoGuide from '../../components/VideoGuide.astro';
 ---
 
 <BaseLayout title={data.title} {...juniorFrame}>
@@ -258,6 +259,8 @@ const juniorFrame =
   )}
 
   {basicsNote && <BasicsNote mode="note" title={basicsTitle} />}
+
+  {lesson.id === CARE_LESSON && <VideoGuide place="board-care" />}
 
   <PartsStrip topics={parts} />
 

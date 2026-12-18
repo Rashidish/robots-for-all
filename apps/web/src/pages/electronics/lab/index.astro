@@ -8,6 +8,7 @@ import { m } from '../../../i18n';
 import { labShop } from '../../../parts/lab-shop';
 import { getTopics } from '../../../topics/load';
 import { toolHelp } from '../../../guides/page';
+import VideoGuide from '../../../components/VideoGuide.astro';
 
 const labels = Object.fromEntries(
   Object.entries(m)
@@ -30,6 +31,7 @@ const help = toolHelp('lab');
 <BaseLayout title={m.lab_title()} description={m.lab_intro()}>
   <h1>{m.lab_title()}</h1>
   <p>{m.lab_intro()}</p>
+  <VideoGuide place="lab" />
   <div
     id="lab"
     data-labels={JSON.stringify(labels)}
