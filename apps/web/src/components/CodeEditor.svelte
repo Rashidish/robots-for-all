@@ -1470,6 +1470,7 @@
             guides={simHelp.howTo}
             words={simHelp.howToWords}
             tour={simHelp.tour}
+            tourOnTouch
             counts={simHelp.counts}
             scope={simArea}
             voice={simHelp.voice}
