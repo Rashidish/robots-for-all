@@ -132,6 +132,19 @@ Do these once, in this order:
    which show drafts). Then add the custom domain `drafts.robotsforall.org.za` as a CNAME to
    `drafts.robot-for-all.pages.dev`, and add it to the same Cloudflare Access application as the
    back office.
+8a. **The drafts wipe** (owner, 2026-12-17, after a drafts link reached people outside the
+   team): the drafts preview is built with `WIPE_DEVICES=true` (`.github/workflows/deploy.yml`).
+   Its `sw.js` is then a wipe worker (`apps/web/src/sw/wipe-template.js`): a device that opens
+   the drafts preview again, online, takes it on its usual update check, deletes every page and
+   file the site kept on it, and drops the service worker, so the next page comes fresh from the
+   network (and a page that is no longer built, such as `/caps/` while `caps_page` is off, is
+   gone). `/sw.js` also sends `Clear-Site-Data: "cache"`. Learners' own saved work is not
+   touched, and the live site is never wiped (the build refuses `WIPE_DEVICES` with
+   `SHOW_DRAFTS=false`). **Order:** leave the wipe running for a few days, *then* switch on the
+   Access policy in step 8; once Access is on, an old device can no longer fetch the wipe, so it
+   only keeps what it already had. With Access on, remove the `WIPE_DEVICES` line so reviewers
+   get offline pages again. Nothing can remove copies, prints or screenshots already taken, or
+   reach a device that stays offline.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
 10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add

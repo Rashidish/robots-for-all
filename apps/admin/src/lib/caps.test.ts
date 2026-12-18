@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   capsBranch,
   capsOf,
+  capsPreviewLessons,
   choicesFor,
   fromAi,
   lessonWords,
@@ -10,6 +11,7 @@ import {
   WORDS_MAX,
   type Suggestion
 } from './caps';
+import { summarise } from './lessons';
 
 const lesson = `---
 id: p1-crank-01
@@ -81,5 +83,24 @@ describe('the CAPS code picker (caps-reference CR-5)', () => {
     const words = lessonWords(lesson);
     expect(words.length).toBeLessThanOrEqual(WORDS_MAX);
     expect(words).not.toContain('caps:');
+  });
+});
+
+describe('capsPreviewLessons (Lessons → CAPS page preview)', () => {
+  const lesson = (id: string, caps: string, status: string) => {
+    const text = `---\nid: ${id}\ntitle: Lesson ${id}\nphase: 2\ngrades: [4]\nstatus: ${status}\ncaps: ${caps}\n---\nBody\n`;
+    return { summary: summarise(id, text), text };
+  };
+
+  it('lists every lesson whatever its status, with its codes, in id order', () => {
+    const out = capsPreviewLessons([
+      lesson('p2-b-01', '[]', 'published'),
+      lesson('p2-a-01', '[A1, B2]', 'in_review')
+    ]);
+    expect(out.map((l) => [l.id, l.caps, l.status])).toEqual([
+      ['p2-a-01', ['A1', 'B2'], 'in_review'],
+      ['p2-b-01', [], 'published']
+    ]);
+    expect(out[0]?.grades).toEqual([4]);
   });
 });

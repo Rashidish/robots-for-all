@@ -58,3 +58,14 @@ export function renderServiceWorker(template: string, version: string, urls: str
     .replace("'__VERSION__'", JSON.stringify(version))
     .replace('__PRECACHE__', JSON.stringify(urls));
 }
+
+/** Headers added to the drafts preview's _headers by the wipe (docs/deploy.md §8a). Browsers ask
+ * for /sw.js without their cache on every update check, so this clears the device's HTTP cache
+ * for the site then; "no-store" makes sure the wipe worker itself is never kept. */
+export const WIPE_HEADERS = `
+# The wipe (drafts preview only; docs/deploy.md §8a), added at build by the service worker step.
+/sw.js
+  ! Cache-Control
+  Clear-Site-Data: "cache"
+  Cache-Control: no-store
+`;
