@@ -228,6 +228,9 @@ export const RPC = new Set([
   // Board care first (BC-a2, migration 0270).
   'my_board_care_done',
   'record_my_board_care',
+  // Sign-in lands on Junior (JT-c3a, migration 0274).
+  'set_junior_landing',
+  'my_landing',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
   'room_circle_members',

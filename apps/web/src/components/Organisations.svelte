@@ -6,6 +6,7 @@
   import { AccountError, type AccountClient } from '../account/client';
   import ClassProgress from './ClassProgress.svelte';
   import ClassRooms from './ClassRooms.svelte';
+  import ClassJuniorLanding from './ClassJuniorLanding.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
   import ClassTasks from './ClassTasks.svelte';
@@ -609,6 +610,7 @@
             />
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
+            <ClassJuniorLanding {client} {labels} classId={c.id} />
             <ClassModules {client} {labels} classId={c.id} />
             <p><a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a></p>
             <ClassSignIn {client} {labels} classId={c.id} className={c.name} />
