@@ -26,6 +26,25 @@ test('the pinout card shows the board, the key to every number and the pins', as
   );
 });
 
+test('the Pico and ESP32 cards come from their controller profiles (MB-7)', async ({ page }) => {
+  await page.goto('/electronics/maps/microbit-board/card/');
+  await page
+    .getByTestId('pinout-others')
+    .getByRole('link', { name: 'ESP32 development board' })
+    .click();
+  await expect(page).toHaveURL(/\/electronics\/boards\/esp32\/card\/$/);
+  const card = page.getByTestId('board-card');
+  await expect(card.getByRole('heading', { name: 'ESP32 development board' })).toBeVisible();
+  await expect(page.getByTestId('board-card-volts')).toContainText('3.3 V');
+  await expect(card.locator('tr[data-pin="GPIO0"]')).toContainText('Use with care');
+  await expect(card.locator('tr[data-pin="GPIO4"]')).toContainText('feel a touch');
+  await expect(page.getByRole('button', { name: 'Print the pinout card' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
+
+  await page.goto('/electronics/boards/pico/card/');
+  await expect(page.getByTestId('board-card').getByRole('heading')).toHaveText('Raspberry Pi Pico');
+});
+
 test('Junior Code shows Meet your board after Board care', async ({ page }) => {
   await page.goto('/junior/code/');
   const board = page.getByTestId('junior-board');
