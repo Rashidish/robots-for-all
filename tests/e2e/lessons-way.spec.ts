@@ -90,3 +90,41 @@ test('Junior has Grade R–2 and Ages 5–8', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-17: the learning style on the account page is the same setting: signed out it hides; a
+// parent sees their default, and choosing *I follow school grades* opens Lessons on For School.
+test('the learning style on the account page sets the way into lessons', async ({ page }) => {
+  await page.goto('/account/');
+  await expect(page.locator('[data-learning-style]')).toBeHidden();
+
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const saved: unknown[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/my_lesson_way')
+      return reply({ chosen: null, default: 'you' });
+    if (url.pathname === '/db/rest/v1/rpc/set_my_lesson_way') {
+      saved.push(route.request().postDataJSON());
+      return reply(null);
+    }
+    return reply([]);
+  });
+  await page.goto('/account/');
+  const style = page.locator('[data-learning-style]');
+  await expect(style).toBeVisible();
+  await expect(page.getByTestId('style-you')).toBeChecked();
+  await page.getByLabel('I follow school grades').check();
+  await expect.poll(() => saved).toEqual([{ p_way: 'school' }]);
+  await page.goto('/lessons/');
+  await expect(page.getByTestId('way-school')).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByTestId('for-you')).toBeHidden();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

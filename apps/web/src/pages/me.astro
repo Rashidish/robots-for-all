@@ -2,6 +2,7 @@
 // Learners (M5 step 5a, ADR-0013): the learner's own page on this phone.
 // Off on the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LearningStyle from '../components/LearningStyle.astro';
 import BottomNav from '../components/BottomNav.astro';
 import '../styles/components.css';
 import { iconSvg, type IconName } from '../brand-icons';
@@ -106,6 +107,7 @@ labels['learner_programme_progress'] = m.learner_programme_progress({
       </p>
     </>
   )}
+  {open && <LearningStyle />}
   {open && <BottomNav current="home" />}
 </BaseLayout>
 
