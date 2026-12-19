@@ -178,7 +178,8 @@ export function pullsFor(
     | 'controller'
     | 'guide'
     | 'video'
-    | 'video_language',
+    | 'video_language'
+    | 'path',
   pulls: Pull[]
 ): Map<string, Pull> {
   const map = new Map<string, Pull>();

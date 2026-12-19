@@ -43,7 +43,8 @@ export interface ContentKind<T extends Item> {
     | 'controller'
     | 'guide'
     | 'video'
-    | 'video_language';
+    | 'video_language'
+    | 'path';
   noun: string;
   path(id: string): string;
   /**
