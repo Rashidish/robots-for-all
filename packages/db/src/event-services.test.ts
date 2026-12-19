@@ -227,6 +227,19 @@ describe('event services (EV-47, EV-48)', () => {
     ).m;
     expect(menu.order).toMatchObject({ status: 'paid', total_cents: 8100 });
     expect(menu.discount_bp).toBe(1000);
+    // The back office lists the organisers' events with whether their services are paid (0289).
+    const bo = (
+      await one(
+        t.as<{ b: { events: { name: string; priced: boolean; paid: boolean }[] } }>(
+          ROOT,
+          `select public.event_services_back_office() as b`
+        )
+      )
+    ).b;
+    expect(bo.events).toMatchObject([{ name: 'League Day', priced: true, paid: true }]);
+    await expect(t.as(LEAD, `select public.event_services_back_office()`)).rejects.toThrow(
+      /owner or a competition manager/
+    );
     const audit = await t.owner<{ action: string }>(
       `select action from public.audit_log where action like 'events.service%' order by id`
     );

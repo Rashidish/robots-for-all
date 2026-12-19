@@ -1,0 +1,372 @@
+---
+// Competitions → Event services (event builder EV-47, EV-48, EV-50; migrations 0288, 0289).
+// The owner prices every event function (each block in the library and each service: QR check-in,
+// tickets, door sales, the big screen), switches items off, groups items into packages and sets a
+// discount per kind of organiser. Competition managers mark an event as paid for by a sponsor and
+// mark invoices paid when the money is in. Nothing is charged while the event_services_pricing
+// module is off (Modules page); our own events and class events are never priced. Every change is
+// in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import {
+  BASIS_LABELS,
+  DISCOUNT_KINDS,
+  itemName,
+  packageId,
+  parseDiscount,
+  parsePrice
+} from '../../lib/event-services';
+import { centsToRand } from '../../lib/kits';
+import { canSeeEventTickets, hasRole } from '../../lib/roles';
+import { PRICE_BASES } from '../../../../../packages/events/src/services';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeEventTickets(roles)) return Astro.redirect('/', 303);
+const owner = hasRole(roles, 'owner');
+const manager = hasRole(roles, 'competition_manager');
+
+interface Item {
+  id: string;
+  kind: 'service' | 'block';
+  module: string | null;
+  is_on: boolean;
+  basis: keyof typeof BASIS_LABELS;
+  price_cents: number | null;
+}
+interface Pkg {
+  id: string;
+  name: string;
+  price_cents: number | null;
+  is_on: boolean;
+  items: string[];
+}
+interface Order {
+  reference: string;
+  event: string;
+  organisation: string | null;
+  total_cents: number;
+  method: string;
+  status: string;
+  sponsor: string | null;
+  created_at: string;
+}
+interface Ev {
+  id: string;
+  name: string;
+  status: string;
+  organisation: string;
+  kind: string;
+  sponsor: string | null;
+  priced: boolean;
+  paid: boolean;
+}
+interface Board {
+  items: Item[];
+  packages: Pkg[];
+  discounts: { organiser: string; percent_bp: number }[];
+  orders: Order[];
+  events: Ev[];
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const action = field('action');
+  let r: { error: { message: string } | null } = { error: null };
+  if (action === 'item') {
+    const p = parsePrice(field('basis'), field('price'));
+    if (!p.ok) error = p.error;
+    else
+      r = await supabase.rpc('set_event_service', {
+        p_id: field('id'),
+        p_on: form.get('on') === 'on',
+        p_basis: p.basis,
+        p_cents: p.cents
+      });
+  } else if (action === 'package') {
+    const id = field('id') || packageId(field('name'));
+    const price = parsePrice(field('price') === '' ? 'free' : 'per_event', field('price'));
+    if (!id) error = 'Give the package a name of at least two letters.';
+    else if (!price.ok) error = price.error;
+    else
+      r = await supabase.rpc('save_event_service_package', {
+        p_id: id,
+        p_name: field('name'),
+        p_cents: price.cents,
+        p_items: form.getAll('items').map(String),
+        p_on: form.get('on') === 'on'
+      });
+  } else if (action === 'discount') {
+    const d = parseDiscount(field('percent'));
+    if (!d.ok) error = 'Write the discount as a percentage from 0 to 100.';
+    else
+      r = await supabase.rpc('set_event_service_discount', {
+        p_organiser: field('organiser'),
+        p_bp: d.bp
+      });
+  } else if (action === 'sponsor') {
+    r = await supabase.rpc('set_event_services_sponsor', {
+      p_comp: field('id'),
+      p_sponsor: form.get('remove') ? null : field('sponsor')
+    });
+  } else if (action === 'paid') {
+    r = await supabase.rpc('mark_event_services_paid', { p_reference: field('reference') });
+  }
+  if (r.error) error = r.error.message;
+  else if (!error) notice = 'Saved.';
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('event_services_back_office');
+const b = data as Board | null;
+const price = (i: { basis: string; price_cents: number | null }) =>
+  i.price_cents === null
+    ? 'free'
+    : `${centsToRand(i.price_cents)} ${BASIS_LABELS[i.basis as Item['basis']].toLowerCase()}`;
+const discount = (kind: string) => b?.discounts.find((d) => d.organiser === kind)?.percent_bp;
+const groups = [
+  ['service', 'Services'],
+  ['block', 'Event blocks']
+] as const;
+---
+
+<Admin title="Event services">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {b && (
+    <>
+      <p>
+        Every event function is an item an organiser chooses for their event. Prices start free.
+        Nothing is charged until the <strong>Event services pricing</strong> module is switched on
+        for a kind of organiser or an organisation on the <a href="/modules/">Modules</a> page. Our
+        own events and class events are never priced. While pricing is on, an organiser's event
+        opens only once its services are paid, free, or paid for by a sponsor.
+      </p>
+
+      <h2>Price list</h2>
+      {!owner && <p>Only the owner sets prices.</p>}
+      {groups.map(([kind, title]) => (
+        <>
+          <h3>{title}</h3>
+          <ul class="plain">
+            {b.items
+              .filter((i) => i.kind === kind)
+              .map((i) =>
+                owner ? (
+                  <li>
+                    <form method="post" class="settings">
+                      <fieldset>
+                        <legend>
+                          {itemName(i.id)} <code>{i.id}</code>
+                        </legend>
+                        <input type="hidden" name="action" value="item" />
+                        <input type="hidden" name="id" value={i.id} />
+                        <p>
+                          Now: {i.is_on ? price(i) : 'not offered'}
+                          {i.module && (
+                            <>
+                              {' '}
+                              · module <code>{i.module}</code>
+                            </>
+                          )}
+                        </p>
+                        <label>
+                          <input type="checkbox" name="on" checked={i.is_on} /> Offered to
+                          organisers
+                        </label>
+                        <label>
+                          Priced
+                          <select name="basis">
+                            {PRICE_BASES.map((p) => (
+                              <option value={p} selected={p === i.basis}>
+                                {BASIS_LABELS[p]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Price (R)
+                          <input
+                            name="price"
+                            inputmode="decimal"
+                            value={i.price_cents === null ? '' : (i.price_cents / 100).toFixed(2)}
+                          />
+                        </label>
+                        <button type="submit">Save</button>
+                      </fieldset>
+                    </form>
+                  </li>
+                ) : (
+                  <li>
+                    <strong>{itemName(i.id)}</strong>: {i.is_on ? price(i) : 'not offered'}
+                  </li>
+                )
+              )}
+          </ul>
+        </>
+      ))}
+
+      <h2>Packages</h2>
+      <p>
+        A package is a set of items for one price per event. Items in a chosen package cost nothing
+        on their own; the organiser's discount comes off the package too.
+      </p>
+      {b.packages.length === 0 ? (
+        <p>No packages yet.</p>
+      ) : (
+        <ul>
+          {b.packages.map((k) => (
+            <li>
+              <strong>{k.name}</strong> ({k.is_on ? 'offered' : 'not offered'}):{' '}
+              {k.price_cents === null ? 'free' : centsToRand(k.price_cents)} ·{' '}
+              {k.items.map(itemName).join(', ') || 'no items'}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner &&
+        [...b.packages, null].map((k) => (
+          <form method="post" class="settings">
+            <fieldset>
+              <legend>{k ? `Change ${k.name}` : 'New package'}</legend>
+              <input type="hidden" name="action" value="package" />
+              {k && <input type="hidden" name="id" value={k.id} />}
+              <label>
+                Name
+                <input name="name" required minlength="2" maxlength="60" value={k?.name ?? ''} />
+              </label>
+              <label>
+                Price per event (R, empty for free)
+                <input
+                  name="price"
+                  inputmode="decimal"
+                  value={k?.price_cents == null ? '' : (k.price_cents / 100).toFixed(2)}
+                />
+              </label>
+              <fieldset>
+                <legend>Items</legend>
+                {b.items.map((i) => (
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="items"
+                      value={i.id}
+                      checked={k?.items.includes(i.id) ?? false}
+                    />{' '}
+                    {itemName(i.id)}
+                  </label>
+                ))}
+              </fieldset>
+              <label>
+                <input type="checkbox" name="on" checked={k?.is_on ?? false} /> Offered to
+                organisers
+              </label>
+              <button type="submit">Save the package</button>
+            </fieldset>
+          </form>
+        ))}
+
+      <h2>Discounts</h2>
+      <p>A percentage off each order, per kind of organiser. Empty means no discount.</p>
+      {DISCOUNT_KINDS.map(([kind, name]) => (
+        <form method="post" class="settings">
+          <fieldset>
+            <legend>{name}</legend>
+            <input type="hidden" name="action" value="discount" />
+            <input type="hidden" name="organiser" value={kind} />
+            <p>
+              Now:{' '}
+              {discount(kind) === undefined
+                ? 'no discount'
+                : `${((discount(kind) ?? 0) / 100).toFixed(2)}%`}
+            </p>
+            {owner ? (
+              <>
+                <label>
+                  Discount (%)
+                  <input
+                    name="percent"
+                    inputmode="decimal"
+                    value={
+                      discount(kind) === undefined ? '' : ((discount(kind) ?? 0) / 100).toFixed(2)
+                    }
+                  />
+                </label>
+                <button type="submit">Save</button>
+              </>
+            ) : (
+              <p>Only the owner sets discounts.</p>
+            )}
+          </fieldset>
+        </form>
+      ))}
+
+      <h2>Orders</h2>
+      {b.orders.length === 0 ? (
+        <p>No orders yet.</p>
+      ) : (
+        <ul>
+          {b.orders.map((o) => (
+            <li>
+              <strong>{o.reference}</strong>: {o.event}
+              {o.organisation && <> ({o.organisation})</>} · {centsToRand(o.total_cents)} ·{' '}
+              {o.sponsor ? `paid for by ${o.sponsor}` : o.method} · {o.status.replace('_', ' ')} ·{' '}
+              {o.created_at.slice(0, 10)}
+              {o.status === 'awaiting_payment' && o.method === 'invoice' && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="paid" />
+                  <input type="hidden" name="reference" value={o.reference} />
+                  <button type="submit">Money received</button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Organisers' events and sponsors</h2>
+      <p>
+        A sponsor can pay for an event's services: the organiser then pays nothing. Only competition
+        managers set a sponsor.
+      </p>
+      {b.events.length === 0 ? (
+        <p>No organisers' events yet.</p>
+      ) : (
+        <ul>
+          {b.events.map((e) => (
+            <li>
+              <strong>{e.name}</strong> ({e.organisation}, {e.status}) ·{' '}
+              {e.priced ? (e.paid ? 'services paid' : 'services not paid') : 'not priced'}
+              {e.sponsor && <> · paid for by {e.sponsor}</>}
+              {manager && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="sponsor" />
+                  <input type="hidden" name="id" value={e.id} />
+                  <label>
+                    Sponsor
+                    <input name="sponsor" minlength="2" maxlength="80" value={e.sponsor ?? ''} />
+                  </label>
+                  <button type="submit">Save</button>{' '}
+                  {e.sponsor && (
+                    <button type="submit" name="remove" value="1">
+                      No sponsor
+                    </button>
+                  )}
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</Admin>
