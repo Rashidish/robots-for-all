@@ -61,24 +61,26 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 <BaseLayout title={m.lessons_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
-  <p>
-    <a href={localHref('/kit/')}>{m.kit_make_many()}</a>
-  </p>
-  {moduleShown('junior') && (
-    <p>
-      <a href={localHref('/junior/')}>{m.lessons_junior_link()}</a>
-    </p>
-  )}
-  {featureOn('caps_page') && (
-    <p>
-      <a href={localHref('/caps/')}>{m.lessons_caps_link()}</a>
-    </p>
-  )}
-  {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
-    <p>
-      <a href={localHref('/projects/')}>{m.library_see()}</a>
-    </p>
-  )}
+  <nav class="goto" aria-label={m.lessons_more_label()}>
+    <a class="go" href={localHref('/kit/')}>
+      {m.kit_make_many()}
+    </a>
+    {moduleShown('junior') && (
+      <a class="go" href={localHref('/junior/')}>
+        {m.lessons_junior_link()}
+      </a>
+    )}
+    {featureOn('caps_page') && (
+      <a class="go" href={localHref('/caps/')}>
+        {m.lessons_caps_link()}
+      </a>
+    )}
+    {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+      <a class="go" href={localHref('/projects/')}>
+        {m.library_see()}
+      </a>
+    )}
+  </nav>
   {lessons.length > 0 && (
     <WaySwitch
       label={m.lessons_way_label()}
@@ -191,6 +193,28 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 </BaseLayout>
 
 <style>
+  .goto {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-4);
+  }
+
+  .go {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .go:hover {
+    background: var(--color-soft);
+  }
+
   .paths {
     margin: var(--space-3) 0 var(--space-4);
     padding: var(--space-3);

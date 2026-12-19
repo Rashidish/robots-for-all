@@ -83,7 +83,7 @@ const codes = usedCodes(
   </label>
   {have.length > 0 && (
     <details class="have">
-      <summary>{m.lessons_filter_have()}</summary>
+      <summary>{m.lessons_filter_have_button()}</summary>
       <fieldset>
         <legend>{m.lessons_filter_have_hint()}</legend>
         {have.map((p) => (
@@ -183,9 +183,27 @@ const codes = usedCodes(
     min-height: var(--tap);
     display: flex;
     align-items: center;
-    font-size: var(--text-sm);
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius);
+    color: var(--color-link);
     font-weight: 600;
     cursor: pointer;
+    list-style: none;
+  }
+
+  .have summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .have summary::after {
+    content: '▾';
+  }
+
+  .have[open] summary::after {
+    content: '▴';
   }
 
   .have fieldset {

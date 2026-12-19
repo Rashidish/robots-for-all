@@ -305,3 +305,21 @@ test('a learner sees how far through a path they are (LW-15)', async ({ page }) 
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('the ways in are buttons, and Make with parts you have opens the parts list', async ({
+  page
+}) => {
+  await page.goto('/lessons/');
+  const goto = page.getByRole('navigation', { name: 'More ways in' });
+  await expect(
+    goto.getByRole('link', { name: 'Make a class kit for several lessons' })
+  ).toBeVisible();
+  const parts = page.getByText('Make with parts you have');
+  await expect(parts).toBeVisible();
+  const box = await parts.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await parts.click();
+  await expect(page.locator('details.have fieldset')).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
