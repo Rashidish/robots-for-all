@@ -8,8 +8,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { localHref, m } from '../../i18n';
 import { aiLabShown } from '../../site';
+import { AI_COURSE, getCourses } from '../../courses/load';
 
 const open = aiLabShown();
+const aiCourse = (await getCourses()).find((c) => c.course.id === AI_COURSE)?.course;
 const sections = [
   {
     id: 'train',
@@ -66,6 +68,12 @@ const sections = [
           <p class="muted">{s.links?.length ? m.ai_more_coming() : m.ai_coming()}</p>
         </section>
       ))}
+      {aiCourse && (
+        <p class="teachers" data-testid="ai-course">
+          {m.ai_teachers_course()}{' '}
+          <a href={localHref(`/courses/${AI_COURSE}/`)}>{aiCourse.title}</a>
+        </p>
+      )}
     </>
   ) : (
     <p>{m.ai_closed()}</p>
@@ -84,6 +92,9 @@ const sections = [
     background: var(--color-surface-2);
   }
   .ai-section {
+    margin-top: var(--space-5);
+  }
+  .teachers {
     margin-top: var(--space-5);
   }
 </style>

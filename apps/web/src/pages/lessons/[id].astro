@@ -37,6 +37,7 @@ import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
 import { aiLabShown, featureOn, moduleShown } from '../../site';
+import { AI_COURSE, getCourses } from '../../courses/load';
 import { isTrainer } from '../../ai/trainers';
 import { editorBoards } from '../../lab/profiles';
 import ReadAloud from '../../components/ReadAloud.astro';
@@ -87,6 +88,11 @@ const labGoal = data.lab ? startingGoal(data.lab, __RFA_SHOW_DRAFTS__) : null;
 const labGuide = data.lab ? startingGuide(data.lab, __RFA_SHOW_DRAFTS__) : null;
 // The teacher guide (guides GD-9): the lab's how-to guides on one printable page, when one is live.
 const labSheet = data.lab && labCircuit ? sheetHref('lab') : null;
+// AI lessons point teachers to the AI and robotics course, when it is in this build (AI-24).
+const aiCourse =
+  data.ai.length > 0
+    ? (await getCourses()).find((c) => c.course.id === AI_COURSE)?.course
+    : undefined;
 const starter = data.starter_program
   ? starterLink(
       lesson.id,
@@ -470,6 +476,12 @@ import VideoGuide from '../../components/VideoGuide.astro';
       <p class="teacher-guide" data-testid="lesson-guide-sheet">
         <strong>{m.guide_sheet_teacher_title()}</strong>{' '}
         <a href={labSheet}>{m.guide_sheet_teacher_link()}</a>
+      </p>
+    )}
+    {aiCourse && (
+      <p class="teacher-guide" data-testid="lesson-ai-course">
+        <strong>{m.lesson_ai_course_title()}</strong> {m.lesson_ai_course_about()}{' '}
+        <a href={localHref(`/courses/${AI_COURSE}/`)}>{aiCourse.title}</a>
       </p>
     )}
 

@@ -7330,5 +7330,8 @@
   "ai_unplug_partner_step_test": "Now the learner sees the other six cards and guesses yes or no for each. Count how many are right. This is the test.",
   "ai_unplug_partner_step_swap": "Swap roles and try a harder rule. Did more examples help? Did the examples include every kind of creature?",
   "ai_unplug_partner_step_talk": "Talk: an AI only knows its examples. If they all look alike, it can learn the wrong rule. That is why testing on new examples matters.",
-  "ai_unplug_card_number": "Card {n}"
+  "ai_unplug_card_number": "Card {n}",
+  "lesson_ai_course_title": "Teaching AI?",
+  "lesson_ai_course_about": "The free, self-paced teacher course:",
+  "ai_teachers_course": "For teachers, the free self-paced course:"
 }

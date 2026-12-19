@@ -38,6 +38,9 @@ export interface LoadedCourse {
 let cached: LoadedCourse[] | null = null;
 
 /** Visible courses (published, or drafts on the drafts preview) with their modules and bank. */
+/** The AI and robotics course, which AI lessons and the AI Lab point teachers to (AI-24). */
+export const AI_COURSE = 'ai-robotics';
+
 export async function getCourses(): Promise<LoadedCourse[]> {
   if (cached) return cached;
   const entries = await getCollection('courseModules');
