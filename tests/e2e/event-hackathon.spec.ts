@@ -51,7 +51,40 @@ function mock(page: Page, as: 'learner' | 'teacher' | 'organiser') {
                   ]
                 : []
           }
-        : null;
+        : fn === 'event_demo_slots'
+          ? {
+              can_edit: as === 'organiser',
+              slots: [
+                {
+                  id: 's1',
+                  starts_at: '2027-03-03T11:00:00Z',
+                  minutes: 10,
+                  place: 'Main hall',
+                  team: null,
+                  mine: false,
+                  team_id: null
+                },
+                {
+                  id: 's2',
+                  starts_at: '2027-03-03T11:15:00Z',
+                  minutes: 10,
+                  place: 'Main hall',
+                  team: 'Bolts',
+                  mine: true,
+                  team_id: as === 'learner' ? null : 'team-1'
+                }
+              ],
+              teams:
+                as === 'learner'
+                  ? []
+                  : [
+                      { id: 'team-1', name: 'Bolts', booked: true },
+                      { id: 'team-2', name: 'Nuts', booked: false }
+                    ]
+            }
+          : fn === 'make_demo_slots'
+            ? 6
+            : null;
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -100,6 +133,7 @@ test('a learner picks what they like doing and sees their team', async ({ page }
     'href',
     '/remote-build/#t=team-1'
   );
+  await expect(page.getByTestId('hack-slots')).toContainText('Main hall: Bolts (your team)');
   await check(page);
   await page
     .getByRole('group', { name: 'What do you like doing most?' })
@@ -151,5 +185,51 @@ test('the organiser saves the brief and the hand-in window', async ({ page }) =>
     p_brief: 'Help a clinic find its supplies.',
     p_opens: '2027-03-02T09:00:00+02:00',
     p_closes: '2027-03-04T12:00:00+02:00'
+  });
+});
+
+test('demo slots: a teacher books a free slot for a team and gives one back', async ({ page }) => {
+  await adult(page);
+  const calls = mock(page, 'teacher');
+  await page.goto(`/competitions/hackathon/?c=${ID}`);
+  const slots = page.getByTestId('hack-slots');
+  await expect(slots).toContainText('13:00–13:10, Main hall: free');
+  await expect(slots).toContainText('13:15–13:25, Main hall: Bolts');
+  await check(page);
+  await slots.getByLabel('Team').selectOption({ label: 'Nuts' });
+  await slots.getByRole('button', { name: 'Book this slot' }).click();
+  await expect(page.getByRole('status')).toHaveText('Slot booked.');
+  expect(calls.find((c) => c.fn === 'book_demo_slot')?.body).toEqual({
+    p_slot: 's1',
+    p_team: 'team-2'
+  });
+  await slots.getByRole('button', { name: 'Give this slot back' }).click();
+  await expect(page.getByRole('status')).toHaveText('Slot given back.');
+  expect(calls.filter((c) => c.fn === 'book_demo_slot').at(-1)?.body).toEqual({
+    p_slot: 's2',
+    p_team: null
+  });
+});
+
+test('the organiser makes a run of demo slots', async ({ page }) => {
+  await adult(page);
+  const calls = mock(page, 'organiser');
+  await page.goto(`/competitions/hackathon/?c=${ID}`);
+  const form = page.getByRole('form', { name: 'Make demo slots' });
+  await check(page);
+  await form.getByRole('button', { name: 'Make demo slots' }).click();
+  await expect(page.getByRole('alert')).toContainText('Choose the day');
+  await form.getByLabel('Day').fill('2027-03-03');
+  await form.getByLabel('First slot starts at').fill('13:00');
+  await form.getByLabel('Place (optional)').fill('Main hall');
+  await form.getByRole('button', { name: 'Make demo slots' }).click();
+  await expect(page.getByRole('status')).toHaveText('Demo slots made.');
+  expect(calls.find((c) => c.fn === 'make_demo_slots')?.body).toEqual({
+    p_comp: ID,
+    p_first: '2027-03-03T13:00:00+02:00',
+    p_minutes: 10,
+    p_gap: 5,
+    p_count: 6,
+    p_place: 'Main hall'
   });
 });

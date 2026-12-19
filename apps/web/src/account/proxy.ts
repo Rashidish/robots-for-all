@@ -565,6 +565,11 @@ export const RPC = new Set([
   'events_with_hackathon',
   'save_hackathon',
   'set_hackathon_strength',
+  // EV-k3f: its demo slots (migration 0301).
+  'event_demo_slots',
+  'make_demo_slots',
+  'delete_demo_slot',
+  'book_demo_slot',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',
