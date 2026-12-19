@@ -8,6 +8,7 @@ import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
 import { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
+import { LEVELS } from './levels';
 
 /** The lesson steps live in ./steps (pages' scripts use them without the schema). */
 export { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
@@ -105,6 +106,11 @@ export const lessonSchema = z
     cyber: z.array(cyberId).default([]),
     /** AI Lab trainers and AI topics this lesson uses (AI Lab AI-5): facts, not words. */
     ai: z.array(z.union([aiTrainerId, aiTopicId])).default([]),
+    /**
+     * Learn your way level (LW-8): leave it out and the build works it out (lessons/levels.ts);
+     * set it only to override the rule, reviewed like other fields.
+     */
+    level: z.enum(LEVELS).nullable().optional(),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),

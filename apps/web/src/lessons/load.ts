@@ -20,6 +20,7 @@ import { tryItChallenges, tryItsProblems, tryItTopics } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
 import { capsReportLines } from '../caps/report';
+import { levelReport } from './levels';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -34,6 +35,8 @@ export const lessonFacts = (l: LessonEntry) => ({
   mechanism: l.data.mechanism,
   ...(l.data.stage ? { stage: l.data.stage } : {})
 });
+
+let levelsReported = false;
 
 export async function getLessons(): Promise<LessonEntry[]> {
   const all = await getCollection('lessons');
@@ -163,5 +166,12 @@ export async function getLessons(): Promise<LessonEntry[]> {
     live: tryItChallenges(false)
   });
   if (badgeIssues.length > 0) throw new Error(`Badge problems:\n- ${badgeIssues.join('\n- ')}`);
+  // Each lesson's level, once per build, so reviewers can spot odd ones (learn your way LW-8).
+  if (!levelsReported) {
+    levelsReported = true;
+    console.info(
+      `Lesson levels:\n  ${levelReport(visible.map((l) => ({ ...l.data, id: l.id }))).join('\n  ')}`
+    );
+  }
   return visible;
 }
