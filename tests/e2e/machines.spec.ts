@@ -126,7 +126,7 @@ test.describe('Machines', () => {
 
   test('the lessons list filters by part (FR-13)', async ({ page }) => {
     await page.goto('/lessons/?machine=bushing');
-    await expect(page.getByLabel('Part')).toHaveValue('bushing');
+    await expect(page.locator('select[name="machine"]')).toHaveValue('bushing');
     await expect(page.getByRole('link', { name: 'Crank-powered waving rhino' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Spinning gear train' })).toBeVisible();
     const lever = page.locator('[data-lesson][data-mechanism="lever"]').first();
