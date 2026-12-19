@@ -122,7 +122,8 @@ describe('webhook', () => {
     const { calls, deps } = db({ shop_payment_result: { body: 'paid' } });
     const res = await handle(await hook(body), env(), deps);
     expect(res.status).toBe(200);
-    expect(calls[0]).toMatchObject({
+    expect(calls[0]?.fn).toBe('ticket_payment_result');
+    expect(calls[1]).toMatchObject({
       fn: 'shop_payment_result',
       auth: 'Bearer service',
       args: {
@@ -174,7 +175,7 @@ describe('test payment page', () => {
     );
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/store/order/#${REF}`);
-    expect(calls[0]).toMatchObject({
+    expect(calls[1]).toMatchObject({
       fn: 'shop_payment_result',
       args: { p_succeeded: true, p_amount_cents: 45000 }
     });
@@ -191,6 +192,122 @@ describe('test payment page', () => {
     expect(
       (await handle(new Request(`https://robotsforall.org.za${url}`), live, deps)).status
     ).toBe(404);
+  });
+});
+
+describe('event tickets', () => {
+  const TYPE = '22222222-2222-4222-8222-222222222222';
+  const TREF = 'T-2026-ABC234';
+  const TTOKEN = 'a'.repeat(32);
+  const ticketOrder = {
+    reference: TREF,
+    token: TTOKEN,
+    status: 'awaiting_payment',
+    pay_method: 'card',
+    total_cents: 17000,
+    fee_cents: 1000,
+    fee_by: 'ours',
+    payee: null
+  };
+  const buy = { type: TYPE, seats: 2, name: 'Sam Buyer', email: 'Sam@Example.org', adult: true };
+
+  it('a free order signed out: name and email only, no checkout', async () => {
+    const { calls, deps } = db({
+      ticket_order_create: { body: { ...ticketOrder, status: 'paid', total_cents: 0 } }
+    });
+    const res = await handle(post('/shop/tickets', { ...buy, method: 'free' }, false), env(), deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      reference: TREF,
+      token: TTOKEN,
+      status: 'paid',
+      total_cents: 0
+    });
+    expect(calls[0]).toMatchObject({
+      fn: 'ticket_order_create',
+      auth: 'Bearer service',
+      args: { p: { email: 'sam@example.org', user: null, method: 'free', adult: true } }
+    });
+  });
+
+  it('a card order gets the provider page, recorded pending against the order’s link', async () => {
+    const { calls, deps } = db({
+      ticket_order_create: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 }
+    });
+    const res = await handle(post('/shop/tickets', { ...buy, method: 'card' }), env(), deps);
+    expect(res.status).toBe(200);
+    const out = (await res.json()) as { url: string };
+    expect(out.url).toMatch(/^\/shop\/test-pay\?/);
+    expect(calls[0]).toMatchObject({ fn: 'ticket_order_create', args: { p: { user: 'adult-1' } } });
+    expect(calls[1]).toMatchObject({
+      fn: 'ticket_payment_start',
+      args: { p_reference: TREF, p_token: TTOKEN, p_provider: 'test' }
+    });
+  });
+
+  it('refuses children, missing details, a bad sign-in and a payee at another provider', async () => {
+    const { calls, deps } = db({});
+    const bad = [
+      { ...buy, adult: false, method: 'free' },
+      { ...buy, email: '', method: 'free' },
+      { ...buy, seats: 0, method: 'free' },
+      { ...buy, method: 'cash' }
+    ];
+    for (const b of bad)
+      expect((await handle(post('/shop/tickets', b, false), env(), deps)).status).toBe(400);
+    const wrong = new Request('https://robotsforall.org.za/shop/tickets', {
+      method: 'POST',
+      headers: { authorization: 'Bearer x.y.z' },
+      body: JSON.stringify({ ...buy, method: 'free' })
+    });
+    expect((await handle(wrong, env(), deps)).status).toBe(401);
+    expect(calls).toHaveLength(0);
+    const other = db({
+      ticket_order_create: {
+        body: { ...ticketOrder, payee: { provider: 'other', account: 'acct_1', can_split: true } }
+      }
+    });
+    expect(
+      (await handle(post('/shop/tickets', { ...buy, method: 'card' }), env(), other.deps)).status
+    ).toBe(409);
+  });
+
+  it('pays again from the link; the test page returns to the ticket page; webhooks try tickets first', async () => {
+    const { deps } = db({
+      ticket_order_pay_view: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 },
+      ticket_payment_result: { body: 'paid' }
+    });
+    const res = await handle(
+      post('/shop/tickets/checkout', { reference: TREF, token: TTOKEN }, false),
+      env(),
+      deps
+    );
+    const { url } = (await res.json()) as { url: string };
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const back = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`/competitions/ticket/#${TREF}`);
+    expect(
+      (await handle(post('/shop/tickets/checkout', { reference: TREF, token: 'x' }), env(), deps))
+        .status
+    ).toBe(400);
+  });
+
+  it('joins the waiting list', async () => {
+    const { calls, deps } = db({ ticket_waitlist_join: { body: { id: ID, token: TTOKEN } } });
+    const res = await handle(post('/shop/tickets/waitlist', buy, false), env(), deps);
+    expect(res.status).toBe(200);
+    expect(calls[0]).toMatchObject({ fn: 'ticket_waitlist_join', args: { p: { seats: 2 } } });
   });
 });
 

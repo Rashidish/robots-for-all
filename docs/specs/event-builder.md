@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.32 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.33 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -153,6 +153,9 @@ The event builder is our strong point against other event platforms: ticketing s
 | A desk phone lost or misused (it holds the day's pass secrets to check codes offline) | Only scorekeepers and organisers download them, each download is in the audit log, the database checks every code again, and the organiser cancels any pass (a new one is made); passes hold no names (EV-h1, migration 0281) |
 | Door cash going missing | Door sales only by the *door sales* role, every entry audited, cash-up per desk and person with differences explained (EV-44) |
 | Buyers' personal data | Name and email only, adults only; children never buy (EV-41) |
+| A ticket order's link | Opened by its reference and a 128-bit token; orders are made only through the shop service, rate-limited per address (EV-i1) |
+| Someone else's tickets joining an account | Only an account whose confirmed email is the order's email (EV-i1) |
+| Paying too little, or after the hold | Paid only by a signed webhook with the order's amount; a card hold lasts 30 minutes; a payment that lands later still gives the seats, because the money was taken (EV-i1) |
 
 **Legal switch** (CLAUDE.md §7): guest-team registration and external organisers are built behind the back-office legal switch **`guest_teams`**, off until the lawyer's sign-off is recorded; the server checks it. Platform teams (today's accounts) don't need it. The questions are in `docs/legal/lawyer-review.md` §3.2. The site switch **`guest_teams`** (back office: Site settings) also hides the registration page and the organiser's guest panel until it is switched on.
 
@@ -241,6 +244,7 @@ One PR per step; ⏸ marks a stop for review.
 | 0.23 | 2026-12-07 | EV-g2 part 2 built: each category ranked and knocked out on its own (EV-11: teams compete only within their category). Migration 0119: `qualifying_ranking` gives each team's category and starts places at 1 within each, with the penalty tie-breaker counted on each team's own sheet; knockout heats are recorded per category (`competition_knockout_heats.category`, `record_knockout_heat` takes the category), and `knockout_bracket` plays each category's top 4/8/16 from its own ranking, with its own final and third-place match; the results screen shows each category under its name when there are two or more. An event with one category works as before |
 | 0.25 | 2026-12-12 | EV-32 built with competitions CPT-8: the `hosted_events` switch covers every competition made from an event template |
 | 0.24 | 2026-12-12 | Owner: EV-32, hosted events behind switches (competitions §4.7) |
+| 0.33 | 2026-12-19 | EV-i1 built: tickets in the database and the shop service (EV-39, EV-41, EV-42, EV-46, EV-48): ticket types, orders through `/shop/tickets` with name and email only, one pass per seat, card holds and verified payments, invoice bookings, complimentary and sponsored tickets, the waiting list, booking fees per kind of organiser (none set), our own events free unless allowed, outside organisers paid into their own linked account; legal switches `event_payments` and `event_payments_external` (migration 0284) (Claude Code) |
 | 0.32 | 2026-12-19 | EV-h3 built: the pass unlocks roles for the day (organiser's switch; the desk and organisers never lock), live attendance for the organiser, arrivals counted for impact reporting (`event_arrivals`), *Public page* and *Share* on event day and each pass (migration 0283). EV-40's *Open in the app*: the installed app opens our links itself, and the public card links to the event passes (Claude Code) |
 | 0.31 | 2026-12-19 | EV-h2 built: the pass screens: *My event passes* (changing QR, self check-in, printed pass), the check-in desk's scanner with passes kept on the phone, member ticks and a queue sent when back online, and the desk screen's self check-in code (migration 0282) (Claude Code) |
 | 0.30 | 2026-12-19 | EV-h1 built: event passes and their codes (EV-33 to EV-35, EV-37): team and staff passes without names, codes changing every 10 seconds signed with each pass's secret (HMAC-SHA256), checked on the desk offline and again by the database, once a day, team check-in with members, guest teams only with consents, self check-in at the desk screen (migration 0281) (Claude Code) |

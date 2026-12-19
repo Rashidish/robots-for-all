@@ -7,6 +7,12 @@ export interface CheckoutOrder {
   amountCents: number;
   /** Where the provider sends the adult back to (our own order page). */
   returnUrl: string;
+  /**
+   * An outside organiser's event (event builder EV-42, EV-46): the money goes to the organiser's
+   * own account at the provider, and our booking fee comes off as a split payment when the
+   * provider can split (otherwise we invoice the organiser monthly and take nothing here).
+   */
+  payee?: { account: string; splitFeeCents: number };
 }
 
 export interface Checkout {
