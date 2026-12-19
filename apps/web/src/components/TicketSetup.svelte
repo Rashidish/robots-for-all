@@ -313,7 +313,6 @@
     {#if orders.length === 0}
       <p class="muted">{t('comp_tkt_no_orders')}</p>
     {:else}
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex: a wide table scrolls by keyboard too -->
       <div class="table-wrap" role="region" aria-label={t('comp_tkt_orders')} tabindex="0">
         <table data-testid="ticket-orders">
           <thead>
