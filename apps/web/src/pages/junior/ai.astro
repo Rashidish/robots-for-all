@@ -1,0 +1,43 @@
+---
+// Junior AI (docs/specs/ai-lab.md AI-23): inside the Junior tab, teach the computer two moves or
+// two shapes with pictures, then try it. Shown only when both Junior and the AI Lab are on. Sound
+// and camera never appear here. Everything stays in memory on this phone (AI-6).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { aiLabShown, moduleShown } from '../../site';
+
+const open = moduleShown('junior') && aiLabShown();
+// The pads' and screen's words (captions for grown-ups); placeholders stay for the pads.
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_') || key.startsWith('junior_ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.junior_ai_title()} junior={{ say: m.junior_say_ai() }}>
+  <h1>{m.junior_ai_title()}</h1>
+  {open ? (
+    <div class="junior-ai-root" data-labels={JSON.stringify(labels)}>
+      <p class="muted">{m.ai_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.junior_ai_off()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.junior-ai-root');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../../components/ai/JuniorAi.svelte')]).then(
+      ([{ mount }, { default: JuniorAi }]) => {
+        target.replaceChildren();
+        mount(JuniorAi, { target, props: { labels } });
+      }
+    );
+  }
+</script>
