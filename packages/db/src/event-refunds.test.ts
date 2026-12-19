@@ -107,6 +107,13 @@ describe('ticket refunds', () => {
     await t.as(ROOT, rule, [comp, 'until_days', 14]);
     expect((await view(o)).refund_block).toMatch(/closed/);
     await t.as(ROOT, rule, [comp, 'until_days', 3]);
+    const now = await one(
+      t.as<{ v: unknown }>(ROOT, `select public.event_refund_rule($1) as v`, [comp])
+    );
+    expect(now.v).toEqual({ rule: 'until_days', days: 3 });
+    await expect(t.as(BUYER, `select public.event_refund_rule($1)`, [comp])).rejects.toThrow(
+      /only the organiser/
+    );
     // Wrong token: not found.
     await expect(t.anon(ask, [o.reference, 'nope', 1])).rejects.toThrow(/not found/);
     await expect(t.anon(ask, [o.reference, o.token, 4])).rejects.toThrow(/1 to 3/);
