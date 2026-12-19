@@ -1,0 +1,10 @@
+{
+  "id": "robotics-simulator",
+  "title": "Robotics competition: simulator",
+  "about": "Teams code a robot in the on-screen simulator and enter their best run; the leaderboard ranks them.",
+  "items": ["registration", "simulator_entries", "awards", "certificates", "exports"],
+  "order": 10,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

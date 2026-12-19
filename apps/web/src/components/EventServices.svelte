@@ -3,22 +3,28 @@
   // /competitions/services/?c=<id>, or #S-… when coming back from the card checkout. The
   // organiser chooses the items and a package, sees the total, and orders by invoice or by card
   // (the shop service). While services are priced, the event opens only once they are paid.
+  // EV-53 to EV-55, EV-61: a starter fills the cart; what a choice needs is added with a note,
+  // clashes and a second scoring block must be resolved, and blocks that touch children's data
+  // show their fixed rules.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { rand } from '../competitions/tickets';
+  import { cartReady, checkCart } from '../../../../packages/events/src/cart';
   import {
     currentQuote,
     itemKey,
     referenceFromHash,
     servicesCheckout,
     type MenuItem,
-    type ServicesMenu
+    type ServicesMenu,
+    type StarterCard
   } from '../competitions/services';
 
   interface Props {
     labels: Record<string, string>;
+    starters?: StarterCard[];
   }
-  let { labels }: Props = $props();
+  let { labels, starters = [] }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
 
@@ -33,11 +39,23 @@
   let error = $state('');
   let message = $state('');
   let busy = $state(false);
+  let starter = $state('');
 
   const count = (v: string) => Math.max(0, Math.min(100000, Math.floor(Number(v) || 0)));
-  const q = $derived(
-    menu ? currentQuote(menu, chosen, pkg || null, count(participants), count(tickets)) : null
+  const cart = $derived(checkCart(chosen));
+  const blocked = $derived(
+    cart.items.filter((x) => menu?.items.some((i) => i.id === x && !i.allowed) ?? false)
   );
+  const ready = $derived(cartReady(cart) && blocked.length === 0);
+  const q = $derived(
+    menu ? currentQuote(menu, cart.items, pkg || null, count(participants), count(tickets)) : null
+  );
+  const name = (x: string) => t(itemKey(x));
+
+  function useStarter() {
+    const s = starters.find((x) => x.id === starter);
+    if (s) chosen = [...s.items];
+  }
   const inPackage = (itemId: string) =>
     menu?.packages.find((k) => k.id === pkg)?.items.includes(itemId) ?? false;
   const order = $derived(menu?.order ?? null);
@@ -93,10 +111,11 @@
 
   async function place(e: SubmitEvent) {
     e.preventDefault();
-    if (chosen.length === 0) {
+    if (cart.items.length === 0) {
       error = t('comp_svc_choose_one');
       return;
     }
+    if (!ready) return;
     busy = true;
     error = '';
     message = '';
@@ -106,7 +125,7 @@
         {
           p_comp: id,
           p: {
-            items: chosen,
+            items: cart.items,
             package: pkg || null,
             participants: count(participants),
             tickets: count(tickets)
@@ -221,6 +240,26 @@
   {/if}
 
   {#if showForm}
+    {#if starters.length}
+      <h2 id="svc-starter">{t('comp_svc_starter')}</h2>
+      <div class="row">
+        <label>
+          {t('comp_svc_starter_pick')}
+          <select bind:value={starter}>
+            <option value="">{t('comp_svc_starter_none')}</option>
+            {#each starters as s (s.id)}
+              <option value={s.id}>{s.title}</option>
+            {/each}
+          </select>
+        </label>
+        <button type="button" class="secondary" disabled={!starter} onclick={useStarter}>
+          {t('comp_svc_starter_use')}
+        </button>
+      </div>
+      {#if starter}
+        <p class="muted">{starters.find((s) => s.id === starter)?.about}</p>
+      {/if}
+    {/if}
     <h2 id="svc-items">{t('comp_svc_items')}</h2>
     <form onsubmit={place}>
       <fieldset aria-labelledby="svc-items">
@@ -233,7 +272,7 @@
                   <input
                     type="checkbox"
                     disabled={!i.allowed}
-                    checked={chosen.includes(i.id)}
+                    checked={cart.items.includes(i.id)}
                     onchange={(e) => toggle(i.id, e.currentTarget.checked)}
                   />
                   {t(itemKey(i.id))}
@@ -250,6 +289,39 @@
           </ul>
         {/each}
       </fieldset>
+      <div data-testid="cart-checks" aria-live="polite">
+        {#if cart.added.length}
+          <p>{t('comp_svc_added')}</p>
+          <ul>
+            {#each cart.added as a (a.id)}
+              <li>{name(a.id)} ({t('comp_svc_needed_by')} {name(a.for)})</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if blocked.length}
+          <p class="error">{t('comp_svc_needs_missing')} {blocked.map(name).join(', ')}</p>
+        {/if}
+        {#if cart.clashes.length}
+          <p class="error">{t('comp_svc_clash')}</p>
+          <ul>
+            {#each cart.clashes as [a, b] (`${a}-${b}`)}
+              <li>{name(a)} · {name(b)}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if cart.scoring.length > 1}
+          <p class="error">{t('comp_svc_scoring_many')} {cart.scoring.map(name).join(', ')}</p>
+        {/if}
+        {#if cart.childData.length}
+          <h3>{t('comp_svc_child_title')}</h3>
+          <p>{t('comp_svc_child_intro')}</p>
+          <ul>
+            {#each cart.childData as c (c)}
+              <li><strong>{name(c)}</strong>: {t(`comp_svc_child_${c}`)}</li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
       {#if menu.packages.length}
         <label>
           {t('comp_svc_package')}
@@ -294,7 +366,7 @@
           </label>
         </fieldset>
       {/if}
-      <button type="submit" disabled={busy}>{t('comp_svc_order')}</button>
+      <button type="submit" disabled={busy || !ready}>{t('comp_svc_order')}</button>
     </form>
   {/if}
   <p><a href="../">{t('comp_svc_back_link')}</a></p>

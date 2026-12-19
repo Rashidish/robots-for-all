@@ -1,0 +1,19 @@
+{
+  "id": "robotics-real-robot",
+  "title": "Robotics competition: real robots",
+  "about": "Teams bring their robots: check-in, inspection, timed runs on the day, then awards and certificates.",
+  "items": [
+    "registration",
+    "check_in",
+    "qr_check_in",
+    "inspection",
+    "timed_run",
+    "awards",
+    "certificates",
+    "exports"
+  ],
+  "order": 20,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CHILD_DATA_BLOCKS } from '../../../../packages/events/src/cart';
 import {
   currentQuote,
   ITEM_IDS,
@@ -71,6 +72,7 @@ describe('event services on the site', () => {
       readFileSync(join(import.meta.dirname, '../../../../content/i18n/en.json'), 'utf8')
     ) as Record<string, string>;
     for (const id of ITEM_IDS) expect(en[itemKey(id)], id).toBeTruthy();
+    for (const id of CHILD_DATA_BLOCKS) expect(en[`comp_svc_child_${id}`], id).toBeTruthy();
   });
 
   it('reads the reference from the hash and asks the shop for the checkout', async () => {

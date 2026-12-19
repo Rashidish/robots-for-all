@@ -1,0 +1,10 @@
+{
+  "id": "blank",
+  "title": "Start from nothing",
+  "about": "An empty cart: add the blocks and services you need.",
+  "items": [],
+  "order": 110,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

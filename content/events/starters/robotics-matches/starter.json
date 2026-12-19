@@ -1,0 +1,19 @@
+{
+  "id": "robotics-matches",
+  "title": "Robotics competition: match play",
+  "about": "Robots meet in matches on the day, with inspection first; results, awards and certificates follow.",
+  "items": [
+    "registration",
+    "check_in",
+    "qr_check_in",
+    "inspection",
+    "match_play",
+    "awards",
+    "certificates",
+    "exports"
+  ],
+  "order": 30,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

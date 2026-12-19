@@ -40,7 +40,15 @@ const items = [
     basis: 'per_event',
     price_cents: 5000,
     allowed: true
-  }
+  },
+  ...['check_in', 'inspection', 'certificates'].map((id) => ({
+    id,
+    kind: 'block',
+    module: null,
+    basis: 'free',
+    price_cents: null,
+    allowed: true
+  }))
 ];
 
 function mock(page: Page, ordered: { method: string } | null = null) {
@@ -122,7 +130,12 @@ test('the organiser chooses services, sees the total and orders by invoice', asy
   await expect(page.getByRole('status')).toContainText('Ordered.');
   expect(calls.find((c) => c.fn === 'place_event_services_order')?.body).toEqual({
     p_comp: ID,
-    p: { items: ['registration', 'timed_run'], package: null, participants: 20, tickets: 0 },
+    p: {
+      items: ['registration', 'timed_run', 'inspection', 'check_in'],
+      package: null,
+      participants: 20,
+      tickets: 0
+    },
     p_method: 'invoice'
   });
   await expect(page.getByText(REF)).toBeVisible();
@@ -148,4 +161,21 @@ test('a card order goes to the shop service checkout and comes back by reference
   await page.getByRole('button', { name: 'Pay by card' }).click();
   await expect.poll(() => asked).toEqual({ reference: REF });
   await check(page);
+});
+
+test('a starter fills the cart and what a block needs is added with a note', async ({ page }) => {
+  await signIn(page);
+  mock(page);
+  await page.goto(`/competitions/services/?c=${ID}`);
+  await page.getByLabel('Kind of event').selectOption({ label: 'Workshop or training day' });
+  await page.getByRole('button', { name: 'Fill the cart' }).click();
+  await expect(page.getByLabel('Registration')).toBeChecked();
+  const checks = page.getByTestId('cart-checks');
+  await expect(checks).toContainText('Children’s data: fixed rules');
+  await expect(checks).toContainText('teams use nicknames');
+  // Timed runs need inspection, which is added with a note.
+  await page.getByLabel('Timed runs').check();
+  await expect(checks).toContainText('Robot inspection (needed by Timed runs)');
+  await check(page);
+  await expect(page.getByRole('button', { name: 'Order the services' })).toBeEnabled();
 });

@@ -49,6 +49,14 @@ export interface ServicesMenu {
   order: ServicesOrder | null;
 }
 
+/** A starter as the page gives it (EV-53): the cart it begins with. */
+export interface StarterCard {
+  id: string;
+  title: string;
+  about: string;
+  items: string[];
+}
+
 /** Every item's words key: comp_svc_item_<id> (a test checks each one exists). */
 export const itemKey = (id: string): string => `comp_svc_item_${id}`;
 export const ITEM_IDS: readonly string[] = SERVICE_ITEMS.map((s) => s.id);
