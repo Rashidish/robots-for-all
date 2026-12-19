@@ -45,7 +45,7 @@ export interface TicketOrder {
   unit_cents: number;
   fee_cents: number;
   total_cents: number;
-  pay_method: 'free' | 'card' | 'invoice' | 'complimentary' | 'sponsored';
+  pay_method: 'free' | 'card' | 'invoice' | 'complimentary' | 'sponsored' | 'cash' | 'card_machine';
   sponsor: boolean;
   status: 'awaiting_payment' | 'paid' | 'cancelled';
   created_at: string;
@@ -54,6 +54,72 @@ export interface TicketOrder {
   buyer_name: string;
   email?: string;
   expired?: boolean;
+  // EV-45 (migration 0287): seats not refunded, why a refund can't be asked for (null: it can),
+  // the event's refund rule and the refunds so far.
+  seats_held?: number;
+  refund_block?: string | null;
+  refund_rule?: RefundRule;
+  refund_days?: number | null;
+  refunds?: TicketRefund[];
+}
+
+export type RefundRule = 'none' | 'until_days' | 'before_start';
+
+export interface TicketRefund {
+  id?: string;
+  reference?: string;
+  seats: number;
+  amount_cents: number;
+  reason: 'event_cancelled' | 'change_of_mind' | 'organiser';
+  method: 'provider' | 'eft' | 'cash' | 'card_machine' | 'none';
+  status: 'pending' | 'done' | 'failed';
+  created_at: string;
+}
+
+/** The organiser's ticket dashboard (EV-49). */
+export interface TicketDashboard {
+  name: string;
+  refund_rule: RefundRule;
+  refund_days: number | null;
+  types: {
+    name: string;
+    kind: TicketKind;
+    capacity: number;
+    sold: number;
+    refunded: number;
+    sponsored: number;
+  }[];
+  money: {
+    card: number;
+    link: number;
+    invoice: number;
+    cash: number;
+    card_machine: number;
+    refunded: number;
+    refunds_pending: number;
+    booking_fees: number;
+    fees_by_buyer: number;
+  };
+  door_sales: number;
+  door_seats: number;
+  passes: number;
+  arrived: number;
+  refunds: TicketRefund[];
+}
+
+/** One line of the payout statement (EV-49): a sale or a refund. */
+export interface PayoutLine {
+  at: string;
+  reference: string;
+  line: 'sale' | 'refund';
+  ticket: string;
+  method: string;
+  seats: number;
+  gross_cents: number;
+  fee_cents: number;
+  fee_by: string;
+  net_cents: number;
+  status?: string;
 }
 
 /** R 1 234.50 style, from cents. */
@@ -326,3 +392,67 @@ export interface WaitPlace {
   offer_until: string | null;
   done: boolean;
 }
+
+// --- Refunds, transfers and the payout statement (EV-45, EV-49; migration 0287) -------------
+
+/** A transferred ticket's link: /competitions/ticket/#transfer.<id>.<token>. */
+export interface TransferLink {
+  id: string;
+  token: string;
+}
+
+export function transferFromHash(hash: string): TransferLink | null {
+  const m =
+    /^#?transfer\.([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([0-9a-f]{32})$/.exec(
+      hash.trim()
+    );
+  return m?.[1] && m[2] ? { id: m[1], token: m[2] } : null;
+}
+
+export const transferLink = (origin: string, x: TransferLink): string =>
+  `${origin}/competitions/ticket/#transfer.${x.id}.${x.token}`;
+
+/** Money from cents for a spreadsheet: 1234.50, minus for refunds. */
+const amount = (cents: number) => (cents / 100).toFixed(2);
+
+export const PAYOUT_COLUMNS = [
+  'date',
+  'reference',
+  'line',
+  'ticket',
+  'method',
+  'seats',
+  'gross',
+  'booking_fee',
+  'fee_by',
+  'net',
+  'status'
+];
+
+/** The payout statement as CSV rows, header first, with totals at the end. */
+export function payoutRows(lines: PayoutLine[]): string[][] {
+  const rows = lines.map((l) => [
+    l.at.slice(0, 10),
+    l.reference,
+    l.line,
+    l.ticket,
+    l.method,
+    String(l.seats),
+    amount(l.gross_cents),
+    amount(l.fee_cents),
+    l.fee_by,
+    amount(l.net_cents),
+    l.status ?? ''
+  ]);
+  const sum = (k: 'gross_cents' | 'fee_cents' | 'net_cents') =>
+    amount(lines.reduce((n, l) => n + l[k], 0));
+  return [
+    PAYOUT_COLUMNS,
+    ...rows,
+    ['', '', 'total', '', '', '', sum('gross_cents'), sum('fee_cents'), '', sum('net_cents'), '']
+  ];
+}
+
+/** The seats a buyer can choose from for a refund: 1 to what they still hold. */
+export const seatChoices = (held: number): number[] =>
+  Array.from({ length: Math.max(0, held) }, (_, i) => i + 1);

@@ -88,6 +88,7 @@ function mock(page: Page) {
     else if (fn === 'my_door_cashup')
       reply = { desk: 'Gate 1', day: '2026-12-19', figures, cashup: null };
     else if (fn === 'close_door_cashup') reply = (body.p_counted as number) - 26000;
+    else if (fn === 'door_refund') reply = 3000;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -157,5 +158,26 @@ test('the cash-up asks for an explanation of a difference', async ({ page }) => 
   expect(calls.find((c) => c.fn === 'close_door_cashup')?.body).toMatchObject({
     p_counted: 25000,
     p_explanation: 'Gave R10 change twice'
+  });
+});
+
+test('a door sale is refunded at the desk (EV-45)', async ({ page }) => {
+  await signedIn(page);
+  const { calls } = mock(page);
+  page.on('dialog', (d) => void d.accept());
+  await page.goto(`/competitions/door/?c=${ID}`);
+  await page.getByLabel('Your desk (its name on the cash-up)').fill('Gate 1');
+  await page.getByRole('button', { name: 'Refund', exact: true }).click();
+  await page.getByLabel('Reference').fill('t-2026-abc234');
+  await page.getByLabel('Seats to refund').fill('1');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Refund these seats' }).click();
+  await expect(page.getByRole('status')).toContainText(/Give back: R 30[.,]00/);
+  expect(calls.find((c) => c.fn === 'door_refund')?.body).toEqual({
+    p_id: ID,
+    p_reference: 'T-2026-ABC234',
+    p_seats: 1,
+    p_desk: 'Gate 1',
+    p_note: null
   });
 });

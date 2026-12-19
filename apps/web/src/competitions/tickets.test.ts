@@ -5,6 +5,10 @@ import {
   emptyTypeForm,
   formFromType,
   linkFromHash,
+  payoutRows,
+  seatChoices,
+  transferFromHash,
+  transferLink,
   rand,
   shopCall,
   TicketError,
@@ -115,5 +119,69 @@ describe('ticket calls', () => {
     await expect(
       shopCall('/shop/tickets/waitlist', {}, null, answer(409, { error: 'sold out' }))
     ).rejects.toMatchObject({ message: 'sold out', status: 409 });
+  });
+});
+
+describe('refunds, transfers and the payout statement (EV-45, EV-49)', () => {
+  const ID = '11111111-1111-4111-8111-111111111111';
+  const TOKEN = 'a'.repeat(32);
+
+  it('reads and writes a transferred ticket link', () => {
+    const link = transferLink('https://robotsforall.org.za', { id: ID, token: TOKEN });
+    expect(link).toBe(`https://robotsforall.org.za/competitions/ticket/#transfer.${ID}.${TOKEN}`);
+    expect(transferFromHash(`#transfer.${ID}.${TOKEN}`)).toEqual({ id: ID, token: TOKEN });
+    expect(transferFromHash(`#transfer.${ID}.short`)).toBeNull();
+    expect(transferFromHash('#T-2026-ABC234.' + TOKEN)).toBeNull();
+  });
+
+  it('builds the payout statement with totals, refunds as minus', () => {
+    const rows = payoutRows([
+      {
+        at: '2026-12-19T10:00:00Z',
+        reference: 'T-2026-ABC234',
+        line: 'sale',
+        ticket: 'Seat',
+        method: 'card',
+        seats: 2,
+        gross_cents: 2100,
+        fee_cents: 100,
+        fee_by: 'none',
+        net_cents: 2000
+      },
+      {
+        at: '2026-12-20T10:00:00Z',
+        reference: 'T-2026-ABC234',
+        line: 'refund',
+        ticket: 'Seat',
+        method: 'provider',
+        seats: 1,
+        gross_cents: -1050,
+        fee_cents: 0,
+        fee_by: 'none',
+        net_cents: -1050,
+        status: 'done'
+      }
+    ]);
+    expect(rows[0]?.[0]).toBe('date');
+    expect(rows[1]).toEqual([
+      '2026-12-19',
+      'T-2026-ABC234',
+      'sale',
+      'Seat',
+      'card',
+      '2',
+      '21.00',
+      '1.00',
+      'none',
+      '20.00',
+      ''
+    ]);
+    expect(rows[2]?.[6]).toBe('-10.50');
+    expect(rows[3]).toEqual(['', '', 'total', '', '', '', '10.50', '1.00', '', '9.50', '']);
+  });
+
+  it('offers 1 to the seats still held', () => {
+    expect(seatChoices(3)).toEqual([1, 2, 3]);
+    expect(seatChoices(0)).toEqual([]);
   });
 });

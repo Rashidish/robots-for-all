@@ -4,7 +4,9 @@
   // (never sent to a server log) and is kept on this phone. The order's passes show a QR code that
   // changes every 10 seconds (the pass's random ID only), and print as the backup. Without signal
   // the last view kept on this phone is shown. A signed-in adult adds the order to the app: their
-  // confirmed email address claims it, and its passes appear in My passes.
+  // confirmed email address claims it, and its passes appear in My passes. EV-45 (migration
+  // 0287): refunds under the event's rule and seat transfers; a transferred seat's own link,
+  // #transfer.<id>.<token>, opens the new holder's ticket.
   import { onDestroy, onMount } from 'svelte';
   import { browserClient } from '../account/client';
   import { keep, kept } from '../competitions/eventday';
@@ -18,9 +20,13 @@
     rand,
     shopCall,
     TicketError,
+    transferFromHash,
     type KeptLink,
-    type TicketOrder
+    type TicketOrder,
+    type TransferLink
   } from '../competitions/tickets';
+  import TicketOrderMore from './TicketOrderMore.svelte';
+  import TransferredTicket from './TransferredTicket.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -36,8 +42,12 @@
     }
   };
 
-  type Order = TicketOrder & { passes?: (EventPass & { seat?: number })[] };
+  type Order = TicketOrder & {
+    passes?: (EventPass & { seat?: number; used?: boolean; holder?: string | null })[];
+  };
   let link = $state<KeptLink | null>(null);
+  let transfer = $state<TransferLink | null>(null);
+  let ready = $state(false);
   let order = $state<Order | null>(null);
   let savedAt = $state<number | null>(null);
   let others = $state<KeptLink[]>([]);
@@ -147,8 +157,14 @@
     window.print();
   }
 
+  async function changed(text: string) {
+    await load();
+    message = text;
+  }
+
   async function fromHash() {
-    link = linkFromHash(window.location.hash);
+    transfer = transferFromHash(window.location.hash);
+    link = transfer ? null : linkFromHash(window.location.hash);
     order = null;
     shown = '';
     qr = '';
@@ -164,6 +180,7 @@
           .catch(() => null)
       )?.accessToken ?? null;
     others = keptLinks();
+    ready = true;
     window.addEventListener('hashchange', fromHash);
     await fromHash();
     if (!link && token) {
@@ -181,98 +198,114 @@
   });
 </script>
 
-<div class="screen-only">
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
-  {#if message}<p role="status">{message}</p>{/if}
-  {#if savedAt}
-    <p class="muted">{t('comp_event_saved_at')} {new Date(savedAt).toLocaleTimeString()}</p>
-  {/if}
+{#if transfer && ready}
+  {#key transfer.id}
+    <TransferredTicket {labels} link={transfer} {token} />
+  {/key}
+{:else}
+  <div class="screen-only">
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    {#if message}<p role="status">{message}</p>{/if}
+    {#if savedAt}
+      <p class="muted">{t('comp_event_saved_at')} {new Date(savedAt).toLocaleTimeString()}</p>
+    {/if}
 
-  {#if order}
-    <section class="card" data-testid="ticket-order">
-      <h2>{order.event}</h2>
-      <p>
-        <strong>{order.ticket}</strong> · {t('comp_tkt_seats')}: {order.seats}
-        {#if order.sponsor}· {t('comp_tkt_sponsor')}{/if}
-      </p>
-      <p>{t('comp_tkt_reference')}: <code>{order.reference}</code></p>
-      {#if order.total_cents > 0}
-        <p>{t('comp_tkt_total')}: {rand(order.total_cents)}</p>
-      {/if}
-      <p data-testid="ticket-status">
-        <strong>{t(`comp_tkt_status_${order.status}`)}</strong>
-        {#if order.status === 'awaiting_payment' && order.expires_at}
-          · {t('comp_tkt_expires')} {when(order.expires_at)}
+    {#if order}
+      <section class="card" data-testid="ticket-order">
+        <h2>{order.event}</h2>
+        <p>
+          <strong>{order.ticket}</strong> · {t('comp_tkt_seats')}: {order.seats}
+          {#if order.sponsor}· {t('comp_tkt_sponsor')}{/if}
+        </p>
+        <p>{t('comp_tkt_reference')}: <code>{order.reference}</code></p>
+        {#if order.total_cents > 0}
+          <p>{t('comp_tkt_total')}: {rand(order.total_cents)}</p>
         {/if}
-      </p>
-      {#if order.status === 'awaiting_payment' && order.pay_method === 'invoice'}
-        <p>{t('comp_tkt_invoice_note')}</p>
-      {/if}
-      {#if order.status === 'awaiting_payment'}
-        <div class="actions">
-          {#if order.pay_method === 'card' && !order.expired}
-            <button type="button" disabled={busy} onclick={pay}>{t('comp_tkt_pay')}</button>
+        <p data-testid="ticket-status">
+          <strong>{t(`comp_tkt_status_${order.status}`)}</strong>
+          {#if order.status === 'awaiting_payment' && order.expires_at}
+            · {t('comp_tkt_expires')} {when(order.expires_at)}
           {/if}
-          <button type="button" disabled={busy} onclick={cancel}>
-            {t('comp_tkt_cancel_order')}
-          </button>
-        </div>
-      {/if}
-      {#if order.sponsor && order.status === 'paid'}
-        <p>{t('comp_tkt_sponsor_thanks')}</p>
-      {/if}
+        </p>
+        {#if order.status === 'awaiting_payment' && order.pay_method === 'invoice'}
+          <p>{t('comp_tkt_invoice_note')}</p>
+        {/if}
+        {#if order.status === 'awaiting_payment'}
+          <div class="actions">
+            {#if order.pay_method === 'card' && !order.expired}
+              <button type="button" disabled={busy} onclick={pay}>{t('comp_tkt_pay')}</button>
+            {/if}
+            <button type="button" disabled={busy} onclick={cancel}>
+              {t('comp_tkt_cancel_order')}
+            </button>
+          </div>
+        {/if}
+        {#if order.sponsor && order.status === 'paid'}
+          <p>{t('comp_tkt_sponsor_thanks')}</p>
+        {/if}
 
-      {#if order.passes && order.passes.length > 0}
-        <h3>{t('comp_tkt_passes')}</h3>
-        <ul role="list" class="passes" data-testid="ticket-passes">
-          {#each order.passes as p (p.pass)}
-            <li>
-              <span>{t('comp_pass_ticket')} {p.seat ?? ''}</span>
-              <span class="actions">
-                <button type="button" aria-pressed={shown === p.pass} onclick={() => show(p)}>
-                  {t('comp_pass_show')}
-                </button>
-                <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
-              </span>
-              {#if shown === p.pass && qr}
-                <div class="code" data-testid="pass-code">
-                  <img src={qr} alt={t('comp_pass_qr')} width="264" height="264" />
-                  <p class="muted">{t('comp_pass_changes')}</p>
-                </div>
-              {/if}
-            </li>
+        {#if order.passes && order.passes.length > 0}
+          <h3>{t('comp_tkt_passes')}</h3>
+          <ul role="list" class="passes" data-testid="ticket-passes">
+            {#each order.passes as p (p.pass)}
+              <li>
+                <span>
+                  {t('comp_pass_ticket')}
+                  {p.seat ?? ''}
+                  {#if p.holder}· {p.holder}{/if}
+                  {#if p.used}· {t('comp_tkt_used')}{/if}
+                </span>
+                <span class="actions">
+                  <button type="button" aria-pressed={shown === p.pass} onclick={() => show(p)}>
+                    {t('comp_pass_show')}
+                  </button>
+                  <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
+                </span>
+                {#if shown === p.pass && qr}
+                  <div class="code" data-testid="pass-code">
+                    <img src={qr} alt={t('comp_pass_qr')} width="264" height="264" />
+                    <p class="muted">{t('comp_pass_changes')}</p>
+                  </div>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+          {#if token}
+            <button type="button" disabled={busy} onclick={addToApp}>
+              {t('comp_tkt_add_app')}
+            </button>
+            <a href="../passes/">{t('comp_tkt_my_passes')}</a>
+          {:else}
+            <p class="muted">
+              {t('comp_tkt_add_app_about')}
+              <a href="/account/">{t('comp_tkt_sign_in')}</a>
+            </p>
+          {/if}
+        {/if}
+        {#if link && !savedAt}
+          <TicketOrderMore {labels} {order} {link} onchanged={changed} />
+        {/if}
+        <p class="muted">{t('comp_tkt_link_keep')}</p>
+      </section>
+    {:else if !link}
+      {#if others.length === 0 && mine.length === 0}
+        <p data-testid="ticket-none">{t('comp_tkt_none_here')}</p>
+      {/if}
+      {#if mine.length > 0 || others.length > 0}
+        <ul role="list" class="orders" data-testid="ticket-kept">
+          {#each mine as o (o.reference)}
+            <li><a href={`#${o.reference}.${o.token ?? ''}`}>{o.event} · {o.reference}</a></li>
+          {/each}
+          {#each others.filter((k) => !mine.some((o) => o.reference === k.reference)) as k (k.reference)}
+            <li><a href={`#${k.reference}.${k.token}`}>{k.reference}</a></li>
           {/each}
         </ul>
-        {#if token}
-          <button type="button" disabled={busy} onclick={addToApp}>{t('comp_tkt_add_app')}</button>
-          <a href="../passes/">{t('comp_tkt_my_passes')}</a>
-        {:else}
-          <p class="muted">
-            {t('comp_tkt_add_app_about')}
-            <a href="/account/">{t('comp_tkt_sign_in')}</a>
-          </p>
-        {/if}
       {/if}
-      <p class="muted">{t('comp_tkt_link_keep')}</p>
-    </section>
-  {:else if !link}
-    {#if others.length === 0 && mine.length === 0}
-      <p data-testid="ticket-none">{t('comp_tkt_none_here')}</p>
+    {:else if !error}
+      <p>{t('comp_loading')}</p>
     {/if}
-    {#if mine.length > 0 || others.length > 0}
-      <ul role="list" class="orders" data-testid="ticket-kept">
-        {#each mine as o (o.reference)}
-          <li><a href={`#${o.reference}.${o.token ?? ''}`}>{o.event} · {o.reference}</a></li>
-        {/each}
-        {#each others.filter((k) => !mine.some((o) => o.reference === k.reference)) as k (k.reference)}
-          <li><a href={`#${k.reference}.${k.token}`}>{k.reference}</a></li>
-        {/each}
-      </ul>
-    {/if}
-  {:else if !error}
-    <p>{t('comp_loading')}</p>
-  {/if}
-</div>
+  </div>
+{/if}
 
 {#if order && current && printQr}
   <div class="print-only printed">

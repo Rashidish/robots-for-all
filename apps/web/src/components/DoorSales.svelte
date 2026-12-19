@@ -46,7 +46,7 @@
     }
   };
   const id = new URLSearchParams(window.location.search).get('c') ?? '';
-  const TABS = ['sell', 'cash', 'cashup'] as const;
+  const TABS = ['sell', 'cash', 'refund', 'cashup'] as const;
   const KINDS = ['float', 'in', 'out'] as const;
 
   type DoorType = TicketType & { door_price: number; door_fee: number };
@@ -58,7 +58,7 @@
   let setup = $state<Setup | null>(null);
   let savedAt = $state<number | null>(null);
   let desk = $state(savedDesk(store()));
-  let tab = $state<'sell' | 'cash' | 'cashup'>('sell');
+  let tab = $state<(typeof TABS)[number]>('sell');
   let type = $state('');
   let seats = $state('1');
   let method = $state<DoorMethod | 'link'>('cash');
@@ -79,6 +79,9 @@
   let cashNote = $state('');
   let cashup = $state<Cashup | null>(null);
   let counted = $state('');
+  let refundRef = $state('');
+  let refundSeats = $state('1');
+  let refundNote = $state('');
   let explanation = $state('');
 
   const chosen = $derived(setup?.types.find((x) => x.id === type) ?? null);
@@ -255,6 +258,31 @@
     }
     cashAmount = '';
     cashNote = '';
+  }
+
+  // EV-45: a door sale refunded at this desk, in cash from the box or on the card machine (as it
+  // was paid). Needs signal: the database checks the order and the seats still held.
+  async function doorRefund(e: SubmitEvent) {
+    e.preventDefault();
+    if (!desk.trim() || !refundRef.trim()) return;
+    if (!window.confirm(t('comp_door_refund_sure'))) return;
+    error = '';
+    message = '';
+    try {
+      const cents = await client.rpc<number>('door_refund', {
+        p_id: id,
+        p_reference: refundRef.trim().toUpperCase(),
+        p_seats: Number(refundSeats),
+        p_desk: desk.trim(),
+        p_note: refundNote.trim() || null
+      });
+      message = `${t('comp_door_refund_done')} ${rand(cents)}`;
+      refundRef = '';
+      refundNote = '';
+      refundSeats = '1';
+    } catch (err) {
+      error = refused(err);
+    }
   }
 
   async function loadCashup() {
@@ -484,6 +512,25 @@
         </form>
       {/if}
 
+      {#if tab === 'refund'}
+        <form onsubmit={doorRefund} aria-label={t('comp_door_tab_refund')}>
+          <p class="muted">{t('comp_door_refund_about')}</p>
+          <label class="field">
+            {t('comp_tkt_reference')}
+            <input bind:value={refundRef} required autocomplete="off" autocapitalize="characters" />
+          </label>
+          <label class="field">
+            {t('comp_tkt_refund_seats')}
+            <input bind:value={refundSeats} inputmode="numeric" type="number" min="1" max="500" />
+          </label>
+          <label class="field">
+            {t('comp_tkt_refund_note')}
+            <input bind:value={refundNote} maxlength="200" />
+          </label>
+          <button type="submit" disabled={!desk.trim()}>{t('comp_door_refund')}</button>
+        </form>
+      {/if}
+
       {#if tab === 'cashup' && cashup}
         <section data-testid="door-cashup">
           <dl class="figures">
@@ -505,6 +552,13 @@
             <dd>{rand(cashup.figures.in_cents)}</dd>
             <dt>{t('comp_door_cash_out')}</dt>
             <dd>{rand(cashup.figures.out_cents)}</dd>
+            {#if cashup.figures.refunds}
+              <dt>{t('comp_door_refunds')}</dt>
+              <dd>
+                {rand(cashup.figures.cash_refund_cents ?? 0)} ({t('comp_door_card_machine')}:
+                {rand(cashup.figures.card_machine_refund_cents ?? 0)})
+              </dd>
+            {/if}
             <dt><strong>{t('comp_door_expected')}</strong></dt>
             <dd data-testid="door-expected">
               <strong>{rand(cashup.figures.expected_cash_cents)}</strong>

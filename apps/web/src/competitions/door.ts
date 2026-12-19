@@ -54,6 +54,10 @@ export interface CashupFigures {
   float_cents: number;
   in_cents: number;
   out_cents: number;
+  /** Refunds paid at this desk (EV-45, migration 0287): cash comes out of the box. */
+  cash_refund_cents?: number;
+  card_machine_refund_cents?: number;
+  refunds?: number;
   expected_cash_cents: number;
 }
 
