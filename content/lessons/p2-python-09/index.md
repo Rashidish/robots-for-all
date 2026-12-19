@@ -7,6 +7,7 @@ mechanism: loops
 history: "The rocket countdown first appeared in the 1929 German film Woman in the Moon, before real rockets used one."
 home_question: "Which line of your program made the numbers go down, not up?"
 electronics: [microcontroller, led]
+interests: [space]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 3 Write - writing small programs from a near-empty file with hints (python-pathway spec PY-2)

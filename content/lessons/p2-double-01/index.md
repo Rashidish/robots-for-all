@@ -8,6 +8,7 @@ history: "In 1920 Charles Ponzi promised 50% profit in 45 days, paying early inv
 home_question: "If someone offers to double your money, or asks to pass money through your account, what do we say?"
 cyber: [money-mules, fake-giveaways]
 electronics: [microcontroller]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, loops, conditions and lists (Book 3 is for Grades 10-12 and adults)

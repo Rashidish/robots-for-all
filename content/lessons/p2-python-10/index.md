@@ -7,6 +7,7 @@ mechanism: variables
 history: "The Ishango bone, found in the Congo and about 20,000 years old, has notches that may be tally marks for counting."
 home_question: "What did your program remember, and which button changed it?"
 electronics: [microcontroller, button, led]
+interests: [games]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 3 Write - writing small programs from a near-empty file with hints (python-pathway spec PY-2)

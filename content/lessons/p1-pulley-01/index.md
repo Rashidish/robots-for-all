@@ -7,6 +7,7 @@ mechanism: pulley
 history: "Archimedes is said to have pulled a loaded ship onto the shore by himself using pulleys, around 250 BC."
 home_question: "Why is a load easier to lift with a pulley?"
 machines: [pulley, wheel-and-axle]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Motion - rotational motion passed from one axle to another by a belt; speed and force

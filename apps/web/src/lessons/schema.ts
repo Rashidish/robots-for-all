@@ -9,6 +9,7 @@ import { machineId } from '../machines/schema';
 import { historyField } from '../topics/schema';
 import { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
 import { LEVELS } from './levels';
+import { INTERESTS } from './you-filters';
 
 /** The lesson steps live in ./steps (pages' scripts use them without the schema). */
 export { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
@@ -111,6 +112,8 @@ export const lessonSchema = z
      * set it only to override the rule, reviewed like other fields.
      */
     level: z.enum(LEVELS).nullable().optional(),
+    // What the lesson is about, for For You's interest filter (learn your way LW-13).
+    interests: z.array(z.enum(INTERESTS)).default([]),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),

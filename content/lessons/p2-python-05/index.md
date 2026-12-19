@@ -7,6 +7,7 @@ mechanism: light-sensor
 history: "Gas street lamps in London were lit by hand each evening from the 1800s; light sensors switch street lights on today."
 home_question: "Which number did you change to make the night light come on sooner?"
 electronics: [microcontroller, light-sensor, led]
+interests: [home]
 syllabus_links:
   - subject: Python pathway (enrichment beyond CAPS)
     topic: Stage 2 Edit - changing a working program in typed Python (python-pathway spec PY-2)

@@ -11,6 +11,11 @@ import { featureOn, moduleShown } from '../../site';
 import { isJuniorLesson } from '../../junior/tab';
 import { byLevel } from '../../lessons/way';
 import WaySwitch from '../../components/WaySwitch.astro';
+import YouFilters from '../../components/YouFilters.astro';
+import { getCatalogue } from '../../parts/load';
+import { lessonNeeds } from '../../parts/needs';
+import { totals } from '../../../../../packages/settings/src/parts';
+import { costBands, kitNeeded, timeBand, type YouFacts } from '../../lessons/you-filters';
 import type { Level } from '../../lessons/levels';
 
 // Junior lessons (phase 0) live in the Junior tab only (junior-tab JT-2); this list links to the tab.
@@ -22,6 +27,22 @@ const local = await Promise.all(lessons.map((l) => localLesson(l, pageLang(), al
 const localOf = new Map(lessons.map((l, i) => [l.id, local[i]]));
 // For You (learn your way LW-4): the same lessons by level.
 const levels = byLevel(lessons.map((l) => ({ ...l.data, entry: l })));
+// What For You's filters read (LW-12, LW-13): interests, time band, the least kit, cost bands from
+// the lesson's catalogue total with stand-ins (the high end).
+const catalogue = await getCatalogue();
+const partName = (id: string) =>
+  (m as unknown as Record<string, () => string>)[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id;
+const youFacts = new Map<string, YouFacts>(
+  lessons.map((l) => [
+    l.id,
+    {
+      interests: l.data.interests,
+      time: timeBand(l.data.duration_minutes),
+      kit: kitNeeded(l.data),
+      costs: costBands(totals(lessonNeeds(l.data, catalogue, partName)).standIns[1])
+    }
+  ])
+);
 const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   explorer: { name: m.level_explorer_name(), line: m.level_explorer_line() },
   builder: { name: m.level_builder_name(), line: m.level_builder_line() },
@@ -94,6 +115,7 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
       data-testid="for-you"
     >
       <p>{m.lessons_you_intro()}</p>
+      <YouFilters interests={lessons.flatMap((l) => l.data.interests)} />
       {levels.map((g) => (
         <section class="level" aria-labelledby={`level-${g.level}`} data-level={g.level}>
           <h2 id={`level-${g.level}`}>{LEVEL_WORDS[g.level].name}</h2>
@@ -105,6 +127,14 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
                 lesson={l.entry}
                 title={view?.data.title ?? l.entry.data.title}
                 titleLang={view && view.lang !== pageLang() ? view.lang : undefined}
+                facts={
+                  youFacts.get(l.entry.id) ?? {
+                    interests: [],
+                    time: 'lesson',
+                    kit: 'motor',
+                    costs: []
+                  }
+                }
               />
             );
           })}

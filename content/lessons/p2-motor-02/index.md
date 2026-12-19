@@ -7,6 +7,7 @@ mechanism: motor-control
 history: "Electric trams from the 1880s needed motors that could run forwards and backwards, just like your robot."
 home_question: "How did you make the motor turn backwards?"
 electronics: [microcontroller, dc-motor, motor-driver, battery-pack, wires-connectors]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5-R.6 Design an artefact and mimic the operations of a robot - controlling an actuator (to confirm)

@@ -7,6 +7,7 @@ mechanism: sensor-control
 history: "In 1950 Claude Shannon built Theseus, a robot mouse that learned its way through a maze."
 home_question: "What does a robot do when it bumps into a wall?"
 electronics: [microcontroller, touch-force-sensor, dc-motor, motor-driver, battery-pack]
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Algorithms and coding - a loop with an if ... else decision that solves a problem step by step (to confirm)

@@ -5,6 +5,7 @@ phase: 1
 grades: [5, 6, 7]
 mechanism: motor
 history: "In 1959 the artist Jean Tinguely built drawing machines that made scribbled art by themselves."
+interests: [games]
 home_question: "What made the scribble robot wobble?"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

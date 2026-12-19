@@ -8,6 +8,7 @@ history: "In 1965, a Japanese pedometer called the manpo-kei, meaning 10,000 ste
 home_question: "How many steps did your step counter count, and was it right?"
 ai: [movement, testing-and-how-sure]
 electronics: [microcontroller]
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Microcontrollers - input, process and output; variables and counting (2021 draft, to confirm)

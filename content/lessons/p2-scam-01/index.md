@@ -9,6 +9,7 @@ home_question: "What words made your scam detector say scam, and did it ever get
 ai: [words, bias-and-fairness, when-not-to-trust-ai, fake-pictures-videos-voices]
 cyber: [one-time-codes, fake-giveaways]
 electronics: []
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Online safety and data - recognising unsafe messages (2021 draft, to confirm)

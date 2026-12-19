@@ -7,6 +7,7 @@ mechanism: switch
 history: "Joseph Henry built one of the first electric bells in 1831: an electromagnet pulled a bar that struck a bell."
 home_question: "What happens inside a doorbell when you press the button?"
 electronics: [button, buzzer-speaker, battery-pack]
+interests: [home, music]
 syllabus_links:
   - subject: Natural Sciences and Technology
     topic: Energy and change - switches open and close a circuit (Grade 6 Term 3; to confirm against CAPS)

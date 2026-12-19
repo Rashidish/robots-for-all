@@ -7,6 +7,7 @@ mechanism: sensor-control
 history: "Micromouse, a contest where small robots race through mazes, began in the late 1970s and is still held today."
 home_question: "At a crossroads on the line, how did your robot choose which way to go?"
 electronics: [microcontroller, light-sensor, dc-motor, motor-driver, battery-pack]
+interests: [games, transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Algorithms and coding - nested if ... else decisions inside a loop (Grade 7; to confirm)

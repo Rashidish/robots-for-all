@@ -7,6 +7,7 @@ mechanism: lever
 history: "Oxpeckers ride on rhinos and call out when people come near; in Swahili the bird has long been called askari wa kifaru, the rhino's guard."
 home_question: "What does your family do to check that a message really comes from the person it says?"
 machines: [lever, pin-and-key]
+interests: [animals, nature]
 cyber: [fake-giveaways, one-time-codes]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)

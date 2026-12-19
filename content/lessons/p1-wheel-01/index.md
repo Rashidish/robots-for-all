@@ -7,6 +7,7 @@ mechanism: wheel and axle
 history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, is about 5,000 years old."
 home_question: "Why does a cart roll more easily when the wheels turn freely?"
 machines: [wheel-and-axle, bushing]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5-R.7 (Grade 4, Term 4) - wheels and axles in movement; design and build a simple wheeled robot

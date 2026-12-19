@@ -7,6 +7,7 @@ mechanism: radio
 history: "Scientists began tracking wild animals with radio collars in the 1960s, starting with grizzly bears in the USA."
 home_question: "How can a collar send a reading without wires?"
 electronics: [microcontroller, temperature-sensor, buzzer-speaker, radio-bluetooth, battery-pack]
+interests: [animals, nature]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Grade 7 robotics, Table 2-8 - radio between two micro:bits (set group; send and receive numbers)

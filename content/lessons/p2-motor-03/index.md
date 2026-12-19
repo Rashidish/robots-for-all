@@ -8,6 +8,7 @@ history: "Tracked vehicles have steered by turning their two sides at different 
 home_question: "How does a robot with two wheels turn a corner?"
 machines: [wheel-and-axle]
 electronics: [microcontroller, dc-motor, motor-driver, touch-force-sensor, battery-pack, wires-connectors]
+interests: [transport]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.6 Mimic the operations of a robot - two actuators working together to steer (to confirm)

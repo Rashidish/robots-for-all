@@ -8,6 +8,7 @@ history: "Since 1970 the ISBN on every book has ended in a check digit that catc
 home_question: "When a company says its banking details have changed, how do we check before paying?"
 cyber: [invoice-fraud]
 electronics: [microcontroller]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, loops, conditions and lists (Book 3 is for Grades 10-12 and adults)

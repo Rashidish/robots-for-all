@@ -128,3 +128,37 @@ test('the learning style on the account page sets the way into lessons', async (
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-12 (acceptance 5): For You's filters combine; *Phone only* leaves only lessons that need no
+// board, and the kit choice is remembered on the phone.
+test('For You filters by interest, time, what you have and cost', async ({ page }) => {
+  await page.goto('/lessons/');
+  await page.getByTestId('way-you').click();
+  const forYou = page.getByTestId('for-you');
+  const shown = forYou.locator('[data-you-facts]:visible');
+  const all = await shown.count();
+
+  await page.getByTestId('you-filter-kit').selectOption({ label: 'Phone only' });
+  for (const facts of await shown.evaluateAll((els) =>
+    els.map((e) => JSON.parse((e as HTMLElement).dataset['youFacts'] ?? '{}') as { kit: string })
+  ))
+    expect(['cardboard', 'phone']).toContain(facts.kit);
+  expect(await shown.count()).toBeLessThan(all);
+  await expect(forYou.locator('[data-you-lesson="p2-motor-01"]')).toBeHidden();
+
+  // No lesson takes 15 minutes or less yet: the page says so instead of showing an empty list.
+  await page.getByTestId('you-filter-time').selectOption({ label: '15 minutes' });
+  await expect(page.getByText('No lessons match. Try fewer filters.')).toBeVisible();
+  await expect(forYou.getByRole('heading', { level: 2 })).toHaveCount(0);
+
+  await page.getByTestId('you-filter-time').selectOption({ label: 'Any' });
+  await page.getByTestId('you-filter-interest').selectOption({ label: 'Animals' });
+  await expect(forYou.locator('[data-you-lesson="p1-crank-01"]')).toBeVisible();
+  await expect(forYou.locator('[data-you-lesson="p1-gear-01"]')).toBeHidden();
+
+  await page.reload();
+  await expect(page.getByTestId('you-filter-kit')).toHaveValue('phone');
+  await expect(page.getByTestId('you-filter-interest')).toHaveValue('');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

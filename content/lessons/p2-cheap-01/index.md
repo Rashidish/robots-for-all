@@ -8,6 +8,7 @@ history: "In 1925 the con man Victor Lustig pretended to sell the Eiffel Tower t
 home_question: "If a flat or a phone is much cheaper than everywhere else, what do we check before paying anything?"
 cyber: [fake-rentals]
 electronics: [microcontroller]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, loops, conditions and lists (Book 3 is for Grades 10-12 and adults)

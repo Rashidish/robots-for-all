@@ -8,6 +8,7 @@ history: "Banks began sending one-time codes by text message in the 2000s, so a 
 home_question: "Who should you ever tell a one-time code to?"
 cyber: [one-time-codes, two-step-verification]
 electronics: [microcontroller, radio-bluetooth]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; variables and conditions

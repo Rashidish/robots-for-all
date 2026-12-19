@@ -3,15 +3,18 @@
 // or CAPS. Not a [data-lesson] card, so the For School filters (grade, CAPS) never touch it.
 import { localHref, m } from '../i18n';
 import type { LessonEntry } from '../lessons/load';
+import type { YouFacts } from '../lessons/you-filters';
 
 interface Props {
   lesson: LessonEntry;
   title?: string;
   titleLang?: string | undefined;
+  /** What For You's filters read (LW-12). */
+  facts: YouFacts;
 }
 
 const { data } = Astro.props.lesson;
-const { title = data.title, titleLang } = Astro.props;
+const { title = data.title, titleLang, facts } = Astro.props;
 const needs =
   data.hardware === 'microbit-motor'
     ? m.lessons_you_needs_motor()
@@ -24,7 +27,7 @@ const cost =
     : m.lessons_you_free();
 ---
 
-<article class="card" data-you-lesson={data.id}>
+<article class="card" data-you-lesson={data.id} data-you-facts={JSON.stringify(facts)}>
   <h3>
     <a href={localHref(`/lessons/${data.id}/`)} lang={titleLang}>
       {title}

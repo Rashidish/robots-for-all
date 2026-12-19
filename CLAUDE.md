@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.22 (draft) · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 1.23 (draft) · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -210,7 +210,6 @@ electronics: []          # Electronics topics it uses (content/electronics/<id>)
 cyber: []                # Cyber topics it uses (content/cyber/<id>); not words
 ai: []                   # AI Lab topics and trainers it uses (content/ai/<id>); not words
 level: null              # optional: explorer | builder | maker | innovator | entrepreneur; left out, the build works it out (learn your way LW-8)
-level: null              # optional: explorer | builder | maker | innovator | entrepreneur; worked out from grades and prerequisites when null (learn your way LW-8)
 interests: []            # For You filters, from a checked list (animals, games, music, home, transport, space, nature)
 syllabus_links:          # CAPS topic references
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
@@ -487,3 +486,4 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.20 | 2026-12-18 | AI Lab AI-a1: the `ai_lab` and `junior` site switches and modules, `ai_lab_sound` and `ai_lab_camera` behind their legal switches (migration 0277); `ai: []` names AI Lab trainers until the topics come |
 | 1.21 | 2026-12-18 | Logged from the planning chat: §3 front office "Learn your way" line (spec `docs/specs/learn-your-way.md`); §6 repo layout `content/paths`; lesson format `level` (optional override) and `interests` |
 | 1.22 | 2026-12-19 | Lesson format: optional `level` (learn your way LW-8); left out, the build works it out from phase, grades, hardware, AI and prerequisites and lists each lesson's level in the build log |
+| 1.23 | 2026-12-19 | Lesson format: `interests` built (learn your way LW-13), facts left out of `translated_from`; a repeated `level` line removed |

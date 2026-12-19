@@ -8,6 +8,7 @@ history: "Linus Yale Jr. patented his pin tumbler lock in 1861; most front-door 
 home_question: "What is one account in our family that needs a stronger password or a second step?"
 cyber: [passwords-and-code-words, two-step-verification]
 electronics: [microcontroller, servo]
+interests: [home]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Senior Phase)
     topic: Builds on Grades 7-9 - variables, loops, conditions and lists (Book 3 is for Grades 10-12 and adults)

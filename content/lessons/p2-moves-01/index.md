@@ -8,6 +8,7 @@ history: "In 2006, a games console came with a motion-sensing controller, and mi
 home_question: "What moves did your AI learn, and which two did it mix up?"
 ai: [movement, what-ai-is, how-ai-learns, data-and-more-data]
 electronics: [microcontroller]
+interests: [games, music]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Microcontrollers - input, process and output with a block programming interface (2021 draft, to confirm)

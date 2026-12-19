@@ -8,6 +8,7 @@ history: "The first GPS satellite was launched in 1978. Phones began finding the
 home_question: "Which apps on our phones can see where we are, and do they need to?"
 cyber: [location-sharing]
 electronics: [microcontroller, radio-bluetooth]
+interests: [games]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: C.1-C.4 algorithms, code, carry out and debug; events and timers

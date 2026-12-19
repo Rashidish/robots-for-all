@@ -8,6 +8,7 @@ history: "In the early 1960s, scientists in the United States first tracked wild
 home_question: "How could a collar tell grazing from running, and why would a ranger want to know?"
 ai: [sensors, data-and-more-data, robots-and-ai-together]
 electronics: [microcontroller]
+interests: [animals, nature]
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Microcontrollers - sensors and outputs; solving a real problem (2021 draft, to confirm)
