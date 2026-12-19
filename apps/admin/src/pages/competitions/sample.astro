@@ -1,0 +1,104 @@
+---
+// Competitions → Sample event (owner, 2026-12-19; migration 0292): the Rhino Patrol Challenge for
+// the events video, seen only on the drafts preview. A super admin sets the drafts key (the same
+// value as DRAFTS_SITE_KEY on the drafts deployment, docs/deploy.md §8c), makes the sample event
+// (made-up teams, free tickets) and removes it after filming. Every action is in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import { hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!hasRole(roles, 'super_admin')) return Astro.redirect('/', 303);
+
+interface Board {
+  drafts_key_set_at: string | null;
+  event: { id: string; name: string; status: string; teams: number } | null;
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let r: { error: { message: string } | null } = { error: null };
+  if (action === 'key')
+    r = await supabase.rpc('set_drafts_site_key', { p_key: String(form.get('key') ?? '').trim() });
+  else if (action === 'make') r = await supabase.rpc('make_sample_event');
+  else if (action === 'remove') r = await supabase.rpc('remove_sample_event');
+  if (r.error) {
+    error = r.error.message;
+    Astro.response.status = 400;
+  } else notice = action === 'key' ? 'Drafts key saved.' : 'Done.';
+}
+
+const { data, error: readError } = await supabase.rpc('sample_event_back_office');
+const b = data as Board | null;
+const drafts = 'https://drafts.robotsforall.org.za';
+---
+
+<Admin title="Sample event">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    The <strong>Rhino Patrol Challenge</strong> is a sample event for filming: the sample Rhino
+    Patrol Club, eight made-up teams with nicknames and free spectator tickets. No real people's
+    data. It is seen only on the drafts preview. The live site doesn't show it, even by link,
+    because the database shows a sample event only to requests carrying the drafts key.
+  </p>
+  {b && (
+    <>
+      <h2>Drafts key</h2>
+      <p>
+        {b.drafts_key_set_at
+          ? `Set on ${new Date(b.drafts_key_set_at).toLocaleString('en-ZA')}.`
+          : 'Not set yet: nobody can see the sample event.'}{' '}
+        Make a random key of at least 32 characters, save it in Cloudflare as
+        <code>DRAFTS_SITE_KEY</code> for the drafts deployment only (docs/deploy.md §8c), and save
+        the same key here. Only its fingerprint is kept.
+      </p>
+      <form method="post" class="settings">
+        <input type="hidden" name="action" value="key" />
+        <label>
+          Drafts key
+          <input
+            type="password"
+            name="key"
+            minlength="32"
+            maxlength="200"
+            required
+            autocomplete="off"
+          />
+        </label>
+        <button type="submit">Save the drafts key</button>
+      </form>
+
+      <h2>The sample event</h2>
+      {b.event ? (
+        <>
+          <p>
+            <strong>{b.event.name}</strong>: {b.event.status}, {b.event.teams} teams. Open it on the
+            drafts preview: <a href={`${drafts}/competitions/event/?c=${b.event.id}`}>event day</a>,{' '}
+            <a href={`${drafts}/competitions/tickets/?c=${b.event.id}`}>ticket setup</a>,{' '}
+            <a href={`${drafts}/competitions/screen/?c=${b.event.id}&full=1`}>big screen</a>.
+          </p>
+          <form method="post">
+            <input type="hidden" name="action" value="remove" />
+            <button type="submit">Remove the sample event</button>
+          </form>
+        </>
+      ) : (
+        <form method="post">
+          <input type="hidden" name="action" value="make" />
+          <button type="submit">Make the sample event</button>
+        </form>
+      )}
+    </>
+  )}
+</Admin>

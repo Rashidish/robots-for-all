@@ -154,6 +154,19 @@ Do these once, in this order:
    save the token as the repository secrets `ZAP_ACCESS_CLIENT_ID` and
    `ZAP_ACCESS_CLIENT_SECRET`. Until then the run skips with a notice. A new high-risk finding
    fails the run: tell the builder, or accept it in `.zap/rules.tsv` with a reason and a date.
+8c. **The drafts key** (sample events, event builder EVENTS-VIDEO, migration 0292): sample events
+   such as the *Rhino Patrol Challenge* are seen only on the drafts preview. The drafts site's
+   `/db/` function adds a secret marker to every request and the database shows sample events
+   only when the marker matches; the live site never sends it, and a browser can't add it.
+   1. Make a random key of at least 32 characters, e.g. `openssl rand -base64 36`.
+   2. In Workers & Pages → `robot-for-all` → **Settings → Variables and Secrets**, choose the
+      **Preview** environment (never Production) and add the secret `DRAFTS_SITE_KEY` with the key.
+      The Preview environment covers every non-production branch, so any other preview
+      deployment also gets the key; keep those behind Access as well.
+   3. Redeploy the drafts branch (re-run the latest Deploy run) so the function picks it up.
+   4. In the back office, **Competitions → Sample event**, paste the same key and save. Only its
+      fingerprint is kept. Then *Make the sample event*, and *Remove* it after filming.
+   To change the key, repeat steps 1 to 4. Until both are set, nobody sees sample events.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
 10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add
