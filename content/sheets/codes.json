@@ -855,6 +855,39 @@
       "I can say who I should never give a one-time code to"
     ]
   },
+  "p2-collar-01-9696ba": {
+    "lesson": "p2-collar-01",
+    "lang": "en",
+    "title": "A rhino collar that knows grazing from running",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 4
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can train an AI on grazing, walking and running movements",
+      "I can make the micro:bit show and count each behaviour",
+      "I can say why a running alert could help a ranger",
+      "I can say what a collar AI could get wrong"
+    ]
+  },
   "p2-display-01-a1c9a9": {
     "lesson": "p2-display-01",
     "lang": "en",
@@ -919,6 +952,39 @@
       "I can follow two variables over many rounds in my program",
       "I can explain what a money mule is and why it is a crime",
       "I can say what I do if someone asks to use my bank account"
+    ]
+  },
+  "p2-fall-01-e346c7": {
+    "lesson": "p2-fall-01",
+    "lang": "en",
+    "title": "A fall alarm that learns",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 4
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can train an AI to tell a fall from other moves",
+      "I can make the micro:bit sound an alarm that a person can cancel",
+      "I can count missed falls and false alarms",
+      "I can explain who should test a fall alarm before it is used"
     ]
   },
   "p2-gears-01-fcf10b": {
@@ -1373,6 +1439,39 @@
       "I can join two holes with a wire",
       "I can follow the step-by-step guide until every step is ticked",
       "I can use Help to find out how to do something in the lab"
+    ]
+  },
+  "p2-learner-01-4b19e7": {
+    "lesson": "p2-learner-01",
+    "lang": "en",
+    "title": "A robot that learns a maze",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can find the shortest way through a maze and count its steps",
+      "I can explain how the robot learns from points",
+      "I can change the rewards and say what changed",
+      "I can say why a real robot should learn in a safe place first"
     ]
   },
   "p2-light-01-7af5b5": {
@@ -2260,6 +2359,39 @@
       "I can send a request and an answer between two micro:bits",
       "I can use an if block to act on APPROVE or CANCEL",
       "I can say what I do when a caller asks me to approve something"
+    ]
+  },
+  "p2-recycle-01-df6329": {
+    "lesson": "p2-recycle-01",
+    "lang": "en",
+    "title": "A recycling sorter that learns",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 4
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can say which sensor readings change for each material",
+      "I can train an AI to sort four kinds of recycling",
+      "I can explain why the sorter mixes up two materials",
+      "I can say how sorting recycling helps"
     ]
   },
   "p2-redflag-01-a8c8c9": {
