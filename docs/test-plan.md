@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.60 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.61 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -197,6 +197,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B467 | **Shared templates** (EV-l1): on a cheap phone, as a club's organiser, offer a saved template with a line about it. In the back office (Events → Shared templates), decline it with a note, then offer again and list it. As another school's organiser, is it shown with the club's name, does Use this template fill the cart, and can the club take it down at once? Does it read well at 360 px and with a screen reader? | |
 | B468 | **Co-hosts** (EV-l2a): on a cheap phone, as a school's organiser, make a co-host code for an open event and give it to a club's organiser, who joins on their own phone. Does each see only its own teams? Choose the club's branding to lead: do the event's pages, sheets and big screen show the club first? Remove the club: does its branding stop leading at once? Does it read well at 360 px and with a screen reader? | |
 | B469 | **Foundation event menu** (EV-l3a): in the back office (People → Foundations), record a foundation's menu from its licence: two items included, one paid per event. As the foundation's admin on a cheap phone, open an event's services: are only those three shown, do the included ones say *In your licence* and cost nothing, and is the total right? Does it read well at 360 px and with a screen reader? | |
+| B470 | **Ring-fence levels** (EV-l4): in the back office, set a foundation's events to *Invite only*. As its admin on a cheap phone, make an event from a published template for invited partners: does a partner school join with the event's code, does the event stay off the public list and search, and is a public page refused with a clear message? Does the console list the event as *invite only*? Does it read well at 360 px and with a screen reader? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -634,6 +635,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.58 | 2026-12-19 | B467: shared templates |
 | 4.59 | 2026-12-19 | B468: co-hosts |
 | 4.60 | 2026-12-19 | B469: foundation event menu |
+| 4.61 | 2026-12-19 | B470: ring-fence levels |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |

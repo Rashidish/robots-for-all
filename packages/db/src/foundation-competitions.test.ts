@@ -108,6 +108,37 @@ describe('foundation competitions and events (FO-38, FO-39)', () => {
     expect(row).toEqual({ events: 'open', open_event_fee_zar: 500 });
   });
 
+  it('keep each event within the ring-fence level the licence allows (EV-64)', async () => {
+    await switches(true, 'members_only');
+    const id = await save({ format: 'robot_timed' });
+    await t.owner(`insert into public.event_templates (id, version, format) values
+      ('league-run', 1, 'robot_timed')`);
+    await t.as(LEAD, `select public.set_competition_template($1, 'league-run', 1)`, [id]);
+    const set = (sql: string) =>
+      t.owner(`update public.competitions set ${sql} where id = $1`, [id]);
+    await expect(set(`visibility = 'public'`)).rejects.toThrow(/open events with a public page/);
+    await expect(set(`visibility = 'invited'`)).rejects.toThrow(/invite-only events/);
+    await expect(set(`entry = 'invited'`)).rejects.toThrow(/own centres and classes/);
+
+    await switches(true, 'invite_only');
+    await set(`entry = 'invited', visibility = 'invited'`);
+    await expect(set(`visibility = 'public'`)).rejects.toThrow(/open events with a public page/);
+    const levels = await one(
+      t.as<{ l: { highest: string; events: { id: string; level: string }[] } }>(
+        LEAD,
+        `select public.foundation_event_levels($1) as l`,
+        [org]
+      )
+    );
+    expect(levels.l).toEqual({
+      highest: 'invite_only',
+      events: [{ id, name: 'Centre Cup', level: 'invite_only' }]
+    });
+
+    await switches(true, 'open', 500);
+    await set(`entry = 'open', visibility = 'public'`);
+  });
+
   it('stop with the foundations legal switch and the organiser_foundation switch', async () => {
     await switches(true, 'off');
     await t.as(

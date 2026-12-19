@@ -975,6 +975,11 @@ test('a foundation admin sees the competitions and events its licence allows', a
         return reply(
           select.includes('events') ? [{ competitions: true, events: 'members_only' }] : []
         );
+      case '/db/rest/v1/rpc/foundation_event_levels':
+        return reply({
+          highest: 'members_only',
+          events: [{ id: 'e1', name: 'Centre League Day', level: 'members_only' }]
+        });
       default:
         return reply(url.pathname.includes('/rpc/') ? null : []);
     }
@@ -984,6 +989,9 @@ test('a foundation admin sees the competitions and events its licence allows', a
   const section = page.getByRole('region', { name: 'Competitions and events' });
   await expect(section.getByText(/centre against centre/)).toBeVisible();
   await expect(section.getByText(/for your own centres and classes\.$/)).toBeVisible();
+  await expect(section.getByTestId('event-levels')).toContainText(
+    'Centre League Day: members only'
+  );
   await expect(
     section.getByRole('link', { name: 'Set up a competition or event' })
   ).toHaveAttribute('href', '/competitions/');

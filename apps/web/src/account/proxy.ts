@@ -601,6 +601,8 @@ export const RPC = new Set([
   'my_cohosted_events',
   'cohost_report',
   'event_hosts',
+  // EV-l4: ring-fence levels (migration 0307).
+  'foundation_event_levels',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',
