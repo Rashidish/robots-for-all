@@ -39,6 +39,7 @@ const ANON_FUNCTIONS = [
   'competition_sponsor',
   'competitions_list',
   'confirm_enrolment',
+  'count_ai_models',
   'count_competition_view',
   'count_guide_events',
   'count_home_view',
