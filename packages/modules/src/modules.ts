@@ -276,6 +276,8 @@ export const MODULES: readonly ModuleDef[] = [
   m({ id: 'event_exhibition', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   // EV-k3b: the volunteer shifts block (migration 0297).
   m({ id: 'event_shifts', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-k3c: the feedback survey block (migration 0298).
+  m({ id: 'event_feedback', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({
     id: 'event_door_sales',
     group: 'competitions',

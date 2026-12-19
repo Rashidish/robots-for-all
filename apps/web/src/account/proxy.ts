@@ -560,6 +560,13 @@ export const RPC = new Set([
   'cancel_session_booking',
   'my_session_bookings',
   'event_now_next',
+  // EV-k3c: the feedback survey block (migration 0298).
+  'event_feedback',
+  'events_with_feedback',
+  'save_feedback_question',
+  'delete_feedback_question',
+  'set_feedback_open',
+  'answer_feedback',
   // EV-k3b: the volunteer shifts block (migration 0297).
   'event_shifts',
   'events_with_shifts',
