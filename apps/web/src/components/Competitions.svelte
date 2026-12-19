@@ -137,6 +137,8 @@
   let withShifts = $state<readonly string[]>([]);
   // EV-k3c: and the events whose survey this person can answer (or runs) a Feedback link.
   let withFeedback = $state<readonly string[]>([]);
+  // EV-k3d: and the events with a published impact report an Impact link (signed out too).
+  let withImpact = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -218,6 +220,10 @@
         .rpc<string[]>('events_with_feedback')
         .then((ids) => (withFeedback = ids ?? []))
         .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_impact')
+        .then((ids) => (withImpact = ids ?? []))
+        .catch(() => undefined);
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -241,6 +247,13 @@
       body: '{}'
     })
       .then(async (r) => (withExhibition = r.ok ? ((await r.json()) as string[]) : []))
+      .catch(() => undefined);
+    void fetch('/db/rest/v1/rpc/events_with_impact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(async (r) => (withImpact = r.ok ? ((await r.json()) as string[]) : []))
       .catch(() => undefined);
   }
 
@@ -490,6 +503,9 @@
           {#if withFeedback.includes(c.id)}
             <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link')}</a></p>
           {/if}
+          {#if withImpact.includes(c.id)}
+            <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link')}</a></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -573,6 +589,7 @@
           <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link_edit')}</a></p>
           <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link_edit')}</a></p>
           <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link_edit')}</a></p>
+          <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link_edit')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

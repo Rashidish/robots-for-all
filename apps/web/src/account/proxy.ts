@@ -560,6 +560,12 @@ export const RPC = new Set([
   'cancel_session_booking',
   'my_session_bookings',
   'event_now_next',
+  // EV-k3d: the post-event impact report block (migration 0299).
+  'event_impact',
+  'event_impact_public',
+  'events_with_impact',
+  'save_impact_story',
+  'publish_event_impact',
   // EV-k3c: the feedback survey block (migration 0298).
   'event_feedback',
   'events_with_feedback',

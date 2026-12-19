@@ -738,7 +738,9 @@ const KNOWN = new Set([
   // Shifts are the staff's roster, apart from the day's runs (EV-k3b).
   'volunteer_shifts',
   // The survey comes after the event and changes nothing in it (EV-k3c).
-  'feedback_survey'
+  'feedback_survey',
+  // The impact report reads the event's records after it and changes nothing (EV-k3d).
+  'impact_report'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
