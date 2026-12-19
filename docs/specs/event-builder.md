@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.40 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.41 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -251,6 +251,7 @@ One PR per step; ⏸ marks a stop for review.
 | 0.38 | 2026-12-19 | EV-i4a built: the refund rule, per-seat refunds that free seats, automatic refunds for a cancelled event, card refunds queued for the shop service, door refunds in the cash-up, ticket transfers, the organiser's dashboard and payout lines (migration 0287) (Claude Code) |
 | 0.39 | 2026-12-19 | EV-i4b built: card refunds sent hourly by the shop service to the provider that took the payment, each answer recorded (Claude Code) |
 | 0.40 | 2026-12-19 | EV-i4c built: refunds and transfers on the buyer's ticket page, the transferred ticket's page, the organiser's refund rule, refunds, dashboard and payout statement (CSV and printable page, in place of a PDF), and door refunds (Claude Code) |
+| 0.41 | 2026-12-19 | EV-j1 built: the five event modules checked by the server (migration 0288), the booking fee off with its module, and the priced event services: items, packages, discounts per kind of organiser, sponsors, the organiser's order and the paid-before-opening check (Claude Code) |
 | 0.33 | 2026-12-19 | EV-i1 built: tickets in the database and the shop service (EV-39, EV-41, EV-42, EV-46, EV-48): ticket types, orders through `/shop/tickets` with name and email only, one pass per seat, card holds and verified payments, invoice bookings, complimentary and sponsored tickets, the waiting list, booking fees per kind of organiser (none set), our own events free unless allowed, outside organisers paid into their own linked account; legal switches `event_payments` and `event_payments_external` (migration 0284) (Claude Code) |
 | 0.32 | 2026-12-19 | EV-h3 built: the pass unlocks roles for the day (organiser's switch; the desk and organisers never lock), live attendance for the organiser, arrivals counted for impact reporting (`event_arrivals`), *Public page* and *Share* on event day and each pass (migration 0283). EV-40's *Open in the app*: the installed app opens our links itself, and the public card links to the event passes (Claude Code) |
 | 0.31 | 2026-12-19 | EV-h2 built: the pass screens: *My event passes* (changing QR, self check-in, printed pass), the check-in desk's scanner with passes kept on the phone, member ticks and a queue sent when back online, and the desk screen's self check-in code (migration 0282) (Claude Code) |

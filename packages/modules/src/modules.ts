@@ -263,6 +263,39 @@ export const MODULES: readonly ModuleDef[] = [
     feature: 'prizes',
     dependsOn: ['competitions']
   }),
+  // Event services (event builder EV-50, migration 0288): each on or off for the platform, per
+  // kind of organiser and per organisation. Paid tickets and door sales also wait for the legal
+  // switch event_payments; event_services_pricing starts off for every kind of organisation until
+  // the owner sets the prices (EV-47).
+  m({ id: 'event_checkin_qr', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  m({ id: 'event_tickets', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  m({
+    id: 'event_door_sales',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['event_tickets']
+  }),
+  m({
+    id: 'event_booking_fee',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['event_tickets']
+  }),
+  m({
+    id: 'event_services_pricing',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['competitions'],
+    // Off for every kind of organisation until the owner sets the prices and switches it on.
+    defaults: {
+      school: false,
+      club: false,
+      family: false,
+      foundation: false,
+      organiser: false,
+      none: false
+    }
+  }),
   // Families
   m({ id: 'parent_engagement', group: 'families', kind: 'addon', dependsOn: ['accounts'] }),
   ...(['whatsapp', 'sms', 'email'] as const).map((channel) =>
