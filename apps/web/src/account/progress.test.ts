@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { SheetSummary } from '../lessons/answers';
-import { gridLessons, lessonTitle, phaseOf, type ProgressRecord, progressGrid } from './progress';
+import {
+  aiSummary,
+  gridLessons,
+  lessonTitle,
+  phaseOf,
+  type ProgressRecord,
+  progressGrid
+} from './progress';
 
 const sheets: Record<string, SheetSummary> = {
   'p1-crank-01-81feed': {
@@ -95,5 +102,42 @@ describe('progress from answer sheets', () => {
     expect(lessonTitle('p2-motor-01', sheets)).toBe('p2-motor-01');
     // An unknown sheet code still shows, without a total.
     expect(grid.get('l1')?.get('p2-motor-01')?.boxes).toBeNull();
+  });
+});
+
+describe('the class AI view (ai-lab AI-24)', () => {
+  it('filters the grid to the AI lessons and counts learners and AI badges, never samples', () => {
+    const grid = progressGrid(
+      [
+        rec({ id: 'a1', learner_id: 'a', lesson_id: 'p2-moves-01', sheet_code: 'unknown-a' }),
+        rec({ id: 'b1', learner_id: 'b', lesson_id: 'p1-crank-01' }),
+        rec({
+          id: 'c1',
+          learner_id: 'c',
+          lesson_id: 'p2-learner-01',
+          sheet_code: 'unknown-c',
+          i_can: [true, false]
+        })
+      ],
+      sheets
+    );
+    const ai = ['p2-moves-01', 'p2-learner-01'];
+    expect(gridLessons(grid, 'ai', ai)).toEqual(['p2-learner-01', 'p2-moves-01']);
+    expect(gridLessons(grid, 'ai')).toEqual([]);
+    // c's sheet has a "Not yet", so only a has done an AI lesson.
+    const s = aiSummary(grid, ['a', 'b', 'c'], ai, [
+      { learner_id: 'a', badge_id: 'ai-trainer' },
+      { learner_id: 'a', badge_id: 'ai-trainer' },
+      { learner_id: 'z', badge_id: 'robot-coach' }
+    ]);
+    expect(s).toEqual({
+      done: 1,
+      all: 3,
+      badges: [
+        { id: 'ai-trainer', n: 1 },
+        { id: 'fair-tester', n: 0 },
+        { id: 'robot-coach', n: 0 }
+      ]
+    });
   });
 });

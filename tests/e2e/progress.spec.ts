@@ -262,6 +262,93 @@ test.describe('progress (M5)', () => {
     expect(overflow).toBe(false);
   });
 
+  test('a teacher sees the class AI view: AI lessons and AI badges, never samples (AI-24)', async ({
+    page
+  }) => {
+    await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
+    await page.route('**/db/**', async (route) => {
+      const url = new URL(route.request().url());
+      switch (url.pathname) {
+        case '/db/rest/v1/organisation_staff':
+          return route.fulfill(
+            json([
+              {
+                role: 'teacher',
+                organisations: {
+                  id: 'o1',
+                  name: 'Sizwe Primary',
+                  kind: 'school',
+                  verified_at: '2026-11-25'
+                }
+              }
+            ])
+          );
+        case '/db/rest/v1/classes':
+          return route.fulfill(
+            json([
+              {
+                id: 'c1',
+                organisation_id: 'o1',
+                name: 'Grade 5B',
+                grade_band: '5-6',
+                language: 'en',
+                class_code: 'BCDFGH',
+                enrol_token: 'f'.repeat(32)
+              }
+            ])
+          );
+        case '/db/rest/v1/class_learners':
+          return route.fulfill(
+            json(
+              url.searchParams.get('class_id')
+                ? [
+                    { learner_id: 'l1', learners: { nickname: 'Thandi R' } },
+                    { learner_id: 'l2', learners: { nickname: 'Rocket' } },
+                    { learner_id: 'l3', learners: { nickname: 'Sipho' } }
+                  ]
+                : [{ class_id: 'c1' }]
+            )
+          );
+        case '/db/rest/v1/sheet_records':
+          return route.fulfill(
+            json([
+              record({ id: 'r1', learner_id: 'l1', lesson_id: 'p2-moves-01', sheet_code: 'x' }),
+              record({ id: 'r2', learner_id: 'l2', lesson_id: 'p1-crank-01' })
+            ])
+          );
+        case '/db/rest/v1/badge_awards':
+          return route.fulfill(
+            json([
+              {
+                id: 'a1',
+                learner_id: 'l1',
+                badge_id: 'ai-trainer',
+                awarded_at: '2026-12-19T09:00:00Z'
+              }
+            ])
+          );
+        default:
+          return route.fulfill(json(url.pathname.includes('/rpc/') ? null : []));
+      }
+    });
+
+    await page.goto('/account/');
+    await page.locator('summary', { hasText: 'Grade 5B' }).click();
+    await page.locator('summary', { hasText: /^Progress$/ }).click();
+    await page.getByLabel('Phase').selectOption('ai');
+    const view = page.getByTestId('class-ai');
+    await expect(view).toContainText('1 of 3 learners have done an AI lesson.');
+    await expect(view).toContainText('AI Trainer: 1');
+    await expect(view).toContainText('Fair Tester: 0');
+    // Only the AI lesson is in the grid now.
+    await expect(
+      page.getByRole('columnheader', { name: /Teach a micro:bit your moves/ })
+    ).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: /crank/i })).toHaveCount(0);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+    expect(overflow).toBe(false);
+  });
+
   test('a parent sees their child’s lessons and what is “Not yet”', async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem('rfa-session', s), SESSION);
     await page.route('**/db/**', async (route) => {

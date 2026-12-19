@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.22 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.23 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -130,3 +130,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.20 | 2026-12-19 | AI-f5a: AI Unplugged cards, four printable activities counted in paper use (AI-22; migration 0279) (Claude Code) |
 | 0.21 | 2026-12-19 | AI-f6a: models trained counted anonymously for impact reports (AI-26; migration 0280) (Claude Code) |
 | 0.22 | 2026-12-19 | AI-f7a: AI lessons and the AI Lab link teachers to the AI and robotics course (AI-24) (Claude Code) |
+| 0.23 | 2026-12-19 | AI-f7b: the class view of AI in class progress: AI lessons done and AI badges, counts only (AI-24) (Claude Code) |

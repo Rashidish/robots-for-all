@@ -29,7 +29,13 @@ export const GET: APIRoute = async () => {
     }
   }
   const all = { ...(past as Record<string, SheetSummary>), ...current };
-  return new Response(JSON.stringify({ current: Object.keys(current).sort(), sheets: all }), {
+  // The AI lessons (ai-lab AI-24): the teacher's class view filters the grid to them. Empty while
+  // the AI Lab is off, since its lessons leave the site then (AI-3).
+  const ai = lessons
+    .filter((l) => l.data.ai.length > 0)
+    .map((l) => l.id)
+    .sort();
+  return new Response(JSON.stringify({ current: Object.keys(current).sort(), sheets: all, ai }), {
     headers: { 'content-type': 'application/json' }
   });
 };

@@ -66,19 +66,30 @@ export function progressGrid(
 /** Python pathway lessons (python-pathway PY-7): p2-python-01 to -12 and p3-python-01 to -04. */
 export const isPython = (lessonId: string) => /^p[23]-python-\d{2}$/.test(lessonId);
 
+/** A grid filter: every lesson, one phase, the Python pathway or the AI lessons. */
+export type GridFilter = number | 'python' | 'ai' | null;
+
 /**
- * The lessons that appear in the grid, in lesson order: all of them, one phase's, or the Python
- * pathway's (PY-7: teachers see the track in class progress).
+ * The lessons that appear in the grid, in lesson order: all of them, one phase's, the Python
+ * pathway's (PY-7: teachers see the track in class progress) or the AI lessons (ai-lab AI-24),
+ * which the site lists in sheets.json.
  */
 export function gridLessons(
   grid: Map<string, Map<string, Cell>>,
-  phase: number | 'python' | null
+  phase: GridFilter,
+  aiLessons: readonly string[] = []
 ): string[] {
   const ids = new Set<string>();
   for (const row of grid.values()) for (const id of row.keys()) ids.add(id);
   return [...ids]
     .filter((id) =>
-      phase === null ? true : phase === 'python' ? isPython(id) : phaseOf(id) === phase
+      phase === null
+        ? true
+        : phase === 'python'
+          ? isPython(id)
+          : phase === 'ai'
+            ? aiLessons.includes(id)
+            : phaseOf(id) === phase
     )
     .sort();
 }
@@ -94,4 +105,31 @@ export function lessonTitle(
     (all.find((s) => s.lang === lang) ?? all.find((s) => s.lang === 'en') ?? all[0])?.title ??
     lessonId
   );
+}
+
+/** The AI badges (ai-lab AI-25), shown with the class's AI lessons. */
+export const AI_BADGES = ['ai-trainer', 'fair-tester', 'robot-coach'] as const;
+
+/**
+ * The class's AI view (AI-24): how many learners have done at least one AI lesson (done on the
+ * answer sheet, not "Not yet") and how many hold each AI badge. Counts only, never samples.
+ */
+export function aiSummary(
+  grid: Map<string, Map<string, Cell>>,
+  learners: readonly string[],
+  aiLessons: readonly string[],
+  awards: readonly { learner_id: string; badge_id: string }[]
+): { done: number; all: number; badges: { id: string; n: number }[] } {
+  const done = learners.filter((l) =>
+    aiLessons.some((lesson) => grid.get(l)?.get(lesson)?.done)
+  ).length;
+  const badges = AI_BADGES.map((id) => ({
+    id,
+    n: new Set(
+      awards
+        .filter((a) => a.badge_id === id && learners.includes(a.learner_id))
+        .map((a) => a.learner_id)
+    ).size
+  }));
+  return { done, all: learners.length, badges };
 }

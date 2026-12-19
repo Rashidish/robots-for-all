@@ -7333,5 +7333,9 @@
   "ai_unplug_card_number": "Card {n}",
   "lesson_ai_course_title": "Teaching AI?",
   "lesson_ai_course_about": "The free, self-paced teacher course:",
-  "ai_teachers_course": "For teachers, the free self-paced course:"
+  "ai_teachers_course": "For teachers, the free self-paced course:",
+  "progress_ai": "AI lessons",
+  "progress_ai_done": "{done} of {all} learners have done an AI lesson.",
+  "progress_ai_badge": "{badge}: {n}",
+  "progress_ai_note": "From answer sheets and badges only: the AI Lab keeps learners' examples and models on their own phones, so nobody sees them here."
 }
