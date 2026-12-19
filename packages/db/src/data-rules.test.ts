@@ -42,7 +42,9 @@ const ANON_FUNCTIONS = [
   'count_ai_models',
   'count_competition_view',
   'cancel_ticket_order',
+  'event_programme',
   'event_tickets',
+  'events_with_programme',
   'my_waitlist_place',
   'ticket_order_by_link',
   // EV-i4a: a refund or transfer by the order's link, and a transferred ticket's link.
