@@ -153,6 +153,9 @@
               <a href={`../event/?c=${p.competition}`}>{t('comp_event_title')}</a> ·
               <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a> ·
               <a href={`../screen/?c=${p.competition}`}>{t('comp_screen_link')}</a>
+              {#if (p.roles ?? []).some((r) => r === 'door_sales' || r === 'organiser')}
+                · <a href={`../door/?c=${p.competition}`}>{t('comp_door_title')}</a>
+              {/if}
             </p>
           {/if}
           <ShareEvent id={p.competition} name={p.title ?? ''} {labels} />

@@ -1,10 +1,11 @@
 // Starts the event day page on /competitions/event/, the big screen on /competitions/screen/ and
 // the badges to print on /competitions/badges/ and the organiser's exports on
 // /competitions/exports/ and the adult's event passes on /competitions/passes/ and the organiser's
-// tickets on /competitions/tickets/ and a buyer's ticket order on /competitions/ticket/ (loaded on
-// demand).
+// tickets on /competitions/tickets/, a buyer's ticket order on /competitions/ticket/ and the door
+// phone on /competitions/door/ (loaded on demand).
 import { mount } from 'svelte';
 import Badges from '../components/Badges.svelte';
+import DoorSales from '../components/DoorSales.svelte';
 import BigScreen from '../components/BigScreen.svelte';
 import EventDay from '../components/EventDay.svelte';
 import EventExports from '../components/EventExports.svelte';
@@ -16,7 +17,7 @@ import type { ScreenVoice } from './callouts';
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  page: 'event' | 'screen' | 'badges' | 'exports' | 'passes' | 'tickets' | 'ticket',
+  page: 'event' | 'screen' | 'badges' | 'exports' | 'passes' | 'tickets' | 'ticket' | 'door',
   voice: ScreenVoice | null = null
 ): void {
   target.replaceChildren();
@@ -26,5 +27,6 @@ export function start(
   else if (page === 'passes') mount(EventPasses, { target, props: { labels } });
   else if (page === 'tickets') mount(TicketSetup, { target, props: { labels } });
   else if (page === 'ticket') mount(TicketPage, { target, props: { labels } });
+  else if (page === 'door') mount(DoorSales, { target, props: { labels } });
   else mount(BigScreen, { target, props: { labels, voice } });
 }

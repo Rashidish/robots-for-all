@@ -47,6 +47,7 @@ const pages = [
   '/competitions/passes/',
   '/competitions/tickets/',
   '/competitions/ticket/',
+  '/competitions/door/',
   '/events/register/',
   '/courses/crr-foundation/',
   '/courses/crr-foundation/ct-unplugged/',

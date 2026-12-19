@@ -18,6 +18,7 @@
     typePayload,
     typeProblems
   } from '../competitions/tickets';
+  import DoorCashups from './DoorCashups.svelte';
   import ShareEvent from './ShareEvent.svelte';
 
   interface Props {
@@ -371,6 +372,7 @@
         </table>
       </div>
     {/if}
+    <DoorCashups {id} {labels} />
   {/if}
 </div>
 
