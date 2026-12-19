@@ -5,6 +5,9 @@
   // the results are confirmed; it turns through them by itself. With &table=<n> it shows one
   // table, large, on a phone beside it. Team names and nicknames only. It asks for news every 20
   // seconds and keeps the last state, so a dropped connection doesn't blank the screen.
+  // Projector mode (event builder EV-51): ?full=1 or the Full screen button fills the whole
+  // screen (no site header or menu, text sized to the screen), in the browser's full-screen view
+  // where it has one; Escape leaves it. The screen is kept awake while the page is shown.
   import { onDestroy, onMount } from 'svelte';
   import EventBrand from './EventBrand.svelte';
   import { type Branding, loadBranding, shows } from '../competitions/branding';
@@ -27,6 +30,7 @@
   import { browserSpeaker, type Speaker } from '../junior/one-voice';
   import { clipSpeaker } from '../voice/clip-speaker';
   import { canPlayOpus } from '../voice/opus';
+  import { keepAwake, wantsProjector, withProjector } from '../competitions/projector';
 
   interface Props {
     labels: Record<string, string>;
@@ -53,6 +57,11 @@
   let view = $state(0);
   let stale = $state(false);
   let problem = $state('');
+  let projector = $state(false);
+  // In the browser's own full-screen view (not every browser or TV has one).
+  let browserFull = $state(false);
+  let root = $state<HTMLElement | undefined>();
+  const canFill = () => typeof document !== 'undefined' && !!document.fullscreenEnabled;
   const VIEWS = ['deck', 'board', 'bracket', 'schedule', 'awards'] as const;
   const views = $derived(
     VIEWS.filter((v) =>
@@ -159,10 +168,44 @@
     if (say && speaker) speaker.speak(t(say), () => {});
   }
 
+  function remember(on: boolean) {
+    history.replaceState(history.state, '', location.pathname + withProjector(location.search, on));
+  }
+  function enterProjector() {
+    projector = true;
+    remember(true);
+    if (canFill() && root && !document.fullscreenElement)
+      root.requestFullscreen().catch(() => {
+        // Refused (no tap, or a TV browser without it): the layout still fills the window.
+      });
+  }
+  function exitProjector() {
+    projector = false;
+    remember(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }
+  function onFullChange() {
+    const was = browserFull;
+    browserFull = !!document.fullscreenElement;
+    // Leaving the browser's full-screen view (its own Escape) leaves projector mode too.
+    if (was && !browserFull && projector) {
+      projector = false;
+      remember(false);
+    }
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && projector && !browserFull) exitProjector();
+  }
+
   let ticker: ReturnType<typeof setInterval> | undefined;
   let poller: ReturnType<typeof setInterval> | undefined;
   let turner: ReturnType<typeof setInterval> | undefined;
+  let stopAwake = () => {};
   onMount(() => {
+    projector = wantsProjector(location.search);
+    stopAwake = keepAwake(navigator, document);
+    document.addEventListener('fullscreenchange', onFullChange);
+    document.addEventListener('keydown', onKey);
     const q = new URLSearchParams(location.search);
     id = q.get('c') ?? '';
     const n = Number(q.get('table'));
@@ -177,6 +220,11 @@
     turner = setInterval(() => (view += 1), 15_000);
   });
   onDestroy(() => {
+    stopAwake();
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('fullscreenchange', onFullChange);
+      document.removeEventListener('keydown', onKey);
+    }
     clearInterval(ticker);
     clearInterval(poller);
     clearInterval(turner);
@@ -184,7 +232,25 @@
   });
 </script>
 
-<div class="screen" class:one={table !== null}>
+<div
+  class="screen"
+  class:one={table !== null}
+  class:projector
+  bind:this={root}
+  data-testid="big-screen"
+>
+  <div class="controls">
+    {#if !projector || (!browserFull && canFill())}
+      <button type="button" class="full" data-testid="screen-full" onclick={enterProjector}>
+        {t('comp_screen_full')}
+      </button>
+    {/if}
+    {#if projector}
+      <button type="button" class="full" data-testid="screen-full-exit" onclick={exitProjector}>
+        {t('comp_screen_full_exit')}
+      </button>
+    {/if}
+  </div>
   {#if problem}<p role="alert">{problem}</p>{/if}
   {#if display}
     <header>
@@ -306,5 +372,41 @@
   }
   .awards {
     font-size: 1.3em;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .full {
+    font-size: 0.6em;
+    min-height: 44px;
+  }
+  /* Projector mode (EV-51): the whole screen, above the site's header and menu, with text sized
+     to the screen's height so it reads from the back of a hall (landscape, 16:9 and 4:3). */
+  .projector {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: auto;
+    background: var(--color-bg);
+    color: var(--color-text);
+    padding: 2vmin 3vmin;
+    font-size: clamp(1.25rem, 4.2vmin, 6rem);
+  }
+  .projector .controls {
+    position: absolute;
+    top: 1vmin;
+    right: 1vmin;
+  }
+  .projector .full {
+    font-size: 0.35em;
+  }
+  .projector .tables {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32vmin), 1fr));
+  }
+  .projector.one {
+    font-size: clamp(1.5rem, 9vmin, 10rem);
   }
 </style>
