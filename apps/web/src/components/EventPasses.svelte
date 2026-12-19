@@ -42,7 +42,9 @@
   const label = (p: EventPass) =>
     p.kind === 'team'
       ? `${t('comp_pass_team')}: ${p.team_name ?? ''}`
-      : `${t('comp_pass_staff')}: ${(p.roles ?? []).map((r) => t(`comp_pass_role_${r}`)).join(', ')}`;
+      : p.kind === 'ticket'
+        ? `${t('comp_pass_ticket')}: ${p.ticket ?? ''}`
+        : `${t('comp_pass_staff')}: ${(p.roles ?? []).map((r) => t(`comp_pass_role_${r}`)).join(', ')}`;
 
   async function load() {
     try {

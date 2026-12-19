@@ -1,0 +1,240 @@
+---
+// Competitions → Event tickets (event builder EV-42, EV-46, EV-48; migrations 0284, 0285).
+// Owners set the booking fee per kind of organiser and link an outside organiser's own payment
+// account (the money for their events goes there, never to us); competition managers let one of
+// our own events charge (our events are free by default). Paid tickets also wait for the legal
+// switches event_payments and event_payments_external (Legal switches page). Every change is in
+// the audit log. Ticket types themselves are set up on the site, on the event's Tickets page.
+import Admin from '../../layouts/Admin.astro';
+import { centsToRand, randToCents } from '../../lib/kits';
+import { canSeeEventTickets, hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canSeeEventTickets(roles)) return Astro.redirect('/', 303);
+const owner = hasRole(roles, 'owner');
+const manager = hasRole(roles, 'competition_manager');
+
+const KINDS = [
+  ['official', 'Our own events'],
+  ['organiser', 'Event organisers'],
+  ['foundation', 'Foundations']
+] as const;
+
+interface Board {
+  fees: { organiser: string; fixed_cents: number; percent_bp: number; updated_at: string }[];
+  accounts: {
+    organisation: string;
+    name: string;
+    provider: string;
+    can_split: boolean;
+    linked_at: string;
+  }[];
+  organisers: { id: string; name: string; kind: string; verified: boolean }[];
+  official: { id: string; name: string; status: string; charges_allowed: boolean; types: number }[];
+  switches: { event_payments: boolean; event_payments_external: boolean };
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const field = (k: string) => String(form.get(k) ?? '').trim();
+  const action = field('action');
+  let r: { error: { message: string } | null } = { error: null };
+  if (action === 'fee') {
+    const fixed = field('fixed') === '' ? 0 : randToCents(field('fixed'));
+    const percent = field('percent') === '' ? 0 : Number(field('percent'));
+    if (fixed === null || !Number.isFinite(percent) || percent < 0 || percent > 50)
+      error = 'Write the fixed fee in rand (e.g. 5 or 5.50) and the percentage from 0 to 50.';
+    else
+      r = await supabase.rpc('set_ticket_fee', {
+        p_organiser: field('organiser'),
+        p_fixed_cents: form.get('remove') ? null : fixed,
+        p_percent_bp: form.get('remove') ? null : Math.round(percent * 100)
+      });
+  } else if (action === 'account') {
+    r = await supabase.rpc('set_organiser_pay_account', {
+      p_org: field('organisation'),
+      p_provider: field('provider') || 'test',
+      p_account: form.get('remove') ? null : field('account'),
+      p_can_split: form.get('can_split') === 'on'
+    });
+  } else if (action === 'charges') {
+    r = await supabase.rpc('set_event_charges', {
+      p_comp: field('id'),
+      p_on: field('on') === 'true'
+    });
+  }
+  if (r.error) error = r.error.message;
+  else if (!error) notice = 'Saved.';
+  if (error) Astro.response.status = 400;
+}
+
+const { data, error: readError } = await supabase.rpc('ticket_back_office');
+const b = data as Board | null;
+const fee = (kind: string) => b?.fees.find((f) => f.organiser === kind);
+const site = 'https://robotsforall.org.za';
+---
+
+<Admin title="Event tickets">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  {b && (
+    <>
+      <p>
+        Paid tickets are <strong>{b.switches.event_payments ? 'on' : 'off'}</strong> for our own
+        events and <strong>{b.switches.event_payments_external ? 'on' : 'off'}</strong> for outside
+        organisers. They are switched on and off on the{' '}
+        <a href="/legal-switches/">Legal switches</a> page, once the lawyer has signed off the
+        ticket terms (lawyer review §3.9). Free and complimentary tickets need neither. Schools',
+        clubs', families' and class events always stay free.
+      </p>
+
+      <h2>Booking fees</h2>
+      <p>
+        Per paid ticket: a fixed amount, a percentage of the ticket price, or both. No fee is set
+        until you set one. On an outside organiser's event the fee comes off as a split payment
+        where their provider can split, otherwise it is invoiced to them monthly.
+      </p>
+      {KINDS.map(([kind, name]) => (
+        <form method="post" class="settings">
+          <fieldset>
+            <legend>{name}</legend>
+            <input type="hidden" name="action" value="fee" />
+            <input type="hidden" name="organiser" value={kind} />
+            <p>
+              Now:{' '}
+              {fee(kind)
+                ? `${centsToRand(fee(kind)?.fixed_cents ?? 0)} + ${((fee(kind)?.percent_bp ?? 0) / 100).toFixed(2)}%`
+                : 'no fee'}
+            </p>
+            {owner ? (
+              <>
+                <label>
+                  Fixed fee (R)
+                  <input
+                    name="fixed"
+                    inputmode="decimal"
+                    value={fee(kind) ? ((fee(kind)?.fixed_cents ?? 0) / 100).toFixed(2) : ''}
+                  />
+                </label>
+                <label>
+                  Percentage (%)
+                  <input
+                    name="percent"
+                    inputmode="decimal"
+                    value={fee(kind) ? ((fee(kind)?.percent_bp ?? 0) / 100).toFixed(2) : ''}
+                  />
+                </label>
+                <button type="submit">Save</button>{' '}
+                {fee(kind) && (
+                  <button type="submit" name="remove" value="1">
+                    No fee
+                  </button>
+                )}
+              </>
+            ) : (
+              <p>Only the owner sets booking fees.</p>
+            )}
+          </fieldset>
+        </form>
+      ))}
+
+      <h2>Organisers' payment accounts</h2>
+      <p>
+        An event organiser or foundation sells paid tickets only with its own account at our payment
+        provider linked here: the money goes straight to that account and never to Robots For All.
+        Write the provider's account reference as the provider gives it.
+      </p>
+      {b.accounts.length === 0 ? (
+        <p>No accounts linked yet.</p>
+      ) : (
+        <ul>
+          {b.accounts.map((a) => (
+            <li>
+              <strong>{a.name}</strong>: {a.provider},{' '}
+              {a.can_split ? 'split payments' : 'fee invoiced monthly'} · linked{' '}
+              {a.linked_at.slice(0, 10)}
+            </li>
+          ))}
+        </ul>
+      )}
+      {owner &&
+        (b.organisers.length === 0 ? (
+          <p>No event organisers or foundations yet.</p>
+        ) : (
+          <form method="post" class="settings">
+            <fieldset>
+              <legend>Link or remove an account</legend>
+              <input type="hidden" name="action" value="account" />
+              <label>
+                Organiser
+                <select name="organisation" required>
+                  {b.organisers.map((o) => (
+                    <option value={o.id}>
+                      {o.name} ({o.kind}
+                      {o.verified ? '' : ', not verified'})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Provider
+                <input name="provider" value="test" pattern="[a-z0-9_]{2,30}" required />
+              </label>
+              <label>
+                Account reference
+                <input name="account" maxlength="200" />
+              </label>
+              <label>
+                <input type="checkbox" name="can_split" /> The provider takes our fee off as a split
+                payment
+              </label>
+              <button type="submit">Link the account</button>{' '}
+              <button type="submit" name="remove" value="1">
+                Remove the account
+              </button>
+            </fieldset>
+          </form>
+        ))}
+
+      <h2>Our own events that may charge</h2>
+      <p>
+        Our own events are free unless a competition manager lets one charge (tickets, entry fees or
+        a booking fee). Ticket types are set up on the event's{' '}
+        <a href={`${site}/competitions/tickets/`}>Tickets page</a> on the site.
+      </p>
+      {b.official.length === 0 ? (
+        <p>No official competitions yet.</p>
+      ) : (
+        <ul>
+          {b.official.map((c) => (
+            <li>
+              <strong>{c.name}</strong> ({c.status}) · {c.types} ticket types ·{' '}
+              {c.charges_allowed ? 'may charge' : 'free'} ·{' '}
+              <a href={`${site}/competitions/tickets/?c=${c.id}`}>Tickets</a>
+              {manager && (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="charges" />
+                  <input type="hidden" name="id" value={c.id} />
+                  <input type="hidden" name="on" value={c.charges_allowed ? 'false' : 'true'} />
+                  <button type="submit">
+                    {c.charges_allowed ? 'Make it free' : 'Let it charge'}
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</Admin>

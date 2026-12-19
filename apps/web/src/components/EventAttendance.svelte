@@ -48,7 +48,11 @@
     }
   }
   const groupName = (g: string) =>
-    g === 'team' ? t('comp_attend_teams') : t(`comp_pass_role_${g}`);
+    g === 'team'
+      ? t('comp_attend_teams')
+      : g === 'ticket'
+        ? t('comp_attend_tickets')
+        : t(`comp_pass_role_${g}`);
 
   onMount(() => {
     void load();

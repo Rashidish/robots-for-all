@@ -1,0 +1,221 @@
+// Event tickets (event builder EV-39, EV-41; migration 0284): the shapes the database returns, the
+// organiser's ticket type form and the buyer's links kept on the phone. The database checks every
+// rule again; this only helps people fill the forms in.
+
+export type TicketKind = 'free' | 'paid' | 'complimentary';
+
+export interface TicketType {
+  id: string;
+  name: string;
+  kind: TicketKind;
+  price_cents: number;
+  early_price_cents: number | null;
+  early_until: string | null;
+  sales_end: string | null;
+  capacity: number;
+  max_per_order: number;
+  allow_invoice: boolean;
+  sponsorable: boolean;
+  offer_hours?: number;
+  open?: boolean;
+  price_now: number;
+  fee_now: number;
+  left: number;
+  sponsored_left: number;
+  on_sale: boolean;
+}
+
+export interface TicketSetup {
+  name: string;
+  official: boolean;
+  types: TicketType[];
+  charge_block: string | null;
+  fee_paid_by: 'buyer' | 'organiser';
+  waiting: number;
+}
+
+export interface TicketOrder {
+  reference: string;
+  token?: string;
+  competition: string;
+  event: string;
+  ticket: string;
+  kind: TicketKind;
+  seats: number;
+  unit_cents: number;
+  fee_cents: number;
+  total_cents: number;
+  pay_method: 'free' | 'card' | 'invoice' | 'complimentary' | 'sponsored';
+  sponsor: boolean;
+  status: 'awaiting_payment' | 'paid' | 'cancelled';
+  created_at: string;
+  expires_at: string | null;
+  paid_at: string | null;
+  buyer_name: string;
+  email?: string;
+  expired?: boolean;
+}
+
+/** R 1 234.50 style, from cents. */
+export const rand = (cents: number): string =>
+  `R ${(cents / 100).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Cents from what was typed in rand (e.g. "45", "45.5", "45,50"); null when it isn't a price. */
+export function centsFrom(text: string): number | null {
+  const v = text.trim().replace(',', '.');
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(v)) return null;
+  return Math.round(Number(v) * 100);
+}
+
+/** A date and time typed on the phone (datetime-local) as an ISO time; null when empty. */
+export const isoFrom = (local: string): string | null =>
+  local ? new Date(local).toISOString() : null;
+
+/** An ISO time for a datetime-local field, in the phone's own time. */
+export function localFrom(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+export interface TypeForm {
+  id: string | null;
+  name: string;
+  kind: TicketKind;
+  price: string;
+  early: string;
+  earlyUntil: string;
+  salesEnd: string;
+  capacity: string;
+  maxPerOrder: string;
+  allowInvoice: boolean;
+  sponsorable: boolean;
+  offerHours: string;
+  open: boolean;
+}
+
+export const emptyTypeForm = (): TypeForm => ({
+  id: null,
+  name: '',
+  kind: 'free',
+  price: '',
+  early: '',
+  earlyUntil: '',
+  salesEnd: '',
+  capacity: '50',
+  maxPerOrder: '10',
+  allowInvoice: false,
+  sponsorable: false,
+  offerHours: '24',
+  open: true
+});
+
+export const formFromType = (t: TicketType): TypeForm => ({
+  id: t.id,
+  name: t.name,
+  kind: t.kind,
+  price: t.kind === 'paid' ? String(t.price_cents / 100) : '',
+  early: t.early_price_cents === null ? '' : String(t.early_price_cents / 100),
+  earlyUntil: localFrom(t.early_until),
+  salesEnd: localFrom(t.sales_end),
+  capacity: String(t.capacity),
+  maxPerOrder: String(t.max_per_order),
+  allowInvoice: t.allow_invoice,
+  sponsorable: t.sponsorable,
+  offerHours: String(t.offer_hours ?? 24),
+  open: t.open ?? true
+});
+
+const whole = (s: string, min: number, max: number) =>
+  /^\d{1,6}$/.test(s.trim()) && Number(s) >= min && Number(s) <= max;
+
+/** What's wrong with the form, as label keys (empty when it can be saved). */
+export function typeProblems(f: TypeForm): string[] {
+  const out: string[] = [];
+  const name = f.name.trim();
+  if (name.length < 2 || name.length > 60) out.push('comp_tkt_problem_name');
+  if (!whole(f.capacity, 1, 100000)) out.push('comp_tkt_problem_capacity');
+  if (!whole(f.maxPerOrder, 1, 500)) out.push('comp_tkt_problem_per_order');
+  if (!whole(f.offerHours, 1, 168)) out.push('comp_tkt_problem_offer');
+  if (f.kind === 'paid') {
+    const price = centsFrom(f.price);
+    if (price === null || price <= 0) out.push('comp_tkt_problem_price');
+    if (f.early || f.earlyUntil) {
+      const early = centsFrom(f.early);
+      if (early === null || !f.earlyUntil || (price !== null && early >= price))
+        out.push('comp_tkt_problem_early');
+    }
+  }
+  return out;
+}
+
+/** The form as save_ticket_type wants it. */
+export function typePayload(f: TypeForm): Record<string, unknown> {
+  const paid = f.kind === 'paid';
+  const early = paid && f.early ? centsFrom(f.early) : null;
+  return {
+    name: f.name.trim(),
+    kind: f.kind,
+    price_cents: paid ? (centsFrom(f.price) ?? 0) : 0,
+    early_price_cents: early,
+    early_until: early === null ? null : isoFrom(f.earlyUntil),
+    sales_end: isoFrom(f.salesEnd),
+    capacity: Number(f.capacity),
+    max_per_order: Number(f.maxPerOrder),
+    allow_invoice: paid && f.allowInvoice,
+    sponsorable: paid && f.sponsorable,
+    offer_hours: Number(f.offerHours),
+    open: f.open
+  };
+}
+
+// --- The buyer's links, kept on this phone (no account needed) ------------------------------
+
+export interface KeptLink {
+  reference: string;
+  token: string;
+}
+const KEY = 'rfa-tickets';
+const store = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+/** Ticket orders made on this phone, newest first (at most 20). */
+export function keptLinks(): KeptLink[] {
+  try {
+    const v = JSON.parse(store()?.getItem(KEY) ?? '[]') as unknown;
+    return Array.isArray(v)
+      ? v.filter(
+          (x): x is KeptLink =>
+            typeof x === 'object' &&
+            x !== null &&
+            typeof (x as KeptLink).reference === 'string' &&
+            typeof (x as KeptLink).token === 'string'
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function keepLink(link: KeptLink): void {
+  const rest = keptLinks().filter((x) => x.reference !== link.reference);
+  try {
+    store()?.setItem(KEY, JSON.stringify([link, ...rest].slice(0, 20)));
+  } catch {
+    // Private mode: the link in the address bar still works.
+  }
+}
+
+/** The ticket page's address part: #T-2026-ABC234.<token>, or just the reference (token kept). */
+export function linkFromHash(hash: string): KeptLink | null {
+  const m = /^#?(T-\d{4}-[A-Z0-9]{6})(?:\.([0-9a-f]{32}))?$/.exec(hash.trim());
+  if (!m?.[1]) return null;
+  const token = m[2] ?? keptLinks().find((x) => x.reference === m[1])?.token;
+  return token ? { reference: m[1], token } : null;
+}

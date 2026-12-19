@@ -502,6 +502,9 @@
             <ExtraTerms id={c.id} status={c.status} {labels} {client} />
           </div>
         {/if}
+        {#if c.visibility === 'public' && (c.status === 'draft' || c.status === 'open')}
+          <p><a href={`tickets/?c=${c.id}`}>{t('comp_tkt_link')}</a></p>
+        {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />
         {/if}

@@ -62,7 +62,9 @@
   const nameOf = (p: DeskPass) =>
     p.kind === 'team'
       ? (p.team_name ?? '')
-      : (p.roles ?? []).map((r) => t(`comp_pass_role_${r}`)).join(', ');
+      : p.kind === 'ticket'
+        ? `${t('comp_pass_ticket')}: ${p.ticket ?? ''}`
+        : (p.roles ?? []).map((r) => t(`comp_pass_role_${r}`)).join(', ');
 
   async function loadKeys() {
     try {

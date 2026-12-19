@@ -14,10 +14,12 @@ export const PASS_SLACK = 60;
 export interface EventPass {
   pass: string;
   competition: string;
-  kind: 'team' | 'staff';
+  kind: 'team' | 'staff' | 'ticket';
   team: string | null;
   team_name: string | null;
   roles: string[] | null;
+  /** A ticket pass's ticket type (event builder EV-39). */
+  ticket?: string | null;
   secret: string;
   title?: string;
   arrived?: boolean;

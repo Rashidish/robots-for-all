@@ -447,6 +447,13 @@ describe('event tickets', () => {
     );
     expect(bo.v.fees).toHaveLength(1);
     expect(bo.v.accounts).toHaveLength(1);
+    // Migration 0285: the event organisers and foundations, and our own events.
+    expect((bo.v as unknown as { organisers: { name: string }[] }).organisers).toMatchObject([
+      { name: 'Robot League SA' }
+    ]);
+    expect(
+      (bo.v as unknown as { official: { name: string; charges_allowed: boolean }[] }).official
+    ).toMatchObject([{ name: 'Rhino Run', charges_allowed: false }]);
     await expect(t.as(STRANGER, `select public.ticket_back_office()`)).rejects.toThrow(/owner/);
   });
 });

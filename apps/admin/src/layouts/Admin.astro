@@ -18,6 +18,7 @@ import {
   canManageShop,
   canModerateCompetitions,
   canRunOfficialCompetitions,
+  canSeeEventTickets,
   canRunReports,
   canSeeCourses,
   canSeeLanguages,
@@ -65,6 +66,7 @@ const nav = [
     show: canRunOfficialCompetitions(roles)
   },
   { href: '/competitions/sponsors/', label: 'Sponsors', show: canRunOfficialCompetitions(roles) },
+  { href: '/competitions/tickets/', label: 'Event tickets', show: canSeeEventTickets(roles) },
   { href: '/events/', label: 'Event templates', show: canBuildEventTemplates(roles) },
   { href: '/competitions/reruns/', label: 'Competition reruns', show: canManagePeople(roles) },
   { href: '/languages/', label: 'Languages', show: canSeeLanguages(roles) },
