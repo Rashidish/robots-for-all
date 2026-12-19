@@ -57,6 +57,22 @@ const badgeName =
     <img src={`/badges/${path.badge}.svg`} alt="" width="48" height="58" />
     <span>{m.paths_badge({ badge: badgeName })}</span>
   </p>
+  <div
+    class="progress"
+    data-path-progress
+    data-testid="path-progress"
+    data-lessons={JSON.stringify(path.lessons)}
+    data-words={m.paths_progress({ done: '{done}', total: String(path.lessons.length) })}
+    hidden
+  >
+    <progress
+      id="path-bar"
+      max={path.lessons.length}
+      value="0"
+      aria-describedby="path-words"
+    ></progress>
+    <p id="path-words" data-progress-words></p>
+  </div>
   <ol class="steps" data-testid="path-lessons">
     {path.lessons.map((id) => {
       const lesson = byId.get(id);
@@ -66,6 +82,12 @@ const badgeName =
             <a href={localHref(`/lessons/${id}/`)}>{titles[id] ?? lesson.data.title}</a>
             <span class="muted">
               {m.lesson_duration({ minutes: lesson.data.duration_minutes })}
+            </span>
+            <span class="mark done" data-mark-done hidden>
+              {m.paths_lesson_done()}
+            </span>
+            <span class="mark next" data-mark-next hidden>
+              {m.paths_lesson_next()}
             </span>
           </li>
         )
@@ -77,7 +99,31 @@ const badgeName =
   </p>
 </BaseLayout>
 
+<script>
+  import '../../paths/progress-start';
+</script>
+
 <style>
+  .progress:not([hidden]) {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .progress progress {
+    inline-size: 100%;
+    block-size: var(--space-3);
+    accent-color: var(--color-accent);
+  }
+
+  .progress p {
+    margin: 0;
+  }
+
+  .mark {
+    justify-self: start;
+    font-weight: 700;
+  }
+
   .badge {
     display: flex;
     gap: var(--space-3);

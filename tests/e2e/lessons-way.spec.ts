@@ -261,3 +261,47 @@ test('a learning path leads through its lessons in order', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('a learner sees how far through a path they are (LW-15)', async ({ page }) => {
+  // Not signed in: no progress bar.
+  await page.goto('/paths/robot-pet/');
+  await expect(page.getByTestId('path-progress')).toBeHidden();
+
+  // A learner on this phone with the first two lessons done (from the badge wall's copy).
+  const sheets = (await (await page.request.get('/sheets.json')).json()) as {
+    sheets: Record<string, { lesson: string; lang: string; sections: { steps: number }[] }>;
+  };
+  const record = (lesson: string) => {
+    const [code, s] = Object.entries(sheets.sheets).find(
+      ([, v]) => v.lesson === lesson && v.lang === 'en'
+    ) ?? ['', { sections: [] }];
+    return {
+      lesson_id: lesson,
+      sheet_code: code,
+      // Every box: one per section plus its numbered steps (sheetBoxes).
+      steps_done: s.sections.reduce((n, x) => n + 1 + x.steps, 0),
+      i_can: [true, true],
+      built_working: true,
+      recorded_at: '2026-12-19T10:00:00Z'
+    };
+  };
+  const records = [record('p1-wheel-01'), record('p1-lever-01')];
+  await page.evaluate((recs) => {
+    sessionStorage.setItem('rfa-learner-now', JSON.stringify({ id: 'l-1', at: Date.now() }));
+    localStorage.setItem(
+      'rfa-badge-wall-l-1',
+      JSON.stringify({ awards: [], grade: 5, records: recs, seenAt: null })
+    );
+  }, records);
+  await page.reload();
+  const progress = page.getByTestId('path-progress');
+  await expect(progress).toBeVisible();
+  await expect(progress).toContainText('2 of 6 lessons done');
+  await expect(progress.locator('progress')).toHaveAttribute('max', '6');
+  const step = (id: string) => page.locator(`[data-path-lesson="${id}"]`);
+  await expect(step('p1-wheel-01').locator('[data-mark-done]')).toBeVisible();
+  await expect(step('p1-cam-01').locator('[data-mark-next]')).toBeVisible();
+  await expect(step('p1-crank-01').locator('[data-mark-next]')).toBeHidden();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
