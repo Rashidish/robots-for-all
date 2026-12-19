@@ -239,6 +239,7 @@ export const RPC = new Set([
   'set_my_start',
   // Paths for groups (LW-c3, migration 0313): a group's learning path.
   'set_class_path',
+  'set_class_ages',
   'my_group_paths',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
