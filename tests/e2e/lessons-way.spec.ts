@@ -236,3 +236,23 @@ test('test out of Builder to start at Maker', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-14: learning paths under their level in For You; a path page lists its lessons in order,
+// with its level and what you need, never a grade or CAPS.
+test('a learning path leads through its lessons in order', async ({ page }) => {
+  await page.goto('/lessons/');
+  await page.getByTestId('way-you').click();
+  const builderPaths = page.getByTestId('paths-builder');
+  await expect(builderPaths).toBeVisible();
+  await builderPaths.getByRole('link', { name: 'Build a robot pet in 6 sessions' }).click();
+  await expect(page).toHaveURL(/\/paths\/robot-pet\/$/);
+  await expect(page.getByTestId('path-facts')).toContainText('Level: Builder');
+  await expect(page.getByTestId('path-facts')).toContainText('You need: Cardboard only');
+  const steps = page.getByTestId('path-lessons').locator('[data-path-lesson]');
+  await expect(steps).toHaveCount(6);
+  await expect(steps.first()).toHaveAttribute('data-path-lesson', 'p1-wheel-01');
+  await expect(page.locator('main')).not.toContainText('Grade');
+  await expect(page.locator('main')).not.toContainText('CAPS');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

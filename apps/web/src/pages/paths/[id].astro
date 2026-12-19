@@ -1,0 +1,86 @@
+---
+// A learning path (learn your way LW-14): its name, what you make at the end, its level and what
+// you need, then its lessons in order, each with its time. No grades and no CAPS (LW-6).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localHref, m, pageLang } from '../../i18n';
+import { getLessons } from '../../lessons/load';
+import { localTitles } from '../../lessons/translations';
+import type { Level } from '../../lessons/levels';
+import type { Kit } from '../../lessons/you-filters';
+import { getPaths, pathAbout, pathName } from '../../paths/load';
+import type { LearningPath } from '../../paths/schema';
+
+export async function getStaticPaths() {
+  const paths = await getPaths();
+  return paths.map((path) => ({ params: { id: path.id }, props: { path } }));
+}
+
+interface Props {
+  path: LearningPath;
+}
+
+const { path } = Astro.props;
+const lessons = await getLessons();
+const byId = new Map(lessons.map((l) => [l.id, l]));
+const titles = await localTitles(lessons, pageLang());
+const LEVEL_NAMES: Record<Level, string> = {
+  explorer: m.level_explorer_name(),
+  builder: m.level_builder_name(),
+  maker: m.level_maker_name(),
+  innovator: m.level_innovator_name(),
+  entrepreneur: m.level_entrepreneur_name()
+};
+const KIT_NAMES: Record<Kit, string> = {
+  cardboard: m.lessons_you_kit_cardboard(),
+  phone: m.lessons_you_kit_phone(),
+  microbit: m.lessons_you_kit_microbit(),
+  motor: m.lessons_you_kit_motor()
+};
+const name = pathName(path.id);
+---
+
+<BaseLayout title={name}>
+  <h1>{name}</h1>
+  <p>{pathAbout(path.id)}</p>
+  <p class="muted" data-testid="path-facts">
+    {m.paths_level({ level: LEVEL_NAMES[path.level] })} ·{' '}
+    {m.paths_kit({ kit: KIT_NAMES[path.kit] })}·{' '}
+    {m.paths_lessons({ n: String(path.lessons.length) })}
+  </p>
+  {path.status !== 'published' && <p class="draft">{m.paths_draft()}</p>}
+  <ol class="steps" data-testid="path-lessons">
+    {path.lessons.map((id) => {
+      const lesson = byId.get(id);
+      return (
+        lesson && (
+          <li data-path-lesson={id}>
+            <a href={localHref(`/lessons/${id}/`)}>{titles[id] ?? lesson.data.title}</a>
+            <span class="muted">
+              {m.lesson_duration({ minutes: lesson.data.duration_minutes })}
+            </span>
+          </li>
+        )
+      );
+    })}
+  </ol>
+  <p>
+    <a href={localHref('/lessons/#for-you')}>{m.paths_back()}</a>
+  </p>
+</BaseLayout>
+
+<style>
+  .steps {
+    display: grid;
+    gap: var(--space-3);
+    padding-left: var(--space-5);
+  }
+
+  .steps li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .steps a {
+    font-weight: 600;
+  }
+</style>

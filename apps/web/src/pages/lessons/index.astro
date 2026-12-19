@@ -15,6 +15,7 @@ import YouFilters from '../../components/YouFilters.astro';
 import StartQuiz from '../../components/StartQuiz.astro';
 import TestOut from '../../components/TestOut.astro';
 import { nextLevel, testOutQuestions } from '../../lessons/test-out';
+import { getPaths, pathAbout, pathName } from '../../paths/load';
 import { getCatalogue } from '../../parts/load';
 import { lessonNeeds } from '../../parts/needs';
 import { totals } from '../../../../../packages/settings/src/parts';
@@ -46,6 +47,8 @@ const youFacts = new Map<string, YouFacts>(
     }
   ])
 );
+// Learning paths (LW-14), shown under their level in For You.
+const paths = await getPaths();
 const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   explorer: { name: m.level_explorer_name(), line: m.level_explorer_line() },
   builder: { name: m.level_builder_name(), line: m.level_builder_line() },
@@ -148,6 +151,21 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
               )
             );
           })()}
+          {paths.some((p) => p.level === g.level) && (
+            <div class="paths" data-testid={`paths-${g.level}`}>
+              <h3>{m.paths_title()}</h3>
+              <ul>
+                {paths
+                  .filter((p) => p.level === g.level)
+                  .map((p) => (
+                    <li>
+                      <a href={localHref(`/paths/${p.id}/`)}>{pathName(p.id)}</a>
+                      <span class="muted">{pathAbout(p.id)}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
           {g.lessons.map((l) => {
             const view = localOf.get(l.entry.id);
             return (
@@ -171,3 +189,32 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
     </section>
   )}
 </BaseLayout>
+
+<style>
+  .paths {
+    margin: var(--space-3) 0 var(--space-4);
+    padding: var(--space-3);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-card);
+  }
+
+  .paths h3 {
+    margin: 0 0 var(--space-2);
+  }
+
+  .paths ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .paths li {
+    display: grid;
+  }
+
+  .paths a {
+    font-weight: 600;
+  }
+</style>

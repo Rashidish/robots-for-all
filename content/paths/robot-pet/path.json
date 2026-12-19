@@ -1,0 +1,17 @@
+{
+  "id": "robot-pet",
+  "level": "builder",
+  "interests": ["animals"],
+  "kit": "cardboard",
+  "lessons": [
+    "p1-wheel-01",
+    "p1-lever-01",
+    "p1-cam-01",
+    "p1-crank-01",
+    "p1-linkage-02",
+    "p1-lookout-01"
+  ],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

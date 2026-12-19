@@ -1,0 +1,17 @@
+{
+  "id": "cardboard-to-coding",
+  "level": "builder",
+  "interests": ["home"],
+  "kit": "microbit",
+  "lessons": [
+    "p1-crank-01",
+    "p2-mcu-01",
+    "p2-mcu-02",
+    "p2-display-01",
+    "p2-button-01",
+    "p2-light-01"
+  ],
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

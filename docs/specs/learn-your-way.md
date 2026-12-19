@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.9 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -102,3 +102,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | 0.7 | 2026-12-19 | LW-b1 built: For You's filters (interest, time, what I have, cost) and `interests` in front matter. What you need: a motor board or a micro:bit from `hardware`, else a phone when the lesson opens a program, else cardboard; less kit fits more. Cost from the catalogue total with stand-ins (Claude Code) |
 | 0.8 | 2026-12-19 | LW-b2 built: the start quiz. Rule: ages 5 to 8 or never built: Explorer; a little: Builder; yes with cardboard or a phone: Builder, with a micro:bit: Maker, with a motor board: Innovator from 13 (else Maker). The first lesson is the first at that level (or the nearest below) that fits the kit. Level and kit kept (migration 0311) (Claude Code) |
 | 0.9 | 2026-12-19 | LW-b3 built: test out from a level's lesson `checks` (up to five, one per lesson in turn; 80% to pass; only levels with 3+ questions). Today only Builder has enough (Claude Code) |
+| 0.10 | 2026-12-19 | LW-c1 built: path format and checks, paths at the top of their level in For You, the path page; a path hides while any of its lessons is off. `badge` comes with LW-c2 (Claude Code) |
