@@ -61,26 +61,6 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
 <BaseLayout title={m.lessons_title()}>
   <h1>{m.lessons_title()}</h1>
   <p>{m.lessons_intro()}</p>
-  <nav class="goto" aria-label={m.lessons_more_label()}>
-    <a class="go" href={localHref('/kit/')}>
-      {m.kit_make_many()}
-    </a>
-    {moduleShown('junior') && (
-      <a class="go" href={localHref('/junior/')}>
-        {m.lessons_junior_link()}
-      </a>
-    )}
-    {featureOn('caps_page') && (
-      <a class="go" href={localHref('/caps/')}>
-        {m.lessons_caps_link()}
-      </a>
-    )}
-    {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
-      <a class="go" href={localHref('/projects/')}>
-        {m.library_see()}
-      </a>
-    )}
-  </nav>
   {lessons.length > 0 && (
     <WaySwitch
       label={m.lessons_way_label()}
@@ -100,6 +80,26 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
   )}
   <section id="for-school" data-way-list="school" aria-label={m.lessons_way_school()}>
     {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
+    <div class="goto" role="group" aria-label={m.lessons_more_label()}>
+      <a class="go" href={localHref('/kit/')}>
+        {m.kit_make_many()}
+      </a>
+      {moduleShown('junior') && (
+        <a class="go" href={localHref('/junior/')}>
+          {m.lessons_junior_link()}
+        </a>
+      )}
+      {featureOn('caps_page') && (
+        <a class="go" href={localHref('/caps/')}>
+          {m.lessons_caps_link()}
+        </a>
+      )}
+      {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+        <a class="go" href={localHref('/projects/')}>
+          {m.library_see()}
+        </a>
+      )}
+    </div>
     {lessons.length === 0 ? (
       <p class="muted">{m.lessons_empty()}</p>
     ) : (
@@ -131,6 +131,26 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
         }
       />
       <YouFilters interests={lessons.flatMap((l) => l.data.interests)} />
+      <div class="goto" role="group" aria-label={m.lessons_more_label()}>
+        <a class="go" href={localHref('/kit/')}>
+          {m.kit_make_many()}
+        </a>
+        {moduleShown('junior') && (
+          <a class="go" href={localHref('/junior/')}>
+            {m.lessons_junior_link()}
+          </a>
+        )}
+        {featureOn('caps_page') && (
+          <a class="go" href={localHref('/caps/')}>
+            {m.lessons_caps_link()}
+          </a>
+        )}
+        {(featureOn('projects') || __RFA_SHOW_DRAFTS__) && (
+          <a class="go" href={localHref('/projects/')}>
+            {m.library_see()}
+          </a>
+        )}
+      </div>
       {levels.map((g) => (
         <section class="level" aria-labelledby={`level-${g.level}`} data-level={g.level}>
           <h2 id={`level-${g.level}`}>{LEVEL_WORDS[g.level].name}</h2>

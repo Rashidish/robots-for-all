@@ -306,11 +306,11 @@ test('a learner sees how far through a path they are (LW-15)', async ({ page }) 
   expect(width).toBeLessThanOrEqual(360);
 });
 
-test('the ways in are buttons, and Make with parts you have opens the parts list', async ({
+test('the ways in are buttons under Make with parts you have, which opens the parts list', async ({
   page
 }) => {
   await page.goto('/lessons/');
-  const goto = page.getByRole('navigation', { name: 'More ways in' });
+  const goto = page.getByRole('group', { name: 'More ways in' });
   await expect(
     goto.getByRole('link', { name: 'Make a class kit for several lessons' })
   ).toBeVisible();
@@ -318,6 +318,8 @@ test('the ways in are buttons, and Make with parts you have opens the parts list
   await expect(parts).toBeVisible();
   const box = await parts.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const below = await goto.boundingBox();
+  expect(below?.y ?? 0).toBeGreaterThan((box?.y ?? 0) + (box?.height ?? 0) - 1);
   await parts.click();
   await expect(page.locator('details.have fieldset')).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
