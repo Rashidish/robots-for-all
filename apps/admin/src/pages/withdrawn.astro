@@ -122,30 +122,36 @@ const groups = types.map((t) => ({ type: t, items: live.filter((i) => i.type ===
   </p>
   <form method="post">
     <input type="hidden" name="action" value="withdraw" />
-    <label for="item">What</label>
-    <select id="item" name="item" required>
-      {groups
-        .filter((g) => g.items.length > 0)
-        .map((g) => (
-          <optgroup label={TYPE_LABELS[g.type]}>
-            {g.items.map((i) => (
-              <option value={`${i.type}:${i.id}`} selected={preselect === `${i.type}:${i.id}`}>
-                {i.label}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-    </select>
-    <label for="reason">
-      Why (at least 10 characters; shown to admins and in the pull request)
-    </label>
-    <textarea id="reason" name="reason" rows="2" required minlength="10"></textarea>
+    <div id="admin-withdraw-what" data-guide="admin-withdraw-what">
+      <label for="item">What</label>
+      <select id="item" name="item" required>
+        {groups
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <optgroup label={TYPE_LABELS[g.type]}>
+              {g.items.map((i) => (
+                <option value={`${i.type}:${i.id}`} selected={preselect === `${i.type}:${i.id}`}>
+                  {i.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+      </select>
+    </div>
+    <div id="admin-withdraw-why" data-guide="admin-withdraw-why">
+      <label for="reason">
+        Why (at least 10 characters; shown to admins and in the pull request)
+      </label>
+      <textarea id="reason" name="reason" rows="2" required minlength="10"></textarea>
+    </div>
     <div class="actions">
       <button type="submit">Withdraw</button>
     </div>
   </form>
 
-  <h2>Withdrawn now</h2>
+  <h2 id="admin-withdrawn-now" data-guide="admin-withdrawn-now">
+    Withdrawn now
+  </h2>
   {list.items.length === 0 ? (
     <p>Nothing is withdrawn.</p>
   ) : (

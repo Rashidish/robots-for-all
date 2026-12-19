@@ -273,3 +273,15 @@ section {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* How do I…? (GD-d4c): "Show me" lands on the part to use and outlines it. */
+[data-guide] {
+  scroll-margin-top: 1rem;
+}
+[data-guide]:target {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.help-steps li {
+  margin-bottom: 0.5rem;
+}

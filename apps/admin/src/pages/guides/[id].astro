@@ -130,7 +130,8 @@ if (gh) {
         }))
       )
     );
-    openHref = `${DRAFTS_URL}${GUIDE_TOOL_PAGES[item.tool] ?? '/'}`;
+    openHref =
+      item.tool === 'admin' ? `/help/#${id}` : `${DRAFTS_URL}${GUIDE_TOOL_PAGES[item.tool] ?? '/'}`;
     pull = pullsFor('guide', await gh.openAdminPulls()).get(id);
     if (pull) check = await checkMerge(gh, pull.number, mergeOpts);
   } catch {
@@ -225,7 +226,11 @@ const KIND_LABELS = { tour: 'First-time tour', task: 'How do I…? walkthrough' 
       </p>
       <ul>
         <li>
-          <a href={openHref}>Try it in the tool on the drafts preview (Help, then How do I…?)</a>
+          <a href={openHref}>
+            {item?.tool === 'admin'
+              ? 'Read it on the back office’s How do I…? page'
+              : 'Try it in the tool on the drafts preview (Help, then How do I…?)'}
+          </a>
         </li>
         <li>
           <a href={`https://github.com/${GITHUB_REPO}/blob/main/${GUIDE.path(id)}`}>

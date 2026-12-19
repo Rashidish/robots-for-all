@@ -1,5 +1,7 @@
 import cloudflare from '@astrojs/cloudflare';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, envField } from 'astro/config';
+import { adminGuides } from './guides-plugin';
 
 // The back office (ADR-0009, ADR-0011): server-rendered pages in a Cloudflare Worker on
 // admin.robotsforall.org.za, behind Cloudflare Access. Plain HTML forms, no page scripts.
@@ -15,7 +17,11 @@ export default defineConfig({
     // Our Content-Security-Policy allows no inline styles or scripts.
     inlineStylesheets: 'never'
   },
-  vite: { build: { assetsInlineLimit: 0 } },
+  // The back office's How do I…? guides, with only their own words (GD-d4c).
+  vite: {
+    build: { assetsInlineLimit: 0 },
+    plugins: [adminGuides(fileURLToPath(new URL('../../', import.meta.url)))]
+  },
   env: {
     schema: {
       // Set as Worker secrets by the owner (docs/deploy.md); never sent to the browser.

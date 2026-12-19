@@ -84,6 +84,16 @@ const TOOLS: Record<string, { sources: Record<string, string>; events: string[] 
       { eager: true, query: '?raw', import: 'default' }
     ),
     events: []
+  },
+  // The back office (GD-14, GD-d4c): read on its How do I…? page (apps/admin/src/pages/help.astro),
+  // so its controls are the data-guide ids in the back office's pages. Never on the public site.
+  admin: {
+    sources: import.meta.glob<string>('../../../admin/src/pages/**/*.astro', {
+      eager: true,
+      query: '?raw',
+      import: 'default'
+    }),
+    events: []
   }
 };
 

@@ -1,0 +1,12 @@
+{
+  "kind": "task",
+  "title": "guide_admin_withdraw_title",
+  "stage": 1,
+  "steps": [
+    { "control": "admin-withdraw-what", "say": "guide_admin_withdraw_what" },
+    { "control": "admin-withdraw-why", "say": "guide_admin_withdraw_why" },
+    { "control": "admin-withdrawn-now", "say": "guide_admin_withdraw_restore" }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

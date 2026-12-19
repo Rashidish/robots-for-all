@@ -37,6 +37,7 @@ const { user, roles } = Astro.locals;
 const path = Astro.url.pathname;
 const nav = [
   { href: '/', label: 'Home', show: roles.length > 0 },
+  { href: '/help/', label: 'How do I…?', show: roles.length > 0 },
   { href: '/lessons/', label: 'Lessons', show: canSeeLessons(roles) },
   { href: '/worlds/', label: 'Worlds', show: canSeeLessons(roles) },
   { href: '/circuits/', label: 'Lab circuits', show: canSeeLessons(roles) },

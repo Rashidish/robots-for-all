@@ -49,7 +49,9 @@ const people = (data ?? []) as { user_id: string; email: string; roles: string[]
     </p>
   )}
 
-  <h2>Give a role</h2>
+  <h2 id="admin-people-grant" data-guide="admin-people-grant">
+    Give a role
+  </h2>
   <p>The person signs up first; then give them a role here. Every change is in the audit log.</p>
   <form method="post">
     <input type="hidden" name="action" value="grant" />
@@ -66,7 +68,9 @@ const people = (data ?? []) as { user_id: string; email: string; roles: string[]
     </div>
   </form>
 
-  <h2>Everyone with a back-office role</h2>
+  <h2 id="admin-people-list" data-guide="admin-people-list">
+    Everyone with a back-office role
+  </h2>
   <div class="table-wrap">
     <table>
       <thead>

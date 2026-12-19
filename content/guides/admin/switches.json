@@ -1,0 +1,12 @@
+{
+  "kind": "task",
+  "title": "guide_admin_switches_title",
+  "stage": 1,
+  "steps": [
+    { "control": "admin-site-parts", "say": "guide_admin_switches_parts" },
+    { "control": "admin-site-save", "say": "guide_admin_switches_save" },
+    { "control": "admin-legal-switches", "say": "guide_admin_switches_legal" }
+  ],
+  "status": "in_review",
+  "reviewed_by": null
+}

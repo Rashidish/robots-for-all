@@ -17,7 +17,9 @@ export const GUIDE_TOOL_PAGES: Record<string, string> = {
   code: '/code/',
   tryit: '/machines/crank/',
   class: '/account/',
-  event: '/competitions/'
+  event: '/competitions/',
+  // The back office's own guides are on its How do I…? page, not the drafts preview (GD-d4c).
+  admin: '/help/'
 };
 
 /** "lab-add-part" → { tool: "lab", file: "add-part" }; null when it isn't a guide id. */

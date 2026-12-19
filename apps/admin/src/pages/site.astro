@@ -115,7 +115,7 @@ const a = current?.announcement ?? null;
 
       <h2>Parts of the public site</h2>
       <p>Switching a part off hides it for everyone; nothing is deleted.</p>
-      <fieldset>
+      <fieldset id="admin-site-parts" data-guide="admin-site-parts">
         <legend>On</legend>
         {FEATURES.map((f) => (
           <label class="check">
@@ -124,7 +124,7 @@ const a = current?.announcement ?? null;
           </label>
         ))}
       </fieldset>
-      <div class="actions">
+      <div class="actions" id="admin-site-save" data-guide="admin-site-save">
         <button type="submit">Save for review</button>
       </div>
     </form>
