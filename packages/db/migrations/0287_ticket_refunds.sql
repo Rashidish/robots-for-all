@@ -374,6 +374,20 @@ begin
 end
 $$;
 
+/** The event's refund rule, for the organiser's form. */
+create function public.event_refund_rule(p_comp uuid) returns jsonb
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  if not public.confirms_results(p_comp) then
+    raise exception 'only the organiser sets the refund rule' using errcode = '42501';
+  end if;
+  return (select jsonb_build_object('rule', c.refund_rule, 'days', c.refund_days)
+            from public.competitions c where c.id = p_comp);
+end
+$$;
+
 /** The organiser refunds seats of any paid order. Returns the amount. */
 create function public.organiser_refund(p_reference text, p_seats int, p_note text)
 returns integer
@@ -637,7 +651,8 @@ revoke all on function public.ticket_seats_held(uuid), public.ticket_refund_amou
   public.competition_cancelled_refunds(), public.ticket_order_for(text, text),
   public.request_ticket_refund(text, text, int), public.transfer_ticket(text, text, int, text),
   public.ticket_transfer_view(uuid, text), public.claim_ticket_transfer(uuid, text),
-  public.set_refund_rule(uuid, text, int), public.organiser_refund(text, int, text),
+  public.set_refund_rule(uuid, text, int), public.event_refund_rule(uuid),
+  public.organiser_refund(text, int, text),
   public.mark_ticket_refund_done(uuid, text), public.door_refund(uuid, text, int, text, text),
   public.event_ticket_dashboard(uuid), public.event_payout_lines(uuid),
   public.ticket_refunds_due(), public.ticket_refund_result(uuid, boolean, text)
@@ -646,7 +661,8 @@ grant execute on function public.request_ticket_refund(text, text, int),
   public.transfer_ticket(text, text, int, text), public.ticket_transfer_view(uuid, text)
   to anon, authenticated;
 grant execute on function public.claim_ticket_transfer(uuid, text),
-  public.set_refund_rule(uuid, text, int), public.organiser_refund(text, int, text),
+  public.set_refund_rule(uuid, text, int), public.event_refund_rule(uuid),
+  public.organiser_refund(text, int, text),
   public.mark_ticket_refund_done(uuid, text), public.door_refund(uuid, text, int, text, text),
   public.event_ticket_dashboard(uuid), public.event_payout_lines(uuid)
   to authenticated;
