@@ -479,6 +479,8 @@ begin
     raise exception 'only the organiser sees the ticket set-up' using errcode = '42501';
   end if;
   return jsonb_build_object(
+    'name', (select name from public.competitions where id = p_comp),
+    'official', (select official from public.competitions where id = p_comp),
     'types', coalesce((select jsonb_agg(public.ticket_type_json(t) order by t.created_at)
                          from public.ticket_types t where t.competition_id = p_comp), '[]'),
     'charge_block', public.ticket_charge_block(p_comp),
