@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.36 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.37 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -173,6 +173,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B443 | **AI badges** (AI-f4a): a reviewer checks the *AI Trainer*, *Fair Tester* and *Robot Coach* pictures and words. Are the lessons each badge needs a fair way to earn it (AI-25 asks for first model used in code, tested on someone else, maze learner)? | |
 | B444 | **AI Unplugged cards** (AI-f5a): print each of the four activities on A4 on a school printer. Are the cards easy to cut out? Are the creature pictures clear in black and white? Then run each activity with a class without devices: are the steps clear, do *Is it AI?*'s answers hold up, and is each *Train your partner* rule learnable from six examples? A reviewer checks the words. | |
 | B445 | **AI models counted** (AI-f6a): with `counting` on, train a drawing model on a phone that is offline, then go online. In the back office report builder, *AI models trained* goes up by one, and only after 10 have been counted in that group. Check the request in the phone's browser tools: it carries the kind of model and nothing else. | |
+| B446 | **QR check-in on real phones** (EV-h1, EV-h2): on the drafts preview with event day on, a teacher opens *My event passes* on a low-end Android phone and shows the team pass; on a second phone (the desk) open the event's Check-in tab once with signal, then turn on flight mode and scan the pass from 30 cm and 1 m, in daylight and indoors. Tick who came, check the team in, then turn the signal back on and see the scan sent and the team *Here*. Photograph the pass, wait a minute and scan the photo: refused. Scan the printed pass: accepted, and a second scan says *already used today*. Show the self check-in code on a third screen and scan it from *Self check-in*. | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -587,6 +588,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.34 | 2026-12-19 | B443: AI badges (AI-f4a) |
 | 4.35 | 2026-12-19 | B444: AI Unplugged cards (AI-f5a) |
 | 4.36 | 2026-12-19 | B445: AI models counted (AI-f6a) |
+| 4.37 | 2026-12-19 | B446: QR check-in on real phones (EV-h1, EV-h2) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |

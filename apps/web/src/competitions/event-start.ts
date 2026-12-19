@@ -1,22 +1,24 @@
 // Starts the event day page on /competitions/event/, the big screen on /competitions/screen/ and
 // the badges to print on /competitions/badges/ and the organiser's exports on
-// /competitions/exports/ (loaded on demand).
+// /competitions/exports/ and the adult's event passes on /competitions/passes/ (loaded on demand).
 import { mount } from 'svelte';
 import Badges from '../components/Badges.svelte';
 import BigScreen from '../components/BigScreen.svelte';
 import EventDay from '../components/EventDay.svelte';
 import EventExports from '../components/EventExports.svelte';
+import EventPasses from '../components/EventPasses.svelte';
 import type { ScreenVoice } from './callouts';
 
 export function start(
   target: HTMLElement,
   labels: Record<string, string>,
-  page: 'event' | 'screen' | 'badges' | 'exports',
+  page: 'event' | 'screen' | 'badges' | 'exports' | 'passes',
   voice: ScreenVoice | null = null
 ): void {
   target.replaceChildren();
   if (page === 'event') mount(EventDay, { target, props: { labels } });
   else if (page === 'badges') mount(Badges, { target, props: { labels } });
   else if (page === 'exports') mount(EventExports, { target, props: { labels } });
+  else if (page === 'passes') mount(EventPasses, { target, props: { labels } });
   else mount(BigScreen, { target, props: { labels, voice } });
 }

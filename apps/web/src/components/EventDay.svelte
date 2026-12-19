@@ -10,6 +10,7 @@
   import EventPlan from './EventPlan.svelte';
   import EventResults from './EventResults.svelte';
   import EventBrand from './EventBrand.svelte';
+  import PassDesk from './PassDesk.svelte';
   import { type Branding, loadBranding, shows } from '../competitions/branding';
   import TemplateChecklist from './TemplateChecklist.svelte';
   import {
@@ -249,7 +250,8 @@
     </p>
     <p>
       <a href={`../screen/?c=${day.id}`}>{t('comp_screen_link')}</a> ·
-      <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a>
+      <a href={`../judge/?c=${day.id}`}>{t('comp_judge_open')}</a> ·
+      <a href="../passes/">{t('comp_pass_link')}</a>
       {#if day.organiser}
         · <a href={`../exports/?c=${day.id}`}>{t('comp_exports_link')}</a>
       {/if}
@@ -264,6 +266,7 @@
 
     {#if tab === 'checkin'}
       <RoleGate {id} roles={['scorekeeper']} {labels}>
+        <PassDesk {id} {labels} changed={() => void load()} />
         {#if scanner}
           <button type="button" disabled={busy || scanning} onclick={scan}>
             {t('comp_event_scan')}

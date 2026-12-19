@@ -102,6 +102,7 @@ interface Pass {
   roles: string[] | null;
   secret: string;
   arrived?: boolean;
+  members?: { id: string; nickname: string }[] | null;
 }
 const b64 = (s: string) => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 const mac = (secret: string, text: string) =>
@@ -181,6 +182,11 @@ describe('event passes (EV-33 to EV-37)', () => {
     const k = await keys();
     expect(k.filter((p) => p.kind === 'team')).toHaveLength(3);
     expect(k.every((p) => p.arrived === false)).toBe(true);
+    // The desk ticks a team's members (0282): nicknames, as event day shows them.
+    expect(k.find((p) => p.team_name === 'Bolts')?.members?.map((x) => x.nickname)).toEqual([
+      'Bolts-kid'
+    ]);
+    expect(k.find((p) => p.kind === 'staff')?.members).toBeNull();
     const [a] = await t.owner<{ n: number }>(
       `select count(*)::int as n from public.audit_log where action = 'passes.keys'`
     );

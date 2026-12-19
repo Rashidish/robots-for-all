@@ -1,6 +1,6 @@
 # Spec: Event builder (a library of event building blocks)
 
-> **Version:** 0.30 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
+> **Version:** 0.31 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle (owner, 2026-12-06)
 > Depends on: competitions (`docs/specs/competitions.md` v0.19: everything built in CPT-1 to CPT-7), back office (`docs/specs/back-office.md`: roles, review flow, GitHub App), certificates (`apps/cert`), impact reporting (`docs/specs/impact-reporting.md`), M5 accounts and consent (`docs/specs/M5-teach.md`).
 > First outside event to fit: the ITU *Robotics for Good Youth Challenge 2026–2027* (Health emergencies) rulebook and Local Chapter Organizer guidelines, run by an external organiser on our platform.
 
@@ -241,6 +241,7 @@ One PR per step; ⏸ marks a stop for review.
 | 0.23 | 2026-12-07 | EV-g2 part 2 built: each category ranked and knocked out on its own (EV-11: teams compete only within their category). Migration 0119: `qualifying_ranking` gives each team's category and starts places at 1 within each, with the penalty tie-breaker counted on each team's own sheet; knockout heats are recorded per category (`competition_knockout_heats.category`, `record_knockout_heat` takes the category), and `knockout_bracket` plays each category's top 4/8/16 from its own ranking, with its own final and third-place match; the results screen shows each category under its name when there are two or more. An event with one category works as before |
 | 0.25 | 2026-12-12 | EV-32 built with competitions CPT-8: the `hosted_events` switch covers every competition made from an event template |
 | 0.24 | 2026-12-12 | Owner: EV-32, hosted events behind switches (competitions §4.7) |
+| 0.31 | 2026-12-19 | EV-h2 built: the pass screens: *My event passes* (changing QR, self check-in, printed pass), the check-in desk's scanner with passes kept on the phone, member ticks and a queue sent when back online, and the desk screen's self check-in code (migration 0282) (Claude Code) |
 | 0.30 | 2026-12-19 | EV-h1 built: event passes and their codes (EV-33 to EV-35, EV-37): team and staff passes without names, codes changing every 10 seconds signed with each pass's secret (HMAC-SHA256), checked on the desk offline and again by the database, once a day, team check-in with members, guest teams only with consents, self check-in at the desk screen (migration 0281) (Claude Code) |
 | 0.29 | 2026-12-19 | EV-BS built: projector mode for the big screen (EV-51) (Claude Code) |
 | 0.28 | 2026-12-18 | Owner: §4.5 build any event from a shopping list (self-service cart, starters, automatic checks, preview, self-contained blocks, new block types, own and shared templates, safe settings for children's data, co-hosts; EV-31 changed) and §4.6 foundations and events (licence menu, members only, invite only and open, money to the foundation, ring-fenced templates; EV-52 to EV-68) |
