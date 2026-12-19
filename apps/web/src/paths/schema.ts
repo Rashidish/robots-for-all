@@ -1,5 +1,5 @@
 // Learning paths (learn your way LW-14): short ordered lists of lessons leading to something to
-// show, in content/paths/<id>/path.json (facts only: level, interests, kit, lessons). The words
+// show, in content/paths/<id>/path.json (facts only: level, interests, kit, lessons, badge). The words
 // (name and what you make) are i18n keys path_<id>_name and path_<id>_about, so they translate like
 // the rest of the site. Pure checks: the build and the tests use the same ones.
 import { z } from 'astro/zod';
@@ -21,6 +21,8 @@ export const pathSchema = z
       .array(z.string().regex(/^p[1-3]-[a-z]+-\d{2}$/))
       .min(2)
       .max(12),
+    /** Its badge (LW-15): a content/badges file whose rule is lessons_all with these lessons. */
+    badge: z.string().regex(PATH_ID),
     status: z.enum(['draft', 'in_review', 'published']),
     ai_generated: z.boolean(),
     reviewed_by: z.string().min(2).nullable()
@@ -40,6 +42,8 @@ export interface PathKnown {
   lessons: ReadonlyMap<string, { status: string; kit: Kit }>;
   /** The English words (content/i18n/en.json). */
   words: ReadonlySet<string>;
+  /** Every badge file: its status and rule (LW-15). */
+  badges: ReadonlyMap<string, { status: string; rule: { kind: string; lessons?: unknown } }>;
 }
 
 /** Problems that fail the build for one path (raw JSON from its folder; acceptance 7). */
@@ -68,6 +72,21 @@ export function pathProblems(raw: unknown, known: PathKnown): string[] {
       problems.push(
         `${at}: lesson "${id}" needs ${lesson.kit}, more than the path's kit (${p.kit})`
       );
+  }
+  const badge = known.badges.get(p.badge);
+  if (!badge) problems.push(`${at}: badge "${p.badge}" not found in content/badges`);
+  else {
+    const list = Array.isArray(badge.rule.lessons) ? (badge.rule.lessons as unknown[]) : [];
+    const same =
+      badge.rule.kind === 'lessons_all' &&
+      list.length === p.lessons.length &&
+      p.lessons.every((id) => list.includes(id));
+    if (!same)
+      problems.push(
+        `${at}: badge "${p.badge}" must have the rule lessons_all with exactly the path's lessons`
+      );
+    if (p.status === 'published' && badge.status !== 'published')
+      problems.push(`${at}: a published path needs a published badge ("${p.badge}" is not)`);
   }
   for (const word of ['name', 'about'] as const)
     if (!known.words.has(pathKey(p.id, word)))

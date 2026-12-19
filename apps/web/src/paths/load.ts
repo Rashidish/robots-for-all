@@ -10,6 +10,7 @@ import { isVisible } from '../lessons/schema';
 import { LEVELS } from '../lessons/levels';
 import { kitNeeded } from '../lessons/you-filters';
 import { hidden } from '../withdrawn';
+import { allBadges } from '../lessons/badges';
 import { pathKey, pathProblems, pathSchema, type LearningPath } from './schema';
 
 const jsonFiles = import.meta.glob<unknown>('../../../../content/paths/*/path.json', {
@@ -31,7 +32,8 @@ async function load(): Promise<LearningPath[]> {
   const all = await getCollection('lessons');
   const known = {
     lessons: new Map(all.map((l) => [l.id, { status: l.data.status, kit: kitNeeded(l.data) }])),
-    words: new Set(Object.keys(en))
+    words: new Set(Object.keys(en)),
+    badges: new Map(allBadges().map((b) => [b.id, { status: b.status, rule: b.rule }]))
   };
   const problems: string[] = [];
   const out: LearningPath[] = [];

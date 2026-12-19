@@ -4,6 +4,7 @@
   "interests": ["games", "animals"],
   "kit": "phone",
   "lessons": ["p2-moves-01", "p2-gesture-01", "p2-steps-01", "p2-fall-01", "p2-collar-01"],
+  "badge": "path-first-ai-robot",
   "status": "in_review",
   "ai_generated": true,
   "reviewed_by": null

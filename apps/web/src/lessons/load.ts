@@ -20,7 +20,7 @@ import { tryItChallenges, tryItsProblems, tryItTopics } from '../tryit/load';
 import { juniorMissions, juniorProblems } from '../junior/missions';
 import { storyContentProblems } from '../junior/stories';
 import { capsReportLines } from '../caps/report';
-import { levelReport } from './levels';
+import { lessonLevel, levelReport } from './levels';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -33,7 +33,9 @@ export const lessonFacts = (l: LessonEntry) => ({
   id: l.id,
   phase: l.data.phase,
   mechanism: l.data.mechanism,
-  ...(l.data.stage ? { stage: l.data.stage } : {})
+  ...(l.data.stage ? { stage: l.data.stage } : {}),
+  // Learn your way level badges count lessons by level (LW-9).
+  level: lessonLevel(l.data)
 });
 
 let levelsReported = false;

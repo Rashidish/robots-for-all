@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, lessonLevel, levelReport } from './levels';
+import { BADGE_LEVELS } from '../../../../packages/badges/src/badge';
 
 describe('lesson levels (learn your way LW-7, LW-8)', () => {
   it('has five levels in order', () => {
     expect(LEVELS).toEqual(['explorer', 'builder', 'maker', 'innovator', 'entrepreneur']);
+    // Level badges (LW-9) check against the same list.
+    expect([...BADGE_LEVELS]).toEqual([...LEVELS]);
   });
 
   it('works a level out from phase, grades, hardware, AI and prerequisites', () => {

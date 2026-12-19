@@ -8,6 +8,7 @@ import { localTitles } from '../../lessons/translations';
 import type { Level } from '../../lessons/levels';
 import type { Kit } from '../../lessons/you-filters';
 import { getPaths, pathAbout, pathName } from '../../paths/load';
+import { badgeKey } from '../../lessons/badges';
 import type { LearningPath } from '../../paths/schema';
 
 export async function getStaticPaths() {
@@ -37,6 +38,10 @@ const KIT_NAMES: Record<Kit, string> = {
   motor: m.lessons_you_kit_motor()
 };
 const name = pathName(path.id);
+const badgeName =
+  (m as unknown as Record<string, (() => string) | undefined>)[
+    `badge_${badgeKey(path.badge)}_name`
+  ]?.() ?? path.badge;
 ---
 
 <BaseLayout title={name}>
@@ -44,10 +49,14 @@ const name = pathName(path.id);
   <p>{pathAbout(path.id)}</p>
   <p class="muted" data-testid="path-facts">
     {m.paths_level({ level: LEVEL_NAMES[path.level] })} ·{' '}
-    {m.paths_kit({ kit: KIT_NAMES[path.kit] })}·{' '}
+    {m.paths_kit({ kit: KIT_NAMES[path.kit] })} ·{' '}
     {m.paths_lessons({ n: String(path.lessons.length) })}
   </p>
   {path.status !== 'published' && <p class="draft">{m.paths_draft()}</p>}
+  <p class="badge" data-testid="path-badge">
+    <img src={`/badges/${path.badge}.svg`} alt="" width="48" height="58" />
+    <span>{m.paths_badge({ badge: badgeName })}</span>
+  </p>
   <ol class="steps" data-testid="path-lessons">
     {path.lessons.map((id) => {
       const lesson = byId.get(id);
@@ -69,6 +78,12 @@ const name = pathName(path.id);
 </BaseLayout>
 
 <style>
+  .badge {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
   .steps {
     display: grid;
     gap: var(--space-3);

@@ -21,6 +21,8 @@ export function describeRule(rule: unknown): string {
       return `Every “I can” Yes on ${n} lesson${n === 1 ? '' : 's'}`;
     case 'phase_done':
       return `Finish ${n} Phase ${String(r['phase'])} lesson${n === 1 ? '' : 's'}`;
+    case 'level_done':
+      return `Finish ${n} ${String(r['level'])} level lesson${n === 1 ? '' : 's'} (paths at that level count)`;
     case 'mechanism_done':
       return `Finish every live ${String(r['mechanism'])} lesson`;
     case 'lessons_all':

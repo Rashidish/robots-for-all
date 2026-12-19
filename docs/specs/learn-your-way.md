@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.11 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.12 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -104,3 +104,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | 0.9 | 2026-12-19 | LW-b3 built: test out from a level's lesson `checks` (up to five, one per lesson in turn; 80% to pass; only levels with 3+ questions). Today only Builder has enough (Claude Code) |
 | 0.10 | 2026-12-19 | LW-c1 built: path format and checks, paths at the top of their level in For You, the path page; a path hides while any of its lessons is off. `badge` comes with LW-c2 (Claude Code) |
 | 0.11 | 2026-12-19 | LW-c1b built: Content → Learning paths in the back office (review with its own checklist, no build test, migration 0312) and paths on the withdrawn list (Claude Code) |
+| 0.12 | 2026-12-19 | LW-c2a built: `badge` in path.json (a `lessons_all` badge with exactly the path's lessons), rule `level_done` (lessons done at a level: a path's lessons count towards its level's badge), three path badges and four level badges drafted for review (Claude Code) |

@@ -241,3 +241,32 @@ describe('badges for a list of lessons (cyber CY-d2)', () => {
     });
   });
 });
+
+describe('level badges (learn your way LW-9, LW-15)', () => {
+  const byLevel: LessonFacts[] = [
+    { id: 'p1-wheel-01', phase: 1, mechanism: 'wheel', level: 'explorer' },
+    { id: 'p1-cam-01', phase: 1, mechanism: 'cam', level: 'builder' },
+    { id: 'p1-crank-01', phase: 1, mechanism: 'crank', level: 'builder' },
+    { id: 'p2-motor-01', phase: 2, mechanism: 'motor', level: 'maker' }
+  ];
+  const rule: Rule = { kind: 'level_done', level: 'builder', count: 2 };
+  const spec = { ...ok, id: 'builder-level', rule };
+
+  it('needs a level and no more lessons than the level has', () => {
+    expect(checkBadge(spec, byLevel)).toEqual([]);
+    const paths = (r: unknown) => checkBadge({ ...spec, rule: r }, byLevel).map((p) => p.path);
+    expect(paths({ ...rule, level: 'wizard' })).toContain('$.rule.level');
+    expect(paths({ ...rule, count: 3 })).toContain('$.rule.count');
+    expect(paths({ ...rule, phase: 1 })).toContain('$.rule.phase');
+  });
+
+  it('counts done lessons at that level only', () => {
+    expect(earns(rule, [r('p1-cam-01'), r('p2-motor-01')], byLevel)).toBe(false);
+    expect(earns(rule, [r('p1-cam-01'), r('p1-crank-01', false)], byLevel)).toBe(false);
+    expect(earns(rule, [r('p1-cam-01'), r('p1-crank-01')], byLevel)).toBe(true);
+    expect(stillToDo(rule, [r('p1-cam-01')], byLevel)).toEqual({
+      left: 1,
+      lessons: ['p1-crank-01']
+    });
+  });
+});

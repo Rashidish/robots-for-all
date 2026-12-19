@@ -9,6 +9,12 @@ const known = (over: Partial<PathKnown> = {}): PathKnown => ({
     ['p2-motor-01', { status: 'published', kit: 'motor' }]
   ]),
   words: new Set([pathKey('robot-pet', 'name'), pathKey('robot-pet', 'about')]),
+  badges: new Map([
+    [
+      'path-robot-pet',
+      { status: 'in_review', rule: { kind: 'lessons_all', lessons: ['p1-cam-01', 'p1-crank-01'] } }
+    ]
+  ]),
   ...over
 });
 const path = (over: Record<string, unknown> = {}) => ({
@@ -17,6 +23,7 @@ const path = (over: Record<string, unknown> = {}) => ({
   interests: ['animals'],
   kit: 'cardboard',
   lessons: ['p1-crank-01', 'p1-cam-01'],
+  badge: 'path-robot-pet',
   status: 'in_review',
   ai_generated: true,
   reviewed_by: null,
@@ -30,7 +37,8 @@ describe('learning paths (LW-14)', () => {
 
   it('fails a path naming a lesson that does not exist (acceptance 7)', () => {
     expect(pathProblems(path({ lessons: ['p1-crank-01', 'p1-nope-01'] }), known())).toEqual([
-      'path "robot-pet": lesson "p1-nope-01" not found'
+      'path "robot-pet": lesson "p1-nope-01" not found',
+      'path "robot-pet": badge "path-robot-pet" must have the rule lessons_all with exactly the path\'s lessons'
     ]);
   });
 
@@ -44,7 +52,9 @@ describe('learning paths (LW-14)', () => {
       'path "robot-pet": a published path can only list published lessons ("p1-cam-01" is not)',
       'path "robot-pet": lesson "p2-motor-01" needs motor, more than the path\'s kit (cardboard)',
       'path "robot-pet": lesson "p2-motor-01" listed twice',
-      'path "robot-pet": lesson "p2-motor-01" needs motor, more than the path\'s kit (cardboard)'
+      'path "robot-pet": lesson "p2-motor-01" needs motor, more than the path\'s kit (cardboard)',
+      'path "robot-pet": badge "path-robot-pet" must have the rule lessons_all with exactly the path\'s lessons',
+      'path "robot-pet": a published path needs a published badge ("path-robot-pet" is not)'
     ]);
   });
 
@@ -55,5 +65,19 @@ describe('learning paths (LW-14)', () => {
       'path "pet": add "path_robot_pet_about" to content/i18n/en.json'
     ]);
     expect(pathProblems({ ...path(), id: 'pet-2' }, known())[0]).toMatch(/lower-case words/);
+  });
+
+  it('needs its own badge with exactly its lessons (LW-15)', () => {
+    expect(pathProblems(path({ badge: 'nope' }), known())).toEqual([
+      'path "robot-pet": badge "nope" not found in content/badges'
+    ]);
+    const other = known({
+      badges: new Map([
+        ['path-robot-pet', { status: 'draft', rule: { kind: 'lessons_done', lessons: [] } }]
+      ])
+    });
+    expect(pathProblems(path(), other)).toEqual([
+      'path "robot-pet": badge "path-robot-pet" must have the rule lessons_all with exactly the path\'s lessons'
+    ]);
   });
 });

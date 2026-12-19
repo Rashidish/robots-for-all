@@ -251,6 +251,11 @@ test('a learning path leads through its lessons in order', async ({ page }) => {
   const steps = page.getByTestId('path-lessons').locator('[data-path-lesson]');
   await expect(steps).toHaveCount(6);
   await expect(steps.first()).toHaveAttribute('data-path-lesson', 'p1-wheel-01');
+  // Its own badge (LW-15).
+  const badge = page.getByTestId('path-badge');
+  await expect(badge).toContainText('Robot pet maker');
+  const art = await page.request.get('/badges/path-robot-pet.svg');
+  expect(art.ok()).toBe(true);
   await expect(page.locator('main')).not.toContainText('Grade');
   await expect(page.locator('main')).not.toContainText('CAPS');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
