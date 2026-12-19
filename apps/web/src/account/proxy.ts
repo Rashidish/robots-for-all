@@ -503,6 +503,14 @@ export const RPC = new Set([
   // Competitions CPT-4b: event day.
   'set_event_day',
   'check_in_team',
+  // Event builder EV-h: event passes and QR check-in.
+  'my_event_passes',
+  'event_pass_keys',
+  'record_pass_scans',
+  'event_desk_key',
+  'self_check_in',
+  'cancel_event_pass',
+  'runs_check_in',
   'add_walk_in_team',
   'inspect_robot',
   'build_competition_schedule',
