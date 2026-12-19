@@ -73,6 +73,8 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   await expect(trainer.getByRole('status')).toContainText('The trained AI is kept');
   await expect(page.getByTestId('ai-model-card')).toBeVisible();
 
+  // A drawing AI needs the phone: its guesses can go to a micro:bit by USB (AI-14).
+  await expect(page.getByTestId('ai-guess-link')).toContainText('Use it with a micro:bit');
   // Use it in code (AI-4): the editor opens a new program with the model and its own blocks.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();
   await expect(page).toHaveURL(/\/code\/$/);

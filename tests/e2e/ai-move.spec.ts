@@ -73,6 +73,8 @@ test('a learner teaches the AI two moves with the phone and uses it in code', as
   await move(page, 'still');
   await expect(page.getByTestId('ai-guess')).toContainText('still');
   expect(sent).toEqual([]);
+  // A movement AI runs on the micro:bit itself: no phone link.
+  await expect(page.getByTestId('ai-guess-link')).toHaveCount(0);
 
   // A movement AI runs on the micro:bit too: no note that it needs the phone.
   await trainer.getByRole('button', { name: 'Use it in code' }).click();

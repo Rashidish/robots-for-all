@@ -132,7 +132,7 @@ describe('AI models in programs (AI-4)', () => {
   });
 });
 
-function runStub(source: string, scenario: Record<string, number>) {
+function runStub(source: string, scenario: Record<string, number | string>) {
   const dir = mkdtempSync(join(tmpdir(), 'rfa-ai-'));
   writeFileSync(join(dir, 'rfa_ai.py'), AI_PY);
   const script = fileURLToPath(new URL('../test-support/run_stub.py', import.meta.url));
@@ -206,5 +206,15 @@ describe('sensors from the micro:bit (AI-7, AI-10)', () => {
     expect(readSensorLines('', `${printed.join('\n')}\n`).readings[0]).toEqual([
       0, 0, -1024, 40, 21, 9, 50000, 0, 0
     ]);
+  });
+
+  it('a drawing model listens to the phone (AI-14): it shows what the phone sees', () => {
+    const drawing: AiProgramModel = { ...MODEL, kind: 'drawing' };
+    const { trace } = runStub(toPython(program(drawing)), {
+      limit_ms: 500,
+      uart: 'noise\nai:1,40\nai:1,95\nai:x,1\n'
+    });
+    // Not sure enough at 40%; at 95% it sees shake (group 2), once.
+    expect(trace.filter((t) => t[0] === 'show')).toEqual([['show', 'SURPRISED']]);
   });
 });
