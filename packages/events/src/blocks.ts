@@ -1131,3 +1131,27 @@ export const exhibition = block({
 });
 
 LIBRARY.push(exhibition);
+
+// --- New blocks (EV-58), third set: volunteer shifts and rosters (EV-k3b)
+
+/** How many shifts an event has and people a shift needs (the database checks the same). */
+export const SHIFT_LIMITS = { shifts: 100, needed: 50, hours: 16 } as const;
+
+export const volunteerShifts = block({
+  id: 'volunteer_shifts',
+  version: 1,
+  role: 'event_day',
+  about:
+    "Volunteer shifts and the roster: the organiser's jobs at set times, each needing a number of people. The event's staff take a shift or give it up; the organiser puts staff on and takes them off. Never more people than a shift needs, never two shifts at once; only the organiser sees who is on each.",
+  screens: ['shifts and roster (organiser)', 'my shifts (staff)'],
+  uses: ['organiser', 'judges'],
+  children: false,
+  feeds: [],
+  records: ['shifts', 'who is on each shift'],
+  module: 'event_shifts',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(volunteerShifts);
