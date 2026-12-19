@@ -2,7 +2,8 @@
 // package, sees the total, orders by invoice or card, and pays by card through the shop service.
 // The database works out every total again (packages/db event-services tests). EV-56: the
 // preview of event day and its dry run; EV-59: the cart saved as the organisation's template;
-// EV-60: a template offered to other organisers, and a listed one used to fill the cart.
+// EV-60: a template offered to other organisers, and a listed one used to fill the cart;
+// EV-63: a foundation's cart shows only what its licence lists.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -57,7 +58,8 @@ function mock(
   page: Page,
   ordered: { method: string } | null = null,
   templates: { id: string; name: string; items: string[] }[] | null = null,
-  listed: unknown[] = []
+  listed: unknown[] = [],
+  menuItems: unknown[] = items
 ) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let order = ordered;
@@ -118,7 +120,7 @@ function mock(
             organiser: 'organiser',
             discount_bp: 1000,
             sponsor: null,
-            items,
+            items: menuItems,
             packages: [{ id: 'starter', name: 'Starter', price_cents: 6000, items: ['timed_run'] }],
             order: placed
           }
@@ -315,4 +317,25 @@ test('the organiser offers a template to others and fills the cart from a shared
   await check(page);
   await offers.getByRole('button', { name: 'Take down' }).click();
   await expect(offers).toContainText('Taken down');
+});
+
+test("a foundation's cart shows only what its licence lists", async ({ page }) => {
+  await signIn(page);
+  mock(
+    page,
+    null,
+    null,
+    [],
+    [
+      { ...items[0], allowed: false, licence: 'none' },
+      { ...items[2], basis: 'free', price_cents: null, allowed: true, licence: 'included' },
+      { ...items[3], allowed: true, licence: 'per_event' }
+    ]
+  );
+  await page.goto(`/competitions/services/?c=${ID}`);
+  await expect(page.getByLabel('Registration')).toBeVisible();
+  await expect(page.getByText('In your licence')).toBeVisible();
+  await expect(page.getByLabel('Timed runs')).toBeEnabled();
+  await expect(page.getByText('QR check-in')).toHaveCount(0);
+  await check(page);
 });

@@ -7718,6 +7718,7 @@
   "comp_svc_basis_per_ticket": "per ticket sold",
   "comp_svc_not_included": "Not included for this event",
   "comp_svc_in_package": "In the package",
+  "comp_svc_in_licence": "In your licence",
   "comp_svc_package": "Package",
   "comp_svc_no_package": "No package",
   "comp_svc_participants": "Participants expected",
