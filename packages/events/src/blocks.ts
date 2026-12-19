@@ -59,6 +59,11 @@ export interface Block<S extends z.ZodTypeAny = z.ZodTypeAny> {
   feeds: readonly string[];
   /** What it records. */
   records: readonly string[];
+  /**
+   * The module that switches it for each kind of organiser and organisation (EV-50), when it has
+   * its own; the database holds the same (event_services.module).
+   */
+  module?: string;
   /** Blocks this one needs in the same template (each by id). */
   requires: readonly string[];
   /** Blocks it can't share a template with. */
@@ -1052,3 +1057,49 @@ export const exportsBlock = block({
 });
 
 LIBRARY.push(branding, awardsV2, certificatesV2, exportsBlock);
+
+// --- New blocks (EV-58), first set: programme and stream link (EV-k2a) --------------------------
+
+/** How many rooms and sessions a programme can have (the database checks the same). */
+export const PROGRAMME_LIMITS = { rooms: 30, sessions: 200, speakers: 6 } as const;
+
+export const programme = block({
+  id: 'programme',
+  version: 1,
+  role: 'event_day',
+  about:
+    "The event's programme: rooms with a capacity, and sessions with a start and end time, a room and up to six speakers (adults, or a team's nickname). Anyone who can see the event sees the agenda; a room can't hold two sessions at once.",
+  screens: ['programme (organiser)', 'agenda (public)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ['rooms', 'sessions and their speakers'],
+  module: 'event_programme',
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      // Shown on the event's card and the big screen's "Now and next" when on.
+      now_and_next: z.boolean()
+    })
+    .strict()
+});
+
+export const streamLink = block({
+  id: 'stream_link',
+  version: 1,
+  role: 'event_day',
+  about:
+    "A link to the organiser's own live stream for a hybrid event (https only). It opens on the stream's own site and is never embedded on our pages.",
+  screens: ['stream link (organiser)', 'Watch the stream link (public)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the stream's address"],
+  module: 'event_stream',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(programme, streamLink);

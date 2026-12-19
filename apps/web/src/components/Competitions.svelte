@@ -129,6 +129,8 @@
   let galleries = $state<Record<string, boolean>>({});
   // Event builder EV-41: the tickets panel loads only when opened (or the event's own link).
   let ticketsOpen = $state<Record<string, boolean>>({});
+  // EV-k2a: the events with a programme get a Programme link on their cards.
+  let withProgramme = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -194,6 +196,10 @@
       listed = sortListed(await client.rpc<ListedCompetition[]>('competitions_list'));
       void loadPaused(listed.map((c) => c.id));
       void loadRounds(roundIds(listed));
+      void client
+        .rpc<string[]>('events_with_programme')
+        .then((ids) => (withProgramme = ids ?? []))
+        .catch(() => undefined);
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -204,6 +210,13 @@
     });
     listed = res.ok ? sortListed((await res.json()) as ListedCompetition[]) : [];
     void loadRounds(roundIds(listed));
+    void fetch('/db/rest/v1/rpc/events_with_programme', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(async (r) => (withProgramme = r.ok ? ((await r.json()) as string[]) : []))
+      .catch(() => undefined);
   }
 
   async function loadMine() {
@@ -440,6 +453,9 @@
             </button>
             {#if ticketsOpen[c.id]}<BuyTickets id={c.id} {labels} />{/if}
           {/if}
+          {#if withProgramme.includes(c.id)}
+            <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link')}</a></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -519,6 +535,7 @@
         {#if c.visibility === 'public' && (c.status === 'draft' || c.status === 'open')}
           <p><a href={`tickets/?c=${c.id}`}>{t('comp_tkt_link')}</a></p>
           <p><a href={`services/?c=${c.id}`}>{t('comp_svc_link')}</a></p>
+          <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link_edit')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

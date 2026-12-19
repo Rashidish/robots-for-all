@@ -32,7 +32,7 @@ export const SERVICE_ITEMS: readonly {
   ...[...new Set(LIBRARY.map((b) => b.id))].map((id) => ({
     id,
     kind: 'block' as const,
-    module: null
+    module: LIBRARY.find((b) => b.id === id && b.module)?.module ?? null
   }))
 ];
 
