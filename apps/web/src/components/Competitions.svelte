@@ -245,21 +245,25 @@
       headers: { 'content-type': 'application/json' },
       body: '{}'
     })
-      .then(async (r) => (withProgramme = r.ok ? ((await r.json()) as string[]) : []))
+      .then(
+        async (r) => (withProgramme = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
+      )
       .catch(() => undefined);
     void fetch('/db/rest/v1/rpc/events_with_exhibition', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{}'
     })
-      .then(async (r) => (withExhibition = r.ok ? ((await r.json()) as string[]) : []))
+      .then(
+        async (r) => (withExhibition = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
+      )
       .catch(() => undefined);
     void fetch('/db/rest/v1/rpc/events_with_impact', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{}'
     })
-      .then(async (r) => (withImpact = r.ok ? ((await r.json()) as string[]) : []))
+      .then(async (r) => (withImpact = r.ok ? (((await r.json()) as string[] | null) ?? []) : []))
       .catch(() => undefined);
   }
 
