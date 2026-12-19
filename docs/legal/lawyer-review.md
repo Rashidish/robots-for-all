@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.43 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.44 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -221,6 +221,10 @@ Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): 
 
 Adults buy event tickets in the app or on a public event page (name and email only), through the payment provider's hosted checkout; walk-ins pay at the door by payment link, card machine or cash. For our own events the money comes to Robots For All (free by default); for outside organisers' events it goes **straight to the organiser's own provider account**, and our booking fee comes off as a split payment or is invoiced monthly. **For the lawyer:** the checkout, ticket terms and refund wording under the Consumer Protection Act and ECTA (whether the cooling-off period applies to tickets for an event on a set date; change-of-mind refunds; cancelled or postponed events); who the supplier is to the buyer on an outside organiser's event (the organiser, with Robots For All as the platform) and the terms between us and the organiser; tax on booking fees and ticket income (VAT, and what the NPC/PBO structure allows); any rules on handling cash at the door; whether split payments make us a payment intermediary needing anything further. **Switches:** `event_payments` (paid tickets and door sales), `event_payments_external` (outside organisers selling paid tickets).
 
+### 3.10 Self-service events, shared templates, co-hosts and foundations (event builder EV-52 to EV-68, owner 2026-12-18)
+
+Verified organisers (event organisers, schools, clubs, foundations) build their own events from priced blocks without our review; templates they share are reviewed first; events can have co-hosts; a foundation's licence sets which blocks it may use and whether its events are members only, invite only or open, and its event money goes straight to its own account. **For the lawyer:** our liability for an event we didn't review (terms of use for organisers, what we must check before an event opens, and our right to take an event down); who is the responsible party for children's data at a co-hosted event, and the co-host agreement; the foundation licence wording for event blocks, ring-fence levels and money from events (donations: whether a foundation's donation block needs anything for section 18A receipts, and what we must say as the platform); photo galleries and people's choice voting involving children; dietary needs (health information of adults) kept only until after the event. **Switches:** the existing `hosted_events`, `guest_teams`, `foundations` and `event_payments` switches; the foundation licence switch `events` (off, members only, invite only, open).
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -287,3 +291,4 @@ Adults buy event tickets in the app or on a public event page (name and email on
 | 0.41 | 2026-12-17 | §3.7 children's names at events (EN-1 to EN-10) |
 | 0.42 | 2026-12-17 | §3.8 AI Lab sound and camera trainers (`ai_lab_sound`, `ai_lab_camera`) |
 | 0.43 | 2026-12-18 | §3.9 event tickets, door sales and booking fees (`event_payments`, `event_payments_external`) |
+| 0.44 | 2026-12-18 | §3.10 self-service events, shared templates, co-hosts and foundations |
