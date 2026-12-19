@@ -43,8 +43,12 @@
     starter: AiClass[];
     /** The name of the program *Use it in code* opens, e.g. "My drawing AI". */
     programName: string;
+    /** What to do on the test step, e.g. "draw a shape". */
+    testHint?: string;
+    /** Where the *sure enough at* slider starts; word models are less sure, so they start lower. */
+    startSure?: number;
   }
-  let { trainer, labels, source, starter, programName }: Props = $props();
+  let { trainer, labels, source, starter, programName, testHint, startSure }: Props = $props();
 
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
@@ -59,7 +63,8 @@
   let model = $state<AiModel | null>(null);
   let current = $state<number[] | null>(null);
   let active = $state('c1');
-  let sure = $state(DEFAULT_SURE);
+  // svelte-ignore state_referenced_locally
+  let sure = $state(startSure ?? DEFAULT_SURE);
   let clear = $state(0);
   let note = $state('');
   let project: AiProject | null = null;
@@ -293,7 +298,7 @@
       <p class="guess" aria-live="polite" data-testid="ai-guess">
         {t('ai_guess')}:
         {#if !result}
-          <span class="muted">{t('ai_draw_to_test')}</span>
+          <span class="muted">{testHint ?? t('ai_draw_to_test')}</span>
         {:else if guessed}
           <LedPicture icon={guessed.picture} label={t(pictureKey(guessed.picture))} />
           <strong>{guessed.name}</strong>

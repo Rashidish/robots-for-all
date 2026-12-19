@@ -16,7 +16,13 @@
   ];
 </script>
 
-<Trainer trainer="movement" {labels} {starter} programName={t('ai_move_program')}>
+<Trainer
+  trainer="movement"
+  {labels}
+  {starter}
+  programName={t('ai_move_program')}
+  testHint={t('ai_move_to_test')}
+>
   {#snippet source({ take, clear }: { take: (f: number[] | null) => void; clear: number })}
     <MovePad onmove={take} {clear} {labels} />
   {/snippet}
