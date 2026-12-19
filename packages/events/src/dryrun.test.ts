@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_INSPECTION, LIBRARY, missionSheet } from './blocks';
@@ -8,7 +8,8 @@ import { dryRun, playsEveryBlock, roundRobin, seedOrder } from './dryrun';
 const ROOT = join(import.meta.dirname, '../../../content/events');
 const read = (id: string): Record<string, unknown> =>
   JSON.parse(readFileSync(join(ROOT, id, 'template.json'), 'utf8')) as Record<string, unknown>;
-const ids = readdirSync(ROOT);
+// Only template folders: content/events/starters holds the services cart starters (EV-j4).
+const ids = readdirSync(ROOT).filter((id) => existsSync(join(ROOT, id, 'template.json')));
 
 describe('dry run (EV-4)', () => {
   it('plays every block in the library', () => {

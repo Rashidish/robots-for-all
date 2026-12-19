@@ -92,7 +92,7 @@ export const EVENT_TEMPLATE: ContentKind<TemplateSummary> = {
   type: 'event_template',
   noun: 'event template',
   path: templatePath,
-  list: { folder: EVENTS_FOLDER, entries: 'dirs' },
+  list: { folder: EVENTS_FOLDER, entries: 'dirs', skip: ['starters'] },
   summarise: summariseTemplate,
   withStatus: withTopStatus,
   onlyStatusChanged: onlyTopStatusChanged,

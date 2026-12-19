@@ -1,11 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkTemplate, FORMAT_TEMPLATES, LIBRARY, runsAs, Template } from './template';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
 const folders = readdirSync(ROOT, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'template.json')))
   .map((d) => d.name);
 const read = (id: string): unknown =>
   JSON.parse(readFileSync(join(ROOT, id, 'template.json'), 'utf8'));
