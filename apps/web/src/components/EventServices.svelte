@@ -33,6 +33,23 @@
     name: string;
     items: string[];
   }
+  // EV-60: an offer of one of our templates to other organisers, and a listed one from others.
+  interface MyOffer {
+    id: string;
+    template: string | null;
+    name: string;
+    status: 'in_review' | 'listed' | 'declined' | 'taken_down';
+    note: string | null;
+    uses: number;
+  }
+  interface Listed {
+    id: string;
+    name: string;
+    about: string;
+    items: string[];
+    by: string;
+    uses: number;
+  }
   let { labels, starters = [], samples = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
@@ -53,6 +70,20 @@
   let dryFor = $state('');
   let mine = $state<MyTemplate[] | null>(null);
   let mineName = $state('');
+  const STATUS_KEY: Record<MyOffer['status'], string> = {
+    in_review: 'comp_svc_shared_status_in_review',
+    listed: 'comp_svc_shared_status_listed',
+    declined: 'comp_svc_shared_status_declined',
+    taken_down: 'comp_svc_shared_status_taken_down'
+  };
+  let offers = $state<MyOffer[]>([]);
+  let listed = $state<Listed[]>([]);
+  let offerFor = $state('');
+  let offerAbout = $state('');
+  const liveOffer = (templateId: string) =>
+    offers.find(
+      (o) => o.template === templateId && (o.status === 'in_review' || o.status === 'listed')
+    );
 
   const count = (v: string) => Math.max(0, Math.min(100000, Math.floor(Number(v) || 0)));
   const cart = $derived(checkCart(chosen));
@@ -82,6 +113,66 @@
     } catch {
       // An event with no organisation keeps no templates: the section stays hidden.
       mine = null;
+    }
+    try {
+      offers = (await client.rpc<MyOffer[] | null>('my_shared_templates', { p_comp: id })) ?? [];
+    } catch {
+      offers = [];
+    }
+    try {
+      listed = (await client.rpc<Listed[] | null>('listed_event_templates', { p_comp: id })) ?? [];
+    } catch {
+      listed = [];
+    }
+  }
+
+  async function offerMine(e: SubmitEvent) {
+    e.preventDefault();
+    const about = offerAbout.trim();
+    if (about.length < 10 || about.length > 300) {
+      error = t('comp_svc_shared_about_short');
+      return;
+    }
+    busy = true;
+    error = '';
+    try {
+      await client.rpc('offer_event_template', {
+        p_comp: id,
+        p_template: offerFor,
+        p_about: about
+      });
+      message = t('comp_svc_shared_offered');
+      offerFor = '';
+      offerAbout = '';
+      await loadMine();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function takeDownOffer(offerId: string) {
+    busy = true;
+    error = '';
+    try {
+      await client.rpc('take_down_my_shared_template', { p_comp: id, p_id: offerId });
+      message = t('comp_svc_shared_taken_down');
+      await loadMine();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function useListed(x: Listed) {
+    chosen = [...x.items];
+    message = t('comp_svc_shared_used');
+    try {
+      await client.rpc('count_shared_template_use', { p_comp: id, p_id: x.id });
+    } catch {
+      // The count is only the credit: the cart is filled either way.
     }
   }
 
@@ -535,7 +626,35 @@
                 >
                   {t('comp_svc_mine_delete')}
                 </button>
+                {#if !liveOffer(m.id)}
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={busy}
+                    onclick={() => {
+                      offerFor = m.id;
+                      offerAbout = '';
+                    }}
+                  >
+                    {t('comp_svc_shared_offer')}
+                  </button>
+                {/if}
               </span>
+              {#if offerFor === m.id}
+                <form onsubmit={offerMine}>
+                  <label>
+                    {t('comp_svc_shared_about')}
+                    <textarea maxlength="300" rows="3" bind:value={offerAbout}></textarea>
+                  </label>
+                  <p class="muted">{t('comp_svc_shared_offer_note')}</p>
+                  <span class="row">
+                    <button type="submit" disabled={busy}>{t('comp_svc_shared_send')}</button>
+                    <button type="button" class="secondary" onclick={() => (offerFor = '')}>
+                      {t('comp_svc_shared_cancel')}
+                    </button>
+                  </span>
+                </form>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -551,6 +670,52 @@
           <button type="submit" disabled={busy}>{t('comp_svc_mine_save')}</button>
         </form>
       {/if}
+      {#if offers.length}
+        <h3>{t('comp_svc_shared_mine')}</h3>
+        <ul class="plain" data-testid="my-offers">
+          {#each offers as o (o.id)}
+            <li>
+              <strong>{o.name}</strong> · {t(STATUS_KEY[o.status])}
+              {#if o.status === 'listed'}· {t('comp_svc_shared_uses')} {o.uses}{/if}
+              {#if o.note}<br /><span class="muted">{o.note}</span>{/if}
+              {#if o.status === 'in_review' || o.status === 'listed'}
+                <span class="row">
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={busy}
+                    onclick={() => takeDownOffer(o.id)}
+                  >
+                    {t('comp_svc_shared_take_down')}
+                  </button>
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  {/if}
+
+  {#if listed.length && showForm}
+    <section class="card" aria-labelledby="svc-shared" data-testid="shared-templates">
+      <h2 id="svc-shared">{t('comp_svc_shared')}</h2>
+      <p>{t('comp_svc_shared_intro')}</p>
+      <ul class="plain">
+        {#each listed as x (x.id)}
+          <li>
+            <strong>{x.name}</strong> · {t('comp_svc_shared_by')}
+            {x.by}
+            <br />{x.about}
+            <br /><span class="muted">{x.items.map(name).join(', ')}</span>
+            <span class="row">
+              <button type="button" class="secondary" disabled={busy} onclick={() => useListed(x)}>
+                {t('comp_svc_shared_use')}
+              </button>
+            </span>
+          </li>
+        {/each}
+      </ul>
     </section>
   {/if}
   <p><a href="../">{t('comp_svc_back_link')}</a></p>
