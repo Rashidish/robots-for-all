@@ -4,10 +4,13 @@ import {
   clock,
   emptySessionForm,
   formFromSession,
+  nowAndNext,
+  seatsLeft,
   sessionPayload,
   sessionProblems,
   speakerList,
   streamOk,
+  ticketChoices,
   type Session
 } from './programme';
 
@@ -80,5 +83,64 @@ describe('the programme on the phone (EV-58)', () => {
     expect(streamOk('')).toBe(true);
     expect(streamOk('http://stream.example.org')).toBe(false);
     expect(streamOk('javascript:alert(1)')).toBe(false);
+  });
+});
+
+describe('booking seats (EV-k2b)', () => {
+  const mine = {
+    passes: [
+      { pass: 'p1', ticket: 'Spectator' },
+      { pass: 'p2', ticket: 'Spectator' }
+    ],
+    bookings: [{ session: 's1', pass: 'p1' }]
+  };
+  const before = Date.parse('2027-03-06T05:00:00Z');
+
+  it('counts seats left and offers each ticket a seat while one is free', () => {
+    expect(seatsLeft(session({ capacity: null }))).toBeNull();
+    expect(seatsLeft(session({ capacity: 2, booked: 1 }))).toBe(1);
+    expect(ticketChoices(session({ capacity: 2, booked: 1 }), mine, before)).toEqual([
+      { pass: 'p1', label: 'Spectator 1', booked: true, can: true },
+      { pass: 'p2', label: 'Spectator 2', booked: false, can: true }
+    ]);
+    // Full: the booked ticket can still give up its seat; the other can't book.
+    expect(
+      ticketChoices(session({ capacity: 1, booked: 1 }), mine, before).map((c) => c.can)
+    ).toEqual([true, false]);
+    // No seats to book, or the session is over: nothing to offer.
+    expect(ticketChoices(session({ capacity: null }), mine, before)).toEqual([]);
+    expect(
+      ticketChoices(session({ capacity: 5 }), mine, Date.parse('2027-03-06T07:00:00Z'))
+    ).toEqual([]);
+    expect(
+      ticketChoices(
+        session({ capacity: 5 }),
+        { passes: [mine.passes[0] ?? { pass: '', ticket: '' }], bookings: [] },
+        before
+      )[0]?.label
+    ).toBe('Spectator');
+  });
+
+  it("edits a session with its own seats, not its room's", () => {
+    expect(formFromSession(session({ capacity: 120, own_capacity: null })).capacity).toBe('');
+    expect(formFromSession(session({ capacity: 20, own_capacity: 20 })).capacity).toBe('20');
+  });
+});
+
+describe('Now and next (EV-k2b)', () => {
+  const at = (h: number, m = 0) =>
+    `2027-03-06T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`;
+  const list = [
+    { id: 'a', title: 'Opening', room: 'Hall', starts_at: at(8), ends_at: at(9) },
+    { id: 'b', title: 'Clinic', room: null, starts_at: at(8, 30), ends_at: at(9, 30) },
+    { id: 'c', title: 'Talk', room: 'Lab', starts_at: at(10), ends_at: at(11) },
+    { id: 'd', title: 'Lab', room: 'Lab 2', starts_at: at(10), ends_at: at(11) },
+    { id: 'e', title: 'Closing', room: 'Hall', starts_at: at(12), ends_at: at(13) }
+  ];
+  it('shows what is on and everything starting next', () => {
+    const v = nowAndNext(list, Date.parse(at(8, 45)));
+    expect(v.now.map((s) => s.id)).toEqual(['a', 'b']);
+    expect(v.next.map((s) => s.id)).toEqual(['c', 'd']);
+    expect(nowAndNext(list, Date.parse(at(13, 30)))).toEqual({ now: [], next: [] });
   });
 });

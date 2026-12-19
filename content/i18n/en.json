@@ -7838,5 +7838,15 @@
   "comp_prog_problem_order": "A session ends after it starts.",
   "comp_prog_problem_capacity": "Seats is a whole number of 1 or more.",
   "comp_prog_problem_speakers": "At most six speakers.",
-  "comp_prog_problem_speaker": "Each speaker's name is 2 to 80 letters."
+  "comp_prog_problem_speaker": "Each speaker's name is 2 to 80 letters.",
+  "comp_prog_seats_left": "Still free",
+  "comp_prog_book": "Book a seat",
+  "comp_prog_unbook": "Give up my seat",
+  "comp_prog_booked": "Seat booked.",
+  "comp_prog_unbooked": "Seat given up.",
+  "comp_prog_book_need_ticket": "Booking a seat needs a ticket for this event: one seat per ticket.",
+  "comp_prog_book_sign_in": "Sign in with the account your tickets are on to book a seat.",
+  "comp_screen_programme": "Now and next",
+  "comp_screen_prog_now": "On now",
+  "comp_screen_prog_next": "Next"
 }

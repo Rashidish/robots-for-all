@@ -42,6 +42,7 @@ const ANON_FUNCTIONS = [
   'count_ai_models',
   'count_competition_view',
   'cancel_ticket_order',
+  'event_now_next',
   'event_programme',
   'event_tickets',
   'events_with_programme',
