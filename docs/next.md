@@ -330,6 +330,8 @@
     - [x] **LW-c2b: progress and certificates** (LW-9, LW-15; 2026-12-19, #PRUMid): a progress bar on the path page for the learner using the phone (from their answer sheet records: the badge wall's copy offline, fresh ones online), with *Done* on each finished lesson and *Next* on the first one left; hidden when signed out or for adults. Badge certificates already show only the name, badge, its words and the date, never a grade; level badges carry the level in their name.
   - [x] **LW-c3: paths for groups** (LW-16; 2026-12-19, #PRUMif): club leaders, parents and centres pick a path; the group sees its next lesson first. `classes.path_id` (migration 0313), set by the group's leader on the account page (clubs, family groups, foundation centres; never a school class, checked by the database); `/paths.json`, kept offline; the learner's page shows the group's path first with *n of N lessons done* and *Next*.
   - [ ] **LW-c4: family projects** (LW-18) and **clubs by age range** (LW-19).
+    - [x] **LW-c4a: family projects** (LW-18; 2026-12-19, #PRUMig): `family` in lesson front matter (a younger and an older role in the same build), shown together on the lesson page; *Family project* tags in For You and on family paths (`family: true` in path.json); roles drafted for the six *robot pet* lessons.
+    - [ ] **LW-c4b: clubs by age range** (LW-19): clubs set an age range, not a grade; club and family progress, badges and certificates show levels and paths.
   - [ ] **LW-c5: reports** (LW-20): counts by view, level, path and kind of organisation.
 
 ### Event check-in, tickets and payments (event builder spec v0.26 §4.4, approved in principle 2026-12-18)

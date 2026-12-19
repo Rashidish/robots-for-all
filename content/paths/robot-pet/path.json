@@ -12,6 +12,7 @@
     "p1-lookout-01"
   ],
   "badge": "path-robot-pet",
+  "family": true,
   "status": "in_review",
   "ai_generated": true,
   "reviewed_by": null

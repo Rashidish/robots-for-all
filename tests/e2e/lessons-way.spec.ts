@@ -325,3 +325,27 @@ test('the ways in are buttons under Make with parts you have, which opens the pa
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('a family project shows both roles together, and is tagged in For You and on its path (LW-18)', async ({
+  page
+}) => {
+  await page.goto('/lessons/p1-crank-01/');
+  const roles = page.getByTestId('family-roles');
+  await expect(roles.getByRole('heading', { name: 'Build it as a family' })).toBeVisible();
+  await expect(roles.getByRole('heading', { name: 'The younger one' })).toBeVisible();
+  await expect(roles.getByRole('heading', { name: 'The older one (or a grown-up)' })).toBeVisible();
+  await expect(roles).toContainText('Turn the crank to make the head nod');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // A lesson without family roles has no box.
+  await page.goto('/lessons/p2-mcu-01/');
+  await expect(page.getByTestId('family-roles')).toHaveCount(0);
+
+  await page.goto('/paths/robot-pet/');
+  await expect(page.getByText('Family project')).toBeVisible();
+
+  await page.goto('/lessons/');
+  await page.getByTestId('way-you').click();
+  const card = page.getByTestId('for-you').locator('[data-you-lesson="p1-crank-01"]');
+  await expect(card.getByText('Family project')).toBeVisible();
+});

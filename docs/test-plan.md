@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.75 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.76 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -213,6 +213,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B483 | **Path and level badges** (LW-c2a): reviewers check the seven drafted badges (robot pet maker, cardboard to coder, first AI robot; Explorer, Builder, Maker and Innovator level): are the pictures clear with no words, the words right, and the level counts (3, 6, 3, 3 lessons) fair? On a cheap phone, finish a path and check its badge and the level badge arrive. |
 | B484 | **Path progress** (LW-c2b): on a cheap phone, as a learner who has recorded answer sheets for some of a path's lessons, open the path: the bar and *n of N lessons done* are right, *Done* and *Next* sit on the right lessons; then go offline and reopen: the same. Signed out or as an adult: no bar. |
 | B485 | **Paths for groups** (LW-c3): on a cheap phone, as a club leader, open the account page, open a club group and pick a learning path; then sign in as a learner in that group on another phone: the path card comes first, with *n of N lessons done* and *Next* on the right lesson; record a lesson and see it move on; turn off data and reopen: the same card. As a school teacher: no path picker on a school class. As a parent with a family group: the picker is there. |
+| B486 | **Family roles** (LW-c4a): a reviewer reads the drafted younger and older jobs on the six *robot pet* lessons (safe for a young child, the cutting and fitting with the older one or a grown-up, matching the build); then a parent and a child build one lesson from the printed page using the two roles. Check the *Build it as a family* box prints on one page and reads well at 360 px. Translators: the isiZulu crank and wheel lessons now show as out of date until their family jobs are added. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -665,6 +666,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.73 | 2026-12-19 | B483: path and level badges |
 | 4.74 | 2026-12-19 | B484: path progress |
 | 4.75 | 2026-12-19 | B485: paths for groups |
+| 4.76 | 2026-12-19 | B486: family roles |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |

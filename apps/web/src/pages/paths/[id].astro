@@ -2,6 +2,7 @@
 // A learning path (learn your way LW-14): its name, what you make at the end, its level and what
 // you need, then its lessons in order, each with its time. No grades and no CAPS (LW-6).
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/components.css';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localTitles } from '../../lessons/translations';
@@ -52,6 +53,11 @@ const badgeName =
     {m.paths_kit({ kit: KIT_NAMES[path.kit] })} ·{' '}
     {m.paths_lessons({ n: String(path.lessons.length) })}
   </p>
+  {path.family && (
+    <p>
+      <span class="chip">{m.lesson_family_tag()}</span>
+    </p>
+  )}
   {path.status !== 'published' && <p class="draft">{m.paths_draft()}</p>}
   <p class="badge" data-testid="path-badge">
     <img src={`/badges/${path.badge}.svg`} alt="" width="48" height="58" />

@@ -8394,5 +8394,10 @@
   "account_class_path_none": "No path (learners choose)",
   "account_class_path_save": "Save path",
   "account_class_path_saved": "Saved. Learners see it next time they open their page.",
-  "account_class_path_see": "See the path's lessons"
+  "account_class_path_see": "See the path's lessons",
+  "lesson_family_title": "Build it as a family",
+  "lesson_family_about": "Two jobs in the same build, so a younger and an older one can make it together.",
+  "lesson_family_younger": "The younger one",
+  "lesson_family_older": "The older one (or a grown-up)",
+  "lesson_family_tag": "Family project"
 }

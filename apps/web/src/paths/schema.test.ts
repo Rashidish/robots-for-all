@@ -80,4 +80,18 @@ describe('learning paths (LW-14)', () => {
       'path "robot-pet": badge "path-robot-pet" must have the rule lessons_all with exactly the path\'s lessons'
     ]);
   });
+
+  it('a family path needs family roles on every lesson (LW-18)', () => {
+    expect(pathProblems(path({ family: true }), known())).toEqual([
+      'path "robot-pet": a family path\'s lessons all need family roles ("p1-crank-01" has none)',
+      'path "robot-pet": a family path\'s lessons all need family roles ("p1-cam-01" has none)'
+    ]);
+    const families = known({
+      lessons: new Map([
+        ['p1-crank-01', { status: 'published', kit: 'cardboard', family: true }],
+        ['p1-cam-01', { status: 'in_review', kit: 'cardboard', family: true }]
+      ])
+    });
+    expect(pathProblems(path({ family: true }), families)).toEqual([]);
+  });
 });

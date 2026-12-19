@@ -10,6 +10,7 @@ import BasicsNote from '../../components/BasicsNote.astro';
 import BoardCareGate from '../../components/BoardCareGate.astro';
 import PartsStrip from '../../components/PartsStrip.astro';
 import HistoryFact from '../../components/HistoryFact.astro';
+import FamilyRoles from '../../components/FamilyRoles.astro';
 import LabEmbed from '../../components/LabEmbed.astro';
 import { sheetHref } from '../../guides/page';
 import TryItEmbed from '../../components/TryItEmbed.astro';
@@ -61,6 +62,13 @@ const local = await localLesson(lesson, pageLang(), lessons);
 const titles = await localTitles(lessons, pageLang());
 // Lesson text in another language than the page (English on an isiZulu page) says so.
 const textLang = local.lang === pageLang() ? undefined : local.lang;
+// Family roles (LW-18) not yet translated show in English.
+const familyLang =
+  local.lang === 'en' || 'family' in local.entry.data
+    ? textLang
+    : pageLang() === 'en'
+      ? undefined
+      : 'en';
 const prerequisites = lesson.data.prerequisites.filter((id) => titles[id]);
 const next = lesson.data.next && titles[lesson.data.next] ? lesson.data.next : null;
 const { data } = local;
@@ -380,6 +388,8 @@ import VideoGuide from '../../components/VideoGuide.astro';
   </section>
 
   <HistoryFact fact={data.history} lang={textLang} />
+
+  <FamilyRoles roles={data.family} lang={familyLang} />
 
   {prerequisites.length > 0 && (
     <section aria-labelledby="prereq-title">

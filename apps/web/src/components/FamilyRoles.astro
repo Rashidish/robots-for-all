@@ -1,0 +1,65 @@
+---
+// Family project (learn your way LW-18): two roles in the same build, shown together, the younger
+// one's jobs (decorate, press the buttons, test) and the older one's (wire, code, measure).
+import { m } from '../i18n';
+
+interface Props {
+  roles: { younger: string[]; older: string[] } | null;
+  /** The jobs' language when it isn't the page's. */
+  lang?: string | undefined;
+}
+const { roles, lang } = Astro.props;
+---
+
+{roles && (
+  <section class="family card" aria-labelledby="family-title" data-testid="family-roles">
+    <h2 id="family-title">{m.lesson_family_title()}</h2>
+    <p class="muted">{m.lesson_family_about()}</p>
+    <div class="roles">
+      <div>
+        <h3>{m.lesson_family_younger()}</h3>
+        <ul lang={lang}>
+          {roles.younger.map((job) => (
+            <li>{job}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h3>{m.lesson_family_older()}</h3>
+        <ul lang={lang}>
+          {roles.older.map((job) => (
+            <li>{job}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .family {
+    margin: var(--space-4) 0;
+  }
+  .roles {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 40rem) {
+    .roles {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  h3 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-base);
+  }
+  ul {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+  }
+  @media print {
+    .family {
+      break-inside: avoid;
+    }
+  }
+</style>

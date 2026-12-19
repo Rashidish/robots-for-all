@@ -14,6 +14,14 @@ import { INTERESTS } from './you-filters';
 /** The lesson steps live in ./steps (pages' scripts use them without the schema). */
 export { HOME_STEP, JUNIOR_PHASE, JUNIOR_STEPS, PRIMM_STEPS, stepsFor } from './steps';
 
+/**
+ * A family project's two roles in the same build (learn your way LW-18): what the younger one does
+ * (decorate, press the buttons, test) and what the older one does (wire, code, measure). One to
+ * four short jobs each.
+ */
+const familyJobs = z.array(z.string().min(3).max(100)).min(1).max(4);
+export const familyRoles = z.object({ younger: familyJobs, older: familyJobs }).strict();
+
 const homeQuestion = z
   .string()
   .min(10)
@@ -114,6 +122,8 @@ export const lessonSchema = z
     level: z.enum(LEVELS).nullable().optional(),
     // What the lesson is about, for For You's interest filter (learn your way LW-13).
     interests: z.array(z.enum(INTERESTS)).default([]),
+    /** A family project (LW-18): the younger and the older role, shown together. Words. */
+    family: familyRoles.nullable().default(null),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),
@@ -398,6 +408,8 @@ export const translationSchema = z
     history: historyField(),
     /** The Try at home question (PE-1) in this language, when the English lesson has one. */
     home_question: homeQuestion.optional(),
+    /** The family roles (LW-18) in this language: the same number of jobs as the English. */
+    family: familyRoles.optional(),
     /**
      * The lesson's template sheets in this language (translate-templates spec §2.1): by sheet
      * name, its title and each part's name and notes, in the same order as the sheet.

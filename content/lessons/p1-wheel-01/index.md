@@ -8,6 +8,15 @@ history: "The oldest known wooden wheel and axle, found in a marsh in Slovenia, 
 home_question: "Why does a cart roll more easily when the wheels turn freely?"
 machines: [wheel-and-axle, bushing]
 interests: [transport]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Colour and decorate the cart"
+    - "Push the straws onto the axles"
+    - "Roll the cart and say where it stopped"
+  older:
+    - "Cut out the cart and wheels with safety scissors"
+    - "Make the axle holes with a pencil and Prestik"
+    - "Measure how far the cart rolls each time"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: R.5-R.7 (Grade 4, Term 4) - wheels and axles in movement; design and build a simple wheeled robot

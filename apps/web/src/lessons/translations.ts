@@ -130,6 +130,19 @@ export function getTranslations(lessons: readonly LessonEntry[]): Promise<Checke
           problems.push(
             `${where}: home_question: give it when, and only when, the English lesson has one`
           );
+        // Family roles (LW-18): optional (English shows until translated), but never without
+        // English ones, and job for job.
+        const family = entry.data.family;
+        const englishFamily = english.data.family;
+        if (
+          family &&
+          (!englishFamily ||
+            family.younger.length !== englishFamily.younger.length ||
+            family.older.length !== englishFamily.older.length)
+        )
+          problems.push(
+            `${where}: family: only when the English lesson has family roles, job for job`
+          );
         const ownShots = Object.keys(english.data.evidence?.shot_names ?? {});
         const shots = Object.keys(entry.data.shot_names ?? {});
         if (shots.some((s) => !ownShots.includes(s)))
@@ -216,6 +229,7 @@ export async function localLesson(
       })),
       ...(w.history ? { history: w.history } : {}),
       ...(w.home_question ? { home_question: w.home_question } : {}),
+      ...(w.family ? { family: w.family } : {}),
       evidence: lesson.data.evidence
         ? {
             ...lesson.data.evidence,

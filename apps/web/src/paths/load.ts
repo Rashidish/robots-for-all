@@ -31,7 +31,12 @@ export function getPaths(): Promise<LearningPath[]> {
 async function load(): Promise<LearningPath[]> {
   const all = await getCollection('lessons');
   const known = {
-    lessons: new Map(all.map((l) => [l.id, { status: l.data.status, kit: kitNeeded(l.data) }])),
+    lessons: new Map(
+      all.map((l) => [
+        l.id,
+        { status: l.data.status, kit: kitNeeded(l.data), family: l.data.family !== null }
+      ])
+    ),
     words: new Set(Object.keys(en)),
     badges: new Map(allBadges().map((b) => [b.id, { status: b.status, rule: b.rule }]))
   };

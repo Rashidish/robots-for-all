@@ -23,6 +23,8 @@ export const pathSchema = z
       .max(12),
     /** Its badge (LW-15): a content/badges file whose rule is lessons_all with these lessons. */
     badge: z.string().regex(PATH_ID),
+    /** A family path (LW-18): every lesson in it has family roles. */
+    family: z.boolean().default(false),
     status: z.enum(['draft', 'in_review', 'published']),
     ai_generated: z.boolean(),
     reviewed_by: z.string().min(2).nullable()
@@ -39,7 +41,7 @@ export const pathKey = (id: string, word: 'name' | 'about'): string => `path_${u
 export interface PathKnown {
   folder: string;
   /** Every lesson: its status and the least kit it needs. */
-  lessons: ReadonlyMap<string, { status: string; kit: Kit }>;
+  lessons: ReadonlyMap<string, { status: string; kit: Kit; family?: boolean }>;
   /** The English words (content/i18n/en.json). */
   words: ReadonlySet<string>;
   /** Every badge file: its status and rule (LW-15). */
@@ -68,6 +70,8 @@ export function pathProblems(raw: unknown, known: PathKnown): string[] {
     }
     if (p.status === 'published' && lesson.status !== 'published')
       problems.push(`${at}: a published path can only list published lessons ("${id}" is not)`);
+    if (p.family && !lesson.family)
+      problems.push(`${at}: a family path's lessons all need family roles ("${id}" has none)`);
     if (KITS.indexOf(lesson.kit) > KITS.indexOf(p.kit))
       problems.push(
         `${at}: lesson "${id}" needs ${lesson.kit}, more than the path's kit (${p.kit})`

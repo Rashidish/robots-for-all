@@ -8,6 +8,15 @@ history: "Cars were started by turning a hand crank until the electric starter a
 home_question: "What did the crank do to make the rhino's head nod?"
 machines: [crank, bushing, pin-and-key]
 interests: [animals]
+family:                  # a family project (LW-18): two roles in the same build
+  younger:
+    - "Colour the rhino"
+    - "Turn the crank to make the head nod"
+    - "Say when the head moves fastest"
+  older:
+    - "Cut out the rhino parts with safety scissors"
+    - "Fit the crank, push rod and split pins"
+    - "Move the crank pin and measure how far the head moves"
 syllabus_links:
   - subject: Coding and Robotics (CAPS, Intermediate Phase)
     topic: Motion - linear, rotational and combined motion (a crank turns rotational into up-and-down motion)

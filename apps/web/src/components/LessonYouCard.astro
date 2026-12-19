@@ -2,6 +2,7 @@
 // A lesson in For You (learn your way LW-4, LW-6): time, cost and what you need; never a grade
 // or CAPS. Not a [data-lesson] card, so the For School filters (grade, CAPS) never touch it.
 import { localHref, m } from '../i18n';
+import '../styles/components.css';
 import type { LessonEntry } from '../lessons/load';
 import type { YouFacts } from '../lessons/you-filters';
 
@@ -36,6 +37,11 @@ const cost =
   <p class="meta">
     {m.lesson_duration({ minutes: data.duration_minutes })} · {cost} · {needs}
   </p>
+  {data.family && (
+    <p class="tag">
+      <span class="chip">{m.lesson_family_tag()}</span>
+    </p>
+  )}
   {data.status !== 'published' && <p class="draft">{m.lesson_draft_notice()}</p>}
 </article>
 
@@ -63,6 +69,10 @@ const cost =
     margin: 0;
     font-size: var(--text-sm);
     color: var(--color-muted);
+  }
+
+  .tag {
+    margin: var(--space-2) 0 0;
   }
 
   .draft {
