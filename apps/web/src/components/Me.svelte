@@ -50,6 +50,8 @@
   let { labels, formal = false, home = null }: Props = $props();
   /** How many remote build challenges the learner's team can hand in to (SUB-4d2). */
   let remoteBuilds = $state(0);
+  // EV-k3e: hackathons the learner can take part in (pick a strength, see their team).
+  let hackathons = $state<readonly string[]>([]);
   // The Continue card: the lesson last opened on this phone, if any.
   const last = readLastLesson(browserStorage());
   const today = new Date();
@@ -238,6 +240,17 @@
       });
       const list: unknown = res.ok ? await res.json() : [];
       remoteBuilds = Array.isArray(list) ? list.length : 0;
+    } catch {
+      // Offline: the link shows next time.
+    }
+    try {
+      const res = await fetch('/db/rest/v1/rpc/events_with_hackathon', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${me.token}`, 'content-type': 'application/json' },
+        body: '{}'
+      });
+      const list: unknown = res.ok ? await res.json() : [];
+      hackathons = Array.isArray(list) ? (list as string[]) : [];
     } catch {
       // Offline: the link shows next time.
     }
@@ -637,6 +650,9 @@
       {#if remoteBuilds > 0}
         <p><a class="button" href="/remote-build/">{t('learner_remote_build')}</a></p>
       {/if}
+      {#each hackathons as h (h)}
+        <p><a href={`/competitions/hackathon/?c=${h}`}>{t('learner_hackathon')}</a></p>
+      {/each}
       {#if formal}<p><a href="/plan/">{t('learner_plan_link')}</a></p>{/if}
       <p class="muted">{t('learner_idle_note')}</p>
       <p class="actions">

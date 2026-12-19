@@ -560,6 +560,11 @@ export const RPC = new Set([
   'cancel_session_booking',
   'my_session_bookings',
   'event_now_next',
+  // EV-k3e: the hackathon block (migration 0300).
+  'event_hackathon',
+  'events_with_hackathon',
+  'save_hackathon',
+  'set_hackathon_strength',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',
