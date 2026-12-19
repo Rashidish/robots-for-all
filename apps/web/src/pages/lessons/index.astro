@@ -13,6 +13,8 @@ import { byLevel } from '../../lessons/way';
 import WaySwitch from '../../components/WaySwitch.astro';
 import YouFilters from '../../components/YouFilters.astro';
 import StartQuiz from '../../components/StartQuiz.astro';
+import TestOut from '../../components/TestOut.astro';
+import { nextLevel, testOutQuestions } from '../../lessons/test-out';
 import { getCatalogue } from '../../parts/load';
 import { lessonNeeds } from '../../parts/needs';
 import { totals } from '../../../../../packages/settings/src/parts';
@@ -128,6 +130,24 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
         <section class="level" aria-labelledby={`level-${g.level}`} data-level={g.level}>
           <h2 id={`level-${g.level}`}>{LEVEL_WORDS[g.level].name}</h2>
           <p class="muted">{LEVEL_WORDS[g.level].line}</p>
+          {(() => {
+            const next = nextLevel(g.level);
+            const questions = testOutQuestions(
+              g.lessons.map((l) => localOf.get(l.entry.id)?.data.checks ?? l.entry.data.checks)
+            );
+            return (
+              next &&
+              questions.length > 0 && (
+                <TestOut
+                  level={g.level}
+                  next={next}
+                  levelName={LEVEL_WORDS[g.level].name}
+                  nextName={LEVEL_WORDS[next].name}
+                  questions={questions}
+                />
+              )
+            );
+          })()}
           {g.lessons.map((l) => {
             const view = localOf.get(l.entry.id);
             return (

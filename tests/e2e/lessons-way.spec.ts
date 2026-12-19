@@ -210,3 +210,29 @@ test('Where should I start? suggests a level and a first lesson', async ({ page 
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-11: test out of a level from its lessons' checks. Builder's lessons have them today: getting
+// one wrong of five still passes, and you start at Maker; two wrong does not.
+test('test out of Builder to start at Maker', async ({ page }) => {
+  await page.goto('/lessons/');
+  await page.getByTestId('way-you').click();
+  await expect(page.getByTestId('test-out-explorer')).toHaveCount(0);
+  await page.getByTestId('test-out-builder').click();
+  const form = page.locator('[data-level="builder"] [data-test-out-form]');
+  const answers = JSON.parse((await form.getAttribute('data-answers')) ?? '[]') as number[];
+  expect(answers.length).toBe(5);
+  const answer = async (wrong: number) => {
+    for (const [i, right] of answers.entries()) {
+      const choices = form.locator(`input[name="q${i}"]`);
+      await choices.nth(i < wrong ? (right === 0 ? 1 : 0) : right).check();
+    }
+    await form.getByRole('button', { name: 'Check my answers' }).click();
+  };
+  await answer(2);
+  await expect(page.getByText('Not yet. Start with Builder and try again later.')).toBeVisible();
+  await answer(1);
+  await expect(page.getByText('Well done: you can start at Maker.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('rfa-you-start-v1'))).toBe('maker');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
