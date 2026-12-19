@@ -131,6 +131,8 @@
   let ticketsOpen = $state<Record<string, boolean>>({});
   // EV-k2a: the events with a programme get a Programme link on their cards.
   let withProgramme = $state<readonly string[]>([]);
+  // EV-k3a: and the events with stands an Exhibition link.
+  let withExhibition = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -200,6 +202,10 @@
         .rpc<string[]>('events_with_programme')
         .then((ids) => (withProgramme = ids ?? []))
         .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_exhibition')
+        .then((ids) => (withExhibition = ids ?? []))
+        .catch(() => undefined);
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -216,6 +222,13 @@
       body: '{}'
     })
       .then(async (r) => (withProgramme = r.ok ? ((await r.json()) as string[]) : []))
+      .catch(() => undefined);
+    void fetch('/db/rest/v1/rpc/events_with_exhibition', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(async (r) => (withExhibition = r.ok ? ((await r.json()) as string[]) : []))
       .catch(() => undefined);
   }
 
@@ -456,6 +469,9 @@
           {#if withProgramme.includes(c.id)}
             <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link')}</a></p>
           {/if}
+          {#if withExhibition.includes(c.id)}
+            <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link')}</a></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -536,6 +552,7 @@
           <p><a href={`tickets/?c=${c.id}`}>{t('comp_tkt_link')}</a></p>
           <p><a href={`services/?c=${c.id}`}>{t('comp_svc_link')}</a></p>
           <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link_edit')}</a></p>
+          <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link_edit')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

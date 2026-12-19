@@ -1103,3 +1103,31 @@ export const streamLink = block({
 });
 
 LIBRARY.push(programme, streamLink);
+
+// --- New blocks (EV-58), second set: exhibitions with stand judging and people's choice (EV-k3a)
+
+/** How many stands and criteria an exhibition can have (the database checks the same). */
+export const EXHIBITION_LIMITS = { stands: 200, criteria: 8, maxPoints: 20 } as const;
+
+export const exhibition = block({
+  id: 'exhibition',
+  version: 1,
+  role: 'scoring',
+  about:
+    "An exhibition: stands (a team's, or an exhibitor's), judged with the organiser's rubric (up to eight criteria, each 0 to its maximum), and a people's choice vote: one vote per pass checked in at the event, never for your own team's stand. Results show once the organiser publishes them.",
+  screens: [
+    'stands and rubric (organiser)',
+    'judge: stand scores',
+    "stands and people's choice (public)"
+  ],
+  uses: ['organiser', 'judges', 'pass holders'],
+  children: false,
+  feeds: [],
+  records: ['stands', "each judge's stand scores", "one people's choice vote per pass"],
+  module: 'event_exhibition',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(exhibition);
