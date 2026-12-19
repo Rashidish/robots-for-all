@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.15 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.16 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -152,6 +152,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B422 | **Event guides** (GD-d4b): as an organiser on a phone, on *Competitions*, tap *Help* in *Set up a competition* and on an event's card. Do *Make an event*, *Get your event ready* and *Follow your event and its results* ring the right controls of that event? Are the words clear to an organiser new to the site? | |
 | B423 | **A video in another language** (OV-a2b, once a video and its isiZulu words exist): as a translator, add the isiZulu captions and transcript on the video's back-office page and merge the change. As a reviewer who reads isiZulu, open the language's page: are the captions in time with the speech when played on the drafts preview in isiZulu, and does the transcript match? Approve it, merge, and check the live site now offers isiZulu captions; a reviewer who doesn't read isiZulu is not offered Approve. | |
 | B424 | **Reporting a security problem** (RS-h2, once the `security@` mailbox exists): on a phone at 360 px, open `/.well-known/security.txt` and `/security/` from the footer. Are the words plain, and is there no promise of no legal action yet? Send a test email to `security@robotsforall.org.za`: does it arrive, and (with the forward set up) does *A security problem was reported* appear on the back office's **Capacity** without the sender or subject? | |
+| B425 | **The security scan** (RS-h1, after the next deploy of `main`): open the *ZAP scan* run in GitHub Actions. Did it scan the drafts site (or skip with the Access notice until the service token is saved)? Is the summary readable, is the report kept, and are any medium findings worth fixing? With the token saved, does the next run get past Access? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -545,6 +546,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.13 | 2026-12-18 | B422: event builder guides on the competitions page (GD-d4b) |
 | 4.14 | 2026-12-18 | B423: a video's captions and transcript in another language (OV-a2b) |
 | 4.15 | 2026-12-18 | B424: reporting a security problem (RS-h2) |
+| 4.16 | 2026-12-18 | B425: the security scan (RS-h1) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |

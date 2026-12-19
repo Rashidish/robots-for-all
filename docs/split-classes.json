@@ -65,7 +65,9 @@
     "supply-chain.test.ts": "public",
     "translation-hash.ts": "public",
     "vendor-simulator.mjs": "public",
-    "voice-make": "private"
+    "voice-make": "private",
+    "zap-check.mjs": "private",
+    "zap-check.test.ts": "private"
   },
   "specs": {
     "learn-your-way.md": "public",

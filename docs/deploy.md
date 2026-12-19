@@ -145,6 +145,15 @@ Do these once, in this order:
    only keeps what it already had. With Access on, remove the `WIPE_DEVICES` line so reviewers
    get offline pages again. Nothing can remove copies, prints or screenshots already taken, or
    reach a device that stays offline.
+8b. **The security scan of the drafts site** (resilience and security RS-h1, RS-30):
+   `.github/workflows/zap.yml` runs an OWASP ZAP baseline scan (passive only) of
+   `drafts.robot-for-all.pages.dev` after each deploy of `main` and on Mondays. Its summary is on
+   the run's page and the report is kept 90 days. Once Access protects the drafts site (step 8),
+   the scan can't get in: in Zero Trust, **Access → Service Auth → Create Service Token**
+   (`zap-scan`, 1 year), add a **Service Auth** policy for it to the drafts application, and
+   save the token as the repository secrets `ZAP_ACCESS_CLIENT_ID` and
+   `ZAP_ACCESS_CLIENT_SECRET`. Until then the run skips with a notice. A new high-risk finding
+   fails the run: tell the builder, or accept it in `.zap/rules.tsv` with a reason and a date.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
 10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add
