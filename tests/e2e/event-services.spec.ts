@@ -3,7 +3,7 @@
 // The database works out every total again (packages/db event-services tests). EV-56: the
 // preview of event day and its dry run; EV-59: the cart saved as the organisation's template;
 // EV-60: a template offered to other organisers, and a listed one used to fill the cart;
-// EV-63: a foundation's cart shows only what its licence lists.
+// EV-63: a foundation's cart shows only what its licence lists; EV-65: its monthly invoice.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -59,7 +59,8 @@ function mock(
   ordered: { method: string } | null = null,
   templates: { id: string; name: string; items: string[] }[] | null = null,
   listed: unknown[] = [],
-  menuItems: unknown[] = items
+  menuItems: unknown[] = items,
+  extra: Record<string, unknown> = {}
 ) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let order = ordered;
@@ -120,6 +121,7 @@ function mock(
             organiser: 'organiser',
             discount_bp: 1000,
             sponsor: null,
+            ...extra,
             items: menuItems,
             packages: [{ id: 'starter', name: 'Starter', price_cents: 6000, items: ['timed_run'] }],
             order: placed
@@ -337,5 +339,19 @@ test("a foundation's cart shows only what its licence lists", async ({ page }) =
   await expect(page.getByText('In your licence')).toBeVisible();
   await expect(page.getByLabel('Timed runs')).toBeEnabled();
   await expect(page.getByText('QR check-in')).toHaveCount(0);
+  await check(page);
+});
+
+test("a foundation's organiser puts the services on its monthly invoice", async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, null, null, [], items, { organiser: 'foundation', monthly: true });
+  await page.goto(`/competitions/services/?c=${ID}`);
+  await page.getByLabel('Timed runs').check();
+  await page.getByLabel("On the foundation's monthly invoice").check();
+  await page.getByRole('button', { name: 'Order the services' }).click();
+  expect(calls.find((c) => c.fn === 'place_event_services_order')?.body['p_method']).toBe(
+    'monthly'
+  );
+  await expect(page.getByText(/on your foundation's monthly invoice/)).toBeVisible();
   await check(page);
 });
