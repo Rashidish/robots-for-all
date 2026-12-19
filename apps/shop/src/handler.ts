@@ -46,6 +46,7 @@ export interface Deps {
 const REFERENCE = /^O-\d{4}-[A-Z0-9]{6}$/;
 const TICKET_REFERENCE = /^T-\d{4}-[A-Z0-9]{6}$/;
 const SERVICES_REFERENCE = /^S-\d{4}-[A-Z0-9]{6}$/;
+const SALE_REFERENCE = /^M-\d{4}-[A-Z0-9]{6}$/;
 const ORDER_TOKEN = /^[0-9a-f]{32}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
@@ -182,6 +183,14 @@ export async function webhook(request: Request, env: Env, deps: Deps, name: stri
   });
   if (!services.ok) return reply(400, { error: services.message });
   if (services.body !== null) return reply(200, { status: services.body });
+  const sale = await rpc<string | null>(env, deps, 'sale_payment_result', {
+    p_provider: pay.name,
+    p_provider_ref: result.sessionId,
+    p_succeeded: result.succeeded,
+    p_amount_cents: result.amountCents
+  });
+  if (!sale.ok) return reply(400, { error: sale.message });
+  if (sale.body !== null) return reply(200, { status: sale.body });
   const saved = await rpc<string>(env, deps, 'shop_payment_result', {
     p_provider: pay.name,
     p_provider_ref: result.sessionId,
@@ -381,13 +390,63 @@ async function servicesCheckout(request: Request, env: Env, deps: Deps) {
   return reply(200, { url: page.url });
 }
 
+// --- Event merchandise and donations (event builder EV-58, EV-42; migration 0302) ------------
+
+interface SaleView {
+  reference: string;
+  status: string;
+  total_cents: number;
+  expired: boolean;
+  payee: { provider: string; account: string } | null;
+}
+
+/** A signed-in adult pays an event order (merchandise, a donation) by card. */
+async function salesCheckout(request: Request, env: Env, deps: Deps) {
+  const pay = provider(env, deps);
+  if (!pay) return reply(503, { error: 'card payments are not set up' });
+  const who = await adult(request, env, deps);
+  if (!who) return reply(401, { error: 'sign in' });
+  const v = (await request.json().catch(() => null)) as { reference?: unknown } | null;
+  const reference = typeof v?.reference === 'string' ? v.reference.trim().toUpperCase() : '';
+  if (!SALE_REFERENCE.test(reference)) return reply(400, { error: 'bad reference' });
+  // The database shows the order only to the adult who placed it.
+  const view = await rpc<SaleView | null>(env, deps, 'sale_pay_view', {
+    p_reference: reference,
+    p_adult: who.id
+  });
+  if (!view.ok) return reply(view.status, { error: view.message });
+  const o = view.body;
+  if (!o) return reply(404, { error: 'order not found' });
+  if (o.status !== 'awaiting_payment' || o.expired)
+    return reply(409, { error: 'this order is not waiting for payment' });
+  if (o.payee && o.payee.provider !== pay.name)
+    return reply(409, { error: "the organiser's payment account is with another provider" });
+  const page = await pay.createCheckout({
+    reference,
+    amountCents: o.total_cents,
+    returnUrl: backTo(reference),
+    ...(o.payee ? { payee: { account: o.payee.account, splitFeeCents: 0 } } : {})
+  });
+  const started = await rpc<number>(env, deps, 'sale_payment_start', {
+    p_reference: reference,
+    p_adult: who.id,
+    p_provider: pay.name,
+    p_provider_ref: page.sessionId
+  });
+  if (!started.ok) return reply(started.status, { error: started.message });
+  if (started.body !== o.total_cents) return reply(409, { error: 'the order changed' });
+  return reply(200, { url: page.url });
+}
+
 /** Our own page an order's buyer comes back to (the ticket page keeps the order's link itself). */
 const backTo = (reference: string) =>
   TICKET_REFERENCE.test(reference)
     ? `/competitions/ticket/#${reference}`
     : SERVICES_REFERENCE.test(reference)
       ? `/competitions/services/#${reference}`
-      : `/store/order/#${reference}`;
+      : SALE_REFERENCE.test(reference)
+        ? `/competitions/sales/#${reference}`
+        : `/store/order/#${reference}`;
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -404,7 +463,12 @@ async function testPay(request: Request, env: Env, deps: Deps) {
   const a = form.get('a') ?? '';
   const sig = form.get('sig') ?? '';
   if (
-    !(REFERENCE.test(r) || TICKET_REFERENCE.test(r) || SERVICES_REFERENCE.test(r)) ||
+    !(
+      REFERENCE.test(r) ||
+      TICKET_REFERENCE.test(r) ||
+      SERVICES_REFERENCE.test(r) ||
+      SALE_REFERENCE.test(r)
+    ) ||
     !/^\d{1,9}$/.test(a) ||
     !/^test_[\w-]{8,64}$/.test(s)
   )
@@ -460,6 +524,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return waitlist(request, env, deps);
   if (path === '/shop/services/checkout' && request.method === 'POST')
     return servicesCheckout(request, env, deps);
+  if (path === '/shop/sales/checkout' && request.method === 'POST')
+    return salesCheckout(request, env, deps);
   const hook = /^\/shop\/webhook\/([a-z]{2,20})$/.exec(path);
   if (hook && request.method === 'POST') return webhook(request, env, deps, hook[1] ?? '');
   if (path === '/shop/test-pay' && (request.method === 'GET' || request.method === 'POST'))

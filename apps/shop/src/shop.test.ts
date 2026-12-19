@@ -130,9 +130,10 @@ describe('webhook', () => {
     expect(calls.map((c) => c.fn)).toEqual([
       'ticket_payment_result',
       'event_services_payment_result',
+      'sale_payment_result',
       'shop_payment_result'
     ]);
-    expect(calls[2]).toMatchObject({
+    expect(calls[3]).toMatchObject({
       fn: 'shop_payment_result',
       auth: 'Bearer service',
       args: {
@@ -184,7 +185,7 @@ describe('test payment page', () => {
     );
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/store/order/#${REF}`);
-    expect(calls[2]).toMatchObject({
+    expect(calls[3]).toMatchObject({
       fn: 'shop_payment_result',
       args: { p_succeeded: true, p_amount_cents: 45000 }
     });
@@ -458,5 +459,68 @@ describe('event services (EV-47)', () => {
       event_services_payment_start: { body: 9000 }
     });
     expect((await call({ reference: SREF }, changed.deps)).status).toBe(409);
+  });
+});
+
+describe('event merchandise and donations (EV-58)', () => {
+  const MREF = 'M-2026-ABC234';
+  const view = {
+    reference: MREF,
+    status: 'awaiting_payment',
+    total_cents: 29000,
+    expired: false,
+    payee: null
+  };
+
+  it('starts a checkout for the buyer, records the webhook and comes back to the sales page', async () => {
+    const { calls, deps } = db({
+      sale_pay_view: { body: view },
+      sale_payment_start: { body: 29000 },
+      sale_payment_result: { body: 'paid' }
+    });
+    const res = await handle(post('/shop/sales/checkout', { reference: MREF }), env(), deps);
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    expect(calls[0]).toMatchObject({
+      fn: 'sale_pay_view',
+      auth: 'Bearer service',
+      args: { p_reference: MREF, p_adult: 'adult-1' }
+    });
+    expect(calls[1]).toMatchObject({
+      fn: 'sale_payment_start',
+      args: { p_reference: MREF, p_adult: 'adult-1', p_provider: 'test' }
+    });
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const back = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`/competitions/sales/#${MREF}`);
+    const fns = calls.map((c) => c.fn);
+    expect(fns).toContain('sale_payment_result');
+    expect(fns).not.toContain('shop_payment_result');
+  });
+
+  it('refuses without a sign-in, a bad reference, someone else’s, an expired or another provider’s order', async () => {
+    const none = db({ sale_pay_view: { body: null } });
+    const call = (body: unknown, deps = none.deps, auth = true) =>
+      handle(post('/shop/sales/checkout', body, auth), env(), deps);
+    expect((await call({ reference: MREF }, none.deps, false)).status).toBe(401);
+    expect((await call({ reference: 'S-2026-ABC234' })).status).toBe(400);
+    expect((await call({ reference: MREF })).status).toBe(404);
+    const late = db({ sale_pay_view: { body: { ...view, expired: true } } });
+    expect((await call({ reference: MREF }, late.deps)).status).toBe(409);
+    const other = db({
+      sale_pay_view: { body: { ...view, payee: { provider: 'other', account: 'acct_1' } } }
+    });
+    expect((await call({ reference: MREF }, other.deps)).status).toBe(409);
+    const changed = db({ sale_pay_view: { body: view }, sale_payment_start: { body: 1 } });
+    expect((await call({ reference: MREF }, changed.deps)).status).toBe(409);
   });
 });

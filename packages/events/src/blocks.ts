@@ -1250,3 +1250,47 @@ export const hackathon = block({
 });
 
 LIBRARY.push(hackathon);
+
+// --- New blocks (EV-58), seventh set: merchandise and donations (EV-k3g; EV-42 money rules)
+
+export const merchandise = block({
+  id: 'merchandise',
+  version: 1,
+  role: 'event_day',
+  about:
+    "Merchandise: the organiser's items (a T-shirt, a kit), each with a price, an optional stock and optional sizes. Signed-in adults buy in the app and pay by card through the shop service; orders are collected at the desk, so no address is asked for. Money goes where paid tickets' money goes, and only once the payments legal switch is on.",
+  screens: ['shop (organiser, adult)', 'orders to collect (desk)'],
+  uses: ['organiser', 'desk'],
+  children: false,
+  feeds: [],
+  records: [
+    'the items, prices and stock',
+    "each adult's orders and payments",
+    'what was collected'
+  ],
+  module: 'event_merch',
+  requires: [],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(merchandise);
+
+export const donations = block({
+  id: 'donations',
+  version: 1,
+  role: 'event_day',
+  about:
+    'Donations: the organiser says what the money is for, and a signed-in adult gives R10 to R10 000, on its own or with merchandise, paid by card through the shop service. Only once the payments legal switch is on.',
+  screens: ['give (adult)', 'totals (organiser)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ['what donations are for', "each adult's gifts"],
+  module: 'event_donations',
+  requires: [],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(donations);

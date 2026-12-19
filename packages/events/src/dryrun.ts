@@ -742,7 +742,10 @@ const KNOWN = new Set([
   // The impact report reads the event's records after it and changes nothing (EV-k3d).
   'impact_report',
   // Hand-ins go through the submission kit, apart from the day's runs (EV-k3e).
-  'hackathon'
+  'hackathon',
+  // Sales and gifts are paid through the shop service and change nothing in the event (EV-k3g).
+  'merchandise',
+  'donations'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
