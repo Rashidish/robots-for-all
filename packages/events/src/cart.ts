@@ -13,16 +13,10 @@ const SERVICE_NEEDS: Record<string, readonly string[]> = {
   qr_check_in: ['check_in']
 };
 
-/** Blocks that collect or show children's data, each with its fixed rules (EV-61). */
-export const CHILD_DATA_BLOCKS = [
-  'registration',
-  'simulator_entries',
-  'check_in',
-  'consents',
-  'awards',
-  'certificates',
-  'exports'
-] as const;
+/** Blocks that collect or show children's data, each with its fixed rules (EV-61): each block says so itself. */
+export const CHILD_DATA_BLOCKS: readonly string[] = [
+  ...new Set(LIBRARY.filter((b) => b.children).map((b) => b.id))
+];
 
 /** The newest version of each block in the library. */
 function newest(id: string): Block | undefined {
@@ -63,7 +57,7 @@ export function checkCart(chosen: readonly string[]): CartCheck {
       if (items.includes(x) && !clashes.some(([a, b]) => a === x && b === id))
         clashes.push([id, x]);
   const scoring = items.filter((id) => newest(id)?.role === 'scoring');
-  const childData = items.filter((id) => (CHILD_DATA_BLOCKS as readonly string[]).includes(id));
+  const childData = items.filter((id) => CHILD_DATA_BLOCKS.includes(id));
   return { items, added, clashes, scoring, childData };
 }
 

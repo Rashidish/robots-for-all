@@ -4,15 +4,23 @@
 // screen). Prices start empty: the owner sets them in the back office, and until the
 // event_services_pricing module is switched on every item is free. The database holds the same
 // list (a test checks it) and works out every total again.
-import { LIBRARY } from './blocks';
+import { LIBRARY, type BlockUser } from './blocks';
 
-/** Services that are not blocks, each with the module that switches it (EV-50), if any. */
-export const SERVICES = [
-  { id: 'qr_check_in', module: 'event_checkin_qr' },
-  { id: 'tickets', module: 'event_tickets' },
-  { id: 'door_sales', module: 'event_door_sales' },
-  { id: 'big_screen', module: null }
-] as const;
+/**
+ * Services that are not blocks, each with the module that switches it (EV-50), if any, who uses
+ * its screens and whether it comes before the day or on it (EV-56).
+ */
+export const SERVICES: readonly {
+  id: string;
+  module: string | null;
+  uses: readonly BlockUser[];
+  before: boolean;
+}[] = [
+  { id: 'qr_check_in', module: 'event_checkin_qr', uses: ['desk'], before: false },
+  { id: 'tickets', module: 'event_tickets', uses: ['organiser'], before: true },
+  { id: 'door_sales', module: 'event_door_sales', uses: ['desk'], before: false },
+  { id: 'big_screen', module: null, uses: ['big_screen'], before: false }
+];
 
 /** Every priced item: the services, then each block in the library once. */
 export const SERVICE_ITEMS: readonly {

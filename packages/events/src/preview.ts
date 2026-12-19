@@ -3,18 +3,17 @@
 // screen), and a template made from the cart so the dry run (EV-4) can play it before the event
 // opens. Settings come from reviewed templates that use the same block, so the dry run plays
 // settings someone has checked; the organiser changes them on the event page.
-import type { BlockRole } from './blocks';
-import { LIBRARY } from './blocks';
-import { SERVICE_ITEMS } from './services';
+import { BLOCK_USERS, LIBRARY, type BlockRole, type BlockUser } from './blocks';
+import { SERVICES, SERVICE_ITEMS } from './services';
 import type { Template } from './template';
 
 /** The event's steps, in the order they happen. */
 export const STEPS = ['before', 'day', 'scoring', 'results'] as const;
 export type Step = (typeof STEPS)[number];
 
-/** Who uses the screens. */
-export const ROLES = ['organiser', 'desk', 'judge', 'big_screen'] as const;
-export type Role = (typeof ROLES)[number];
+/** Who uses the screens: each block and service says so itself (EV-57). */
+export const ROLES = BLOCK_USERS;
+export type Role = BlockUser;
 
 const STEP_OF_ROLE: Record<BlockRole, Step> = {
   entry: 'before',
@@ -23,50 +22,19 @@ const STEP_OF_ROLE: Record<BlockRole, Step> = {
   results: 'results'
 };
 
-/** Services that are not blocks, by the step they belong to. */
-const SERVICE_STEP: Record<string, Step> = {
-  tickets: 'before',
-  qr_check_in: 'day',
-  door_sales: 'day',
-  big_screen: 'day'
-};
-
-/** Which roles use each item's screens (a test checks every item has its roles). */
-export const ITEM_ROLES: Record<string, readonly Role[]> = {
-  qr_check_in: ['desk'],
-  tickets: ['organiser'],
-  door_sales: ['desk'],
-  big_screen: ['big_screen'],
-  registration: ['organiser'],
-  simulator_entries: ['organiser', 'big_screen'],
-  check_in: ['desk', 'big_screen'],
-  inspection: ['desk'],
-  timed_run: ['judge', 'big_screen'],
-  rubric: ['judge'],
-  match_play: ['judge', 'big_screen'],
-  awards: ['organiser'],
-  certificates: ['organiser'],
-  categories: ['organiser'],
-  consents: ['organiser', 'desk'],
-  round_timer: ['judge', 'big_screen'],
-  mission_sheet: ['judge', 'big_screen'],
-  field_draw: ['judge', 'big_screen'],
-  accreditation: ['desk'],
-  practice: ['organiser', 'big_screen'],
-  boards: ['organiser', 'big_screen'],
-  qualifying: ['organiser', 'big_screen'],
-  knockout_score: ['judge', 'big_screen'],
-  branding: ['organiser'],
-  exports: ['organiser']
-};
-
 const newest = (id: string) =>
   LIBRARY.filter((b) => b.id === id).sort((a, b) => b.version - a.version)[0];
 
+const service = (id: string) => SERVICES.find((x) => x.id === id);
+
 export const stepOf = (id: string): Step => {
   const b = newest(id);
-  return b ? STEP_OF_ROLE[b.role] : (SERVICE_STEP[id] ?? 'day');
+  if (b) return STEP_OF_ROLE[b.role];
+  return service(id)?.before ? 'before' : 'day';
 };
+
+/** Who uses an item's screens. */
+export const usersOf = (id: string): readonly Role[] => newest(id)?.uses ?? service(id)?.uses ?? [];
 
 export interface PreviewStep {
   step: Step;
@@ -90,7 +58,7 @@ export function preview(items: readonly string[]): Preview {
     ),
     roles: ROLES.map((role) => ({
       role,
-      items: list.filter((x) => (ITEM_ROLES[x] ?? []).includes(role))
+      items: list.filter((x) => usersOf(x).includes(role))
     })).filter((r) => r.items.length > 0)
   };
 }

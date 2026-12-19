@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkCart, Starter } from './cart';
 import { dryRun } from './dryrun';
-import { ITEM_ROLES, preview, previewTemplate, samplesFrom } from './preview';
+import { preview, previewTemplate, samplesFrom, usersOf } from './preview';
 import { SERVICE_ITEMS } from './services';
 import { Template } from './template';
 
@@ -17,7 +17,7 @@ const starters = readdirSync(join(ROOT, 'starters')).map((id) =>
 
 describe('the preview of event day (EV-56)', () => {
   it('gives every item the roles that use its screens', () => {
-    for (const s of SERVICE_ITEMS) expect(ITEM_ROLES[s.id]?.length, s.id).toBeGreaterThan(0);
+    for (const s of SERVICE_ITEMS) expect(usersOf(s.id).length, s.id).toBeGreaterThan(0);
   });
 
   it('puts the items in the order of the day', () => {
