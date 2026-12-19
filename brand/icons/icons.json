@@ -307,6 +307,15 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Home page, I am a… (home redesign v1.0)",
+      "label": "Teacher",
+      "lucide": "graduation-cap",
+      "file": "icon_teacher.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

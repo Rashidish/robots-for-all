@@ -42,6 +42,24 @@
   --color-gold-tint: #ffe7a3;
   --color-on-gold: #3b2e05;
 
+  /* Petrol and clubs blue as fills with white text, kept in dark mode (home "I am a…" buttons). */
+  --color-brand: #087e8b;
+  --color-banner-clubs: #1c4c80;
+  --color-ink: #1e2a2c;
+
+  /* Small-tag tints (brand §2.3, v1.23): tags, badges, icon squares on home tiles and step
+     numbers, always with their deep colour. The same in dark mode. */
+  --color-tint: #e0f0f2;
+  --color-on-tint: #06606a;
+  --color-tint-schools: #e8f5ec;
+  --color-on-tint-schools: #1f5a33;
+  --color-tint-clubs: #e6f0fb;
+  --color-on-tint-clubs: #1c4c80;
+  --color-tint-courses: #efedfb;
+  --color-on-tint-courses: #463c8f;
+  --color-tint-junior: #fbf4dc;
+  --color-on-tint-junior: #6e5108;
+
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
   --color-error: #b3261e;
 

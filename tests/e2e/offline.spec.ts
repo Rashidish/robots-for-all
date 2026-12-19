@@ -21,7 +21,7 @@ test.describe('offline (M1 spec journeys B and C)', () => {
     await context.setOffline(true);
 
     for (const [path, heading] of [
-      ['/', 'From Cardboard to Innovation'],
+      ['/', 'Build a robot from cardboard. Code it on your phone.'],
       ['/lessons/', 'Lessons'],
       ['/machines/', 'Machine library'],
       ['/electronics/', 'Electronics library'],

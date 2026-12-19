@@ -4,20 +4,32 @@ test.describe('pages on a 360 px phone', () => {
   test('home page shows the promise and links to lessons', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'From Cardboard to Innovation'
+      'Build a robot from cardboard. Code it on your phone.'
     );
-    // The header is the logo only; the places are icon tiles under the banner (About and the other
-    // languages included) and the bottom menu on every page (owner, 2026-12-08).
-    await expect(page.locator('header.site-header a')).toHaveCount(1);
-    const tiles = page.getByRole('navigation', { name: 'Start here' });
-    for (const name of ['Lessons', 'Code', 'Machines', 'Electronics', 'Badges', 'About']) {
-      await expect(tiles.getByRole('link', { name, exact: true })).toBeVisible();
+    // Home redesign v1.0 (owner, 2026-12-19): I am a… buttons, then What's inside, each tile with
+    // an icon square in a small-tag tint; About and the other languages at the foot of the page.
+    const who = page.getByRole('region', { name: 'I am a…' });
+    await expect(who.getByRole('link', { name: 'Learner' })).toHaveAttribute('href', '/lessons/');
+    await expect(who.getByRole('link', { name: 'Parent' })).toHaveAttribute(
+      'href',
+      '/help-at-home/'
+    );
+    const tiles = page.getByRole('navigation', { name: "What's inside" });
+    for (const name of ['Lessons', 'Code', 'Families', 'Stay safe online']) {
+      await expect(tiles.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
     }
-    await expect(tiles.getByRole('link', { name: 'isiZulu' })).toHaveAttribute('href', '/zu/');
+    const more = page.getByRole('navigation', { name: 'More' });
+    await expect(more.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about/');
+    await expect(more.getByRole('link', { name: 'isiZulu' })).toHaveAttribute('href', '/zu/');
     // The tiles sit below the banner.
     const banner = await page.getByRole('heading', { level: 1 }).boundingBox();
-    const first = await tiles.getByRole('link', { name: 'Lessons' }).boundingBox();
+    const first = await tiles.getByRole('link', { name: /^Lessons/ }).boundingBox();
     expect(first?.y ?? 0).toBeGreaterThan((banner?.y ?? 0) + (banner?.height ?? 0));
+    // See what's inside jumps to the tiles.
+    await expect(page.getByRole('link', { name: "See what's inside" })).toHaveAttribute(
+      'href',
+      '#inside'
+    );
     // The bottom menu: Home, Lessons, Code, Machines, then Menu with the rest.
     const menu = page.getByRole('navigation', { name: 'Main' });
     await expect(menu.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -37,7 +49,7 @@ test.describe('pages on a 360 px phone', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
     expect(overflow).toBe(false);
     await page.goto('/');
-    await page.getByRole('link', { name: 'See what you can learn' }).click();
+    await page.getByRole('link', { name: 'Start learning' }).click();
     await expect(page).toHaveURL(/\/lessons\/$/);
   });
 

@@ -47,6 +47,15 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-soft', 'soft-2', 4.5],
   ['on-gold', 'gold', 4.5],
   ['on-gold', 'gold-tint', 4.5],
+  ['on-banner', 'brand', 4.5],
+  ['on-banner', 'banner-clubs', 4.5],
+  ['on-banner', 'on-tint-courses', 4.5], // the Foundation button
+  ['ink', 'tint', 4.5],
+  ['on-tint', 'tint', 4.5],
+  ['on-tint-schools', 'tint-schools', 4.5],
+  ['on-tint-clubs', 'tint-clubs', 4.5],
+  ['on-tint-courses', 'tint-courses', 4.5],
+  ['on-tint-junior', 'tint-junior', 4.5],
   ['error', 'bg', 4.5],
   ['error', 'surface', 4.5],
   ['control', 'bg', 3], // form field edges (WCAG 1.4.11)
@@ -85,6 +94,16 @@ const BRAND = new Set([
   '#f7c11a',
   '#3b2e05',
   '#ffe7a3',
+  // Small-tag tints and their deep colours (brand §2.3).
+  '#e0f0f2',
+  '#e8f5ec',
+  '#1f5a33',
+  '#e6f0fb',
+  '#1c4c80',
+  '#efedfb',
+  '#463c8f',
+  '#fbf4dc',
+  '#6e5108',
   // Dark mode (brand §2.4) and the grey that keeps dark-mode lines and fields visible.
   '#0f1a1c',
   '#172427',

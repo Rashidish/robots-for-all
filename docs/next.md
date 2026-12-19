@@ -310,6 +310,11 @@
   - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 
+### Home page redesign (spec `docs/specs/home-redesign.md` v1.1, approved by the owner 2026-12-19)
+
+- [x] **HP-1: the new home page** (2026-12-19, #PRUMii): the banner with *Free to register*, the intro and four points, *I am a…* (Learner, Parent, Teacher, Organiser, Foundation), *What's inside* tiles with tinted icon squares (each behind its switch), the four phases, the schools and families bands, About and languages at the foot; Sign in in the header once accounts are on; CI v1.23 (tints as icon squares and step numbers).
+- [ ] **HP-2: the ink footer** (spec §2.10): the mock-up's dark footer (reverse logo; About · Help · Privacy · Languages; *In development*; licence) on every page, replacing today's footer links.
+
 ### Learn your way: For School and For You (spec `docs/specs/learn-your-way.md` v0.1, approved in principle 2026-12-18)
 
 - [x] **LW-a: two ways in** (LW-1 to LW-8, LW-17; 2026-12-19, LW-a1 to LW-a4): the *For School* and *For You* buttons with their lines, the remembered switch, defaults by kind of user, levels worked out at build (optional `level` override), the *For You* view by level, Junior's *Grade R–2* and *Ages 5–8* pair, the learning style setting.
