@@ -7795,6 +7795,7 @@
   "comp_svc_child_awards": "public results show nicknames only.",
   "comp_svc_child_certificates": "names appear on certificates only under the event-names rules; otherwise the nickname.",
   "comp_svc_child_exports": "exports leave out children’s names unless the event-names rules allow them, and each export is in the audit log.",
+  "comp_svc_child_feedback_survey": "children answer only stars and choice questions, never a text question, and answers are anonymous: nobody sees who answered.",
   "comp_prog_title": "Programme",
   "comp_prog_intro": "The event's sessions, rooms and speakers by day, and the link to its live stream.",
   "comp_prog_link": "Programme",
