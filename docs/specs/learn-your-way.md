@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.15 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.16 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -108,3 +108,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | 0.13 | 2026-12-19 | LW-c2b built: the path page's progress bar (done and next, from the learner's answer sheet records, offline from the badge wall's copy). Certificates never showed a grade; level badges name their level (Claude Code) |
 | 0.14 | 2026-12-19 | LW-c3 built: a club leader, a parent with a family group or a foundation centre picks a path for a group on the account page (`classes.path_id`, migration 0313; school classes keep grades, refused by the database too); the group's learners see the path's next lesson first on their page, with how many are done, offline from what the phone kept (Claude Code) |
 | 0.15 | 2026-12-19 | LW-c4a built: `family` in lesson front matter (a younger and an older role, one to four jobs each; translations job for job, English shown until translated), the *Build it as a family* box on the lesson page, a *Family project* tag in For You and on family paths (`family: true` in path.json: every lesson needs roles). Roles drafted for the six *robot pet* lessons, which makes that path a family path (Claude Code) |
+| 0.16 | 2026-12-19 | LW-c4b built: clubs and family groups set an age range (5 to 99) instead of a grade band (`classes.age_from`/`age_to`, `set_class_ages`, migration 0314; refused for school classes), shown as *Ages 9 to 12*; their progress grid filters by level as well as phase. Badges and certificates already show levels and paths (Claude Code) |

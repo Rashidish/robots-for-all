@@ -6,6 +6,7 @@ import type { APIRoute } from 'astro';
 import past from '../../../../content/sheets/codes.json';
 import { answerSheet, sheetCode, type SheetSummary, sheetSummary } from '../lessons/answers';
 import { getLessons } from '../lessons/load';
+import { lessonLevel } from '../lessons/levels';
 import { localLesson } from '../lessons/translations';
 import { siteLanguages } from '../site-languages';
 
@@ -35,7 +36,12 @@ export const GET: APIRoute = async () => {
     .filter((l) => l.data.ai.length > 0)
     .map((l) => l.id)
     .sort();
-  return new Response(JSON.stringify({ current: Object.keys(current).sort(), sheets: all, ai }), {
-    headers: { 'content-type': 'application/json' }
-  });
+  // Each lesson's level (learn your way LW-19): club and family groups see progress by level.
+  const levels = Object.fromEntries(lessons.map((l) => [l.id, lessonLevel(l.data)]));
+  return new Response(
+    JSON.stringify({ current: Object.keys(current).sort(), sheets: all, ai, levels }),
+    {
+      headers: { 'content-type': 'application/json' }
+    }
+  );
 };

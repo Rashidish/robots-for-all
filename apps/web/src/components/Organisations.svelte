@@ -84,6 +84,9 @@
     organisation_id: string;
     name: string;
     grade_band: string;
+    /** The ages a club group is for (LW-19); school classes keep grade bands. */
+    age_from?: number | null;
+    age_to?: number | null;
     language: string;
     class_code: string;
     enrol_token: string;
@@ -96,7 +99,7 @@
     verified: boolean;
     role: Org['role'];
     /** The "make a class" form for this organisation. */
-    form: { name: string; band: string; language: string };
+    form: { name: string; band: string; language: string; ageFrom: number; ageTo: number };
     /** Where it is (impact reporting §4.1): province, quintile (schools) and area; '' = not given. */
     place: { province: string; quintile: string; area: string };
     /** The weekly question for parents, for every class (PE-6). */
@@ -285,7 +288,7 @@
       ),
       client.select<ClassRow>(
         'classes',
-        'id,organisation_id,name,grade_band,language,class_code,enrol_token',
+        'id,organisation_id,name,grade_band,age_from,age_to,language,class_code,enrol_token',
         'order=created_at'
       ),
       client.select<{ class_id: string }>('class_learners', 'class_id'),
@@ -315,7 +318,9 @@
               form: before.get(x.organisations.id) ?? {
                 name: '',
                 band: '3-4',
-                language: languages[0]?.code ?? 'en'
+                language: languages[0]?.code ?? 'en',
+                ageFrom: 9,
+                ageTo: 12
               }
             }
           ]
@@ -386,12 +391,20 @@
   const makeClass = (e: SubmitEvent, org: OrgView) => {
     e.preventDefault();
     return run(async () => {
-      await client.rpc('create_class', {
+      // Clubs say the ages a group is for, not a grade (LW-19).
+      const club = org.kind !== 'school';
+      const id = await client.rpc<string>('create_class', {
         p_org: org.id,
         p_name: org.form.name.trim(),
-        p_grade_band: org.form.band,
+        p_grade_band: club ? 'mixed' : org.form.band,
         p_language: org.form.language
       });
+      if (club && id)
+        await client.rpc('set_class_ages', {
+          p_class: id,
+          p_from: org.form.ageFrom,
+          p_to: Math.max(org.form.ageFrom, org.form.ageTo)
+        });
       org.form.name = '';
     });
   };
@@ -552,7 +565,11 @@
             ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && showQr(c)}
           >
             <summary>
-              {c.name} · {c.grade_band} · {t('account_class_learners')}: {learners[c.id] ?? 0}
+              {c.name} · {c.age_from != null
+                ? t('account_class_ages_show')
+                    .replace('{from}', String(c.age_from))
+                    .replace('{to}', String(c.age_to ?? c.age_from))
+                : c.grade_band} · {t('account_class_learners')}: {learners[c.id] ?? 0}
               {#if waiting[c.id]}· {t('account_class_waiting')}: {waiting[c.id]}{/if}
             </summary>
             {#if classHelp && classHelp.howTo.length}
@@ -631,11 +648,12 @@
               language={c.language}
               {helper}
               className={c.name}
+              byLevel={org.kind !== 'school'}
             />
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
             <ClassJuniorLanding {client} {labels} classId={c.id} />
-            {#if org.kind !== 'school'}<ClassPath {client} {labels} classId={c.id} />{/if}
+            {#if org.kind !== 'school'}<ClassPath {client} {labels} classId={c.id} ages />{/if}
             <ClassModules {client} {labels} classId={c.id} />
             <p data-guide="class-collect">
               <a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a>
@@ -835,12 +853,38 @@
               maxlength="60"
               bind:value={org.form.name}
             />
-            <label for={`cls-band-${org.id}`}>{t('account_class_grades')}</label>
-            <select id={`cls-band-${org.id}`} bind:value={org.form.band}>
-              {#each GRADE_BANDS as b (b)}<option value={b}>
-                  {b === 'mixed' ? t('account_grades_mixed') : b}
-                </option>{/each}
-            </select>
+            {#if org.kind === 'school'}
+              <label for={`cls-band-${org.id}`}>{t('account_class_grades')}</label>
+              <select id={`cls-band-${org.id}`} bind:value={org.form.band}>
+                {#each GRADE_BANDS as b (b)}<option value={b}>
+                    {b === 'mixed' ? t('account_grades_mixed') : b}
+                  </option>{/each}
+              </select>
+            {:else}
+              <fieldset class="ages">
+                <legend>{t('account_class_ages')}</legend>
+                <label for={`cls-from-${org.id}`}>{t('account_class_ages_from')}</label>
+                <input
+                  id={`cls-from-${org.id}`}
+                  type="number"
+                  inputmode="numeric"
+                  min="5"
+                  max="99"
+                  required
+                  bind:value={org.form.ageFrom}
+                />
+                <label for={`cls-to-${org.id}`}>{t('account_class_ages_to')}</label>
+                <input
+                  id={`cls-to-${org.id}`}
+                  type="number"
+                  inputmode="numeric"
+                  min="5"
+                  max="99"
+                  required
+                  bind:value={org.form.ageTo}
+                />
+              </fieldset>
+            {/if}
             <label for={`cls-lang-${org.id}`}>{t('account_class_language')}</label>
             <select id={`cls-lang-${org.id}`} bind:value={org.form.language}>
               {#each languages as l (l.code)}<option value={l.code}>{l.native}</option>{/each}
@@ -1059,5 +1103,19 @@
   }
   .error {
     color: var(--color-error);
+  }
+  .ages {
+    display: grid;
+    grid-template-columns: auto 5rem;
+    gap: var(--space-2);
+    align-items: center;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .ages legend {
+    grid-column: 1 / -1;
+    padding: 0;
+    font-weight: 600;
   }
 </style>

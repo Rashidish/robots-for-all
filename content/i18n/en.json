@@ -8399,5 +8399,12 @@
   "lesson_family_about": "Two jobs in the same build, so a younger and an older one can make it together.",
   "lesson_family_younger": "The younger one",
   "lesson_family_older": "The older one (or a grown-up)",
-  "lesson_family_tag": "Family project"
+  "lesson_family_tag": "Family project",
+  "account_class_ages": "Ages this group is for",
+  "account_class_ages_from": "From age",
+  "account_class_ages_to": "To age",
+  "account_class_ages_show": "Ages {from} to {to}",
+  "account_class_ages_path_title": "Ages and learning path",
+  "progress_level": "Level",
+  "progress_all_levels": "All levels"
 }

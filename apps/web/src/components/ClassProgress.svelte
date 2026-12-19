@@ -18,6 +18,7 @@
     progressGrid
   } from '../account/progress';
   import type { SheetSummary } from '../lessons/answers';
+  import { LEVELS } from '../lessons/levels';
 
   interface Props {
     client: AccountClient;
@@ -28,14 +29,26 @@
     helper?: boolean;
     /** The class's name, for the class badge wall and its poster (badge wall BW-5, BW-7). */
     className?: string;
+    /** A club or family group (LW-19): progress by level, not by phase. */
+    byLevel?: boolean;
   }
-  let { client, labels, classId, language, helper = false, className = '' }: Props = $props();
+  let {
+    client,
+    labels,
+    classId,
+    language,
+    helper = false,
+    className = '',
+    byLevel = false
+  }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
 
   let roster = $state<{ id: string; nickname: string }[] | null>(null);
   let records = $state<ProgressRecord[]>([]);
   let sheets = $state<Record<string, SheetSummary>>({});
   let phase = $state<GridFilter>(null);
+  // Each lesson's level (LW-19), from sheets.json: club and family groups filter by level.
+  let levels = $state<Record<string, string>>({});
   // The AI lessons on the site (ai-lab AI-24), from sheets.json; none while the AI Lab is off.
   let aiLessons = $state<string[]>([]);
   let open = $state<{ learner: string; lesson: string } | null>(null);
@@ -65,7 +78,7 @@
   const chosenOf = (lesson: string) => chosenForPaper[lesson] ?? [];
 
   const grid = $derived(progressGrid(records, sheets));
-  const lessons = $derived(gridLessons(grid, phase, aiLessons));
+  const lessons = $derived(gridLessons(grid, phase, aiLessons, levels));
   const ai = $derived(
     phase === 'ai'
       ? aiSummary(
@@ -134,9 +147,14 @@
     try {
       const res = await fetch('/sheets.json');
       if (res.ok) {
-        const json = (await res.json()) as { sheets: typeof sheets; ai?: string[] };
+        const json = (await res.json()) as {
+          sheets: typeof sheets;
+          ai?: string[];
+          levels?: Record<string, string>;
+        };
         sheets = json.sheets;
         aiLessons = json.ai ?? [];
+        levels = json.levels ?? {};
       }
     } catch {
       sheets = {};
@@ -241,6 +259,7 @@
 
 <details
   class="progress"
+  data-testid="class-progress"
   data-guide="class-progress"
   ontoggle={(e) => (e.currentTarget as HTMLDetailsElement).open && roster === null && run(load)}
 >
@@ -250,18 +269,31 @@
   {:else if roster.length === 0}
     <p class="muted">{t('signin_none')}</p>
   {:else}
-    <label for={`phase-${classId}`}>{t('progress_phase')}</label>
+    <label for={`phase-${classId}`}>{byLevel ? t('progress_level') : t('progress_phase')}</label>
     <select
       id={`phase-${classId}`}
       onchange={(e) => {
         const v = (e.currentTarget as HTMLSelectElement).value;
-        phase = v === 'python' || v === 'ai' ? v : v ? Number(v) : null;
+        phase = v.startsWith('level:')
+          ? { level: v.slice(6) }
+          : v === 'python' || v === 'ai'
+            ? v
+            : v
+              ? Number(v)
+              : null;
       }}
     >
-      <option value="">{t('progress_all_phases')}</option>
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
+      {#if byLevel}
+        <option value="">{t('progress_all_levels')}</option>
+        {#each LEVELS as level (level)}
+          <option value={`level:${level}`}>{t(`level_${level}_name`)}</option>
+        {/each}
+      {:else}
+        <option value="">{t('progress_all_phases')}</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      {/if}
       <option value="python">{t('progress_python')}</option>
       {#if aiLessons.length > 0}
         <option value="ai">{t('progress_ai')}</option>

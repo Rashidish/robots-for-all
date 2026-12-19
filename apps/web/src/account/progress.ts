@@ -67,7 +67,8 @@ export function progressGrid(
 export const isPython = (lessonId: string) => /^p[23]-python-\d{2}$/.test(lessonId);
 
 /** A grid filter: every lesson, one phase, the Python pathway or the AI lessons. */
-export type GridFilter = number | 'python' | 'ai' | null;
+/** A phase, the Python track, the AI lessons, or a level (clubs and families, LW-19). */
+export type GridFilter = number | 'python' | 'ai' | { level: string } | null;
 
 /**
  * The lessons that appear in the grid, in lesson order: all of them, one phase's, the Python
@@ -77,7 +78,8 @@ export type GridFilter = number | 'python' | 'ai' | null;
 export function gridLessons(
   grid: Map<string, Map<string, Cell>>,
   phase: GridFilter,
-  aiLessons: readonly string[] = []
+  aiLessons: readonly string[] = [],
+  levels: Readonly<Record<string, string>> = {}
 ): string[] {
   const ids = new Set<string>();
   for (const row of grid.values()) for (const id of row.keys()) ids.add(id);
@@ -89,7 +91,9 @@ export function gridLessons(
           ? isPython(id)
           : phase === 'ai'
             ? aiLessons.includes(id)
-            : phaseOf(id) === phase
+            : typeof phase === 'object'
+              ? levels[id] === phase.level
+              : phaseOf(id) === phase
     )
     .sort();
 }

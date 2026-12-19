@@ -177,3 +177,80 @@ test("a learner in the group sees the path's next lesson first", async ({ page }
     '2 of 6 lessons done'
   );
 });
+
+test('a club makes a group by ages, not grades, and sees progress by level (LW-19)', async ({
+  page
+}) => {
+  await adultSignedIn(page);
+  const calls: Call[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    const rpc = /^\/db\/rest\/v1\/rpc\/(\w+)$/.exec(url.pathname)?.[1];
+    if (rpc) calls.push({ fn: rpc, body: route.request().postDataJSON() });
+    if (rpc === 'create_class') return reply('c9');
+    switch (url.pathname) {
+      case '/db/rest/v1/adults':
+        return reply([{ display_name: 'Coach Nomsa' }]);
+      case '/db/rest/v1/organisation_staff':
+        return reply([
+          {
+            role: 'admin',
+            organisations: {
+              id: 'o1',
+              name: 'Saturday Robot Club',
+              kind: 'club',
+              verified_at: '2026-11-25'
+            }
+          }
+        ]);
+      case '/db/rest/v1/classes':
+        return reply([
+          {
+            id: 'c1',
+            organisation_id: 'o1',
+            name: 'Juniors',
+            grade_band: 'mixed',
+            age_from: 9,
+            age_to: 12,
+            language: 'en',
+            class_code: 'BCDFGH',
+            enrol_token: 'f'.repeat(32)
+          }
+        ]);
+      case '/db/rest/v1/class_learners':
+        return reply([{ learner_id: 'l1', learners: { nickname: 'Lwazi' } }]);
+      default:
+        return reply(rpc ? null : []);
+    }
+  });
+
+  await page.goto('/account/');
+  // The group shows its ages, not a grade band.
+  await expect(page.locator('summary', { hasText: 'Juniors · Ages 9 to 12' })).toBeVisible();
+  // A new group asks for ages; there is no grade band to pick.
+  await expect(page.locator('[id^="cls-band-"]')).toHaveCount(0);
+  await page.getByLabel('From age').first().fill('13');
+  await page.getByLabel('To age').first().fill('15');
+  await page.getByLabel('Class name (for example Grade 4B Robotics)').fill('Seniors');
+  await page.getByRole('button', { name: 'Make the class' }).click();
+  await expect.poll(() => calls.map((c) => c.fn)).toContain('set_class_ages');
+  expect(calls).toContainEqual({
+    fn: 'create_class',
+    body: { p_org: 'o1', p_name: 'Seniors', p_grade_band: 'mixed', p_language: 'en' }
+  });
+  expect(calls).toContainEqual({
+    fn: 'set_class_ages',
+    body: { p_class: 'c9', p_from: 13, p_to: 15 }
+  });
+
+  // Progress is by level for a club.
+  await page.locator('summary', { hasText: 'Juniors' }).click();
+  await page.getByTestId('class-progress').first().locator('summary').click();
+  const filter = page.getByLabel('Level');
+  await expect(filter).toBeVisible();
+  await expect(filter.locator('option', { hasText: 'Explorer' })).toHaveCount(1);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > 360);
+  expect(overflow).toBe(false);
+});
