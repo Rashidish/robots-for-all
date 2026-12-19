@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.2 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.3 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -95,3 +95,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 |---|---|---|
 | 0.1 | 2026-12-18 | First draft from the planning chat (owner, 2026-12-18) |
 | 0.2 | 2026-12-19 | LW-a1 built: the level rule (`apps/web/src/lessons/levels.ts`): Junior Explorer; AI or Integrate Innovator; Control Maker with a motor board, else Builder; Build Explorer for a first lesson up to Grade 6, else Builder; Entrepreneur only by hand. The build log lists each lesson's level (Claude Code) |
+| 0.3 | 2026-12-19 | LW-a2 built: the two buttons and the switch on the Lessons page, *For You* by level with time, cost and what you need; until the first choice the page shows For School's list under the two buttons (Claude Code) |
