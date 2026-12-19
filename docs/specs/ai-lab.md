@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.7 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.8 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -115,3 +115,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.5 | 2026-12-18 | AI-a2c built: a model travels inside the program (`ai`: kind, group names and pictures, the numbers a guess needs; no examples), four AI blocks in their own toolbox group, *Use it in code* from a trainer, `rfa_ai.py` on the micro:bit; movement's numbers fixed now (the average and wobble of x, y and z over half a second) so AI-b's trainer and the micro:bit match (Claude Code) |
 | 0.6 | 2026-12-18 | AI-b1 built: the movement trainer on `/ai/move/` with the phone's motion sensor, readings in micro:bit units and axes so a model runs on the micro:bit unchanged; the micro:bit as the sensor follows in AI-b2 (Claude Code) |
 | 0.7 | 2026-12-18 | AI-c1 built: the word trainer on `/ai/words/` (scam and safe to start, example messages, words hashed into 64 counts so the model holds no words; *sure enough* starts at 55% for words) (Claude Code) |
+| 0.8 | 2026-12-18 | AI-c2 built: prediction on `/ai/predict/` (least-squares line or parabola, the next value, how wrong it can be on the learner's own numbers; a canvas chart with a table that says the same) (Claude Code) |
