@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.65 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.66 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -202,6 +202,8 @@ How to use this list: add a row whenever a step adds something only a person can
 | B472 | **End of a foundation's agreement** (EV-l6): in the back office (People → Foundations), record that the licence refunds future paid events, then set a test foundation's end date to yesterday. Does the foundation's admin, on a cheap phone, get a clear message that its events are read-only? Does the back office list the events after the end date with their paid orders? Does a members-only event refuse guest teams in plain words? Does it read well at 360 px and with a screen reader? | |
 | B473 | **Junior AI** (AI-f8a; Junior and AI Lab on): with a Grade R–2 child on a cheap phone, open *Teach the computer* from the Junior tab. Can the child, with only the pictures and the spoken prompt, teach *Shapes* (five circles, five triangles) and see the right picture after *Try it*? On a phone with a motion sensor, does *Moves* tell shaking from keeping still? Is it clear when the computer is not sure? Does it read well at 360 px and with a screen reader? | |
 | B474 | **For School and For You** (LW-a2): on a cheap phone, as a parent with no school, open Lessons. Are the two buttons clear, side by side, with their lines? After choosing *For You*, do the levels and each lesson's time, cost and what you need make sense without any grade? Is the choice remembered next time? With a screen reader, is the switch announced with the chosen way? | |
+| B475 | **The way on the profile** (LW-a3): sign in as a learner in a school class on one phone and as a parent on another. Does the learner open Lessons on For School and the parent on For You before choosing? Choose For You as the learner, sign in on a second phone: does it open on For You? Does a school's teacher still see both buttons? |
+| B476 | **Grade R–2 and Ages 5–8** (LW-a4): on a cheap phone, open the Junior tab's Build tile. Are the two buttons clear to a parent of a five-year-old? Does *Grade R–2* list the lessons under Grade R, Grade 1 and Grade 2, and *Ages 5–8* show them with no grade? After choosing *Ages 5–8*, does Lessons open on For You? |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -644,6 +646,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.63 | 2026-12-19 | B472: end of a foundation's agreement |
 | 4.64 | 2026-12-19 | B473: Junior AI |
 | 4.65 | 2026-12-19 | B474: For School and For You |
+| 4.66 | 2026-12-19 | B475: the way on the profile; B476: Grade R–2 and Ages 5–8 |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |

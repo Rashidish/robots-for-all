@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import LessonCard from '../../components/LessonCard.astro';
 import LessonFilters from '../../components/LessonFilters.astro';
 import LessonYouCard from '../../components/LessonYouCard.astro';
-import Icon from '../../components/Icon.astro';
 import { localHref, m, pageLang } from '../../i18n';
 import { getLessons } from '../../lessons/load';
 import { localLesson } from '../../lessons/translations';
@@ -11,6 +10,7 @@ import { getMachines } from '../../machines/load';
 import { featureOn, moduleShown } from '../../site';
 import { isJuniorLesson } from '../../junior/tab';
 import { byLevel } from '../../lessons/way';
+import WaySwitch from '../../components/WaySwitch.astro';
 import type { Level } from '../../lessons/levels';
 
 // Junior lessons (phase 0) live in the Junior tab only (junior-tab JT-2); this list links to the tab.
@@ -53,18 +53,21 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
     </p>
   )}
   {lessons.length > 0 && (
-    <nav class="ways" data-ways aria-label={m.lessons_way_label()}>
-      <a class="way" href="#for-school" data-way="school" data-testid="way-school">
-        <Icon name="lessons" size={40} />
-        <span class="way-name">{m.lessons_way_school()}</span>
-        <span class="way-line">{m.lessons_way_school_line()}</span>
-      </a>
-      <a class="way" href="#for-you" data-way="you" data-testid="way-you">
-        <Icon name="together" size={40} />
-        <span class="way-name">{m.lessons_way_you()}</span>
-        <span class="way-line">{m.lessons_way_you_line()}</span>
-      </a>
-    </nav>
+    <WaySwitch
+      label={m.lessons_way_label()}
+      school={{
+        name: m.lessons_way_school(),
+        line: m.lessons_way_school_line(),
+        href: '#for-school',
+        icon: 'lessons'
+      }}
+      you={{
+        name: m.lessons_way_you(),
+        line: m.lessons_way_you_line(),
+        href: '#for-you',
+        icon: 'together'
+      }}
+    />
   )}
   <section id="for-school" data-way-list="school" aria-label={m.lessons_way_school()}>
     {lessons.length > 0 && <LessonFilters lessons={lessons} machines={machines} />}
@@ -110,75 +113,3 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
     </section>
   )}
 </BaseLayout>
-
-<script>
-  import '../../lessons/way-start';
-</script>
-
-<style>
-  .ways {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    margin: var(--space-4) 0;
-  }
-
-  .way {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--tap);
-    padding: var(--space-3) var(--space-2);
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    color: var(--color-text);
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .way :global(svg) {
-    color: var(--color-accent);
-  }
-
-  .way-name {
-    font-weight: 700;
-  }
-
-  .way-line {
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  /* After the first choice: a two-part switch (LW-2). */
-  .ways:global(.chosen) {
-    gap: 0;
-  }
-
-  .ways:global(.chosen) .way {
-    flex-direction: row;
-    justify-content: center;
-    padding: var(--space-2);
-    border-radius: 0;
-  }
-
-  .ways:global(.chosen) .way :global(svg),
-  .ways:global(.chosen) .way-line {
-    display: none;
-  }
-
-  .ways:global(.chosen) .way:first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
-  }
-
-  .ways:global(.chosen) .way:last-child {
-    border-radius: 0 var(--radius) var(--radius) 0;
-  }
-
-  .way[aria-current='true'] {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-</style>

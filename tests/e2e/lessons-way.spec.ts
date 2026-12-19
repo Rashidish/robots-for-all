@@ -67,3 +67,26 @@ test('a parent opens on For You and the choice reaches the profile', async ({ pa
   await expect(page.locator('[data-lesson]').first()).toBeVisible();
   await expect.poll(() => saved).toEqual([{ p_way: 'school' }]);
 });
+
+// LW-5: Junior's pair on the Junior Build page. Grade R–2 lists the lessons by grade; Ages 5–8
+// lists the same lessons with no grade shown; the choice is the Lessons page's.
+test('Junior has Grade R–2 and Ages 5–8', async ({ page }) => {
+  await page.goto('/junior/build/');
+  await expect(page.getByTestId('way-school')).toContainText('Grade R–2');
+  await expect(page.getByTestId('way-you')).toContainText('Ages 5–8');
+  await expect(page.getByRole('heading', { name: 'Grade R', level: 2 })).toBeVisible();
+  await expect(page.getByTestId('junior-ages')).toBeHidden();
+
+  await page.getByTestId('way-you').click();
+  const ages = page.getByTestId('junior-ages');
+  await expect(ages).toBeVisible();
+  await expect(ages.getByRole('link', { name: 'What is a robot?' })).toBeVisible();
+  await expect(ages).not.toContainText('Grade');
+  await expect(page.locator('#junior-grades')).toBeHidden();
+
+  // The same choice opens the Lessons page on For You.
+  await page.goto('/lessons/');
+  await expect(page.getByTestId('for-you')).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

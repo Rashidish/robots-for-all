@@ -1,6 +1,6 @@
 # Spec: The Junior tab — all Junior content in one place
 
-> **Version:** 0.9 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: Junior (`docs/specs/junior.md`), Junior stories, Cyber (Book 1 picture story), Machines and Robot parts next (Junior part cards), Voice (`docs/specs/voice.md`), How-to guides (`docs/specs/guides.md`, picture guides), M5 sign-in (QR card and picture PIN).
 
 ## 1. Purpose
@@ -55,6 +55,7 @@ A child wandering into adult pages (the grown-up gate, JT-6); a Junior item stil
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-19 | The Build tile has learn your way's pair (LW-5): *Grade R–2* by grade or *Ages 5–8* with no grade, the same choice as the Lessons page (Claude Code) |
 | 0.9 | 2026-12-19 | JT-4: a seventh tile, *Teach the computer* (Junior AI, AI Lab AI-23), shown when the AI Lab is on too (Claude Code) |
 | 0.8 | 2026-12-18 | JT-c3a built: sign-in lands on the Junior home for Grades R–2, a class its teacher set to Junior, or a child their parent set (migration 0274); offline, the learner's own home page. JT-c3 split into c3a and c3b (the gate becomes a grown-up's sign-in) |
 | 0.7 | 2026-12-17 | JT-c2 built: the grown-ups' corner behind the gate (the teacher's page, now with the Junior lessons by grade and their CAPS codes); the editor's arrow cards, pairs guide and teacher link move behind the gate; Junior lesson pages have the Junior frame |
