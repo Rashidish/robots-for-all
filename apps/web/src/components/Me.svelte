@@ -34,6 +34,10 @@
   import { browserStorage, readLastLesson } from '../lessons/last-lesson';
   import { pickSeason } from '../lessons/season-now';
   import { browserCopies, prune } from '../foundation/offline-lessons';
+  import { groupPaths, type GroupPath, type IndexPath } from '../paths/group';
+  import { readCopy, saveCopy } from '../learner/badge-wall';
+  import { sheetBoxes } from '../lessons/answers';
+  import type { BadgeRecord } from '../../../../packages/badges/src/badge';
   import {
     learnerProgramme,
     type IndexLesson,
@@ -119,6 +123,8 @@
   let grownUp = $state<{ badge_id: string; awarded_at: string }[]>([]);
   // The foundation programme the learner's class follows (foundations FO-b2), if any.
   let programme = $state<LearnerProgramme | null>(null);
+  // The learning paths the learner's groups follow (learn your way LW-16): the next lesson first.
+  let paths = $state<GroupPath[]>([]);
   const badgeName = (id: string) => t(`badge_${id.replace(/-/g, '_')}_name`);
 
   // Formal tasks (ASM-4b2): open tasks allocated to this learner, with the brief and the evidence
@@ -159,8 +165,64 @@
       c.required ? t('learner_task_required') : t('learner_task_optional')
     }`;
 
+  const pathsKey = (learner: string) => `rfa-group-paths-${learner}`;
+  const RECORDS =
+    '/db/rest/v1/sheet_records?select=lesson_id,sheet_code,steps_done,i_can,built_working,recorded_at&revoked_at=is.null';
+
+  /**
+   * The group's paths (LW-16): which paths, from the database when online (kept on the phone for
+   * offline), the path list from /paths.json, progress from the badge wall's records.
+   */
+  async function loadPaths(learner: string, token: string, online: boolean) {
+    const local = browserLocal();
+    let ids: string[];
+    try {
+      ids = JSON.parse(local?.getItem(pathsKey(learner)) ?? '[]') as string[];
+    } catch {
+      ids = [];
+    }
+    const copy = readCopy(local, learner);
+    let records: readonly BadgeRecord[] = copy.records;
+    if (online) {
+      try {
+        const auth = { authorization: `Bearer ${token}`, accept: 'application/json' };
+        const res = await fetch('/db/rest/v1/rpc/my_group_paths', {
+          method: 'POST',
+          headers: { ...auth, 'content-type': 'application/json' },
+          body: '{}'
+        });
+        if (res.ok) {
+          ids = ((await res.json()) as { path_id: string }[]).map((r) => r.path_id);
+          local?.setItem(pathsKey(learner), JSON.stringify(ids));
+        }
+        if (ids.length > 0) {
+          const fresh = await fetch(RECORDS, { headers: auth });
+          if (fresh.ok) {
+            records = (await fresh.json()) as BadgeRecord[];
+            saveCopy(local, learner, { ...copy, records });
+          }
+        }
+      } catch {
+        // Offline: what the phone kept.
+      }
+    }
+    if (ids.length === 0) {
+      paths = [];
+      return;
+    }
+    try {
+      const res = await fetch('/paths.json');
+      const index = res.ok ? ((await res.json()) as { paths: IndexPath[] }).paths : [];
+      const boxes = Object.fromEntries(Object.entries(sheets).map(([c, x]) => [c, sheetBoxes(x)]));
+      paths = groupPaths(ids, index, records, boxes);
+    } catch {
+      paths = [];
+    }
+  }
+
   async function refresh() {
     if (!me) return;
+    void loadPaths(me.learnerId, me.token, navigator.onLine);
     waiting = await outbox.pending(me.learnerId);
     if (!navigator.onLine) return;
     const r = await sendOutbox(outbox, me.learnerId, me.token, fetch);
@@ -405,6 +467,26 @@
       <h2><span aria-hidden="true">{emoji(me.avatar)}</span> {t('learner_hello')} {me.nickname}</h2>
       <p>{t('learner_home_subtitle')}</p>
     </section>
+    {#each paths as path (path.id)}
+      <section class="card group-path" aria-labelledby={`group-path-${path.id}`}>
+        <span class="muted">{t('learner_group_path')}</span>
+        <h2 id={`group-path-${path.id}`}>{path.name}</h2>
+        <progress max={path.total} value={path.done}></progress>
+        <p class="muted">
+          {t('learner_group_path_progress')
+            .replace('{done}', String(path.done))
+            .replace('{all}', String(path.total))}
+        </p>
+        {#if path.next}
+          <a class="button" href={`/lessons/${path.next.id}/`}>
+            {t('learner_group_path_next')}: {path.next.title}
+          </a>
+        {:else}
+          <p>{t('learner_group_path_finished')}</p>
+        {/if}
+        <p><a href={`/paths/${path.id}/`}>{t('learner_group_path_see')}</a></p>
+      </section>
+    {/each}
     {#if last}
       <a
         class="card continue"
@@ -719,6 +801,19 @@
     height: 100%;
     border-radius: inherit;
     background: var(--color-accent);
+  }
+  .group-path h2 {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: var(--text-lg);
+    color: var(--color-text);
+  }
+  .group-path progress {
+    width: 100%;
+    accent-color: var(--color-accent);
+  }
+  .group-path .button {
+    display: block;
+    text-align: center;
   }
   .season-heading {
     margin: var(--space-6) 0 var(--space-2);

@@ -41,6 +41,8 @@ export function precacheList(distFiles: readonly string[]): string[] {
         f === 'manifest.webmanifest' ||
         // Answer sheet codes, so learners can record a sheet offline (answer-sheets Part B).
         f === 'sheets.json' ||
+        // Learning paths, so a group's next lesson shows on the learner's page offline (LW-16).
+        f === 'paths.json' ||
         // Board care's Junior picture (board-care BC-2), at the top of the Junior Code tile.
         f === 'junior/care/picture.svg' ||
         f === 'junior/board/picture.svg' ||

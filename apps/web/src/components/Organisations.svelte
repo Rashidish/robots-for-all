@@ -9,6 +9,7 @@
   import GuideHelp from './GuideHelp.svelte';
   import type { ToolHelp } from '../guides/page';
   import ClassJuniorLanding from './ClassJuniorLanding.svelte';
+  import ClassPath from './ClassPath.svelte';
   import ClassHandIns from './ClassHandIns.svelte';
   import ClassIds from './ClassIds.svelte';
   import ClassTasks from './ClassTasks.svelte';
@@ -634,6 +635,7 @@
             <ClassHandIns {client} {labels} classId={c.id} />
             <ClassRooms {client} {labels} classId={c.id} />
             <ClassJuniorLanding {client} {labels} classId={c.id} />
+            {#if org.kind !== 'school'}<ClassPath {client} {labels} classId={c.id} />{/if}
             <ClassModules {client} {labels} classId={c.id} />
             <p data-guide="class-collect">
               <a href={`/collect/?class=${c.id}`}>{t('progress_handin_collect')}</a>

@@ -17,6 +17,7 @@ describe('precache list', () => {
     'favicon.svg',
     'manifest.webmanifest',
     'sheets.json',
+    'paths.json',
     'junior/care/picture.svg',
     'junior/board/picture.svg',
     'tryit/gear-train.json',
@@ -34,6 +35,8 @@ describe('precache list', () => {
     expect(list).toContain('/manifest.webmanifest');
     // Learners record answer sheets offline (answer-sheets Part B).
     expect(list).toContain('/sheets.json');
+    // A group's learning path (LW-16).
+    expect(list).toContain('/paths.json');
     // The machines a lesson's motor drives in the code editor (machines TI-16).
     expect(list).toContain('/tryit/gear-train.json');
     // Board care's Junior picture (board-care BC-2).

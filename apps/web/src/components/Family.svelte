@@ -7,6 +7,7 @@
   // the database enforces all of it (migration 0024).
   import { onMount } from 'svelte';
   import StorySets from './StorySets.svelte';
+  import ClassPath from './ClassPath.svelte';
   import ClassChallenges from './ClassChallenges.svelte';
   import GenderField from './GenderField.svelte';
   import AgeBandField from './AgeBandField.svelte';
@@ -188,6 +189,7 @@
       </ul>
     {/if}
 
+    {#if classId}<ClassPath {client} {labels} {classId} />{/if}
     {#if classId}<StorySets {client} {labels} {classId} />{/if}
     {#if classId}<ClassChallenges {client} {labels} {classId} />{/if}
 

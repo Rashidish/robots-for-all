@@ -8382,5 +8382,17 @@
   "comp_hack_slot_place": "Place (optional)",
   "comp_hack_problem_minutes": "A demo is 2 to 60 minutes.",
   "comp_hack_problem_gap": "The gap is 0 to 60 minutes.",
-  "comp_hack_problem_count": "Make 1 to 60 slots at a time."
+  "comp_hack_problem_count": "Make 1 to 60 slots at a time.",
+  "learner_group_path": "Your group's path",
+  "learner_group_path_progress": "{done} of {all} lessons done",
+  "learner_group_path_next": "Next",
+  "learner_group_path_finished": "You finished this path. Well done!",
+  "learner_group_path_see": "See every lesson in the path",
+  "account_class_path_title": "Learning path",
+  "account_class_path_about": "Pick a learning path for this group instead of a grade. Learners see the path's next lesson first on their page.",
+  "account_class_path_label": "Path",
+  "account_class_path_none": "No path (learners choose)",
+  "account_class_path_save": "Save path",
+  "account_class_path_saved": "Saved. Learners see it next time they open their page.",
+  "account_class_path_see": "See the path's lessons"
 }

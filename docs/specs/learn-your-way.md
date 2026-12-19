@@ -1,6 +1,6 @@
 # Spec: Learn your way (For School and For You)
 
-> **Version:** 0.13 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
+> **Version:** 0.14 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-18, planning chat)
 > Builds on: lesson format (CLAUDE.md §6), access and profile (`docs/specs/access-and-profile.md`), Junior tab (`docs/specs/junior-tab.md`), robot parts next (kit lists, `content/parts`), badges (`content/badges`), foundations programmes (`docs/specs/foundations.md`), modules (`docs/specs/modules.md`), impact reporting (`docs/specs/impact-reporting.md`).
 
 ## 1. Purpose
@@ -106,3 +106,4 @@ The site is organised around school: lessons are found by grade, with CAPS on ev
 | 0.11 | 2026-12-19 | LW-c1b built: Content → Learning paths in the back office (review with its own checklist, no build test, migration 0312) and paths on the withdrawn list (Claude Code) |
 | 0.12 | 2026-12-19 | LW-c2a built: `badge` in path.json (a `lessons_all` badge with exactly the path's lessons), rule `level_done` (lessons done at a level: a path's lessons count towards its level's badge), three path badges and four level badges drafted for review (Claude Code) |
 | 0.13 | 2026-12-19 | LW-c2b built: the path page's progress bar (done and next, from the learner's answer sheet records, offline from the badge wall's copy). Certificates never showed a grade; level badges name their level (Claude Code) |
+| 0.14 | 2026-12-19 | LW-c3 built: a club leader, a parent with a family group or a foundation centre picks a path for a group on the account page (`classes.path_id`, migration 0313; school classes keep grades, refused by the database too); the group's learners see the path's next lesson first on their page, with how many are done, offline from what the phone kept (Claude Code) |
