@@ -5,11 +5,14 @@
   // (the shop service). While services are priced, the event opens only once they are paid.
   // EV-53 to EV-55, EV-61: a starter fills the cart; what a choice needs is added with a note,
   // clashes and a second scoring block must be resolved, and blocks that touch children's data
-  // show their fixed rules.
+  // show their fixed rules. EV-56: a preview of event day (steps, each role's screens and a dry
+  // run with made-up teams); EV-59: the cart saved as one of the organisation's own templates.
   import { onDestroy, onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import { rand } from '../competitions/tickets';
   import { cartReady, checkCart } from '../../../../packages/events/src/cart';
+  import { preview, previewTemplate, type Sample } from '../../../../packages/events/src/preview';
+  import type { DryRun } from '../../../../packages/events/src/dryrun';
   import {
     currentQuote,
     itemKey,
@@ -23,8 +26,14 @@
   interface Props {
     labels: Record<string, string>;
     starters?: StarterCard[];
+    samples?: Record<string, Sample>;
   }
-  let { labels, starters = [] }: Props = $props();
+  interface MyTemplate {
+    id: string;
+    name: string;
+    items: string[];
+  }
+  let { labels, starters = [], samples = {} }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
 
@@ -40,6 +49,10 @@
   let message = $state('');
   let busy = $state(false);
   let starter = $state('');
+  let dry = $state<DryRun | null>(null);
+  let dryFor = $state('');
+  let mine = $state<MyTemplate[] | null>(null);
+  let mineName = $state('');
 
   const count = (v: string) => Math.max(0, Math.min(100000, Math.floor(Number(v) || 0)));
   const cart = $derived(checkCart(chosen));
@@ -51,6 +64,65 @@
     menu ? currentQuote(menu, cart.items, pkg || null, count(participants), count(tickets)) : null
   );
   const name = (x: string) => t(itemKey(x));
+  const day = $derived(preview(cart.items));
+  const playable = $derived(previewTemplate(cart.items, samples));
+  // A dry run belongs to the cart it played; a change to the cart clears it.
+  const dryShown = $derived(dry && dryFor === cart.items.join(',') ? dry : null);
+
+  async function tryDryRun() {
+    if (!playable.template) return;
+    const { dryRun } = await import('../../../../packages/events/src/dryrun');
+    dry = dryRun(playable.template, { seed: 7, teams: 12 });
+    dryFor = cart.items.join(',');
+  }
+
+  async function loadMine() {
+    try {
+      mine = await client.rpc<MyTemplate[]>('my_event_templates', { p_comp: id });
+    } catch {
+      // An event with no organisation keeps no templates: the section stays hidden.
+      mine = null;
+    }
+  }
+
+  async function saveMine(e: SubmitEvent) {
+    e.preventDefault();
+    const n = mineName.trim();
+    if (n.length < 2 || n.length > 80) {
+      error = t('comp_svc_mine_name_short');
+      return;
+    }
+    busy = true;
+    error = '';
+    try {
+      await client.rpc('save_my_event_template', {
+        p_comp: id,
+        p_name: n,
+        p_items: cart.items
+      });
+      message = t('comp_svc_mine_saved');
+      mineName = '';
+      await loadMine();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function deleteMine(templateId: string) {
+    busy = true;
+    error = '';
+    try {
+      await client.rpc('delete_my_event_template', { p_comp: id, p_id: templateId });
+      message = t('comp_svc_mine_deleted');
+      await loadMine();
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
 
   function useStarter() {
     const s = starters.find((x) => x.id === starter);
@@ -180,6 +252,7 @@
       return;
     }
     await load();
+    if (menu) await loadMine();
     window.addEventListener('hashchange', load);
   });
   onDestroy(() => {
@@ -368,6 +441,117 @@
       {/if}
       <button type="submit" disabled={busy || !ready}>{t('comp_svc_order')}</button>
     </form>
+  {/if}
+
+  {#if cart.items.length}
+    <section class="card" aria-labelledby="svc-preview" data-testid="day-preview">
+      <h2 id="svc-preview">{t('comp_svc_preview')}</h2>
+      <p>{t('comp_svc_preview_intro')}</p>
+      <ol>
+        {#each day.steps as s (s.step)}
+          <li>
+            <strong>{t(`comp_svc_step_${s.step}`)}</strong>: {s.items.map(name).join(', ')}
+          </li>
+        {/each}
+      </ol>
+      <h3>{t('comp_svc_screens')}</h3>
+      <ul>
+        {#each day.roles as r (r.role)}
+          <li><strong>{t(`comp_svc_role_${r.role}`)}</strong>: {r.items.map(name).join(', ')}</li>
+        {/each}
+      </ul>
+      <h3>{t('comp_svc_dry_run')}</h3>
+      {#if playable.missing.length}
+        <p>{t('comp_svc_dry_missing')} {playable.missing.map(name).join(', ')}</p>
+      {/if}
+      {#if playable.none === 'no_scoring'}
+        <p>{t('comp_svc_dry_no_scoring')}</p>
+      {:else if playable.none === 'no_blocks'}
+        <p>{t('comp_svc_dry_no_blocks')}</p>
+      {:else}
+        <p>{t('comp_svc_dry_run_intro')}</p>
+        <p>
+          <button type="button" class="secondary" onclick={tryDryRun}>
+            {t('comp_svc_dry_run')}
+          </button>
+        </p>
+        {#if dryShown}
+          <div aria-live="polite" data-testid="dry-run">
+            {#if dryShown.problems.length}
+              <p class="error">{t('comp_svc_dry_problems')}</p>
+              <ul>
+                {#each dryShown.problems as p, i (i)}
+                  <li>{p}</li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="notice">{t('comp_svc_dry_ok')}</p>
+            {/if}
+            <dl>
+              <dt>{t('comp_svc_dry_teams')}</dt>
+              <dd>{dryShown.teams.length}</dd>
+              <dt>{t('comp_svc_dry_ranked')}</dt>
+              <dd>{dryShown.ranking.length}</dd>
+              {#if dryShown.matches.length}
+                <dt>{t('comp_svc_dry_matches')}</dt>
+                <dd>{dryShown.matches.length}</dd>
+              {/if}
+              <dt>{t('comp_svc_dry_awards')}</dt>
+              <dd>{dryShown.awards.length}</dd>
+              <dt>{t('comp_svc_dry_certificates')}</dt>
+              <dd>{dryShown.certificates}</dd>
+            </dl>
+          </div>
+        {/if}
+      {/if}
+    </section>
+  {/if}
+
+  {#if mine}
+    <section class="card" aria-labelledby="svc-mine" data-testid="my-templates">
+      <h2 id="svc-mine">{t('comp_svc_mine')}</h2>
+      <p>{t('comp_svc_mine_intro')}</p>
+      {#if mine.length}
+        <ul class="plain">
+          {#each mine as m (m.id)}
+            <li>
+              <strong>{m.name}</strong> · {m.items.map(name).join(', ')}
+              <span class="row">
+                {#if showForm}
+                  <button
+                    type="button"
+                    class="secondary"
+                    disabled={busy}
+                    onclick={() => (chosen = [...m.items])}
+                  >
+                    {t('comp_svc_mine_use')}
+                  </button>
+                {/if}
+                <button
+                  type="button"
+                  class="secondary"
+                  disabled={busy}
+                  onclick={() => deleteMine(m.id)}
+                >
+                  {t('comp_svc_mine_delete')}
+                </button>
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="muted">{t('comp_svc_mine_none')}</p>
+      {/if}
+      {#if cart.items.length}
+        <form onsubmit={saveMine}>
+          <label>
+            {t('comp_svc_mine_name')}
+            <input type="text" maxlength="80" bind:value={mineName} />
+          </label>
+          <button type="submit" disabled={busy}>{t('comp_svc_mine_save')}</button>
+        </form>
+      {/if}
+    </section>
   {/if}
   <p><a href="../">{t('comp_svc_back_link')}</a></p>
 {/if}

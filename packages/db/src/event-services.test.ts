@@ -333,3 +333,59 @@ describe('paying for event services by card (migration 0290)', () => {
     await t.owner(`update public.competitions set status = 'open' where id = $1`, [comp]);
   });
 });
+
+describe('save as my template (EV-59, migration 0291)', () => {
+  interface Saved {
+    id: string;
+    name: string;
+    items: string[];
+  }
+  const mine = async (who = LEAD) =>
+    (await one(t.as<{ m: Saved[] }>(who, `select public.my_event_templates($1) as m`, [comp]))).m;
+  const save = (name: string, items: string[], who = LEAD) =>
+    t.as(who, `select public.save_my_event_template($1, $2, $3)`, [comp, name, items]);
+
+  it('keeps the cart in the organisation, replacing one of the same name', async () => {
+    await save('League Day 2027', ['timed_run', 'inspection', 'timed_run', 'tickets']);
+    expect(await mine()).toMatchObject([
+      { name: 'League Day 2027', items: ['timed_run', 'inspection', 'tickets'] }
+    ]);
+    await save(' League Day 2027 ', ['rubric']);
+    const list = await mine();
+    expect(list).toHaveLength(1);
+    expect(list[0]?.items).toEqual(['rubric']);
+    // Another event of the same organisation sees it too.
+    const { id: next } = await one(
+      t.owner<{ id: string }>(
+        `insert into public.competitions (organisation_id, name, format, brackets, opens_at,
+           closes_at, invite_code, status, visibility)
+         values ($1, 'League Day 2027', 'robot_timed', array['4-6'], now() + interval '300 days',
+           now() + interval '309 days', 'BCDFGHJM', 'draft', 'public') returning id`,
+        [org]
+      )
+    );
+    const other = await one(
+      t.as<{ m: Saved[] }>(LEAD, `select public.my_event_templates($1) as m`, [next])
+    );
+    expect(other.m.map((x) => x.name)).toEqual(['League Day 2027']);
+    const audit = await t.owner<{ action: string }>(
+      `select action from public.audit_log where action like 'events.template%'`
+    );
+    expect(audit.map((a) => a.action)).toEqual(['events.template_saved', 'events.template_saved']);
+  });
+
+  it('holds event services only, and only the organiser uses them', async () => {
+    await expect(save('Bad', ['timed_run', 'names_of_children'])).rejects.toThrow(
+      /event services only/
+    );
+    await expect(save('Mine now', ['rubric'], STRANGER)).rejects.toThrow(/only the organiser/);
+    await save('Kept', ['rubric']);
+    await expect(mine(STRANGER)).rejects.toThrow(/only the organiser/);
+    const [k] = await mine();
+    await expect(
+      t.as(STRANGER, `select public.delete_my_event_template($1, $2)`, [comp, k?.id])
+    ).rejects.toThrow(/only the organiser/);
+    await t.as(LEAD, `select public.delete_my_event_template($1, $2)`, [comp, k?.id]);
+    expect(await mine()).toEqual([]);
+  });
+});

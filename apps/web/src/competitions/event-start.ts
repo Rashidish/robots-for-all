@@ -16,6 +16,7 @@ import TicketPage from '../components/TicketPage.svelte';
 import TicketSetup from '../components/TicketSetup.svelte';
 import type { ScreenVoice } from './callouts';
 import type { StarterCard } from './services';
+import type { Sample } from '../../../../packages/events/src/preview';
 
 export function start(
   target: HTMLElement,
@@ -31,7 +32,8 @@ export function start(
     | 'door'
     | 'services',
   voice: ScreenVoice | null = null,
-  starters: unknown[] = []
+  starters: unknown[] = [],
+  samples: Record<string, unknown> = {}
 ): void {
   target.replaceChildren();
   if (page === 'event') mount(EventDay, { target, props: { labels } });
@@ -44,7 +46,11 @@ export function start(
   else if (page === 'services')
     mount(EventServices, {
       target,
-      props: { labels, starters: starters as StarterCard[] }
+      props: {
+        labels,
+        starters: starters as StarterCard[],
+        samples: samples as Record<string, Sample>
+      }
     });
   else mount(BigScreen, { target, props: { labels, voice } });
 }

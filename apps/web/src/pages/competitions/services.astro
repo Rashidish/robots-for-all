@@ -6,6 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
 import { competitionsShown } from '../../site';
 import { Starter } from '../../../../../packages/events/src/cart';
+import { samplesFrom } from '../../../../../packages/events/src/preview';
+import { Template } from '../../../../../packages/events/src/template';
 
 const open = competitionsShown();
 const labels = Object.fromEntries(
@@ -23,6 +25,16 @@ const starters = Object.values(starterFiles)
   .filter((s) => s.status === 'published' || __RFA_SHOW_DRAFTS__)
   .sort((a, b) => a.order - b.order)
   .map(({ id, title, about, items }) => ({ id, title, about, items }));
+// Settings for the preview's dry run (EV-56), from the reviewed templates (all on drafts).
+const templateFiles = import.meta.glob<unknown>('../../../../../content/events/*/template.json', {
+  eager: true,
+  import: 'default'
+});
+const samples = samplesFrom(
+  Object.values(templateFiles)
+    .map((raw) => Template.parse(raw))
+    .filter((x) => x.status === 'published' || __RFA_SHOW_DRAFTS__)
+);
 ---
 
 <BaseLayout title={m.comp_svc_title()}>
@@ -33,6 +45,7 @@ const starters = Object.values(starterFiles)
       id="services"
       data-labels={JSON.stringify(labels)}
       data-starters={JSON.stringify(starters)}
+      data-samples={JSON.stringify(samples)}
     >
       <p>{m.comp_loading()}</p>
     </div>
@@ -46,8 +59,9 @@ const starters = Object.values(starterFiles)
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const starters = JSON.parse(target.dataset['starters'] ?? '[]') as unknown[];
+    const samples = JSON.parse(target.dataset['samples'] ?? '{}') as Record<string, unknown>;
     void import('../../competitions/event-start').then(({ start }) =>
-      start(target, labels, 'services', null, starters)
+      start(target, labels, 'services', null, starters, samples)
     );
   }
 </script>

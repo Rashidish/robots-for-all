@@ -1,6 +1,7 @@
 // Event builder EV-47 (migrations 0288 to 0290): the organiser chooses event services and a
 // package, sees the total, orders by invoice or card, and pays by card through the shop service.
-// The database works out every total again (packages/db event-services tests).
+// The database works out every total again (packages/db event-services tests). EV-56: the
+// preview of event day and its dry run; EV-59: the cart saved as the organisation's template.
 import AxeBuilder from '@axe-core/playwright';
 import type { Page, Route } from '@playwright/test';
 import { expect, test } from './fixtures';
@@ -51,15 +52,26 @@ const items = [
   }))
 ];
 
-function mock(page: Page, ordered: { method: string } | null = null) {
+function mock(
+  page: Page,
+  ordered: { method: string } | null = null,
+  templates: { id: string; name: string; items: string[] }[] | null = null
+) {
   const calls: { fn: string; body: Record<string, unknown> }[] = [];
   let order = ordered;
+  let mine = templates;
   void page.route('**/db/**', async (route: Route) => {
     const fn = route.request().url().split('/').pop() ?? '';
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
     calls.push({ fn, body });
     if (fn === 'place_event_services_order') order = { method: String(body['p_method']) };
     if (fn === 'cancel_event_services_order') order = null;
+    if (fn === 'save_my_event_template' && mine)
+      mine = [
+        ...mine,
+        { id: 't2', name: String(body['p_name']), items: body['p_items'] as string[] }
+      ];
+    if (fn === 'delete_my_event_template' && mine) mine = mine.filter((m) => m.id !== body['p_id']);
     const placed = order && {
       reference: REF,
       package: null,
@@ -91,7 +103,9 @@ function mock(page: Page, ordered: { method: string } | null = null) {
           ? placed
           : fn === 'event_services_order_event'
             ? ID
-            : null;
+            : fn === 'my_event_templates'
+              ? mine
+              : null;
     await route.fulfill({ json: reply });
   });
   return calls;
@@ -178,4 +192,51 @@ test('a starter fills the cart and what a block needs is added with a note', asy
   await expect(checks).toContainText('Robot inspection (needed by Timed runs)');
   await check(page);
   await expect(page.getByRole('button', { name: 'Order the services' })).toBeEnabled();
+});
+
+test('the preview shows the day, the screens each role uses and a dry run', async ({ page }) => {
+  await signIn(page);
+  mock(page);
+  await page.goto(`/competitions/services/?c=${ID}`);
+  await page.getByLabel('Registration').check();
+  await page.getByLabel('Timed runs').check();
+  const day = page.getByTestId('day-preview');
+  await expect(day.getByRole('listitem').first()).toContainText('Before the day: Registration');
+  await expect(day).toContainText('Judges and referees: Timed runs');
+  await expect(day).toContainText('Desk: ');
+  await day.getByRole('button', { name: 'Try a dry run' }).click();
+  const dry = page.getByTestId('dry-run');
+  await expect(dry).toBeVisible();
+  await expect(dry).toContainText('Made-up teams');
+  await check(page);
+  // A change to the cart clears the dry run it played.
+  await page.getByLabel('Certificates').check();
+  await expect(dry).toBeHidden();
+});
+
+test('the organiser saves the cart as a template and fills the cart from it', async ({ page }) => {
+  await signIn(page);
+  const calls = mock(page, null, [
+    { id: 't1', name: 'League Day 2026', items: ['registration', 'timed_run'] }
+  ]);
+  await page.goto(`/competitions/services/?c=${ID}`);
+  const mine = page.getByTestId('my-templates');
+  await expect(mine).toContainText('League Day 2026');
+  await mine.getByRole('button', { name: 'Use this template' }).click();
+  await expect(page.getByLabel('Registration')).toBeChecked();
+  await expect(page.getByLabel('Timed runs')).toBeChecked();
+  await page.getByLabel('Certificates').check();
+  await mine.getByLabel('Template name').fill('League Day 2027');
+  await mine.getByRole('button', { name: 'Save as my template' }).click();
+  await expect(page.getByRole('status')).toContainText('Saved in your organisation');
+  expect(calls.find((c) => c.fn === 'save_my_event_template')?.body).toEqual({
+    p_comp: ID,
+    p_name: 'League Day 2027',
+    p_items: ['registration', 'timed_run', 'certificates', 'inspection', 'check_in']
+  });
+  await expect(mine).toContainText('League Day 2027');
+  await check(page);
+  await mine.getByRole('button', { name: 'Delete' }).first().click();
+  await expect(page.getByRole('status')).toContainText('Template deleted.');
+  await expect(mine).not.toContainText('League Day 2026');
 });
