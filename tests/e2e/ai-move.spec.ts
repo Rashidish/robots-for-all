@@ -19,6 +19,18 @@ async function fakeSensor(page: Page) {
     }, 16);
   });
 }
+/**
+ * Newer Chromium has the iPhone's DeviceMotionEvent.requestPermission and refuses it in a test
+ * browser; a phone where the learner taps Allow says "granted", as here.
+ */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const motion = DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (typeof motion.requestPermission === 'function')
+      motion.requestPermission = () => Promise.resolve('granted');
+  });
+});
+
 const move = (page: Page, kind: 'still' | 'shake') =>
   page.evaluate((k) => ((window as unknown as { __move: string }).__move = k), kind);
 
