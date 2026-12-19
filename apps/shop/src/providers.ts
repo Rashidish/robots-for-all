@@ -28,9 +28,26 @@ export interface WebhookResult {
   amountCents: number;
 }
 
+/** A refund of (part of) a payment the provider took (event builder EV-45). */
+export interface RefundRequest {
+  /** The provider's id for the payment being refunded. */
+  paymentRef: string;
+  amountCents: number;
+  /** Our refund's id: the provider is asked to treat a repeat with it as the same refund. */
+  refundId: string;
+}
+
+export interface RefundResult {
+  ok: boolean;
+  /** The provider's id for the refund (or for the refusal). */
+  ref: string;
+}
+
 export interface Provider {
   name: string;
   createCheckout(order: CheckoutOrder): Promise<Checkout>;
+  /** Gives money back on a payment; card details are never needed. */
+  refund(request: RefundRequest): Promise<RefundResult>;
   /** The webhook's result if its signature checks out; null otherwise. */
   readWebhook(request: Request): Promise<WebhookResult | null>;
 }
@@ -78,6 +95,12 @@ export function testProvider(secret: string, newId: () => string): Provider {
         sig
       });
       return { url: `/shop/test-pay?${q}`, sessionId };
+    },
+    // No money moves. A payment whose id ends in "fail" is refused, so the failure path can be
+    // tried end to end.
+    async refund(r) {
+      const ok = !r.paymentRef.endsWith('fail');
+      return { ok, ref: `test_refund_${r.refundId.slice(0, 8)}` };
     },
     async readWebhook(request) {
       const body = await request.text();

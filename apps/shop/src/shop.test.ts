@@ -1,7 +1,7 @@
 // The shop service (kit store KS-b1, ADR-0027): checkouts only for the adult's own card order,
 // webhooks only with a good signature, the test page only in test mode.
 import { describe, expect, it } from 'vitest';
-import { clearAddresses, type Env, handle, provider } from './handler';
+import { clearAddresses, type Env, handle, provider, refundTickets } from './handler';
 import { hmac, TEST_SIGNATURE } from './providers';
 
 const SECRET = 's'.repeat(40);
@@ -317,5 +317,52 @@ describe('daily clean-up', () => {
     const out = await clearAddresses(env(), deps);
     expect(out).toEqual({ ok: true, body: 3 });
     expect(calls[0]?.fn).toBe('shop_clear_old_addresses');
+  });
+});
+
+describe('ticket refunds', () => {
+  const due = (over: Record<string, unknown> = {}) => ({
+    id: ID,
+    reference: 'T-2026-ABC234',
+    amount_cents: 1000,
+    provider: 'test',
+    payment_ref: 'test_pay00001',
+    ...over
+  });
+
+  it('sends each waiting card refund to the provider and records its answer', async () => {
+    const { calls, deps } = db({
+      ticket_refunds_due: { body: [due(), due({ payment_ref: 'test_pay_fail' })] }
+    });
+    const out = await refundTickets(env(), deps);
+    expect(out).toEqual({ ok: true, done: 1, failed: 1, waiting: 0 });
+    const results = calls.filter((c) => c.fn === 'ticket_refund_result');
+    expect(results.map((c) => c.args)).toEqual([
+      { p_refund: ID, p_ok: true, p_provider_ref: 'test_refund_11111111' },
+      { p_refund: ID, p_ok: false, p_provider_ref: 'test_refund_11111111' }
+    ]);
+    // Only with the service key.
+    expect(calls.every((c) => c.auth === 'Bearer service')).toBe(true);
+  });
+
+  it('leaves refunds waiting for another provider, or with none set up', async () => {
+    const { calls, deps } = db({
+      ticket_refunds_due: { body: [due({ provider: 'other' }), due()] }
+    });
+    expect(await refundTickets(env(), deps)).toEqual({ ok: true, done: 1, failed: 0, waiting: 1 });
+    const none = db({ ticket_refunds_due: { body: [due()] } });
+    expect(await refundTickets(env({ PAY_PROVIDER: 'none' }), none.deps)).toEqual({
+      ok: true,
+      done: 0,
+      failed: 0,
+      waiting: 1
+    });
+    expect(none.calls.map((c) => c.fn)).toEqual(['ticket_refunds_due']);
+    expect(calls.filter((c) => c.fn === 'ticket_refund_result')).toHaveLength(1);
+  });
+
+  it('stops when the database refuses', async () => {
+    const { deps } = db({ ticket_refunds_due: { status: 403, body: { message: 'denied' } } });
+    expect(await refundTickets(env(), deps)).toEqual({ ok: false, message: 'denied' });
   });
 });

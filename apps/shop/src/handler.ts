@@ -11,6 +11,8 @@
 //   POST /shop/tickets/waitlist: join a sold-out ticket type's waiting list.
 //   GET/POST /shop/test-pay: the test adapter's payment page (PAY_PROVIDER=test only; never live).
 // Daily (scheduled): delivery addresses whose keep time is up are cleared.
+// Hourly (scheduled): card refunds of event tickets waiting in the database go to the provider
+//   (event builder EV-45); each answer is recorded, done or failed.
 import { hmac, type Provider, same, TEST_SIGNATURE, testProvider } from './providers';
 
 export interface RateLimiter {
@@ -399,4 +401,51 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
 /** Daily: clears delivery addresses whose keep time is up. */
 export async function clearAddresses(env: Env, deps: Deps) {
   return rpc<number>(env, deps, 'shop_clear_old_addresses', {});
+}
+
+interface RefundDue {
+  id: string;
+  reference: string;
+  amount_cents: number;
+  provider: string;
+  payment_ref: string;
+}
+
+/**
+ * Hourly: card refunds of event tickets waiting in the database go to the provider that took the
+ * payment, and each answer is recorded. A refund stays waiting while that provider isn't the one
+ * configured (or none is). Returns how many were done, failed and left waiting.
+ */
+export async function refundTickets(env: Env, deps: Deps) {
+  const out = { done: 0, failed: 0, waiting: 0 };
+  const pay = provider(env, deps);
+  const due = await rpc<RefundDue[]>(env, deps, 'ticket_refunds_due', {});
+  if (!due.ok) return { ok: false as const, message: due.message };
+  for (const r of due.body) {
+    if (!pay || pay.name !== r.provider || !UUID.test(r.id) || !(r.amount_cents > 0)) {
+      out.waiting++;
+      continue;
+    }
+    let result: { ok: boolean; ref: string };
+    try {
+      result = await pay.refund({
+        paymentRef: r.payment_ref,
+        amountCents: r.amount_cents,
+        refundId: r.id
+      });
+    } catch {
+      // The provider didn't answer: try again next hour.
+      out.waiting++;
+      continue;
+    }
+    const saved = await rpc<null>(env, deps, 'ticket_refund_result', {
+      p_refund: r.id,
+      p_ok: result.ok,
+      p_provider_ref: result.ref
+    });
+    if (!saved.ok) out.waiting++;
+    else if (result.ok) out.done++;
+    else out.failed++;
+  }
+  return { ok: true as const, ...out };
 }
