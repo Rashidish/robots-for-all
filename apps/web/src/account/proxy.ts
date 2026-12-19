@@ -236,6 +236,7 @@ export const RPC = new Set([
   // Learn your way (LW-a3, migration 0310): the default way into lessons and the learning style.
   'my_lesson_way',
   'set_my_lesson_way',
+  'set_my_start',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
   'room_circle_members',

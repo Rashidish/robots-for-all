@@ -162,3 +162,51 @@ test('For You filters by interest, time, what you have and cost', async ({ page 
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-10 (acceptance 4): Where should I start? with *9 to 12, never, cardboard only* suggests
+// Explorer and a cardboard lesson; only the level and the kit reach the profile, and the kit sets
+// For You's filter. The suggestion shows again after a reload.
+test('Where should I start? suggests a level and a first lesson', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const saved: unknown[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/my_lesson_way')
+      return reply({ chosen: 'you', default: 'you', level: null, kit: null });
+    if (url.pathname === '/db/rest/v1/rpc/set_my_start') {
+      saved.push(route.request().postDataJSON());
+      return reply(null);
+    }
+    return reply([]);
+  });
+  await page.goto('/lessons/');
+  await page.getByTestId('way-you').click();
+  await page.getByTestId('start-open').click();
+  const quiz = page.locator('[data-start-form]');
+  await quiz.getByLabel('9 to 12').check();
+  await quiz.getByLabel('Never').check();
+  await quiz.getByLabel('Cardboard only').check();
+  await page.getByRole('button', { name: 'Show me where to start' }).click();
+
+  const result = page.getByTestId('start-result');
+  await expect(result).toContainText('Start at Explorer.');
+  const href = await result.getByRole('link').first().getAttribute('href');
+  const id = href?.match(/\/lessons\/([^/]+)\//)?.[1] ?? '';
+  const card = page.locator(`#for-you [data-level="explorer"] [data-you-lesson="${id}"]`);
+  await expect(card).toHaveCount(1);
+  expect(await card.getAttribute('data-you-facts')).toContain('"kit":"cardboard"');
+  await expect(page.getByTestId('you-filter-kit')).toHaveValue('cardboard');
+  await expect.poll(() => saved).toEqual([{ p_level: 'explorer', p_kit: 'cardboard' }]);
+
+  await page.reload();
+  await expect(page.getByTestId('start-result')).toContainText('Start at Explorer.');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

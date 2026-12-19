@@ -12,6 +12,7 @@ import { isJuniorLesson } from '../../junior/tab';
 import { byLevel } from '../../lessons/way';
 import WaySwitch from '../../components/WaySwitch.astro';
 import YouFilters from '../../components/YouFilters.astro';
+import StartQuiz from '../../components/StartQuiz.astro';
 import { getCatalogue } from '../../parts/load';
 import { lessonNeeds } from '../../parts/needs';
 import { totals } from '../../../../../packages/settings/src/parts';
@@ -115,6 +116,13 @@ const LEVEL_WORDS: Record<Level, { name: string; line: string }> = {
       data-testid="for-you"
     >
       <p>{m.lessons_you_intro()}</p>
+      <StartQuiz
+        levelNames={
+          Object.fromEntries(
+            Object.entries(LEVEL_WORDS).map(([level, words]) => [level, words.name])
+          ) as Record<Level, string>
+        }
+      />
       <YouFilters interests={lessons.flatMap((l) => l.data.interests)} />
       {levels.map((g) => (
         <section class="level" aria-labelledby={`level-${g.level}`} data-level={g.level}>

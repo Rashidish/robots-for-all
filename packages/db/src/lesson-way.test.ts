@@ -76,9 +76,14 @@ beforeEach(async () => {
 
 describe('the way into lessons (LW-3, LW-17)', () => {
   it('opens a learner in a school class on For School, and keeps their own choice', async () => {
-    expect(await way(learner)).toEqual({ chosen: null, default: 'school' });
+    expect(await way(learner)).toEqual({ chosen: null, default: 'school', level: null, kit: null });
     await asLearner(learner, `select public.set_my_lesson_way('you')`);
-    expect(await way(learner)).toEqual({ chosen: 'you', default: 'school' });
+    expect(await way(learner)).toEqual({
+      chosen: 'you',
+      default: 'school',
+      level: null,
+      kit: null
+    });
     await expect(asLearner(learner, `select public.set_my_lesson_way('grade')`)).rejects.toThrow(
       /school or you/
     );
@@ -87,13 +92,46 @@ describe('the way into lessons (LW-3, LW-17)', () => {
   it("shows a school's teachers both buttons and opens a parent on For You", async () => {
     const adult = (who: string) =>
       one(t.as<{ w: unknown }>(who, `select public.my_lesson_way() as w`)).then((r) => r.w);
-    expect(await adult(TEACHER)).toEqual({ chosen: null, default: null });
-    expect(await adult(PARENT)).toEqual({ chosen: null, default: 'you' });
+    expect(await adult(TEACHER)).toEqual({ chosen: null, default: null, level: null, kit: null });
+    expect(await adult(PARENT)).toEqual({ chosen: null, default: 'you', level: null, kit: null });
     await t.as(PARENT, `select public.set_my_lesson_way('school')`);
-    expect(await adult(PARENT)).toEqual({ chosen: 'school', default: 'you' });
+    expect(await adult(PARENT)).toEqual({
+      chosen: 'school',
+      default: 'you',
+      level: null,
+      kit: null
+    });
     // A setting only: nobody reads the table directly.
     await expect(t.as(PARENT, `select * from public.lesson_way_settings`)).rejects.toThrow(
       /permission denied/
     );
+  });
+
+  // LW-b2 (migration 0311): the start quiz keeps only its suggested level and the kit.
+  it('keeps the start quiz level and kit, and nothing else', async () => {
+    await asLearner(learner, `select public.set_my_start('explorer', 'cardboard')`);
+    expect(await way(learner)).toEqual({
+      chosen: null,
+      default: 'school',
+      level: 'explorer',
+      kit: 'cardboard'
+    });
+    await asLearner(learner, `select public.set_my_lesson_way('you')`);
+    expect(await way(learner)).toEqual({
+      chosen: 'you',
+      default: 'school',
+      level: 'explorer',
+      kit: 'cardboard'
+    });
+    await expect(
+      asLearner(learner, `select public.set_my_start('grade', 'cardboard')`)
+    ).rejects.toThrow(/unknown level/);
+    await expect(
+      asLearner(learner, `select public.set_my_start('maker', 'laptop')`)
+    ).rejects.toThrow(/unknown kit/);
+    await t.as(PARENT, `select public.set_my_start('maker', 'microbit')`);
+    expect(
+      await one(t.as<{ w: unknown }>(PARENT, `select public.my_lesson_way() as w`)).then((r) => r.w)
+    ).toEqual({ chosen: null, default: 'you', level: 'maker', kit: 'microbit' });
   });
 });
