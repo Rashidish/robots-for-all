@@ -2,6 +2,7 @@
 // The prediction trainer (docs/specs/ai-lab.md AI-11): fit a line or a curve to numbers and predict; numbers stay on this phone
 // (AI-6). Shown with the AI Lab switch.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AiCounting from '../../../components/ai/AiCounting.astro';
 import { m } from '../../../i18n';
 import { aiLabShown } from '../../../site';
 
@@ -23,6 +24,7 @@ const labels = Object.fromEntries(
 
 <BaseLayout title={m.ai_predict_title()}>
   <h1>{m.ai_predict_title()}</h1>
+  <AiCounting />
   {open ? (
     <>
       <p>{m.ai_predict_intro()}</p>

@@ -35,7 +35,8 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   await page.getByRole('link', { name: 'Teach it shapes' }).click();
   await expect(page.getByRole('heading', { name: 'Teach it shapes', level: 1 })).toBeVisible();
   page.on('request', (r) => {
-    if (r.method() !== 'GET') sent.push(r.url());
+    // The anonymous model count (AI-26) is the only thing allowed out; ai-words checks it.
+    if (r.method() !== 'GET' && !r.url().endsWith('/rpc/count_ai_models')) sent.push(r.url());
   });
 
   const trainer = page.getByTestId('ai-trainer');

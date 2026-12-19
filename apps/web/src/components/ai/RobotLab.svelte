@@ -3,6 +3,7 @@
   // goal. *Find the shortest path* searches step by step and shows where it has looked; *Learn by
   // reward* lets a robot try the maze round after round, scoring points, so learners watch the
   // score rise and change the rewards. Tap a square to add or remove a wall. Nothing is saved.
+  import { countAiModel } from '../../ai/counts';
   import { onDestroy } from 'svelte';
   import {
     DEFAULT_REWARDS,
@@ -81,6 +82,7 @@
     if (!learner) learner = new Learner($state.snapshot(grid) as Grid);
     learner.rewards = { goal, bump, step: cost };
     for (let i = 0; i < rounds; i++) learner.round();
+    countAiModel('maze', 'trained');
     scores = learner.rounds.map((r) => r.score);
     route = learner.route();
   }

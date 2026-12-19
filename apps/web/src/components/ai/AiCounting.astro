@@ -1,0 +1,7 @@
+---
+// Marks an AI Lab page whose models are counted (docs/specs/ai-lab.md AI-26; ai/counts.ts):
+// nothing renders when the site switch "counting" is off, so nothing is queued or sent.
+import { featureOn } from '../../site';
+---
+
+{featureOn('counting') && <span hidden data-ai-counting />}
