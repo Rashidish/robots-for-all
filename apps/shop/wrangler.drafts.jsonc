@@ -1,0 +1,25 @@
+// The drafts preview's copy of the shop service (event builder EVENTS-VIDEO, migration 0293): the
+// same code on drafts.robotsforall.org.za/shop/*, for filming the sample events' paid tickets.
+// It takes only the test provider (PAY_PROVIDER is fixed to "test" here, and the code refuses any
+// other provider when DRAFTS_SITE_KEY is set) and sends the drafts marker, so the database lets it
+// sell sample events' tickets and nothing else that costs money. No real money moves.
+// Deployed by .github/workflows/deploy.yml from main only, once the owner has set it up
+// (docs/deploy.md §14a). Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY,
+// TEST_WEBHOOK_SECRET, DRAFTS_SITE_KEY) are set with `wrangler secret put -c wrangler.drafts.jsonc`,
+// never written here. Only the hourly refund job runs (the samples' test refunds). Logs are off.
+{
+  "name": "robots-for-all-shop-drafts",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "routes": [
+    { "pattern": "drafts.robotsforall.org.za/shop/*", "zone_name": "robotsforall.org.za" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "PAY_PROVIDER": "test" },
+  "triggers": { "crons": ["41 * * * *"] },
+  "ratelimits": [
+    { "name": "BY_ADDRESS", "namespace_id": "1302", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

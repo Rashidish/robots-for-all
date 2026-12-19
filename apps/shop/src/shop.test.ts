@@ -22,7 +22,12 @@ type Answer = { status?: number; body: unknown };
 
 /** A database stand-in: records the calls, answers by function name. */
 function db(answers: Record<string, Answer>) {
-  const calls: { fn: string; args: Record<string, unknown>; auth: string }[] = [];
+  const calls: {
+    fn: string;
+    args: Record<string, unknown>;
+    auth: string;
+    drafts: string | null;
+  }[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const auth = new Headers(init?.headers).get('authorization') ?? '';
@@ -32,7 +37,7 @@ function db(answers: Record<string, Answer>) {
         : new Response('{}', { status: 401 });
     const fn = url.split('/rpc/')[1] ?? '';
     const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-    calls.push({ fn, args, auth });
+    calls.push({ fn, args, auth, drafts: new Headers(init?.headers).get('x-rfa-drafts') });
     const a = answers[fn] ?? { body: null };
     return new Response(JSON.stringify(a.body), { status: a.status ?? 200 });
   }) as typeof fetch;
@@ -232,6 +237,31 @@ describe('event tickets', () => {
       auth: 'Bearer service',
       args: { p: { email: 'sam@example.org', user: null, method: 'free', adult: true } }
     });
+  });
+
+  it('the drafts copy sends the drafts marker and takes only the test provider', async () => {
+    const KEY = 'k'.repeat(40);
+    const { calls, deps } = db({
+      ticket_order_create: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 }
+    });
+    const res = await handle(
+      post('/shop/tickets', { ...buy, method: 'card' }),
+      env({ DRAFTS_SITE_KEY: KEY }),
+      deps
+    );
+    expect(res.status).toBe(200);
+    expect(calls.map((c) => [c.fn, c.drafts])).toEqual([
+      ['ticket_order_create', KEY],
+      ['ticket_payment_start', KEY]
+    ]);
+    // The live shop sends no marker.
+    const live = db({ ticket_order_create: { body: ticketOrder } });
+    await handle(post('/shop/tickets', { ...buy, method: 'free' }), env(), live.deps);
+    expect(live.calls[0]?.drafts).toBeNull();
+    // Any provider but the test one is refused on the drafts copy.
+    expect(provider(env({ DRAFTS_SITE_KEY: KEY, PAY_PROVIDER: 'realpay' }), deps)).toBeNull();
+    expect(provider(env({ DRAFTS_SITE_KEY: KEY }), deps)?.name).toBe('test');
   });
 
   it('a card order gets the provider page, recorded pending against the order’s link', async () => {

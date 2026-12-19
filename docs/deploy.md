@@ -511,6 +511,30 @@ after the owner has chosen a payment provider (until then, only on a test copy):
 
 Logs are off.
 
+### 14a. The drafts copy of the shop (sample events' test payments)
+For filming the sample events (Competitions → Sample event in the back office, §8c), the drafts
+preview has its own copy of the shop service, `robots-for-all-shop-drafts`
+(`apps/shop/wrangler.drafts.jsonc`), on `drafts.robotsforall.org.za/shop/*`. It takes **only the
+test provider** (its page marks an order paid without money) and sends the drafts marker, so the
+database lets it sell sample events' tickets and nothing else: a real event's card payment never
+starts through it, and the live shop can't sell a sample's tickets. Real events' paid tickets stay
+off until the lawyer signs off `event_payments`.
+
+1. Set the drafts key first (§8c). Then, from `apps/shop`:
+   ```
+   npx wrangler secret put SUPABASE_URL -c wrangler.drafts.jsonc
+   npx wrangler secret put SUPABASE_ANON_KEY -c wrangler.drafts.jsonc
+   npx wrangler secret put SUPABASE_SERVICE_KEY -c wrangler.drafts.jsonc
+   npx wrangler secret put TEST_WEBHOOK_SECRET -c wrangler.drafts.jsonc
+   npx wrangler secret put DRAFTS_SITE_KEY -c wrangler.drafts.jsonc
+   ```
+   `TEST_WEBHOOK_SECRET` is a long random secret (`openssl rand -hex 32`); `DRAFTS_SITE_KEY` is the
+   same key as the drafts site's (§8c). Don't set `PAY_PROVIDER`: it is fixed to `test` here.
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `SHOP_DRAFTS_DEPLOY` = `true` (with `SHOP_DEPLOY`; the drafts copy is published in the same job).
+3. Film on `drafts.robotsforall.org.za` (the `pages.dev` address has no `/shop/`). Pay for a
+   *Supporter* ticket and choose *Pay* on the test page.
+
 ### 15. The lesson store (foundations FO-c, ADR-0028)
 A small **Cloudflare Worker** (`robots-for-all-lessonstore`, `apps/lessonstore`) answers
 `robotsforall.org.za/lesson-store/*`. It is the only writer of foundations' own lessons: it runs our lesson

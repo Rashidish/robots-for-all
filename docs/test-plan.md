@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.46 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.47 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -183,6 +183,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B453 | **Starters and the cart's checks** (EV-j4): review each starter in `content/events/starters/` (does each kind of event get a sensible cart?) and set `reviewed_by` and `published`. On a cheap phone, fill the cart from three starters, add Timed runs and check Robot inspection is added with its note, add Matches as well and check the order button stays off until one is removed, and read the children's data rules: are they true and clear for a parent? | |
 | B454 | **Preview of event day and my templates** (EV-j5): on a cheap phone, fill the cart from the Robotics real robot starter and read the preview: are the steps in the right order, and does each role (desk, judges, big screen) get the screens you'd expect? Tap *Try a dry run* and check it finishes quickly with no problems; choose the Talk starter and check it says there is nothing to play. Save the cart as a template, open another event of the same organisation and fill the cart from it; check a person outside the organisation can't see it. | |
 | B455 | **Sample event only on the drafts preview** (EV sample part 1): once the drafts key is set (docs/deploy.md §8c), make the sample event in the back office; check the *Rhino Patrol Challenge* shows on the drafts preview with its eight teams and free tickets, and that its link on the live site says it isn't found. Remove it and check it is gone from drafts. | |
+| B456 | **Sample test payments and the knockout sample** (EV sample part 2): once the drafts copy of the shop is set up (docs/deploy.md §14a), buy a *Supporter* ticket for the sample on `drafts.robotsforall.org.za`, pay on the test page and check the passes appear; check the same ticket can't be bought on the live site. Make the *Rhino Patrol Sumo*, run its matches and check the knockout and big screen show for filming. | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -606,6 +607,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.44 | 2026-12-19 | B453: starters and the cart's checks (EV-j4) |
 | 4.45 | 2026-12-19 | B454: preview of event day and my templates (EV-j5) |
 | 4.46 | 2026-12-19 | B455: sample event only on the drafts preview |
+| 4.47 | 2026-12-19 | B456: sample test payments and the knockout sample |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |

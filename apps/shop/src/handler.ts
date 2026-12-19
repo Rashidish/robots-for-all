@@ -30,6 +30,12 @@ export interface Env {
   /** Signs the test adapter's pages and webhooks (test only). */
   TEST_WEBHOOK_SECRET?: string;
   BY_ADDRESS?: RateLimiter;
+  /**
+   * Set only on the drafts preview's copy (robots-for-all-shop-drafts, docs/deploy.md §14a): sent
+   * to the database as the drafts marker (migrations 0292, 0293), so it sells sample events'
+   * tickets, and it takes only the test provider.
+   */
+  DRAFTS_SITE_KEY?: string;
 }
 
 export interface Deps {
@@ -57,6 +63,8 @@ const reply = (status: number, body: unknown = null): Response =>
 
 /** The configured provider, or null when card payments are not set up. */
 export function provider(env: Env, deps: Deps): Provider | null {
+  // The drafts preview's shop never takes real money, whatever else is set.
+  if (env.DRAFTS_SITE_KEY && env.PAY_PROVIDER !== 'test') return null;
   if (
     env.PAY_PROVIDER === 'test' &&
     env.TEST_WEBHOOK_SECRET &&
@@ -78,7 +86,8 @@ async function rpc<T>(
     headers: {
       apikey: asUser ? env.SUPABASE_ANON_KEY : env.SUPABASE_SERVICE_KEY,
       authorization: `Bearer ${asUser ?? env.SUPABASE_SERVICE_KEY}`,
-      'content-type': 'application/json'
+      'content-type': 'application/json',
+      ...(env.DRAFTS_SITE_KEY ? { 'x-rfa-drafts': env.DRAFTS_SITE_KEY } : {})
     },
     body: JSON.stringify(args)
   });
