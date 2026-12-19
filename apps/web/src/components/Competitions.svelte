@@ -10,6 +10,7 @@
   import CompetitionResults from './CompetitionResults.svelte';
   import CompetitionTeams from './CompetitionTeams.svelte';
   import BuildGallery from './BuildGallery.svelte';
+  import BuyTickets from './BuyTickets.svelte';
   import GalleryReview from './GalleryReview.svelte';
   import Leaderboard from './Leaderboard.svelte';
   import type { RoundChoice } from '../competitions/rounds';
@@ -126,6 +127,8 @@
   let boards = $state<Record<string, boolean>>({});
   // Remote build galleries opened on the page (SUB-4d4b).
   let galleries = $state<Record<string, boolean>>({});
+  // Event builder EV-41: the tickets panel loads only when opened (or the event's own link).
+  let ticketsOpen = $state<Record<string, boolean>>({});
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -351,6 +354,7 @@
     const asked = new URLSearchParams(window.location.search).get('c');
     if (asked && /^[0-9a-f-]{36}$/.test(asked)) {
       boards[asked] = true;
+      ticketsOpen[asked] = true;
       void countView(asked, 'competition');
     }
     try {
@@ -425,6 +429,16 @@
             </div>
             {#if boards[c.id]}<Leaderboard id={c.id} {labels} {language} {switches} />{/if}
             {#if galleries[c.id]}<BuildGallery id={c.id} {labels} {client} />{/if}
+          {/if}
+          {#if c.state === 'upcoming' || c.state === 'open'}
+            <button
+              type="button"
+              aria-expanded={ticketsOpen[c.id] ?? false}
+              onclick={() => (ticketsOpen[c.id] = !ticketsOpen[c.id])}
+            >
+              {t('comp_tkt_buy_title')}
+            </button>
+            {#if ticketsOpen[c.id]}<BuyTickets id={c.id} {labels} />{/if}
           {/if}
         </li>
       {/each}

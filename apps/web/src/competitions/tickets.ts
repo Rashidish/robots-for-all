@@ -219,3 +219,110 @@ export function linkFromHash(hash: string): KeptLink | null {
   const token = m[2] ?? keptLinks().find((x) => x.reference === m[1])?.token;
   return token ? { reference: m[1], token } : null;
 }
+
+// --- Calls: the database through /db/ (signed out too), the shop service on /shop/ ----------
+
+type Fetch = typeof fetch;
+
+export class TicketError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
+
+/** A database function through our /db/ proxy; with a token as the signed-in adult. */
+export async function dbCall<T>(
+  fn: string,
+  args: Record<string, unknown>,
+  token: string | null = null,
+  doFetch: Fetch = fetch
+): Promise<T> {
+  const res = await doFetch(`/db/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { authorization: `Bearer ${token}` } : {})
+    },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  const body = (text ? JSON.parse(text) : null) as unknown;
+  if (!res.ok)
+    throw new TicketError(
+      String((body as { message?: unknown } | null)?.message ?? 'error'),
+      res.status
+    );
+  return body as T;
+}
+
+/** The shop service (apps/shop): ticket orders, checkouts and the waiting list. */
+export async function shopCall<T>(
+  path: '/shop/tickets' | '/shop/tickets/checkout' | '/shop/tickets/waitlist',
+  body: Record<string, unknown>,
+  token: string | null = null,
+  doFetch: Fetch = fetch
+): Promise<T> {
+  const res = await doFetch(path, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { authorization: `Bearer ${token}` } : {})
+    },
+    body: JSON.stringify(body)
+  });
+  const out = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok) throw new TicketError(String(out?.error ?? 'error'), res.status);
+  if (typeof out?.url === 'string' && !/^(\/shop\/|https:\/\/)/.test(out.url))
+    throw new TicketError('bad link', 502);
+  return out as T;
+}
+
+// --- Waiting-list places kept on this phone ----------------------------------------------------
+
+export interface KeptPlace {
+  id: string;
+  token: string;
+  type: string;
+}
+const PLACES = 'rfa-waitlist';
+
+export function keptPlaces(): KeptPlace[] {
+  try {
+    const v = JSON.parse(store()?.getItem(PLACES) ?? '[]') as unknown;
+    return Array.isArray(v)
+      ? v.filter(
+          (x): x is KeptPlace =>
+            typeof x === 'object' &&
+            x !== null &&
+            typeof (x as KeptPlace).id === 'string' &&
+            typeof (x as KeptPlace).token === 'string' &&
+            typeof (x as KeptPlace).type === 'string'
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function keepPlace(p: KeptPlace | null, drop?: string): void {
+  const rest = keptPlaces().filter((x) => x.id !== (p?.id ?? drop));
+  try {
+    store()?.setItem(PLACES, JSON.stringify(p ? [p, ...rest].slice(0, 20) : rest));
+  } catch {
+    // Private mode: nothing kept.
+  }
+}
+
+export interface WaitPlace {
+  type: string;
+  competition: string;
+  event: string;
+  ticket: string;
+  seats: number;
+  ahead: number;
+  offer_until: string | null;
+  done: boolean;
+}
