@@ -276,3 +276,60 @@ describe('event services (EV-47, EV-48)', () => {
     ).toBe(false);
   });
 });
+
+describe('paying for event services by card (migration 0290)', () => {
+  it('starts a checkout for the organiser only and pays when the amount matches', async () => {
+    await pricingOn();
+    await t.as(ROOT, `select public.set_event_service('timed_run', true, 'per_event', 5000)`);
+    const o = await place({ items: ['timed_run'] }, 'card');
+    const view = async (who: string) =>
+      (
+        await one(
+          t.service<{ v: { total_cents: number; method: string } | null }>(
+            `select public.event_services_pay_view($1, $2) as v`,
+            [o.reference, who]
+          )
+        )
+      ).v;
+    expect(await view(LEAD)).toMatchObject({ total_cents: 5000, method: 'card' });
+    expect(await view(STRANGER)).toBeNull();
+    await expect(
+      t.service(`select public.event_services_payment_start($1, $2, 'test', 'cs_abcdef')`, [
+        o.reference,
+        STRANGER
+      ])
+    ).rejects.toThrow(/no such order/);
+    const started = await one(
+      t.service<{ n: number }>(
+        `select public.event_services_payment_start($1, $2, 'test', 'cs_abcdef') as n`,
+        [o.reference, LEAD]
+      )
+    );
+    expect(started.n).toBe(5000);
+    const back = async (who: string) =>
+      (
+        await one(
+          t.as<{ c: string | null }>(who, `select public.event_services_order_event($1) as c`, [
+            o.reference.toLowerCase()
+          ])
+        )
+      ).c;
+    expect(await back(LEAD)).toBe(comp);
+    expect(await back(STRANGER)).toBeNull();
+    const result = async (ok: boolean, amount: number, ref = 'cs_abcdef') =>
+      (
+        await one(
+          t.service<{ s: string | null }>(
+            `select public.event_services_payment_result('test', $1, $2, $3) as s`,
+            [ref, ok, amount]
+          )
+        )
+      ).s;
+    expect(await result(true, 5000, 'cs_other')).toBeNull();
+    expect(await result(false, 0)).toBe('awaiting_payment');
+    await expect(result(true, 100)).rejects.toThrow(/does not match/);
+    expect(await result(true, 5000)).toBe('paid');
+    expect(await result(true, 5000)).toBe('paid');
+    await t.owner(`update public.competitions set status = 'open' where id = $1`, [comp]);
+  });
+});

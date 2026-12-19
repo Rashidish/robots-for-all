@@ -9,6 +9,8 @@
 //        signed in or with a name and email address only; a checkout link when it is paid by card.
 //   POST /shop/tickets/checkout {"reference","token"}: pay a ticket order still waiting by card.
 //   POST /shop/tickets/waitlist: join a sold-out ticket type's waiting list.
+//   POST /shop/services/checkout {"reference"} with the organiser's session: pay an event's
+//        services by card (event builder EV-47).
 //   GET/POST /shop/test-pay: the test adapter's payment page (PAY_PROVIDER=test only; never live).
 // Daily (scheduled): delivery addresses whose keep time is up are cleared.
 // Hourly (scheduled): card refunds of event tickets waiting in the database go to the provider
@@ -37,6 +39,7 @@ export interface Deps {
 
 const REFERENCE = /^O-\d{4}-[A-Z0-9]{6}$/;
 const TICKET_REFERENCE = /^T-\d{4}-[A-Z0-9]{6}$/;
+const SERVICES_REFERENCE = /^S-\d{4}-[A-Z0-9]{6}$/;
 const ORDER_TOKEN = /^[0-9a-f]{32}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
@@ -162,6 +165,14 @@ export async function webhook(request: Request, env: Env, deps: Deps, name: stri
   });
   if (!ticket.ok) return reply(400, { error: ticket.message });
   if (ticket.body !== null) return reply(200, { status: ticket.body });
+  const services = await rpc<string | null>(env, deps, 'event_services_payment_result', {
+    p_provider: pay.name,
+    p_provider_ref: result.sessionId,
+    p_succeeded: result.succeeded,
+    p_amount_cents: result.amountCents
+  });
+  if (!services.ok) return reply(400, { error: services.message });
+  if (services.body !== null) return reply(200, { status: services.body });
   const saved = await rpc<string>(env, deps, 'shop_payment_result', {
     p_provider: pay.name,
     p_provider_ref: result.sessionId,
@@ -316,11 +327,58 @@ async function waitlist(request: Request, env: Env, deps: Deps) {
   return reply(200, joined.body);
 }
 
+// --- Event services (event builder EV-47) ------------------------------------------------------
+
+interface ServicesView {
+  reference: string;
+  competition: string;
+  status: string;
+  method: string;
+  total_cents: number;
+}
+
+/** The organiser pays an event's services by card: the provider's page for an order waiting. */
+async function servicesCheckout(request: Request, env: Env, deps: Deps) {
+  const pay = provider(env, deps);
+  if (!pay) return reply(503, { error: 'card payments are not set up' });
+  const who = await adult(request, env, deps);
+  if (!who) return reply(401, { error: 'sign in' });
+  const v = (await request.json().catch(() => null)) as { reference?: unknown } | null;
+  const reference = typeof v?.reference === 'string' ? v.reference.trim().toUpperCase() : '';
+  if (!SERVICES_REFERENCE.test(reference)) return reply(400, { error: 'bad reference' });
+  // The database shows the order only to the adult who placed it or an admin of its organisation.
+  const view = await rpc<ServicesView | null>(env, deps, 'event_services_pay_view', {
+    p_reference: reference,
+    p_adult: who.id
+  });
+  if (!view.ok) return reply(view.status, { error: view.message });
+  const o = view.body;
+  if (!o) return reply(404, { error: 'order not found' });
+  if (o.status !== 'awaiting_payment' || o.method !== 'card')
+    return reply(409, { error: 'this order is not waiting for a card payment' });
+  const page = await pay.createCheckout({
+    reference,
+    amountCents: o.total_cents,
+    returnUrl: backTo(reference)
+  });
+  const started = await rpc<number>(env, deps, 'event_services_payment_start', {
+    p_reference: reference,
+    p_adult: who.id,
+    p_provider: pay.name,
+    p_provider_ref: page.sessionId
+  });
+  if (!started.ok) return reply(started.status, { error: started.message });
+  if (started.body !== o.total_cents) return reply(409, { error: 'the order changed' });
+  return reply(200, { url: page.url });
+}
+
 /** Our own page an order's buyer comes back to (the ticket page keeps the order's link itself). */
 const backTo = (reference: string) =>
   TICKET_REFERENCE.test(reference)
     ? `/competitions/ticket/#${reference}`
-    : `/store/order/#${reference}`;
+    : SERVICES_REFERENCE.test(reference)
+      ? `/competitions/services/#${reference}`
+      : `/store/order/#${reference}`;
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -337,7 +395,7 @@ async function testPay(request: Request, env: Env, deps: Deps) {
   const a = form.get('a') ?? '';
   const sig = form.get('sig') ?? '';
   if (
-    !(REFERENCE.test(r) || TICKET_REFERENCE.test(r)) ||
+    !(REFERENCE.test(r) || TICKET_REFERENCE.test(r) || SERVICES_REFERENCE.test(r)) ||
     !/^\d{1,9}$/.test(a) ||
     !/^test_[\w-]{8,64}$/.test(s)
   )
@@ -391,6 +449,8 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     return ticketRetry(request, env, deps);
   if (path === '/shop/tickets/waitlist' && request.method === 'POST')
     return waitlist(request, env, deps);
+  if (path === '/shop/services/checkout' && request.method === 'POST')
+    return servicesCheckout(request, env, deps);
   const hook = /^\/shop\/webhook\/([a-z]{2,20})$/.exec(path);
   if (hook && request.method === 'POST') return webhook(request, env, deps, hook[1] ?? '');
   if (path === '/shop/test-pay' && (request.method === 'GET' || request.method === 'POST'))

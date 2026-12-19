@@ -122,8 +122,12 @@ describe('webhook', () => {
     const { calls, deps } = db({ shop_payment_result: { body: 'paid' } });
     const res = await handle(await hook(body), env(), deps);
     expect(res.status).toBe(200);
-    expect(calls[0]?.fn).toBe('ticket_payment_result');
-    expect(calls[1]).toMatchObject({
+    expect(calls.map((c) => c.fn)).toEqual([
+      'ticket_payment_result',
+      'event_services_payment_result',
+      'shop_payment_result'
+    ]);
+    expect(calls[2]).toMatchObject({
       fn: 'shop_payment_result',
       auth: 'Bearer service',
       args: {
@@ -175,7 +179,7 @@ describe('test payment page', () => {
     );
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/store/order/#${REF}`);
-    expect(calls[1]).toMatchObject({
+    expect(calls[2]).toMatchObject({
       fn: 'shop_payment_result',
       args: { p_succeeded: true, p_amount_cents: 45000 }
     });
@@ -364,5 +368,65 @@ describe('ticket refunds', () => {
   it('stops when the database refuses', async () => {
     const { deps } = db({ ticket_refunds_due: { status: 403, body: { message: 'denied' } } });
     expect(await refundTickets(env(), deps)).toEqual({ ok: false, message: 'denied' });
+  });
+});
+
+describe('event services (EV-47)', () => {
+  const SREF = 'S-2026-ABC234';
+  const view = {
+    reference: SREF,
+    competition: ID,
+    status: 'awaiting_payment',
+    method: 'card',
+    total_cents: 8100
+  };
+
+  it('starts a checkout for the organiser and comes back to the services page', async () => {
+    const { calls, deps } = db({
+      event_services_pay_view: { body: view },
+      event_services_payment_start: { body: 8100 },
+      event_services_payment_result: { body: 'paid' }
+    });
+    const res = await handle(post('/shop/services/checkout', { reference: SREF }), env(), deps);
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    expect(calls[0]).toMatchObject({
+      fn: 'event_services_pay_view',
+      auth: 'Bearer service',
+      args: { p_reference: SREF, p_adult: 'adult-1' }
+    });
+    expect(calls[1]).toMatchObject({
+      fn: 'event_services_payment_start',
+      args: { p_reference: SREF, p_adult: 'adult-1', p_provider: 'test' }
+    });
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const back = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`/competitions/services/#${SREF}`);
+    expect(calls.map((c) => c.fn)).not.toContain('shop_payment_result');
+  });
+
+  it('refuses without a sign-in, a bad reference, someone else’s or an invoice order', async () => {
+    const none = db({ event_services_pay_view: { body: null } });
+    const call = (body: unknown, deps = none.deps, auth = true) =>
+      handle(post('/shop/services/checkout', body, auth), env(), deps);
+    expect((await call({ reference: SREF }, none.deps, false)).status).toBe(401);
+    expect((await call({ reference: 'T-2026-ABC234' })).status).toBe(400);
+    expect((await call({ reference: SREF })).status).toBe(404);
+    const invoice = db({ event_services_pay_view: { body: { ...view, method: 'invoice' } } });
+    expect((await call({ reference: SREF }, invoice.deps)).status).toBe(409);
+    const changed = db({
+      event_services_pay_view: { body: view },
+      event_services_payment_start: { body: 9000 }
+    });
+    expect((await call({ reference: SREF }, changed.deps)).status).toBe(409);
   });
 });

@@ -478,7 +478,8 @@ the only holder of the payment provider's keys: it starts the provider's hosted 
 database says the adult may pay, and records the result from the provider's signed webhook. Card numbers
 never reach Robots For All. Every day it clears delivery addresses whose keep time is up, and every hour it
 sends event ticket card refunds waiting in the database to the provider that took the payment (event
-builder EV-45; a refund waits while that provider isn't the one set up). Do these once,
+builder EV-45; a refund waits while that provider isn't the one set up). Organisers also pay for an event's
+services by card through it (`/shop/services/checkout`, event builder EV-47); nothing more to set up. Do these once,
 after the owner has chosen a payment provider (until then, only on a test copy):
 
 1. **Worker secrets** (from `apps/shop`):
