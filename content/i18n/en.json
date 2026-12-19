@@ -7669,5 +7669,10 @@
   "comp_attend_hours": "Arrivals by hour:",
   "comp_attend_flagged": "Passes used twice today",
   "comp_attend_unlock": "The pass unlocks roles for the day",
-  "comp_attend_unlock_about": "When this is on, judges, referees and inspectors can work only after their pass is scanned in at the desk, until they scan out. The check-in desk and organisers are never locked."
+  "comp_attend_unlock_about": "When this is on, judges, referees and inspectors can work only after their pass is scanned in at the desk, until they scan out. The check-in desk and organisers are never locked.",
+  "module_name_event_checkin_qr": "QR check-in at events",
+  "module_name_event_tickets": "Event tickets",
+  "module_name_event_door_sales": "Door sales at events",
+  "module_name_event_booking_fee": "Booking fee on event tickets",
+  "module_name_event_services_pricing": "Event services pricing"
 }
