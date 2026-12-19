@@ -34,6 +34,7 @@ export const TYPE_LABELS: Record<WithdrawType, string> = {
   electronics_map: 'Electronics map',
   circuit: 'Lab circuit',
   cyber: 'Cyber topic',
+  ai_topic: 'Understand AI topic',
   controller: 'Controller profile',
   guide: 'Guide',
   video: 'Orientation video'

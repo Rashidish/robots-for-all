@@ -11,12 +11,14 @@ import { translationProblems } from './schema';
 export type TopicTranslationEntry =
   | CollectionEntry<'machineTranslations'>
   | CollectionEntry<'electronicsTranslations'>
-  | CollectionEntry<'cyberTranslations'>;
+  | CollectionEntry<'cyberTranslations'>
+  | CollectionEntry<'aiTranslations'>;
 
 const COLLECTION = {
   machines: 'machineTranslations',
   electronics: 'electronicsTranslations',
-  cyber: 'cyberTranslations'
+  cyber: 'cyberTranslations',
+  ai: 'aiTranslations'
 } as const;
 
 const englishFiles: Record<TopicKind, Record<string, string>> = {
@@ -34,6 +36,11 @@ const englishFiles: Record<TopicKind, Record<string, string>> = {
     eager: true,
     query: '?raw',
     import: 'default'
+  }),
+  ai: import.meta.glob<string>('../../../../content/ai/*/index.md', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
   })
 };
 const pictureFiles: Record<TopicKind, Record<string, string>> = {
@@ -48,6 +55,11 @@ const pictureFiles: Record<TopicKind, Record<string, string>> = {
     import: 'default'
   }),
   cyber: import.meta.glob<string>('../../../../content/cyber/*/picture.svg', {
+    eager: true,
+    query: '?raw',
+    import: 'default'
+  }),
+  ai: import.meta.glob<string>('../../../../content/ai/*/picture.svg', {
     eager: true,
     query: '?raw',
     import: 'default'

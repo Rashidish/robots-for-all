@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.28 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.29 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -165,6 +165,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B435 | **Robots that learn** (AI-e1): on a low-end phone at `/ai/robots/`, tap squares to add and remove walls. Does *Search* show the ripples clearly, and can a Grade 6 learner say why the route is a shortest one? In *Learn by reward*, does the score rise over 20 to 60 rounds? Set *Each step* to 0: does the robot still find the star, and is its route longer? Do the squares read sensibly with a screen reader? | |
 | B436 | **A robot that tunes itself** (AI-e2a): on a low-end phone at `/ai/line/`, does *Tune until done* finish within a few seconds? Try speeds 40, 60 and 80: does the tuned turn go up with speed, and can a Grade 8 learner explain why? Is the robot's path easy to see on the track in light and dark mode? Does the list of tries make sense read aloud by a screen reader? | |
 | B437 | **Guess the next word** (AI-f1): with a Grade 6 class at `/ai/next/`, the class types 10 to 20 sentences on one phone or tablet. Can learners predict the model's top guess before tapping? Does *Write on by chance* make them laugh and see why chatbots can be wrong? Does it work with isiZulu or Afrikaans sentences? Is the reminder not to type names noticed? | |
+| B438 | **Understand AI topics** (AI-f2a): a reviewer reads the three AI topics at `/ai/topics/` on the drafts site. Are the facts right (the history facts included), the words simple enough for Grade 4 to 6, and the safety notes enough? Do the pictures match their numbered callouts and the alt text? Does Read to me read them well? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -571,6 +572,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.26 | 2026-12-18 | B435: robots that learn (AI-e1) |
 | 4.27 | 2026-12-18 | B436: a robot that tunes itself (AI-e2a) |
 | 4.28 | 2026-12-18 | B437: guess the next word (AI-f1) |
+| 4.29 | 2026-12-18 | B438: Understand AI topics (AI-f2a) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |

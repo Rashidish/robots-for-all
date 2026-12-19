@@ -1,0 +1,31 @@
+---
+// An Understand AI topic page (docs/specs/ai-lab.md AI-19), on the shared topic page. Built only
+// while the AI Lab is shown.
+import type { CollectionEntry } from 'astro:content';
+import ReadAloud from '../../../components/ReadAloud.astro';
+import TopicPage from '../../../components/TopicPage.astro';
+import { pageLang } from '../../../i18n';
+import { narrationFor } from '../../../read/narration';
+import { aiLabShown } from '../../../site';
+import { getTopics } from '../../../topics/load';
+import { localTopic } from '../../../topics/translations';
+
+export async function getStaticPaths() {
+  if (!aiLabShown()) return [];
+  const topics = await getTopics('ai');
+  return topics.map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+
+interface Props {
+  topic: CollectionEntry<'ai'>;
+}
+
+const { topic } = Astro.props;
+const local = await localTopic('ai', topic, pageLang());
+// A recording of other words (the text was edited since) is left out (voice VO-5).
+const narration = narrationFor('ai', topic.id, local.lang, local.entry.body ?? '');
+---
+
+<TopicPage kind="ai" topic={topic}>
+  <ReadAloud slot="reader" item={`ai.${topic.id}`} narration={narration} library="topics" />
+</TopicPage>
