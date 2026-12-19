@@ -33,7 +33,12 @@ const sections = [
     body: m.ai_understand_body(),
     links: [{ href: localHref('/ai/topics/'), label: m.ai_topics_link() }]
   },
-  { id: 'unplugged', title: m.ai_unplugged_title(), body: m.ai_unplugged_body() }
+  {
+    id: 'unplugged',
+    title: m.ai_unplugged_title(),
+    body: m.ai_unplugged_body(),
+    links: [{ href: localHref('/ai/unplugged/'), label: m.ai_unplug_link() }]
+  }
 ];
 ---
 
