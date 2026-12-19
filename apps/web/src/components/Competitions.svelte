@@ -215,7 +215,9 @@
       headers: { 'content-type': 'application/json' },
       body: '{}'
     })
-      .then(async (r) => (withProgramme = r.ok ? ((await r.json()) as string[]) : []))
+      .then(
+        async (r) => (withProgramme = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
+      )
       .catch(() => undefined);
   }
 
