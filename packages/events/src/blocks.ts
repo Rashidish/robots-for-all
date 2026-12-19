@@ -1120,7 +1120,7 @@ export const exhibition = block({
     'judge: stand scores',
     "stands and people's choice (public)"
   ],
-  uses: ['organiser', 'judges', 'pass holders'],
+  uses: ['organiser', 'judge'],
   children: false,
   feeds: [],
   records: ['stands', "each judge's stand scores", "one people's choice vote per pass"],
