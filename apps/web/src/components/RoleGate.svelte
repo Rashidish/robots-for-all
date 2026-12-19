@@ -18,6 +18,8 @@
   const t = (key: string) => labels[key] ?? key;
   const client = browserClient();
   let states = $state<RoleState[] | null>(null);
+  // Event builder EV-36: where the pass unlocks roles, a volunteer scans in at the desk first.
+  let pass = $state<{ unlock: boolean; here: boolean } | null>(null);
   let loaded = $state(false);
   const result = $derived(gate(states, roles));
 
@@ -25,6 +27,9 @@
     try {
       const r = await client.rpc<RoleState[] | null>('my_volunteer_roles', { p_id: id });
       states = Array.isArray(r) ? r : null;
+      pass = await client
+        .rpc<{ unlock: boolean; here: boolean } | null>('my_pass_state', { p_id: id })
+        .catch(() => null);
     } catch {
       states = null;
     }
@@ -48,6 +53,10 @@
   {@render children()}
 {:else if result.train}
   <VolunteerTraining role={result.train} {labels} onpassed={passed} />
+{:else if pass?.unlock && !pass.here}
+  <p data-testid="role-scan-first">
+    {t('comp_pass_scan_first')} <a href="../passes/">{t('comp_pass_link')}</a>
+  </p>
 {:else}
   <p class="muted">{t('comp_train_no_role')}</p>
 {/if}

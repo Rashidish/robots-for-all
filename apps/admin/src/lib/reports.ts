@@ -121,6 +121,14 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'event_arrivals',
+    label: 'People arriving at events',
+    definition:
+      'People checked in at events by their event pass, per kind of pass (Item: team or staff) and how it was scanned (Kind: scan, print or self check-in). A team pass counts the members ticked present. A second arrival the same day is not counted. Anonymous: no names, events or devices (EV-38).',
+    splits: ['item', 'kind'],
+    counting: 'sum'
+  },
+  {
     id: 'paper_sheets',
     label: 'Paper used (A4 sheets)',
     definition:

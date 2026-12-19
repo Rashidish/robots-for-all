@@ -9,6 +9,7 @@
   import { keep, kept } from '../competitions/eventday';
   import { type EventPass, PASS_STEP, passCode } from '../competitions/passes';
   import { canScan, qrImage, startScanning } from '../competitions/qr';
+  import ShareEvent from './ShareEvent.svelte';
 
   interface Props {
     labels: Record<string, string>;
@@ -144,6 +145,15 @@
             {/if}
             <button type="button" onclick={() => print(p)}>{t('comp_pass_print')}</button>
           </span>
+          {#if p.kind === 'staff'}
+            <p class="links">
+              {t('comp_pass_screens')}
+              <a href={`../event/?c=${p.competition}`}>{t('comp_event_title')}</a> ·
+              <a href={`../judge/?c=${p.competition}`}>{t('comp_judge_open')}</a> ·
+              <a href={`../screen/?c=${p.competition}`}>{t('comp_screen_link')}</a>
+            </p>
+          {/if}
+          <ShareEvent id={p.competition} name={p.title ?? ''} {labels} />
           {#if scanning === p.pass}
             <video bind:this={video} playsinline muted width="320" height="240"></video>
             <button

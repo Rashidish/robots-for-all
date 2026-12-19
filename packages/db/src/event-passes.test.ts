@@ -325,4 +325,81 @@ describe('event passes (EV-33 to EV-37)', () => {
     );
     expect(n?.n).toBe(2);
   });
+
+  it('the pass unlocks roles for the day; scanning out locks them again (EV-36)', async () => {
+    await eventDay();
+    // Each inspection changes the answers, so it is checked again.
+    let n = 0;
+    const inspect = () =>
+      t.as(JUDGE, `select public.inspect_robot($1, 'fix', $2::jsonb, 'Fix the wheel')`, [
+        teams['Bolts'],
+        JSON.stringify({ size: n++ % 2 === 0 })
+      ]);
+    await inspect(); // off by default
+    await expect(t.as(JUDGE, `select public.set_passes_unlock($1, true)`, [comp])).rejects.toThrow(
+      /organiser/
+    );
+    await t.as(LEAD, `select public.set_passes_unlock($1, true)`, [comp]);
+    await expect(inspect()).rejects.toThrow(/training for this role/);
+    expect(
+      (await one(t.as<{ s: unknown }>(JUDGE, `select public.my_pass_state($1) as s`, [comp]))).s
+    ).toEqual({ unlock: true, here: false });
+    // The desk (scorekeeper) still works, and checks the judge in.
+    const staff = (await mine(JUDGE)).find((p) => p.kind === 'staff') as Pass;
+    const at = new Date().toISOString();
+    await send([{ code: code(staff), at, direction: 'in' }]);
+    await inspect();
+    expect(
+      (await one(t.as<{ s: unknown }>(JUDGE, `select public.my_pass_state($1) as s`, [comp]))).s
+    ).toEqual({ unlock: true, here: true });
+    await send([
+      { code: code(staff), at: new Date(Date.now() + 1000).toISOString(), direction: 'out' }
+    ]);
+    await expect(inspect()).rejects.toThrow(/training for this role/);
+  });
+
+  it('live attendance for the organiser, and arrivals counted for impact (EV-38)', async () => {
+    await eventDay();
+    const k = await keys();
+    const at = new Date().toISOString();
+    const bolts = k.find((p) => p.team_name === 'Bolts') as Pass;
+    const staff = k.find((p) => p.kind === 'staff') as Pass;
+    await send([
+      { code: code(bolts), at, direction: 'in', present: bolts.members?.map((x) => x.id) },
+      { code: code(staff), at, direction: 'in' },
+      { code: printed(bolts), at, direction: 'in' }
+    ]);
+    await expect(t.as(JUDGE, `select public.event_attendance($1)`, [comp])).rejects.toThrow(
+      /organiser/
+    );
+    const { a } = await one(
+      t.as<{
+        a: {
+          groups: {
+            group: string;
+            passes: number;
+            here: number;
+            arrived: number;
+            not_yet: number;
+          }[];
+          hours: { n: number }[];
+          flagged: number;
+        };
+      }>(LEAD, `select public.event_attendance($1) as a`, [comp])
+    );
+    expect(a.groups).toEqual([
+      { group: 'judge', passes: 1, here: 1, arrived: 1, not_yet: 0 },
+      { group: 'team', passes: 3, here: 1, arrived: 1, not_yet: 2 }
+    ]);
+    expect(a.hours.reduce((n, h) => n + h.n, 0)).toBe(2);
+    expect(a.flagged).toBe(1);
+    const cells = await t.owner<{ item: string; kind: string; value: string }>(
+      `select item, kind, value::text from public.stats_daily where measure = 'event_arrivals'
+        order by item`
+    );
+    expect(cells).toEqual([
+      { item: 'staff', kind: 'scan', value: '1' },
+      { item: 'team', kind: 'scan', value: '1' }
+    ]);
+  });
 });

@@ -4,6 +4,7 @@
 // the desk shows the self check-in code. The camera and QR reader are faked: the page reads the
 // codes the test puts in front of it. The database checks every code again (packages/db tests).
 import { createHmac } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
@@ -183,4 +184,78 @@ test('the desk scans a team pass, ticks who came and sends the scan', async ({ p
   await desk.getByRole('button', { name: 'Show the self check-in code' }).click();
   await expect(desk.getByRole('img', { name: 'Self check-in QR code' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('the organiser sees attendance and shares the public page; a volunteer scans in first', async ({
+  page
+}) => {
+  await signedIn(page);
+  let unlock = false;
+  let organiser = true;
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (fn === 'competition_event_day')
+      return reply({
+        id: ID,
+        name: 'Rhino Patrol Challenge',
+        format: 'robot_timed',
+        walk_ins: false,
+        tables: 1,
+        cycle_seconds: 120,
+        organiser,
+        items: ['size'],
+        teams: [],
+        schedule: []
+      });
+    if (fn === 'event_attendance')
+      return reply({
+        groups: [
+          { group: 'judge', passes: 2, here: 1, arrived: 1, not_yet: 1 },
+          { group: 'team', passes: 6, here: 4, arrived: 5, not_yet: 1 }
+        ],
+        hours: [
+          { hour: 8, n: 4 },
+          { hour: 9, n: 2 }
+        ],
+        flagged: 1,
+        unlock
+      });
+    if (fn === 'set_passes_unlock') {
+      unlock = (route.request().postDataJSON() as { p_on: boolean }).p_on;
+      return reply(null);
+    }
+    if (fn === 'my_volunteer_roles')
+      return reply(organiser ? null : [{ role: 'inspector', allowed: false, trained: true }]);
+    if (fn === 'my_pass_state') return reply({ unlock: true, here: false });
+    return reply(null);
+  });
+  await page.goto(`/competitions/event/?c=${ID}`);
+  const share = page.getByTestId('event-share');
+  await expect(share.getByRole('link', { name: 'Public page' })).toHaveAttribute(
+    'href',
+    `/competitions/?c=${ID}`
+  );
+  await expect(share.getByRole('link', { name: 'Share on WhatsApp' })).toHaveAttribute(
+    'href',
+    /^https:\/\/wa\.me\/\?text=Rhino%20Patrol%20Challenge/
+  );
+  const attendance = page.getByTestId('attendance');
+  await expect(attendance.getByRole('row', { name: /teams/ })).toContainText('4');
+  await expect(attendance).toContainText('08:00 4 · 09:00 2');
+  await expect(attendance.getByTestId('attend-flagged')).toContainText('1');
+  await attendance.getByRole('checkbox', { name: 'The pass unlocks roles for the day' }).check();
+  await expect.poll(() => unlock).toBe(true);
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  expect(axe.violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // A trained inspector who hasn't scanned in yet today.
+  organiser = false;
+  await page.reload();
+  await page.getByRole('button', { name: 'Inspection' }).click();
+  await expect(page.getByTestId('role-scan-first')).toContainText(
+    'Scan your event pass at the check-in desk'
+  );
 });

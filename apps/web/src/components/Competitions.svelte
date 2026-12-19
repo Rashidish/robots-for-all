@@ -407,6 +407,9 @@
                 {t('comp_board_title')}
               </button>
               <a href={`?c=${c.id}`}>{t('comp_board_link')}</a>
+              {#if c.state === 'open' && c.format.startsWith('robot_')}
+                <a href="passes/">{t('comp_pass_open_app')}</a>
+              {/if}
               {#if c.state === 'open' && isTryIt(c.format)}
                 <a href="../machines/round/">{t('comp_round_enter')}</a>
               {/if}
