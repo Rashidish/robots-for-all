@@ -1,6 +1,6 @@
 # CLAUDE.md — Robots For All
 
-> **Version:** 1.17 (draft) · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail
+> **Version:** 1.20 (draft) · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
 > Keep the version line above current and log changes at the bottom.
 
 Read this file before every task. It is the source of truth for what we build, the rules that cannot be broken, and how to work in this repo. If a request conflicts with this file, stop and ask.
@@ -481,3 +481,6 @@ Always commit `package-lock.json` changes; CI installs with `npm ci` and fails i
 | 1.15 | 2026-12-17 | Lesson format: `lab_stage` (guides GD-b1: the lab's four stages; a lesson sets the stage and raises the device's) |
 | 1.16 | 2026-12-17 | Guides reviewed and withdrawn in the back office (guides GD-a2, migration 0266) |
 | 1.17 | 2026-12-17 | Logged from the planning chat (#619): §2.6 registering is free and anyone can try the first 5 of everything (`docs/specs/access-and-profile.md`); §7 learners' birth year and month approved for impact age groups and event categories; §7 full names at events only under `docs/specs/event-names.md` |
+| 1.18 | 2026-12-18 | Logged from the planning chat: §3 front office "AI Lab" line (spec `docs/specs/ai-lab.md`); §6 repo layout `content/ai` (AI topics, same format as Cyber); lesson format `ai: []` (AI topics and trainers a lesson uses) |
+| 1.19 | 2026-12-18 | Logged from the planning chat: §3 front office "Event builder" line: QR check-in, tickets (free and paid) and door sales, money straight to outside organisers, booking fees, event services priced with switches (event builder §4.4) |
+| 1.20 | 2026-12-18 | AI Lab AI-a1: the `ai_lab` and `junior` site switches and modules, `ai_lab_sound` and `ai_lab_camera` behind their legal switches (migration 0277); `ai: []` names AI Lab trainers until the topics come |

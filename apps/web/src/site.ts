@@ -16,3 +16,5 @@ export const moduleShown = (id: string): boolean =>
   moduleOn(id, { platform: sitePlatform(site.features) });
 /** Competitions need accounts and their own switch (CPT-8); the drafts preview shows them. */
 export const competitionsShown = (): boolean => moduleShown('competitions') || __RFA_SHOW_DRAFTS__;
+/** AI Lab (AI-1, AI-3): its tab, tile and links follow its switch; the drafts preview shows them. */
+export const aiLabShown = (): boolean => moduleShown('ai_lab') || __RFA_SHOW_DRAFTS__;

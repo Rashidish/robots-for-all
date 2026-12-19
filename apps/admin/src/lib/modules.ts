@@ -75,7 +75,10 @@ export const MODULE_LABELS: Record<string, string> = {
   foundations: 'Foundation workspace, own lessons, programmes',
   impact_reports: 'Impact reports for the organisation',
   monthly_reports: 'Monthly performance reports',
-  paper_use: 'Paper use'
+  paper_use: 'Paper use',
+  ai_lab: 'AI Lab: train it, robots that learn, understand AI',
+  ai_lab_sound: 'AI Lab sound trainer (legal switch)',
+  ai_lab_camera: 'AI Lab camera trainer (legal switch)'
 };
 
 export const moduleLabel = (id: string): string => MODULE_LABELS[id] ?? id;

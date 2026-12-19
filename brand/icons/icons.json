@@ -289,6 +289,24 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Home tiles (AI Lab AI-2)",
+      "label": "Cyber",
+      "lucide": "shield",
+      "file": "icon_cyber.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Home tiles and the AI Lab tab (AI Lab AI-1, AI-2)",
+      "label": "AI Lab",
+      "lucide": "brain",
+      "file": "icon_ai_lab.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

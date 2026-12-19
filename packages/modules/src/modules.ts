@@ -101,7 +101,30 @@ export const MODULES: readonly ModuleDef[] = [
     kind: 'core',
     subFeatures: ['print_course', 'counting', 'answer_sheets', 'caps_page']
   }),
-  m({ id: 'junior', group: 'learning', kind: 'core', subFeatures: ['junior_stories'] }),
+  m({
+    id: 'junior',
+    group: 'learning',
+    kind: 'core',
+    feature: 'junior',
+    subFeatures: ['junior_stories']
+  }),
+  // AI Lab AI-3 (docs/specs/ai-lab.md): the tab (Core), its sound and camera trainers (Add-ons,
+  // each behind its legal switch, lawyer review §3.8).
+  m({ id: 'ai_lab', group: 'learning', kind: 'core', feature: 'ai_lab' }),
+  m({
+    id: 'ai_lab_sound',
+    group: 'learning',
+    kind: 'addon',
+    legal: 'ai_lab_sound',
+    dependsOn: ['ai_lab']
+  }),
+  m({
+    id: 'ai_lab_camera',
+    group: 'learning',
+    kind: 'addon',
+    legal: 'ai_lab_camera',
+    dependsOn: ['ai_lab']
+  }),
   m({ id: 'libraries', group: 'learning', kind: 'core', subFeatures: ['read_to_me', 'narration'] }),
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player everywhere; per-library
   // sub-switches come with each library's voice (lessons with VO-d1).
