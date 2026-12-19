@@ -1,0 +1,45 @@
+---
+// The drawing trainer (docs/specs/ai-lab.md AI-8, §4): teach the AI shapes drawn on screen,
+// test it as you draw. Everything stays on this phone (AI-6). Shown with the AI Lab switch.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+// The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.ai_draw_title()}>
+  <h1>{m.ai_draw_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.ai_draw_intro()}</p>
+      <div class="ai-draw" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.ai_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.ai-draw');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([import('svelte'), import('../../../components/ai/DrawTrainer.svelte')]).then(
+      ([{ mount }, { default: DrawTrainer }]) => {
+        target.replaceChildren();
+        mount(DrawTrainer, { target, props: { labels } });
+      }
+    );
+  }
+</script>
