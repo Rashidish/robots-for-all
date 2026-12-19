@@ -146,7 +146,9 @@ describe('the sample event (drafts preview only)', () => {
     expect(o.total).toBeGreaterThanOrEqual(10000);
     const start = (provider: string, ref: string) =>
       `select public.ticket_payment_start('${o.reference}', '${o.token}', '${provider}', '${ref}') as v`;
-    await expect(t.service(start('test', 'test_nomarker1'))).rejects.toThrow(/not open|drafts preview/);
+    await expect(t.service(start('test', 'test_nomarker1'))).rejects.toThrow(
+      /not open|drafts preview/
+    );
     await expect(
       t.service(withHeaders({ 'x-rfa-drafts': KEY }, start('realpay', 'real_payment1')))
     ).rejects.toThrow(/test payments/);
