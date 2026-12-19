@@ -422,8 +422,9 @@ test.describe('a second language (more content spec §2.5)', () => {
     await page.goto('/zu/lessons/p1-crank-01/');
     await expect(page.locator('h1')).toHaveText('Ubhejane olunqekuzisa ikhanda nge-crank');
     await expect(page.locator('h1')).not.toHaveAttribute('lang', /./);
-    // A draft translation says so (the drafts preview only; production shows English instead).
-    await expect(page.getByRole('note').first()).toContainText('Ukuhumusha okusalungiswa');
+    // The English lesson changed since (its family roles, LW-c4a), so the translation says it needs
+    // checking again (the drafts preview only; production shows English instead).
+    await expect(page.getByRole('note').first()).toContainText('Isifundo sesiNgisi sishintshile');
     await expect(page.locator('.lesson-body h2').first()).toHaveText('Bikezela');
 
     await page.goto('/zu/lessons/p1-crank-01/answer-sheet/');
