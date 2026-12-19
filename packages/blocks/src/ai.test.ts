@@ -10,7 +10,10 @@ import {
   motionFeatures,
   MOTION_WINDOW,
   parseAiModel,
-  type AiProgramModel
+  readSensorLines,
+  sensorFeatures,
+  type AiProgramModel,
+  type Reading
 } from './ai';
 import { parseProgram, ProgramError, type Program } from './program';
 import { filesFor, toPython } from './python';
@@ -126,5 +129,82 @@ describe('AI models in programs (AI-4)', () => {
     );
     const waited = before.filter((t) => t[0] === 'sleep').reduce((a, t) => a + Number(t[1]), 0);
     expect(waited).toBeGreaterThanOrEqual((MOTION_WINDOW - 1) * 20);
+  });
+});
+
+function runStub(source: string, scenario: Record<string, number>) {
+  const dir = mkdtempSync(join(tmpdir(), 'rfa-ai-'));
+  writeFileSync(join(dir, 'rfa_ai.py'), AI_PY);
+  const script = fileURLToPath(new URL('../test-support/run_stub.py', import.meta.url));
+  const result = spawnSync('python3', [script], {
+    input: source,
+    env: { ...process.env, PYTHONPATH: dir, MICROBIT_SCENARIO: JSON.stringify(scenario) },
+    encoding: 'utf8'
+  });
+  expect(result.status, result.stderr).toBe(0);
+  const lines = result.stdout.trim().split('\n');
+  const { trace } = JSON.parse(lines.pop() ?? '{}') as { trace: (string | number)[][] };
+  return { trace, printed: lines };
+}
+
+// Day or night (AI-10): light on its own tells them apart.
+const SENSORS: AiProgramModel = {
+  kind: 'sensors',
+  classes: [
+    { id: 'c1', name: 'day', picture: 'HAPPY' },
+    { id: 'c2', name: 'night', picture: 'ASLEEP' }
+  ],
+  mean: [0.5, 0.5, 0, 0.5, 0, 0],
+  scale: [0.1, 1, 1, 1, 1, 1],
+  centres: [
+    [4, 0, 0, 0, 0, 0],
+    [-4, 0, 0, 0, 0, 0]
+  ],
+  spread: 1
+};
+
+describe('sensors from the micro:bit (AI-7, AI-10)', () => {
+  it('reads the sender lines as they arrive in pieces', () => {
+    const a = readSensorLines('', 'hello\nrfa:1,2,-1000,200,21,30,50000,1,0\nrfa:3,4');
+    expect(a.readings).toEqual([[1, 2, -1000, 200, 21, 30, 50000, 1, 0]]);
+    const b = readSensorLines(a.rest, ',5,6,7,8,9,0,1\r\nrfa:bad\n');
+    expect(b.readings).toEqual([[3, 4, 5, 6, 7, 8, 9, 0, 1]]);
+    expect(readSensorLines('', 'x'.repeat(300)).rest).toBe('');
+  });
+
+  it('turns half a second of readings into six numbers', () => {
+    const r: Reading = [0, 0, -1000, 255, 20, 51, 50000, 1, 0];
+    const f = sensorFeatures([r, r]);
+    expect(f).toEqual([1, 0.5, 0.2, 0.5, 1, 0]);
+  });
+
+  it('runs a sensors model on the micro:bit: in the dark it sees night', () => {
+    const p = { ...program(SENSORS), ai: SENSORS };
+    p.handlers = [
+      { type: 'x_ai_when_sees', class: 'c1', body: [{ type: 'show_icon', icon: 'HAPPY' }] },
+      { type: 'x_ai_when_sees', class: 'c2', body: [{ type: 'show_icon', icon: 'ASLEEP' }] }
+    ] as unknown as Program['handlers'];
+    const { trace } = runStub(toPython(p), { limit_ms: 2000, light: 5 });
+    expect(trace.filter((t) => t[0] === 'show')).toEqual([['show', 'ASLEEP']]);
+  });
+
+  it('the sender block prints one reading per line', () => {
+    const sender = {
+      version: 1,
+      handlers: [
+        {
+          type: 'forever',
+          body: [
+            { type: 'x_ai_send_readings' },
+            { type: 'pause', ms: { type: 'number', value: 20 } }
+          ]
+        }
+      ]
+    } as unknown as Program;
+    const { printed } = runStub(toPython(sender), { limit_ms: 100, light: 40, sound: 9 });
+    expect(printed.length).toBeGreaterThan(2);
+    expect(readSensorLines('', `${printed.join('\n')}\n`).readings[0]).toEqual([
+      0, 0, -1024, 40, 21, 9, 50000, 0, 0
+    ]);
   });
 });

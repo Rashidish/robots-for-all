@@ -18,7 +18,7 @@ export const AI_KINDS = [
 export type AiKind = (typeof AI_KINDS)[number];
 
 /** Models the micro:bit can feed by itself; the others need the phone (AI-14, AI-d). */
-export const AI_ON_MICROBIT: readonly AiKind[] = ['movement'];
+export const AI_ON_MICROBIT: readonly AiKind[] = ['movement', 'sensors'];
 
 /** Class ids, as the *when the AI sees* block stores them. */
 export const AI_CLASS_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const;
@@ -61,6 +61,46 @@ export function motionFeatures(samples: readonly (readonly [number, number, numb
     sds.push(Math.sqrt(v) / 1000);
   }
   return [...means, ...sds];
+}
+
+/**
+ * One reading from a micro:bit, as the sensor sender prints it (AI-7, AI-10): acceleration x, y
+ * and z (milli-g), light (0–255), temperature (°C), loudness (0–255, a level from the micro:bit V2's
+ * microphone, never a recording; 0 on a V1), magnet strength (nano-tesla) and buttons A and B (0 or 1).
+ */
+export type Reading = [number, number, number, number, number, number, number, number, number];
+export const READING_COUNT = 9;
+const READING = /^\s*rfa:(-?\d{1,7}(?:,-?\d{1,7}){8})\s*$/;
+
+/**
+ * Reads the sender's serial text as it arrives (in pieces): the readings in the whole lines so
+ * far and the unfinished end to keep for next time. Other lines are ignored; a runaway line
+ * without an end is dropped.
+ */
+export function readSensorLines(
+  kept: string,
+  chunk: string
+): { readings: Reading[]; rest: string } {
+  const lines = (kept + chunk).split(/\r?\n/);
+  let rest = lines.pop() ?? '';
+  if (rest.length > 200) rest = '';
+  const readings: Reading[] = [];
+  for (const line of lines) {
+    const m = READING.exec(line);
+    if (m?.[1]) readings.push(m[1].split(',').map(Number) as Reading);
+  }
+  return { readings, rest };
+}
+
+/**
+ * The sensors trainer's numbers (AI-10), the same on the phone and on the micro:bit: over half a
+ * second of readings, the average light, temperature, loudness, magnet strength and how much of
+ * the time each button was held, each scaled to about 0–1.
+ */
+export function sensorFeatures(readings: readonly Reading[]): number[] {
+  const n = readings.length || 1;
+  const avg = (i: number) => readings.reduce((t, r) => t + (r[i] ?? 0), 0) / n;
+  return [avg(3) / 255, avg(4) / 40, avg(5) / 255, avg(6) / 100000, avg(7), avg(8)];
 }
 
 const NAME = /^[\p{L}\p{N} _'-]+$/u;
@@ -160,7 +200,13 @@ export function aiSetupLine(model: AiProgramModel, quote: (s: string) => string)
 /** rfa_ai.py: runs the model on the micro:bit (added next to main.py when a program uses it). */
 export const AI_PY = `# rfa_ai.py - Robots For All AI Lab: runs a trained model on the micro:bit.
 # The model keeps the average of each group's examples; the closest group wins (AI Lab AI-4).
-from microbit import accelerometer, running_time
+from microbit import accelerometer, button_a, button_b, compass, display, running_time
+from microbit import temperature
+
+try:
+    from microbit import microphone
+except ImportError:
+    microphone = None
 
 WINDOW = ${MOTION_WINDOW}
 STEP = ${MOTION_STEP}
@@ -203,6 +249,33 @@ def motion(samples):
     return means + sds
 
 
+def read():
+    s = microphone.sound_level() if microphone else 0
+    return (
+        accelerometer.get_x(),
+        accelerometer.get_y(),
+        accelerometer.get_z(),
+        display.read_light_level(),
+        temperature(),
+        s,
+        compass.get_field_strength(),
+        1 if button_a.is_pressed() else 0,
+        1 if button_b.is_pressed() else 0,
+    )
+
+
+def sensors(samples):
+    n = len(samples)
+    out = []
+    for i, k in ((3, 255), (4, 40), (5, 255), (6, 100000), (7, 1), (8, 1)):
+        out.append(sum(s[i] for s in samples) / n / k)
+    return out
+
+
+def send():
+    print("rfa:" + ",".join(str(int(v)) for v in read()))
+
+
 def classify(features):
     global sure, seen, event
     w = []
@@ -226,19 +299,22 @@ def classify(features):
 
 def tick():
     global _last, _new
-    if kind != "movement" or not _centres:
+    if kind not in ("movement", "sensors") or not _centres:
         return
     t = running_time()
     if t - _last < PAUSE:
         return
     _last = t
-    _buf.append((accelerometer.get_x(), accelerometer.get_y(), accelerometer.get_z()))
+    if kind == "movement":
+        _buf.append((accelerometer.get_x(), accelerometer.get_y(), accelerometer.get_z()))
+    else:
+        _buf.append(read())
     if len(_buf) > WINDOW:
         _buf.pop(0)
     _new += 1
     if len(_buf) == WINDOW and _new >= STEP:
         _new = 0
-        classify(motion(_buf))
+        classify(motion(_buf) if kind == "movement" else sensors(_buf))
 
 
 def guess():

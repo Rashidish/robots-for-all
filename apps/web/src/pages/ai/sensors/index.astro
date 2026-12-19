@@ -1,0 +1,46 @@
+---
+// The sensors trainer (docs/specs/ai-lab.md AI-10, §4): teach the AI from a micro:bit.s sensors;
+// readings stay on this phone (AI-6). Shown with the AI Lab switch.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+// The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.ai_sensors_title()}>
+  <h1>{m.ai_sensors_title()}</h1>
+  {open ? (
+    <>
+      <p>{m.ai_sensors_intro()}</p>
+      <div class="ai-sensors" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.ai_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.ai-sensors');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([
+      import('svelte'),
+      import('../../../components/ai/SensorTrainer.svelte')
+    ]).then(([{ mount }, { default: SensorTrainer }]) => {
+      target.replaceChildren();
+      mount(SensorTrainer, { target, props: { labels } });
+    });
+  }
+</script>

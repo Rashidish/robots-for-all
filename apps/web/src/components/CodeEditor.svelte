@@ -48,7 +48,7 @@
     parseAiModel,
     type AiProgramModel
   } from '../../../../packages/blocks/src/ai';
-  import { takeForCode, starterProgram } from '../ai/to-code';
+  import { senderProgram, takeForCode, starterProgram } from '../ai/to-code';
   import { modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
@@ -1256,7 +1256,8 @@
     history.replaceState(null, '', window.location.pathname);
     const sent = takeForCode(storage());
     if (!sent || !aiLab) return;
-    newProgram(starterProgram(sent.model), uniqueName(sent.name));
+    if ('sender' in sent) newProgram(senderProgram(), uniqueName(sent.name));
+    else newProgram(starterProgram(sent.model), uniqueName(sent.name));
   }
 
   async function importFile() {
