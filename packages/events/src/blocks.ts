@@ -1144,7 +1144,7 @@ export const volunteerShifts = block({
   about:
     "Volunteer shifts and the roster: the organiser's jobs at set times, each needing a number of people. The event's staff take a shift or give it up; the organiser puts staff on and takes them off. Never more people than a shift needs, never two shifts at once; only the organiser sees who is on each.",
   screens: ['shifts and roster (organiser)', 'my shifts (staff)'],
-  uses: ['organiser', 'judges'],
+  uses: ['organiser', 'judge'],
   children: false,
   feeds: [],
   records: ['shifts', 'who is on each shift'],
