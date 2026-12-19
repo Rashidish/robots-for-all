@@ -32,6 +32,7 @@
   import type { AiTrainer } from '../../ai/trainers';
   import { currentLearner } from '../../learner/sessions';
   import LedPicture from './LedPicture.svelte';
+  import { sendToCode } from '../../ai/to-code';
 
   interface Props {
     trainer: AiTrainer;
@@ -40,8 +41,10 @@
     source: Snippet<[{ take: (features: number[] | null) => void; clear: number }]>;
     /** Groups to start with, e.g. circle and zig-zag for drawing. */
     starter: AiClass[];
+    /** The name of the program *Use it in code* opens, e.g. "My drawing AI". */
+    programName: string;
   }
-  let { trainer, labels, source, starter }: Props = $props();
+  let { trainer, labels, source, starter, programName }: Props = $props();
 
   const t = (key: string, vars: Record<string, string | number> = {}) =>
     Object.entries(vars).reduce(
@@ -182,6 +185,23 @@
   const take = (features: number[] | null) => {
     current = features;
   };
+
+  /** *Use it in code* (AI-4): the model goes to the block editor on this phone, then opens it. */
+  function useInCode() {
+    if (!model) return;
+    let local: Storage | undefined;
+    try {
+      local = window.localStorage;
+    } catch {
+      local = undefined;
+    }
+    if (!sendToCode(local, $state.snapshot(model) as AiModel, programName)) {
+      note = t('ai_use_in_code_failed');
+      return;
+    }
+    const lang = /^\/[a-z]{2,3}(?=\/ai\/)/.exec(window.location.pathname)?.[0] ?? '';
+    window.location.href = `${lang}/code/#ai`;
+  }
 </script>
 
 <div class="trainer" data-testid="ai-trainer">
@@ -333,6 +353,13 @@
     </section>
   {/if}
 
+  {#if model && step === 'test'}
+    <p>
+      <button type="button" class="secondary" onclick={useInCode} data-testid="ai-use-in-code">
+        {t('ai_use_in_code')}
+      </button>
+    </p>
+  {/if}
   {#if note}
     <p class="note" role="status">{note}</p>
   {/if}

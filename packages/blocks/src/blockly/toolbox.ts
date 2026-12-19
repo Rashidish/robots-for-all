@@ -78,8 +78,8 @@ const category = (
 export const EXTENSIONS = ['neopixel', 'motordriver'] as const;
 export type Extension = (typeof EXTENSIONS)[number];
 
-/** The toolbox, with the categories of any extensions the program has added. */
-export function toolbox(added: readonly Extension[] = []) {
+/** The toolbox, with extension categories and, for a program with an AI model, its AI blocks. */
+export function toolbox(added: readonly Extension[] = [], ai = false) {
   return {
     kind: 'categoryToolbox',
     contents: [
@@ -144,6 +144,7 @@ export function toolbox(added: readonly Extension[] = []) {
         block('rfa_motor', undefined, { ACTION: 'stop' }),
         block('rfa_motor', undefined, { ACTION: 'reverse' })
       ]),
+      ...(ai ? [category('ai', C.ai, extras('ai'))] : []),
       ...(added.includes('neopixel') ? [category('neopixel', C.neopixel, extras('neopixel'))] : []),
       ...(added.includes('motordriver')
         ? [category('motordriver', C.motordriver, extras('motordriver'))]

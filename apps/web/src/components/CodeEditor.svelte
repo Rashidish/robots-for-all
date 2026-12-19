@@ -43,6 +43,12 @@
     variableBlocks,
     type Program
   } from '../../../../packages/blocks/src/index';
+  import {
+    AI_ON_MICROBIT,
+    parseAiModel,
+    type AiProgramModel
+  } from '../../../../packages/blocks/src/ai';
+  import { takeForCode, starterProgram } from '../ai/to-code';
   import { modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
@@ -154,6 +160,11 @@
   let checkTimer: ReturnType<typeof setTimeout> | undefined;
   const lineNumbers = $derived(Array.from({ length: lines }, (_, i) => i + 1));
   let extensions = $state<Extension[]>([]);
+  // The program's AI Lab model (AI-4): its blocks show only with the ai_lab switch on.
+  const aiLab = featureOn('ai_lab') || __RFA_SHOW_DRAFTS__;
+  let aiModel = $state<AiProgramModel | null>(null);
+  /** A model that only the phone can feed (drawing, words…): on a micro:bit it sees nothing yet. */
+  const aiPhoneOnly = $derived(aiModel !== null && !AI_ON_MICROBIT.includes(aiModel.kind));
   let search = $state('');
   let progress = $state<number | null>(null);
   const simulatorSrc = `/simulator/${simulatorBuild.upstream}-${simulatorBuild.build}/simulator.html?color=%233454D1`;
@@ -242,9 +253,33 @@
   function currentProgram(): Program | null {
     if (!workspace) return null;
     try {
-      return parseProgram(fromBlockly(Blockly.serialization.workspaces.save(workspace)));
+      return parseProgram(withAi(fromBlockly(Blockly.serialization.workspaces.save(workspace))));
     } catch (err) {
       status = err instanceof ProgramError ? err.message : t('code_failed');
+      return null;
+    }
+  }
+
+  /** The program JSON with the program's AI model, if it has one. */
+  function withAi(program: object): object {
+    return aiModel ? { ...program, ai: aiModel } : program;
+  }
+
+  const AI_GROUP_WORDS = ['one', 'two', 'three', 'four', 'five', 'six'] as const;
+  /** The *when the AI sees* menu shows the learner's own group names (set before blocks load). */
+  function setAiWords(model: AiProgramModel | null) {
+    AI_GROUP_WORDS.forEach((word, i) => {
+      const key = `block_ai_group_${word}`;
+      Blockly.Msg[key.toUpperCase()] = model?.classes[i]?.name ?? labels[key] ?? key;
+    });
+  }
+
+  /** A saved program's model, checked again (storage can be changed by hand). */
+  function savedAi(raw: unknown): AiProgramModel | null {
+    if (raw === undefined || raw === null) return null;
+    try {
+      return parseAiModel(raw);
+    } catch {
       return null;
     }
   }
@@ -273,7 +308,7 @@
     if (!slot) return null;
     if (slot.python !== undefined) return slot.python;
     try {
-      return toPython(parseProgram(fromBlockly(slot.workspace as Record<string, unknown>)));
+      return toPython(parseProgram(withAi(fromBlockly(slot.workspace as Record<string, unknown>))));
     } catch {
       return null;
     }
@@ -474,6 +509,7 @@
       workspace: one?.workspace ?? Blockly.serialization.workspaces.save(workspace),
       ...(one?.python !== undefined ? { python: one.python } : {}),
       ...(extensions.length ? { extensions: [...extensions] } : {}),
+      ...(aiModel ? { ai: aiModel } : {}),
       ...(second ? { second } : {}),
       ...(stage ? { stage } : {}),
       ...(checks.length ? { checks: encodeChecks(checks) } : {})
@@ -501,10 +537,11 @@
   /** The extensions the toolbox was last built with, so the same toolbox isn't built twice. */
   let toolboxBuilt: string | null = null;
   function buildToolbox() {
-    const key = extensions.join(',');
+    const showAi = aiLab && aiModel !== null;
+    const key = `${extensions.join(',')}${showAi ? '+ai' : ''}`;
     if (!workspace || key === toolboxBuilt) return;
     workspace.updateToolbox(
-      toolbox(extensions) as unknown as Blockly.utils.toolbox.ToolboxDefinition
+      toolbox(extensions, showAi) as unknown as Blockly.utils.toolbox.ToolboxDefinition
     );
     toolboxBuilt = key;
   }
@@ -516,6 +553,8 @@
     target = 1;
     two = Boolean(saved?.second);
     other = saved?.second ? { ...saved.second } : null;
+    aiModel = saved ? savedAi(saved.ai) : (fallback.ai ?? null);
+    setAiWords(aiModel);
     workspace.clear();
     try {
       Blockly.serialization.workspaces.load(
@@ -763,6 +802,7 @@
     load(first);
     if (!store.current) save();
     openFromLink();
+    openFromTrainer();
     // A room QR code (BT-2) opens the editor with ?room=…: join it, then tidy the address. The
     // teacher's class page links with ?together to open the panel and its list of rooms (BT-5).
     const query = new URLSearchParams(window.location.search);
@@ -1145,7 +1185,7 @@
     if (!slot) return null;
     try {
       return {
-        program: parseProgram(fromBlockly(slot.workspace as Record<string, unknown>)),
+        program: parseProgram(withAi(fromBlockly(slot.workspace as Record<string, unknown>))),
         ...(slot.python === undefined ? {} : { python: slot.python })
       };
     } catch {
@@ -1208,6 +1248,15 @@
     } catch {
       status = t('code_import_failed');
     }
+  }
+
+  /** "Use it in code" in an AI Lab trainer (AI-4): a new program with the model and a starter. */
+  function openFromTrainer() {
+    if (window.location.hash !== '#ai') return;
+    history.replaceState(null, '', window.location.pathname);
+    const sent = takeForCode(storage());
+    if (!sent || !aiLab) return;
+    newProgram(starterProgram(sent.model), uniqueName(sent.name));
   }
 
   async function importFile() {
@@ -1604,6 +1653,9 @@
     {/if}
     {#if !hasUsb}
       <p class="note">{t('code_no_usb')}</p>
+    {/if}
+    {#if aiLab && aiPhoneOnly}
+      <p class="note" data-testid="ai-phone-only">{t('code_ai_phone_only')}</p>
     {/if}
     {#if progress !== null}
       <progress max="100" value={progress} aria-label={t('code_progress')}>{progress}%</progress>

@@ -24,7 +24,6 @@
 
 *(Planning chat adds a line per content change; Claude Code turns each into a history row and deletes it.)*
 
-- 2026-12-18 (planning chat): §3 front office "Learn your way" line (spec `docs/specs/learn-your-way.md`); §6 repo layout `content/paths`; lesson format `level` (optional override) and `interests`.
 
 
 
@@ -825,7 +824,7 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 - [x] **AI-a1: the AI Lab tab and switches** (AI-1 to AI-3, AI-5; 2026-12-18, #676): `/ai/` in *Menu*, home page tiles (Machines, Electronics, Cyber, AI Lab, Junior), modules `ai_lab`, `ai_lab_sound`, `ai_lab_camera` (the last two behind legal switches) and platform switches for `ai_lab` (off until the trainers exist) and `junior`, `ai: []` in lesson front matter.
 - [x] **AI-a2a: the model and its storage** (AI-6, AI-15; 2026-12-18, #677): one small model for every trainer (the average of each class's samples, closest wins, certainty per class, *sure enough at*), the model card's facts, reading a model back from a program file (numbers and class names only), and the phone's own store (projects per learner on a shared phone, at most 20, *clear my samples*).
 - [x] **AI-a2b: the shared trainer screens** (AI Lab §4, AI-15; 2026-12-18, #678): choose what to teach, collect, train, test with certainty bars and the *sure enough* slider, improve, the model card on screen. Built with the drawing trainer (`/ai/draw/`, AI-8's drawing part from AI-c) as the first trainer that uses them.
-- [ ] **AI-a2c: the *when the AI sees* blocks** (AI-4): the model in the block editor, *the AI's guess*, *how sure it is*, *sure enough at*; hidden when `ai_lab` is off.
+- [x] **AI-a2c: the *when the AI sees* blocks** (AI-4; 2026-12-18, #679): the model in the block editor, *the AI's guess*, *how sure it is*, *sure enough at*; hidden when `ai_lab` is off. Built: *Use it in code* on a trainer opens a new program with the model (numbers and group names only, checked like any program file) and a *when the AI sees* block per group; the AI group in the toolbox only with `ai_lab` on and a model; `rfa_ai.py` runs movement models on the micro:bit (six numbers per half second, the same as on the phone); drawing models say they need the phone (AI-14 comes with AI-d).
 - [ ] **AI-b: movement** (AI-7, AI-27): the phone's motion sensor and the micro:bit, models running on the micro:bit V2 in MicroPython, Pico and ESP32 from controller profiles, the strap in the parts catalogue.
 - [ ] **AI-c: drawing, words, prediction** (AI-8, AI-9, AI-11): drawing trainer (done with AI-a2b), word trainer and the scam detector, line fitting.
 - [ ] **AI-d: sensors and the phone as the brain** (AI-10, AI-14).

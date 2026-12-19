@@ -149,8 +149,12 @@ describe('MakeCode-level blocks', () => {
     ]);
   });
 
-  it('add game.py when a program uses the Game blocks, for blocks and typed Python', () => {
-    expect(Object.keys(filesFor(toPython(everything())))).toEqual(['main.py', 'game.py']);
+  it('add game.py (and rfa_ai.py) when a program uses their blocks, for blocks and typed Python', () => {
+    expect(Object.keys(filesFor(toPython(everything())))).toEqual([
+      'main.py',
+      'game.py',
+      'rfa_ai.py'
+    ]);
     expect(Object.keys(filesFor('from microbit import *\nimport game\n'))).toEqual([
       'main.py',
       'game.py'

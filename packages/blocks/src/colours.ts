@@ -22,7 +22,8 @@ export const CATEGORY_COLOURS = {
   advanced: '#333333',
   arrays: '#5A6368', // brand ink 2 (owner 2026-12-07; MakeCode #FF8000)
   images: '#7600A8',
-  game: '#007A4B'
+  game: '#007A4B',
+  ai: '#6A3FB5' // AI Lab (ours; MakeCode's ML extension is purple too)
 } as const;
 
 export type Category = keyof typeof CATEGORY_COLOURS;

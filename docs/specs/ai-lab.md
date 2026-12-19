@@ -1,6 +1,6 @@
 # Spec: AI Lab
 
-> **Version:** 0.4 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
+> **Version:** 0.5 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-17, planning chat)
 > Builds on: Cyber, Machines and Electronics formats (`docs/specs/cyber.md`, `docs/specs/machines.md`, `docs/specs/electronics.md`), the block editor and simulator (M3, M4), controller profiles (`content/controllers`, ADR-0030), modules (`docs/specs/modules.md`), Voice (`docs/specs/voice.md`), the submissions face check (SUB-1c1), CAPS reference (`content/caps`), teacher course *AI and robotics with CAPS* (`docs/specs/teacher-pd.md`).
 > Inspired by micro:bit CreateAI (train a model on movement, use it in code). We build our own: CreateAI lives on another site and runs its models in MakeCode, and we use MicroPython and our own domain.
 
@@ -112,3 +112,4 @@ Every trainer follows the same steps and screens: **choose what to teach** (2–
 | 0.2 | 2026-12-18 | AI-a1 built: the tab, switches, modules and `ai` in lesson front matter (Claude Code) |
 | 0.3 | 2026-12-18 | AI-a2a built: the model (nearest class average, each number scaled by how much it wobbles inside a class; certainty from one over the distance squared) and its storage on the phone (Claude Code) |
 | 0.4 | 2026-12-18 | AI-a2b built: the shared trainer screens (classes, collect, test with certainty bars and *sure enough*, the model card) and the drawing trainer at `/ai/draw/` (each drawing becomes 32 numbers: 16 points, centred and scaled) (Claude Code) |
+| 0.5 | 2026-12-18 | AI-a2c built: a model travels inside the program (`ai`: kind, group names and pictures, the numbers a guess needs; no examples), four AI blocks in their own toolbox group, *Use it in code* from a trainer, `rfa_ai.py` on the micro:bit; movement's numbers fixed now (the average and wobble of x, y and z over half a second) so AI-b's trainer and the micro:bit match (Claude Code) |

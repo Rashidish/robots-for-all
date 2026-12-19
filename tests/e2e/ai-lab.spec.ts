@@ -72,4 +72,21 @@ test('a learner teaches the AI two shapes and tests it', async ({ page }) => {
   await trainer.getByRole('button', { name: 'Clear my examples' }).click();
   await expect(trainer.getByRole('status')).toContainText('The trained AI is kept');
   await expect(page.getByTestId('ai-model-card')).toBeVisible();
+
+  // Use it in code (AI-4): the editor opens a new program with the model and its own blocks.
+  await trainer.getByRole('button', { name: 'Use it in code' }).click();
+  await expect(page).toHaveURL(/\/code\/$/);
+  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  await expect(
+    page.locator('.blocklyWorkspace .blocklyText', { hasText: 'when the AI sees' })
+  ).toHaveCount(2);
+  await expect(
+    page.locator('.blocklyWorkspace .blocklyText', { hasText: 'zig-zag' })
+  ).toBeVisible();
+  // A drawing AI needs the phone to see; the editor says so.
+  await expect(page.getByTestId('ai-phone-only')).toBeVisible();
+  // The model is kept with the program on this phone.
+  await page.reload();
+  await expect(page.locator('.blocklyToolboxCategoryLabel', { hasText: /^AI$/ })).toBeVisible();
+  expect(sent).toEqual([]);
 });
