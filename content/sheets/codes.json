@@ -954,6 +954,39 @@
       "I can explain why two meshing gears turn opposite ways"
     ]
   },
+  "p2-gesture-01-4e5d83": {
+    "lesson": "p2-gesture-01",
+    "lang": "en",
+    "title": "Steer a robot with your hand",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 4
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can train an AI on four hand moves",
+      "I can make the robot drive from the AI's guess",
+      "I can explain why the robot should stop when the AI is not sure",
+      "I can improve my AI when the robot goes the wrong way"
+    ]
+  },
   "p2-heartbeat-01-bc6fa3": {
     "lesson": "p2-heartbeat-01",
     "lang": "en",
@@ -1704,6 +1737,39 @@
       "I can change the speeds and say what changed"
     ]
   },
+  "p2-moves-01-8caf83": {
+    "lesson": "p2-moves-01",
+    "lang": "en",
+    "title": "Teach a micro:bit your moves",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can give an AI good examples of each move",
+      "I can test my AI on new moves and say how many it got right",
+      "I can explain why the AI mixes up two moves",
+      "I can use the AI's guess to make the micro:bit show something"
+    ]
+  },
   "p2-pause-01-80d044": {
     "lesson": "p2-pause-01",
     "lang": "en",
@@ -2260,6 +2326,72 @@
       "I can say what the variable driving remembers, and why the robot needs it",
       "I can make my robot stop by itself in a dark tunnel",
       "I can change one thing in my robot and test if it made it better"
+    ]
+  },
+  "p2-scam-01-8cacbf": {
+    "lesson": "p2-scam-01",
+    "lang": "en",
+    "title": "Build a scam detector",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 0
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can train a word AI on scam and safe messages",
+      "I can name words that make my AI say scam",
+      "I can find a message that fools my AI",
+      "I can say what a person should check that the AI can't"
+    ]
+  },
+  "p2-steps-01-be0dab": {
+    "lesson": "p2-steps-01",
+    "lang": "en",
+    "title": "A step counter that learns",
+    "sections": [
+      {
+        "label": "Predict",
+        "steps": 0
+      },
+      {
+        "label": "Run",
+        "steps": 3
+      },
+      {
+        "label": "Investigate",
+        "steps": 1
+      },
+      {
+        "label": "Modify",
+        "steps": 0
+      },
+      {
+        "label": "Make",
+        "steps": 0
+      }
+    ],
+    "ican": [
+      "I can train an AI to tell walking from standing",
+      "I can count with a variable when the AI sees a step",
+      "I can compare my step counter with counting by hand",
+      "I can say why my step counter is sometimes wrong"
     ]
   },
   "p2-timer-01-5cd5ef": {

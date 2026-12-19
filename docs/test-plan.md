@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.31 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail
+> **Version:** 4.32 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -168,6 +168,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B438 | **Understand AI topics** (AI-f2a): a reviewer reads the three AI topics at `/ai/topics/` on the drafts site. Are the facts right (the history facts included), the words simple enough for Grade 4 to 6, and the safety notes enough? Do the pictures match their numbered callouts and the alt text? Does Read to me read them well? | |
 | B439 | **Understand AI in the back office** (AI-f2b): a content editor sends an AI topic for review and a reviewer opens Content → Understand AI. Is every checklist line clear and enough to catch a wrong or frightening topic? After approving and merging, does the topic show as published, and can a reviewer withdraw it from the Withdrawn page? | |
 | B440 | **Nine more Understand AI topics** (AI-f2c): a reviewer reads each new AI topic on the drafts site. Are the facts right for today, and the history facts true (ImageNet 2009, Turing 1950, Shannon 1948, the 2018 face study, 2014 picture-making programs, POPIA 2013, chess 1997, Samuel 1959, Shakey 1966)? Is the jobs topic right for South Africa? Are the words right for the grades and nothing frightening? Do the pictures match their callouts and alt text? Add CAPS codes with the CAPS picker. | |
+| B441 | **First four AI lessons** (AI-f3a): a reviewer reads, and a build tester teaches from the printed lesson, *Teach a micro:bit your moves*, *A step counter that learns*, *Steer a robot with your hand* and *Build a scam detector* with a real micro:bit (and the two-motor robot for steering). Does training on the phone and *Use it in code* work in class time? Does the movement AI run on the micro:bit alone? Are the history facts right (2006 motion controller, 1965 manpo-kei, 1948 robot tortoises, 2002 junk-mail essay)? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -577,6 +578,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.29 | 2026-12-18 | B438: Understand AI topics (AI-f2a) |
 | 4.30 | 2026-12-18 | B439: Understand AI in the back office (AI-f2b) |
 | 4.31 | 2026-12-18 | B440: nine more Understand AI topics (AI-f2c) |
+| 4.32 | 2026-12-19 | B441: first four AI lessons (AI-f3a) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
 | 4.08 | 2026-12-18 | B417: Pico and ESP32 pinout cards from their profiles (MB-b3a) |

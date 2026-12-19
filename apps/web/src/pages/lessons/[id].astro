@@ -36,7 +36,8 @@ import { getLessons, type LessonEntry } from '../../lessons/load';
 import { gradesLabel, phaseLabel } from '../../lessons/labels';
 import { missionKey } from '../../junior/missions';
 import { hasHome } from '../../lessons/home';
-import { featureOn, moduleShown } from '../../site';
+import { aiLabShown, featureOn, moduleShown } from '../../site';
+import { isTrainer } from '../../ai/trainers';
 import { editorBoards } from '../../lab/profiles';
 import ReadAloud from '../../components/ReadAloud.astro';
 import { narrationFor } from '../../read/narration';
@@ -112,7 +113,13 @@ const partsOf = async (kind: TopicKind, ids: readonly string[]) => {
 const parts = [
   ...(await partsOf('machines', lesson.data.machines)),
   ...(await partsOf('electronics', lesson.data.electronics)),
-  ...(await partsOf('cyber', lesson.data.cyber))
+  ...(await partsOf('cyber', lesson.data.cyber)),
+  ...(aiLabShown()
+    ? await partsOf(
+        'ai',
+        lesson.data.ai.filter((id) => !isTrainer(id))
+      )
+    : [])
 ];
 // Try it (machines spec TI-1): the machines of the Machines topics this lesson uses, on the page.
 // At most three, so the lesson stays the lesson.

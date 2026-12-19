@@ -5,6 +5,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { showDrafts } from '../lessons/load';
 import { isVisible } from '../lessons/schema';
 import { hidden } from '../withdrawn';
+import { isTrainer } from '../ai/trainers';
 import { AI_FAMILIES, AI_SECTIONS } from '../aitopics/schema';
 import { CYBER_FAMILIES, CYBER_SECTIONS } from '../cyber/schema';
 import { ELECTRONICS_FAMILIES } from '../electronics/schema';
@@ -58,8 +59,8 @@ export const KINDS = {
     sections: AI_SECTIONS as readonly string[],
     title: 'Understand AI',
     what: 'AI topic',
-    /** Lessons name AI topics once the AI lessons come (AI-21). */
-    lessonParts: (): string[] => []
+    /** A lesson's `ai: []` names trainers and AI topics (AI-5); the topics are the parts. */
+    lessonParts: (l: CollectionEntry<'lessons'>) => l.data.ai.filter((id) => !isTrainer(id))
   }
 } satisfies Record<TopicKind, unknown>;
 

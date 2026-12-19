@@ -1,7 +1,8 @@
 // Lesson rules (ADR-0004, CLAUDE.md §6). Used by the content collection at build time and by unit tests.
 import { z } from 'astro/zod';
 import { CAPS_CODE, CAPS_CODE_HINT } from '../../../../packages/settings/src/caps';
-import { aiId } from '../ai/trainers';
+import { aiTrainerId } from '../ai/trainers';
+import { aiTopicId } from '../aitopics/schema';
 import { cyberId } from '../cyber/schema';
 import { electronicsId } from '../electronics/schema';
 import { machineId } from '../machines/schema';
@@ -102,8 +103,8 @@ export const lessonSchema = z
     electronics: z.array(electronicsId).default([]),
     /** Cyber topics this lesson uses (cyber spec CY-1, CY-2): facts, not words. */
     cyber: z.array(cyberId).default([]),
-    /** AI Lab trainers this lesson uses (AI Lab AI-5): facts, not words; topics come with AI-f. */
-    ai: z.array(aiId).default([]),
+    /** AI Lab trainers and AI topics this lesson uses (AI Lab AI-5): facts, not words. */
+    ai: z.array(z.union([aiTrainerId, aiTopicId])).default([]),
     syllabus_links: z
       .array(z.object({ subject: z.string().min(2), topic: z.string().min(2) }))
       .default([]),
