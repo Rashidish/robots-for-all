@@ -745,7 +745,9 @@ const KNOWN = new Set([
   'hackathon',
   // Sales and gifts are paid through the shop service and change nothing in the event (EV-k3g).
   'merchandise',
-  'donations'
+  'donations',
+  // Sponsor packages show sponsors and change nothing in the event (EV-k3h).
+  'sponsor_packages'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
