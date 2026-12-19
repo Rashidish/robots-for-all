@@ -37,3 +37,33 @@ test('For School and For You lead into the same lessons', async ({ page }) => {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+// LW-3, LW-17 (acceptance 2): a parent with no school opens on For You before choosing; a choice
+// goes to their profile as well as the phone, and only the way is sent.
+test('a parent opens on For You and the choice reaches the profile', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'rfa-session',
+      JSON.stringify({ accessToken: 'a1', refreshToken: 'r1', expiresAt: 4102444800, userId: 'u1' })
+    );
+  });
+  const saved: unknown[] = [];
+  await page.route('**/db/**', async (route) => {
+    const url = new URL(route.request().url());
+    const reply = (body: unknown) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/db/rest/v1/rpc/my_lesson_way')
+      return reply({ chosen: null, default: 'you' });
+    if (url.pathname === '/db/rest/v1/rpc/set_my_lesson_way') {
+      saved.push(route.request().postDataJSON());
+      return reply(null);
+    }
+    return reply([]);
+  });
+  await page.goto('/lessons/');
+  await expect(page.getByTestId('for-you')).toBeVisible();
+  await expect(page.getByTestId('way-you')).toHaveAttribute('aria-current', 'true');
+  await page.getByTestId('way-school').click();
+  await expect(page.locator('[data-lesson]').first()).toBeVisible();
+  await expect.poll(() => saved).toEqual([{ p_way: 'school' }]);
+});

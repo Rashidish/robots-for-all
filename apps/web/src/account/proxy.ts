@@ -233,6 +233,9 @@ export const RPC = new Set([
   // Sign-in lands on Junior (JT-c3a, migration 0274).
   'set_junior_landing',
   'my_landing',
+  // Learn your way (LW-a3, migration 0310): the default way into lessons and the learning style.
+  'my_lesson_way',
+  'set_my_lesson_way',
   // Build together (BT-A2, migrations 0120 and 0121): circles, invitations, open rooms.
   'room_circles',
   'room_circle_members',
