@@ -102,3 +102,65 @@ end
 $$;
 revoke all on function public.set_partner_enquiry_handled(uuid, boolean) from public, anon;
 grant execute on function public.set_partner_enquiry_handled(uuid, boolean) to authenticated;
+
+-- Where enquiries go (owner, 2026-12-20: "Put a configuration place holders"): the address new
+-- enquiries will be emailed to and whether to email them. Both start empty and off; until the
+-- owner fills them in, enquiries stay in the back office only. Sending through the parent
+-- messaging service is a later item (FP-2) that reads these settings.
+create table public.partner_enquiry_settings (
+  id int primary key default 1 check (id = 1),
+  email text check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(email) <= 120),
+  email_on boolean not null default false,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users (id) on delete set null,
+  check (not email_on or email is not null)
+);
+insert into public.partner_enquiry_settings (id) values (1);
+alter table public.partner_enquiry_settings enable row level security;
+revoke all on public.partner_enquiry_settings from public, anon, authenticated;
+
+/** The enquiry settings for owners. */
+create function public.partner_enquiry_settings_view()
+returns table (email text, email_on boolean, updated_at timestamptz)
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  if not public.has_role('owner') then
+    raise exception 'only an owner reads enquiry settings' using errcode = '42501';
+  end if;
+  return query select s.email, s.email_on, s.updated_at
+    from public.partner_enquiry_settings s where s.id = 1;
+end
+$$;
+revoke all on function public.partner_enquiry_settings_view() from public, anon;
+grant execute on function public.partner_enquiry_settings_view() to authenticated;
+
+/** An owner sets where enquiries go. Emailing needs an address; a blank address clears it. */
+create function public.set_partner_enquiry_settings(p_email text, p_email_on boolean)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_email text := nullif(lower(btrim(coalesce(p_email, ''))), '');
+  v_before jsonb;
+begin
+  if not public.has_role('owner') then
+    raise exception 'only an owner sets enquiry settings' using errcode = '42501';
+  end if;
+  if p_email_on and v_email is null then
+    raise exception 'add the address before switching emails on' using errcode = '22023';
+  end if;
+  select jsonb_build_object('email', s.email, 'email_on', s.email_on) into v_before
+    from public.partner_enquiry_settings s where s.id = 1;
+  update public.partner_enquiry_settings
+    set email = v_email, email_on = coalesce(p_email_on, false),
+        updated_at = now(), updated_by = auth.uid()
+    where id = 1;
+  perform public.write_audit('enquiries.settings', 'partner_enquiry_settings', v_before,
+    jsonb_build_object('email', v_email, 'email_on', coalesce(p_email_on, false)), null);
+end
+$$;
+revoke all on function public.set_partner_enquiry_settings(text, boolean) from public, anon;
+grant execute on function public.set_partner_enquiry_settings(text, boolean) to authenticated;

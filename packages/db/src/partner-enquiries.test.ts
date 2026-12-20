@@ -56,4 +56,28 @@ describe('partner enquiries', () => {
     await expect(send('grants@example.org')).rejects.toThrow(/too many/);
     await expect(send('x@y.z', 'H')).rejects.toThrow();
   });
+
+  it('settings start with no address and emails off; only an owner sets them', async () => {
+    const view = () =>
+      t.as<{ email: string | null; email_on: boolean }>(
+        ROOT,
+        `select email, email_on from public.partner_enquiry_settings_view()`
+      );
+    expect(await view()).toEqual([{ email: null, email_on: false }]);
+    await expect(
+      t.as(TEACHER, `select public.set_partner_enquiry_settings('a@b.co', false)`)
+    ).rejects.toThrow(/owner/);
+    await expect(
+      t.as(ROOT, `select public.set_partner_enquiry_settings('', true)`)
+    ).rejects.toThrow(/address/);
+    await expect(
+      t.as(ROOT, `select public.set_partner_enquiry_settings('not an email', false)`)
+    ).rejects.toThrow();
+    await t.as(ROOT, `select public.set_partner_enquiry_settings(' Partners@Example.org ', true)`);
+    expect(await view()).toEqual([{ email: 'partners@example.org', email_on: true }]);
+    const audit = await t.owner<{ action: string }>(
+      `select action from public.audit_log where action = 'enquiries.settings'`
+    );
+    expect(audit).toHaveLength(1);
+  });
 });
