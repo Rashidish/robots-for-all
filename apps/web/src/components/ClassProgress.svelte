@@ -56,6 +56,9 @@
   // with a way to revoke one awarded by mistake.
   let needCheck = $state(false);
   let helperAllowed = $state(true);
+  // AI-g2: the sound trainer's class switch, shown only while its legal switch is on.
+  let soundSwitch = $state(false);
+  let soundOn = $state(false);
   let helperCount = $state<number | null>(null);
   let awards = $state<{ id: string; learner_id: string; badge_id: string; awarded_at: string }[]>(
     []
@@ -107,8 +110,18 @@
       badges_need_check: boolean;
       helper_allowed: boolean;
       badge_wall_off: boolean;
-    }>('classes', 'badges_need_check,helper_allowed,badge_wall_off', `id=eq.${classId}`);
+      ai_sound_on: boolean;
+    }>(
+      'classes',
+      'badges_need_check,helper_allowed,badge_wall_off,ai_sound_on',
+      `id=eq.${classId}`
+    );
     needCheck = cls?.badges_need_check ?? false;
+    soundOn = cls?.ai_sound_on ?? false;
+    soundSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_sound' })
+        .catch(() => null)) === true;
     helperAllowed = cls?.helper_allowed ?? true;
     wallOff = cls?.badge_wall_off ?? false;
     if (helper) {
@@ -219,6 +232,12 @@
     run(async () => {
       await client.rpc('set_helper_allowed', { p_class: classId, p_on: on });
       helperAllowed = on;
+    });
+
+  const setSound = (on: boolean) =>
+    run(async () => {
+      await client.rpc('set_class_ai_sound', { p_class: classId, p_on: on });
+      soundOn = on;
     });
 
   const revokeBadge = (a: { id: string; badge_id: string }, nickname: string) => {
@@ -341,6 +360,19 @@
         {t('progress_helper_about')}
         {#if helperCount !== null}{t('progress_helper_count')} {helperCount}{/if}
       </p>
+    {/if}
+    {#if soundSwitch}
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={soundOn}
+          disabled={busy}
+          data-testid="class-ai-sound"
+          onchange={(e) => setSound((e.currentTarget as HTMLInputElement).checked)}
+        />
+        {t('progress_ai_sound')}
+      </label>
+      <p class="muted">{t('progress_ai_sound_about')}</p>
     {/if}
     {#if roster && roster.length > 0}
       {#each PAPER as p (p.lesson)}

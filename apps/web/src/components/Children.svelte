@@ -139,6 +139,11 @@
   let buildVoiceNotice = $state<string | null>(null);
   let buildVoiceOn = $state<Record<string, boolean>>({});
   let buildVoiceConsent = $state<Record<string, boolean>>({});
+  // AI-g1/g2: the AI Lab sound trainer, while its legal switch is on (migration 0318).
+  let soundSwitch = $state(false);
+  let soundNotice = $state<string | null>(null);
+  let soundOn = $state<Record<string, boolean>>({});
+  let soundConsent = $state<Record<string, boolean>>({});
   let gallerySwitch = $state(false);
   let galleryOn = $state<Record<string, boolean>>({});
   let galleryConsent = $state<Record<string, boolean>>({});
@@ -237,6 +242,18 @@
           .catch(() => null)) ?? [];
       buildVoiceOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.voice_on]));
     }
+    soundSwitch =
+      (await client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'ai_lab_sound' })
+        .catch(() => null)) === true;
+    if (soundSwitch) {
+      soundNotice = (await client.rpc<string | null>('ai_sound_notice').catch(() => null)) ?? null;
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; sound_on: boolean }[] | null>('my_children_ai_sound')
+          .catch(() => null)) ?? [];
+      soundOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.sound_on]));
+    }
   }
 
   const setBuildVoice = (child: Child, on: boolean) =>
@@ -249,6 +266,18 @@
       buildVoiceOn[child.id] = on;
       buildVoiceConsent[child.id] = false;
       message = on ? t('children_build_voice_turned_on') : t('children_build_voice_turned_off');
+    });
+
+  const setSound = (child: Child, on: boolean) =>
+    run(async () => {
+      await client.rpc('set_ai_sound_consent', {
+        p_learner: child.id,
+        p_on: on,
+        p_notice: on ? soundNotice : null
+      });
+      soundOn[child.id] = on;
+      soundConsent[child.id] = false;
+      message = on ? t('children_ai_sound_turned_on') : t('children_ai_sound_turned_off');
     });
 
   const setGallery = (child: Child, on: boolean) =>
@@ -835,6 +864,40 @@
                 onclick={() => setBuildVoice(child, true)}
               >
                 {t('children_build_voice_turn_on')}
+              </button>
+            {/if}
+          </details>
+        {/if}
+        {#if soundSwitch && soundNotice}
+          <details class="helper-control" data-testid="ai-sound-control">
+            <summary>
+              {t('children_ai_sound_title')}:
+              <strong>
+                {soundOn[child.id] ? t('children_helper_on') : t('children_helper_off')}
+              </strong>
+            </summary>
+            <p class="muted">{t('children_ai_sound_about')}</p>
+            {#if soundOn[child.id]}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => setSound(child, false)}
+              >
+                {t('children_ai_sound_turn_off')}
+              </button>
+            {:else}
+              <label class="check">
+                <input type="checkbox" bind:checked={soundConsent[child.id]} />
+                {t('children_ai_sound_consent')}
+              </label>
+              <button
+                class="button"
+                type="button"
+                disabled={busy || !soundConsent[child.id]}
+                onclick={() => setSound(child, true)}
+              >
+                {t('children_ai_sound_turn_on')}
               </button>
             {/if}
           </details>

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.84 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 4.85 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -222,6 +222,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B492 | **Big screen extras** (EV-BS3): as the organiser of a sample mission event, open event day's Schedule tab, type a hall (*Hall B*) and a day (*Regional Robotics Day*) and save; open the big screen with `&full=1` on a TV or projector: the hall sits beside the event's name and each Running chip says *Round 1 running*. Score a run on a referee's phone: the table's card shows the team's name and each sheet item as gold dots (*2 of 3*), and a *Last run* card beside the tables shows the team, run, table and points, readable from the back of the hall; the items go once the next team's run has started. Confirm the results with a special award given: the awards view shows *Special awards* cards under the podium. Open `?events=` with two events of the same day: the header reads *Regional Robotics Day · All events*; with events of different days it reads *All events*. |
 | B493 | **Twisty line** (AI-e2b1): in the back office, open Worlds and courses, find *Twisty line* (in review), drive it in the Robot tab of the drafts preview and publish it. On `/ai/line/` on a cheap phone, choose Track *Twisty line*, try turn 30 at speed 60 (it loses the line), then *Tune until done*: the robot finishes and the bends are clear to see on the small track drawing. |
 | B494 | **Sound trainer** (AI-g1; once the lawyer has signed off `ai_lab_sound`): on a cheap Android phone, as an adult, open `/ai/sound/`, start the microphone (the red *Microphone on* light shows), catch five claps and five knocks, train, then clap and knock: the guesses are mostly right. Switch to another app: the light is gone when you come back. Check in the phone's settings that the site stored no audio. As a child in a class: the page asks for the teacher, then the parent, in plain words. |
+| B495 | **Sound trainer switches** (AI-g2; once `ai_lab_sound` is on): as a teacher, tick *Learners may use the AI Lab sound trainer* in a class's Progress settings; as that child's parent, read the wording on the Children page, tick the agreement and turn the sound trainer on. The child now opens `/ai/sound/`; turn either off and the page says why it is closed. With the switch off, neither control shows. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -678,6 +679,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.77 | 2026-12-19 | B487: clubs by age range |
 | 4.78 | 2026-12-19 | B488: new home page |
 | 4.84 | 2026-12-20 | B494: the sound trainer |
+| 4.85 | 2026-12-20 | B495: the sound trainer switches |
 | 4.83 | 2026-12-20 | B493: the twisty line |
 | 4.82 | 2026-12-20 | B492: big screen extras |
 | 4.81 | 2026-12-20 | B491: the ink footer |
