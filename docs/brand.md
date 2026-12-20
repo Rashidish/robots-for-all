@@ -42,7 +42,7 @@
 Mint teal is not used (owner, 2026-12-06: learners see petrol).
 
 ### 2.3 Small tags
-The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`.
+The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`. **On the public home page and the foundation page** (owner, 2026-12-20) these pastels, petrol 3 `#74B9BD`/`#0B2E33` and gold tint `#FFE7A3`/`#3B2E05` are also the icon squares on tiles and cards and the step numbers, always with their deep colour (`docs/design/home-page.md`, `docs/design/foundation-page.md`).
 
 **Also as icon squares and step numbers (v1.23, owner 2026-12-19, home redesign):** these tints, **petrol tint** `#E0F0F2` (with petrol deep `#06606A`) and gold tint (with gold ink) may also fill the icon squares on home tiles and the numbered circles of steps, always with their deep colour for the icon or number, the same in dark mode. On the home page's *I am a…* buttons, clubs blue `#1C4C80` and the teacher-courses violet `#463C8F` are also used as fills with white text (8.8 : 1 and 9.1 : 1). The planning chat's hand-offs (`docs/design/home-page.md`, `docs/design/foundation-page.md`, 2026-12-20) apply the same to the foundation page's cards and steps, and also allow petrol 3 `#74B9BD` with ink on petrol `#0B2E33` there.
 
@@ -73,6 +73,14 @@ Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words 
 ## 4. Type
 
 The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLAUDE.md §2.2); Calibri or Arial in Office templates. **Poppins appears only inside the outlined logo files**, never as a font. Two weights: regular and medium. Sentence case. Headings 22/18/16 px; body 16 px; never below 12 px for learners.
+
+**Editorial serif: newsletters and motion pieces only** (owner, 2026-12-20; widened from the STEM Brief): The Build, the STEM Brief and motion pieces may set **headlines, standfirsts, pull quotes and big numbers** in a serif already on the device: `Georgia, Cambria, "Times New Roman", "Noto Serif", "Droid Serif", serif` (no web font, no extra data; Noto Serif covers Android). Body text stays system sans. PDFs embed **Noto Serif** (SIL Open Font License) for those parts only. Nowhere else: the app's pages, lessons, certificates and sheets stay system sans.
+
+**Night palette (The Build · for learners):** backdrop gradient `#0A1630` → `#16305A` → `#24508A`; white text (8.1 : 1 or more); gold `#F7C11A` for numbers, rules and chips (4.9 : 1 on `#24508A`, numbers at 20 px or larger), never body text on white; lilac `#B9B0F2` with text `#2B2466` (6.8 : 1); aqua `#74B9BD` with text `#0B2E33` (6.5 : 1). Only in the learners' newsletter and motion pieces.
+
+**Magazine details (newsletters only):** a **section tab**, a 14 px colour bar on the outer edge at the top of each page in the section's colour; a 3 px ink rule above a section; a 1 px `#E1E4E6` line between stories; gold rules around pull quotes.
+
+**The parts masthead** (`brand/newsletter/the-build-masthead.svg`): the word BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), white with gold details, with *by Robots For All*: a **newsletter-only lockup** for The Build, never a replacement for the Robots For All logo.
 
 ## 5. Icons and tiles
 
