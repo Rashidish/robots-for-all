@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.26 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.27 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -32,6 +32,7 @@ The licence agreement with each foundation decides what they may do, and every c
 11. **No subdomain.** A foundation's pages live on `robotsforall.org.za` under a path (for example `/f/<name>/`), never on a subdomain or its own domain (ADR-0002, zero-rating).
 12. **One learner profile for life.** Foundation learners use the same single profile as every learner (M5 FR-31 to FR-35): the foundation and its schools link to it, never own it. When the learner leaves or the agreement ends, the **family chooses** to keep the learner's own account, progress on our lessons, badges and certificates, or to delete it (§6.10).
 13. **Our enrolment and consent for everyone.** Parents consent through our own enrolment form (M5) for foundation learners too, whether a foundation, its centre or a school in its programme enrols them. Adults accept the terms of use; children get a short rules page instead of a click-wrap.
+14. **Licences per site only** (owner, 2026-12-20, for every buyer: foundations, sponsors, private schools, colleges, centres): a licence covers named schools (by EMIS number) and other sites, each with **unlimited learner accounts**, priced by a size band from the site's enrolment; never per learner, educator or seat. Limits in the back office count **sites**, never members (modules §5.7). Outline v3.1: `docs/legal/foundation-licence-outline.md`.
 
 ## 3. Scope
 
@@ -238,6 +239,7 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.17 | 2026-12-11 | FO-g2 built (migration 0173): the performance report on demand in the console, for any period, centre or programme; counts and percentages only, learner counts under 10 shown as *fewer than 10*; attendance waits for a way to record it |
 | 0.18 | 2026-12-11 | FO-g3 built (migration 0174): monthly reports made on the 1st for each foundation in force, kept, shown in the console's *Monthly reports* (new until opened, saved as PDF in the browser) and emailed to each admin with a link; the back office sees, resends and makes reports and compares foundations (counts only) |
 | 0.26 | 2026-12-18 | Owner: FO-46, events as a shopping list for foundations (event builder §4.6) |
+| 0.27 | 2026-12-20 | Owner decision 14: licences per site only for every buyer (unlimited learner accounts per site, size band from enrolment); site limits, never member limits |
 | 0.25 | 2026-12-13 | FO-j3 built (migration 0195): a leaver's progress on the foundation's own lessons kept only as a count, shown in the performance report for the whole foundation; FO-48 checked by `scripts/foundation-path.test.ts` |
 | 0.24 | 2026-12-13 | FO-j2 built: the keep-or-delete panel in *Children*, the one-time link page `/choose/` (keep only), *Who left* in the Foundation console, and the data protection officer's list on the back office's *Privacy* page |
 | 0.23 | 2026-12-13 | Owner answers on FO-45 (FO-45a to FO-45e); FO-j1 built (migration 0194) |
