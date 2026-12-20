@@ -76,3 +76,26 @@ test('a child teaches the computer two shapes and tries it', async ({ page }) =>
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test('a child sorts the Is it AI? picture cards', async ({ page }) => {
+  // AI-f8b: twelve pictures without words; tap learns from examples or follows fixed rules.
+  await page.goto('/junior/ai/');
+  await page.getByTestId('junior-ai-isai').click();
+  const card = page.getByTestId('junior-ai-card');
+  await expect(card.getByRole('img', { name: 'A calculator' })).toBeVisible();
+  await expect(card.locator('text')).toHaveCount(0);
+  await page.getByTestId('junior-ai-isai-rules').click();
+  await expect(page.getByTestId('junior-ai-isai-result')).toContainText('Yes, well done!');
+  await page.getByTestId('junior-ai-isai-next').click();
+  await expect(card.getByRole('img', { name: 'An email spam filter' })).toBeVisible();
+  await page.getByTestId('junior-ai-isai-rules').click();
+  await expect(page.getByTestId('junior-ai-isai-result')).toContainText('Not this time.');
+  for (let i = 2; i < 12; i++) {
+    await page.getByTestId('junior-ai-isai-next').click();
+    await page.getByTestId('junior-ai-isai-learns').click();
+  }
+  await page.getByTestId('junior-ai-isai-next').click();
+  await expect(page.getByTestId('junior-ai-isai-done')).toContainText('of 12 right');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});

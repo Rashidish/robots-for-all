@@ -5,6 +5,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
 import { aiLabShown, moduleShown } from '../../site';
+import { isItAiCards, type CardsStatus } from '../../ai/is-it-ai-cards';
+import { showDrafts } from '../../lessons/load';
+import cardsStatus from '../../../../../content/ai/is-it-ai/cards.json';
+
+// Is it AI? picture cards (AI-f8b): checked at build; shown once reviewed, or on the drafts preview.
+const pictureFiles = import.meta.glob<string>('../../../../../content/ai/is-it-ai/pictures/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+});
+const cards = isItAiCards(
+  Object.fromEntries(
+    Object.entries(pictureFiles).map(([path, svg]) => [
+      (path.split('/').at(-1) ?? '').replace(/\.svg$/, ''),
+      svg
+    ])
+  ),
+  cardsStatus as CardsStatus,
+  showDrafts
+);
 
 const open = moduleShown('junior') && aiLabShown();
 // The pads' and screen's words (captions for grown-ups); placeholders stay for the pads.
@@ -13,7 +33,11 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('ai_') || key.startsWith('junior_ai_'))
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+      (message as (i: Record<string, string>) => string)({
+        n: '{n}',
+        name: '{name}',
+        total: '{total}'
+      })
     ])
 );
 ---
@@ -21,7 +45,11 @@ const labels = Object.fromEntries(
 <BaseLayout title={m.junior_ai_title()} junior={{ say: m.junior_say_ai() }}>
   <h1>{m.junior_ai_title()}</h1>
   {open ? (
-    <div class="junior-ai-root" data-labels={JSON.stringify(labels)}>
+    <div
+      class="junior-ai-root"
+      data-labels={JSON.stringify(labels)}
+      data-cards={JSON.stringify(cards)}
+    >
       <p class="muted">{m.ai_loading()}</p>
     </div>
   ) : (
@@ -30,13 +58,16 @@ const labels = Object.fromEntries(
 </BaseLayout>
 
 <script>
+  import type { IsItAiCard } from '../../ai/is-it-ai-cards';
+
   const target = document.querySelector<HTMLElement>('.junior-ai-root');
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    const cards = JSON.parse(target.dataset['cards'] ?? '[]') as IsItAiCard[];
     void Promise.all([import('svelte'), import('../../components/ai/JuniorAi.svelte')]).then(
       ([{ mount }, { default: JuniorAi }]) => {
         target.replaceChildren();
-        mount(JuniorAi, { target, props: { labels } });
+        mount(JuniorAi, { target, props: { labels, cards } });
       }
     );
   }
