@@ -290,6 +290,12 @@
   - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
 
+### Partners and funders register (spec `docs/specs/funders-register.md` v0.1, private, approved in principle 2026-12-20: free sources, automation first, no AI calls for now)
+
+- [ ] **FR-a: the register** (FR-1 to FR-10, FR-17 to FR-19, FR-26): organisations, opportunities, role-based contacts, activities; kind, gives, fit tags, region and eligibility labels; the pipeline; the rule-based priority score; the weekly approval queue; views and CSV export; a *fundraising* back-office role.
+- [ ] **FR-b: the collectors** (FR-11 to FR-16): feed reader, page watcher (robots rules, no paid sites), the `funding@` inbox through the notify Worker, keyword and date and amount patterns, uploads and links, platform sign-ups.
+- [ ] **FR-c: upkeep and reminders** (FR-20 to FR-25): 90-day re-checks, deadline reminders, the pipeline moving on events, report pre-fill from impact counts, templates and the facts library, the weekly digest. No AI calls (`funders_ai` stays off, FR-27).
+
 ### Learn your way: For School and For You (spec `docs/specs/learn-your-way.md` v0.1, approved in principle 2026-12-18)
 
 - [ ] **LW-a: two ways in** (LW-1 to LW-8, LW-17): the *For School* and *For You* buttons with their lines, the remembered switch, defaults by kind of user, levels worked out at build (optional `level` override), the *For You* view by level, Junior's *Grade R–2* and *Ages 5–8* pair, the learning style setting.
