@@ -736,7 +736,9 @@ const KNOWN = new Set([
   // Stands are judged on their own pages, apart from the day's runs (EV-k3a).
   'exhibition',
   // Shifts are the staff's roster, apart from the day's runs (EV-k3b).
-  'volunteer_shifts'
+  'volunteer_shifts',
+  // The survey comes after the event and changes nothing in it (EV-k3c).
+  'feedback_survey'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

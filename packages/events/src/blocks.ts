@@ -1155,3 +1155,27 @@ export const volunteerShifts = block({
 });
 
 LIBRARY.push(volunteerShifts);
+
+// --- New blocks (EV-58), fourth set: the feedback survey (EV-k3c)
+
+/** How many questions a survey has and choices a question (the database checks the same). */
+export const FEEDBACK_LIMITS = { questions: 10, choices: 5, text: 300 } as const;
+
+export const feedbackSurvey = block({
+  id: 'feedback_survey',
+  version: 1,
+  role: 'results',
+  about:
+    "A feedback survey after the event: up to ten questions (stars, a choice, or a short text for adults only), answered once each by people who were there (an adult's checked-in pass, a learner on a checked-in team). Children never get a text question. Answers are anonymous: the organiser sees counts, averages and the adults' texts, never who answered.",
+  screens: ['survey questions and results (organiser)', 'the survey (people who were there)'],
+  uses: ['organiser'],
+  children: true,
+  feeds: [],
+  records: ['survey questions', 'anonymous answers'],
+  module: 'event_feedback',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(feedbackSurvey);

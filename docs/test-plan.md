@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.51 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.52 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -188,6 +188,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B458 | **Booking sessions and Now and next** (EV-k2b): on a cheap phone, with two free tickets on one account, book both seats in a session with 2 seats; check a second account sees it full and can't book; give one seat up and book it from the other account. Try to book two sessions at the same time with one ticket. On a projector, during the event, does the big screen's *Now and next* show the right sessions and read from the back of the hall? | |
 | B459 | **Exhibition** (EV-k3a): on a cheap phone, as an organiser, add five stands (two linked to teams) and a rubric of three criteria; as two judges, score every stand. Check in a ticket at the door and vote with it, then move the vote; try to vote with a team's pass for that team's own stand. Publish: do the marks and the people's choice read well at 360 px, and do they match the scores? | |
 | B460 | **Volunteer shifts** (EV-k3b): on a cheap phone, as an organiser, add six shifts over two days (two of them at the same time) and put a staff member on one; as two staff members, take shifts until one is full, try to take two at the same time, and give one up. Is the roster easy to read at 360 px, and does each staff member see only their own shifts and the free places? | |
+| B461 | **Feedback survey** (EV-k3c): on a cheap phone, as an organiser, write a survey with a stars, a choice and a text question and open it. Answer it as an adult with a checked-in ticket and as a learner on a checked-in team (the learner must see no text question), then change the adult's answers. With a screen reader, are the star and choice groups read with their question? Do the organiser's results and bars read well at 360 px? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -616,6 +617,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.49 | 2026-12-19 | B458: booking sessions and Now and next |
 | 4.50 | 2026-12-19 | B459: exhibition |
 | 4.51 | 2026-12-19 | B460: volunteer shifts |
+| 4.52 | 2026-12-19 | B461: feedback survey |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
