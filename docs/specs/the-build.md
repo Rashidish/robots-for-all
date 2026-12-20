@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.7 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.8 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -98,7 +98,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 - **TB-e2**: the adult edition's booklet at `/newsletter/<yyyy-mm>/?view=booklet&issue=<n>`: `paginate()` packs the measured blocks into A5 pages, `paddedPages()` adds the cover, back page and Notes pages; `AdultBooklet.svelte`.
 - **TB-f**: names with each parent's opt-in (behind `child_names_in_newsletter`).
 - **TB-g**: intake cards fill the child-safe slots (after NL-e).
-- **TB-i**: the special edition (TB-21).
+- **TB-i**: the special edition (TB-21): TB-i1 the format, checks and pages; TB-i2 the app, editor, leaderboard results, replay trail and booklet.
 - **TB-j**: the fit meter, the drop order and long-word flags in the editor (TB-20).
 - **TB-k**: around the newsletters: sponsor block, single alerts, sign-up and unsubscribe changes (TB-22).
 
@@ -120,6 +120,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.2 | 2026-12-20 | TB-b built: migration 0326, `packages/thebuild` (slots, limits, close-up, checks, editor form, Draft from this month), Communications → The Build; mission records name a team and school only, never a learner's nickname (Claude Code) |
 | 0.3 | 2026-12-20 | Hand-off v1.6: tighter English limits (Learners who did it 130, robot articles 260, mission stories 120); Starter · Pro · Expert untranslated; the parts masthead approved; alt text required (TB-7); TB-18 screen readers, TB-19 dark mode, TB-20 isiZulu, TB-21 special edition, TB-22 around the newsletters; TB-c built (Claude Code) |
 | 0.7 | 2026-12-20 | TB-e2 built (Claude Code): the adult edition's Booklet to print |
+| 0.8 | 2026-12-20 | TB-i1 built (Claude Code): the special edition's format, checks and four page templates; the back page thanks every team in a plain line (no badge for taking part yet) |
 | 0.6 | 2026-12-20 | TB-e split into TB-e1 (learners' booklet, page order, How to print and fold; built by Claude Code) and TB-e2 (adult edition booklet) |
 | 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |

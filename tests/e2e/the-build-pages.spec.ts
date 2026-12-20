@@ -48,37 +48,38 @@ test('mission board pictures are drawn from the published worlds', async ({ requ
 
 // Every template fits with its sample words 15% longer (hand-off v1.6 §3e.2), so a translation has
 // room and the English limits can't be set too tight.
-test('every page still fits with its words 15% longer', async ({ page }) => {
-  await page.goto('/build/sample/');
-  const over = await page.evaluate(() => {
-    const out: string[] = [];
-    const walker = document.createTreeWalker(document.querySelector('.magazine') as Node, 4);
-    const texts: Text[] = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n as Text);
-    for (const t of texts) {
-      const s = t.data;
-      if (s.trim().length < 12 || t.parentElement?.closest('.head, .foot, pre')) continue;
-      t.data = `${s} ${s.slice(0, Math.ceil(s.length * 0.15))}`;
-    }
-    document.querySelectorAll<HTMLElement>('.magazine .page').forEach((pg, i) => {
-      // The words must stay above the page foot (folio, or the back cover's logo), which sits
-      // on the bottom edge whatever is above it.
-      const foot = pg.querySelector(':scope > .foot, :scope > .back-foot');
-      const bottom = foot ? foot.getBoundingClientRect().top : pg.getBoundingClientRect().bottom;
-      let lowest = 0;
-      pg.querySelectorAll<HTMLElement>('*').forEach((el) => {
-        const style = getComputedStyle(el);
-        if (
-          el.tagName === 'IMG' ||
-          style.position === 'absolute' ||
-          el.closest('.foot, .back-foot')
-        )
-          return;
-        lowest = Math.max(lowest, el.getBoundingClientRect().bottom);
+for (const sample of ['sample', 'special-sample'])
+  test(`every page of ${sample} still fits with its words 15% longer`, async ({ page }) => {
+    await page.goto(`/build/${sample}/`);
+    const over = await page.evaluate(() => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(document.querySelector('.magazine') as Node, 4);
+      const texts: Text[] = [];
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n as Text);
+      for (const t of texts) {
+        const s = t.data;
+        if (s.trim().length < 12 || t.parentElement?.closest('.head, .foot, pre')) continue;
+        t.data = `${s} ${s.slice(0, Math.ceil(s.length * 0.15))}`;
+      }
+      document.querySelectorAll<HTMLElement>('.magazine .page').forEach((pg, i) => {
+        // The words must stay above the page foot (folio, or the back cover's logo), which sits
+        // on the bottom edge whatever is above it.
+        const foot = pg.querySelector(':scope > .foot, :scope > .back-foot');
+        const bottom = foot ? foot.getBoundingClientRect().top : pg.getBoundingClientRect().bottom;
+        let lowest = 0;
+        pg.querySelectorAll<HTMLElement>('*').forEach((el) => {
+          const style = getComputedStyle(el);
+          if (
+            el.tagName === 'IMG' ||
+            style.position === 'absolute' ||
+            el.closest('.foot, .back-foot')
+          )
+            return;
+          lowest = Math.max(lowest, el.getBoundingClientRect().bottom);
+        });
+        if (lowest > bottom + 1) out.push(`page ${i + 1}: ${Math.round(lowest - bottom)} px over`);
       });
-      if (lowest > bottom + 1) out.push(`page ${i + 1}: ${Math.round(lowest - bottom)} px over`);
+      return out;
     });
-    return out;
+    expect(over).toEqual([]);
   });
-  expect(over).toEqual([]);
-});

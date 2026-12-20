@@ -1,39 +1,48 @@
 ---
 // The Build · for learners (docs/specs/the-build.md TB-8): the eight A5 pages with the made-up
 // sample issue from the hand-off, on the drafts site only, for review and the page screenshots.
-// Real issues live in the database and are read in the flipbook (TB-d).
+// Real issues live in the database and are read in the flipbook (TB-d). /build/special-sample/ is
+// the made-up special edition (TB-21): its four pages, on the drafts site only.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Magazine from '../../components/thebuild/Magazine.svelte';
 import { m, pageLang } from '../../i18n';
 import { buildLabels } from '../../thebuild/labels';
-import { SAMPLE } from '../../../../../packages/thebuild/src/sample';
+import { SAMPLE, SPECIAL_SAMPLE } from '../../../../../packages/thebuild/src/sample';
+import { blank } from '../../../../../packages/thebuild/src/issue';
 import cover from '../../thebuild/sample/cover.webp?url';
 import robot from '../../thebuild/sample/robot.webp?url';
 import story from '../../thebuild/sample/story.webp?url';
 import maker from '../../thebuild/sample/maker.webp?url';
 
 export function getStaticPaths() {
-  return __RFA_SHOW_DRAFTS__ ? [{ params: { sample: 'sample' } }] : [];
+  return __RFA_SHOW_DRAFTS__
+    ? [{ params: { sample: 'sample' } }, { params: { sample: 'special-sample' } }]
+    : [];
 }
 
+const special = Astro.params.sample === 'special-sample' ? SPECIAL_SAMPLE : null;
 const pictures = {
   cover: { src: cover, alt: 'A cardboard patrol robot with a micro:bit face, at night' },
   robot: { src: robot, alt: 'The cardboard car on wheels, with a micro:bit and a distance sensor' },
-  story: { src: story, alt: 'A drone with a heat camera spots a rhino at night and alerts the ranger station' },
+  story: {
+    src: story,
+    alt: 'A drone with a heat camera spots a rhino at night and alerts the ranger station'
+  },
   maker: { src: maker, alt: 'An illustrated maker holding a small robot' }
 };
 ---
 
-<BaseLayout title={m.build_sample_title()}>
-  <h1>{m.build_sample_title()}</h1>
+<BaseLayout title={special ? m.build_special_sample_title() : m.build_sample_title()}>
+  <h1>{special ? m.build_special_sample_title() : m.build_sample_title()}</h1>
   <p>{m.build_sample_intro()}</p>
   <Magazine
     labels={buildLabels()}
-    issue={SAMPLE}
+    issue={special ? blank() : SAMPLE}
     month="2027-02"
     number={1}
     lang={pageLang()}
     {pictures}
     sample={true}
+    {special}
   />
 </BaseLayout>

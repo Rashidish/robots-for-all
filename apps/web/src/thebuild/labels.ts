@@ -16,7 +16,10 @@ const KEEP = [
   'total',
   'next',
   'sheets',
-  'pages'
+  'pages',
+  'event',
+  'date',
+  'rule'
 ];
 
 export function buildLabels(): Record<string, string> {

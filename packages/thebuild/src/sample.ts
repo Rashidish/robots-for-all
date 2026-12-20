@@ -1,6 +1,7 @@
 // A sample learners' edition: the hand-off mock-up's made-up February 2027 issue (no real people,
 // schools or sources). Used by the tests, the page screenshots and the drafts preview.
 import type { Learners } from './issue';
+import type { Special } from './special';
 
 export const SAMPLE: Learners = {
   cover: {
@@ -183,6 +184,99 @@ export const SAMPLE: Learners = {
     teaser: {
       headline: 'Robots that grow food',
       deck: 'Plus the March missions, and the best builds you sent us. Out on 1 March.'
+    }
+  }
+};
+
+/**
+ * A made-up special edition (TB-21) for review and the page screenshots on the drafts site: an
+ * invented final on the Dark tunnel world, invented team nicknames and clubs, no real children.
+ */
+export const SPECIAL_SAMPLE: Special = {
+  kind: 'special',
+  event: { name: 'Rhino Patrol Final', date: '2027-02-20', world: 'dark-tunnel' },
+  cover: {
+    line: 'Sparks win the final',
+    deck: 'Twelve teams, one dark tunnel and a stop just 2 cm from the wall'
+  },
+  story: {
+    headline: 'A stop to remember',
+    standfirst: 'The final came down to one run in the dark, and a robot that trusted its sensor.',
+    body:
+      'Twelve teams brought their patrol robots to the final on Saturday. Every robot had the same ' +
+      'job: drive into the dark tunnel and stop inside it without touching the far wall.\n\n' +
+      'Most teams slowed down as the light dropped. Sparks did the opposite. Their robot drove at ' +
+      'full speed and read its distance sensor ten times a second, so it could stop late and stop ' +
+      'straight.\n\n' +
+      'The judges timed every run twice. Sparks stopped inside the tunnel in 6.2 seconds, half a ' +
+      'second ahead of Gear Heads, who came second.',
+    numbers: [
+      { value: '12', label: 'teams' },
+      { value: '3', label: 'missions' },
+      { value: '0.5 s', label: 'winning margin' },
+      { value: '2 cm', label: 'from the wall' }
+    ],
+    quote: 'We tested it in a cupboard at school until it stopped every time.',
+    quoteBy: 'Sparks',
+    tips: [
+      'Read the sensor often: ten times a second is better than once.',
+      'Test in the dark, not only on a bright table.',
+      'Stop straight: slow the wheels together, not one at a time.'
+    ]
+  },
+  run: {
+    missions: ['Drive into the tunnel', 'Stop inside it', 'Do not touch the far wall'],
+    scoring: 'Fastest stop inside the tunnel wins; touching the wall adds 5 seconds.',
+    size: { w: 2000, h: 800 },
+    trail: [
+      { x: 150, y: 400 },
+      { x: 500, y: 400 },
+      { x: 900, y: 402 },
+      { x: 1300, y: 405 },
+      { x: 1600, y: 404 },
+      { x: 1760, y: 402 }
+    ],
+    results: [
+      { rank: 1, team: 'Sparks', where: 'Sample Primary', time: '0:06.2', points: '30' },
+      { rank: 2, team: 'Gear Heads', where: 'Example Robotics Club', time: '0:06.7', points: '30' },
+      { rank: 3, team: 'Rhino Riders', where: 'Sample High', time: '0:07.9', points: '25' },
+      {
+        rank: 4,
+        team: 'Learner from Sample Primary',
+        where: 'Sample Primary',
+        time: '0:08.4',
+        points: '25'
+      },
+      {
+        rank: 5,
+        team: 'Tunnel Vision',
+        where: 'Example Library Club',
+        time: '0:09.0',
+        points: '20'
+      },
+      { rank: 6, team: 'Bolt', where: 'Sample High', time: '0:11.3', points: '15' }
+    ]
+  },
+  back: {
+    record: 'Fastest stop: Sparks, 0:06.2',
+    teams: [
+      'Sparks',
+      'Gear Heads',
+      'Rhino Riders',
+      'Learner from Sample Primary',
+      'Tunnel Vision',
+      'Bolt',
+      'Night Owls',
+      'Cardboard Crew',
+      'The Cranks',
+      'Beep Squad',
+      'Wheelies',
+      'Patrol Pals'
+    ],
+    next: {
+      headline: 'Next: the Grid Delivery cup',
+      deck: 'Deliver three parcels across the grid in under a minute. Practise now.',
+      link: { label: 'Competitions', href: '/competitions/' }
     }
   }
 };
