@@ -591,6 +591,16 @@ export const RPC = new Set([
   'take_down_my_shared_template',
   'listed_event_templates',
   'count_shared_template_use',
+  // EV-l2a: co-hosted events (migration 0305).
+  'event_cohosts',
+  'invite_cohost',
+  'remove_cohost',
+  'join_as_cohost',
+  'leave_cohost',
+  'set_brand_lead',
+  'my_cohosted_events',
+  'cohost_report',
+  'event_hosts',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',
