@@ -118,6 +118,23 @@ describe('security headers', () => {
         expect(perms).toContain('microphone=(self)');
       }
     });
+
+    it('allows the camera and the face check (WebAssembly) on the camera trainer only', () => {
+      for (const path of ['/ai/camera/*', '/:lang/ai/camera/*']) {
+        const perms = block(path)['permissions-policy'] ?? '';
+        expect(perms.replace('usb=(self)', 'usb=()').replace('camera=(self)', 'camera=()')).toBe(
+          all['permissions-policy']
+        );
+        expect(perms).toContain('camera=(self)');
+        expect(perms).toContain('microphone=()');
+        expect(block(path)['content-security-policy']).toBe(
+          (all['content-security-policy'] ?? '').replace(
+            "script-src 'self'",
+            "script-src 'self' 'wasm-unsafe-eval'"
+          )
+        );
+      }
+    });
   });
 
   describe('on-screen micro:bit (/simulator/*)', () => {

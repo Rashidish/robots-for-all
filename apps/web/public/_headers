@@ -46,6 +46,20 @@
 /:lang/ai/sound/*
   ! Permissions-Policy
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+# The camera trainer (AI-13) also allows the camera for our own site, and runs the face check
+# from submissions in WebAssembly ('wasm-unsafe-eval', WebAssembly only; JavaScript eval stays
+# blocked): pictures become numbers on the phone and are never kept; pictures with faces are left
+# out. The live camera view needs no media-src (it is not a URL).
+/ai/camera/*
+  ! Content-Security-Policy
+  ! Permissions-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
+/:lang/ai/camera/*
+  ! Content-Security-Policy
+  ! Permissions-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), usb=(self), serial=(), bluetooth=(), payment=(), browsing-topics=()
 
 # The code panel (electronics lab EL-27): the code editor at /code/lab/ is shown inside the lab
 # page, so it may be framed by our own pages only. The code editor's policy otherwise.

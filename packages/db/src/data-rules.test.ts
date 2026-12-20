@@ -23,6 +23,8 @@ const ANON_TABLES = ['module_limits', 'module_subs', 'modules'];
  */
 const ANON_FUNCTIONS = [
   'accept_staff_invitation',
+  // AI-h1: whether the camera trainer is open, so the page can say "sign in" (migration 0321).
+  'ai_camera_check',
   // AI-g1: whether the sound trainer is open, so the page can say "sign in" (migration 0318).
   'ai_sound_check',
   'add_staff',
@@ -284,6 +286,7 @@ describe('the data rules for every table and function (RS-17)', () => {
     // apart from the public switches that say whether a feature is on (and the children's voice
     // consent notice, public wording; BT-C, migration 0259).
     const SWITCHES = new Set([
+      'ai_camera_check',
       'ai_sound_check',
       'children_voice_notice',
       'children_voice_on',

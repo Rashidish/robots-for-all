@@ -1,0 +1,50 @@
+---
+// The camera trainer (docs/specs/ai-lab.md AI-13, §4): teach the AI things with the phone's
+// camera, test it live. Each picture is turned into numbers on the phone and never kept; pictures
+// with a face are left out (AI-6, AI-13). Shown with the AI Lab switch; the trainer itself asks
+// the database first (ai_camera_check).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AiCounting from '../../../components/ai/AiCounting.astro';
+import { m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+
+const open = aiLabShown();
+// The trainer's words; placeholders stay for the trainer to fill in (e.g. "{n}").
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('ai_'))
+    .map(([key, message]) => [
+      key,
+      (message as (i: Record<string, string>) => string)({ n: '{n}', name: '{name}' })
+    ])
+);
+---
+
+<BaseLayout title={m.ai_camera_title()}>
+  <h1>{m.ai_camera_title()}</h1>
+  <AiCounting />
+  {open ? (
+    <>
+      <p>{m.ai_camera_intro()}</p>
+      <div class="ai-camera" data-labels={JSON.stringify(labels)}>
+        <p class="muted">{m.ai_loading()}</p>
+      </div>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.querySelector<HTMLElement>('.ai-camera');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void Promise.all([
+      import('svelte'),
+      import('../../../components/ai/CameraTrainer.svelte')
+    ]).then(([{ mount }, { default: CameraTrainer }]) => {
+      target.replaceChildren();
+      mount(CameraTrainer, { target, props: { labels } });
+    });
+  }
+</script>

@@ -334,6 +334,12 @@ export const RPC = new Set([
   'children_voice_notice',
   'my_children_build_voice',
   'set_build_voice_consent',
+  // AI-h1: the camera trainer's gate, the parent's consent and the class switch (migration 0321).
+  'ai_camera_check',
+  'ai_camera_notice',
+  'my_children_ai_camera',
+  'set_ai_camera_consent',
+  'set_class_ai_camera',
   // AI-g1: the sound trainer's gate, the parent's consent and the class switch (migration 0318).
   'ai_sound_check',
   'ai_sound_notice',

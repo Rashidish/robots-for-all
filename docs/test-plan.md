@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.88 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 4.89 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -226,6 +226,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B496 | **Children's names at events: the request** (EN-a; once the lawyer has signed off `child_names_at_events`): as a club's organiser, on a phone, open *Children's names at this event* from the event card, ask for first names on the results with a real reason; as the data protection officer in the back office, *Names at events*, approve it with a shorter time and check the organiser sees the reason; ask again for a body outside South Africa and check it can't be approved. With the switch off, the link and the form are gone. |
 | B497 | **Children's names at events: the parent's Yes** (EN-b; once the lawyer has signed off `child_names_at_events`): after B496's approval, as the parent of an entrant child, on a phone, check the inbox message, open the account page and say Yes under *Name at <event>*; as another signed-in adult open the event's results and see the first name; signed out, see the nickname. Stop it as the parent and check the results go back to the nickname. Check two children with the same nickname both stay nicknames, and that the organiser sees the count. |
 | B498 | **Children's names on the big screen and printed sheets** (EN-b2; after B497, with the approval listing the big screen and printed sheets): signed in as the organiser, open the big screen on a projector and check the child's first name; open the exports, print the team list and check the name on paper; download the CSV and check it holds the nickname. As a parent tap Stop and check the big screen goes back to the nickname within five minutes. |
+| B499 | **Camera trainer** (AI-h1; once `ai_lab_camera` is on): on a low-end Android phone, open `/ai/camera/`, start the camera (the back one), check the *Camera on* light, teach *can* and *bottle* with five pictures each in daylight, train it and check *Watch live* tells them apart; point it at a person's face and check the picture is left out with the message; switch app and check the camera light goes off. Turn on airplane mode before the first visit and check it says the face check couldn't load. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -683,6 +684,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.78 | 2026-12-19 | B488: new home page |
 | 4.84 | 2026-12-20 | B494: the sound trainer |
 | 4.85 | 2026-12-20 | B495: the sound trainer switches |
+| 4.89 | 2026-12-20 | B499: the camera trainer |
 | 4.88 | 2026-12-20 | B498: children's names on the big screen and printed sheets |
 | 4.87 | 2026-12-20 | B497: children's names at events, the parent's Yes |
 | 4.86 | 2026-12-20 | B496: children's names at events, the request |
