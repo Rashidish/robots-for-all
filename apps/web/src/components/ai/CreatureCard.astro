@@ -1,0 +1,80 @@
+---
+// A "train your partner" picture card (docs/specs/ai-lab.md AI-22): a creature drawn from its
+// features, with no words. The number in the corner is the only mark, so the teacher's key can
+// name the card.
+import type { Creature } from '../../ai/unplugged';
+
+interface Props {
+  creature: Creature;
+}
+const { creature: c } = Astro.props;
+const tall = c.body === 'tall';
+// The body: a circle or a tall rounded box, centred at x 50.
+const top = tall ? 22 : 34;
+const bottom = 78;
+const legXs = c.legs === 4 ? [30, 42, 58, 70] : [40, 60];
+const spots = [
+  [40, 58],
+  [60, 58],
+  [50, 68],
+  [38, 70],
+  [62, 70]
+];
+// Below the eyes on both bodies.
+const stripes = [54, 61, 68];
+---
+
+<svg viewBox="0 0 100 100" class="creature" aria-hidden="true" data-picture="not an icon">
+  {legXs.map((x) => (
+    <rect class="ink" x={x - 3} y={bottom - 4} width="6" height="18" rx="3" />
+  ))}
+  {tall ? (
+    <rect class="body" x="28" y={top} width="44" height={bottom - top} rx="20" />
+  ) : (
+    <circle class="body" cx="50" cy="56" r="24" />
+  )}
+  {c.ears === 'pointy' ? (
+    <>
+      <path class="ink" d={`M34 ${top + 8} L36 ${top - 10} L46 ${top + 2} Z`} />
+      <path class="ink" d={`M66 ${top + 8} L64 ${top - 10} L54 ${top + 2} Z`} />
+    </>
+  ) : (
+    <>
+      <circle class="ink" cx="36" cy={top + 2} r="7" />
+      <circle class="ink" cx="64" cy={top + 2} r="7" />
+    </>
+  )}
+  {c.pattern === 'spots' && spots.map(([x, y]) => <circle class="ink" cx={x} cy={y} r="4" />)}
+  {c.pattern === 'stripes' &&
+    stripes.map((y) => <rect class="ink" x="34" y={y} width="32" height="4" rx="2" />)}
+  <circle class="eye" cx="43" cy={top + 14} r="4" />
+  <circle class="eye" cx="57" cy={top + 14} r="4" />
+  <circle class="ink" cx="43" cy={top + 14} r="1.8" />
+  <circle class="ink" cx="57" cy={top + 14} r="1.8" />
+</svg>
+
+<style>
+  .creature {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .body {
+    fill: var(--color-soft);
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+  .ink {
+    fill: var(--color-text);
+  }
+  .eye {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+  @media print {
+    .body {
+      fill: none;
+    }
+  }
+</style>

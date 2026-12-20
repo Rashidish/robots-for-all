@@ -113,6 +113,22 @@ export const MEASURES: readonly Measure[] = [
     counting: 'sum'
   },
   {
+    id: 'ai_models',
+    label: 'AI models trained',
+    definition:
+      'AI Lab models, per kind of model (movement, drawing, words, sensors, prediction, maze, …) and what happened (Kind: trained, or sent to the code editor) and language. Anonymous: counted once per page on the phone and sent signed out, only noting whether a learner or an adult was signed in. Never samples, words, sounds or pictures (AI-26).',
+    splits: ['item', 'kind', 'language', 'user_type'],
+    counting: 'sum'
+  },
+  {
+    id: 'event_arrivals',
+    label: 'People arriving at events',
+    definition:
+      'People checked in at events by their event pass, per kind of pass (Item: team or staff) and how it was scanned (Kind: scan, print or self check-in). A team pass counts the members ticked present. A second arrival the same day is not counted. Anonymous: no names, events or devices (EV-38).',
+    splits: ['item', 'kind'],
+    counting: 'sum'
+  },
+  {
     id: 'paper_sheets',
     label: 'Paper used (A4 sheets)',
     definition:

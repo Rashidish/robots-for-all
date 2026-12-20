@@ -1,5 +1,5 @@
 // AI Lab (docs/specs/ai-lab.md): the trainers a lesson can name in `ai: []` (AI-5), one per kind
-// of example the learner gives. The AI topics (content/ai, AI-f) join this list when they come.
+// of example the learner gives. A lesson's `ai: []` also names AI topics (content/ai, AI-19).
 // Sound and camera sit behind their own modules and legal switches (AI-12, AI-13).
 import { z } from 'astro/zod';
 
@@ -15,5 +15,9 @@ export const AI_TRAINERS = [
 
 export type AiTrainer = (typeof AI_TRAINERS)[number];
 
-/** An id in a lesson's `ai: []`: a trainer (topics come with AI-f). */
-export const aiId = z.enum(AI_TRAINERS);
+/** A trainer id in a lesson's `ai: []`. */
+export const aiTrainerId = z.enum(AI_TRAINERS);
+
+/** Whether an id in a lesson's `ai: []` names a trainer (otherwise it names an AI topic). */
+export const isTrainer = (id: string): id is AiTrainer =>
+  (AI_TRAINERS as readonly string[]).includes(id);

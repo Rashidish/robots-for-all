@@ -170,6 +170,83 @@ test('the big screen shows now, next and on deck, and keeps the last state offli
   await expect(page.getByRole('region', { name: 'Table 1' })).toContainText('Bolts');
 });
 
+// Projector mode (event builder EV-51): ?full=1 opens the big screen over the whole window, with
+// no site header or menu, text sized to the screen, the screen kept awake, and a way back.
+for (const size of [
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 }
+]) {
+  test(`the big screen in projector mode at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.addInitScript(() => {
+      const w = window as unknown as { wakeAsks: number };
+      w.wakeAsks = 0;
+      Object.defineProperty(navigator, 'wakeLock', {
+        value: {
+          request: () => {
+            w.wakeAsks += 1;
+            return Promise.resolve({ release: () => Promise.resolve() });
+          }
+        }
+      });
+    });
+    await page.route('**/db/**', async (route) => {
+      const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+      const reply = (body: unknown) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      if (fn === 'competition_display')
+        return reply({
+          name: 'Rhino Patrol Challenge',
+          format: 'robot_timed',
+          tables: 2,
+          cycle_seconds: 120,
+          confirmed: false,
+          slots: [
+            { arena: 1, slot: 1, starts_at: at(-1), kind: 'run', run: 1, team: 'Bolts' },
+            { arena: 2, slot: 1, starts_at: at(-1), kind: 'run', run: 1, team: 'Nuts' }
+          ]
+        });
+      if (fn === 'competition_leaderboard') return reply([]);
+      return reply(null);
+    });
+    await page.goto(`/competitions/screen/?c=${ID}&full=1`);
+    const screen = page.getByTestId('big-screen');
+    await expect(screen.getByRole('region', { name: 'Table 2' })).toContainText('Nuts');
+    // It covers the window: the top-left corner and the bottom are the big screen, not the site.
+    const covers = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('[data-testid="big-screen"]');
+        const corners = [
+          [5, 5],
+          [window.innerWidth - 5, window.innerHeight - 5]
+        ];
+        return corners.every(([x, y]) => el?.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
+      });
+    expect(await covers()).toBe(true);
+    // Large text: the timer is at least a tenth of the screen's height.
+    const timer = await screen.locator('.timer').first().boundingBox();
+    expect(timer?.height ?? 0).toBeGreaterThan(size.height / 10);
+    // Both tables fit on the screen without scrolling.
+    expect(
+      await screen.evaluate(
+        (el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth
+      )
+    ).toBe(true);
+    expect(await page.evaluate(() => (window as unknown as { wakeAsks: number }).wakeAsks)).toBe(1);
+
+    // Escape leaves projector mode (in the browser's own full-screen view, its Escape does).
+    await page.keyboard.press('Escape');
+    await expect(page).not.toHaveURL(/full=1/);
+    expect(await covers()).toBe(false);
+    await page.getByTestId('screen-full').click();
+    await expect(page).toHaveURL(/full=1/);
+    expect(await covers()).toBe(true);
+    await page.getByTestId('screen-full-exit').click();
+    await expect(page).not.toHaveURL(/full=1/);
+    expect(await covers()).toBe(false);
+  });
+}
+
 // Voice VO-d5: the big screen says the countdown once someone turns Sound on (and only then).
 test('the big screen says "One minute left" once Sound is on', async ({ page }) => {
   await page.addInitScript(() => {

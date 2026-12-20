@@ -1,0 +1,37 @@
+---
+// Event builder EV-39, EV-46, EV-48 (docs/specs/event-builder.md §4.4): the organiser's tickets for
+// an event, /competitions/tickets/?c=<id>. Signed in as the event's organiser (a competition
+// manager for our own events); the database checks it.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { m } from '../../i18n';
+import { competitionsShown } from '../../site';
+
+const open = competitionsShown();
+const labels = Object.fromEntries(
+  Object.entries(m)
+    .filter(([key]) => key.startsWith('comp_'))
+    .map(([key, message]) => [key, (message as () => string)()])
+);
+---
+
+<BaseLayout title={m.comp_tkt_title()}>
+  <h1>{m.comp_tkt_title()}</h1>
+  <p>{m.comp_tkt_intro()}</p>
+  {open ? (
+    <div id="tickets" data-labels={JSON.stringify(labels)}>
+      <p>{m.comp_loading()}</p>
+    </div>
+  ) : (
+    <p>{m.comp_closed()}</p>
+  )}
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('tickets');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../../competitions/event-start').then(({ start }) =>
+      start(target, labels, 'tickets')
+    );
+  }
+</script>

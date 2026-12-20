@@ -36,6 +36,10 @@ const unique = <T>(xs: readonly T[]) => new Set(xs).size === xs.length;
 /** What a block does in an event: how it scores, or what it adds around the scoring. */
 export type BlockRole = 'entry' | 'scoring' | 'event_day' | 'results';
 
+/** Who uses a block's screens on the day (event builder EV-56, EV-57). */
+export const BLOCK_USERS = ['organiser', 'desk', 'judge', 'big_screen'] as const;
+export type BlockUser = (typeof BLOCK_USERS)[number];
+
 export interface Block<S extends z.ZodTypeAny = z.ZodTypeAny> {
   id: string;
   version: number;
@@ -44,6 +48,15 @@ export interface Block<S extends z.ZodTypeAny = z.ZodTypeAny> {
   about: string;
   /** Screens it adds (for the builder's summary). */
   screens: readonly string[];
+  /** Who uses its screens (EV-57). */
+  uses: readonly BlockUser[];
+  /**
+   * Whether it collects or shows children's data: its fixed rules show in the cart (EV-61) and
+   * its schema holds the limits, so no organiser can turn them off.
+   */
+  children: boolean;
+  /** The exports and post-event report statistics it feeds (EXPORT_FILES, REPORT_FILLS; EV-57). */
+  feeds: readonly string[];
   /** What it records. */
   records: readonly string[];
   /** Blocks this one needs in the same template (each by id). */
@@ -67,6 +80,9 @@ export const registration = block({
   about:
     'Who may enter: platform teams (classes, clubs, families, as today), team size, brackets and entry (own, invited or open).',
   screens: ['set-up form', 'invitations', 'team list'],
+  uses: ['organiser'],
+  children: true,
+  feeds: ['team_list', 'participation', 'teams', 'participants', 'female', 'male', 'schools'],
   records: ['teams and their members (Learner IDs, never names on public pages)'],
   requires: [],
   excludes: [],
@@ -91,6 +107,9 @@ export const simulatorEntries = block({
   about:
     "Entries run in the simulator (CPT-2): a world or course, a season's courses, or a maze drawn for the day; each entry rerun headless and checked (CP-5a).",
   screens: ['enter from the editor', 'leaderboard', 'runs to check'],
+  uses: ['organiser', 'big_screen'],
+  children: true,
+  feeds: ['results', 'rounds_scored'],
   records: ['entries: the program, its run, seed and inputs', 'rerun results'],
   requires: ['registration'],
   excludes: [],
@@ -109,6 +128,9 @@ export const checkIn = block({
   role: 'event_day',
   about: 'Team check-in at the venue (CPT-4b); works offline.',
   screens: ['check-in', 'big screen'],
+  uses: ['desk', 'big_screen'],
+  children: true,
+  feeds: ['teams_arrived'],
   records: ['who arrived, and when'],
   requires: ['registration'],
   excludes: [],
@@ -122,6 +144,9 @@ export const inspection = block({
   about:
     'Robot inspection before the first run: passed, fix and come back, or failed with a reason (CPT-4b).',
   screens: ['inspection checklist'],
+  uses: ['desk'],
+  children: false,
+  feeds: ['teams_passed_inspection'],
   records: ['each team’s inspection result and reason'],
   requires: ['check_in'],
   excludes: [],
@@ -139,6 +164,9 @@ export const timedRun = block({
   about:
     'A timed run (CPT-4): the time plus a penalty per fault, or did not finish; ranked by the best run.',
   screens: ['judge: timer and penalties', 'micro:bit timing gate', 'leaderboard'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: ['results', 'rounds_scored'],
   records: ['each run’s time, penalties and did-not-finish, by judge'],
   requires: ['registration', 'inspection'],
   excludes: [],
@@ -157,6 +185,9 @@ export const rubric = block({
   about:
     'A showcase judged with a rubric (CPT-4): each criterion 0 to its maximum; totals far apart are flagged for the head judges.',
   screens: ['judge: rubric', 'head judges'],
+  uses: ['judge'],
+  children: false,
+  feeds: ['results', 'judging_panel', 'judges'],
   records: ['each judge’s rubric per run'],
   requires: ['registration', 'inspection'],
   excludes: [],
@@ -178,6 +209,9 @@ export const matchPlay = block({
   about:
     'Robot matches (CPT-4c): groups (or none), then a knockout with byes to the top seeds and an optional third-place match.',
   screens: ['referee: match result', 'groups and knockout', 'big screen'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: ['results', 'rounds_scored'],
   records: ['each match’s result, score and penalties'],
   requires: ['registration', 'inspection'],
   excludes: ['timed_run', 'rubric'],
@@ -200,6 +234,9 @@ export const awards = block({
   about:
     'Places from the ranking, and awards beyond placings chosen by the judges after interviews (CPT-4d, CPT-5).',
   screens: ['judging sessions', 'deliberation', 'results'],
+  uses: ['organiser'],
+  children: true,
+  feeds: ['winners'],
   records: ['places and awards, confirmed by the organiser'],
   requires: ['registration'],
   excludes: [],
@@ -216,6 +253,9 @@ export const certificates = block({
   role: 'results',
   about: 'Certificates for places, awards and taking part, in our design (CPT-5).',
   screens: ['certificates'],
+  uses: ['organiser'],
+  children: true,
+  feeds: [],
   records: ['certificates issued'],
   requires: ['registration'],
   excludes: [],
@@ -285,6 +325,9 @@ export const registrationV2 = block({
   about:
     'Who may enter: platform teams and/or guest teams without accounts (behind the guest_teams legal switch), 1 to 8 members, the fields asked from a fixed list, a coach of 18 or over, a deadline, a maximum and the organiser’s approval.',
   screens: ['registration form', 'team list', 'approval'],
+  uses: ['organiser'],
+  children: true,
+  feeds: ['team_list', 'participation', 'teams', 'participants', 'female', 'male', 'schools'],
   records: [
     'teams; guest members’ names and birth years encrypted, deleted 12 months after the event'
   ],
@@ -333,6 +376,9 @@ export const categories = block({
   about:
     'Categories by birth year or age (oldest member decides), each with its own range; teams compete only within their category.',
   screens: ['category on the team list', 'rankings per category'],
+  uses: ['organiser'],
+  children: false,
+  feeds: ['categories'],
   records: ['each team’s category'],
   requires: ['registration'],
   excludes: [],
@@ -371,6 +417,9 @@ export const consents = block({
   about:
     'The consents each participant needs before their team can start, a parent’s for children, recorded with the time and the wording version.',
   screens: ['consent form', 'missing consents on the team list'],
+  uses: ['organiser', 'desk'],
+  children: true,
+  feeds: [],
   records: ['each participant’s consents, when, by whom (participant or parent) and wording'],
   requires: ['registration'],
   excludes: [],
@@ -410,6 +459,9 @@ export const roundTimer = block({
   about:
     'A round timer on the referee’s phone and the big screen: length, countdown or count-up, timer before robots, what a reset does, early stop.',
   screens: ['referee: timer', 'big screen: timer'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: [],
   records: ['each round’s start, resets and stop time'],
   requires: ['registration'],
   excludes: [],
@@ -491,6 +543,9 @@ export const missionSheet = block({
   about:
     'A mission score sheet: items with points per count (and a maximum), bonuses with conditions and penalties, per category; the referee enters counts and the total is computed.',
   screens: ['referee: score sheet', 'printed score sheet', 'big screen: round scores'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: ['results', 'rounds_scored'],
   records: ['each round’s counts per item and penalty, by referee (totals recomputed from them)'],
   requires: ['registration', 'inspection'],
   excludes: ['timed_run', 'rubric', 'match_play'],
@@ -542,6 +597,9 @@ export const fieldDraw = block({
   about:
     'Random positions for game pieces, drawn each round or once, the same on both halves when mirrored; shown to referees and on the big screen.',
   screens: ['referee: field set-up', 'big screen: field set-up'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: [],
   records: ['each draw: its seed and the positions'],
   requires: ['registration'],
   excludes: [],
@@ -579,6 +637,9 @@ export const fieldDrawV2 = block({
   about:
     'Random positions for game pieces, drawn each round or once, the same on both halves when mirrored, for every team or only the categories listed; shown to referees and on the big screen.',
   screens: ['referee: field set-up', 'big screen: field set-up'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: [],
   records: ['each draw: its seed and the positions'],
   requires: ['registration'],
   excludes: [],
@@ -628,6 +689,9 @@ export const accreditation = block({
   about:
     'Printable badges per role (participant, coach, referee, judge, organiser, volunteer) with the event name, role and team name; no surnames or photos.',
   screens: ['printed badges'],
+  uses: ['desk'],
+  children: false,
+  feeds: [],
   records: ['badges printed per role (counts only)'],
   requires: ['check_in'],
   excludes: [],
@@ -684,6 +748,9 @@ export const inspectionV2 = block({
   about:
     'Robot inspection before the first run from the template’s checklist: yes/no items and measurements with limits, which fail a robot, and re-inspection after a fix.',
   screens: ['inspection checklist', 'printed checklist'],
+  uses: ['desk'],
+  children: false,
+  feeds: ['teams_passed_inspection'],
   records: ['each team’s answers per item, the result and the attempt'],
   requires: ['check_in'],
   excludes: [],
@@ -708,6 +775,9 @@ export const practice = block({
   about:
     'Practice slots on practice boards before the rounds; an absent team’s slot passes to the next team.',
   screens: ['practice schedule', 'big screen: practice'],
+  uses: ['organiser', 'big_screen'],
+  children: false,
+  feeds: [],
   records: ['each practice slot: board, time and team'],
   requires: ['check_in'],
   excludes: [],
@@ -732,6 +802,9 @@ export const boards = block({
   about:
     'Competition boards: one team at a time, or two on paired halves with random balanced pairing; teams rotate between boards from round to round.',
   screens: ['round schedule', 'big screen: who plays where'],
+  uses: ['organiser', 'big_screen'],
+  children: false,
+  feeds: [],
   records: ['each round’s pairs and boards, with the seed'],
   requires: ['registration'],
   excludes: ['match_play'],
@@ -765,6 +838,9 @@ export const qualifying = block({
   about:
     'Qualifying rounds and the ranking: best round, sum, average or best n, then the tie-breakers in order (highest round, total, fewest absences, fewest penalties, draw by lot).',
   screens: ['ranking', 'big screen: ranking'],
+  uses: ['organiser', 'big_screen'],
+  children: false,
+  feeds: ['results'],
   records: ['the ranking and the tie-breaker that decided each tie'],
   // Rounds scored in points; timed runs and showcases keep their own ranking.
   requires: ['registration', 'mission_sheet'],
@@ -799,6 +875,9 @@ export const knockoutScore = block({
   about:
     'A knockout from the qualifying ranking: top 4, 8 or 16, crossed (1 v last); higher score wins; a tie is replayed, then the better qualifying rank wins; optional third place.',
   screens: ['knockout bracket', 'big screen: knockout'],
+  uses: ['judge', 'big_screen'],
+  children: false,
+  feeds: ['results', 'winners'],
   records: ['each heat’s scores, replays and winner'],
   requires: ['qualifying'],
   excludes: ['match_play'],
@@ -840,6 +919,9 @@ export const branding = block({
   about:
     "The organiser's and any outside body's logos and colour on the event's pages, big screen, badges, sheets and certificates, with Robots For All smaller as the service provider.",
   screens: ['branding (organiser)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
   records: ["the event's logos and colour"],
   requires: ['registration'],
   excludes: [],
@@ -863,6 +945,9 @@ export const awardsV2 = block({
   about:
     'Places per category with their names, and awards beyond placings chosen by the judges, with a limit per team when the outside body sets one (EV-24).',
   screens: ['judging sessions', 'deliberation', 'results'],
+  uses: ['organiser'],
+  children: true,
+  feeds: ['winners'],
   records: ['places and awards, confirmed by the organiser'],
   requires: ['registration'],
   excludes: [],
@@ -887,6 +972,9 @@ export const certificatesV2 = block({
   about:
     "Certificates for places, awards and taking part, in our design or the branding pack's, or off when an outside body issues its own (EV-25).",
   screens: ['certificates'],
+  uses: ['organiser'],
+  children: true,
+  feeds: [],
   records: ['certificates issued'],
   requires: ['registration'],
   excludes: [],
@@ -941,6 +1029,9 @@ export const exportsBlock = block({
   about:
     "The team list, results, winners, judging panel and participation counts (with gender) for the organiser to download, and a post-event report under the outside body's headings (EV-27).",
   screens: ['exports (organiser)'],
+  uses: ['organiser'],
+  children: true,
+  feeds: [],
   records: ['each export, in the audit log'],
   requires: ['registration'],
   excludes: [],

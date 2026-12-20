@@ -7,6 +7,12 @@ export interface CheckoutOrder {
   amountCents: number;
   /** Where the provider sends the adult back to (our own order page). */
   returnUrl: string;
+  /**
+   * An outside organiser's event (event builder EV-42, EV-46): the money goes to the organiser's
+   * own account at the provider, and our booking fee comes off as a split payment when the
+   * provider can split (otherwise we invoice the organiser monthly and take nothing here).
+   */
+  payee?: { account: string; splitFeeCents: number };
 }
 
 export interface Checkout {
@@ -22,9 +28,26 @@ export interface WebhookResult {
   amountCents: number;
 }
 
+/** A refund of (part of) a payment the provider took (event builder EV-45). */
+export interface RefundRequest {
+  /** The provider's id for the payment being refunded. */
+  paymentRef: string;
+  amountCents: number;
+  /** Our refund's id: the provider is asked to treat a repeat with it as the same refund. */
+  refundId: string;
+}
+
+export interface RefundResult {
+  ok: boolean;
+  /** The provider's id for the refund (or for the refusal). */
+  ref: string;
+}
+
 export interface Provider {
   name: string;
   createCheckout(order: CheckoutOrder): Promise<Checkout>;
+  /** Gives money back on a payment; card details are never needed. */
+  refund(request: RefundRequest): Promise<RefundResult>;
   /** The webhook's result if its signature checks out; null otherwise. */
   readWebhook(request: Request): Promise<WebhookResult | null>;
 }
@@ -72,6 +95,12 @@ export function testProvider(secret: string, newId: () => string): Provider {
         sig
       });
       return { url: `/shop/test-pay?${q}`, sessionId };
+    },
+    // No money moves. A payment whose id ends in "fail" is refused, so the failure path can be
+    // tried end to end.
+    async refund(r) {
+      const ok = !r.paymentRef.endsWith('fail');
+      return { ok, ref: `test_refund_${r.refundId.slice(0, 8)}` };
     },
     async readWebhook(request) {
       const body = await request.text();

@@ -1,0 +1,10 @@
+{
+  "id": "robot-coach",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": ["p2-learner-01"]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

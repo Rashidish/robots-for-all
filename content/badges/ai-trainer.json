@@ -1,0 +1,10 @@
+{
+  "id": "ai-trainer",
+  "rule": {
+    "kind": "lessons_all",
+    "lessons": ["p2-moves-01"]
+  },
+  "status": "draft",
+  "ai_generated": true,
+  "reviewed_by": null
+}

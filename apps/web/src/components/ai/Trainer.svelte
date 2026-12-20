@@ -33,6 +33,7 @@
   import { currentLearner } from '../../learner/sessions';
   import LedPicture from './LedPicture.svelte';
   import { sendToCode } from '../../ai/to-code';
+  import { countAiModel } from '../../ai/counts';
   import GuessLink from './GuessLink.svelte';
   import { AI_ON_MICROBIT } from '../../../../../packages/blocks/src/ai';
 
@@ -169,6 +170,7 @@
   function doTrain() {
     if (problems.length) return;
     model = train(trainer, $state.snapshot(classes), $state.snapshot(samples));
+    countAiModel(trainer, 'trained');
     step = 'test';
     clear += 1;
     note = t('ai_trained');
@@ -209,6 +211,7 @@
       note = t('ai_use_in_code_failed');
       return;
     }
+    countAiModel(trainer, 'to_code');
     const lang = /^\/[a-z]{2,3}(?=\/ai\/)/.exec(window.location.pathname)?.[0] ?? '';
     window.location.href = `${lang}/code/#ai`;
   }

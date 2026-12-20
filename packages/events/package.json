@@ -6,6 +6,9 @@
   "type": "module",
   "exports": {
     ".": "./src/template.ts",
-    "./blocks": "./src/blocks.ts"
+    "./blocks": "./src/blocks.ts",
+    "./services": "./src/services.ts",
+    "./cart": "./src/cart.ts",
+    "./preview": "./src/preview.ts"
   }
 }

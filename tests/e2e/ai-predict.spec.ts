@@ -7,7 +7,8 @@ test('a learner fits a line to a growing plant and predicts the next day', async
   await page.getByRole('link', { name: 'Predict with numbers' }).click();
   await expect(page.getByRole('heading', { name: 'Predict with numbers', level: 1 })).toBeVisible();
   page.on('request', (r) => {
-    if (r.method() !== 'GET') sent.push(r.url());
+    // The anonymous model count (AI-26) is the only thing allowed out; ai-words checks it.
+    if (r.method() !== 'GET' && !r.url().endsWith('/rpc/count_ai_models')) sent.push(r.url());
   });
   const lab = page.getByTestId('ai-predict');
   await expect(lab.getByText('Fill in at least 3 rows')).toBeVisible();

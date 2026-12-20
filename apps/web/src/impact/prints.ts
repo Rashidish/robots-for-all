@@ -14,7 +14,8 @@ export type PrintKind =
   | 'badge_poster'
   | 'guide_sheet'
   | 'care_poster'
-  | 'pinout_card';
+  | 'pinout_card'
+  | 'ai_unplugged';
 
 export interface PrintEvent {
   item: string;

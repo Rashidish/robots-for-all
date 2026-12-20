@@ -1,12 +1,15 @@
 // Lives at the repository root: "wrangler pages deploy" (run from the root) picks up ./functions.
 // Cloudflare Pages Function: /db/* → Supabase, for allowed requests only (ADR-0017).
-// Secrets (Cloudflare Pages settings): SUPABASE_URL, SUPABASE_ANON_KEY. Without them the
+// Secrets (Cloudflare Pages settings): SUPABASE_URL, SUPABASE_ANON_KEY (and DRAFTS_SITE_KEY on the
+// drafts deployment only). Without them the
 // function answers 503, so the site works unchanged until accounts are set up.
 import { allowedPath, FORWARDED_HEADERS } from '../../apps/web/src/account/proxy';
 
 interface Env {
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
+  /** Drafts deployment only (docs/deploy.md §8c): the secret marker sample events need. */
+  DRAFTS_SITE_KEY?: string;
 }
 
 interface Context {
@@ -28,6 +31,8 @@ export async function onRequest({ request, env, params }: Context): Promise<Resp
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
   }
+  // The drafts marker (migration 0292): set only on the drafts deployment, never from the browser.
+  if (env.DRAFTS_SITE_KEY) headers.set('x-rfa-drafts', env.DRAFTS_SITE_KEY);
   headers.set('apikey', env.SUPABASE_ANON_KEY);
   if (!headers.has('authorization'))
     headers.set('authorization', `Bearer ${env.SUPABASE_ANON_KEY}`);

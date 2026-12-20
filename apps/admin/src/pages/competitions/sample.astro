@@ -1,0 +1,123 @@
+---
+// Competitions → Sample event (owner, 2026-12-19; migrations 0292, 0293): the Rhino Patrol
+// Challenge (timed runs) and Rhino Patrol Sumo (matches and a knockout) for the events video, seen
+// only on the drafts preview. A super admin sets the drafts key (the same value as DRAFTS_SITE_KEY
+// on the drafts deployment, docs/deploy.md §8c), makes the samples (made-up teams, free and test-paid
+// tickets) and removes them after filming. Every action is in the audit log.
+import Admin from '../../layouts/Admin.astro';
+import { hasRole } from '../../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!hasRole(roles, 'super_admin')) return Astro.redirect('/', 303);
+
+interface Board {
+  drafts_key_set_at: string | null;
+  events: { id: string; name: string; status: string; format: string; teams: number }[];
+}
+
+let notice = '';
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  let r: { error: { message: string } | null } = { error: null };
+  if (action === 'key')
+    r = await supabase.rpc('set_drafts_site_key', { p_key: String(form.get('key') ?? '').trim() });
+  else if (action === 'make') {
+    const format = form.get('format') === 'matches' ? 'matches' : 'timed';
+    r = await supabase.rpc('make_sample_event', { p_format: format });
+  } else if (action === 'remove') r = await supabase.rpc('remove_sample_event');
+  if (r.error) {
+    error = r.error.message;
+    Astro.response.status = 400;
+  } else notice = action === 'key' ? 'Drafts key saved.' : 'Done.';
+}
+
+const { data, error: readError } = await supabase.rpc('sample_event_back_office');
+const b = data as Board | null;
+const drafts = 'https://drafts.robotsforall.org.za';
+---
+
+<Admin title="Sample event">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {(error || readError) && (
+    <p class="error" role="alert">
+      {error || readError?.message}
+    </p>
+  )}
+  <p>
+    The sample events are for filming: the sample Rhino Patrol Club and made-up teams with
+    nicknames. No real people's data. They are seen only on the drafts preview. The live site
+    doesn't show them, even by link, because the database shows a sample event only to requests
+    carrying the drafts key.
+  </p>
+  {b && (
+    <>
+      <h2>Drafts key</h2>
+      <p>
+        {b.drafts_key_set_at
+          ? `Set on ${new Date(b.drafts_key_set_at).toLocaleString('en-ZA')}.`
+          : 'Not set yet: nobody can see the sample events.'}{' '}
+        Make a random key of at least 32 characters, save it in Cloudflare as
+        <code>DRAFTS_SITE_KEY</code> for the drafts deployment only (docs/deploy.md §8c), and save
+        the same key here. Only its fingerprint is kept.
+      </p>
+      <form method="post" class="settings">
+        <input type="hidden" name="action" value="key" />
+        <label>
+          Drafts key
+          <input
+            type="password"
+            name="key"
+            minlength="32"
+            maxlength="200"
+            required
+            autocomplete="off"
+          />
+        </label>
+        <button type="submit">Save the drafts key</button>
+      </form>
+
+      <h2>The sample events</h2>
+      <p>
+        Each has eight made-up teams, free <em>Spectator</em> tickets and a <em>Supporter</em>{' '}
+        ticket for R50 that is paid on the drafts preview's test payment page (no money moves;
+        docs/deploy.md §14a).
+      </p>
+      {b.events.map((e) => (
+        <p>
+          <strong>{e.name}</strong> (
+          {e.format === 'matches' ? 'matches and a knockout' : 'timed runs'}
+          ): {e.status}, {e.teams} teams. On the drafts preview:{' '}
+          <a href={`${drafts}/competitions/event/?c=${e.id}`}>event day</a>,{' '}
+          <a href={`${drafts}/competitions/tickets/?c=${e.id}`}>ticket setup</a>,{' '}
+          <a href={`${drafts}/competitions/screen/?c=${e.id}&full=1`}>big screen</a>.
+        </p>
+      ))}
+      {!b.events.some((e) => e.format === 'timed') && (
+        <form method="post">
+          <input type="hidden" name="action" value="make" />
+          <input type="hidden" name="format" value="timed" />
+          <button type="submit">Make the Rhino Patrol Challenge (timed runs)</button>
+        </form>
+      )}
+      {!b.events.some((e) => e.format === 'matches') && (
+        <form method="post">
+          <input type="hidden" name="action" value="make" />
+          <input type="hidden" name="format" value="matches" />
+          <button type="submit">Make the Rhino Patrol Sumo (matches and a knockout)</button>
+        </form>
+      )}
+      {b.events.length > 0 && (
+        <form method="post">
+          <input type="hidden" name="action" value="remove" />
+          <button type="submit">Remove the sample events</button>
+        </form>
+      )}
+    </>
+  )}
+</Admin>

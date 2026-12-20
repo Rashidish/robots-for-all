@@ -3,8 +3,10 @@
   // starts from an example: a plant's height by day, the cost of parts by robots built), picks a
   // straight line or a simple curve, and the phone fits it, predicts the next value and shows how
   // wrong it can be. The chart is drawn on a canvas; a table under it says the same for screen
-  // readers. Nothing is saved or sent: the numbers live on this page until it is left.
+  // readers. Nothing is saved or sent: the numbers live on this page until it is left. The first
+  // fit is counted anonymously, only as "a prediction model" (AI-26, ai/counts.ts).
   import { MAX_PAIRS, at, fit, need, nextX, shown, type Pair, type Shape } from '../../ai/predict';
+  import { countAiModel } from '../../ai/counts';
 
   interface Props {
     labels: Record<string, string>;
@@ -67,6 +69,9 @@
     rows.map((r) => ({ x: num(r.x), y: num(r.y) })).filter((p) => Number.isFinite(p.x + p.y))
   );
   const result = $derived(fit(pairs, shape));
+  $effect(() => {
+    if (result) countAiModel('prediction', 'trained');
+  });
   const suggested = $derived(nextX(pairs));
   const target = $derived(askX.trim() === '' ? suggested : num(askX));
   const predicted = $derived(

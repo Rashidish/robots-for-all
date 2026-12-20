@@ -1,0 +1,18 @@
+{
+  "id": "hackathon",
+  "title": "Hackathon",
+  "about": "Teams register, check in and build over a day or two; awards and certificates at the end.",
+  "items": [
+    "registration",
+    "consents",
+    "check_in",
+    "qr_check_in",
+    "awards",
+    "certificates",
+    "exports"
+  ],
+  "order": 40,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

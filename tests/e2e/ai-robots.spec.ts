@@ -10,7 +10,8 @@ test('a learner watches a search find the shortest way, then trains a robot by r
   await page.getByRole('link', { name: 'Robots that learn' }).click();
   await expect(page.getByRole('heading', { name: 'Robots that learn', level: 1 })).toBeVisible();
   page.on('request', (r) => {
-    if (r.method() !== 'GET') sent.push(r.url());
+    // The anonymous model count (AI-26) is the only thing allowed out; ai-words checks it.
+    if (r.method() !== 'GET' && !r.url().endsWith('/rpc/count_ai_models')) sent.push(r.url());
   });
   const lab = page.getByTestId('ai-robots');
   const world = lab.getByRole('group', { name: "The robot's world, 7 squares by 7" });

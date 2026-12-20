@@ -13,8 +13,9 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": false },
-  // Daily: delivery addresses whose keep time is up are cleared (KS-9).
-  "triggers": { "crons": ["23 1 * * *"] },
+  // Daily: delivery addresses whose keep time is up are cleared (KS-9). Hourly: card refunds of
+  // event tickets go to the provider (event builder EV-45).
+  "triggers": { "crons": ["23 1 * * *", "41 * * * *"] },
   // 20 checkouts a minute per address.
   "ratelimits": [
     { "name": "BY_ADDRESS", "namespace_id": "1301", "simple": { "limit": 20, "period": 60 } }

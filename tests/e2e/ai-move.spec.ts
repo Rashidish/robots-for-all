@@ -42,7 +42,8 @@ test('a learner teaches the AI two moves with the phone and uses it in code', as
   await page.getByRole('link', { name: 'Teach it moves' }).click();
   await expect(page.getByRole('heading', { name: 'Teach it moves', level: 1 })).toBeVisible();
   page.on('request', (r) => {
-    if (r.method() !== 'GET') sent.push(r.url());
+    // The anonymous model count (AI-26) is the only thing allowed out; ai-words checks it.
+    if (r.method() !== 'GET' && !r.url().endsWith('/rpc/count_ai_models')) sent.push(r.url());
   });
   await fakeSensor(page);
 

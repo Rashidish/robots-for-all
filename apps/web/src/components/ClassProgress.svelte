@@ -9,7 +9,9 @@
   import ModuleNotice from './ModuleNotice.svelte';
   import ClassBadgeWall from './ClassBadgeWall.svelte';
   import {
+    aiSummary,
     type Cell,
+    type GridFilter,
     gridLessons,
     lessonTitle,
     type ProgressRecord,
@@ -33,7 +35,9 @@
   let roster = $state<{ id: string; nickname: string }[] | null>(null);
   let records = $state<ProgressRecord[]>([]);
   let sheets = $state<Record<string, SheetSummary>>({});
-  let phase = $state<number | 'python' | null>(null);
+  let phase = $state<GridFilter>(null);
+  // The AI lessons on the site (ai-lab AI-24), from sheets.json; none while the AI Lab is off.
+  let aiLessons = $state<string[]>([]);
   let open = $state<{ learner: string; lesson: string } | null>(null);
   // Badges (M5 step 7d, FR-15): "badges need a check" for this class, and each learner's badges
   // with a way to revoke one awarded by mistake.
@@ -61,7 +65,17 @@
   const chosenOf = (lesson: string) => chosenForPaper[lesson] ?? [];
 
   const grid = $derived(progressGrid(records, sheets));
-  const lessons = $derived(gridLessons(grid, phase));
+  const lessons = $derived(gridLessons(grid, phase, aiLessons));
+  const ai = $derived(
+    phase === 'ai'
+      ? aiSummary(
+          grid,
+          (roster ?? []).map((r) => r.id),
+          aiLessons,
+          awards
+        )
+      : null
+  );
   const chosen = $derived<Cell | undefined>(
     open ? grid.get(open.learner)?.get(open.lesson) : undefined
   );
@@ -119,7 +133,11 @@
     }
     try {
       const res = await fetch('/sheets.json');
-      if (res.ok) sheets = ((await res.json()) as { sheets: typeof sheets }).sheets;
+      if (res.ok) {
+        const json = (await res.json()) as { sheets: typeof sheets; ai?: string[] };
+        sheets = json.sheets;
+        aiLessons = json.ai ?? [];
+      }
     } catch {
       sheets = {};
     }
@@ -237,7 +255,7 @@
       id={`phase-${classId}`}
       onchange={(e) => {
         const v = (e.currentTarget as HTMLSelectElement).value;
-        phase = v === 'python' ? 'python' : v ? Number(v) : null;
+        phase = v === 'python' || v === 'ai' ? v : v ? Number(v) : null;
       }}
     >
       <option value="">{t('progress_all_phases')}</option>
@@ -245,7 +263,29 @@
       <option value="2">2</option>
       <option value="3">3</option>
       <option value="python">{t('progress_python')}</option>
+      {#if aiLessons.length > 0}
+        <option value="ai">{t('progress_ai')}</option>
+      {/if}
     </select>
+    {#if ai}
+      <div class="ai-view" data-testid="class-ai">
+        <p>
+          {t('progress_ai_done')
+            .replace('{done}', String(ai.done))
+            .replace('{all}', String(ai.all))}
+        </p>
+        <ul>
+          {#each ai.badges as b (b.id)}
+            <li>
+              {t('progress_ai_badge')
+                .replace('{badge}', badgeName(b.id))
+                .replace('{n}', String(b.n))}
+            </li>
+          {/each}
+        </ul>
+        <p class="muted">{t('progress_ai_note')}</p>
+      </div>
+    {/if}
     <label class="check">
       <input
         type="checkbox"

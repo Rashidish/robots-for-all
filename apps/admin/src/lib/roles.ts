@@ -163,6 +163,10 @@ export const canModerateCompetitions = (mine: readonly Role[]): boolean =>
 export const canRunOfficialCompetitions = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'competition_manager');
 
+/** Competitions → Event tickets (event builder EV-42, EV-46, EV-48): owners set fees and link accounts; competition managers let our own events charge. */
+export const canSeeEventTickets = (mine: readonly Role[]): boolean =>
+  hasRole(mine, 'owner') || hasRole(mine, 'competition_manager');
+
 /** Events → Templates (event builder EV-31): only competition managers build and publish templates. */
 export const canBuildEventTemplates = (mine: readonly Role[]): boolean =>
   hasRole(mine, 'competition_manager');

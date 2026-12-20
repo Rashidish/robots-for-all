@@ -154,6 +154,19 @@ Do these once, in this order:
    save the token as the repository secrets `ZAP_ACCESS_CLIENT_ID` and
    `ZAP_ACCESS_CLIENT_SECRET`. Until then the run skips with a notice. A new high-risk finding
    fails the run: tell the builder, or accept it in `.zap/rules.tsv` with a reason and a date.
+8c. **The drafts key** (sample events, event builder EVENTS-VIDEO, migration 0292): sample events
+   such as the *Rhino Patrol Challenge* are seen only on the drafts preview. The drafts site's
+   `/db/` function adds a secret marker to every request and the database shows sample events
+   only when the marker matches; the live site never sends it, and a browser can't add it.
+   1. Make a random key of at least 32 characters, e.g. `openssl rand -base64 36`.
+   2. In Workers & Pages → `robot-for-all` → **Settings → Variables and Secrets**, choose the
+      **Preview** environment (never Production) and add the secret `DRAFTS_SITE_KEY` with the key.
+      The Preview environment covers every non-production branch, so any other preview
+      deployment also gets the key; keep those behind Access as well.
+   3. Redeploy the drafts branch (re-run the latest Deploy run) so the function picks it up.
+   4. In the back office, **Competitions → Sample event**, paste the same key and save. Only its
+      fingerprint is kept. Then *Make the sample event*, and *Remove* it after filming.
+   To change the key, repeat steps 1 to 4. Until both are set, nobody sees sample events.
 9. **Sign in:** open `admin.robotsforall.org.za`, pass Access with the emailed PIN, sign in with
    your Supabase account and set up your authenticator app.
 10. **SACE reviewer and report** (teacher PD TPD-5b): to give SACE's reviewer an account, add
@@ -476,7 +489,10 @@ small WebSocket messages. Logs are off.
 A small **Cloudflare Worker** (`robots-for-all-shop`, `apps/shop`) answers `robotsforall.org.za/shop/*`. It is
 the only holder of the payment provider's keys: it starts the provider's hosted checkout for an order the
 database says the adult may pay, and records the result from the provider's signed webhook. Card numbers
-never reach Robots For All. Every day it clears delivery addresses whose keep time is up. Do these once,
+never reach Robots For All. Every day it clears delivery addresses whose keep time is up, and every hour it
+sends event ticket card refunds waiting in the database to the provider that took the payment (event
+builder EV-45; a refund waits while that provider isn't the one set up). Organisers also pay for an event's
+services by card through it (`/shop/services/checkout`, event builder EV-47); nothing more to set up. Do these once,
 after the owner has chosen a payment provider (until then, only on a test copy):
 
 1. **Worker secrets** (from `apps/shop`):
@@ -494,6 +510,30 @@ after the owner has chosen a payment provider (until then, only on a test copy):
    then the `store` site feature. Both start off.
 
 Logs are off.
+
+### 14a. The drafts copy of the shop (sample events' test payments)
+For filming the sample events (Competitions → Sample event in the back office, §8c), the drafts
+preview has its own copy of the shop service, `robots-for-all-shop-drafts`
+(`apps/shop/wrangler.drafts.jsonc`), on `drafts.robotsforall.org.za/shop/*`. It takes **only the
+test provider** (its page marks an order paid without money) and sends the drafts marker, so the
+database lets it sell sample events' tickets and nothing else: a real event's card payment never
+starts through it, and the live shop can't sell a sample's tickets. Real events' paid tickets stay
+off until the lawyer signs off `event_payments`.
+
+1. Set the drafts key first (§8c). Then, from `apps/shop`:
+   ```
+   npx wrangler secret put SUPABASE_URL -c wrangler.drafts.jsonc
+   npx wrangler secret put SUPABASE_ANON_KEY -c wrangler.drafts.jsonc
+   npx wrangler secret put SUPABASE_SERVICE_KEY -c wrangler.drafts.jsonc
+   npx wrangler secret put TEST_WEBHOOK_SECRET -c wrangler.drafts.jsonc
+   npx wrangler secret put DRAFTS_SITE_KEY -c wrangler.drafts.jsonc
+   ```
+   `TEST_WEBHOOK_SECRET` is a long random secret (`openssl rand -hex 32`); `DRAFTS_SITE_KEY` is the
+   same key as the drafts site's (§8c). Don't set `PAY_PROVIDER`: it is fixed to `test` here.
+2. **Switch the deploy on:** GitHub → Settings → Secrets and variables → Actions → **Variables** →
+   `SHOP_DRAFTS_DEPLOY` = `true` (with `SHOP_DEPLOY`; the drafts copy is published in the same job).
+3. Film on `drafts.robotsforall.org.za` (the `pages.dev` address has no `/shop/`). Pay for a
+   *Supporter* ticket and choose *Pay* on the test page.
 
 ### 15. The lesson store (foundations FO-c, ADR-0028)
 A small **Cloudflare Worker** (`robots-for-all-lessonstore`, `apps/lessonstore`) answers

@@ -3,7 +3,7 @@
 // (migration 0056 volunteer_training_answers) and records a pass. Words live in content/i18n as
 // comp_train_<role>_read_<a..c>, comp_train_<role>_q_<a..d> and its choices _x, _y, _z.
 
-export const ROLES = ['judge', 'referee', 'inspector', 'scorekeeper'] as const;
+export const ROLES = ['judge', 'referee', 'inspector', 'scorekeeper', 'door_sales'] as const;
 export type Role = (typeof ROLES)[number];
 export const READ = ['a', 'b', 'c'] as const;
 export const QUESTIONS = ['a', 'b', 'c', 'd'] as const;

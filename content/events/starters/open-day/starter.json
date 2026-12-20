@@ -1,0 +1,10 @@
+{
+  "id": "open-day",
+  "title": "Open day",
+  "about": "Visitors book free or paid tickets and scan their pass at the gate.",
+  "items": ["registration", "tickets", "check_in", "qr_check_in"],
+  "order": 80,
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null
+}

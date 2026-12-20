@@ -1,7 +1,7 @@
 // The shop service (kit store KS-b1, ADR-0027): checkouts only for the adult's own card order,
 // webhooks only with a good signature, the test page only in test mode.
 import { describe, expect, it } from 'vitest';
-import { clearAddresses, type Env, handle, provider } from './handler';
+import { clearAddresses, type Env, handle, provider, refundTickets } from './handler';
 import { hmac, TEST_SIGNATURE } from './providers';
 
 const SECRET = 's'.repeat(40);
@@ -22,7 +22,12 @@ type Answer = { status?: number; body: unknown };
 
 /** A database stand-in: records the calls, answers by function name. */
 function db(answers: Record<string, Answer>) {
-  const calls: { fn: string; args: Record<string, unknown>; auth: string }[] = [];
+  const calls: {
+    fn: string;
+    args: Record<string, unknown>;
+    auth: string;
+    drafts: string | null;
+  }[] = [];
   const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const auth = new Headers(init?.headers).get('authorization') ?? '';
@@ -32,7 +37,7 @@ function db(answers: Record<string, Answer>) {
         : new Response('{}', { status: 401 });
     const fn = url.split('/rpc/')[1] ?? '';
     const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
-    calls.push({ fn, args, auth });
+    calls.push({ fn, args, auth, drafts: new Headers(init?.headers).get('x-rfa-drafts') });
     const a = answers[fn] ?? { body: null };
     return new Response(JSON.stringify(a.body), { status: a.status ?? 200 });
   }) as typeof fetch;
@@ -122,7 +127,12 @@ describe('webhook', () => {
     const { calls, deps } = db({ shop_payment_result: { body: 'paid' } });
     const res = await handle(await hook(body), env(), deps);
     expect(res.status).toBe(200);
-    expect(calls[0]).toMatchObject({
+    expect(calls.map((c) => c.fn)).toEqual([
+      'ticket_payment_result',
+      'event_services_payment_result',
+      'shop_payment_result'
+    ]);
+    expect(calls[2]).toMatchObject({
       fn: 'shop_payment_result',
       auth: 'Bearer service',
       args: {
@@ -174,7 +184,7 @@ describe('test payment page', () => {
     );
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/store/order/#${REF}`);
-    expect(calls[0]).toMatchObject({
+    expect(calls[2]).toMatchObject({
       fn: 'shop_payment_result',
       args: { p_succeeded: true, p_amount_cents: 45000 }
     });
@@ -194,11 +204,259 @@ describe('test payment page', () => {
   });
 });
 
+describe('event tickets', () => {
+  const TYPE = '22222222-2222-4222-8222-222222222222';
+  const TREF = 'T-2026-ABC234';
+  const TTOKEN = 'a'.repeat(32);
+  const ticketOrder = {
+    reference: TREF,
+    token: TTOKEN,
+    status: 'awaiting_payment',
+    pay_method: 'card',
+    total_cents: 17000,
+    fee_cents: 1000,
+    fee_by: 'ours',
+    payee: null
+  };
+  const buy = { type: TYPE, seats: 2, name: 'Sam Buyer', email: 'Sam@Example.org', adult: true };
+
+  it('a free order signed out: name and email only, no checkout', async () => {
+    const { calls, deps } = db({
+      ticket_order_create: { body: { ...ticketOrder, status: 'paid', total_cents: 0 } }
+    });
+    const res = await handle(post('/shop/tickets', { ...buy, method: 'free' }, false), env(), deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      reference: TREF,
+      token: TTOKEN,
+      status: 'paid',
+      total_cents: 0
+    });
+    expect(calls[0]).toMatchObject({
+      fn: 'ticket_order_create',
+      auth: 'Bearer service',
+      args: { p: { email: 'sam@example.org', user: null, method: 'free', adult: true } }
+    });
+  });
+
+  it('the drafts copy sends the drafts marker and takes only the test provider', async () => {
+    const KEY = 'k'.repeat(40);
+    const { calls, deps } = db({
+      ticket_order_create: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 }
+    });
+    const res = await handle(
+      post('/shop/tickets', { ...buy, method: 'card' }),
+      env({ DRAFTS_SITE_KEY: KEY }),
+      deps
+    );
+    expect(res.status).toBe(200);
+    expect(calls.map((c) => [c.fn, c.drafts])).toEqual([
+      ['ticket_order_create', KEY],
+      ['ticket_payment_start', KEY]
+    ]);
+    // The live shop sends no marker.
+    const live = db({ ticket_order_create: { body: ticketOrder } });
+    await handle(post('/shop/tickets', { ...buy, method: 'free' }), env(), live.deps);
+    expect(live.calls[0]?.drafts).toBeNull();
+    // Any provider but the test one is refused on the drafts copy.
+    expect(provider(env({ DRAFTS_SITE_KEY: KEY, PAY_PROVIDER: 'realpay' }), deps)).toBeNull();
+    expect(provider(env({ DRAFTS_SITE_KEY: KEY }), deps)?.name).toBe('test');
+  });
+
+  it('a card order gets the provider page, recorded pending against the order’s link', async () => {
+    const { calls, deps } = db({
+      ticket_order_create: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 }
+    });
+    const res = await handle(post('/shop/tickets', { ...buy, method: 'card' }), env(), deps);
+    expect(res.status).toBe(200);
+    const out = (await res.json()) as { url: string };
+    expect(out.url).toMatch(/^\/shop\/test-pay\?/);
+    expect(calls[0]).toMatchObject({ fn: 'ticket_order_create', args: { p: { user: 'adult-1' } } });
+    expect(calls[1]).toMatchObject({
+      fn: 'ticket_payment_start',
+      args: { p_reference: TREF, p_token: TTOKEN, p_provider: 'test' }
+    });
+  });
+
+  it('refuses children, missing details, a bad sign-in and a payee at another provider', async () => {
+    const { calls, deps } = db({});
+    const bad = [
+      { ...buy, adult: false, method: 'free' },
+      { ...buy, email: '', method: 'free' },
+      { ...buy, seats: 0, method: 'free' },
+      { ...buy, method: 'cash' }
+    ];
+    for (const b of bad)
+      expect((await handle(post('/shop/tickets', b, false), env(), deps)).status).toBe(400);
+    const wrong = new Request('https://robotsforall.org.za/shop/tickets', {
+      method: 'POST',
+      headers: { authorization: 'Bearer x.y.z' },
+      body: JSON.stringify({ ...buy, method: 'free' })
+    });
+    expect((await handle(wrong, env(), deps)).status).toBe(401);
+    expect(calls).toHaveLength(0);
+    const other = db({
+      ticket_order_create: {
+        body: { ...ticketOrder, payee: { provider: 'other', account: 'acct_1', can_split: true } }
+      }
+    });
+    expect(
+      (await handle(post('/shop/tickets', { ...buy, method: 'card' }), env(), other.deps)).status
+    ).toBe(409);
+  });
+
+  it('pays again from the link; the test page returns to the ticket page; webhooks try tickets first', async () => {
+    const { deps } = db({
+      ticket_order_pay_view: { body: ticketOrder },
+      ticket_payment_start: { body: 17000 },
+      ticket_payment_result: { body: 'paid' }
+    });
+    const res = await handle(
+      post('/shop/tickets/checkout', { reference: TREF, token: TTOKEN }, false),
+      env(),
+      deps
+    );
+    const { url } = (await res.json()) as { url: string };
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const back = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`/competitions/ticket/#${TREF}`);
+    expect(
+      (await handle(post('/shop/tickets/checkout', { reference: TREF, token: 'x' }), env(), deps))
+        .status
+    ).toBe(400);
+  });
+
+  it('joins the waiting list', async () => {
+    const { calls, deps } = db({ ticket_waitlist_join: { body: { id: ID, token: TTOKEN } } });
+    const res = await handle(post('/shop/tickets/waitlist', buy, false), env(), deps);
+    expect(res.status).toBe(200);
+    expect(calls[0]).toMatchObject({ fn: 'ticket_waitlist_join', args: { p: { seats: 2 } } });
+  });
+});
+
 describe('daily clean-up', () => {
   it('asks the database to clear old addresses', async () => {
     const { calls, deps } = db({ shop_clear_old_addresses: { body: 3 } });
     const out = await clearAddresses(env(), deps);
     expect(out).toEqual({ ok: true, body: 3 });
     expect(calls[0]?.fn).toBe('shop_clear_old_addresses');
+  });
+});
+
+describe('ticket refunds', () => {
+  const due = (over: Record<string, unknown> = {}) => ({
+    id: ID,
+    reference: 'T-2026-ABC234',
+    amount_cents: 1000,
+    provider: 'test',
+    payment_ref: 'test_pay00001',
+    ...over
+  });
+
+  it('sends each waiting card refund to the provider and records its answer', async () => {
+    const { calls, deps } = db({
+      ticket_refunds_due: { body: [due(), due({ payment_ref: 'test_pay_fail' })] }
+    });
+    const out = await refundTickets(env(), deps);
+    expect(out).toEqual({ ok: true, done: 1, failed: 1, waiting: 0 });
+    const results = calls.filter((c) => c.fn === 'ticket_refund_result');
+    expect(results.map((c) => c.args)).toEqual([
+      { p_refund: ID, p_ok: true, p_provider_ref: 'test_refund_11111111' },
+      { p_refund: ID, p_ok: false, p_provider_ref: 'test_refund_11111111' }
+    ]);
+    // Only with the service key.
+    expect(calls.every((c) => c.auth === 'Bearer service')).toBe(true);
+  });
+
+  it('leaves refunds waiting for another provider, or with none set up', async () => {
+    const { calls, deps } = db({
+      ticket_refunds_due: { body: [due({ provider: 'other' }), due()] }
+    });
+    expect(await refundTickets(env(), deps)).toEqual({ ok: true, done: 1, failed: 0, waiting: 1 });
+    const none = db({ ticket_refunds_due: { body: [due()] } });
+    expect(await refundTickets(env({ PAY_PROVIDER: 'none' }), none.deps)).toEqual({
+      ok: true,
+      done: 0,
+      failed: 0,
+      waiting: 1
+    });
+    expect(none.calls.map((c) => c.fn)).toEqual(['ticket_refunds_due']);
+    expect(calls.filter((c) => c.fn === 'ticket_refund_result')).toHaveLength(1);
+  });
+
+  it('stops when the database refuses', async () => {
+    const { deps } = db({ ticket_refunds_due: { status: 403, body: { message: 'denied' } } });
+    expect(await refundTickets(env(), deps)).toEqual({ ok: false, message: 'denied' });
+  });
+});
+
+describe('event services (EV-47)', () => {
+  const SREF = 'S-2026-ABC234';
+  const view = {
+    reference: SREF,
+    competition: ID,
+    status: 'awaiting_payment',
+    method: 'card',
+    total_cents: 8100
+  };
+
+  it('starts a checkout for the organiser and comes back to the services page', async () => {
+    const { calls, deps } = db({
+      event_services_pay_view: { body: view },
+      event_services_payment_start: { body: 8100 },
+      event_services_payment_result: { body: 'paid' }
+    });
+    const res = await handle(post('/shop/services/checkout', { reference: SREF }), env(), deps);
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    expect(calls[0]).toMatchObject({
+      fn: 'event_services_pay_view',
+      auth: 'Bearer service',
+      args: { p_reference: SREF, p_adult: 'adult-1' }
+    });
+    expect(calls[1]).toMatchObject({
+      fn: 'event_services_payment_start',
+      args: { p_reference: SREF, p_adult: 'adult-1', p_provider: 'test' }
+    });
+    const form = new URLSearchParams(new URL(`https://x${url}`).searchParams);
+    form.set('result', 'pay');
+    const back = await handle(
+      new Request('https://robotsforall.org.za/shop/test-pay', {
+        method: 'POST',
+        body: form.toString()
+      }),
+      env(),
+      deps
+    );
+    expect(back.status).toBe(303);
+    expect(back.headers.get('location')).toBe(`/competitions/services/#${SREF}`);
+    expect(calls.map((c) => c.fn)).not.toContain('shop_payment_result');
+  });
+
+  it('refuses without a sign-in, a bad reference, someone else’s or an invoice order', async () => {
+    const none = db({ event_services_pay_view: { body: null } });
+    const call = (body: unknown, deps = none.deps, auth = true) =>
+      handle(post('/shop/services/checkout', body, auth), env(), deps);
+    expect((await call({ reference: SREF }, none.deps, false)).status).toBe(401);
+    expect((await call({ reference: 'T-2026-ABC234' })).status).toBe(400);
+    expect((await call({ reference: SREF })).status).toBe(404);
+    const invoice = db({ event_services_pay_view: { body: { ...view, method: 'invoice' } } });
+    expect((await call({ reference: SREF }, invoice.deps)).status).toBe(409);
+    const changed = db({
+      event_services_pay_view: { body: view },
+      event_services_payment_start: { body: 9000 }
+    });
+    expect((await call({ reference: SREF }, changed.deps)).status).toBe(409);
   });
 });

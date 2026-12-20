@@ -1,16 +1,38 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkTemplate, FORMAT_TEMPLATES, LIBRARY, runsAs, Template } from './template';
+import {
+  checkTemplate,
+  EXPORT_FILES,
+  FORMAT_TEMPLATES,
+  LIBRARY,
+  REPORT_FILLS,
+  runsAs,
+  Template
+} from './template';
 
 const ROOT = join(import.meta.dirname, '../../../content/events');
 const folders = readdirSync(ROOT, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && existsSync(join(ROOT, d.name, 'template.json')))
   .map((d) => d.name);
 const read = (id: string): unknown =>
   JSON.parse(readFileSync(join(ROOT, id, 'template.json'), 'utf8'));
 
 describe('the block library', () => {
+  it('has each block say who uses it, whether it touches children and what it feeds (EV-57)', () => {
+    const reports: readonly string[] = [...EXPORT_FILES, ...REPORT_FILLS];
+    for (const b of LIBRARY) {
+      expect(b.uses.length, b.id).toBeGreaterThan(0);
+      for (const f of b.feeds) expect(reports, `${b.id} feeds ${f}`).toContain(f);
+    }
+    // Every export and report statistic is fed by a block.
+    const fed = new Set(LIBRARY.flatMap((b) => b.feeds));
+    expect(reports.filter((r) => !fed.has(r))).toEqual([]);
+    // Every version of a block agrees on children's data, so the cart's rules don't depend on it.
+    for (const id of new Set(LIBRARY.map((b) => b.id)))
+      expect(new Set(LIBRARY.filter((b) => b.id === id).map((b) => b.children)).size, id).toBe(1);
+  });
+
   it('lists each block version once', () => {
     const keys = LIBRARY.map((b) => `${b.id}@${b.version}`);
     expect(new Set(keys).size).toBe(keys.length);

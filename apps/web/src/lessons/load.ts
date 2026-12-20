@@ -7,6 +7,7 @@ import { homeQuestionsProblems } from '../../../../packages/settings/src/home-qu
 import homeQuestions from '../../../../content/home/questions.json';
 import languageList from '../../../../content/i18n/languages.json';
 import { isOff } from '../withdrawn';
+import { aiLabShown } from '../site';
 import { languageProblems } from './languages';
 import { badgeProblems } from './badges';
 import { seasonProblems } from './seasons';
@@ -151,6 +152,8 @@ export async function getLessons(): Promise<LessonEntry[]> {
     l.data.phase === 0 ? Math.min(...l.data.grades) * 100 + depth(l) : 0;
   const visible = all
     .filter((l) => isVisible(l.data, showDrafts) && !(isOff('lesson', l.id) && !showDrafts))
+    // AI lessons (AI Lab AI-3): gone while the AI Lab is off; nothing is deleted.
+    .filter((l) => l.data.ai.length === 0 || aiLabShown())
     .sort((a, b) => a.data.phase - b.data.phase || rank(a) - rank(b) || a.id.localeCompare(b.id));
   // Badges (M5 FR-17): a published badge must be earnable from the lessons that are live.
   const facts = (list: LessonEntry[]) => list.map((l) => lessonFacts(l));

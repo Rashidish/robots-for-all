@@ -1,0 +1,238 @@
+---
+// One AI Unplugged activity (docs/specs/ai-lab.md AI-22): how to play, the cards to cut out (an
+// A4 sheet) and the teacher's page with the answers. Printed copies are counted anonymously in
+// paper use (ai_unplugged). Static, so it works offline once opened.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintButton from '../../../components/PrintButton.astro';
+import CreatureCard from '../../../components/ai/CreatureCard.astro';
+import { localHref, m } from '../../../i18n';
+import { aiLabShown } from '../../../site';
+import {
+  BRAIN_ACTIONS,
+  BRAIN_SENSES,
+  CREATURES,
+  IS_IT_AI,
+  RULES,
+  SHEETS,
+  STEPS,
+  TREE_QUESTIONS,
+  TREE_THINGS,
+  UNPLUGGED_IDS,
+  fitting,
+  type UnpluggedId
+} from '../../../ai/unplugged';
+import { unpluggedWords, word } from '../../../ai/unplugged-words';
+
+export function getStaticPaths() {
+  return UNPLUGGED_IDS.map((id) => ({ params: { id }, props: { id } }));
+}
+
+interface Props {
+  id: UnpluggedId;
+}
+const { id } = Astro.props;
+const open = aiLabShown();
+const w = unpluggedWords(id);
+---
+
+<BaseLayout title={w.title} description={w.about}>
+  <p class="back">
+    <a href={localHref('/ai/unplugged/')}>← {m.ai_unplug_back()}</a>
+  </p>
+  <h1>{w.title}</h1>
+  {open ? (
+    <>
+      <p class="lead">{w.about}</p>
+      <section class="howto" aria-labelledby="needs">
+        <h2 id="needs">{m.ai_unplug_you_need()}</h2>
+        <p>{m.ai_unplug_needs()}</p>
+        <h2>{m.ai_unplug_steps()}</h2>
+        <ol data-testid="unplugged-steps">
+          {STEPS[id].map((k) => (
+            <li>{word(k)}</li>
+          ))}
+        </ol>
+      </section>
+      <PrintButton
+        label={m.ai_unplug_print()}
+        count={{ item: `ai-${id}`, kind: 'ai_unplugged', sheets: SHEETS[id] }}
+      />
+
+      <section class="sheet" aria-labelledby="cards" data-testid="unplugged-cards">
+        <h2 id="cards">{m.ai_unplug_cards()}</h2>
+        {id === 'paper-brain' && (
+          <>
+            <h3>{m.ai_unplug_brain_senses()}</h3>
+            <ul class="cards">
+              {BRAIN_SENSES.map((k) => (
+                <li class="cut sense">{word(k)}</li>
+              ))}
+            </ul>
+            <h3>{m.ai_unplug_brain_actions()}</h3>
+            <ul class="cards">
+              {BRAIN_ACTIONS.map((k) => (
+                <li class="cut action">{word(k)}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {id === 'decision-tree' && (
+          <>
+            <h3>{m.ai_unplug_tree_questions()}</h3>
+            <ul class="cards">
+              {TREE_QUESTIONS.map((k) => (
+                <li class="cut question">{word(k)}</li>
+              ))}
+            </ul>
+            <h3>{m.ai_unplug_tree_things()}</h3>
+            <ul class="cards">
+              {TREE_THINGS.map((k) => (
+                <li class="cut">{word(k)}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {id === 'is-it-ai' && (
+          <ul class="cards">
+            {IS_IT_AI.map((c) => (
+              <li class="cut">{word(c.key)}</li>
+            ))}
+          </ul>
+        )}
+        {id === 'train-partner' && (
+          <ul class="cards pictures">
+            {CREATURES.map((c) => (
+              <li class="cut picture" data-creature={c.n}>
+                <span class="n" aria-label={m.ai_unplug_card_number({ n: String(c.n) })}>
+                  {c.n}
+                </span>
+                <CreatureCard creature={c} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="sheet teacher" aria-labelledby="teacher" data-testid="unplugged-teacher">
+        <h2 id="teacher">{m.ai_unplug_teacher()}</h2>
+        <h3>{m.ai_unplug_answers()}</h3>
+        {id === 'paper-brain' && <p>{m.ai_unplug_brain_answer()}</p>}
+        {id === 'decision-tree' && <p>{m.ai_unplug_tree_answer()}</p>}
+        {id === 'is-it-ai' && (
+          <div class="two">
+            <div>
+              <h4>{m.ai_unplug_isai_learns()}</h4>
+              <ul>
+                {IS_IT_AI.filter((c) => c.ai).map((c) => (
+                  <li>{word(c.key)}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4>{m.ai_unplug_isai_rules()}</h4>
+              <ul>
+                {IS_IT_AI.filter((c) => !c.ai).map((c) => (
+                  <li>{word(c.key)}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+        {id === 'train-partner' && (
+          <>
+            <h4>{m.ai_unplug_partner_rules()}</h4>
+            <ol>
+              {RULES.map((r) => (
+                <li>
+                  <strong>{word(r.key)}</strong>{' '}
+                  {m.ai_unplug_partner_fits({ cards: fitting(r.fits).join(', ') })}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
+    </>
+  ) : (
+    <p>{m.ai_closed()}</p>
+  )}
+</BaseLayout>
+
+<style>
+  .sheet {
+    margin-block: var(--space-4);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+  .sheet h2 {
+    margin-top: 0;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .cut {
+    border: 2px dashed var(--color-muted);
+    border-radius: 6px;
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+    font-weight: 600;
+    min-height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sense,
+  .question {
+    border-style: solid;
+  }
+  .picture {
+    position: relative;
+    padding: var(--space-2);
+  }
+  .n {
+    position: absolute;
+    top: var(--space-1);
+    left: var(--space-2);
+    font-size: 0.875rem;
+  }
+  .two {
+    display: grid;
+    gap: var(--space-3);
+  }
+  @media (min-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .two {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media print {
+    .back,
+    .lead,
+    .howto,
+    h1 {
+      display: none;
+    }
+    .sheet {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cut {
+      break-inside: avoid;
+      min-height: 3cm;
+    }
+    .teacher {
+      break-before: page;
+    }
+  }
+</style>
