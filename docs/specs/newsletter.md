@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.12 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.13 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -100,6 +100,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 | 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |
 | 0.4 | 2026-12-08 | NL-b split into NL-b1 (editor and in-app publishing, built) and NL-b2 (email version and sending, after NL-a2) |
 | 0.12 | 2026-12-09 | NL-d3 as built: issues on WhatsApp; the issue template's wording for Meta (§9) |
+| 0.13 | 2026-12-20 | The newsletter becomes **The Build** (owner, 2026-12-20; spec `docs/specs/the-build.md`): the adult edition as built plus a Booklet to print; the learners' edition (Grades 3–12, in the app only) replaces the child edition as an 8-page A5 magazine (Claude Code) |
 | 0.11 | 2026-12-09 | NL-d2 as built: statistics and the archive link; NL-d3 issues on WhatsApp (§9) |
 | 0.10 | 2026-12-09 | NL-d split: NL-d1 the archive (built), NL-d2 statistics, archive link and WhatsApp (§9) |
 | 0.9 | 2026-12-09 | NL-c2 as built: AI openings through the helper service, AI drafted until edited, sponsor slot switch (§9) |

@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.26 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.27 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -132,6 +132,26 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 - **Cardboard to Innovation renders chat:** logo files (done, v1.1), slide and document templates, renders and marketing in this CI; the motion spec for the logo (open).
 - **Planning chat:** changes to this file (a new version and a history row), the queue and the lawyer pack.
 
+## 10. Newsletters: The Build and STEM Brief (RaF Marketing, The Build hand-off v1.0 §6, 2026-12-20)
+
+These apply **only inside the newsletters** (The Build, STEM Brief) and motion pieces; the rest of the platform keeps §2–§5.
+
+- **Serif for magazine headlines:** `Georgia, Cambria, 'Times New Roman', serif` (system fonts, no web font), for headlines, standfirsts, pull quotes and big numbers. Body text stays in the system sans.
+- **Night palette for the learners' edition:**
+  | Name | Hex | Use |
+  |---|---|---|
+  | Night 1 | `#0A1630` | Backdrop (top), cover and back cover |
+  | Night 2 | `#16305A` | Backdrop (middle) |
+  | Night 3 | `#24508A` | Backdrop (bottom) |
+  | White | `#FFFFFF` | Text on the night backdrop |
+  | Sunflower gold | `#F7C11A` | Numbers, rules and chips; never body text on white (on gold, text is gold ink `#3B2E05`; on the night backdrop, numbers of 20 px or more) |
+  | Lilac | `#B9B0F2` | Section and level chips, with text `#2B2466` |
+  | Aqua (petrol 3) | `#74B9BD` | Section and level chips, with text `#0B2E33` |
+- **Section tab:** a 14 px bar in the section's colour on the page's outer edge, at the top of each page.
+- **Magazine rules:** a 3 px ink rule above a section, a 1 px line `#E1E4E6` between stories, gold rules around pull quotes.
+- **The parts masthead** (`brand/newsletter/the-build-masthead.svg`, white with gold details): BUILD drawn from parts (a bolted B, a magnet U, a battery I, an L of wire and plug, a gear D), a newsletter-only logo lockup with *by Robots For All*; the Robots For All logo stays on the cover and back cover.
+- **Pictures:** robots are the characters; people appear only as illustrations, never photos of children. The monthly cover is a studio render of one of our builds on the night backdrop.
+
 ## Version history
 
 | Version | Date | Change |
@@ -139,6 +159,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
+| 1.27 | 2026-12-20 | §10 Newsletters (RaF Marketing's The Build hand-off v1.0 §6, owner's request): serif headlines, the night palette, section tab, magazine rules and the parts masthead, only inside the newsletters (Claude Code) |
 | 1.26 | 2026-12-20 | Logged from the planning chat (#699, its v1.23): the home and foundation page hand-offs in `docs/design/`; the icon-square tints also on the foundation page, with petrol 3 and ink on petrol allowed there (§2.3). About and the languages already moved to the footer with HP-2 |
 | 1.25 | 2026-12-20 | Big screen (big screen CI v1.1, `docs/design/big-screen-ci.md`): always dark, with its own tokens `--color-screen-*` (page `#0F1A1C`, card `#172427`, edge `#2A3B3E`, text `#E8F0F1`, muted `#A9BABD`, accent `#7FC9D0`), §2.4 |
 | 1.24 | 2026-12-20 | Foundation page (owner, 2026-12-20): Foundation = `handshake`, Live class = `video`; aqua sky as the home page's Foundation button; 37 icons |
