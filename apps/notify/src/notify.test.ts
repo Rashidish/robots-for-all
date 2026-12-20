@@ -28,7 +28,9 @@ import {
 import { type SponsorDue, sponsorEmail } from './sponsor';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
+  libraryPayload,
   newsletterYes,
+  readLibraryPayload,
   readPayload,
   readWebhook,
   replyPayload,
@@ -94,6 +96,7 @@ function fake(
     if (url.endsWith('/rpc/notify_templates')) return Response.json(templates);
     if (url.endsWith('/rpc/notify_due'))
       return new Response(JSON.stringify(queue.shift() ?? []), { status: 200 });
+    if (url.endsWith('/rpc/notify_library_reply')) return Response.json('shared');
     if (url.startsWith('https://db.test/')) return new Response('null', { status: 200 });
     if (url.startsWith('https://graph.facebook.com/')) return meta(body);
     return new Response('{}', { status: 404 });
@@ -271,6 +274,24 @@ describe('sending (PE-8 to PE-12)', () => {
     });
     expect(JSON.stringify(body)).not.toContain('Bee');
   });
+
+  it('gives a waiting project share its two buttons (PL-a3b)', () => {
+    const body = whatsappBody({
+      id: 'd',
+      message_id: MSG,
+      kind: 'library_share',
+      phone: '+27821234567',
+      body: 'Waving rhino',
+      language: 'en',
+      link: 'https://robotsforall.org.za/account/',
+      nickname: null,
+      template: { name: 'library_approval', language: 'en' }
+    });
+    const buttons = body.template.components.slice(1) as {
+      parameters: { payload: string }[];
+    }[];
+    expect(buttons.map((b) => b.parameters[0]?.payload)).toEqual([`l:yes:${MSG}`, `l:no:${MSG}`]);
+  });
 });
 
 describe('the WhatsApp webhook', () => {
@@ -352,6 +373,24 @@ describe('the WhatsApp webhook', () => {
     expect(JSON.stringify(other.calls[0]?.body)).not.toContain('Dlamini');
   });
 
+  it('a project share button makes the decision and says what happened (PL-a3b)', async () => {
+    const { calls, deps } = fake([]);
+    const res = await handle(
+      await webhook(incoming({ type: 'button', button: { payload: libraryPayload(true, MSG) } })),
+      env,
+      deps
+    );
+    expect(res.status).toBe(200);
+    expect(calls[0]).toEqual({
+      url: 'https://db.test/rest/v1/rpc/notify_library_reply',
+      body: { p_message: MSG, p_phone: '+27821234567', p_yes: true }
+    });
+    expect(calls[1]?.url).toContain('graph.facebook.com');
+    expect(JSON.stringify(calls[1]?.body)).toContain('goes to our checks');
+    expect(readLibraryPayload(`l:no:${MSG}`)).toEqual({ yes: false, messageId: MSG });
+    expect(readLibraryPayload(`l:maybe:${MSG}`)).toBeNull();
+  });
+
   it('reads only well-formed payloads and numbers', () => {
     expect(readPayload(`r:did_it:${MSG}`)).toEqual({ reply: 'did_it', messageId: MSG });
     expect(readPayload(`r:delete:${MSG}`)).toBeNull();
@@ -385,6 +424,9 @@ describe('badge notes (PE-18)', () => {
     expect(messageBody({ kind: 'question', body: 'Why?', language: 'en' })).toBe('Why?');
     expect(messageBody({ kind: 'event_names', body: 'Club Championship', language: 'en' })).toBe(
       "An event asks to show your child's name. Say Yes or No on your account page. No answer means no. Event: Club Championship"
+    );
+    expect(messageBody({ kind: 'library_share', body: 'Waving rhino', language: 'en' })).toBe(
+      'Your child wants to share a project in the community library. Is it OK to share it? Project: Waving rhino'
     );
     // A child's maker badge (project library PL-e3a).
     expect(messageBody({ kind: 'badge', body: 'level-builder', language: 'en' })).toBe(

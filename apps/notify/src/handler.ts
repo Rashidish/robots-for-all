@@ -124,10 +124,14 @@ export const isMakerBadge = (id: string) =>
 
 /** What the message says. A badge note holds only the badge's id (migrations 0067, 0155); its
  * words come from the parent's language here. A names-at-an-event note holds only the event's
- * name (event names EN-4, EN-b3): the question itself is answered on the account page. */
+ * name (event names EN-4, EN-b3): the question itself is answered on the account page. A project
+ * share note holds only the project's title (PL-a3b): answered by its buttons or on the account
+ * page. */
 export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string {
   if (d.kind === 'event_names')
     return `${words(d.language, 'parent_event_names_channel')} ${d.body}`;
+  if (d.kind === 'library_share')
+    return `${words(d.language, 'parent_library_share_channel')} ${d.body}`;
   if (d.kind !== 'badge') return d.body;
   const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
   const lead = isMakerBadge(d.body) ? 'parent_child_badge_message' : 'parent_badge_message';
@@ -557,6 +561,26 @@ async function whatsappWebhook(request: Request, env: Env, deps: Deps) {
         p_phone: e.phone,
         p_reply: e.reply
       });
+    } else if (e.kind === 'library') {
+      // PL-a3b: the same decision as the account page, only from the parent's own number.
+      const said = await rpc<string | null>(env, deps, 'notify_library_reply', {
+        p_message: e.messageId,
+        p_phone: e.phone,
+        p_yes: e.yes
+      });
+      await sendWhatsAppText(
+        env,
+        deps.fetch,
+        e.phone,
+        words(
+          'en',
+          said === 'shared'
+            ? 'notify_library_shared'
+            : said === 'not_yet'
+              ? 'notify_library_not_yet'
+              : 'notify_library_stale'
+        )
+      );
     } else if (e.kind === 'newsletter') {
       const language = await rpc<string | null>(env, deps, 'newsletter_confirm_whatsapp', {
         p_token: e.token,

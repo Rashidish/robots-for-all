@@ -16,7 +16,8 @@ export interface WhatsAppEnv {
 export interface Outgoing {
   id: string;
   message_id: string;
-  kind: 'question' | 'badge' | 'notice' | 'plan' | 'report' | 'live' | 'event_names';
+  kind:
+    'question' | 'badge' | 'notice' | 'plan' | 'report' | 'live' | 'event_names' | 'library_share';
   phone: string | null;
   body: string;
   language: string;
@@ -37,6 +38,16 @@ const PAYLOAD =
 export function readPayload(payload: string): { reply: Reply; messageId: string } | null {
   const [, reply, messageId] = PAYLOAD.exec(payload) ?? [];
   return reply && messageId ? { reply: reply as Reply, messageId } : null;
+}
+
+/** A child's project share waiting for a parent (PL-a3b): *Yes, share it* or *Not yet*. */
+export const LIBRARY_REPLIES = ['yes', 'no'] as const;
+export const libraryPayload = (yes: boolean, messageId: string) =>
+  `l:${yes ? 'yes' : 'no'}:${messageId}`;
+const LIBRARY = /^l:(yes|no):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+export function readLibraryPayload(payload: string): { yes: boolean; messageId: string } | null {
+  const [, answer, messageId] = LIBRARY.exec(payload) ?? [];
+  return answer && messageId ? { yes: answer === 'yes', messageId } : null;
 }
 
 const list = (s: string | undefined) =>
@@ -63,6 +74,16 @@ export function whatsappBody(m: Outgoing) {
         sub_type: 'quick_reply',
         index: String(index),
         parameters: [{ type: 'payload', payload: replyPayload(reply, m.message_id) }]
+      })
+    );
+  }
+  if (m.kind === 'library_share') {
+    LIBRARY_REPLIES.forEach((answer, index) =>
+      components.push({
+        type: 'button',
+        sub_type: 'quick_reply',
+        index: String(index),
+        parameters: [{ type: 'payload', payload: libraryPayload(answer === 'yes', m.message_id) }]
       })
     );
   }
@@ -151,6 +172,7 @@ export async function signatureOk(secret: string, raw: string, header: string | 
 export type Incoming =
   | { kind: 'status'; providerId: string; status: string; error: string | null }
   | { kind: 'reply'; phone: string; reply: Reply; messageId: string }
+  | { kind: 'library'; phone: string; yes: boolean; messageId: string }
   | { kind: 'newsletter'; phone: string; token: string }
   | { kind: 'stop'; phone: string }
   | { kind: 'other'; phone: string };
@@ -186,9 +208,11 @@ export function readWebhook(body: unknown): Incoming[] {
           (m['button'] as { payload?: string } | undefined)?.payload ??
           (m['interactive'] as { button_reply?: { id?: string } } | undefined)?.button_reply?.id;
         const read = typeof payload === 'string' ? readPayload(payload) : null;
+        const library = typeof payload === 'string' ? readLibraryPayload(payload) : null;
         const yes = typeof payload === 'string' ? NEWSLETTER_YES.exec(payload)?.[1] : undefined;
         const text = (m['text'] as { body?: string } | undefined)?.body;
         if (read) out.push({ kind: 'reply', phone, ...read });
+        else if (library) out.push({ kind: 'library', phone, ...library });
         else if (yes) out.push({ kind: 'newsletter', phone, token: yes });
         else if (typeof text === 'string' && STOP_WORDS.has(text.trim().toLowerCase()))
           out.push({ kind: 'stop', phone });

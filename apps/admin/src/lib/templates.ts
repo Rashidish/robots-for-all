@@ -9,7 +9,8 @@ export const KINDS = [
   'plan',
   'report',
   'live',
-  'event_names'
+  'event_names',
+  'library_share'
 ] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABELS: Record<Kind, string> = {
@@ -19,7 +20,8 @@ export const KIND_LABELS: Record<Kind, string> = {
   plan: 'School assessment plan published',
   report: 'Term report entries signed off',
   live: 'Live help session reminder',
-  event_names: "Children's names at an event: Yes or No"
+  event_names: "Children's names at an event: Yes or No",
+  library_share: "A child's project waits to be shared: Yes, share it or Not yet"
 };
 export const META_STATUSES = ['not_submitted', 'pending', 'approved', 'rejected'] as const;
 export type MetaStatus = (typeof META_STATUSES)[number];

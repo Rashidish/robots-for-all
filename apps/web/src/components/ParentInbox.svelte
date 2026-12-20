@@ -158,6 +158,10 @@
           <!-- EN-b: an event was approved to show children's names; the parent answers on the Children page. -->
           <p class="body">{t('parent_event_names_message')} {msg.body}</p>
           <p><a href={`${prefix}/account/`}>{t('parent_event_names_link')}</a></p>
+        {:else if msg.kind === 'library_share'}
+          <!-- PL-a3b: the body is the project's title; the parent says yes or not yet on the account page. -->
+          <p class="body">{t('parent_library_share_message')} {msg.body}</p>
+          <p><a href={`${prefix}/account/`}>{t('parent_library_share_link')}</a></p>
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->
           <p class="body">{t('parent_live_message')} {msg.body}</p>
