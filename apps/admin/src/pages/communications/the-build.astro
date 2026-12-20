@@ -5,6 +5,8 @@
 // approval. "Draft from this month" fills the records to beat on the picked worlds, the month's
 // winners (teams and schools only) and our own competitions; what marketing writes stays as typed.
 // Learners are never named here: names come only with each parent's opt-in (TB-f, later).
+// A special edition (special > 0, TB-21) has its own four pages: "Draft from the competition"
+// fills the results, every team and the record from a public leaderboard, read-only here.
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate } from '../../lib/roles';
@@ -25,6 +27,19 @@ import {
   readForm,
   type WorldRecord
 } from '../../../../../packages/thebuild/src/form';
+import {
+  blankSpecial,
+  isSpecial,
+  type Special,
+  specialProblems
+} from '../../../../../packages/thebuild/src/special';
+import {
+  autoOf,
+  draftSpecial,
+  readSpecialForm,
+  type SpecialFacts,
+  specialEditorPages
+} from '../../../../../packages/thebuild/src/special-form';
 
 const { supabase, roles } = Astro.locals;
 if (!canCommunicate(roles)) return Astro.redirect('/', 303);
@@ -36,7 +51,7 @@ const lang = languages.includes(url.searchParams.get('lang') ?? '')
   : 'en';
 
 interface Read {
-  learners: Record<string, Learners>;
+  learners: Record<string, Learners | Special>;
   pictures: (Picture & { data_url: string })[];
   problems: string[];
 }
@@ -49,6 +64,16 @@ const issue = (
   (issues ?? []) as { id: string; month: string; special: number; status: string }[]
 ).find((r) => r.id === id);
 if (!issue) return Astro.redirect('/communications/newsletter', 303);
+const special = issue.special > 0;
+// The competitions a special edition can report (public or official, results confirmed).
+const competitions: { id: string; name: string; date: string; world: string | null }[] = special
+  ? (((await supabase.rpc('newsletter_special_competitions')).data ?? []) as {
+      id: string;
+      name: string;
+      date: string;
+      world: string | null;
+    }[])
+  : [];
 
 // The published worlds (TB-4), from the site; without them the world check waits for approval.
 let worlds: string[] | null = null;
@@ -62,6 +87,7 @@ try {
 let notice = '';
 let error = '';
 let typed: Learners | null = null;
+let typedSpecial: Special | null = null;
 const SLOT_NAMES: Record<string, string> = {
   cover: 'Cover render (page 1)',
   robot: 'This month’s robot cut-out (page 6)',
@@ -76,7 +102,31 @@ if (Astro.request.method === 'POST') {
     const v = form.get(n);
     return typeof v === 'string' ? v : null;
   };
-  if (action === 'save') {
+  if (special && (action === 'save' || action === 'draft_special')) {
+    let sp = readSpecialForm(get);
+    if (action === 'draft_special') {
+      const { data: f, error: e } = await supabase.rpc('newsletter_special_facts', {
+        p_competition: get('competition') ?? ''
+      });
+      if (e) error = e.message;
+      else {
+        sp = draftSpecial(sp, f as SpecialFacts, get('bracket'));
+        notice =
+          'Filled the event, the results, every team and the record to beat from the competition. Nothing is saved yet: read it, then Save.';
+      }
+      typedSpecial = sp;
+    } else {
+      const { error: e } = await supabase.rpc('newsletter_learners_save', {
+        p_id: id,
+        p_lang: lang,
+        p_learners: sp
+      });
+      if (e) {
+        error = e.message;
+        typedSpecial = sp;
+      } else notice = 'Saved as a draft. The checks below say what still blocks approval.';
+    }
+  } else if (action === 'save') {
     const l = readForm(get);
     const { error: e } = await supabase.rpc('newsletter_learners_save', {
       p_id: id,
@@ -140,24 +190,33 @@ if (Astro.request.method === 'POST') {
 }
 
 const data = await read();
-const saved = data?.learners?.[lang] ?? null;
+const stored = data?.learners?.[lang] ?? null;
+const savedSpecial = stored && isSpecial(stored) ? stored : null;
+const saved = stored && !isSpecial(stored) ? stored : null;
 const learners = typed ?? saved ?? blank();
+const sp = typedSpecial ?? savedSpecial ?? blankSpecial();
 const pictures = data?.pictures ?? [];
 const worldSet = worlds ? new Set(worlds) : undefined;
-const checks = saved
+const checked = special ? savedSpecial : saved;
+const checks = checked
   ? [
       ...new Set([
-        ...slotProblems(saved, { worlds: worldSet, pictures }),
+        ...(savedSpecial
+          ? specialProblems(savedSpecial, { worlds: worldSet, pictures })
+          : saved
+            ? slotProblems(saved, { worlds: worldSet, pictures })
+            : []),
         ...(data?.problems ?? [])
       ])
     ]
   : [];
-const pages = editorPages(learners);
+const pages = special ? specialEditorPages(sp) : editorPages(learners);
+const slots = special ? PICTURE_SLOTS.filter((x) => x === 'cover') : PICTURE_SLOTS;
 const worldOptions = (current: string) =>
   [...new Set([...(worlds ?? []), ...(current ? [current] : [])])].sort();
 ---
 
-<Admin title="The Build · for learners">
+<Admin title={special ? 'The Build · special edition' : 'The Build · for learners'}>
   {notice && (
     <p class="notice" role="status">
       {notice}
@@ -171,11 +230,20 @@ const worldOptions = (current: string) =>
   <p>
     <a href={`/communications/newsletter?id=${id}&lang=${lang}`}>← The {issue.month} issue</a>
   </p>
-  <p>
-    The learners’ edition: eight A5 pages for Grades 3 to 12, read in the app. Robots are the
-    characters; people only as illustrations. Teams and schools, never a learner’s name, a sponsor,
-    a shop or a link off our app. A slot left empty closes up on its page.
-  </p>
+  {special ? (
+    <p>
+      The special edition: four A5 pages after a big event, out within three days. The results,
+      every team and the record to beat come from the competition’s public leaderboard and are
+      checked against it again when the issue is approved. Teams and schools, never a learner’s name
+      or nickname, a sponsor, a shop or a link off our app.
+    </p>
+  ) : (
+    <p>
+      The learners’ edition: eight A5 pages for Grades 3 to 12, read in the app. Robots are the
+      characters; people only as illustrations. Teams and schools, never a learner’s name, a
+      sponsor, a shop or a link off our app. A slot left empty closes up on its page.
+    </p>
+  )}
   {languages.length > 1 && (
     <p class="hint">
       {languages
@@ -188,8 +256,8 @@ const worldOptions = (current: string) =>
 
   <section aria-labelledby="checks-title">
     <h2 id="checks-title">What blocks approval</h2>
-    {!saved && <p>Nothing saved in {lang} yet.</p>}
-    {saved && checks.length === 0 && <p>Nothing: this edition can be approved.</p>}
+    {!checked && <p>Nothing saved in {lang} yet.</p>}
+    {checked && checks.length === 0 && <p>Nothing: this edition can be approved.</p>}
     {checks.length > 0 && (
       <ul>
         {checks.map((c) => (
@@ -206,6 +274,63 @@ const worldOptions = (current: string) =>
   </section>
 
   <form method="post" action={`?id=${id}&lang=${lang}`}>
+    {special && (
+      <fieldset>
+        <legend>The competition</legend>
+        <input type="hidden" name="auto" value={JSON.stringify(autoOf(sp))} />
+        <label>
+          Competition
+          <select name="competition">
+            {competitions.length === 0 && (
+              <option value="">No public competition with confirmed results yet</option>
+            )}
+            {competitions.map((c) => (
+              <option value={c.id} selected={c.id === sp.event.competition}>
+                {c.name} ({c.date})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Bracket <span class="hint">(empty: the first with results)</span>
+          <input name="bracket" value={sp.event.bracket ?? ''} maxlength="10" />
+        </label>
+        <button type="submit" name="action" value="draft_special">
+          Draft from the competition
+        </button>
+        {sp.run.results.length > 0 ? (
+          <table>
+            <caption>Results (from the leaderboard, not typed)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col">Team</th>
+                <th scope="col">School or club</th>
+                <th scope="col">Time</th>
+                <th scope="col">Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sp.run.results.map((r) => (
+                <tr>
+                  <td>{r.rank}</td>
+                  <td>{r.team}</td>
+                  <td>{r.where}</td>
+                  <td>{r.time}</td>
+                  <td>{r.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p class="hint">
+            No results yet: choose the competition, then Draft from the competition.
+          </p>
+        )}
+        {sp.back.record && <p>Record to beat: {sp.back.record}</p>}
+        {sp.back.teams.length > 0 && <p>Well done, every team: {sp.back.teams.join(' · ')}</p>}
+      </fieldset>
+    )}
     {pages.map((p) => (
       <fieldset>
         <legend>{p.title}</legend>
@@ -285,9 +410,11 @@ const worldOptions = (current: string) =>
         )}
       </fieldset>
     ))}
-    <button type="submit" name="action" value="draft">
-      Draft from this month
-    </button>
+    {!special && (
+      <button type="submit" name="action" value="draft">
+        Draft from this month
+      </button>
+    )}
     <button type="submit" name="action" value="save">
       Save the draft
     </button>
@@ -299,7 +426,7 @@ const worldOptions = (current: string) =>
       Renders, cut-outs on white and illustrations only: never a photo of a child. JPEG, PNG or
       WebP, at most 600 KB each and 1.5 MB for the whole issue.
     </p>
-    {PICTURE_SLOTS.map((slot) => {
+    {slots.map((slot) => {
       const pic = pictures.find((p) => p.slot === slot);
       return (
         <form method="post" enctype="multipart/form-data" action={`?id=${id}&lang=${lang}`}>

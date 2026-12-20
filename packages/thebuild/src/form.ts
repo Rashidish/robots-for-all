@@ -2,6 +2,9 @@
 // field, grouped by page, with its character limit. The back office draws the fields from
 // `editorPages` and reads them back with `readForm`; a row left empty closes up (TB-3).
 import { COUNTS, LEVELS, LIMITS, type Learners, type Level, type Mission } from './issue';
+import { clock } from './special';
+
+export { clock };
 
 export interface Field {
   name: string;
@@ -340,14 +343,6 @@ export interface WorldRecord {
 
 const clip = (s: string, max: number) =>
   [...s].length > max ? [...s].slice(0, max - 1).join('') + '…' : s;
-
-/** "0:06.2" from milliseconds. */
-export function clock(ms: number): string {
-  const tenths = Math.round(ms / 100);
-  const m = Math.floor(tenths / 600);
-  const s = (tenths % 600) / 10;
-  return `${m}:${s.toFixed(1).padStart(4, '0')}`;
-}
 
 /**
  * Draft from this month (TB-10): the records to beat on the picked worlds, the month's winners

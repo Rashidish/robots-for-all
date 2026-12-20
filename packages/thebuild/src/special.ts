@@ -25,6 +25,12 @@ export interface Special {
     date: string;
     /** A published world in content/worlds. */
     world: string;
+    /**
+     * The competition the results come from, and its bracket ("4-6"); the approval check compares
+     * the results with that bracket of its public leaderboard (TB-i2b). Null until drafted.
+     */
+    competition?: string | null;
+    bracket?: string | null;
   };
   cover: { line: string; deck: string };
   story: {
@@ -91,7 +97,62 @@ export const SPECIAL_COUNTS = {
 } as const;
 
 /** A team named only by a hidden nickname (TB-21): "Learner from <school>". */
-export const hiddenTeam = (where: string) => `Learner from ${where}`;
+export const hiddenTeam = (where: string) => (where ? `Learner from ${where}` : 'A learner');
+
+/** One row of a competition's public leaderboard (competition_leaderboard, CPT-3). */
+export interface LeaderRow {
+  bracket: string;
+  place: number;
+  kind: 'team' | 'learner' | 'adult';
+  name: string | null;
+  organisation: string | null;
+  time_ms: number | null;
+  score: number | null;
+}
+
+/** "0:06.2" from milliseconds (the same clock as the monthly issue's records). */
+export function clock(ms: number): string {
+  const tenths = Math.round(ms / 100);
+  const m = Math.floor(tenths / 600);
+  const s = (tenths % 600) / 10;
+  return `${m}:${s.toFixed(1).padStart(4, '0')}`;
+}
+
+/**
+ * The name a leaderboard row goes by in the magazine: a team's name; a learner, or a team whose
+ * name waits for a moderator, as "Learner from <school>" (a learner's own nickname never appears
+ * in the magazine, TB-3); an adult as "An adult from <school>".
+ */
+export function rowName(r: LeaderRow): string {
+  const where = r.organisation ?? '';
+  if (r.kind === 'team' && r.name) return r.name;
+  if (r.kind === 'adult') return where ? `An adult from ${where}` : 'An adult';
+  return hiddenTeam(where);
+}
+
+/** The results table for one bracket, exactly as the leaderboard places it (at most 12 rows). */
+export function resultsFrom(rows: readonly LeaderRow[], bracket: string): ResultRow[] {
+  return rows
+    .filter((r) => r.bracket === bracket)
+    .sort((a, b) => a.place - b.place)
+    .slice(0, SPECIAL_COUNTS.results)
+    .map((r) => ({
+      rank: r.place,
+      team: rowName(r),
+      where: r.organisation ?? '',
+      time: r.time_ms === null ? '' : clock(r.time_ms),
+      points: r.score === null ? '' : String(r.score)
+    }));
+}
+
+/** Every team in the bracket for "Well done, every team", in leaderboard order, once each. */
+export function teamsFrom(rows: readonly LeaderRow[], bracket: string): string[] {
+  const names = rows
+    .filter((r) => r.bracket === bracket)
+    .sort((a, b) => a.place - b.place)
+    .map(rowName);
+  return [...new Set(names)].slice(0, SPECIAL_COUNTS.teams);
+}
 
 const WORLD_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -208,7 +269,7 @@ export function specialProblems(s: Special, ctx: SpecialContext = {}): string[] 
 export function blankSpecial(): Special {
   return {
     kind: 'special',
-    event: { name: '', date: '', world: '' },
+    event: { name: '', date: '', world: '', competition: null, bracket: null },
     cover: { line: '', deck: '' },
     story: {
       headline: '',
