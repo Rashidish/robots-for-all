@@ -430,7 +430,7 @@
         {#each [['service', 'comp_svc_services'], ['block', 'comp_svc_blocks']] as [kind, heading] (kind)}
           <h3>{t(heading)}</h3>
           <ul class="plain">
-            {#each menu.items.filter((i) => i.kind === kind) as i (i.id)}
+            {#each menu.items.filter((i) => i.kind === kind && i.licence !== 'none') as i (i.id)}
               <li>
                 <label>
                   <input
@@ -446,7 +446,9 @@
                     ? t('comp_svc_not_included')
                     : inPackage(i.id)
                       ? t('comp_svc_in_package')
-                      : priceText(i)}
+                      : i.licence === 'included'
+                        ? t('comp_svc_in_licence')
+                        : priceText(i)}
                 </span>
               </li>
             {/each}

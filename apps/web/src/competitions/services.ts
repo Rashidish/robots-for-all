@@ -16,6 +16,11 @@ export interface MenuItem {
   basis: PriceBasis;
   price_cents: number | null;
   allowed: boolean;
+  /**
+   * A foundation's event only (EV-63): how its licence covers the item; 'none' items are hidden.
+   * Null or missing for everyone else.
+   */
+  licence?: 'included' | 'per_event' | 'none' | null;
 }
 
 export interface MenuPackage {

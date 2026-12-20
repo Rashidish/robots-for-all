@@ -7,6 +7,7 @@
 // with each foundation's use and cost this month (FO-29; migration 0171). The data-processing
 // agreement and who is the responsible party for learners' data (FO-37; migration 0175).
 import Admin from '../layouts/Admin.astro';
+import { menuFromForm } from '../lib/foundation-menu';
 import { canManagePeople } from '../lib/roles';
 
 const { supabase, roles } = Astro.locals;
@@ -18,6 +19,15 @@ const date = (v: unknown) => {
   const s = String(v ?? '');
   return DATE.test(s) ? s : null;
 };
+
+// The event services and blocks a licence may list (EV-63; migration 0306).
+const serviceItems = (
+  (
+    (await supabase.rpc('event_services_back_office')).data as {
+      items: { id: string; kind: string }[];
+    } | null
+  )?.items ?? []
+).map((i) => i.id);
 
 let notice = '';
 let error = '';
@@ -67,7 +77,13 @@ if (Astro.request.method === 'POST') {
                   p_open_event_fee_zar: Number(form.get('open_event_fee_zar')) || null,
                   p_reason: String(form.get('reason') ?? '').trim()
                 })
-              : null;
+              : action === 'menu'
+                ? supabase.rpc('set_foundation_event_menu', {
+                    p_org: org,
+                    p_items: menuFromForm(form, serviceItems),
+                    p_reason: String(form.get('reason') ?? '').trim()
+                  })
+                : null;
   const { error: e } = call ? await call : { error: { message: 'Unknown action.' } };
   if (e) {
     error = e.message;
@@ -82,7 +98,9 @@ if (Astro.request.method === 'POST') {
             ? 'Data-processing agreement recorded.'
             : action === 'events'
               ? 'Competition and event switches saved.'
-              : 'Switches saved.';
+              : action === 'menu'
+                ? 'Event menu saved.'
+                : 'Switches saved.';
 }
 
 interface Row {
@@ -139,6 +157,13 @@ const eventSwitches = new Map(
       EventSwitches[] | null) ?? []
   ).map((d) => [d.organisation_id, d])
 );
+const menus = new Map<string, Map<string, string>>();
+for (const m of ((await supabase.rpc('foundation_event_menus_for_back_office')).data as
+  { organisation_id: string; service_id: string; basis: string }[] | null) ?? []) {
+  const forOrg = menus.get(m.organisation_id) ?? new Map<string, string>();
+  forOrg.set(m.service_id, m.basis);
+  menus.set(m.organisation_id, forOrg);
+}
 const EVENTS: Record<string, string> = {
   off: 'Off',
   members_only: 'Members only: its own centres and classes enter',
@@ -289,6 +314,45 @@ const ON_END: Record<string, string> = {
             </form>
           );
         })()}
+      {r.signed_on && (
+        <form method="post" class="stack">
+          <input type="hidden" name="org" value={r.organisation_id} />
+          <h3>Event menu from the licence (EV-63)</h3>
+          <p>
+            The foundation's event services cart shows only the items listed here. An included item
+            costs nothing; the others are paid per event at the price list's price.
+          </p>
+          {serviceItems.map((id) => (
+            <label>
+              {id}{' '}
+              <select name={`item_${id}`}>
+                <option value="" selected={!menus.get(r.organisation_id)?.has(id)}>
+                  Not in the licence
+                </option>
+                <option
+                  value="included"
+                  selected={menus.get(r.organisation_id)?.get(id) === 'included'}
+                >
+                  Included in the licence
+                </option>
+                <option
+                  value="per_event"
+                  selected={menus.get(r.organisation_id)?.get(id) === 'per_event'}
+                >
+                  Paid per event
+                </option>
+              </select>
+            </label>
+          ))}
+          <label>
+            What in the licence allows this
+            <input type="text" name="reason" minlength="5" maxlength="300" required />
+          </label>
+          <button name="action" value="menu">
+            Save event menu
+          </button>
+        </form>
+      )}
       {r.signed_on && (
         <form method="post" class="stack">
           <input type="hidden" name="org" value={r.organisation_id} />
