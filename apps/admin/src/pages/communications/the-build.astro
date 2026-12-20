@@ -40,6 +40,15 @@ import {
   type SpecialFacts,
   specialEditorPages
 } from '../../../../../packages/thebuild/src/special-form';
+import { winningTrail } from '../../../../../packages/thebuild/src/trail';
+
+// Every robot world, to replay the winning run on (TB-i2c); only a published world can be picked.
+const worldFiles = import.meta.glob('../../../../../content/worlds/*.json', {
+  eager: true,
+  import: 'default'
+});
+const worldSpec = (worldId: string): unknown =>
+  Object.values(worldFiles).find((w) => (w as { id?: unknown }).id === worldId) ?? null;
 
 const { supabase, roles } = Astro.locals;
 if (!canCommunicate(roles)) return Astro.redirect('/', 303);
@@ -111,8 +120,23 @@ if (Astro.request.method === 'POST') {
       if (e) error = e.message;
       else {
         sp = draftSpecial(sp, f as SpecialFacts, get('bracket'));
-        notice =
-          'Filled the event, the results, every team and the record to beat from the competition. Nothing is saved yet: read it, then Save.';
+        // The winner's run, replayed on the world: only when one entrant holds first place.
+        const { data: run } = await supabase.rpc('newsletter_special_run', {
+          p_competition: get('competition') ?? '',
+          p_bracket: sp.event.bracket ?? ''
+        });
+        const r = run as { world: string; calls: unknown; time_ms: number | null } | null;
+        const spec = r ? worldSpec(r.world) : null;
+        const drawn = r && spec ? winningTrail(spec, r.calls, r.time_ms) : null;
+        sp = {
+          ...sp,
+          run: { ...sp.run, size: drawn?.size ?? null, trail: drawn?.trail ?? [] }
+        };
+        notice = `Filled the event, the results, every team and the record to beat from the competition${
+          drawn
+            ? ', and the winning run'
+            : '; no winning run to draw (none kept, or a tie for first)'
+        }. Nothing is saved yet: read it, then Save.`;
       }
       typedSpecial = sp;
     } else {

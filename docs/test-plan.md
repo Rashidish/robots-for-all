@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.04 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 5.05 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -242,6 +242,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B512 | **The Build: special edition pages** (TB-i1): on the drafts site open `/build/special-sample/` on a phone and at A5: the cover's gold band names the event, the results table matches the leaderboard it came from with the winner marked in words, the hidden nickname shows as *Learner from* the school, the winning run's line sits on the world, and the back page thanks every team. Read it with a screen reader: four pages, one heading per page, the table read with its column names. |
 | B513 | **The Build: special edition in the app and on paper** (TB-i2a): open a published special edition from *My magazines* on a phone and a tablet: four pages, the text-only view reads the results row by row. Choose *Booklet to print*, print the one A4 sheet both sides flipped on the short edge and fold it: the cover is in front, pages 2 and 3 face each other inside and the back page is last. |
 | B514 | **The Build: special edition editor** (TB-i2b): in the back office open a special issue's *The Build* page, choose a competition with confirmed results and *Draft from the competition*: the event, results table, every team and record match the competition's public leaderboard row for row, and no learner's nickname shows. Write the story, tips and next challenge, save, add the cover picture: nothing blocks approval. Change a result on the leaderboard (an appeal) and reload: approval is blocked until it is drafted again. |
+| B515 | **The Build: winning run trail** (TB-i2c): after a simulator competition, *Draft from the competition* on a special issue and open page 3 at A5 and 360 px: the trail follows the winning team's run on the world as the replay showed it, from the start to the finish. A competition with two entrants tied for first gives no trail, and the notice says so. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -711,6 +712,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.02 | 2026-12-20 | B512: The Build special edition pages |
 | 5.03 | 2026-12-20 | B513: The Build special edition in the app and on paper |
 | 5.04 | 2026-12-20 | B514: The Build special edition editor |
+| 5.05 | 2026-12-20 | B515: The Build winning run trail |
 | 4.92 | 2026-12-20 | B502: the names file for another body |
 | 4.91 | 2026-12-20 | B501: names sent outside South Africa |
 | 4.90 | 2026-12-20 | B500: the camera trainer switches |

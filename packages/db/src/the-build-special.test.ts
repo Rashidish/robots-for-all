@@ -173,3 +173,40 @@ describe('the special edition results (TB-i2b)', () => {
     expect(await problems()).toEqual([]);
   });
 });
+
+describe('the winning run (TB-i2c)', () => {
+  it("gives the bracket winner's recorded calls, or none when two entrants tie", async () => {
+    const id = await competition();
+    const bracket = (await facts(id)).rows[0]?.bracket ?? '';
+    const run = () =>
+      t
+        .as<{ r: { world: string; calls: number[][]; time_ms: number } | null }>(
+          COMMS,
+          `select public.newsletter_special_run($1, $2) as r`,
+          [id, bracket]
+        )
+        .then((x) => x[0]?.r ?? null);
+    await expect(
+      t.as(PARENT, `select public.newsletter_special_run($1, $2)`, [id, bracket])
+    ).rejects.toThrow(/owner or communications/);
+    // No calls kept: no trail.
+    expect(await run()).toBeNull();
+    const calls = [
+      [0, 0, 100],
+      [0, 1, 100],
+      [150, 2, 0]
+    ];
+    await t.owner(
+      `update public.competition_entries set calls = $2::jsonb
+        where competition_id = $1 and time_ms = 6200`,
+      [id, JSON.stringify(calls)]
+    );
+    expect(await run()).toEqual({ world: 'dark-tunnel', calls, time_ms: 6200 });
+    // Another entrant with exactly the winning score and time: whose run it is isn't known.
+    await t.owner(
+      `update public.competition_entries set time_ms = 6200 where competition_id = $1`,
+      [id]
+    );
+    expect(await run()).toBeNull();
+  });
+});
