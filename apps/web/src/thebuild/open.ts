@@ -39,6 +39,18 @@ export function textAddress(): string {
   return `${location.pathname}?${q.toString()}`;
 }
 
+/** This issue's address in another view: the Booklet to print or page order (TB-19). */
+export function viewAddress(view: 'booklet' | 'pages'): string {
+  const q = new URLSearchParams(location.search);
+  q.set('view', view);
+  return `${location.pathname}?${q.toString()}`;
+}
+
+/** The Booklet to print's address: this issue's address with ?view=booklet (TB-19). */
+export function bookletAddress(): string {
+  return viewAddress('booklet');
+}
+
 /** The magazine's address from the text-only view. */
 export function magazineAddress(): string {
   const q = new URLSearchParams(location.search);

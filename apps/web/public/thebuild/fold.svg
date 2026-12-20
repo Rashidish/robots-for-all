@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" role="img">
+  <!-- How to print and fold The Build: no words (pictures carry none). Brand colours. -->
+  <g fill="#ffffff" stroke="#1e2a2c" stroke-width="3" stroke-linejoin="round">
+    <!-- 1: an A4 sheet, landscape, folded short edge to short edge -->
+    <rect x="20" y="40" width="160" height="113"/>
+    <line x1="100" y1="40" x2="100" y2="153" stroke="#087e8b" stroke-dasharray="8 6"/>
+    <path d="M150 20 q30 -10 20 30" fill="none" stroke="#06606a"/>
+    <path d="M164 46 l6 6 l6 -8" fill="none" stroke="#06606a"/>
+    <!-- 2: sheet 2 goes inside sheet 1 -->
+    <rect x="250" y="40" width="80" height="113"/>
+    <rect x="262" y="52" width="70" height="101" fill="#e0f0f2"/>
+    <path d="M300 30 v-12 m-8 8 l8 -8 l8 8" fill="none" stroke="#06606a" transform="rotate(180 300 24)"/>
+    <!-- 3: two staples on the fold -->
+    <rect x="420" y="40" width="80" height="113"/>
+    <line x1="420" y1="40" x2="420" y2="153" stroke="#087e8b" stroke-width="5"/>
+    <line x1="420" y1="70" x2="420" y2="86" stroke="#5a6368" stroke-width="7"/>
+    <line x1="420" y1="107" x2="420" y2="123" stroke="#5a6368" stroke-width="7"/>
+  </g>
+</svg>

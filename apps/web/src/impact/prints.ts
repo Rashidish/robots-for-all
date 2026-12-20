@@ -15,7 +15,8 @@ export type PrintKind =
   | 'guide_sheet'
   | 'care_poster'
   | 'pinout_card'
-  | 'ai_unplugged';
+  | 'ai_unplugged'
+  | 'newsletter';
 
 export interface PrintEvent {
   item: string;

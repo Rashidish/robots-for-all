@@ -1307,6 +1307,13 @@
     .magazine {
       display: block;
     }
+    /* The site's print rules hide every header and footer; the pages' running heads and folios
+       print (base.css). */
+    .page .head,
+    .page .foot,
+    .page .back-foot {
+      display: flex !important;
+    }
     .page,
     .page > * {
       --u: calc(148mm / 560);

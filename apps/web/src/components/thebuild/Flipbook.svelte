@@ -10,7 +10,7 @@
   import Magazine from './Magazine.svelte';
   import ReadingView from './ReadingView.svelte';
   import { type BuildIssue, viewOf, views } from '../../thebuild/reader';
-  import { openIssue, textAddress } from '../../thebuild/open';
+  import { bookletAddress, openIssue, textAddress } from '../../thebuild/open';
   import { readingStories } from '../../thebuild/stories';
   import { wantsBigText } from '../../thebuild/reading';
 
@@ -39,6 +39,7 @@
   /** The story open in the reading view, or -1. */
   let reading = $state(-1);
   let textHref = $state('?view=text');
+  let bookletHref = $state('?view=booklet');
 
   const list = $derived(views(PAGES, wide));
   const shown = $derived(list[at] ?? [1]);
@@ -69,6 +70,7 @@
 
   async function open() {
     textHref = textAddress();
+    bookletHref = bookletAddress();
     const got = preset
       ? { state: 'ready' as const, issue: preset, offline: false }
       : await openIssue(lang);
@@ -281,6 +283,7 @@
     </div>
     <p class="visually-hidden" aria-live="polite">{said}</p>
     <p class="help">{t('build_flip_help')}</p>
+    <p class="help"><a class="booklet-link" href={bookletHref}>{t('build_flip_booklet')}</a></p>
   </section>
   {#if reading >= 0}
     <ReadingView {labels} lang={issue.lang} {stories} bind:at={reading} onclose={closeReading} />
@@ -360,6 +363,10 @@
     color: var(--color-build-on-night);
     font-size: 0.9rem;
   }
+  .booklet-link {
+    color: var(--color-build-on-night);
+  }
+  .booklet-link:focus-visible,
   .text-link:focus-visible,
   .stage :global([data-read]:focus-visible) {
     outline: 3px solid var(--color-build-gold);

@@ -2,7 +2,8 @@
 // The Build's flipbook (docs/specs/the-build.md TB-10): /build/<yyyy-mm>/learners/ is rewritten
 // here (_redirects). The island reads the month from the address, fetches the published issue
 // for a learner from Grade 3 or a signed-in adult, and keeps it on the phone once opened.
-// ?view=text opens the text-only view instead (TB-18). Off on
+// ?view=text opens the text-only view instead (TB-18); ?view=booklet the Booklet to print and
+// ?view=pages the pages in reading order, one A5 page a sheet (TB-13, TB-19). Off on
 // the live site until "accounts" is switched on.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
@@ -11,6 +12,7 @@ import { featureOn } from '../site';
 import { buildLabels } from '../thebuild/labels';
 
 const open = featureOn('accounts') || __RFA_SHOW_DRAFTS__;
+const counting = featureOn('counting');
 const labels = {
   ...buildLabels(),
   news_signin_learner: m.news_signin_learner(),
@@ -22,7 +24,12 @@ const labels = {
 <BaseLayout title={m.build_flip_title()}>
   <h1 class="visually-hidden">{m.build_flip_title()}</h1>
   {open ? (
-    <div id="flipbook" data-labels={JSON.stringify(labels)} data-lang={pageLang()}>
+    <div
+      id="flipbook"
+      data-labels={JSON.stringify(labels)}
+      data-lang={pageLang()}
+      data-counting={counting ? 'on' : 'off'}
+    >
       <p>{m.build_flip_loading()}</p>
     </div>
   ) : (
@@ -35,21 +42,36 @@ const labels = {
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const lang = target.dataset['lang'] ?? 'en';
+    const counting = target.dataset['counting'] === 'on';
+    const view = new URLSearchParams(location.search).get('view');
     const mountIt = (
       load: Promise<
         [
           typeof import('svelte'),
-          { default: import('svelte').Component<{ labels: Record<string, string>; lang: string }> }
+          {
+            default: import('svelte').Component<{
+              labels: Record<string, string>;
+              lang: string;
+              mode?: 'booklet' | 'pages';
+              counting?: boolean;
+            }>;
+          }
         ]
-      >
+      >,
+      extra: { mode?: 'booklet' | 'pages'; counting?: boolean } = {}
     ) =>
       void load.then(([{ mount }, { default: View }]) => {
         target.replaceChildren();
-        mount(View, { target, props: { labels, lang } });
+        mount(View, { target, props: { labels, lang, ...extra } });
       });
     // The text-only view loads without the magazine's pages (under 100 KB, TB-18).
-    if (new URLSearchParams(location.search).get('view') === 'text')
+    if (view === 'text')
       mountIt(Promise.all([import('svelte'), import('../components/thebuild/TextView.svelte')]));
+    else if (view === 'booklet' || view === 'pages')
+      mountIt(Promise.all([import('svelte'), import('../components/thebuild/PrintView.svelte')]), {
+        mode: view,
+        counting
+      });
     else mountIt(Promise.all([import('svelte'), import('../components/thebuild/Flipbook.svelte')]));
   }
 </script>
