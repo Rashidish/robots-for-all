@@ -1,6 +1,6 @@
 # Spec: Parent engagement (weekly question, Try at home, parent badges)
 
-> **Version:** 0.13 · **Date:** 2026-12-05 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
+> **Version:** 0.14 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner decisions 2026-11-30)
 > Depends on: M5 accounts, parents, family groups, classes and consent (`docs/specs/M5-teach.md`, `docs/specs/M5-family-and-personal.md`; one-time codes already go by WhatsApp, SMS or email, FR-1), lesson format (ADR-0004), badges (`content/badges`, `packages/badges`), certificates (`apps/cert`), back office (`docs/specs/back-office.md`: Communications), impact reporting (`docs/specs/impact-reporting.md`).
 > Inputs: the owner's WhatsApp material in the project (a guide recommending WhatsApp only for opt-in notifications with records kept in the learning platform; the Western Cape Education "Basic interaction: teaching online using WhatsApp" infographic).
 
@@ -73,6 +73,7 @@ Children learn more when someone at home asks about it. Most of our parents have
 | ID | Requirement |
 |---|---|
 | PE-20 | Into impact reporting (anonymous counts, minimum group size 10): parents opted in per channel, messages sent and delivered, *We did it* / *Not yet* / *Help* taps, Try at home pages opened (anonymous counter), parent badges earned, opt-outs, cost per parent reached; with the usual splits (province, quintile, grade band, gender of the parent, language, user type). |
+| PE-21 | **Where my child's name may show** (owner, 2026-12-20): in the parent's account, one page listing every name opt-in for each child (events and the newsletter's *Learners who did it*, from the shared record, event names EN-11): what, where, the name level and until when, with **Withdraw** on each; new requests arrive here and on the parent's chosen channel with Yes and No. |
 
 ## 4. Non-functional requirements
 
@@ -233,3 +234,4 @@ One PR per step; ⏸ marks a stop for review.
 | 0.11 | 2026-12-05 | Built PE-f part 1 (§16): parent badges, School terms in the back office, sharing, the child's page; certificates and statistics as part 2 |
 | 0.12 | 2026-12-05 | Built PE-f part 2 (§17): parent badge certificates with the name typed when made; statistics as PE-f3 |
 | 0.13 | 2026-12-05 | Built PE-f part 3 (§18): parent statistics into impact reporting |
+| 0.14 | 2026-12-20 | PE-21: one page for a parent's name opt-ins (events and the newsletter) |
