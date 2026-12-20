@@ -19,6 +19,8 @@
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
+- 2026-12-20: **Approved for the STEM Brief:** an editorial serif for headlines, standfirsts and pull quotes only (`Georgia, Cambria, "Noto Serif", "Droid Serif", serif`; Noto Serif embedded in the PDF; CI `docs/brand.md` v1.23 §4). Body text and everything else stay system sans. Also: *Learners who did it* in the child edition shows schools and teams; children's names only with each parent's opt-in (newsletter NL-27), off until the lawyer signs off.
+
 - **Events video: filming can start** (2026-12-19, EVENTS-VIDEO): everything on the list is built: projector mode for the big screen, QR check-in, tickets (with door sales and refunds), the event services menu, and the sample events. The *Rhino Patrol Challenge* (timed runs) and *Rhino Patrol Sumo* (matches, then a knockout) have made-up teams and no real children's data. They are seen only on the drafts preview, **https://drafts.robotsforall.org.za/competitions/**. The owner makes them in the back office (*Competitions → Sample event*), which also gives each one's event-day, ticket and big-screen links. Before filming, the owner sets the drafts key (docs/deploy.md §8c) and, for the paid *Supporter* ticket in test mode, the drafts copy of the shop (§14a). Until the shop is set up, film the free *Spectator* ticket. Paid tickets on the live site stay off until the lawyer signs off.
 
 ## CLAUDE.md changes to log

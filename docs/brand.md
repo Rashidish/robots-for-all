@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.22 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.23 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -70,6 +70,8 @@ Error messages use error red `#B3261E` (dark mode `#F2B8B5`), always with words 
 
 The phone's own system fonts for all UI (no web fonts: data and zero-rating, CLAUDE.md §2.2); Calibri or Arial in Office templates. **Poppins appears only inside the outlined logo files**, never as a font. Two weights: regular and medium. Sentence case. Headings 22/18/16 px; body 16 px; never below 12 px for learners.
 
+**Editorial serif: STEM Brief only** (owner, 2026-12-20): the STEM Brief (flipbook, email and PDF) may set **headlines, standfirsts and pull quotes** in a serif from fonts already on the device: `Georgia, Cambria, "Noto Serif", "Droid Serif", serif` (Georgia on iPhones, Macs and Windows; Noto Serif on Android), so it costs no data. Body text stays system sans. The **PDF** embeds **Noto Serif** (SIL Open Font License) for those parts, used only inside the PDF and never downloaded by web pages. Nowhere else: the app, lessons, certificates, sheets and the other newsletter editions stay system sans.
+
 ## 5. Icons and tiles
 
 - Outlined line icons from **Lucide** (2 px stroke, §5b), in petrol `#087E8B`, inside **rounded square tiles** (12 px radius, 1 px `#E1E4E6` border, white), label below in text colour. Four tiles per row on a 360 px phone.
@@ -135,6 +137,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
+| 1.23 | 2026-12-20 | Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF) |
 | 1.22 | 2026-12-18 | Two icons for the home tiles (AI Lab AI-1, AI-2): Cyber = `shield`, AI Lab = `brain`; 34 icons |
 | 1.21 | 2026-12-17 | Two icons for the Junior screens' frame (junior-tab JT-5, JT-6): Say it again = `volume-2`, For grown-ups = `lock`; 32 icons |
 | 1.20 | 2026-12-17 | Five icons for the Junior tab (junior-tab JT-1, JT-4): Junior = `smile`, Stories = `book-open`, Build = `scissors`, Parts = `puzzle`, Stay safe = `shield-check` (Code and Badges keep theirs); 30 icons |
