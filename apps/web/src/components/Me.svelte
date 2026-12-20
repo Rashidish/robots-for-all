@@ -543,7 +543,7 @@
             <li>
               <a class="tile" href={tile.href}>
                 <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icons, built with the site -->
-                {@html tile.svg.replace('<svg ', '<svg width="24" height="24" ')}
+                {@html tile.svg}
                 <span>{tile.label}</span>
               </a>
             </li>

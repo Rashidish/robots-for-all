@@ -27,7 +27,7 @@ const tileList: [IconName, string, string][] = [
 const tiles = tileList.map(([icon, href, label]) => ({
   href: localHref(href),
   label,
-  svg: iconSvg(icon)
+  svg: iconSvg(icon, 24)
 }));
 const seasonFiles = import.meta.glob<{ id: string; from: string; to: string }>(
   '../../../../content/seasons/*.json',

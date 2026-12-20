@@ -16,14 +16,19 @@ export function iconFile(name: string): string | undefined {
   return map.icons.find((icon) => icon.label.toLowerCase() === name)?.file;
 }
 
-/** The icon as inline SVG: current colour, no fixed size, hidden from screen readers. */
-export function iconSvg(name: IconName): string {
+/**
+ * The icon as inline SVG: current colour, hidden from screen readers; no fixed size unless one
+ * is given (in pixels, for both width and height).
+ */
+export function iconSvg(name: IconName, size?: number): string {
   const file = iconFile(name);
   const raw = file ? files[`../../../brand/icons/${file}`] : undefined;
   if (!raw) throw new Error(`No brand icon for "${name}"`);
   const body = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    '<svg xmlns="http://www.w3.org/2000/svg" ' +
+    (size ? `width="${String(size)}" height="${String(size)}" ` : '') +
+    'viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
     body +
     '</svg>'

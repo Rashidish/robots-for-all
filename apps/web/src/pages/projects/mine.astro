@@ -45,10 +45,10 @@ const parts = [...(await getCatalogue()).values()]
   .map((p) => ({ id: p.id, name: words[`part_${p.id.replace(/-/g, '_')}_name`]?.() ?? p.id }))
   .sort((a, b) => a.name.localeCompare(b.name));
 const hints = {
-  'look here': iconSvg('look here'),
-  'your turn': iconSvg('your turn'),
-  help: iconSvg('help'),
-  review: iconSvg('review')
+  'look here': iconSvg('look here', 24),
+  'your turn': iconSvg('your turn', 24),
+  help: iconSvg('help', 24),
+  review: iconSvg('review', 24)
 };
 ---
 

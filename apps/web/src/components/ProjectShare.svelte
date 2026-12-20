@@ -308,7 +308,7 @@
 
 {#snippet icon(svg: string)}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own brand icons, built with the site -->
-  <span class="hint">{@html svg.replace('<svg ', '<svg width="24" height="24" ')}</span>
+  <span class="hint">{@html svg}</span>
 {/snippet}
 
 {#if who}
