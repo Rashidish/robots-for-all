@@ -653,6 +653,9 @@ export const RPC = new Set([
   'withdraw_event_names',
   'my_children_event_names',
   'answer_event_names',
+  // The Build TB-f1: a parent's one yes for their child's first name (migration 0335).
+  'my_children_newsletter_names',
+  'answer_newsletter_names',
   'events_with_shifts',
   'save_event_shift',
   'delete_event_shift',

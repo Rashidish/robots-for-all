@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.16 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.17 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -82,7 +82,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 
 ## 6. Privacy and safety
 
-- Children's first names only with each parent's recorded opt-in, behind a legal switch (`child_names_in_newsletter`, off until the lawyer's sign-off is recorded); with the switch off, or a parent not saying yes, the item shows only the team and school.
+- Children's first names only with each parent's recorded opt-in, behind a legal switch (`child_names_in_newsletter`, off until the lawyer's sign-off is recorded); with the switch off, or a parent not saying yes, the item shows only the team and school. One yes per child from each parent covers every issue (owner, 2026-12-20); a no takes the name out of every issue at once, because names are opened when the issue is read and never kept in it.
 - No photos of children; every picture carries a face mark, and "shows a face" blocks approval.
 - Nicknames as on the leaderboard. No outside links in the learners' edition (checked in the database).
 - Reading is not tracked: no per-learner read records; the shelf lives on the device.
@@ -129,6 +129,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.14 | 2026-12-20 | TB-k1 built (Claude Code): the sponsor block after the content with label, logo from `/sponsors/` and untracked link, one per language (migration 0332), on News, the archive, the adult booklet and the email |
 | 0.15 | 2026-12-20 | TB-k2 built (Claude Code): *Send me The Build* and *Alerts* as separate ticks (alerts alone need no section), Check your email page with *Send it again*, the unsubscribe page's do-not-send line with *Choose sections instead* and *Subscribe again*; opt-in wording 0.2 for the lawyer (migration 0333) |
 | 0.16 | 2026-12-20 | TB-k3 built (Claude Code): single alerts by email (migration 0334): written and approved by two different people in the back office, at most two a month (Johannesburg calendar month), only to confirmed subscribers who ticked Alerts and only while the deadline has not passed; *Stop alerts* turns alerts off (and leaves the list for alerts-only subscribers); the deadline chip is a bracketed line in the plain-text email; WhatsApp alerts wait for an approved Meta template |
+| 0.17 | 2026-12-20 | Owner ("Onces is ok"): one standing yes per child from each parent covers every issue. TB-f1 built (Claude Code): the `child_names_in_newsletter` switch (off), each parent's yes on the account page, a name only when every linked parent said yes, the approval check from the database (migration 0335) |
 | 0.6 | 2026-12-20 | TB-e split into TB-e1 (learners' booklet, page order, How to print and fold; built by Claude Code) and TB-e2 (adult edition booklet) |
 | 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |

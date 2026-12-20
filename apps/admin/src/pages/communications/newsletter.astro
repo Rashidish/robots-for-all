@@ -239,11 +239,28 @@ if (Astro.request.method === 'POST') {
       problems.push(
         "The site's list of published worlds didn't load, so the mission board can't be checked. Try again in a minute."
       );
+    // TB-f1: the learners a story names, checked against every parent's yes now (migration 0335);
+    // if the check can't be made, nobody counts as allowed.
+    const named = [
+      ...new Set(
+        editions.flatMap(([, ed]) => (isSpecial(ed) ? [] : ed.did.items.flatMap((d) => d.learners)))
+      )
+    ];
+    let namesAllowed = new Set<string>();
+    if (named.length > 0) {
+      const { data: ok } = await supabase.rpc('newsletter_names_allowed', { p_learners: named });
+      namesAllowed = new Set((ok ?? []) as string[]);
+    }
     for (const [l, ed] of editions)
       for (const p of isSpecial(ed)
         ? specialProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [] })
         : [
-            ...learnersProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [], lang: l }),
+            ...learnersProblems(ed, {
+              worlds,
+              pictures: learnersRead?.pictures ?? [],
+              lang: l,
+              namesAllowed
+            }),
             ...fitProblems(ed, l)
           ])
         problems.push(`The learners' edition (${l}): ${p}`);

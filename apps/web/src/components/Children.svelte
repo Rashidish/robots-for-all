@@ -163,6 +163,8 @@
     yes: boolean | null;
   }
   let nameOffers = $state<NameOffer[]>([]);
+  /** The Build TB-f1: this parent's answer per child (null: none), and whether every parent said yes. */
+  let buildNames = $state<Record<string, { yes: boolean | null; named: boolean }>>({});
   let gallerySwitch = $state(false);
   let galleryOn = $state<Record<string, boolean>>({});
   let galleryConsent = $state<Record<string, boolean>>({});
@@ -288,6 +290,15 @@
     }
     nameOffers =
       (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
+    const build =
+      (await client
+        .rpc<{ learner_id: string; yes: boolean | null; named: boolean }[] | null>(
+          'my_children_newsletter_names'
+        )
+        .catch(() => null)) ?? [];
+    buildNames = Object.fromEntries(
+      build.map((r) => [r.learner_id, { yes: r.yes, named: r.named }])
+    );
   }
 
   const setBuildVoice = (child: Child, on: boolean) =>
@@ -311,6 +322,19 @@
       });
       offer.yes = yes;
       message = yes ? t('children_event_names_said_yes') : t('children_event_names_said_no');
+    });
+  const answerBuildNames = (child: Child, yes: boolean) =>
+    run(async () => {
+      await client.rpc('answer_newsletter_names', { p_learner: child.id, p_yes: yes });
+      const rows =
+        (await client
+          .rpc<{ learner_id: string; yes: boolean | null; named: boolean }[] | null>(
+            'my_children_newsletter_names'
+          )
+          .catch(() => null)) ?? [];
+      const row = rows.find((r) => r.learner_id === child.id);
+      buildNames[child.id] = { yes, named: row?.named ?? false };
+      message = yes ? t('children_build_names_said_yes') : t('children_build_names_said_no');
     });
   const nameDay = (iso: string) =>
     new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
@@ -985,6 +1009,56 @@
             {/if}
           </details>
         {/each}
+        {#if buildNames[child.id]}
+          <details
+            class="helper-control"
+            data-testid="build-names-control"
+            open={buildNames[child.id]?.yes === null}
+          >
+            <summary>
+              {t('children_build_names_title')}:
+              <strong>
+                {buildNames[child.id]?.yes
+                  ? t('children_event_names_yes')
+                  : t('children_event_names_no')}
+              </strong>
+            </summary>
+            <p>{t('children_build_names_about')}</p>
+            {#if buildNames[child.id]?.yes && !buildNames[child.id]?.named}
+              <p>{t('children_build_names_waiting')}</p>
+            {/if}
+            <p class="muted">{t('children_build_names_safe')}</p>
+            {#if buildNames[child.id]?.yes}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => answerBuildNames(child, false)}
+              >
+                {t('children_build_names_withdraw')}
+              </button>
+            {:else}
+              <button
+                class="button"
+                type="button"
+                disabled={busy}
+                onclick={() => answerBuildNames(child, true)}
+              >
+                {t('children_build_names_allow')}
+              </button>
+              {#if buildNames[child.id]?.yes === null}
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => answerBuildNames(child, false)}
+                >
+                  {t('children_build_names_refuse')}
+                </button>
+              {/if}
+            {/if}
+          </details>
+        {/if}
         {#if soundSwitch && soundNotice}
           <details class="helper-control" data-testid="ai-sound-control">
             <summary>
