@@ -15,6 +15,7 @@ describe('the newsletter as a plain-text email (NL-b2)', () => {
       {
         title: 'December news',
         blocks: [
+          { type: 'sponsor', text: 'A sponsor', href: 'https://sponsor.example/' },
           { type: 'headline', text: 'New lessons' },
           { type: 'text', text: 'Three new crank lessons.' },
           {
@@ -25,7 +26,7 @@ describe('the newsletter as a plain-text email (NL-b2)', () => {
             ]
           },
           { type: 'button', text: 'See the results', href: 'https://example.org/results' },
-          { type: 'sponsor', text: 'A sponsor' }
+          { type: 'sponsor', text: 'A second sponsor' }
         ]
       },
       site,
@@ -37,7 +38,9 @@ describe('the newsletter as a plain-text email (NL-b2)', () => {
     expect(text).toContain('- Waving rhino: Grade 4');
     expect(text).toContain('- No link here');
     expect(text).toContain('See the results: https://example.org/results');
-    expect(text).toContain('With thanks to A sponsor');
+    expect(text).toContain('With thanks to A sponsor\nhttps://sponsor.example/');
+    expect(text).not.toContain('A second sponsor');
+    expect(text.indexOf('With thanks to')).toBeGreaterThan(text.indexOf('See the results'));
     expect(text).toContain('You subscribed at https://robotsforall.org.za/newsletter/.');
     expect(text.trim().endsWith(`Unsubscribe with one tap: ${leave}`)).toBe(true);
     expect(text).not.toMatch(/<img|<a |\n{3}/);

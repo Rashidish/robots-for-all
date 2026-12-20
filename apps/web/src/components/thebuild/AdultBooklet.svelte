@@ -8,7 +8,13 @@
   // on. The imposed sheets read in printing order, so they are inert: the archive page is the
   // issue to read.
   import { onMount, tick } from 'svelte';
-  import { type NewsBlock, type NewsItem, safeHref } from '../../news/news';
+  import {
+    type NewsBlock,
+    type NewsItem,
+    safeHref,
+    sponsorLast,
+    sponsorLogo
+  } from '../../news/news';
   import { type ArchiveIssue, archiveHref, loadArchive, monthFrom } from '../../newsletter/archive';
   import { bookletSheets, impose, paddedPages, paginate, printItem } from '../../thebuild/booklet';
 
@@ -64,7 +70,7 @@
       return;
     }
     issue = found;
-    units = found.blocks.flatMap((block): Unit[] =>
+    units = sponsorLast(found.blocks).flatMap((block): Unit[] =>
       block.type === 'items'
         ? (block.items ?? []).map((item, k) => ({ block, item, first: k === 0 }))
         : [{ block }]
@@ -120,7 +126,17 @@
       {#if printed(u.block.href)}<span class="u-link">{printed(u.block.href)}</span>{/if}
     </p>
   {:else if u.block.type === 'sponsor'}
-    <p class="u-sponsor">{u.block.text}</p>
+    <p class="u-sponsor">
+      <span class="u-sponsor-label">{t('news_sponsor_label')}</span>
+      {#if sponsorLogo(u.block.logo)}<img
+          src={sponsorLogo(u.block.logo)}
+          alt=""
+          width="120"
+          height="40"
+        />{/if}
+      <strong>{u.block.text}</strong>
+      {#if printed(u.block.href)}<span class="u-link">{printed(u.block.href)}</span>{/if}
+    </p>
   {/if}
 {/snippet}
 
@@ -354,6 +370,16 @@
     border: 0.3mm solid var(--color-build-line);
     font-size: 8pt;
     color: var(--color-build-muted);
+  }
+  .u-sponsor-label,
+  .u-sponsor strong {
+    display: block;
+  }
+  .u-sponsor img {
+    inline-size: auto;
+    max-inline-size: 30mm;
+    max-block-size: 10mm;
+    object-fit: contain;
   }
   .notes-head {
     margin: 0 0 4mm;

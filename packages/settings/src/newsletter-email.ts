@@ -13,6 +13,8 @@ export interface EmailBlock {
   text?: string;
   href?: string;
   items?: EmailItem[];
+  /** A sponsor's logo (not in a plain-text email). */
+  logo?: string;
 }
 export interface EmailEdition {
   title: string;
@@ -66,7 +68,13 @@ export function issueEmail(
   const parts: string[] = [edition.title, '='.repeat(Math.min(edition.title.length, 60))];
   if (archive && words.online && /^[0-9]{4}-[0-9]{2}$/.test(archive.month))
     parts.push(fill(words.online, { link: archiveLink(site, archive.month, archive.language) }));
-  for (const b of edition.blocks) {
+  // The content first, then at most one sponsor line (The Build TB-22).
+  const sponsor = edition.blocks.find((b) => b.type === 'sponsor');
+  const blocks = [
+    ...edition.blocks.filter((b) => b.type !== 'sponsor'),
+    ...(sponsor ? [sponsor] : [])
+  ];
+  for (const b of blocks) {
     const link = emailLink(b.href, site);
     if (b.type === 'headline' && b.text)
       parts.push(`\n${b.text}\n${'-'.repeat(Math.min(b.text.length, 60))}`);
@@ -81,7 +89,8 @@ export function issueEmail(
           .join('\n')
       );
     else if (b.type === 'button' && b.text) parts.push(link ? `${b.text}: ${link}` : b.text);
-    else if (b.type === 'sponsor' && b.text) parts.push(fill(words.sponsor, { text: b.text }));
+    else if (b.type === 'sponsor' && b.text)
+      parts.push(fill(words.sponsor, { text: b.text }) + (link ? `\n${link}` : ''));
   }
   parts.push(
     '--',

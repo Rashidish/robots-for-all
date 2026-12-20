@@ -18,7 +18,12 @@ export function getStaticPaths() {
 
 const labels = Object.fromEntries(
   Object.entries(m)
-    .filter(([key]) => key.startsWith('newsletter_archive_') || key === 'news_special')
+    .filter(
+      ([key]) =>
+        key.startsWith('newsletter_archive_') ||
+        key === 'news_special' ||
+        key === 'news_sponsor_label'
+    )
     .map(([key, message]) => [key, (message as () => string)()])
 );
 // The adult edition's Booklet to print (?view=booklet&issue=<n>, The Build TB-14).

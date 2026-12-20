@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.13 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.14 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -126,6 +126,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.11 | 2026-12-20 | TB-i2c built (Claude Code): Draft from the competition replays the winner's recorded calls on the world (migration 0331) and keeps the path, at most 400 points, as page 3's trail; none on a tie for first |
 | 0.12 | 2026-12-20 | TB-j1 built (Claude Code): guide limits + 30% in other languages, the drop order estimated by characters and confirmed in the editor, long words flagged, isiZulu fixed strings; the fit meter by rendering is TB-j2 |
 | 0.13 | 2026-12-20 | TB-j2 built (Claude Code): the fit check by rendering at `/build/fit/` on the drafts site, opened from the editor with the editions in the link's fragment; pages side by side per language, a meter per page, words over the foot and words wider than their column |
+| 0.14 | 2026-12-20 | TB-k1 built (Claude Code): the sponsor block after the content with label, logo from `/sponsors/` and untracked link, one per language (migration 0332), on News, the archive, the adult booklet and the email |
 | 0.6 | 2026-12-20 | TB-e split into TB-e1 (learners' booklet, page order, How to print and fold; built by Claude Code) and TB-e2 (adult edition booklet) |
 | 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |

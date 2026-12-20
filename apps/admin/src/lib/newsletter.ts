@@ -5,7 +5,9 @@
 //   A paragraph. Lines next to each other join into one paragraph; a blank line ends it.
 //   - Item title | one line about it | /link        (title, text and link are each optional)
 //   [Button words](/link)
-//   ~ A sponsor line                                 (adult edition only)
+//   ~ Sponsor words | https://their.site | /sponsors/their-logo.png
+//                                                    (adult edition only: one sponsor block, drawn
+//                                                    after the content; link and logo optional)
 //
 // Links go inside the site (/lessons/…); the adult edition may also link to https:// elsewhere.
 
@@ -19,13 +21,19 @@ export interface Block {
   text?: string;
   href?: string;
   items?: Item[];
+  /** A sponsor's logo: a file on our own site under /sponsors/, at most 120 × 40 (TB-22). */
+  logo?: string;
 }
 export interface Edition {
   title: string;
   blocks: Block[];
 }
 
-export const LIMITS = { title: 120, line: 600, blocks: 30 };
+export const LIMITS = { title: 120, line: 600, blocks: 30, sponsor: 120 };
+
+/** A sponsor's logo, as the database checks it (migration 0332). */
+export const sponsorLogoOk = (logo: string) =>
+  /^\/sponsors\/[a-z0-9]+(-[a-z0-9]+)*\.(png|webp|svg)$/.test(logo);
 
 /** As the database checks it: inside the site, or https elsewhere for adults only. */
 export function linkOk(href: string, child: boolean): boolean {
@@ -93,7 +101,24 @@ export function parseEdition(
     } else if (line.startsWith('~ ')) {
       endPara();
       if (child) problems.push(`${name}, line ${n}: no sponsor lines for learners.`);
-      blocks.push({ type: 'sponsor', text: line.slice(2).trim() });
+      if (blocks.some((b) => b.type === 'sponsor'))
+        problems.push(`${name}, line ${n}: one sponsor line per issue.`);
+      const [text = '', href = '', logo = ''] = line
+        .slice(2)
+        .split('|')
+        .map((s) => s.trim());
+      if (text.length > LIMITS.sponsor)
+        problems.push(`${name}, line ${n}: the sponsor line is over ${LIMITS.sponsor} characters.`);
+      const block: Block = { type: 'sponsor', text };
+      if (href) block.href = link(href, n);
+      if (logo) {
+        if (!sponsorLogoOk(logo))
+          problems.push(
+            `${name}, line ${n}: the logo must be a file on our site under /sponsors/ (png, webp or svg), added by a pull request.`
+          );
+        block.logo = logo;
+      }
+      blocks.push(block);
     } else para.push(line);
   });
   endPara();
@@ -110,8 +135,11 @@ export function formatEdition(edition: Edition | undefined): string {
     if (b.type === 'headline') out.push(`# ${b.text ?? ''}`);
     else if (b.type === 'text') out.push(b.text ?? '', '');
     else if (b.type === 'button') out.push(`[${b.text ?? ''}](${b.href ?? '/'})`);
-    else if (b.type === 'sponsor') out.push(`~ ${b.text ?? ''}`);
-    else if (b.type === 'items') {
+    else if (b.type === 'sponsor') {
+      const parts = [b.text ?? '', b.href ?? '', b.logo ?? ''];
+      while (parts.length > 1 && !parts[parts.length - 1]) parts.pop();
+      out.push(`~ ${parts.join(' | ')}`);
+    } else if (b.type === 'items') {
       for (const it of b.items ?? []) {
         const parts = [it.title ?? '', it.text ?? '', it.href ?? ''];
         while (parts.length > 1 && !parts[parts.length - 1]) parts.pop();

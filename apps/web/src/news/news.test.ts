@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { type Issue, LATEST, markSeen, MUTE, safeHref, SEEN, showDot, visibleBlocks } from './news';
+import {
+  type Issue,
+  LATEST,
+  markSeen,
+  MUTE,
+  safeHref,
+  SEEN,
+  showDot,
+  sponsorLast,
+  sponsorLogo,
+  visibleBlocks
+} from './news';
 
 function memory(): Storage {
   const m = new Map<string, string>();
@@ -49,6 +60,23 @@ describe('visibleBlocks', () => {
     ];
     expect(visibleBlocks(issue({ blocks }))).toEqual([blocks[0]]);
     expect(visibleBlocks(issue({ blocks, edition: 'adult' }))).toEqual(blocks);
+  });
+});
+
+describe('the sponsor block (The Build TB-22)', () => {
+  it('comes after the content, once', () => {
+    const blocks = [
+      { type: 'sponsor', text: 'First' },
+      { type: 'text', text: 'Hi' },
+      { type: 'sponsor', text: 'Second' }
+    ];
+    expect(sponsorLast(blocks).map((b) => b.text)).toEqual(['Hi', 'First']);
+  });
+  it('takes a logo from our own site only', () => {
+    expect(sponsorLogo('/sponsors/local-business.webp')).toBe('/sponsors/local-business.webp');
+    expect(sponsorLogo('https://elsewhere.example/a.png')).toBeNull();
+    expect(sponsorLogo('/sponsors/../a.png')).toBeNull();
+    expect(sponsorLogo(undefined)).toBeNull();
   });
 });
 

@@ -2,7 +2,8 @@
   // The public newsletter archive (newsletter spec NL-9): one month's issues, adult edition, for
   // anyone. The last copy of each month opened stays on the phone for reading with no signal.
   import { onMount } from 'svelte';
-  import { safeHref } from '../news/news';
+  import { safeHref, sponsorLast } from '../news/news';
+  import SponsorBlock from './SponsorBlock.svelte';
   import { type Archive, archiveHref, loadArchive, monthFrom } from '../newsletter/archive';
 
   interface Props {
@@ -61,7 +62,7 @@
     <article class="issue" aria-labelledby={`issue-${String(i)}`}>
       {#if issue.special > 0}<p class="muted">{t('news_special')}</p>{/if}
       <h2 id={`issue-${String(i)}`}>{issue.title}</h2>
-      {#each issue.blocks as block, j (j)}
+      {#each sponsorLast(issue.blocks) as block, j (j)}
         {#if block.type === 'headline'}
           <h3>{block.text}</h3>
         {:else if block.type === 'text'}
@@ -84,7 +85,7 @@
           {@const href = safeHref(block.href, false, prefix)}
           {#if href}<p><a class="button" {href}>{block.text}</a></p>{/if}
         {:else if block.type === 'sponsor'}
-          <p class="muted sponsor">{block.text}</p>
+          <SponsorBlock {block} label={t('news_sponsor_label')} />
         {/if}
       {/each}
       <p class="booklet">
@@ -129,9 +130,6 @@
   }
   .items span {
     display: block;
-  }
-  .sponsor {
-    font-size: 0.875rem;
   }
   .older {
     font-size: 1.125rem;

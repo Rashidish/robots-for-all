@@ -427,8 +427,11 @@ const state = (r: IssueRow) =>
       <p class="hint">
         One line per thing: <code># Headline</code>, a paragraph,{' '}
         <code>- Title | one line | /link</code>, <code>[Button](/link)</code> and, for adults only,{' '}
-        <code>~ Sponsor line</code> (while the sponsor slot is on). Links stay inside the site
-        (/lessons/…); the adult edition may also link to https:// elsewhere.
+        <code>~ Sponsor words | https://their.site | /sponsors/logo.png</code> (while the sponsor
+        slot is on: one per issue, at most 120 characters, drawn after the content; the link and
+        logo are optional, and a logo is added to <code>apps/web/public/sponsors/</code> by a pull
+        request). Links stay inside the site (/lessons/…); the adult edition may also link to
+        https:// elsewhere.
       </p>
       <label>
         Adult edition: title

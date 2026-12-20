@@ -98,6 +98,7 @@ test('NL-d1: anyone reads a month in the archive, and again with no signal', asy
             title: 'Robots For All news: December 2026',
             published_at: '2026-12-01T08:00:00Z',
             blocks: [
+              { type: 'sponsor', text: 'A made-up sponsor', href: 'https://sponsor.example/' },
               { type: 'headline', text: 'New lessons' },
               {
                 type: 'items',
@@ -121,6 +122,21 @@ test('NL-d1: anyone reads a month in the archive, and again with no signal', asy
     '/lessons/p1-crank-01/'
   );
   await expect(page.getByRole('link', { name: 'Off the site' })).toHaveCount(0);
+  // The sponsor block (The Build TB-22) comes after the content, labelled, with no referrer.
+  const sponsor = page.getByRole('complementary', { name: 'This issue is supported by' });
+  await expect(sponsor.getByRole('link', { name: 'A made-up sponsor' })).toHaveAttribute(
+    'rel',
+    'noreferrer'
+  );
+  expect(
+    await sponsor.evaluate(
+      (el) =>
+        !!(
+          document.querySelector('h3')?.compareDocumentPosition(el) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        )
+    )
+  ).toBe(true);
   await expect(page.getByRole('link', { name: 'November 2026' })).toHaveAttribute(
     'href',
     '/newsletter/2026-11/'
