@@ -204,13 +204,14 @@ export function heatNeeds(h: KnockoutRow): 'teams' | 'scores' | 'replay' | null 
 export function keep<T>(store: Store | undefined, key: string, id: string, value: T): void {
   try {
     const all = JSON.parse(store?.getItem(key) ?? '{}') as Record<string, { at: number; value: T }>;
-    // Keep the three most recent events only (the one just kept first).
+    // Keep the eight most recent events only (the one just kept first): the All events view
+    // shows up to eight at once (big screen CI §2a).
     const recent = [
       [id, { at: Date.now(), value }] as const,
       ...Object.entries(all)
         .filter(([k]) => k !== id)
         .sort((a, b) => b[1].at - a[1].at)
-    ].slice(0, 3);
+    ].slice(0, 8);
     store?.setItem(key, JSON.stringify(Object.fromEntries(recent)));
   } catch {
     // A full or blocked store: the page still works while online.

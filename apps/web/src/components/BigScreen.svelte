@@ -8,19 +8,23 @@
   // Projector mode (event builder EV-51): ?full=1 or the Full screen button fills the whole
   // screen (no site header or menu, text sized to the screen), in the browser's full-screen view
   // where it has one; Escape leaves it. The screen is kept awake while the page is shown.
+  // Big screen CI v1.1 (owner, 2026-12-20): always dark; a petrol header band with the reverse
+  // logo, the event, its kind, the view and the clock; table cards with a gold Running chip; the
+  // leaderboard beside the tables with gold and petrol rank chips; the bracket with the
+  // champion's path in gold; the awards as a podium; a gold "Reconnecting…" chip when the
+  // connection drops. With ?events=a,b,c (2 or more events) it is the All events view instead.
   import { onDestroy, onMount } from 'svelte';
   import EventBrand from './EventBrand.svelte';
+  import AllEvents from './AllEvents.svelte';
+  import ScreenPicker from './ScreenPicker.svelte';
   import { type Branding, loadBranding, shows } from '../competitions/branding';
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
   import Bracket from './Bracket.svelte';
-  import { type BoardRow, bracketKey, byBracket, runText, shownName } from '../competitions/board';
+  import { type BoardRow, bracketKey, byBracket, shownName } from '../competitions/board';
   import {
     arenas,
-    DISPLAY_STORE,
     type Display,
-    keep,
-    kept,
     mmss,
     type Slot,
     tableNow,
@@ -32,6 +36,15 @@
   import { canPlayOpus } from '../voice/opus';
   import { keepAwake, wantsProjector, withProjector } from '../competitions/projector';
   import { clock, nowAndNext, type NowNextSession } from '../competitions/programme';
+  import {
+    asker,
+    boardValue,
+    loadScreen,
+    podium,
+    rotateSeconds,
+    screenEvents,
+    secondsSince
+  } from '../competitions/screen-data';
 
   interface Props {
     labels: Record<string, string>;
@@ -39,6 +52,8 @@
   }
   let { labels, voice = null }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
+  const fill = (key: string, vars: Record<string, string | number>) =>
+    Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), t(key));
   const store = () => {
     try {
       return window.localStorage;
@@ -48,6 +63,10 @@
   };
 
   let id = $state('');
+  // Several events (big screen CI §2a): the All events view takes over.
+  let events = $state<string[]>([]);
+  let picking = $state(false);
+  let rotate = $state<number | null>(null);
   let branding = $state<Branding | null>(null);
   let table = $state<number | null>(null);
   let display = $state<Display | null>(null);
@@ -60,13 +79,16 @@
   let now = $state(Date.now());
   let view = $state(0);
   let stale = $state(false);
+  // When the news on screen was seen (big screen CI §3: "results as at 10:41").
+  let newsAt = $state(0);
   let problem = $state('');
   let projector = $state(false);
   // In the browser's own full-screen view (not every browser or TV has one).
   let browserFull = $state(false);
   let root = $state<HTMLElement | undefined>();
+  let band = $state<HTMLElement | undefined>();
   const canFill = () => typeof document !== 'undefined' && !!document.fullscreenEnabled;
-  const VIEWS = ['deck', 'programme', 'board', 'bracket', 'schedule', 'awards'] as const;
+  const VIEWS = ['deck', 'programme', 'bracket', 'schedule', 'awards'] as const;
   const views = $derived(
     VIEWS.filter((v) =>
       v === 'awards'
@@ -75,66 +97,56 @@
           ? bracket !== null
           : v === 'programme'
             ? sessions.now.length + sessions.next.length > 0
-            : v !== 'board' || rows.length > 0
+            : v !== 'schedule' || (display?.slots.length ?? 0) > 0
     )
   );
   const current = $derived(
     table !== null ? 'deck' : (views[view % Math.max(1, views.length)] ?? 'deck')
   );
+  const viewName: Record<(typeof VIEWS)[number], string> = {
+    deck: 'comp_screen_live',
+    programme: 'comp_screen_programme',
+    bracket: 'comp_match_knockout',
+    schedule: 'comp_screen_schedule',
+    awards: 'comp_screen_awards'
+  };
+  const kindKey = $derived(display ? `comp_format_${display.format.replaceAll('_', '')}` : '');
+  const groups = $derived(byBracket(rows));
+  // The tables share the screen with the leaderboard when there is one (screen 1 of the mock-up).
+  const withBoard = $derived(table === null && rows.length > 0);
 
-  async function ask<T>(fn: string, token: string | undefined): Promise<T> {
-    const res = await fetch(`/db/rest/v1/rpc/${fn}`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        ...(token ? { authorization: `Bearer ${token}` } : {})
-      },
-      body: JSON.stringify({ p_id: id })
-    });
-    if (res.status === 401 || res.status === 403) throw new Error('refused');
-    if (!res.ok) throw new Error(res.statusText);
-    return (await res.json()) as T;
-  }
   async function refresh() {
     const who = await whoEnters();
+    const ask = asker(id, who?.token);
     if (branding === null)
-      void loadBranding(
-        () => ask<Branding | null>('competition_branding_of', who?.token),
-        store(),
-        id
-      ).then((b) => (branding = b));
-    try {
-      const [d, b, k, n] = await Promise.all([
-        ask<Display | null>('competition_display', who?.token),
-        ask<BoardRow[]>('competition_leaderboard', who?.token),
-        ask<BracketData | null>('competition_bracket', who?.token).catch(() => null),
-        ask<NowNextSession[] | null>('event_now_next', who?.token).catch(() => null)
-      ]);
-      programme = n;
-      display = d;
-      rows = b;
-      bracket = k;
-      stale = false;
-      problem = d ? '' : t('comp_screen_no_event_day');
-      if (d) keep(store(), DISPLAY_STORE, id, { display: d, rows: b, bracket: k });
-    } catch (err) {
-      if (err instanceof Error && err.message === 'refused') {
-        problem = t('comp_board_refused');
-        return;
-      }
-      const old = kept<{ display: Display; rows: BoardRow[]; bracket?: BracketData | null }>(
-        store(),
-        DISPLAY_STORE,
-        id
+      void loadBranding(() => ask<Branding | null>('competition_branding_of'), store(), id).then(
+        (b) => (branding = b)
       );
-      if (old) {
-        display = old.value.display;
-        rows = old.value.rows;
-        bracket = old.value.bracket ?? null;
-      } else problem = t('comp_event_offline');
-      stale = true;
+    const s = await loadScreen(id, ask, store());
+    if (s.kind === 'refused') {
+      problem = t('comp_board_refused');
+      return;
     }
+    if (s.kind === 'offline') {
+      problem = t('comp_event_offline');
+      stale = true;
+      return;
+    }
+    ({ display, rows, bracket, programme } = s.news);
+    newsAt = s.at;
+    stale = s.kind === 'stale';
+    problem = display ? '' : t('comp_screen_no_event_day');
   }
+
+  // An outside organiser's colour (EV-26, big screen CI §1) on the header band, set through the
+  // style object (the page's security policy allows no style attributes).
+  $effect(() => {
+    const colour = shows(branding, 'big_screen') ? branding?.colour : null;
+    if (band) {
+      if (colour) band.style.setProperty('--band', colour);
+      else band.style.removeProperty('--band');
+    }
+  });
 
   const slotText = (s: Slot | null) =>
     !s
@@ -215,11 +227,18 @@
     document.addEventListener('fullscreenchange', onFullChange);
     document.addEventListener('keydown', onKey);
     const q = new URLSearchParams(location.search);
-    id = q.get('c') ?? '';
+    const list = screenEvents(location.search);
+    if (q.has('events') && list.length > 1) {
+      events = list;
+      rotate = rotateSeconds(location.search);
+      return;
+    }
+    id = list[0] ?? q.get('c') ?? '';
     const n = Number(q.get('table'));
     table = Number.isInteger(n) && n > 0 ? n : null;
     if (!id) {
-      problem = t('comp_event_which');
+      // No event in the address: the organiser picks the events to show (§2a).
+      picking = true;
       return;
     }
     void refresh();
@@ -259,12 +278,31 @@
       </button>
     {/if}
   </div>
-  {#if problem}<p role="alert">{problem}</p>{/if}
+  {#if events.length > 1}
+    <AllEvents {events} {rotate} {labels} />
+  {/if}
+  {#if picking}<ScreenPicker {labels} />{/if}
+  {#if problem}<p role="alert" class="problem">{problem}</p>{/if}
   {#if display}
-    <header>
-      {#if shows(branding, 'big_screen')}<EventBrand {branding} {labels} big />{/if}
+    <header class="band dots" bind:this={band}>
+      {#if shows(branding, 'big_screen') && branding}
+        <div class="their"><EventBrand {branding} {labels} big /></div>
+        <img class="logo small" src="/icons/logo-reverse.svg" alt={t('comp_screen_rfa')} />
+      {:else}
+        <img class="logo" src="/icons/logo-reverse.svg" alt={t('comp_screen_rfa')} />
+      {/if}
+      <span class="divider" aria-hidden="true"></span>
       <h2>{display.name}</h2>
-      {#if stale}<p class="stale">{t('comp_screen_stale')}</p>{/if}
+      {#if labels[kindKey]}<span class="chip kind">{t(kindKey)}</span>{/if}
+      <span class="right">
+        {#if stale}
+          <span class="chip gold stale" role="status">
+            {fill('comp_screen_reconnecting', { time: venueTime(new Date(newsAt).toISOString()) })}
+          </span>
+        {/if}
+        <span class="view">{t(viewName[current])}</span>
+        <span class="clock" aria-hidden="true">{venueTime(new Date(now).toISOString())}</span>
+      </span>
       {#if voice?.on}
         <button
           type="button"
@@ -278,25 +316,70 @@
       {/if}
     </header>
     {#if current === 'deck'}
-      <div class="tables">
-        {#each table !== null ? [table] : arenas(display.slots) as arena (arena)}
-          {@const s = tableNow(display.slots, arena, display.cycle_seconds, now)}
-          <section aria-label={`${t('comp_event_table')} ${arena}`}>
-            <h3>{t('comp_event_table')} {arena}</h3>
-            <p class="timer" aria-live="off">{mmss(s.secondsLeft)}</p>
-            <p><span class="tag">{t('comp_screen_now')}</span> {slotText(s.now)}</p>
-            <p><span class="tag">{t('comp_screen_next')}</span> {slotText(s.next)}</p>
-            <p><span class="tag">{t('comp_screen_on_deck')}</span> {slotText(s.onDeck)}</p>
-          </section>
-        {/each}
-        {#if display.slots.length === 0}<p>{t('comp_screen_no_schedule')}</p>{/if}
+      <div class="live" class:with-board={withBoard}>
+        <div class="tables">
+          {#each table !== null ? [table] : arenas(display.slots) as arena (arena)}
+            {@const s = tableNow(display.slots, arena, display.cycle_seconds, now)}
+            <section class="card table" aria-label={`${t('comp_event_table')} ${arena}`}>
+              <div class="table-head">
+                <h3>{t('comp_event_table')} {arena}</h3>
+                {#if s.now}<span class="chip gold">{t('comp_screen_running')}</span>{/if}
+              </div>
+              <p class="timer" aria-live="off">{mmss(s.secondsLeft)}</p>
+              <p class="who">
+                <span class="tag now">{t('comp_screen_now')}</span>
+                {slotText(s.now)}
+              </p>
+              <p class="who">
+                <span class="tag next">{t('comp_screen_next')}</span>
+                {slotText(s.next)}
+              </p>
+              <p class="who later">
+                <span class="tag deck">{t('comp_screen_on_deck')}</span>
+                {slotText(s.onDeck)}
+              </p>
+            </section>
+          {/each}
+          {#if display.slots.length === 0 && !withBoard}<p>{t('comp_screen_no_schedule')}</p>{/if}
+        </div>
+        {#if withBoard}
+          <aside class="card board" aria-label={t('comp_board_title')} data-testid="screen-board">
+            {#each groups.slice(0, 1) as g (g.bracket)}
+              <div class="board-head">
+                <h3>{t('comp_board_title')}</h3>
+                {#if groups.length > 1}<span class="sub">{t(bracketKey(g.bracket))}</span>{/if}
+              </div>
+              <ol>
+                {#each g.rows.slice(0, 8) as r (r.place)}
+                  <li class:first={r.place === 1} class:top={r.place <= 3}>
+                    <span
+                      class="rank"
+                      class:gold={r.place === 1}
+                      class:petrol={r.place === 2 || r.place === 3}
+                    >
+                      {r.place}
+                    </span>
+                    <span class="name">{shownName(r, t)}</span>
+                    <span class="value">{boardValue(r, t)}</span>
+                  </li>
+                {/each}
+              </ol>
+            {/each}
+            <p class="updated">
+              <span class="dot" aria-hidden="true"></span>
+              {stale
+                ? t('comp_screen_not_live')
+                : fill('comp_screen_updated', { n: secondsSince(newsAt, now) })}
+            </p>
+          </aside>
+        {/if}
       </div>
     {:else if current === 'programme'}
-      <h3>{t('comp_screen_programme')}</h3>
+      <h3 class="title">{t('comp_screen_programme')}</h3>
       <div class="tables" data-testid="screen-programme">
         {#each [{ key: 'comp_screen_prog_now', list: sessions.now }, { key: 'comp_screen_prog_next', list: sessions.next }] as part (part.key)}
           {#if part.list.length}
-            <section aria-label={t(part.key)}>
+            <section class="card" aria-label={t(part.key)}>
               <h4>{t(part.key)}</h4>
               <ol>
                 {#each part.list as s (s.id)}
@@ -311,24 +394,13 @@
           {/if}
         {/each}
       </div>
-    {:else if current === 'board'}
-      <h3>{t('comp_board_title')}</h3>
-      {#each byBracket(rows) as g (g.bracket)}
-        <h4>{t(bracketKey(g.bracket))}</h4>
-        <ol>
-          {#each g.rows.slice(0, 8) as r (r.place)}
-            <li>{r.place}. {shownName(r, t)} · {runText(r, t)}</li>
-          {/each}
-        </ol>
-      {/each}
     {:else if current === 'bracket' && bracket}
-      <h3>{t('comp_match_bracket')}</h3>
       <Bracket {bracket} {labels} big />
     {:else if current === 'schedule'}
-      <h3>{t('comp_screen_schedule')}</h3>
+      <h3 class="title">{t('comp_screen_schedule')}</h3>
       <div class="tables">
         {#each arenas(display.slots) as arena (arena)}
-          <section>
+          <section class="card">
             <h4>{t('comp_event_table')} {arena}</h4>
             <ol>
               {#each upcoming(arena) as s (s.slot)}
@@ -339,102 +411,371 @@
         {/each}
       </div>
     {:else}
-      <h3>{t('comp_screen_awards')}</h3>
-      {#each byBracket(rows) as g (g.bracket)}
-        <h4>{t(bracketKey(g.bracket))}</h4>
-        <ol class="awards">
-          {#each g.rows.filter((r) => r.place <= 3) as r (r.place)}
-            <li>
-              {t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}: {shownName(r, t)}
+      <div class="awards-head">
+        <span class="chip gold">{t('comp_screen_awards')}</span>
+        <h3>{t('comp_screen_final_results')}</h3>
+      </div>
+      {#each groups as g (g.bracket)}
+        {#if groups.length > 1}<h4>{t(bracketKey(g.bracket))}</h4>{/if}
+        <ol class="podium" aria-label={t('comp_screen_podium')}>
+          {#each podium(g.rows) as r (r.place)}
+            <li class={`place-${r.place}`}>
+              <span class="podium-name">
+                {t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}: {shownName(r, t)}
+              </span>
+              <span class="value">{boardValue(r, t)}</span>
+              <span class="step dots" aria-hidden="true">{r.place}</span>
             </li>
           {/each}
         </ol>
       {/each}
+      <p class="certs">{t('comp_screen_certs_ready')}</p>
     {/if}
   {/if}
 </div>
 
 <style>
+  /* Sizes come from the screen's height in projector mode (big screen CI §1: timers about 18%,
+     team names about 4.5%, nothing under about 2%); on a page they stay readable on a phone. */
   .screen {
-    font-size: clamp(1rem, 2.4vw, 2.2rem);
+    --h: min(0.55rem, 1.2vw);
+    --band: var(--color-brand);
+    background: var(--color-screen-bg);
+    color: var(--color-screen-text);
+    border-radius: var(--radius-banner);
+    padding: var(--space-3);
+    font-size: max(1rem, calc(var(--h) * 3.2));
     line-height: 1.3;
   }
-  .screen h2 {
-    font-size: 1.6em;
-    margin: 0;
-  }
-  .tables {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: var(--space-4);
-  }
-  section {
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius);
-    padding: var(--space-2) var(--space-4);
-  }
-  .timer {
-    font-size: 2.6em;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    margin: 0;
-  }
-  .tag {
-    display: inline-block;
-    min-width: 5.5em;
-    font-weight: 700;
+  .projector {
+    --h: 1vh;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: auto;
+    border-radius: 0;
+    padding: calc(var(--h) * 2) calc(var(--h) * 3);
+    font-size: calc(var(--h) * 3.2);
   }
   .one {
-    font-size: clamp(1.25rem, 6vw, 3rem);
+    --h: min(1rem, 2.6vw);
   }
-  .stale {
-    font-size: 0.7em;
-  }
-  .sound {
-    font-size: 0.6em;
-    min-height: 44px;
-  }
-  ol {
-    padding-left: 0;
-    list-style: none;
-  }
-  .awards {
-    font-size: 1.3em;
+  .projector.one {
+    --h: 1.6vh;
   }
   .controls {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-2);
-  }
-  .full {
-    font-size: 0.6em;
-    min-height: 44px;
-  }
-  /* Projector mode (EV-51): the whole screen, above the site's header and menu, with text sized
-     to the screen's height so it reads from the back of a hall (landscape, 16:9 and 4:3). */
-  .projector {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    overflow: auto;
-    background: var(--color-bg);
-    color: var(--color-text);
-    padding: 2vmin 3vmin;
-    font-size: clamp(1.25rem, 4.2vmin, 6rem);
+    margin-bottom: var(--space-2);
   }
   .projector .controls {
     position: absolute;
-    top: 1vmin;
-    right: 1vmin;
+    bottom: calc(var(--h) * 1);
+    right: calc(var(--h) * 1);
+    margin: 0;
+    z-index: 1;
   }
-  .projector .full {
-    font-size: 0.35em;
+  .full,
+  .sound {
+    min-height: 44px;
+    font-size: max(0.875rem, calc(var(--h) * 2));
+  }
+  .problem {
+    font-size: max(1rem, calc(var(--h) * 3));
+  }
+
+  /* The header band (§1): petrol with the white dot grid, or the outside organiser's colour. */
+  .band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--h) * 1.5);
+    min-height: calc(var(--h) * 11);
+    box-sizing: border-box;
+    padding: calc(var(--h) * 1.5) calc(var(--h) * 3);
+    border-radius: var(--radius-banner);
+    background-color: var(--band);
+    color: var(--color-on-banner);
+    margin-bottom: calc(var(--h) * 2);
+  }
+  .logo {
+    height: calc(var(--h) * 6);
+    width: auto;
+  }
+  .logo.small {
+    height: calc(var(--h) * 3);
+  }
+  .their {
+    flex: none;
+  }
+  .divider {
+    align-self: stretch;
+    width: 2px;
+    background: var(--color-on-banner);
+    opacity: 0.5;
+  }
+  .band h2 {
+    margin: 0;
+    font-size: max(1.25rem, calc(var(--h) * 4.5));
+    font-weight: 700;
+    color: var(--color-on-banner);
+  }
+  .right {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--h) * 2);
+  }
+  .view,
+  .clock {
+    font-size: max(1rem, calc(var(--h) * 3));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Chips (§1): gold only as chips and shapes with gold-ink text. */
+  .chip {
+    display: inline-block;
+    padding: calc(var(--h) * 0.5) calc(var(--h) * 1.5);
+    border-radius: 999px;
+    font-size: max(0.875rem, calc(var(--h) * 2.2));
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .chip.kind {
+    background: var(--color-banner-schools);
+    color: var(--color-on-banner);
+    border: 2px solid var(--color-on-banner);
+  }
+  .gold {
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+  }
+  .petrol {
+    background: var(--color-brand);
+    color: var(--color-on-banner);
+  }
+
+  .card {
+    background: var(--color-screen-card);
+    border: 2px solid var(--color-screen-edge);
+    border-radius: var(--radius-banner);
+    padding: calc(var(--h) * 2) calc(var(--h) * 2.5);
+  }
+  .title,
+  .card h3,
+  .card h4,
+  .awards-head h3 {
+    margin: 0 0 calc(var(--h) * 1);
+    color: var(--color-screen-text);
+    font-size: max(1.125rem, calc(var(--h) * 3.4));
+  }
+
+  /* Screen 1: the tables, with the leaderboard beside them. */
+  .live {
+    display: grid;
+    gap: calc(var(--h) * 2);
+  }
+  .live.with-board {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  }
+  .projector .live.with-board {
+    grid-template-columns: 1.7fr 1fr;
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: calc(var(--h) * 2);
+    align-content: start;
   }
   .projector .tables {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 32vmin), 1fr));
   }
-  .projector.one {
-    font-size: clamp(1.5rem, 9vmin, 10rem);
+  .table-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--h) * 1);
+  }
+  .table-head h3 {
+    margin: 0;
+  }
+  /* The timer is about 18% of the screen's height, but never wider than its card. */
+  .card.table {
+    container-type: inline-size;
+  }
+  .timer {
+    font-size: min(calc(var(--h) * 18), 30cqi);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    margin: calc(var(--h) * 0.5) 0;
+  }
+  .who {
+    margin: calc(var(--h) * 0.6) 0;
+    font-size: max(1rem, calc(var(--h) * 4.5));
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .who.later {
+    color: var(--color-screen-muted);
+    font-size: max(1rem, calc(var(--h) * 3.4));
+  }
+  .tag {
+    display: inline-block;
+    min-width: 4.8em;
+    margin-right: calc(var(--h) * 1);
+    padding: calc(var(--h) * 0.3) calc(var(--h) * 1);
+    border-radius: calc(var(--h) * 0.8);
+    font-size: max(0.75rem, calc(var(--h) * 2.2));
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+  .tag.now {
+    background: var(--color-brand);
+    color: var(--color-on-banner);
+  }
+  .tag.next {
+    border: 2px solid var(--color-screen-accent);
+    color: var(--color-screen-accent);
+  }
+  .tag.deck {
+    border: 2px solid var(--color-screen-edge);
+    color: var(--color-screen-muted);
+  }
+
+  /* The leaderboard (§2.1): top three larger, 1st on a lighter row. */
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--h) * 1);
+  }
+  .sub {
+    color: var(--color-screen-accent);
+    font-size: max(0.875rem, calc(var(--h) * 2.2));
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .board li {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--h) * 1.5);
+    padding: calc(var(--h) * 0.8) calc(var(--h) * 1);
+    border-radius: calc(var(--h) * 1.2);
+    font-size: max(1rem, calc(var(--h) * 2.8));
+  }
+  .board li.top {
+    font-size: max(1.0625rem, calc(var(--h) * 3.4));
+    font-weight: 700;
+  }
+  .board li.first {
+    background: var(--color-screen-edge);
+  }
+  .rank {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 50%;
+    border: 2px solid var(--color-screen-edge);
+    font-weight: 800;
+  }
+  .rank.gold,
+  .rank.petrol {
+    border-color: transparent;
+  }
+  .name {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .updated {
+    margin: calc(var(--h) * 1.5) 0 0;
+    color: var(--color-screen-muted);
+    font-size: max(0.875rem, calc(var(--h) * 2.2));
+  }
+  .dot {
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.3em;
+    border-radius: 50%;
+    background: var(--color-screen-accent);
+  }
+
+  /* Screen 3: the awards as a podium (2 · 1 · 3), 1st in gold, 2nd and 3rd in petrol. */
+  .awards-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--h) * 2);
+    margin-bottom: calc(var(--h) * 2);
+  }
+  .awards-head h3 {
+    margin: 0;
+  }
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: calc(var(--h) * 2);
+    margin-bottom: calc(var(--h) * 2);
+  }
+  .podium li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--h) * 0.8);
+    text-align: center;
+  }
+  .podium-name {
+    font-size: max(1rem, calc(var(--h) * 4));
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border-radius: var(--radius-banner) var(--radius-banner) 0 0;
+    background-color: var(--color-brand);
+    color: var(--color-on-banner);
+    font-size: max(2rem, calc(var(--h) * 10));
+    font-weight: 800;
+  }
+  .place-1 .step {
+    height: calc(var(--h) * 30);
+    background-color: var(--color-gold);
+    background-image: none;
+    color: var(--color-on-gold);
+  }
+  .place-2 .step {
+    height: calc(var(--h) * 22);
+  }
+  .place-3 .step {
+    height: calc(var(--h) * 16);
+  }
+  .certs {
+    color: var(--color-screen-muted);
+    font-size: max(1rem, calc(var(--h) * 2.8));
   }
 </style>

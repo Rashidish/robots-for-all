@@ -166,7 +166,10 @@ test('the big screen shows now, next and on deck, and keeps the last state offli
   await expect(table).toContainText('On deck Nuts (Run 1)');
   offline = true;
   await page.reload();
-  await expect(page.getByText('No connection: the last news this screen saw.')).toBeVisible();
+  // Big screen CI §3: a gold "Reconnecting…" chip with the time of the news on screen.
+  await expect(
+    page.getByRole('status').filter({ hasText: /Reconnecting… results as at \d\d:\d\d/ })
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Table 1' })).toContainText('Bolts');
 });
 

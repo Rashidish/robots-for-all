@@ -56,6 +56,14 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['on-tint-clubs', 'tint-clubs', 4.5],
   ['on-tint-courses', 'tint-courses', 4.5],
   ['on-tint-junior', 'tint-junior', 4.5],
+  // The big screen (big screen CI v1.1 §1), always dark.
+  ['screen-text', 'screen-bg', 4.5],
+  ['screen-text', 'screen-card', 4.5],
+  ['screen-muted', 'screen-bg', 4.5],
+  ['screen-muted', 'screen-card', 4.5],
+  ['screen-accent', 'screen-bg', 4.5],
+  ['screen-accent', 'screen-card', 4.5],
+  ['screen-text', 'screen-edge', 4.5],
   ['error', 'bg', 4.5],
   ['error', 'surface', 4.5],
   ['control', 'bg', 3], // form field edges (WCAG 1.4.11)
@@ -112,6 +120,9 @@ const BRAND = new Set([
   '#b4c3c5',
   '#2f4246',
   '#8fa3a6',
+  // The big screen's card edge and secondary text (big screen CI v1.1 §1).
+  '#2a3b3e',
+  '#a9babd',
   // Errors only (brand §2.6), light and dark.
   '#b3261e',
   '#f2b8b5'

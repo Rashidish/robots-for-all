@@ -60,6 +60,15 @@
   --color-tint-junior: #fbf4dc;
   --color-on-tint-junior: #6e5108;
 
+  /* The big screen in projector mode (big screen CI v1.1 §1): always dark, whatever the device
+     setting, so these stay the same in dark mode. */
+  --color-screen-bg: #0f1a1c;
+  --color-screen-card: #172427;
+  --color-screen-edge: #2a3b3e;
+  --color-screen-text: #e8f0f1;
+  --color-screen-muted: #a9babd;
+  --color-screen-accent: #7fc9d0;
+
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
   --color-error: #b3261e;
 
