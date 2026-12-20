@@ -579,6 +579,12 @@ export const RPC = new Set([
   'cancel_sale_order',
   'mark_sale_collected',
   'sale_order_event',
+  // EV-k3h: sponsor packages (migration 0303).
+  'event_sponsor_packages',
+  'events_with_sponsor_packages',
+  'save_sponsor_package',
+  'delete_sponsor_package',
+  'set_package_sponsor',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',

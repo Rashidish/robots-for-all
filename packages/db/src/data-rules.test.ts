@@ -45,10 +45,12 @@ const ANON_FUNCTIONS = [
   'event_impact_public',
   'event_now_next',
   'event_programme',
+  'event_sponsor_packages',
   'event_tickets',
   'events_with_exhibition',
   'events_with_impact',
   'events_with_programme',
+  'events_with_sponsor_packages',
   'my_waitlist_place',
   'ticket_order_by_link',
   // EV-i4a: a refund or transfer by the order's link, and a transferred ticket's link.

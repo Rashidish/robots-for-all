@@ -285,6 +285,13 @@ export const MODULES: readonly ModuleDef[] = [
   // EV-k3g: the merchandise and donations blocks (migration 0302).
   m({ id: 'event_merch', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({ id: 'event_donations', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-k3h: the sponsor packages block, behind the sponsors switch (migration 0303).
+  m({
+    id: 'event_sponsor_packages',
+    group: 'competitions',
+    kind: 'addon',
+    dependsOn: ['sponsors']
+  }),
   m({
     id: 'event_door_sales',
     group: 'competitions',

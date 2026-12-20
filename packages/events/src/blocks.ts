@@ -1294,3 +1294,24 @@ export const donations = block({
 });
 
 LIBRARY.push(donations);
+
+// --- New blocks (EV-58), eighth set: sponsor packages (EV-k3h; behind the sponsors switch, CPT-7)
+
+export const sponsorPackages = block({
+  id: 'sponsor_packages',
+  version: 1,
+  role: 'event_day',
+  about:
+    "Sponsor packages for an official event: the organiser groups sponsors from the back office's list (each checked against the sponsor rules) into packages such as Gold or Friend, with what a sponsor gets, how many it takes and an asking price only the organiser sees. The event's pages show each package with its sponsors. Sponsorships are agreed outside the app, and sponsors never see who entered.",
+  screens: ['sponsors (organiser, everyone)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ['the packages', 'which sponsor is in which package'],
+  module: 'event_sponsor_packages',
+  requires: [],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(sponsorPackages);

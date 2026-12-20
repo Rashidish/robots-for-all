@@ -142,6 +142,8 @@
   // EV-k3e: and the events with a hackathon this adult runs or teaches for a Hackathon link.
   let withHackathon = $state<readonly string[]>([]);
   // EV-k3g: and the events with merchandise or donations open to this adult a Shop link.
+  // EV-k3h: and the events whose sponsor packages have sponsors a Sponsors link (signed out too).
+  let withSponsors = $state<readonly string[]>([]);
   let withSales = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
@@ -236,6 +238,10 @@
         .rpc<string[]>('events_with_sales')
         .then((ids) => (withSales = ids ?? []))
         .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_sponsor_packages')
+        .then((ids) => (withSponsors = ids ?? []))
+        .catch(() => undefined);
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -270,6 +276,13 @@
       body: '{}'
     })
       .then(async (r) => (withImpact = r.ok ? (((await r.json()) as string[] | null) ?? []) : []))
+      .catch(() => undefined);
+    void fetch('/db/rest/v1/rpc/events_with_sponsor_packages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(async (r) => (withSponsors = r.ok ? (((await r.json()) as string[] | null) ?? []) : []))
       .catch(() => undefined);
   }
 
@@ -527,6 +540,9 @@
           {/if}
           {#if withSales.includes(c.id)}
             <p><a href={`sales/?c=${c.id}`}>{t('comp_sale_link')}</a></p>
+          {/if}
+          {#if switches.sponsors && withSponsors.includes(c.id)}
+            <p><a href={`sponsors/?c=${c.id}`}>{t('comp_spk_link')}</a></p>
           {/if}
         </li>
       {/each}

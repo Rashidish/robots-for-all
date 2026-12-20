@@ -6,8 +6,8 @@
 // and an event's programme on /competitions/programme/, its exhibition on
 // /competitions/exhibition/, its volunteer shifts on /competitions/shifts/, its feedback survey
 // on /competitions/feedback/, its impact report on /competitions/impact/, its hackathon on
-// /competitions/hackathon/ and its merchandise and donations on /competitions/sales/ (loaded on
-// demand).
+// /competitions/hackathon/, its merchandise and donations on /competitions/sales/ and its
+// sponsor packages on /competitions/sponsors/ (loaded on demand).
 import { mount } from 'svelte';
 import Badges from '../components/Badges.svelte';
 import DoorSales from '../components/DoorSales.svelte';
@@ -23,6 +23,7 @@ import ImpactReport from '../components/ImpactReport.svelte';
 import Programme from '../components/Programme.svelte';
 import Sales from '../components/Sales.svelte';
 import Shifts from '../components/Shifts.svelte';
+import SponsorPackages from '../components/SponsorPackages.svelte';
 import TicketPage from '../components/TicketPage.svelte';
 import TicketSetup from '../components/TicketSetup.svelte';
 import type { ScreenVoice } from './callouts';
@@ -48,7 +49,8 @@ export function start(
     | 'feedback'
     | 'impact'
     | 'hackathon'
-    | 'sales',
+    | 'sales'
+    | 'sponsors',
   voice: ScreenVoice | null = null,
   starters: unknown[] = [],
   samples: Record<string, unknown> = {}
@@ -68,6 +70,7 @@ export function start(
   else if (page === 'impact') mount(ImpactReport, { target, props: { labels } });
   else if (page === 'hackathon') mount(Hackathon, { target, props: { labels } });
   else if (page === 'sales') mount(Sales, { target, props: { labels } });
+  else if (page === 'sponsors') mount(SponsorPackages, { target, props: { labels } });
   else if (page === 'services')
     mount(EventServices, {
       target,

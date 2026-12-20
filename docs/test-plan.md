@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.56 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.57 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -193,6 +193,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B463 | **Hackathon** (EV-k3e): on a cheap phone, as an organiser, write a brief and set the hand-in window. As a learner, pick what you like doing; as their teacher, check the suggested teams mix the picks, rename one and make them. As a team member, hand in a photo and notes before the window closes, and check a judge sees it. With a screen reader, is the choice group read with its question? | |
 | B464 | **Demo slots** (EV-k3f): on a cheap phone, as an organiser, make six 10-minute demo slots in the main hall. As a teacher, book one for a team and give it back; try booking a second slot for the same team. As a learner on the team, is your team's slot easy to find? Does the list read well at 360 px and with a screen reader? | |
 | B465 | **Event shop** (EV-k3g; once the event_payments legal switch is on and a payment provider is set up): on a cheap phone, as an organiser, add a T-shirt with sizes and a stock of 2, and switch donations on. As an adult, order two T-shirts and a R50 donation and pay by card; try ordering a third. Collect the order at the desk and mark it collected. Do the totals add up? Does the page read well at 360 px and with a screen reader? | |
+| B466 | **Sponsor packages** (EV-k3h; with the sponsors switch on): on a cheap phone, as an official event's organiser, make a Gold package (one place) and a Friend package (five places), and put two sponsors from the back office's list in them. Signed out, open the event's Sponsors page: are the packages in order, are the logos clear, and is the asking price hidden? Does it read well at 360 px and with a screen reader? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -626,6 +627,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.54 | 2026-12-19 | B463: hackathon |
 | 4.55 | 2026-12-19 | B464: demo slots |
 | 4.56 | 2026-12-19 | B465: event shop (merchandise and donations) |
+| 4.57 | 2026-12-19 | B466: sponsor packages |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |
