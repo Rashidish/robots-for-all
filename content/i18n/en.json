@@ -8529,5 +8529,9 @@
   "comp_screen_pick_rotate": "Show each event full screen in turn",
   "comp_screen_pick_rotate_off": "No, keep all events on screen",
   "comp_screen_pick_open": "Open the big screen",
-  "comp_screen_pick_today": "All of today's events"
+  "comp_screen_pick_today": "All of today's events",
+  "footer_logo_alt": "Robots For All",
+  "footer_nav_label": "About this site",
+  "footer_more_label": "More pages",
+  "footer_copyright": "© 2026 Rashid Ishmail"
 }

@@ -1,6 +1,6 @@
 # Home page redesign
 
-> **Version:** 1.1 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (Cardboard to Innovation renders chat) · **Status:** Approved by the owner on 2026-12-19 ("This more like it. Let Claude Code make the changes")
+> **Version:** 1.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **From:** RaF Marketing (Cardboard to Innovation renders chat) · **Status:** Approved by the owner on 2026-12-19 ("This more like it. Let Claude Code make the changes")
 > Mock-up: *Robots For All home page mock-up* (Design canvas, phone artboard 390 px), a claude.ai artifact. File changed: `apps/web/src/pages/index.astro` and its i18n messages (`landing_*`).
 
 ## 1. Why
@@ -57,3 +57,4 @@ Confirmed by the owner (2026-12-19) as CI **v1.23** (not "v1.3": the CI was alre
 |---|---|---|
 | 1.0 | 2026-12-19 | Hand-off from the marketing chat; approved by the owner |
 | 1.1 | 2026-12-19 | Built (Claude Code): switches per tile, the Foundation button (owner), CI v1.23, the footer left for HP-2 |
+| 1.2 | 2026-12-20 | HP-2 built (Claude Code): the ink footer on every page (reverse logo, About · Privacy · languages, the other site links on a second row, *In development*, licence, copyright); the home page's own About and languages row removed. Help waits for a help page |

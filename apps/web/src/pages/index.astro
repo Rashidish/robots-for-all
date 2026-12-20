@@ -3,16 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/components.css';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../brand-icons';
-import { localHref, m, pageLang } from '../i18n';
+import { localHref, m } from '../i18n';
 import { aiLabShown, competitionsShown, featureOn, moduleShown } from '../site';
-import { siteLanguages } from '../site-languages';
 
 // The home page (home redesign v1.0, owner-approved 2026-12-19): the banner, what the platform is
 // and who it is for, what's inside, the four phases and the schools and families bands. Every
 // tile follows today's switches: a module that is off shows no tile, so nothing planned is sold.
 // Tints come from brand §2.3 (v1.23: icon squares on home tiles and step numbers, always with
 // their deep colour). Machines, Badges, About and the languages stay one tap away: Machines in
-// the bottom menu, Badges in its Menu, About and the languages at the foot of this page.
+// the bottom menu, Badges in its Menu, About and the languages in the site footer (HP-2).
 type Tint = 'petrol' | 'clubs' | 'courses' | 'schools' | 'junior' | 'gold';
 const ai = aiLabShown();
 const competitions = competitionsShown();
@@ -180,9 +179,6 @@ const steps: { n: number; name: string; text: string; tint: Tint | 'brand' }[] =
   { n: 2, name: m.landing_step_control(), text: m.landing_step_control_text(), tint: 'clubs' },
   { n: 3, name: m.landing_step_integrate(), text: m.landing_step_integrate_text(), tint: 'brand' }
 ];
-
-const current = pageLang();
-const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code !== current) : [];
 ---
 
 <BaseLayout signIn>
@@ -272,16 +268,6 @@ const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code 
       {m.landing_families_button()}
     </a>
   </section>
-
-  <nav class="more" aria-label={m.landing_more_label()}>
-    <a href={localHref('/about/')}>{m.nav_about()}</a>
-    {languages.map((l) => (
-      <a href={localHref('/', l.code)} hreflang={l.code} lang={l.code} data-lang={l.code}>
-        {l.native}
-      </a>
-    ))}
-  </nav>
-  <p class="status muted">{m.landing_status()}</p>
 </BaseLayout>
 
 <style>
@@ -524,24 +510,6 @@ const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code 
 
   .band-families .band-button {
     color: var(--color-banner-families);
-  }
-
-  .more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-bottom: var(--space-2);
-  }
-
-  .more a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
-
-  .status {
-    margin-top: 0;
-    font-size: var(--text-sm);
   }
 
   @media (min-width: 40rem) {

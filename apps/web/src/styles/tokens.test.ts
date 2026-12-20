@@ -64,6 +64,9 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['screen-accent', 'screen-bg', 4.5],
   ['screen-accent', 'screen-card', 4.5],
   ['screen-text', 'screen-edge', 4.5],
+  ['on-ink', 'ink', 4.5],
+  ['on-ink-link', 'ink', 4.5],
+  ['on-ink-muted', 'ink', 4.5],
   ['error', 'bg', 4.5],
   ['error', 'surface', 4.5],
   ['control', 'bg', 3], // form field edges (WCAG 1.4.11)

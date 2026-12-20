@@ -18,9 +18,12 @@ test.describe('pages on a 360 px phone', () => {
     for (const name of ['Lessons', 'Code', 'Families', 'Stay safe online']) {
       await expect(tiles.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
     }
-    const more = page.getByRole('navigation', { name: 'More' });
-    await expect(more.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about/');
-    await expect(more.getByRole('link', { name: 'isiZulu' })).toHaveAttribute('href', '/zu/');
+    // The ink footer (HP-2): About, Privacy and the other languages on every page.
+    const footer = page
+      .getByRole('contentinfo')
+      .getByRole('navigation', { name: 'About this site' });
+    await expect(footer.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about/');
+    await expect(footer.getByRole('link', { name: 'isiZulu' })).toHaveAttribute('href', '/zu/');
     // The tiles sit below the banner.
     const banner = await page.getByRole('heading', { level: 1 }).boundingBox();
     const first = await tiles.getByRole('link', { name: /^Lessons/ }).boundingBox();

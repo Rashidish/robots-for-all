@@ -46,6 +46,10 @@
   --color-brand: #087e8b;
   --color-banner-clubs: #1c4c80;
   --color-ink: #1e2a2c;
+  /* On the ink footer (home redesign HP-2): the big screen's light text, link and muted tones. */
+  --color-on-ink: #e8f0f1; /* the ink footer (HP-2): same as --color-screen-text */
+  --color-on-ink-link: #7fc9d0;
+  --color-on-ink-muted: #a9babd;
 
   /* Small-tag tints (brand §2.3, v1.23): tags, badges, icon squares on home tiles and step
      numbers, always with their deep colour. The same in dark mode. */
