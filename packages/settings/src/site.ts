@@ -67,6 +67,8 @@ export const FEATURES = [
   // IN-c2 (IN-8, IN-13): individual adults may keep My inventory on their account; off until the
   // owner opens it (the server checks the inventory.individual_stored sub-switch).
   'inventory_stored',
+  // IN-b2 (IN-5): tools signed out to an adult or a class, on (the server checks inventory.tools).
+  'inventory_tools',
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player, on (the phone's own voice is
   // free and offline); the voice module is also switched per organisation.
   'voice',

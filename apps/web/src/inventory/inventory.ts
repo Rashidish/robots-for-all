@@ -11,7 +11,7 @@ export const OUTBOX_KEY = 'rfa-inventory-outbox';
 /** The organisations and classes seen last time on this phone: { user, orgs, classes }. */
 export const ORGS_KEY = 'rfa-inventory-orgs';
 
-export const KINDS = ['kit', 'part', 'consumable'] as const;
+export const KINDS = ['kit', 'part', 'consumable', 'tool'] as const;
 export type Kind = (typeof KINDS)[number];
 export const CONDITIONS = ['good', 'worn', 'broken'] as const;
 export const SOURCES = ['bought', 'sponsored', 'donated', 'made'] as const;
@@ -70,6 +70,20 @@ export interface Item {
   care_case?: CareState | null;
   care_battery?: CareState | null;
   broken_reason?: (typeof BROKEN_REASONS)[number] | null;
+  /** Tools (IN-5): adult-only, and who has them now; missing in lists kept from before. */
+  adult_only?: boolean;
+  signouts?: Signout[];
+}
+
+/** A tool signed out to an adult or a class (IN-5), not yet back. */
+export interface Signout {
+  id: string;
+  out_to: string;
+  class: boolean;
+  quantity: number;
+  out_at: string;
+  due_on: string;
+  overdue: boolean;
 }
 
 export interface Alert {
@@ -84,6 +98,9 @@ export interface Listing {
   admin: boolean;
   items: Item[];
   alerts: Alert[];
+  /** Tools are switched on (inventory.tools); missing in lists kept from before. */
+  tools?: boolean;
+  overdue?: { id: string; item_id: string; out_to: string; quantity: number; due_on: string }[];
   stocktake: { id: string; started_at: string; finished_at: string | null; counted: number } | null;
 }
 
@@ -247,6 +264,10 @@ export const isLow = (item: Pick<Item, 'kind' | 'quantity' | 'reorder_level'>) =
 export const missingParts = (item: Pick<Item, 'kit_parts'>) =>
   item.kit_parts.filter((p) => p.missing > 0);
 
+/** How many of a tool are in the cupboard (not signed out). */
+export const toolsIn = (item: Pick<Item, 'quantity' | 'signouts'>) =>
+  item.quantity - (item.signouts ?? []).reduce((n, s) => n + s.quantity, 0);
+
 /** Items grouped by kind, in the page's order, sorted by name. */
 export function grouped(
   items: Item[],
@@ -278,6 +299,7 @@ export interface ItemForm {
   care_case: string;
   care_battery: string;
   broken_reason: string;
+  adult_only: boolean;
 }
 
 export const emptyForm = (classId = ''): ItemForm => ({
@@ -294,7 +316,8 @@ export const emptyForm = (classId = ''): ItemForm => ({
   care_bag: '',
   care_case: '',
   care_battery: '',
-  broken_reason: ''
+  broken_reason: '',
+  adult_only: false
 });
 
 export const formFrom = (i: Item): ItemForm => ({
@@ -315,7 +338,8 @@ export const formFrom = (i: Item): ItemForm => ({
   care_bag: i.care_bag ?? '',
   care_case: i.care_case ?? '',
   care_battery: i.care_battery ?? '',
-  broken_reason: i.broken_reason ?? ''
+  broken_reason: i.broken_reason ?? '',
+  adult_only: i.adult_only ?? false
 });
 
 const whole = (s: string, min: number, max: number) => {
@@ -362,6 +386,7 @@ export function toPayload(f: ItemForm): Record<string, unknown> {
     reorder_level:
       f.kind === 'consumable' && f.reorder_level.trim() !== '' ? Number(f.reorder_level) : null,
     class_id: f.class_id || null,
+    adult_only: f.kind === 'tool' && f.adult_only,
     ...carePayload(f, needsCare({ kind: f.kind, part: f.part || null })),
     kit_parts:
       f.kind === 'kit'

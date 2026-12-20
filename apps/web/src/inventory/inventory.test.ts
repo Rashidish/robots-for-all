@@ -175,6 +175,7 @@ describe('the add and change form', () => {
       source: null,
       reorder_level: null,
       class_id: null,
+      adult_only: false,
       broken_reason: null,
       care_bag: null,
       care_case: null,
@@ -183,6 +184,32 @@ describe('the add and change form', () => {
     });
     const glue = { ...emptyForm('c1'), kind: 'part' as const, name: 'Glue', reorder_level: '5' };
     expect(toPayload(glue)).toMatchObject({ reorder_level: null, class_id: 'c1', kit_parts: [] });
+    // Only a tool carries the adult-only flag (IN-5).
+    expect(toPayload({ ...glue, adult_only: true })).toMatchObject({ adult_only: false });
+    expect(toPayload({ ...glue, kind: 'tool', adult_only: true })).toMatchObject({
+      adult_only: true
+    });
+  });
+
+  it('counts the tools still in the cupboard', async () => {
+    const { toolsIn } = await import('./inventory');
+    expect(toolsIn({ quantity: 3 })).toBe(3);
+    expect(
+      toolsIn({
+        quantity: 3,
+        signouts: [
+          {
+            id: 's1',
+            out_to: 'Ms Dlamini',
+            class: false,
+            quantity: 2,
+            out_at: '2026-12-20T08:00:00Z',
+            due_on: '2026-12-20',
+            overdue: false
+          }
+        ]
+      })
+    ).toBe(1);
   });
 });
 

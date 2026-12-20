@@ -782,6 +782,8 @@ export const RPC = new Set([
   'inventory_alert_seen',
   'inventory_boards',
   'inventory_board_spare',
+  'inventory_sign_out',
+  'inventory_sign_in',
   // My inventory stored by Robots For All, for adults who choose it (IN-c2; migration 0245).
   'my_inventory_get',
   'my_inventory_store',
