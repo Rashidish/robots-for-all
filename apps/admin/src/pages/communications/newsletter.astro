@@ -26,6 +26,11 @@ import {
   wordingHash
 } from '../../lib/newsletter-draft';
 import { issueEmail, unsubscribeLink } from '../../../../../packages/settings/src/newsletter-email';
+import {
+  type Learners,
+  type Picture,
+  problems as learnersProblems
+} from '../../../../../packages/thebuild/src/issue';
 
 const { supabase, roles } = Astro.locals;
 if (!canCommunicate(roles)) return Astro.redirect('/', 303);
@@ -199,10 +204,35 @@ if (Astro.request.method === 'POST') {
         'Test email queued to your own account email. It goes within 5 minutes once email sending is set up.';
   } else if (action === 'publish') {
     const at = String(form.get('at') ?? '').trim();
-    const { error: e } = await supabase.rpc('newsletter_issue_publish', {
-      p_id: id,
-      p_at: at ? new Date(`${at}:00+02:00`).toISOString() : null
-    });
+    // The Build TB-7: every slot within its limit and every mission on a published world, in
+    // every language of the learners' edition. The database checks names, links, faces, pictures
+    // and size itself.
+    const { data: lr } = await supabase.rpc('newsletter_learners_read', { p_issue: id });
+    const learnersRead = lr as {
+      learners: Record<string, Learners>;
+      pictures: Picture[];
+    } | null;
+    let worlds: Set<string> | undefined;
+    try {
+      const res = await fetch(`${SITE_URL}/newsletter-worlds.json`);
+      if (res.ok) worlds = new Set((await res.json()) as string[]);
+    } catch {
+      worlds = undefined;
+    }
+    const editions = Object.entries(learnersRead?.learners ?? {});
+    if (editions.length > 0 && !worlds)
+      problems.push(
+        "The site's list of published worlds didn't load, so the mission board can't be checked. Try again in a minute."
+      );
+    for (const [l, ed] of editions)
+      for (const p of learnersProblems(ed, { worlds, pictures: learnersRead?.pictures ?? [] }))
+        problems.push(`The learners' edition (${l}): ${p}`);
+    const { error: e } = problems.length
+      ? { error: { message: "The learners' edition can't be approved yet." } }
+      : await supabase.rpc('newsletter_issue_publish', {
+          p_id: id,
+          p_at: at ? new Date(`${at}:00+02:00`).toISOString() : null
+        });
     if (e) error = e.message;
     else
       notice = at
@@ -474,6 +504,11 @@ const state = (r: IssueRow) =>
     <section aria-labelledby="approve-title">
       <h2 id="approve-title">Approve or withdraw</h2>
       <p>{state(editing)}</p>
+      <p>
+        <a href={`/communications/the-build?id=${editing.id}&lang=${lang}`}>
+          The Build · for learners: the eight pages, pictures and checks
+        </a>
+      </p>
       {editing.ai_drafted && (
         <p class="hint">
           AI drafted: a person changes the AI wording and saves before it can be approved.

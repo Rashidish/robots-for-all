@@ -24,6 +24,7 @@
     "i18n": "public",
     "live": "public",
     "modules": "public",
+    "thebuild": "public",
     "rerun": "public",
     "robots": "public",
     "safety": "public",
@@ -251,7 +252,8 @@
       "0322": "public",
       "0323": "public",
       "0324": "public",
-      "0325": "public"
+      "0325": "public",
+      "0326": "public"
     }
   }
 }

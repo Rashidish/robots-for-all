@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.1 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design")
+> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the hand-off's *The Build mock-up* (21 pictures; February 2027 sample issue). Kept outside the repository; the build follows it.
 
@@ -107,3 +107,4 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-20 | First version, from RaF Marketing's hand-off `the-build-design_v1.0.md` (owner's request to build it) (Claude Code) |
+| 0.2 | 2026-12-20 | TB-b built: migration 0326, `packages/thebuild` (slots, limits, close-up, checks, editor form, Draft from this month), Communications → The Build; mission records name a team and school only, never a learner's nickname (Claude Code) |

@@ -1,0 +1,352 @@
+---
+// Communications → The Build · for learners (docs/specs/the-build.md TB-2, TB-7, TB-9, TB-10): an
+// issue's learners' edition as fixed slots, page by page, each with its character limit; its
+// pictures, each marked with or without a face and described; and every check that blocks
+// approval. "Draft from this month" fills the records to beat on the picked worlds, the month's
+// winners (teams and schools only) and our own competitions; what marketing writes stays as typed.
+// Learners are never named here: names come only with each parent's opt-in (TB-f, later).
+import Admin from '../../layouts/Admin.astro';
+import languageList from '../../../../../content/i18n/languages.json';
+import { canCommunicate } from '../../lib/roles';
+import { SITE_URL } from 'astro:env/server';
+import { pictureDataUrl } from '../../lib/thebuild';
+import {
+  blank,
+  LEVELS,
+  type Learners,
+  type Picture,
+  PICTURE_SLOTS,
+  problems as slotProblems
+} from '../../../../../packages/thebuild/src/issue';
+import {
+  draftMonth,
+  editorPages,
+  type MonthFacts,
+  readForm,
+  type WorldRecord
+} from '../../../../../packages/thebuild/src/form';
+
+const { supabase, roles } = Astro.locals;
+if (!canCommunicate(roles)) return Astro.redirect('/', 303);
+const languages = languageList.languages.map((l) => l.code);
+const url = Astro.url;
+const id = url.searchParams.get('id') ?? '';
+const lang = languages.includes(url.searchParams.get('lang') ?? '')
+  ? (url.searchParams.get('lang') as string)
+  : 'en';
+
+interface Read {
+  learners: Record<string, Learners>;
+  pictures: (Picture & { data_url: string })[];
+  problems: string[];
+}
+const read = async (): Promise<Read | null> => {
+  const { data } = await supabase.rpc('newsletter_learners_read', { p_issue: id });
+  return (data as Read | null) ?? null;
+};
+const { data: issues } = await supabase.rpc('newsletter_issues_read');
+const issue = (
+  (issues ?? []) as { id: string; month: string; special: number; status: string }[]
+).find((r) => r.id === id);
+if (!issue) return Astro.redirect('/communications/newsletter', 303);
+
+// The published worlds (TB-4), from the site; without them the world check waits for approval.
+let worlds: string[] | null = null;
+try {
+  const res = await fetch(`${SITE_URL}/newsletter-worlds.json`);
+  if (res.ok) worlds = (await res.json()) as string[];
+} catch {
+  worlds = null;
+}
+
+let notice = '';
+let error = '';
+let typed: Learners | null = null;
+const SLOT_NAMES: Record<string, string> = {
+  cover: 'Cover render (page 1)',
+  robot: 'This month’s robot cut-out (page 6)',
+  story: 'Cover story picture (page 4)',
+  maker: 'Meet a maker illustration (page 3, optional)'
+};
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action') ?? '');
+  const get = (n: string) => {
+    const v = form.get(n);
+    return typeof v === 'string' ? v : null;
+  };
+  if (action === 'save') {
+    const l = readForm(get);
+    const { error: e } = await supabase.rpc('newsletter_learners_save', {
+      p_id: id,
+      p_lang: lang,
+      p_learners: l
+    });
+    if (e) {
+      error = e.message;
+      typed = l;
+    } else notice = 'Saved as a draft. The checks below say what still blocks approval.';
+  } else if (action === 'draft') {
+    const l = readForm(get);
+    const { data: facts, error: e1 } = await supabase.rpc('newsletter_month_facts', {
+      p_month: issue.month
+    });
+    const { data: records, error: e2 } = await supabase.rpc('newsletter_world_records', {
+      p_worlds: l.missions.map((m) => m.world).filter(Boolean)
+    });
+    if (e1 || e2) {
+      error = (e1 ?? e2)?.message ?? '';
+      typed = l;
+    } else {
+      typed = draftMonth(l, facts as MonthFacts, (records ?? []) as WorldRecord[]);
+      notice =
+        'Filled the records to beat, the winners and our competitions from this month. Nothing is saved yet: read it, then Save.';
+    }
+  } else if (action === 'picture') {
+    const slot = String(form.get('slot') ?? '');
+    const file = form.get('file');
+    const face = form.get('face');
+    const alt = String(form.get('alt') ?? '').trim();
+    const pic =
+      file instanceof File ? pictureDataUrl(new Uint8Array(await file.arrayBuffer())) : null;
+    if (!pic) error = 'Choose a picture file.';
+    else if ('problem' in pic) error = pic.problem;
+    else if (face !== 'yes' && face !== 'no') error = 'Say whether the picture shows a face.';
+    else {
+      const { error: e } = await supabase.rpc('newsletter_picture_save', {
+        p_issue: id,
+        p_slot: slot,
+        p_data_url: pic.url,
+        p_face: face === 'yes',
+        p_alt: alt
+      });
+      if (e) error = e.message;
+      else
+        notice =
+          face === 'yes'
+            ? 'Saved, marked as showing a face: the issue can’t be approved with it. Use a render or an illustration.'
+            : 'Picture saved.';
+    }
+  } else if (action === 'picture_delete') {
+    const { error: e } = await supabase.rpc('newsletter_picture_delete', {
+      p_issue: id,
+      p_slot: String(form.get('slot') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Picture taken out.';
+  }
+  if (error) Astro.response.status = 400;
+}
+
+const data = await read();
+const saved = data?.learners?.[lang] ?? null;
+const learners = typed ?? saved ?? blank();
+const pictures = data?.pictures ?? [];
+const worldSet = worlds ? new Set(worlds) : undefined;
+const checks = saved
+  ? [
+      ...new Set([
+        ...slotProblems(saved, { worlds: worldSet, pictures }),
+        ...(data?.problems ?? [])
+      ])
+    ]
+  : [];
+const pages = editorPages(learners);
+const worldOptions = (current: string) =>
+  [...new Set([...(worlds ?? []), ...(current ? [current] : [])])].sort();
+---
+
+<Admin title="The Build · for learners">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <div class="error" role="alert">
+      <p>{error}</p>
+    </div>
+  )}
+  <p>
+    <a href={`/communications/newsletter?id=${id}&lang=${lang}`}>← The {issue.month} issue</a>
+  </p>
+  <p>
+    The learners’ edition: eight A5 pages for Grades 3 to 12, read in the app. Robots are the
+    characters; people only as illustrations. Teams and schools, never a learner’s name, a sponsor,
+    a shop or a link off our app. A slot left empty closes up on its page.
+  </p>
+  {languages.length > 1 && (
+    <p class="hint">
+      {languages
+        .filter((l) => l !== lang)
+        .map((l) => (
+          <a href={`?id=${id}&lang=${l}`}>Edit the {l} words </a>
+        ))}
+    </p>
+  )}
+
+  <section aria-labelledby="checks-title">
+    <h2 id="checks-title">What blocks approval</h2>
+    {!saved && <p>Nothing saved in {lang} yet.</p>}
+    {saved && checks.length === 0 && <p>Nothing: this edition can be approved.</p>}
+    {checks.length > 0 && (
+      <ul>
+        {checks.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+    )}
+    {!worlds && (
+      <p class="hint">
+        The site’s list of published worlds didn’t load, so the mission worlds are checked when the
+        issue is approved.
+      </p>
+    )}
+  </section>
+
+  <form method="post" action={`?id=${id}&lang=${lang}`}>
+    {pages.map((p) => (
+      <fieldset>
+        <legend>{p.title}</legend>
+        {p.fields.map((f) =>
+          f.kind === 'area' ? (
+            <label>
+              {f.label} <span class="hint">(at most {f.max})</span>
+              <textarea name={f.name} rows="3" maxlength={f.max}>
+                {f.value}
+              </textarea>
+            </label>
+          ) : f.kind === 'code' ? (
+            <label>
+              {f.label} <span class="hint">(at most 4 lines of {f.max} characters)</span>
+              <textarea name={f.name} rows="4">
+                {f.value}
+              </textarea>
+            </label>
+          ) : f.kind === 'level' ? (
+            <label>
+              {f.label}
+              <select name={f.name}>
+                {LEVELS.map((lv) => (
+                  <option value={lv} selected={lv === f.value}>
+                    {lv.charAt(0).toUpperCase() + lv.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : f.kind === 'gears' ? (
+            <label>
+              {f.label}
+              <select name={f.name}>
+                {['1', '2', '3'].map((g) => (
+                  <option value={g} selected={g === f.value}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : f.kind === 'ours' ? (
+            <label>
+              {f.label}
+              <select name={f.name}>
+                <option value="yes" selected={f.value !== 'no'}>
+                  Ours
+                </option>
+                <option value="no" selected={f.value === 'no'}>
+                  Someone else’s
+                </option>
+              </select>
+            </label>
+          ) : f.kind === 'world' ? (
+            <label>
+              {f.label}
+              <select name={f.name}>
+                <option value="">No mission</option>
+                {worldOptions(f.value).map((w) => (
+                  <option value={w} selected={w === f.value}>
+                    {w}
+                    {worlds && !worlds.includes(w) && ' (not published)'}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label>
+              {f.label} <span class="hint">(at most {f.max})</span>
+              <input
+                name={f.name}
+                value={f.value}
+                maxlength={f.max}
+                type={f.kind === 'date' ? 'date' : 'text'}
+              />
+            </label>
+          )
+        )}
+      </fieldset>
+    ))}
+    <button type="submit" name="action" value="draft">
+      Draft from this month
+    </button>
+    <button type="submit" name="action" value="save">
+      Save the draft
+    </button>
+  </form>
+
+  <section aria-labelledby="pictures-title">
+    <h2 id="pictures-title">Pictures</h2>
+    <p>
+      Renders, cut-outs on white and illustrations only: never a photo of a child. JPEG, PNG or
+      WebP, at most 600 KB each and 1.5 MB for the whole issue.
+    </p>
+    {PICTURE_SLOTS.map((slot) => {
+      const pic = pictures.find((p) => p.slot === slot);
+      return (
+        <form method="post" enctype="multipart/form-data" action={`?id=${id}&lang=${lang}`}>
+          <fieldset>
+            <legend>{SLOT_NAMES[slot]}</legend>
+            <input type="hidden" name="slot" value={slot} />
+            {pic && (
+              <p>
+                <img src={pic.data_url} alt={pic.alt} width="140" class="thumb" />
+                <br />
+                {Math.round(pic.bytes / 1000)} KB · {pic.face ? 'shows a face' : 'no face'} ·{' '}
+                {pic.alt}
+              </p>
+            )}
+            <label>
+              {pic ? 'Replace it' : 'Picture'}
+              <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
+            </label>
+            <label>
+              Describe it for screen readers (3 to 200 characters)
+              <input name="alt" minlength="3" maxlength="200" required value={pic?.alt ?? ''} />
+            </label>
+            <p>Does it show a person’s face?</p>
+            <label>
+              <input type="radio" name="face" value="no" required /> No face
+            </label>
+            <label>
+              <input type="radio" name="face" value="yes" /> Shows a face
+            </label>
+            <button type="submit" name="action" value="picture">
+              Save the picture
+            </button>
+            {pic && (
+              <button type="submit" name="action" value="picture_delete" formnovalidate>
+                Take it out
+              </button>
+            )}
+          </fieldset>
+        </form>
+      );
+    })}
+  </section>
+</Admin>
+
+<style>
+  .thumb {
+    height: auto;
+    border: 1px solid var(--rule);
+  }
+</style>
