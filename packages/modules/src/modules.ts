@@ -272,6 +272,8 @@ export const MODULES: readonly ModuleDef[] = [
   // EV-k2a: the programme and stream link blocks (migration 0294).
   m({ id: 'event_programme', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({ id: 'event_stream', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-k3a: the exhibition block (migration 0296).
+  m({ id: 'event_exhibition', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({
     id: 'event_door_sales',
     group: 'competitions',

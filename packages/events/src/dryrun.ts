@@ -732,7 +732,9 @@ const KNOWN = new Set([
   'exports',
   // The programme and the stream link don't change the day's runs or scores: nothing to play.
   'programme',
-  'stream_link'
+  'stream_link',
+  // Stands are judged on their own pages, apart from the day's runs (EV-k3a).
+  'exhibition'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
