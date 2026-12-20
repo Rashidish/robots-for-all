@@ -135,6 +135,8 @@
   let withExhibition = $state<readonly string[]>([]);
   // EV-k3b: and the events whose shifts this adult runs or works a Shifts link.
   let withShifts = $state<readonly string[]>([]);
+  // EN-a: organisers may ask to show children's names while that legal switch is on.
+  let namesSwitch = $state(false);
   // EV-k3c: and the events whose survey this person can answer (or runs) a Feedback link.
   let withFeedback = $state<readonly string[]>([]);
   // EV-k3d: and the events with a published impact report an Impact link (signed out too).
@@ -217,6 +219,10 @@
       void client
         .rpc<string[]>('events_with_exhibition')
         .then((ids) => (withExhibition = ids ?? []))
+        .catch(() => undefined);
+      void client
+        .rpc<boolean | null>('legal_switch_on', { p_key: 'child_names_at_events' })
+        .then((on) => (namesSwitch = on === true))
         .catch(() => undefined);
       void client
         .rpc<string[]>('events_with_shifts')
@@ -634,6 +640,9 @@
           {#if !c.class_id}
             <p><a href={`cohosts/?c=${c.id}`}>{t('comp_host_link')}</a></p>
           {/if}
+        {/if}
+        {#if namesSwitch}
+          <p><a href={`names/?c=${c.id}`}>{t('comp_names_link')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

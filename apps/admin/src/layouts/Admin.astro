@@ -120,6 +120,7 @@ const nav = [
     show: canManagePeople(roles)
   },
   { href: '/privacy/', label: 'Privacy', show: canConfirmDeletions(roles) },
+  { href: '/event-names/', label: 'Names at events', show: canConfirmDeletions(roles) },
   { href: '/reports/', label: 'Reports', show: canRunReports(roles) },
   { href: '/profile/', label: 'Profile', show: roles.length > 0 }
 ].filter((n) => n.show);

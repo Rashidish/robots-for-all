@@ -814,7 +814,8 @@ Owner decisions 2026-11-30: identity reuses M5 (no school key; a printed Learner
 
 ### Children's names at events (spec `docs/specs/event-names.md` v0.1, approved in principle 2026-12-16)
 
-- [ ] **EN-a: the switch and requests** (EN-1 to EN-3, EN-9): legal switch `child_names_at_events` (off); an organiser's request with justification, where and how long; our approval with a reason; audit log.
+- [x] **EN-a: the switch and requests** (EN-1 to EN-3, EN-9; 2026-12-20, #PRUMir): legal switch `child_names_at_events` (off); an organiser's request with justification, where and how long; our approval with a reason; audit log. Built: migration 0319 (the switch, `event_name_requests`, one open request per event, `event_names_live` for EN-b, audit actions `events.names_asked`, `_approved`, `_refused`, `_withdrawn`); *Children's names at this event* on the organiser's event card while the switch is on (`/competitions/names/?c=`: justification, places, name level, days, another body and whether it is outside South Africa; withdraw); back office *Names at events* for the data protection officer (approve keeping or lowering the level, places and days, or refuse, always with a reason; a body outside South Africa can't be approved until EN-c's transfer check). Lawyer review §3.7.
+  - [ ] **EN-a2: a document with the request** (EN-2: "a document can be attached", for example a governing body's rules): through the files service, with EN-c.
 - [ ] **EN-b: parents and display** (EN-4 to EN-6, EN-8): per-child, per-event Yes/No to the parent, withdrawal at any time, name levels, names only on that event's pages, revert after the results period.
 - [ ] **EN-c: names to other bodies** (EN-7): listed and told to parents; outside South Africa only after the lawyer's transfer check.
 - ⏸ Lawyer (lawyer review §3.7) before the switch can be turned on.

@@ -1,0 +1,200 @@
+---
+// Privacy → Children's names at events, EN-a (docs/specs/event-names.md EN-3, EN-9; migration
+// 0319). The data protection officer checks each event's request to show children's names: that
+// the justification is real and the least name level is chosen. Approve (keeping or lowering the
+// level, places and days), or refuse, always with a reason; the database writes the audit log.
+// A body outside South Africa waits for the lawyer's transfer check (EN-7, comes with EN-c).
+import Admin from '../layouts/Admin.astro';
+import {
+  LEVEL_LABELS,
+  levelsUpTo,
+  type NameRequest,
+  PLACE_LABELS,
+  readDecision,
+  STATUS_LABELS
+} from '../lib/event-names';
+import { canConfirmDeletions } from '../lib/roles';
+
+const { supabase, roles } = Astro.locals;
+if (!canConfirmDeletions(roles)) return Astro.redirect('/', 303);
+
+async function readList() {
+  const { data, error } = await supabase.rpc('event_name_requests_review');
+  const v = (data ?? { switch_on: false, requests: [] }) as {
+    switch_on: boolean;
+    requests: NameRequest[];
+  };
+  return { ...v, failed: Boolean(error) };
+}
+
+let notice = '';
+let error = '';
+let list = await readList();
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const req = list.requests.find((r) => r.id === String(form.get('request') ?? ''));
+  if (!req || req.status !== 'asked') error = 'That request is not waiting for a decision.';
+  else {
+    const d = readDecision(form, req);
+    if ('error' in d) error = d.error;
+    else {
+      const { error: e } = await supabase.rpc('decide_event_names', {
+        p_id: d.id,
+        p_approve: d.approve,
+        p_reason: d.reason,
+        p_level: d.level,
+        p_places: d.places,
+        p_days: d.days
+      });
+      if (e) error = e.message;
+      else
+        notice = d.approve
+          ? 'Approved. The organiser sees it; parents are asked next (comes with EN-b).'
+          : 'Refused. The organiser sees your reason.';
+    }
+  }
+  if (error) Astro.response.status = 400;
+  list = await readList();
+}
+if (list.failed) error ||= 'Could not read the requests. Try again in a minute.';
+const waiting = list.requests.filter((r) => r.status === 'asked');
+const decided = list.requests.filter((r) => r.status !== 'asked');
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
+const places = (r: NameRequest) => r.places.map((p) => PLACE_LABELS[p]).join(', ');
+---
+
+<Admin title="Children's names at events">
+  {notice && (
+    <p class="notice" role="status">
+      {notice}
+    </p>
+  )}
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  <p>
+    Children show by nickname everywhere. An event's organiser may ask to show names, saying why,
+    where and for how long. Check that the reason is real and that the least name level is chosen.
+    After an approval each parent says Yes or No for their own child; no answer means no.
+  </p>
+  {!list.switch_on && (
+    <p class="notice" data-testid="names-switch-off">
+      The legal switch <code>child_names_at_events</code> is off, so nothing can be asked or
+      approved, and no event shows names. It goes on only after the lawyer's sign-off (lawyer review
+      §3.7), under Legal switches.
+    </p>
+  )}
+
+  <h2>Waiting ({waiting.length})</h2>
+  {waiting.length === 0 ? (
+    <p>Nothing is waiting.</p>
+  ) : (
+    waiting.map((r) => (
+      <form method="post" class="card" data-testid="names-request">
+        <input type="hidden" name="request" value={r.id} />
+        <h3>
+          {r.event} · {r.organiser}
+          {r.official ? ' (official)' : ''}
+        </h3>
+        <p>Asked {day(r.asked_at)}.</p>
+        <dl>
+          <dt>Why names are needed</dt>
+          <dd>{r.justification}</dd>
+          <dt>Where</dt>
+          <dd>{places(r)}</dd>
+          {r.other_bodies && (
+            <>
+              <dt>Sent to</dt>
+              <dd>
+                {r.other_bodies}
+                {r.outside_sa && (
+                  <strong class="flag">
+                    {' '}
+                    ⚑ outside South Africa: waits for the lawyer's transfer check
+                  </strong>
+                )}
+              </dd>
+            </>
+          )}
+          <dt>Name level asked</dt>
+          <dd>{LEVEL_LABELS[r.name_level]}</dd>
+          <dt>Days after the event</dt>
+          <dd>{r.days}</dd>
+        </dl>
+        <fieldset>
+          <legend>If you approve</legend>
+          <label>
+            Name level
+            <select name="level">
+              {levelsUpTo(r.name_level).map((l) => (
+                <option value={l} selected={l === r.name_level}>
+                  {LEVEL_LABELS[l]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {r.places.map((p) => (
+            <label class="check">
+              <input type="checkbox" name="place" value={p} checked /> {PLACE_LABELS[p]}
+            </label>
+          ))}
+          <label>
+            Days after the event
+            <input type="number" name="days" min="1" max={r.days} value={r.days} required />
+          </label>
+        </fieldset>
+        <label>
+          Reason (the organiser sees it)
+          <input name="reason" required minlength="5" maxlength="500" />
+        </label>
+        <div class="actions">
+          <button type="submit" name="decision" value="approve">
+            Approve
+          </button>
+          <button type="submit" name="decision" value="refuse" class="secondary">
+            Refuse
+          </button>
+        </div>
+      </form>
+    ))
+  )}
+
+  <h2>Decided</h2>
+  {decided.length === 0 ? (
+    <p>None yet.</p>
+  ) : (
+    <table>
+      <caption>The last 50 decided or withdrawn</caption>
+      <thead>
+        <tr>
+          <th scope="col">Event</th>
+          <th scope="col">Decision</th>
+          <th scope="col">Name level and places</th>
+          <th scope="col">Names until</th>
+          <th scope="col">Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {decided.map((r) => (
+          <tr>
+            <td>
+              {r.event} · {r.organiser}
+            </td>
+            <td>
+              {STATUS_LABELS[r.status] ?? r.status}
+              {r.decided_at ? ` ${day(r.decided_at)}` : ''}
+            </td>
+            <td>
+              {LEVEL_LABELS[r.name_level]}: {places(r)}
+            </td>
+            <td>{r.names_until ? day(r.names_until) : '–'}</td>
+            <td>{r.decision_reason ?? '–'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+</Admin>

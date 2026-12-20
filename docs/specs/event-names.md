@@ -1,6 +1,6 @@
 # Spec: Showing children's names at events
 
-> **Version:** 0.1 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: competitions (`docs/specs/competitions.md`, nicknames only), event builder (`docs/specs/event-builder.md`), access and profile (`docs/specs/access-and-profile.md`), parent engagement (the parent's channels), legal switches (CLAUDE.md §7).
 
 ## 1. Purpose
@@ -52,3 +52,4 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
+| 0.2 | 2026-12-20 | EN-a built: migration 0319, the organiser's request page and the back office's *Names at events* for the data protection officer. Names show until the event's end plus the approved days. The attached document (EN-2) comes later with EN-c (Claude Code) |
