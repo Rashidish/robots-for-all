@@ -10,6 +10,8 @@
 // AI wording" also asks the helper service for a short opening per edition, from lesson titles and
 // competition names only. Saved unchanged, the issue is "AI drafted" and can't be approved until a
 // person edits it (migration 0139). The owner switches the sponsor slot (off at first).
+// The Build TB-k3: single alerts (a deadline, a closing entry) go by email to subscribers who
+// ticked Alerts, at most two a month; someone else approves each one (migration 0334).
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate, hasRole } from '../../lib/roles';
@@ -25,7 +27,11 @@ import {
   withOpenings,
   wordingHash
 } from '../../lib/newsletter-draft';
-import { issueEmail, unsubscribeLink } from '../../../../../packages/settings/src/newsletter-email';
+import {
+  alertEmail,
+  issueEmail,
+  unsubscribeLink
+} from '../../../../../packages/settings/src/newsletter-email';
 import {
   type Learners,
   type Picture,
@@ -74,6 +80,9 @@ let preview: { adult: Edition; child: Edition } | null = null;
 /** The fingerprint of AI wording in the form, carried to the save (NL-c2). */
 let aiHash = '';
 const isOwner = hasRole(roles, 'owner');
+/** An alert typed into the form, kept through a refused save (TB-k3). */
+let alertTyped: { id: string; title: string; body: string; link: string; deadline: string } | null =
+  null;
 const AI_REASONS: Record<string, string> = {
   off: 'The AI helper is switched off (AI helper settings).',
   daily_cap: 'You have used your AI questions for today.',
@@ -266,6 +275,47 @@ if (Astro.request.method === 'POST') {
         form.get('on') === 'yes'
           ? 'Sponsor slot on: adult editions may carry one sponsor line.'
           : 'Sponsor slot off: sponsor lines were taken out of every issue.';
+  } else if (action === 'alert_save') {
+    alertTyped = {
+      id: String(form.get('alert_id') ?? ''),
+      title: String(form.get('alert_title') ?? '').trim(),
+      body: String(form.get('alert_body') ?? '').trim(),
+      link: String(form.get('alert_link') ?? '').trim(),
+      deadline: String(form.get('alert_deadline') ?? '').trim()
+    };
+    if (alertTyped.title.length < 3 || alertTyped.title.length > 90)
+      problems.push('Alert title: 3 to 90 characters.');
+    if (alertTyped.body.length < 10 || alertTyped.body.length > 300)
+      problems.push('Alert words: 10 to 300 characters.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(alertTyped.deadline))
+      problems.push('Give the deadline as a date.');
+    if (problems.length === 0) {
+      const { error: e } = await supabase.rpc('newsletter_alert_save', {
+        p_id: alertTyped.id || null,
+        p_title: alertTyped.title,
+        p_body: alertTyped.body,
+        p_link: alertTyped.link || null,
+        p_deadline: alertTyped.deadline,
+        p_language: 'en'
+      });
+      if (e) error = e.message;
+      else {
+        alertTyped = null;
+        notice = 'Alert saved as a draft. Someone else approves it before it goes.';
+      }
+    }
+  } else if (action === 'alert_approve') {
+    const { error: e } = await supabase.rpc('newsletter_alert_approve', {
+      p_id: String(form.get('alert_id') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Alert approved: it goes by email to subscribers who ticked Alerts.';
+  } else if (action === 'alert_delete') {
+    const { error: e } = await supabase.rpc('newsletter_alert_delete', {
+      p_id: String(form.get('alert_id') ?? '')
+    });
+    if (e) error = e.message;
+    else notice = 'Alert deleted.';
   } else if (action === 'delete') {
     const { error: e } = await supabase.rpc('newsletter_issue_delete', { p_id: id });
     if (e) error = e.message;
@@ -299,6 +349,39 @@ const emailWords = {
   online: en.newsletter_email_online
 };
 const editing = rows.find((r) => r.id === editId);
+interface AlertRow {
+  id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  deadline: string;
+  language: string;
+  status: 'draft' | 'approved';
+  mine: boolean;
+  approved_at: string | null;
+  sent: number;
+}
+const { data: alertData } = await supabase.rpc('newsletter_alert_list');
+const alertRows = (alertData ?? []) as AlertRow[];
+const alertEditing = alertRows.find(
+  (a) => a.id === url.searchParams.get('alert') && a.status === 'draft'
+);
+const alertFields = alertTyped ?? {
+  id: alertEditing?.id ?? '',
+  title: alertEditing?.title ?? '',
+  body: alertEditing?.body ?? '',
+  link: alertEditing?.link ?? '',
+  deadline: alertEditing?.deadline ?? ''
+};
+const alertWords = {
+  subject: en.newsletter_email_alert_subject,
+  deadline: en.newsletter_email_alert_deadline,
+  stop: en.newsletter_email_alert_stop,
+  leave: en.newsletter_email_alert_leave,
+  footer: en.newsletter_email_alert_footer
+};
+const alertPreview = (a: { title: string; body: string; link: string | null; deadline: string }) =>
+  alertEmail(a, site, 'your-token', alertWords);
 const { data: settingsData } = await supabase.rpc('newsletter_settings_read');
 const sponsorOn = ((settingsData ?? []) as { sponsor_slot: boolean }[])[0]?.sponsor_slot === true;
 const now = new Date();
@@ -569,6 +652,81 @@ const state = (r: IssueRow) =>
       )}
     </section>
   )}
+
+  <section aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Alerts</h2>
+    <p>
+      A single alert by email to subscribers who ticked <strong>Alerts</strong>: a deadline, an
+      entry closing, a change of venue. At most two go out a month, and someone other than the
+      writer approves each one. Alerts on WhatsApp wait for an approved WhatsApp template.
+    </p>
+    {alertRows.length === 0 && <p>None yet.</p>}
+    <ul>
+      {alertRows.map((a) => (
+        <li>
+          <strong>{a.title}</strong> · deadline {a.deadline} · {a.status}
+          {a.status === 'approved' && ` · emailed ${a.sent}`}
+          {a.mine && ' · written by you'}
+          <details>
+            <summary>The email</summary>
+            <pre class="email">{alertPreview(a).subject + '\n\n' + alertPreview(a).text}</pre>
+          </details>
+          {a.status === 'draft' && (
+            <form method="post">
+              <input type="hidden" name="alert_id" value={a.id} />
+              <a href={`?alert=${a.id}#alerts-title`}>Edit</a>{' '}
+              {!a.mine && (
+                <button type="submit" name="action" value="alert_approve">
+                  Approve and send
+                </button>
+              )}{' '}
+              <button type="submit" name="action" value="alert_delete">
+                Delete
+              </button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+    <form method="post" action={alertFields.id ? `?alert=${alertFields.id}` : '?'}>
+      <input type="hidden" name="alert_id" value={alertFields.id} />
+      <fieldset>
+        <legend>{alertFields.id ? 'Edit the alert' : 'New alert'}</legend>
+        <p>
+          <label>
+            Title (3 to 90 characters)
+            <input name="alert_title" maxlength="90" required value={alertFields.title} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Words (10 to 300 characters)
+            <textarea
+              name="alert_body"
+              maxlength="300"
+              rows="4"
+              required
+            >{alertFields.body}</textarea>
+          </label>
+        </p>
+        <p>
+          <label>
+            Link (a page on the site, such as /competitions/, or https://…; optional)
+            <input name="alert_link" value={alertFields.link} />
+          </label>
+        </p>
+        <p>
+          <label>
+            Deadline
+            <input type="date" name="alert_deadline" required value={alertFields.deadline} />
+          </label>
+        </p>
+        <button type="submit" name="action" value="alert_save">
+          Save the alert
+        </button>
+      </fieldset>
+    </form>
+  </section>
 
   <section aria-labelledby="sponsor-title">
     <h2 id="sponsor-title">Sponsor slot</h2>

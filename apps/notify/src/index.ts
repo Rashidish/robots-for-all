@@ -11,6 +11,7 @@ import {
   sendDue,
   sendFoundationReportMail,
   sendNewsletterConfirmations,
+  sendNewsletterAlerts,
   sendNewsletterIssues,
   sendNewsletterIssuesWhatsApp,
   sendNewsletterWhatsApp,
@@ -45,6 +46,7 @@ export default {
         sendNewsletterConfirmations(env, deps),
         sendNewsletterWhatsApp(env, deps),
         sendNewsletterIssues(env, deps),
+        sendNewsletterAlerts(env, deps),
         sendNewsletterIssuesWhatsApp(env, deps)
       ])
     );

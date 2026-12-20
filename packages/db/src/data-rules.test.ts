@@ -104,6 +104,7 @@ const ANON_FUNCTIONS = [
   'newsletter_archive',
   'newsletter_confirm',
   'newsletter_resend',
+  'newsletter_stop_alerts',
   'newsletter_subscribe',
   'newsletter_subscribe_whatsapp',
   'newsletter_unsubscribe',

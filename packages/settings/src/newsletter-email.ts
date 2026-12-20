@@ -99,3 +99,76 @@ export function issueEmail(
   );
   return { subject: edition.title, text: parts.join('\n\n').replace(/\n{3,}/g, '\n\n') };
 }
+
+// ── Single alerts (The Build TB-k3, migration 0334) ──────────────────────────────────────────
+
+/** One alert: one urgent item with a deadline (a date, yyyy-mm-dd). */
+export interface EmailAlert {
+  title: string;
+  body: string;
+  link?: string | null;
+  deadline: string;
+}
+
+/** The words an alert email needs, in the subscriber's language. */
+export interface AlertWords {
+  /** "Alert: {title}" */
+  subject: string;
+  /** "Deadline: {date}" */
+  deadline: string;
+  /** "Stop alerts, keep anything else you get: {link}" */
+  stop: string;
+  /** "Unsubscribe from everything: {link}" */
+  leave: string;
+  /** Why they get it, with {link} for the page to change it. */
+  footer: string;
+}
+
+/** The *Stop alerts* link for one subscriber (newsletter_stop_alerts). */
+export const stopAlertsLink = (site: string, token: string) =>
+  `${site.replace(/\/$/, '')}/newsletter/#stopalerts=${token}`;
+
+/** A deadline written out for the reader: "Friday 24 December 2026". */
+export function deadlineText(date: string, language = 'en'): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return date;
+  try {
+    return new Intl.DateTimeFormat(language === 'en' ? 'en-ZA' : language, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    }).format(d);
+  } catch {
+    return date;
+  }
+}
+
+/**
+ * One alert as { subject, text }: the deadline first, set apart like a chip in plain text, then
+ * the words and the link, then Stop alerts and Unsubscribe from everything.
+ */
+export function alertEmail(
+  alert: EmailAlert,
+  site: string,
+  token: string,
+  words: AlertWords,
+  language = 'en'
+): { subject: string; text: string } {
+  const subject = fill(words.subject, { title: alert.title });
+  const chip = `[ ${fill(words.deadline, { date: deadlineText(alert.deadline, language) })} ]`;
+  const link = emailLink(alert.link ?? undefined, site);
+  const parts = [
+    alert.title,
+    '='.repeat(Math.min(alert.title.length, 60)),
+    chip,
+    alert.body,
+    ...(link ? [link] : []),
+    '--',
+    fill(words.footer, { link: `${site.replace(/\/$/, '')}/newsletter/` }),
+    fill(words.stop, { link: stopAlertsLink(site, token) }),
+    fill(words.leave, { link: unsubscribeLink(site, token) })
+  ];
+  return { subject, text: parts.join('\n\n') };
+}

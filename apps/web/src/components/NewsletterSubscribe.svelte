@@ -70,10 +70,13 @@
     sent = false;
     resent = false;
     try {
-      const res = await publicRpc(`newsletter_${link.kind}`, { p_token: link.token });
+      const fn = link.kind === 'stopalerts' ? 'newsletter_stop_alerts' : `newsletter_${link.kind}`;
+      const res = await publicRpc(fn, { p_token: link.token });
       const ok = res.ok && (await res.json()) === true;
       if (link.kind === 'confirm') {
         notice = t(ok ? 'newsletter_sub_confirmed' : 'newsletter_sub_confirm_bad');
+      } else if (link.kind === 'stopalerts') {
+        notice = t(ok ? 'newsletter_sub_alerts_stopped' : 'newsletter_sub_alerts_stop_bad');
       } else {
         notice = t(ok ? 'newsletter_sub_unsubscribed' : 'newsletter_sub_unsubscribe_bad');
         left = ok;

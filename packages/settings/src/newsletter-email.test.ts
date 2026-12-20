@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { archiveLink, emailLink, issueEmail, unsubscribeLink } from './newsletter-email';
+import {
+  alertEmail,
+  archiveLink,
+  deadlineText,
+  emailLink,
+  issueEmail,
+  stopAlertsLink,
+  unsubscribeLink
+} from './newsletter-email';
 
 const words = {
   footer: 'You subscribed at {link}.',
@@ -73,5 +81,42 @@ describe('the link to the archive (NL-d2)', () => {
     expect(
       issueEmail(edition, site, leave, online, { month: 'x', language: 'en' }).text
     ).not.toContain('Read it');
+  });
+});
+
+describe('single alerts as plain-text email (The Build TB-k3)', () => {
+  const alertWords = {
+    subject: 'Alert: {title}',
+    deadline: 'Deadline: {date}',
+    stop: 'Stop alerts: {link}',
+    leave: 'Leave the list: {link}',
+    footer: 'You asked for alerts at {link}.'
+  };
+  const alert = {
+    title: 'Entries close Friday',
+    body: 'The challenge closes on Friday at five.',
+    link: '/competitions/',
+    deadline: '2026-12-31'
+  };
+
+  it('puts the deadline chip first, then the body, link and both ways out', () => {
+    const m = alertEmail(alert, site, 'tok', alertWords);
+    expect(m.subject).toBe('Alert: Entries close Friday');
+    const lines = m.text.split('\n\n');
+    expect(lines[0]).toBe('Entries close Friday');
+    expect(lines[2]).toBe(`[ Deadline: ${deadlineText('2026-12-31')} ]`);
+    expect(lines[3]).toBe(alert.body);
+    expect(lines[4]).toBe('https://robotsforall.org.za/competitions/');
+    expect(m.text).toContain(`Stop alerts: ${stopAlertsLink(site, 'tok')}`);
+    expect(m.text).toContain(`Leave the list: ${unsubscribeLink(site, 'tok')}`);
+  });
+
+  it('leaves the link out when there is none, and writes the date in words', () => {
+    const m = alertEmail({ ...alert, link: null }, site, 'tok', alertWords);
+    expect(m.text).not.toContain('/competitions/');
+    expect(deadlineText('2026-12-31')).toMatch(/31 December 2026/);
+    expect(stopAlertsLink(site, 'tok')).toBe(
+      'https://robotsforall.org.za/newsletter/#stopalerts=tok'
+    );
   });
 });

@@ -32,12 +32,14 @@ import { type DistrictDue, districtEmail } from './district';
 import { type Email, sendEmail } from './email';
 import { type FoundationReportDue, foundationReportEmail } from './foundation';
 import {
+  type AlertDue as NewsletterAlertDue,
   type IssueDue,
   type NewsletterConfirmDue,
   type NewsletterWhatsAppDue,
   type TestDue,
   type WhatsAppIssueDue,
   confirmEmail,
+  subscriberAlertEmail,
   subscriberEmail,
   testEmail,
   whatsappConfirmBody,
@@ -441,6 +443,32 @@ export async function sendNewsletterIssues(env: Env, deps: Deps): Promise<number
     if (!r.ok && !r.final) break;
     await rpc(env, deps, 'newsletter_sent', {
       p_issue: d.issue,
+      p_subscriber: d.subscriber,
+      p_ok: r.ok
+    });
+    if (r.ok) sent++;
+  }
+  return sent;
+}
+
+/**
+ * Single alerts by email (The Build TB-k3): the next batch of approved alerts to subscribers who
+ * ticked Alerts, within the email channel's cap. A refusal for good is recorded (a bounce);
+ * anything else ends the run, and what is left goes on the next one. Returns how many were sent.
+ */
+export async function sendNewsletterAlerts(env: Env, deps: Deps): Promise<number> {
+  const site = env.SITE_URL ?? 'https://robotsforall.org.za';
+  const send = deps.email ?? (() => sendEmail(env));
+  const words = { en, zu };
+  let sent = 0;
+  const due = await rpc<NewsletterAlertDue[]>(env, deps, 'newsletter_alert_send_due', {
+    p_limit: NEWSLETTER_BATCH
+  });
+  for (const d of due ?? []) {
+    const r = await send(subscriberAlertEmail(d, site, words));
+    if (!r.ok && !r.final) break;
+    await rpc(env, deps, 'newsletter_alert_sent', {
+      p_alert: d.alert,
       p_subscriber: d.subscriber,
       p_ok: r.ok
     });

@@ -8,6 +8,7 @@ import {
   sendDistrictMail,
   sendDue,
   sendFoundationReportMail,
+  sendNewsletterAlerts,
   sendNewsletterConfirmations,
   sendNewsletterIssues,
   sendNewsletterIssuesWhatsApp,
@@ -20,6 +21,7 @@ import en from '../../../content/i18n/en.json';
 import { type DistrictDue, districtEmail } from './district';
 import {
   confirmEmail,
+  subscriberAlertEmail,
   subscriberEmail,
   testEmail,
   whatsappConfirmBody,
@@ -683,6 +685,55 @@ describe('the newsletter by email (NL-b2)', () => {
     expect(calls.filter((c) => c.fn === 'newsletter_sent').map((c) => c.body)).toEqual([
       { p_issue: 'i1', p_subscriber: 's1', p_ok: false },
       { p_issue: 'i1', p_subscriber: 's2', p_ok: true }
+    ]);
+  });
+});
+
+describe('single alerts by email (The Build TB-k3)', () => {
+  const row = {
+    alert: 'a1',
+    subscriber: 's1',
+    email: 'parent@example.org',
+    language: 'en',
+    unsubscribe_token: 'tok1',
+    title: 'Entries close Friday',
+    body: 'The Rhino Patrol challenge closes on Friday at five.',
+    link: '/competitions/',
+    deadline: '2026-12-31',
+    monthly: false
+  };
+
+  it('writes the alert with its deadline, link, stop and leave links', () => {
+    const m = subscriberAlertEmail(row, 'https://robotsforall.org.za', { en });
+    expect(m.to).toBe('parent@example.org');
+    expect(m.subject).toBe('Alert: Entries close Friday');
+    expect(m.text).toContain('Deadline:');
+    expect(m.text).toContain('https://robotsforall.org.za/competitions/');
+    expect(m.text).toContain('/newsletter/#stopalerts=tok1');
+    expect(m.text).toContain('/newsletter/#unsubscribe=tok1');
+    expect(m.headers['List-Unsubscribe']).toContain('tok1');
+  });
+
+  it('records each send; a refusal that may pass ends the run', async () => {
+    const calls: { fn: string; body: unknown }[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      const fn = String(url).split('/rpc/')[1] ?? '';
+      calls.push({ fn, body: JSON.parse(String(init?.body ?? '{}')) });
+      if (fn === 'newsletter_alert_send_due')
+        return new Response(JSON.stringify([row, { ...row, subscriber: 's2' }]));
+      return new Response('');
+    }) as typeof globalThis.fetch;
+    const results = [
+      { ok: true as const, providerId: null },
+      { ok: false as const, final: false, error: 'http 503' }
+    ];
+    const n = await sendNewsletterAlerts(env, {
+      fetch,
+      email: () => Promise.resolve(results.shift() ?? { ok: true, providerId: null })
+    });
+    expect(n).toBe(1);
+    expect(calls.filter((c) => c.fn === 'newsletter_alert_sent').map((c) => c.body)).toEqual([
+      { p_alert: 'a1', p_subscriber: 's1', p_ok: true }
     ]);
   });
 });

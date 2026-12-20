@@ -204,6 +204,8 @@ export const RPC = new Set([
   'newsletter_update_mine',
   // The Build TB-k2 (migration 0333): Send it again on the Check your email page.
   'newsletter_resend',
+  // TB-k3 (migration 0334): Stop alerts from an alert email.
+  'newsletter_stop_alerts',
   // NL-d1: the public archive (migration 0140), anyone signed in or not.
   'newsletter_archive',
   'count_school_prints',

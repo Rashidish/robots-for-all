@@ -66,6 +66,11 @@ test('NL-a2a: an adult subscribes, confirms and unsubscribes', async ({ page }) 
     body: { p_token: CONFIRM }
   });
 
+  // The Build TB-k3: the Stop alerts link in an alert email.
+  await page.goto(`/newsletter/#stopalerts=${LEAVE}`);
+  await expect(page.getByText('Alerts are off.')).toBeVisible();
+  expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_stop_alerts', body: { p_token: LEAVE } });
+
   await page.goto(`/newsletter/#unsubscribe=${LEAVE}`);
   await expect(page.getByText("You're unsubscribed.")).toBeVisible();
   expect(calls.at(-1)).toMatchObject({ fn: 'newsletter_unsubscribe' });
