@@ -13,5 +13,3 @@ apps/compete/firmware/
 apps/web/public/models/
 # The owner's brand pack, kept exactly as delivered (a test compares the served copies).
 brand/
-# Design hand-offs (mock-ups) kept exactly as delivered.
-docs/design/

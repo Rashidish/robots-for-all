@@ -915,40 +915,4 @@
     color: var(--color-screen-muted);
     font-size: max(1rem, calc(var(--h) * 2.8));
   }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-2);
-  }
-  .full {
-    font-size: 0.6em;
-    min-height: 44px;
-  }
-  /* Projector mode (EV-51): the whole screen, above the site's header and menu, with text sized
-     to the screen's height so it reads from the back of a hall (landscape, 16:9 and 4:3). */
-  .projector {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    overflow: auto;
-    background: var(--color-bg);
-    color: var(--color-text);
-    padding: 2vmin 3vmin;
-    font-size: clamp(1.25rem, 4.2vmin, 6rem);
-  }
-  .projector .controls {
-    position: absolute;
-    top: 1vmin;
-    right: 1vmin;
-  }
-  .projector .full {
-    font-size: 0.35em;
-  }
-  .projector .tables {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32vmin), 1fr));
-  }
-  .projector.one {
-    font-size: clamp(1.5rem, 9vmin, 10rem);
-  }
 </style>

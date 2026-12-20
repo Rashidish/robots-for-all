@@ -24,10 +24,9 @@ Learners appear by nickname everywhere. Some competitions and events have a real
 | EN-5 | **The least name needed,** chosen per event: first name only; first name and surname initial; or full name (only where the justification needs it, such as a governing body's registration). Never with a photo, a home area or contact details; the school or club name only if the event needs it. |
 | EN-6 | **Time-limited:** names show only for the event's results period (default 90 days, at most a year), then revert to nicknames everywhere we control; certificates the family keeps are not affected. |
 | EN-7 | **Sending names to another body** (a district, a national body, an international competition): listed in the request and the parent's message; a body outside South Africa needs the lawyer's check of the transfer (POPIA s72) before the request can be approved. We tell the parent plainly that we can't remove a name from another body's own site. |
-| EN-8 | **Where names appear in our platform:** the event's results and leaderboard, the big screen, certificates and printed sheets for that event only; never in search, the newsletter's child edition, the community library or anywhere outside the event. **Also** (owner, 2026-12-20): the child edition's *Learners who did it* (newsletter NL-27), only where the parent also ticked *also in the Robots For All newsletter* and the switch `child_names_in_news` is on. |
+| EN-8 | **Where names appear in our platform:** the event's results and leaderboard, the big screen, certificates and printed sheets for that event only; never in search, the newsletter's child edition, the community library or anywhere outside the event. |
 | EN-9 | **Logged and visible:** every request, approval, parent answer, withdrawal and expiry is in the audit log; the organiser sees which children have consent, never why a parent said no. |
 | EN-10 | **Adults** (adult learners, coaches, judges) choose their own name display in their profile; this spec is about children. |
-| EN-11 | **One record of a parent's name opt-ins, shared** (owner, 2026-12-20): a single consent record per child and purpose (an event, or a newsletter item: *Learners who did it*, newsletter NL-27) with the name level, the wording version, who answered (the linked parent), when, the expiry and any withdrawal. Events and the newsletter both read it; the newsletter's approval check (NL-37) refuses a name without a live record. The parent sees and withdraws every opt-in in one place (parent engagement PE-21). |
 
 ## 4. Threat notes
 
@@ -52,7 +51,6 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 
 | Version | Date | Change |
 |---|---|---|
-| 0.2 | 2026-12-20 | EN-11: one shared record of parents' name opt-ins for events and the newsletter |
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
 | 0.7 | 2026-12-20 | EN-2: a link to the rules instead of an attached document (owner decision); EN-a2 built: migration 0324, the optional *Link to the rules* on the request, seen by the organiser and the data protection officer (Claude Code) |
 | 0.8 | 2026-12-20 | EN-b3 built: the names question on the parent's WhatsApp, email or SMS through notify (its own words and link; a WhatsApp template kind in the back office) (Claude Code) |

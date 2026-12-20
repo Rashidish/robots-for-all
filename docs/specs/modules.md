@@ -1,6 +1,6 @@
 # Spec: Modules: every feature switched on or off, per organisation
 
-> **Version:** 0.30 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
+> **Version:** 0.29 · **Date:** 2026-12-16 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-12, planning chat)
 > Builds on: site feature switches (`content/site/settings.json`), legal switches (migration 0091), competition switches (competitions §4.7, CPT-8, migration 0176), foundation licence switches (foundations FO-20, migration 0169), organisations and roles (M5), the back office.
 
 ## 1. Purpose
@@ -181,7 +181,7 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | Newsletter | Child edition; email; WhatsApp | Issues per month (quota) |
 | Parts and kits | Price list; Where to buy; class kits | — |
 | Kit store | Checkout (legal); sponsor a kit; deliveries | Orders per day (quota) |
-| Foundations | Own lessons; programmes; release to public (licence); branding; AI drafting | Own lessons (size, from licence); **sites** (schools and centres, size, from licence); members never limited (licences per site only, owner 2026-12-20) |
+| Foundations | Own lessons; programmes; release to public (licence); branding; AI drafting | Own lessons (size, from licence); members (size, from licence) |
 | Reports | Organisation impact; monthly performance; paper use; public `/impact/` | Minimum group size 10 (**safety**); exports per day (quota) |
 | Teacher courses | Certificates; PD points to SACE | — |
 
@@ -244,7 +244,6 @@ Each feature's own spec can add to this list. Limits marked **safety** have boun
 | 0.24 | 2026-12-14 | MOD-g4a built: Build together's room length read by the rooms service, 15 minutes to 2 hours (migration 0200) |
 | 0.25 | 2026-12-14 | MOD-g4b built: the kit store's orders a day per adult, 1 to 10, platform only (migration 0201) |
 | 0.26 | 2026-12-16 | MOD-g4c built: Junior's Stories is a sub-switch of the Junior module (`junior.stories`, site switch `junior_stories`, on; migration 0252). Off, `/code/junior/stories/` says so and loads nothing, and the Junior page hides its link. |
-| 0.30 | 2026-12-20 | §5.7: a foundation's size limit counts sites, never members (licences per site only, owner) |
 | 0.29 | 2026-12-16 | MOD-g4f built: the public certificate check page (`/verify/`) is a sub-switch of the certificates module (`certificates.check_page`, site switch `cert_check`, on; migration 0263). Off, the page says checking isn't available; certificates and badges themselves are unchanged. |
 | 0.28 | 2026-12-16 | MOD-g4e built: the electronics lab's two sub-switches (§5.8), both on, with migration 0262. **Saving circuits** (`electronics_lab.saving`, site switch `lab_saving`): off, the lab hides *My circuits* (the lab still keeps the circuit being worked on). **Handing in circuits** (`electronics_lab.hand_in`, site switch `lab_hand_in`): off, a lesson's hand-in no longer asks for a circuit (other evidence is still asked for). Both live on the phone, so nothing new is stored on the server. |
 | 0.27 | 2026-12-16 | MOD-g4d built: answer sheets are a sub-switch of the lessons module (`lessons.answer_sheets`, site switch `answer_sheets`, on; migration 0253). Off, lesson pages drop the answer sheet link; codes on printed sheets still work. |
