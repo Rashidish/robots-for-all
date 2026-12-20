@@ -19,13 +19,6 @@
 
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
-- 2026-12-20: **The Build design recorded** (`claude/the-build-design_v1.0.md`): owner decisions in newsletter spec v0.14 (NL-28 to NL-38), CI `docs/brand.md` v1.25 (serif for newsletters and motion pieces, the night palette, section tabs, magazine rules, the parts masthead), and queued as NL-h after NL-e. Not built yet: don't show learners' edition screens as live.
-- 2026-12-20: **The Build design complete** (`claude/the-build-design_v1.6.md`, production checklist v1.3) recorded in newsletter spec v0.15 (NL-39 to NL-46): special edition, sponsor slot, single alerts, sign-up and unsubscribe pages, screen readers, dark mode, isiZulu fit; owner: Starter · Pro · Expert stay in English in every language. Sign-up consent wording is with the lawyer (§3.7). Queued as NL-h5 to NL-h7. Not built yet.
-
-- 2026-12-20: **Approved for the STEM Brief:** an editorial serif for headlines, standfirsts and pull quotes only (`Georgia, Cambria, "Noto Serif", "Droid Serif", serif`; Noto Serif embedded in the PDF; CI `docs/brand.md` v1.24 §4). Body text and everything else stay system sans. Also: *Learners who did it* in the child edition shows schools and teams; children's names only with each parent's opt-in (newsletter NL-27), off until the lawyer signs off.
-
-- **Events video: filming can start** (2026-12-19, EVENTS-VIDEO): everything on the list is built: projector mode for the big screen, QR check-in, tickets (with door sales and refunds), the event services menu, and the sample events. The *Rhino Patrol Challenge* (timed runs) and *Rhino Patrol Sumo* (matches, then a knockout) have made-up teams and no real children's data. They are seen only on the drafts preview, **https://drafts.robotsforall.org.za/competitions/**. The owner makes them in the back office (*Competitions → Sample event*), which also gives each one's event-day, ticket and big-screen links. Before filming, the owner sets the drafts key (docs/deploy.md §8c) and, for the paid *Supporter* ticket in test mode, the drafts copy of the shop (§14a). Until the shop is set up, film the free *Spectator* ticket. Paid tickets on the live site stay off until the lawyer signs off.
-
 ## CLAUDE.md changes to log
 
 
