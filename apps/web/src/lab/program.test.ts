@@ -114,6 +114,29 @@ describe('the micro:bit reads the circuit (EL-c3b)', () => {
     expect(q2?.analog).toBeGreaterThan(1000);
   });
 
+  it('reads a distance sensor on P0: the nearer the hand, the higher read_analog (EL-28)', () => {
+    const sensor = (level: number): Circuit => ({
+      parts: [
+        {
+          id: 'mb1',
+          kind: 'microbit',
+          at: { '3V': 'a1', GND: 'a2', P0: 'a3', P1: 'a4', P2: 'a5' }
+        },
+        { id: 'ds1', kind: 'distance', at: { VCC: 'g1', GND: 'g2', OUT: 'g3' }, props: { level } }
+      ],
+      wires: [
+        { id: 'w1', from: 'e1', to: 'f1' },
+        { id: 'w2', from: 'e2', to: 'f2' },
+        { id: 'w3', from: 'e3', to: 'f3' }
+      ]
+    });
+    const p0 = (level: number) =>
+      pinInputs(sensor(level), solve(sensor(level)), {}).find((q) => q.pin === 0)?.analog ?? 0;
+    expect(p0(0)).toBeLessThan(150);
+    expect(p0(1)).toBeGreaterThan(850);
+    expect(p0(0.5)).toBeGreaterThan(p0(0.25));
+  });
+
   it('leaves out the pins the program set, and circuits with no micro:bit', () => {
     expect(pinInputs(c, solve(c), { P0: 1 }).map((q) => q.pin)).toEqual([1, 2]);
     expect(pinInputs({ parts: [], wires: [] }, solve({ parts: [], wires: [] }), {})).toEqual([]);

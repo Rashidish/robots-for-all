@@ -212,6 +212,23 @@ describe('wiring mistakes (EL-23)', () => {
     expect(mistakes(onSupply)).toEqual([{ key: 'lab_warn_reversed', part: 'led1' }]);
   });
 
+  it('finds a distance sensor powered the wrong way round (EL-28)', () => {
+    const sensor = (vcc: string, gnd: string): Circuit => ({
+      parts: [
+        ...nightLight.parts.slice(0, 1),
+        { id: 'ds1', kind: 'distance', at: { VCC: 'b9', GND: 'b10', OUT: 'b11' } }
+      ],
+      wires: [
+        { id: 'w1', from: vcc, to: 'c9' },
+        { id: 'w2', from: gnd, to: 'c10' }
+      ]
+    });
+    expect(mistakes(sensor('mb.3V', 'mb.GND'))).toEqual([]);
+    expect(mistakes(sensor('mb.GND', 'mb.3V'))).toEqual([
+      { key: 'lab_warn_reversed', part: 'ds1' }
+    ]);
+  });
+
   it('greys GND for an LED’s + leg and 3V for its − leg', () => {
     const c: Circuit = {
       parts: [

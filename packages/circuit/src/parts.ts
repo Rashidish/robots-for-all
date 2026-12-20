@@ -12,6 +12,7 @@ export type PartKind =
   | 'motor'
   | 'ldr'
   | 'potentiometer'
+  | 'distance'
   | 'microbit'
   | 'motor-driver';
 
@@ -38,6 +39,9 @@ export const PARTS: Record<PartKind, PartSpec> = {
   ldr: { pins: ['a', 'b'], topic: 'light-sensor', part: null },
   // Ends a and b, wiper w in the middle.
   potentiometer: { pins: ['a', 'w', 'b'], topic: 'touch-force-sensor', part: null },
+  // A 3 V analogue distance sensor module: the nearer something is, the higher the volts on OUT
+  // (as an infrared distance sensor gives; an ultrasonic one times an echo instead, EL-28).
+  distance: { pins: ['VCC', 'GND', 'OUT'], topic: 'distance-sensor', part: null },
   microbit: { pins: ['3V', 'GND', 'P0', 'P1', 'P2'], topic: 'microcontroller', part: 'microbit' },
   // One block, as on the real robot (L9110S-style): logic inputs, its own motor supply, outputs.
   'motor-driver': {
@@ -74,6 +78,19 @@ export const MOTOR = { ohms: 5, startVolts: 1, fullVolts: 3 } as const;
 export const BUZZER = { ohms: 150, minVolts: 2 } as const;
 /** A light-dependent resistor: about 100 kΩ in the dark and 1 kΩ in bright light. */
 export const LDR = { darkOhms: 100_000, brightOhms: 1_000 } as const;
+
+/**
+ * The distance sensor: what it draws, the supply it needs, its output resistance, and OUT as a
+ * share of its supply from far away (nothing within 80 cm) to right up close.
+ */
+export const DISTANCE = {
+  ohms: 300,
+  minVolts: 2.5,
+  outOhms: 1_000,
+  farShare: 0.1,
+  nearShare: 0.9,
+  maxCm: 80
+} as const;
 
 /** The micro:bit: 3 V supply and pins (with their small output resistance), and safe pin current. */
 export const MICROBIT = {

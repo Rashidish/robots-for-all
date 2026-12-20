@@ -18,7 +18,7 @@ export interface PartProps {
   colour?: LedColour;
   /** switch: closed; button: pressed */
   on?: boolean;
-  /** ldr: 0 dark to 1 bright; potentiometer: 0 (at a) to 1 (at b) */
+  /** ldr: 0 dark to 1 bright; potentiometer: 0 (at a) to 1 (at b); distance: 0 far to 1 near */
   level?: number;
   /** microbit: the pins the program sets, 0 or 1; a pin it doesn't set is an input */
   outputs?: Partial<Record<'P0' | 'P1' | 'P2', 0 | 1>>;
@@ -117,11 +117,11 @@ export function circuitProblems(input: unknown): string[] {
           break;
         case 'level':
           if (
-            (kind !== 'ldr' && kind !== 'potentiometer') ||
+            (kind !== 'ldr' && kind !== 'potentiometer' && kind !== 'distance') ||
             typeof v !== 'number' ||
             !(v >= 0 && v <= 1)
           )
-            bad(k, 'must be from 0 to 1 (LDR or potentiometer)');
+            bad(k, 'must be from 0 to 1 (LDR, potentiometer or distance sensor)');
           break;
         case 'outputs':
           if (

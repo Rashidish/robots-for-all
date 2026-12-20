@@ -278,7 +278,8 @@ export function legChoices(circuit: Circuit, partId: string, pin: string): LegCh
 const GROUND_PINS: Partial<Record<Part['kind'], string>> = {
   microbit: 'GND',
   battery: '-',
-  'motor-driver': 'GND'
+  'motor-driver': 'GND',
+  distance: 'GND'
 };
 
 /** Parts whose two legs must never meet: no current would go through them. */
@@ -291,7 +292,8 @@ const TWO_LEGS: Partial<Record<Part['kind'], readonly [string, string]>> = {
 /** Parts with a + and a − leg, which work only one way round. */
 const POLES: Partial<Record<Part['kind'], readonly [string, string]>> = {
   led: ['anode', 'cathode'],
-  buzzer: ['+', '-']
+  buzzer: ['+', '-'],
+  distance: ['VCC', 'GND']
 };
 
 /** The supply of each part that has one: the micro:bit's 3V, a battery's +. */

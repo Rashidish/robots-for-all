@@ -22,7 +22,12 @@
   } from '../lab/layout';
   import { isHole } from '../../../../packages/circuit/src/breadboard';
   import { type Circuit, circuitProblems, type Part } from '../../../../packages/circuit/src/model';
-  import { LED_VOLTS, type LedColour, type PartKind } from '../../../../packages/circuit/src/parts';
+  import {
+    DISTANCE,
+    LED_VOLTS,
+    type LedColour,
+    type PartKind
+  } from '../../../../packages/circuit/src/parts';
   import { connections, solve } from '../../../../packages/circuit/src/solve';
   import { voltsAt } from '../lab/meter';
   import { layoutDiagram } from '../lab/diagram';
@@ -378,7 +383,22 @@
   /** The pins the running micro:bit program set (EL-7), or null when no program runs. */
   let pinsOut = $state<Outputs | null>(null);
   const hasMicrobit = $derived(circuit.parts.some((p) => p.kind === 'microbit'));
-  const shown = $derived(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit);
+  /** EL-28: how near the hand is to each distance sensor while it is being dragged (0 far, 1 near). */
+  let hand = $state<Record<string, number>>({});
+  let handDrag: { id: string; pointer: number } | null = null;
+  let boardSvg = $state<SVGSVGElement>();
+  const withHands = (c: Circuit): Circuit =>
+    Object.keys(hand).length
+      ? {
+          ...c,
+          parts: c.parts.map((p) =>
+            p.id in hand ? { ...p, props: { ...p.props, level: hand[p.id] ?? 0 } } : p
+          )
+        }
+      : c;
+  const shown = $derived(
+    withHands(pinsOut && hasMicrobit ? withOutputs(circuit, pinsOut) : circuit)
+  );
   const result = $derived(solve(shown));
   const met = $derived(goal ? goalMet(shown, goal, result) : []);
   /** The status bar (EL-23) and the lab's own warnings (EL-26). */
@@ -753,6 +773,41 @@
       .map((point) => holeXY(point))
       .filter((xy) => xy !== null);
 
+  /** The hand in front of a distance sensor: its x on the board, from its level (0 far, 1 near). */
+  const HAND_REACH = 70;
+  const handX = (p: Part, x: number) => Math.max(6, x - 20 - (1 - nearOf(p)) * HAND_REACH);
+  const nearOf = (p: Part) => hand[p.id] ?? p.props?.level ?? 0;
+  /** How far away the hand is, in cm (as far as the sensor sees: 80 cm). */
+  const handCm = (level: number) => Math.max(2, Math.round(DISTANCE.maxCm * (1 - level)));
+  /** The board point under the pointer, in the board's own units. */
+  function boardX(e: PointerEvent): number | null {
+    const m = boardSvg?.getScreenCTM();
+    if (!m) return null;
+    return (e.clientX - m.e) / m.a;
+  }
+  function handDown(p: Part, e: PointerEvent) {
+    e.stopPropagation();
+    if (tool.kind !== 'choose') return;
+    handDrag = { id: p.id, pointer: e.pointerId };
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    hand = { ...hand, [p.id]: nearOf(p) };
+  }
+  function handMove(p: Part, sensorX: number, e: PointerEvent) {
+    if (handDrag?.id !== p.id || handDrag.pointer !== e.pointerId) return;
+    const x = boardX(e);
+    if (x === null) return;
+    const level = 1 - (sensorX - 20 - x) / HAND_REACH;
+    hand = { ...hand, [p.id]: Math.round(Math.min(Math.max(level, 0), 1) * 20) / 20 };
+  }
+  /** Letting go keeps where the hand is, as one change (one Undo). */
+  function handUp(p: Part) {
+    if (handDrag?.id !== p.id) return;
+    handDrag = null;
+    const level = hand[p.id];
+    hand = Object.fromEntries(Object.entries(hand).filter(([id]) => id !== p.id));
+    if (level !== undefined && level !== (p.props?.level ?? 0)) setProps(p, { level });
+  }
+
   /** What a part is doing, in words (for the list and screen readers). */
   function doing(p: Part): string {
     const s = result.parts[p.id];
@@ -770,6 +825,10 @@
     }
     if (p.kind === 'motor-driver')
       return t(s.level === 1 || s.level === -1 ? 'lab_driving' : 'lab_still');
+    if (p.kind === 'distance')
+      return s.level
+        ? `${t('lab_hand_cm').replace('{n}', String(handCm(nearOf(p))))}, OUT ${s.volts.toFixed(1)} V`
+        : t('lab_sensor_no_power');
     return '';
   }
 
@@ -1108,6 +1167,7 @@
       onpointercancel={touchUp}
     >
       <svg
+        bind:this={boardSvg}
         class="board"
         viewBox={`0 0 ${String(BOARD.width)} ${String(BOARD.height)}`}
         width={`${String(zoom * 100)}%`}
@@ -1286,6 +1346,43 @@
                     <text x={xy.x + 10} y={xy.y + 3} class="pin-name">{pin}</text>
                   {/if}
                 {/each}
+              {:else if p.kind === 'distance'}
+                <!-- A sensor module over its column, its two eyes looking left at the hand (EL-28). -->
+                <rect
+                  x={first.x - 7}
+                  y={first.y - 9}
+                  width="14"
+                  height={last.y - first.y + 18}
+                  rx="3"
+                  class="chip sensor"
+                />
+                <circle cx={first.x - 9} cy={my - 7} r="5" class="eye" />
+                <circle cx={first.x - 9} cy={my + 7} r="5" class="eye" />
+                {#each Object.entries(p.at) as [pin, point] (pin)}
+                  {@const xy = holeXY(point)}
+                  {#if xy}
+                    <text x={xy.x + 10} y={xy.y + 3} class="pin-name">{pin}</text>
+                  {/if}
+                {/each}
+                {@const hx = handX(p, first.x)}
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <g
+                  class="hand"
+                  class:dragging={p.id in hand}
+                  data-testid="lab-hand"
+                  transform={`translate(${String(hx)} ${String(my)})`}
+                  onpointerdown={(e) => handDown(p, e)}
+                  onpointermove={(e) => handMove(p, first.x, e)}
+                  onpointerup={() => handUp(p)}
+                  onpointercancel={() => handUp(p)}
+                >
+                  <rect x="-14" y="-16" width="28" height="32" class="hand-hit" />
+                  <rect x="-8" y="-9" width="12" height="18" rx="5" class="palm" />
+                  {#each [-7, -2.5, 2, 6.5] as fy (fy)}
+                    <line x1="4" y1={fy} x2="10" y2={fy} class="finger" />
+                  {/each}
+                  <line x1="-4" y1="-9" x2="1" y2="-14" class="finger" />
+                </g>
               {:else if p.kind === 'potentiometer'}
                 <circle cx={mx + 12} cy={my} r="11" class="pot" />
                 <line
@@ -1403,9 +1500,15 @@
           />
           {t(chosenPart.kind === 'switch' ? 'lab_switch_on' : 'lab_button_press')}
         </label>
-      {:else if chosenPart.kind === 'ldr' || chosenPart.kind === 'potentiometer'}
+      {:else if chosenPart.kind === 'ldr' || chosenPart.kind === 'potentiometer' || chosenPart.kind === 'distance'}
         <label>
-          {t(chosenPart.kind === 'ldr' ? 'lab_light' : 'lab_knob')}
+          {t(
+            chosenPart.kind === 'ldr'
+              ? 'lab_light'
+              : chosenPart.kind === 'distance'
+                ? 'lab_hand_near'
+                : 'lab_knob'
+          )}
           <input
             type="range"
             min="0"
@@ -1417,7 +1520,7 @@
         </label>
       {/if}
       <div class="actions">
-        {#if chosenPart.kind !== 'battery' && chosenPart.kind !== 'microbit' && chosenPart.kind !== 'motor-driver'}
+        {#if chosenPart.kind !== 'battery' && chosenPart.kind !== 'microbit' && chosenPart.kind !== 'motor-driver' && chosenPart.kind !== 'distance'}
           <button type="button" onclick={() => turn(chosenPart)}>{t('lab_turn')}</button>
         {/if}
         <button type="button" onclick={() => remove(chosenPart.id)}>{t('lab_remove')}</button>
@@ -2020,6 +2123,38 @@
 
   .chip {
     fill: #263238; /* real colour: chip as on a real breadboard */
+  }
+
+  .chip.sensor {
+    fill: #1565c0; /* real colour: distance sensor module as on a real breadboard */
+  }
+
+  .eye {
+    fill: #cfd8dc; /* real colour: the sensor's two round eyes */
+    stroke: #546e7a; /* real colour: the eyes' rims */
+  }
+
+  .hand {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .hand.dragging {
+    cursor: grabbing;
+  }
+
+  .hand-hit {
+    fill: transparent;
+  }
+
+  .palm {
+    fill: var(--color-gold);
+  }
+
+  .finger {
+    stroke: var(--color-gold);
+    stroke-width: 4;
+    stroke-linecap: round;
   }
 
   .chip.microbit {

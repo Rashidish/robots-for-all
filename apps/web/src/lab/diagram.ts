@@ -51,7 +51,7 @@ const TWO_LEG: ReadonlySet<string> = new Set([
   'potentiometer'
 ]);
 
-const BLOCK: ReadonlySet<string> = new Set(['microbit', 'motor-driver']);
+const BLOCK: ReadonlySet<string> = new Set(['microbit', 'motor-driver', 'distance']);
 
 /** Lays the circuit out as a diagram, using the solver's voltages to order the node lines. */
 export function layoutDiagram(circuit: Circuit, solution: Solution): Diagram {

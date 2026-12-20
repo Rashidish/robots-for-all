@@ -11,6 +11,7 @@ import {
   BUZZER,
   CELL_OHMS,
   CELL_VOLTS,
+  DISTANCE,
   DRIVER,
   LDR,
   LED_FULL_AMPS,
@@ -139,6 +140,10 @@ const ldrOhms = (level: number) =>
   10 **
   (Math.log10(LDR.darkOhms) - level * (Math.log10(LDR.darkOhms) - Math.log10(LDR.brightOhms)));
 
+/** OUT as a share of the supply, for how near the hand is (0 far, 1 right up close). */
+export const distanceShare = (level: number) =>
+  DISTANCE.farShare + Math.min(Math.max(level, 0), 1) * (DISTANCE.nearShare - DISTANCE.farShare);
+
 /** Solves the circuit: every point's volts, each part's state, and any problems. */
 export function solve(circuit: Circuit): Solution {
   const { node, size } = nodesOf(circuit);
@@ -148,6 +153,7 @@ export function solve(circuit: Circuit): Solution {
   // State the iteration settles: which LEDs conduct, and what each driver's outputs do.
   const ledOn = new Map<string, boolean>();
   const drive = new Map<string, -1 | 0 | 1 | 2>(); // 0 off, 1 forward, -1 backward, 2 brake
+  const sensorOn = new Map<string, boolean>(); // distance sensors with enough supply
   let v: Float64Array = new Float64Array(n);
 
   for (let round = 0; round < 40; round += 1) {
@@ -204,6 +210,23 @@ export function solve(circuit: Circuit): Solution {
           r(pin(p, 'w'), pin(p, 'b'), Math.max((1 - level) * total, 1));
           break;
         }
+        case 'distance': {
+          // Powered, OUT is a share of the supply behind the module's output resistance; unpowered,
+          // OUT sinks to its GND through the module (1 MΩ). The supply it sees comes from the last
+          // round, like the LEDs.
+          const gnd = pin(p, 'GND');
+          r(pin(p, 'VCC'), gnd, DISTANCE.ohms);
+          const supply = at(v, pin(p, 'VCC')) - at(v, gnd);
+          if (sensorOn.get(p.id))
+            source(
+              pin(p, 'OUT'),
+              gnd,
+              supply * distanceShare(p.props?.level ?? 0),
+              DISTANCE.outOhms
+            );
+          else r(pin(p, 'OUT'), gnd, 1e6);
+          break;
+        }
         case 'led': {
           const vf = LED_VOLTS[p.props?.colour ?? 'red'];
           if (ledOn.get(p.id)) source(pin(p, 'anode'), pin(p, 'cathode'), vf, LED_ON_OHMS);
@@ -254,6 +277,12 @@ export function solve(circuit: Circuit): Solution {
         const now = was ? (across - vf) / LED_ON_OHMS > 1e-6 : across > vf;
         if (now !== was) {
           ledOn.set(p.id, now);
+          changed = true;
+        }
+      } else if (p.kind === 'distance') {
+        const now = at(v, pin(p, 'VCC')) - at(v, pin(p, 'GND')) >= DISTANCE.minVolts;
+        if (now !== (sensorOn.get(p.id) ?? false)) {
+          sensorOn.set(p.id, now);
           changed = true;
         }
       } else if (p.kind === 'motor-driver') {
@@ -312,6 +341,16 @@ export function solve(circuit: Circuit): Solution {
       case 'potentiometer': {
         const d = across(p, 'a', 'b');
         state = { id: p.id, volts: d, amps: 0, level: p.props?.level ?? 0.5 };
+        break;
+      }
+      case 'distance': {
+        // volts: OUT from its GND; level: 1 while it has enough supply to work.
+        state = {
+          id: p.id,
+          volts: across(p, 'OUT', 'GND'),
+          amps: across(p, 'VCC', 'GND') / DISTANCE.ohms,
+          level: sensorOn.get(p.id) ? 1 : 0
+        };
         break;
       }
       case 'led': {
