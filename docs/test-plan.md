@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 5.18 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 5.19 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -256,6 +256,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B526 | **Is it AI? picture cards** (AI-f8b; Junior and AI Lab on, drafts preview): review the twelve pictures in `content/ai/is-it-ai/pictures/` (see `docs/screenshots/ai-f8b/all-cards-360.png`). Does each one clearly show its thing to a Grade R–2 child, with no words? Are any of them misleading (for example, does the face unlock picture look like a plain phone)? Then, with a child, sort the cards in *Is it AI?*: are the two answer buttons clear without reading? Once happy, set `reviewed_by` and `status: published` in `cards.json`. | |
 | B527 | **Pico and ESP32 board maps** (MB-b3b1, drafts preview): with a real Raspberry Pi Pico and an ESP32 DevKit next to the phone, open each map in the Electronics library. Does every numbered part point at the right part on the real board (the Pico's VSYS, GND and 3V3 at the USB end; the ESP32's 3V3 and GND by the USB socket, its BOOT and EN buttons)? Does Find it work by tap and in the list? Then review both maps in the back office. | |
 | B528 | **Meet your board: Pico and ESP32** (MB-b3b2): review `p2-mcu-03` and `p2-mcu-04` (facts checked against a real Pico and ESP32 board, the history facts, the answers in the teacher notes), and run each with a Grade 7–9 group holding the real board: can they find every part in 10 minutes and finish Find it on the map? | |
+| B529 | **Junior picture guide** (GD-c5, drafts preview): with a Grade R–2 child on a cheap phone, tap the pointing hand on Junior's code page with the speaker on. Can the child follow the finger from mission to play without reading? Is the finger in the right place on each control, also in the projector (big) view? With a screen reader, is each step read? | |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -733,6 +734,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 5.10 | 2026-12-20 | B520: The Build single alerts |
 | 5.11 | 2026-12-20 | B521: The Build each parent's yes to a first name |
 | 5.12 | 2026-12-20 | B522: The Build first names in an issue |
+| 5.19 | 2026-12-20 | B529: Junior picture guide (GD-c5) |
 | 5.18 | 2026-12-20 | B528: Meet your board for the Pico and ESP32 (MB-b3b2) |
 | 5.17 | 2026-12-20 | B527: Pico and ESP32 board maps (MB-b3b1) |
 | 5.16 | 2026-12-20 | B526: Is it AI? picture cards (AI-f8b) |

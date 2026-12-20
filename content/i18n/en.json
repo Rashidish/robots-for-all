@@ -8999,5 +8999,12 @@
   "build_fit_page": "Page {n}",
   "build_fit_used": "{n}% of the page",
   "build_fit_over": "{n} px over the foot",
-  "build_fit_wide": "A word wider than its column: {words}"
+  "build_fit_wide": "A word wider than its column: {words}",
+  "guide_junior_tour_title": "Show me what to tap",
+  "guide_junior_tour_missions": "Tap a number to pick a mission.",
+  "guide_junior_tour_board": "Help the robot get to the goal.",
+  "guide_junior_tour_palette": "Tap a block to add it to your row.",
+  "guide_junior_tour_row": "Your blocks go here, in order. Tap a block to take it out.",
+  "guide_junior_tour_play": "Tap play to make the robot go.",
+  "junior_guide_next": "Next"
 }

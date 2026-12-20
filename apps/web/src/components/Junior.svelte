@@ -4,6 +4,8 @@
   // A repeat number goes under the last card, as CAPS shows it (FR-11): tap the arrow, then "×3".
   // No dragging and no reading: every block has a picture, a colour and a spoken name. The program
   // runs one step at a time with the current block lit up (FR-3). Stars are kept on this phone.
+  import JuniorGuide from './JuniorGuide.svelte';
+  import type { PageGuide } from '../../../../packages/ui/src/guide';
   import { onMount } from 'svelte';
   import { browserClock, browserLog, browserSpeaker, oneVoice } from '../junior/one-voice';
   import { clipSpeaker, type PageVoice } from '../voice/clip-speaker';
@@ -56,11 +58,14 @@
      * page's language (played before the phone's voice; `ai` when made with AI).
      */
     voice?: PageVoice;
+    /** The picture guide (guides GD-c5), or null when this build has none. */
+    guide?: PageGuide | null;
   }
   let {
     labels,
     missions,
     language,
+    guide = null,
     voice: voiceSetup = { on: true, phrases: null }
   }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
@@ -556,7 +561,7 @@
 </script>
 
 <div class="junior light-only" class:big bind:this={root}>
-  <nav class="missions" aria-label={t('junior_missions')}>
+  <nav class="missions" aria-label={t('junior_missions')} data-guide="junior-missions">
     {#each missions as m, i (m.id)}
       <button
         type="button"
@@ -575,7 +580,12 @@
     {/each}
   </nav>
 
-  <h2 class="title">{missionName(mission)}</h2>
+  <div class="head">
+    <h2 class="title">{missionName(mission)}</h2>
+    {#if guide}
+      <JuniorGuide {guide} {root} onsay={(text) => say(text)} nextLabel={t('junior_guide_next')} />
+    {/if}
+  </div>
   <p class="task">{taskText(mission)}</p>
   {#if pairs}
     <p class="pairs" role="note">{t('junior_pairs_on')}</p>
@@ -618,7 +628,7 @@
       </ol>
     {/if}
   {:else}
-    <div class="boardwrap">
+    <div class="boardwrap" data-guide="junior-board">
       <svg
         class="board"
         class:bump={flash === 'bump'}
@@ -806,7 +816,7 @@
   {#if mission.kind !== 'choose' && editable}
     <p class="label">{t('junior_program')}</p>
     <!-- The blocks keep their own colours (brand §2.6, Junior cards v1.7). -->
-    <ol class="row" aria-label={t('junior_program')} data-real-colour>
+    <ol class="row" aria-label={t('junior_program')} data-real-colour data-guide="junior-row">
       <li>
         <span
           class="block start"
@@ -851,7 +861,13 @@
         {t('junior_left').replace('{n}', String(Math.max(0, allLeft)))}
       </p>
     {/if}
-    <div class="palette" aria-label={t('junior_blocks')} role="group" data-real-colour>
+    <div
+      class="palette"
+      aria-label={t('junior_blocks')}
+      role="group"
+      data-real-colour
+      data-guide="junior-palette"
+    >
       {#each palette as bs (bs.join(' '))}
         {@const b = bs.at(-1) as Block}
         {@const count = left?.get(bs.join(' '))}
@@ -902,6 +918,7 @@
         type="button"
         class="tool"
         aria-label={t('junior_undo')}
+        data-guide="junior-undo"
         disabled={running || !program.length}
         onclick={undo}
       >
@@ -951,6 +968,7 @@
         type="button"
         class="play"
         data-real-colour
+        data-guide="junior-play"
         aria-label={t('junior_run')}
         disabled={running}
         onclick={() => run()}
@@ -1001,6 +1019,12 @@
     width: 100%;
     height: 88px;
   }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
   .junior.big .title {
     font-size: 2rem;
   }
@@ -1014,7 +1038,7 @@
       align-content: start;
     }
     .junior.big > .missions,
-    .junior.big > .title {
+    .junior.big > .head {
       grid-column: 1 / -1;
     }
     .junior.big > .board {
@@ -1070,6 +1094,7 @@
     fill: var(--color-gold);
   }
   .title {
+    flex: 1;
     margin: 0;
     font-size: 1.2rem;
     text-align: center;

@@ -763,3 +763,25 @@ test.describe('Junior part cards (robot-parts-next §5)', () => {
     await expect(page.getByRole('region', { name: 'Robot parts' })).toHaveCount(0);
   });
 });
+
+test('the picture guide points at each control with no words (GD-c5)', async ({ page }) => {
+  await page.goto('/junior/code/');
+  await page.getByTestId('junior-guide-open').click();
+  const guide = page.getByTestId('junior-guide');
+  await expect(guide).toBeVisible();
+  await expect(page.getByTestId('junior-guide-finger')).toBeVisible();
+  // No visible words: only the finger, the ring, dots and the arrow (the words are for screen
+  // readers and the voice).
+  const shown = await guide.evaluate((el) =>
+    [...el.children]
+      .filter((c) => !c.classList.contains('visually-hidden'))
+      .map((c) => c.textContent ?? '')
+      .join('')
+  );
+  expect(shown.trim()).toBe('');
+  await expect(guide.locator('[aria-live]')).toContainText('mission');
+  for (let i = 0; i < 4; i++) await page.getByTestId('junior-guide-next').click();
+  await expect(guide.locator('[aria-live]')).toContainText('play');
+  await page.getByTestId('junior-guide-next').click();
+  await expect(guide).toHaveCount(0);
+});

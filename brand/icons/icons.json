@@ -334,6 +334,24 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Junior picture guides (guides GD-6, GD-c5)",
+      "label": "Point",
+      "lucide": "pointer",
+      "file": "icon_point.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Junior picture guides (guides GD-6, GD-c5)",
+      "label": "Next",
+      "lucide": "arrow-big-right",
+      "file": "icon_next.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }
