@@ -37,7 +37,7 @@ export interface ServicesOrder {
   participants: number;
   tickets: number;
   total_cents: number;
-  method: 'none' | 'invoice' | 'card';
+  method: 'none' | 'invoice' | 'card' | 'monthly';
   status: 'awaiting_payment' | 'paid' | 'cancelled';
   sponsor: string | null;
   created_at: string;
@@ -49,6 +49,8 @@ export interface ServicesMenu {
   organiser: string;
   discount_bp: number;
   sponsor: string | null;
+  /** A foundation's event (EV-65): the order may go on its monthly invoice. */
+  monthly?: boolean;
   items: MenuItem[];
   packages: MenuPackage[];
   order: ServicesOrder | null;

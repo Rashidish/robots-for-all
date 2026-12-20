@@ -1,6 +1,7 @@
 // The licence sets a foundation's event menu (migration 0306; event builder EV-63): an owner records
 // which items the licence covers, included or per event; the foundation's cart shows only those,
-// and an included one costs nothing. Other organisers' events are not affected.
+// and an included one costs nothing. Other organisers' events are not affected. EV-65 (migration
+// 0308): a foundation's services order can go on its monthly invoice.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TestDb } from './test-db';
 
@@ -156,5 +157,52 @@ describe("a foundation's event menu from its licence", () => {
     await expect(quoteOf(FOUND, foundComp, { items: ['big_screen'] })).rejects.toThrow(
       /not included/
     );
+  });
+
+  it("puts a foundation's services on its monthly invoice and marks the month paid", async () => {
+    await setMenu(ROOT, { timed_run: 'per_event' });
+    await t.owner(
+      `update public.module_kind_defaults set is_on = true
+        where module = 'event_services_pricing' and kind in ('foundation', 'club')`
+    );
+    await t.as(ROOT, `select public.set_event_service('timed_run', true, 'per_event', 5000)`);
+    const place = (who: string, comp: string, method: string) =>
+      one(
+        t.as<{ o: { reference: string; method: string; status: string } }>(
+          who,
+          `select public.place_event_services_order($1, $2::jsonb, $3) as o`,
+          [comp, JSON.stringify({ items: ['timed_run'] }), method]
+        )
+      ).then((r) => r.o);
+    await expect(place(CLUB, clubComp, 'monthly')).rejects.toThrow(/monthly invoice/);
+    const menu = await one(
+      t.as<{ m: { monthly: boolean } }>(FOUND, `select public.event_services_menu($1) as m`, [
+        foundComp
+      ])
+    );
+    expect(menu.m.monthly).toBe(true);
+    const o = await place(FOUND, foundComp, 'monthly');
+    expect(o).toMatchObject({ method: 'monthly', status: 'awaiting_payment' });
+    // The event opens at once: the order waits on the month's statement.
+    await t.as(FOUND, `select public.set_competition_status($1, 'open')`, [foundComp]);
+
+    const statements = (
+      await one(
+        t.as<{ s: { organisation: string; month: string; waiting_cents: number }[] }>(
+          ROOT,
+          `select public.foundation_services_statements() as s`
+        )
+      )
+    ).s;
+    expect(statements).toHaveLength(1);
+    expect(statements[0]).toMatchObject({ organisation: foundOrg, waiting_cents: 5000 });
+    const month = statements[0]?.month ?? '';
+    await expect(
+      t.as(FOUND, `select public.mark_foundation_month_paid($1, $2)`, [foundOrg, month])
+    ).rejects.toThrow(/owner or a competition manager/);
+    await t.as(ROOT, `select public.mark_foundation_month_paid($1, $2)`, [foundOrg, month]);
+    await expect(
+      t.as(ROOT, `select public.mark_foundation_month_paid($1, $2)`, [foundOrg, month])
+    ).rejects.toThrow(/nothing waiting/);
   });
 });

@@ -60,7 +60,7 @@
   let pkg = $state('');
   let participants = $state('0');
   let tickets = $state('0');
-  let method = $state<'invoice' | 'card'>('invoice');
+  let method = $state<'invoice' | 'card' | 'monthly'>('invoice');
   let changing = $state(false);
   let error = $state('');
   let message = $state('');
@@ -384,6 +384,8 @@
       {:else}
         {#if order.method === 'invoice'}
           <p>{t('comp_svc_invoice_note')}</p>
+        {:else if order.method === 'monthly'}
+          <p>{t('comp_svc_monthly_note')}</p>
         {:else if order.method === 'card'}
           <p>
             <button type="button" disabled={busy} onclick={() => payByCard(order.reference)}>
@@ -530,6 +532,12 @@
             <input type="radio" name="svc-method" value="card" bind:group={method} />
             {t('comp_svc_pay_card')}
           </label>
+          {#if menu.monthly}
+            <label>
+              <input type="radio" name="svc-method" value="monthly" bind:group={method} />
+              {t('comp_svc_pay_monthly')}
+            </label>
+          {/if}
         </fieldset>
       {/if}
       <button type="submit" disabled={busy || !ready}>{t('comp_svc_order')}</button>

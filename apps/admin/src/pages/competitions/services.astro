@@ -112,6 +112,12 @@ if (Astro.request.method === 'POST') {
     });
   } else if (action === 'paid') {
     r = await supabase.rpc('mark_event_services_paid', { p_reference: field('reference') });
+  } else if (action === 'month_paid') {
+    // EV-65 (migration 0308): a foundation's monthly statement.
+    r = await supabase.rpc('mark_foundation_month_paid', {
+      p_org: field('org'),
+      p_month: field('month')
+    });
   }
   if (r.error) error = r.error.message;
   else if (!error) notice = 'Saved.';
@@ -120,6 +126,16 @@ if (Astro.request.method === 'POST') {
 
 const { data, error: readError } = await supabase.rpc('event_services_back_office');
 const b = data as Board | null;
+interface Statement {
+  organisation: string;
+  foundation: string;
+  month: string;
+  orders: { reference: string; event: string; total_cents: number; status: string }[];
+  total_cents: number;
+  waiting_cents: number | null;
+}
+const statements =
+  ((await supabase.rpc('foundation_services_statements')).data as Statement[] | null) ?? [];
 const price = (i: { basis: string; price_cents: number | null }) =>
   i.price_cents === null
     ? 'free'
@@ -309,6 +325,41 @@ const groups = [
           </fieldset>
         </form>
       ))}
+
+      <h2>Foundations' monthly invoices</h2>
+      <p>
+        A foundation can put an event's services on its monthly invoice (EV-65): the event opens at
+        once while its licence is in force. Send each month's statement, and mark it paid when the
+        money is in.
+      </p>
+      {statements.length === 0 ? (
+        <p>No monthly invoices yet.</p>
+      ) : (
+        <ul>
+          {statements.map((s) => (
+            <li>
+              <strong>
+                {s.foundation} · {s.month}
+              </strong>
+              : {centsToRand(s.total_cents)} on {s.orders.length} order
+              {s.orders.length === 1 ? '' : 's'} (
+              {s.orders.map((o) => `${o.reference} ${o.event}`).join('; ')})
+              {s.waiting_cents ? (
+                <form method="post" class="inline">
+                  <input type="hidden" name="action" value="month_paid" />
+                  <input type="hidden" name="org" value={s.organisation} />
+                  <input type="hidden" name="month" value={s.month} />
+                  <button type="submit">
+                    Money received ({centsToRand(s.waiting_cents)} waiting)
+                  </button>
+                </form>
+              ) : (
+                <> · paid</>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <h2>Orders</h2>
       {b.orders.length === 0 ? (
