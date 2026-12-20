@@ -308,7 +308,7 @@ export function problems(l: Learners, ctx: Context = {}): string[] {
     text(`Quiz ${i + 1}`, q.q, LIMITS.quizQuestion);
     text(`Quiz answer ${i + 1}`, q.a, LIMITS.quizAnswer);
   });
-  const lines = l.back.bug.code.replace(/\s+$/, '').split('\n');
+  const lines = l.back.bug.code.trimEnd().split('\n');
   if (!l.back.bug.code.trim()) out.push('Spot the bug: empty');
   else {
     if (lines.length > LIMITS.bugLines)

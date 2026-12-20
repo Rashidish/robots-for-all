@@ -337,7 +337,7 @@ export function readForm(get: (name: string) => string | null | undefined): Lear
         .filter((q) => any(q.q, q.a)),
       bug: {
         // Code keeps its indentation; only trailing blank lines go.
-        code: (get('bug.code') ?? '').replace(/\r\n/g, '\n').replace(/\s+$/, ''),
+        code: (get('bug.code') ?? '').replace(/\r\n/g, '\n').trimEnd(),
         question: v('bug.question'),
         answer: v('bug.answer')
       },
