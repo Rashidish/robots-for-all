@@ -286,6 +286,39 @@ export const MEASURES: readonly Measure[] = [
     splits: ['kind', 'province', 'quintile', 'area'],
     counting: 'month'
   },
+  // Learn your way (LW-c5, LW-20, migration 0316): learning outside schools, counts only.
+  {
+    id: 'lw_view',
+    label: 'Learn your way: people by way into lessons',
+    definition:
+      'Learners by their way into lessons (Kind: school for For School, you for For You): their choice, else their default (a learner in a school class For School, any other For You). User type is the kind of organisation (school, club, foundation, family, personal); adults are counted only when they chose a way (User type adult). As on the last night of the month.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'month'
+  },
+  {
+    id: 'lw_start_level',
+    label: 'Learn your way: starting level',
+    definition:
+      'Learners and adults with a level from Where should I start? or test out (Kind: explorer, builder, maker, innovator or entrepreneur); only the level is kept, never the answers.',
+    splits: ['kind', ...LEARNER_SPLITS],
+    counting: 'month'
+  },
+  {
+    id: 'lw_path_learners',
+    label: 'Learn your way: learners on group paths',
+    definition:
+      'Learners in groups following a learning path (Item: the path), by kind of organisation (User type: club, family or foundation; school classes follow grades). As on the last night of the month.',
+    splits: ['item', 'province', 'quintile', 'area', 'user_type'],
+    counting: 'month'
+  },
+  {
+    id: 'lw_lessons',
+    label: 'Learn your way: lessons recorded by way',
+    definition:
+      "Answer sheet records made in the month, per lesson (Item), by the learner's way into lessons (Kind: school or you) and kind of organisation (User type), so learning outside schools shows. A lesson's level is the lesson's own (worked out at build).",
+    splits: ['item', 'kind', ...LEARNER_SPLITS],
+    counting: 'month'
+  },
   {
     id: 'adults_active',
     label: 'Teachers, coaches and parents active',
