@@ -18,6 +18,18 @@
     events: string;
   }
   let switches = $state<Switches | null>(null);
+  // EV-64: each event's ring-fence level (members only, invite only, open).
+  interface Level {
+    id: string;
+    name: string;
+    level: 'members_only' | 'invite_only' | 'open';
+  }
+  let levels = $state<Level[]>([]);
+  const LEVEL_KEY: Record<Level['level'], string> = {
+    members_only: 'foundation_level_members_only',
+    invite_only: 'foundation_level_invite_only',
+    open: 'foundation_level_open'
+  };
 
   onMount(async () => {
     try {
@@ -29,6 +41,13 @@
       switches = l ?? null;
     } catch {
       switches = null;
+    }
+    try {
+      levels =
+        (await client.rpc<{ events: Level[] } | null>('foundation_event_levels', { p_org: org }))
+          ?.events ?? [];
+    } catch {
+      levels = [];
     }
   });
 
@@ -43,6 +62,15 @@
     </li>
     <li>{t(`foundation_events_${switches?.events ?? 'off'}`)}</li>
   </ul>
+  {#if levels.length}
+    <h3>{t('foundation_levels')}</h3>
+    <p class="muted">{t('foundation_levels_intro')}</p>
+    <ul data-testid="event-levels">
+      {#each levels as e (e.id)}
+        <li>{e.name}: {t(LEVEL_KEY[e.level])}</li>
+      {/each}
+    </ul>
+  {/if}
   <p>{t('foundation_compete_branding')}</p>
   {#if on}
     <a class="button" href="/competitions/">{t('foundation_compete_open')}</a>

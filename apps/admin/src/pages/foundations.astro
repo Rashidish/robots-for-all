@@ -167,6 +167,7 @@ for (const m of ((await supabase.rpc('foundation_event_menus_for_back_office')).
 const EVENTS: Record<string, string> = {
   off: 'Off',
   members_only: 'Members only: its own centres and classes enter',
+  invite_only: 'Invite only: invited partner schools and clubs enter; no public page or tickets',
   open: 'Open: outsiders may enter (guest teams also need the guest_teams legal switch)'
 };
 const RESPONSIBLE: Record<string, string> = {
