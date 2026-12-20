@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.93 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
+> **Version:** 4.94 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -231,6 +231,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B501 | **Names sent outside South Africa** (EN-c1; once `child_names_at_events` is on): as an organiser, ask to send first names to a body outside South Africa and see that it waits for the lawyer. As the data protection officer, try to approve it (refused), record the transfer check with a reference, then approve; check the audit log. Ask again and approve without *Sent to another body*: no check is needed. As a parent, the Children page says the body is outside South Africa. |
 | B502 | **The names file for another body** (EN-c2; once `child_names_at_events` is on): with an approved request that sends first names to a district body, as the organiser download the names file on the names page; it holds only the children whose parent said Yes, at the approved level, and opens correctly in a spreadsheet. Check the audit log has *events.names_sent*. Turn the legal switch off: the button goes and the file can't be fetched. |
 | B503 | **A link to the rules with a names request** (EN-a2; once `child_names_at_events` is on): as an organiser, add a link to a governing body's rules when asking; open it from your request and, as the data protection officer, from *Names at events* (it opens in a new tab). An address that isn't https:// is refused. |
+| B504 | **The names question on the parent's other channels** (EN-b3; once a channel is switched on and `child_names_at_events` is on): as a parent who chose email, WhatsApp or SMS, get the event's names question there, with a link to your account page; saying nothing means no. For WhatsApp, the back office's *Children's names at an event* template must be approved by Meta first. |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -689,6 +690,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.84 | 2026-12-20 | B494: the sound trainer |
 | 4.85 | 2026-12-20 | B495: the sound trainer switches |
 | 4.93 | 2026-12-20 | B503: a link to the rules with a names request |
+| 4.94 | 2026-12-20 | B504: the names question on the parent's other channels |
 | 4.92 | 2026-12-20 | B502: the names file for another body |
 | 4.91 | 2026-12-20 | B501: names sent outside South Africa |
 | 4.90 | 2026-12-20 | B500: the camera trainer switches |

@@ -164,6 +164,9 @@ describe('sending (PE-8 to PE-12)', () => {
     expect(linkFor(env, { kind: 'report', lesson_id: null, language: 'zu' })).toBe(
       'https://robotsforall.org.za/zu/report/'
     );
+    expect(linkFor(env, { kind: 'event_names', lesson_id: null, language: 'en' })).toBe(
+      'https://robotsforall.org.za/account/'
+    );
     expect(linkFor(env, { kind: 'live', lesson_id: null, language: 'en' })).toBe(
       'https://robotsforall.org.za/live/'
     );
@@ -380,6 +383,9 @@ describe('badge notes (PE-18)', () => {
       'Umakhi Wasekhaya'
     );
     expect(messageBody({ kind: 'question', body: 'Why?', language: 'en' })).toBe('Why?');
+    expect(messageBody({ kind: 'event_names', body: 'Club Championship', language: 'en' })).toBe(
+      "An event asks to show your child's name. Say Yes or No on your account page. No answer means no. Event: Club Championship"
+    );
     // A child's maker badge (project library PL-e3a).
     expect(messageBody({ kind: 'badge', body: 'level-builder', language: 'en' })).toBe(
       'Well done! Your child earned a badge: Builder'

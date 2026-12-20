@@ -123,8 +123,11 @@ export const isMakerBadge = (id: string) =>
   /^(level|title)-[a-z]+$/.test(id) || id === 'featured-maker';
 
 /** What the message says. A badge note holds only the badge's id (migrations 0067, 0155); its
- * words come from the parent's language here. */
+ * words come from the parent's language here. A names-at-an-event note holds only the event's
+ * name (event names EN-4, EN-b3): the question itself is answered on the account page. */
 export function messageBody(d: Pick<Due, 'kind' | 'body' | 'language'>): string {
+  if (d.kind === 'event_names')
+    return `${words(d.language, 'parent_event_names_channel')} ${d.body}`;
   if (d.kind !== 'badge') return d.body;
   const name = words(d.language, `badge_${d.body.replace(/-/g, '_')}_name`);
   const lead = isMakerBadge(d.body) ? 'parent_child_badge_message' : 'parent_badge_message';

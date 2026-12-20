@@ -1,6 +1,6 @@
 # Spec: Showing children's names at events
 
-> **Version:** 0.7 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.8 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: competitions (`docs/specs/competitions.md`, nicknames only), event builder (`docs/specs/event-builder.md`), access and profile (`docs/specs/access-and-profile.md`), parent engagement (the parent's channels), legal switches (CLAUDE.md §7).
 
 ## 1. Purpose
@@ -53,6 +53,7 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
 | 0.7 | 2026-12-20 | EN-2: a link to the rules instead of an attached document (owner decision); EN-a2 built: migration 0324, the optional *Link to the rules* on the request, seen by the organiser and the data protection officer (Claude Code) |
+| 0.8 | 2026-12-20 | EN-b3 built: the names question on the parent's WhatsApp, email or SMS through notify (its own words and link; a WhatsApp template kind in the back office) (Claude Code) |
 | 0.6 | 2026-12-20 | EN-c2 built: migration 0323 and `POST /cert/event-names` for `other_body`: the organiser downloads the names file for the body the approval names (Yes children only, at the approved level), each download logged (`events.names_sent`) (Claude Code) |
 | 0.5 | 2026-12-20 | EN-c1 built: migration 0322, the lawyer's transfer check recorded by the data protection officer with a reference (audited, once) before a body outside South Africa can be approved; approving without *Sent to another body* needs no check; parents and the organiser are told the body is outside South Africa (Claude Code) |
 | 0.4 | 2026-12-20 | EN-b2 built: names on the big screen and the organiser's printed exports (team list and winners), each asked for its own place; the CSV downloads keep nicknames, since a file leaving the platform is a name sent on (EN-7, EN-c) (Claude Code) |
