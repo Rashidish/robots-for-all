@@ -72,6 +72,7 @@
   "specs": {
     "learn-your-way.md": "public",
     "home-redesign.md": "public",
+    "foundation-page.md": "public",
     "ai-lab.md": "public",
     "M1-offline-shell.md": "public",
     "M2-make-and-learn.md": "public",
@@ -238,7 +239,8 @@
       "0311": "public",
       "0312": "private",
       "0313": "public",
-      "0314": "public"
+      "0314": "public",
+      "0315": "public"
     }
   }
 }

@@ -316,6 +316,24 @@
       "colour": "#087E8B",
       "stroke": 2,
       "size": 24
+    },
+    {
+      "screen": "Foundation page and home \"I am a…\" (foundation page v1.0)",
+      "label": "Foundation",
+      "lucide": "handshake",
+      "file": "icon_foundation.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
+    },
+    {
+      "screen": "Foundation page and home \"I am a…\" (foundation page v1.0)",
+      "label": "Live class",
+      "lucide": "video",
+      "file": "icon_live.svg",
+      "colour": "#087E8B",
+      "stroke": 2,
+      "size": 24
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Deferred test plan (people and devices)
 
-> **Version:** 4.78 · **Date:** 2026-12-19 · **Owner:** Rashid Ishmail
+> **Version:** 4.79 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail
 
 **Decision (2026-11-22, owner):** because of time and people constraints, building continues with **automated functional tests only** (CI must pass before anything merges). The human and device checks below are collected here and run **once the full application is complete**, before the first public launch of lessons.
 
@@ -216,6 +216,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | B486 | **Family roles** (LW-c4a): a reviewer reads the drafted younger and older jobs on the six *robot pet* lessons (safe for a young child, the cutting and fitting with the older one or a grown-up, matching the build); then a parent and a child build one lesson from the printed page using the two roles. Check the *Build it as a family* box prints on one page and reads well at 360 px. Translators: the isiZulu crank and wheel lessons now show as out of date until their family jobs are added. |
 | B487 | **Clubs by age range** (LW-c4b): as a club leader at 360 px, make a group for ages 9 to 12 and check no grade band is asked; change the ages on the group and see *Ages 9 to 12* update; open Progress and filter by a level. As a school teacher check classes still ask for grades. |
 | B488 | **New home page** (HP-1): on a low-cost phone at 360 px, light and dark mode, read the home page top to bottom against the approved mock-up: banner, *Start learning*, *See what's inside* jumps to the tiles, every *I am a…* button and tile opens the right place, and no tile shows for a module that is off (switch Junior off in a test environment and check its tile and step stay sensible). Check with a screen reader that the tiles read title then line. |
+| B489 | **Foundation page** (FP-1): on a low-cost phone at 360 px, light and dark mode, tap *I am a… Foundation* on the home page and read `/for-foundations/` against the approved mock-up: banner, six cards with their icons, three steps, the sea glass band, the closing card. Both *Talk to us* buttons jump to the form. With the `partner_enquiries` legal switch off the form says it isn't taking enquiries; in a test environment with it on, send one and find it in the back office's *Foundation enquiries*, mark it answered and open it again. Check the form with a screen reader (every field has its label; the consent tick reads its sentence). |
 | B399 | **How-to guides in the electronics lab** (GD-a, a low-end phone at 360 px, and with TalkBack): open the lab for the first time. Does the tour start, point at each control with the rest dimmed, never cover what it points at, and can you skip it and replay it from *Help*? Try *How do I… connect a wire?*: does it end when your wire is made? Are the words clear to a Grade 4 learner? With TalkBack, is each step read when it appears, and can you move with Back, Next and Skip? |
 | B397 | **Spoken countdowns on the big screen** (VO-d5, a laptop or TV with speakers at a real event, and a phone beside one table with `&table=1`): tap *🔊 Sound on*. As a run nears its end, is *One minute left*, *Ten seconds*, *three, two, one* and *Time's up!* heard clearly across the room, once each, even with several tables running together? Tap *Sound off*: does it stop at once? Is the button read out with its state by a screen reader? Switch *Spoken countdowns* off in the back office: is the button gone after the next build? |
 | B391 | **Read to me on teacher course modules** (VO-d4, a teacher's low-end Android phone): open a module of *Coding and Robotics with CAPS*. Does Read to me read each section (Example, Try together, Your turn) as a page, clearly and at a pace a teacher can follow while travelling? Tap *Save audio* once a recording is published, go offline and play it again. Switch *Read to me on teacher course modules* off in the back office: is the player gone after the next build? |
@@ -671,6 +672,7 @@ How to use this list: add a row whenever a step adds something only a person can
 | 4.76 | 2026-12-19 | B486: family roles |
 | 4.77 | 2026-12-19 | B487: clubs by age range |
 | 4.78 | 2026-12-19 | B488: new home page |
+| 4.79 | 2026-12-20 | B489: foundation page |
 | 4.38 | 2026-12-19 | B447: roles unlocked by the pass and attendance (EV-h3) |
 | 4.10 | 2026-12-18 | B419: sign-in lands on Junior (JT-c3a) |
 | 4.09 | 2026-12-18 | B418: orientation video player (OV-a1) |

@@ -157,17 +157,14 @@ const who: { icon: IconName; href: string; label: string; colour: string }[] = [
         }
       ]
     : []),
-  // Foundations (FO-a1): their page follows the foundations switch (and the drafts preview).
-  ...(featureOn('foundations') || __RFA_SHOW_DRAFTS__
-    ? [
-        {
-          icon: 'together' as const,
-          href: '/foundation/',
-          label: m.landing_who_foundation(),
-          colour: 'foundation'
-        }
-      ]
-    : [])
+  // Foundations: the public foundation page (foundation page v1.0), always on. The Foundation
+  // console (/foundation/) is reached from that page's sign-in link while its switch is on.
+  {
+    icon: 'foundation' as const,
+    href: '/for-foundations/',
+    label: m.landing_who_foundation(),
+    colour: 'foundation'
+  }
 ];
 
 const points = [
@@ -389,7 +386,7 @@ const languages = siteLanguages.length > 1 ? siteLanguages.filter((l) => l.code 
   }
 
   .who-button.foundation {
-    background: var(--color-on-tint-courses);
+    background: var(--color-banner-schools);
   }
 
   .feature {

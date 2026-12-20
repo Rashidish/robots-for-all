@@ -1,0 +1,345 @@
+---
+// The foundation page (foundation page v1.0, owner-approved 2026-12-20): a public page for
+// foundations and NGOs, opened from the home page's "I am a… Foundation" button. Always on. It
+// names live classes and a foundation's own lessons without a status chip (owner decision: the
+// owner explains the stages to foundations himself). No prices, partner or funder names, numbers
+// or children's faces (§4). "Talk to us" saves an enquiry for the back office only, through
+// submit_partner_enquiry behind the partner_enquiries legal switch (§3, migration 0315); where
+// enquiries are emailed later is the owner's to decide. The sign-in link goes to the Foundation
+// console (/foundation/) and shows only while the foundations switch is on.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/components.css';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../brand-icons';
+import { localHref, m, pageLang } from '../i18n';
+import { featureOn } from '../site';
+
+type Tint = 't-courses' | 't-schools' | 't-sea' | 't-gold' | 't-clubs' | 't-junior';
+const cards: { icon: IconName; tint: Tint; title: string; text: string }[] = [
+  {
+    icon: 'live class',
+    tint: 't-courses',
+    title: m.partners_live_title(),
+    text: m.partners_live_text()
+  },
+  {
+    icon: 'lessons',
+    tint: 't-schools',
+    title: m.partners_lessons_title(),
+    text: m.partners_lessons_text()
+  },
+  {
+    icon: 'events',
+    tint: 't-sea',
+    title: m.partners_events_title(),
+    text: m.partners_events_text()
+  },
+  {
+    icon: 'compete',
+    tint: 't-gold',
+    title: m.partners_compete_title(),
+    text: m.partners_compete_text()
+  },
+  {
+    icon: 'teacher',
+    tint: 't-clubs',
+    title: m.partners_schools_title(),
+    text: m.partners_schools_text()
+  },
+  {
+    icon: 'impact',
+    tint: 't-junior',
+    title: m.partners_proof_title(),
+    text: m.partners_proof_text()
+  }
+];
+
+const steps: { n: number; tint: 'grey' | 't-clubs' | 'brand'; name: string; text: string }[] = [
+  { n: 1, tint: 'grey', name: m.partners_step_talk(), text: m.partners_step_talk_text() },
+  { n: 2, tint: 't-clubs', name: m.partners_step_start(), text: m.partners_step_start_text() },
+  { n: 3, tint: 'brand', name: m.partners_step_grow(), text: m.partners_step_grow_text() }
+];
+
+const signIn = featureOn('foundations') || __RFA_SHOW_DRAFTS__;
+const provinces = ['ec', 'fs', 'gp', 'kzn', 'lp', 'mp', 'nc', 'nw', 'wc'] as const;
+const labels: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(m)
+      .filter(([key]) => key.startsWith('partners_form_'))
+      .map(([key, message]) => [key, (message as () => string)()])
+  ),
+  ...Object.fromEntries(
+    provinces.map((p) => [
+      `province_${p}`,
+      (m as unknown as Record<string, () => string>)[`checkout_province_${p}`]?.() ?? p
+    ])
+  )
+};
+---
+
+<BaseLayout title={m.partners_page_title()}>
+  <section class="banner schools partners-banner">
+    <span class="chip">{m.partners_chip()}</span>
+    <h1>{m.partners_title()}</h1>
+    <p>{m.partners_tagline()}</p>
+    <a class="talk" href="#talk">
+      {m.partners_talk()}
+    </a>
+  </section>
+
+  <section aria-labelledby="why-title">
+    <h2 id="why-title">{m.partners_why_title()}</h2>
+    <ul class="cards">
+      {cards.map((c) => (
+        <li class="why">
+          <span class:list={['square', c.tint]}>
+            <Icon name={c.icon} />
+          </span>
+          <span>
+            <b>{c.title}</b>
+            <span class="line">{c.text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">{m.partners_how_title()}</h2>
+    <ol class="steps">
+      {steps.map((s) => (
+        <li>
+          <span class:list={['number', s.tint]} aria-hidden="true">
+            {s.n}
+          </span>
+          <span>
+            <b>{s.name}</b>
+            <span class="line">{s.text}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="band dots" aria-labelledby="band-title">
+    <h2 id="band-title">{m.partners_band_title()}</h2>
+    <p>{m.partners_band_text()}</p>
+  </section>
+
+  <section class="ready" aria-labelledby="ready-title">
+    <h2 id="ready-title">{m.partners_ready_title()}</h2>
+    <p>{m.partners_ready_text()}</p>
+    <p class="ready-actions">
+      <a class="button" href="#talk">
+        {m.partners_talk()}
+      </a>
+      {signIn && <a href={localHref('/foundation/')}>{m.partners_sign_in()}</a>}
+    </p>
+  </section>
+
+  <section id="talk" class="talk-form" aria-labelledby="talk-title">
+    <h2 id="talk-title">{m.partners_form_title()}</h2>
+    <div id="enquiry" data-labels={JSON.stringify(labels)} data-language={pageLang()}>
+      <p>{m.partners_form_loading()}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const target = document.getElementById('enquiry');
+  if (target) {
+    const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
+    void import('../partners/enquiry-start').then(({ start }) => start(target, labels));
+  }
+</script>
+
+<style>
+  .partners-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .partners-banner h1 {
+    font-size: 2rem;
+  }
+
+  .partners-banner p {
+    font-size: 1.0625rem;
+  }
+
+  .partners-banner .chip,
+  .partners-banner .talk {
+    line-height: 1.25;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-on-gold);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .talk {
+    display: inline-flex;
+    margin-top: var(--space-4);
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius);
+    background: var(--color-on-banner);
+    color: var(--color-on-tint);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cards,
+  .steps {
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .why {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .why b,
+  .steps b {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .line {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  /* Icon squares and step numbers: a small-tag tint with its deep colour (brand §2.3). */
+  .square,
+  .number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: var(--radius);
+    font-weight: 700;
+  }
+
+  .number {
+    border-radius: 50%;
+  }
+
+  .t-courses {
+    background: var(--color-tint-courses);
+    color: var(--color-on-tint-courses);
+  }
+
+  .t-schools {
+    background: var(--color-tint-schools);
+    color: var(--color-on-tint-schools);
+  }
+
+  .t-sea {
+    background: var(--color-soft-2);
+    color: var(--color-on-soft);
+  }
+
+  .t-gold {
+    background: var(--color-gold-tint);
+    color: var(--color-on-gold);
+  }
+
+  .t-clubs {
+    background: var(--color-tint-clubs);
+    color: var(--color-on-tint-clubs);
+  }
+
+  .t-junior {
+    background: var(--color-tint-junior);
+    color: var(--color-on-tint-junior);
+  }
+
+  .number.grey {
+    background: var(--color-surface-2);
+    color: var(--color-on-tint);
+  }
+
+  .number.brand {
+    background: var(--color-brand);
+    color: var(--color-on-banner);
+  }
+
+  .steps li {
+    display: flex;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  /* The sea glass band (§2.2): white text at any size. */
+  .band {
+    margin-block: var(--space-6);
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-banner);
+    background-color: var(--color-banner-families);
+    color: var(--color-on-banner);
+  }
+
+  .band h2 {
+    margin: 0 0 var(--space-2);
+    font-size: 1.5rem;
+  }
+
+  .band p {
+    margin: 0;
+  }
+
+  .ready {
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-surface-2);
+  }
+
+  .ready h2 {
+    margin-top: 0;
+  }
+
+  .ready-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: 0;
+  }
+
+  .ready-actions a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+
+  .talk-form {
+    margin-top: var(--space-6);
+    scroll-margin-top: var(--space-4);
+  }
+</style>

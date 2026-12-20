@@ -1,6 +1,6 @@
 # Spec: Foundation workspaces, programmes and lessons
 
-> **Version:** 0.26 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
+> **Version:** 0.27 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-11, planning chat)
 > Depends on: M5 accounts, organisations, classes and consent (`docs/specs/M5-teach.md`), the lesson format (ADR-0004, CLAUDE.md §6), the back office (`docs/specs/back-office.md`), legal switches (migration 0091), the AI helper service (ADR-0018), impact reporting (`docs/specs/impact-reporting.md`), parent engagement, kit store, event builder (external organisers).
 
 ## 1. Purpose
@@ -32,6 +32,8 @@ The licence agreement with each foundation decides what they may do, and every c
 11. **No subdomain.** A foundation's pages live on `robotsforall.org.za` under a path (for example `/f/<name>/`), never on a subdomain or its own domain (ADR-0002, zero-rating).
 12. **One learner profile for life.** Foundation learners use the same single profile as every learner (M5 FR-31 to FR-35): the foundation and its schools link to it, never own it. When the learner leaves or the agreement ends, the **family chooses** to keep the learner's own account, progress on our lessons, badges and certificates, or to delete it (§6.10).
 13. **Our enrolment and consent for everyone.** Parents consent through our own enrolment form (M5) for foundation learners too, whether a foundation, its centre or a school in its programme enrols them. Adults accept the terms of use; children get a short rules page instead of a click-wrap.
+
+**Owner decision (2026-12-20, foundation page):** the public foundation page (`/for-foundations/`, `docs/specs/foundation-page.md`) names live classes and a foundation's own lessons with **no status chip**; the owner explains the stages to each foundation himself. Its *Talk to us* enquiries are kept for the back office only until the owner chooses an email address for them.
 
 ## 3. Scope
 
@@ -245,3 +247,4 @@ The licence template and its terms: accountability and indemnity for foundation 
 | 0.21 | 2026-12-13 | Planning chat: owner decisions 10–13 on the draft licence outline; §6.10 FO-43 to FO-48 (one profile, our consent, the family's choice to keep the account, no subdomain); FO-j queued |
 | 0.20 | 2026-12-12 | FO-i built (migration 0177): licence switches `competitions` and `events` (off, members only, open) checked by the server with the competition switches; members-only takes entries from its own centres and classes; events without registering again (verified foundations, published templates); its branding on competition pages, big screen, sheets, badges and certificates; competitions, events, entrants and competition certificates in its reports; the open-event fee recorded, not charged |
 | 0.19 | 2026-12-12 | FO-h built (migration 0175): the admin's export (lessons in our format with translations and pictures, programmes, monthly reports; any time, also after the end; audited; no learners' data) and the data-processing agreement recorded with the licence and shown in the console |
+| 0.27 | 2026-12-20 | Owner: the public foundation page shows live classes and own lessons with no status chip (foundation page spec §2) |
