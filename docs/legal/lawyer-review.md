@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.49 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.50 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -233,6 +233,10 @@ Verified organisers (event organisers, schools, clubs, foundations) build their 
 
 A private back-office register of organisations that fund or partner in STEM education, filled automatically from public feeds, watched public pages, funder newsletters sent to our funding inbox, uploaded public documents and our own platform's sign-ups; a person approves each entry and sends every message. **For the lawyer:** whether storing **named contact persons** at funders (name, role, business email) is allowed under POPIA, on which legal basis (legitimate interest?), and what notice and opt-out we must give; what we may store from a funder's public website and newsletter; the wording of the opt-out on letters we send; how long to keep declined funders. **Mailing list (owner, 2026-12-20):** the owner wants the partners and funders edition of the newsletter sent to organisations in the register before they have opted in (newsletter NL-17); POPIA section 69 needs consent for direct marketing by email or SMS, applies to juristic persons too, and allows one approach to ask for consent. **For the lawyer:** whether sending our newsletter to an organisation's role-based business address (csi@…, info@…) without opt-in is allowed, and under what conditions (existing funder or partner relationship, the content being impact reporting rather than marketing); the wording of the one-time invitation (NL-18) and of the unsubscribe; an opt-in line for funder agreements and foundation licences. **Switches:** named contacts stay off until signed off; `partners_mailing_register` and `newsletter_invite` stay off until signed off; `funders_ai` stays off (owner decision).
 
+### 3.12 Where active users are (impact reporting IR-30 to IR-35, owner 2026-12-20)
+
+To report active users by place, our sign-in service reads the area Cloudflare derives from each signed-in request's IP address (country, region, city), adds one to that area's count for the month, and keeps nothing else: no IP address, no area and no time is stored against the person, only a *counted this month* flag. Suburbs come only from a user's school, centre or club address, never from the IP; nothing is reported below suburb or for groups under 10. No GPS and no location permission. **For the lawyer:** whether reading the IP-derived area for a moment, without storing it, is processing of personal information under POPIA (children included) that needs mention in the privacy notice or consent; whether counts at city and suburb level with a minimum group of 10 are de-identified; anything for users outside South Africa. **Switch:** none proposed (nothing personal is stored); the lawyer may ask for one.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -305,3 +309,4 @@ A private back-office register of organisations that fund or partner in STEM edu
 | 0.47 | 2026-12-20 | §3.7: children's names in the newsletter's *Learners who did it* (`child_names_in_news`) |
 | 0.48 | 2026-12-20 | §3.7: newsletter sign-up consent wording ("I am 18 or older, and I agree…"; newsletter NL-41) |
 | 0.49 | 2026-12-20 | §3.3: licences per school or site only for every buyer, priced by enrolment size band (owner); outline v3.1 added as `docs/legal/foundation-licence-outline.md` |
+| 0.50 | 2026-12-20 | §3.12: active users by place from the request's IP area, counts only |

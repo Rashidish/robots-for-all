@@ -246,6 +246,7 @@
 - [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
 - [x] **IR-5b: Junior check** (done 2026-12-03, #246) (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
 - [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
+- [ ] **IR-7: where active users are** (impact reporting §4.5, IR-30 to IR-35; owner 2026-12-20): count each signed-in user once a month at sign-in or sync by the request's country, region and city (read at Cloudflare's edge and dropped; only the count and a *counted in <period>* flag stored); suburb only from the user's school, centre or club; never street level; minimum group 10; measures in `stats_daily`, report builder filters, a province map, site points with 10 or more; tests that no IP or area is stored per person (lawyer §3.12).
 - [x] ⏸ **Owner review of the reports**: approved by the owner 2026-12-03 (IR-4 to IR-6). IR-5b above is still to build; no stop after it.
 
 ### Paper use (spec `docs/specs/paper-use.md` v0.1, approved in principle by the owner 2026-12-06)
