@@ -4899,6 +4899,7 @@
   "kitreq_fix_learners": "Give the number of learners, from 1 to 5000.",
   "kitreq_thanks": "Thank you. We have let the sponsor know.",
   "kitreq_delivered_learners": "{n} learners use these kits.",
+  "kitreq_in_inventory": "If your school uses Inventory, these kits and their parts are now on it.",
   "kitreq_status_in_review": "Being checked",
   "kitreq_status_open": "Waiting for a sponsor",
   "kitreq_status_sponsored": "Sponsored",

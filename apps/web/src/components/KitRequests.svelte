@@ -132,6 +132,7 @@
               {/if}
               {#if r.status === 'delivered' && r.learners}
                 <br /><small>{t('kitreq_delivered_learners', { n: r.learners })}</small>
+                <br /><small>{t('kitreq_in_inventory')}</small>
               {/if}
               {#if r.status === 'sponsored'}
                 <div class="arrived">
