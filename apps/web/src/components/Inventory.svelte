@@ -8,6 +8,7 @@
   import { browserClient } from '../account/client';
   import InventoryBoards from './InventoryBoards.svelte';
   import InventoryTool from './InventoryTool.svelte';
+  import InventoryReorder from './InventoryReorder.svelte';
   import {
     BROKEN_REASONS,
     CARE_STATES,
@@ -44,8 +45,12 @@
     labels: Record<string, string>;
     /** Catalogue part ids and their names, for the part picker and item names. */
     partNames: Record<string, string>;
+    /** Catalogue part ids and the rand range for one (IN-b3 shopping list). */
+    prices?: Record<string, [number, number]>;
+    /** The kit store page is built on this site (IN-b3 reorder). */
+    storeOn?: boolean;
   }
-  let { labels, partNames }: Props = $props();
+  let { labels, partNames, prices = {}, storeOn = false }: Props = $props();
   const t = (key: string) => labels[key] ?? key;
   const partName = (id: string) => partNames[id] ?? id;
   const partIds = $derived(
@@ -499,6 +504,16 @@
             </li>
           {/each}
         </ul>
+        <InventoryReorder
+          {client}
+          {labels}
+          {org}
+          items={shown.items}
+          {partName}
+          {prices}
+          {storeOn}
+          {offline}
+        />
       </section>
     {/if}
 

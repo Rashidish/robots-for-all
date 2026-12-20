@@ -153,6 +153,7 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
       });
       return route.fulfill(json(`s${out.length}`));
     }
+    if (fn === 'inventory_reorder_on') return route.fulfill(json(true));
     if (fn === 'inventory_sign_in') {
       out.splice(
         out.findIndex((o) => o.id === body['p_signout']),
@@ -384,6 +385,56 @@ test('a tool flagged adults only goes to an adult, shows overdue, and comes back
   await tool.getByRole('button', { name: 'Signed back in' }).click();
   await expect(tool).toContainText('In the cupboard: 2');
   await expect(page.getByTestId('inventory-overdue')).toHaveCount(0);
+});
+
+test('running low: a shopping list with rand ranges, and a kit store basket (IN-b3)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.route('**/db/rest/v1/rpc/store_kits', (route) =>
+    route.fulfill(
+      json([
+        {
+          id: 'craft-refill',
+          kind: 'refill',
+          name: 'Craft refill',
+          about: null,
+          source: null,
+          groups: null,
+          status: 'available',
+          price_cents: 25000,
+          vat_cents: 3750,
+          delivery_cents: 6000,
+          parts: [{ part: 'glue-stick', qty: 20 }]
+        }
+      ])
+    )
+  );
+  await page.goto('/inventory/');
+  for (const [part, name, qty] of [
+    ['glue-stick', '', '2'],
+    ['', 'Paper clips', '0']
+  ] as const) {
+    await page.getByRole('button', { name: 'Add an item' }).click();
+    await page.getByLabel('Something that gets used up').check();
+    if (part) await page.getByLabel('Part from the catalogue').selectOption(part);
+    else await page.getByLabel('Name', { exact: true }).fill(name);
+    await page.getByLabel('How many').fill(qty);
+    await page.getByLabel('Reorder when it falls to').fill('5');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('button', { name: 'Add an item' })).toBeVisible();
+  }
+  const box = page.getByTestId('inventory-reorder');
+  await box.getByRole('button', { name: 'Shopping list' }).click();
+  const list = page.getByTestId('inventory-shopping');
+  await expect(list).toContainText('8 × Glue stick: R120–R240');
+  await expect(list).toContainText('10 × Paper clips');
+  await box.getByRole('button', { name: 'Reorder from the kit store' }).click();
+  await expect(box).toContainText('Kits added to your basket: 1.');
+  await expect(box).toContainText('Some items are not in any kit');
+  expect(await page.evaluate(() => localStorage.getItem('rfa-cart'))).toBe('{"craft-refill":1}');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
 test('signed out, the page asks an adult to sign in', async ({ page }) => {

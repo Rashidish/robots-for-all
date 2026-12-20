@@ -5,7 +5,7 @@
 // and refuses learners on every call.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { m } from '../../i18n';
-import { moduleShown } from '../../site';
+import { featureOn, moduleShown } from '../../site';
 import { getCatalogue } from '../../parts/load';
 
 const open = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
@@ -16,11 +16,12 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('inventory_'))
     .map(([key, message]) => [key, message({ n: '{n}' })])
 );
+const catalogue = await getCatalogue();
+// IN-b3: the shopping list's rand ranges, and whether the kit store page is built.
+const prices = Object.fromEntries([...catalogue.values()].map((p) => [p.id, p.zar]));
+const storeOn = featureOn('store') || __RFA_SHOW_DRAFTS__;
 const partNames = Object.fromEntries(
-  [...(await getCatalogue()).keys()].map((id) => [
-    id,
-    words[`part_${id.replace(/-/g, '_')}_name`]?.({}) ?? id
-  ])
+  [...catalogue.keys()].map((id) => [id, words[`part_${id.replace(/-/g, '_')}_name`]?.({}) ?? id])
 );
 ---
 
@@ -28,7 +29,13 @@ const partNames = Object.fromEntries(
   <h1>{m.inventory_page_title()}</h1>
   <p>{m.inventory_intro()}</p>
   {open ? (
-    <div id="inventory" data-labels={JSON.stringify(labels)} data-parts={JSON.stringify(partNames)}>
+    <div
+      id="inventory"
+      data-labels={JSON.stringify(labels)}
+      data-parts={JSON.stringify(partNames)}
+      data-prices={JSON.stringify(prices)}
+      data-store={storeOn ? 'on' : 'off'}
+    >
       <p>{m.inventory_loading()}</p>
     </div>
   ) : (
@@ -47,6 +54,10 @@ const partNames = Object.fromEntries(
   if (target) {
     const labels = JSON.parse(target.dataset['labels'] ?? '{}') as Record<string, string>;
     const parts = JSON.parse(target.dataset['parts'] ?? '{}') as Record<string, string>;
-    void import('../../inventory/start').then(({ start }) => start(target, labels, parts));
+    const prices = JSON.parse(target.dataset['prices'] ?? '{}') as Record<string, [number, number]>;
+    const storeOn = target.dataset['store'] === 'on';
+    void import('../../inventory/start').then(({ start }) =>
+      start(target, labels, parts, prices, storeOn)
+    );
   }
 </script>

@@ -53,6 +53,7 @@ export const FEATURE_LABELS: Record<(typeof FEATURES)[number], string> = {
   inventory_stored:
     'My inventory stored by Robots For All for individual adults who choose it (IN-8)',
   inventory_tools: 'Inventory tools: sign out to an adult or a class, overdue list (IN-5)',
+  inventory_reorder: 'Inventory reorder: kit store basket or shopping list from low items (IN-6)',
   voice:
     'Voice: the shared Read to me player everywhere it is offered (VO-11; organisations can hide it for their members)',
   voice_lessons: 'Read to me on lesson pages: the safety notes, then each step (VO-d1)',

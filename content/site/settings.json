@@ -29,6 +29,7 @@
     "inventory_alerts": true,
     "inventory_stored": false,
     "inventory_tools": true,
+    "inventory_reorder": true,
     "voice": true,
     "voice_lessons": true,
     "voice_home": true,

@@ -69,6 +69,8 @@ export const FEATURES = [
   'inventory_stored',
   // IN-b2 (IN-5): tools signed out to an adult or a class, on (the server checks inventory.tools).
   'inventory_tools',
+  // IN-b3 (IN-6): reorder from the items running low, on (the server checks inventory.reorder).
+  'inventory_reorder',
   // Voice VO-11 (docs/specs/voice.md): the shared Read to me player, on (the phone's own voice is
   // free and offline); the voice module is also switched per organisation.
   'voice',

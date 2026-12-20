@@ -80,6 +80,7 @@ export const SUB_SWITCHES: readonly SubSwitchDef[] = [
   { id: 'inventory.consumable_alerts', module: 'inventory', feature: 'inventory_alerts' },
   { id: 'inventory.individual_stored', module: 'inventory', feature: 'inventory_stored' },
   { id: 'inventory.tools', module: 'inventory', feature: 'inventory_tools' },
+  { id: 'inventory.reorder', module: 'inventory', feature: 'inventory_reorder' },
   { id: 'voice.lessons', module: 'voice', feature: 'voice_lessons' },
   { id: 'voice.home', module: 'voice', feature: 'voice_home' },
   { id: 'voice.topics', module: 'voice', feature: 'voice_topics' },
