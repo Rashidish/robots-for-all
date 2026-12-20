@@ -740,7 +740,9 @@ const KNOWN = new Set([
   // The survey comes after the event and changes nothing in it (EV-k3c).
   'feedback_survey',
   // The impact report reads the event's records after it and changes nothing (EV-k3d).
-  'impact_report'
+  'impact_report',
+  // Hand-ins go through the submission kit, apart from the day's runs (EV-k3e).
+  'hackathon'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
