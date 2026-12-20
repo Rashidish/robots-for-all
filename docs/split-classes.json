@@ -71,6 +71,7 @@
     "zap-check.test.ts": "private"
   },
   "specs": {
+    "funders-register.md": "private",
     "learn-your-way.md": "public",
     "home-redesign.md": "public",
     "foundation-page.md": "public",

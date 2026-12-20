@@ -36,15 +36,13 @@ create table public.newsletter_alert_sends (
 alter table public.newsletter_alert_sends enable row level security;
 revoke all on public.newsletter_alert_sends from public, anon, authenticated;
 
--- Alerts count towards the email channel's monthly cap with the monthly issue's emails
--- (WhatsApp issues keep their own count, newsletter_month_sent_whatsapp; alerts are email only).
+-- Alerts count towards the email channel's monthly cap with the monthly issue.
 create or replace function public.newsletter_month_sent() returns int
 language sql stable security definer
 set search_path = ''
 as $$
-  select (select count(*)::int from public.newsletter_sends s
-            join public.newsletter_subscribers n on n.id = s.subscriber
-           where s.sent_at >= public.notify_month_start() and n.channel = 'email')
+  select (select count(*)::int from public.newsletter_sends
+           where sent_at >= public.notify_month_start())
        + (select count(*)::int from public.newsletter_alert_sends
            where sent_at >= public.notify_month_start())
 $$;
