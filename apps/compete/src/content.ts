@@ -16,6 +16,7 @@ import w_rhino_patrol from '../../../content/worlds/rhino-patrol.json';
 import w_rhino_patrol_junior from '../../../content/worlds/rhino-patrol-junior.json';
 import w_rhino_patrol_senior from '../../../content/worlds/rhino-patrol-senior.json';
 import w_simple_maze from '../../../content/worlds/simple-maze.json';
+import w_twisty_line from '../../../content/worlds/twisty-line.json';
 import s_rhino_patrol from '../../../content/seasons/rhino-patrol.json';
 import t_bearing from '../../../content/machines/bearing/try-it.json';
 import t_bushing from '../../../content/machines/bushing/try-it.json';
@@ -55,7 +56,8 @@ export const WORLD_SPECS: Record<string, unknown> = {
   'rhino-patrol': w_rhino_patrol,
   'rhino-patrol-junior': w_rhino_patrol_junior,
   'rhino-patrol-senior': w_rhino_patrol_senior,
-  'simple-maze': w_simple_maze
+  'simple-maze': w_simple_maze,
+  'twisty-line': w_twisty_line
 };
 
 export const SEASON_SPECS: Record<string, unknown> = {

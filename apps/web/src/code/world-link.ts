@@ -155,6 +155,7 @@ const ORDER = [
   'line-junction',
   'bump-maze',
   'line-maze',
+  'twisty-line',
   'rhino-patrol-junior',
   'rhino-patrol',
   'rhino-patrol-senior'

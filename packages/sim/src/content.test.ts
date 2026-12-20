@@ -34,7 +34,8 @@ describe('content/worlds', () => {
         'rhino-patrol-junior',
         'rhino-patrol-senior',
         'rhino-patrol',
-        'simple-maze'
+        'simple-maze',
+        'twisty-line'
       ].map((id) => `${id}.json`)
     );
   });

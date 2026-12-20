@@ -3,7 +3,10 @@
   // robot tunes how hard it turns by trying a bit more and a bit less and keeping the better run.
   // The track and the paths are drawn on a canvas; the list of tries says the same in words.
   import { buildWorld } from '../../../../../packages/sim/src/index';
-  import spec from '../../../../../content/worlds/follow-the-line.json';
+  import { worldReview } from '../../../../../packages/sim/src/world';
+  import easy from '../../../../../content/worlds/follow-the-line.json';
+  import twisty from '../../../../../content/worlds/twisty-line.json';
+  import { hidden } from '../../withdrawn';
   import { cost, runOnce, Tuner, type Run } from '../../ai/line-tune';
 
   interface Props {
@@ -16,7 +19,17 @@
       labels[key] ?? key
     );
 
-  const world = buildWorld(spec);
+  // The tracks (AI-e2b): Follow the line, and the twisty line once it is published (or on the
+  // drafts site), unless withdrawn.
+  const tracks = [easy, twisty]
+    .filter(
+      (spec) =>
+        !hidden('world', spec.id) &&
+        (spec === easy || __RFA_SHOW_DRAFTS__ || worldReview(spec).status === 'published')
+    )
+    .map((spec) => ({ id: spec.id, world: buildWorld(spec) }));
+  let trackId = $state(easy.id);
+  const world = $derived(tracks.find((tr) => tr.id === trackId)?.world ?? buildWorld(easy));
   let speed = $state(60);
   let manual = $state(10);
   let tuner = $state.raw<Tuner | null>(null);
@@ -69,7 +82,7 @@
   }
 
   const W = 320;
-  const H = Math.round((W * world.height) / world.width);
+  const H = $derived(Math.round((W * world.height) / world.width));
   let canvas: HTMLCanvasElement | undefined = $state();
 
   $effect(() => {
@@ -117,6 +130,17 @@
 </script>
 
 <div class="lab" data-testid="ai-line">
+  {#if tracks.length > 1}
+    <label class="slider">
+      {t('ai_line_track')}
+      <select bind:value={trackId} onchange={reset}>
+        {#each tracks as tr (tr.id)}
+          <option value={tr.id}>{t(`world_${tr.id.replaceAll('-', '_')}_name`)}</option>
+        {/each}
+      </select>
+    </label>
+    {#if trackId !== easy.id}<p class="muted">{t('ai_line_track_hint')}</p>{/if}
+  {/if}
   <label class="slider">
     {t('ai_line_speed', { n: speed })}
     <input type="range" min="20" max="100" step="10" bind:value={speed} onchange={reset} />
@@ -166,6 +190,11 @@
     display: grid;
     gap: var(--space-1);
     min-height: var(--tap);
+  }
+  .slider select {
+    width: min(100%, 280px);
+    min-height: var(--tap);
+    font: inherit;
   }
   .slider input {
     width: min(100%, 280px);

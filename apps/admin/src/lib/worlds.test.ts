@@ -15,12 +15,18 @@ const en = JSON.parse(
 
 describe('Content → Worlds & courses', () => {
   it('reads every world: the initial set is published, courses are marked', () => {
-    expect(files).toHaveLength(14);
+    expect(files).toHaveLength(15);
     for (const f of files) {
       const w = summariseWorld(f.replace('.json', ''), read(f), en);
+      expect(w.title, f).not.toBe(w.id);
+      // AI-e2b: the twisty line waits for review; the rest are the initial set.
+      if (f === 'twisty-line.json') {
+        expect(w.status, f).toBe('in_review');
+        expect(w.reviewedBy, f).toBeNull();
+        continue;
+      }
       expect(w.status, f).toBe('published');
       expect(w.reviewedBy, f).toBe('Owner (initial set)');
-      expect(w.title, f).not.toBe(w.id);
     }
     expect(summariseWorld('bump-maze', read('bump-maze.json'), en).isCourse).toBe(true);
     expect(summariseWorld('open-floor', read('open-floor.json'), en).isCourse).toBe(false);
