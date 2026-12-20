@@ -22,6 +22,7 @@ const jwt = `${b64url({ alg: 'HS256' })}.${b64url({ sub: USER, amr: [{ timestamp
 
 let sent: { fn: string; body: Record<string, unknown>; auth: string | null }[];
 let may: boolean;
+let open: { bodies: string; outside_sa: boolean } | null;
 let rows: unknown[];
 const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
@@ -30,6 +31,7 @@ const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
   sent.push({ fn, body, auth: new Headers(init?.headers).get('authorization') });
   if (fn === 'may_see_event_names') return Response.json(may);
+  if (fn === 'send_event_names') return Response.json(open);
   if (fn === 'event_display_names') return Response.json(rows);
   return new Response('{}', { status: 404 });
 }) as typeof fetch;
@@ -53,6 +55,7 @@ const locked = async (learner: string, name: string) => {
 beforeEach(async () => {
   sent = [];
   may = true;
+  open = { bodies: 'The district robotics league', outside_sa: false };
   rows = [
     {
       learner_id: THANDI,
@@ -102,8 +105,30 @@ describe('POST /cert/event-names', () => {
     expect(sent.map((s) => s.fn)).toEqual(['may_see_event_names']);
     expect((await post({ competition: 'x', place: 'results' })).status).toBe(400);
     expect((await post({ competition: COMP, place: 'newsletter' })).status).toBe(400);
-    expect((await post({ competition: COMP, place: 'other_body' })).status).toBe(400);
     expect((await post({ competition: COMP, place: 'big_screen' })).status).toBe(200);
     expect((await post({ competition: COMP, place: 'sheets' })).status).toBe(200);
+  });
+
+  it('the names file for another body asks as the organiser first, and says which body', async () => {
+    may = false;
+    const res = await post({ competition: COMP, place: 'other_body' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      bodies: 'The district robotics league',
+      outside_sa: false,
+      names: [{ nickname: 'Rocket', name: 'Thandi M.' }]
+    });
+    expect(sent.map((s) => [s.fn, s.auth])).toEqual([
+      ['send_event_names', `Bearer ${jwt}`],
+      ['event_display_names', 'Bearer service']
+    ]);
+    expect(sent[1]?.body).toEqual({ p_comp: COMP, p_place: 'other_body' });
+  });
+
+  it('a names file that is not open gives no names', async () => {
+    open = null;
+    const res = await post({ competition: COMP, place: 'other_body' });
+    expect(res.status).toBe(403);
+    expect(sent.map((s) => s.fn)).toEqual(['send_event_names']);
   });
 });

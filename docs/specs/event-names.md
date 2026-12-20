@@ -1,6 +1,6 @@
 # Spec: Showing children's names at events
 
-> **Version:** 0.5 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.6 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: competitions (`docs/specs/competitions.md`, nicknames only), event builder (`docs/specs/event-builder.md`), access and profile (`docs/specs/access-and-profile.md`), parent engagement (the parent's channels), legal switches (CLAUDE.md §7).
 
 ## 1. Purpose
@@ -52,6 +52,7 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
+| 0.6 | 2026-12-20 | EN-c2 built: migration 0323 and `POST /cert/event-names` for `other_body`: the organiser downloads the names file for the body the approval names (Yes children only, at the approved level), each download logged (`events.names_sent`) (Claude Code) |
 | 0.5 | 2026-12-20 | EN-c1 built: migration 0322, the lawyer's transfer check recorded by the data protection officer with a reference (audited, once) before a body outside South Africa can be approved; approving without *Sent to another body* needs no check; parents and the organiser are told the body is outside South Africa (Claude Code) |
 | 0.4 | 2026-12-20 | EN-b2 built: names on the big screen and the organiser's printed exports (team list and winners), each asked for its own place; the CSV downloads keep nicknames, since a file leaving the platform is a name sent on (EN-7, EN-c) (Claude Code) |
 | 0.3 | 2026-12-20 | EN-b built: migration 0320, parents' Yes or No per child and event on the account page, an in-app message on approval, names on the event's results for signed-in adults through `POST /cert/event-names` (nicknames unique within the event only), *expired* after the approved days. Big screen, sheets and other channels later (EN-b2, EN-b3) (Claude Code) |

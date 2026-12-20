@@ -7,6 +7,7 @@
   // parent has not said Yes (EN-b). The database checks every rule.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
+  import { bodyNamesCsv } from '../competitions/event-names';
 
   interface Request {
     id: string;
@@ -110,6 +111,35 @@
     );
   }
 
+  // EN-c2: the names file for the body the approval names, through the certificate service,
+  // which checks it and logs each download. Built in memory and handed to the organiser.
+  async function downloadNames() {
+    busy = true;
+    error = '';
+    message = '';
+    try {
+      const r = await client.cert<{ bodies: string; names: { nickname: string; name: string }[] }>(
+        'event-names',
+        { competition: id, place: 'other_body' }
+      );
+      const text = bodyNamesCsv(r.names, [
+        t('comp_names_file_name'),
+        t('comp_names_file_nickname')
+      ]);
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'names-for-other-body.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      message = t('comp_names_file_done').replace('{n}', String(r.names.length));
+    } catch (err) {
+      error = err instanceof AccountError && err.message ? err.message : t('comp_error');
+    } finally {
+      busy = false;
+    }
+  }
+
   const withdraw = () => {
     if (!confirm(t('comp_names_withdraw_confirm'))) return;
     void run(() => client.rpc('withdraw_event_names', { p_comp: id }), t('comp_names_withdrawn'));
@@ -181,6 +211,14 @@
             <p>{data.consented.join(', ')}</p>
           {/if}
           <p class="muted">{t('comp_names_consented_about')}</p>
+          {#if data.live && data.request.places.includes('other_body') && data.request.other_bodies}
+            <div data-testid="names-file">
+              <p>{t('comp_names_file_about').replace('{body}', data.request.other_bodies)}</p>
+              <button class="button" type="button" disabled={busy} onclick={downloadNames}>
+                {t('comp_names_file_download')}
+              </button>
+            </div>
+          {/if}
         {/if}
         {#if open}
           <button class="button secondary" type="button" disabled={busy} onclick={withdraw}>

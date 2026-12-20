@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchEventNames, namedList } from './event-names';
+import { bodyNamesCsv, fetchEventNames, namedList } from './event-names';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -34,5 +34,19 @@ describe('fetchEventNames', () => {
     expect((await fetchEventNames('c1', 'sheets', 't1')).size).toBe(0);
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     expect((await fetchEventNames('c1', 'sheets', 't1')).size).toBe(0);
+  });
+});
+
+describe('bodyNamesCsv (EN-c2)', () => {
+  it('lists names by name with the nickname, safe for spreadsheets', () => {
+    expect(
+      bodyNamesCsv(
+        [
+          { nickname: 'Rocket', name: 'Thandi M.' },
+          { nickname: '=Bolt', name: 'Ayanda, Jr' }
+        ],
+        ['Name', 'Nickname']
+      )
+    ).toBe('Name,Nickname\r\n"Ayanda, Jr",\'=Bolt\r\nThandi M.,Rocket');
   });
 });

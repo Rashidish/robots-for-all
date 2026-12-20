@@ -140,3 +140,54 @@ test('names sent outside South Africa wait for the lawyer’s transfer check (EN
   await expect(page.getByTestId('names-wait-transfer')).toContainText('lawyer');
   await check(page);
 });
+
+test('the organiser downloads the names file for the other body (EN-c2)', async ({ page }) => {
+  mock(page, {
+    switch_on: true,
+    live: true,
+    request: {
+      id: 'r1',
+      status: 'approved',
+      justification: 'Our winners go on to the district final, which registers first names.',
+      places: ['results', 'other_body'],
+      name_level: 'first',
+      days: 90,
+      other_bodies: 'The district robotics league',
+      outside_sa: false,
+      decision_reason: 'District final',
+      names_until: '2027-02-01T10:00:00Z',
+      transfer_check: null
+    }
+  });
+  const asked: unknown[] = [];
+  await page.route('**/cert/event-names', async (route) => {
+    asked.push(route.request().postDataJSON());
+    await route.fulfill({
+      json: {
+        bodies: 'The district robotics league',
+        outside_sa: false,
+        names: [{ nickname: 'Rocket', name: 'Thandi' }]
+      }
+    });
+  });
+  await page.goto(`/competitions/names/?c=${ID}`);
+  const file = page.getByTestId('names-file');
+  await expect(file).toContainText('The district robotics league');
+  await check(page);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    file.getByRole('button', { name: 'Download the names file' }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe('names-for-other-body.csv');
+  const text = await new Promise<string>((resolve, reject) => {
+    void download.createReadStream().then((s) => {
+      let out = '';
+      s.on('data', (c: Buffer) => (out += c.toString()));
+      s.on('end', () => resolve(out));
+      s.on('error', reject);
+    });
+  });
+  expect(text).toBe('Name,Nickname\r\nThandi,Rocket');
+  await expect(page.getByRole('status')).toContainText('Downloaded: 1 names');
+  expect(asked).toEqual([{ competition: ID, place: 'other_body' }]);
+});

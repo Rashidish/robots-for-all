@@ -11,7 +11,12 @@ const labels = Object.fromEntries(
     .filter(([key]) => key.startsWith('comp_'))
     .map(([key, message]) => [
       key,
-      (message as (i: Record<string, string>) => string)({ date: '{date}', n: '{n}', all: '{all}' })
+      (message as (i: Record<string, string>) => string)({
+        date: '{date}',
+        n: '{n}',
+        all: '{all}',
+        body: '{body}'
+      })
     ])
 );
 ---

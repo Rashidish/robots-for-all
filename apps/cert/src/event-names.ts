@@ -5,6 +5,11 @@
 //                          by the nickname the results show. Only for a signed-in adult who may
 //                          see the event's results (the database checks it, as that person),
 //                          only for a place the approval lists, while the event shows names.
+//   POST /cert/event-names {competition, place: 'other_body'}  the names file for the body the
+//                          approval names (EN-c2, migration 0323): only for the event's
+//                          organiser, asked as them through send_event_names, which checks the
+//                          approval (and, outside South Africa, the lawyer's transfer check) and
+//                          logs each download. Answers with the body as well as the names.
 // The database hands out locked names only (event_display_names, service only); they are opened
 // here in memory and never logged, cached or echoed. Every answer is no-store.
 import { decryptName, fromBytea } from './crypto';
@@ -13,6 +18,8 @@ import { type Deps, type Env, rpc } from './handler';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** The places a page asks for here (EN-8): the results, the big screen and printed sheets. */
 export const DISPLAY_PLACES = ['results', 'big_screen', 'sheets'] as const;
+/** The names file for another body (EN-7): the organiser's only. */
+export const BODY_PLACE = 'other_body';
 
 const reply = (status: number, body: unknown = null): Response =>
   new Response(body === null ? null : JSON.stringify(body), {
@@ -56,17 +63,32 @@ export async function eventNames(
   const competition = body['competition'];
   const place = body['place'];
   if (typeof competition !== 'string' || !UUID.test(competition)) return fail(400, 'which event?');
-  if (!DISPLAY_PLACES.some((p) => p === place)) return fail(400, 'which place?');
-  // Asked as the person: may they see this event's results at all?
-  const may = await rpc<boolean>(
-    env,
-    deps,
-    'may_see_event_names',
-    { p_comp: competition },
-    who.token
-  );
-  if (!may.ok) return fail(may.status, may.message);
-  if (may.body !== true) return reply(200, { names: [] });
+  let extra: Record<string, unknown> = {};
+  if (place === BODY_PLACE) {
+    // Asked as the organiser: is the file open, and to which body? The database logs it.
+    const send = await rpc<{ bodies: string; outside_sa: boolean } | null>(
+      env,
+      deps,
+      'send_event_names',
+      { p_comp: competition },
+      who.token
+    );
+    if (!send.ok) return fail(send.status, send.message);
+    if (!send.body) return fail(403, 'the names file is not open for this event');
+    extra = { bodies: send.body.bodies, outside_sa: send.body.outside_sa };
+  } else {
+    if (!DISPLAY_PLACES.some((p) => p === place)) return fail(400, 'which place?');
+    // Asked as the person: may they see this event's results at all?
+    const may = await rpc<boolean>(
+      env,
+      deps,
+      'may_see_event_names',
+      { p_comp: competition },
+      who.token
+    );
+    if (!may.ok) return fail(may.status, may.message);
+    if (may.body !== true) return reply(200, { names: [] });
+  }
   const r = await rpc<Row[]>(env, deps, 'event_display_names', {
     p_comp: competition,
     p_place: place
@@ -84,5 +106,5 @@ export async function eventNames(
       // A name that does not open is left as the nickname, never guessed.
     }
   }
-  return reply(200, { names });
+  return reply(200, { ...extra, names });
 }

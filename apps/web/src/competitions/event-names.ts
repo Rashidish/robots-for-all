@@ -33,3 +33,22 @@ export function namedList(list: unknown, names: Map<string, string>): unknown {
     .map((n) => names.get(n) ?? n)
     .join(', ');
 }
+
+/**
+ * The names file for another body (EN-c2, EN-7): one row per child whose parent said Yes, with
+ * the nickname the results show and the name at the approved level. Built in memory for the
+ * organiser to send on; nothing is kept on the phone.
+ */
+export function bodyNamesCsv(
+  names: { nickname: string; name: string }[],
+  header: [string, string]
+): string {
+  const cell = (v: string) => {
+    const safe = /^[=+\-@]/.test(v) ? `'${v}` : v;
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const rows = [...names].sort((a, b) => a.name.localeCompare(b.name));
+  return [header, ...rows.map((n) => [n.name, n.nickname])]
+    .map((r) => r.map(cell).join(','))
+    .join('\r\n');
+}
