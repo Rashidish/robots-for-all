@@ -6,6 +6,7 @@
   // do what, refuses learners, and refuses everything while the inventory module is off.
   import { onMount } from 'svelte';
   import { browserClient } from '../account/client';
+  import InventoryBoards from './InventoryBoards.svelte';
   import {
     BROKEN_REASONS,
     CARE_STATES,
@@ -654,6 +655,7 @@
       {#if shown.items.length === 0}
         <p>{t('inventory_empty')}</p>
       {/if}
+      <InventoryBoards {client} {labels} {org} {offline} />
       {#each grouped(shown.items, partName) as g (g.kind)}
         <section class="group">
           <h2>{t(`inventory_group_${g.kind}`)}</h2>

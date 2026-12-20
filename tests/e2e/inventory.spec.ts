@@ -63,6 +63,7 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
         })
       ];
   let n = 0;
+  let spare = false;
   await page.addInitScript(() => {
     localStorage.setItem(
       'rfa-session',
@@ -106,6 +107,36 @@ async function fake(page: Page, calls: { fn: string; body: unknown }[], admin = 
         })
       );
       return route.fulfill(json(`new${n}`));
+    }
+    if (fn === 'inventory_boards') {
+      return route.fulfill(
+        json([
+          {
+            id: 'b1',
+            code: 'B-3FA9C2',
+            model: 'microbit',
+            first_seen: '2026-11-02',
+            last_seen: '2026-12-15',
+            class_name: 'Grade 5',
+            status: spare ? 'spare' : 'in_use',
+            may_change: admin
+          },
+          {
+            id: 'b2',
+            code: 'B-7KQ2MX',
+            model: 'pico',
+            first_seen: '2026-11-04',
+            last_seen: '2026-12-01',
+            class_name: null,
+            status: 'stolen',
+            may_change: admin
+          }
+        ])
+      );
+    }
+    if (fn === 'inventory_board_spare') {
+      spare = body['p_spare'] === true;
+      return route.fulfill(json(null));
     }
     if (fn === 'inventory_count') {
       const it = items.find((i) => i.id === body['p_item']);
@@ -240,6 +271,28 @@ test('a teacher changes only their own class’s items', async ({ page }) => {
   await expect(shared.getByRole('button', { name: 'Change' })).toHaveCount(0);
   await expect(mine.getByRole('button', { name: 'Change' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove' })).toHaveCount(0);
+});
+
+test('boards by code with their last class and status; the admin marks one spare (IN-b1)', async ({
+  page
+}) => {
+  const calls: { fn: string; body: unknown }[] = [];
+  await fake(page, calls);
+  await page.goto('/inventory/');
+  const boards = page.getByTestId('inventory-boards');
+  await expect(boards.getByText('B-3FA9C2')).toBeVisible();
+  await expect(boards).toContainText('last used in Grade 5');
+  await expect(boards.getByTestId('inventory-boards-counts')).toHaveText('In use: 1 · Stolen: 1');
+  await boards.getByRole('button', { name: 'Mark as spare' }).click();
+  await expect(boards.getByTestId('inventory-boards-counts')).toHaveText('Spare: 1 · Stolen: 1');
+  expect(calls.find((c) => c.fn === 'inventory_board_spare')?.body).toEqual({
+    p_org: 'o1',
+    p_board: 'b1',
+    p_spare: true
+  });
+  // A stolen board has no button here: reports live on Your account.
+  await expect(boards.getByRole('button')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > 360)).toBe(false);
 });
 
 test('signed out, the page asks an adult to sign in', async ({ page }) => {

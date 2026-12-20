@@ -9,16 +9,17 @@ import { moduleShown } from '../../site';
 import { getCatalogue } from '../../parts/load';
 
 const open = moduleShown('inventory') || __RFA_SHOW_DRAFTS__;
-const words = m as unknown as Record<string, () => string>;
+// `{n}` stays as written, for the page to fill in.
+const words = m as unknown as Record<string, (i: Record<string, string>) => string>;
 const labels = Object.fromEntries(
   Object.entries(words)
     .filter(([key]) => key.startsWith('inventory_'))
-    .map(([key, message]) => [key, message()])
+    .map(([key, message]) => [key, message({ n: '{n}' })])
 );
 const partNames = Object.fromEntries(
   [...(await getCatalogue()).keys()].map((id) => [
     id,
-    words[`part_${id.replace(/-/g, '_')}_name`]?.() ?? id
+    words[`part_${id.replace(/-/g, '_')}_name`]?.({}) ?? id
   ])
 );
 ---

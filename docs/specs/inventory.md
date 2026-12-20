@@ -1,6 +1,6 @@
 # Spec: Inventory (boards, kits, parts, consumables and tools)
 
-> **Version:** 0.9 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
+> **Version:** 0.10 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-15, planning chat)
 > Depends on: the electronics lab board IDs and lost boards (`docs/specs/electronics-lab.md` EL-37 to EL-47), the parts catalogue (`docs/specs/robot-parts-next.md`), the kit store (`docs/specs/kit-store.md`), modules (`docs/specs/modules.md`), impact reporting.
 
 ## 1. Purpose
@@ -57,6 +57,7 @@ A lost report used to find a person (EL-43 misuse check); a learner's name in a 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-20 | IN-b1 (migration 0339): boards on the inventory page by code, model, class last used in, last seen and status (in use, spare, lost, stolen, broken); the admin marks spare or in use, logged; reports stay on Your account → Boards |
 | 0.9 | 2026-12-18 | Board care BC-7 (migration 0273): kits and boards carry a care check (anti-static bag, case, battery holder: there and fine, missing, damaged or not part of the kit) and a broken item says why (short, power, static, dropped, water, cable, unknown); the stock take asks both on each step when online (`inventory_care`, logged with the stock take). Why boards break is counted monthly as `care_broken` |
 | 0.8 | 2026-12-16 | IN-c2 built (migration 0245): My inventory asks once where to keep it when storing is open; stored lists live on the account behind the `inventory.individual_stored` sub-switch (site switch `inventory_stored`), which starts off. Moving either way copies first, then deletes from the old place. While off, a stored list stays readable for export, moving to the phone and deletion. Deleted with the account; never counted or joined to the board register. Lesson readiness (IN-c3) still reads only what is on the phone |
 | 0.7 | 2026-12-16 | IN-c4 built (migration 0244): `inventory_kits` (kits held that aren't broken, by source: bought, sponsored, donated, made) and `inventory_organisations` counted once a month into impact reports, kits held into foundation reports; the minimum group size of 10 applies. My inventory (on the phone or, later, stored) is never counted. Boards in use already come from the board register (EL-40) |
