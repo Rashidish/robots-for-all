@@ -1,0 +1,105 @@
+# Spec: Partners and funders register (automation first)
+
+> **Version:** 0.1 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
+> **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
+> Builds on: back office (`docs/specs/back-office.md`), modules (`docs/specs/modules.md`), notify Worker's email intake (RS-g4a, Email Routing), newsletter and News intake ideas (`docs/specs/newsletter.md`), impact reporting (`docs/specs/impact-reporting.md`), foundations (`docs/specs/foundations.md`), event builder sponsors (EV-58, CPT-7).
+
+## 1. Purpose
+
+Keep an up-to-date list of the foundations, companies, government bodies and international funders interested in STEM education in South Africa, and of their funding calls, with as little hand work as possible. **Automation first**; one human step a week. **No AI calls for now** (owner, 2026-12-20): everything below works with feeds, page watching, keyword rules and simple pattern matching. AI features are listed in §9 and stay off behind a switch until the owner turns them on.
+
+## 2. Owner decisions (2026-12-20)
+
+1. Free and public sources only (no paid directories for now).
+2. Automation first: collectors, sorting, upkeep and reminders run on their own; a person approves new entries and sends anything that goes out.
+3. No AI calls for now.
+
+## 3. Records
+
+| ID | Requirement |
+|---|---|
+| FR-1 | **Organisation:** name, website, kind, what they give, fit tags, where they fund, how to apply, what they need from us (PBO and section 18A, NPO number, B-BBEE certificate, audited statements), status, priority score, and for every fact its **source link, date found and date last checked**. |
+| FR-2 | **Opportunity:** one funding call or sponsorship chance linked to an organisation: title, amount range, deadline, what it pays for, eligibility, link, status (open, closed, applied, won, lost). |
+| FR-3 | **Contact:** role-based only (for example *CSI manager*, a business email or form link). Named people are stored only after the lawyer agrees the purpose and legal basis (lawyer review §3.11). |
+| FR-4 | **Activity:** every touch: email sent, meeting, proposal sent, report due, decision, with dates and a note. |
+
+## 4. Labels and grouping
+
+| ID | Requirement |
+|---|---|
+| FR-5 | **Kind:** corporate CSI; private foundation or trust; government or statutory (lottery, SETAs, science department); international funder; university or research partner; fellow non-profit; in-kind partner (devices, cloud, data, printing). |
+| FR-6 | **What they give:** grants, sponsorship (events, kits, tickets), in-kind goods, volunteers, distribution to schools, endorsement. |
+| FR-7 | **Fit tags:** Foundation Phase coding, robotics kits, teacher training, events and competitions, AI and digital skills, rural and township schools, girls in STEM, disability inclusion; edited in the back office. |
+| FR-8 | **Where:** a province, national, Africa or global. **Eligibility:** what we must have first, so lists can show *ready now* or *after registration*. |
+| FR-9 | **Pipeline stage:** To check → Researched → Contacted → Meeting → Proposal sent → Funded → Reporting → Renewal, or Declined (reason and a *try again* date). |
+| FR-10 | **Priority score** = fit (1–5) × size (1–5) × likelihood (1–5), worked out by rules: fit from matching fit tags, size from the amount range, likelihood from eligibility met, a past touch, and past giving to similar groups; the owner can override any part. |
+
+## 5. Collectors (no AI)
+
+| ID | Requirement |
+|---|---|
+| FR-11 | **Feed reader:** RSS and Atom feeds of funders, grant aggregators, government calls and education news, listed in the back office; new items become *to check* cards. |
+| FR-12 | **Page watcher:** a list of watched pages (funders' CSI and *how to apply* pages, the lottery's and SETAs' calls); fetched weekly, and a change in the page's text makes a *to check* card showing what changed. Respects each site's robots rules and terms; never logs in; no paid or members-only directories. |
+| FR-13 | **Funding inbox:** `funding@robotsforall.org.za` through Email Routing into the notify Worker's email handler (as `alerts@`, RS-g4a): funder newsletters it subscribes to are split into items; DKIM and SPF must pass for a listed sender. |
+| FR-14 | **Keyword rules:** each item is matched against the fit-tag keywords and the kind keywords (edited in the back office); items with no match are dropped into a weekly *low match* list rather than the queue. Dates and rand amounts are picked out by patterns (for example *closing date*, *deadline*, *R 500 000*). |
+| FR-15 | **Uploads and links:** staff upload a PDF or paste a link (an annual report, a magazine like Hello World); organisation names are found by matching against the register and a list of known funder names, and new names are offered as *to check* cards with the page they came from. |
+| FR-16 | **Platform signals:** foundations, kit and ticket sponsors, event sponsors and outside organisers who sign up with us are added as organisations automatically (with their consent at sign-up), linked to their workspace. |
+| FR-17 | **Duplicates** are merged by website domain and normalised name; the merge keeps every source. |
+
+## 6. The human step
+
+| ID | Requirement |
+|---|---|
+| FR-18 | **Weekly approval queue:** *to check* cards, highest score first, each with its source link and what was found; **keep**, **reject** (with a reason, so the rule can be tuned) or **snooze**. Nothing enters the register's lists until kept. |
+| FR-19 | **Nothing is sent automatically.** Letters and proposals are made from templates (FR-24) and sent by a person. |
+
+## 7. Upkeep and reminders
+
+| ID | Requirement |
+|---|---|
+| FR-20 | **Re-checks:** every kept organisation's source pages are re-checked every 90 days; a dead link or changed page flags the record for a look. |
+| FR-21 | **Deadline reminders** at 30, 14 and 3 days before an opportunity's deadline. |
+| FR-22 | **The pipeline moves itself** on events: *Proposal sent* when a proposal is sent from the register, *Funded* when money is marked received, *Reporting* when a report date is set, *Renewal* 60 days before a grant ends. |
+| FR-23 | **Reports owed:** a funder's report is pre-filled from our impact reports (counts only, groups under 10 hidden, impact reporting rules) as a template for a person to finish. |
+| FR-24 | **Templates and a facts library:** our mission, impact numbers (live from impact reporting), kit costs, budgets and short descriptions of each programme, merged into letter and proposal templates by simple fields (no AI). |
+| FR-25 | **Weekly digest** to the owner (in-app inbox, email or WhatsApp as the owner sets): the top 10 new cards, deadlines this month, follow-ups due, reports owed. |
+
+## 8. Views
+
+| ID | Requirement |
+|---|---|
+| FR-26 | **This month** (deadlines in the next 30 days); **pipeline board** (cards by stage); **by theme** (fit tag, kind and region filters, for example teacher training in Gauteng); **reports due**; **ready now** against **after registration**. CSV export for the owner. |
+
+## 9. Later: AI features (off)
+
+| ID | Requirement |
+|---|---|
+| FR-27 | Behind the back-office switch `funders_ai` (off; not built now): AI reading of annual reports and articles to pull out focus, spend and how to apply; AI tagging and scoring; AI drafts of letters and reports from the facts library. When built: through the helper service with a monthly cap, every fact with its source link and a confidence level, and a person still approves and sends. |
+
+## 10. Threat and privacy notes
+
+- **Business data only** at first: organisations and role-based contacts. Named people wait for the lawyer (§3.11). An opt-out on every message we send.
+- **No scraping** of paid or members-only sites; robots rules and terms respected; fetches rate-limited and identified as Robots For All.
+- **Wrong facts:** every fact keeps its source link and date; nothing is kept without a person's approval; deadlines are shown with their source.
+- **Access:** back-office roles only (owner and a *fundraising* role); every change in the audit log.
+
+## 11. Acceptance criteria
+
+1. A feed item mentioning "coding" and "Foundation Phase" with "closing date 31 March" becomes a *to check* card tagged Foundation Phase coding with the deadline filled in.
+2. A watched page that changes makes a card showing the changed text; an unchanged page makes none.
+3. Two cards for the same website domain merge into one organisation with both sources.
+4. A kept opportunity with a deadline sends reminders at 30, 14 and 3 days.
+5. Marking a grant as funded moves it to *Funded*; setting a report date moves it to *Reporting* and pre-fills the report from impact counts.
+6. No AI call is made anywhere in the register while `funders_ai` is off (test).
+
+## 12. Work plan (queued in `docs/next.md`)
+
+- FR-a: records, labels, pipeline, priority score, views, approval queue, back-office role (FR-1 to FR-10, FR-17 to FR-19, FR-26).
+- FR-b: collectors: feeds, page watcher, funding inbox, keyword and pattern rules, uploads, platform signals (FR-11 to FR-16).
+- FR-c: upkeep, reminders, templates and facts library, report pre-fill, weekly digest (FR-20 to FR-25).
+
+## Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-20 | First draft from the planning chat (owner, 2026-12-20: free sources, automation first, no AI calls for now) |
