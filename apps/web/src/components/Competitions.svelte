@@ -129,6 +129,14 @@
   let galleries = $state<Record<string, boolean>>({});
   // Event builder EV-41: the tickets panel loads only when opened (or the event's own link).
   let ticketsOpen = $state<Record<string, boolean>>({});
+  // EV-k2a: the events with a programme get a Programme link on their cards.
+  let withProgramme = $state<readonly string[]>([]);
+  // EV-k3a: and the events with stands an Exhibition link.
+  let withExhibition = $state<readonly string[]>([]);
+  // EV-k3b: and the events whose shifts this adult runs or works a Shifts link.
+  let withShifts = $state<readonly string[]>([]);
+  // EV-k3c: and the events whose survey this person can answer (or runs) a Feedback link.
+  let withFeedback = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -194,6 +202,22 @@
       listed = sortListed(await client.rpc<ListedCompetition[]>('competitions_list'));
       void loadPaused(listed.map((c) => c.id));
       void loadRounds(roundIds(listed));
+      void client
+        .rpc<string[]>('events_with_programme')
+        .then((ids) => (withProgramme = ids ?? []))
+        .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_exhibition')
+        .then((ids) => (withExhibition = ids ?? []))
+        .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_shifts')
+        .then((ids) => (withShifts = ids ?? []))
+        .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_feedback')
+        .then((ids) => (withFeedback = ids ?? []))
+        .catch(() => undefined);
       return;
     }
     // Signed out: public competitions only, without a token.
@@ -204,6 +228,24 @@
     });
     listed = res.ok ? sortListed((await res.json()) as ListedCompetition[]) : [];
     void loadRounds(roundIds(listed));
+    void fetch('/db/rest/v1/rpc/events_with_programme', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(
+        async (r) => (withProgramme = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
+      )
+      .catch(() => undefined);
+    void fetch('/db/rest/v1/rpc/events_with_exhibition', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}'
+    })
+      .then(
+        async (r) => (withExhibition = r.ok ? (((await r.json()) as string[] | null) ?? []) : [])
+      )
+      .catch(() => undefined);
   }
 
   async function loadMine() {
@@ -440,6 +482,18 @@
             </button>
             {#if ticketsOpen[c.id]}<BuyTickets id={c.id} {labels} />{/if}
           {/if}
+          {#if withProgramme.includes(c.id)}
+            <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link')}</a></p>
+          {/if}
+          {#if withExhibition.includes(c.id)}
+            <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link')}</a></p>
+          {/if}
+          {#if withShifts.includes(c.id)}
+            <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link')}</a></p>
+          {/if}
+          {#if withFeedback.includes(c.id)}
+            <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link')}</a></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -519,6 +573,10 @@
         {#if c.visibility === 'public' && (c.status === 'draft' || c.status === 'open')}
           <p><a href={`tickets/?c=${c.id}`}>{t('comp_tkt_link')}</a></p>
           <p><a href={`services/?c=${c.id}`}>{t('comp_svc_link')}</a></p>
+          <p><a href={`programme/?c=${c.id}`}>{t('comp_prog_link_edit')}</a></p>
+          <p><a href={`exhibition/?c=${c.id}`}>{t('comp_exh_link_edit')}</a></p>
+          <p><a href={`shifts/?c=${c.id}`}>{t('comp_shift_link_edit')}</a></p>
+          <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link_edit')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

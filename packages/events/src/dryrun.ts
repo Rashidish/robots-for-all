@@ -729,7 +729,16 @@ const KNOWN = new Set([
   'qualifying',
   'knockout_score',
   'branding',
-  'exports'
+  'exports',
+  // The programme and the stream link don't change the day's runs or scores: nothing to play.
+  'programme',
+  'stream_link',
+  // Stands are judged on their own pages, apart from the day's runs (EV-k3a).
+  'exhibition',
+  // Shifts are the staff's roster, apart from the day's runs (EV-k3b).
+  'volunteer_shifts',
+  // The survey comes after the event and changes nothing in it (EV-k3c).
+  'feedback_survey'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */

@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.24 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.25 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -42,7 +42,7 @@
 Mint teal is not used (owner, 2026-12-06: learners see petrol).
 
 ### 2.3 Small tags
-The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`.
+The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`. **On the public home page and the foundation page** (owner, 2026-12-20) these pastels, petrol 3 `#74B9BD`/`#0B2E33` and gold tint `#FFE7A3`/`#3B2E05` are also the icon squares on tiles and cards and the step numbers, always with their deep colour (`docs/design/home-page.md`, `docs/design/foundation-page.md`).
 
 ### 2.4 Dark mode
 Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
@@ -143,8 +143,9 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
-| 1.24 | 2026-12-20 | Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
-| 1.23 | 2026-12-20 | Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF) |
+| 1.25 | 2026-12-20 | Owner (The Build design): serif widened to newsletters and motion pieces (Georgia, Cambria, Times New Roman); the night palette; section tabs and magazine rules; the parts masthead as a newsletter-only lockup |
+| 1.24 | 2026-12-20 | Owner: editorial serif for the STEM Brief only (headlines, standfirsts, pull quotes; device fonts Georgia/Cambria/Noto Serif; Noto Serif embedded in the PDF) |
+| 1.23 | 2026-12-20 | Owner: the new public home page (`docs/design/home-page.md`): pastels, petrol 3 and gold tint as icon squares and step numbers there and on the foundation page; About and the language tiles move from under the banner (1.11) to the footer and Menu |
 | 1.22 | 2026-12-18 | Two icons for the home tiles (AI Lab AI-1, AI-2): Cyber = `shield`, AI Lab = `brain`; 34 icons |
 | 1.21 | 2026-12-17 | Two icons for the Junior screens' frame (junior-tab JT-5, JT-6): Say it again = `volume-2`, For grown-ups = `lock`; 32 icons |
 | 1.20 | 2026-12-17 | Five icons for the Junior tab (junior-tab JT-1, JT-4): Junior = `smile`, Stories = `book-open`, Build = `scissors`, Parts = `puzzle`, Stay safe = `shield-check` (Code and Badges keep theirs); 30 icons |

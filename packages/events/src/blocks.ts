@@ -59,6 +59,11 @@ export interface Block<S extends z.ZodTypeAny = z.ZodTypeAny> {
   feeds: readonly string[];
   /** What it records. */
   records: readonly string[];
+  /**
+   * The module that switches it for each kind of organiser and organisation (EV-50), when it has
+   * its own; the database holds the same (event_services.module).
+   */
+  module?: string;
   /** Blocks this one needs in the same template (each by id). */
   requires: readonly string[];
   /** Blocks it can't share a template with. */
@@ -1052,3 +1057,125 @@ export const exportsBlock = block({
 });
 
 LIBRARY.push(branding, awardsV2, certificatesV2, exportsBlock);
+
+// --- New blocks (EV-58), first set: programme and stream link (EV-k2a) --------------------------
+
+/** How many rooms and sessions a programme can have (the database checks the same). */
+export const PROGRAMME_LIMITS = { rooms: 30, sessions: 200, speakers: 6 } as const;
+
+export const programme = block({
+  id: 'programme',
+  version: 1,
+  role: 'event_day',
+  about:
+    "The event's programme: rooms with a capacity, and sessions with a start and end time, a room and up to six speakers (adults, or a team's nickname). Anyone who can see the event sees the agenda; a room can't hold two sessions at once.",
+  screens: ['programme (organiser)', 'agenda (public)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ['rooms', 'sessions and their speakers'],
+  module: 'event_programme',
+  requires: ['registration'],
+  excludes: [],
+  settings: z
+    .object({
+      // Shown on the event's card and the big screen's "Now and next" when on.
+      now_and_next: z.boolean()
+    })
+    .strict()
+});
+
+export const streamLink = block({
+  id: 'stream_link',
+  version: 1,
+  role: 'event_day',
+  about:
+    "A link to the organiser's own live stream for a hybrid event (https only). It opens on the stream's own site and is never embedded on our pages.",
+  screens: ['stream link (organiser)', 'Watch the stream link (public)'],
+  uses: ['organiser'],
+  children: false,
+  feeds: [],
+  records: ["the stream's address"],
+  module: 'event_stream',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(programme, streamLink);
+
+// --- New blocks (EV-58), second set: exhibitions with stand judging and people's choice (EV-k3a)
+
+/** How many stands and criteria an exhibition can have (the database checks the same). */
+export const EXHIBITION_LIMITS = { stands: 200, criteria: 8, maxPoints: 20 } as const;
+
+export const exhibition = block({
+  id: 'exhibition',
+  version: 1,
+  role: 'scoring',
+  about:
+    "An exhibition: stands (a team's, or an exhibitor's), judged with the organiser's rubric (up to eight criteria, each 0 to its maximum), and a people's choice vote: one vote per pass checked in at the event, never for your own team's stand. Results show once the organiser publishes them.",
+  screens: [
+    'stands and rubric (organiser)',
+    'judge: stand scores',
+    "stands and people's choice (public)"
+  ],
+  uses: ['organiser', 'judge'],
+  children: false,
+  feeds: [],
+  records: ['stands', "each judge's stand scores", "one people's choice vote per pass"],
+  module: 'event_exhibition',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(exhibition);
+
+// --- New blocks (EV-58), third set: volunteer shifts and rosters (EV-k3b)
+
+/** How many shifts an event has and people a shift needs (the database checks the same). */
+export const SHIFT_LIMITS = { shifts: 100, needed: 50, hours: 16 } as const;
+
+export const volunteerShifts = block({
+  id: 'volunteer_shifts',
+  version: 1,
+  role: 'event_day',
+  about:
+    "Volunteer shifts and the roster: the organiser's jobs at set times, each needing a number of people. The event's staff take a shift or give it up; the organiser puts staff on and takes them off. Never more people than a shift needs, never two shifts at once; only the organiser sees who is on each.",
+  screens: ['shifts and roster (organiser)', 'my shifts (staff)'],
+  uses: ['organiser', 'judge'],
+  children: false,
+  feeds: [],
+  records: ['shifts', 'who is on each shift'],
+  module: 'event_shifts',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(volunteerShifts);
+
+// --- New blocks (EV-58), fourth set: the feedback survey (EV-k3c)
+
+/** How many questions a survey has and choices a question (the database checks the same). */
+export const FEEDBACK_LIMITS = { questions: 10, choices: 5, text: 300 } as const;
+
+export const feedbackSurvey = block({
+  id: 'feedback_survey',
+  version: 1,
+  role: 'results',
+  about:
+    "A feedback survey after the event: up to ten questions (stars, a choice, or a short text for adults only), answered once each by people who were there (an adult's checked-in pass, a learner on a checked-in team). Children never get a text question. Answers are anonymous: the organiser sees counts, averages and the adults' texts, never who answered.",
+  screens: ['survey questions and results (organiser)', 'the survey (people who were there)'],
+  uses: ['organiser'],
+  children: true,
+  feeds: [],
+  records: ['survey questions', 'anonymous answers'],
+  module: 'event_feedback',
+  requires: ['registration'],
+  excludes: [],
+  settings: z.object({}).strict()
+});
+
+LIBRARY.push(feedbackSurvey);
