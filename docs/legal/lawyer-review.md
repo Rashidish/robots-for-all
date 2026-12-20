@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.50 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.51 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -237,6 +237,8 @@ A private back-office register of organisations that fund or partner in STEM edu
 
 To report active users by place, our sign-in service reads the area Cloudflare derives from each signed-in request's IP address (country, region, city), adds one to that area's count for the month, and keeps nothing else: no IP address, no area and no time is stored against the person, only a *counted this month* flag. Suburbs come only from a user's school, centre or club address, never from the IP; nothing is reported below suburb or for groups under 10. No GPS and no location permission. **For the lawyer:** whether reading the IP-derived area for a moment, without storing it, is processing of personal information under POPIA (children included) that needs mention in the privacy notice or consent; whether counts at city and suburb level with a minimum group of 10 are de-identified; anything for users outside South Africa. **Switch:** none proposed (nothing personal is stored); the lawyer may ask for one.
 
+**Added (owner, 2026-12-20; IR-36 to IR-41):** devices that aren't signed in are counted once a month (visited, active, registered) using a note kept only in the browser's own storage, and lesson and tool use and learning actions are sent as one daily batch of counts with no ID. Physical boards are counted by reading a board's ID, scrambling it with a code that changes monthly, counting distinct values on the server and then deleting the values and the code; expansion boards are counted by the driver flashed with them. **For the lawyer:** whether the browser note needs consent or a cookie-style notice under POPIA or ECTA (it is never sent); whether a monthly scrambled board ID, deleted after counting, is personal information; the privacy notice wording for all of these counts.
+
 ## 4. Outcomes (filled in after the review)
 
 | Item | Lawyer's advice | Change we made (PR) | Signed off |
@@ -310,3 +312,4 @@ To report active users by place, our sign-in service reads the area Cloudflare d
 | 0.48 | 2026-12-20 | §3.7: newsletter sign-up consent wording ("I am 18 or older, and I agree…"; newsletter NL-41) |
 | 0.49 | 2026-12-20 | §3.3: licences per school or site only for every buyer, priced by enrolment size band (owner); outline v3.1 added as `docs/legal/foundation-licence-outline.md` |
 | 0.50 | 2026-12-20 | §3.12: active users by place from the request's IP area, counts only |
+| 0.51 | 2026-12-20 | §3.12: devices not signed in, use counts and board counts added |
