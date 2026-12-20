@@ -269,6 +269,9 @@ export const MODULES: readonly ModuleDef[] = [
   // the owner sets the prices (EV-47).
   m({ id: 'event_checkin_qr', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({ id: 'event_tickets', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  // EV-k2a: the programme and stream link blocks (migration 0294).
+  m({ id: 'event_programme', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
+  m({ id: 'event_stream', group: 'competitions', kind: 'addon', dependsOn: ['competitions'] }),
   m({
     id: 'event_door_sales',
     group: 'competitions',

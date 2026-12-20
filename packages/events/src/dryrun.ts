@@ -729,7 +729,10 @@ const KNOWN = new Set([
   'qualifying',
   'knockout_score',
   'branding',
-  'exports'
+  'exports',
+  // The programme and the stream link don't change the day's runs or scores: nothing to play.
+  'programme',
+  'stream_link'
 ]);
 
 /** True when every block in the library can be played (the tests keep this so). */
