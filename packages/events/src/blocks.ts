@@ -1221,7 +1221,7 @@ export const impactReport = block({
 
 LIBRARY.push(impactReport);
 
-// --- New blocks (EV-58), sixth set: hackathons (EV-k3e; demo slots next)
+// --- New blocks (EV-58), sixth set: hackathons (EV-k3e; demo slots EV-k3f)
 
 /** What a learner likes doing most, for team forming (migration 0300). */
 export const HACKATHON_STRENGTHS = ['build', 'code', 'design', 'present'] as const;
@@ -1232,12 +1232,17 @@ export const hackathon = block({
   version: 1,
   role: 'entry',
   about:
-    "A hackathon: the organiser's brief and a hand-in window inside the event's dates. Learners pick what they like doing most (build, code, design or present) and their teacher forms balanced teams inside the class, never across schools. A team hands in its project (photos, code, notes) through the submission kit inside the window, and judges see the hand-ins.",
-  screens: ['hackathon (organiser, teacher, learner)', 'hand in'],
+    "A hackathon: the organiser's brief and a hand-in window inside the event's dates. Learners pick what they like doing most (build, code, design or present) and their teacher forms balanced teams inside the class, never across schools. A team hands in its project (photos, code, notes) through the submission kit inside the window, and judges see the hand-ins. The organiser makes demo slots; teachers book one for each of their teams.",
+  screens: ['hackathon (organiser, teacher, learner)', 'hand in', 'demo slots'],
   uses: ['organiser', 'judge'],
   children: true,
   feeds: [],
-  records: ['the brief and hand-in window', "each learner's strength", "each team's hand-ins"],
+  records: [
+    'the brief and hand-in window',
+    "each learner's strength",
+    "each team's hand-ins",
+    'demo slots and the team in each'
+  ],
   module: 'event_hackathon',
   requires: ['registration'],
   excludes: [],

@@ -187,4 +187,64 @@ describe('the hackathon block (EV-58)', () => {
     expect((await hack(LEAD))?.brief).toBeNull();
     await expect(save(-1, 3)).rejects.toThrow(/switched off/);
   });
+
+  it('the organiser makes demo slots; a teacher books one for their own team', async () => {
+    const team = async (name: string, members: string[]) =>
+      (
+        await one(
+          t.as<{ id: string }>(
+            TEACHER,
+            `select public.save_competition_team(null, $1, $2, $3, $4::uuid[]) as id`,
+            [comp, klass, name, `{${members.join(',')}}`]
+          )
+        )
+      ).id;
+    const bolts = await team('Bolts', [zee]);
+    const nuts = await team('Nuts', [amo]);
+    const make = (who: string, first: string, count: number) =>
+      t.as(who, `select public.make_demo_slots($1, $2::timestamptz, 10, 5, $3, 'Main hall')`, [
+        comp,
+        first,
+        count
+      ]);
+    await expect(make(TEACHER, inDays(1), 3)).rejects.toThrow(/organiser/);
+    await expect(make(LEAD, inDays(20), 3)).rejects.toThrow(/inside the event/);
+    await make(LEAD, inDays(1), 3);
+    await expect(make(LEAD, inDays(1), 1)).rejects.toThrow(/overlap/);
+    interface Slots {
+      slots: { id: string; team: string | null; mine: boolean; team_id: string | null }[];
+      teams: { name: string; booked: boolean }[];
+    }
+    const slots = async (who: string, learner = false) => {
+      const sql = `select public.event_demo_slots($1) as v`;
+      const rows = learner
+        ? await asLearner<{ v: Slots | null }>(who, sql, [comp])
+        : await t.as<{ v: Slots | null }>(who, sql, [comp]);
+      return rows[0]?.v ?? null;
+    };
+    expect(await slots(STRANGER)).toBeNull();
+    const list = await slots(TEACHER);
+    expect(list?.slots).toHaveLength(3);
+    expect(list?.teams.map((x) => x.name)).toEqual(['Bolts', 'Nuts']);
+    const [first, second] = list?.slots ?? [];
+    if (!first || !second) throw new Error('no slots');
+
+    const book = (who: string, slot: string, team: string | null) =>
+      t.as(who, `select public.book_demo_slot($1, $2)`, [slot, team]);
+    await expect(book(STRANGER, first.id, bolts)).rejects.toThrow(/own class/);
+    await book(TEACHER, first.id, bolts);
+    await expect(book(TEACHER, first.id, nuts)).rejects.toThrow(/taken/);
+    await expect(book(TEACHER, second.id, bolts)).rejects.toThrow(/already has/);
+    await book(TEACHER, second.id, nuts);
+    const seen = await slots(zee, true);
+    expect(seen?.slots.map((s) => [s.team, s.mine, s.team_id])).toEqual([
+      ['Bolts', true, null],
+      ['Nuts', false, null],
+      [null, false, null]
+    ]);
+    await book(TEACHER, second.id, null);
+    expect((await slots(TEACHER))?.slots[1]?.team).toBeNull();
+    await t.as(LEAD, `select public.delete_demo_slot($1)`, [first.id]);
+    expect((await slots(LEAD))?.slots).toHaveLength(2);
+  });
 });

@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  emptySlotForm,
   type HackLearner,
   hackPayload,
   hackProblems,
+  slotPayload,
+  slotProblems,
+  slotsByDay,
+  slotTimes,
   strengthCounts,
   suggestTeams
 } from './hackathon';
@@ -74,6 +79,46 @@ describe('the hackathon block (EV-k3e)', () => {
     expect(hackProblems({ ...set, from: '9' }, event)).toEqual(['comp_prog_problem_time']);
     expect(hackProblems({ ...blank, brief: 'x'.repeat(1001) }, event)).toEqual([
       'comp_hack_problem_brief'
+    ]);
+  });
+});
+
+describe('demo slots (EV-k3f)', () => {
+  it('checks the slot form and sends the first time in South African time', () => {
+    const f = { ...emptySlotForm(), day: '2027-03-03', first: '13:00', place: 'Main hall' };
+    expect(slotProblems(f)).toEqual([]);
+    expect(slotPayload('c1', f)).toEqual({
+      p_comp: 'c1',
+      p_first: '2027-03-03T13:00:00+02:00',
+      p_minutes: 10,
+      p_gap: 5,
+      p_count: 6,
+      p_place: 'Main hall'
+    });
+    expect(slotProblems({ ...f, minutes: '1', gap: '61', count: '0' })).toEqual([
+      'comp_hack_problem_minutes',
+      'comp_hack_problem_gap',
+      'comp_hack_problem_count'
+    ]);
+    expect(slotProblems(emptySlotForm())).toEqual(['comp_prog_problem_time']);
+  });
+
+  it('shows slot times and groups slots by day', () => {
+    const slot = (starts_at: string) => ({
+      id: starts_at,
+      starts_at,
+      minutes: 10,
+      place: null,
+      team: null,
+      mine: false,
+      team_id: null
+    });
+    const a = slot('2027-03-03T11:00:00Z');
+    expect(slotTimes(a)).toBe('13:00–13:10');
+    const days = slotsByDay([a, slot('2027-03-03T11:15:00Z'), slot('2027-03-04T07:00:00Z')]);
+    expect(days.map((d) => [d.day, d.slots.length])).toEqual([
+      ['2027-03-03', 2],
+      ['2027-03-04', 1]
     ]);
   });
 });

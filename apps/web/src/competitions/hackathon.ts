@@ -128,3 +128,81 @@ export function hackPayload(id: string, f: HackForm) {
     p_closes: none ? null : saTime(f.day_until, f.until)
   };
 }
+
+// --- Demo slots (EV-k3f; migration 0301)
+
+export interface DemoSlot {
+  id: string;
+  starts_at: string;
+  minutes: number;
+  place: string | null;
+  team: string | null;
+  /** The caller's team (a learner), one of their classes' teams (a teacher), or any (organiser). */
+  mine: boolean;
+  /** The organiser and the team's teacher only. */
+  team_id: string | null;
+}
+export interface DemoSlots {
+  can_edit: boolean;
+  slots: DemoSlot[];
+  /** The teams the caller may book for. */
+  teams: { id: string; name: string; booked: boolean }[];
+}
+
+export interface SlotForm {
+  day: string;
+  first: string;
+  minutes: string;
+  gap: string;
+  count: string;
+  place: string;
+}
+export const emptySlotForm = (): SlotForm => ({
+  day: '',
+  first: '',
+  minutes: '10',
+  gap: '5',
+  count: '6',
+  place: ''
+});
+
+const whole = (v: string, lo: number, hi: number) => {
+  const n = Number(String(v));
+  return Number.isInteger(n) && n >= lo && n <= hi;
+};
+
+/** What is wrong with the slot form, as label keys (empty when it can be sent). */
+export function slotProblems(f: SlotForm): string[] {
+  const out: string[] = [];
+  if (!DAY.test(f.day) || !TIME.test(f.first)) out.push('comp_prog_problem_time');
+  if (!whole(f.minutes, 2, 60)) out.push('comp_hack_problem_minutes');
+  if (!whole(f.gap, 0, 60)) out.push('comp_hack_problem_gap');
+  if (!whole(f.count, 1, 60)) out.push('comp_hack_problem_count');
+  if (f.place.trim().length > 40) out.push('comp_shift_problem_place');
+  return out;
+}
+
+export const slotPayload = (id: string, f: SlotForm) => ({
+  p_comp: id,
+  p_first: saTime(f.day, f.first),
+  p_minutes: Number(String(f.minutes)),
+  p_gap: Number(String(f.gap)),
+  p_count: Number(String(f.count)),
+  p_place: f.place.trim()
+});
+
+/** A slot's time, "09:00–09:10". */
+export const slotTimes = (s: DemoSlot): string =>
+  `${clock(s.starts_at)}–${clock(new Date(Date.parse(s.starts_at) + s.minutes * 60_000).toISOString())}`;
+
+/** Slots grouped by day, in time order (the database sends them in order). */
+export function slotsByDay(list: readonly DemoSlot[]): { day: string; slots: DemoSlot[] }[] {
+  const out: { day: string; slots: DemoSlot[] }[] = [];
+  for (const s of list) {
+    const day = dayOf(s.starts_at);
+    const last = out.at(-1);
+    if (last?.day === day) last.slots.push(s);
+    else out.push({ day, slots: [s] });
+  }
+  return out;
+}

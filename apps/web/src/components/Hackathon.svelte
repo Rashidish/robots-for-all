@@ -16,7 +16,14 @@
     type Hackathon,
     hackPayload,
     hackProblems,
-    suggestTeams
+    suggestTeams,
+    type DemoSlots,
+    emptySlotForm,
+    type SlotForm,
+    slotPayload,
+    slotProblems,
+    slotsByDay,
+    slotTimes
   } from '../competitions/hackathon';
 
   interface Props {
@@ -35,6 +42,19 @@
   let message = $state('');
   let busy = $state(false);
   let loaded = $state(false);
+  // EV-k3f: the demo slots, the organiser's slot form and the team each teacher picked per slot.
+  let demo = $state<DemoSlots | null>(null);
+  let slotForm = $state<SlotForm>(emptySlotForm());
+  let picked = $state<Record<string, string>>({});
+  const freeTeams = $derived(demo ? demo.teams.filter((x) => !x.booked) : []);
+  const slotDays = $derived(demo ? slotsByDay(demo.slots) : []);
+  const dayName = (day: string) =>
+    new Date(`${day}T12:00:00+02:00`).toLocaleDateString('en-ZA', {
+      timeZone: 'Africa/Johannesburg',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    });
 
   const when = (iso: string) =>
     new Date(iso).toLocaleString('en-ZA', {
@@ -81,6 +101,7 @@
           (_, i) => `${k.name.slice(0, 18)} ${t('comp_hack_team')} ${String(i + 1)}`
         );
       teamNames = names;
+      demo = hack.on ? await call<DemoSlots | null>('event_demo_slots', { p_comp: id }) : null;
     } catch {
       error = t('comp_event_need_connection');
     } finally {
@@ -112,6 +133,16 @@
       return;
     }
     await run(() => call('save_hackathon', hackPayload(id, form)), t('comp_hack_saved'));
+  }
+
+  async function makeSlots(e: SubmitEvent) {
+    e.preventDefault();
+    const problems = slotProblems(slotForm);
+    if (problems.length > 0) {
+      error = problems.map(t).join(' ');
+      return;
+    }
+    await run(() => call('make_demo_slots', slotPayload(id, slotForm)), t('comp_hack_slots_made'));
   }
 
   async function makeTeams(k: HackClass) {
@@ -258,6 +289,116 @@
         </section>
       {/each}
 
+      {#if demo}
+        <section class="card" aria-labelledby="hack-slots-title" data-testid="hack-slots">
+          <h3 id="hack-slots-title">{t('comp_hack_slots')}</h3>
+          {#if demo.slots.length === 0}
+            <p class="muted">{t('comp_hack_no_slots')}</p>
+          {/if}
+          {#each slotDays as d (d.day)}
+            <h4>{dayName(d.day)}</h4>
+            <ul class="plain slots">
+              {#each d.slots as s (s.id)}
+                <li class:mine={s.mine}>
+                  <p>
+                    <strong>{slotTimes(s)}</strong>{#if s.place}, {s.place}{/if}:
+                    {s.team ?? t('comp_hack_slot_free')}
+                    {#if s.mine && hack.is_learner}({t('comp_hack_slot_yours')}){/if}
+                  </p>
+                  {#if s.team_id}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onclick={() =>
+                        run(
+                          () => call('book_demo_slot', { p_slot: s.id, p_team: null }),
+                          t('comp_hack_slot_released')
+                        )}
+                    >
+                      {t('comp_hack_slot_release')}
+                    </button>
+                  {:else if !s.team && freeTeams.length > 0}
+                    <div class="actions">
+                      <label class="field">
+                        {t('comp_hack_slot_team')}
+                        <select
+                          bind:value={
+                            () => picked[s.id] ?? '',
+                            (v) => {
+                              picked = { ...picked, [s.id]: v };
+                            }
+                          }
+                        >
+                          <option value="">{t('comp_hack_slot_pick')}</option>
+                          {#each freeTeams as team (team.id)}
+                            <option value={team.id}>{team.name}</option>
+                          {/each}
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        disabled={busy || !picked[s.id]}
+                        onclick={() =>
+                          run(
+                            () => call('book_demo_slot', { p_slot: s.id, p_team: picked[s.id] }),
+                            t('comp_hack_slot_booked')
+                          )}
+                      >
+                        {t('comp_hack_slot_book')}
+                      </button>
+                    </div>
+                  {/if}
+                  {#if demo.can_edit}
+                    <button
+                      type="button"
+                      class="link"
+                      disabled={busy}
+                      onclick={() =>
+                        run(
+                          () => call('delete_demo_slot', { p_slot: s.id }),
+                          t('comp_hack_slot_deleted')
+                        )}
+                    >
+                      {t('comp_hack_slot_delete')}
+                    </button>
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          {/each}
+        </section>
+        {#if demo.can_edit}
+          <form class="card" onsubmit={makeSlots} aria-labelledby="hack-make-title">
+            <h3 id="hack-make-title">{t('comp_hack_make_slots')}</h3>
+            <label class="field">
+              {t('comp_hack_slot_day')}
+              <input type="date" bind:value={slotForm.day} />
+            </label>
+            <label class="field">
+              {t('comp_hack_slot_first')}
+              <input type="time" bind:value={slotForm.first} />
+            </label>
+            <label class="field">
+              {t('comp_hack_slot_minutes')}
+              <input type="number" min="2" max="60" bind:value={slotForm.minutes} />
+            </label>
+            <label class="field">
+              {t('comp_hack_slot_gap')}
+              <input type="number" min="0" max="60" bind:value={slotForm.gap} />
+            </label>
+            <label class="field">
+              {t('comp_hack_slot_count')}
+              <input type="number" min="1" max="60" bind:value={slotForm.count} />
+            </label>
+            <label class="field">
+              {t('comp_hack_slot_place')}
+              <input type="text" maxlength="40" bind:value={slotForm.place} />
+            </label>
+            <button type="submit" disabled={busy}>{t('comp_hack_make_slots')}</button>
+          </form>
+        {/if}
+      {/if}
+
       {#if hack.can_edit}
         <form class="card" onsubmit={saveBrief} aria-labelledby="hack-edit-title">
           <h3 id="hack-edit-title">{t('comp_hack_edit')}</h3>
@@ -311,6 +452,23 @@
     align-items: center;
     gap: var(--space-2);
     min-height: 44px;
+  }
+  .slots li {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-2);
+  }
+  .slots li.mine {
+    font-weight: 700;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+  }
+  select {
+    min-height: 44px;
+    max-width: 100%;
   }
   .team {
     border-top: 1px solid var(--color-border);
