@@ -141,6 +141,8 @@
   let withImpact = $state<readonly string[]>([]);
   // EV-k3e: and the events with a hackathon this adult runs or teaches for a Hackathon link.
   let withHackathon = $state<readonly string[]>([]);
+  // EV-k3g: and the events with merchandise or donations open to this adult a Shop link.
+  let withSales = $state<readonly string[]>([]);
   let teacher = $state(false);
   // Real-robot events this adult judges (CPT-4).
   let judging = $state<{ id: string; name: string; opens_at: string; closes_at: string }[]>([]);
@@ -229,6 +231,10 @@
       void client
         .rpc<string[]>('events_with_hackathon')
         .then((ids) => (withHackathon = ids ?? []))
+        .catch(() => undefined);
+      void client
+        .rpc<string[]>('events_with_sales')
+        .then((ids) => (withSales = ids ?? []))
         .catch(() => undefined);
       return;
     }
@@ -519,6 +525,9 @@
           {#if withHackathon.includes(c.id)}
             <p><a href={`hackathon/?c=${c.id}`}>{t('comp_hack_link')}</a></p>
           {/if}
+          {#if withSales.includes(c.id)}
+            <p><a href={`sales/?c=${c.id}`}>{t('comp_sale_link')}</a></p>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -604,6 +613,7 @@
           <p><a href={`feedback/?c=${c.id}`}>{t('comp_fb_link_edit')}</a></p>
           <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link_edit')}</a></p>
           <p><a href={`hackathon/?c=${c.id}`}>{t('comp_hack_link_edit')}</a></p>
+          <p><a href={`sales/?c=${c.id}`}>{t('comp_sale_link_edit')}</a></p>
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />

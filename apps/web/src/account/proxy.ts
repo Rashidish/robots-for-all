@@ -570,6 +570,15 @@ export const RPC = new Set([
   'make_demo_slots',
   'delete_demo_slot',
   'book_demo_slot',
+  // EV-k3g: merchandise and donations (migration 0302).
+  'event_sales',
+  'events_with_sales',
+  'save_merch_item',
+  'set_event_donations',
+  'sale_order_create',
+  'cancel_sale_order',
+  'mark_sale_collected',
+  'sale_order_event',
   // EV-k3d: the post-event impact report block (migration 0299).
   'event_impact',
   'event_impact_public',
