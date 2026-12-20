@@ -3,12 +3,17 @@
 // sample issue from the hand-off, on the drafts site only, for review and the page screenshots.
 // Real issues live in the database and are read in the flipbook (TB-d). /build/special-sample/ is
 // the made-up special edition (TB-21): its four pages, on the drafts site only.
+// /build/fit/ is the fit check by rendering (TB-20, TB-j2), on the drafts site only: the back
+// office's Check the fit link carries the issue in its fragment, never sent to a server
+// (packages/thebuild/src/fit-link.ts); each page is drawn per language side by side and measured
+// in the browser. The issue's pictures stay in the back office: the sample's stand in.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Magazine from '../../components/thebuild/Magazine.svelte';
 import { m, pageLang } from '../../i18n';
 import { buildLabels } from '../../thebuild/labels';
 import { SAMPLE, SPECIAL_SAMPLE } from '../../../../../packages/thebuild/src/sample';
 import { blank } from '../../../../../packages/thebuild/src/issue';
+import languageList from '../../../../../content/i18n/languages.json';
 import cover from '../../thebuild/sample/cover.webp?url';
 import robot from '../../thebuild/sample/robot.webp?url';
 import story from '../../thebuild/sample/story.webp?url';
@@ -16,10 +21,15 @@ import maker from '../../thebuild/sample/maker.webp?url';
 
 export function getStaticPaths() {
   return __RFA_SHOW_DRAFTS__
-    ? [{ params: { sample: 'sample' } }, { params: { sample: 'special-sample' } }]
+    ? [
+        { params: { sample: 'sample' } },
+        { params: { sample: 'special-sample' } },
+        { params: { sample: 'fit' } }
+      ]
     : [];
 }
 
+const fit = Astro.params.sample === 'fit';
 const special = Astro.params.sample === 'special-sample' ? SPECIAL_SAMPLE : null;
 const pictures = {
   cover: { src: cover, alt: 'A cardboard patrol robot with a micro:bit face, at night' },
@@ -30,19 +40,49 @@ const pictures = {
   },
   maker: { src: maker, alt: 'An illustrated maker holding a small robot' }
 };
+const fitData = fit
+  ? {
+      labels: Object.fromEntries(languageList.languages.map((l) => [l.code, buildLabels(l.code)])),
+      text: buildLabels(),
+      stand: { cover, robot, story, maker }
+    }
+  : null;
 ---
 
-<BaseLayout title={special ? m.build_special_sample_title() : m.build_sample_title()}>
-  <h1>{special ? m.build_special_sample_title() : m.build_sample_title()}</h1>
-  <p>{m.build_sample_intro()}</p>
-  <Magazine
-    labels={buildLabels()}
-    issue={special ? blank() : SAMPLE}
-    month="2027-02"
-    number={1}
-    lang={pageLang()}
-    {pictures}
-    sample={true}
-    {special}
-  />
-</BaseLayout>
+{fitData ? (
+  <BaseLayout title={m.build_fit_title()}>
+    <h1>{m.build_fit_title()}</h1>
+    <p>{m.build_fit_intro()}</p>
+    <div id="fit" data-props={JSON.stringify(fitData)}>
+      <p>{m.build_flip_loading()}</p>
+    </div>
+  </BaseLayout>
+) : (
+  <BaseLayout title={special ? m.build_special_sample_title() : m.build_sample_title()}>
+    <h1>{special ? m.build_special_sample_title() : m.build_sample_title()}</h1>
+    <p>{m.build_sample_intro()}</p>
+    <Magazine
+      labels={buildLabels()}
+      issue={special ? blank() : SAMPLE}
+      month="2027-02"
+      number={1}
+      lang={pageLang()}
+      {pictures}
+      sample={true}
+      {special}
+    />
+  </BaseLayout>
+)}
+
+<script>
+  const target = document.getElementById('fit');
+  if (target) {
+    const props = JSON.parse(target.dataset['props'] ?? '{}');
+    void Promise.all([import('svelte'), import('../../components/thebuild/FitCheck.svelte')]).then(
+      ([{ mount }, { default: FitCheck }]) => {
+        target.replaceChildren();
+        mount(FitCheck, { target, props });
+      }
+    );
+  }
+</script>

@@ -19,14 +19,20 @@ const KEEP = [
   'pages',
   'event',
   'date',
-  'rule'
+  'rule',
+  'words',
+  'over'
 ];
 
-export function buildLabels(): Record<string, string> {
+export function buildLabels(locale?: string): Record<string, string> {
   const vars = Object.fromEntries(KEEP.map((k) => [k, `{${k}}`]));
+  const options = locale ? { locale } : {};
   return Object.fromEntries(
     Object.entries(m)
       .filter(([key]) => key.startsWith('build_') || /^world_[a-z_]+_(name|challenge)$/.test(key))
-      .map(([key, message]) => [key, (message as (i: Record<string, string>) => string)(vars)])
+      .map(([key, message]) => [
+        key,
+        (message as (i: Record<string, string>, o: { locale?: string }) => string)(vars, options)
+      ])
   );
 }

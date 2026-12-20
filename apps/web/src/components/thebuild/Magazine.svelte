@@ -1076,7 +1076,7 @@
   /* Page 2: inside */
   .inside {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(22 * var(--u));
   }
   .contents {
@@ -1119,7 +1119,7 @@
   }
   .news {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(22 * var(--u));
     margin-block-start: calc(8 * var(--u));
   }
@@ -1137,7 +1137,7 @@
   }
   .did li {
     display: grid;
-    grid-template-columns: calc(66 * var(--u)) 1fr;
+    grid-template-columns: calc(66 * var(--u)) minmax(0, 1fr);
     padding-block: calc(9 * var(--u));
     border-block-end: 1px solid var(--color-build-line);
   }
@@ -1282,7 +1282,7 @@
   /* Page 6: this month's robot */
   .robot-top {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(12 * var(--u));
     align-items: center;
   }
@@ -1320,7 +1320,7 @@
   }
   .level-article {
     display: grid;
-    grid-template-columns: 1fr calc(130 * var(--u));
+    grid-template-columns: minmax(0, 1fr) calc(130 * var(--u));
     gap: calc(16 * var(--u));
     padding-block: calc(8 * var(--u));
     border-block-end: 1px solid var(--color-build-line);
@@ -1354,7 +1354,7 @@
   }
   .missions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(10 * var(--u)) calc(18 * var(--u));
   }
   .mission {
@@ -1417,7 +1417,7 @@
   }
   .strip {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(14 * var(--u));
     margin-block-start: calc(10 * var(--u));
     padding: calc(10 * var(--u)) calc(14 * var(--u));
@@ -1478,7 +1478,7 @@
   }
   .back-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: calc(20 * var(--u));
     margin-block-start: calc(10 * var(--u));
   }
@@ -1560,7 +1560,7 @@
   }
   .big-numbers {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: calc(8 * var(--u));
     margin: calc(10 * var(--u)) 0;
     padding: calc(8 * var(--u)) 0;
@@ -1593,7 +1593,7 @@
   }
   .run-grid {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     gap: calc(14 * var(--u));
     align-items: start;
   }

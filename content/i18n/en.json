@@ -8848,5 +8848,14 @@
   "build_special_thanks": "Well done, every team",
   "build_special_thanks_line": "Thank you for building, testing and taking part.",
   "build_special_next": "Next challenge",
-  "build_special_sample_title": "The Build · special edition sample"
+  "build_special_sample_title": "The Build · special edition sample",
+  "build_fit_title": "The Build: does it fit?",
+  "build_fit_intro": "Each page of the issue in every language, side by side, measured in this browser. The meter shows how much of the page the words use: over 100% runs into the page foot. The issue's own pictures stay in the back office; sample pictures stand in for them. Shown on the drafts site only.",
+  "build_fit_missing": "Open this page from the back office: the issue's The Build page has a Check the fit link.",
+  "build_fit_measuring": "Measuring the pages…",
+  "build_fit_done": "Measured. Pages to look at: {over}.",
+  "build_fit_page": "Page {n}",
+  "build_fit_used": "{n}% of the page",
+  "build_fit_over": "{n} px over the foot",
+  "build_fit_wide": "A word wider than its column: {words}"
 }

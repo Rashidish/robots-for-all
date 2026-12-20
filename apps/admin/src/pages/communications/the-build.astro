@@ -10,7 +10,8 @@
 import Admin from '../../layouts/Admin.astro';
 import languageList from '../../../../../content/i18n/languages.json';
 import { canCommunicate } from '../../lib/roles';
-import { SITE_URL } from 'astro:env/server';
+import { DRAFTS_URL, SITE_URL } from 'astro:env/server';
+import { encodeFitLink } from '../../../../../packages/thebuild/src/fit-link';
 import { pictureDataUrl } from '../../lib/thebuild';
 import {
   blank,
@@ -248,6 +249,20 @@ const pages = special ? specialEditorPages(sp) : editorPages(learners, lang);
 // A longer language (TB-20): how each page fits by characters, and the drops to confirm.
 const fits = !special && lang !== 'en' ? pageFits(learners) : [];
 const confirmed = new Set(dropsOf(learners));
+// The fit check by rendering (TB-j2): every saved monthly edition, English first, in the link's
+// fragment (never sent to a server) to /build/fit/ on the drafts site.
+const savedEditions = Object.entries(data?.learners ?? {})
+  .filter((e): e is [string, Learners] => !isSpecial(e[1]))
+  .sort(([a], [b]) => (a === 'en' ? -1 : b === 'en' ? 1 : a.localeCompare(b)));
+const fitHref =
+  !special && savedEditions.length > 0
+    ? `${DRAFTS_URL}/build/fit/#${encodeFitLink({
+        month: issue.month,
+        number: 1,
+        editions: Object.fromEntries(savedEditions),
+        pictures: [...new Set(pictures.map((p) => p.slot))]
+      })}`
+    : null;
 const slots = special ? PICTURE_SLOTS.filter((x) => x === 'cover') : PICTURE_SLOTS;
 const worldOptions = (current: string) =>
   [...new Set([...(worlds ?? []), ...(current ? [current] : [])])].sort();
@@ -447,6 +462,12 @@ const worldOptions = (current: string) =>
         )}
       </fieldset>
     ))}
+    {fitHref && (
+      <p>
+        <a href={fitHref}>Check the fit by rendering</a>: every page of the saved editions side by
+        side on the drafts site, measured in your browser.
+      </p>
+    )}
     {fits.length > 0 && (
       <fieldset>
         <legend>Fit in this language</legend>
