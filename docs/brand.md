@@ -49,7 +49,7 @@ The earlier pastels survive only as small space tags and badges, with their deep
 ### 2.4 Dark mode
 Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
 
-**The big screen is always dark** (big screen CI v1.1, `docs/specs/big-screen-ci.md`), whatever the device's setting: page `#0F1A1C`, cards `#172427` with a `#2A3B3E` edge, text `#E8F0F1`, secondary text `#A9BABD`, light teal `#7FC9D0` accents (tokens `--color-screen-*`). Gold stays for chips and shapes; petrol, aqua sky, sea glass and clubs blue for bands.
+**The big screen is always dark** (big screen CI v1.1, `docs/design/big-screen-ci.md`), whatever the device's setting: page `#0F1A1C`, cards `#172427` with a `#2A3B3E` edge, text `#E8F0F1`, secondary text `#A9BABD`, light teal `#7FC9D0` accents (tokens `--color-screen-*`). Gold stays for chips and shapes; petrol, aqua sky, sea glass and clubs blue for bands.
 
 ### 2.5 Print
 Certificates, sheets and cut templates print in black and white or in petrol `#087E8B` and deep tones only: pastels and petrol 1 fade on school printers. Process values (CMYK) come from the marketing chat with the logo.
@@ -139,7 +139,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
-| 1.25 | 2026-12-20 | Big screen (big screen CI v1.1, `docs/specs/big-screen-ci.md`): always dark, with its own tokens `--color-screen-*` (page `#0F1A1C`, card `#172427`, edge `#2A3B3E`, text `#E8F0F1`, muted `#A9BABD`, accent `#7FC9D0`), §2.4 |
+| 1.25 | 2026-12-20 | Big screen (big screen CI v1.1, `docs/design/big-screen-ci.md`): always dark, with its own tokens `--color-screen-*` (page `#0F1A1C`, card `#172427`, edge `#2A3B3E`, text `#E8F0F1`, muted `#A9BABD`, accent `#7FC9D0`), §2.4 |
 | 1.24 | 2026-12-20 | Foundation page (owner, 2026-12-20): Foundation = `handshake`, Live class = `video`; aqua sky as the home page's Foundation button; 37 icons |
 | 1.23 | 2026-12-19 | Home redesign (owner, 2026-12-19): small-tag tints, petrol tint `#E0F0F2` and gold tint also as icon squares on home tiles and step numbers, with their deep colour; clubs blue and teacher-courses violet as button fills with white text; Teacher = `graduation-cap`; 35 icons |
 | 1.22 | 2026-12-18 | Two icons for the home tiles (AI Lab AI-1, AI-2): Cyber = `shield`, AI Lab = `brain`; 34 icons |
