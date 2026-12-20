@@ -5,7 +5,15 @@
 // All events view.
 import type { BoardRow } from './board';
 import type { Bracket } from './bracket';
-import { DISPLAY_STORE, type Display, keep, kept, type Slot } from './eventday';
+import {
+  DISPLAY_STORE,
+  type Display,
+  keep,
+  kept,
+  type ScreenRun,
+  type Slot,
+  tableNow
+} from './eventday';
 import type { NowNextSession } from './programme';
 
 export interface ScreenNews {
@@ -185,4 +193,49 @@ export function comingUp(
 /** For judged events without a timer: how many teams have their result (6 of 10 judged). */
 export function judged(rows: readonly BoardRow[]): { done: number; total: number } {
   return { done: rows.filter((r) => r.status === 'done').length, total: rows.length };
+}
+
+/** A run's progress as dots, filled for each count (●●○ for 2 of 3). */
+export const progressDots = (count: number, max: number): string =>
+  '●'.repeat(Math.max(0, Math.min(count, max))) + '○'.repeat(Math.max(0, max - count));
+
+/**
+ * The scored run to show at the foot of a table's card (EV-BS3): the table's last scored run while
+ * it is the run on the table now or the run just before it (runs are scored as they end), shown
+ * with its team's name so it is never taken for the next team's. Null otherwise, or without items.
+ */
+export function tableProgress(display: Display, arena: number, now: Slot | null): ScreenRun | null {
+  const last = (display.tables_last ?? []).find((r) => r.arena === arena);
+  if (!now || !last?.items?.length || last.slot === null) return null;
+  const before = display.slots
+    .filter((s) => s.arena === arena && s.kind === 'run' && s.slot < now.slot)
+    .reduce<number | null>((m, s) => (m === null || s.slot > m ? s.slot : m), null);
+  return last.slot === now.slot || last.slot === before ? last : null;
+}
+
+/** What a scored run shows: its points, else its time with penalties, else did not finish. */
+export function runValue(run: ScreenRun, t: Label): string {
+  if (run.points !== null) return `${run.points} ${t('comp_screen_pts')}`;
+  if (run.did_not_finish || run.time_ms === null) return t('comp_board_not_finished');
+  return raceTime(run.time_ms + run.penalties * 5000);
+}
+
+/** The round on the tables now (the highest run number running), or null between rounds. */
+export function roundNow(
+  display: Display,
+  arenaList: readonly number[],
+  now: number
+): number | null {
+  const runs = arenaList
+    .map((a) => tableNow(display.slots, a, display.cycle_seconds, now).now)
+    .filter((s): s is Slot => s !== null && s.kind === 'run' && s.run !== null)
+    .map((s) => s.run as number);
+  return runs.length ? Math.max(...runs) : null;
+}
+
+/** The day's name across the events shown, when they all give the same one (All events view). */
+export function sharedDayName(displays: readonly (Display | null)[]): string | null {
+  const names = new Set(displays.map((d) => d?.day_name ?? null));
+  if (names.size !== 1) return null;
+  return [...names][0] ?? null;
 }

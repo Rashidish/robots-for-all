@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BoardRow } from './board';
-import type { Slot } from './eventday';
+import type { Display, ScreenRun, Slot } from './eventday';
 import {
   asker,
   boardValue,
@@ -10,7 +10,12 @@ import {
   panelBand,
   panelColumns,
   podium,
+  progressDots,
   raceTime,
+  roundNow,
+  runValue,
+  sharedDayName,
+  tableProgress,
   rotateSeconds,
   screenAddress,
   screenEvents,
@@ -138,5 +143,91 @@ describe('the big screen news', () => {
     }) as unknown as typeof fetch;
     await expect(asker(A, 'tok', post)('competition_display')).rejects.toThrow('refused');
     expect((seen[0]?.headers as Record<string, string>)['authorization']).toBe('Bearer tok');
+  });
+});
+
+describe('the big screen extras (EV-BS3)', () => {
+  const at = (min: number) => new Date(Date.UTC(2026, 11, 20, 9, min)).toISOString();
+  const slot = (
+    arena: number,
+    n: number,
+    min: number,
+    run: number | null,
+    team = 'Ants'
+  ): Slot => ({
+    arena,
+    slot: n,
+    starts_at: at(min),
+    kind: run === null ? 'break' : 'run',
+    run,
+    team: run === null ? null : team
+  });
+  const scored = (extra: Partial<ScreenRun> = {}): ScreenRun => ({
+    team: 'Ants',
+    run: 1,
+    arena: 1,
+    slot: 1,
+    time_ms: 12000,
+    penalties: 0,
+    did_not_finish: false,
+    points: null,
+    items: [{ label: 'Rhinos found', count: 2, max: 3 }],
+    at: at(2),
+    ...extra
+  });
+  const display = (extra: Partial<Display> = {}): Display => ({
+    name: 'Rhino Patrol',
+    format: 'robot_missions',
+    tables: 2,
+    cycle_seconds: 120,
+    confirmed: false,
+    slots: [slot(1, 1, 0, 1), slot(1, 2, 2, null), slot(1, 3, 4, 1, 'Bees'), slot(2, 1, 0, 2)],
+    ...extra
+  });
+
+  it('draws progress as filled and empty dots', () => {
+    expect(progressDots(2, 3)).toBe('●●○');
+    expect(progressDots(0, 2)).toBe('○○');
+    expect(progressDots(5, 3)).toBe('●●●');
+  });
+
+  it("shows a table's scored run while it is on the table or has just finished, never later", () => {
+    const d = display({ tables_last: [scored()] });
+    expect(tableProgress(d, 1, d.slots[0] ?? null)?.team).toBe('Ants');
+    // Past a break, the next run's card still shows the run that just ended, with its team.
+    expect(tableProgress(d, 1, d.slots[2] ?? null)?.team).toBe('Ants');
+    expect(tableProgress(d, 2, d.slots[3] ?? null)).toBeNull();
+    expect(
+      tableProgress(display({ tables_last: [scored({ items: null })] }), 1, d.slots[0] ?? null)
+    ).toBeNull();
+    const later = display({
+      tables_last: [scored()],
+      slots: [...d.slots, slot(1, 4, 6, 2, 'Cats')]
+    });
+    expect(tableProgress(later, 1, later.slots[4] ?? null)).toBeNull();
+    expect(tableProgress(d, 1, null)).toBeNull();
+  });
+
+  it('shows points, else the time with penalties, else not finished', () => {
+    expect(runValue(scored({ points: 45 }), t)).toBe('45 comp_screen_pts');
+    expect(runValue(scored({ penalties: 2 }), t)).toBe('0:22.00');
+    expect(runValue(scored({ did_not_finish: true, time_ms: null }), t)).toBe(
+      'comp_board_not_finished'
+    );
+  });
+
+  it('gives the round running now, and null between rounds', () => {
+    const d = display();
+    expect(roundNow(d, [1, 2], Date.parse(at(1)))).toBe(2);
+    expect(roundNow(d, [1], Date.parse(at(3)))).toBeNull();
+    expect(roundNow(d, [1], Date.parse(at(5)))).toBe(1);
+  });
+
+  it('names the day only when every event shown gives the same name', () => {
+    const day = (n: string | null) => display({ day_name: n });
+    expect(sharedDayName([day('Robotics Day'), day('Robotics Day')])).toBe('Robotics Day');
+    expect(sharedDayName([day('Robotics Day'), day(null)])).toBeNull();
+    expect(sharedDayName([day('A day'), day('B day')])).toBeNull();
+    expect(sharedDayName([null])).toBeNull();
   });
 });

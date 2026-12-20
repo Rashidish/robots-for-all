@@ -13,6 +13,8 @@
   // leaderboard beside the tables with gold and petrol rank chips; the bracket with the
   // champion's path in gold; the awards as a podium; a gold "Reconnecting…" chip when the
   // connection drops. With ?events=a,b,c (2 or more events) it is the All events view instead.
+  // EV-BS3: the hall in the header, the round in each Running chip, the scored run's items at the
+  // foot of a table's card (Rhinos found ●●○ 2 of 3), a Last run strip, and special awards cards.
   import { onDestroy, onMount } from 'svelte';
   import EventBrand from './EventBrand.svelte';
   import AllEvents from './AllEvents.svelte';
@@ -41,9 +43,12 @@
     boardValue,
     loadScreen,
     podium,
+    progressDots,
     rotateSeconds,
+    runValue,
     screenEvents,
-    secondsSince
+    secondsSince,
+    tableProgress
   } from '../competitions/screen-data';
 
   interface Props {
@@ -293,6 +298,7 @@
       {/if}
       <span class="divider" aria-hidden="true"></span>
       <h2>{display.name}</h2>
+      {#if display.venue}<span class="venue" data-testid="screen-venue">{display.venue}</span>{/if}
       {#if labels[kindKey]}<span class="chip kind">{t(kindKey)}</span>{/if}
       <span class="right">
         {#if stale}
@@ -320,10 +326,17 @@
         <div class="tables">
           {#each table !== null ? [table] : arenas(display.slots) as arena (arena)}
             {@const s = tableNow(display.slots, arena, display.cycle_seconds, now)}
+            {@const p = tableProgress(display, arena, s.now)}
             <section class="card table" aria-label={`${t('comp_event_table')} ${arena}`}>
               <div class="table-head">
                 <h3>{t('comp_event_table')} {arena}</h3>
-                {#if s.now}<span class="chip gold">{t('comp_screen_running')}</span>{/if}
+                {#if s.now}
+                  <span class="chip gold">
+                    {s.now.kind === 'run' && s.now.run !== null
+                      ? fill('comp_screen_round_running', { n: s.now.run })
+                      : t('comp_screen_running')}
+                  </span>
+                {/if}
               </div>
               <p class="timer" aria-live="off">{mmss(s.secondsLeft)}</p>
               <p class="who">
@@ -338,8 +351,32 @@
                 <span class="tag deck">{t('comp_screen_on_deck')}</span>
                 {slotText(s.onDeck)}
               </p>
+              {#if p?.items}
+                <div class="progress" data-testid="table-progress">
+                  <p class="progress-who">{p.team} · {t('comp_judge_run')} {p.run}</p>
+                  {#each p.items as it (it.label)}
+                    <p class="item">
+                      <span class="item-label">{it.label}</span>
+                      <span class="item-dots" aria-hidden="true">
+                        {progressDots(it.count, it.max)}
+                      </span>
+                      <span>{fill('comp_screen_count_of', { count: it.count, max: it.max })}</span>
+                    </p>
+                  {/each}
+                </div>
+              {/if}
             </section>
           {/each}
+          {#if table === null && display.last_run?.team}
+            {@const r = display.last_run}
+            <p class="card last-run" data-testid="screen-last-run">
+              <span class="tag deck">{t('comp_screen_last_run')}</span>
+              <strong>{r.team}</strong>
+              <span>{t('comp_judge_run')} {r.run}</span>
+              {#if r.arena !== null}<span>{t('comp_event_table')} {r.arena}</span>{/if}
+              <span class="value">{runValue(r, t)}</span>
+            </p>
+          {/if}
           {#if display.slots.length === 0 && !withBoard}<p>{t('comp_screen_no_schedule')}</p>{/if}
         </div>
         {#if withBoard}
@@ -429,6 +466,17 @@
           {/each}
         </ol>
       {/each}
+      {#if display.special_awards?.length}
+        <h4 class="special-title">{t('comp_screen_special_awards')}</h4>
+        <ul class="special" data-testid="screen-special-awards">
+          {#each display.special_awards as a, i (`${a.kind}-${a.name ?? ''}`)}
+            <li class={`card award award-${i % 3}`}>
+              <span class="award-name">{a.name ?? t(`comp_award_${a.kind}`)}</span>
+              <strong>{a.team}</strong>
+            </li>
+          {/each}
+        </ul>
+      {/if}
       <p class="certs">{t('comp_screen_certs_ready')}</p>
     {/if}
   {/if}
@@ -773,6 +821,82 @@
   }
   .place-3 .step {
     height: calc(var(--h) * 16);
+  }
+  /* EV-BS3: the run's progress, the Last run strip and the special awards. */
+  .venue {
+    font-size: max(1rem, calc(var(--h) * 3));
+    font-weight: 600;
+  }
+  .progress {
+    margin-top: calc(var(--h) * 1);
+    padding-top: calc(var(--h) * 1);
+    border-top: 2px solid var(--color-screen-edge);
+  }
+  .progress p {
+    margin: calc(var(--h) * 0.4) 0;
+  }
+  .progress-who {
+    color: var(--color-screen-muted);
+  }
+  .item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--h) * 1);
+  }
+  .item-label {
+    flex: 1 1 auto;
+  }
+  .item-dots {
+    color: var(--color-gold);
+    letter-spacing: 0.1em;
+  }
+  /* A card beside the tables (in the next free place), so it stays on the screen. */
+  .last-run {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--h) * 1);
+    margin: 0;
+    font-size: max(1rem, calc(var(--h) * 3.6));
+  }
+  .last-run .value {
+    font-size: max(1.25rem, calc(var(--h) * 6));
+    font-weight: 800;
+  }
+  .special-title {
+    margin: calc(var(--h) * 2) 0 calc(var(--h) * 1);
+    color: var(--color-screen-text);
+    font-size: max(1.125rem, calc(var(--h) * 3.4));
+  }
+  .special {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: calc(var(--h) * 2);
+    margin: 0 0 calc(var(--h) * 2);
+    padding: 0;
+    list-style: none;
+  }
+  .award {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--h) * 0.6);
+    border: 0;
+    color: var(--color-on-banner);
+    font-size: max(1rem, calc(var(--h) * 3.2));
+    overflow-wrap: anywhere;
+  }
+  .award-0 {
+    background: var(--color-banner-schools);
+  }
+  .award-1 {
+    background: var(--color-banner-families);
+  }
+  .award-2 {
+    background: var(--color-brand);
+  }
+  .award-name {
+    font-weight: 600;
   }
   .certs {
     color: var(--color-screen-muted);

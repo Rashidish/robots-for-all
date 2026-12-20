@@ -8533,5 +8533,14 @@
   "footer_logo_alt": "Robots For All",
   "footer_nav_label": "About this site",
   "footer_more_label": "More pages",
-  "footer_copyright": "© 2026 Rashid Ishmail"
+  "footer_copyright": "© 2026 Rashid Ishmail",
+  "comp_screen_round_running": "Round {n} running",
+  "comp_screen_last_run": "Last run",
+  "comp_screen_count_of": "{count} of {max}",
+  "comp_screen_special_awards": "Special awards",
+  "comp_screen_details_title": "On the big screen",
+  "comp_screen_venue": "Where it runs (for example Hall B)",
+  "comp_screen_day_name": "The day it is part of (for example Regional Robotics Day)",
+  "comp_screen_details_save": "Save for the big screen",
+  "comp_screen_details_saved": "Saved: the big screen shows them at its next update."
 }

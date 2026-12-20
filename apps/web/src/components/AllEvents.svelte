@@ -4,7 +4,8 @@
   // chip, the live timer (or how many teams are judged), now and next, and the top three. A
   // Coming up strip runs across the bottom. With ?rotate=<20–60> each event fills the screen in
   // turn, then the All events view again. Each event keeps its own news: when one event's
-  // connection drops, only its panel shows the gold "Reconnecting…" chip.
+  // connection drops, only its panel shows the gold "Reconnecting…" chip. EV-BS3: the day's name
+  // in the header when every event gives the same one, where each event runs, and the round.
   import { onDestroy, onMount } from 'svelte';
   import { shownName } from '../competitions/board';
   import { whoEnters } from '../competitions/entrant';
@@ -17,7 +18,8 @@
     loadScreen,
     panelBand,
     panelColumns,
-    type ScreenState
+    type ScreenState,
+    sharedDayName
   } from '../competitions/screen-data';
 
   interface Props {
@@ -50,6 +52,7 @@
       return { id, i, state: s, news, display: news?.news.display ?? null };
     })
   );
+  const dayName = $derived(sharedDayName(shown.map((p) => p.display)));
   const live = $derived(shown.filter((p) => p.state?.kind === 'live' && p.display).length);
   const visible = $derived(focus < 0 ? shown : shown.filter((p) => p.i === focus));
   const strip = $derived(
@@ -105,7 +108,12 @@
   <header class="band dots">
     <img class="logo" src="/icons/logo-reverse.svg" alt={t('comp_screen_rfa')} />
     <span class="divider" aria-hidden="true"></span>
-    <h2>{t('comp_screen_all_events')}</h2>
+    {#if dayName}
+      <h2 data-testid="screen-day-name">{dayName}</h2>
+      <span class="sub">{t('comp_screen_all_events')}</span>
+    {:else}
+      <h2>{t('comp_screen_all_events')}</h2>
+    {/if}
     <span class="right">
       <span class="count">{fill('comp_screen_events_live', { n: live })}</span>
       {#if rotate !== null}<span class="chip kind">{t('comp_screen_rotating')}</span>{/if}
@@ -123,6 +131,7 @@
       >
         <div class="panel-band">
           <h3>{d?.name ?? t('comp_loading')}</h3>
+          {#if d?.venue}<span class="where">{d.venue}</span>{/if}
           {#if d && labels[`comp_format_${d.format.replaceAll('_', '')}`]}
             <span class="chip kind">{t(`comp_format_${d.format.replaceAll('_', '')}`)}</span>
           {/if}
@@ -149,7 +158,11 @@
                 <div class="run">
                   {#if p.state?.kind === 'live'}
                     <span class="chip gold">
-                      {s.now ? t('comp_screen_running') : t('comp_screen_live')}
+                      {s.now?.kind === 'run' && s.now.run !== null
+                        ? fill('comp_screen_round_running', { n: s.now.run })
+                        : s.now
+                          ? t('comp_screen_running')
+                          : t('comp_screen_live')}
                     </span>
                   {/if}
                   {#if focus >= 0}<h4>{t('comp_event_table')} {arena}</h4>{/if}
@@ -313,6 +326,11 @@
     margin: 0;
     color: var(--color-on-banner);
     font-size: max(1.125rem, calc(var(--h) * 3.4));
+    overflow-wrap: anywhere;
+  }
+  .where,
+  .band .sub {
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
   .panel-body {

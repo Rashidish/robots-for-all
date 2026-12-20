@@ -512,6 +512,7 @@ export const RPC = new Set([
   'my_children_competition_awards',
   // Competitions CPT-4b: event day.
   'set_event_day',
+  'set_screen_details',
   'check_in_team',
   // Event builder EV-h: event passes and QR check-in.
   'my_event_passes',

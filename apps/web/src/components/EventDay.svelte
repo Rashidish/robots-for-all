@@ -4,6 +4,7 @@
   // mark late or absent, add walk-ins, inspect each robot with the checklist, and (organisers)
   // build, change and print the run schedule. The last state seen stays on the phone for a venue
   // without internet; changes need a connection (one phone's hotspot is enough).
+  // EV-BS3: the organiser names the hall and the day for the big screen on the Schedule tab.
   import { onMount } from 'svelte';
   import { AccountError, browserClient } from '../account/client';
   import RoleGate from './RoleGate.svelte';
@@ -17,6 +18,7 @@
   import TemplateChecklist from './TemplateChecklist.svelte';
   import {
     counts,
+    type Display,
     EVENT_STORE,
     type EventDay,
     type EventTeam,
@@ -67,6 +69,8 @@
   let walkIns = $state(false);
   let tables = $state(1);
   let cycleMinutes = $state(5);
+  let venue = $state('');
+  let dayName = $state('');
 
   const n = $derived(counts(day?.teams ?? []));
   // Results (qualifying and knockout, EV-21, EV-22) for templates that rank teams.
@@ -89,6 +93,16 @@
       walkIns = fresh.walk_ins;
       tables = fresh.tables;
       cycleMinutes = Math.round(fresh.cycle_seconds / 60);
+      if (fresh.organiser)
+        void client
+          .rpc<Display | null>('competition_display', { p_id: id })
+          .then((d) => {
+            venue = d?.venue ?? '';
+            dayName = d?.day_name ?? '';
+          })
+          .catch(() => {
+            // Not shown yet (event day off): the fields stay as typed.
+          });
     } catch (err) {
       const old = kept<EventDay>(store(), EVENT_STORE, id);
       if (err instanceof AccountError && err.status !== 0 && !old) {
@@ -418,6 +432,32 @@
             {t('comp_event_allow_walk_ins')}
           </label>
           <button type="submit" disabled={busy}>{t('comp_event_save_settings')}</button>
+        </form>
+        <form
+          data-testid="screen-details"
+          onsubmit={(e) => {
+            e.preventDefault();
+            void run(
+              () =>
+                client.rpc('set_screen_details', {
+                  p_id: id,
+                  p_venue: venue,
+                  p_day_name: dayName
+                }),
+              t('comp_screen_details_saved')
+            );
+          }}
+        >
+          <h3>{t('comp_screen_details_title')}</h3>
+          <label>
+            {t('comp_screen_venue')}
+            <input type="text" maxlength="60" bind:value={venue} />
+          </label>
+          <label>
+            {t('comp_screen_day_name')}
+            <input type="text" maxlength="60" bind:value={dayName} />
+          </label>
+          <button type="submit" disabled={busy}>{t('comp_screen_details_save')}</button>
         </form>
         <form
           onsubmit={(e) => {
