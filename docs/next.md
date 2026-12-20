@@ -21,6 +21,8 @@
 
 - **Events video: filming can start** (2026-12-19, EVENTS-VIDEO): everything on the list is built: projector mode for the big screen, QR check-in, tickets (with door sales and refunds), the event services menu, and the sample events. The *Rhino Patrol Challenge* (timed runs) and *Rhino Patrol Sumo* (matches, then a knockout) have made-up teams and no real children's data. They are seen only on the drafts preview, **https://drafts.robotsforall.org.za/competitions/**. The owner makes them in the back office (*Competitions → Sample event*), which also gives each one's event-day, ticket and big-screen links. Before filming, the owner sets the drafts key (docs/deploy.md §8c) and, for the paid *Supporter* ticket in test mode, the drafts copy of the shop (§14a). Until the shop is set up, film the free *Spectator* ticket. Paid tickets on the live site stay off until the lawyer signs off.
 
+- **Foundation page** (owner, 2026-12-19): the public "I am a foundation" page may show live classes and a foundation's own lessons, with no status chip; the owner explains the stages to foundations himself. This applies to that page only. It and the new home page are first in the build queue, not built yet.
+
 ## CLAUDE.md changes to log
 
 
@@ -68,6 +70,10 @@
 ## Queue
 
 ### Fix first
+- [ ] **HOME-1: the new home page** (owner approved the mock-up 2026-12-19 and put it first, ahead of the rest of EVENTS-VIDEO, 2026-12-20; hand-off `docs/design/home-page.md`; CI `docs/brand.md` v1.23): the whole page in the hand-off's order (banner, intro and buttons, four points, *I am a…* buttons, *What's inside* tiles, the four steps, the two bands, the footer), each tile keeping its module switch. *Stay safe online* shows on the live site only once the owner releases the Cyber tab; the drafts preview may show it. Browser tests at 360 px, accessibility and the size budget as for every page.
+- [ ] **FND-1: the "I am a foundation" page** (owner approved 2026-12-19, queued 2026-12-20; hand-off `docs/design/foundation-page.md`), in two parts:
+  - [ ] **FND-1a: the page** `/for-foundations/` and the fifth *I am a…* button on the home page. Always on, whatever the `foundations` switch says; *Already a partner? Sign in* only when that switch is on. *Talk to us* appears with FND-1b, so no button leads nowhere.
+  - [ ] **FND-1b: *Talk to us***: the short form and an *Enquiries* list in the back office (hand-off §3, with its data and threat notes); saved to the back office only, no email yet.
 - [ ] **EVENTS-VIDEO: finish the events work first** (RaF Marketing, 2026-12-18: the events video is held until these are built; it will be filmed with our own sample competition, *Rhino Patrol Challenge*, on the drafts preview). Do these before anything else, in this order (owner, 2026-12-18: all events work is priority 1):
   - [x] **EV-BS: projector mode for the big screen** (event builder EV-51; 2026-12-19, #691; built: `?full=1` or *Full screen* covers the window with text sized to the screen's height, using the browser's full-screen view where it has one; Escape or *Exit full screen* leaves it, and the URL keeps the mode; the screen is kept awake (wake lock, asked again when the page comes back); the event's branding shows as before; tested at 1280×720 and 1024×768): full-screen `/competitions/screen/` for TVs and projectors, no header or menu, large text, timer, leaderboard, bracket and awards filling the screen, a *Full screen* button and `?full=1`.
   - [x] **EV-h: QR check-in** (EV-33 to EV-38, EV-40; 2026-12-19, in three parts below): event passes (signed, changing every few seconds), desk scan and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, *Public page* and *Open in the app*.
