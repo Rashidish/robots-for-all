@@ -70,6 +70,7 @@
     "zap-check.test.ts": "private"
   },
   "specs": {
+    "funders-register.md": "private",
     "learn-your-way.md": "public",
     "ai-lab.md": "public",
     "M1-offline-shell.md": "public",
