@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.6 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.7 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -95,7 +95,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 - **TB-d1**: the flipbook and the My magazines shelf, offline once opened; dark mode (TB-19). Migration 0327 (`build_shelf`, `build_issue`), `apps/web/src/thebuild/reader.ts`, `Flipbook.svelte`, `Shelf.svelte`.
 - **TB-d2**: the reading view (A− A+, Next box, Read to me) and the text-only view (`?view=text`, about 50 KB compressed). `stories.ts` (reading order), `reading.ts` (text size, voice, large font), `ReadingView.svelte`, `TextView.svelte`.
 - **TB-e1**: the learners' Booklet to print (`?view=booklet`), the page-order print (`?view=pages`, A5, real text) and How to print and fold (`/build/how-to-print/`). `booklet.ts` (`impose`), `PrintView.svelte`; prints counted as kind `newsletter` (migration 0328), item `the-build-<yyyy-mm>[-special-<n>]-learners`.
-- **TB-e2**: the adult edition's booklet: its blocks paged into A5 pages, then imposed.
+- **TB-e2**: the adult edition's booklet at `/newsletter/<yyyy-mm>/?view=booklet&issue=<n>`: `paginate()` packs the measured blocks into A5 pages, `paddedPages()` adds the cover, back page and Notes pages; `AdultBooklet.svelte`.
 - **TB-f**: names with each parent's opt-in (behind `child_names_in_newsletter`).
 - **TB-g**: intake cards fill the child-safe slots (after NL-e).
 - **TB-i**: the special edition (TB-21).
@@ -119,6 +119,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.1 | 2026-12-20 | First version, from RaF Marketing's hand-off `the-build-design_v1.0.md` (owner's request to build it) (Claude Code) |
 | 0.2 | 2026-12-20 | TB-b built: migration 0326, `packages/thebuild` (slots, limits, close-up, checks, editor form, Draft from this month), Communications → The Build; mission records name a team and school only, never a learner's nickname (Claude Code) |
 | 0.3 | 2026-12-20 | Hand-off v1.6: tighter English limits (Learners who did it 130, robot articles 260, mission stories 120); Starter · Pro · Expert untranslated; the parts masthead approved; alt text required (TB-7); TB-18 screen readers, TB-19 dark mode, TB-20 isiZulu, TB-21 special edition, TB-22 around the newsletters; TB-c built (Claude Code) |
+| 0.7 | 2026-12-20 | TB-e2 built (Claude Code): the adult edition's Booklet to print |
 | 0.6 | 2026-12-20 | TB-e split into TB-e1 (learners' booklet, page order, How to print and fold; built by Claude Code) and TB-e2 (adult edition booklet) |
 | 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |

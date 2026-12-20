@@ -14,7 +14,9 @@ const KEEP = [
   'title',
   'challenge',
   'total',
-  'next'
+  'next',
+  'sheets',
+  'pages'
 ];
 
 export function buildLabels(): Record<string, string> {

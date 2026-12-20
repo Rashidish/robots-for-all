@@ -87,6 +87,11 @@
           <p class="muted sponsor">{block.text}</p>
         {/if}
       {/each}
+      <p class="booklet">
+        <a href={`${archiveHref(month, lang)}?view=booklet&issue=${String(issue.special)}`}>
+          {t('newsletter_archive_booklet')}
+        </a>
+      </p>
     </article>
   {/each}
   <p><a href={`${prefix}/newsletter/`}>{t('newsletter_archive_subscribe')}</a></p>

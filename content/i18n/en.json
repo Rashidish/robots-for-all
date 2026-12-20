@@ -4971,6 +4971,7 @@
   "newsletter_archive_missing": "We couldn't find that newsletter. Check the address, or try again when you have a connection.",
   "newsletter_archive_months": "Other months",
   "newsletter_archive_subscribe": "Get the newsletter by email or WhatsApp",
+  "newsletter_archive_booklet": "Booklet to print",
   "newsletter_email_online": "Read it on the site: {link}",
   "project_mine_title": "My projects",
   "project_mine_intro": "Share a robot you built to the project library, so others can build it too. Every share is checked before anyone else sees it.",
@@ -8806,5 +8807,13 @@
   "build_fold_nest": "Put sheet 2 inside sheet 1. The cover goes on the outside.",
   "build_fold_staple": "Staple twice on the fold, or sew through the fold with a needle and thread (an adult helps with the stapler or needle).",
   "build_fold_picture": "Folding two sheets in half, putting one inside the other and stapling the fold",
-  "build_fold_print": "Print this sheet"
+  "build_fold_print": "Print this sheet",
+  "build_adult_edition": "The Build · teachers, parents and clubs",
+  "build_adult_contents": "In this issue",
+  "build_adult_notes": "Notes",
+  "build_adult_back": "From cardboard to innovation",
+  "build_adult_free": "Free for every learner · robotsforall.org.za",
+  "build_adult_intro": "{sheets} A4 sheets, printed on both sides and folded, make the {pages}-page booklet. Choose colour or black and white, then print or save it as a PDF.",
+  "build_adult_back_link": "Back to the newsletter",
+  "build_adult_order_note": "The booklet's pages are in printing order, so they read in the wrong order on screen. To read the issue, go back to the newsletter."
 }
