@@ -11,8 +11,12 @@ export function readLink(hash: string): NewsletterLink {
 
 export const SECTIONS = ['teachers', 'parents', 'schools', 'partners'] as const;
 
-/** The opt-in wording's version, recorded with each consent (newsletter_sub_consent). */
-export const WORDING_VERSION = '0.1';
+/**
+ * The opt-in wording's version, recorded with each consent (newsletter_sub_consent). 0.2 covers
+ * the monthly issue and alerts as separate ticks (The Build TB-k2); the lawyer confirms it before
+ * the newsletter_subscriptions switch goes on.
+ */
+export const WORDING_VERSION = '0.2';
 
 /**
  * A WhatsApp number the database will take (newsletter_phone in migration 0136): 0821234567,

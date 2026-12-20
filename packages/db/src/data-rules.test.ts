@@ -103,6 +103,7 @@ const ANON_FUNCTIONS = [
   'module_stopped_by',
   'newsletter_archive',
   'newsletter_confirm',
+  'newsletter_resend',
   'newsletter_subscribe',
   'newsletter_subscribe_whatsapp',
   'newsletter_unsubscribe',

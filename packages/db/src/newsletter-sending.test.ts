@@ -64,6 +64,12 @@ const issue = async () => {
 describe('sending the newsletter by email (NL-b2)', () => {
   it('sends nothing until the switch and the email channel are on and the issue is out', async () => {
     await subscriber('a@example.org');
+    // Alerts only (TB-k2, migration 0333): never sent the monthly issue.
+    await t.owner(
+      `insert into public.newsletter_subscribers (email, sections, monthly, alerts, language, status,
+         wording_version, confirmed_at)
+       values ('alerts@example.org', '{}', false, true, 'en', 'active', '0.1', now() - interval '1 day')`
+    );
     const id = await issue();
     expect(await due()).toEqual([]);
     await t.as(OWNER, `select public.newsletter_issue_publish($1)`, [id]);
