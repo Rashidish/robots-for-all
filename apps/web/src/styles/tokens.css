@@ -94,6 +94,10 @@
   --color-build-violet: #463c8f;
   --color-build-on-night: #ffffff;
   --color-build-on-night-muted: #e1e4e6;
+  /* The reading view (hand-off §3d): Read to me's highlight and the Next box; dark values below. */
+  --color-build-read-mark: #ffe7a3;
+  --color-build-next: #e0f0f2;
+  --color-build-on-next: #06606a;
   --font-serif: Georgia, Cambria, 'Times New Roman', serif;
 
   /* Errors only (brand §2.6: functional, always with words, never decoration). */
@@ -137,6 +141,9 @@
     --color-on-accent: #0f1a1c;
     --color-focus: #7fc9d0;
     --color-error: #f2b8b5;
+    --color-build-read-mark: #3a3214;
+    --color-build-next: #7fc9d0;
+    --color-build-on-next: #0b2e33;
   }
 }
 

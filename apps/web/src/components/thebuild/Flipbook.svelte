@@ -1,22 +1,18 @@
 <script lang="ts">
-  // The Build's flipbook (docs/specs/the-build.md TB-10, TB-18, TB-19): one page per screen on a
-  // phone, facing pages with thumbnails on a tablet or laptop, and a Class screen for projectors.
-  // Swipe, the buttons or the keyboard turn the page (arrows, Home, End); turning moves focus to
-  // the new page's heading and says "Page 4 of 8". No page-turn animation at all, so reduced
-  // motion is always respected. The bars are the magazine's night stand in both modes; in dark
-  // mode the paper pages are only dimmed, never inverted.
+  // The Build's flipbook (docs/specs/the-build.md TB-10, TB-12, TB-18, TB-19): one page per
+  // screen on a phone, facing pages with thumbnails on a tablet or laptop, and a Class screen for
+  // projectors. Swipe, the buttons or the keyboard turn the page (arrows, Home, End); turning
+  // moves focus to the new page's heading and says "Page 4 of 8". Tab moves through the stories
+  // and Enter (or a tap on a story) reads it big in the reading view. No page-turn animation at
+  // all, so reduced motion is always respected. The bars are the magazine's night stand in both
+  // modes; in dark mode the paper pages are only dimmed, never inverted.
   import { onMount, tick } from 'svelte';
   import Magazine from './Magazine.svelte';
-  import { whoEnters } from '../../competitions/entrant';
-  import {
-    type BuildIssue,
-    collect,
-    loadIssue,
-    monthFromAddress,
-    specialFromAddress,
-    viewOf,
-    views
-  } from '../../thebuild/reader';
+  import ReadingView from './ReadingView.svelte';
+  import { type BuildIssue, viewOf, views } from '../../thebuild/reader';
+  import { openIssue, textAddress } from '../../thebuild/open';
+  import { readingStories } from '../../thebuild/stories';
+  import { wantsBigText } from '../../thebuild/reading';
 
   interface Props {
     labels: Record<string, string>;
@@ -32,7 +28,7 @@
   const PAGES = 8;
 
   let issue = $state<BuildIssue | null>(null);
-  let state = $state<'loading' | 'ready' | 'signed-out' | 'missing' | 'forbidden'>('loading');
+  let status = $state<'loading' | 'ready' | 'signed-out' | 'missing' | 'forbidden'>('loading');
   let offline = $state(false);
   let wide = $state(false);
   let classScreen = $state(false);
@@ -40,6 +36,9 @@
   let said = $state('');
   let viewer = $state<HTMLElement>();
   let stage = $state<HTMLElement>();
+  /** The story open in the reading view, or -1. */
+  let reading = $state(-1);
+  let textHref = $state('?view=text');
 
   const list = $derived(views(PAGES, wide));
   const shown = $derived(list[at] ?? [1]);
@@ -48,14 +47,7 @@
       ? fill('build_flip_at_two', { n: shown[0] ?? 1, next: shown[1] ?? 2, total: PAGES })
       : fill('build_flip_at', { n: shown[0] ?? 1, total: PAGES })
   );
-
-  function store(): Storage | null {
-    try {
-      return window.localStorage;
-    } catch {
-      return null;
-    }
-  }
+  const stories = $derived(issue ? readingStories(issue.learners, t, fill) : []);
 
   onMount(() => {
     const media = window.matchMedia('(min-width: 48rem)');
@@ -76,28 +68,41 @@
   });
 
   async function open() {
-    if (preset) {
-      issue = preset;
-      state = 'ready';
-      return;
-    }
-    const month = monthFromAddress(location.pathname, location.search);
-    const special = specialFromAddress(location.pathname);
-    if (!month) {
-      state = 'missing';
-      return;
-    }
-    const reader = await whoEnters();
-    const cache = 'caches' in window ? window.caches : null;
-    const got = await loadIssue(fetch, reader?.token ?? null, month, special, lang, cache);
+    textHref = textAddress();
+    const got = preset
+      ? { state: 'ready' as const, issue: preset, offline: false }
+      : await openIssue(lang);
     offline = got.offline;
-    if (got.forbidden) state = 'forbidden';
-    else if (got.issue) {
-      issue = got.issue;
-      state = 'ready';
-      collect(store(), month, special);
-    } else state = !reader && !got.issue ? 'signed-out' : 'missing';
+    issue = got.issue;
+    status = got.state;
+    // A large font or 200% zoom: the pages' print would be too small, so read big first.
+    const root = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (got.issue && wantsBigText(root, window.outerWidth, window.innerWidth)) reading = 0;
   }
+
+  // Each story's heading on the pages shown becomes a stop for Tab (Enter reads it big), and a
+  // tap anywhere in its box reads it big.
+  const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
+  $effect(() => {
+    const pages = shown;
+    const all = stories;
+    const root = stage;
+    if (status !== 'ready' || !root) return;
+    void tick().then(() => {
+      const headings = [...root.querySelectorAll<HTMLElement>('h1, h2, h3')];
+      all.forEach((story, i) => {
+        if (!pages.includes(story.page)) return;
+        const h =
+          headings.find((x) => !x.dataset['read'] && norm(x.textContent) === norm(story.title)) ??
+          (story.id === 'note' ? root.querySelector<HTMLElement>('aside.note') : null);
+        if (!h) return;
+        h.tabIndex = 0;
+        h.dataset['read'] = String(i);
+        const box = h.tagName === 'ASIDE' ? h : h.parentElement;
+        if (box && box !== root) box.dataset['readBox'] = String(i);
+      });
+    });
+  });
 
   async function go(view: number) {
     const next = Math.max(0, Math.min(list.length - 1, view));
@@ -107,15 +112,20 @@
     await tick();
     const heading = stage?.querySelector<HTMLElement>('h1, h2');
     if (heading) {
-      heading.tabIndex = -1;
+      if (!heading.dataset['read']) heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
     stage?.scrollIntoView({ block: 'nearest' });
   }
 
   function onKey(e: KeyboardEvent) {
-    if (state !== 'ready' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (status !== 'ready' || reading >= 0 || e.altKey || e.ctrlKey || e.metaKey) return;
     const el = e.target as HTMLElement | null;
+    if (e.key === 'Enter' && el?.dataset['read']) {
+      e.preventDefault();
+      reading = Number(el.dataset['read']);
+      return;
+    }
     if (el?.closest('input, textarea, select, [contenteditable="true"]')) return;
     const moves: Record<string, number> = {
       ArrowLeft: at - 1,
@@ -134,14 +144,39 @@
   // Swipe: a mostly sideways drag of 50 px or more turns the page; the buttons always do too.
   let startX = 0;
   let startY = 0;
+  let swiped = false;
   function down(e: PointerEvent) {
     startX = e.clientX;
     startY = e.clientY;
+    swiped = false;
   }
   function up(e: PointerEvent) {
     const dx = e.clientX - startX;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(e.clientY - startY) * 1.5) return;
+    swiped = true;
     void go(dx < 0 ? at + 1 : at - 1);
+  }
+
+  function tap(e: MouseEvent) {
+    if (swiped) return;
+    const el = e.target as HTMLElement | null;
+    if (!el || el.closest('a, button, summary, details, input')) return;
+    const box = el.closest<HTMLElement>('[data-read-box]');
+    if (box) reading = Number(box.dataset['readBox']);
+  }
+
+  async function closeReading() {
+    const story = stories[reading];
+    reading = -1;
+    if (!story) return;
+    const view = viewOf(list, story.page);
+    if (view !== at) {
+      at = view;
+      said = where;
+    }
+    await tick();
+    await tick();
+    stage?.querySelector<HTMLElement>(`[data-read="${stories.indexOf(story)}"]`)?.focus();
   }
 
   async function toggleClass() {
@@ -153,18 +188,18 @@
 
 <svelte:window onkeydown={onKey} />
 
-{#if state === 'loading'}
+{#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
-{:else if state === 'signed-out'}
+{:else if status === 'signed-out'}
   <p>{t('build_flip_signed_out')}</p>
   <p>
     <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
     <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
   </p>
-{:else if state === 'forbidden'}
+{:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
   <p><a href={`${prefix}/junior/`}>{t('lesson_phase_junior')}</a></p>
-{:else if state === 'missing' || !issue}
+{:else if status === 'missing' || !issue}
   <p>{t('build_flip_missing')}</p>
   <p><a href={`${prefix}/build/`}>{t('build_flip_shelf')}</a></p>
 {:else}
@@ -174,6 +209,7 @@
     aria-label={t('build_flip_title')}
     lang={issue.lang}
   >
+    <a class="text-link" href={textHref}>{t('build_text_link')}</a>
     <div class="bar bar-head">
       <a class="bar-link" href={`${prefix}/build/`}>{t('build_flip_shelf')}</a>
       <span class="where">{where}</span>
@@ -187,7 +223,14 @@
       </button>
     </div>
     {#if offline}<p class="note">{t('build_flip_offline')}</p>{/if}
-    <div class="stage" bind:this={stage} onpointerdown={down} onpointerup={up} role="presentation">
+    <div
+      class="stage"
+      bind:this={stage}
+      onpointerdown={down}
+      onpointerup={up}
+      onclick={tap}
+      role="presentation"
+    >
       <Magazine
         {labels}
         issue={issue.learners}
@@ -239,6 +282,9 @@
     <p class="visually-hidden" aria-live="polite">{said}</p>
     <p class="help">{t('build_flip_help')}</p>
   </section>
+  {#if reading >= 0}
+    <ReadingView {labels} lang={issue.lang} {stories} bind:at={reading} onclose={closeReading} />
+  {/if}
 {/if}
 
 <style>
@@ -307,6 +353,20 @@
     padding-inline: 0.75rem;
     font-size: 0.85rem;
     color: var(--color-build-on-night-muted);
+  }
+  .text-link {
+    align-self: flex-start;
+    margin-inline: 0.75rem;
+    color: var(--color-build-on-night);
+    font-size: 0.9rem;
+  }
+  .text-link:focus-visible,
+  .stage :global([data-read]:focus-visible) {
+    outline: 3px solid var(--color-build-gold);
+    outline-offset: 2px;
+  }
+  .stage :global([data-read-box]) {
+    cursor: pointer;
   }
   .stage {
     touch-action: pan-y;

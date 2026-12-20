@@ -104,6 +104,7 @@ const BRAND = new Set([
   '#0b2e33',
   '#f7c11a',
   '#3b2e05',
+  '#3a3214',
   '#ffe7a3',
   // Small-tag tints and their deep colours (brand §2.3).
   '#e0f0f2',

@@ -8760,7 +8760,7 @@
   "build_flip_missing": "This issue isn't out yet, or it isn't kept on this device.",
   "build_flip_forbidden": "The Build is for learners from Grade 3 and for grown-ups. Junior has its own stories.",
   "build_flip_offline": "No signal: this is the copy kept on this device.",
-  "build_flip_help": "Swipe, or use the arrow keys, to turn the page.",
+  "build_flip_help": "Swipe, or use the arrow keys, to turn the page. Tap a story, or press Enter on its heading, to read it big.",
   "build_shelf_title": "My magazines",
   "build_shelf_intro": "Every issue of The Build. An issue you have opened stays on this device, so you can read it with no signal.",
   "build_shelf_collected_one": "1 issue collected",
@@ -8769,5 +8769,17 @@
   "build_shelf_special": "Special edition",
   "build_shelf_empty": "No issues yet. The first one comes out on the 1st of the month.",
   "build_shelf_kept": "On this device",
-  "build_shelf_offline": "No signal: these are the issues kept on this device."
+  "build_shelf_offline": "No signal: these are the issues kept on this device.",
+  "build_read_title": "Read it big",
+  "build_read_smaller": "Smaller text",
+  "build_read_bigger": "Bigger text",
+  "build_read_next": "Next",
+  "build_read_aloud": "Read to me",
+  "build_read_stop": "Stop reading",
+  "build_read_close": "Back to the page",
+  "build_read_end": "That's the last story in this issue.",
+  "build_read_size": "Text size {n} of {total}",
+  "build_text_link": "Text only",
+  "build_text_title": "The Build · text only",
+  "build_text_back": "Back to the magazine"
 }

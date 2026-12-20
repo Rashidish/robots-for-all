@@ -25,7 +25,7 @@
 
   let issues = $state<ShelfIssue[]>([]);
   let kept = $state<string[]>([]);
-  let state = $state<'loading' | 'ready' | 'signed-out' | 'forbidden'>('loading');
+  let status = $state<'loading' | 'ready' | 'signed-out' | 'forbidden'>('loading');
   let offline = $state(false);
   const coming = $derived(comingSlots(issues.find((i) => !i.special)?.month, new Date()));
   const keyOf = (i: { month: string; special: number }) =>
@@ -44,15 +44,15 @@
     }
     const reader = await whoEnters();
     if (!reader) {
-      state = 'signed-out';
+      status = 'signed-out';
       return;
     }
     try {
       issues = await fetchShelf(fetch, reader.token, lang);
-      state = 'ready';
+      status = 'ready';
     } catch (e) {
       if (e instanceof Error && e.message === 'not-for-you') {
-        state = 'forbidden';
+        status = 'forbidden';
         return;
       }
       // No signal: the issues opened on this device.
@@ -67,20 +67,20 @@
         cover: null,
         cover_alt: null
       }));
-      state = 'ready';
+      status = 'ready';
     }
   });
 </script>
 
-{#if state === 'loading'}
+{#if status === 'loading'}
   <p>{t('build_flip_loading')}</p>
-{:else if state === 'signed-out'}
+{:else if status === 'signed-out'}
   <p>{t('build_flip_signed_out')}</p>
   <p>
     <a href={`${prefix}/class/`}>{t('news_signin_learner')}</a> ·
     <a href={`${prefix}/account/`}>{t('news_signin_adult')}</a>
   </p>
-{:else if state === 'forbidden'}
+{:else if status === 'forbidden'}
   <p>{t('build_flip_forbidden')}</p>
 {:else}
   <section class="shelf" aria-labelledby="shelf-count">

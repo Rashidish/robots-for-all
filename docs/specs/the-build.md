@@ -1,6 +1,6 @@
 # Spec: The Build by Robots For All (the newsletter as a magazine)
 
-> **Version:** 0.4 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
+> **Version:** 0.5 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (2026-12-20, hand-off `the-build-design_v1.0.md` from RaF Marketing: "Please build The Build newsletter design"; v1.6 of the hand-off the same day: "use the attached claude/the-build-design_v1.6.md in place of v1.0")
 > Builds on: the newsletter spec (`docs/specs/newsletter.md`, NL-0 to NL-11: issues, editor, two-person rule, Draft from this month, archive), the simulator worlds (`content/worlds`, `apps/web/src/code/world-draw.ts`), competitions results and leaderboards, the corporate identity (`docs/brand.md` §10, added from the hand-off's §6), CLAUDE.md §2, §7 and §10.
 > Mock-up: the Design canvas "Newsletter mock-ups: The Build" (pages "The Build · teachers, parents and clubs" and "The Build · for learners (A5 flipbook)", February 2027 sample issue, special edition, sponsor slot, alerts, sign-up, unsubscribe, dark mode). Kept outside the repository; the build follows it.
 
@@ -93,7 +93,7 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 - **TB-b**: the learners' edition in the database (slots, limits, checks), pictures, and the editor's fields and Draft from this month.
 - **TB-c**: the eight page templates and the world pictures at build, with the parts masthead and the page structure for screen readers (TB-18), and the +15% fit test (TB-20).
 - **TB-d1**: the flipbook and the My magazines shelf, offline once opened; dark mode (TB-19). Migration 0327 (`build_shelf`, `build_issue`), `apps/web/src/thebuild/reader.ts`, `Flipbook.svelte`, `Shelf.svelte`.
-- **TB-d2**: the reading view (A− A+, Next box, Read to me) and the text-only view.
+- **TB-d2**: the reading view (A− A+, Next box, Read to me) and the text-only view (`?view=text`, about 50 KB compressed). `stories.ts` (reading order), `reading.ts` (text size, voice, large font), `ReadingView.svelte`, `TextView.svelte`.
 - **TB-e**: Booklet to print for both editions, and How to print and fold; the tagged page-order PDF.
 - **TB-f**: names with each parent's opt-in (behind `child_names_in_newsletter`).
 - **TB-g**: intake cards fill the child-safe slots (after NL-e).
@@ -118,4 +118,5 @@ Every page has the running head "The Build · Robots For All", the month, the pa
 | 0.1 | 2026-12-20 | First version, from RaF Marketing's hand-off `the-build-design_v1.0.md` (owner's request to build it) (Claude Code) |
 | 0.2 | 2026-12-20 | TB-b built: migration 0326, `packages/thebuild` (slots, limits, close-up, checks, editor form, Draft from this month), Communications → The Build; mission records name a team and school only, never a learner's nickname (Claude Code) |
 | 0.3 | 2026-12-20 | Hand-off v1.6: tighter English limits (Learners who did it 130, robot articles 260, mission stories 120); Starter · Pro · Expert untranslated; the parts masthead approved; alt text required (TB-7); TB-18 screen readers, TB-19 dark mode, TB-20 isiZulu, TB-21 special edition, TB-22 around the newsletters; TB-c built (Claude Code) |
+| 0.5 | 2026-12-20 | TB-d2 built (Claude Code): reading view and text-only view |
 | 0.4 | 2026-12-20 | TB-d split into TB-d1 (flipbook, shelf, offline, built by Claude Code) and TB-d2 (reading view, text-only view) |
