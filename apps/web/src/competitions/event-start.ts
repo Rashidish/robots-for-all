@@ -24,6 +24,7 @@ import Programme from '../components/Programme.svelte';
 import Sales from '../components/Sales.svelte';
 import Shifts from '../components/Shifts.svelte';
 import SponsorPackages from '../components/SponsorPackages.svelte';
+import CoHosts from '../components/CoHosts.svelte';
 import TicketPage from '../components/TicketPage.svelte';
 import TicketSetup from '../components/TicketSetup.svelte';
 import type { ScreenVoice } from './callouts';
@@ -50,7 +51,8 @@ export function start(
     | 'impact'
     | 'hackathon'
     | 'sales'
-    | 'sponsors',
+    | 'sponsors'
+    | 'cohosts',
   voice: ScreenVoice | null = null,
   starters: unknown[] = [],
   samples: Record<string, unknown> = {}
@@ -71,6 +73,7 @@ export function start(
   else if (page === 'hackathon') mount(Hackathon, { target, props: { labels } });
   else if (page === 'sales') mount(Sales, { target, props: { labels } });
   else if (page === 'sponsors') mount(SponsorPackages, { target, props: { labels } });
+  else if (page === 'cohosts') mount(CoHosts, { target, props: { labels } });
   else if (page === 'services')
     mount(EventServices, {
       target,

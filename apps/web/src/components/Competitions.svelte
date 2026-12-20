@@ -575,6 +575,7 @@
     {#if mine.length === 0}
       <p class="muted">{t('comp_mine_none')}</p>
     {/if}
+    <p><a href="cohosts/">{t('comp_host_join_link')}</a></p>
     {#each mine as c (c.id)}
       <section class="card" bind:this={eventEls[c.id]}>
         <h3>{c.name}</h3>
@@ -630,6 +631,9 @@
           <p><a href={`impact/?c=${c.id}`}>{t('comp_imp_link_edit')}</a></p>
           <p><a href={`hackathon/?c=${c.id}`}>{t('comp_hack_link_edit')}</a></p>
           <p><a href={`sales/?c=${c.id}`}>{t('comp_sale_link_edit')}</a></p>
+          {#if !c.class_id}
+            <p><a href={`cohosts/?c=${c.id}`}>{t('comp_host_link')}</a></p>
+          {/if}
         {/if}
         {#if switches.prizes && c.status === 'open'}
           <PrizeSetup id={c.id} {labels} {client} />
