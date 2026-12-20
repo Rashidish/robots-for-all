@@ -17,9 +17,12 @@
 
 ## Tell marketing
 
+- Licences are per school or site only, never per learner or seat, for every buyer (owner, 2026-12-20): unlimited learner accounts per licensed site, priced by size band from enrolment. Remove any per-learner or per-seat wording from pricing pages, decks and the foundation page.
+
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
 - 2026-12-20: **The Build design recorded** (`claude/the-build-design_v1.0.md`): owner decisions in newsletter spec v0.14 (NL-28 to NL-38), CI `docs/brand.md` v1.25 (serif for newsletters and motion pieces, the night palette, section tabs, magazine rules, the parts masthead), and queued as NL-h after NL-e. Not built yet: don't show learners' edition screens as live.
+- 2026-12-20: **Licences are per school or site only, never per learner or seat**, for every buyer (foundations, sponsors, private schools, colleges, centres): unlimited learner accounts per licensed site, priced by size band from enrolment. Don't show or say per-learner or per-seat prices anywhere.
 - 2026-12-20: **The Build design complete** (`claude/the-build-design_v1.6.md`, production checklist v1.3) recorded in newsletter spec v0.15 (NL-39 to NL-46): special edition, sponsor slot, single alerts, sign-up and unsubscribe pages, screen readers, dark mode, isiZulu fit; owner: Starter · Pro · Expert stay in English in every language. Sign-up consent wording is with the lawyer (§3.7). Queued as NL-h5 to NL-h7. Not built yet.
 
 - 2026-12-20: **Approved for the STEM Brief:** an editorial serif for headlines, standfirsts and pull quotes only (`Georgia, Cambria, "Noto Serif", "Droid Serif", serif`; Noto Serif embedded in the PDF; CI `docs/brand.md` v1.24 §4). Body text and everything else stay system sans. Also: *Learners who did it* in the child edition shows schools and teams; children's names only with each parent's opt-in (newsletter NL-27), off until the lawyer signs off.
