@@ -1,0 +1,119 @@
+{
+  "id": "pico-board",
+  "title": "The Raspberry Pi Pico from the top",
+  "alt": "A long green Raspberry Pi Pico board seen from the top: the micro USB socket on the left end, the BOOTSEL button and a small LED near it, the square processor in the middle with the memory chip beside it, three debug pins on the right end, and a row of round gold pins along each long edge.",
+  "history": "The Raspberry Pi Pico came out in January 2021 with Raspberry Pi's own chip, the RP2040, for 4 US dollars.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 179,
+      "y": 129,
+      "r": 30,
+      "alt": "The processor: it runs your program, with a temperature sensor inside"
+    },
+    {
+      "n": 2,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 243,
+      "y": 121,
+      "r": 18,
+      "alt": "The memory chip that keeps your program when the power is off"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": "button",
+      "x": 88,
+      "y": 152,
+      "r": 16,
+      "alt": "The BOOTSEL button: hold it while plugging in to put MicroPython on"
+    },
+    {
+      "n": 4,
+      "family": "muscles",
+      "topic": "led",
+      "x": 78,
+      "y": 101,
+      "r": 12,
+      "alt": "The LED on the board, for your program to switch on and off"
+    },
+    {
+      "n": 5,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 220,
+      "y": 80,
+      "r": 20,
+      "alt": "The GP pins along both edges, for wires and parts"
+    },
+    {
+      "n": 6,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 35,
+      "y": 130,
+      "r": 18,
+      "alt": "The micro USB socket for the cable to a computer"
+    },
+    {
+      "n": 7,
+      "family": "power",
+      "topic": "voltage-current",
+      "x": 108,
+      "y": 80,
+      "r": 12,
+      "alt": "The 3V3 pin: 3.3 volts out, a small current"
+    },
+    {
+      "n": 8,
+      "family": "power",
+      "topic": "battery-pack",
+      "x": 66,
+      "y": 80,
+      "r": 12,
+      "alt": "The VSYS pin: a battery pack goes in here, up to 5.5 volts"
+    },
+    {
+      "n": 9,
+      "family": "power",
+      "topic": "regulator",
+      "x": 121,
+      "y": 104,
+      "r": 12,
+      "alt": "The regulator: it makes 3.3 volts from the USB or the battery"
+    },
+    {
+      "n": 10,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 311,
+      "y": 130,
+      "r": 14,
+      "alt": "The three debug pins, for grown-ups testing the board"
+    }
+  ],
+  "find": [
+    {
+      "q": "Which button do you hold to put MicroPython on?",
+      "n": 3
+    },
+    {
+      "q": "Where does the battery pack's red wire go?",
+      "n": 8
+    },
+    {
+      "q": "Which part runs your program?",
+      "n": 1
+    },
+    {
+      "q": "Tap the light your program can switch on.",
+      "n": 4
+    }
+  ]
+}

@@ -13,7 +13,14 @@ import { historyField } from '../topics/schema';
 import { ELECTRONICS_FAMILIES } from './schema';
 
 /** The three maps, in the order the library shows them (§5). */
-export const MAP_ORDER = ['robot-body', 'two-wheel-car', 'rhino-collar', 'microbit-board'];
+export const MAP_ORDER = [
+  'robot-body',
+  'two-wheel-car',
+  'rhino-collar',
+  'microbit-board',
+  'pico-board',
+  'esp-board'
+];
 
 /** The most a map's picture may weigh, uncompressed (§6: under 30 KB). */
 export const MAP_MAX_BYTES = 30_000;

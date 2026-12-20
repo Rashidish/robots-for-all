@@ -1,0 +1,128 @@
+{
+  "id": "esp-board",
+  "title": "The ESP32 board from the top",
+  "alt": "An ESP32 development board seen from the top: the USB socket on the left end with two small buttons beside it, a small square USB chip, a red and a blue light, the ESP32 under a metal lid on the right with a zigzag aerial drawn on the board at its end, and a row of round gold pins along each long edge.",
+  "history": "Espressif in Shanghai brought out the ESP32 in 2016, with Wi-Fi and Bluetooth on one cheap chip.",
+  "status": "in_review",
+  "ai_generated": true,
+  "reviewed_by": null,
+  "hotspots": [
+    {
+      "n": 1,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 240,
+      "y": 130,
+      "r": 34,
+      "alt": "The ESP32 under the metal lid: processor and memory in one"
+    },
+    {
+      "n": 2,
+      "family": "nerves",
+      "topic": "wifi-iot",
+      "x": 300,
+      "y": 126,
+      "r": 18,
+      "alt": "The aerial drawn on the board: Wi-Fi and Bluetooth"
+    },
+    {
+      "n": 3,
+      "family": "senses",
+      "topic": "button",
+      "x": 76,
+      "y": 164,
+      "r": 14,
+      "alt": "The BOOT button: hold it while putting MicroPython on"
+    },
+    {
+      "n": 4,
+      "family": "senses",
+      "topic": "button",
+      "x": 76,
+      "y": 96,
+      "r": 14,
+      "alt": "The EN button: it restarts the board"
+    },
+    {
+      "n": 5,
+      "family": "muscles",
+      "topic": "led",
+      "x": 153,
+      "y": 153,
+      "r": 12,
+      "alt": "The red power light: on when the board has power"
+    },
+    {
+      "n": 6,
+      "family": "muscles",
+      "topic": "led",
+      "x": 177,
+      "y": 153,
+      "r": 12,
+      "alt": "The blue LED on GPIO2, for your program to switch on and off"
+    },
+    {
+      "n": 7,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 150,
+      "y": 72,
+      "r": 20,
+      "alt": "The GPIO pins along both edges, for wires and parts"
+    },
+    {
+      "n": 8,
+      "family": "nerves",
+      "topic": "wires-connectors",
+      "x": 43,
+      "y": 130,
+      "r": 18,
+      "alt": "The USB socket for the cable to a computer"
+    },
+    {
+      "n": 9,
+      "family": "power",
+      "topic": "regulator",
+      "x": 157,
+      "y": 103,
+      "r": 12,
+      "alt": "The regulator: it makes 3.3 volts from the USB 5 volts"
+    },
+    {
+      "n": 10,
+      "family": "brain",
+      "topic": "microcontroller",
+      "x": 119,
+      "y": 127,
+      "r": 16,
+      "alt": "The USB chip: it lets a computer talk to the ESP32"
+    },
+    {
+      "n": 11,
+      "family": "power",
+      "topic": "voltage-current",
+      "x": 72,
+      "y": 188,
+      "r": 12,
+      "alt": "The 3V3 and GND pins: 3.3 volts, a small current"
+    }
+  ],
+  "find": [
+    {
+      "q": "Which button do you hold to put MicroPython on?",
+      "n": 3
+    },
+    {
+      "q": "Which part lets the board use Wi-Fi?",
+      "n": 2
+    },
+    {
+      "q": "Tap the light your program can switch on.",
+      "n": 6
+    },
+    {
+      "q": "Which button restarts the board?",
+      "n": 4
+    }
+  ]
+}

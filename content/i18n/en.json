@@ -7671,6 +7671,7 @@
   "pinout_card_can": "What it can do",
   "pinout_card_profile_note": "✕ leave it alone. ⚠ use with care. Never put more than the pin voltage into a pin.",
   "pinout_card_other": "Other boards:",
+  "pinout_card_map": "See the board map: tap a part to find out what it does",
   "video_watch": "▶ Watch a {minutes}-minute video ({mb} MB)",
   "video_optional": "Optional: the steps on this page teach the same. The video uses data only when you press Play.",
   "video_save": "Save the video for offline",

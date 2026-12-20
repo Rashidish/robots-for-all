@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_CARDS, hasCard, profileCardPins } from './board-card';
+import { BOARD_CARDS, cardHref, hasCard, PROFILE_MAPS, profileCardPins } from './board-card';
 import { MAP_ORDER } from './maps';
 
 describe('pinout cards', () => {
@@ -34,5 +34,13 @@ describe('pinout cards from controller profiles (MB-7)', () => {
     });
     expect(pins[1]?.why).toBeNull();
     expect(pins[2]).toMatchObject({ why: 'lab_board_why_flash', caution: false });
+  });
+
+  it('links each other board map to its profile card (MB-b3b)', () => {
+    for (const id of Object.values(PROFILE_MAPS)) expect(MAP_ORDER).toContain(id);
+    expect(cardHref('microbit-board')).toBe('/electronics/maps/microbit-board/card/');
+    expect(cardHref('pico-board')).toBe('/electronics/boards/pico/card/');
+    expect(cardHref('esp-board')).toBe('/electronics/boards/esp32/card/');
+    expect(cardHref('robot-body')).toBeNull();
   });
 });
