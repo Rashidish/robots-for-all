@@ -1,6 +1,6 @@
 # Spec: Partners and funders register (automation first)
 
-> **Version:** 0.1 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-20, planning chat)
 > **Class:** private (back office only; never in the public half, CLAUDE.md §9.12).
 > Builds on: back office (`docs/specs/back-office.md`), modules (`docs/specs/modules.md`), notify Worker's email intake (RS-g4a, Email Routing), newsletter and News intake ideas (`docs/specs/newsletter.md`), impact reporting (`docs/specs/impact-reporting.md`), foundations (`docs/specs/foundations.md`), event builder sponsors (EV-58, CPT-7).
 
@@ -70,6 +70,15 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 |---|---|
 | FR-26 | **This month** (deadlines in the next 30 days); **pipeline board** (cards by stage); **by theme** (fit tag, kind and region filters, for example teacher training in Gauteng); **reports due**; **ready now** against **after registration**. CSV export for the owner. |
 
+## 8a. Mailing list and newsletter (owner, 2026-12-20)
+
+| ID | Requirement |
+|---|---|
+| FR-28 | **Send newsletter** flag on a kept organisation: a person ticks it; the newsletter's partners edition goes to its role-based business address (newsletter NL-17), behind the legal switch `partners_mailing_register` (off until the lawyer signs off). |
+| FR-29 | **Invite to newsletter** button on a contact (newsletter NL-18), built with the switch `newsletter_invite` **off for later use**. |
+| FR-30 | **Status and sync:** each organisation shows *on the list*, *subscribed*, *invited, no answer*, *declined* or *do not contact*; unsubscribes sync both ways (NL-19); *do not contact* blocks every send and invite. |
+| FR-31 | **Intake into the newsletter:** an intake card can be marked *Use in the newsletter* with its section (NL-12), so one intake feeds both the register and the newsletter. |
+
 ## 9. Later: AI features (off)
 
 | ID | Requirement |
@@ -96,10 +105,12 @@ Keep an up-to-date list of the foundations, companies, government bodies and int
 
 - FR-a: records, labels, pipeline, priority score, views, approval queue, back-office role (FR-1 to FR-10, FR-17 to FR-19, FR-26).
 - FR-b: collectors: feeds, page watcher, funding inbox, keyword and pattern rules, uploads, platform signals (FR-11 to FR-16).
+- FR-d: mailing list and newsletter links (FR-28 to FR-31), with newsletter NL-e.
 - FR-c: upkeep, reminders, templates and facts library, report pre-fill, weekly digest (FR-20 to FR-25).
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-20 | Owner: §8a mailing list drawn from the register (FR-28, legal switch off), invite built and off (FR-29), status and sync, intake into the newsletter |
 | 0.1 | 2026-12-20 | First draft from the planning chat (owner, 2026-12-20: free sources, automation first, no AI calls for now) |

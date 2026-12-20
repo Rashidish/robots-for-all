@@ -1,6 +1,6 @@
 # Spec: Newsletter (events, competitions, results, rankings)
 
-> **Version:** 0.12 · **Date:** 2026-12-09 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
+> **Version:** 0.13 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved (owner, 2026-12-02: in the app for everyone; WhatsApp and email for adults who opt in)
 > Depends on: parent engagement's messaging service `apps/notify` and channel switches (`docs/specs/parent-engagement.md`, ADR-0021), competitions results (`docs/specs/competitions.md`), impact reporting's public snapshot (`docs/specs/impact-reporting.md` §7), back office review flow, CLAUDE.md §2, §7 and §8.
 
 ---
@@ -42,6 +42,14 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 | NL-9 | Web archive `/newsletter/<yyyy-mm>/` on our domain, public, cached offline when opened; anonymous view counts. |
 | NL-10 | Statistics into impact reporting: subscribers by audience and province, sends, bounces, unsubscribes, archive views (counts only, minimum group size 10). |
 | NL-11 | Sponsor slot (switch, off by default): one line and logo in an issue for a sponsored competition or season; never in sections aimed at children's activities, never targeted by personal data. |
+| NL-12 | **Wider world** (owner, 2026-12-20): news from outside Robots For All, from the shared intake (funders register collectors FR-11 to FR-15: feeds, watched pages, the inbox, uploads and links). Staff tick *Use in the newsletter* on an intake card and pick a section; each item is a headline, one or two lines **in our own words** and the source link, never copied text. No AI calls (owner, 2026-12-20). |
+| NL-13 | **Sections:** *Opportunities* (competitions open elsewhere, free kits, teacher training, funding calls schools can apply for; pulled from the register's opportunities, FR-2), *In the news* (coding and robotics in South Africa, education department updates, research), *From our community* (a class's build or an event's winners; consent and nicknames only), *Thank you* (funders and partners, through the sponsor slot and its switch, NL-11). |
+| NL-14 | **Child edition:** only items a person marks *child-safe*; no funding calls, no outside links except approved education sites, no sponsor slot (as NL-0). |
+| NL-15 | **Short WhatsApp version:** an optional three-headline message with the archive link, for subscribers who choose WhatsApp; **single alerts** for urgent items (for example a funding deadline) only to adults who opted in to alerts. |
+| NL-16 | **Partners and funders audience:** a third edition for funders and partners: impact snapshot (counts only, groups under 10 hidden), milestones, events coming up, *Wider world*, *Thank you*; quarterly by default or monthly by choice; the same editor and two-person rule. |
+| NL-17 | **Mailing list from the register** (owner, 2026-12-20): until the invite (NL-18) is switched on, the partners edition is sent to the register's kept organisations' business addresses (role-based, FR-3), with these safeguards: only organisations marked *send newsletter* by a person; an unsubscribe in every message, honoured at once and synced to the register; the suppression list always wins; never to a declined or opted-out organisation; never to a child or a learner account. **Behind the legal switch `partners_mailing_register` (off until the lawyer signs off, lawyer review §3.11)**, because POPIA's direct-marketing rule needs consent for unsolicited email and WhatsApp. |
+| NL-18 | **Invite to newsletter** (built, **switch `newsletter_invite` off for later use**): from a register contact, one invitation from a template (who we are, why, where we found them, a confirm link: the existing double opt-in); the register shows *subscribed*, *invited, no answer* or *declined*; a second invite is blocked; current funders and partners are asked through an opt-in line in their agreement or licence. |
+| NL-19 | **Both-way sync:** a subscription made from the register is linked to its organisation; unsubscribing from the newsletter marks the organisation in the register, and marking *do not contact* in the register unsubscribes it. Engagement (subscribed, archive views from the link, event attendance) feeds the register's likelihood score (FR-10). |
 
 ## 5. Technical notes
 
@@ -83,6 +91,8 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 
    The issue template to submit to Meta (name `newsletter_issue`, category Marketing, two variables, no buttons): *"The Robots For All newsletter is here: {{1}}. Read it on our site: {{2}} Reply STOP to stop the newsletter on WhatsApp."* {{1}} is the issue's title (at most 120 characters), {{2}} the issue's link in the archive.
 
+5. **NL-e: wider world and partners** (NL-12 to NL-19): the shared intake into the newsletter queue, the four sections, child-safe marking, the short WhatsApp version and alerts, the partners and funders edition, the register-drawn list behind `partners_mailing_register` (off), the invite behind `newsletter_invite` (off), both-way sync. No AI calls.
+
 ## 10. Acceptance criteria
 
 - Every signed-in user sees the issue in the app; a learner sees only the child edition, with no sponsor slot or shop link.
@@ -99,6 +109,7 @@ A short regular newsletter tells teachers, coaches, parents, schools, funders an
 | 0.1 | 2026-12-02 | First draft with recommended defaults |
 | 0.2 | 2026-12-02 | Owner: in the app for everyone (child edition for learners); WhatsApp and email for adults who opt in |
 | 0.4 | 2026-12-08 | NL-b split into NL-b1 (editor and in-app publishing, built) and NL-b2 (email version and sending, after NL-a2) |
+| 0.13 | 2026-12-20 | Owner: NL-12 to NL-19, Wider world from the shared intake, four sections, partners and funders edition, mailing list drawn from the funders register (legal switch `partners_mailing_register`, off), invite built and switched off (`newsletter_invite`), both-way sync; no AI calls |
 | 0.12 | 2026-12-09 | NL-d3 as built: issues on WhatsApp; the issue template's wording for Meta (§9) |
 | 0.11 | 2026-12-09 | NL-d2 as built: statistics and the archive link; NL-d3 issues on WhatsApp (§9) |
 | 0.10 | 2026-12-09 | NL-d split: NL-d1 the archive (built), NL-d2 statistics, archive link and WhatsApp (§9) |

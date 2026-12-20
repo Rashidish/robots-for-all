@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.45 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.46 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -227,7 +227,7 @@ Verified organisers (event organisers, schools, clubs, foundations) build their 
 
 ### 3.11 Partners and funders register (funders register FR-1 to FR-27, owner 2026-12-20)
 
-A private back-office register of organisations that fund or partner in STEM education, filled automatically from public feeds, watched public pages, funder newsletters sent to our funding inbox, uploaded public documents and our own platform's sign-ups; a person approves each entry and sends every message. **For the lawyer:** whether storing **named contact persons** at funders (name, role, business email) is allowed under POPIA, on which legal basis (legitimate interest?), and what notice and opt-out we must give; what we may store from a funder's public website and newsletter; the wording of the opt-out on letters we send; how long to keep declined funders. **Switches:** named contacts stay off until signed off; `funders_ai` stays off (owner decision).
+A private back-office register of organisations that fund or partner in STEM education, filled automatically from public feeds, watched public pages, funder newsletters sent to our funding inbox, uploaded public documents and our own platform's sign-ups; a person approves each entry and sends every message. **For the lawyer:** whether storing **named contact persons** at funders (name, role, business email) is allowed under POPIA, on which legal basis (legitimate interest?), and what notice and opt-out we must give; what we may store from a funder's public website and newsletter; the wording of the opt-out on letters we send; how long to keep declined funders. **Mailing list (owner, 2026-12-20):** the owner wants the partners and funders edition of the newsletter sent to organisations in the register before they have opted in (newsletter NL-17); POPIA section 69 needs consent for direct marketing by email or SMS, applies to juristic persons too, and allows one approach to ask for consent. **For the lawyer:** whether sending our newsletter to an organisation's role-based business address (csi@…, info@…) without opt-in is allowed, and under what conditions (existing funder or partner relationship, the content being impact reporting rather than marketing); the wording of the one-time invitation (NL-18) and of the unsubscribe; an opt-in line for funder agreements and foundation licences. **Switches:** named contacts stay off until signed off; `partners_mailing_register` and `newsletter_invite` stay off until signed off; `funders_ai` stays off (owner decision).
 
 ## 4. Outcomes (filled in after the review)
 
@@ -297,3 +297,4 @@ A private back-office register of organisations that fund or partner in STEM edu
 | 0.43 | 2026-12-18 | §3.9 event tickets, door sales and booking fees (`event_payments`, `event_payments_external`) |
 | 0.44 | 2026-12-18 | §3.10 self-service events, shared templates, co-hosts and foundations |
 | 0.45 | 2026-12-20 | §3.11 partners and funders register |
+| 0.46 | 2026-12-20 | §3.11: the newsletter mailing list drawn from the register, the one-time invite, the agreement opt-in line |
