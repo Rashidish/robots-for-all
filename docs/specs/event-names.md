@@ -1,6 +1,6 @@
 # Spec: Showing children's names at events
 
-> **Version:** 0.1 · **Date:** 2026-12-17 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
+> **Version:** 0.2 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved in principle by the owner (2026-12-16, planning chat)
 > Builds on: competitions (`docs/specs/competitions.md`, nicknames only), event builder (`docs/specs/event-builder.md`), access and profile (`docs/specs/access-and-profile.md`), parent engagement (the parent's channels), legal switches (CLAUDE.md §7).
 
 ## 1. Purpose
@@ -27,6 +27,7 @@ Learners appear by nickname everywhere. Some competitions and events have a real
 | EN-8 | **Where names appear in our platform:** the event's results and leaderboard, the big screen, certificates and printed sheets for that event only; never in search, the newsletter's child edition, the community library or anywhere outside the event. **Also** (owner, 2026-12-20): the child edition's *Learners who did it* (newsletter NL-27), only where the parent also ticked *also in the Robots For All newsletter* and the switch `child_names_in_news` is on. |
 | EN-9 | **Logged and visible:** every request, approval, parent answer, withdrawal and expiry is in the audit log; the organiser sees which children have consent, never why a parent said no. |
 | EN-10 | **Adults** (adult learners, coaches, judges) choose their own name display in their profile; this spec is about children. |
+| EN-11 | **One record of a parent's name opt-ins, shared** (owner, 2026-12-20): a single consent record per child and purpose (an event, or a newsletter item: *Learners who did it*, newsletter NL-27) with the name level, the wording version, who answered (the linked parent), when, the expiry and any withdrawal. Events and the newsletter both read it; the newsletter's approval check (NL-37) refuses a name without a live record. The parent sees and withdraws every opt-in in one place (parent engagement PE-21). |
 
 ## 4. Threat notes
 
@@ -51,4 +52,5 @@ Names used to find a child (least name level, no photo or area, time limit, pare
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-20 | EN-11: one shared record of parents' name opt-ins for events and the newsletter |
 | 0.1 | 2026-12-17 | First draft from the planning chat (owner, 2026-12-16) |
