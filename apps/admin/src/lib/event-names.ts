@@ -46,6 +46,8 @@ export interface NameRequest {
   names_until: string | null;
   /** The lawyer's check of sending names outside South Africa (EN-7, migration 0322). */
   transfer_check: { reference: string; recorded_at: string } | null;
+  /** A link to the rules that need names (EN-2, migration 0324), or null. */
+  rules_link: string | null;
 }
 
 /** The levels an approval may choose: the one asked for and any lower. */

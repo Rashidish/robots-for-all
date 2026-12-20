@@ -69,6 +69,9 @@ test('the organiser asks with a justification and sees it waiting', async ({ pag
   await form.getByLabel('Which body the names are sent to').fill('The district robotics league');
   await form.getByLabel('First name and surname initial').check();
   await form.getByLabel('Days after the event the names show').fill('60');
+  await form
+    .getByLabel('Link to the rules (optional)')
+    .fill('https://league.example.org/rules-2027.pdf');
   await form.getByRole('button', { name: 'Send the request' }).click();
   await expect(page.getByRole('status')).toHaveText("Sent. We'll check it and let you know.");
   expect(calls.find((c) => c.fn === 'ask_event_names')?.body).toEqual({
@@ -79,11 +82,15 @@ test('the organiser asks with a justification and sees it waiting', async ({ pag
       name_level: 'first_initial',
       days: 60,
       other_bodies: 'The district robotics league',
-      outside_sa: false
+      outside_sa: false,
+      rules_link: 'https://league.example.org/rules-2027.pdf'
     }
   });
   const req = page.getByTestId('names-request');
   await expect(req).toContainText('Waiting for Robots For All to check it');
+  await expect(
+    req.getByRole('link', { name: 'https://league.example.org/rules-2027.pdf' })
+  ).toHaveAttribute('rel', 'noopener noreferrer nofollow');
   await expect(req).toContainText('The district robotics league');
   await expect(page.getByTestId('names-ask')).toHaveCount(0);
   page.once('dialog', (d) => void d.accept());

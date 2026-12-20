@@ -115,6 +115,16 @@ const places = (r: NameRequest) => r.places.map((p) => PLACE_LABELS[p]).join(', 
         <dl>
           <dt>Why names are needed</dt>
           <dd>{r.justification}</dd>
+          {r.rules_link && (
+            <>
+              <dt>Rules (the organiser's link)</dt>
+              <dd>
+                <a href={r.rules_link} rel="noopener noreferrer nofollow" target="_blank">
+                  {r.rules_link}
+                </a>
+              </dd>
+            </>
+          )}
           <dt>Where</dt>
           <dd>{places(r)}</dd>
           {r.other_bodies && (

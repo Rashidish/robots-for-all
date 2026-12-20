@@ -8216,6 +8216,8 @@
   "comp_names_file_done": "Downloaded: {n} names. Send the file only to the body named in the approval, then delete it.",
   "comp_names_file_name": "Name",
   "comp_names_file_nickname": "Nickname",
+  "comp_names_rules": "Link to the rules (optional)",
+  "comp_names_rules_hint": "For example the governing body's published rules that need names. A web address starting with https://.",
   "comp_names_wait_transfer": "Names sent outside South Africa also wait for our lawyer to check the transfer to that body. We can approve the rest without it.",
   "comp_names_level": "How much of the name",
   "comp_names_level_first": "First name only",

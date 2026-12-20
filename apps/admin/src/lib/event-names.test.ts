@@ -18,7 +18,8 @@ const req: NameRequest = {
   decided_at: null,
   decision_reason: null,
   names_until: null,
-  transfer_check: null
+  transfer_check: null,
+  rules_link: null
 };
 const form = (fields: [string, string][]) => {
   const f = new FormData();

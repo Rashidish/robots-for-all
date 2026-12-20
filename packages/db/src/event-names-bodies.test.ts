@@ -28,6 +28,7 @@ interface Req {
   decision_reason: string | null;
   outside_sa: boolean;
   transfer_check: { reference: string; recorded_at: string } | null;
+  rules_link: string | null;
 }
 const WHY = 'Prize-giving at the club championship: certificates carry first names.';
 const ask = (who: string, p: Record<string, unknown>) =>
@@ -162,5 +163,37 @@ describe('children names sent to other bodies (EN-7)', () => {
     await expect(record(id, 'Lawyer letter one')).rejects.toThrow(/only names sent outside/);
     await decide(id, true, 'District results list');
     await expect(record(id, 'Lawyer letter one')).rejects.toThrow(/not waiting/);
+  });
+});
+
+describe('a link to the rules with the request (EN-2, EN-a2)', () => {
+  it('keeps an https link for the organiser and the officer, and refuses anything else', async () => {
+    await switchOn();
+    for (const bad of ['http://example.org/rules', 'javascript:alert(1)', 'https://a b.org/x'])
+      await expect(
+        ask(LEAD, { justification: WHY, places: ['results'], rules_link: bad })
+      ).rejects.toThrow(/https:\/\//);
+    const link = 'https://league.example.org/rules-2027.pdf';
+    await one(ask(LEAD, { justification: WHY, places: ['results'], rules_link: link }));
+    expect((await view(LEAD))?.request?.rules_link).toBe(link);
+    const list = (
+      await one(
+        t.as<{ v: { requests: { rules_link: string | null }[] } }>(
+          DPO,
+          `select public.event_name_requests_review() as v`
+        )
+      )
+    ).v.requests;
+    expect(list[0]?.rules_link).toBe(link);
+    const audit = await t.owner<{ link: string }>(
+      `select after ->> 'rules_link' as link from public.audit_log where action = 'events.names_asked'`
+    );
+    expect(audit).toEqual([{ link }]);
+  });
+
+  it('a request without a link has none', async () => {
+    await switchOn();
+    await one(ask(LEAD, { justification: WHY, places: ['results'], rules_link: '  ' }));
+    expect((await view(LEAD))?.request?.rules_link).toBeNull();
   });
 });

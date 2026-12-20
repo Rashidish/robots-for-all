@@ -20,6 +20,8 @@
     outside_sa: boolean;
     /** EN-c (migration 0322): the lawyer's check of sending names outside South Africa. */
     transfer_check?: { reference: string; recorded_at: string } | null;
+    /** EN-a2 (migration 0324): a link to the rules that need names. */
+    rules_link?: string | null;
     decision_reason: string | null;
     names_until: string | null;
   }
@@ -53,6 +55,7 @@
   let days = $state(90);
   let bodies = $state('');
   let outside = $state(false);
+  let rulesLink = $state('');
 
   const open = $derived(
     data?.request && (data.request.status === 'asked' || data.request.status === 'approved')
@@ -104,7 +107,8 @@
             name_level: level,
             days,
             other_bodies: places.includes('other_body') ? bodies : null,
-            outside_sa: places.includes('other_body') && outside
+            outside_sa: places.includes('other_body') && outside,
+            rules_link: rulesLink.trim() || null
           }
         }),
       t('comp_names_asked')
@@ -190,6 +194,14 @@
               {data.request.other_bodies}{data.request.outside_sa
                 ? ` (${t('comp_names_outside')})`
                 : ''}
+            </dd>
+          {/if}
+          {#if data.request.rules_link}
+            <dt>{t('comp_names_rules')}</dt>
+            <dd>
+              <a href={data.request.rules_link} rel="noopener noreferrer nofollow" target="_blank">
+                {data.request.rules_link}
+              </a>
             </dd>
           {/if}
           <dt>{t('comp_names_level')}</dt>
@@ -283,6 +295,18 @@
           />
         </label>
         <p class="muted" id="names-days-hint">{t('comp_names_days_hint')}</p>
+        <label class="field">
+          {t('comp_names_rules')}
+          <input
+            type="url"
+            bind:value={rulesLink}
+            maxlength="500"
+            pattern="https://.+"
+            placeholder="https://"
+            aria-describedby="names-rules-hint"
+          />
+        </label>
+        <p class="muted" id="names-rules-hint">{t('comp_names_rules_hint')}</p>
         <button class="button" type="submit" disabled={busy || places.length === 0}>
           {t('comp_names_send')}
         </button>
