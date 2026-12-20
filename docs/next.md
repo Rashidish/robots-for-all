@@ -17,9 +17,10 @@
 
 ## Tell marketing
 
+
 *(Fixes and changes RaF Marketing should know about; the planning chat's daily refresh moves each into the marketing brief and deletes it here.)*
 
-- **Events video: filming can start** (2026-12-19, EVENTS-VIDEO): everything on the list is built: projector mode for the big screen, QR check-in, tickets (with door sales and refunds), the event services menu, and the sample events. The *Rhino Patrol Challenge* (timed runs) and *Rhino Patrol Sumo* (matches, then a knockout) have made-up teams and no real children's data. They are seen only on the drafts preview, **https://drafts.robotsforall.org.za/competitions/**. The owner makes them in the back office (*Competitions → Sample event*), which also gives each one's event-day, ticket and big-screen links. Before filming, the owner sets the drafts key (docs/deploy.md §8c) and, for the paid *Supporter* ticket in test mode, the drafts copy of the shop (§14a). Until the shop is set up, film the free *Spectator* ticket. Paid tickets on the live site stay off until the lawyer signs off.
+- 2026-12-20: **Licences are per school or site only, never per learner or seat**, for every buyer (foundations, sponsors, private schools, colleges, centres): unlimited learner accounts per licensed site, priced by size band from enrolment. Don't show or say per-learner or per-seat prices anywhere; remove any such wording from pricing pages, decks and the foundation page.
 
 ## CLAUDE.md changes to log
 
@@ -240,6 +241,7 @@
 - [x] **IR-5: checks** (done 2026-12-03, #242) (§4.3, §4.4): before-and-after checks on `p2-mcu-01` (after Electronics E-1), then one Phase 1 lesson and one Junior mission set; teacher confidence check. Built for `p2-mcu-01` and `p1-crank-01` and the teacher confidence check; the Junior mission set moves to IR-5b.
 - [x] **IR-5b: Junior check** (done 2026-12-03, #246) (§4.3): a picture-only before-and-after check for one Junior mission set (no words to read; the teacher runs it with the class, like the observations), counted in `learning_gain`.
 - [x] **IR-6: public impact page** (done 2026-12-03, #244) `/impact/` from a reviewed snapshot (§7).
+- [ ] **IR-7: where active users are** (impact reporting §4.5, IR-30 to IR-35; owner 2026-12-20): count each signed-in user once a month at sign-in or sync by the request's country, region and city (read at Cloudflare's edge and dropped; only the count and a *counted in <period>* flag stored); suburb only from the user's school, centre or club; never street level; minimum group 10; measures in `stats_daily`, report builder filters, a province map, site points with 10 or more; tests that no IP or area is stored per person (lawyer §3.12).
 - [x] ⏸ **Owner review of the reports**: approved by the owner 2026-12-03 (IR-4 to IR-6). IR-5b above is still to build; no stop after it.
 
 ### Paper use (spec `docs/specs/paper-use.md` v0.1, approved in principle by the owner 2026-12-06)
