@@ -13,6 +13,7 @@
 //   POST /cert/competition  competition certificates (competitions.ts, CPT-5)
 //   POST /cert/parent-badge  a parent's certificate for one of their badges (parents.ts, PE-19)
 //   POST /cert/guest-team, /cert/guest-names  guest teams for events (guests.ts, event builder EV-c)
+//   POST /cert/event-names  children's names on an event's results, parents' Yes only (event-names.ts, EN-b)
 // Certificates and badge files (step 7) come later. Names are never logged, cached or echoed in
 // errors; every answer is no-store.
 import { cleanName, decryptName, encryptName, fromBytea, loadKeys, toBytea } from './crypto';
@@ -22,6 +23,7 @@ import { competitionCertificates } from './competitions';
 import { courseCertificate, sace, saceExport } from './courses';
 import { parentBadgeCertificate } from './parents';
 import { badgePoster } from './poster';
+import { eventNames } from './event-names';
 import { guestNames, guestTeam } from './guests';
 import { admissionNumber, recordSheet } from './records';
 import type { Fonts } from './pdf';
@@ -175,7 +177,8 @@ const ROUTES = [
   '/cert/sa-sams',
   '/cert/admission',
   '/cert/guest-team',
-  '/cert/guest-names'
+  '/cert/guest-names',
+  '/cert/event-names'
 ];
 
 const hex = (b: ArrayBuffer) =>
@@ -279,6 +282,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     );
   }
   if (pathname === '/cert/guest-team') return guestTeam(body, who, keys, env, deps);
+  if (pathname === '/cert/event-names') return eventNames(body, who, keys, env, deps);
   if (pathname === '/cert/guest-names') {
     // Children's full names: only with a recent sign-in (as Show names).
     if (deps.now() / 1000 - who.signedInAt > RECENT_SIGN_IN) {

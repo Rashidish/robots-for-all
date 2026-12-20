@@ -10,7 +10,7 @@
 
   interface Request {
     id: string;
-    status: 'asked' | 'approved' | 'refused' | 'withdrawn';
+    status: 'asked' | 'approved' | 'refused' | 'withdrawn' | 'expired';
     justification: string;
     places: string[];
     name_level: string;
@@ -25,6 +25,9 @@
     switch_on: boolean;
     live: boolean;
     request: Request | null;
+    /** EN-b: children taking part, and the nicknames of those whose parent said Yes. */
+    children?: number;
+    consented?: string[];
   }
   interface Props {
     labels: Record<string, string>;
@@ -163,6 +166,17 @@
             <dd>{data.request.decision_reason}</dd>
           {/if}
         </dl>
+        {#if data.request.status === 'approved'}
+          <p data-testid="names-consented">
+            {t('comp_names_consented')
+              .replace('{n}', String(data.consented?.length ?? 0))
+              .replace('{all}', String(data.children ?? 0))}
+          </p>
+          {#if data.consented?.length}
+            <p>{data.consented.join(', ')}</p>
+          {/if}
+          <p class="muted">{t('comp_names_consented_about')}</p>
+        {/if}
         {#if open}
           <button class="button secondary" type="button" disabled={busy} onclick={withdraw}>
             {t('comp_names_withdraw')}

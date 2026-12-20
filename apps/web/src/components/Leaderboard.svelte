@@ -2,7 +2,9 @@
   // Competitions CPT-3 (spec §3): one competition's leaderboard. Asked for with the session of
   // whoever uses the phone (a learner's own, else the adult's, else none for public boards); the
   // database decides who may see it and which names show. The last board seen stays on the
-  // phone for looking at offline.
+  // phone for looking at offline. Children's names (event names EN-b): for a signed-in adult, the
+  // certificate service gives the names of children whose parent said Yes, while the event shows
+  // names; they replace the nickname on screen only and are never kept on the phone.
   import { onMount } from 'svelte';
   import { countView } from '../competitions/views';
   import {
@@ -35,7 +37,26 @@
   let keptAt = $state('');
   let refused = $state(false);
   let failed = $state(false);
+  // Nickname to name, in memory only (never in the kept board).
+  let realNames = $state<Map<string, string>>(new Map());
   const groups = $derived(byBracket(rows ?? []));
+  const nameOf = (r: BoardRow) =>
+    (r.kind === 'learner' && r.name && realNames.get(r.name)) || shownName(r, t);
+
+  async function loadNames(token: string) {
+    try {
+      const res = await fetch('/cert/event-names', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ competition: id, place: 'results' })
+      });
+      if (!res.ok) return;
+      const body = (await res.json()) as { names?: { nickname: string; name: string }[] };
+      realNames = new Map((body.names ?? []).map((n) => [n.nickname, n.name]));
+    } catch {
+      // Offline or the service is down: nicknames stay.
+    }
+  }
   const provisional = $derived((rows ?? []).some((r) => r.provisional));
 
   const store = () => {
@@ -69,6 +90,7 @@
         rows.length > 0 && !rows.some((r) => r.provisional) ? 'results' : 'leaderboard'
       );
       keepBoard(store(), id, rows, new Date());
+      if (who?.owner === 'adult') void loadNames(who.token);
       const b = await fetch('/db/rest/v1/rpc/competition_bracket', {
         method: 'POST',
         headers: {
@@ -116,7 +138,7 @@
           <li class:mine={r.mine}>
             <span class="place">{r.place}</span>
             <span class="who">
-              <strong>{shownName(r, t)}</strong>
+              <strong>{nameOf(r)}</strong>
               {#if r.mine}<em>{t('comp_board_you')}</em>{/if}
               {#if r.name && r.organisation}<br /><small>{r.organisation}</small>{/if}
               {#if r.province}<small> · {r.province}</small>{/if}

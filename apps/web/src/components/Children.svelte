@@ -144,6 +144,19 @@
   let soundNotice = $state<string | null>(null);
   let soundOn = $state<Record<string, boolean>>({});
   let soundConsent = $state<Record<string, boolean>>({});
+  // EN-b: events approved to show children's names, per child; the parent says Yes or No.
+  interface NameOffer {
+    request: string;
+    learner: string;
+    event: string;
+    organiser: string;
+    places: string[];
+    name_level: string;
+    names_until: string;
+    other_bodies: string | null;
+    yes: boolean | null;
+  }
+  let nameOffers = $state<NameOffer[]>([]);
   let gallerySwitch = $state(false);
   let galleryOn = $state<Record<string, boolean>>({});
   let galleryConsent = $state<Record<string, boolean>>({});
@@ -254,6 +267,8 @@
           .catch(() => null)) ?? [];
       soundOn = Object.fromEntries(rows.map((r) => [r.learner_id, r.sound_on]));
     }
+    nameOffers =
+      (await client.rpc<NameOffer[] | null>('my_children_event_names').catch(() => null)) ?? [];
   }
 
   const setBuildVoice = (child: Child, on: boolean) =>
@@ -267,6 +282,19 @@
       buildVoiceConsent[child.id] = false;
       message = on ? t('children_build_voice_turned_on') : t('children_build_voice_turned_off');
     });
+
+  const answerNames = (offer: NameOffer, yes: boolean) =>
+    run(async () => {
+      await client.rpc('answer_event_names', {
+        p_request: offer.request,
+        p_learner: offer.learner,
+        p_yes: yes
+      });
+      offer.yes = yes;
+      message = yes ? t('children_event_names_said_yes') : t('children_event_names_said_no');
+    });
+  const nameDay = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-ZA', { timeZone: 'Africa/Johannesburg' });
 
   const setSound = (child: Child, on: boolean) =>
     run(async () => {
@@ -868,6 +896,61 @@
             {/if}
           </details>
         {/if}
+        {#each nameOffers.filter((o) => o.learner === child.id) as offer (offer.request)}
+          <details
+            class="helper-control"
+            data-testid="event-names-control"
+            open={offer.yes === null}
+          >
+            <summary>
+              {t('children_event_names_title')}
+              {offer.event}:
+              <strong>
+                {offer.yes ? t('children_event_names_yes') : t('children_event_names_no')}
+              </strong>
+            </summary>
+            <p>
+              {t('children_event_names_about')
+                .replace('{organiser}', offer.organiser)
+                .replace('{level}', t(`comp_names_level_${offer.name_level}`))
+                .replace('{places}', offer.places.map((p) => t(`comp_names_place_${p}`)).join(', '))
+                .replace('{date}', nameDay(offer.names_until))}
+            </p>
+            {#if offer.other_bodies}
+              <p>{t('children_event_names_bodies')} {offer.other_bodies}</p>
+            {/if}
+            <p class="muted">{t('children_event_names_safe')}</p>
+            {#if offer.yes}
+              <button
+                class="button secondary"
+                type="button"
+                disabled={busy}
+                onclick={() => answerNames(offer, false)}
+              >
+                {t('children_event_names_withdraw')}
+              </button>
+            {:else}
+              <button
+                class="button"
+                type="button"
+                disabled={busy}
+                onclick={() => answerNames(offer, true)}
+              >
+                {t('children_event_names_allow')}
+              </button>
+              {#if offer.yes === null}
+                <button
+                  class="button secondary"
+                  type="button"
+                  disabled={busy}
+                  onclick={() => answerNames(offer, false)}
+                >
+                  {t('children_event_names_refuse')}
+                </button>
+              {/if}
+            {/if}
+          </details>
+        {/each}
         {#if soundSwitch && soundNotice}
           <details class="helper-control" data-testid="ai-sound-control">
             <summary>

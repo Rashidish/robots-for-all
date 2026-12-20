@@ -154,6 +154,10 @@
           <!-- ASM-7b: the body is the school, the term and the year; the entries are on /report/. -->
           <p class="body">{t('parent_report_message')} {msg.body}</p>
           <p><a href={`${prefix}/report/`}>{t('parent_report_link')}</a></p>
+        {:else if msg.kind === 'event_names'}
+          <!-- EN-b: an event was approved to show children's names; the parent answers on the Children page. -->
+          <p class="body">{t('parent_event_names_message')} {msg.body}</p>
+          <p><a href={`${prefix}/account/`}>{t('parent_event_names_link')}</a></p>
         {:else if msg.kind === 'live'}
           <!-- LS-7c2: the body is only the start time (South African time); nothing else. -->
           <p class="body">{t('parent_live_message')} {msg.body}</p>

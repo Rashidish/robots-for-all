@@ -23,12 +23,13 @@ export const STATUS_LABELS: Record<string, string> = {
   asked: 'Waiting',
   approved: 'Approved',
   refused: 'Refused',
-  withdrawn: 'Withdrawn by the organiser'
+  withdrawn: 'Withdrawn by the organiser',
+  expired: 'Ended (its days ran out)'
 };
 
 export interface NameRequest {
   id: string;
-  status: 'asked' | 'approved' | 'refused' | 'withdrawn';
+  status: 'asked' | 'approved' | 'refused' | 'withdrawn' | 'expired';
   event: string;
   event_id: string;
   official: boolean;

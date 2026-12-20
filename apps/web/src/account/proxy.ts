@@ -638,6 +638,8 @@ export const RPC = new Set([
   'event_names_request',
   'ask_event_names',
   'withdraw_event_names',
+  'my_children_event_names',
+  'answer_event_names',
   'events_with_shifts',
   'save_event_shift',
   'delete_event_shift',
