@@ -1,6 +1,6 @@
 # Lawyer review pack: Robots For All
 
-> **Version:** 0.47 · **Date:** 2026-12-18 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
+> **Version:** 0.48 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **For:** the lawyer advising on POPIA and consumer law
 > How we work: we keep building; the lawyer reviews everything in this pack before go-live. **Whatever the lawyer recommends, we change** (wording, what we collect, or a feature switched off), and record the outcome in §4. Nothing marked "switch" goes on before its item here is signed off.
 > **Where legal requirements live** (owner, 2026-12-05): every legal requirement for the platform is written into this pack by the planning chat (RFA Brainstorming). New questions found while building wait in `docs/next.md` (*Legal questions for the planning chat*) until they are added here.
 
@@ -215,6 +215,8 @@ Children appear by nickname everywhere. Any event (school, club, local, district
 
 **Children's names in the newsletter (owner, 2026-12-20; newsletter NL-27):** the child edition's *Learners who did it* names schools and teams by default, and a child's first name (or first name and surname initial) only when that child's parent opts in per item, as for events; for learners not on our platform, the consent link goes through their school or the event organiser. **For the lawyer:** whether naming a school's team from a public result page needs anything further; the consent wording and how we confirm it is the parent who consents when the child is not our user; the 90-day revert in the archive. **Switch:** `child_names_in_news` (off until signed off).
 
+**Newsletter sign-up consent (owner, 2026-12-20; newsletter NL-41):** the `/newsletter/` page has nothing ticked by default and **one tick: "I am 18 or older, and I agree…"** (to receive the chosen sections by the chosen channels, with the short WhatsApp version and alerts as their own separate ticks), then double opt-in by email or a *Yes* reply on WhatsApp; every email has *Unsubscribe from everything* (and alerts *Stop alerts*); WhatsApp has STOP and START; the address is kept afterwards only as a hash on the do-not-send list. **For the lawyer:** the full wording after "I agree" (what is consented to, by which channel, how to withdraw) for POPIA s69 electronic direct marketing; whether one combined age-and-consent tick is acceptable or the age statement must be separate; whether self-declared age is enough to keep children out; whether a do-not-send hash may be kept indefinitely. **Switch:** the existing `newsletter_subscriptions` (off until signed off).
+
 ### 3.8 AI Lab sound and camera trainers (AI Lab AI-12, AI-13, owner 2026-12-17)
 
 Learners train small AI models on their own device. **Sound** (`ai_lab_sound`): sounds such as claps and knocks are turned into numbers on the device as they come in; the raw audio is never stored, played back or uploaded, and speech is out of scope. **Camera** (`ai_lab_camera`): objects only; frames are turned into numbers on the device, kept in memory only during the session, never saved or uploaded, and any sample with a face is refused. Children only when the switch is on, the teacher (or parent) switches it on and a parent has consented. **For the lawyer:** is processing a child's microphone or camera input on the device only, with nothing stored or sent, processing of personal information under POPIA, and does it need consent beyond the enrolment consent; the parent consent and notice wording; whether a voice briefly picked up by the microphone breaks our rule that children's voices are never recorded; whether the face refusal is enough when a face is missed. **Switches:** `ai_lab_sound`, `ai_lab_camera`.
@@ -301,3 +303,4 @@ A private back-office register of organisations that fund or partner in STEM edu
 | 0.45 | 2026-12-20 | §3.11 partners and funders register |
 | 0.46 | 2026-12-20 | §3.11: the newsletter mailing list drawn from the register, the one-time invite, the agreement opt-in line |
 | 0.47 | 2026-12-20 | §3.7: children's names in the newsletter's *Learners who did it* (`child_names_in_news`) |
+| 0.48 | 2026-12-20 | §3.7: newsletter sign-up consent wording ("I am 18 or older, and I agree…"; newsletter NL-41) |
