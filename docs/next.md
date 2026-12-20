@@ -68,6 +68,10 @@
 ## Queue
 
 ### Fix first
+- [ ] **HOME-1: the new home page** (owner approved the mock-up 2026-12-19 and put it first, ahead of the rest of EVENTS-VIDEO, 2026-12-20; hand-off `docs/design/home-page.md`; CI `docs/brand.md` v1.23): the whole page in the hand-off's order (banner, intro and buttons, four points, *I am a…* buttons, *What's inside* tiles, the four steps, the two bands, the footer), each tile keeping its module switch. *Stay safe online* shows on the live site only once the owner releases the Cyber tab; the drafts preview may show it. Browser tests at 360 px, accessibility and the size budget as for every page.
+- [ ] **FND-1: the "I am a foundation" page** (owner approved 2026-12-19, queued 2026-12-20; hand-off `docs/design/foundation-page.md`), in two parts:
+  - [ ] **FND-1a: the page** `/for-foundations/` and the fifth *I am a…* button on the home page. Always on, whatever the `foundations` switch says; *Already a partner? Sign in* only when that switch is on. *Talk to us* appears with FND-1b, so no button leads nowhere.
+  - [ ] **FND-1b: *Talk to us***: the short form and an *Enquiries* list in the back office (hand-off §3, with its data and threat notes); saved to the back office only, no email yet.
 - [ ] **EVENTS-VIDEO: finish the events work first** (RaF Marketing, 2026-12-18: the events video is held until these are built; it will be filmed with our own sample competition, *Rhino Patrol Challenge*, on the drafts preview). Do these before anything else, in this order (owner, 2026-12-18: all events work is priority 1):
   - [x] **EV-BS: projector mode for the big screen** (event builder EV-51; 2026-12-19, #PRUMgg; built: `?full=1` or *Full screen* covers the window with text sized to the screen's height, using the browser's full-screen view where it has one; Escape or *Exit full screen* leaves it, and the URL keeps the mode; the screen is kept awake (wake lock, asked again when the page comes back); the event's branding shows as before; tested at 1280×720 and 1024×768): full-screen `/competitions/screen/` for TVs and projectors, no header or menu, large text, timer, leaderboard, bracket and awards filling the screen, a *Full screen* button and `?full=1`.
   - [x] **EV-h: QR check-in** (EV-33 to EV-38, EV-40; 2026-12-19, in three parts below): event passes (signed, changing every few seconds), desk scan and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, *Public page* and *Open in the app*.
@@ -297,6 +301,12 @@
   - [x] Part 1: field draw per category (`field_draw` version 2) and each team scored on its own category's sheet on the referee's phone and in the database (migration 0118) (2026-12-07, #366)
   - [x] Part 2: qualifying ranking and the knockout within each category; penalties for the tie-breaker from each team's own sheet (migration 0119) (2026-12-08, #367)
 - [ ] ⏸ **Owner review**, then a rehearsal event with an external organiser.
+
+### Partners and funders register (spec `docs/specs/funders-register.md` v0.1, private, approved in principle 2026-12-20: free sources, automation first, no AI calls for now)
+
+- [ ] **FR-a: the register** (FR-1 to FR-10, FR-17 to FR-19, FR-26): organisations, opportunities, role-based contacts, activities; kind, gives, fit tags, region and eligibility labels; the pipeline; the rule-based priority score; the weekly approval queue; views and CSV export; a *fundraising* back-office role.
+- [ ] **FR-b: the collectors** (FR-11 to FR-16): feed reader, page watcher (robots rules, no paid sites), the `funding@` inbox through the notify Worker, keyword and date and amount patterns, uploads and links, platform sign-ups.
+- [ ] **FR-c: upkeep and reminders** (FR-20 to FR-25): 90-day re-checks, deadline reminders, the pipeline moving on events, report pre-fill from impact counts, templates and the facts library, the weekly digest. No AI calls (`funders_ai` stays off, FR-27).
 
 ### Learn your way: For School and For You (spec `docs/specs/learn-your-way.md` v0.1, approved in principle 2026-12-18)
 
