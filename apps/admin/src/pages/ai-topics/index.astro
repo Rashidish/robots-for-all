@@ -1,0 +1,81 @@
+---
+// Content → Understand AI (AI Lab spec AI-f2b): every Understand AI topic with its status,
+// reviewer and any change waiting to be merged. Each goes live once a reviewer approves it.
+import Admin from '../../layouts/Admin.astro';
+import type { Pull } from '../../lib/github';
+import { githubFromEnv } from '../../lib/github-env';
+import { AI_TOPIC, type AiTopicSummary } from '../../lib/aitopics';
+import { pullsFor, readItems } from '../../lib/review';
+import { canSeeLessons } from '../../lib/roles';
+
+const { roles } = Astro.locals;
+if (!canSeeLessons(roles)) return Astro.redirect('/', 303);
+
+const FAMILIES = ['inside', 'trust', 'world'];
+const STATUS_LABELS = { draft: 'Draft', in_review: 'In review', published: 'Published' } as const;
+const gh = githubFromEnv();
+let topics: AiTopicSummary[] = [];
+let topicPulls = new Map<string, Pull>();
+let error = '';
+if (gh) {
+  try {
+    const [all, open] = await Promise.all([readItems(gh, AI_TOPIC), gh.openAdminPulls()]);
+    topics = all.sort(
+      (a, b) =>
+        FAMILIES.indexOf(a.family) - FAMILIES.indexOf(b.family) || a.title.localeCompare(b.title)
+    );
+    topicPulls = pullsFor('ai_topic', open);
+  } catch {
+    error = 'Could not read the Understand AI topics from GitHub. Try again in a minute.';
+  }
+}
+---
+
+<Admin title="Understand AI">
+  {error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  )}
+  {!gh && <p class="error">The GitHub App is not set up yet. See docs/deploy.md §5.</p>}
+  <p>
+    One topic per idea about AI, in three families (inside AI, trusting AI, AI in the world). Each
+    goes live once a reviewer approves it here, after checking that it is true about AI today, that
+    its habits are safe (never type names, photos or private details into an AI tool) and that it
+    names no AI products, companies or real people. To add a topic, add a folder in
+    <code>content/ai/</code> and send it for review.
+  </p>
+
+  <h2>Topics</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Topic</th>
+          <th scope="col">Family</th>
+          <th scope="col">Status</th>
+          <th scope="col">Reviewed</th>
+          <th scope="col">Waiting</th>
+        </tr>
+      </thead>
+      <tbody>
+        {topics.map((t) => (
+          <tr>
+            <td>
+              <a href={`/ai-topics/${t.id}/`}>{t.title}</a>
+              <br />
+              <small>
+                {t.id}
+                {t.aiGenerated && ' · AI-drafted'}
+              </small>
+            </td>
+            <td>{t.family}</td>
+            <td>{STATUS_LABELS[t.status]}</td>
+            <td>{t.reviewedBy ?? '—'}</td>
+            <td>{topicPulls.has(t.id) ? 'A change is waiting' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Admin>

@@ -39,6 +39,7 @@ export interface ContentKind<T extends Item> {
     | 'event_template'
     | 'circuit'
     | 'cyber'
+    | 'ai_topic'
     | 'controller'
     | 'guide'
     | 'video'

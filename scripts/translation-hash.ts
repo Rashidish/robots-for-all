@@ -1,5 +1,5 @@
 // Prints the translated_from value for an English lesson (more content spec §2.7), Machines
-// topic (machines spec FR-10), Cyber topic (cyber spec CY-1), Electronics topic or Electronics map (electronics spec EL-13):
+// topic (machines spec FR-10), Cyber topic (cyber spec CY-1), Understand AI topic (AI Lab AI-f2b), Electronics topic or Electronics map (electronics spec EL-13):
 //   npm run translation-hash -- p1-crank-01
 //   npm run translation-hash -- bushing
 // Put it in the translation's front matter after checking the translation against that text.
@@ -34,11 +34,12 @@ if (/^p[1-3]-[a-z]+-\d{2}$/.test(id)) {
   /^[a-z]+(-[a-z]+)*$/.test(id) &&
   (existsSync(join(root, 'content/machines', id)) ||
     existsSync(join(root, 'content/electronics', id)) ||
-    existsSync(join(root, 'content/cyber', id)))
+    existsSync(join(root, 'content/cyber', id)) ||
+    existsSync(join(root, 'content/ai', id)))
 ) {
   // A topic: its index.md and its picture (new callouts make translations "need updating").
-  const kind = ['content/machines', 'content/electronics', 'content/cyber'].find((k) =>
-    existsSync(join(root, k, id))
+  const kind = ['content/machines', 'content/electronics', 'content/cyber', 'content/ai'].find(
+    (k) => existsSync(join(root, k, id))
   ) as string;
   const file = read(kind, id, 'index.md');
   const svg = join(root, kind, id, 'picture.svg');

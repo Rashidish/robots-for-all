@@ -17,6 +17,7 @@ import { WITHDRAWN_PATH } from './merge';
 import { ELECTRONICS, ELECTRONICS_MAP } from './electronics';
 import { MACHINE } from './machines';
 import { CIRCUIT } from './circuits';
+import { AI_TOPIC } from './aitopics';
 import { CYBER } from './cyber';
 import { CONTROLLER } from './controllers';
 import { GUIDE } from './guides';
@@ -53,7 +54,7 @@ export async function readWithdrawn(gh: GitHub): Promise<{ list: WithdrawnList; 
 
 /**
  * Everything live that could be withdrawn: published lessons and their templates, worlds,
- * seasons, published Machines, Electronics and Cyber topics, published Electronics maps and
+ * seasons, published Machines, Electronics, Cyber and Understand AI topics, published Electronics maps and
  * published lab circuits, controller profiles, guides and orientation videos.
  */
 export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveItem[]> {
@@ -66,6 +67,7 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     maps,
     circuits,
     cyber,
+    aiTopics,
     controllers,
     guides,
     videos
@@ -78,6 +80,7 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     readItems(gh, ELECTRONICS_MAP),
     readItems(gh, CIRCUIT),
     readItems(gh, CYBER),
+    readItems(gh, AI_TOPIC),
     readItems(gh, CONTROLLER),
     readItems(gh, GUIDE),
     readItems(gh, VIDEO)
@@ -106,6 +109,8 @@ export async function liveItems(gh: GitHub, list: WithdrawnList): Promise<LiveIt
     out.push({ type: 'circuit', id: c.id, label: c.id });
   for (const t of cyber.filter((x) => x.status === 'published'))
     out.push({ type: 'cyber', id: t.id, label: `${t.title} (${t.id})` });
+  for (const t of aiTopics.filter((x) => x.status === 'published'))
+    out.push({ type: 'ai_topic', id: t.id, label: `${t.title} (${t.id})` });
   for (const c of controllers.filter((x) => x.status === 'published'))
     out.push({ type: 'controller', id: c.id, label: c.id });
   for (const g of guides.filter((x) => x.status === 'published'))
