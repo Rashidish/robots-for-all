@@ -21,8 +21,9 @@ export const SHELL_PAGES = [
  * so visitors who never code don't spend data on them. The micro:bit file and USB code
  * (`microbit`) is fetched and cached on the first Download or Send. The face check
  * (`facecheck`, submissions SUB-1c1) is fetched and cached when a learner first adds a photo.
+ * esptool-js (`esptool`, EL-j2d) only when someone sets up an ESP32 from this phone.
  */
-export const EDITOR_ASSET = /^_astro\/(editor-vendor|blockly|microbit|facecheck)\./;
+export const EDITOR_ASSET = /^_astro\/(editor-vendor|blockly|microbit|facecheck|esptool)\./;
 
 /**
  * Recorded narration for Read to me (cyber CY-7): kept on the phone the first time its page plays

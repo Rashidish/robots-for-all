@@ -52,6 +52,7 @@
   import { modulesFor } from '../code/robot';
   import type { ControllerProfile } from '../lab/controllers';
   import Simulator from './Simulator.svelte';
+  import BoardSetup from './BoardSetup.svelte';
   import { delivers } from '../code/radio';
   import { CHANNEL, joinTabs } from '../code/radio-tabs';
   import { featureOn } from '../site';
@@ -1672,6 +1673,9 @@
     <p class="status" role="status">{status}{progress !== null ? ` ${progress}%` : ''}</p>
     {#if boardTag}
       <p class="note" data-testid="board-label">{t('code_board_tag').replace('{n}', boardTag)}</p>
+    {/if}
+    {#if serialBoard && (hasSerial || hasUsb) && featureOn('send_to_microbit')}
+      <BoardSetup {labels} profile={serialBoard} />
     {/if}
   </div>
 </div>

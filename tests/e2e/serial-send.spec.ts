@@ -200,3 +200,20 @@ test.describe("the connected board's label (EL-j2c2)", () => {
     await expect(page.getByTestId('board-label')).toHaveCount(0);
   });
 });
+
+test.describe('MicroPython on the board once (EL-j2d)', () => {
+  test('the set-up panel shows for a Pico and an ESP32, and says when the file is not on our site yet', async ({
+    page
+  }) => {
+    await pretendBoard(page);
+    await pythonFor(page, 'Raspberry Pi Pico');
+    const setup = page.getByTestId('board-setup');
+    await setup.getByText('First time? Put MicroPython on the Raspberry Pi Pico').click();
+    await expect(page.getByTestId('board-setup-no-file')).toBeVisible();
+    await expect(setup.getByRole('link')).toHaveCount(0);
+    await page.getByLabel('Board').selectOption({ label: 'ESP32 development board' });
+    await expect(setup).toContainText('First time? Put MicroPython on the ESP32 development board');
+    await page.getByLabel('Board').selectOption({ label: 'BBC micro:bit V2' });
+    await expect(setup).toHaveCount(0);
+  });
+});

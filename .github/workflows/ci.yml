@@ -116,6 +116,7 @@ jobs:
           node scripts/measure-build.mjs apps/web/dist lessons/p1-gear-01/hand-in hand-in-photos 60
           node scripts/measure-facecheck.mjs apps/web/dist 1024
           node scripts/measure-ontap.mjs apps/web/dist livekit-client 170
+          node scripts/measure-ontap.mjs apps/web/dist esptool 120
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
       - name: Browser tests (360 px phone, offline, accessibility)

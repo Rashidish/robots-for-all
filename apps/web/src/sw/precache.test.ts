@@ -95,3 +95,12 @@ describe('service worker', () => {
     expect(template).toContain('url.origin !== self.location.origin');
   });
 });
+
+describe('esptool-js (EL-j2d)', () => {
+  it('is never part of the install download', () => {
+    expect(precacheList(['_astro/esptool.AbC123.js', '_astro/app.x.js'])).toEqual([
+      ...SHELL_PAGES,
+      '/_astro/app.x.js'
+    ]);
+  });
+});
