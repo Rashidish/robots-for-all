@@ -5,6 +5,7 @@
   // phone for looking at offline. Children's names (event names EN-b): for a signed-in adult, the
   // certificate service gives the names of children whose parent said Yes, while the event shows
   // names; they replace the nickname on screen only and are never kept on the phone.
+  import { fetchEventNames } from '../competitions/event-names';
   import { onMount } from 'svelte';
   import { countView } from '../competitions/views';
   import {
@@ -43,20 +44,6 @@
   const nameOf = (r: BoardRow) =>
     (r.kind === 'learner' && r.name && realNames.get(r.name)) || shownName(r, t);
 
-  async function loadNames(token: string) {
-    try {
-      const res = await fetch('/cert/event-names', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ competition: id, place: 'results' })
-      });
-      if (!res.ok) return;
-      const body = (await res.json()) as { names?: { nickname: string; name: string }[] };
-      realNames = new Map((body.names ?? []).map((n) => [n.nickname, n.name]));
-    } catch {
-      // Offline or the service is down: nicknames stay.
-    }
-  }
   const provisional = $derived((rows ?? []).some((r) => r.provisional));
 
   const store = () => {
@@ -90,7 +77,8 @@
         rows.length > 0 && !rows.some((r) => r.provisional) ? 'results' : 'leaderboard'
       );
       keepBoard(store(), id, rows, new Date());
-      if (who?.owner === 'adult') void loadNames(who.token);
+      if (who?.owner === 'adult')
+        void fetchEventNames(id, 'results', who.token).then((n) => (realNames = n));
       const b = await fetch('/db/rest/v1/rpc/competition_bracket', {
         method: 'POST',
         headers: {

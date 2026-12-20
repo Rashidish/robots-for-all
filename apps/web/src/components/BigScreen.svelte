@@ -22,6 +22,7 @@
   import { type Branding, loadBranding, shows } from '../competitions/branding';
   import type { Bracket as BracketData } from '../competitions/bracket';
   import { whoEnters } from '../competitions/entrant';
+  import { fetchEventNames } from '../competitions/event-names';
   import Bracket from './Bracket.svelte';
   import { type BoardRow, bracketKey, byBracket, shownName } from '../competitions/board';
   import {
@@ -120,8 +121,20 @@
   // The tables share the screen with the leaderboard when there is one (screen 1 of the mock-up).
   const withBoard = $derived(table === null && rows.length > 0);
 
+  // Children's names on the big screen (EN-b2): only for a signed-in adult who may see the
+  // results, only where the approval lists the big screen; in memory only, asked again every five
+  // minutes so a parent's Stop reaches the screen.
+  let realNames = $state<Map<string, string>>(new Map());
+  let namesAt = 0;
+  const nameOf = (r: BoardRow) =>
+    (r.kind === 'learner' && r.name && realNames.get(r.name)) || shownName(r, t);
+
   async function refresh() {
     const who = await whoEnters();
+    if (who?.owner === 'adult' && Date.now() - namesAt > 5 * 60_000) {
+      namesAt = Date.now();
+      void fetchEventNames(id, 'big_screen', who.token).then((n) => (realNames = n));
+    }
     const ask = asker(id, who?.token);
     if (branding === null)
       void loadBranding(() => ask<Branding | null>('competition_branding_of'), store(), id).then(
@@ -396,7 +409,7 @@
                     >
                       {r.place}
                     </span>
-                    <span class="name">{shownName(r, t)}</span>
+                    <span class="name">{nameOf(r)}</span>
                     <span class="value">{boardValue(r, t)}</span>
                   </li>
                 {/each}
@@ -458,7 +471,7 @@
           {#each podium(g.rows) as r (r.place)}
             <li class={`place-${r.place}`}>
               <span class="podium-name">
-                {t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}: {shownName(r, t)}
+                {t(`comp_cert_${['', 'first', 'second', 'third'][r.place]}`)}: {nameOf(r)}
               </span>
               <span class="value">{boardValue(r, t)}</span>
               <span class="step dots" aria-hidden="true">{r.place}</span>

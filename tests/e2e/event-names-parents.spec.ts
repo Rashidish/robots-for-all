@@ -170,3 +170,105 @@ test('the results show a child’s name to a signed-in adult, and never keep it'
   const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
   expect(kept).not.toContain('Thandi');
 });
+
+// EN-b2: the big screen and the printed sheets, each asked for its own place.
+test('the big screen shows a child’s name to a signed-in adult', async ({ page }) => {
+  const cert: unknown[] = [];
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route('**/db/**', async (route) => {
+    const fn = new URL(route.request().url()).pathname.replace('/db/rest/v1/rpc/', '');
+    if (fn === 'competition_display')
+      return route.fulfill(
+        json({
+          name: 'Club Championship',
+          day_name: null,
+          venue: null,
+          tables_last: [],
+          last_run: null,
+          special_awards: [],
+          format: 'robot_timed',
+          tables: 1,
+          cycle_seconds: 120,
+          confirmed: true,
+          slots: []
+        })
+      );
+    if (fn === 'competition_leaderboard')
+      return route.fulfill(
+        json(
+          ['Rocket', 'Bolt'].map((name, i) => ({
+            bracket: '',
+            place: i + 1,
+            kind: 'learner',
+            name,
+            organisation: null,
+            status: 'done',
+            score: null,
+            time_ms: 12000 + i * 1000
+          }))
+        )
+      );
+    return route.fulfill(json(null));
+  });
+  await page.route('**/cert/event-names', async (route) => {
+    cert.push(route.request().postDataJSON());
+    return route.fulfill(json({ names: [{ nickname: 'Rocket', name: 'Thandi' }] }));
+  });
+  await page.goto(`/competitions/screen/?c=${ID}`);
+  const screen = page.getByTestId('big-screen');
+  await expect(screen.getByText('Thandi').first()).toBeVisible();
+  await expect(screen.getByText('Bolt').first()).toBeVisible();
+  await expect(screen.getByText('Rocket')).toHaveCount(0);
+  expect(cert[0]).toEqual({ competition: ID, place: 'big_screen' });
+  const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  expect(kept).not.toContain('Thandi');
+});
+
+test('the printed sheets show names, and the CSV keeps nicknames', async ({ page }) => {
+  await page.route('**/db/rest/v1/rpc/competition_event_exports', (route) =>
+    route.fulfill(
+      json({
+        files: ['team_list'],
+        min_group: 10,
+        name: 'Club Championship',
+        team_list: [
+          {
+            team: 'Bolts',
+            category: '4-6',
+            school: 'Sunrise Primary',
+            class: 'Grade 5A',
+            members: 2,
+            nicknames: 'Bolt, Rocket',
+            arrived: 'here',
+            inspection: 'passed'
+          }
+        ],
+        results: null,
+        winners: null,
+        judging_panel: null,
+        participation: null,
+        report: []
+      })
+    )
+  );
+  const cert: unknown[] = [];
+  await page.route('**/cert/event-names', async (route) => {
+    cert.push(route.request().postDataJSON());
+    return route.fulfill(json({ names: [{ nickname: 'Rocket', name: 'Thandi' }] }));
+  });
+  await page.goto(`/competitions/exports/?c=${ID}`);
+  await expect(page.getByRole('cell', { name: 'Bolt, Thandi' })).toBeVisible();
+  expect(cert).toEqual([{ competition: ID, place: 'sheets' }]);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download CSV: Registered teams' }).click();
+  const text = await (await download).createReadStream().then(
+    (s) =>
+      new Promise<string>((done) => {
+        let all = '';
+        s.on('data', (c: Buffer) => (all += c.toString()));
+        s.on('end', () => done(all));
+      })
+  );
+  expect(text).toContain('Bolt, Rocket');
+  expect(text).not.toContain('Thandi');
+});

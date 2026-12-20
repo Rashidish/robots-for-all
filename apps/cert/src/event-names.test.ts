@@ -102,5 +102,8 @@ describe('POST /cert/event-names', () => {
     expect(sent.map((s) => s.fn)).toEqual(['may_see_event_names']);
     expect((await post({ competition: 'x', place: 'results' })).status).toBe(400);
     expect((await post({ competition: COMP, place: 'newsletter' })).status).toBe(400);
+    expect((await post({ competition: COMP, place: 'other_body' })).status).toBe(400);
+    expect((await post({ competition: COMP, place: 'big_screen' })).status).toBe(200);
+    expect((await post({ competition: COMP, place: 'sheets' })).status).toBe(200);
   });
 });

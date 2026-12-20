@@ -1,5 +1,6 @@
 // Children's names at events, EN-b (docs/specs/event-names.md EN-4, EN-5, EN-8; migration 0320):
-//   POST /cert/event-names {competition, place}  for an event's results page: the names of the
+//   POST /cert/event-names {competition, place}  for an event's results page, big screen or
+//                          printed sheets (EN-b2): the names of the
 //                          children whose parent said Yes, cut to the approved name level, keyed
 //                          by the nickname the results show. Only for a signed-in adult who may
 //                          see the event's results (the database checks it, as that person),
@@ -10,8 +11,8 @@ import { decryptName, fromBytea } from './crypto';
 import { type Deps, type Env, rpc } from './handler';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-/** The places a page asks for here; more come with the big screen and sheets. */
-export const DISPLAY_PLACES = ['results'] as const;
+/** The places a page asks for here (EN-8): the results, the big screen and printed sheets. */
+export const DISPLAY_PLACES = ['results', 'big_screen', 'sheets'] as const;
 
 const reply = (status: number, body: unknown = null): Response =>
   new Response(body === null ? null : JSON.stringify(body), {
