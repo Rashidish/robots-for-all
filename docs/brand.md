@@ -1,6 +1,6 @@
 # Corporate identity (CI): Robots For All
 
-> **Version:** 1.25 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
+> **Version:** 1.26 · **Date:** 2026-12-20 · **Owner:** Rashid Ishmail · **Status:** Approved by the owner (planning chat, 2026-12-06)
 > Applies to the site, the back office, certificates, badges, sheets, slides, renders and marketing. The temporary "cardboard" palette is retired. Claude Code applies this to the product; the *Cardboard to Innovation renders* chat applies it to renders, marketing and presentations. Inspiration: the clean FNB app style (white, light greys, one strong colour, a variant per segment), **without copying FNB** (§8).
 
 ## 1. Principles
@@ -44,7 +44,7 @@ Mint teal is not used (owner, 2026-12-06: learners see petrol).
 ### 2.3 Small tags
 The earlier pastels survive only as small space tags and badges, with their deep text: Schools `#E8F5EC`/`#1F5A33`, Clubs `#E6F0FB`/`#1C4C80`, Family `#FCEDE6`/`#8A3A1E`, Teacher courses `#EFEDFB`/`#463C8F`, Junior `#FBF4DC`/`#6E5108`.
 
-**Also as icon squares and step numbers (v1.23, owner 2026-12-19, home redesign):** these tints, **petrol tint** `#E0F0F2` (with petrol deep `#06606A`) and gold tint (with gold ink) may also fill the icon squares on home tiles and the numbered circles of steps, always with their deep colour for the icon or number, the same in dark mode. On the home page's *I am a…* buttons, clubs blue `#1C4C80` and the teacher-courses violet `#463C8F` are also used as fills with white text (8.8 : 1 and 9.1 : 1).
+**Also as icon squares and step numbers (v1.23, owner 2026-12-19, home redesign):** these tints, **petrol tint** `#E0F0F2` (with petrol deep `#06606A`) and gold tint (with gold ink) may also fill the icon squares on home tiles and the numbered circles of steps, always with their deep colour for the icon or number, the same in dark mode. On the home page's *I am a…* buttons, clubs blue `#1C4C80` and the teacher-courses violet `#463C8F` are also used as fills with white text (8.8 : 1 and 9.1 : 1). The planning chat's hand-offs (`docs/design/home-page.md`, `docs/design/foundation-page.md`, 2026-12-20) apply the same to the foundation page's cards and steps, and also allow petrol 3 `#74B9BD` with ink on petrol `#0B2E33` there.
 
 ### 2.4 Dark mode
 Kept. Page `#0F1A1C`, cards `#172427`, text `#E8F0F1`, secondary text `#B4C3C5`, lines `#2F4246`, form field edges `#8FA3A6`; banners use the same hues; links, buttons and focus `#7FC9D0` (with page-colour text on buttons). Every pair still meets AA; tests check it.
@@ -139,6 +139,7 @@ The question goes to the lawyer (`docs/legal/lawyer-review.md` §3.1, kit design
 | 1.17 | 2026-12-16 | Checked in CI (CI-1a, `scripts/brand-ci.test.ts`): colours written straight into pages and components only go down (a baseline per file; pictures of real things marked "real colour"), no heading in petrol, no banner text under 24 px, every page in the shared frame. The class kit page in cards with a gold-tint warning; badge wall posters' headings in ink |
 | 1.18 | 2026-12-16 | Icons checked in CI (CI-1b): no more inline `<svg>` than the baseline, no icon library; the brand gallery at `/gallery/` on the drafts preview (`npm run gallery`) |
 | 1.19 | 2026-12-16 | Form controls on the palette by default (`base.css`, CI-1c1): ink text, control-grey borders, petrol ticks and radios, white selects and buttons, muted when disabled |
+| 1.26 | 2026-12-20 | Logged from the planning chat (#699, its v1.23): the home and foundation page hand-offs in `docs/design/`; the icon-square tints also on the foundation page, with petrol 3 and ink on petrol allowed there (§2.3). About and the languages already moved to the footer with HP-2 |
 | 1.25 | 2026-12-20 | Big screen (big screen CI v1.1, `docs/design/big-screen-ci.md`): always dark, with its own tokens `--color-screen-*` (page `#0F1A1C`, card `#172427`, edge `#2A3B3E`, text `#E8F0F1`, muted `#A9BABD`, accent `#7FC9D0`), §2.4 |
 | 1.24 | 2026-12-20 | Foundation page (owner, 2026-12-20): Foundation = `handshake`, Live class = `video`; aqua sky as the home page's Foundation button; 37 icons |
 | 1.23 | 2026-12-19 | Home redesign (owner, 2026-12-19): small-tag tints, petrol tint `#E0F0F2` and gold tint also as icon squares on home tiles and step numbers, with their deep colour; clubs blue and teacher-courses violet as button fills with white text; Teacher = `graduation-cap`; 35 icons |

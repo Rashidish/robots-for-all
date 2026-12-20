@@ -26,6 +26,8 @@
 
 - **Foundation page live** (2026-12-20, FP-1): the home page's *I am a… Foundation* button now opens a public page for foundations and NGOs, `/for-foundations/` (why foundations choose us, how it works, *No child left out*, *Talk to us*). Owner decision for the brief and the decision log: the page shows **live classes** and **a foundation's own lessons with no status chip**; the owner explains the stages to foundations himself. *Talk to us* enquiries are kept for the back office only (no email yet) and the form opens once the lawyer signs off its notice.
 
+- **Foundation page** (owner, 2026-12-19): the public "I am a foundation" page may show live classes and a foundation's own lessons, with no status chip; the owner explains the stages to foundations himself. This applies to that page only.
+
 ## CLAUDE.md changes to log
 
 
@@ -74,6 +76,8 @@
 ## Queue
 
 ### Fix first
+- [x] **HOME-1: the new home page** (owner approved the mock-up 2026-12-19 and put it first, 2026-12-20; hand-off `docs/design/home-page.md`; CI `docs/brand.md` v1.26): already built as **HP-1** and **HP-2** below (the planning chat's #699 queued it while they were waiting to land); *Stay safe online* shows on the live site only once the owner releases the Cyber tab.
+- [x] **FND-1: the "I am a foundation" page** (owner approved 2026-12-19; hand-off `docs/design/foundation-page.md`): already built as **FP-1** below (`/for-foundations/`, the fifth *I am a…* button, *Talk to us* with the back office's enquiries behind the `partner_enquiries` legal switch). FP-2 (email new enquiries) waits for the owner's address.
 - [ ] **EVENTS-VIDEO: finish the events work first** (RaF Marketing, 2026-12-18: the events video is held until these are built; it will be filmed with our own sample competition, *Rhino Patrol Challenge*, on the drafts preview). Do these before anything else, in this order (owner, 2026-12-18: all events work is priority 1):
   - [x] **EV-BS: projector mode for the big screen** (event builder EV-51; 2026-12-19, #PRUMgg; built: `?full=1` or *Full screen* covers the window with text sized to the screen's height, using the browser's full-screen view where it has one; Escape or *Exit full screen* leaves it, and the URL keeps the mode; the screen is kept awake (wake lock, asked again when the page comes back); the event's branding shows as before; tested at 1280×720 and 1024×768): full-screen `/competitions/screen/` for TVs and projectors, no header or menu, large text, timer, leaderboard, bracket and awards filling the screen, a *Full screen* button and `?full=1`.
   - [x] **EV-h: QR check-in** (EV-33 to EV-38, EV-40; 2026-12-19, in three parts below): event passes (signed, changing every few seconds), desk scan and self check-in, team passes, roles unlocked by the scan, offline checks, live attendance, *Public page* and *Open in the app*.
